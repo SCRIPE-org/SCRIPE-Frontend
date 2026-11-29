@@ -1,0 +1,1703 @@
+{
+  "ENV": [
+    {
+      "id": "ENV-01",
+      "priority": "P1",
+      "scenario": "Start real frontend and backend",
+      "expected": "Both services respond and HRMS page makes real nonmocked API requests",
+      "status": "PASS"
+    },
+    {
+      "id": "ENV-02",
+      "priority": "P1",
+      "scenario": "Verify disposable UAT database identity",
+      "expected": "Document safe DB name, version and isolated scope before writes",
+      "status": "PASS"
+    },
+    {
+      "id": "ENV-03",
+      "priority": "P1",
+      "scenario": "Verify migration ledger and current model",
+      "expected": "Required HRMS schema applied; pending history reported accurately",
+      "status": "PASS"
+    },
+    {
+      "id": "ENV-04",
+      "priority": "P1",
+      "scenario": "Login as HR admin",
+      "expected": "Authenticated session reaches authorized HR workspace",
+      "status": "PASS"
+    },
+    {
+      "id": "ENV-05",
+      "priority": "P1",
+      "scenario": "Logout and revisit protected route",
+      "expected": "Protected data unavailable without session",
+      "status": "PASS"
+    },
+    {
+      "id": "ENV-06",
+      "priority": "P1",
+      "scenario": "Select or switch tenant",
+      "expected": "Context and records change without cross-tenant residue",
+      "status": "PASS"
+    },
+    {
+      "id": "ENV-07",
+      "priority": "P1",
+      "scenario": "Disable module feature in test tenant if supported",
+      "expected": "Menu and backend permissions gate feature consistently",
+      "status": "PASS"
+    },
+    {
+      "id": "ENV-08",
+      "priority": "P1",
+      "scenario": "Employee quota at boundary",
+      "expected": "Server enforces actual configured max and allows under limit",
+      "status": "PASS"
+    },
+    {
+      "id": "ENV-09",
+      "priority": "P1",
+      "scenario": "No-HRMS role attempts deep link",
+      "expected": "Access denied without HR data leak",
+      "status": "PASS"
+    },
+    {
+      "id": "ENV-10",
+      "priority": "P1",
+      "scenario": "Refresh browser on employee deep link",
+      "expected": "Page and authenticated state reload correctly",
+      "status": "PASS"
+    },
+    {
+      "id": "ENV-11",
+      "priority": "P1",
+      "scenario": "Handle expired session",
+      "expected": "Safe login/re-auth flow and unsaved form state behavior documented",
+      "status": "FAIL"
+    },
+    {
+      "id": "ENV-12",
+      "priority": "P1",
+      "scenario": "Recover from safe simulated network failure",
+      "expected": "Visible retry/error state without misleading success",
+      "status": "PASS"
+    }
+  ],
+  "UNKNOWN": [
+    {
+      "id": "=========================== logs ===========================",
+      "priority": "",
+      "scenario": "",
+      "expected": "",
+      "status": ""
+    },
+    {
+      "id": "waiting for navigation until load",
+      "priority": "",
+      "scenario": "",
+      "expected": "",
+      "status": ""
+    },
+    {
+      "id": "============================================================",
+      "priority": "",
+      "scenario": "",
+      "expected": "",
+      "status": ""
+    },
+    {
+      "id": "=========================== logs ===========================",
+      "priority": "",
+      "scenario": "",
+      "expected": "",
+      "status": ""
+    },
+    {
+      "id": "waiting for navigation until load",
+      "priority": "",
+      "scenario": "",
+      "expected": "",
+      "status": ""
+    },
+    {
+      "id": "============================================================",
+      "priority": "",
+      "scenario": "",
+      "expected": "",
+      "status": ""
+    }
+  ],
+  "LEG": [
+    {
+      "id": "LEG-01",
+      "priority": "P2",
+      "scenario": "Open legacy Staff Members route",
+      "expected": "Legacy route remains compatible and permission-gated",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEG-02",
+      "priority": "P2",
+      "scenario": "Open legacy Employment Records route",
+      "expected": "Existing supported behavior preserved",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEG-03",
+      "priority": "P2",
+      "scenario": "Open legacy Staff Assignments route",
+      "expected": "Existing supported behavior preserved",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEG-04",
+      "priority": "P2",
+      "scenario": "Open legacy Qualifications page",
+      "expected": "Existing legitimate CRUD behavior preserved",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEG-05",
+      "priority": "P2",
+      "scenario": "Open legacy Certifications page",
+      "expected": "Existing legitimate CRUD behavior preserved",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEG-06",
+      "priority": "P2",
+      "scenario": "Open legacy Competencies page",
+      "expected": "Existing legitimate CRUD behavior preserved",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEG-07",
+      "priority": "P2",
+      "scenario": "Open legacy Staff Availability page",
+      "expected": "Existing Venue/Scheduling availability semantics unchanged",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEG-08",
+      "priority": "P2",
+      "scenario": "Inspect IStaffReader consumer compatibility",
+      "expected": "Existing integration read contract resolves preserved staff IDs",
+      "status": "NOT_RUN"
+    }
+  ],
+  "EMP": [
+    {
+      "id": "EMP-01",
+      "priority": "P1",
+      "scenario": "Create employee with minimum fields",
+      "expected": "Name, branch and hire date sufficient for quick add",
+      "status": "PASS"
+    },
+    {
+      "id": "EMP-02",
+      "priority": "P1",
+      "scenario": "Create employee with optional fields",
+      "expected": "Department, job, manager and contact values persist",
+      "status": "PASS"
+    },
+    {
+      "id": "EMP-03",
+      "priority": "P1",
+      "scenario": "Submit missing required name",
+      "expected": "Field-level error; no employee created",
+      "status": "PASS"
+    },
+    {
+      "id": "EMP-04",
+      "priority": "P1",
+      "scenario": "Submit missing branch",
+      "expected": "Required branch validation; no employee created",
+      "status": "PASS"
+    },
+    {
+      "id": "EMP-05",
+      "priority": "P1",
+      "scenario": "Submit invalid or missing hire date",
+      "expected": "Correct date validation and no partial record",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "EMP-06",
+      "priority": "P1",
+      "scenario": "Double click create and retry",
+      "expected": "At most one employee and stable result according to API semantics",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "EMP-07",
+      "priority": "P1",
+      "scenario": "Verify sequential employee code",
+      "expected": "New code tenant-scoped numeric EMP-###### and stable after refresh",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "EMP-08",
+      "priority": "P1",
+      "scenario": "Verify legacy alphanumeric employee code coexistence",
+      "expected": "Legacy codes unchanged; do not disrupt next sequence",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "EMP-09",
+      "priority": "P1",
+      "scenario": "Directory search by name and code",
+      "expected": "Matching scoped employees and no false rows",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "EMP-10",
+      "priority": "P1",
+      "scenario": "Filter by branch/dept/status and clear filters",
+      "expected": "Correct server results; pagination remains coherent",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "EMP-11",
+      "priority": "P1",
+      "scenario": "Directory pagination and sorting",
+      "expected": "Deterministic rows with no duplicates across pages",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "EMP-12",
+      "priority": "P1",
+      "scenario": "Edit profile and reload",
+      "expected": "Persisted edit appears in list and profile",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "EMP-13",
+      "priority": "P1",
+      "scenario": "Stale version conflict on concurrent edit",
+      "expected": "Safe conflict; no lost update",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "EMP-14",
+      "priority": "P1",
+      "scenario": "View audit and timeline details",
+      "expected": "Material changes ordered, actors and effective dates appropriate",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "EMP-15",
+      "priority": "P1",
+      "scenario": "Employee may lack login identity",
+      "expected": "HR employee creation and display work without Identity user",
+      "status": "NOT_RUN"
+    }
+  ],
+  "ORG": [
+    {
+      "id": "ORG-01",
+      "priority": "P1",
+      "scenario": "Primary department belongs to branch",
+      "expected": "Valid department selection and persistence",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ORG-02",
+      "priority": "P1",
+      "scenario": "Reject department from another branch",
+      "expected": "Server rejects cross-branch primary dept",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ORG-03",
+      "priority": "P1",
+      "scenario": "Add and remove additional departments",
+      "expected": "No primary double counting and correct links",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ORG-04",
+      "priority": "P1",
+      "scenario": "Reject additional department in wrong branch",
+      "expected": "Server denies invalid organization assignment",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ORG-05",
+      "priority": "P1",
+      "scenario": "Direct manager in same tenant different branch",
+      "expected": "Allowed when valid and visible in reporting",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ORG-06",
+      "priority": "P1",
+      "scenario": "Reject self as manager",
+      "expected": "Backend rejects with no persisted cycle",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ORG-07",
+      "priority": "P1",
+      "scenario": "Reject multi-node manager cycle",
+      "expected": "Backend rejects A->B->C->A",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ORG-08",
+      "priority": "P1",
+      "scenario": "Change branch and reconcile departments",
+      "expected": "Old invalid department assignments handled explicitly",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ORG-09",
+      "priority": "P1",
+      "scenario": "Manager does not inherit edit/approval permissions",
+      "expected": "Reporting relationship alone grants no backend permission",
+      "status": "NOT_RUN"
+    }
+  ],
+  "JOB": [
+    {
+      "id": "JOB-01",
+      "priority": "P2",
+      "scenario": "Create job position with code/title",
+      "expected": "Tenant-wide catalog entry saved",
+      "status": "PASS"
+    },
+    {
+      "id": "JOB-02",
+      "priority": "P2",
+      "scenario": "Reject duplicate job position code",
+      "expected": "Uniqueness enforced server-side per tenant",
+      "status": "PASS"
+    },
+    {
+      "id": "JOB-03",
+      "priority": "P2",
+      "scenario": "Edit/inactivate job position used by employee",
+      "expected": "Existing historical employee link persists",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "JOB-04",
+      "priority": "P2",
+      "scenario": "Create optional job grade",
+      "expected": "Grade saved and selectable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "JOB-05",
+      "priority": "P2",
+      "scenario": "Reject duplicate job grade code",
+      "expected": "Tenant unique grade code",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "JOB-06",
+      "priority": "P2",
+      "scenario": "Inactivate grade referenced by employee",
+      "expected": "Historical employment remains readable",
+      "status": "NOT_RUN"
+    }
+  ],
+  "LIF": [
+    {
+      "id": "LIF-01",
+      "priority": "P1",
+      "scenario": "Pending Start to Active lifecycle",
+      "expected": "Authorized transition and dated event recorded",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LIF-02",
+      "priority": "P1",
+      "scenario": "Active to Ended lifecycle",
+      "expected": "Termination recorded without deleting staff identity",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LIF-03",
+      "priority": "P1",
+      "scenario": "Reject invalid lifecycle transition",
+      "expected": "No unintended state change",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LIF-04",
+      "priority": "P1",
+      "scenario": "Transfer to different branch with effective date",
+      "expected": "New assignment and material history correct",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LIF-05",
+      "priority": "P1",
+      "scenario": "Promotion job/grade change",
+      "expected": "Before/after values and effective dates accurate",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LIF-06",
+      "priority": "P1",
+      "scenario": "Change direct manager with dated record",
+      "expected": "History and current reporting line consistent",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LIF-07",
+      "priority": "P1",
+      "scenario": "Probation fields and status boundary",
+      "expected": "Stored and does not auto terminate worker",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LIF-08",
+      "priority": "P1",
+      "scenario": "Termination reason and last-day validation",
+      "expected": "Mandatory details and authorization enforced",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LIF-09",
+      "priority": "P1",
+      "scenario": "History after multiple actions",
+      "expected": "Timeline stable across refresh, no events lost",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LIF-10",
+      "priority": "P1",
+      "scenario": "Cross-tenant lifecycle attempt",
+      "expected": "Cannot alter or expose other tenant employment",
+      "status": "NOT_RUN"
+    }
+  ],
+  "CON": [
+    {
+      "id": "CON-01",
+      "priority": "P1",
+      "scenario": "Create fixed-term contract",
+      "expected": "Required dates and type captured, associated staff correct",
+      "status": "PASS"
+    },
+    {
+      "id": "CON-02",
+      "priority": "P1",
+      "scenario": "Create indefinite contract",
+      "expected": "No invented fixed end date",
+      "status": "PASS"
+    },
+    {
+      "id": "CON-03",
+      "priority": "P1",
+      "scenario": "Reject inconsistent contract dates",
+      "expected": "Start after end blocked",
+      "status": "PASS"
+    },
+    {
+      "id": "CON-04",
+      "priority": "P1",
+      "scenario": "Renew fixed-term contract",
+      "expected": "Previous version retained and new effective term correct",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CON-05",
+      "priority": "P1",
+      "scenario": "Amend contract salary/term",
+      "expected": "Dated amendment chain and audit available",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CON-06",
+      "priority": "P1",
+      "scenario": "Contract expiration status/alerts",
+      "expected": "Expiry indicators accurate; no automatic termination",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CON-07",
+      "priority": "P1",
+      "scenario": "Salary masked to nonprivileged HR viewer",
+      "expected": "Backend contract DTO omits salary",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CON-08",
+      "priority": "P1",
+      "scenario": "Confirm contract attachment access",
+      "expected": "Only authorized actor can fetch document",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CON-09",
+      "priority": "P1",
+      "scenario": "Concurrent duplicate contract submission",
+      "expected": "Conflicts handled without silently duplicating active contract",
+      "status": "NOT_RUN"
+    }
+  ],
+  "PII": [
+    {
+      "id": "PII-01",
+      "priority": "P0",
+      "scenario": "Create personal record with synthetic values",
+      "expected": "Personal record persists under correct employee/tenant",
+      "status": "PASS"
+    },
+    {
+      "id": "PII-02",
+      "priority": "P0",
+      "scenario": "Reject invalid Egyptian national ID format",
+      "expected": "Invalid format rejected and no partial mutation",
+      "status": "PASS"
+    },
+    {
+      "id": "PII-03",
+      "priority": "P0",
+      "scenario": "Hide national ID first seven digits",
+      "expected": "Restricted API cannot expose DOB-encoding prefix; masked to tail or null",
+      "status": "PASS"
+    },
+    {
+      "id": "PII-04",
+      "priority": "P0",
+      "scenario": "Hide bank/IBAN/tax/insurance values on detail API",
+      "expected": "Restricted field projection applied server-side",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PII-05",
+      "priority": "P0",
+      "scenario": "Sensitive edit denied to viewer",
+      "expected": "Field-level write permission enforced backend",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PII-06",
+      "priority": "P0",
+      "scenario": "Authorized sensitive edit",
+      "expected": "Changes persist, audit does not contain raw PII",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PII-07",
+      "priority": "P0",
+      "scenario": "Emergency contact and dependent details",
+      "expected": "Valid fields display with permission-based privacy",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PII-08",
+      "priority": "P0",
+      "scenario": "Medical fitness not diagnosis store",
+      "expected": "Work fitness fields only; no clinical detail exposed",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PII-09",
+      "priority": "P0",
+      "scenario": "Cross-employee profile IDOR",
+      "expected": "Restricted user cannot access forbidden employee PII",
+      "status": "NOT_RUN"
+    }
+  ],
+  "DOC": [
+    {
+      "id": "DOC-01",
+      "priority": "P0",
+      "scenario": "Upload synthetic ordinary employee document",
+      "expected": "Actual Media bytes stored and authorized download matches",
+      "status": "PASS"
+    },
+    {
+      "id": "DOC-02",
+      "priority": "P0",
+      "scenario": "Upload synthetic confidential document",
+      "expected": "Confidential metadata and access policy respected",
+      "status": "PASS"
+    },
+    {
+      "id": "DOC-03",
+      "priority": "P0",
+      "scenario": "Restricted role requests confidential download",
+      "expected": "HRMS endpoint returns forbidden",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "DOC-04",
+      "priority": "P0",
+      "scenario": "Generic Media session raw media-ID bypass",
+      "expected": "Cannot mint session for restricted employee document using known media ID",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "DOC-05",
+      "priority": "P0",
+      "scenario": "Cross-tenant document list and download",
+      "expected": "No metadata or byte leakage",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "DOC-06",
+      "priority": "P0",
+      "scenario": "Cross-employee document ownership",
+      "expected": "Wrong employee user cannot download another employee document",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "DOC-07",
+      "priority": "P0",
+      "scenario": "Disallow unsafe file type/size where policy requires",
+      "expected": "Existing media validation prevents unsafe upload",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "DOC-08",
+      "priority": "P0",
+      "scenario": "Delete/soft detach document",
+      "expected": "Retention/audit preserved, stale URL not broadly reusable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "DOC-09",
+      "priority": "P0",
+      "scenario": "Expired/stale session token",
+      "expected": "Token expires and replay handled per Media policy",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "DOC-10",
+      "priority": "P0",
+      "scenario": "Document dates and alerts",
+      "expected": "Expiry badges and list status accurate",
+      "status": "NOT_RUN"
+    }
+  ],
+  "SCH": [
+    {
+      "id": "SCH-01",
+      "priority": "P1",
+      "scenario": "Create weekly work schedule",
+      "expected": "Days, hours, rest days and breaks saved",
+      "status": "PASS"
+    },
+    {
+      "id": "SCH-02",
+      "priority": "P1",
+      "scenario": "Create overnight shift 22:00-06:00",
+      "expected": "Duration and day boundary correct",
+      "status": "PASS"
+    },
+    {
+      "id": "SCH-03",
+      "priority": "P1",
+      "scenario": "Change grace minutes in schedule",
+      "expected": "Validated and attendance computations use effective values",
+      "status": "PASS"
+    },
+    {
+      "id": "SCH-04",
+      "priority": "P1",
+      "scenario": "Assign weekly schedule with effective dates",
+      "expected": "Current and historical assignments correct",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SCH-05",
+      "priority": "P1",
+      "scenario": "Reject overlapping active schedule assignments",
+      "expected": "Server prevents conflicting effective ranges",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SCH-06",
+      "priority": "P1",
+      "scenario": "Assign dated shift to employee",
+      "expected": "Actual shift visible and authoritative",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SCH-07",
+      "priority": "P1",
+      "scenario": "Reject overlapping shift assignments where prohibited",
+      "expected": "Correct conflict message and no duplicate assignment",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SCH-08",
+      "priority": "P1",
+      "scenario": "Cross-month overnight shift",
+      "expected": "Time recorded in appropriate local and UTC context",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SCH-09",
+      "priority": "P1",
+      "scenario": "DST/time-zone ambiguity where relevant",
+      "expected": "Document local-time behavior; no silent double counting",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SCH-10",
+      "priority": "P1",
+      "scenario": "Legacy StaffAvailability remains unaffected",
+      "expected": "Staff availability scheduling purpose preserved",
+      "status": "NOT_RUN"
+    }
+  ],
+  "ATT": [
+    {
+      "id": "ATT-01",
+      "priority": "P1",
+      "scenario": "Manual check-in only",
+      "expected": "Incomplete attendance with zero confirmed worked hours",
+      "status": "PASS"
+    },
+    {
+      "id": "ATT-02",
+      "priority": "P1",
+      "scenario": "Complete check-out later",
+      "expected": "Correct completed interval and Present status",
+      "status": "PASS"
+    },
+    {
+      "id": "ATT-03",
+      "priority": "P1",
+      "scenario": "Log overnight check-in/out",
+      "expected": "Correct actual elapsed work interval",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ATT-04",
+      "priority": "P1",
+      "scenario": "Bulk attendance entry",
+      "expected": "Rows validated, accepted and persisted correctly",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ATT-05",
+      "priority": "P1",
+      "scenario": "CSV preview invalid rows",
+      "expected": "Error rows exposed without partial unintended commits",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ATT-06",
+      "priority": "P1",
+      "scenario": "CSV import valid file",
+      "expected": "Records persisted and traceable to import source",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ATT-07",
+      "priority": "P1",
+      "scenario": "Reimport exact CSV",
+      "expected": "Idempotent; no duplicate punches",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ATT-08",
+      "priority": "P1",
+      "scenario": "Reject cross-tenant employee CSV row",
+      "expected": "No cross-tenant writes",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ATT-09",
+      "priority": "P1",
+      "scenario": "Correct punch with mandatory reason",
+      "expected": "Old/new values, actor, time retained",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ATT-10",
+      "priority": "P1",
+      "scenario": "Reject correction without reason",
+      "expected": "No mutation and useful validation",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ATT-11",
+      "priority": "P1",
+      "scenario": "Record vs approve overtime",
+      "expected": "Recorded and approved hours kept separate",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ATT-12",
+      "priority": "P1",
+      "scenario": "Confirm absence via explicit authorized action",
+      "expected": "Only human-confirmed absence carries confirmed flag",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ATT-13",
+      "priority": "P1",
+      "scenario": "Missing punch not equal confirmed absence",
+      "expected": "Incomplete visible; no unauthorized automatic penalty",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ATT-14",
+      "priority": "P1",
+      "scenario": "Daily and monthly attendance summary",
+      "expected": "Counts and hours reconcile to source records",
+      "status": "NOT_RUN"
+    }
+  ],
+  "LEV": [
+    {
+      "id": "LEV-01",
+      "priority": "P1",
+      "scenario": "Configure supported leave type",
+      "expected": "Type saved with correct paid/unpaid and balance behavior",
+      "status": "PASS"
+    },
+    {
+      "id": "LEV-02",
+      "priority": "P1",
+      "scenario": "Open employee annual leave balance",
+      "expected": "Opening balance and entitlement visible correctly",
+      "status": "PASS"
+    },
+    {
+      "id": "LEV-03",
+      "priority": "P1",
+      "scenario": "Authorized balance adjustment",
+      "expected": "Ledger movement and audit actor/reason persisted",
+      "status": "PASS"
+    },
+    {
+      "id": "LEV-04",
+      "priority": "P1",
+      "scenario": "Add public and branch holiday",
+      "expected": "Schedule-aware duration excludes applicable holidays",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEV-05",
+      "priority": "P1",
+      "scenario": "Request leave spanning rest days",
+      "expected": "Only working days chargeable as appropriate",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEV-06",
+      "priority": "P1",
+      "scenario": "Request overlapping approved leave",
+      "expected": "Overlap validation denies duplicate allocation",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEV-07",
+      "priority": "P1",
+      "scenario": "Submit leave with no active schedule",
+      "expected": "Requires review; no silent final approval with guessed duration",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEV-08",
+      "priority": "P1",
+      "scenario": "Approve leave once",
+      "expected": "Balance debited exactly once and OnLeave overlay applied",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEV-09",
+      "priority": "P1",
+      "scenario": "Repeat same approve request",
+      "expected": "No double debit",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEV-10",
+      "priority": "P1",
+      "scenario": "Reject leave request",
+      "expected": "No balance deduction, proper status",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEV-11",
+      "priority": "P1",
+      "scenario": "Cancel approved leave",
+      "expected": "Balance reversed once; attendance reconciled",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEV-12",
+      "priority": "P1",
+      "scenario": "Repeat cancellation",
+      "expected": "No double credit",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEV-13",
+      "priority": "P1",
+      "scenario": "Cancel leave with no check-in",
+      "expected": "Attendance reverts to Incomplete, not confirmed absence",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEV-14",
+      "priority": "P1",
+      "scenario": "Leave and recorded punches overlap",
+      "expected": "Raw punches preserved; conflict handled explicitly",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEV-15",
+      "priority": "P1",
+      "scenario": "Carryover above configured cap",
+      "expected": "Uncarried statutory entitlement remains outstanding/review",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEV-16",
+      "priority": "P1",
+      "scenario": "Replay carryover for same year",
+      "expected": "Idempotent; no duplicate year transfers",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEV-17",
+      "priority": "P1",
+      "scenario": "Record leave exit settlement",
+      "expected": "Outstanding vs identified vs actually paid facts remain distinct",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "LEV-18",
+      "priority": "P1",
+      "scenario": "Leave reports and upcoming leaves",
+      "expected": "Totals and lookahead match approved source facts",
+      "status": "NOT_RUN"
+    }
+  ],
+  "CMP": [
+    {
+      "id": "CMP-01",
+      "priority": "P1",
+      "scenario": "Create contract-linked compensation baseline",
+      "expected": "Authoritative salary source and effective dates visible",
+      "status": "PASS"
+    },
+    {
+      "id": "CMP-02",
+      "priority": "P1",
+      "scenario": "Register monthly wage",
+      "expected": "Stored amount with monthly basis, no synthetic conversions",
+      "status": "PASS"
+    },
+    {
+      "id": "CMP-03",
+      "priority": "P1",
+      "scenario": "Register daily wage",
+      "expected": "Stored amount with daily basis, no synthetic conversions",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CMP-04",
+      "priority": "P1",
+      "scenario": "Register hourly wage",
+      "expected": "Stored amount with hourly basis, no synthetic conversions",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CMP-05",
+      "priority": "P1",
+      "scenario": "Reject conflicting effective-dated compensation",
+      "expected": "Overlapping active periods prevented",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CMP-06",
+      "priority": "P1",
+      "scenario": "Change rate effective mid-period",
+      "expected": "History preserves old and new rate and dates",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CMP-07",
+      "priority": "P1",
+      "scenario": "Add recurring allowance",
+      "expected": "Compensation line active on correct periods",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CMP-08",
+      "priority": "P1",
+      "scenario": "Add one-time bonus",
+      "expected": "Included once for applicable period only",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CMP-09",
+      "priority": "P1",
+      "scenario": "Add authorized commission",
+      "expected": "Explicit amount/type and source, not synthetic sales engine",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CMP-10",
+      "priority": "P1",
+      "scenario": "Record administrative deduction",
+      "expected": "Recorded without automatically proving legal enforceability",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CMP-11",
+      "priority": "P1",
+      "scenario": "Cancel compensation component",
+      "expected": "Future calculations and history updated consistently",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CMP-12",
+      "priority": "P1",
+      "scenario": "Salary API hidden from read-only HR viewer",
+      "expected": "Detail/list/report salary not exposed at backend",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "CMP-13",
+      "priority": "P1",
+      "scenario": "Contract and compensation sources reconciled",
+      "expected": "Unambiguous effective source with no silent contradictions",
+      "status": "NOT_RUN"
+    }
+  ],
+  "DASH": [
+    {
+      "id": "DASH-01",
+      "priority": "P2",
+      "scenario": "HR overview headcount vs actual staff",
+      "expected": "Totals reconcile with scoped source data",
+      "status": "PASS"
+    },
+    {
+      "id": "DASH-02",
+      "priority": "P2",
+      "scenario": "Primary dept headcount and additional depts",
+      "expected": "No duplicate headcount due to secondary membership",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "DASH-03",
+      "priority": "P2",
+      "scenario": "Attendance and leave overview",
+      "expected": "Incomplete vs confirmed absent vs OnLeave separately counted",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "DASH-04",
+      "priority": "P2",
+      "scenario": "Expiring contracts alert",
+      "expected": "Correct dates, no fabricated expiry",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "DASH-05",
+      "priority": "P2",
+      "scenario": "Mixed wage basis dashboard",
+      "expected": "Monthly wage totals do not incorrectly normalize daily/hourly rates",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "DASH-06",
+      "priority": "P2",
+      "scenario": "Restricted payroll/compensation analytics",
+      "expected": "Nonprivileged dashboards return no sensitive compensation data",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "DASH-07",
+      "priority": "P2",
+      "scenario": "Operational report date filters",
+      "expected": "Results reconcile to source records after filter changes",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "DASH-08",
+      "priority": "P2",
+      "scenario": "Dashboard empty/loading/error states",
+      "expected": "No fake zero/green success due to unavailable backend",
+      "status": "NOT_RUN"
+    }
+  ],
+  "PAY": [
+    {
+      "id": "PAY-01",
+      "priority": "P0",
+      "scenario": "Create draft payroll period and run",
+      "expected": "Correct employer/tenant/period scope and draft status",
+      "status": "PASS"
+    },
+    {
+      "id": "PAY-02",
+      "priority": "P0",
+      "scenario": "Generate run for monthly employee",
+      "expected": "Gross item based on effective compensation",
+      "status": "PASS"
+    },
+    {
+      "id": "PAY-03",
+      "priority": "P0",
+      "scenario": "Generate daily employee wage",
+      "expected": "Documented worked-day quantity and daily rate correct",
+      "status": "PASS"
+    },
+    {
+      "id": "PAY-04",
+      "priority": "P0",
+      "scenario": "Generate hourly employee wage",
+      "expected": "Documented hours and rate, breaks accounted for",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PAY-05",
+      "priority": "P0",
+      "scenario": "Partial payroll period/joiner",
+      "expected": "Period proration handled with verified applicable rules",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PAY-06",
+      "priority": "P0",
+      "scenario": "Approved overtime vs merely recorded",
+      "expected": "Only eligible approved overtime included with verified rate",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PAY-07",
+      "priority": "P0",
+      "scenario": "Unpaid leave and confirmed absence",
+      "expected": "Correct validated attendance/leave treatment; no missing-punch penalty",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PAY-08",
+      "priority": "P0",
+      "scenario": "One-time vs recurring earnings",
+      "expected": "One-time not duplicated across months",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PAY-09",
+      "priority": "P0",
+      "scenario": "Recalculate draft after source change",
+      "expected": "Deterministic updated run, correct idempotency",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PAY-10",
+      "priority": "P0",
+      "scenario": "Concurrent/duplicate run generation",
+      "expected": "No duplicate employee result or finalized run",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PAY-11",
+      "priority": "P0",
+      "scenario": "Missing mandatory insurance/tax inputs",
+      "expected": "NeedsReview and no false compliant net",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PAY-12",
+      "priority": "P0",
+      "scenario": "Draft breakdown reconciliation",
+      "expected": "Gross - employee deductions = net; employer costs separated",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PAY-13",
+      "priority": "P0",
+      "scenario": "Payroll reviewer permissions",
+      "expected": "Only authorized role can finalize/override",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PAY-14",
+      "priority": "P0",
+      "scenario": "Block finalization with unresolved mandatory review",
+      "expected": "Cannot finalize financial errors using casual UI bypass",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PAY-15",
+      "priority": "P0",
+      "scenario": "Finalization freezes results",
+      "expected": "Historical results unchanged after compensation/attendance edits",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PAY-16",
+      "priority": "P0",
+      "scenario": "Payslip only owner or payroll-authorized role",
+      "expected": "No cross-employee payslip IDOR",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PAY-17",
+      "priority": "P0",
+      "scenario": "Payslip print/download masks appropriately",
+      "expected": "No sensitive data leak through export/printing",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PAY-18",
+      "priority": "P0",
+      "scenario": "Payment reference explicitly Unverified",
+      "expected": "Never labels transfer as paid without finance evidence",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PAY-19",
+      "priority": "P0",
+      "scenario": "Leave settlement not falsely paid",
+      "expected": "Outstanding or identified leave days remain liability until evidenced payment",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PAY-20",
+      "priority": "P0",
+      "scenario": "Payroll sensitive list and search projections",
+      "expected": "No unauthorized gross/net/bank information leaks",
+      "status": "NOT_RUN"
+    }
+  ],
+  "TAX": [
+    {
+      "id": "TAX-01",
+      "priority": "P0",
+      "scenario": "Confirm authoritative tax rules and dates",
+      "expected": "Official primary evidence with actual article and applicability",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TAX-02",
+      "priority": "P0",
+      "scenario": "Independently verify low-income tax vector",
+      "expected": "Expected tax independently derived and compared to system",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TAX-03",
+      "priority": "P0",
+      "scenario": "Independently verify mid-income tax vector",
+      "expected": "Independent expected vs actual per line",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TAX-04",
+      "priority": "P0",
+      "scenario": "High-income threshold near 600k",
+      "expected": "Below/at/above band tested with applicable exemption removals",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TAX-05",
+      "priority": "P0",
+      "scenario": "High-income threshold near 700k",
+      "expected": "Below/at/above band independently tested",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TAX-06",
+      "priority": "P0",
+      "scenario": "High-income threshold near 800k",
+      "expected": "Below/at/above band independently tested",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TAX-07",
+      "priority": "P0",
+      "scenario": "High-income threshold near 900k",
+      "expected": "Below/at/above band independently tested",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TAX-08",
+      "priority": "P0",
+      "scenario": "High-income threshold near 1.2m",
+      "expected": "Below/at/above band and 27.5% top bracket independently tested",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TAX-09",
+      "priority": "P0",
+      "scenario": "Income taxable rounding to lower 10 EGP",
+      "expected": "Order and effect matches official rules",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TAX-10",
+      "priority": "P0",
+      "scenario": "2025 versus 2026 insurance wage cap",
+      "expected": "Date-effective floor and ceiling validated",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TAX-11",
+      "priority": "P0",
+      "scenario": "Employee 11 percent vs employer cost where applicable",
+      "expected": "Correct legal applicability, no employer cost net deduction",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TAX-12",
+      "priority": "P0",
+      "scenario": "Taxable and nontaxable benefits",
+      "expected": "Only legally supported exclusions applied",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TAX-13",
+      "priority": "P0",
+      "scenario": "Insurable vs noninsurable components",
+      "expected": "Correct applicability and wage basis, with evidence",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TAX-14",
+      "priority": "P0",
+      "scenario": "Irregular daily/hourly worker exemption rule",
+      "expected": "Martyrs fund/other treatment verified per actual category not mere wage basis",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TAX-15",
+      "priority": "P0",
+      "scenario": "YTD, annual exemption, prior payroll",
+      "expected": "Annual calculation/reconciliation sources and rounding correct",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "TAX-16",
+      "priority": "P0",
+      "scenario": "Require independent financial production signoff",
+      "expected": "Legal uncertainties explicitly block production-ready verdict",
+      "status": "NOT_RUN"
+    }
+  ],
+  "SEC": [
+    {
+      "id": "SEC-01",
+      "priority": "P0",
+      "scenario": "Cross-tenant employee directory and detail IDOR",
+      "expected": "No records or unauthorized source IDs disclosed",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SEC-02",
+      "priority": "P0",
+      "scenario": "Cross-branch employee read/write isolation",
+      "expected": "Scope enforced on all affected endpoints",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SEC-03",
+      "priority": "P0",
+      "scenario": "Manager-only authority not bypassing permission",
+      "expected": "Manager relation alone cannot approve/change restricted facts",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SEC-04",
+      "priority": "P0",
+      "scenario": "Restricted field read through list/detail/search",
+      "expected": "Backend hides national ID/bank/fitness data appropriately",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SEC-05",
+      "priority": "P0",
+      "scenario": "Restricted field write through handcrafted JSON",
+      "expected": "Backend refuses unauthorized mutation",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SEC-06",
+      "priority": "P0",
+      "scenario": "Cross-tenant document raw Media ID session",
+      "expected": "Generic Media route cannot bypass HRMS confidentiality",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SEC-07",
+      "priority": "P0",
+      "scenario": "Payroll employee payslip IDOR",
+      "expected": "Authenticated employee cannot view coworker payslip",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SEC-08",
+      "priority": "P0",
+      "scenario": "HR salary unauthorized export/report access",
+      "expected": "Exports and reports enforce backend compensation scope",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SEC-09",
+      "priority": "P0",
+      "scenario": "Tenant change and cached sensitive data",
+      "expected": "No stale prior-tenant private content after switch/logout",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SEC-10",
+      "priority": "P0",
+      "scenario": "Audit/logs and errors for sensitive PII",
+      "expected": "No raw ID/bank/tax tokens in logs or public errors",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SEC-11",
+      "priority": "P0",
+      "scenario": "Feature quota and permission on API direct call",
+      "expected": "No menu-only gate; proper error response",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "SEC-12",
+      "priority": "P0",
+      "scenario": "Mutation CSRF/session protection if relevant",
+      "expected": "Existing auth design protections honored",
+      "status": "NOT_RUN"
+    }
+  ],
+  "UX": [
+    {
+      "id": "UX-01",
+      "priority": "P2",
+      "scenario": "Full HR navigation and menu grouping",
+      "expected": "Logical IA, no dead controls/duplicate action routes",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "UX-02",
+      "priority": "P2",
+      "scenario": "Employee directory and profile visual hierarchy",
+      "expected": "Readable dense but usable enterprise layouts",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "UX-03",
+      "priority": "P2",
+      "scenario": "All primary forms labels and error feedback",
+      "expected": "Labels/required cues/validation readable; focus appropriate",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "UX-04",
+      "priority": "P2",
+      "scenario": "Arabic RTL all core journey flows",
+      "expected": "Native Arabic aligned, correct bidi for codes and numbers",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "UX-05",
+      "priority": "P2",
+      "scenario": "English LTR all core journeys",
+      "expected": "Translations complete and layout stable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "UX-06",
+      "priority": "P2",
+      "scenario": "Dark mode and light mode contrast",
+      "expected": "All major screens readable in both and no resting shadow violations",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "UX-07",
+      "priority": "P2",
+      "scenario": "390px and 360px mobile critical flows",
+      "expected": "No hidden buttons/cropped dialogs; useful navigation",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "UX-08",
+      "priority": "P2",
+      "scenario": "768px tablet and 1440px desktop",
+      "expected": "Responsive density and table handling remain usable",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "UX-09",
+      "priority": "P2",
+      "scenario": "Keyboard-only employee and leave flows",
+      "expected": "Focusable controls, dialog trap/return, visible focus",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "UX-10",
+      "priority": "P2",
+      "scenario": "Screen-reader accessible names and labels",
+      "expected": "Buttons/forms/tab roles meaningful; no unlabeled icons",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "UX-11",
+      "priority": "P2",
+      "scenario": "Empty loading error forbidden states",
+      "expected": "Clear CTA/retry and accurate status explanation",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "UX-12",
+      "priority": "P2",
+      "scenario": "200 percent zoom and text overflow",
+      "expected": "Critical controls remain reachable; long Arabic/English values work",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "UX-13",
+      "priority": "P2",
+      "scenario": "Cross-page error and toast consistency",
+      "expected": "Success/error feedback reflects actual persisted results",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "UX-14",
+      "priority": "P2",
+      "scenario": "Playwright console and network errors",
+      "expected": "Collect and classify unexpected 4xx/5xx/JS errors by route",
+      "status": "NOT_RUN"
+    }
+  ],
+  "ARC": [
+    {
+      "id": "ARC-01",
+      "priority": "P1",
+      "scenario": "Backend clean dependency layering",
+      "expected": "Domain/Application/Infrastructure imports and CQRS patterns valid",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ARC-02",
+      "priority": "P1",
+      "scenario": "No cross-module physical foreign keys",
+      "expected": "Module DB schema isolation and logical ID interfaces preserved",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ARC-03",
+      "priority": "P1",
+      "scenario": "Frontend MVVM data flow",
+      "expected": "View->VM->Repo->Service->IApiService; no direct view fetch",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ARC-04",
+      "priority": "P1",
+      "scenario": "Shared Nexus tokens and components",
+      "expected": "No divergent design systems/raw substitute controls",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ARC-05",
+      "priority": "P1",
+      "scenario": "Tenant and permission provider registration parity",
+      "expected": "Menus/features/controllers map to actual entitlements",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ARC-06",
+      "priority": "P1",
+      "scenario": "Database migration history and backfill safety",
+      "expected": "Current PostgreSQL matches checked-in migrations, no destructive behavior",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ARC-07",
+      "priority": "P1",
+      "scenario": "SQL Server/Oracle structural parity",
+      "expected": "Migrations verified structurally; runtime truth labeled",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ARC-08",
+      "priority": "P1",
+      "scenario": "Party/Contacts canonical identity reuse",
+      "expected": "No duplicate person source causing inconsistent employee identity",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ARC-09",
+      "priority": "P1",
+      "scenario": "Media and audit retention boundaries",
+      "expected": "Files/records have safe retention and authorized download ownership",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ARC-10",
+      "priority": "P1",
+      "scenario": "StaffAvailability and scheduling consumers unaffected",
+      "expected": "Existing cross-module contract/regression tests pass",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ARC-11",
+      "priority": "P1",
+      "scenario": "No mocks or hardcoded production report metrics",
+      "expected": "Runtime views reflect backend facts and real permission scoping",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ARC-12",
+      "priority": "P1",
+      "scenario": "Backend/frontend build and suites with exact outputs",
+      "expected": "Commands, pass/fail/skip and warnings reported honestly",
+      "status": "NOT_RUN"
+    }
+  ],
+  "PERF": [
+    {
+      "id": "PERF-01",
+      "priority": "P2",
+      "scenario": "Directory page/load/filter measured",
+      "expected": "Record server timings and fixture size, no invented SLA",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PERF-02",
+      "priority": "P2",
+      "scenario": "Employee profile tabs measured",
+      "expected": "Record real response times and duplicate request patterns",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PERF-03",
+      "priority": "P2",
+      "scenario": "Attendance monthly summary measured",
+      "expected": "Period report responsiveness and query behavior",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PERF-04",
+      "priority": "P2",
+      "scenario": "Leave working-day preview measured",
+      "expected": "Change date triggers appropriate bounded request behavior",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PERF-05",
+      "priority": "P2",
+      "scenario": "Payroll draft generation bounded latency",
+      "expected": "Record time/fixture count; no stress in shared DB",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PERF-06",
+      "priority": "P2",
+      "scenario": "N+1/unbounded queries targeted review",
+      "expected": "Evidence-backed if suspected from trace/code",
+      "status": "NOT_RUN"
+    }
+  ]
+}
