@@ -184,6 +184,34 @@ import {
   en as hrmsStaffCompetencyEn,
   ar as hrmsStaffCompetencyAr,
 } from "@modules/hrms/staff-competency/locales";
+import {
+  en as hrmsOverviewEn,
+  ar as hrmsOverviewAr,
+} from "@modules/hrms/overview/locales";
+import {
+  en as hrmsPayrollEn,
+  ar as hrmsPayrollAr,
+} from "@modules/hrms/payroll/locales";
+import {
+  en as hrmsLeavesEn,
+  ar as hrmsLeavesAr,
+} from "@modules/hrms/leaves/locales";
+import {
+  en as hrmsJobsEn,
+  ar as hrmsJobsAr,
+} from "@modules/hrms/jobs/locales";
+import {
+  en as hrmsAttendanceEn,
+  ar as hrmsAttendanceAr,
+} from "@modules/hrms/attendance/locales";
+import {
+  en as hrmsSchedulesEn,
+  ar as hrmsSchedulesAr,
+} from "@modules/hrms/schedules/locales";
+import {
+  en as hrmsRecruitmentEn,
+  ar as hrmsRecruitmentAr,
+} from "@modules/hrms/recruitment/locales";
 
 // ─── Marketplace (6 sub-modules, each owning their slice of the "marketplace" key) ──
 import {
@@ -302,6 +330,7 @@ import { en as venueReportsEn, ar as venueReportsAr } from "@modules/venue/repor
 import { en as venueSettingsEn, ar as venueSettingsAr } from "@modules/venue/settings/locales";
 import { en as venueSharedEn, ar as venueSharedAr } from "@modules/venue/shared/locales";
 import { en as guestPortalEn, ar as guestPortalAr } from "@modules/venue/guest-portal/locales";
+import { en as orgDepartmentsEn, ar as orgDepartmentsAr } from "@modules/organization-core/departments/locales";
 
 // ─── Merged Dictionaries ───────────────────────────────
 export const allModulesEn: Record<string, unknown> = deepMerge(
@@ -379,6 +408,13 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   hrmsStaffAssignmentEn,
   hrmsStaffAvailabilityEn,
   hrmsStaffCompetencyEn,
+  hrmsOverviewEn,
+  hrmsPayrollEn,
+  hrmsLeavesEn,
+  hrmsJobsEn,
+  hrmsAttendanceEn,
+  hrmsSchedulesEn,
+  hrmsRecruitmentEn,
   // Marketplace (6 sub-modules, all merge into "marketplace" key)
   mktListingsEn,
   mktCategoriesEn,
@@ -423,7 +459,8 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   venueReportsEn,
   venueSettingsEn,
   venueSharedEn,
-  guestPortalEn
+  guestPortalEn,
+  orgDepartmentsEn
 );
 
 export const allModulesAr: Record<string, unknown> = deepMerge(
@@ -501,6 +538,13 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   hrmsStaffAssignmentAr,
   hrmsStaffAvailabilityAr,
   hrmsStaffCompetencyAr,
+  hrmsOverviewAr,
+  hrmsPayrollAr,
+  hrmsLeavesAr,
+  hrmsJobsAr,
+  hrmsAttendanceAr,
+  hrmsSchedulesAr,
+  hrmsRecruitmentAr,
   // Marketplace (6 sub-modules, all merge into "marketplace" key)
   mktListingsAr,
   mktCategoriesAr,
@@ -545,5 +589,6 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   venueReportsAr,
   venueSettingsAr,
   venueSharedAr,
-  guestPortalAr
+  guestPortalAr,
+  orgDepartmentsAr
 );

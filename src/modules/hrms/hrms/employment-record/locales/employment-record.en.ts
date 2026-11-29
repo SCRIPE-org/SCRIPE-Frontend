@@ -1,7 +1,7 @@
 export const en = {
   employmentRecord: {
     title: "Employment Records",
-    description: "Manage Employment Records",
+    description: "Manage staff administrative employment type periods and records",
     addNew: "Add",
     editTitle: "Edit",
     deleteTitle: "Delete",
@@ -15,10 +15,19 @@ export const en = {
       endDate: "End Date",
     },
     placeholders: {
-      staffMemberId: "Enter the staff member's ID",
-      employmentType: "e.g. Full-Time, Part-Time, Contract",
+      staffMemberId: "Select staff member...",
+      staffSearch: "Search by employee name or code...",
+      employmentType: "Select employment type...",
       startDate: "Select the start date",
       endDate: "Select the end date",
+    },
+    types: {
+      FullTime: "Full-Time",
+      PartTime: "Part-Time",
+      Contract: "Contract",
+      Temporary: "Temporary",
+      Internship: "Internship",
+      Probationary: "Probationary",
     },
   },
 };

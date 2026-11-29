@@ -2,19 +2,29 @@
  * Hrms Module Permissions
  *
  * Covers: StaffMember, EmploymentRecord, StaffAssignment, StaffCompetency,
- * Qualification, Certification, StaffAvailability.
+ * Qualification, Certification, StaffAvailability, JobDefinition, JobGrade.
  *
  * Keys MUST match the backend HrmsPermissionProvider resource keys
  * ({resource}.{action}, kebab-case plural) exactly for permission parity.
- * The backend emits only these 7 resources x CRUD — there is no module-level
- * "hrms.view", so the module landing route reuses staff-members.view.
  */
 export const HRMS_PERMISSIONS = {
-  // ── Staff Members ───────────────────────────────────────
+  // ── Staff Members / Employees ────────────────────────────
   STAFF_MEMBER_VIEW: "staff-members.view",
   STAFF_MEMBER_CREATE: "staff-members.create",
   STAFF_MEMBER_UPDATE: "staff-members.update",
   STAFF_MEMBER_DELETE: "staff-members.delete",
+
+  // ── Job Definitions / Positions ──────────────────────────
+  JOB_DEFINITION_VIEW: "job-definitions.view",
+  JOB_DEFINITION_CREATE: "job-definitions.create",
+  JOB_DEFINITION_UPDATE: "job-definitions.update",
+  JOB_DEFINITION_DELETE: "job-definitions.delete",
+
+  // ── Job Grades ───────────────────────────────────────────
+  JOB_GRADE_VIEW: "job-grades.view",
+  JOB_GRADE_CREATE: "job-grades.create",
+  JOB_GRADE_UPDATE: "job-grades.update",
+  JOB_GRADE_DELETE: "job-grades.delete",
 
   // ── Employment Records ──────────────────────────────────
   EMPLOYMENT_RECORD_VIEW: "employment-records.view",
@@ -51,4 +61,97 @@ export const HRMS_PERMISSIONS = {
   STAFF_AVAILABILITY_CREATE: "staff-availabilities.create",
   STAFF_AVAILABILITY_UPDATE: "staff-availabilities.update",
   STAFF_AVAILABILITY_DELETE: "staff-availabilities.delete",
+
+  // ── Employment Contracts (Phase 02 Sprint 02) ───────────
+  EMPLOYMENT_CONTRACT_VIEW: "employment-contracts.view",
+  EMPLOYMENT_CONTRACT_CREATE: "employment-contracts.create",
+  EMPLOYMENT_CONTRACT_UPDATE: "employment-contracts.update",
+  EMPLOYMENT_CONTRACT_DELETE: "employment-contracts.delete",
+  EMPLOYMENT_CONTRACT_VIEW_SALARY: "employment-contracts.view-salary",
+
+  // ── Personal Records (Phase 02 Sprint 03) ───────────────
+  PERSONAL_RECORD_VIEW: "personal-records.view",
+  PERSONAL_RECORD_UPDATE: "personal-records.update",
+  PERSONAL_RECORD_VIEW_SENSITIVE: "personal-records.view-sensitive",
+
+  // ── Employee Documents (Phase 02 Sprint 03) ──────────────
+  EMPLOYEE_DOCUMENT_VIEW: "employee-documents.view",
+  EMPLOYEE_DOCUMENT_VIEW_CONFIDENTIAL: "employee-documents.view-confidential",
+  EMPLOYEE_DOCUMENT_CREATE: "employee-documents.create",
+  EMPLOYEE_DOCUMENT_DELETE: "employee-documents.delete",
+
+  // ── Work Schedules (Phase 03 Sprint 01) ─────────────────
+  WORK_SCHEDULE_VIEW: "work-schedules.view",
+  WORK_SCHEDULE_CREATE: "work-schedules.create",
+  WORK_SCHEDULE_UPDATE: "work-schedules.update",
+  WORK_SCHEDULE_DELETE: "work-schedules.delete",
+
+  // ── Shift Templates (Phase 03 Sprint 01) ─────────────────
+  SHIFT_TEMPLATE_VIEW: "shift-templates.view",
+  SHIFT_TEMPLATE_CREATE: "shift-templates.create",
+  SHIFT_TEMPLATE_UPDATE: "shift-templates.update",
+  SHIFT_TEMPLATE_DELETE: "shift-templates.delete",
+
+  // ── Schedule Assignments (Phase 03 Sprint 02) ───────────
+  SCHEDULE_ASSIGNMENT_VIEW: "schedule-assignments.view",
+  SCHEDULE_ASSIGNMENT_CREATE: "schedule-assignments.create",
+  SCHEDULE_ASSIGNMENT_UPDATE: "schedule-assignments.update",
+  SCHEDULE_ASSIGNMENT_DELETE: "schedule-assignments.delete",
+
+  // ── Shift Assignments (Phase 03 Sprint 02) ──────────────
+  SHIFT_ASSIGNMENT_VIEW: "shift-assignments.view",
+  SHIFT_ASSIGNMENT_CREATE: "shift-assignments.create",
+  SHIFT_ASSIGNMENT_UPDATE: "shift-assignments.update",
+  SHIFT_ASSIGNMENT_DELETE: "shift-assignments.delete",
+
+  // ── Attendance Records (Phase 03 Sprint 02) ─────────────
+  ATTENDANCE_RECORD_VIEW: "attendance-records.view",
+  ATTENDANCE_RECORD_CREATE: "attendance-records.create",
+  ATTENDANCE_RECORD_UPDATE: "attendance-records.update",
+  ATTENDANCE_RECORD_IMPORT: "attendance-records.import",
+
+  // ── Attendance Policies, Corrections & Reports (Phase 03 Sprint 03) ──
+  ATTENDANCE_RECORD_CORRECT: "attendance-records.correct",
+  ATTENDANCE_RECORD_APPROVE_OVERTIME: "attendance-records.approve-overtime",
+  ATTENDANCE_RECORD_CONFIRM_ABSENCE: "attendance-records.confirm-absence",
+  ATTENDANCE_REPORT_VIEW: "attendance-reports.view",
+
+  // ── Leaves, Holidays & Balances (Phase 04) ──────────────
+  LEAVE_TYPE_VIEW: "leave-types.view",
+  LEAVE_TYPE_CREATE: "leave-types.create",
+  LEAVE_TYPE_UPDATE: "leave-types.update",
+  PUBLIC_HOLIDAY_VIEW: "public-holidays.view",
+  PUBLIC_HOLIDAY_CREATE: "public-holidays.create",
+  PUBLIC_HOLIDAY_UPDATE: "public-holidays.update",
+  PUBLIC_HOLIDAY_DELETE: "public-holidays.delete",
+  LEAVE_BALANCE_VIEW: "leave-balances.view",
+  LEAVE_BALANCE_ADJUST: "leave-balances.adjust",
+  LEAVE_REQUEST_VIEW: "leave-requests.view",
+  LEAVE_REQUEST_CREATE: "leave-requests.create",
+  LEAVE_REQUEST_APPROVE: "leave-requests.approve",
+  LEAVE_REPORT_VIEW: "leave-reports.view",
+
+  // ── Compensation Baseline & Components (Phase 05) ──────
+  COMPENSATION_VIEW: "compensation.view",
+  COMPENSATION_MANAGE: "compensation.manage",
+  COMPENSATION_COMPONENT_VIEW: "compensation-components.view",
+  COMPENSATION_COMPONENT_MANAGE: "compensation-components.manage",
+  HRMS_OVERVIEW_VIEW: "hrms-overview.view",
+  HRMS_REPORT_VIEW: "hrms-reports.view",
+
+  // ── Payroll Foundation & Calculation (Phase 06) ──────────
+  PAYROLL_VIEW: "payroll.view",
+  PAYROLL_CALCULATE: "payroll.calculate",
+  PAYROLL_VIEW_SENSITIVE: "payroll.view-sensitive",
+  PAYROLL_APPROVE: "payroll.approve",
+
+  // ── Recruitment & Interviews ─────────────────────────────
+  CANDIDATE_VIEW: "candidates.view",
+  CANDIDATE_CREATE: "candidates.create",
+  CANDIDATE_UPDATE: "candidates.update",
+  CANDIDATE_DELETE: "candidates.delete",
+  CANDIDATE_CONVERT: "candidates.convert",
+  INTERVIEW_VIEW: "interviews.view",
+  INTERVIEW_MANAGE: "interviews.manage",
 } as const;
+

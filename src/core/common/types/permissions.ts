@@ -30,6 +30,7 @@ import { WORK_MANAGEMENT_PERMISSIONS } from "@modules/work-management/permission
 import { CUSTOM_FIELDS_PERMISSIONS } from "@modules/custom-fields/permission-constants";
 import { ANALYTICS_EVENTS_PERMISSIONS } from "@modules/analytics/permission-constants";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
+import { ORGANIZATION_CORE_PERMISSIONS } from "@modules/organization-core/permission-constants";
 
 // ── Re-export individual module permissions for direct access ─────────────────
 export {
@@ -50,6 +51,7 @@ export {
   CUSTOM_FIELDS_PERMISSIONS,
   ANALYTICS_EVENTS_PERMISSIONS,
   VENUE_PERMISSIONS,
+  ORGANIZATION_CORE_PERMISSIONS,
 };
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -212,6 +214,7 @@ export const SYSTEM_PERMISSIONS = {
   ...CUSTOM_FIELDS_PERMISSIONS,
   ...ANALYTICS_EVENTS_PERMISSIONS,
   ...VENUE_PERMISSIONS,
+  ...ORGANIZATION_CORE_PERMISSIONS,
 } as const;
 
 // ── Page permission mapping ───────────────────────────────────────────────────
@@ -424,6 +427,13 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   // StaffAvailability Feature
   "/hrms/staff-availabilities": [SYSTEM_PERMISSIONS.STAFF_AVAILABILITY_VIEW],
 
+  // Payroll Feature (Phase 06)
+  "/hrms/payroll": [SYSTEM_PERMISSIONS.PAYROLL_VIEW],
+
+  // Recruitment & Interviews
+  "/hrms/recruitment": [SYSTEM_PERMISSIONS.CANDIDATE_VIEW],
+  "/hrms/recruitment/[id]": [SYSTEM_PERMISSIONS.CANDIDATE_VIEW],
+
   // Venue Module Canonical Routes
   "/venue": [SYSTEM_PERMISSIONS.VENUE_PROFILE_VIEW],
   "/venue/resources": [SYSTEM_PERMISSIONS.FACILITY_VIEW],
@@ -437,6 +447,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
 
   // Site Feature (OrganizationCore cross-module under Venue workspace)
   "/venue/sites": [SYSTEM_PERMISSIONS.SITE_VIEW],
+  "/organization/departments": [SYSTEM_PERMISSIONS.DEPARTMENT_VIEW],
 
   // Facility Feature
   "/venue/facilities": [SYSTEM_PERMISSIONS.FACILITY_VIEW],

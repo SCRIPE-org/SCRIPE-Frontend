@@ -12,9 +12,18 @@ import {
   type StaffMemberListResponseJson,
 } from "../models/StaffMemberModel";
 import type {
+  EmploymentLifecycleChangeJson,
+  TransferEmployeeRequestJson,
+  ChangeEmployeeJobRequestJson,
+  ChangeEmployeeManagerRequestJson,
+  EvaluateProbationRequestJson,
+  TerminateEmploymentRequestJson,
+} from "../models/EmploymentLifecycleModel";
+import type {
   IStaffMemberService,
   StaffMemberListResult,
   IdentityUserSearchResult,
+  OptionItem,
 } from "../../domain/interfaces/IStaffMemberService";
 import { STAFF_MEMBER_ENDPOINTS } from "./staff-member.endpoints";
 
@@ -27,8 +36,21 @@ interface IdentityDirectoryEntryJson {
   email?: string | null;
 }
 
+interface GenericLookupResponse {
+  items: Array<{
+    id: string;
+    name?: string;
+    nameEn?: string | null;
+    nameAr?: string | null;
+    title?: string;
+    label?: string;
+    code?: string | null;
+    isActive?: boolean | null;
+  }>;
+}
+
 /**
- * Documentation for module export
+ * Service implementation for StaffMember API calls
  */
 export class StaffMemberService implements IStaffMemberService {
   constructor(private readonly api: IApiService) {}
@@ -37,6 +59,9 @@ export class StaffMemberService implements IStaffMemberService {
     page: number;
     pageSize: number;
     search?: string;
+    homeBranchId?: string;
+    primaryDepartmentId?: string;
+    status?: string;
     sortBy?: string;
     sortDirection?: "asc" | "desc";
   }): Promise<StaffMemberListResult> {
@@ -44,6 +69,9 @@ export class StaffMemberService implements IStaffMemberService {
       page: params.page,
       pageSize: params.pageSize,
       search: params.search,
+      homeBranchId: params.homeBranchId,
+      primaryDepartmentId: params.primaryDepartmentId,
+      status: params.status,
       sortBy: params.sortBy,
       sortDirection: params.sortDirection,
     });
@@ -51,7 +79,7 @@ export class StaffMemberService implements IStaffMemberService {
     const response = await this.api.get<StaffMemberListResponseJson>(url);
 
     return {
-      items: response.items.map((json) => StaffMemberModel.fromJson(json)),
+      items: (response.items || []).map((json) => StaffMemberModel.fromJson(json)),
       totalCount: response.totalCount,
       page: response.pageNumber,
       pageSize: response.pageSize,
@@ -78,16 +106,97 @@ export class StaffMemberService implements IStaffMemberService {
     await this.api.delete(STAFF_MEMBER_ENDPOINTS.DELETE(id));
   }
 
-  /**
-   * Search Identity Admins + Users by name/email for the Linked User Account
-   * picker (F-86). identityUserId may resolve to either kind (see backend
-   * CreateStaffMemberCommandHandler, which tries the Admin reader then the
-   * User reader), so both endpoints are queried and the results merged.
-   *
-   * Either call can 403 for a caller without admins.view/users.view — that
-   * branch degrades to an empty list rather than failing the whole search,
-   * same as the existing user-subscriptions searchUsers precedent.
-   */
+  async getBranches(): Promise<OptionItem[]> {
+    try {
+      const res = await this.api.get<GenericLookupResponse>(
+        buildUrl(STAFF_MEMBER_ENDPOINTS.BRANCHES, { page: 1, pageSize: 100 })
+      );
+      return (res.items || []).map((b) => ({
+        id: b.id,
+        name: b.name || "Unnamed Branch",
+        code: b.code,
+      }));
+    } catch {
+      return [];
+    }
+  }
+
+  async getDepartments(branchId?: string, activeOnly: boolean = true): Promise<OptionItem[]> {
+    try {
+      const res = await this.api.get<GenericLookupResponse>(
+        buildUrl(STAFF_MEMBER_ENDPOINTS.DEPARTMENTS, {
+          page: 1,
+          pageSize: 100,
+          branchId: branchId || undefined,
+          isActive: activeOnly ? true : undefined,
+        })
+      );
+      return (res.items || []).map((d) => {
+        const fallbackName = d.name || d.nameEn || d.nameAr || "Unnamed Department";
+        return {
+          id: d.id,
+          name: fallbackName,
+          nameEn: d.nameEn ?? d.name ?? null,
+          nameAr: d.nameAr ?? null,
+          code: d.code ?? null,
+          isActive: d.isActive ?? true,
+        };
+      });
+    } catch (err: unknown) {
+      const status = (err as { status?: number })?.status;
+      if (status === 401 || status === 403) {
+        throw err;
+      }
+      return [];
+    }
+  }
+
+  async getJobDefinitions(): Promise<OptionItem[]> {
+    try {
+      const res = await this.api.get<GenericLookupResponse>(
+        buildUrl(STAFF_MEMBER_ENDPOINTS.JOB_DEFINITIONS, { page: 1, pageSize: 100, isActive: true })
+      );
+      return (res.items || []).map((j) => ({
+        id: j.id,
+        name: j.title || j.name || "Unnamed Position",
+        code: j.code,
+      }));
+    } catch {
+      return [];
+    }
+  }
+
+  async getJobGrades(): Promise<OptionItem[]> {
+    try {
+      const res = await this.api.get<GenericLookupResponse>(
+        buildUrl(STAFF_MEMBER_ENDPOINTS.JOB_GRADES, { page: 1, pageSize: 100, isActive: true })
+      );
+      return (res.items || []).map((g) => ({
+        id: g.id,
+        name: g.label || g.name || "Unnamed Grade",
+        code: g.code,
+      }));
+    } catch {
+      return [];
+    }
+  }
+
+  async getManagers(query?: string): Promise<OptionItem[]> {
+    try {
+      const res = await this.api.get<StaffMemberListResponseJson>(
+        buildUrl(STAFF_MEMBER_ENDPOINTS.LIST, { page: 1, pageSize: 50, search: query, status: "Active" })
+      );
+      return (res.items || []).map((m) => ({
+        id: m.id,
+        name: `${m.firstName} ${m.lastName}`.trim(),
+        code: m.employeeCode,
+        extra: m.jobTitle ?? undefined,
+      }));
+    } catch {
+      return [];
+    }
+  }
+
   async searchIdentityUsers(query: string): Promise<IdentityUserSearchResult[]> {
     if (!query || query.trim().length < 2) return [];
 
@@ -126,5 +235,33 @@ export class StaffMemberService implements IStaffMemberService {
         : [];
 
     return [...admins, ...users];
+  }
+
+  async transfer(id: string, data: TransferEmployeeRequestJson): Promise<void> {
+    await this.api.post<void>(STAFF_MEMBER_ENDPOINTS.TRANSFER(id), data);
+  }
+
+  async changeJob(id: string, data: ChangeEmployeeJobRequestJson): Promise<void> {
+    await this.api.post<void>(STAFF_MEMBER_ENDPOINTS.CHANGE_JOB(id), data);
+  }
+
+  async changeManager(id: string, data: ChangeEmployeeManagerRequestJson): Promise<void> {
+    await this.api.post<void>(STAFF_MEMBER_ENDPOINTS.CHANGE_MANAGER(id), data);
+  }
+
+  async evaluateProbation(id: string, data: EvaluateProbationRequestJson): Promise<void> {
+    await this.api.post<void>(STAFF_MEMBER_ENDPOINTS.EVALUATE_PROBATION(id), data);
+  }
+
+  async terminate(id: string, data: TerminateEmploymentRequestJson): Promise<void> {
+    await this.api.post<void>(STAFF_MEMBER_ENDPOINTS.TERMINATE(id), data);
+  }
+
+  async getHistory(id: string): Promise<EmploymentLifecycleChangeJson[]> {
+    const res = await this.api.get<EmploymentLifecycleChangeJson[] | { items: EmploymentLifecycleChangeJson[] }>(
+      STAFF_MEMBER_ENDPOINTS.HISTORY(id)
+    );
+    if (Array.isArray(res)) return res;
+    return (res as { items: EmploymentLifecycleChangeJson[] })?.items ?? [];
   }
 }

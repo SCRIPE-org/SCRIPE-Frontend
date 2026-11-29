@@ -1,0 +1,242 @@
+import React from "react";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { payrollEn } from "../../locales/payroll.en";
+import { payrollAr } from "../../locales/payroll.ar";
+import {
+  PayrollPeriod,
+  PayrollRun,
+  PayrollEmployeeDetail,
+  EmployeePayslip,
+} from "../domain/entities/PayrollEntities";
+import { PayrollManagementView } from "./views/PayrollManagementView";
+import { PayslipModal } from "./components/PayslipModal";
+import { EmployeeBreakdownDrawer } from "./components/EmployeeBreakdownDrawer";
+
+let currentLocale: "en" | "ar" = "ar";
+let mockVmState: Record<string, unknown> = {};
+
+function translateKey(key: string, params?: Record<string, unknown>): string {
+  const dict = currentLocale === "ar" ? payrollAr : payrollEn;
+  const subKey = key.replace(/^hrms\.payroll\./, "") as keyof typeof payrollEn;
+  const raw = dict[subKey] ?? key;
+  if (!params) return raw;
+  return Object.entries(params).reduce(
+    (acc, [paramKey, paramValue]) => acc.replace(`{${paramKey}}`, String(paramValue)),
+    raw
+  );
+}
+
+vi.mock("@core/providers/i18n-provider", () => ({
+  useI18n: () => ({
+    t: (key: string, params?: Record<string, unknown>) => translateKey(key, params),
+    direction: currentLocale === "ar" ? "rtl" : "ltr",
+    language: currentLocale,
+  }),
+}));
+
+vi.mock("./viewmodels/usePayrollViewModel", () => ({
+  usePayrollViewModel: () => mockVmState,
+}));
+
+function buildMockRun(needsReviewCount: number, status: string) {
+  const employees = [
+    {
+      id: "emp-res-1",
+      staffMemberId: "staff-1",
+      staffName: "سارة محمد إبراهيم",
+      employeeCode: "EMP-000002",
+      departmentName: undefined,
+      wageBasis: "Monthly" as const,
+      payableUnits: 30,
+      grossEarnings: 21750,
+      netPayable: 16567.64,
+      requiresReview: needsReviewCount > 0,
+    },
+  ];
+
+  return new PayrollRun(
+    {
+      id: "run-1",
+      payrollPeriodId: "period-1",
+      periodName: "CL November 2026 Payroll",
+      title: "November Run",
+      status: status as "Draft" | "NeedsReview" | "ReadyForApproval" | "Finalized",
+      runNumber: "PR-2026-11-01",
+      totalGrossEarnings: 21750,
+      totalNetPay: 16567.64,
+      totalStaffCount: 4,
+      needsReviewCount,
+      calculatedAtUtc: "2026-11-28T13:44:00Z",
+      finalizedAtUtc: status === "Finalized" ? "2026-11-28T13:44:50Z" : undefined,
+      finalizedBy: status === "Finalized" ? "ahlyadmin" : undefined,
+      paymentReference: "CLOSURE-BANK-2026-11",
+      paymentMethod: "BankTransfer",
+    },
+    employees
+  );
+}
+
+function buildVm(needsReviewCount = 4, status = "Finalized") {
+  const period = new PayrollPeriod({
+    id: "period-1",
+    periodName: "CL November 2026 Payroll",
+    startDate: "2026-11-01",
+    endDate: "2026-11-30",
+    status: "Open",
+  });
+
+  return {
+    periods: [period],
+    selectedPeriodId: "period-1",
+    setSelectedPeriodId: vi.fn(),
+    isLoadingPeriods: false,
+    createPeriod: vi.fn(),
+    runs: [],
+    selectedRun: buildMockRun(needsReviewCount, status),
+    isLoadingRuns: false,
+    isLoadingRunDetails: false,
+    generateDraftRun: vi.fn(),
+    recalculateRun: vi.fn(),
+    finalizeRun: vi.fn(),
+    recordPaymentReference: vi.fn(),
+    selectRun: vi.fn(),
+    selectedEmployeeDetail: null,
+    isLoadingEmployeeDetail: false,
+    openEmployeeBreakdown: vi.fn(),
+    closeEmployeeBreakdown: vi.fn(),
+    selectedPayslip: null,
+    isLoadingPayslip: false,
+    isPayslipOpen: false,
+    openPayslip: vi.fn(),
+    closePayslip: vi.fn(),
+    isCreatePeriodOpen: false,
+    setIsCreatePeriodOpen: vi.fn(),
+    isGenerateRunOpen: false,
+    setIsGenerateRunOpen: vi.fn(),
+    isRecalculateOpen: false,
+    setIsRecalculateOpen: vi.fn(),
+    isFinalizeOpen: false,
+    setIsFinalizeOpen: vi.fn(),
+    isRecordPaymentOpen: false,
+    setIsRecordPaymentOpen: vi.fn(),
+    searchQuery: "",
+    setSearchQuery: vi.fn(),
+    filterReviewOnly: false,
+    setFilterReviewOnly: vi.fn(),
+    error: null,
+    clearError: vi.fn(),
+  };
+}
+
+describe("Payroll Localization Regression", () => {
+  beforeEach(() => {
+    currentLocale = "ar";
+    mockVmState = buildVm(4, "Finalized");
+  });
+
+  it("maintains full EN/AR key parity in payroll locale files", () => {
+    const enKeys = Object.keys(payrollEn).sort();
+    const arKeys = Object.keys(payrollAr).sort();
+    expect(arKeys).toEqual(enKeys);
+    for (const key of arKeys) {
+      expect((payrollAr as Record<string, string>)[key].trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("renders all KPI sub-captions and status badges in Arabic without English fallbacks", () => {
+    const { container } = render(<PayrollManagementView />);
+    const text = container.textContent ?? "";
+
+    expect(text).toContain("عبر 4 موظف");
+    expect(text).toContain("صافي الأجر المستحق بعد الاستقطاعات");
+    expect(text).toContain("بنود تتطلب انتباه ومراجعة المشرف");
+    expect(text).toContain("معتمد نهائياً");
+    expect(text).toContain("شهري");
+
+    expect(text).not.toContain("Across 4 staff");
+    expect(text).not.toContain("Net payable after withholdings");
+    expect(text).not.toContain("Items require supervisor attention");
+    expect(text).not.toContain("Zero anomalies flagged");
+
+    expect(text).not.toMatch(/\bhrms\.payroll\.[a-zA-Z0-9_]+\b/);
+  });
+
+  it("renders zero-anomalies and Ready table state in Arabic without English fallbacks", () => {
+    mockVmState = buildVm(0, "Draft");
+    const { container } = render(<PayrollManagementView />);
+    const text = container.textContent ?? "";
+
+    expect(text).toContain("لم يتم رصد أي ملاحظات أو تعارضات");
+    expect(text).toContain("مسودة");
+    expect(text).toContain("جاهز");
+    expect(text).not.toContain("Zero anomalies flagged");
+    expect(text).not.toContain(">Ready<");
+  });
+
+  it("preserves English KPI sub-captions cleanly when locale is EN", () => {
+    currentLocale = "en";
+    const { container } = render(<PayrollManagementView />);
+    const text = container.textContent ?? "";
+
+    expect(text).toContain("Across 4 staff");
+    expect(text).toContain("Net payable after withholdings");
+    expect(text).toContain("Items require supervisor attention");
+
+    mockVmState = buildVm(0, "Draft");
+    const { container: zeroContainer } = render(<PayrollManagementView />);
+    expect(zeroContainer.textContent ?? "").toContain("Zero anomalies flagged");
+  });
+
+  it("localizes PayslipModal and EmployeeBreakdownDrawer in Arabic without leaked English headings", () => {
+    const payslip = new EmployeePayslip({
+      employeeResultId: "res-1",
+      payrollRunId: "run-1",
+      runNumber: "PR-2026-11-01",
+      periodName: "CL November 2026 Payroll",
+      startDate: "2026-11-01",
+      endDate: "2026-11-30",
+      staffMemberId: "staff-1",
+      employeeCode: "EMP-000002",
+      employeeName: "سارة محمد إبراهيم",
+      wageBasis: "Monthly",
+      grossEarnings: 21750,
+      employeeSocialInsurance: 1837,
+      incomeTaxWithholding: 2824.61,
+      martyrsFund: 10.88,
+      authorizedDeductions: 500,
+      totalEmployeeWithholdings: 5172.49,
+      netPayable: 16577.51,
+      employerSocialInsurance: 3131.25,
+      runStatus: "Finalized",
+      generatedAtUtc: "2026-11-28T13:44:50Z",
+      lineItems: [],
+    });
+
+    const detail = new PayrollEmployeeDetail({
+      id: "res-1",
+      payrollRunId: "run-1",
+      staffMemberId: "staff-1",
+      staffName: "سارة محمد إبراهيم",
+      wageBasis: "Monthly",
+      baseWageRate: 15000,
+      payableUnits: 1,
+      grossEarnings: 21750,
+      netPayable: 16577.51,
+      requiresReview: false,
+      calculatedAtUtc: "2026-11-28T13:44:00Z",
+      lineItems: [],
+    });
+
+    render(<PayslipModal payslip={payslip} isOpen={true} onClose={vi.fn()} isLoading={false} />);
+    expect(screen.getByText("طباعة قسيمة الراتب")).toBeInTheDocument();
+    expect(screen.getByText("قسيمة راتب رسمية")).toBeInTheDocument();
+    expect(screen.getByText("الاستقطاعات والخصومات")).toBeInTheDocument();
+    expect(screen.queryByText("Print Payslip")).not.toBeInTheDocument();
+    expect(screen.queryByText("Official Payslip")).not.toBeInTheDocument();
+
+    render(<EmployeeBreakdownDrawer detail={detail} isOpen={true} onClose={vi.fn()} isLoading={false} />);
+    expect(screen.getByText("الصافي")).toBeInTheDocument();
+    expect(screen.getByText("لم يتم احتساب أي بنود.")).toBeInTheDocument();
+  });
+});

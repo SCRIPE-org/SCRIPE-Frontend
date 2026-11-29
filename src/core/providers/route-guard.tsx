@@ -161,7 +161,16 @@ export function RouteGuard({ children }: RouteGuardProps) {
       appLogger.debug("[RouteGuard] Observed cross-tab token refresh — re-checking access");
       setCheckTrigger((prev) => prev + 1);
     });
-  }, []);
+
+    authBroadcast.onLogout(() => {
+      appLogger.warn("[RouteGuard] Observed broadcast logout — evicting session and clearing query cache");
+      hasRedirected.current = true;
+      forceLogout();
+      logout();
+      queryClient.clear();
+      router.push("/login?reason=session_expired");
+    });
+  }, [logout, queryClient, router]);
 
   useEffect(() => {
     const checkAccess = async () => {
@@ -442,6 +451,8 @@ export function RouteGuard({ children }: RouteGuardProps) {
           appLogger.debug("[RouteGuard] Not authenticated → /login");
           hasRedirected.current = true;
           forceLogout();
+          logout();
+          queryClient.clear();
           router.push("/login");
         } else if (isAuthPage) {
           setIsChecking(false);
@@ -465,6 +476,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
           hasRedirected.current = true;
           forceLogout();
           logout();
+          queryClient.clear();
           router.push("/login");
         }
       }

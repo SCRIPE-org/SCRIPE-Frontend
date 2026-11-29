@@ -201,7 +201,7 @@ export const StaffMemberListView = React.memo(function StaffMemberListView() {
       jobTitle: item.jobTitle,
       isActive: item.isActive,
     }),
-    getItemDisplayName: (item: StaffMember) => `${item.firstName} ${item.lastName}`.trim(),
+    getItemDisplayName: (item: StaffMember) => item.displayName,
     deleteService: (id: string) => vm.deleteItem(id),
     getActions: (_vmInstance, tFn, handleDeleteFn): CrudAction<StaffMember>[] => [
       {

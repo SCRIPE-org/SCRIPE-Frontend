@@ -12,6 +12,8 @@
 export interface EmploymentRecordJson {
   id: string;
   staffMemberId: string;
+  staffMemberCode?: string | null;
+  staffMemberName?: string | null;
   employmentType: string;
   startDate: Date;
   endDate: Date;
@@ -45,7 +47,9 @@ export class EmploymentRecordModel {
     public readonly startDate: Date,
     public readonly endDate: Date,
     public readonly createdAt: string,
-    public readonly modifiedAt?: string
+    public readonly modifiedAt?: string,
+    public readonly staffMemberCode?: string | null,
+    public readonly staffMemberName?: string | null
   ) {}
 
   /**
@@ -59,7 +63,9 @@ export class EmploymentRecordModel {
       json.startDate,
       json.endDate,
       json.createdAt,
-      json.modifiedAt
+      json.modifiedAt,
+      json.staffMemberCode ?? null,
+      json.staffMemberName ?? null
     );
   }
 

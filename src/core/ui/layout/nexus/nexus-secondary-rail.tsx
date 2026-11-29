@@ -83,7 +83,6 @@ export function NexusSecondaryRail({
     // rail on every content scroll behind it.
     background: "var(--nx-surface, hsl(var(--card)))",
     borderInlineEnd: effectiveCollapsed ? "none" : "1px solid var(--nx-line, hsl(var(--border)))",
-    display: "flex",
     flexDirection: "column",
     flexShrink: 0,
     overflow: "hidden",

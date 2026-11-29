@@ -46,12 +46,13 @@ function renderDialog(onOpenChange: (open: boolean) => void) {
 
 // Radix's DismissableLayer registers its `pointerdown` listener on
 // `document` inside a `setTimeout(0)` (so the open-triggering pointerdown
-// itself is never seen), and — for a non-"touch" pointerType — dispatches
-// onPointerDownOutside synchronously from that same listener. So a real
-// test has to: wait a tick for the listener to attach, then fire a
-// `pointerdown` (not click) whose `pointerType` is anything but "touch".
+// itself is never seen), and @radix-ui/react-dialog configures
+// `deferPointerDownOutside: true`, so left-button dismissal dispatches on
+// the `click` that completes the pointer-down outside the dialog.
 function pointerDownOutside(target: Element) {
   fireEvent.pointerDown(target, { pointerId: 1, button: 0, pointerType: "mouse" });
+  fireEvent.pointerUp(target, { pointerId: 1, button: 0, pointerType: "mouse" });
+  fireEvent.click(target, { button: 0 });
 }
 
 describe("Dialog outside-click allowlist", () => {

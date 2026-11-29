@@ -1,25 +1,35 @@
 /**
  * IStaffMemberRepository Interface
  *
- * Defines the contract for StaffMember data access.
+ * Defines the contract for StaffMember / Employee data access.
  */
 import type { StaffMember } from "../entities/StaffMember";
-import type { IdentityUserSearchResult } from "./IStaffMemberService";
+import type { EmploymentLifecycleChange } from "../entities/EmploymentLifecycleChange";
+import type { IdentityUserSearchResult, OptionItem } from "./IStaffMemberService";
+import type {
+  TransferEmployeeRequestJson,
+  ChangeEmployeeJobRequestJson,
+  ChangeEmployeeManagerRequestJson,
+  EvaluateProbationRequestJson,
+  TerminateEmploymentRequestJson,
+} from "../../data/models/EmploymentLifecycleModel";
 
 /**
- * Documentation for module export
+ * Filter and pagination parameters for Employee Directory
  */
 export interface StaffMemberListParams {
   page: number;
   pageSize: number;
   search?: string;
-  /** Server-side sort column key (e.g. "firstName") — optional, additive (F-85). */
+  homeBranchId?: string;
+  primaryDepartmentId?: string;
+  status?: string;
   sortBy?: string;
   sortDirection?: "asc" | "desc";
 }
 
 /**
- * Documentation for module export
+ * Contract for Employee Repository
  */
 export interface IStaffMemberRepository {
   getAll(params: StaffMemberListParams): Promise<{
@@ -35,5 +45,16 @@ export interface IStaffMemberRepository {
   create(data: Record<string, unknown>): Promise<string>;
   update(id: string, data: Record<string, unknown>): Promise<void>;
   delete(id: string): Promise<void>;
+  transfer(id: string, data: TransferEmployeeRequestJson): Promise<void>;
+  changeJob(id: string, data: ChangeEmployeeJobRequestJson): Promise<void>;
+  changeManager(id: string, data: ChangeEmployeeManagerRequestJson): Promise<void>;
+  evaluateProbation(id: string, data: EvaluateProbationRequestJson): Promise<void>;
+  terminate(id: string, data: TerminateEmploymentRequestJson): Promise<void>;
+  getHistory(id: string): Promise<EmploymentLifecycleChange[]>;
   searchIdentityUsers(query: string): Promise<IdentityUserSearchResult[]>;
+  getBranchOptions(): Promise<OptionItem[]>;
+  getDepartmentOptions(branchId?: string, activeOnly?: boolean): Promise<OptionItem[]>;
+  getJobDefinitionOptions(): Promise<OptionItem[]>;
+  getJobGradeOptions(): Promise<OptionItem[]>;
+  getManagerOptions(query?: string): Promise<OptionItem[]>;
 }

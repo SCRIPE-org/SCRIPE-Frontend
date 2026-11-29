@@ -92,6 +92,9 @@ export function NexusTopbar({
 
   const formatParentSegmentAsTitle = (parentSegment: string): string => {
     if (!parentSegment) return t("common.details");
+    if (parentSegment.toLowerCase() === "employees") {
+      return t("staffMember.profile.employeeDetails", "Employee Details");
+    }
     let word = parentSegment.replace(/[-_]/g, " ");
     if (word.toLowerCase().endsWith("s") && word.length > 1) {
       word = word.slice(0, -1);

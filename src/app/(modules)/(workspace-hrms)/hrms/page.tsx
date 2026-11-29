@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { HrmsOverviewView } from "@/modules/hrms/hrms/overview/src/presentation/views/HrmsOverviewView";
 
 export default function HrmsPage() {
-  redirect("/hrms/staff-members");
+  return <HrmsOverviewView />;
 }

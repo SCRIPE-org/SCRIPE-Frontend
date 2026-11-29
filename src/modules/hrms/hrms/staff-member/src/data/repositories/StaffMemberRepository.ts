@@ -16,8 +16,17 @@ import type {
 import type {
   IStaffMemberService,
   IdentityUserSearchResult,
+  OptionItem,
 } from "../../domain/interfaces/IStaffMemberService";
 import type { StaffMember } from "../../domain/entities/StaffMember";
+import { EmploymentLifecycleChange } from "../../domain/entities/EmploymentLifecycleChange";
+import type {
+  TransferEmployeeRequestJson,
+  ChangeEmployeeJobRequestJson,
+  ChangeEmployeeManagerRequestJson,
+  EvaluateProbationRequestJson,
+  TerminateEmploymentRequestJson,
+} from "../models/EmploymentLifecycleModel";
 import { StaffMemberMapper } from "../mappers/StaffMemberMapper";
 
 /**
@@ -58,7 +67,52 @@ export class StaffMemberRepository implements IStaffMemberRepository {
     await this.service.delete(id);
   }
 
+  async transfer(id: string, data: TransferEmployeeRequestJson): Promise<void> {
+    await this.service.transfer(id, data);
+  }
+
+  async changeJob(id: string, data: ChangeEmployeeJobRequestJson): Promise<void> {
+    await this.service.changeJob(id, data);
+  }
+
+  async changeManager(id: string, data: ChangeEmployeeManagerRequestJson): Promise<void> {
+    await this.service.changeManager(id, data);
+  }
+
+  async evaluateProbation(id: string, data: EvaluateProbationRequestJson): Promise<void> {
+    await this.service.evaluateProbation(id, data);
+  }
+
+  async terminate(id: string, data: TerminateEmploymentRequestJson): Promise<void> {
+    await this.service.terminate(id, data);
+  }
+
+  async getHistory(id: string): Promise<EmploymentLifecycleChange[]> {
+    const list = await this.service.getHistory(id);
+    return (list ?? []).map((json) => new EmploymentLifecycleChange(json));
+  }
+
   async searchIdentityUsers(query: string): Promise<IdentityUserSearchResult[]> {
     return this.service.searchIdentityUsers(query);
+  }
+
+  async getBranchOptions(): Promise<OptionItem[]> {
+    return this.service.getBranches();
+  }
+
+  async getDepartmentOptions(branchId?: string, activeOnly: boolean = true): Promise<OptionItem[]> {
+    return this.service.getDepartments(branchId, activeOnly);
+  }
+
+  async getJobDefinitionOptions(): Promise<OptionItem[]> {
+    return this.service.getJobDefinitions();
+  }
+
+  async getJobGradeOptions(): Promise<OptionItem[]> {
+    return this.service.getJobGrades();
+  }
+
+  async getManagerOptions(query?: string): Promise<OptionItem[]> {
+    return this.service.getManagers(query);
   }
 }

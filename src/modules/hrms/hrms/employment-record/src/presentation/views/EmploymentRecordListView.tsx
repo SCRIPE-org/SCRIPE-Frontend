@@ -18,15 +18,48 @@ import { Badge } from "@core/ui/badge";
 import { resolveIntlLocale } from "@core/common/utils";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 
-// P5.4: React.memo prevents unnecessary re-renders
-/**
- * Documentation for module export
- */
+const EMPLOYMENT_TYPE_KEYS = [
+  "FullTime",
+  "PartTime",
+  "Contract",
+  "Temporary",
+  "Internship",
+  "Probationary",
+] as const;
+
 export const EmploymentRecordListView = React.memo(function EmploymentRecordListView() {
   useModuleLocales(() => import("../../../locales"), "hrms-employment-record");
-  const { vm } = useEmploymentRecordViewModel();
+  const { vm, staffOptions } = useEmploymentRecordViewModel();
   const { t, language } = useI18n();
   const locale = resolveIntlLocale(language);
+
+  const employmentTypeOptions = EMPLOYMENT_TYPE_KEYS.map((typeKey) => ({
+    value: typeKey,
+    label: t(`employmentRecord.types.${typeKey}`, typeKey),
+  }));
+
+  const formatEmployeeDisplay = (item: EmploymentRecord): string => {
+    if (item.staffMemberName) {
+      return item.staffMemberCode
+        ? `${item.staffMemberCode} — ${item.staffMemberName}`
+        : item.staffMemberName;
+    }
+    const matched = staffOptions.find((opt) => opt.value === item.staffMemberId);
+    return matched?.label || item.staffMemberId;
+  };
+
+  const formatDateValue = (value?: Date | string | null): string => {
+    if (!value) return "—";
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) return String(value);
+    return parsed.toLocaleDateString(locale);
+  };
+
+  const toDateInput = (value?: Date | string | null): string => {
+    if (!value) return "";
+    const str = typeof value === "string" ? value : value.toISOString();
+    return str.includes("T") ? str.split("T")[0] : str;
+  };
 
   const config: CrudConfig<EmploymentRecord> = {
     titleKey: "employmentRecord.title",
@@ -38,43 +71,53 @@ export const EmploymentRecordListView = React.memo(function EmploymentRecordList
         key: "staffMemberId",
         label: t("employmentRecord.fields.staffMemberId"),
         sortable: true,
+        render: (_value: string, item: EmploymentRecord) => (
+          <span className="font-medium text-nx-ink">{formatEmployeeDisplay(item)}</span>
+        ),
       },
       {
         key: "employmentType",
         label: t("employmentRecord.fields.employmentType"),
         sortable: true,
-        render: (value: string) => <Badge variant="secondary">{value}</Badge>,
+        render: (value: string) => (
+          <Badge variant="secondary">
+            {t(`employmentRecord.types.${value}`, value)}
+          </Badge>
+        ),
       },
       {
         key: "startDate",
         label: t("employmentRecord.fields.startDate"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
+        render: (value: string) => <span dir="ltr">{formatDateValue(value)}</span>,
         sortable: true,
       },
       {
         key: "endDate",
         label: t("employmentRecord.fields.endDate"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
+        render: (value: string) => <span dir="ltr">{formatDateValue(value)}</span>,
         sortable: true,
       },
       {
         key: "createdAt",
         label: t("common.createdAt"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
+        render: (value: string) => <span dir="ltr">{formatDateValue(value)}</span>,
       },
     ],
     createFields: [
       {
         name: "staffMemberId",
         label: t("employmentRecord.fields.staffMemberId"),
-        type: "text" as const,
+        type: "searchable-select" as const,
+        options: staffOptions,
         placeholder: t("employmentRecord.placeholders.staffMemberId"),
+        searchPlaceholder: t("employmentRecord.placeholders.staffSearch"),
         required: true,
       },
       {
         name: "employmentType",
         label: t("employmentRecord.fields.employmentType"),
-        type: "text" as const,
+        type: "select" as const,
+        options: employmentTypeOptions,
         placeholder: t("employmentRecord.placeholders.employmentType"),
         required: true,
       },
@@ -97,14 +140,17 @@ export const EmploymentRecordListView = React.memo(function EmploymentRecordList
       {
         name: "staffMemberId",
         label: t("employmentRecord.fields.staffMemberId"),
-        type: "text" as const,
+        type: "searchable-select" as const,
+        options: staffOptions,
         placeholder: t("employmentRecord.placeholders.staffMemberId"),
+        searchPlaceholder: t("employmentRecord.placeholders.staffSearch"),
         required: true,
       },
       {
         name: "employmentType",
         label: t("employmentRecord.fields.employmentType"),
-        type: "text" as const,
+        type: "select" as const,
+        options: employmentTypeOptions,
         placeholder: t("employmentRecord.placeholders.employmentType"),
         required: true,
       },
@@ -124,21 +170,18 @@ export const EmploymentRecordListView = React.memo(function EmploymentRecordList
     ],
     createInitialValues: {
       staffMemberId: "",
-      employmentType: "",
-      startDate: "",
+      employmentType: "FullTime",
+      startDate: new Date().toISOString().split("T")[0],
       endDate: "",
     },
     editInitialValues: (item: EmploymentRecord) => ({
       id: item.id,
       staffMemberId: item.staffMemberId,
       employmentType: item.employmentType,
-      startDate: item.startDate,
-      endDate: item.endDate,
+      startDate: toDateInput(item.startDate),
+      endDate: toDateInput(item.endDate),
     }),
-    // EmploymentRecord is a pure join between a staff member and a time period —
-    // it has no name-shaped field of its own, so the FK remains the most
-    // identifying value available.
-    getItemDisplayName: (item: EmploymentRecord) => item.staffMemberId,
+    getItemDisplayName: (item: EmploymentRecord) => formatEmployeeDisplay(item),
     deleteService: (id: string) => vm.deleteItem(id),
     getActions: (_vmInstance, tFn, handleDeleteFn): CrudAction<EmploymentRecord>[] => [
       {
@@ -157,8 +200,6 @@ export const EmploymentRecordListView = React.memo(function EmploymentRecordList
         requiredPermission: HRMS_PERMISSIONS.EMPLOYMENT_RECORD_DELETE,
       },
     ],
-    // F-85: opts this list into real server-side sort (see StaffMemberListView
-    // for the full rationale). Unset, a column click stays client-side-only.
     customTableProps: {
       sortColumn: vm.sortBy,
       sortDirection: vm.sortDirection,

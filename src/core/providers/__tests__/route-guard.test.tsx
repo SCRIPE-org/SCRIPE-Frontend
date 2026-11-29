@@ -118,6 +118,7 @@ vi.mock("@core/common/logger", () => ({
 vi.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({
     invalidateQueries: vi.fn(),
+    clear: vi.fn(),
   }),
 }));
 

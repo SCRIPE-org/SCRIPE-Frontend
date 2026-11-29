@@ -26,7 +26,7 @@ interface I18nContextType {
   language: Language;
   direction: Direction;
   setLanguage: (lang: Language) => void;
-  t: (key: string, params?: Record<string, string | number>) => string;
+  t: (key: string, paramsOrDefault?: string | Record<string, string | number>) => string;
   registerBothLanguages: (en: TranslationDict, ar: TranslationDict) => void;
   markModuleLoaded: (moduleKey: string) => void;
   isModuleLoaded: (moduleKey: string) => boolean;
@@ -121,8 +121,10 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   // ─── TRANSLATION FUNCTION ─────────────────────────────────
   const t = useCallback(
-    (key: string, params?: Record<string, any>): string => {
+    (key: string, paramsOrDefault?: string | Record<string, any>): string => {
       if (!key || typeof key !== "string") return key || "";
+      const fallback = typeof paramsOrDefault === "string" ? paramsOrDefault : undefined;
+      const params = typeof paramsOrDefault === "object" ? paramsOrDefault : undefined;
       const keys = key.split(".");
       let value: any = registryRef.current[language];
 
@@ -130,6 +132,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
         if (value && typeof value === "object" && k in value) {
           value = value[k];
         } else {
+          if (fallback !== undefined) return fallback;
           if (params && typeof params.defaultValue === "string") {
             let def = params.defaultValue;
             def = def.replace(/\{\{(\w+)\}\}/g, (match, paramKey) => {
@@ -158,6 +161,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
         return value;
       }
 
+      if (fallback !== undefined) return fallback;
       if (params && typeof params.defaultValue === "string") {
         return params.defaultValue;
       }
@@ -250,7 +254,8 @@ export function useI18n() {
       language: "ar" as const,
       direction: "rtl" as const,
       setLanguage: () => {},
-      t: (key: string, _params?: Record<string, string | number>) => key,
+      t: (key: string, paramsOrDefault?: string | Record<string, string | number>) =>
+        typeof paramsOrDefault === "string" ? paramsOrDefault : key,
       registerBothLanguages: () => {},
       markModuleLoaded: () => {},
       isModuleLoaded: () => false,

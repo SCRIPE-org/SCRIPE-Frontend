@@ -1,7 +1,7 @@
 export const ar = {
   employmentRecord: {
     title: "سجلات التوظيف",
-    description: "إدارة سجلات التوظيف",
+    description: "إدارة سجلات وفترات التوظيف الإدارية للموظفين",
     addNew: "إضافة",
     editTitle: "تعديل",
     deleteTitle: "حذف",
@@ -15,10 +15,19 @@ export const ar = {
       endDate: "تاريخ الانتهاء",
     },
     placeholders: {
-      staffMemberId: "أدخل معرف الموظف",
-      employmentType: "مثال: دوام كامل، دوام جزئي، عقد",
+      staffMemberId: "اختر الموظف...",
+      staffSearch: "ابحث بالاسم أو الرقم الوظيفي...",
+      employmentType: "اختر نوع التوظيف...",
       startDate: "اختر تاريخ البدء",
       endDate: "اختر تاريخ الانتهاء",
+    },
+    types: {
+      FullTime: "دوام كامل",
+      PartTime: "دوام جزئي",
+      Contract: "تعاقد",
+      Temporary: "مؤقت",
+      Internship: "تدريب",
+      Probationary: "تحت التجربة",
     },
   },
 };
