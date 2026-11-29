@@ -1,20 +1,20 @@
-// UI-EXCEPTION: compact studio layout
 "use client";
 
 import * as React from "react";
 import { useI18n } from "@core/providers/i18n-provider";
+import { Button } from "@core/ui/button";
 import { ShieldCheck, Smartphone, Inbox, ChevronRight } from "lucide-react";
 import { StepDots } from "./StepDots";
-import type { useForgotPasswordViewModel } from "../viewmodels/useForgotPasswordViewModel";
+import type { UsePasswordRecoveryViewModelReturn } from "../viewmodels/usePasswordRecoveryViewModel";
 
 interface MethodStepProps {
-  vm: ReturnType<typeof useForgotPasswordViewModel>;
+  vm: UsePasswordRecoveryViewModelReturn;
   totalSteps: number;
 }
 
 /**
- * Presentation UI component rendering the method step.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
+ * Presentation UI component rendering Step 2 (delivery channel choice: OTP vs Magic Link).
+ * Surfaces HTTP 429 rate-limit and network failures cleanly when present.
  */
 export function MethodStep({ vm, totalSteps }: MethodStepProps) {
   const { t } = useI18n();
@@ -43,19 +43,21 @@ export function MethodStep({ vm, totalSteps }: MethodStepProps) {
         </h1>
         <p className="mt-1.5 text-[13px] leading-relaxed" style={{ color: "var(--sx-text-mute)" }}>
           {t("auth.chooseMethodSubtitle").replace("{{email}}", "")}{" "}
-          <strong style={{ color: "var(--sx-text)" }}>{vm.email}</strong>
+          <strong style={{ color: "var(--sx-text)" }}>
+            <bdi dir="ltr" className="inline-block">{vm.email}</bdi>
+          </strong>
         </p>
       </div>
 
       <StepDots current={2} total={totalSteps} />
 
       <div className="flex flex-col gap-3">
-        {/* OTP option */}
-        <button
+        <Button
           type="button"
-          onClick={() => vm.chooseMethod("otp")}
+          variant="ghost"
+          onClick={() => void vm.chooseMethod("otp")}
           disabled={vm.isLoading}
-          className="group flex items-center gap-4 rounded-2xl border p-4 text-start transition-all hover:scale-[1.02] active:scale-[0.99] disabled:opacity-50"
+          className="group flex h-auto items-center justify-start gap-4 whitespace-normal rounded-2xl border p-4 text-start transition-all hover:scale-[1.02] hover:bg-transparent active:scale-[0.99] disabled:opacity-50"
           style={{
             background: "var(--sx-chip-bg)",
             borderColor: "var(--sx-chip-border)",
@@ -87,17 +89,17 @@ export function MethodStep({ vm, totalSteps }: MethodStepProps) {
             </p>
           </div>
           <ChevronRight
-            className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+            className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180"
             style={{ color: "var(--sx-text-mute)" }}
           />
-        </button>
+        </Button>
 
-        {/* Magic Link option */}
-        <button
+        <Button
           type="button"
-          onClick={() => vm.chooseMethod("magic-link")}
+          variant="ghost"
+          onClick={() => void vm.chooseMethod("magic-link")}
           disabled={vm.isLoading}
-          className="group flex items-center gap-4 rounded-2xl border p-4 text-start transition-all hover:scale-[1.02] active:scale-[0.99] disabled:opacity-50"
+          className="group flex h-auto items-center justify-start gap-4 whitespace-normal rounded-2xl border p-4 text-start transition-all hover:scale-[1.02] hover:bg-transparent active:scale-[0.99] disabled:opacity-50"
           style={{
             background: "var(--sx-chip-bg)",
             borderColor: "var(--sx-chip-border)",
@@ -129,11 +131,21 @@ export function MethodStep({ vm, totalSteps }: MethodStepProps) {
             </p>
           </div>
           <ChevronRight
-            className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+            className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180"
             style={{ color: "var(--sx-text-mute)" }}
           />
-        </button>
+        </Button>
       </div>
+
+      {vm.error && (
+        <div
+          className="sx-shake rounded-xl border border-destructive/20 bg-destructive/10 px-4 py-3"
+          role="alert"
+          aria-live="assertive"
+        >
+          <p className="text-[13px] font-medium text-destructive">{vm.error}</p>
+        </div>
+      )}
 
       {vm.isLoading && (
         <div className="flex justify-center">

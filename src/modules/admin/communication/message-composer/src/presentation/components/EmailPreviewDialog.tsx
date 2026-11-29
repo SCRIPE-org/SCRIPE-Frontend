@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useMemo, useState, useCallback } from "react";
-import DOMPurify from "dompurify";
+import { sanitizeEmailHtml } from "@core/common/sanitize";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
   Dialog,
@@ -192,60 +192,8 @@ export function EmailPreviewDialog({
     [body, variableValues, allVariables]
   );
 
-  // Same DOMPurify allow-list as templates/PreviewDialog.tsx — one sanitization
-  // policy for every surface that renders admin- or lead-controlled HTML into a
-  // srcDoc iframe, instead of each preview inventing its own regex denylist.
   const sanitizedBody = useMemo(
-    () =>
-      resolvedBody
-        ? DOMPurify.sanitize(resolvedBody, {
-            ALLOWED_TAGS: [
-              "h1",
-              "h2",
-              "h3",
-              "h4",
-              "h5",
-              "h6",
-              "p",
-              "br",
-              "hr",
-              "span",
-              "div",
-              "strong",
-              "b",
-              "em",
-              "i",
-              "u",
-              "s",
-              "ul",
-              "ol",
-              "li",
-              "table",
-              "thead",
-              "tbody",
-              "tr",
-              "th",
-              "td",
-              "a",
-              "img",
-              "blockquote",
-              "pre",
-              "code",
-            ],
-            ALLOWED_ATTR: [
-              "href",
-              "src",
-              "alt",
-              "class",
-              "style",
-              "target",
-              "rel",
-              "width",
-              "height",
-            ],
-            ALLOW_DATA_ATTR: false,
-          })
-        : "",
+    () => (resolvedBody ? sanitizeEmailHtml(resolvedBody) : ""),
     [resolvedBody]
   );
 
@@ -398,21 +346,10 @@ export function EmailPreviewDialog({
                   {resolvedBody.includes("<") ? (
                     <iframe
                       srcDoc={previewSrcDoc}
-                      sandbox="allow-same-origin"
+                      sandbox=""
                       className="w-full border-0"
-                      style={{ minHeight: "200px", height: "400px" }}
+                      style={{ minHeight: "200px", height: "480px" }}
                       title={t("messaging.email.previewTitle")}
-                      onLoad={(e) => {
-                        const iframe = e.currentTarget;
-                        try {
-                          const body = iframe.contentDocument?.body;
-                          if (body) {
-                            iframe.style.height = `${Math.min(body.scrollHeight + 32, 600)}px`;
-                          }
-                        } catch {
-                          /* sandbox restriction */
-                        }
-                      }}
                     />
                   ) : (
                     <pre

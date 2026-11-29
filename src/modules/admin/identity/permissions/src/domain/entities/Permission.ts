@@ -20,6 +20,7 @@ export interface PermissionProps {
   descriptionAr?: string;
   nameEn?: string;
   nameAr?: string;
+  platformOnly?: boolean;
 }
 
 /**
@@ -80,6 +81,10 @@ export class Permission {
 
   get nameAr(): string | undefined {
     return this.props.nameAr;
+  }
+
+  get platformOnly(): boolean {
+    return Boolean(this.props.platformOnly);
   }
 
   // ===== Business Logic =====
@@ -145,7 +150,7 @@ export interface PermissionCategoryGroup {
 /**
  * Permission grouped by module → category.
  * Backend delivers this shape from /permissions/grouped and
- * /roles/myTenant/available-permissions/grouped.
+ * /roles/current-tenant/available-permissions/grouped.
  * Zero client-side grouping logic needed.
  */
 export interface PermissionModuleGroup {

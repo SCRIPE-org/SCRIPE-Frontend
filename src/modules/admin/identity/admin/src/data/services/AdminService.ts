@@ -16,6 +16,7 @@ import {
   type CreateAdminJson,
   type UpdateAdminJson,
   type AssignRoleJson,
+  type ResetAdminMfaJson,
   type BulkAdminsFilterJson,
 } from "../models/AdminModel";
 import type {
@@ -74,8 +75,8 @@ export class AdminService implements IAdminService {
     };
   }
 
-  async getMyTenantAdmins(params: ServiceAdminListParams): Promise<AdminListResult> {
-    const url = buildUrl(ADMIN_ENDPOINTS.MY_TENANT_ADMINS, {
+  async getCurrentTenantAdmins(params: ServiceAdminListParams): Promise<AdminListResult> {
+    const url = buildUrl(ADMIN_ENDPOINTS.CURRENT_TENANT, {
       page: params.page,
       pageSize: params.pageSize,
       search: params.search,
@@ -104,8 +105,8 @@ export class AdminService implements IAdminService {
     return this.api.post<{ id: string }>(ADMIN_ENDPOINTS.CREATE, json);
   }
 
-  async createForMyTenant(json: Omit<CreateAdminJson, "tenantId">): Promise<{ id: string }> {
-    return this.api.post<{ id: string }>(ADMIN_ENDPOINTS.CREATE_FOR_MY_TENANT, json);
+  async createInCurrentTenant(json: Omit<CreateAdminJson, "tenantId">): Promise<{ id: string }> {
+    return this.api.post<{ id: string }>(ADMIN_ENDPOINTS.CREATE_IN_CURRENT_TENANT, json);
   }
 
   async update(id: string, json: UpdateAdminJson): Promise<void> {
@@ -143,20 +144,19 @@ export class AdminService implements IAdminService {
     return this.api.get<AdminRoleJson[]>(ADMIN_ENDPOINTS.ROLES(adminId));
   }
 
-  async resetPassword(id: string, newPassword: string): Promise<void> {
-    await this.api.post(ADMIN_ENDPOINTS.RESET_PASSWORD(id), { newPassword });
+  async resetPassword(id: string, reason?: string): Promise<void> {
+    const trimmedReason = reason?.trim();
+    await this.api.post(
+      ADMIN_ENDPOINTS.RESET_PASSWORD(id),
+      trimmedReason ? { reason: trimmedReason } : {}
+    );
   }
 
-  async manualSetup(
-    id: string,
-    newPassword: string,
-    confirmPassword: string,
-    mustChangePassword: boolean
-  ): Promise<void> {
-    await this.api.post(ADMIN_ENDPOINTS.MANUAL_SETUP(id), {
-      newPassword,
-      confirmPassword,
-      mustChangePassword,
+  async resetMfa(id: string, json: ResetAdminMfaJson): Promise<void> {
+    const trimmedReason = json.reason?.trim();
+    await this.api.post(ADMIN_ENDPOINTS.RESET_MFA(id), {
+      ...(trimmedReason ? { reason: trimmedReason } : {}),
+      revokePasskeys: json.revokePasskeys,
     });
   }
 

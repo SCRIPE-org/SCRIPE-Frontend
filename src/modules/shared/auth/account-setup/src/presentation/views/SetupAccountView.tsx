@@ -11,7 +11,7 @@
 
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
@@ -37,10 +37,46 @@ import { useAccountSetupViewModel } from "../viewmodels/useAccountSetupViewModel
 export function SetupAccountView() {
   const { t } = useI18n();
   const searchParams = useSearchParams();
-  const token = searchParams.get("token") || "";
+  const queryToken = searchParams.get("token") || "";
+  const [token, setToken] = useState("");
+  const [isResolvingToken, setIsResolvingToken] = useState(true);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    let hashToken = "";
+    let mutated = false;
+
+    if (url.hash) {
+      const hashStr = url.hash.startsWith("#") ? url.hash.slice(1) : url.hash;
+      const hashParams = new URLSearchParams(hashStr);
+      hashToken = hashParams.get("token") || "";
+      if (hashParams.has("token")) {
+        hashParams.delete("token");
+        const remainingHash = hashParams.toString();
+        url.hash = remainingHash ? `#${remainingHash}` : "";
+        mutated = true;
+      }
+    }
+
+    const legacyQueryToken = url.searchParams.get("token") || queryToken;
+    if (url.searchParams.has("token")) {
+      url.searchParams.delete("token");
+      mutated = true;
+    }
+
+    if (mutated) {
+      window.history.replaceState({}, document.title, `${url.pathname}${url.search}${url.hash}`);
+    }
+
+    const resolved = hashToken || legacyQueryToken;
+    setToken((prev) => resolved || prev);
+    setIsResolvingToken(false);
+  }, [queryToken]);
 
   const vm = useAccountSetupViewModel({
     token,
+    isResolvingToken,
     missingTokenMessage: t("auth.accountSetup.missingToken"),
     invalidTokenMessage: t("auth.accountSetup.invalidToken"),
     validationFailedMessage: t("auth.accountSetup.validationFailed"),
@@ -53,7 +89,11 @@ export function SetupAccountView() {
       hasNumber: t("auth.accountSetup.passwordNumber"),
       hasSpecial: t("auth.accountSetup.passwordSpecial"),
       matches: t("auth.accountSetup.passwordsMatch"),
+      maxLength: t("auth.accountSetup.passwordMaxLength"),
     },
+    avatarInvalidTypeMessage: t("auth.accountSetup.photoInvalidType"),
+    avatarTooLargeMessage: t("auth.accountSetup.photoTooLarge"),
+    requiredFieldMessage: t("auth.accountSetup.requiredField"),
   });
 
   // ── Lifecycle State Routing ──
@@ -118,7 +158,7 @@ export function SetupAccountView() {
         </div>
 
         {/* Right Active Stepper Workstation (Desktop lg:col-span-7, Mobile full width) */}
-        <Card className="flex w-full flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card shadow-lg lg:col-span-7">
+        <Card className="flex w-full flex-col justify-between overflow-hidden rounded-3xl border border-nx-line bg-nx-surface lg:col-span-7">
           <div>
             <CardHeader className="space-y-4 pb-4">
               {/* Mobile / Tablet Stepper Header (< lg) */}
@@ -138,7 +178,10 @@ export function SetupAccountView() {
                     {vm.currentStep === 3 && t("auth.accountSetup.step3Attributes")}
                   </CardTitle>
                   <Badge variant="secondary" className="px-2 py-0.5 text-[10px] font-medium">
-                    Step {vm.currentStep} of {hasCustomFields ? 3 : 2}
+                    {t("common.stepOfTotal", {
+                      current: vm.currentStep,
+                      total: hasCustomFields ? 3 : 2,
+                    })}
                   </Badge>
                 </div>
                 <CardDescription className="text-xs sm:text-sm">
@@ -164,7 +207,7 @@ export function SetupAccountView() {
 
               {/* Expiration Note */}
               {vm.tokenData?.expiresAt && (
-                <p className="pt-2 text-center text-[11px] text-muted-foreground/70">
+                <p className="pt-2 text-center text-[11px] text-nx-ink-3">
                   {t("auth.accountSetup.expiresOn")} {formatDateTimeUtc(vm.tokenData.expiresAt)}
                 </p>
               )}

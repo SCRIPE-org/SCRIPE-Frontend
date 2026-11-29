@@ -17,6 +17,7 @@ import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import { Switch } from "@core/ui/switch";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useSudoStore } from "@core/store/useSudoStore";
 
 /**
  * Properties for configuring the TenantEditDialog.
@@ -42,6 +43,8 @@ export interface TenantEditDialogProps {
   onSubmit: () => void;
   /** Whether save mutation is currently pending */
   isUpdating: boolean;
+  /** Whether the tenant is an immutable internal platform tenant */
+  isInternal?: boolean;
 }
 
 /**
@@ -59,12 +62,25 @@ export function TenantEditDialog({
   onSetActive,
   onSubmit,
   isUpdating,
+  isInternal = false,
 }: TenantEditDialogProps) {
   const { t } = useI18n();
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen && useSudoStore.getState().modalOpen) return;
+    onOpenChange(nextOpen);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent
+        onInteractOutside={(e) => {
+          if (useSudoStore.getState().modalOpen) e.preventDefault();
+        }}
+        onPointerDownOutside={(e) => {
+          if (useSudoStore.getState().modalOpen) e.preventDefault();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{t("tenant.editTenant")}</DialogTitle>
           <DialogDescription>{t("tenant.editDialogDescription")}</DialogDescription>
@@ -87,10 +103,12 @@ export function TenantEditDialog({
               rows={3}
             />
           </div>
-          <div className="flex items-center justify-between">
-            <Label htmlFor="tenant-edit-active">{t("tenant.activeStatus")}</Label>
-            <Switch id="tenant-edit-active" checked={form.isActive} onCheckedChange={onSetActive} />
-          </div>
+          {!isInternal && (
+            <div className="flex items-center justify-between">
+              <Label htmlFor="tenant-edit-active">{t("tenant.activeStatus")}</Label>
+              <Switch id="tenant-edit-active" checked={form.isActive} onCheckedChange={onSetActive} />
+            </div>
+          )}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>

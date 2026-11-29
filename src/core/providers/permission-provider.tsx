@@ -8,8 +8,11 @@ import {
   hasPermission as checkPermission,
   hasAnyPermission as checkAnyPermission,
   hasAllPermissions as checkAllPermissions,
+  isPlatformSuperAdminUser,
+  isTenantSuperAdminUser,
   PAGE_PERMISSIONS,
 } from "@core/common/types/permissions";
+import { matchesManifestPattern, normalizeRoutePath } from "@core/config/app-route-manifest";
 
 interface PermissionContextType {
   /**
@@ -66,39 +69,47 @@ interface PermissionProviderProps {
 
 /**
  * Helper to match resolved pathnames with Next.js dynamic page templates in PAGE_PERMISSIONS.
- * Example: matches "/roles/123" with "/roles/[id]"
+ * Supports single params (`[id]`), trailing catch-alls (`[...slug]`), and query/trailing-slash normalization.
  */
 function matchesRoutePattern(pathname: string, pattern: string): boolean {
-  const pathSegs = pathname.split("/").filter(Boolean);
-  const patternSegs = pattern.split("/").filter(Boolean);
+  return matchesManifestPattern(pathname, pattern);
+}
 
-  if (pathSegs.length !== patternSegs.length) return false;
+let cachedDynamicPermissionPatterns: string[] | null = null;
 
-  for (let i = 0; i < patternSegs.length; i++) {
-    const patternSeg = patternSegs[i];
-    const pathSeg = pathSegs[i];
-
-    if (patternSeg.startsWith("[") && patternSeg.endsWith("]")) {
-      continue;
-    }
-
-    if (patternSeg !== pathSeg) {
-      return false;
-    }
+function getDynamicPermissionPatterns(): string[] {
+  if (cachedDynamicPermissionPatterns) {
+    return cachedDynamicPermissionPatterns;
   }
-
-  return true;
+  cachedDynamicPermissionPatterns = Object.keys(PAGE_PERMISSIONS)
+    .filter((p) => p.includes("["))
+    .sort((a, b) => {
+      const aCatchAll = a.includes("[...");
+      const bCatchAll = b.includes("[...");
+      if (aCatchAll !== bCatchAll) return aCatchAll ? 1 : -1;
+      const aLiterals = a
+        .split("/")
+        .filter((s) => s && !s.startsWith("[")).length;
+      const bLiterals = b
+        .split("/")
+        .filter((s) => s && !s.startsWith("[")).length;
+      if (bLiterals !== aLiterals) return bLiterals - aLiterals;
+      return b.length - a.length;
+    });
+  return cachedDynamicPermissionPatterns;
 }
 
 function getRequiredPermissionsForPath(pathname: string): PermissionCode[] | undefined {
-  // Try exact match first
-  if (PAGE_PERMISSIONS[pathname]) {
-    return PAGE_PERMISSIONS[pathname];
+  const normalized = normalizeRoutePath(pathname);
+
+  // Try exact match first (using hasOwnProperty so prototype keys cannot match)
+  if (Object.prototype.hasOwnProperty.call(PAGE_PERMISSIONS, normalized)) {
+    return PAGE_PERMISSIONS[normalized];
   }
 
-  // Try matching dynamic route patterns
-  for (const pattern of Object.keys(PAGE_PERMISSIONS)) {
-    if (pattern.includes("[") && matchesRoutePattern(pathname, pattern)) {
+  // Try matching dynamic route patterns sorted by specificity (single-param before catch-all)
+  for (const pattern of getDynamicPermissionPatterns()) {
+    if (matchesRoutePattern(normalized, pattern)) {
       return PAGE_PERMISSIONS[pattern];
     }
   }
@@ -131,32 +142,15 @@ export function PermissionProvider({ children }: PermissionProviderProps) {
     return roles.map((r) => r.roleName);
   }, [roles]);
 
-  const isPlatformSuperAdmin = useMemo(() => {
-    // A user is a PLATFORM Super Admin ONLY if they belong to NO tenant (system-level)
-    // and hold platform-wide superadmin privileges.
-    if (user?.tenantId) {
-      return false;
-    }
-    return (
-      permissions.includes("*") ||
-      roles.some(
-        (r) => r.roleCode === "SYSTEM_SUPER_ADMIN" || r.roleName === "System Super Admin"
-      ) ||
-      user?.isProtected === true ||
-      (user as any)?.isSuperAdmin === true ||
-      user?.adminTypeName?.toLowerCase() === "system super admin"
+  const isPlatformSuperAdmin = useMemo(
+    () => isPlatformSuperAdminUser(user, permissions, roles),
+    [permissions, roles, user]
+  );
 
-    );
-  }, [permissions, roles, user]);
-
-  const isTenantSuperAdmin = useMemo(() => {
-    if (!user?.tenantId) return false;
-    return (
-      roles.some(
-        (r) => r.roleCode?.endsWith("_SUPER_ADMIN") || r.roleName?.toLowerCase().includes("super")
-      ) || Boolean(user?.adminTypeName?.toLowerCase().includes("super"))
-    );
-  }, [roles, user]);
+  const isTenantSuperAdmin = useMemo(
+    () => isTenantSuperAdminUser(user, roles),
+    [roles, user]
+  );
 
   // Backward-compatibility: isSuperAdmin aliases isPlatformSuperAdmin
   const isSuperAdmin = isPlatformSuperAdmin;
@@ -199,8 +193,13 @@ export function PermissionProvider({ children }: PermissionProviderProps) {
 
       const requiredPermissions = getRequiredPermissionsForPath(path);
 
-      // If no permissions defined for page, allow access (authenticated only)
-      if (!requiredPermissions || requiredPermissions.length === 0) {
+      // Strictly fail-closed for unmapped routes (`undefined`).
+      if (requiredPermissions === undefined) {
+        return false;
+      }
+
+      // Explicitly declared non-privileged route (`[]`).
+      if (requiredPermissions.length === 0) {
         return true;
       }
 

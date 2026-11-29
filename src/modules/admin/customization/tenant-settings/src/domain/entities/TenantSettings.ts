@@ -3,6 +3,11 @@
  * Represents the configuration settings for a tenant
  */
 
+import type { IdentityProviderMode, TenantAuthenticationMode } from "../types/SettingsTypes";
+
+/**
+ * Domain entity representing tenant-level quotas, security policies, IdP governance, audit, and branding settings.
+ */
 export interface TenantSettings {
   // Quotas
   maxAdmins: number; // -1 = unlimited
@@ -12,14 +17,22 @@ export interface TenantSettings {
   // Security - Password
   passwordMinLength: number;
   passwordRequireUppercase: boolean;
+  passwordRequireLowercase: boolean;
   passwordRequireNumber: boolean;
   passwordRequireSpecial: boolean;
+  passwordHistoryCount: number;
+  checkBreachedPasswords: boolean;
   passwordExpiryDays: number | null; // null = no expiry
 
   // Security - Login
   loginLockoutThreshold: number;
   loginLockoutMinutes: number;
   require2FA: boolean;
+
+  // Identity Provider Governance
+  identityProviderMode: IdentityProviderMode;
+  authenticationMode: TenantAuthenticationMode;
+  allowOwnerBreakGlassLocalLogin: boolean;
 
   // Audit
   auditEnabled: boolean;
@@ -48,6 +61,9 @@ export interface TenantSettings {
   privacyPolicyUrl: string | null;
   settingsVersion: number;
   isSafeMode: boolean;
+
+  // Context mode returned by backend
+  mode?: "my" | "system" | "tenant";
 }
 
 /**
@@ -60,12 +76,18 @@ export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
   maxSubTenants: -1,
   passwordMinLength: 8,
   passwordRequireUppercase: true,
+  passwordRequireLowercase: false,
   passwordRequireNumber: true,
   passwordRequireSpecial: false,
+  passwordHistoryCount: 5,
+  checkBreachedPasswords: true,
   passwordExpiryDays: null,
   loginLockoutThreshold: 5,
   loginLockoutMinutes: 15,
   require2FA: false,
+  identityProviderMode: "inherit",
+  authenticationMode: "Hybrid",
+  allowOwnerBreakGlassLocalLogin: true,
   auditEnabled: true,
   auditRetentionDays: 90,
   logoUrl: null,
@@ -89,4 +111,5 @@ export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
   privacyPolicyUrl: null,
   settingsVersion: 0,
   isSafeMode: false,
+  mode: "my",
 };

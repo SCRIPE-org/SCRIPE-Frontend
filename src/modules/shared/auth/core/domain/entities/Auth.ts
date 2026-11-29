@@ -23,12 +23,15 @@ export interface LoginRequestData {
    * platform admin (TenantId = null) rather than re-running CASE B discovery.
    */
   isPlatformAdmin?: boolean;
+  /** Explicit break-glass emergency local sign-in flag for eligible workspace owners under SsoOnly. */
+  breakGlass?: boolean;
 }
 
 export interface LoginResponseData {
   success: boolean;
   accessToken: string;
   mustChangePassword?: boolean;
+  requireMfaEnrollment?: boolean;
   subscriptionStatus?: string | null;
   gracePhase?: string | null;
   editionName?: string | null;
@@ -46,6 +49,7 @@ export class LoginRequest {
   public readonly deviceInfo?: string;
   public readonly isPlatformAdmin: boolean;
   public readonly staySignedIn: boolean;
+  public readonly breakGlass: boolean;
 
   constructor(data: LoginRequestData) {
     this.identifier = data.identifier;
@@ -53,6 +57,7 @@ export class LoginRequest {
     this.tenantId = data.tenantId;
     this.isPlatformAdmin = data.isPlatformAdmin ?? false;
     this.staySignedIn = data.staySignedIn ?? false;
+    this.breakGlass = data.breakGlass ?? false;
     this.deviceInfo = data.deviceInfo;
   }
 
@@ -72,6 +77,7 @@ export class LoginResponse {
   public readonly success: boolean;
   public readonly accessToken: string;
   public readonly mustChangePassword: boolean;
+  public readonly requireMfaEnrollment: boolean;
   public readonly subscriptionStatus: string | null;
   public readonly gracePhase: string | null;
   public readonly editionName: string | null;
@@ -84,6 +90,7 @@ export class LoginResponse {
     this.success = data.success;
     this.accessToken = data.accessToken;
     this.mustChangePassword = data.mustChangePassword ?? false;
+    this.requireMfaEnrollment = data.requireMfaEnrollment ?? false;
     this.subscriptionStatus = data.subscriptionStatus ?? null;
     this.gracePhase = data.gracePhase ?? null;
     this.editionName = data.editionName ?? null;

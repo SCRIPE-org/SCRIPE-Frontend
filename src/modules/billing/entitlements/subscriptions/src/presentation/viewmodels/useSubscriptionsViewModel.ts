@@ -12,6 +12,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import { getTenantRepository } from "@core/services/module-bridges";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { useSessionAuthorizationSync } from "@core/hooks/use-session-authorization-sync";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { parseLocalizedNumber } from "@core/utils/number-parser";
@@ -24,6 +25,7 @@ import type { EditionPromotionData } from "@modules/entitlements/core";
 export function useSubscriptionsViewModel(tenantId: string) {
   const { subscriptionRepository, editionRepository, billingRepository } = entitlementsContainer;
   const queryClient = useQueryClient();
+  const syncSessionAuthorization = useSessionAuthorizationSync();
   const { success, error: showError } = useEnhancedToast();
   const { t } = useI18n();
 
@@ -84,6 +86,7 @@ export function useSubscriptionsViewModel(tenantId: string) {
     enabled: !!tenantId,
   });
   const tenantAdminEmail = tenantQuery.data?.adminEmail;
+  const isInternalTenant = Boolean(tenantQuery.data?.isInternal);
 
   const items = subscriptionsQuery.data ?? [];
   const activeSubscription = items.find((s) => s.status === "Active" || s.status === "Trialing");
@@ -92,18 +95,20 @@ export function useSubscriptionsViewModel(tenantId: string) {
   const isTrialing = activeSubscription?.status === "Trialing";
   const isDowngraded = activeSubscription?.isDowngraded ?? false;
 
-  // GAP-I: Detect if this is a free edition (totalAmount = 0 or no amount)
-  const isFreeEdition = activeSubscription ? (activeSubscription.totalAmount ?? 0) === 0 : false;
+  // GAP-I: Detect if this is a free edition (totalAmount = 0 or no amount), never classify Internal as Free
+  const isFreeEdition =
+    !isInternalTenant && activeSubscription ? (activeSubscription.totalAmount ?? 0) === 0 : false;
 
   // ─── Invalidation helper ────────────────────────────
-  const invalidate = useCallback(() => {
+  const invalidate = useCallback(async () => {
     queryClient.invalidateQueries({ queryKey });
     // Cross-invalidate: refresh tenant detail page and subscription card
     queryClient.invalidateQueries({ queryKey: ["tenant-subscriptions", tenantId] });
     queryClient.invalidateQueries({ queryKey: ["tenant", tenantId] });
     queryClient.invalidateQueries({ queryKey: ["tenant-entitlements", tenantId] });
     queryClient.invalidateQueries({ queryKey: ["tenants"] });
-  }, [queryClient, queryKey, tenantId]);
+    await syncSessionAuthorization(tenantId);
+  }, [queryClient, queryKey, syncSessionAuthorization, tenantId]);
 
   // ─── Reset form ─────────────────────────────────────
   const resetForm = useCallback(() => {
@@ -157,8 +162,8 @@ export function useSubscriptionsViewModel(tenantId: string) {
   ) =>
     useMutation({
       mutationFn,
-      onSuccess: () => {
-        invalidate();
+      onSuccess: async () => {
+        await invalidate();
         success({ title: t(successKey), description: t(descKey) });
         onDone?.();
         resetForm();
@@ -428,7 +433,25 @@ export function useSubscriptionsViewModel(tenantId: string) {
       return result;
     },
     onSuccess: (result) => {
-      window.open(result.url, "_blank");
+      let parsed: URL | null = null;
+      if (result.url && result.url.trim().length > 0) {
+        try {
+          const candidate = new URL(result.url, window.location.origin);
+          if (candidate.protocol === "https:" || candidate.protocol === "http:") {
+            parsed = candidate;
+          }
+        } catch {
+          parsed = null;
+        }
+      }
+      if (!parsed) {
+        showError({
+          title: t("common.error"),
+          description: t("billing.errors.invalidPortalUrl"),
+        });
+        return;
+      }
+      window.open(parsed.toString(), "_blank", "noopener,noreferrer");
       success({
         title: t("billing.portalSuccess"),
         description: t("billing.dialogs.portalOpened"),
@@ -464,6 +487,7 @@ export function useSubscriptionsViewModel(tenantId: string) {
     hasSuspendedSubscription: !!suspendedSubscription,
     hasPendingPaymentSubscription: !!pendingPaymentSubscription,
     isFreeEdition,
+    isInternalTenant,
     isTrialing,
     isDowngraded,
     activeSubscription,

@@ -26,6 +26,8 @@ export interface LoginRequestJson {
   staySignedIn?: boolean;
   /** Signals explicit platform admin workspace selection — prevents discovery loop */
   isPlatformAdmin?: boolean;
+  /** Explicit break-glass emergency local login flag for eligible workspace owners under SsoOnly */
+  breakGlass?: boolean;
 }
 
 export interface UserProfileJson {
@@ -50,11 +52,14 @@ export interface UserProfileJson {
     tenantName?: string | null;
     inheritToChildren?: boolean;
     expiresAt?: string | null;
+    isTenantSuperAdmin?: boolean;
+    priority?: number;
   }[];
   permissions: string[];
   tenantId?: string | null;
   tenantName?: string | null;
   isSuperAdmin: boolean;
+  isTenantSuperAdmin?: boolean;
   isProtected: boolean;
   isAccountActivated: boolean;
   mustChangePassword: boolean;
@@ -87,9 +92,12 @@ export interface LoginResponseJson {
   success?: boolean;
   accessToken: string;
   requires2FA?: boolean;
+  twoFactorPendingToken?: string | null;
+  staySignedIn?: boolean;
   requiresWorkspaceSelection?: boolean;
   availableWorkspaces?: WorkspaceChoiceJson[] | null;
   mustChangePassword?: boolean;
+  requireMfaEnrollment?: boolean;
   subscriptionStatus?: string | null;
   gracePhase?: string | null;
   editionName?: string | null;
@@ -112,7 +120,8 @@ export class LoginRequestModel {
     public readonly tenantId?: string,
     public readonly deviceInfo?: string,
     public readonly isPlatformAdmin: boolean = false,
-    public readonly staySignedIn: boolean = false
+    public readonly staySignedIn: boolean = false,
+    public readonly breakGlass: boolean = false
   ) {}
 
   static fromJson(json: LoginRequestJson): LoginRequestModel {
@@ -122,7 +131,8 @@ export class LoginRequestModel {
       json.tenantId,
       json.deviceInfo,
       json.isPlatformAdmin ?? false,
-      json.staySignedIn ?? false
+      json.staySignedIn ?? false,
+      json.breakGlass ?? false
     );
   }
 
@@ -134,6 +144,7 @@ export class LoginRequestModel {
       deviceInfo: this.deviceInfo,
       staySignedIn: this.staySignedIn || undefined,
       isPlatformAdmin: this.isPlatformAdmin || undefined, // omit when false to keep payload lean
+      breakGlass: this.breakGlass || undefined,
     };
   }
 }
@@ -154,7 +165,10 @@ export class LoginResponseModel {
     public readonly editionName: string | null = null,
     public readonly userProfile: UserProfileJson | null = null,
     public readonly defaultRedirectPath: string = "/",
-    public readonly lastWorkspaceKey: string | null = null
+    public readonly lastWorkspaceKey: string | null = null,
+    public readonly twoFactorPendingToken: string | null = null,
+    public readonly staySignedIn: boolean = false,
+    public readonly requireMfaEnrollment: boolean = false
   ) {}
 
   static fromJson(json: LoginResponseJson): LoginResponseModel {
@@ -170,7 +184,10 @@ export class LoginResponseModel {
       json.editionName ?? null,
       json.userProfile ?? null,
       json.defaultRedirectPath ?? "/",
-      json.lastWorkspaceKey ?? null
+      json.lastWorkspaceKey ?? null,
+      json.twoFactorPendingToken ?? null,
+      json.staySignedIn ?? false,
+      json.requireMfaEnrollment ?? false
     );
   }
 
@@ -179,9 +196,12 @@ export class LoginResponseModel {
       success: this.success,
       accessToken: this.accessToken,
       requires2FA: this.requires2FA,
+      twoFactorPendingToken: this.twoFactorPendingToken,
+      staySignedIn: this.staySignedIn,
       requiresWorkspaceSelection: this.requiresWorkspaceSelection,
       availableWorkspaces: this.availableWorkspaces,
       mustChangePassword: this.mustChangePassword,
+      requireMfaEnrollment: this.requireMfaEnrollment,
       subscriptionStatus: this.subscriptionStatus,
       gracePhase: this.gracePhase,
       editionName: this.editionName,

@@ -1,13 +1,15 @@
 /**
  * Callback URL Card
  *
- * Displays read-only redirect/callback URLs for OIDC and SAML protocols.
- * Includes copy-to-clipboard functionality with dynamic success indicators.
+ * Displays canonical central OIDC/OAuth2 redirect URIs and SAML ACS URLs derived from
+ * `NEXT_PUBLIC_API_URL` (defaulting to `https://api.scripe.org/api` whenever unset or relative),
+ * and shows a clear informative note for SAML during Create mode before a provider ID exists.
  */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
+import { Alert, AlertDescription } from "@core/ui/alert";
 import { Label } from "@core/ui/label";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
@@ -20,43 +22,40 @@ interface Props {
   providerId?: string;
 }
 
+const CANONICAL_CENTRAL_API_URL = "https://api.scripe.org/api";
+
+function resolveApiOrigin(): string {
+  const configured = (process.env.NEXT_PUBLIC_API_URL || "").trim().replace(/\/+$/, "");
+  if (/^https?:\/\//i.test(configured)) {
+    return configured;
+  }
+  return CANONICAL_CENTRAL_API_URL;
+}
+
 /**
- * Presentation UI component rendering the callback url card.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
+ * Displays copyable central OIDC/OAuth2 redirect URIs and SAML Assertion Consumer Service URLs.
  */
 export function CallbackUrlCard({ protocol, providerId }: Props) {
   const { t } = useI18n();
   const { success } = useEnhancedToast();
-  const [origin, setOrigin] = useState("https://app.scripe.com");
-  const [apiOrigin, setApiOrigin] = useState("https://api.scripe.com/api");
   const [copiedType, setCopiedType] = useState<"standard" | "saml" | null>(null);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      queueMicrotask(() => {
-        setOrigin(window.location.origin);
+  const apiOrigin = resolveApiOrigin();
+  const standardCallback = `${apiOrigin}/v1/auth/oidc/callback`;
+  const samlCallback = providerId ? `${apiOrigin}/v1/auth/saml/acs/${providerId}` : null;
 
-        let apiVal = process.env.NEXT_PUBLIC_API_URL || "/api";
-        if (apiVal.startsWith("/")) {
-          apiVal = `${window.location.origin}${apiVal}`;
-        }
-        setApiOrigin(apiVal);
+  const handleCopy = async (text: string, type: "standard" | "saml") => {
+    try {
+      await navigator.clipboard?.writeText(text);
+      setCopiedType(type);
+      success({
+        title: t("identityProviders.copiedTitle"),
+        description: t("identityProviders.callbackCopiedDesc"),
       });
+      setTimeout(() => setCopiedType(null), 2000);
+    } catch {
+      // Clipboard API unavailable in restricted contexts
     }
-  }, []);
-
-  const standardCallback = `${origin}/sso/callback`;
-  const providerToken = providerId || "{providerId}";
-  const samlCallback = `${apiOrigin}/v1/auth/saml/acs/${providerToken}`;
-
-  const handleCopy = (text: string, type: "standard" | "saml") => {
-    navigator.clipboard.writeText(text);
-    setCopiedType(type);
-    success({
-      title: t("identityProviders.copiedTitle"),
-      description: t("identityProviders.callbackCopiedDesc"),
-    });
-    setTimeout(() => setCopiedType(null), 2000);
   };
 
   const isSaml = protocol === "saml";
@@ -73,7 +72,6 @@ export function CallbackUrlCard({ protocol, providerId }: Props) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* OIDC/OAuth2 Redirect URL */}
         {!isSaml && (
           <div className="space-y-1.5">
             <Label className="text-[10px] font-semibold uppercase tracking-wider text-nx-ink-3">
@@ -83,14 +81,16 @@ export function CallbackUrlCard({ protocol, providerId }: Props) {
               <Input
                 type="text"
                 readOnly
+                dir="ltr"
                 value={standardCallback}
+                data-testid="standard-callback-url-input"
                 className="flex-1 select-all bg-nx-raised font-mono text-xs"
               />
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => handleCopy(standardCallback, "standard")}
+                onClick={() => void handleCopy(standardCallback, "standard")}
                 className="h-8 w-8 p-0"
                 aria-label={t("common.copy")}
               >
@@ -104,8 +104,7 @@ export function CallbackUrlCard({ protocol, providerId }: Props) {
           </div>
         )}
 
-        {/* SAML ACS URL */}
-        {isSaml && (
+        {isSaml && samlCallback && (
           <div className="space-y-1.5">
             <Label className="text-[10px] font-semibold uppercase tracking-wider text-nx-ink-3">
               {t("identityProviders.samlAcsUrl")}
@@ -114,14 +113,16 @@ export function CallbackUrlCard({ protocol, providerId }: Props) {
               <Input
                 type="text"
                 readOnly
+                dir="ltr"
                 value={samlCallback}
+                data-testid="saml-acs-url-input"
                 className="flex-1 select-all bg-nx-raised font-mono text-xs"
               />
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => handleCopy(samlCallback, "saml")}
+                onClick={() => void handleCopy(samlCallback, "saml")}
                 className="h-8 w-8 p-0"
                 aria-label={t("common.copy")}
               >
@@ -133,6 +134,18 @@ export function CallbackUrlCard({ protocol, providerId }: Props) {
               </Button>
             </div>
           </div>
+        )}
+
+        {isSaml && !providerId && (
+          <Alert
+            data-testid="callback-create-mode-note"
+            className="border-info/30 bg-info/10 text-info"
+          >
+            <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <AlertDescription className="text-xs leading-relaxed">
+              {t("identityProviders.saveProviderFirstAcsNote")}
+            </AlertDescription>
+          </Alert>
         )}
 
         <div className="flex items-start gap-1.5 text-[10px] text-nx-ink-3">

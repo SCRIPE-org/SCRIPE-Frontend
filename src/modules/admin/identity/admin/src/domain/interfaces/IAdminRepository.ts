@@ -3,7 +3,7 @@ import type {
   CreateAdminRequest,
   UpdateAdminRequest,
   AssignRoleRequest,
-  // ResetPasswordRequest,
+  ResetAdminMfaRequest,
   BulkAdminsFilterRequest,
   TransferAdminRequest,
   TransferProtectionRequest,
@@ -46,7 +46,7 @@ export interface IAdminRepository {
   /**
    * Get admins belonging to current user's tenant
    */
-  getMyTenantAdmins(params: AdminListParams): Promise<PagedResult<Admin>>;
+  getCurrentTenantAdmins(params: AdminListParams): Promise<PagedResult<Admin>>;
 
   /**
    * Get admin by ID
@@ -61,7 +61,7 @@ export interface IAdminRepository {
   /**
    * Create admin for current user's tenant (tenantId from token)
    */
-  createForMyTenant(request: Omit<CreateAdminRequest, "tenantId">): Promise<string>;
+  createInCurrentTenant(request: Omit<CreateAdminRequest, "tenantId">): Promise<string>;
 
   /**
    * Update an existing admin
@@ -106,20 +106,14 @@ export interface IAdminRepository {
   getRoles(adminId: string): Promise<import("../entities/Admin").AdminRoleData[]>;
 
   /**
-   * Reset admin's password
+   * Dispatch a single-use password reset link email to the admin and revoke active sessions
    */
-  resetPassword(id: string, newPassword: string): Promise<void>;
+  resetPassword(id: string, reason?: string): Promise<void>;
 
   /**
-   * Manually complete account setup for an email-invited admin who hasn't activated yet —
-   * sets the password directly and chooses whether the admin must change it on next login.
+   * Reset an admin's MFA factors (TOTP/backup codes, optionally passkeys) and force re-enrollment
    */
-  manualSetup(
-    id: string,
-    newPassword: string,
-    confirmPassword: string,
-    mustChangePassword: boolean
-  ): Promise<void>;
+  resetMfa(id: string, request: ResetAdminMfaRequest): Promise<void>;
 
   /**
    * Change admin's own password

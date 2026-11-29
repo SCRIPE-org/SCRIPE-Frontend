@@ -30,15 +30,53 @@ import { useEffect, useRef, useCallback, useState } from "react";
 import { useAppStore } from "@core/store/useAppStore";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { TENANTS_ENDPOINTS } from "@core/config/api-endpoints";
-import { getModuleApiService } from "@core/services/api-factory";
+import { getActiveTenantContextId, getModuleApiService } from "@core/services/api-factory";
+import { buildRequestSecurityHeaders } from "@core/services/api.service";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { appLogger } from "@core/common/logger";
-import { defaultSettings } from "@core/settings/defaults";
+import {
+  consumeDeferredAdminSettingsFlush,
+  stageDeferredAdminSettingsFlush,
+} from "./admin-settings-deferred-flush";
 
 // ── Constants ──
 const DEBOUNCE_MS = 2000;
 const MAX_PAYLOAD_BYTES = 8000; // 8KB soft limit (column is 10KB)
 const SAVE_ENDPOINT = TENANTS_ENDPOINTS.TENANTS.ADMIN_PREFERENCES;
+
+/**
+ * Resolve the identity API base URL cleanly for keepalive beforeunload beacons,
+ * mirroring api-factory.ts (`NEXT_PUBLIC_IDENTITY_API_URL` -> `NEXT_PUBLIC_API_URL` -> `/api`)
+ * and refusing stringified `"undefined"` / `"null"` URLs.
+ */
+function resolveAdminSettingsSaveUrl(): string | null {
+  const candidates = [
+    process.env.NEXT_PUBLIC_IDENTITY_API_URL,
+    process.env.NEXT_PUBLIC_API_URL,
+    "/api",
+  ];
+  const rawBase = candidates
+    .map((candidate) => candidate?.trim() ?? "")
+    .find((candidate) => {
+      if (!candidate) return false;
+      const normalized = candidate.toLowerCase();
+      return normalized !== "undefined" && normalized !== "null";
+    });
+  if (!rawBase) return null;
+
+  const base = rawBase.replace(/\/+$/, "");
+  const endpoint = SAVE_ENDPOINT.startsWith("/") ? SAVE_ENDPOINT : `/${SAVE_ENDPOINT}`;
+  const resolved = `${base}${endpoint}`;
+  if (
+    resolved.includes("/undefined/") ||
+    resolved.startsWith("undefined") ||
+    resolved.includes("/null/") ||
+    resolved.startsWith("null")
+  ) {
+    return null;
+  }
+  return resolved;
+}
 
 // ── Types ──
 interface AdminSettingsPayload {
@@ -56,6 +94,7 @@ export function useAdminSettingsSync() {
   // syncing preferences while mcp=true is a guaranteed rejection (confirmed live).
   // The admin is about to be logged out and redirected anyway once they change it.
   const mustChangePassword = useAppStore((s) => s.mustChangePassword);
+  const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
 
   const [hasToken, setHasToken] = useState(() => secureTokenService.hasToken());
 
@@ -91,7 +130,7 @@ export function useAdminSettingsSync() {
 
   // ── Load admin settings from server (with deferred flush check) ──
   const loadAdminSettings = useCallback(async () => {
-    if (!isAuthenticated || !hasToken || mustChangePassword) return;
+    if (!isAuthenticated || !hasToken || mustChangePassword || requireMfaEnrollment) return;
 
     // Pre-flight: if there are NO cached settings (first login or post-logout),
     // show the transition shimmer BEFORE the API call starts. This prevents the
@@ -104,8 +143,8 @@ export function useAdminSettingsSync() {
     try {
       const api = getModuleApiService("IDENTITY");
 
-      // Edge Case 5: Check for deferred flush from a previous session
-      const pendingFlush = localStorage.getItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH);
+      // Edge Case 5: Check for principal+tenant-bound deferred flush from a previous session (LS-01)
+      const pendingFlush = consumeDeferredAdminSettingsFlush();
       if (pendingFlush) {
         try {
           await api.put<void>(SAVE_ENDPOINT, {
@@ -113,10 +152,7 @@ export function useAdminSettingsSync() {
           });
           appLogger.info("Deferred settings flush successful — cleared PENDING_SETTINGS_FLUSH");
         } catch (flushErr) {
-          appLogger.warn("Deferred flush failed, will retry next login", flushErr);
-        } finally {
-          // Always clear, even on failure — prevents infinite retry loops
-          localStorage.removeItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH);
+          appLogger.warn("Deferred flush failed", flushErr);
         }
       }
 
@@ -128,52 +164,14 @@ export function useAdminSettingsSync() {
 
         const cachedSettings = localStorage.getItem(STORAGE_KEYS.DASHBOARD_SETTINGS);
 
-        // Silent reconcile: only update if server differs from cache
+        // Silent reconcile: only update if server differs from cache.
+        // Nexus is the sole statically imported shell, so no multi-layout chunk
+        // download or blocking transition timer is needed on reconcile.
         if (serverSettings !== cachedSettings) {
-          // Check if the layoutTemplate will change — if so, briefly show
-          // the shimmer to prevent a visible layout switch flash.
-          let layoutChanged = false;
-          try {
-            const server = JSON.parse(serverSettings) as Record<string, unknown>;
-            if (cachedSettings) {
-              // Returning user: compare cached vs server layout
-              const cached = JSON.parse(cachedSettings) as Record<string, unknown>;
-              layoutChanged = cached.layoutTemplate !== server.layoutTemplate;
-            } else {
-              // First login / fresh device: compare default layout vs server layout.
-              // Without this, the UI would render with the default layout and then
-              // visibly flash to the server's layout (e.g. "classic").
-              // Read the default rather than naming it: this used to hardcode
-              // "nexus", so moving the platform default would silently make every
-              // fresh device claim the layout had changed when it had not.
-              layoutChanged =
-                server.layoutTemplate != null &&
-                server.layoutTemplate !== defaultSettings.layoutTemplate;
-            }
-          } catch {
-            // Non-fatal: if parse fails, treat as no layout change
-          }
-
-          if (layoutChanged) {
-            // Show shimmer BEFORE updating localStorage so the old layout
-            // doesn't flash. The shimmer will hide until the new layout
-            // chunk is downloaded and rendered.
-            setIsTransitioning(true);
-          }
-
           localStorage.setItem(STORAGE_KEYS.DASHBOARD_SETTINGS, serverSettings);
           // Notify SettingsProvider to re-merge layers
           window.dispatchEvent(new Event("admin-settings-loaded"));
           appLogger.info("Admin settings reconciled from server (silent update)");
-
-          if (layoutChanged) {
-            // Allow time for React to commit the new layout chunk before
-            // removing the shimmer. 800ms covers slow-ish connections while
-            // keeping the perceived load time acceptable. The dynamic import
-            // has a loading fallback, so even if 800ms isn't enough the user
-            // sees a shimmer (not a blank frame).
-            setTimeout(() => setIsTransitioning(false), 800);
-          }
         }
       }
     } catch (err) {
@@ -181,21 +179,22 @@ export function useAdminSettingsSync() {
       appLogger.warn("Failed to fetch admin settings from server", err);
     } finally {
       setIsSettingsReady(true);
-      // Ensure isTransitioning is always cleared — covers all paths:
-      // 1. Pre-flight set it true (no cache) but server returned same/null layout
-      // 2. Layout changed → we need 300ms for React to commit the new layout chunk
-      // 3. API error → clear immediately so the UI unblocks
       if (!hasCache) {
-        // Give React time to commit the new layout before removing shimmer
-        setTimeout(() => setIsTransitioning(false), 800);
+        if (typeof requestAnimationFrame === "function") {
+          requestAnimationFrame(() => setIsTransitioning(false));
+        } else {
+          setIsTransitioning(false);
+        }
+      } else {
+        setIsTransitioning(false);
       }
     }
-  }, [isAuthenticated, mustChangePassword]);
+  }, [isAuthenticated, mustChangePassword, requireMfaEnrollment]);
 
   // ── Save settings to server (debounced) ──
   const saveToServer = useCallback(
     async (payload: string) => {
-      if (!isAuthenticated || mustChangePassword) return;
+      if (!isAuthenticated || mustChangePassword || requireMfaEnrollment) return;
 
       // Edge Case 4: Payload size guard
       const payloadSize = new Blob([payload]).size;
@@ -303,7 +302,7 @@ export function useAdminSettingsSync() {
         }
       }
     },
-    [isAuthenticated, mustChangePassword]
+    [isAuthenticated, mustChangePassword, requireMfaEnrollment]
   );
 
   // ── Listen for SettingsProvider changes ──
@@ -364,13 +363,17 @@ export function useAdminSettingsSync() {
       const payloadBody = JSON.stringify({
         adminSettingsJson: latestPayload.current,
       } satisfies AdminSettingsPayload);
-      const url = `${process.env.NEXT_PUBLIC_IDENTITY_API_URL}${SAVE_ENDPOINT}`;
+      const url = resolveAdminSettingsSaveUrl();
+      if (!url) {
+        stageDeferredAdminSettingsFlush(latestPayload.current);
+        return;
+      }
 
       // Check if we still have a valid JWT
       const token = secureTokenService.getAccessToken();
 
       if (token) {
-        // JWT exists — use fetch with keepalive + Authorization header
+        // JWT exists — use fetch with keepalive + replay-protection/CSRF/tenant headers
         // (keepalive: true allows request to outlive the page AND supports custom headers)
         try {
           fetch(url, {
@@ -378,18 +381,22 @@ export function useAdminSettingsSync() {
             headers: {
               "Content-Type": "application/json",
               Authorization: `Bearer ${token}`,
+              ...buildRequestSecurityHeaders({
+                tenantContextId: getActiveTenantContextId(),
+                isMutating: true,
+              }),
             },
+            credentials: "include",
             body: payloadBody,
             keepalive: true,
           });
         } catch {
-          // fetch with keepalive failed — fall through to deferred flush
-          localStorage.setItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH, latestPayload.current);
+          // fetch with keepalive failed — fall through to principal-bound deferred flush
+          stageDeferredAdminSettingsFlush(latestPayload.current);
         }
       } else {
-        // JWT is missing/expired — store payload for deferred flush on next login.
-        // The loadAdminSettings() effect checks for this key before fetching.
-        localStorage.setItem(STORAGE_KEYS.PENDING_SETTINGS_FLUSH, latestPayload.current);
+        // JWT is missing/expired — store principal+tenant-bound payload for deferred flush on next login.
+        stageDeferredAdminSettingsFlush(latestPayload.current);
         appLogger.warn(
           "beforeunload: JWT expired — payload stored for deferred flush on next login"
         );

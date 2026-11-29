@@ -2,11 +2,8 @@
  * Auth Service (API Layer)
  *
  * Handles HTTP communication for authentication endpoints.
- * Uses IApiService for network calls.
- *
- * Refresh tokens are managed exclusively by httpOnly cookies —
- * they are never passed as parameters or included in request bodies.
- * The browser sends them automatically via withCredentials: true.
+ * Uses IApiService for network calls and routes session-establishing flows through
+ * `/api/auth/session/establish` on verified external custom domains.
  *
  * @module auth/data
  */
@@ -18,51 +15,82 @@ import {
   type Verify2FAResponseJson,
 } from "../models/TwoFactorModels";
 import type { IApiService } from "@core/interfaces/api.interface";
-import { ALLOWED_OIDC_PARAMS } from "@core/config/oidc-keys";
+import type { PasswordPolicyDto } from "@core/common/password-policy";
+import { secureTokenService } from "@core/common/secure-token-service";
+import { isExternalCustomDomain } from "@core/common/origin-routing";
+import { postCustomDomainSessionRelay } from "@core/services/custom-domain-relay-client";
 import type { IAuthService } from "../../domain/interfaces/IAuthService";
-import type { DiscoverWorkspacesResponseDto } from "../models/WorkspaceModels";
+import type {
+  DiscoverWorkspacesResponseDto,
+  PasskeyAuthBeginOptions,
+  PasskeyAuthVerifyResult,
+  VerifyPasskeyAuthRequestData,
+} from "../../domain/types/AuthTypes";
 import { AUTH_CORE_ENDPOINTS } from "./auth-core.endpoints";
-
-const allowedOidcParams = new Set<string>(ALLOWED_OIDC_PARAMS);
+import {
+  buildAllowedOidcQueryString,
+  buildOidcConsentFormPayload,
+  buildVerifyPasskeyAuthBackendRequest,
+  normalizePasskeyAuthBeginOptions,
+  resolveOidcBackendOrigin,
+  type PhoneOtpVerifyResponseDto,
+  type QrSignInStatusResponseDto,
+} from "./auth-oidc-passkey.helpers";
 
 export class AuthService implements IAuthService {
   constructor(private readonly api: IApiService) {}
 
   async login(request: LoginRequestModel): Promise<LoginResponseModel> {
-    const json = await this.api.postPublic<LoginResponseJson>(
-      AUTH_CORE_ENDPOINTS.LOGIN,
-      request.toJson()
-    );
+    const payload = request.toJson();
+    const json = isExternalCustomDomain()
+      ? await postCustomDomainSessionRelay<LoginResponseJson>("/api/auth/session/establish", {
+          mode: "admin-login",
+          ...payload,
+        })
+      : await this.api.postPublic<LoginResponseJson>(AUTH_CORE_ENDPOINTS.LOGIN, payload);
     return LoginResponseModel.fromJson(json);
   }
 
   async verify2FA(request: Verify2FARequestModel): Promise<Verify2FAResponseModel> {
-    const json = await this.api.postPublic<Verify2FAResponseJson>(
-      AUTH_CORE_ENDPOINTS.TWO_FA.VERIFY,
-      request.toJson()
-    );
+    const isUser = request.principalType === "user";
+    const endpoint = isUser
+      ? AUTH_CORE_ENDPOINTS.TWO_FA.USER_VERIFY
+      : AUTH_CORE_ENDPOINTS.TWO_FA.VERIFY;
+    const payload = request.toJson();
+    const json = isExternalCustomDomain()
+      ? await postCustomDomainSessionRelay<Verify2FAResponseJson>("/api/auth/session/establish", {
+          mode: isUser ? "user-2fa" : "admin-2fa",
+          ...payload,
+        })
+      : await this.api.postPublic<Verify2FAResponseJson>(endpoint, payload);
     return Verify2FAResponseModel.fromJson(json);
   }
 
   /**
-   * Logout — the httpOnly cookie is sent automatically via withCredentials.
-   * Backend CookieAuthMiddleware reads the refresh token from the cookie.
+   * Logout — clears same-site httpOnly cookies directly, or forwards revocation + cookie
+   * clearing through `/api/auth/session/logout` on verified external custom domains.
    */
-  async logout(): Promise<void> {
-    await this.api.post(AUTH_CORE_ENDPOINTS.LOGOUT, {});
+  async logout(logoutScope: "app" | "central" = "app"): Promise<void> {
+    if (isExternalCustomDomain()) {
+      await postCustomDomainSessionRelay("/api/auth/session/logout", { logoutScope });
+      return;
+    }
+    await this.api.post(AUTH_CORE_ENDPOINTS.LOGOUT, { logoutScope });
   }
 
   /**
-   * Refresh — the httpOnly cookie is sent automatically via withCredentials.
-   * Backend CookieAuthMiddleware injects the refresh token into the request body.
+   * Refresh — reads same-site httpOnly cookie directly, or relays via first-party
+   * `__Host-scripe_refresh_token` on verified external custom domains.
    */
   async refreshToken(): Promise<LoginResponseModel> {
-    const json = await this.api.postPublic<LoginResponseJson>(AUTH_CORE_ENDPOINTS.REFRESH, {});
+    const json = isExternalCustomDomain()
+      ? await postCustomDomainSessionRelay<LoginResponseJson>("/api/auth/session/refresh", {})
+      : await this.api.postPublic<LoginResponseJson>(AUTH_CORE_ENDPOINTS.REFRESH, {});
     return LoginResponseModel.fromJson(json);
   }
 
-  async getMe<T>(): Promise<T> {
-    return this.api.get<T>(AUTH_CORE_ENDPOINTS.ME);
+  async getCurrentPrincipal<T>(): Promise<T> {
+    return this.api.get<T>(AUTH_CORE_ENDPOINTS.PRINCIPAL);
   }
 
   async discoverWorkspaces(email: string): Promise<DiscoverWorkspacesResponseDto> {
@@ -72,68 +100,51 @@ export class AuthService implements IAuthService {
     );
   }
 
-  /**
-   * Impersonate an admin — httpOnly cookie set by CookieAuthMiddleware.
-   * Returns access token (same shape as login response).
-   */
   async impersonate(adminId: string): Promise<LoginResponseModel> {
-    const json = await this.api.post<LoginResponseJson>(
-      AUTH_CORE_ENDPOINTS.IMPERSONATE(adminId),
-      {}
-    );
+    const json = isExternalCustomDomain()
+      ? await postCustomDomainSessionRelay<LoginResponseJson>("/api/auth/session/establish", {
+          mode: "impersonate",
+          adminId,
+          id: adminId,
+        })
+      : await this.api.post<LoginResponseJson>(AUTH_CORE_ENDPOINTS.IMPERSONATE(adminId), {});
     return LoginResponseModel.fromJson(json);
   }
 
-  /**
-   * Stop impersonation — httpOnly cookie carries the refresh token.
-   * Returns original admin's access token.
-   */
   async stopImpersonation(): Promise<LoginResponseModel> {
-    const json = await this.api.post<LoginResponseJson>(AUTH_CORE_ENDPOINTS.STOP_IMPERSONATION, {});
+    const json = isExternalCustomDomain()
+      ? await postCustomDomainSessionRelay<LoginResponseJson>("/api/auth/session/establish", {
+          mode: "stop-impersonation",
+        })
+      : await this.api.post<LoginResponseJson>(AUTH_CORE_ENDPOINTS.STOP_IMPERSONATION, {});
     return LoginResponseModel.fromJson(json);
   }
 
-  /**
-   * Constructs the HTML Form action URL and whitelist of hidden input parameters
-   * required to securely POST the OIDC consent back to the backend.
-   */
   buildOidcConsentForm(
     searchParams: URLSearchParams,
-    accessToken: string
+    decision: "approve" | "deny" = "approve"
   ): { action: string; params: Record<string, string> } {
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-    const baseHost = backendUrl.replace(/\/api$/, "");
-    const action = `${baseHost}${AUTH_CORE_ENDPOINTS.OIDC.AUTHORIZE}`;
-
-    const params: Record<string, string> = {};
-    searchParams.forEach((value, key) => {
-      if (allowedOidcParams.has(key)) {
-        params[key] = value;
-      }
-    });
-
-    params["access_token"] = accessToken;
-
-    return { action, params };
+    return buildOidcConsentFormPayload(searchParams, decision);
   }
 
-  /**
-   * Link an external SSO account to the currently authenticated admin profile.
-   */
-  async linkExternalLogin(data: {
-    identityProviderId: string;
-    providerName: string;
-    providerKey: string;
-    email: string;
-    displayName?: string;
-  }): Promise<void> {
-    await this.api.post(AUTH_CORE_ENDPOINTS.PROFILE.LINK_EXTERNAL_LOGIN, data);
+  buildOidcAuthorizeUrl(searchParams: URLSearchParams): string {
+    const baseHost = resolveOidcBackendOrigin();
+    const authorizeQuery = buildAllowedOidcQueryString(searchParams, true);
+    return authorizeQuery
+      ? `${baseHost}${AUTH_CORE_ENDPOINTS.OIDC.AUTHORIZE}?${authorizeQuery}`
+      : `${baseHost}${AUTH_CORE_ENDPOINTS.OIDC.AUTHORIZE}`;
   }
 
-  /**
-   * Request a passwordless magic-link sign-in email.
-   * Always resolves (enumeration-safe) — never reveals account existence.
-   */
+  buildOidcLogoutUrl(searchParams: URLSearchParams): string {
+    const baseHost = resolveOidcBackendOrigin();
+    const authorizeQuery = buildAllowedOidcQueryString(searchParams, true);
+    const returnUrl = authorizeQuery
+      ? `${AUTH_CORE_ENDPOINTS.OIDC.AUTHORIZE}?${authorizeQuery}`
+      : "/";
+    const logoutParams = new URLSearchParams({ returnUrl });
+    return `${baseHost}${AUTH_CORE_ENDPOINTS.OIDC.LOGOUT}?${logoutParams.toString()}`;
+  }
+
   async requestMagicLink(email: string, tenantId?: string): Promise<{ sent: boolean }> {
     return this.api.postPublic<{ sent: boolean }>(AUTH_CORE_ENDPOINTS.MAGIC_LINK.REQUEST, {
       email: email.trim(),
@@ -141,154 +152,153 @@ export class AuthService implements IAuthService {
     });
   }
 
-  /**
-   * Verify a magic-link token from the email URL and issue a full JWT session.
-   * Throws on invalid/expired token.
-   */
   async verifyMagicLink(
     token: string,
     tenantId?: string,
-    deviceInfo?: string
+    deviceInfo?: string,
+    staySignedIn: boolean = false,
+    isPlatformAdmin: boolean = false
   ): Promise<LoginResponseModel> {
-    const json = await this.api.postPublic<LoginResponseJson>(
-      AUTH_CORE_ENDPOINTS.MAGIC_LINK.VERIFY,
-      { token, tenantId: tenantId ?? null, deviceInfo: deviceInfo ?? null }
-    );
+    const payload = {
+      token,
+      tenantId: tenantId ?? null,
+      deviceInfo: deviceInfo ?? null,
+      staySignedIn,
+      isPlatformAdmin,
+    };
+    const json = isExternalCustomDomain()
+      ? await postCustomDomainSessionRelay<LoginResponseJson>("/api/auth/session/establish", {
+          mode: "magic-link-verify",
+          ...payload,
+        })
+      : await this.api.postPublic<LoginResponseJson>(AUTH_CORE_ENDPOINTS.MAGIC_LINK.VERIFY, payload);
     return LoginResponseModel.fromJson(json);
   }
 
-  /**
-   * Begin WebAuthn/Passkey authentication — get challenge from backend.
-   * Returns the challengeId and PublicKeyCredentialRequestOptions.
-   */
-  async beginPasskeyAuth(): Promise<{
-    challengeId: string;
-    options: PublicKeyCredentialRequestOptions;
-  }> {
-    return this.api.postPublic<{
-      challengeId: string;
-      options: PublicKeyCredentialRequestOptions;
-    }>(AUTH_CORE_ENDPOINTS.PASSKEY.AUTH_BEGIN, {});
+  async beginPasskeyAuth(
+    identifier?: string,
+    tenantId?: string | null
+  ): Promise<PasskeyAuthBeginOptions> {
+    const raw = await this.api.postPublic<Record<string, unknown>>(
+      AUTH_CORE_ENDPOINTS.PASSKEY.AUTH_BEGIN,
+      {
+        identifier: identifier?.trim() ? identifier.trim() : null,
+        tenantId: tenantId ?? null,
+      }
+    );
+    return normalizePasskeyAuthBeginOptions(raw);
   }
 
-  /**
-   * Verify WebAuthn/Passkey assertion — sends client assertion payload to backend to exchange for tokens.
-   *
-   * @param data Assertion payload containing raw/credential IDs, clientDataJSON, authenticatorData, signature, userHandle, and optional tenantId.
-   * @returns A promise resolving to the issued access and refresh tokens.
-   * @security
-   * - Enforces Double-Submit CSRF cookie validation matched against session identifier.
-   * - Restricts replay attacks via backend request timestamp drift and nonce checks.
-   * - Access tokens are short-lived, while refresh tokens are securely stored in httpOnly cookies.
-   * - CORS allowed origins are strictly whitelisted on the API gateway layer.
-   */
-  async verifyPasskeyAuth(data: {
-    challengeId: string;
-    credentialId: string;
-    rawId: string;
-    clientDataJSON: string;
-    authenticatorData: string;
-    signature: string;
-    userHandle: string | null;
-    tenantId?: string | null;
-  }): Promise<{ accessToken: string; refreshToken: string }> {
-    const toBase64 = (base64url: string) => {
-      const base64 = base64url.replace(/-/g, "+").replace(/_/g, "/");
-      const pad = (4 - (base64.length % 4)) % 4;
-      return base64 + "=".repeat(pad);
-    };
-
-    const backendRequest = {
-      credentialIdBase64: toBase64(data.rawId),
-      authenticatorDataBase64: toBase64(data.authenticatorData),
-      clientDataJsonBase64: toBase64(data.clientDataJSON),
-      signatureBase64: toBase64(data.signature),
-      userHandleBase64: data.userHandle ? toBase64(data.userHandle) : null,
-      tenantId: data.tenantId ?? null,
-      deviceInfo: typeof window !== "undefined" ? window.navigator.userAgent : null,
-    };
-
-    return this.api.postPublic<{ accessToken: string; refreshToken: string }>(
+  async verifyPasskeyAuth(data: VerifyPasskeyAuthRequestData): Promise<PasskeyAuthVerifyResult> {
+    const backendRequest = buildVerifyPasskeyAuthBackendRequest(data);
+    if (isExternalCustomDomain()) {
+      return postCustomDomainSessionRelay<PasskeyAuthVerifyResult>("/api/auth/session/establish", {
+        mode: "passkey-verify",
+        ...backendRequest,
+      });
+    }
+    return this.api.postPublic<PasskeyAuthVerifyResult>(
       AUTH_CORE_ENDPOINTS.PASSKEY.AUTH_VERIFY,
       backendRequest
     );
   }
 
-  // ── Phone OTP ───────────────────────────────────────────────────────────────
-
   async requestPhoneOtp(
-    phoneNumber: string
+    identifier: string,
+    tenantId?: string | null
   ): Promise<{ sent: boolean; retryAfterSeconds: number }> {
     return this.api.postPublic<{ sent: boolean; retryAfterSeconds: number }>(
       AUTH_CORE_ENDPOINTS.PHONE_OTP.REQUEST,
-      { phoneNumber }
+      { identifier: identifier.trim(), tenantId: tenantId ?? null }
     );
   }
 
   async verifyPhoneOtp(
-    phoneNumber: string,
-    code: string
-  ): Promise<{
-    accessToken: string;
-    refreshToken?: string;
-    expiresAt?: string;
-    requiresWorkspaceSelection?: boolean;
-    availableWorkspaces?: Array<{
-      tenantId: string;
-      tenantCode: string;
-      tenantName: string;
-      logoUrl: string | null;
-      isPlatformAdmin: boolean;
-      isActivated: boolean;
-      isDisabled?: boolean;
-      disabledReason?: string | null;
-      isPasswordVerified?: boolean;
-      isLocked?: boolean;
-      lockedUntil?: string | null;
-    }> | null;
-    mustChangePassword?: boolean;
-    defaultRedirectPath?: string;
-  }> {
-    return this.api.postPublic(AUTH_CORE_ENDPOINTS.PHONE_OTP.VERIFY, { phoneNumber, code });
+    identifier: string,
+    code: string,
+    tenantId?: string | null,
+    staySignedIn: boolean = false,
+    isPlatformAdmin: boolean = false
+  ): Promise<PhoneOtpVerifyResponseDto> {
+    const payload = {
+      identifier: identifier.trim(),
+      code,
+      tenantId: tenantId ?? null,
+      deviceInfo: typeof window !== "undefined" ? window.navigator.userAgent : null,
+      staySignedIn,
+      isPlatformAdmin,
+    };
+    if (isExternalCustomDomain()) {
+      return postCustomDomainSessionRelay<PhoneOtpVerifyResponseDto>("/api/auth/session/establish", {
+        mode: "phone-otp-verify",
+        ...payload,
+      });
+    }
+    return this.api.postPublic<PhoneOtpVerifyResponseDto>(
+      AUTH_CORE_ENDPOINTS.PHONE_OTP.VERIFY,
+      payload
+    );
   }
 
-  // ── QR Cross-Device Sign-In ─────────────────────────────────────────────────
-
-  async beginQrSignIn(): Promise<{
+  async beginQrSignIn(tenantId?: string | null): Promise<{
     sessionId: string;
+    sessionToken?: string;
     qrData: string;
     expiresAt: string;
   }> {
     const res = await this.api.postPublic<{
       sessionId: string;
+      sessionToken?: string;
       qrUrl: string;
       expiresAt: string;
-    }>(AUTH_CORE_ENDPOINTS.QR_LOGIN.CREATE_SESSION, {});
-
+    }>(AUTH_CORE_ENDPOINTS.QR_LOGIN.CREATE_SESSION, {
+      tenantId: tenantId ?? null,
+    });
     return {
       sessionId: res.sessionId,
+      sessionToken: res.sessionToken,
       qrData: res.qrUrl,
       expiresAt: res.expiresAt,
     };
   }
 
-  async checkQrSignIn(sessionId: string): Promise<{
-    status: "pending" | "scanned" | "approved" | "expired";
-    accessToken?: string;
-    refreshToken?: string;
-  }> {
-    return this.api.getPublic<{
-      status: "pending" | "scanned" | "approved" | "expired";
-      accessToken?: string;
-      refreshToken?: string;
-    }>(AUTH_CORE_ENDPOINTS.QR_LOGIN.SESSION_STATUS(sessionId));
+  async checkQrSignIn(sessionId: string): Promise<QrSignInStatusResponseDto> {
+    if (isExternalCustomDomain()) {
+      return postCustomDomainSessionRelay<QrSignInStatusResponseDto>("/api/auth/session/establish", {
+        mode: "qr-status",
+        sessionId,
+        id: sessionId,
+      });
+    }
+    return this.api.getPublic<QrSignInStatusResponseDto>(
+      AUTH_CORE_ENDPOINTS.QR_LOGIN.SESSION_STATUS(sessionId)
+    );
   }
 
-  async approveQrSignIn(sessionId: string): Promise<void> {
-    await this.api.post(AUTH_CORE_ENDPOINTS.QR_LOGIN.APPROVE, { sessionId });
+  async getPasswordPolicy(params?: {
+    tenantId?: string | null;
+    tenantCode?: string | null;
+    isPublic?: boolean;
+  }): Promise<PasswordPolicyDto> {
+    const query: Record<string, unknown> = {};
+    if (params?.tenantId) query.tenantId = params.tenantId;
+    if (params?.tenantCode) query.tenantCode = params.tenantCode;
+
+    if (!params?.isPublic && secureTokenService.hasToken()) {
+      return this.api.get<PasswordPolicyDto>(AUTH_CORE_ENDPOINTS.PASSWORD_POLICY, query);
+    }
+    return this.api.getPublic<PasswordPolicyDto>(AUTH_CORE_ENDPOINTS.PASSWORD_POLICY, query);
   }
 
-  async rejectQrSignIn(sessionId: string): Promise<void> {
-    await this.api.post(AUTH_CORE_ENDPOINTS.QR_LOGIN.REJECT, { sessionId });
+  async approveQrSignIn(sessionToken: string, deviceInfo?: string): Promise<void> {
+    await this.api.post(AUTH_CORE_ENDPOINTS.QR_LOGIN.APPROVE, {
+      sessionToken,
+      deviceInfo:
+        deviceInfo ?? (typeof window !== "undefined" ? window.navigator.userAgent : null),
+    });
+  }
+
+  async rejectQrSignIn(sessionToken: string): Promise<void> {
+    await this.api.post(AUTH_CORE_ENDPOINTS.QR_LOGIN.REJECT, { sessionToken });
   }
 }

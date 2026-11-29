@@ -17,6 +17,7 @@ import type {
   CreateAdminRequest,
   UpdateAdminRequest,
   AssignRoleRequest,
+  ResetAdminMfaRequest,
   BulkAdminsFilterRequest,
   TransferAdminRequest,
   TransferProtectionRequest,
@@ -58,8 +59,8 @@ export class AdminRepository implements IAdminRepository {
     };
   }
 
-  async getMyTenantAdmins(params: AdminListParams): Promise<PagedResult<Admin>> {
-    const result = await this.service.getMyTenantAdmins(params);
+  async getCurrentTenantAdmins(params: AdminListParams): Promise<PagedResult<Admin>> {
+    const result = await this.service.getCurrentTenantAdmins(params);
 
     return {
       items: result.items.map((model) => AdminMapper.toEntity(model)),
@@ -83,9 +84,9 @@ export class AdminRepository implements IAdminRepository {
     return response.id;
   }
 
-  async createForMyTenant(request: Omit<CreateAdminRequest, "tenantId">): Promise<string> {
+  async createInCurrentTenant(request: Omit<CreateAdminRequest, "tenantId">): Promise<string> {
     const model = AdminMapper.toCreateModel(request as CreateAdminRequest);
-    const response = await this.service.createForMyTenant(model.toJson());
+    const response = await this.service.createInCurrentTenant(model.toJson());
     return response.id;
   }
 
@@ -117,9 +118,10 @@ export class AdminRepository implements IAdminRepository {
 
   async syncRoles(
     adminId: string,
-    assignments: import("../../domain/interfaces/IAdminRepository").SyncRoleAssignment[]
+    assignments: import("../../domain/interfaces/IAdminRepository").SyncRoleAssignment[],
+    scopeTenantId?: string
   ): Promise<void> {
-    await this.service.syncRoles(adminId, assignments);
+    await this.service.syncRoles(adminId, assignments, scopeTenantId);
   }
 
   async getRoles(adminId: string): Promise<AdminRoleData[]> {
@@ -127,17 +129,15 @@ export class AdminRepository implements IAdminRepository {
     return AdminMapper.toRoleDataList(roles);
   }
 
-  async resetPassword(id: string, newPassword: string): Promise<void> {
-    await this.service.resetPassword(id, newPassword);
+  async resetPassword(id: string, reason?: string): Promise<void> {
+    await this.service.resetPassword(id, reason);
   }
 
-  async manualSetup(
-    id: string,
-    newPassword: string,
-    confirmPassword: string,
-    mustChangePassword: boolean
-  ): Promise<void> {
-    await this.service.manualSetup(id, newPassword, confirmPassword, mustChangePassword);
+  async resetMfa(id: string, request: ResetAdminMfaRequest): Promise<void> {
+    await this.service.resetMfa(id, {
+      reason: request.reason,
+      revokePasskeys: request.revokePasskeys,
+    });
   }
 
   async changePassword(id: string, currentPassword: string, newPassword: string): Promise<void> {

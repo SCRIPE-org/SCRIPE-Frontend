@@ -17,7 +17,7 @@ export function useAdminTransferViewModel() {
 
   const handleTenantSearch = async (query: string): Promise<GenericSelectOption[]> => {
     try {
-      const result = await identityContainer.tenantRepository.getMyTenantAndChildren(query);
+      const result = await identityContainer.tenantRepository.getCurrentTenantHierarchy(query);
       return result.map((tenant) => ({
         value: tenant.id ?? SYSTEM_TENANT_VALUE,
         label: `${tenant.name} (${tenant.code})`,
@@ -35,22 +35,28 @@ export function useAdminTransferViewModel() {
     hasTenantSelected: boolean
   ): Promise<GenericSelectOption[]> => {
     try {
-      const searchTenantId = isSystemTenantSelected ? undefined : targetTenantId;
       if (!hasTenantSelected) return [];
 
-      const result = searchTenantId
+      const result = isSystemTenantSelected
         ? await identityContainer.roleRepository.getAll({
             search: query,
             page: 1,
             pageSize: 20,
-            tenantId: searchTenantId,
             strict: true,
           })
-        : await identityContainer.roleRepository.getMyTenantRoles({
-            search: query,
-            page: 1,
-            pageSize: 20,
-          });
+        : targetTenantId
+          ? await identityContainer.roleRepository.getAll({
+              search: query,
+              page: 1,
+              pageSize: 20,
+              tenantId: targetTenantId,
+              strict: true,
+            })
+          : await identityContainer.roleRepository.getCurrentTenantRoles({
+              search: query,
+              page: 1,
+              pageSize: 20,
+            });
 
       return result.items.map((role) => ({
         value: role.id,

@@ -6,7 +6,7 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { ShieldCheck, KeyRound, ArrowLeft, ArrowRight } from "lucide-react";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@core/ui/input-otp";
+import { OtpInputField } from "@core/ui/otp-input-field";
 
 interface TwoFactorFormProps {
   twoFactorCode: string;
@@ -108,48 +108,15 @@ export function TwoFactorForm({
         </div>
       ) : (
         <div className="flex flex-col items-center gap-3" dir="ltr">
-          <InputOTP
-            maxLength={6}
+          <OtpInputField
+            id="two-factor-code"
             value={twoFactorCode}
             onChange={setTwoFactorCode}
-            disabled={isVerifying2FA}
             onComplete={handleVerify2FA}
-          >
-            <InputOTPGroup className="gap-2">
-              {[0, 1, 2].map((i) => (
-                <InputOTPSlot
-                  key={i}
-                  index={i}
-                  className="h-14 w-11 rounded-xl border text-xl font-semibold shadow-none transition-all"
-                  style={{
-                    background: "var(--sx-chip-bg, rgba(255,255,255,.03))",
-                    borderColor: "var(--sx-chip-border, rgba(255,255,255,.08))",
-                    color: "var(--sx-text, hsl(var(--foreground)))",
-                  }}
-                />
-              ))}
-            </InputOTPGroup>
-            <span
-              className="mx-2 text-xl font-light"
-              style={{ color: "var(--sx-text-faint, hsl(var(--muted-foreground)/0.4))" }}
-            >
-              –
-            </span>
-            <InputOTPGroup className="gap-2">
-              {[3, 4, 5].map((i) => (
-                <InputOTPSlot
-                  key={i}
-                  index={i}
-                  className="h-14 w-11 rounded-xl border text-xl font-semibold shadow-none transition-all"
-                  style={{
-                    background: "var(--sx-chip-bg, rgba(255,255,255,.03))",
-                    borderColor: "var(--sx-chip-border, rgba(255,255,255,.08))",
-                    color: "var(--sx-text, hsl(var(--foreground)))",
-                  }}
-                />
-              ))}
-            </InputOTPGroup>
-          </InputOTP>
+            variant="vault"
+            disabled={isVerifying2FA}
+            aria-invalid={Boolean(error)}
+          />
           <p
             className="text-[12px]"
             style={{ color: "var(--sx-text-faint, hsl(var(--muted-foreground)/0.5))" }}
@@ -164,12 +131,12 @@ export function TwoFactorForm({
         type="button"
         disabled={isVerifying2FA || !twoFactorCode.trim()}
         onClick={handleVerify2FA}
-        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-xl text-[15px] font-semibold text-white shadow-none transition-all active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50"
+        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-xl text-[15px] font-semibold text-nx-on-fill shadow-none transition-colors disabled:pointer-events-none disabled:opacity-50"
       >
         {isVerifying2FA ? (
           <>
             <span
-              className="sx-spin1 inline-block h-[18px] w-[18px] rounded-full border-2 border-white/30 border-t-white"
+              className="sx-spin1 inline-block h-[18px] w-[18px] rounded-full border-2 border-nx-on-fill border-t-transparent opacity-80"
               aria-hidden="true"
             />
             {t("auth.twoFactor.verifying")}

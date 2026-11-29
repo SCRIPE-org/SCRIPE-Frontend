@@ -10,11 +10,7 @@ import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 
 /**
  * Hook to retrieve field configurations for admin forms.
- *
- * @param t Localizer function.
- * @param handleRoleSearch Async search function for roles.
- * @param handleGroupSearch Async search function for user groups.
- * @returns An object containing create/edit fields and initial values.
+ * Admin creation is strictly email-invitation-only; no local password fields are exposed.
  */
 export function useAdminFieldsConfig(
   t: (key: string) => string,
@@ -55,28 +51,6 @@ export function useAdminFieldsConfig(
       autoComplete: "off",
     },
     {
-      name: "sendSetupEmail",
-      label: t("admin.sendSetupEmail"),
-      type: "switch" as const,
-      description: t("admin.sendSetupEmailDescription"),
-    },
-    {
-      name: "password",
-      label: t("admin.password"),
-      type: "password" as const,
-      placeholder: t("admin.passwordPlaceholder"),
-      required: (values: Record<string, unknown>) => values.sendSetupEmail === false,
-      autoComplete: "new-password",
-      isVisible: (values: Record<string, unknown>) => values.sendSetupEmail === false,
-    },
-    {
-      name: "mustChangePassword",
-      label: t("admin.mustChangePassword"),
-      type: "switch" as const,
-      description: t("admin.mustChangePasswordDescription"),
-      isVisible: (values: Record<string, unknown>) => values.sendSetupEmail === false,
-    },
-    {
       name: "firstName",
       label: t("admin.firstName"),
       type: "text" as const,
@@ -97,9 +71,9 @@ export function useAdminFieldsConfig(
     {
       name: "email",
       label: t("admin.email"),
-      type: "text" as const,
+      type: "email" as const,
       placeholder: t("admin.emailPlaceholder"),
-      required: (values: Record<string, unknown>) => values.sendSetupEmail !== false,
+      required: true,
     },
     {
       name: "notes",
@@ -131,7 +105,7 @@ export function useAdminFieldsConfig(
     {
       name: "email",
       label: t("admin.email"),
-      type: "text" as const,
+      type: "email" as const,
       placeholder: t("admin.emailPlaceholder"),
     },
     {
@@ -153,15 +127,11 @@ export function useAdminFieldsConfig(
     roleIds: [] as string[],
     userGroupIds: [] as string[],
     username: "",
-    password: "",
     firstName: "",
     lastName: "",
     phoneNumber: "",
     email: "",
     notes: "",
-    sendSetupEmail: true,
-    mustChangePassword: false,
-    deferCustomFieldsToSetup: false,
   };
 
   const editInitialValues = (admin: Admin) => ({

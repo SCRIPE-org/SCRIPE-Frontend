@@ -22,6 +22,8 @@ export interface LoginResponseJson {
   success?: boolean;
   userProfile?: unknown | null;
   requires2FA?: boolean;
+  twoFactorPendingToken?: string | null;
+  staySignedIn?: boolean;
   requiresWorkspaceSelection?: boolean;
   availableWorkspaces?: Array<{
     tenantId: string;
@@ -40,6 +42,7 @@ export interface LoginResponseJson {
     lockedUntil?: string | null;
   }> | null;
   mustChangePassword?: boolean;
+  requireMfaEnrollment?: boolean;
   subscriptionStatus?: string | null;
   gracePhase?: string | null;
   editionName?: string | null;
@@ -71,6 +74,7 @@ export interface LoginResponseModel extends LoginResponseJson {
     lockedUntil?: string | null;
   }> | null;
   mustChangePassword: boolean;
+  requireMfaEnrollment?: boolean;
   subscriptionStatus: string | null;
   gracePhase: string | null;
   editionName: string | null;
@@ -82,12 +86,17 @@ export interface LoginResponseModel extends LoginResponseJson {
 
 export interface Verify2FARequestJson {
   identifier: string;
-  password: string;
+  password: string | null;
   code: string;
   tenantId?: string;
+  twoFactorPendingToken?: string | null;
+  staySignedIn?: boolean;
+  returnOrigin?: string | null;
+  returnPath?: string | null;
 }
 
 export interface Verify2FARequestModel {
+  principalType?: "admin" | "user";
   toJson(): Verify2FARequestJson;
 }
 
@@ -95,19 +104,29 @@ export interface Verify2FAResponseJson {
   accessToken: string;
   expiresAt: string;
   mustChangePassword?: boolean;
+  requireMfaEnrollment?: boolean;
   subscriptionStatus?: string | null;
   gracePhase?: string | null;
   editionName?: string | null;
   userProfile?: unknown;
   defaultRedirectPath?: string | null;
+  handoffCode?: string | null;
+  handoffState?: string | null;
+  returnOrigin?: string | null;
+  returnPath?: string | null;
 }
 
 export interface Verify2FAResponseModel extends Verify2FAResponseJson {
   mustChangePassword: boolean;
+  requireMfaEnrollment?: boolean;
   subscriptionStatus: string | null;
   gracePhase: string | null;
   editionName: string | null;
   defaultRedirectPath: string;
+  handoffCode?: string | null;
+  handoffState?: string | null;
+  returnOrigin?: string | null;
+  returnPath?: string | null;
 }
 
 export interface WorkspaceInfoDto {
@@ -121,4 +140,51 @@ export interface WorkspaceInfoDto {
 export interface DiscoverWorkspacesResponseDto {
   workspaces: WorkspaceInfoDto[];
   hasPlatformAccess: boolean;
+}
+
+export interface PasskeyAuthAllowCredential {
+  id: string;
+  type: "public-key";
+  transports?: string[];
+}
+
+export interface PasskeyAuthBeginOptions {
+  challenge: string;
+  rpId?: string;
+  timeout?: number;
+  allowCredentials?: PasskeyAuthAllowCredential[];
+  userVerification?: UserVerificationRequirement;
+  challengeToken?: string | null;
+  challengeId?: string;
+  options?: PublicKeyCredentialRequestOptions;
+}
+
+export interface VerifyPasskeyAuthRequestData {
+  credentialId: string;
+  rawId?: string;
+  clientDataJSON: string;
+  authenticatorData: string;
+  signature: string;
+  userHandle: string | null;
+  challengeToken?: string | null;
+  clientExtensionResults?: Record<string, unknown>;
+  tenantId?: string | null;
+  challengeId?: string;
+  staySignedIn?: boolean;
+}
+
+export interface PasskeyAuthVerifyResult {
+  accessToken: string;
+  refreshToken: string;
+  expiresAt?: string;
+  mustChangePassword?: boolean;
+  requireMfaEnrollment?: boolean;
+  requires2FA?: boolean;
+  twoFactorPendingToken?: string | null;
+  staySignedIn?: boolean;
+  subscriptionStatus?: string | null;
+  gracePhase?: string | null;
+  editionName?: string | null;
+  defaultRedirectPath?: string | null;
+  lastWorkspaceKey?: string | null;
 }

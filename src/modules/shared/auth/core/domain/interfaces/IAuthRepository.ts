@@ -1,30 +1,57 @@
 import { LoginRequest, LoginResponse } from "../entities/Auth";
+import type { PasswordPolicyModel } from "@core/common/password-policy";
 import { User } from "../entities/User";
 import type { WorkspaceInfo } from "../entities/WorkspaceInfo";
 import { Result } from "@core/common/types/result";
-import type { LoginResponseModel } from "../types/AuthTypes";
+import type {
+  LoginResponseModel,
+  PasskeyAuthBeginOptions,
+  PasskeyAuthVerifyResult,
+  VerifyPasskeyAuthRequestData,
+} from "../types/AuthTypes";
+
+/** Post-MFA cross-origin handoff handle minted by backend for custom-domain/workspace session establishment. */
+export interface PostMfaHandoffResult {
+  code: string;
+  state: string;
+  returnOrigin: string;
+  returnPath?: string | null;
+}
+
+/** Optional cross-origin bridging parameters for `verify2FA`. */
+export interface Verify2FAOptions {
+  returnOrigin?: string | null;
+  returnPath?: string | null;
+  principalType?: "admin" | "user";
+}
 
 /** Result of a successful login, carrying subscription metadata alongside the User */
 export interface LoginResult {
   user: User;
   mustChangePassword: boolean;
+  requireMfaEnrollment?: boolean;
   subscriptionStatus: string | null;
   gracePhase: string | null;
   editionName: string | null;
   /** Backend-authoritative redirect path: "/" for dashboard, "/hub" for workspace hub */
   defaultRedirectPath: string;
+  /** Present when hybrid-2FA completed centrally and issued a single-use handoff back to a custom domain. */
+  handoff?: PostMfaHandoffResult | null;
 }
 
 export interface IAuthRepository {
   login(credentials: LoginRequest): Promise<LoginResult>;
   verify2FA(
     identifier: string,
-    password: string,
+    password: string | null,
     code: string,
-    tenantId?: string
+    tenantId?: string,
+    twoFactorPendingToken?: string | null,
+    staySignedIn?: boolean,
+    options?: Verify2FAOptions
   ): Promise<LoginResult>;
-  logout(): Promise<void>;
-  getMe(): Promise<User>;
+  logout(logoutScope?: "app" | "central"): Promise<void>;
+  getCurrentPrincipal(): Promise<User>;
   hasToken(): boolean;
   refreshToken(): Promise<Result<LoginResponse, Error>>;
   clearTokens(): void;
@@ -40,57 +67,80 @@ export interface IAuthRepository {
   /** Abstract the OIDC Consent form parameters generation out of the Presentation layer */
   buildOidcConsentForm(
     searchParams: URLSearchParams,
-    accessToken: string
+    decision?: "approve" | "deny"
   ): { action: string; params: Record<string, string> };
-  /** Link an external SSO account to the current admin profile */
-  linkExternalLogin(data: {
-    identityProviderId: string;
-    providerName: string;
-    providerKey: string;
-    email: string;
-    displayName?: string;
-  }): Promise<void>;
+  /** Build backend `/connect/authorize?...` URL without stale consent_ticket for fresh re-auth */
+  buildOidcAuthorizeUrl(searchParams: URLSearchParams): string;
+  /** Build backend `/oidc/logout` redirect URL with sanitized `/connect/authorize` returnUrl */
+  buildOidcLogoutUrl(searchParams: URLSearchParams): string;
   /** Begin WebAuthn authentication — get challenge from backend */
-  beginPasskeyAuth(): Promise<{
-    challengeId: string;
-    options: PublicKeyCredentialRequestOptions;
-  }>;
-  /** Verify WebAuthn assertion — send attestation to backend, get tokens */
-  verifyPasskeyAuth(data: {
-    challengeId: string;
-    credentialId: string;
-    rawId: string;
-    clientDataJSON: string;
-    authenticatorData: string;
-    signature: string;
-    userHandle: string | null;
-    tenantId?: string | null;
-  }): Promise<{ accessToken: string; refreshToken: string }>;
+  beginPasskeyAuth(
+    identifier?: string,
+    tenantId?: string | null
+  ): Promise<PasskeyAuthBeginOptions>;
+  /** Verify WebAuthn assertion — send assertion to backend, get tokens */
+  verifyPasskeyAuth(data: VerifyPasskeyAuthRequestData): Promise<PasskeyAuthVerifyResult>;
   /** Request phone OTP for sign-in */
-  requestPhoneOtp(phoneNumber: string): Promise<{ sent: boolean; retryAfterSeconds: number }>;
-  /** Verify phone OTP code — returns full login response (supports multi-workspace) */
-  verifyPhoneOtp(phoneNumber: string, code: string): Promise<LoginResponseModel>;
+  requestPhoneOtp(
+    identifier: string,
+    tenantId?: string | null
+  ): Promise<{ sent: boolean; retryAfterSeconds: number }>;
+  /** Verify phone OTP code — returns full login response (supports multi-workspace & 2FA) */
+  verifyPhoneOtp(
+    identifier: string,
+    code: string,
+    tenantId?: string | null,
+    staySignedIn?: boolean,
+    isPlatformAdmin?: boolean
+  ): Promise<LoginResponseModel>;
   /** Begin QR sign-in session */
-  beginQrSignIn(): Promise<{ sessionId: string; qrData: string; expiresAt: string }>;
+  beginQrSignIn(tenantId?: string | null): Promise<{
+    sessionId: string;
+    sessionToken?: string;
+    qrData: string;
+    expiresAt: string;
+  }>;
   /** Check QR sign-in session status */
   checkQrSignIn(sessionId: string): Promise<{
-    status: "pending" | "scanned" | "approved" | "expired";
+    status: "pending" | "scanned" | "approved" | "rejected" | "expired" | "consumed";
     accessToken?: string;
     refreshToken?: string;
+    expiresAt?: string;
+    approverName?: string | null;
+    defaultRedirectPath?: string | null;
+    subscriptionStatus?: string | null;
+    gracePhase?: string | null;
+    editionName?: string | null;
+    mustChangePassword?: boolean;
+    requireMfaEnrollment?: boolean;
   }>;
   /** Approve QR sign-in from mobile */
-  approveQrSignIn(sessionId: string): Promise<void>;
+  approveQrSignIn(sessionToken: string, deviceInfo?: string): Promise<void>;
   /** Reject QR sign-in from mobile */
-  rejectQrSignIn(sessionId: string): Promise<void>;
-  /** Verify a magic-link token from the email URL and issue a session. */
+  rejectQrSignIn(sessionToken: string): Promise<void>;
+  /** Fetch effective tenant/system password policy for client validation and checklist UI. */
+  getPasswordPolicy(params?: {
+    tenantId?: string | null;
+    tenantCode?: string | null;
+    isPublic?: boolean;
+  }): Promise<PasswordPolicyModel>;
+  /** Request a passwordless magic-link sign-in email (enumeration-safe). */
+  requestMagicLink(email: string, tenantId?: string): Promise<{ sent: boolean }>;
+  /** Verify a magic-link token from the email URL and issue a session, workspace picker, or 2FA challenge. */
   verifyMagicLink(
     token: string,
-    tenantId?: string
+    tenantId?: string,
+    staySignedIn?: boolean,
+    isPlatformAdmin?: boolean
   ): Promise<{
     user?: User;
+    requires2FA?: boolean;
+    twoFactorPendingToken?: string | null;
+    staySignedIn?: boolean;
     requiresWorkspaceSelection: boolean;
     availableWorkspaces: LoginResponseModel["availableWorkspaces"];
     mustChangePassword: boolean;
+    requireMfaEnrollment?: boolean;
     subscriptionStatus: string | null;
     gracePhase: string | null;
     editionName: string | null;

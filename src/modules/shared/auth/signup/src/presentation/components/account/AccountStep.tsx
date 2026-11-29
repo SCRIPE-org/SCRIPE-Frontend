@@ -1,18 +1,17 @@
 // FILE-EXCEPTION: file length
-// UI-EXCEPTION: compact studio layout
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, ArrowLeft, Lock, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Lock, Loader2 } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useSignupTheme } from "@core/providers/signup-theme";
 import { Input } from "@core/ui/input";
+import { Button } from "@core/ui/button";
 import { Label } from "@core/ui/label";
 import { Checkbox } from "@core/ui/checkbox";
-import { PasswordInput } from "@core/ui/password-input";
-import { accountSchema } from "../../schemas/signupSchemas";
+import { buildAccountSchema } from "../../schemas/signupSchemas";
 import type { SignupWizardViewModel } from "../../viewmodels/useSignupWizard";
-import { PasswordStrengthMeter } from "./PasswordStrengthMeter";
+import { PasswordWithPolicyField } from "@core/ui/password-policy-field";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // AccountStep — the account phase (F5). Three core fields (full name, work
@@ -41,8 +40,16 @@ export function AccountStep({ wizard }: AccountStepProps) {
   const { t, direction } = useI18n();
   const { tokens } = useSignupTheme();
 
-  const { wizardData, updateField, updatePassword, passwordStrength, selectedPlan } = wizard;
-  const ArrowIcon = direction === "rtl" ? ArrowLeft : ArrowRight;
+  const {
+    wizardData,
+    updateField,
+    updatePassword,
+    passwordPolicy,
+    isPasswordPolicyLoading,
+    passwordPolicyError,
+    retryPasswordPolicy,
+    selectedPlan,
+  } = wizard;
 
   // Per-field validation messages (i18n keys from the schema). Cleared on edit.
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldKey, string>>>({});
@@ -59,7 +66,7 @@ export function AccountStep({ wizard }: AccountStepProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const result = accountSchema.safeParse({
+    const result = buildAccountSchema(passwordPolicy, t).safeParse({
       fullName: wizardData.fullName,
       email: wizardData.email,
       password: wizardData.password,
@@ -183,50 +190,34 @@ export function AccountStep({ wizard }: AccountStepProps) {
           )}
         </div>
 
-        {/* ── Password ── */}
-        <div className="flex flex-col gap-1.5">
-          <Label
-            htmlFor="signup-password"
-            className="text-[0.8125rem] font-medium"
-            style={{ color: tokens.inkMuted }}
-          >
-            {t("signup.account.password")}
-          </Label>
-          <PasswordInput
-            id="signup-password"
-            autoComplete="new-password"
-            placeholder={t("signup.account.passwordPlaceholder")}
-            value={wizardData.password}
-            onChange={(e) => {
-              updatePassword(e.target.value);
-              clearFieldError("password");
-            }}
-            aria-invalid={!!fieldErrors.password}
-            aria-describedby={
-              fieldErrors.password
-                ? "signup-password-error"
-                : wizardData.password.length > 0
-                  ? "signup-password-strength"
-                  : undefined
-            }
-            className="h-11"
-            style={inputStyle}
-          />
-          {fieldErrors.password ? (
-            <p
-              id="signup-password-error"
-              role="alert"
-              className="text-[0.75rem] font-medium"
-              style={errorTextStyle}
-            >
-              {t(fieldErrors.password)}
-            </p>
-          ) : (
-            wizardData.password.length > 0 && (
-              <PasswordStrengthMeter id="signup-password-strength" score={passwordStrength} />
-            )
-          )}
-        </div>
+        {/* ── Policy-driven Password ── */}
+        <PasswordWithPolicyField
+          id="signup-password"
+          label={t("signup.account.password")}
+          labelClassName="text-[0.8125rem] font-medium text-nx-ink-2"
+          className="h-11"
+          style={inputStyle}
+          value={wizardData.password}
+          onValueChange={(value) => {
+            updatePassword(value);
+            clearFieldError("password");
+          }}
+          policy={passwordPolicy}
+          policyLoading={isPasswordPolicyLoading}
+          policyError={passwordPolicyError}
+          onRetryPolicy={retryPasswordPolicy}
+          error={fieldErrors.password}
+          surface="signup"
+          alwaysShowChecklist={
+            wizardData.password.length > 0 ||
+            isPasswordPolicyLoading ||
+            Boolean(passwordPolicyError)
+          }
+          placeholder={t("signup.account.passwordPlaceholder")}
+          autoComplete="new-password"
+          t={t}
+          required
+        />
 
         {/* ── Terms ── */}
         <div className="flex flex-col gap-1.5">
@@ -292,15 +283,15 @@ export function AccountStep({ wizard }: AccountStepProps) {
         )}
 
         {/* ── Primary CTA — the single accent moment ── */}
-        <button
+        <Button
           type="submit"
+          variant="ghost"
           disabled={wizard.isSubmitting}
           aria-busy={wizard.isSubmitting}
-          className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[0.9375rem] font-semibold transition-transform duration-200 hover:-translate-y-0.5 disabled:opacity-60 motion-reduce:transform-none"
+          className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[0.9375rem] font-semibold transition-transform duration-200 hover:-translate-y-0.5 hover:bg-transparent disabled:opacity-60 motion-reduce:transform-none"
           style={{
             background: tokens.gradientCta,
             color: tokens.accentContrast,
-            boxShadow: tokens.shadowCard,
           }}
         >
           {wizard.isSubmitting ? (
@@ -314,15 +305,14 @@ export function AccountStep({ wizard }: AccountStepProps) {
           ) : (
             <>
               {ctaLabel}
-              <ArrowIcon
+              <ArrowRight
                 size={18}
                 aria-hidden="true"
-                className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none"
-                style={{ transform: direction === "rtl" ? "scaleX(-1)" : undefined }}
+                className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
               />
             </>
           )}
-        </button>
+        </Button>
 
         {/* ── Trust cue + back ── */}
         <div className="flex items-center justify-center gap-1.5">
@@ -336,16 +326,17 @@ export function AccountStep({ wizard }: AccountStepProps) {
           </p>
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="ghost"
           onClick={wizard.back}
           disabled={wizard.isSubmitting}
-          className="mx-auto inline-flex items-center gap-1.5 text-[0.8125rem] font-medium transition-opacity duration-200 hover:opacity-80 disabled:opacity-50"
+          className="mx-auto inline-flex h-auto items-center gap-1.5 p-0 text-[0.8125rem] font-medium transition-opacity duration-200 hover:bg-transparent hover:opacity-80 disabled:opacity-50"
           style={{ color: tokens.inkMuted }}
         >
-          <ArrowLeft className="h-3.5 w-3.5 rtl:scale-x-[-1]" aria-hidden="true" />
+          <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
           {t("signup.account.back")}
-        </button>
+        </Button>
       </form>
     </div>
   );

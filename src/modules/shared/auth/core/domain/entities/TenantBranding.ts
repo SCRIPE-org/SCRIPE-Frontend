@@ -1,3 +1,5 @@
+import type { PasswordPolicyModel } from "@core/common/password-policy";
+
 export interface TenantBrandingData {
   tenantId: string;
   name: string;
@@ -9,12 +11,15 @@ export interface TenantBrandingData {
   loginHeadline: string | null;
   loginSubtitle: string | null;
   identityProviderMode: string;
+  authenticationMode: "Hybrid" | "SsoOnly";
+  allowOwnerBreakGlassLocalLogin: boolean;
   status: string | null;
   statusReason: string | null;
   loginBrandingJson: string | null;
   slotConfigJson: string | null;
   dashboardThemeJson: string | null;
   isSafeMode: boolean;
+  passwordPolicy?: PasswordPolicyModel | null;
 }
 
 export class TenantBranding {
@@ -50,6 +55,15 @@ export class TenantBranding {
   get identityProviderMode() {
     return this.data.identityProviderMode;
   }
+  get authenticationMode(): "Hybrid" | "SsoOnly" {
+    return this.data.authenticationMode ?? "Hybrid";
+  }
+  get allowOwnerBreakGlassLocalLogin(): boolean {
+    return this.data.allowOwnerBreakGlassLocalLogin ?? true;
+  }
+  get isSsoOnly(): boolean {
+    return this.authenticationMode === "SsoOnly";
+  }
   get status() {
     return this.data.status;
   }
@@ -67,6 +81,9 @@ export class TenantBranding {
   }
   get isSafeMode() {
     return this.data.isSafeMode;
+  }
+  get passwordPolicy(): PasswordPolicyModel | null {
+    return this.data.passwordPolicy ?? null;
   }
 
   get displayName() {

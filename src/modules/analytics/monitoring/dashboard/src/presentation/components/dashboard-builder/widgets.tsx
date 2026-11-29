@@ -1,4 +1,3 @@
-// UI-EXCEPTION: compact studio layout
 /**
  * Dashboard Builder Widget Components — Placeholder renderers for dashboard builder preview.
  * Each widget renders demo/placeholder data in the builder canvas.
@@ -15,6 +14,7 @@
 "use client";
 
 import React from "react";
+import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
@@ -263,7 +263,7 @@ export function WidgetQuickActions({ props }: { props: Record<string, unknown> }
         <div className={cn("grid h-full gap-2", columns === 2 ? "grid-cols-2" : "grid-cols-3")}>
           {actions.map((action, i) => (
             // A preview of a button, not a button: these carry no action, so
-            // rendering them as <button> would put dead stops in the tab order
+            // rendering them as interactive buttons would put dead stops in the tab order
             // of every canvas tile.
             <span
               key={i}
@@ -297,7 +297,7 @@ export function WidgetActivityFeed({ props }: { props: Record<string, unknown> }
     },
     {
       icon: AlertTriangle,
-      color: "text-warning",
+      color: "text-nx-warning-strong",
       text: t("dashboard.builder.preview.activity.loginFailed"),
       time: t("common.timeAgo.minutesAgo", { count: 5 }),
     },
@@ -535,7 +535,7 @@ export function WidgetAnnouncement({ props }: { props: Record<string, unknown> }
     warning: {
       bg: "bg-warning/10",
       border: "border-warning/30 hover:border-warning/30",
-      tone: "text-warning",
+      tone: "text-nx-warning-strong",
       icon: AlertTriangle,
     },
   };
@@ -558,16 +558,16 @@ export function WidgetAnnouncement({ props }: { props: Record<string, unknown> }
 export function WidgetCustom({ props }: { props: Record<string, unknown> }) {
   const { t } = useI18n();
   const title = (props.title as string) || t("dashboard.builder.widget.customWidget");
-  const url = (props.url as string) || "";
+  const safeUrl = sanitizeHttpUrl(props.url as string | undefined);
   const height = (props.height as number) || 300;
 
   return (
     <Card className={cn(TILE, "overflow-hidden")}>
       <CardHeader className={cn(TILE_HEADER, "border-b border-nx-line px-4 py-2 pb-2")}>
         <CardTitle className={TILE_TITLE}>{title}</CardTitle>
-        {url && (
+        {safeUrl && (
           <a
-            href={url}
+            href={safeUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t("dashboard.builder.preview.openCustomSource")}
@@ -577,13 +577,13 @@ export function WidgetCustom({ props }: { props: Record<string, unknown> }) {
           </a>
         )}
       </CardHeader>
-      {url ? (
+      {safeUrl ? (
         <iframe
-          src={url}
+          src={safeUrl}
           className="flex-1 border-0"
           style={{ minHeight: height }}
           title={title}
-          sandbox="allow-scripts allow-same-origin"
+          sandbox="allow-scripts"
         />
       ) : (
         <CardContent

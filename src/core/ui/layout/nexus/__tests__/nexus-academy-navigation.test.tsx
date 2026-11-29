@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { MenuItem } from "@core/navigation/domain/entities/MenuItem";
 
-describe("Academy Navigation Hierarchy & Offerings Route (DEF-007, DEF-009)", () => {
+describe("Academy Navigation Hierarchy & Offerings Route", () => {
   const makeItem = (
     id: string,
     nameEn: string,
@@ -23,8 +23,7 @@ describe("Academy Navigation Hierarchy & Offerings Route (DEF-007, DEF-009)", ()
     });
 
   it("verifies Training Delivery group contains Session Schedule, Session Attendance, and Program Offerings", () => {
-    // DEF-007: Sessions & Attendance moved from Operations to Training Delivery
-    // DEF-009: Program Offerings added to Training Delivery
+    // Sessions, Attendance, and Program Offerings live under Training Delivery rather than Operations
     const deliveryGroup = makeItem("academy-group-delivery", "Training Delivery", "", [
       makeItem("academy-programs", "Programs", "/academy/programs"),
       makeItem("academy-offerings", "Program Offerings", "/academy/offerings"),

@@ -27,10 +27,16 @@ export interface TenantSecuritySettings {
   passwordMinLength: number;
   /** Require uppercase letter */
   passwordRequireUppercase: boolean;
+  /** Require lowercase letter */
+  passwordRequireLowercase?: boolean;
   /** Require number */
   passwordRequireNumber: boolean;
   /** Require special character */
   passwordRequireSpecial: boolean;
+  /** Number of previous passwords blocked from reuse (0 = disabled, max 24) */
+  passwordHistoryCount?: number;
+  /** Whether commonly breached passwords are blocked */
+  checkBreachedPasswords?: boolean;
   /** Days until password expires (null = never) */
   passwordExpiryDays?: number;
   /** Failed login attempts before lockout */
@@ -39,6 +45,26 @@ export interface TenantSecuritySettings {
   loginLockoutMinutes: number;
   /** Require 2FA for all admins */
   require2FA: boolean;
+  /** Identity provider resolution mode for this tenant */
+  identityProviderMode: "inherit" | "custom";
+  /** Authentication enforcement mode (Hybrid local + SSO vs SsoOnly) */
+  authenticationMode: "Hybrid" | "SsoOnly";
+  /** Whether eligible workspace owners can use audited break-glass local sign-in under SsoOnly */
+  allowOwnerBreakGlassLocalLogin: boolean;
+}
+
+/**
+ * Normalizes backend string or numeric enum values for TenantAuthenticationMode.
+ */
+export function normalizeTenantAuthenticationMode(value: unknown): "Hybrid" | "SsoOnly" {
+  if (value === 1 || value === "1") return "SsoOnly";
+  if (typeof value === "string") {
+    const normalized = value.trim().toLowerCase();
+    if (normalized === "ssoonly" || normalized === "sso_only" || normalized === "sso-only") {
+      return "SsoOnly";
+    }
+  }
+  return "Hybrid";
 }
 
 /**
@@ -126,12 +152,18 @@ export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
   security: {
     passwordMinLength: 8,
     passwordRequireUppercase: true,
+    passwordRequireLowercase: false,
     passwordRequireNumber: true,
     passwordRequireSpecial: false,
+    passwordHistoryCount: 5,
+    checkBreachedPasswords: true,
     passwordExpiryDays: undefined, // never
     loginLockoutThreshold: 5,
     loginLockoutMinutes: 15,
     require2FA: false,
+    identityProviderMode: "inherit",
+    authenticationMode: "Hybrid",
+    allowOwnerBreakGlassLocalLogin: true,
   },
   audit: {
     auditRetentionDays: 90,

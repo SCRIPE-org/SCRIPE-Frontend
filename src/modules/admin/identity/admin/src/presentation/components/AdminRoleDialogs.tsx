@@ -9,17 +9,18 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { Label } from "@core/ui/label";
 import { Switch } from "@core/ui/switch";
 import { Badge } from "@core/ui/badge";
-import { PasswordInput } from "@core/ui/password-input";
+import { Textarea } from "@core/ui/textarea";
 import { GenericModal } from "@core/crud/components/generic-modal";
 import { GenericSelect } from "@core/crud/components/generic-select";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import { EmptyState } from "@core/ui/empty-state";
-import { Shield, Trash2, Building2 } from "lucide-react";
+import { Shield, Trash2, Building2, MailCheck, AlertTriangle } from "lucide-react";
 import type { Admin, AdminRoleData } from "../../domain/entities/Admin";
 import type { AssignRoleRequest } from "../../domain/entities/AdminRequests";
 import { useAdminRolesViewModel } from "../viewmodels/useAdminRolesViewModel";
@@ -51,12 +52,14 @@ export function AssignRoleDialog({
   // Use the new ViewModel to handle all logic
   const vm = useAdminRolesViewModel(admin, onAssign, async () => {}, tenantId);
 
-  // Reset form when opening
+  const { resetAssignForm } = vm;
+
+  // Reset form only when transitioning to open (avoids resetting on every render because `vm` is a new literal)
   useEffect(() => {
     if (open) {
-      vm.resetAssignForm();
+      resetAssignForm();
     }
-  }, [open, vm]);
+  }, [open, resetAssignForm]);
 
   // Assigning a role takes effect immediately — same as ManageRolesDialog and
   // ViewRolesDialog's removal, this now goes through a confirmation step
@@ -65,9 +68,13 @@ export function AssignRoleDialog({
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const handleConfirmAssign = async () => {
-    await vm.handleAssignSubmit();
-    setConfirmOpen(false);
-    onOpenChange(false);
+    try {
+      await vm.handleAssignSubmit();
+      setConfirmOpen(false);
+      onOpenChange(false);
+    } catch {
+      setConfirmOpen(false);
+    }
   };
 
   return (
@@ -152,6 +159,7 @@ export function AssignRoleDialog({
         cancelText={vm.t("common.cancel")}
         onConfirm={handleConfirmAssign}
         isLoading={isLoading}
+        preventAutoClose={true}
       />
     </GenericModal>
   );
@@ -188,16 +196,20 @@ export function ViewRolesDialog({
 
   const handleRemove = async (role: AdminRoleData) => {
     setRemovingId(role.roleId);
-    await onRemoveRole(role.roleId, role.tenantId);
-    await vm.refetchRoles();
-    setRemovingId(null);
+    try {
+      await onRemoveRole(role.roleId, role.tenantId);
+      await vm.refetchRoles();
+      setRoleToRemove(null);
+    } catch {
+      // Error / Sudo cancellation handled by caller mutation
+    } finally {
+      setRemovingId(null);
+    }
   };
 
   const handleConfirmRemove = async () => {
     if (!roleToRemove) return;
-    const role = roleToRemove;
-    setRoleToRemove(null);
-    await handleRemove(role);
+    await handleRemove(roleToRemove);
   };
 
   return (
@@ -286,27 +298,26 @@ export function ViewRolesDialog({
         cancelText={vm.t("common.cancel")}
         onConfirm={handleConfirmRemove}
         isLoading={isRemoving}
+        preventAutoClose={true}
       />
     </GenericModal>
   );
 }
 
-// ========== Reset Password Dialog ==========
+// ========== Send Password Reset Link Dialog ==========
 
-// This one is simple enough to keep self-contained or could be moved to VM too.
-// For consistency, we'll keep state local as it doesn't fetch data, but use GenericModal.
 interface ResetPasswordDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   admin: Admin | null;
-  onResetPassword: (newPassword: string) => Promise<void>;
+  onResetPassword: (reason?: string) => Promise<void>;
   isLoading: boolean;
-  defaultPassword?: string;
 }
 
 /**
- * Presentation UI component rendering the reset password dialog.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
+ * Presentation UI component rendering the "Send Password Reset Link" confirmation dialog.
+ * Administrators never set, view, or generate another user's password; this triggers
+ * a time-limited, single-use email recovery link and revokes all active sessions.
  */
 export function ResetPasswordDialog({
   open,
@@ -314,66 +325,87 @@ export function ResetPasswordDialog({
   admin,
   onResetPassword,
   isLoading,
-  defaultPassword = "",
 }: ResetPasswordDialogProps) {
   const { t } = useI18n();
-  const [password, setPassword] = useState("");
-  const [useDefault, setUseDefault] = useState(false);
+  const [reason, setReason] = useState("");
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  // Reset form when opening
   const [prevOpen, setPrevOpen] = useState(open);
   if (open !== prevOpen) {
     setPrevOpen(open);
     if (open) {
-      setPassword("");
-      setUseDefault(false);
+      setReason("");
+      setSubmitError(null);
     }
   }
 
-  const handleSubmit = async () => {
-    const newPassword = useDefault ? defaultPassword : password;
-    if (!newPassword) return;
-    await onResetPassword(newPassword);
-    onOpenChange(false);
-  };
+  const trimmedReason = reason.trim();
+  const isReasonTooLong = trimmedReason.length > 500;
+  const hasEmail = Boolean(admin?.email && admin.email.trim().length > 0);
 
-  const isValid = useDefault || password.length >= 6;
+  const handleSubmit = async () => {
+    if (isReasonTooLong) {
+      setSubmitError(t("admin.validation.reasonMax"));
+      return;
+    }
+    setSubmitError(null);
+    try {
+      await onResetPassword(trimmedReason || undefined);
+      onOpenChange(false);
+    } catch {
+      // Keep dialog open on error or Sudo step-up cancellation (handled by caller mutation)
+    }
+  };
 
   return (
     <GenericModal
       open={open}
       onOpenChange={onOpenChange}
-      title={t("admin.resetPassword")}
-      description={`${t("admin.resetPasswordDescription")} ${admin?.displayName || ""}`}
-      size="sm"
+      title={t("admin.sendPasswordResetLink")}
+      description={`${t("admin.sendPasswordResetLinkDesc")} ${admin?.displayName || admin?.username || ""}`}
+      size="md"
     >
       <div className="space-y-4 py-2">
-        <div className="flex items-center justify-between rounded-nx-lg border border-nx-line bg-nx-raised p-3">
-          <div className="space-y-0.5">
-            <Label htmlFor="useDefault" className="text-sm font-medium">
-              {t("admin.useDefaultPassword")}
-            </Label>
-            <p className="w-fit rounded-nx-sm border border-nx-line bg-nx-surface px-1.5 py-0.5 font-mono text-xs text-nx-ink-3">
-              {defaultPassword}
-            </p>
-          </div>
-          <Switch id="useDefault" checked={useDefault} onCheckedChange={setUseDefault} />
-        </div>
-
-        {!useDefault && (
-          <div className="space-y-2">
-            <Label htmlFor="password">{t("admin.writePassword")} *</Label>
-            <PasswordInput
-              id="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              minLength={6}
-              placeholder={t("admin.writePassword")}
-              showStrengthIndicator={true}
-            />
-          </div>
+        {submitError && (
+          <Alert variant="destructive">
+            <AlertTriangle aria-hidden="true" />
+            <AlertDescription>{submitError}</AlertDescription>
+          </Alert>
         )}
+
+        <Alert variant="warning">
+          <MailCheck aria-hidden="true" />
+          <AlertTitle>{t("admin.sendPasswordResetLinkImpactTitle")}</AlertTitle>
+          <AlertDescription className="space-y-1.5">
+            <p>{t("admin.sendPasswordResetLinkImpactDesc")}</p>
+            {hasEmail ? (
+              <p className="font-medium text-nx-ink">
+                {t("admin.sendPasswordResetLinkTargetEmail", { email: admin?.email ?? "" })}
+              </p>
+            ) : (
+              <p className="font-medium text-destructive">
+                {t("admin.sendPasswordResetLinkNoEmailWarning")}
+              </p>
+            )}
+          </AlertDescription>
+        </Alert>
+
+        <div className="space-y-2">
+          <Label htmlFor="admin-reset-password-reason">{t("admin.auditReasonLabel")}</Label>
+          <Textarea
+            id="admin-reset-password-reason"
+            value={reason}
+            onChange={(e) => {
+              setReason(e.target.value);
+              setSubmitError(null);
+            }}
+            maxLength={500}
+            rows={3}
+            disabled={isLoading}
+            placeholder={t("admin.auditReasonPlaceholder")}
+          />
+          <p className="text-xs text-nx-ink-3">{t("admin.auditReasonHint")}</p>
+        </div>
 
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
@@ -382,156 +414,10 @@ export function ResetPasswordDialog({
           <Button
             onClick={handleSubmit}
             loading={isLoading}
-            disabled={!isValid}
+            disabled={isLoading || isReasonTooLong || !hasEmail}
             variant="destructive"
           >
-            {t("admin.resetPassword")}
-          </Button>
-        </div>
-      </div>
-    </GenericModal>
-  );
-}
-
-// ========== Manual Setup Dialog ==========
-
-interface ManualSetupDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  admin: Admin | null;
-  onManualSetup: (
-    newPassword: string,
-    confirmPassword: string,
-    mustChangePassword: boolean
-  ) => Promise<void>;
-  isLoading: boolean;
-}
-
-/**
- * Presentation UI component rendering the manual account setup dialog.
- * Lets an admin set a password directly for an email-invited admin who hasn't activated
- * yet, as an alternative to resending the setup email, with an explicit choice of whether
- * the target must change that password on next login.
- */
-export function ManualSetupDialog({
-  open,
-  onOpenChange,
-  admin,
-  onManualSetup,
-  isLoading,
-}: ManualSetupDialogProps) {
-  const { t } = useI18n();
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [mustChangePassword, setMustChangePassword] = useState(true);
-  // Submit-time error — the button used to be silently `disabled` while invalid, which
-  // gave zero feedback when browser autofill left one field empty. Validating on click
-  // and surfacing the reason here means a click is never a silent no-op.
-  const [submitError, setSubmitError] = useState<string | null>(null);
-
-  // Reset form when opening
-  const [prevOpen, setPrevOpen] = useState(open);
-  if (open !== prevOpen) {
-    setPrevOpen(open);
-    if (open) {
-      setPassword("");
-      setConfirmPassword("");
-      setMustChangePassword(true);
-      setSubmitError(null);
-    }
-  }
-
-  const passwordsMatch = password.length > 0 && password === confirmPassword;
-
-  const handleSubmit = async () => {
-    if (password.length < 6) {
-      setSubmitError(t("admin.passwordTooShort"));
-      return;
-    }
-    if (password !== confirmPassword) {
-      setSubmitError(t("admin.passwordsDoNotMatch"));
-      return;
-    }
-    setSubmitError(null);
-    try {
-      await onManualSetup(password, confirmPassword, mustChangePassword);
-      onOpenChange(false);
-    } catch {
-      // Mutation's onError already toasts the server-side reason (e.g. weak
-      // password rejected by tenant policy) — keep the dialog open so the
-      // admin can fix and retry instead of silently losing their input.
-    }
-  };
-
-  return (
-    <GenericModal
-      open={open}
-      onOpenChange={onOpenChange}
-      title={t("admin.manualSetup")}
-      description={`${t("admin.manualSetupDesc")} ${admin?.displayName || ""}`}
-      size="sm"
-    >
-      <div className="space-y-4 py-2">
-        {submitError && (
-          <div className="rounded-nx-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-            {submitError}
-          </div>
-        )}
-
-        <div className="space-y-2">
-          <Label htmlFor="manualSetupPassword">{t("admin.setPasswordLabel")} *</Label>
-          <PasswordInput
-            id="manualSetupPassword"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              setSubmitError(null);
-            }}
-            minLength={6}
-            placeholder={t("admin.writePassword")}
-            showStrengthIndicator={true}
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="manualSetupConfirmPassword">{t("admin.confirmPassword")} *</Label>
-          <PasswordInput
-            id="manualSetupConfirmPassword"
-            autoComplete="new-password"
-            value={confirmPassword}
-            onChange={(e) => {
-              setConfirmPassword(e.target.value);
-              setSubmitError(null);
-            }}
-            minLength={6}
-            placeholder={t("admin.confirmPassword")}
-          />
-          {confirmPassword.length > 0 && !passwordsMatch && (
-            <p className="text-xs text-destructive">{t("admin.passwordsDoNotMatch")}</p>
-          )}
-        </div>
-
-        <div className="flex items-center justify-between rounded-nx-lg border border-nx-line bg-nx-raised p-3">
-          <div className="space-y-0.5">
-            <Label htmlFor="mustChangePassword" className="cursor-pointer text-sm font-medium">
-              {t("admin.mustChangePassword")}
-            </Label>
-            <p className="text-xs text-nx-ink-3">{t("admin.mustChangePasswordDescription")}</p>
-          </div>
-          <Switch
-            id="mustChangePassword"
-            checked={mustChangePassword}
-            onCheckedChange={setMustChangePassword}
-          />
-        </div>
-
-        <div className="flex justify-end gap-2 pt-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
-            {t("common.cancel")}
-          </Button>
-          <Button onClick={handleSubmit} loading={isLoading}>
-            {t("admin.manualSetup")}
+            {t("admin.sendPasswordResetLinkCta")}
           </Button>
         </div>
       </div>

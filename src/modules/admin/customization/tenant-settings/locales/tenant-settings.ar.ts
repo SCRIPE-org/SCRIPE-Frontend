@@ -19,10 +19,16 @@ export const ar = {
     passwordMinLengthHelp: "الحد الأدنى لطول كلمة المرور المطلوب.",
     passwordRequireUppercase: "تتطلب أحرف كبيرة",
     passwordRequireUppercaseHelp: "يجب أن تحتوي كلمة المرور على أحرف كبيرة.",
+    passwordRequireLowercase: "تتطلب أحرف صغيرة",
+    passwordRequireLowercaseHelp: "يجب أن تحتوي كلمة المرور على أحرف صغيرة.",
     passwordRequireNumber: "تتطلب رقم",
     passwordRequireNumberHelp: "يجب أن تحتوي كلمة المرور على أرقام.",
     passwordRequireSpecial: "تتطلب رمز خاص",
     passwordRequireSpecialHelp: "يجب أن تحتوي كلمة المرور على رموز خاصة (!@#$%).",
+    passwordHistoryCount: "عدد كلمات المرور السابقة",
+    passwordHistoryCountHelp: "عدد كلمات المرور السابقة التي يُمنع إعادة استخدامها (0-24).",
+    checkBreachedPasswords: "فحص كلمات المرور المسرّبة",
+    checkBreachedPasswordsHelp: "منع استخدام كلمات المرور الشائعة أو المسرّبة.",
     passwordExpiryDays: "انتهاء صلاحية كلمة المرور (أيام)",
     passwordExpiryDaysHelp: "عدد الأيام قبل انتهاء صلاحية كلمة المرور. 0 بدون انتهاء.",
     loginLockoutThreshold: "حد القفل",
@@ -31,6 +37,32 @@ export const ar = {
     loginLockoutMinutesHelp: "الدقائق قبل فتح الحساب المقفل.",
     require2FA: "تتطلب المصادقة الثنائية",
     require2FAHelp: "يجب على جميع المستخدمين تفعيل المصادقة الثنائية.",
+    identityProviderMode: "وضع موفري الهوية الموحد (SSO)",
+    identityProviderModeHelp:
+      "يتحكم في موفري تسجيل الدخول الموحد الذين يظهرون في صفحة تسجيل الدخول وإعدادات الأمان لمنظمتك.",
+    identityProviderModeInherit: "وراثة الموفرين العامين + المنظمة",
+    identityProviderModeInheritDesc:
+      "عرض موفري المنصة العامين إلى جانب موفري منظمتك. يتجاوز موفر المنظمة الموفر العام الذي يحمل نفس المعرف (Slug).",
+    identityProviderModeCustom: "موفرو المنظمة المخصصون فقط",
+    identityProviderModeCustomDesc:
+      "إخفاء موفري المنصة العامين والسماح فقط بموفري الهوية المهيئين خصيصاً لمنظمتك.",
+    authenticationMode: "وضع المصادقة",
+    authenticationModeHelp:
+      "يتحكم فيما إذا كان تسجيل الدخول المحلي بكلمة المرور مسموحاً به إلى جانب الدخول الموحد (SSO).",
+    authenticationModeHybrid: "هجين (كلمة مرور محلية + SSO)",
+    authenticationModeHybridDesc:
+      "يمكن للمستخدمين والمشرفين تسجيل الدخول باستخدام كلمات المرور المحلية أو موفري الدخول الموحد (SSO).",
+    authenticationModeSsoOnly: "الدخول الموحد فقط (SSO Only)",
+    authenticationModeSsoOnlyDesc:
+      "يتم تعطيل الدخول المحلي بكلمة المرور واستعادة كلمة المرور الذاتية؛ يُفرض تسجيل الدخول الموحد (SSO).",
+    authenticationModeSsoOnlyWarning:
+      "تفعيل وضع SSO Only يعطّل تسجيل الدخول المحلي واستعادة كلمة المرور الذاتية. تأكد من تفعيل موفر SSO نشط واحد على الأقل قبل الحفظ.",
+    allowOwnerBreakGlassLocalLogin: "السماح بالدخول الطارئ للمالك محلياً (Break-Glass)",
+    allowOwnerBreakGlassLocalLoginDesc:
+      "يسمح لمالكي مساحة العمل المؤهلين باستخدام دخول محلي طارئ مُدقَّق في حال تعذّر الوصول إلى موفر SSO.",
+    platformManaged: "تدار بواسطة المنصة",
+    quotasReadOnlyNotice:
+      "تُدار حصص الموارد بواسطة مدير المنصة وتظهر للقراءة فقط لمشرفي المنظمة.",
     auditEnabled: "تفعيل سجل التدقيق",
     auditEnabledHelp: "تتبع جميع إجراءات المستخدم في سجل التدقيق.",
     auditRetentionDays: "فترة الاحتفاظ بالتدقيق (أيام)",

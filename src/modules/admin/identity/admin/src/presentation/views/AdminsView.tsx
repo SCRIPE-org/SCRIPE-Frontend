@@ -33,10 +33,10 @@ import {
   Crown,
   Users,
   Mail,
-  KeyRound,
 } from "lucide-react";
 import { formatUtc } from "@core/common/utils";
-import { ResetPasswordDialog, ManualSetupDialog } from "../components/AdminRoleDialogs";
+import { ResetPasswordDialog } from "../components/AdminRoleDialogs";
+import { ResetAdminMfaDialog } from "../components/ResetAdminMfaDialog";
 import { ManageRolesDialog } from "../components/ManageRolesDialog";
 import { AdminTransferDialog } from "../components/AdminTransferDialog";
 import { AssignToGroupDialog } from "@modules/identity/core";
@@ -58,7 +58,10 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
   const { isPlatformSuperAdmin } = usePermissions();
   const currentUser = useAppStore((state) => state.user);
 
-  // Use myTenantAdmins if not platform super admin (Tenant Admin mode)
+  // Role/Password dialog state (declared prior to ViewModel so dialog password policy scopes to the selected admin's tenant)
+  const [selectedAdminForAction, setSelectedAdminForAction] = useState<Admin | null>(null);
+
+  // Use current-tenant admins if not platform super admin (Tenant Admin mode)
   // Platform Super Admins outside drill-down use the standard endpoint
   const {
     vm,
@@ -68,10 +71,12 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
     handleAssignRole,
     handleRemoveRole,
     handleResetPassword,
+    handleResetMfa,
     handleImpersonate,
     isAssigningRole,
     isRemovingRole,
     isResettingPassword,
+    isResettingMfa,
     isImpersonating,
     handleTransfer,
     isTransferring,
@@ -82,17 +87,16 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
     handleBulkDelete,
     handleResendSetupEmail,
     isResendingSetupEmail,
-    handleManualSetup,
-    isManualSettingUp,
-  } = useAdminsViewModel({ useMyTenant: !isPlatformSuperAdmin, tenantId });
+  } = useAdminsViewModel({
+    useMyTenant: !isPlatformSuperAdmin,
+    tenantId,
+  });
 
   const configBase = getConfigBase();
 
-  // Role/Password dialog state
-  const [selectedAdminForAction, setSelectedAdminForAction] = useState<Admin | null>(null);
   const [manageRolesDialogOpen, setManageRolesDialogOpen] = useState(false);
   const [resetPasswordDialogOpen, setResetPasswordDialogOpen] = useState(false);
-  const [manualSetupDialogOpen, setManualSetupDialogOpen] = useState(false);
+  const [resetMfaDialogOpen, setResetMfaDialogOpen] = useState(false);
   const [assignToGroupDialogOpen, setAssignToGroupDialogOpen] = useState(false);
   const [transferDialogOpen, setTransferDialogOpen] = useState(false);
 
@@ -111,35 +115,30 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
     setResetPasswordDialogOpen(true);
   }, []);
 
+  const handleOpenResetMfa = useCallback((admin: Admin) => {
+    setSelectedAdminForAction(admin);
+    setResetMfaDialogOpen(true);
+  }, []);
+
   const handleOpenAssignToGroup = useCallback((admin: Admin) => {
     setSelectedAdminForAction(admin);
     setAssignToGroupDialogOpen(true);
   }, []);
 
-  const handleOpenManualSetup = useCallback((admin: Admin) => {
-    setSelectedAdminForAction(admin);
-    setManualSetupDialogOpen(true);
-  }, []);
-
   const onResetPasswordSubmit = useCallback(
-    async (newPassword: string) => {
+    async (reason?: string) => {
       if (!selectedAdminForAction) return;
-      await handleResetPassword(selectedAdminForAction.id, newPassword);
+      await handleResetPassword(selectedAdminForAction.id, reason);
     },
     [handleResetPassword, selectedAdminForAction]
   );
 
-  const onManualSetupSubmit = useCallback(
-    async (newPassword: string, confirmPassword: string, mustChangePassword: boolean) => {
+  const onResetMfaSubmit = useCallback(
+    async (request: import("../../domain/entities/AdminRequests").ResetAdminMfaRequest) => {
       if (!selectedAdminForAction) return;
-      await handleManualSetup(
-        selectedAdminForAction.id,
-        newPassword,
-        confirmPassword,
-        mustChangePassword
-      );
+      await handleResetMfa(selectedAdminForAction.id, request);
     },
-    [handleManualSetup, selectedAdminForAction]
+    [handleResetMfa, selectedAdminForAction]
   );
 
   // Configuration for the generic view
@@ -153,8 +152,12 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
       adminId: string,
       request: import("../../domain/entities/AdminRequests").TransferAdminRequest
     ) => {
-      await handleTransfer(adminId, request);
-      setTransferDialogOpen(false);
+      try {
+        await handleTransfer(adminId, request);
+        setTransferDialogOpen(false);
+      } catch {
+        // Toast / Sudo cancellation handled by transferMutation.onError
+      }
     },
     [handleTransfer]
   );
@@ -258,10 +261,18 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
         {
           key: "isActive",
           label: t("admin.status"),
-          render: (value: boolean) => (
-            <Badge variant={value ? "success" : "secondary"}>
-              {value ? t("common.active") : t("common.inactive")}
-            </Badge>
+          render: (value: boolean, admin: Admin) => (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant={value ? "success" : "secondary"}>
+                {value ? t("common.active") : t("common.inactive")}
+              </Badge>
+              {admin?.needsAccountSetup && (
+                <Badge variant="warning">{t("admin.pendingSetup")}</Badge>
+              )}
+              {!admin?.needsAccountSetup && admin?.mustChangePassword && (
+                <Badge variant="outline">{t("admin.passwordChangeRequiredBadge")}</Badge>
+              )}
+            </div>
           ),
         },
         {
@@ -272,6 +283,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
       ],
       // Spread configBase with defaults to satisfy required fields
       entityTypeKey: "identity.admin",
+      dataExchange: { entityKey: "identity.admin" },
       createFields: configBase.createFields || [],
       editFields: configBase.editFields || [],
       createInitialValues: configBase.createInitialValues,
@@ -353,12 +365,22 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
               !item.hasGuardianProtection || currentUser?.id === item.id || !!tenantId,
           },
           {
-            label: tFn("admin.resetPassword"),
+            label: tFn("admin.sendPasswordResetLink"),
             onClick: (item: Admin) => handleOpenResetPassword(item),
             variant: "ghost" as const,
             className: "text-warning hover:text-warning/90",
             icon: <Settings className="h-4 w-4" aria-hidden="true" />,
             requiredPermission: SYSTEM_PERMISSIONS.ADMINS_RESET_PASSWORD,
+            show: (item: Admin) =>
+              !item.hasGuardianProtection || currentUser?.id === item.id || !!tenantId,
+          },
+          {
+            label: tFn("admin.resetMfa"),
+            onClick: (item: Admin) => handleOpenResetMfa(item),
+            variant: "ghost" as const,
+            className: "text-warning hover:text-warning/90",
+            icon: <ShieldAlert className="h-4 w-4" aria-hidden="true" />,
+            requiredPermission: SYSTEM_PERMISSIONS.ADMINS_UPDATE,
             show: (item: Admin) =>
               !item.hasGuardianProtection || currentUser?.id === item.id || !!tenantId,
           },
@@ -376,22 +398,16 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
             variant: "ghost" as const,
             icon: <Mail className="h-4 w-4" aria-hidden="true" />,
             requiredPermission: SYSTEM_PERMISSIONS.ADMINS_UPDATE,
-            // Only show for protected admins who haven't activated their account yet
+            // Only show for admins who haven't activated their account yet
             show: (item: Admin) => item.needsAccountSetup,
             confirmTitle: tFn("admin.resendSetupEmail"),
-            confirmDescription: tFn("admin.resendSetupEmailDesc"),
+            confirmDescription: (item: Admin) => {
+              const label = item.displayName || item.username;
+              const target = item.email ? `${label} (${item.email})` : label;
+              return tFn("admin.resendSetupEmailDesc", { name: target });
+            },
             confirmVariant: "default" as const,
             confirmButtonText: tFn("common.send"),
-          },
-          {
-            label: tFn("admin.manualSetup"),
-            onClick: (item: Admin) => handleOpenManualSetup(item),
-            variant: "ghost" as const,
-            icon: <KeyRound className="h-4 w-4" aria-hidden="true" />,
-            requiredPermission: SYSTEM_PERMISSIONS.ADMINS_RESET_PASSWORD,
-            // Only for admins who haven't activated their account yet — an alternative
-            // to resending the setup email.
-            show: (item: Admin) => item.needsAccountSetup,
           },
           {
             label: tFn("common.delete"),
@@ -454,8 +470,9 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
       handleToggleActive,
       handleOpenManageRoles,
       handleOpenResetPassword,
+      handleOpenResetMfa,
       handleOpenAssignToGroup,
-      handleOpenManualSetup,
+      handleResendSetupEmail,
       handleImpersonate,
       handleOpenTransfer,
       handleTransferProtection,
@@ -483,7 +500,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
           adminIds={selectedBulkAdminIds}
           mode="admin"
           tenantId={tenantId}
-          useMyTenant={true}
+          useMyTenant={!isPlatformSuperAdmin && !tenantId}
         />
       )}
 
@@ -503,12 +520,12 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
         isLoading={isResettingPassword}
       />
 
-      <ManualSetupDialog
-        open={manualSetupDialogOpen}
-        onOpenChange={setManualSetupDialogOpen}
+      <ResetAdminMfaDialog
+        open={resetMfaDialogOpen}
+        onOpenChange={setResetMfaDialogOpen}
         admin={selectedAdminForAction}
-        onManualSetup={onManualSetupSubmit}
-        isLoading={isManualSettingUp}
+        onResetMfa={onResetMfaSubmit}
+        isLoading={isResettingMfa}
       />
 
       <AdminTransferDialog
@@ -527,7 +544,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
         adminId={selectedAdminForAction?.id}
         adminName={selectedAdminForAction?.displayName}
         tenantId={selectedAdminForAction?.tenantId || tenantId}
-        useMyTenant={true}
+        useMyTenant={!isPlatformSuperAdmin && !tenantId}
       />
     </>
   );

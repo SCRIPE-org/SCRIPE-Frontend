@@ -13,6 +13,7 @@ import type {
   CreateAdminJson,
   UpdateAdminJson,
   AssignRoleJson,
+  ResetAdminMfaJson,
   BulkAdminsFilterJson,
   TransferAdminJson,
   SyncRoleAssignmentJson,
@@ -59,7 +60,7 @@ export interface IAdminService {
   /**
    * Get admins belonging to current user's tenant
    */
-  getMyTenantAdmins(params: ServiceAdminListParams): Promise<AdminListResult>;
+  getCurrentTenantAdmins(params: ServiceAdminListParams): Promise<AdminListResult>;
 
   /**
    * Get admin by ID
@@ -74,7 +75,7 @@ export interface IAdminService {
   /**
    * Create admin for current user's tenant (tenantId from token)
    */
-  createForMyTenant(json: Omit<CreateAdminJson, "tenantId">): Promise<{ id: string }>;
+  createInCurrentTenant(json: Omit<CreateAdminJson, "tenantId">): Promise<{ id: string }>;
 
   /**
    * Update an existing admin
@@ -119,19 +120,14 @@ export interface IAdminService {
   getRoles(adminId: string): Promise<AdminRoleJson[]>;
 
   /**
-   * Reset admin's password
+   * Dispatch a single-use password reset link email to the admin and revoke active sessions
    */
-  resetPassword(id: string, newPassword: string): Promise<void>;
+  resetPassword(id: string, reason?: string): Promise<void>;
 
   /**
-   * Manually complete account setup for an email-invited admin who hasn't activated yet
+   * Reset an admin's MFA factors (TOTP/backup codes, optionally passkeys) and force re-enrollment
    */
-  manualSetup(
-    id: string,
-    newPassword: string,
-    confirmPassword: string,
-    mustChangePassword: boolean
-  ): Promise<void>;
+  resetMfa(id: string, json: ResetAdminMfaJson): Promise<void>;
 
   /**
    * Change admin's own password
