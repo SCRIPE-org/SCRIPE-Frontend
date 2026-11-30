@@ -86,7 +86,7 @@ export function TenantAnalyticsHeader({
             <Button
               variant="outline"
               size="sm"
-              className="h-8.5 cursor-pointer gap-2 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
+              className="h-9 cursor-pointer gap-2 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
             >
               <Calendar className="h-3.5 w-3.5 text-nx-ink-3" />
               <span>{currentRangeLabel}</span>
@@ -117,7 +117,7 @@ export function TenantAnalyticsHeader({
             <Button
               variant="outline"
               size="sm"
-              className={`h-8.5 cursor-pointer gap-2 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised ${
+              className={`h-9 cursor-pointer gap-2 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised ${
                 regionFilter !== "all" ? "border-primary/50 text-primary" : ""
               }`}
             >
@@ -159,7 +159,7 @@ export function TenantAnalyticsHeader({
             <Button
               variant="outline"
               size="sm"
-              className={`h-8.5 cursor-pointer gap-2 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised ${
+              className={`h-9 cursor-pointer gap-2 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised ${
                 statusFilter !== "all" ? "border-primary/50 text-primary" : ""
               }`}
             >
@@ -201,7 +201,7 @@ export function TenantAnalyticsHeader({
             <Button
               variant="outline"
               size="sm"
-              className={`h-8.5 cursor-pointer gap-2 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised ${
+              className={`h-9 cursor-pointer gap-2 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised ${
                 editionFilter !== "all" ? "border-primary/50 text-primary" : ""
               }`}
             >
@@ -244,7 +244,7 @@ export function TenantAnalyticsHeader({
           size="sm"
           onClick={onRefresh}
           disabled={isRefetching}
-          className="h-8.5 cursor-pointer gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
+          className="h-9 cursor-pointer gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
         >
           <RotateCw className={`h-3.5 w-3.5 ${isRefetching ? "animate-spin text-primary" : ""}`} />
           <span className="hidden sm:inline">
@@ -259,7 +259,7 @@ export function TenantAnalyticsHeader({
           type="button"
           size="sm"
           onClick={onExport}
-          className="h-8.5 cursor-pointer gap-1.5 bg-nx-accent-fill px-3.5 text-xs font-bold text-nx-on-fill hover:bg-nx-accent-fill/90"
+          className="h-9 cursor-pointer gap-1.5 bg-nx-accent-fill px-3.5 text-xs font-bold text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
         >
           <Download className="h-3.5 w-3.5" />
           <span>{t("tenantAnalytics.header.export") || "Export"}</span>

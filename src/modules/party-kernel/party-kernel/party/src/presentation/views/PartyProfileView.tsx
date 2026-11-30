@@ -256,7 +256,7 @@ export const PartyProfileView = React.memo(function PartyProfileView({
             {/* Right Column: Completeness & Quick Actions */}
             <div className="flex shrink-0 flex-col gap-3 sm:items-end">
               {/* Truthful Data Summary */}
-              <div className="bg-nx-raised/40 border-nx-line flex w-full flex-col gap-1.5 rounded-xl border p-2.5 sm:w-[220px]">
+              <div className="bg-nx-raised border-nx-line flex w-full flex-col gap-1.5 rounded-xl border p-2.5 sm:w-[220px]">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-nx-ink-2">
                     {t("party.profile.completenessScore")}
@@ -538,7 +538,7 @@ export const PartyProfileView = React.memo(function PartyProfileView({
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm">
-                  <div className="bg-nx-raised/40 border-nx-line flex items-start gap-3 rounded-lg border p-3.5">
+                  <div className="bg-nx-raised border-nx-line flex items-start gap-3 rounded-lg border p-3.5">
                     <Info className="mt-0.5 h-4 w-4 shrink-0 text-nx-accent" />
                     <p className="text-xs leading-relaxed text-nx-ink-2">
                       {t("party.profile.addressesPendingDesc")}

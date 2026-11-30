@@ -66,7 +66,7 @@ export function ReceivablesToolbar({
               className={cn(
                 "h-7 rounded-nx-md px-2.5 text-xs transition-colors",
                 isSelected
-                  ? "border-nx-accent/40 bg-nx-accent-wash text-nx-accent font-semibold"
+                  ? "border-primary/40 bg-nx-accent-wash text-nx-accent font-semibold"
                   : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink"
               )}
             >

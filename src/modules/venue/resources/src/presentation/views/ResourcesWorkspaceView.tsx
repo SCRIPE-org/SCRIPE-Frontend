@@ -95,7 +95,7 @@ export function ResourcesWorkspaceView() {
           <Button
             size="sm"
             onClick={() => setSetupWizardOpen(true)}
-            className="gap-1.5 rounded-xl bg-nx-accent-fill text-xs font-bold text-nx-on-fill hover:bg-nx-accent-fill/90"
+            className="gap-1.5 rounded-xl bg-nx-accent-fill text-xs font-bold text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
           >
             <Plus className="size-4" aria-hidden="true" />
             <span>{t("resources.addCourt", { defaultValue: "+ Add Court / Space" })}</span>
@@ -236,13 +236,13 @@ export function ResourcesWorkspaceView() {
 
         {/* Row 2: Active Quick-Filter Badges (Wrapped, zero horizontal scroll) with Clear Action */}
         {(selectedCategory !== "__all_categories__" || selectedStatus !== "all" || vm.selectedFacilityId || vm.searchQuery) && (
-          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-nx-line/60 text-xs">
+          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-nx-line text-xs">
             <span className="text-[11px] font-semibold text-nx-ink-3">
               {t("resources.filters.activeFilters", { defaultValue: "Active Filters:" })}
             </span>
 
             {selectedCategory !== "__all_categories__" && (
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-nx-accent/15 px-2 py-0.5 text-[11px] font-bold text-nx-accent border border-nx-accent/30">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-nx-accent-wash px-2 py-0.5 text-[11px] font-bold text-nx-accent border border-primary/30">
                 {categories.find((c) => c.value === selectedCategory)?.label || selectedCategory}
                 <Button
                   type="button"
@@ -343,7 +343,7 @@ export function ResourcesWorkspaceView() {
           action={
             <Button
               onClick={() => setSetupWizardOpen(true)}
-              className="gap-2 bg-nx-accent-fill font-bold text-nx-on-fill hover:bg-nx-accent-fill/90"
+              className="gap-2 bg-nx-accent-fill font-bold text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
             >
               <Sparkles className="size-4" aria-hidden="true" />
               <span>{t("resources.empty.action", { defaultValue: "Start Setup Journey" })}</span>
@@ -366,9 +366,9 @@ export function ResourcesWorkspaceView() {
             type="button"
             onClick={() => setSetupWizardOpen(true)}
             variant="outline"
-            className="border-nx-line bg-nx-raised/30 group flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-all hover:border-nx-accent/60 hover:bg-nx-accent/5"
+            className="border-nx-line bg-nx-raised group flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-all hover:border-primary/60 hover:bg-nx-accent-wash"
           >
-            <div className="mb-2.5 flex size-11 items-center justify-center rounded-full bg-nx-accent/15 text-nx-ink transition-transform group-hover:scale-110 dark:text-nx-accent">
+            <div className="mb-2.5 flex size-11 items-center justify-center rounded-full bg-nx-accent-wash text-nx-ink transition-transform group-hover:scale-110 dark:text-nx-accent">
               <Plus className="size-5" />
             </div>
             <span className="text-xs font-bold text-nx-ink transition-colors group-hover:text-primary">

@@ -35,7 +35,7 @@ function statusBadgeClass(status: Booking360Status) {
     case "Held":
       return "border-warning/30 bg-warning/10 text-warning font-medium";
     case "Confirmed":
-      return "border-nx-accent/50 bg-nx-accent/15 text-nx-accent font-medium";
+      return "border-primary/50 bg-nx-accent-wash text-nx-accent font-medium";
     case "CheckedIn":
       return "border-success/50 bg-success/15 text-success font-semibold";
     default:

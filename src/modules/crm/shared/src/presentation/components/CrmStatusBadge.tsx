@@ -38,7 +38,7 @@ export function CrmStatusBadge({ stage, label, className }: CrmStatusBadgeProps)
       case "solution_fit":
         return {
           variant: "outline" as const,
-          cls: "border-nx-accent/30 bg-nx-accent-wash text-nx-accent font-semibold",
+          cls: "border-primary/30 bg-nx-accent-wash text-nx-accent font-semibold",
           text: label || t("crm.pipeline.stages.solution_fit"),
         };
       case "default.proposal":

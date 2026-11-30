@@ -43,7 +43,7 @@ export function TenantAnalyticsKpis({ kpis, isLoading, timeRangeLabel }: TenantA
         {[...Array(4)].map((_, i) => (
           <div
             key={i}
-            className="h-28 animate-pulse rounded-xl border border-nx-line bg-nx-raised/40 p-4"
+            className="h-28 animate-pulse rounded-xl border border-nx-line bg-nx-raised p-4"
           />
         ))}
       </div>

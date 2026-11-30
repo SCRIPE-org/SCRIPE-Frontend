@@ -174,7 +174,7 @@ export function VenueOverviewLiveFeed({
           <div className="relative space-y-4 ps-6 before:absolute before:bottom-2 before:start-2.5 before:top-2 before:w-px before:bg-nx-line">
             {sortedEvents.map((evt) => {
               let Icon = CalendarCheck2;
-              let iconStyle = "bg-nx-accent/10 text-nx-accent border-nx-accent/30";
+              let iconStyle = "bg-nx-accent-wash text-nx-accent border-primary/30";
 
               if (evt.type === "checkedIn") {
                 Icon = LogIn;

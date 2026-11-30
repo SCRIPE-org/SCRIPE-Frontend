@@ -89,7 +89,7 @@ export function useContactsCrudColumns(
           return (
             <Badge
               variant="outline"
-              className="border-nx-line bg-nx-raised/60 text-nx-ink-2 text-[11px]"
+              className="border-nx-line bg-nx-raised text-nx-ink-2 text-[11px]"
             >
               {contact.jobTitleSnapshot && <span>{contact.jobTitleSnapshot}</span>}
               {contact.jobTitleSnapshot && contact.departmentName && <span> • </span>}

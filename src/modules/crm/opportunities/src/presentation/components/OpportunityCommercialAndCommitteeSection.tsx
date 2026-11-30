@@ -192,7 +192,7 @@ export function OpportunityCommercialAndCommitteeSection({
             </div>
           </div>
           {showInlineCommitteeCreator && (
-            <div className="grid grid-cols-3 gap-1.5 rounded border border-nx-line bg-nx-raised/40 p-2" data-testid="deal-inline-committee-role-form">
+            <div className="grid grid-cols-3 gap-1.5 rounded border border-nx-line bg-nx-raised p-2" data-testid="deal-inline-committee-role-form">
               <Input value={newRoleLabelEn} onChange={(e) => setNewRoleLabelEn(e.target.value)} placeholder={t("crmOpportunities.commercialSuite.roleTitleEnPlaceholder")} className="h-7 text-xs" data-testid="deal-inline-committee-role-en" />
               <Input dir="rtl" value={newRoleLabelAr} onChange={(e) => setNewRoleLabelAr(e.target.value)} placeholder={t("crmOpportunities.commercialSuite.roleTitleArPlaceholder")} className="h-7 text-xs" data-testid="deal-inline-committee-role-ar" />
               <Button
@@ -223,7 +223,7 @@ export function OpportunityCommercialAndCommitteeSection({
               const displayLabel = r.contactName || roleExt.contactDisplayName || opp.partyDisplayName || t("crmOpportunities.commercialSuite.primaryAccountStakeholder");
               const rowKey = r.id || `${r.contactPartyId || "contact"}-${roleLabel}-${idx}`;
               return (
-                <div key={rowKey} className="rounded-md border border-nx-line bg-nx-raised/40 px-3 py-1.5 flex items-start justify-between gap-2 text-xs" data-testid={`committee-role-row-${roleLabel}`}>
+                <div key={rowKey} className="rounded-md border border-nx-line bg-nx-raised px-3 py-1.5 flex items-start justify-between gap-2 text-xs" data-testid={`committee-role-row-${roleLabel}`}>
                   <div className="min-w-0 space-y-0.5">
                     <div className="flex items-center gap-2 truncate">
                       <span className="font-semibold text-nx-ink truncate">{displayLabel}</span>

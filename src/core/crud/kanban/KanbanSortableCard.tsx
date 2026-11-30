@@ -77,7 +77,7 @@ export const KanbanSortableCard = memo(function KanbanSortableCard({
         ref={setNodeRef}
         style={style}
         className={cn(
-          "rounded-nx-md border border-dashed border-nx-line/80 bg-nx-raised/40 opacity-40 min-h-[80px]",
+          "rounded-nx-md border border-dashed border-nx-line bg-nx-raised opacity-40 min-h-[80px]",
           densityClasses
         )}
         aria-hidden="true"
@@ -143,7 +143,7 @@ export const KanbanSortableCard = memo(function KanbanSortableCard({
           </div>
           {actionButtons && (
             <div
-              className="border-t border-nx-line/60 pt-2 mt-2 flex items-center justify-end gap-1"
+              className="border-t border-nx-line pt-2 mt-2 flex items-center justify-end gap-1"
               onPointerDown={(e) => e.stopPropagation()}
             >
               {actionButtons}

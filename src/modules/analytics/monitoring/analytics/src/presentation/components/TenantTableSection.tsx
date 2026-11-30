@@ -84,7 +84,7 @@ export function TenantTableSection({
                 onSearchChange(e.target.value);
                 setPage(1);
               }}
-              className="h-8.5 border-nx-line bg-nx-surface ps-8 pe-3 text-xs text-nx-ink"
+              className="h-9 border-nx-line bg-nx-surface ps-8 pe-3 text-xs text-nx-ink"
             />
           </div>
         </div>
@@ -99,7 +99,7 @@ export function TenantTableSection({
           </div>
         ) : tenants.length === 0 ? (
           <div className="py-12 text-center">
-            <Building className="mx-auto mb-2 h-8 w-8 text-nx-ink-3/50" />
+            <Building className="mx-auto mb-2 h-8 w-8 text-nx-ink-3" />
             <p className="text-sm font-semibold text-nx-ink">
               {t("tenantAnalytics.table.noTenantsFound") || "No tenants found"}
             </p>
@@ -112,7 +112,7 @@ export function TenantTableSection({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-start text-xs">
               <thead>
-                <tr className="border-y border-nx-line bg-nx-raised/40 font-semibold text-nx-ink-3">
+                <tr className="border-y border-nx-line bg-nx-raised font-semibold text-nx-ink-3">
                   <th className="px-4 py-3">
                     {t("tenantAnalytics.table.columns.tenant") || "Tenant"}
                   </th>
@@ -156,7 +156,7 @@ export function TenantTableSection({
                     : "—";
 
                   return (
-                    <tr key={tenant.id} className="group transition-colors hover:bg-nx-raised/30">
+                    <tr key={tenant.id} className="group transition-colors hover:bg-nx-raised">
                       {/* Tenant Name + Initials */}
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2.5">
@@ -196,7 +196,7 @@ export function TenantTableSection({
                       {/* Region */}
                       <td className="px-4 py-3">
                         <span className="inline-flex items-center gap-1.5 font-medium text-nx-ink">
-                          <span className="rounded-nx-sm flex h-4.5 w-6 items-center justify-center bg-nx-raised font-mono text-[9px] font-bold text-nx-ink-3">
+                          <span className="rounded-nx-sm flex h-4 w-6 items-center justify-center bg-nx-raised font-mono text-[9px] font-bold text-nx-ink-3">
                             {tenant.countryCode || "GL"}
                           </span>
                           <span className="text-[11px] text-nx-ink-3">

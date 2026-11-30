@@ -98,7 +98,7 @@ export function CrmWorkflowStagePlaybookAndLocksSection({
 
   return (
     <>
-      <div className="rounded-md border border-nx-line bg-nx-raised/30 p-3 space-y-2" data-testid="stage-inspector-playbook-section">
+      <div className="rounded-md border border-nx-line bg-nx-raised p-3 space-y-2" data-testid="stage-inspector-playbook-section">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-nx-ink inline-flex items-center gap-1.5">
             <CheckSquare className="w-3.5 h-3.5 text-success" />
@@ -131,7 +131,7 @@ export function CrmWorkflowStagePlaybookAndLocksSection({
         )}
       </div>
 
-      <div className="rounded-md border border-nx-line bg-nx-raised/30 p-3 space-y-2" data-testid="stage-inspector-field-locking">
+      <div className="rounded-md border border-nx-line bg-nx-raised p-3 space-y-2" data-testid="stage-inspector-field-locking">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-nx-ink inline-flex items-center gap-1.5">
             <Lock className="w-3.5 h-3.5 text-nx-warning-strong" />

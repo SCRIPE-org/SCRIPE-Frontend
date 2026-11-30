@@ -263,14 +263,18 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
           label: t("admin.status"),
           render: (value: boolean, admin: Admin) => (
             <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant={value ? "success" : "secondary"}>
+              <Badge variant={value ? "success" : "secondary"} className="whitespace-nowrap">
                 {value ? t("common.active") : t("common.inactive")}
               </Badge>
               {admin?.needsAccountSetup && (
-                <Badge variant="warning">{t("admin.pendingSetup")}</Badge>
+                <Badge variant="warning" className="whitespace-nowrap">
+                  {t("admin.pendingSetup")}
+                </Badge>
               )}
               {!admin?.needsAccountSetup && admin?.mustChangePassword && (
-                <Badge variant="outline">{t("admin.passwordChangeRequiredBadge")}</Badge>
+                <Badge variant="outline" className="whitespace-nowrap">
+                  {t("admin.passwordChangeRequiredBadge")}
+                </Badge>
               )}
             </div>
           ),
@@ -283,6 +287,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
       ],
       // Spread configBase with defaults to satisfy required fields
       entityTypeKey: "identity.admin",
+      stickyActions: true,
       dataExchange: { entityKey: "identity.admin" },
       createFields: configBase.createFields || [],
       editFields: configBase.editFields || [],

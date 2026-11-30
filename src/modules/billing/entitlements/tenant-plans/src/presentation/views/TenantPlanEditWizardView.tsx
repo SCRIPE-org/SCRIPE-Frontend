@@ -67,7 +67,7 @@ export function TenantPlanEditWizardView({ planId }: { planId: string }) {
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-nx-control bg-nx-accent-wash"
               aria-hidden="true"
             >
-              <Settings2 className="h-4.5 w-4.5 text-nx-accent" />
+              <Settings2 className="h-4 w-4 text-nx-accent" />
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-nx-ink">
               {t("entitlements.tenantPlans.editSettings")}

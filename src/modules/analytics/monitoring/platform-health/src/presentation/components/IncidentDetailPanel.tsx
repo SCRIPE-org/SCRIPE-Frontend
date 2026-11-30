@@ -53,9 +53,9 @@ export function IncidentDetailPanel({ incident, isLoading = false }: IncidentDet
             }`}
           >
             {isInvestigating ? (
-              <AlertCircle className="h-4.5 w-4.5" />
+              <AlertCircle className="h-4 w-4" />
             ) : (
-              <CheckCircle2 className="h-4.5 w-4.5" />
+              <CheckCircle2 className="h-4 w-4" />
             )}
           </div>
           <div>
@@ -96,7 +96,7 @@ export function IncidentDetailPanel({ incident, isLoading = false }: IncidentDet
       </div>
 
       {/* Summary */}
-      <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-3">
+      <div className="rounded-lg border border-nx-line bg-nx-raised p-3">
         <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-nx-ink-3">
           {t("platformHealth.incidents.summary") || "Summary"}
         </div>
@@ -105,7 +105,7 @@ export function IncidentDetailPanel({ incident, isLoading = false }: IncidentDet
 
       {/* Affected Service & Impact */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-3">
+        <div className="rounded-lg border border-nx-line bg-nx-raised p-3">
           <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-nx-ink-3">
             {t("platformHealth.incidents.affectedService") || "Affected Service"}
           </div>
@@ -115,7 +115,7 @@ export function IncidentDetailPanel({ incident, isLoading = false }: IncidentDet
           </div>
         </div>
 
-        <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-3">
+        <div className="rounded-lg border border-nx-line bg-nx-raised p-3">
           <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-nx-ink-3">
             {t("platformHealth.incidents.impact") || "Operational Impact"}
           </div>

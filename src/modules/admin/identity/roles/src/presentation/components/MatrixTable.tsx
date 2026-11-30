@@ -114,7 +114,7 @@ export function MatrixTable({
   return (
     <div className="overflow-x-auto">
       <Table className={cn("border-collapse text-sm", className)}>
-        <TableHeader className="bg-nx-surface-sunken/60 border-b border-nx-line-hi">
+        <TableHeader className="bg-nx-raised border-b border-nx-line-hi">
           <TableRow className="border-b-0 hover:bg-transparent">
             <TableHead
               scope="col"

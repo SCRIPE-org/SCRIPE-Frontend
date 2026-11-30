@@ -102,7 +102,7 @@ export function PersonalAccessTokenDialog({
           <>
             <DialogHeader>
               <div className="flex items-center gap-2 mb-1">
-                <div className="h-8 w-8 rounded-lg bg-nx-accent-wash text-nx-accent border border-nx-accent/20 flex items-center justify-center">
+                <div className="h-8 w-8 rounded-lg bg-nx-accent-wash text-nx-accent border border-primary/20 flex items-center justify-center">
                   <KeyRound className="h-4 w-4" style={{ minWidth: 16, minHeight: 16 }} />
                 </div>
                 <DialogTitle className="text-base font-bold text-nx-ink">
@@ -178,7 +178,7 @@ export function PersonalAccessTokenDialog({
                 size="sm"
                 onClick={handleGenerate}
                 disabled={!tokenName.trim() || selectedScopes.length === 0}
-                className="text-xs font-semibold bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill/90"
+                className="text-xs font-semibold bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
               >
                 {t("profile.pat.generateBtn")}
               </Button>
@@ -224,7 +224,7 @@ export function PersonalAccessTokenDialog({
             </div>
 
             <DialogFooter>
-              <Button size="sm" onClick={handleClose} className="w-full text-xs font-semibold bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill/90">
+              <Button size="sm" onClick={handleClose} className="w-full text-xs font-semibold bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90">
                 {t("profile.common.done")}
               </Button>
             </DialogFooter>

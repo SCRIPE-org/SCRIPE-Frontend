@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { LeadsView } from "./LeadsView";
 import { setCrmContainer } from "@modules/crm/di";
@@ -220,6 +220,13 @@ describe("LeadsView Component", () => {
       expect(screen.getAllByText("Riyadh Academy Fleet Deal")[0]).toBeDefined();
       expect(screen.getAllByText("Sara Al-Dosari")[0]).toBeDefined();
     });
+
+    const leadsTable = screen.getByRole("table");
+    expect(within(leadsTable).getByText("+966501112233")).toHaveAttribute("dir", "ltr");
+    expect(screen.getByRole("group", { name: /view mode switcher/i })).toHaveClass(
+      "flex-wrap",
+      "max-w-full"
+    );
   });
 
   it("opens the create lead dialog when 'New Lead' is clicked", async () => {

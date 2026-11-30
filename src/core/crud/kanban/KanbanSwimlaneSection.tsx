@@ -80,7 +80,7 @@ export const KanbanSwimlaneSection = memo(function KanbanSwimlaneSection({
   }, [stages, items, getStageKey]);
 
   return (
-    <div className="flex flex-col gap-2 rounded-nx-lg border border-nx-line bg-nx-raised/20 p-2">
+    <div className="flex flex-col gap-2 rounded-nx-lg border border-nx-line bg-nx-surface p-2">
       {/* Swimlane Header */}
       <div className="flex items-center justify-between border-b border-nx-line pb-2 px-2 select-none">
         <div className="flex items-center gap-2">

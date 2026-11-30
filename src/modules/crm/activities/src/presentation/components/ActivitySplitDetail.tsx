@@ -104,7 +104,7 @@ export function ActivitySplitDetail({
 
       {activity.accountId && (
         <div
-          className="p-3 rounded-nx-md border border-nx-line bg-nx-raised/40 hover:border-nx-accent transition-all cursor-pointer flex items-center justify-between"
+          className="p-3 rounded-nx-md border border-nx-line bg-nx-raised hover:border-nx-accent transition-all cursor-pointer flex items-center justify-between"
           onClick={() => {
             if (activity.accountId) onSelectAccount(activity.accountId);
           }}
@@ -127,13 +127,13 @@ export function ActivitySplitDetail({
           <span className="text-[11px] font-semibold text-nx-ink uppercase font-mono block">
             {t("crmActivities.detail.notes")}
           </span>
-          <div className="p-3.5 rounded-nx-md border border-nx-line bg-nx-raised/30 text-xs text-nx-ink-2 whitespace-pre-wrap leading-relaxed">
+          <div className="p-3.5 rounded-nx-md border border-nx-line bg-nx-raised text-xs text-nx-ink-2 whitespace-pre-wrap leading-relaxed">
             {activity.bodyText}
           </div>
         </div>
       )}
 
-      <div className="rounded-nx-md border border-nx-line bg-nx-raised/40 p-3 space-y-2">
+      <div className="rounded-nx-md border border-nx-line bg-nx-raised p-3 space-y-2">
         <div className="flex items-center justify-between text-xs">
           <span className="font-semibold text-nx-ink flex items-center gap-1.5">
             <Clock className="size-3.5 text-nx-accent" />

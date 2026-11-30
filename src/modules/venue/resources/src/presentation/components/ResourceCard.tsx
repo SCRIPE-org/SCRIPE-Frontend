@@ -84,19 +84,19 @@ export function ResourceCard({ item, onDelete, onDeleted }: Props) {
             alt={item.name}
             className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
-          <div className="bg-gradient-to-t from-nx-ground/85 via-nx-ground/35 to-transparent absolute inset-0" />
+          <div className="bg-gradient-to-t from-nx-ground via-transparent to-transparent absolute inset-0" />
 
           {/* Top-Left: Sport Type Badge and Composite Badge */}
           <div className="absolute start-3 top-3 z-10 flex max-w-[75%] flex-wrap items-center gap-1.5">
             <span
-              className="block truncate rounded-md border border-nx-line bg-nx-surface/90 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-nx-ink backdrop-blur-xs"
+              className="block truncate rounded-md border border-nx-line bg-nx-surface px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-nx-ink backdrop-blur-sm"
               title={item.sportType || undefined}
             >
               {item.sportType || t("resources.card.court", { defaultValue: "Court" })}
             </span>
             {item.isComposite && (
               <span
-                className="inline-flex items-center gap-1 rounded-md border border-nx-accent/40 bg-nx-accent/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-nx-accent backdrop-blur-xs"
+                className="inline-flex items-center gap-1 rounded-md border border-primary/40 bg-nx-accent-wash px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-nx-accent backdrop-blur-sm"
                 title={t("resources.card.compositeBadge", { defaultValue: "Composite Resource" })}
               >
                 {t("resources.card.compositeBadge", { defaultValue: "Composite" })}
@@ -107,13 +107,13 @@ export function ResourceCard({ item, onDelete, onDeleted }: Props) {
         {/* Top-Right: Readiness Status Pill */}
         <div className="absolute end-3 top-3 z-10">
           {isReady ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-nx-surface/90 px-2.5 py-1 text-[11px] font-bold text-success backdrop-blur-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-nx-surface px-2.5 py-1 text-[11px] font-bold text-success backdrop-blur-sm">
               <span className="size-1.5 rounded-full bg-success" />
               {t("resources.card.statusReady", { defaultValue: "Ready" })}
             </span>
           ) : isActivating ? (
             <span
-              className="inline-flex items-center gap-1.5 rounded-full border border-info/30 bg-nx-surface/90 px-2.5 py-1 text-[11px] font-bold text-info backdrop-blur-xs"
+              className="inline-flex items-center gap-1.5 rounded-full border border-info/30 bg-nx-surface px-2.5 py-1 text-[11px] font-bold text-info backdrop-blur-sm"
               title={t("resources.card.activatingTooltip", {
                 defaultValue:
                   "Pricing is activating on the network and will become effective shortly.",
@@ -123,13 +123,13 @@ export function ResourceCard({ item, onDelete, onDeleted }: Props) {
               {t("resources.card.statusActivating", { defaultValue: "Activating" })}
             </span>
           ) : isUnavailable ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-nx-line bg-nx-surface/90 px-2.5 py-1 text-[11px] font-bold text-nx-ink-2 backdrop-blur-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-nx-line bg-nx-surface px-2.5 py-1 text-[11px] font-bold text-nx-ink-2 backdrop-blur-sm">
               <span className="size-1.5 rounded-full bg-nx-ink-3" />
               {t("resources.card.statusUnavailable", { defaultValue: "Unavailable" })}
             </span>
           ) : (
             <span
-              className="inline-flex items-center gap-1.5 rounded-full border border-warning/30 bg-nx-surface/90 px-2.5 py-1 text-[11px] font-bold text-nx-warning-strong backdrop-blur-xs"
+              className="inline-flex items-center gap-1.5 rounded-full border border-warning/30 bg-nx-surface px-2.5 py-1 text-[11px] font-bold text-nx-warning-strong backdrop-blur-sm"
               title={readiness.missingActions.map((a) => a.label).join(", ")}
             >
               <span className="size-1.5 rounded-full bg-warning" />
@@ -266,7 +266,7 @@ export function ResourceCard({ item, onDelete, onDeleted }: Props) {
           {/* Specs / Metadata Grid */}
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             {/* Operating Schedule */}
-            <div className="flex items-center gap-1.5 rounded-lg border border-nx-line bg-nx-raised/50 px-2.5 py-1 text-[11px] font-semibold text-nx-ink">
+            <div className="flex items-center gap-1.5 rounded-lg border border-nx-line bg-nx-raised px-2.5 py-1 text-[11px] font-semibold text-nx-ink">
               <Clock className="size-3 text-nx-ink-3 shrink-0" />
               <span className="truncate max-w-[140px]">
                 {item.workingHoursSummary ||
@@ -277,7 +277,7 @@ export function ResourceCard({ item, onDelete, onDeleted }: Props) {
             </div>
 
             {/* Slot duration */}
-            <div className="flex items-center gap-1 rounded-lg border border-nx-line bg-nx-raised/50 px-2.5 py-1 text-[11px] font-semibold text-nx-ink">
+            <div className="flex items-center gap-1 rounded-lg border border-nx-line bg-nx-raised px-2.5 py-1 text-[11px] font-semibold text-nx-ink">
               <span>
                 {item.slotDurationMinutes} {t("resources.card.slot", { defaultValue: "min slots" })}
               </span>
@@ -310,7 +310,7 @@ export function ResourceCard({ item, onDelete, onDeleted }: Props) {
             <Button
               asChild
               size="sm"
-              className="h-8 flex-1 rounded-xl bg-nx-accent-fill text-xs font-bold text-nx-on-fill hover:bg-nx-accent-fill/90"
+              className="h-8 flex-1 rounded-xl bg-nx-accent-fill text-xs font-bold text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
             >
               <Link
                 href={`/venue/calendar?newBooking=true&resourceId=${encodeURIComponent(

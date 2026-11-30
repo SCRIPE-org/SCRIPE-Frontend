@@ -1,0 +1,123 @@
+export const en = {
+  academy: {
+    feesReceivables: {
+      title: "Fees & Receivables",
+  subtitle: "Authoritative financial reconciliation between Academy enrollments and Finance receivables.",
+  asOf: "As of",
+  sourceFinanceNotice: "Financial truth is owned exclusively by SCRIPE Finance. Academy operational states do not infer payment.",
+  financeSystemOfRecord: "Finance System of Record",
+  liveReconciliation: "Live Reconciliation",
+  exportCsv: "Export CSV",
+  exporting: "Exporting...",
+  exportSuccess: "Fees & receivables CSV downloaded.",
+  exportError: "Failed to export fees & receivables CSV.",
+  loadError: "Failed to load fees & receivables.",
+  unauthorizedTitle: "Access Restricted",
+  unauthorizedDescription: "You do not have permission to view Academy fees and receivables.",
+  generateInvoice: "Generate Invoice",
+  generateInvoiceNotice: "Invoice generation is dispatched to SCRIPE Finance under authoritative billing rules.",
+  importPayments: "Import Payments",
+  importPaymentsNotice: "Bank statement and payment batch import is managed through the Finance portal.",
+  recordPayment: "Record Payment",
+  recordPaymentNotice: "Payment processing is governed exclusively by SCRIPE Finance.",
+  viewReceipt: "View Receipt",
+  viewReceiptNotice: "Payment receipts are viewed in the Finance reconciliation portal.",
+  sendReminder: "Send Reminder",
+  reminderSent: "Reminder queued",
+  refresh: "Refresh",
+  loading: "Loading authoritative fees & receivables...",
+  filters: {
+    all: "All",
+    allBranches: "All Branches",
+    allPrograms: "All Programs",
+    allStatuses: "All Statuses",
+    allCurrencies: "All Currencies",
+    overdueOnly: "Overdue Only",
+    branch: "Branch",
+    program: "Program",
+    status: "Billing Status",
+    currency: "Currency",
+    searchPlaceholder: "Search by athlete, invoice, or program..."
+  },
+  status: {
+    unbilled: "Unbilled",
+    invoiced: "Invoiced",
+    paid: "Paid",
+    partiallyPaid: "Partially Paid",
+    overdue: "Overdue",
+    waived: "Waived",
+    pendingFinanceSync: "Pending Finance Sync",
+    voided: "Voided"
+  },
+  summary: {
+    totalInvoiced: "Total Invoiced",
+    totalPaid: "Collected / Paid",
+    revenueCollectedMtd: "Revenue Collected MTD",
+    totalOutstanding: "Outstanding",
+    outstandingBalance: "Outstanding Balance",
+    totalOverdue: "Total Overdue",
+    overdueInvoices: "Overdue Invoices",
+    activeEnrollments: "Active Enrollments",
+    collectionRate: "Collection Rate",
+    waivedCount: "Waived Enrollments",
+    unbilledCount: "Unbilled Queue"
+  },
+  table: {
+    athlete: "Athlete",
+    programOffering: "Program & Offering",
+    enrollmentDate: "Enrollment Date",
+    status: "Status",
+    invoiceNumber: "Invoice #",
+    quote: "Quote",
+    invoiced: "Invoiced",
+    paid: "Paid",
+    balance: "Balance Due",
+    dueDate: "Due Date",
+    actions: "Actions",
+    viewDetails: "View Reconciliation",
+    daysOverdue: "{days}d overdue"
+  },
+  details: {
+    title: "Financial Reconciliation Details",
+    invoiceReference: "Finance Invoice Reference",
+    issuedAt: "Issued Date (UTC)",
+    dueAt: "Due Date (UTC)",
+    overdueAlert: "This invoice is overdue by {days} days.",
+    paymentAllocations: "Payment & Receipt Allocations",
+    noAllocations: "No payment receipts have been allocated to this invoice yet.",
+    paymentNumber: "Payment #",
+    amount: "Amount",
+    receiptNumber: "Receipt #",
+    allocatedAt: "Allocated Date",
+    waiverProvenance: "Commercial Waiver Provenance",
+    waiverNotice: "Governed operational exception. Fee obligations cleared with authorized approval.",
+    paymentTimeline: "Payment Timeline",
+    invoiceIssued: "Invoice Issued",
+    paymentReceived: "Payment Received",
+    dueDateStep: "Due Date",
+    fullyPaid: "Fully Paid",
+    billingBreakdown: "Billing Breakdown",
+    itemLabel: "Item",
+    quantityLabel: "Qty",
+    unitPriceLabel: "Unit Price",
+    amountLabel: "Amount",
+    totalAmountLabel: "Total Amount",
+    quoteLineItem: "Program Enrollment Fee",
+    quickActions: "Quick Actions",
+    noInvoiceAssigned: "Pending Invoice",
+    unassignedAthlete: "Unnamed Athlete",
+    close: "Close"
+  },
+  blocked: {
+    title: "Documented Contract Gap Disclosures",
+    installments: "Installment schedule projection is BLOCKED: awaiting Finance module installment aggregate release (ADR-ACAD-A7-01)."
+  },
+      empty: {
+        title: "No fees or receivables found",
+        description: "No enrollment fee obligations match the selected branch, program, or status filters."
+      }
+    }
+  }
+};
+
+export const feesReceivablesEn = en.academy.feesReceivables;

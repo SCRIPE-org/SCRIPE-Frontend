@@ -54,7 +54,7 @@ export function OpportunityQuoteTotalsFooter({
         </span>
         <span>{currencyCode} {Math.round(taxAmount).toLocaleString()}</span>
       </div>
-      <div className="flex items-center justify-between font-bold text-nx-ink pt-1 border-t border-nx-line/60">
+      <div className="flex items-center justify-between font-bold text-nx-ink pt-1 border-t border-nx-line">
         <span>{t("crmOpportunities.commercialSuite.netTotalLabel")}</span>
         <span>{currencyCode} {Math.round(grandTotal).toLocaleString()}</span>
       </div>

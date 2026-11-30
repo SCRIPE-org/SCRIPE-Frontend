@@ -162,7 +162,7 @@ export function PatCidrAllowlistCard({
                     size="sm"
                     onClick={() => handleRemoveEntry(cidr)}
                     aria-label={t("profile.integrations.removeCidrAria", { cidr })}
-                    className="h-4 w-4 p-0 rounded-sm hover:bg-nx-ground/60"
+                    className="h-4 w-4 p-0 rounded-sm hover:bg-nx-ground"
                   >
                     <X className="h-3 w-3" aria-hidden="true" />
                   </Button>

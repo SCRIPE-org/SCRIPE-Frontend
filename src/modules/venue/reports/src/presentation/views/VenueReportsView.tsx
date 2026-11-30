@@ -109,7 +109,7 @@ export function VenueReportsView() {
             <DropdownMenuTrigger asChild>
               <Button
                 size="sm"
-                className="hover:bg-nx-accent/90 text-nx-on-fill h-9 gap-1.5 bg-nx-accent text-xs font-semibold"
+                className="hover:bg-nx-accent hover:opacity-90 text-nx-on-fill h-9 gap-1.5 bg-nx-accent text-xs font-semibold"
               >
                 <Download className="size-3.5" />
                 <span>{t("venueReports.ui.exportReport")}</span>
@@ -214,7 +214,7 @@ export function VenueReportsView() {
                         {t("venueReports.ui.isolatedCurrencyBalance")}
                       </span>
                     </div>
-                    <div className="border-nx-line/50 grid grid-cols-3 gap-2 border-t pt-1 text-center">
+                    <div className="border-nx-line grid grid-cols-3 gap-2 border-t pt-1 text-center">
                       <div>
                         <div className="text-[10px] font-semibold uppercase text-nx-ink-3">
                           {t("venueReports.ui.commercialValue")}
@@ -294,7 +294,7 @@ export function VenueReportsView() {
 
       {/* Authoritative Live Preview Table (A10) */}
       <Card className="rounded-nx-xl overflow-hidden border-nx-line bg-nx-surface">
-        <CardHeader className="border-nx-line/60 bg-nx-surfaceSubtle/30 flex flex-row items-center justify-between border-b pb-3">
+        <CardHeader className="border-nx-line bg-nx-surfaceSubtle/30 flex flex-row items-center justify-between border-b pb-3">
           <div>
             <CardTitle className="text-sm font-bold">
               {category === "financial" && t("venueReports.ui.financialPreview")}

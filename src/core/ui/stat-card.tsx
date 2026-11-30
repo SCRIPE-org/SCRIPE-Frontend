@@ -66,8 +66,53 @@ export interface StatCardProps {
   tooltip?: string;
   /** Makes the whole card activatable. */
   onClick?: () => void;
+  /** Highlights this card as the primary hero KPI using a flat-matte accent wash. */
+  featured?: boolean;
+  /** Marks this interactive KPI card as currently active/selected. */
+  active?: boolean;
   isLoading?: boolean;
   className?: string;
+}
+
+export interface StatGridItem extends StatCardProps {
+  id?: string;
+}
+
+export interface StatGridProps {
+  items: StatGridItem[];
+  columns?: 2 | 3 | 4 | 5;
+  className?: string;
+}
+
+const GRID_COLUMNS: Record<NonNullable<StatGridProps["columns"]>, string> = {
+  2: "grid-cols-1 sm:grid-cols-2",
+  3: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+  4: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
+  5: "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5",
+};
+
+/**
+ * Responsive flat-matte grid of uniform-height StatCard items.
+ */
+export function StatGrid({ items, columns = 4, className }: StatGridProps) {
+  if (!items || items.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className={cn("grid items-stretch gap-3.5", GRID_COLUMNS[columns], className)}>
+      {items.map((item, index) => {
+        const { id, className: itemClassName, ...cardProps } = item;
+        return (
+          <StatCard
+            key={id ?? `${item.label}-${index}`}
+            {...cardProps}
+            className={cn("h-full", itemClassName)}
+          />
+        );
+      })}
+    </div>
+  );
 }
 
 /**
@@ -84,6 +129,8 @@ export function StatCard({
   invertTrend = false,
   tooltip,
   onClick,
+  featured = false,
+  active = false,
   isLoading = false,
   className,
 }: StatCardProps) {
@@ -190,15 +237,21 @@ export function StatCard({
     </CardContent>
   );
 
+  const surfaceTreatment = cn(
+    TONE_CARD[tone],
+    featured && "border-nx-line-hi bg-nx-accent-wash",
+    active && "border-nx-accent bg-nx-accent-wash"
+  );
+
   if (!isInteractive) {
-    return <Card className={cn(TONE_CARD[tone], className)}>{body}</Card>;
+    return <Card className={cn(surfaceTreatment, className)}>{body}</Card>;
   }
 
   return (
     <Card
       className={cn(
         "relative focus-within:border-nx-line-hi",
-        TONE_CARD[tone],
+        surfaceTreatment,
         className
       )}
     >
@@ -206,6 +259,7 @@ export function StatCard({
         type="button"
         onClick={onClick}
         aria-label={label}
+        aria-pressed={active || undefined}
         className="absolute inset-0 z-0 cursor-pointer rounded-nx-lg focus-visible:shadow-nx-focus focus-visible:outline-none active:shadow-[inset_0_0_0_1px_var(--nx-accent)] transition-[box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none"
       />
       {body}

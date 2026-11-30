@@ -41,7 +41,7 @@ export function SessionCard({ session, onRevoke, isRevoking }: SessionCardProps)
     <div
       className={`rounded-xl border p-4 sm:p-5 transition-all ${
         isCurrent
-          ? "border-nx-accent/40 bg-nx-accent-wash/30"
+          ? "border-primary/40 bg-nx-accent-wash"
           : "border-nx-line bg-nx-surface hover:border-nx-line-hi"
       }`}
     >
@@ -51,7 +51,7 @@ export function SessionCard({ session, onRevoke, isRevoking }: SessionCardProps)
           <div
             className={`p-2.5 rounded-lg border shrink-0 ${
               isCurrent
-                ? "border-nx-accent/30 bg-nx-accent-wash text-nx-accent"
+                ? "border-primary/30 bg-nx-accent-wash text-nx-accent"
                 : "border-nx-line bg-nx-raised text-nx-ink-2"
             }`}
           >

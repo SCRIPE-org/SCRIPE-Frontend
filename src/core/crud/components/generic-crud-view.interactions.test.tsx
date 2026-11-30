@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within, cleanup } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { GenericCrudView } from "./generic-crud-view";
 import { CrudSplitPaneSection } from "../views/CrudSplitPaneSection";
@@ -110,6 +110,59 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
     fireEvent.click(splitToggle);
     expect(splitToggle).toHaveAttribute("aria-pressed", "true");
     expect(screen.getAllByTestId("custom-crud-empty").length).toBeGreaterThan(0);
+  });
+
+  it("renders a single view switcher in header mode even with toolbarContent and moves it cleanly in toolbar mode", () => {
+    const baseConfig = {
+      titleKey: "sessions.title",
+      subtitleKey: "sessions.subtitle",
+      columns: [{ key: "name", label: "Name" }],
+      viewModes: ["Table", "Calendar"] as ("Table" | "Calendar")[],
+      toolbarContent: <div data-testid="custom-toolbar-slot">Filter controls</div>,
+    };
+
+    const { rerender } = render(
+      <GenericCrudView<FacilityRow>
+        title="Sessions"
+        viewModel={makeViewModel() as any}
+        columns={[{ key: "name", label: "Name" }]}
+        config={baseConfig}
+      />
+    );
+
+    const headerSwitchers = screen.getAllByRole("group", { name: /view mode switcher/i });
+    expect(headerSwitchers).toHaveLength(1);
+    const toolbarSlotWrapper = screen.getByTestId("custom-toolbar-slot").parentElement!;
+    expect(toolbarSlotWrapper).toHaveClass("basis-full", "sm:basis-auto", "sm:flex-1", "min-w-0");
+    expect(within(toolbarSlotWrapper.parentElement!).queryByRole("group", { name: /view mode switcher/i })).toBeNull();
+
+    rerender(
+      <GenericCrudView<FacilityRow>
+        title="Sessions"
+        viewModel={makeViewModel() as any}
+        columns={[{ key: "name", label: "Name" }]}
+        config={{ ...baseConfig, viewSwitchPosition: "toolbar" }}
+      />
+    );
+
+    const toolbarSwitchers = screen.getAllByRole("group", { name: /view mode switcher/i });
+    expect(toolbarSwitchers).toHaveLength(1);
+    expect(
+      within(screen.getByTestId("custom-toolbar-slot").parentElement!.parentElement!).getByRole(
+        "group",
+        { name: /view mode switcher/i }
+      )
+    ).toBeInTheDocument();
+
+    rerender(
+      <GenericCrudView<FacilityRow>
+        title="Sessions"
+        viewModel={makeViewModel() as any}
+        columns={[{ key: "name", label: "Name" }]}
+        config={{ ...baseConfig, viewSwitchPosition: "both" }}
+      />
+    );
+    expect(screen.getAllByRole("group", { name: /view mode switcher/i })).toHaveLength(2);
   });
 
   it("renders CrudSplitPaneSection list items without nested interactive elements", () => {
@@ -295,5 +348,241 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
     } finally {
       sileoToast.clear();
     }
+  });
+
+  it("renders opt-in kpiCards, statusTabs, and calendarLayout='month-grid' while preserving PascalCase CrudViewMode", () => {
+    const onStatusTabChange = vi.fn();
+    render(
+      <GenericCrudView<{ id: string; name: string; startUtc: string }>
+        title="Sessions"
+        viewModel={
+          makeViewModel({
+            items: [{ id: "s-1", name: "U14 Tactical", startUtc: "2026-11-15T10:00:00Z" }],
+          }) as any
+        }
+        columns={[
+          { key: "name", label: "Name" },
+          { key: "startUtc", label: "Date" },
+        ]}
+        config={{
+          titleKey: "sessions.title",
+          subtitleKey: "sessions.subtitle",
+          columns: [
+            { key: "name", label: "Name" },
+            { key: "startUtc", label: "Date" },
+          ],
+          viewModes: ["Table", "Calendar"],
+          calendarLayout: "month-grid",
+          calendarDateField: "startUtc",
+          calendarMonth: new Date(2026, 10, 1),
+          kpiCards: [
+            { label: "Total Sessions", value: 14, featured: true },
+            { label: "Completed", value: 8, tone: "success" },
+          ],
+          statusTabs: [
+            { key: "all", label: "All", count: 12 },
+            { key: "Scheduled", label: "Scheduled", count: 4, tone: "info" },
+          ],
+          activeStatusTab: "all",
+          onStatusTabChange,
+        }}
+      />
+    );
+
+    expect(screen.getByText("Total Sessions")).toBeInTheDocument();
+    expect(screen.getByText("14")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /all.*12/i })).toBeInTheDocument();
+
+    const scheduledTab = screen.getByRole("tab", { name: /scheduled/i });
+    fireEvent.click(scheduledTab);
+    expect(onStatusTabChange).toHaveBeenCalledWith("Scheduled");
+
+    fireEvent.click(screen.getByTestId("toggle-calendar-view"));
+    expect(screen.getByRole("button", { name: /today/i })).toBeInTheDocument();
+  });
+
+  it("supports layoutPreset='operational-split' on desktop and opens DetailSheet on < lg viewports", async () => {
+    const onRowSelect = vi.fn();
+    const originalMatchMedia = window.matchMedia;
+
+    try {
+      // Desktop viewport (>= lg): 8/4 split, zero DetailSheet portal
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
+
+      const { unmount } = render(
+        <GenericCrudView<FacilityRow>
+          title="Fees"
+          viewModel={makeViewModel() as any}
+          columns={[
+            { key: "name", label: "Name" },
+            { key: "capacity", label: "Capacity", hideWhenSplit: true },
+          ]}
+          config={{
+            titleKey: "fees.title",
+            subtitleKey: "fees.subtitle",
+            columns: [
+              { key: "name", label: "Name" },
+              { key: "capacity", label: "Capacity", hideWhenSplit: true },
+            ],
+            layoutPreset: "operational-split",
+            onRowSelect,
+            renderSplitDetail: (item) => (
+              <div data-testid="split-inspector-panel">Inspecting {item.name}</div>
+            ),
+          }}
+        />
+      );
+
+      const table = screen.getByRole("table");
+      expect(within(table).getByText("Name")).toBeInTheDocument();
+      expect(within(table).queryByText("Capacity")).not.toBeInTheDocument();
+      expect(screen.getByTestId("split-inspector-panel")).toHaveTextContent("Inspecting Pitch A");
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+      fireEvent.click(within(table).getByText("Pitch B").closest("tr")!);
+      expect(onRowSelect).toHaveBeenCalledWith({ id: "2", name: "Pitch B", capacity: 14 });
+      expect(screen.getByTestId("split-inspector-panel")).toHaveTextContent("Inspecting Pitch B");
+      unmount();
+
+      // Below-lg viewport (tablet/mobile): clicking a row opens DetailSheet side='end'
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: query.includes("1023px"),
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
+
+      render(
+        <GenericCrudView<FacilityRow>
+          title="Fees"
+          viewModel={makeViewModel() as any}
+          columns={[{ key: "name", label: "Name" }]}
+          config={{
+            titleKey: "fees.title",
+            subtitleKey: "fees.subtitle",
+            columns: [{ key: "name", label: "Name" }],
+            layoutPreset: "operational-split",
+            renderSplitDetail: (item) => (
+              <div data-testid="sheet-inspector-panel">Sheet {item.name}</div>
+            ),
+          }}
+        />
+      );
+
+      // Should NOT auto-open DetailSheet before explicit row activation
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+      const mobileTable = screen.getByRole("table");
+      fireEvent.click(within(mobileTable).getByText("Pitch B").closest("tr")!);
+      const dialog = await screen.findByRole("dialog");
+      expect(within(dialog).getByTestId("sheet-inspector-panel")).toHaveTextContent("Sheet Pitch B");
+
+      // Default operational-split inspector: loading skeleton on desktop & non-duplicate header in DetailSheet
+      cleanup();
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
+
+      const { unmount: unmountLoading } = render(
+        <GenericCrudView<FacilityRow>
+          title="Fees"
+          viewModel={makeViewModel({ items: [], loading: true }) as any}
+          columns={[{ key: "name", label: "Name" }]}
+          config={{
+            titleKey: "fees.title",
+            subtitleKey: "fees.subtitle",
+            columns: [{ key: "name", label: "Name" }],
+            layoutPreset: "operational-split",
+          }}
+        />
+      );
+      expect(screen.queryByText("Select a record to inspect")).not.toBeInTheDocument();
+      unmountLoading();
+
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: query.includes("1023px"),
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
+
+      render(
+        <GenericCrudView<FacilityRow>
+          title="Fees"
+          viewModel={makeViewModel() as any}
+          columns={[
+            { key: "name", label: "Name" },
+            { key: "capacity", label: "Capacity" },
+          ]}
+          config={{
+            titleKey: "fees.title",
+            subtitleKey: "fees.subtitle",
+            columns: [
+              { key: "name", label: "Name" },
+              { key: "capacity", label: "Capacity" },
+            ],
+            layoutPreset: "operational-split",
+          }}
+        />
+      );
+      fireEvent.click(within(screen.getByRole("table")).getByText("Pitch B").closest("tr")!);
+      const defaultDialog = await screen.findByRole("dialog");
+      expect(within(defaultDialog).getAllByRole("heading", { level: 3 })).toHaveLength(1);
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
+  it("preserves customTableProps compatibility for CRM (onSearch/emptyMessage) and HRMS (server sort)", () => {
+    const onSortChange = vi.fn();
+    render(
+      <GenericCrudView<FacilityRow>
+        title="Staff"
+        viewModel={makeViewModel() as any}
+        columns={[{ key: "name", label: "Name", sortable: true }]}
+        config={{
+          titleKey: "staff.title",
+          subtitleKey: "staff.subtitle",
+          columns: [{ key: "name", label: "Name", sortable: true }],
+          customTableProps: {
+            onSearch: undefined,
+            emptyMessage: <div data-testid="custom-empty-node">Custom Empty</div>,
+            sortColumn: "name",
+            sortDirection: "asc",
+            onSortChange,
+          },
+        }}
+      />
+    );
+
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    const nameHeader = screen.getByRole("columnheader", { name: /name/i });
+    expect(nameHeader).toHaveAttribute("aria-sort", "ascending");
+    fireEvent.click(nameHeader);
+    expect(onSortChange).toHaveBeenCalledWith("name", "desc");
   });
 });

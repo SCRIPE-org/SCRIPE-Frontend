@@ -62,7 +62,7 @@ export function TenantPlanWizardView() {
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-nx-control bg-nx-accent-wash"
               aria-hidden="true"
             >
-              <LayoutTemplate className="h-4.5 w-4.5 text-nx-accent" />
+              <LayoutTemplate className="h-4 w-4 text-nx-accent" />
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-nx-ink">
               {t("entitlements.tenantPlans.createPlan")}

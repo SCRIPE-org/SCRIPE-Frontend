@@ -123,7 +123,7 @@ export function RoleWorkspaceStartPagesCard({
             <Skeleton className="h-10 w-full rounded-nx-md" />
           </div>
         ) : rules.length === 0 ? (
-          <div className="rounded-nx-md border border-dashed border-nx-line bg-nx-raised/50 p-3 text-xs text-nx-ink-3 space-y-1.5">
+          <div className="rounded-nx-md border border-dashed border-nx-line bg-nx-raised p-3 text-xs text-nx-ink-3 space-y-1.5">
             <p>{t("roleDetail.workspaceEntriesEmpty")}</p>
             {!isSystemRole && eligibleWorkspaces.length === 0 && (
               <p className="text-nx-ink-2">{t("roleDetail.workspaceEntriesNoEligibleWorkspaces")}</p>

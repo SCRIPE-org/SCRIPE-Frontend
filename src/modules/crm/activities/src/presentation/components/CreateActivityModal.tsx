@@ -158,7 +158,7 @@ export function CreateActivityModal({
                     onClick={() => setKind(opt.kind)}
                     className={`h-8 text-xs font-medium justify-center gap-1.5 border-nx-line ${
                       kind === opt.kind
-                        ? "border-nx-accent/40 bg-nx-accent-wash text-nx-accent font-semibold"
+                        ? "border-primary/40 bg-nx-accent-wash text-nx-accent font-semibold"
                         : "text-nx-ink-2 hover:text-nx-ink bg-nx-raised"
                     }`}
                   >

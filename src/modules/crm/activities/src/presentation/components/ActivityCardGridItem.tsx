@@ -118,7 +118,7 @@ export function ActivityCardGridItem({
 
         {activity.workItemStatus ? (
           <div className="flex items-center gap-1.5 text-[10px] text-nx-ink-3 pt-1">
-            <Badge variant="outline" className="border-nx-line bg-nx-raised/60 py-0 px-1 font-mono">
+            <Badge variant="outline" className="border-nx-line bg-nx-raised py-0 px-1 font-mono">
               {activity.workItemStatus}
             </Badge>
           </div>

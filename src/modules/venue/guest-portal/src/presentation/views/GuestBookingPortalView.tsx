@@ -68,13 +68,13 @@ export function GuestBookingPortalView() {
   if (stage === "missing-token" || stage === "error" || !booking) {
     return (
       <div className="bg-nx-surfaceSubtle/20 min-h-screen" dir={direction}>
-        <header className="bg-nx-surfaceSubtle/80 border-nx-line/60 sticky top-0 z-30 w-full border-b px-4 py-3 backdrop-blur-md sm:px-6">
+        <header className="bg-nx-surfaceSubtle/80 border-nx-line sticky top-0 z-30 w-full border-b px-4 py-3 backdrop-blur-md sm:px-6">
           <div className="mx-auto flex max-w-2xl items-center justify-end">
             <Button
               variant="ghost"
               size="sm"
               onClick={handleToggleLanguage}
-              className="border-nx-line/50 flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs text-nx-ink-2 hover:text-nx-ink"
+              className="border-nx-line flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs text-nx-ink-2 hover:text-nx-ink"
               aria-label="Toggle Language"
             >
               <Globe className="size-3.5" aria-hidden="true" />
@@ -143,7 +143,7 @@ export function GuestBookingPortalView() {
         {/* Primary Booking Card */}
         <Card className="overflow-hidden border border-nx-line bg-nx-surface">
           {/* Card Top Strip: Reservation Number */}
-          <div className="bg-nx-raised border-nx-line/60 flex items-center justify-between border-b px-4 py-3 sm:px-6">
+          <div className="bg-nx-raised border-nx-line flex items-center justify-between border-b px-4 py-3 sm:px-6">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-nx-ink-3">
                 {t("guestPortal.reservationNumber")}
@@ -189,9 +189,9 @@ export function GuestBookingPortalView() {
 
             {/* Schedule & Time Details */}
             {formattedDates && (
-              <div className="bg-nx-surfaceSubtle/60 border-nx-line/70 grid gap-3 rounded-nx-lg border p-4 sm:grid-cols-2">
+              <div className="bg-nx-surfaceSubtle/60 border-nx-line grid gap-3 rounded-nx-lg border p-4 sm:grid-cols-2">
                 <div className="flex items-start gap-3">
-                  <div className="bg-nx-accent/10 mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-nx-md text-nx-accent">
+                  <div className="bg-nx-accent-wash mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-nx-md text-nx-accent">
                     <Calendar className="size-4" aria-hidden="true" />
                   </div>
                   <div>
@@ -208,7 +208,7 @@ export function GuestBookingPortalView() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="bg-nx-accent/10 mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-nx-md text-nx-accent">
+                  <div className="bg-nx-accent-wash mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-nx-md text-nx-accent">
                     <Clock className="size-4" aria-hidden="true" />
                   </div>
                   <div>
@@ -224,7 +224,7 @@ export function GuestBookingPortalView() {
             )}
 
             {/* Key Meta: Quantity & Customer */}
-            <div className="border-nx-line/40 grid grid-cols-2 gap-4 border-t pt-4 text-xs">
+            <div className="border-nx-line grid grid-cols-2 gap-4 border-t pt-4 text-xs">
               <div>
                 <span className="block font-medium text-nx-ink-3">{t("guestPortal.quantity")}</span>
                 <span className="mt-0.5 block text-sm font-semibold text-nx-ink">
@@ -246,7 +246,7 @@ export function GuestBookingPortalView() {
 
             {/* Directions & Instructions */}
             {booking.instructions && (
-              <div className="border-nx-line/40 space-y-2 border-t pt-4">
+              <div className="border-nx-line space-y-2 border-t pt-4">
                 <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-nx-ink-2">
                   <Info className="size-3.5 text-nx-accent" aria-hidden="true" />
                   <span>{t("guestPortal.instructions")}</span>

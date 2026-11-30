@@ -181,7 +181,7 @@ export function WorkspaceStartPagesSection({
           </Alert>
         )}
 
-        <div className="divide-y divide-nx-line rounded-nx-md border border-nx-line bg-nx-raised/40">
+        <div className="divide-y divide-nx-line rounded-nx-md border border-nx-line bg-nx-raised">
           {unlockedWorkspaces.map((ws) => {
             const wsKey = ws.workspaceKey.trim().toLowerCase();
             const wsLabel = ws.getLocalizedName(language);

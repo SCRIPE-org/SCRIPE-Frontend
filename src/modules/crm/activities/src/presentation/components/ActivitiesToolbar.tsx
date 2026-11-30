@@ -98,7 +98,7 @@ export function ActivitiesToolbar({
               size="sm"
               onClick={onClearContactFilter}
               aria-label={t("crmActivities.filters.clearContactFilter")}
-              className="h-8 px-2.5 text-xs border-nx-accent/40 bg-nx-accent-wash text-nx-accent gap-1.5"
+              className="h-8 px-2.5 text-xs border-primary/40 bg-nx-accent-wash text-nx-accent gap-1.5"
             >
               <span className="truncate max-w-40">
                 {contactDisplayName || t("crmActivities.filters.contactFilterActive")}
@@ -123,7 +123,7 @@ export function ActivitiesToolbar({
                   isSelected
                     ? opt.key === "overdue"
                       ? "border-destructive/40 bg-destructive/10 text-destructive font-semibold"
-                      : "border-nx-accent/40 bg-nx-accent-wash text-nx-accent font-semibold"
+                      : "border-primary/40 bg-nx-accent-wash text-nx-accent font-semibold"
                     : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink"
                 )}
               >
@@ -147,7 +147,7 @@ export function ActivitiesToolbar({
               className={cn(
                 "h-7 px-2.5 text-xs rounded-nx-md shrink-0 transition-all",
                 isSelected
-                  ? "border-nx-accent/40 bg-nx-accent-wash text-nx-accent font-semibold"
+                  ? "border-primary/40 bg-nx-accent-wash text-nx-accent font-semibold"
                   : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink"
               )}
             >

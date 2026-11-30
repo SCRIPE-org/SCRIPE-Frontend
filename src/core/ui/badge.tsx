@@ -441,7 +441,9 @@ const resolveBadgeStyle = (value: string | undefined | null): KnownBadgeStyle =>
     : "default";
 
 export interface BadgeProps
-  extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {}
+  extends
+    React.HTMLAttributes<HTMLSpanElement>,
+    Omit<VariantProps<typeof badgeVariants>, "badgeStyle"> {}
 
 function Badge({ className, variant, ...props }: BadgeProps) {
   const settings = useSettings();

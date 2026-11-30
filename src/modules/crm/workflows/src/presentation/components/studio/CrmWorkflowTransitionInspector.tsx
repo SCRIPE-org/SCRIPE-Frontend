@@ -129,7 +129,7 @@ export function CrmWorkflowTransitionInspector({
         onToggleField={vm.toggleField} onTransitionChange={onTransitionChange}
       />
 
-      <div className="rounded-md border border-nx-line bg-nx-raised/40 p-2.5 space-y-2">
+      <div className="rounded-md border border-nx-line bg-nx-raised p-2.5 space-y-2">
         <div className="space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-mono uppercase tracking-wider text-nx-ink-2">

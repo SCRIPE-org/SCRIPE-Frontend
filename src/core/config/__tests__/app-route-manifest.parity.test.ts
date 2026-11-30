@@ -189,12 +189,13 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with src/app/**/page.tsx"
       ).toBe(true);
     }
 
-    // 2. Strict PBAC Resource parity for Venue, HRMS, WorkManagement, and CRM
+    // 2. Strict PBAC Resource parity for Venue, HRMS, WorkManagement, CRM, and Academy
     const parityCheckedProviders = new Set([
       "VenueMenuProvider.cs",
       "HrmsMenuProvider.cs",
       "WorkManagementMenuProvider.cs",
       "CRMMenuProvider.cs",
+      "AcademyMenuProvider.cs",
     ]);
 
     for (const entry of allBackendEntries) {

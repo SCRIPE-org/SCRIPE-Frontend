@@ -157,7 +157,7 @@ export function TenantSettingsTab({ tenantId }: TenantSettingsTabProps) {
               "shrink-0",
               isCustomIdpMode
                 ? "border-info/30 bg-info/10 text-info"
-                : "border-nx-accent/40 bg-nx-accent-wash text-nx-accent"
+                : "border-primary/40 bg-nx-accent-wash text-nx-accent"
             )}
           >
             {isCustomIdpMode
@@ -189,7 +189,7 @@ export function TenantSettingsTab({ tenantId }: TenantSettingsTabProps) {
               "shrink-0",
               isSsoOnlyMode
                 ? "border-warning-strong/40 bg-warning/15 text-nx-warning-strong"
-                : "border-nx-accent/40 bg-nx-accent-wash text-nx-accent"
+                : "border-primary/40 bg-nx-accent-wash text-nx-accent"
             )}
           >
             {isSsoOnlyMode

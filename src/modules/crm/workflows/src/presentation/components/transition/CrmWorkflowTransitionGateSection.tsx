@@ -49,7 +49,7 @@ export function CrmWorkflowTransitionGateSection({
   t,
 }: CrmWorkflowTransitionGateSectionProps) {
   return (
-    <div className="space-y-3 rounded-nx-md border border-nx-line bg-nx-ground/50 p-3">
+    <div className="space-y-3 rounded-nx-md border border-nx-line bg-nx-ground p-3">
       <p className="text-[11px] font-bold uppercase tracking-wider text-nx-ink-2">
         {t("crm.transitionDialog.requiredSectionTitle")}
       </p>

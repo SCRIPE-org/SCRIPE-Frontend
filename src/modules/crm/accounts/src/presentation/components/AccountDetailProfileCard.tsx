@@ -45,7 +45,7 @@ export function AccountDetailProfileCard({
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <div className="rounded-nx-md border border-nx-line bg-nx-raised/50 px-3 py-1.5 text-center">
+          <div className="rounded-nx-md border border-nx-line bg-nx-raised px-3 py-1.5 text-center">
             <span className="text-[10px] text-nx-ink-3 uppercase tracking-wider block font-semibold">
               {t("crmAccounts.table.contacts")}
             </span>
@@ -53,7 +53,7 @@ export function AccountDetailProfileCard({
               {Number(account.contacts?.length ?? account.linkedContactsCount ?? 0).toLocaleString(isRtl ? "ar-SA" : "en-US")}
             </span>
           </div>
-          <div className="rounded-nx-md border border-nx-line bg-nx-raised/50 px-3 py-1.5 text-center">
+          <div className="rounded-nx-md border border-nx-line bg-nx-raised px-3 py-1.5 text-center">
             <span className="text-[10px] text-nx-ink-3 uppercase tracking-wider block font-semibold">
               {t("crmAccounts.table.opportunities")}
             </span>
@@ -68,7 +68,7 @@ export function AccountDetailProfileCard({
           <span className="text-[11px] font-semibold text-nx-ink-3 uppercase block mb-1">
             {t("crmAccounts.detail.notes")}
           </span>
-          <p className="text-xs text-nx-ink-2 leading-relaxed bg-nx-raised/40 p-2.5 rounded-nx-md border border-nx-line/50">
+          <p className="text-xs text-nx-ink-2 leading-relaxed bg-nx-raised p-2.5 rounded-nx-md border border-nx-line">
             {account.commercialNotes}
           </p>
         </div>

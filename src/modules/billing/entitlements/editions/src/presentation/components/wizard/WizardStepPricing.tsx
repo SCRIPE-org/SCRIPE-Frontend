@@ -24,7 +24,7 @@ function SectionHeader({
   return (
     <div className="mb-5 flex items-start gap-3 border-b border-nx-line pb-4">
       <div className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-nx-md bg-nx-accent-wash">
-        <Icon className="h-4.5 w-4.5 text-nx-accent" />
+        <Icon className="h-4 w-4 text-nx-accent" />
       </div>
       <div>
         <h3 className="text-sm font-semibold text-nx-ink">{title}</h3>

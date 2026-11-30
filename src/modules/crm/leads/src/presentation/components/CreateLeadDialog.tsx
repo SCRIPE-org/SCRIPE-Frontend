@@ -173,7 +173,7 @@ export function CreateLeadDialog({
             </div>
 
             {conversionPreview.isDifferent && Number(estimatedValue) > 0 && (
-              <div data-testid="create-lead-conversion-preview" className="text-[11px] font-mono tabular-nums text-nx-accent bg-nx-accent-wash border border-nx-accent/30 rounded-nx-sm px-2.5 py-1.5">
+              <div data-testid="create-lead-conversion-preview" className="text-[11px] font-mono tabular-nums text-nx-accent bg-nx-accent-wash border border-primary/30 rounded-nx-sm px-2.5 py-1.5">
                 ≈ {conversionPreview.formattedConverted} ({t("crmLeads.conversion.baseCurrencyLabel")} {baseCurrency})
               </div>
             )}

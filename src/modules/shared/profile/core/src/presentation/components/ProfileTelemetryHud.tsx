@@ -162,7 +162,7 @@ export function ProfileTelemetryHud({
                 {secondaryBadgeText && (
                   <Badge
                     variant="outline"
-                    className="border-nx-accent/30 text-nx-accent text-[10px] font-medium py-0 px-1.5 flex items-center gap-1 shrink-0 whitespace-nowrap"
+                    className="border-primary/30 text-nx-accent text-[10px] font-medium py-0 px-1.5 flex items-center gap-1 shrink-0 whitespace-nowrap"
                   >
                     <ShieldCheck className="h-3 w-3 shrink-0" style={{ minWidth: 12, minHeight: 12 }} />
                     <span>{secondaryBadgeText}</span>

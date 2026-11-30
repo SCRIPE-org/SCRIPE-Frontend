@@ -111,7 +111,7 @@ export const SecurityTrendsChart = memo(function SecurityTrendsChart({
                   <stop offset="95%" stopColor="var(--color-failed)" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid vertical={false} strokeDasharray="3 3" className="stroke-nx-line/40" />
+              <CartesianGrid vertical={false} strokeDasharray="3 3" className="stroke-border/40" />
               <XAxis
                 dataKey="date"
                 tickLine={false}

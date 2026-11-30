@@ -95,7 +95,7 @@ export function AuditView() {
               </CardDescription>
             </div>
             {vm.logs.data && (
-              <span className="rounded-md border border-nx-line bg-nx-raised/40 px-2 py-1 text-xs font-semibold tabular-nums text-nx-ink-2">
+              <span className="rounded-md border border-nx-line bg-nx-raised px-2 py-1 text-xs font-semibold tabular-nums text-nx-ink-2">
                 {t("audit.results.totalCount", { count: vm.logs.data.totalCount }) ||
                   `${vm.logs.data.totalCount.toLocaleString()} indexed records`}
               </span>

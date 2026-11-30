@@ -149,7 +149,7 @@ export function PartyQuickPreviewSheet({
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-lg border border-nx-line bg-nx-raised/40 px-3 py-2 text-xs">
+            <div className="flex items-center justify-between rounded-lg border border-nx-line bg-nx-raised px-3 py-2 text-xs">
               <div className="flex items-center gap-1.5 font-medium text-nx-ink">
                 <Lock className="h-3.5 w-3.5 text-nx-ink-3" />
                 <span>{t("party.profile.immutableType") || "Immutable contact type"}</span>
@@ -185,7 +185,7 @@ export function PartyQuickPreviewSheet({
                   <span className="text-nx-ink-3">{t("party.directory.noContactRegistered")}</span>
                 )}
               </div>
-              <div className="border-nx-line/60 flex items-center justify-between gap-2 border-t pt-1.5">
+              <div className="border-nx-line flex items-center justify-between gap-2 border-t pt-1.5">
                 <span className="flex items-center gap-1.5 text-nx-ink-2">
                   <Mail className="h-3.5 w-3.5 text-nx-accent" />
                   <span>{t("party.profile.primaryEmail") || "Email"}</span>

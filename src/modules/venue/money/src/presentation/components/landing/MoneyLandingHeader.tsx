@@ -67,7 +67,7 @@ export function MoneyLandingHeader({
                 className={cn(
                   "h-7 rounded-nx-sm border px-2.5 py-1 text-xs transition-colors",
                   isActive
-                    ? "border-nx-accent/40 bg-nx-accent-wash font-semibold text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
+                    ? "border-primary/40 bg-nx-accent-wash font-semibold text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
                     : "border-transparent font-medium text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
                 )}
               >

@@ -102,7 +102,7 @@ export function OAuthAppWizard({ vm }: OAuthAppWizardProps) {
                   currentStep === s.id
                     ? "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill"
                     : currentStep > s.id
-                      ? "border-nx-accent/30 bg-nx-accent-wash text-nx-accent"
+                      ? "border-primary/30 bg-nx-accent-wash text-nx-accent"
                       : "border-transparent bg-nx-raised text-nx-ink-3"
                 )}
               >

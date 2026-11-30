@@ -67,7 +67,7 @@ export const AuthMethodsPosture = memo(function AuthMethodsPosture({
             return (
               <div
                 key={method.id}
-                className="flex flex-col justify-between space-y-3 rounded-lg border border-nx-line bg-nx-raised/40 p-3.5 transition-colors hover:border-nx-line-hi hover:bg-nx-raised/60"
+                className="flex flex-col justify-between space-y-3 rounded-lg border border-nx-line bg-nx-raised p-3.5 transition-colors hover:border-nx-line-hi hover:bg-nx-raised"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">

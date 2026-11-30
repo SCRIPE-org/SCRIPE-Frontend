@@ -184,7 +184,7 @@ export function IdentityChangeVerificationModal({
         <DialogHeader>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-nx-accent/30 bg-nx-accent-wash text-nx-accent">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/30 bg-nx-accent-wash text-nx-accent">
                 <TitleIcon className="h-4 w-4" style={{ minWidth: 16, minHeight: 16 }} />
               </div>
               <DialogTitle className="text-base font-bold text-nx-ink">

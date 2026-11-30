@@ -19,7 +19,7 @@ export function TenantSuccessPartnerCard() {
             color: "var(--nx-accent)",
           }}
         >
-          <Headphones className="h-4.5 w-4.5" />
+          <Headphones className="h-4 w-4" />
         </div>
         <h3 className="text-sm font-semibold text-nx-ink">
           {t("tenantCommandCenter.partner.title") || "Your Success Partner"}

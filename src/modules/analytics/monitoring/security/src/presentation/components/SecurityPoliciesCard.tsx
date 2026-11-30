@@ -66,7 +66,7 @@ export const SecurityPoliciesCard = memo(function SecurityPoliciesCard({
             return (
               <div
                 key={policy.id}
-                className="flex flex-col justify-between space-y-2 rounded-lg border border-nx-line bg-nx-raised/40 p-3 transition-colors hover:border-nx-line-hi hover:bg-nx-raised/60"
+                className="flex flex-col justify-between space-y-2 rounded-lg border border-nx-line bg-nx-raised p-3 transition-colors hover:border-nx-line-hi hover:bg-nx-raised"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">

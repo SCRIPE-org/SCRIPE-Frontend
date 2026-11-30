@@ -155,7 +155,7 @@ export function VenueProfileQuickCreateDialog({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="hover:text-nx-accent/80 h-6 px-1.5 text-xs text-nx-accent"
+                      className="hover:text-nx-accent hover:opacity-80 h-6 px-1.5 text-xs text-nx-accent"
                       onClick={() => setSiteQuickCreateOpen(true)}
                     >
                       <Plus className="mr-1 size-3" />

@@ -544,7 +544,7 @@ export const Booking360View = React.memo(function Booking360View({
                       </div>
                     </Alert>
                   )}
-                  <div className="border-nx-line/50 flex items-center justify-between border-b pb-1 text-xs text-nx-ink-2">
+                  <div className="border-nx-line flex items-center justify-between border-b pb-1 text-xs text-nx-ink-2">
                     <span>
                       {t("booking360.commercial.invoice")}:{" "}
                       <strong className="font-mono text-nx-ink" dir="ltr">
@@ -563,7 +563,7 @@ export const Booking360View = React.memo(function Booking360View({
                       {finance.summary.status}
                     </span>
                   </div>
-                  <div className="bg-nx-raised border-nx-line/60 grid gap-4 rounded-nx-md border p-3 text-center sm:grid-cols-3">
+                  <div className="bg-nx-raised border-nx-line grid gap-4 rounded-nx-md border p-3 text-center sm:grid-cols-3">
                     <div>
                       <p className="text-xs font-semibold uppercase text-nx-ink-3">
                         {t("booking360.commercial.total")}
@@ -611,7 +611,7 @@ export const Booking360View = React.memo(function Booking360View({
                     </div>
                   </div>
                   {finance.summary.payments && finance.summary.payments.length > 0 && (
-                    <div className="border-nx-line/40 space-y-1.5 border-t pt-2">
+                    <div className="border-nx-line space-y-1.5 border-t pt-2">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-nx-ink-3">
                         {t("booking360.commercial.recordedPayments")}
                       </p>
@@ -619,7 +619,7 @@ export const Booking360View = React.memo(function Booking360View({
                         {finance.summary.payments.map((p) => (
                           <div
                             key={p.id}
-                            className="bg-nx-raised/60 border-nx-line/30 flex items-center justify-between rounded-md border px-2.5 py-1.5 text-xs text-nx-ink-2"
+                            className="bg-nx-raised border-nx-line flex items-center justify-between rounded-md border px-2.5 py-1.5 text-xs text-nx-ink-2"
                           >
                             <div className="flex items-center gap-2">
                               <span className="font-medium text-nx-ink">
@@ -771,7 +771,7 @@ export const Booking360View = React.memo(function Booking360View({
                   </div>
 
                   {/* Party Kernel authoritative identity */}
-                  <div className="flex items-center justify-between rounded-nx-sm border border-nx-line/60 bg-nx-raised px-2.5 py-1.5 text-xs">
+                  <div className="flex items-center justify-between rounded-nx-sm border border-nx-line bg-nx-raised px-2.5 py-1.5 text-xs">
                     <span className="font-medium text-nx-ink-3">
                       {t("booking360.customer.partyKernelId", { defaultValue: "Party Kernel ID" })}:
                     </span>

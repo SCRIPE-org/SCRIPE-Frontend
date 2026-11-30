@@ -44,7 +44,7 @@ export function PatPermissionRow({
       data-testid={`pat-scope-row-${scope.code}`}
       className={
         selected
-          ? "rounded-xl border border-nx-accent/50 bg-nx-accent-wash/25 hover:border-nx-line-hi focus-within:border-nx-line-hi px-3.5 py-2.5 flex items-start gap-3 transition-colors"
+          ? "rounded-xl border border-primary/50 bg-nx-accent-wash hover:border-nx-line-hi focus-within:border-nx-line-hi px-3.5 py-2.5 flex items-start gap-3 transition-colors"
           : "rounded-xl border border-nx-line bg-nx-surface hover:border-nx-line-hi focus-within:border-nx-line-hi px-3.5 py-2.5 flex items-start gap-3 transition-colors"
       }
     >
@@ -71,7 +71,7 @@ export function PatPermissionRow({
           {scope.isPlatformOnly && (
             <Badge
               variant="outline"
-              className="text-[10px] py-0 px-1.5 border-nx-accent/35 text-nx-accent"
+              className="text-[10px] py-0 px-1.5 border-primary/35 text-nx-accent"
             >
               {t("profile.integrations.platformScopeBadge")}
             </Badge>

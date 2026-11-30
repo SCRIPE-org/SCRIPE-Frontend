@@ -15,7 +15,7 @@
  */
 "use client";
 
-import type { Column } from "@core/crud/components/generic-table";
+import type { CrudColumn } from "./components/generic-crud-view";
 import type { FieldConfig } from "@core/ui/forms/generic-form";
 import { useI18n } from "@core/providers/i18n-provider";
 
@@ -535,7 +535,7 @@ function buildCustomFieldColumn(
   /** Wave 5 row 5.3 — per owner, the keys a rule hides for that record. */
   hiddenKeysByOwnerId?: Record<string, string[]> | null,
   entityTypeKey?: string
-): Column<any> {
+): CrudColumn<any> {
   return {
     // Synthetic key: no row type in the host screen has a real property
     // named after a custom field's machine key. GenericTable evaluates
@@ -546,7 +546,7 @@ function buildCustomFieldColumn(
     // site, the same "synthetic key + cast" shape used for dynamic keys
     // elsewhere in this codebase (e.g. `as keyof Settings` in
     // core/settings/merge-engine.ts).
-    key: definition.key as keyof any,
+    key: definition.key,
     label: language === "ar" && definition.labelAr ? definition.labelAr : definition.labelEn,
     // Matches the numeric-column convention already established across this
     // table (end-aligned, tabular figures) rather than inventing a new one.
@@ -620,7 +620,7 @@ export function useCustomFieldColumns(
   entityTypeKey: string | undefined,
   ownerIds: string[]
 ): {
-  columns: Column<any>[];
+  columns: CrudColumn<any>[];
   isLoading: boolean;
   error: Error | null;
 } {
@@ -701,7 +701,7 @@ export function useCustomFieldColumns(
     void fetchColumns(false);
   }, [fetchColumns]);
 
-  const columns = useMemo<Column<any>[]>(
+  const columns = useMemo<CrudColumn<any>[]>(
     () =>
       state.definitions.map((definition) =>
         buildCustomFieldColumn(

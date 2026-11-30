@@ -225,7 +225,7 @@ export function AuditDetailDrawer({
 
             {/* Correlation ID banner */}
             {data.correlationId && (
-              <div className="mt-2.5 flex items-center justify-between gap-2 rounded-md border border-nx-line bg-nx-raised/40 px-2.5 py-1.5 text-xs text-nx-ink-3">
+              <div className="mt-2.5 flex items-center justify-between gap-2 rounded-md border border-nx-line bg-nx-raised px-2.5 py-1.5 text-xs text-nx-ink-3">
                 <div className="flex min-w-0 items-center gap-1.5">
                   <Hash className="h-3.5 w-3.5 shrink-0 text-primary" />
                   <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider">
@@ -450,7 +450,7 @@ export function AuditDetailDrawer({
             {/* ──────── TAB 2: CHANGES & DIFF ──────── */}
             <TabsContent value="changes" className="focus-visible:outline-hidden mt-0 space-y-4">
               {changedFieldsList.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-nx-line bg-nx-raised/40 p-3">
+                <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-nx-line bg-nx-raised p-3">
                   <span className="me-1 text-xs font-semibold text-nx-ink-2">
                     {t("audit.detail.changedFields") || "Modified Fields"}:
                   </span>
@@ -465,7 +465,7 @@ export function AuditDetailDrawer({
               {parsedDiff && parsedDiff.length > 0 ? (
                 <div className="overflow-hidden rounded-lg border border-nx-line">
                   <table className="w-full text-start text-xs">
-                    <thead className="border-b border-nx-line bg-nx-raised/50">
+                    <thead className="border-b border-nx-line bg-nx-raised">
                       <tr>
                         <th className="w-1/4 px-3 py-2 font-semibold text-nx-ink-3">
                           Field
@@ -557,7 +557,7 @@ export function AuditDetailDrawer({
                 </Button>
               </div>
 
-              <pre className="select-all overflow-x-auto rounded-lg border border-nx-line bg-nx-raised/40 p-4 font-mono text-xs leading-relaxed text-nx-ink">
+              <pre className="select-all overflow-x-auto rounded-lg border border-nx-line bg-nx-raised p-4 font-mono text-xs leading-relaxed text-nx-ink">
                 {JSON.stringify(data, null, 2)}
               </pre>
             </TabsContent>

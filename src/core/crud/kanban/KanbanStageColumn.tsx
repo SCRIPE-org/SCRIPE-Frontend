@@ -142,7 +142,7 @@ export const KanbanStageColumn = memo(function KanbanStageColumn({
               className={cn(
                 "w-full rounded-nx-md border-2 border-dashed p-3 text-center text-xs font-semibold transition-colors select-none mb-1",
                 evalResult.state === "blocked"
-                  ? "border-nx-danger/60 bg-nx-danger/10 text-nx-danger"
+                  ? "border-destructive/60 bg-destructive/10 text-destructive"
                   : evalResult.state === "allowed_screen_required"
                   ? "border-warning-strong/60 bg-warning/10 text-nx-warning-strong"
                   : "border-nx-accent bg-nx-accent-wash text-nx-accent"
@@ -157,7 +157,7 @@ export const KanbanStageColumn = memo(function KanbanStageColumn({
               <div
                 className={cn(
                   "flex flex-col items-center justify-center p-6 text-center text-xs text-nx-ink-3",
-                  "border border-dashed border-nx-line/60 rounded-nx-md min-h-[140px]"
+                  "border border-dashed border-nx-line rounded-nx-md min-h-[140px]"
                 )}
               >
                 <span>{resolvedEmptyLabel}</span>
