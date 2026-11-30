@@ -84,7 +84,7 @@ export function CrmWorkflowRuleCatalogModal({
           <div className="space-y-3 py-1" data-testid="rule-catalog-step2-config">
             <div className="space-y-1">
               <Label className="text-xs font-semibold text-nx-ink-2">{t("crmWorkflows.ruleConfig.ruleLabel")}</Label>
-              <div className="rounded-md border border-nx-line bg-nx-raised/60 p-2.5 flex items-center justify-between gap-3">
+              <div className="rounded-md border border-nx-line bg-nx-raised p-2.5 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-nx-ink flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
@@ -117,7 +117,7 @@ export function CrmWorkflowRuleCatalogModal({
               </div>
             )}
 
-            <div className="rounded-md border border-nx-line bg-nx-raised/30 p-3">
+            <div className="rounded-md border border-nx-line bg-nx-raised p-3">
               <CrmWorkflowRuleStep2Configurator
                 isAr={isAr}
                 activeEntity={activeEntity}
@@ -154,7 +154,7 @@ export function CrmWorkflowRuleCatalogModal({
                 </div>
                 <div className="max-h-72 overflow-y-auto space-y-2 pe-1">
                   {templates.map((tpl) => (
-                    <div key={tpl.ruleTypeKey} data-testid={`rule-catalog-item-${tpl.ruleTypeKey}`} className="rounded-md border border-nx-line bg-nx-raised/50 p-2.5 flex items-center justify-between gap-3 hover:border-nx-line-hi">
+                    <div key={tpl.ruleTypeKey} data-testid={`rule-catalog-item-${tpl.ruleTypeKey}`} className="rounded-md border border-nx-line bg-nx-raised p-2.5 flex items-center justify-between gap-3 hover:border-nx-line-hi">
                       <div className="min-w-0">
                         <p className="text-xs font-bold text-nx-ink">{isAr ? tpl.titleAr : tpl.titleEn}</p>
                         <p className="text-[11px] text-nx-ink-2 mt-0.5">{isAr ? tpl.descriptionAr : tpl.descriptionEn}</p>

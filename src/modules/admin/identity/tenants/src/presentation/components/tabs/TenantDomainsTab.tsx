@@ -181,7 +181,7 @@ export function TenantDomainsTab({ tenantId, tenantName }: TenantDomainsTabProps
                 {t("tenant.domainsCustomShort")}
               </p>
             </div>
-            <div className="bg-nx-accent/10 flex h-10 w-10 items-center justify-center rounded-nx-md text-nx-accent">
+            <div className="bg-nx-accent-wash flex h-10 w-10 items-center justify-center rounded-nx-md text-nx-accent">
               <Globe className="h-5 w-5" aria-hidden="true" />
             </div>
           </div>

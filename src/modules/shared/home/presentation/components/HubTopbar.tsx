@@ -65,9 +65,9 @@ export interface HubTopbarProps {
 }
 
 function getHeaderBackdropClasses(cardStyle: string | undefined): string {
-  if (cardStyle === "glass") return "bg-nx-surface/70 backdrop-blur-md";
+  if (cardStyle === "glass") return "bg-nx-surface backdrop-blur-md";
   if (cardStyle === "solid") return "bg-nx-surface";
-  return "bg-nx-ground/90 backdrop-blur-sm";
+  return "bg-nx-ground backdrop-blur-sm";
 }
 
 /**
@@ -162,7 +162,7 @@ export function HubTopbar({
       data-testid="hub-topbar"
       dir={direction}
       className={cn(
-        "sticky top-0 z-30 flex h-14 min-h-[56px] w-full max-w-full shrink-0 items-center justify-between gap-1 overflow-x-clip border-b border-nx-line/70 px-2.5 sm:gap-2 sm:px-5",
+        "sticky top-0 z-30 flex h-14 min-h-[56px] w-full max-w-full shrink-0 items-center justify-between gap-1 overflow-x-clip border-b border-nx-line px-2.5 sm:gap-2 sm:px-5",
         getHeaderBackdropClasses(cardStyle)
       )}
     >

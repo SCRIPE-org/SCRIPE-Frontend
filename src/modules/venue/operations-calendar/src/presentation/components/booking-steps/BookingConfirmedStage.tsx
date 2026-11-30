@@ -75,7 +75,7 @@ export function BookingConfirmedStage({
         </Alert>
       )}
 
-      <div className="space-y-2 rounded-nx-lg border border-nx-line bg-nx-raised/40 p-3.5 text-start">
+      <div className="space-y-2 rounded-nx-lg border border-nx-line bg-nx-raised p-3.5 text-start">
         <div className="flex items-center justify-between text-xs">
           <span className="text-nx-ink-2">
             {t("operationsCalendar.clickToBook.success.total")}

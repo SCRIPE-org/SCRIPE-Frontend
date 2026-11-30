@@ -195,7 +195,7 @@ export const AuditFilterPanel = memo(function AuditFilterPanel({
         </div>
 
         {/* Date Presets Pill Group */}
-        <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-nx-line bg-nx-raised/40 p-1">
+        <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-nx-line bg-nx-raised p-1">
           <Calendar className="me-0.5 ms-1.5 h-3.5 w-3.5 shrink-0 text-nx-ink-3" />
           {DATE_PRESETS.map((p) => {
             const isActive = filters.datePreset === p.key;
@@ -221,7 +221,7 @@ export const AuditFilterPanel = memo(function AuditFilterPanel({
 
       {/* Optional Custom Date Range Row */}
       {filters.datePreset === "custom" && (
-        <div className="flex flex-wrap items-center gap-2 rounded-md border border-nx-line bg-nx-raised/40 p-2.5">
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-nx-line bg-nx-raised p-2.5">
           <span className="text-xs font-semibold text-nx-ink-2">
             {t("audit.filters.customRange") || "Custom Range"}:
           </span>

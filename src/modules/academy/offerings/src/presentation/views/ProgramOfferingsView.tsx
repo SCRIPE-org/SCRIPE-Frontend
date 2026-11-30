@@ -1,20 +1,8 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
-import { GenericSelect, type GenericSelectOption } from "@core/crud/components/generic-select";
+import { useState, useEffect, useMemo, useCallback, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useI18n } from "@core/providers/i18n-provider";
-import { usePermission } from "@core/hooks/use-permission";
-import { ACADEMY_PERMISSIONS } from "@modules/academy/shared";
-import { useAcademyServiceLocator } from "@modules/academy/di";
-import { getModuleApiService } from "@/core/services/api-factory";
-import { useProgramOfferingsViewModel } from "../viewmodels/useProgramOfferingsViewModel";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
-import { Button } from "@core/ui/button";
-import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
-import { Badge } from "@core/ui/badge";
 import {
   CalendarDays,
   Plus,
@@ -23,33 +11,85 @@ import {
   ArrowLeft,
   Users,
   MapPin,
+  Eye,
+  AlertCircle,
 } from "lucide-react";
+import { useI18n } from "@core/providers/i18n-provider";
+import { useModuleLocales } from "@core/hooks/use-module-locales";
+import { useDetailSheetUrlState } from "@core/hooks/use-detail-sheet-url-state";
+import {
+  GenericCrudView,
+  type CrudAction,
+  type CrudColumn,
+  type CrudConfig,
+  type StatGridItem,
+} from "@core/crud/components/generic-crud-view";
+import { GenericSelect, type GenericSelectOption } from "@core/crud/components/generic-select";
+import { PageHeader } from "@core/ui/page-header";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
+import { Button } from "@core/ui/button";
+import { Input } from "@core/ui/input";
+import { Label } from "@core/ui/label";
+import { Badge } from "@core/ui/badge";
+import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
+import { EmptyState } from "@core/ui/empty-state";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@core/ui/dialog";
+import {
+  DetailSheet,
+  DetailSheetHeader,
+  DetailSheetBody,
+  DetailSheetFooter,
+} from "@core/ui/detail-sheet";
+import { AcademyWorkspaceGate, preferredName } from "@modules/academy/shared";
+import type { OfferingStatus, ProgramOffering } from "../../domain/entities/ProgramOffering";
+import { useProgramOfferingsViewModel } from "../viewmodels/useProgramOfferingsViewModel";
+
+function offeringStatusVariant(
+  status: OfferingStatus
+): "default" | "secondary" | "destructive" | "outline" {
+  switch (status) {
+    case "OpenForEnrollment":
+    case "InProgress":
+      return "default";
+    case "Cancelled":
+      return "destructive";
+    case "Completed":
+      return "secondary";
+    default:
+      return "outline";
+  }
+}
 
 export function ProgramOfferingsView() {
-  const { t, language } = useI18n();
-  const dir = language === "ar" ? "rtl" : "ltr";
+  useModuleLocales(() => import("../../../locales"), "academy.offerings");
+  const { t, language, direction } = useI18n();
+  const lang = language === "ar" ? "ar" : "en";
   const router = useRouter();
   const searchParams = useSearchParams();
-  const seasonFilter = searchParams?.get("seasonId");
-  const programFilter = searchParams?.get("programId");
+  const seasonFilter = searchParams?.get("seasonId") ?? null;
+  const programFilter = searchParams?.get("programId") ?? null;
   const createParam = searchParams?.get("create");
 
-  const canView = usePermission(ACADEMY_PERMISSIONS.ACADEMY_OFFERINGS_VIEW);
-  const canCreate = usePermission(ACADEMY_PERMISSIONS.ACADEMY_OFFERINGS_CREATE);
-
-  const locator = useAcademyServiceLocator();
-  const {
-    state,
-    openCreateDialog,
-    closeCreateDialog,
-    createOffering,
-    reload,
-  } = useProgramOfferingsViewModel(locator.offeringsRepository);
+  const vm = useProgramOfferingsViewModel(
+    undefined,
+    undefined,
+    seasonFilter,
+    programFilter
+  );
+  const { state, openCreateDialog, closeCreateDialog, createOffering, reload } = vm;
+  const detailSheet = useDetailSheetUrlState({ paramName: "offeringId" });
 
   // Form State
-  const [programId, setProgramId] = useState(programFilter || "");
+  const [programId, setProgramId] = useState("");
   const [branchId, setBranchId] = useState("");
-  const [seasonId, setSeasonId] = useState(seasonFilter || "");
+  const [seasonId, setSeasonId] = useState("");
   const [externalLocationId, setExternalLocationId] = useState("");
   const [nameEn, setNameEn] = useState("");
   const [nameAr, setNameAr] = useState("");
@@ -58,113 +98,183 @@ export function ProgramOfferingsView() {
   const [maxCapacity, setMaxCapacity] = useState(25);
   const [minCapacity, setMinCapacity] = useState(5);
 
-  useEffect(() => {
-    if (seasonFilter) {
-      setSeasonId(seasonFilter);
-    }
-  }, [seasonFilter]);
+  const effectiveProgramId = programId || programFilter || "";
+  const effectiveSeasonId = seasonId || seasonFilter || "";
+  const effectiveBranchId = branchId || state.branches[0]?.id || "";
 
   useEffect(() => {
-    if (programFilter) {
-      setProgramId(programFilter);
-    }
-  }, [programFilter]);
-
-  useEffect(() => {
-    if (createParam === "true") {
+    if (createParam === "true" && vm.canCreate) {
       openCreateDialog();
     }
-  }, [createParam, openCreateDialog]);
+  }, [createParam, openCreateDialog, vm.canCreate]);
 
-  const displayedOfferings = useMemo(() => {
-    return state.offerings.filter((o) => {
-      if (seasonFilter && o.seasonId !== seasonFilter) return false;
-      if (programFilter && o.programId !== programFilter) return false;
-      return true;
-    });
-  }, [state.offerings, seasonFilter, programFilter]);
+  const programOptions: GenericSelectOption[] = useMemo(
+    () =>
+      state.programs.map((program) => ({
+        value: program.id,
+        label: `${preferredName(program.nameEn, program.nameAr, lang)} (${program.code})`,
+      })),
+    [lang, state.programs]
+  );
 
-  const [programOptions, setProgramOptions] = useState<GenericSelectOption[]>([]);
-  const [seasonOptions, setSeasonOptions] = useState<GenericSelectOption[]>([]);
-  const [locationOptions, setLocationOptions] = useState<GenericSelectOption[]>([]);
-  const [branchOptions, setBranchOptions] = useState<GenericSelectOption[]>([]);
-  const [loadingSelectors, setLoadingSelectors] = useState(false);
+  const seasonOptions: GenericSelectOption[] = useMemo(
+    () =>
+      state.seasons.map((season) => {
+        const code =
+          season.code ||
+          season.termCode ||
+          (season.startDate ? `ACAD-${new Date(season.startDate).getUTCFullYear()}` : "");
+        const name = preferredName(season.nameEn, season.nameAr, lang);
+        return {
+          value: season.id,
+          label: code ? `${name} (${code})` : name,
+        };
+      }),
+    [lang, state.seasons]
+  );
 
-  useEffect(() => {
-    let mounted = true;
-    async function loadSelectOptions() {
-      setLoadingSelectors(true);
-      try {
-        const orgApi = getModuleApiService("ORGANIZATIONCORE");
-        const [progs, seasons, locs, branchesRes] = await Promise.all([
-          locator.programsRepository.fetchPrograms().catch(() => []),
-          locator.seasonsRepository.fetchSeasons().catch(() => []),
-          locator.locationsRepository.fetchLocations().catch(() => []),
-          orgApi.get<any>("/v1/Branches?pageSize=100").catch(() => null),
-        ]);
-        if (!mounted) return;
-        setProgramOptions(
-          progs.map((p: any) => ({
-            value: p.id,
-            label: language === "ar" && p.nameAr ? `${p.nameAr} (${p.code})` : `${p.nameEn} (${p.code})`,
-          }))
-        );
-        setSeasonOptions(
-          seasons.map((s: any) => {
-            const code = s.code || s.termCode || (s.startDate ? `ACAD-${new Date(s.startDate).getFullYear()}` : "");
-            const name = language === "ar" && s.nameAr ? s.nameAr : s.nameEn;
-            return {
-              value: s.id,
-              label: code ? `${name} (${code})` : name,
-            };
-          })
-        );
-        setLocationOptions([
-          { value: "", label: language === "ar" ? "لا يوجد (افتراضي)" : "None / External Venue" },
-          ...locs.map((l: any) => ({
-            value: l.id,
-            label: language === "ar" && l.nameAr ? `${l.nameAr} - ${l.city}` : `${l.nameEn} - ${l.city}`,
-          })),
-        ]);
+  const branchOptions: GenericSelectOption[] = useMemo(
+    () =>
+      state.branches.map((branch) => ({
+        value: branch.id,
+        label: preferredName(branch.nameEn, branch.nameAr, lang),
+      })),
+    [lang, state.branches]
+  );
 
-        const rawBranches = branchesRes?.items || (Array.isArray(branchesRes) ? branchesRes : []);
-        if (rawBranches.length > 0) {
-          const opts = rawBranches.map((b: any) => ({
-            value: b.id,
-            label: language === "ar" && b.nameAr ? b.nameAr : (b.name || b.nameEn || b.id),
-          }));
-          setBranchOptions(opts);
-          if (!branchId && opts.length > 0) {
-            setBranchId(opts[0].value);
-          }
-        } else {
-          // Graceful fallback scoped to organization branches
-          setBranchOptions([
-            { value: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", label: language === "ar" ? "فرع الرياض الرئيسي" : "Riyadh Main Branch (Riyadh)" },
-            { value: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb", label: language === "ar" ? "فرع جدة الساحلي" : "Jeddah Coastal Branch (Jeddah)" },
-          ]);
-        }
-      } finally {
-        if (mounted) setLoadingSelectors(false);
-      }
-    }
-    loadSelectOptions();
-    return () => {
-      mounted = false;
-    };
-  }, [locator, language]);
+  const locationOptions: GenericSelectOption[] = useMemo(
+    () => [
+      { value: "", label: t("academyOfferings.dialog.locationNone") },
+      ...state.locations.map((loc) => ({
+        value: loc.id,
+        label: loc.city
+          ? `${preferredName(loc.nameEn, loc.nameAr, lang)} - ${loc.city}`
+          : preferredName(loc.nameEn, loc.nameAr, lang),
+      })),
+    ],
+    [lang, state.locations, t]
+  );
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!programId || !branchId || !seasonId || !nameEn || !nameAr) return;
+  const resolveBranchLabel = useCallback(
+    (targetBranchId: string) =>
+      branchOptions.find((branch) => branch.value === targetBranchId)?.label ||
+      t("academyOfferings.branchFallbackPrefix"),
+    [branchOptions, t]
+  );
+
+  const kpiCards: StatGridItem[] = useMemo(() => {
+    const list = vm.items;
+    const openCount = list.filter((item) => item.status === "OpenForEnrollment").length;
+    const inProgressCount = list.filter((item) => item.status === "InProgress").length;
+    const totalEnrolled = list.reduce((sum, item) => sum + item.enrolledCount, 0);
+    return [
+      {
+        label: t("academyOfferings.kpiTotal"),
+        value: list.length,
+        featured: true,
+      },
+      {
+        label: t("academyOfferings.kpiOpen"),
+        value: openCount,
+      },
+      {
+        label: t("academyOfferings.kpiInProgress"),
+        value: inProgressCount,
+      },
+      {
+        label: t("academyOfferings.kpiEnrolled"),
+        value: totalEnrolled,
+      },
+    ];
+  }, [t, vm.items]);
+
+  const columns: CrudColumn<ProgramOffering>[] = useMemo(
+    () => [
+      {
+        key: "nameEn",
+        label: t("academyOfferings.columns.name"),
+        sortable: true,
+        render: (_value, offering) => (
+          <div className="space-y-0.5">
+            <div className="font-semibold text-nx-ink">
+              {preferredName(offering.nameEn, offering.nameAr, lang)}
+            </div>
+            <div className="text-xs text-nx-ink-2">
+              {programOptions.find((p) => p.value === offering.programId)?.label || "—"}
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: "branchId",
+        label: t("academyOfferings.columns.branch"),
+        sortable: true,
+        render: (_value, offering) => (
+          <span className="inline-flex items-center gap-1.5 text-xs text-nx-ink-2">
+            <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+            {resolveBranchLabel(offering.branchId)}
+          </span>
+        ),
+      },
+      {
+        key: "startDate",
+        label: t("academyOfferings.columns.dates"),
+        sortable: true,
+        render: (_value, offering) => (
+          <span className="font-mono text-xs text-nx-ink-2">
+            {offering.startDate} → {offering.endDate}
+          </span>
+        ),
+      },
+      {
+        key: "enrolledCount",
+        label: t("academyOfferings.columns.capacity"),
+        sortable: true,
+        render: (_value, offering) => (
+          <span className="font-semibold text-xs text-nx-ink">
+            {offering.enrolledCount} / {offering.maxCapacity}
+          </span>
+        ),
+      },
+      {
+        key: "status",
+        label: t("academyOfferings.columns.status"),
+        sortable: true,
+        render: (_value, offering) => (
+          <Badge variant={offeringStatusVariant(offering.status)}>
+            {t(`academyOfferings.statuses.${offering.status}`, {
+              defaultValue: offering.status,
+            })}
+          </Badge>
+        ),
+      },
+    ],
+    [lang, programOptions, resolveBranchLabel, t]
+  );
+
+  const selectedOffering = useMemo(
+    () => state.offerings.find((item) => item.id === detailSheet.selectedId) ?? null,
+    [detailSheet.selectedId, state.offerings]
+  );
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (
+      !effectiveProgramId ||
+      !effectiveBranchId ||
+      !effectiveSeasonId ||
+      !nameEn.trim() ||
+      !nameAr.trim()
+    )
+      return;
 
     const ok = await createOffering({
-      programId,
-      branchId,
-      seasonId,
+      programId: effectiveProgramId,
+      branchId: effectiveBranchId,
+      seasonId: effectiveSeasonId,
       externalLocationId: externalLocationId || null,
-      nameEn,
-      nameAr,
+      nameEn: nameEn.trim(),
+      nameAr: nameAr.trim(),
       startDate,
       endDate,
       maxCapacity: Number(maxCapacity),
@@ -177,372 +287,546 @@ export function ProgramOfferingsView() {
     }
   };
 
-  if (!canView) {
-    return (
-      <div className="mx-auto my-12 max-w-xl p-6" dir={dir}>
-        <Alert variant="destructive">
-          <ShieldAlert className="size-4" aria-hidden="true" />
-          <AlertTitle className="font-semibold text-nx-ink">Access Restricted</AlertTitle>
-          <AlertDescription className="mt-2 text-xs text-nx-ink-2">
-            You do not have permission to view Academy Offerings.
-          </AlertDescription>
-        </Alert>
-      </div>
-    );
-  }
+  const crudConfig: CrudConfig<ProgramOffering> = {
+    titleKey: "academyOfferings.title",
+    subtitleKey: "academyOfferings.subtitle",
+    resource: "academy.offerings",
+    hidePageHeader: true,
+    hideAddButton: true,
+    hideActionButtons: true,
+    stickyActions: true,
+    viewModes: ["Table", "CardGrid"],
+    defaultView: "Table",
+    viewSwitchPosition: "toolbar",
+    kpiCards,
+    searchConfig: {
+      enabled: true,
+      placeholder: t("academyOfferings.searchPlaceholder"),
+    },
+    permissions: {
+      canView: vm.canView,
+      canCreate: vm.canCreate,
+      canUpdate: false,
+      canDelete: false,
+    },
+    columns,
+    getItemDisplayName: (offering) => preferredName(offering.nameEn, offering.nameAr, lang),
+    getActions: (): CrudAction<ProgramOffering>[] => [
+      {
+        label: t("academyOfferings.viewDetails"),
+        icon: <Eye className="size-3.5" aria-hidden="true" />,
+        onClick: (offering) => detailSheet.open(offering.id),
+      },
+    ],
+    customTableProps: {
+      selectedRowId: detailSheet.selectedId ?? undefined,
+      onRowClick: (offering: ProgramOffering) => detailSheet.open(offering.id),
+      searchValue: vm.searchValue,
+      onSearch: vm.handleSearchChange,
+      searchPlaceholder: t("academyOfferings.searchPlaceholder"),
+    },
+    renderCardGridItem: (offering, actions) => (
+      <Card
+        key={offering.id}
+        className="border border-nx-line bg-nx-surface transition-colors hover:border-primary/40"
+      >
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between gap-2">
+            <Badge variant={offeringStatusVariant(offering.status)}>
+              {t(`academyOfferings.statuses.${offering.status}`, {
+                defaultValue: offering.status,
+              })}
+            </Badge>
+            <span className="font-mono text-[11px] text-nx-ink-3">
+              {offering.startDate} → {offering.endDate}
+            </span>
+          </div>
+          <CardTitle className="mt-2 text-base font-bold text-nx-ink">
+            {preferredName(offering.nameEn, offering.nameAr, lang)}
+          </CardTitle>
+          <CardDescription className="flex items-center gap-1.5 text-xs text-nx-ink-2">
+            <MapPin className="size-3 shrink-0" aria-hidden="true" />
+            {resolveBranchLabel(offering.branchId)}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3 pt-0">
+          <div className="flex items-center justify-between rounded border border-nx-line bg-nx-raised p-2.5 text-xs">
+            <div className="flex items-center gap-1.5 text-nx-ink-2">
+              <Users className="size-3.5" aria-hidden="true" />
+              <span>{t("academyOfferings.enrolledCapacityLabel")}</span>
+            </div>
+            <span className="font-semibold text-nx-ink">
+              {offering.enrolledCount} / {offering.maxCapacity}
+            </span>
+          </div>
+          {actions}
+        </CardContent>
+      </Card>
+    ),
+  };
+
+  const emptyTitle = programFilter
+    ? t("academyOfferings.emptyProgramTitle")
+    : seasonFilter
+      ? t("academyOfferings.emptySeasonTitle")
+      : t("academyOfferings.emptyTitle");
+
+  const emptyDescription = programFilter
+    ? t("academyOfferings.emptyProgramDesc")
+    : seasonFilter
+      ? t("academyOfferings.emptySeasonDesc")
+      : t("academyOfferings.emptyDesc");
+
+  const emptyStateNode = (
+    <EmptyState
+      icon={CalendarDays}
+      title={emptyTitle}
+      description={emptyDescription}
+      action={
+        vm.canCreate ? (
+          <Button
+            type="button"
+            size="sm"
+            onClick={openCreateDialog}
+            disabled={state.branches.length === 0}
+            className="gap-2 text-xs"
+          >
+            <Plus className="size-3.5" aria-hidden="true" />
+            {t("academyOfferings.addFirstOffering")}
+          </Button>
+        ) : undefined
+      }
+    />
+  );
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6 p-6" dir={dir}>
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-nx-line pb-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/academy"
-              className="flex size-8 items-center justify-center rounded-md border border-nx-line text-nx-ink-2 hover:bg-nx-raised transition-colors"
-            >
-              <ArrowLeft className="size-4" />
-            </Link>
-            <div className="flex size-10 items-center justify-center rounded-md bg-nx-raised border border-nx-line text-nx-ink">
-              <CalendarDays className="size-5" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-nx-ink">
-                {t("academyOfferings.title") || "Program Offerings & Terms"}
-              </h1>
-              <p className="text-xs text-nx-ink-2">
-                {t("academyOfferings.subtitle") ||
-                  "Deliver programs across operational branches and seasons with governed capacity bounds."}
-              </p>
-            </div>
-          </div>
+    <AcademyWorkspaceGate routePattern="/academy/offerings">
+      {!vm.canView ? (
+        <div className="mx-auto my-12 max-w-xl p-6" dir={direction}>
+          <Alert variant="destructive">
+            <ShieldAlert className="size-4" aria-hidden="true" />
+            <AlertTitle className="font-semibold text-nx-ink">
+              {t("academyOfferings.accessRestrictedTitle")}
+            </AlertTitle>
+            <AlertDescription className="mt-2 text-xs text-nx-ink-2">
+              {t("academyOfferings.accessRestrictedDesc")}
+            </AlertDescription>
+          </Alert>
         </div>
-        <div className="flex items-center gap-3">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={reload}
-            disabled={state.stage === "loading"}
-            className="gap-2 text-xs border-nx-line"
-          >
-            <RefreshCw className={`size-3.5 ${state.stage === "loading" ? "animate-spin" : ""}`} />
-            Refresh
-          </Button>
-          {canCreate && (
-            <Button size="sm" onClick={openCreateDialog} className="gap-2 text-xs">
-              <Plus className="size-3.5" />
-              Create Offering
-            </Button>
-          )}
-        </div>
-      </div>
+      ) : (
+        <div className="mx-auto max-w-[1440px] space-y-6 p-4 sm:p-6" dir={direction}>
+          <PageHeader
+            icon={CalendarDays}
+            title={t("academyOfferings.title")}
+            description={t("academyOfferings.subtitle")}
+            actions={
+              <div className="flex flex-wrap items-center gap-2">
+                <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
+                  <Link href="/academy">
+                    <ArrowLeft className="size-3.5" aria-hidden="true" />
+                    {t("academyOfferings.operationsHub")}
+                  </Link>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void reload()}
+                  disabled={state.stage === "loading"}
+                  className="gap-1.5 text-xs"
+                >
+                  <RefreshCw
+                    className={`size-3.5 ${state.stage === "loading" ? "animate-spin" : ""}`}
+                    aria-hidden="true"
+                  />
+                  {t("academyOfferings.refresh")}
+                </Button>
+                {vm.canCreate && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={openCreateDialog}
+                    className="gap-1.5 text-xs"
+                  >
+                    <Plus className="size-3.5" aria-hidden="true" />
+                    {t("academyOfferings.createOffering")}
+                  </Button>
+                )}
+              </div>
+            }
+          />
 
-      {/* Season Scope Banner */}
-      {seasonFilter && (
-        <div className="flex items-center justify-between p-3 rounded-xl border border-nx-accent-fill/40 bg-nx-accent-fill/10 text-xs">
-          <div className="flex items-center gap-2 text-nx-ink">
-            <span className="font-semibold text-nx-accent">
-              {language === "ar" ? "تصفية بنطاق الموسم:" : "Filtered by Season Context:"}
-            </span>
-            <span className="font-mono text-nx-ink-2">
-              {seasonOptions.find((s) => s.value === seasonFilter)?.label || seasonFilter}
-            </span>
-          </div>
-          <button
-            onClick={() => {
-              if (programFilter) {
-                router.push(`/academy/offerings?programId=${programFilter}`);
-              } else {
-                router.push("/academy/offerings");
-              }
-            }}
-            className="px-2.5 py-1 rounded-lg border border-nx-line bg-nx-raised text-[11px] font-semibold text-nx-ink-2 hover:text-nx-ink cursor-pointer"
-          >
-            {language === "ar" ? "إلغاء التصفية" : "Clear Filter"}
-          </button>
-        </div>
-      )}
-
-      {/* Program Scope Banner */}
-      {programFilter && (
-        <div className="flex items-center justify-between p-3 rounded-xl border border-nx-accent-fill/40 bg-nx-accent-fill/10 text-xs">
-          <div className="flex items-center gap-2 text-nx-ink">
-            <span className="font-semibold text-nx-accent">
-              {language === "ar" ? "تصفية بنطاق البرنامج:" : "Filtered by Program Context:"}
-            </span>
-            <span className="font-mono text-nx-ink-2">
-              {programOptions.find((p) => p.value === programFilter)?.label || programFilter}
-            </span>
-            <span className="text-nx-ink-2">
-              ({displayedOfferings.length} {language === "ar" ? "عروض" : "offerings"})
-            </span>
-          </div>
-          <button
-            onClick={() => {
-              if (seasonFilter) {
-                router.push(`/academy/offerings?seasonId=${seasonFilter}`);
-              } else {
-                router.push("/academy/offerings");
-              }
-            }}
-            className="px-2.5 py-1 rounded-lg border border-nx-line bg-nx-raised text-[11px] font-semibold text-nx-ink-2 hover:text-nx-ink cursor-pointer"
-          >
-            {language === "ar" ? "إلغاء التصفية" : "Clear Filter"}
-          </button>
-        </div>
-      )}
-
-      {state.errorMessage && (
-        <Alert variant="destructive">
-          <AlertTitle>Error</AlertTitle>
-          <AlertDescription>{state.errorMessage}</AlertDescription>
-        </Alert>
-      )}
-
-      {/* Loading state */}
-      {state.stage === "loading" && (
-        <div className="flex h-64 items-center justify-center">
-          <LoadingSpinner size="lg" />
-        </div>
-      )}
-
-      {/* Empty State */}
-      {state.stage === "ready" && displayedOfferings.length === 0 && (
-        <Card className="border border-dashed border-nx-line p-8 text-center">
-          <CalendarDays className="mx-auto size-10 text-nx-ink-3" />
-          <h3 className="mt-3 text-sm font-semibold text-nx-ink">
-            {programFilter
-              ? (language === "ar" ? "لا توجد عروض مرتبطة بهذا البرنامج" : "No Offerings Found for This Program")
-              : seasonFilter
-              ? (language === "ar" ? "لا توجد عروض مرتبطة بهذا الموسم" : "No Offerings Found for This Season")
-              : (language === "ar" ? "لم يتم إنشاء عروض برامج بعد" : "No Offerings Established")}
-          </h3>
-          <p className="mt-1 text-xs text-nx-ink-2">
-            {programFilter
-              ? (language === "ar"
-                  ? "قم بإنشاء عرض برنامج جديد لربط هذا المسار بموسم وفرع وبدء تسجيل الرياضيين."
-                  : "Create a new offering linked to this program to begin cohort delivery and enrollments.")
-              : seasonFilter
-              ? (language === "ar"
-                  ? "قم بإنشاء عرض برنامج جديد مرتبط بهذا الموسم لبدء تسكين الأفواج التدريبية."
-                  : "Create a new program offering linked to this season to begin delivering cohorts.")
-              : (language === "ar"
-                  ? "قم بربط البرامج بالمواسم والفروع لبدء قبول تسجيلات الرياضيين."
-                  : "Link programs to seasons and branches to start accepting athlete enrollments.")}
-          </p>
-          {canCreate && (
-            <div className="mt-4">
-              <Button size="sm" onClick={openCreateDialog} className="gap-2 text-xs">
-                <Plus className="size-3.5" />
-                Add First Offering
+          {seasonFilter && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/20 bg-nx-accent-wash p-3 text-xs">
+              <div className="flex items-center gap-2 text-nx-ink">
+                <span className="font-semibold text-nx-accent">
+                  {t("academyOfferings.filteredBySeason")}
+                </span>
+                <span className="font-mono text-nx-ink-2">
+                  {seasonOptions.find((s) => s.value === seasonFilter)?.label || seasonFilter}
+                </span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  router.push(
+                    programFilter
+                      ? `/academy/offerings?programId=${encodeURIComponent(programFilter)}`
+                      : "/academy/offerings"
+                  );
+                }}
+                className="h-7 text-[11px]"
+              >
+                {t("academyOfferings.clearFilter")}
               </Button>
             </div>
           )}
-        </Card>
-      )}
 
-      {/* Offerings Grid */}
-      {state.stage === "ready" && displayedOfferings.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {displayedOfferings.map((offering) => {
-            const branchLabel =
-              branchOptions.find((b) => b.value === offering.branchId)?.label ||
-              (offering.branchId?.toLowerCase().includes("aaaa")
-                ? (language === "ar" ? "فرع الرياض الرئيسي" : "Riyadh Main Campus")
-                : offering.branchId?.toLowerCase().includes("bbbb")
-                ? (language === "ar" ? "فرع جدة الساحلي" : "Jeddah Satellite Branch")
-                : `Branch: ${offering.branchId.slice(0, 8)}...`);
-
-            return (
-              <Card key={offering.id} className="border border-nx-line bg-nx-surface">
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <Badge variant="outline" className="text-[10px] border-nx-line">
-                      {offering.status}
-                    </Badge>
-                    <span className="text-[11px] text-nx-ink-3 font-mono">
-                      {offering.startDate} → {offering.endDate}
-                    </span>
-                  </div>
-                  <CardTitle className="text-base font-bold text-nx-ink mt-2">
-                    {language === "ar" ? offering.nameAr : offering.nameEn}
-                  </CardTitle>
-                  <CardDescription className="text-xs text-nx-ink-2 flex items-center gap-1.5">
-                    <MapPin className="size-3" />
-                    {branchLabel}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3 pt-0">
-                  <div className="flex items-center justify-between bg-nx-raised p-2.5 rounded border border-nx-line text-xs">
-                    <div className="flex items-center gap-1.5 text-nx-ink-2">
-                      <Users className="size-3.5" />
-                      <span>Enrolled / Capacity:</span>
-                    </div>
-                    <span className="font-semibold text-nx-ink">
-                      {offering.enrolledCount} / {offering.maxCapacity}
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Create Dialog */}
-      {state.isCreateOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-lg border border-nx-line bg-nx-surface p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-nx-line pb-3">
-              <h2 className="text-base font-bold text-nx-ink">Create Program Offering</h2>
-              <button onClick={closeCreateDialog} className="text-nx-ink-3 hover:text-nx-ink text-sm font-semibold">
-                ✕
-              </button>
+          {programFilter && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/20 bg-nx-accent-wash p-3 text-xs">
+              <div className="flex items-center gap-2 text-nx-ink">
+                <span className="font-semibold text-nx-accent">
+                  {t("academyOfferings.filteredByProgram")}
+                </span>
+                <span className="font-mono text-nx-ink-2">
+                  {programOptions.find((p) => p.value === programFilter)?.label || programFilter}
+                </span>
+                <span className="text-nx-ink-2">
+                  ({vm.items.length} {t("academyOfferings.offeringsCountSuffix")})
+                </span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  router.push(
+                    seasonFilter
+                      ? `/academy/offerings?seasonId=${encodeURIComponent(seasonFilter)}`
+                      : "/academy/offerings"
+                  );
+                }}
+                className="h-7 text-[11px]"
+              >
+                {t("academyOfferings.clearFilter")}
+              </Button>
             </div>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-nx-ink">
-                    {language === "ar" ? "البرنامج الأكاديمي *" : "Program *"}
-                  </label>
-                  <GenericSelect
-                    searchable
-                    options={programOptions}
-                    value={programId}
-                    onValueChange={(val: string | string[]) => setProgramId(val as string)}
-                    placeholder={language === "ar" ? "اختر البرنامج التدريبي..." : "Select Academic Program..."}
-                    loading={loadingSelectors}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-nx-ink">
-                    {language === "ar" ? "الموسم / الفصل التدريبي *" : "Season / Term *"}
-                  </label>
-                  <GenericSelect
-                    searchable
-                    options={seasonOptions}
-                    value={seasonId}
-                    onValueChange={(val: string | string[]) => setSeasonId(val as string)}
-                    placeholder={language === "ar" ? "اختر الموسم الأكاديمي..." : "Select Season..."}
-                    loading={loadingSelectors}
-                  />
-                </div>
-              </div>
+          )}
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-nx-ink">
-                    {language === "ar" ? "الفرع التشغيلي *" : "Branch *"}
-                  </label>
-                  <GenericSelect
-                    searchable
-                    options={branchOptions}
-                    value={branchId}
-                    onValueChange={(val: string | string[]) => setBranchId(val as string)}
-                    placeholder={language === "ar" ? "اختر الفرع التشغيلي..." : "Select Operational Branch..."}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-nx-ink">
-                    {language === "ar" ? "الموقع التدريبي الخارجي" : "External Location (Optional)"}
-                  </label>
-                  <GenericSelect
-                    searchable
-                    options={locationOptions}
-                    value={externalLocationId}
-                    onValueChange={(val: string | string[]) => setExternalLocationId(val as string)}
-                    placeholder={language === "ar" ? "اختر الموقع الخارجي (اختياري)..." : "Select Location (Optional)..."}
-                    loading={loadingSelectors}
-                  />
+          {state.stage === "error" && state.errorMessage && (
+            <Alert variant="destructive" className="flex items-center justify-between gap-3">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <div>
+                  <AlertTitle>{t("academyOfferings.errorTitle")}</AlertTitle>
+                  <AlertDescription>{state.errorMessage}</AlertDescription>
                 </div>
               </div>
+              <Button type="button" variant="outline" size="sm" onClick={() => void reload()}>
+                {t("academyOfferings.retry")}
+              </Button>
+            </Alert>
+          )}
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-nx-ink">Name (English) *</label>
-                  <input
-                    required
-                    type="text"
-                    placeholder="Term 1 Junior Football"
-                    className="w-full h-9 rounded-md border border-nx-line bg-nx-surface px-3 text-xs text-nx-ink"
-                    value={nameEn}
-                    onChange={(e) => setNameEn(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-nx-ink">Name (Arabic) *</label>
-                  <input
-                    required
-                    type="text"
-                    placeholder="كرة قدم الناشئين الفصل الأول"
-                    dir="rtl"
-                    className="w-full h-9 rounded-md border border-nx-line bg-nx-surface px-3 text-xs text-nx-ink"
-                    value={nameAr}
-                    onChange={(e) => setNameAr(e.target.value)}
-                  />
-                </div>
-              </div>
+          <GenericCrudView<ProgramOffering>
+            config={crudConfig}
+            columns={columns}
+            viewModel={vm}
+            pagination={vm.pagination}
+            emptyState={emptyStateNode}
+          />
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-nx-ink">Start Date *</label>
-                  <input
-                    required
-                    type="date"
-                    className="w-full h-9 rounded-md border border-nx-line bg-nx-surface px-3 text-xs text-nx-ink"
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-nx-ink">End Date *</label>
-                  <input
-                    required
-                    type="date"
-                    className="w-full h-9 rounded-md border border-nx-line bg-nx-surface px-3 text-xs text-nx-ink"
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                  />
-                </div>
-              </div>
+          <DetailSheet
+            open={detailSheet.isOpen && Boolean(selectedOffering)}
+            onOpenChange={detailSheet.onOpenChange}
+            title={
+              selectedOffering
+                ? preferredName(selectedOffering.nameEn, selectedOffering.nameAr, lang)
+                : t("academyOfferings.detail.subtitle")
+            }
+            description={t("academyOfferings.detail.subtitle")}
+            width="md"
+          >
+            {selectedOffering && (
+              <>
+                <DetailSheetHeader>
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge
+                      variant={offeringStatusVariant(selectedOffering.status)}
+                    >
+                      {t(`academyOfferings.statuses.${selectedOffering.status}`, {
+                        defaultValue: selectedOffering.status,
+                      })}
+                    </Badge>
+                    <span className="font-mono text-xs text-nx-ink-2">
+                      {selectedOffering.startDate} → {selectedOffering.endDate}
+                    </span>
+                  </div>
+                  <h2 className="mt-2 text-lg font-bold text-nx-ink">
+                    {preferredName(selectedOffering.nameEn, selectedOffering.nameAr, lang)}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-nx-ink-2">
+                    {t("academyOfferings.detail.subtitle")}
+                  </p>
+                </DetailSheetHeader>
+                <DetailSheetBody className="space-y-4 p-6">
+                  <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <dt className="text-xs text-nx-ink-2">
+                        {t("academyOfferings.detail.program")}
+                      </dt>
+                      <dd className="mt-1 text-sm font-medium text-nx-ink">
+                        {programOptions.find((p) => p.value === selectedOffering.programId)
+                          ?.label || selectedOffering.programId}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-nx-ink-2">
+                        {t("academyOfferings.detail.season")}
+                      </dt>
+                      <dd className="mt-1 text-sm font-medium text-nx-ink">
+                        {seasonOptions.find((s) => s.value === selectedOffering.seasonId)
+                          ?.label || selectedOffering.seasonId}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-nx-ink-2">
+                        {t("academyOfferings.detail.branch")}
+                      </dt>
+                      <dd className="mt-1 text-sm font-medium text-nx-ink">
+                        {resolveBranchLabel(selectedOffering.branchId)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-nx-ink-2">
+                        {t("academyOfferings.detail.location")}
+                      </dt>
+                      <dd className="mt-1 text-sm font-medium text-nx-ink">
+                        {selectedOffering.externalLocationId
+                          ? locationOptions.find(
+                              (loc) => loc.value === selectedOffering.externalLocationId
+                            )?.label || selectedOffering.externalLocationId
+                          : t("academyOfferings.dialog.locationNone")}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-nx-ink-2">
+                        {t("academyOfferings.detail.termWindow")}
+                      </dt>
+                      <dd className="mt-1 font-mono text-xs font-medium text-nx-ink">
+                        {selectedOffering.startDate} → {selectedOffering.endDate}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-nx-ink-2">
+                        {t("academyOfferings.detail.capacity")}
+                      </dt>
+                      <dd className="mt-1 text-sm font-medium text-nx-ink">
+                        {selectedOffering.enrolledCount} / {selectedOffering.maxCapacity} (
+                        {t("academyOfferings.detail.minLabel")}: {selectedOffering.minCapacity},{" "}
+                        {t("academyOfferings.detail.maxLabel")}: {selectedOffering.maxCapacity})
+                      </dd>
+                    </div>
+                  </dl>
+                </DetailSheetBody>
+                <DetailSheetFooter>
+                  <Button type="button" variant="outline" onClick={detailSheet.close}>
+                    {t("academyOfferings.close")}
+                  </Button>
+                </DetailSheetFooter>
+              </>
+            )}
+          </DetailSheet>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-nx-ink">Min Capacity *</label>
-                  <input
-                    required
-                    type="number"
-                    min={1}
-                    className="w-full h-9 rounded-md border border-nx-line bg-nx-surface px-3 text-xs text-nx-ink"
-                    value={minCapacity}
-                    onChange={(e) => setMinCapacity(Number(e.target.value))}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-nx-ink">Max Capacity *</label>
-                  <input
-                    required
-                    type="number"
-                    min={1}
-                    className="w-full h-9 rounded-md border border-nx-line bg-nx-surface px-3 text-xs text-nx-ink"
-                    value={maxCapacity}
-                    onChange={(e) => setMaxCapacity(Number(e.target.value))}
-                  />
-                </div>
-              </div>
+          <Dialog
+            open={state.isCreateOpen}
+            onOpenChange={(open) => (open ? openCreateDialog() : closeCreateDialog())}
+          >
+            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>{t("academyOfferings.dialog.title")}</DialogTitle>
+                <DialogDescription>{t("academyOfferings.dialog.description")}</DialogDescription>
+              </DialogHeader>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-nx-line">
-                <Button type="button" variant="outline" size="sm" onClick={closeCreateDialog} disabled={state.submitting}>
-                  Cancel
-                </Button>
-                <Button type="submit" size="sm" disabled={state.submitting}>
-                  {state.submitting ? "Saving..." : "Save Offering"}
-                </Button>
-              </div>
-            </form>
-          </div>
+              {state.branchesError && (
+                <Alert variant="destructive">
+                  <AlertCircle className="size-4" aria-hidden="true" />
+                  <AlertDescription className="text-xs">
+                    {state.branchesError}
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label>{t("academyOfferings.dialog.programLabel")}</Label>
+                    <GenericSelect
+                      searchable
+                      options={programOptions}
+                      value={effectiveProgramId}
+                      onValueChange={(val: string | string[]) => setProgramId(val as string)}
+                      placeholder={t("academyOfferings.dialog.programPlaceholder")}
+                      loading={state.loadingSelectors}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>{t("academyOfferings.dialog.seasonLabel")}</Label>
+                    <GenericSelect
+                      searchable
+                      options={seasonOptions}
+                      value={effectiveSeasonId}
+                      onValueChange={(val: string | string[]) => setSeasonId(val as string)}
+                      placeholder={t("academyOfferings.dialog.seasonPlaceholder")}
+                      loading={state.loadingSelectors}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label>{t("academyOfferings.dialog.branchLabel")}</Label>
+                    <GenericSelect
+                      searchable
+                      options={branchOptions}
+                      value={effectiveBranchId}
+                      onValueChange={(val: string | string[]) => setBranchId(val as string)}
+                      placeholder={t("academyOfferings.dialog.branchPlaceholder")}
+                      loading={state.loadingSelectors}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>{t("academyOfferings.dialog.locationLabel")}</Label>
+                    <GenericSelect
+                      searchable
+                      options={locationOptions}
+                      value={externalLocationId}
+                      onValueChange={(val: string | string[]) =>
+                        setExternalLocationId(val as string)
+                      }
+                      placeholder={t("academyOfferings.dialog.locationPlaceholder")}
+                      loading={state.loadingSelectors}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="offering-name-en">
+                      {t("academyOfferings.dialog.nameEnLabel")}
+                    </Label>
+                    <Input
+                      id="offering-name-en"
+                      required
+                      placeholder={t("academyOfferings.dialog.nameEnPlaceholder")}
+                      value={nameEn}
+                      onChange={(e) => setNameEn(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="offering-name-ar">
+                      {t("academyOfferings.dialog.nameArLabel")}
+                    </Label>
+                    <Input
+                      id="offering-name-ar"
+                      required
+                      dir="rtl"
+                      placeholder={t("academyOfferings.dialog.nameArPlaceholder")}
+                      value={nameAr}
+                      onChange={(e) => setNameAr(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="offering-start-date">
+                      {t("academyOfferings.dialog.startDateLabel")}
+                    </Label>
+                    <Input
+                      id="offering-start-date"
+                      required
+                      type="date"
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="offering-end-date">
+                      {t("academyOfferings.dialog.endDateLabel")}
+                    </Label>
+                    <Input
+                      id="offering-end-date"
+                      required
+                      type="date"
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="offering-min-cap">
+                      {t("academyOfferings.dialog.minCapacityLabel")}
+                    </Label>
+                    <Input
+                      id="offering-min-cap"
+                      required
+                      type="number"
+                      min={1}
+                      value={minCapacity}
+                      onChange={(e) => setMinCapacity(Number(e.target.value))}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="offering-max-cap">
+                      {t("academyOfferings.dialog.maxCapacityLabel")}
+                    </Label>
+                    <Input
+                      id="offering-max-cap"
+                      required
+                      type="number"
+                      min={1}
+                      value={maxCapacity}
+                      onChange={(e) => setMaxCapacity(Number(e.target.value))}
+                    />
+                  </div>
+                </div>
+
+                {state.errorMessage && (
+                  <Alert variant="destructive">
+                    <AlertDescription className="text-xs">{state.errorMessage}</AlertDescription>
+                  </Alert>
+                )}
+
+                <DialogFooter>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={closeCreateDialog}
+                    disabled={state.submitting}
+                  >
+                    {t("academyOfferings.cancel")}
+                  </Button>
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={state.submitting || state.branches.length === 0}
+                  >
+                    {state.submitting
+                      ? t("academyOfferings.saving")
+                      : t("academyOfferings.saveOffering")}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
         </div>
       )}
-    </div>
+    </AcademyWorkspaceGate>
   );
 }

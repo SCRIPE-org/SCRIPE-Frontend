@@ -1,12 +1,34 @@
 export const reportsEn = {
-  title: "Academy Dashboards & Operational Analytics",
-  subtitle: "Authoritative real-time reporting across enrollments, multi-sport athletes, effective-dated capacity fill, and governed exports",
+  academy: {
+    reports: {
+      title: "Academy Dashboards & Operational Analytics",
+  subtitle:
+    "Authoritative real-time reporting across enrollments, multi-sport athletes, effective-dated capacity fill, and governed exports",
   asOf: "As of",
   refresh: "Refresh",
   exportData: "Export Operational Data",
-  sourceNotice: "Authoritative SCRIPE Academy operational metrics. Financial figures are projected exclusively from SCRIPE Finance. S5/S6 attendance metrics are frozen under contract.",
-
-  // Filter Bar
+  sourceNotice:
+    "Authoritative SCRIPE Academy operational metrics. Financial figures are projected exclusively from SCRIPE Finance.",
+  breadcrumbs: {
+    academy: "Academy Operations",
+    current: "Reports & KPIs",
+  },
+  scope: {
+    title: "Report Scope",
+    description: "Use exact identifiers to scope the report by branch, program, or season.",
+    scopedBranches: "{count} scoped branch(es)",
+    loadErrorTitle: "Unable to load academy metrics",
+  },
+  sportsSection: {
+    title: "Enrollments by Sport",
+    subtitle: "Current report scope only",
+    empty: "No sport enrollment data for this scope.",
+    summary: "{enrollments} enrollments · {athletes} athletes",
+  },
+  unauthorized: {
+    title: "Access Restricted",
+    description: "You do not have permission to view Academy operational reports.",
+  },
   filters: {
     allBranches: "All Branches",
     allPrograms: "All Programs",
@@ -15,10 +37,8 @@ export const reportsEn = {
     filterByProgram: "Filter by Program",
     filterBySeason: "Filter by Season",
     apply: "Apply Filters",
-    reset: "Reset"
+    reset: "Reset",
   },
-
-  // KPI Summary
   kpi: {
     uniqueAthletes: "Active Unique Athletes",
     uniqueAthletesSub: "Deduplicated across multi-sport programs",
@@ -31,17 +51,15 @@ export const reportsEn = {
     groupCapacity: "Avg Group Fill Rate (Weighted)",
     groupCapacitySub: "Capacity-weighted active roster vs max capacity",
     trialConversion: "Trial Conversion Rate",
-    trialConversionSub: "Accepted trials vs decided (Accepted + Rejected)"
+    trialConversionSub: "Accepted trials vs decided (Accepted + Rejected)",
   },
-
-  // Group Capacity Table
   groupTable: {
     title: "Training Group Capacity & Effective Roster Fill",
     groupName: "Group Name",
     offering: "Program / Offering",
     branch: "Branch",
-    capacity: "Capacity (Min • Max)",
-    minMaxFormat: "Min {min} • Max {max}",
+    capacity: "Capacity (Min · Max)",
+    minMaxFormat: "Min {min} · Max {max}",
     activeMembers: "Active Members",
     fillRate: "Fill Rate",
     status: "Status",
@@ -49,10 +67,9 @@ export const reportsEn = {
     statusFull: "Active (At Capacity)",
     statusUncapped: "Open (Uncapped)",
     empty: "No training groups found for current filter.",
-    zeroCapacityWarning: "Capacity Not Set (0.0%)"
+    zeroCapacityWarning: "Capacity Not Set (0.0%)",
+    groupsCount: "{count} groups",
   },
-
-  // Trial Funnel
   trialFunnel: {
     title: "Trial Pipeline & Conversion Funnel",
     totalTrials: "Total Trials",
@@ -62,10 +79,9 @@ export const reportsEn = {
     accepted: "Accepted",
     rejected: "Rejected",
     conversionRate: "Admission Conversion Rate",
-    conversionNote: "Calculated as Accepted / (Accepted + Rejected). In-progress trials awaiting decision are excluded from denominator."
+    conversionNote:
+      "Calculated as Accepted / (Accepted + Rejected). In-progress trials awaiting decision are excluded from denominator.",
   },
-
-  // Financial Snapshot
   finance: {
     title: "Authoritative Receivables Snapshot",
     sourceBadge: "SCRIPE Finance Source of Truth",
@@ -74,39 +90,50 @@ export const reportsEn = {
     paid: "Total Paid",
     outstanding: "Outstanding Balance",
     overdue: "Overdue Amount",
+    recordsCount: "{count} records",
     noData: "No financial receivables recorded for this scope.",
-    governanceNote: "Read directly from Finance CustomerInvoice ledger. Academy never infers payment state."
+    governanceNote:
+      "Read directly from Finance CustomerInvoice ledger. Academy never infers payment state.",
   },
-
-  // Codex Deferred Metrics
-  deferredNotice: {
-    title: "Codex S5/S6 Metrics — Deferred Integration Seam",
-    badge: "DEFERRED_PENDING_CODEX_S5_S6",
+  sessionMetrics: {
+    title: "Session & Attendance Operational Metrics",
+    description:
+      "Live session completion, coach workload, and attendance utilization computed from scheduled and recorded sessions.",
     attendanceRate: "Attendance Rate",
     coachWorkload: "Coach Session Workload",
     sessionUtilization: "Session Utilization Rate",
-    pendingValue: "Awaiting S5/S6 Merge",
-    contractTitle: "Awaiting Verified Modules:",
-    description: "Attendance and session operational metrics depend on Codex S5 Training Sessions and S6 Attendance modules currently in development. Per SCRIPE architecture rules, metrics are explicitly withheld until Codex contracts are delivered. No fabricated values are shown."
+    scheduledCount: "{count} scheduled",
+    completedCount: "{count} completed",
+    hoursUnit: "{hours} hrs",
+    pendingValue: "No sessions recorded",
   },
-
-  // Export Dialog
   exportDialog: {
     title: "Governed Operational CSV Export",
-    description: "Export operational datasets with server-enforced tenant/branch boundaries, CSV formula sanitization, and child safeguarding PII masking.",
+    description:
+      "Export operational datasets with server-enforced tenant/branch boundaries, per-dataset PBAC permissions, CSV formula sanitization, and child safeguarding PII masking.",
     datasetLabel: "Select Dataset",
     datasetAthletes: "Athletes (Deduplicated, Protected PII)",
+    datasetAthletesDesc: "Deduplicated athlete profiles, status, DOB year, medical clearance flag",
     datasetEnrollments: "Enrollments (Active & Historical)",
+    datasetEnrollmentsDesc:
+      "Active & historical enrollments, offerings, branch scopes, finance invoice refs",
     datasetGroups: "Training Groups & Capacity Fill",
+    datasetGroupsDesc: "Training groups, capacities, active roster headcount, fill rate %",
     datasetTrials: "Trial Funnel & Evaluations",
-    piiNotice: "Safeguarding Policy Active: Minor guardian phone, personal email, and confidential medical clearance notes are strictly redacted from exports.",
-    csvSanitizationNotice: "Formula injection protection active: values starting with =, +, -, @, \\t, \\r are safely prefixed with single quote.",
+    datasetTrialsDesc: "Trial pipeline records, evaluation outcomes, conversion timestamps",
+    permissionRequired: "Requires permission: {permission}",
+    piiNotice:
+      "Safeguarding Policy Active: Minor guardian phone, personal email, and confidential medical clearance notes are strictly redacted from exports.",
+    csvSanitizationNotice:
+      "Formula injection protection active: server-side CsvFormulaGuard neutralizes dangerous leading characters.",
     cancel: "Cancel",
-    download: "Download Governed CSV"
+    download: "Download Governed CSV",
+    exportSuccess: "Operational export ({dataset}) downloaded successfully.",
+    exportFailed: "Failed to download operational export.",
   },
-
-  // Status & Error
-  loading: "Loading authoritative operational analytics...",
-  error: "An error occurred while loading analytics.",
-  retry: "Retry"
+      loading: "Loading authoritative operational analytics...",
+      error: "An error occurred while loading analytics.",
+      retry: "Retry",
+    },
+  },
 };

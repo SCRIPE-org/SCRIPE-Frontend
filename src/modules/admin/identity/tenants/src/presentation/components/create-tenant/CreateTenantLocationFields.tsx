@@ -95,10 +95,10 @@ export function CreateTenantLocationFields({ vm, t }: CreateTenantLocationFields
       : t("tenant.selectOrTypeCity", { city: cityLabel });
 
   return (
-    <div className="bg-nx-raised/40 space-y-4 rounded-nx-md border border-nx-line p-4 sm:p-5">
+    <div className="bg-nx-raised space-y-4 rounded-nx-md border border-nx-line p-4 sm:p-5">
       {/* Header */}
-      <div className="border-nx-line/60 flex items-center gap-2.5 border-b pb-3">
-        <div className="bg-nx-accent/15 flex h-7 w-7 items-center justify-center rounded-nx-sm text-nx-accent">
+      <div className="border-nx-line flex items-center gap-2.5 border-b pb-3">
+        <div className="bg-nx-accent-wash flex h-7 w-7 items-center justify-center rounded-nx-sm text-nx-accent">
           <MapPin className="h-4 w-4" />
         </div>
         <div>
@@ -326,8 +326,8 @@ export function CreateTenantLocationFields({ vm, t }: CreateTenantLocationFields
 
       {/* Row 5: Real-time Formatted Address Preview (UPU S42) */}
       {vm.form.address && (
-        <div className="border-nx-line/50 bg-nx-ground/70 shadow-nx-xs flex items-center gap-2.5 rounded-nx-sm border px-3.5 py-2.5 text-xs text-nx-ink-2">
-          <div className="bg-nx-accent/20 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-nx-accent">
+        <div className="border-nx-line bg-nx-ground shadow-nx-xs flex items-center gap-2.5 rounded-nx-sm border px-3.5 py-2.5 text-xs text-nx-ink-2">
+          <div className="bg-nx-accent-wash flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-nx-accent">
             <MapPin className="h-3 w-3" />
           </div>
           <div className="min-w-0 flex-1">

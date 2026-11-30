@@ -7,14 +7,18 @@ describe("AcademyAnalyticsRepository", () => {
   let mockService: {
     getOperationalMetrics: ReturnType<typeof vi.fn>;
     getExportUrl: ReturnType<typeof vi.fn>;
+    downloadExport: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(() => {
     mockService = {
       getOperationalMetrics: vi.fn(),
-      getExportUrl: vi.fn()
+      getExportUrl: vi.fn(),
+      downloadExport: vi.fn(),
     };
-    repository = new AcademyAnalyticsRepository(mockService as unknown as IAcademyAnalyticsService);
+    repository = new AcademyAnalyticsRepository(
+      mockService as unknown as IAcademyAnalyticsService
+    );
   });
 
   it("maps metrics and guarantees zero-capacity fill rate is 0.0%", async () => {
@@ -42,14 +46,15 @@ describe("AcademyAnalyticsRepository", () => {
             groupNameAr: "مجموعة جديدة",
             offeringId: "off-1",
             offeringNameEn: "Trial Offering",
+            offeringNameAr: "عرض تجريبي",
             branchId: "b-1",
             minCapacity: 0,
             maxCapacity: 0,
             activeMembers: 0,
             fillRatePercent: 0,
-            status: "Active"
-          }
-        ]
+            status: "Active",
+          },
+        ],
       },
       trialFunnel: {
         totalTrials: 5,
@@ -58,26 +63,29 @@ describe("AcademyAnalyticsRepository", () => {
         completedCount: 2,
         acceptedCount: 2,
         rejectedCount: 0,
-        conversionRatePercent: 100
+        conversionRatePercent: 100,
       },
       financialReceivables: {
         currencySummaries: [],
-        asOfUtc: "2026-11-08T12:00:00Z"
+        summariesByCurrency: [],
+        totalOverdueCount: 0,
+        totalPendingCount: 0,
+        asOfUtc: "2026-11-08T12:00:00Z",
       },
-      deferredCodexMetrics: {
-        attendanceRatePercent: null,
-        coachSessionWorkloadHours: null,
-        sessionUtilizationRatePercent: null,
-        status: "DEFERRED_PENDING_CODEX_S5_S6",
-        reason: "Contract pending",
-        expectedMetrics: ["AttendanceRatePercent"]
+      sessionMetrics: {
+        attendanceRatePercent: 88.5,
+        coachSessionWorkloadHours: 14.5,
+        sessionUtilizationRatePercent: 92.0,
+        totalScheduledSessions: 12,
+        totalCompletedSessions: 10,
+        status: "Computed",
       },
       metadata: {
         asOfUtc: "2026-11-08T12:00:00Z",
         tenantId: "tenant-1",
         scopedBranchIds: [],
-        denominatorRules: {}
-      }
+        denominatorRules: {},
+      },
     };
 
     mockService.getOperationalMetrics.mockResolvedValue(rawDto);
@@ -89,7 +97,7 @@ describe("AcademyAnalyticsRepository", () => {
     expect(result.totalUniqueAthletes).toBe(10);
     expect(result.multiSportAthletesCount).toBe(3);
     expect(result.groupCapacityUtilization.groups[0].fillRatePercent).toBe(0);
-    expect(result.deferredCodexMetrics.attendanceRatePercent).toBeNull();
-    expect(result.deferredCodexMetrics.expectedMetrics).toContain("AttendanceRatePercent");
+    expect(result.sessionMetrics.attendanceRatePercent).toBe(88.5);
+    expect(result.sessionMetrics.totalCompletedSessions).toBe(10);
   });
 });

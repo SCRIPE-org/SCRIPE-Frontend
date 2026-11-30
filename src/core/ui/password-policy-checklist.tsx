@@ -82,7 +82,7 @@ export function PasswordPolicyChecklist({
         data-testid="password-policy-loading"
         className={cn(
           "rounded-nx-lg border border-nx-line bg-nx-raised px-3.5 py-2.5 text-xs text-nx-ink-2",
-          surface === "vault" && "bg-nx-surface/60",
+          surface === "vault" && "bg-nx-surface",
           className
         )}
       >
@@ -148,7 +148,7 @@ export function PasswordPolicyChecklist({
       data-testid="password-policy-checklist"
       className={cn(
         "rounded-nx-lg border border-nx-line bg-nx-raised p-3.5 space-y-2.5",
-        surface === "vault" && "bg-nx-surface/60",
+        surface === "vault" && "bg-nx-surface",
         className
       )}
     >

@@ -53,9 +53,10 @@ export const ACADEMY_PERMISSIONS = {
 
   // ── Training Sessions ──
   ACADEMY_SESSIONS_VIEW: "academy-sessions.view",
+  ACADEMY_SESSIONS_VIEW_ALL: "academy-sessions.view-all",
   ACADEMY_SESSIONS_CREATE: "academy-sessions.create",
   ACADEMY_SESSIONS_UPDATE: "academy-sessions.update",
-  ACADEMY_SESSIONS_DELETE: "academy-sessions.delete",
+  ACADEMY_SESSIONS_CANCEL: "academy-sessions.cancel",
 
   // ── Attendance ──
   ACADEMY_ATTENDANCE_VIEW: "academy-attendance.view",

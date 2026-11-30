@@ -1,6 +1,15 @@
-import type { ProgramOffering, CreateOfferingPayload } from "../entities/ProgramOffering";
+import type {
+  ProgramOffering,
+  CreateOfferingPayload,
+  BranchSummary,
+} from "../entities/ProgramOffering";
 
 export interface IProgramOfferingsService {
-  getOfferings(branchId?: string, seasonId?: string, programId?: string): Promise<ProgramOffering[]>;
+  getOfferings(
+    branchId?: string,
+    seasonId?: string,
+    programId?: string
+  ): Promise<ProgramOffering[]>;
   createOffering(payload: CreateOfferingPayload): Promise<ProgramOffering>;
+  getBranches?(): Promise<BranchSummary[]>;
 }

@@ -51,7 +51,7 @@ export function CrmReportsKpiGrid({
         )}
         <div className="text-[11px] text-nx-ink-2 flex items-center justify-between">
           <span>{activeCurrencyBreakdown?.openDealsCount ?? 0} {t("crm.reports.openOpportunitiesCount")}</span>
-          <Badge variant="outline" className="text-[10px] border-nx-accent/30 bg-nx-accent-wash text-nx-accent">
+          <Badge variant="outline" className="text-[10px] border-primary/30 bg-nx-accent-wash text-nx-accent">
             {t("crm.reports.weightedPrefix")}: {activeCurrencyBreakdown?.currencyCode || "SAR"}{" "}
             {(activeCurrencyBreakdown?.totalWeightedForecastValue ?? 0).toLocaleString()}
           </Badge>

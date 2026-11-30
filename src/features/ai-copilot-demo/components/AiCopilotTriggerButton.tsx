@@ -40,7 +40,7 @@ export function AiCopilotTriggerButton({ isOpen, onClick }: AiCopilotTriggerButt
               className={cn(
                 "inline-flex h-5 w-5 items-center justify-center rounded-nx-sm",
                 isOpen
-                  ? "bg-nx-on-fill/15 text-nx-on-fill"
+                  ? "[background-color:color-mix(in_srgb,var(--nx-on-fill)_15%,transparent)] text-nx-on-fill"
                   : "bg-nx-accent-fill text-nx-on-fill"
               )}
             >
@@ -51,7 +51,8 @@ export function AiCopilotTriggerButton({ isOpen, onClick }: AiCopilotTriggerButt
               variant={isOpen ? "outline" : "accent"}
               className={cn(
                 "hidden md:inline-flex px-1.5 py-0 text-[10px] leading-4",
-                isOpen && "border-nx-on-fill/30 bg-nx-on-fill/10 text-nx-on-fill"
+                isOpen &&
+                  "[border-color:color-mix(in_srgb,var(--nx-on-fill)_30%,transparent)] [background-color:color-mix(in_srgb,var(--nx-on-fill)_10%,transparent)] text-nx-on-fill"
               )}
             >
               {tc("trigger.demoTag")}

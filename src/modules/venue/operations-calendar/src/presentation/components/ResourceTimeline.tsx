@@ -41,7 +41,7 @@ function statusClass(block: OperationsCalendarBlock) {
   }
   if (block.status === "Held") return "border-warning/50 bg-warning/15 text-warning";
   if (block.status === "CheckedIn") return "border-info/50 bg-info/15 text-info";
-  if (block.status === "Completed") return "border-nx-line bg-nx-raised/70 text-nx-ink-2";
+  if (block.status === "Completed") return "border-nx-line bg-nx-raised text-nx-ink-2";
   if (block.status === "NoShow") {
     return "border-destructive/60 bg-destructive/15 font-semibold text-destructive";
   }
@@ -164,7 +164,7 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
                               variant="ghost"
                               type="button"
                               key={sub.instantUtc}
-                              className="h-full w-[38px] shrink-0 rounded-none border-r border-dashed border-nx-line/40 p-0 text-transparent outline-none last:border-r-0 hover:bg-nx-hover focus-visible:z-20 focus-visible:shadow-nx-focus"
+                              className="h-full w-[38px] shrink-0 rounded-none border-r border-dashed border-nx-line p-0 text-transparent outline-none last:border-r-0 hover:bg-nx-hover focus-visible:z-20 focus-visible:shadow-nx-focus"
                               aria-label={
                                 occupied
                                   ? undefined

@@ -47,5 +47,16 @@ export interface CreateEnrollmentPayload {
 }
 
 export interface FinanceHandoffPayload {
+  payerPartyId?: string | null;
   notes?: string | null;
+}
+
+export interface ActivateEnrollmentPayload {
+  notes?: string | null;
+  commercialExceptionReason?: string | null;
+  commercialExceptionJustification?: string | null;
+}
+
+export interface WithdrawEnrollmentPayload {
+  reason?: string | null;
 }

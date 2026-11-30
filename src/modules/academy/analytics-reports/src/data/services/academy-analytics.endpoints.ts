@@ -1,3 +1,4 @@
+import { V1 } from "@/core/config/api-endpoints/_shared";
 import type { AnalyticsFilterParams } from "../../domain/entities/AcademyAnalytics";
 
 export const ACADEMY_ANALYTICS_ENDPOINTS = {
@@ -10,7 +11,9 @@ export const ACADEMY_ANALYTICS_ENDPOINTS = {
     if (filters?.toUtc) params.append("toUtc", filters.toUtc);
 
     const qs = params.toString();
-    return qs ? `/api/v1/academy/analytics/operational-metrics?${qs}` : "/api/v1/academy/analytics/operational-metrics";
+    return qs
+      ? `${V1}/academy/analytics/operational-metrics?${qs}`
+      : `${V1}/academy/analytics/operational-metrics`;
   },
 
   OPERATIONAL_EXPORT: (dataset: string, filters?: AnalyticsFilterParams) => {
@@ -21,6 +24,6 @@ export const ACADEMY_ANALYTICS_ENDPOINTS = {
     if (filters?.seasonId) params.append("seasonId", filters.seasonId);
 
     const qs = params.toString();
-    return `/api/v1/academy/analytics/operational-export?${qs}`;
-  }
-};
+    return `${V1}/academy/analytics/operational-export?${qs}`;
+  },
+} as const;

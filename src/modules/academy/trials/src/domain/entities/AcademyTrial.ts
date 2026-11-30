@@ -16,6 +16,8 @@ export interface AcademyTrial {
   offeringId: string;
   offeringNameEn?: string | null;
   offeringNameAr?: string | null;
+  sportId?: string | null;
+  sportCode?: string | null;
   scheduledDate: string;
   scheduledTime?: string | null;
   status: TrialStatus;
@@ -74,6 +76,19 @@ export interface SubmitEvaluationPayload {
   technicalScore?: number | null;
   technicalNotes?: string | null;
   rubricScores?: RubricCriterionScorePayload[] | null;
+}
+
+export interface TrialRubricCriterion {
+  key: string;
+  labelEn: string;
+  labelAr: string;
+  weightPercent: number;
+}
+
+export interface TrialRubric {
+  sportId?: string | null;
+  sportCode?: string | null;
+  criteria: TrialRubricCriterion[];
 }
 
 export interface DecideTrialPayload {

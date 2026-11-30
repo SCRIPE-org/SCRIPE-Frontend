@@ -1,9 +1,9 @@
 import { SessionRequestError, TrainingSession, type SessionAction, type SessionListFilters, type SessionSchedule } from "../../domain/entities/TrainingSession";
 import type { ISessionsRepository } from "../../domain/interfaces/ISessionsRepository";
-import type { SessionsService } from "../services/SessionsService";
+import type { ISessionsService } from "../../domain/interfaces/ISessionsService";
 
 export class SessionsRepository implements ISessionsRepository {
-  constructor(private readonly service: SessionsService) {}
+  constructor(private readonly service: ISessionsService) {}
 
   async list(filters: SessionListFilters, signal?: AbortSignal) {
     const page = await this.request(this.service.list(filters, signal));

@@ -117,7 +117,7 @@ export function QualifyLeadDialog({
                 className={cn(
                   "h-9 gap-1.5 text-xs font-medium rounded-nx-md border",
                   decision === "Qualified"
-                    ? "border-nx-accent/40 bg-nx-accent-wash text-nx-accent font-semibold"
+                    ? "border-primary/40 bg-nx-accent-wash text-nx-accent font-semibold"
                     : "border-nx-line bg-nx-surface text-nx-ink hover:bg-nx-raised"
                 )}
               >

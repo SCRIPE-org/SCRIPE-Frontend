@@ -46,7 +46,7 @@ export function HubUnlockSection({
       {lockedWorkspaces.length > 0 && (
         <section
           aria-label={t("workspaceHub.launchpad.availableToUnlock")}
-          className="mx-auto mt-10 w-full max-w-[760px] border-t border-nx-line/70 pt-8"
+          className="mx-auto mt-10 w-full max-w-[760px] border-t border-nx-line pt-8"
         >
           <h2 className="mb-6 text-center text-xs font-medium text-nx-ink-3">
             {t("workspaceHub.launchpad.availableToUnlock")}

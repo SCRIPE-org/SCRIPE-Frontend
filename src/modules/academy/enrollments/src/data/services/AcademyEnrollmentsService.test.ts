@@ -30,15 +30,15 @@ describe("AcademyEnrollmentsService", () => {
     ];
     mockApi.get.mockResolvedValue(mockEnrollments);
 
-    const res = await service.getEnrollments("off1", "ath1", "Active", "Unbilled");
+    const res = await service.getEnrollments("off1", "ath1", "Active", "Unbilled", "br-1");
 
     expect(mockApi.get).toHaveBeenCalledWith(
-      expect.stringContaining("/academy/enrollments?offeringId=off1&athleteId=ath1&status=Active&billingStatus=Unbilled")
+      expect.stringContaining("/academy/enrollments?offeringId=off1&athleteId=ath1&branchId=br-1&status=Active&billingStatus=Unbilled")
     );
     expect(res).toEqual(mockEnrollments);
   });
 
-  it("creates an enrollment via POST /academy/enrollments", async () => {
+  it("creates an enrollment via POST /academy/enrollments with Idempotency-Key", async () => {
     const payload: CreateEnrollmentPayload = {
       athleteId: "ath1",
       offeringId: "off1",
@@ -49,11 +49,13 @@ describe("AcademyEnrollmentsService", () => {
     const created = { id: "en-new", ...payload, status: "Active", billingStatus: "Unbilled" };
     mockApi.post.mockResolvedValue(created);
 
-    const res = await service.createEnrollment(payload);
+    const res = await service.createEnrollment(payload, "idem-create-1");
 
     expect(mockApi.post).toHaveBeenCalledWith(
       expect.stringContaining("/academy/enrollments"),
-      payload
+      payload,
+      undefined,
+      { idempotencyKey: "idem-create-1" }
     );
     expect(res.id).toBe("en-new");
     expect(res.priceAmount).toBe(1250);
@@ -64,13 +66,48 @@ describe("AcademyEnrollmentsService", () => {
     const invoiced = { id: "en1", billingStatus: "Invoiced", financeInvoiceReference: "INV-20261027-EN1" };
     mockApi.post.mockResolvedValue(invoiced);
 
-    const res = await service.handoffToFinance("en1", payload);
+    const res = await service.handoffToFinance("en1", payload, "idem-handoff-1");
 
     expect(mockApi.post).toHaveBeenCalledWith(
       expect.stringContaining("/academy/enrollments/en1/finance-handoff"),
-      payload
+      payload,
+      undefined,
+      { idempotencyKey: "idem-handoff-1" }
     );
     expect(res.billingStatus).toBe("Invoiced");
     expect(res.financeInvoiceReference).toBe("INV-20261027-EN1");
+  });
+
+  it("activates enrollment with commercial override fields and withdraws via POST :id/withdraw", async () => {
+    const activated = { id: "en1", status: "Active" };
+    mockApi.post.mockResolvedValueOnce(activated);
+    await service.activateEnrollment(
+      "en/1",
+      {
+        commercialExceptionReason: "Scholarship",
+        commercialExceptionJustification: "Approved by director",
+      },
+      "idem-act-1"
+    );
+    expect(mockApi.post).toHaveBeenCalledWith(
+      expect.stringContaining("/academy/enrollments/en%2F1/activate"),
+      {
+        commercialExceptionReason: "Scholarship",
+        commercialExceptionJustification: "Approved by director",
+      },
+      undefined,
+      { idempotencyKey: "idem-act-1" }
+    );
+
+    const withdrawn = { id: "en1", status: "Withdrawn" };
+    mockApi.post.mockResolvedValueOnce(withdrawn);
+    const res = await service.withdrawEnrollment("en/1", { reason: "Relocated" }, "idem-wd-1");
+    expect(mockApi.post).toHaveBeenCalledWith(
+      expect.stringContaining("/academy/enrollments/en%2F1/withdraw"),
+      { reason: "Relocated" },
+      undefined,
+      { idempotencyKey: "idem-wd-1" }
+    );
+    expect(res.status).toBe("Withdrawn");
   });
 });

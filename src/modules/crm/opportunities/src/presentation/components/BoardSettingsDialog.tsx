@@ -149,7 +149,7 @@ export function BoardSettingsDialog({
                 return (
                   <div
                     key={st.stageKey}
-                    className="rounded-md border border-nx-line bg-nx-raised/40 px-3 py-1.5 flex items-center justify-between gap-3"
+                    className="rounded-md border border-nx-line bg-nx-raised px-3 py-1.5 flex items-center justify-between gap-3"
                     data-testid={`board-wip-row-${st.stageKey}`}
                   >
                     <div className="min-w-0 flex items-center gap-2">

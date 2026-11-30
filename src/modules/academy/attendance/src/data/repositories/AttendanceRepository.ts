@@ -1,12 +1,15 @@
-import { TrainingSession, type SessionListFilters } from "@modules/academy/sessions/src/domain/entities/TrainingSession";
+import { TrainingSession, type SessionListFilters } from "@modules/academy/shared";
 import { AttendanceRequestError, type AttendanceCorrection, type BulkAttendanceIntent } from "../../domain/entities/Attendance";
 import type { IAttendanceRepository } from "../../domain/interfaces/IAttendanceRepository";
-import type { AttendanceService } from "../services/AttendanceService";
+import type { IAttendanceService } from "../../domain/interfaces/IAttendanceService";
 
 const failures = { 403: "forbidden", 404: "notFound", 409: "conflict", 400: "invalid", 422: "invalid" } as const;
 
+/**
+ * Repository for Academy session attendance queue, register, and corrections.
+ */
 export class AttendanceRepository implements IAttendanceRepository {
-  constructor(private readonly service: AttendanceService) {}
+  constructor(private readonly service: IAttendanceService) {}
 
   async list(filters: SessionListFilters, signal?: AbortSignal) {
     const page = await this.request(this.service.list(filters, signal));
@@ -25,8 +28,13 @@ export class AttendanceRepository implements IAttendanceRepository {
     return (await this.request(this.service.record(sessionId, intent))).records;
   }
 
-  correct(sessionId: string, athleteId: string, correction: AttendanceCorrection) {
-    return this.request(this.service.correct(sessionId, athleteId, correction));
+  correct(
+    sessionId: string,
+    athleteId: string,
+    correction: AttendanceCorrection,
+    idempotencyKey?: string
+  ) {
+    return this.request(this.service.correct(sessionId, athleteId, correction, idempotencyKey));
   }
 
   history(sessionId: string, athleteId: string, signal?: AbortSignal) {

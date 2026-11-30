@@ -149,7 +149,7 @@ export const ActiveSessionsTable = memo(function ActiveSessionsTable({
                       : `session-${sess.ipAddress}-${idx}`;
 
                   return (
-                    <TableRow key={sessionKey} className="border-b border-nx-line transition-colors hover:bg-nx-raised/40">
+                    <TableRow key={sessionKey} className="border-b border-nx-line transition-colors hover:bg-nx-raised">
                       <TableCell className="py-2.5">
                         <div className="flex items-center gap-2">
                           <div className="rounded-md bg-nx-raised p-1 text-nx-ink-2">

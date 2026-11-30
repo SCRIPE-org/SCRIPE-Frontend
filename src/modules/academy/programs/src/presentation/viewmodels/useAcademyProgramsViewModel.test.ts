@@ -4,6 +4,26 @@ import { useAcademyProgramsViewModel } from "./useAcademyProgramsViewModel";
 import type { IAcademyProgramsRepository } from "../../domain/interfaces/IAcademyProgramsRepository";
 import type { AcademyProgram } from "../../domain/entities/AcademyProgram";
 
+const permState = vi.hoisted(() => ({ allow: true }));
+
+vi.mock("@core/hooks/use-permission", () => ({
+  usePermission: () => permState.allow,
+}));
+vi.mock("@core/providers/i18n-provider", () => ({
+  useI18n: () => ({ t: (k: string) => k, language: "en", direction: "ltr" }),
+}));
+vi.mock("@core/hooks/use-enhanced-toast", () => ({
+  useEnhancedToast: () => ({
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
+  }),
+}));
+vi.mock("@modules/academy/di", () => ({
+  useAcademyServiceLocator: () => ({}),
+}));
+
 describe("useAcademyProgramsViewModel (UAT08-01 Program Manage)", () => {
   const mockPrograms: AcademyProgram[] = [
     {
@@ -43,6 +63,7 @@ describe("useAcademyProgramsViewModel (UAT08-01 Program Manage)", () => {
   let mockRepo: IAcademyProgramsRepository;
 
   beforeEach(() => {
+    permState.allow = true;
     mockRepo = {
       fetchPrograms: vi.fn().mockResolvedValue(mockPrograms),
       fetchProgramById: vi.fn().mockImplementation((id: string) => {
@@ -50,7 +71,13 @@ describe("useAcademyProgramsViewModel (UAT08-01 Program Manage)", () => {
         return Promise.resolve(found || mockPrograms[0]);
       }),
       fetchSports: vi.fn().mockResolvedValue([
-        { id: "sport-football", code: "FOOTBALL", nameEn: "Football", nameAr: "كرة القدم", isActive: true },
+        {
+          id: "sport-football",
+          code: "FOOTBALL",
+          nameEn: "Football",
+          nameAr: "كرة القدم",
+          isActive: true,
+        },
       ]),
       createProgram: vi.fn(),
       publishProgram: vi.fn().mockImplementation((id: string) => {
@@ -71,6 +98,19 @@ describe("useAcademyProgramsViewModel (UAT08-01 Program Manage)", () => {
     expect(result.current.state.programs).toHaveLength(2);
     expect(result.current.state.sports).toHaveLength(1);
     expect(result.current.state.errorMessage).toBeNull();
+  });
+
+  it("skips fetches when view permission is denied", async () => {
+    permState.allow = false;
+    const { result } = renderHook(() => useAcademyProgramsViewModel(mockRepo));
+
+    await vi.waitFor(() => {
+      expect(result.current.state.stage).toBe("ready");
+    });
+
+    expect(mockRepo.fetchPrograms).not.toHaveBeenCalled();
+    expect(mockRepo.fetchSports).not.toHaveBeenCalled();
+    expect(result.current.state.programs).toEqual([]);
   });
 
   it("publishes draft program successfully without fabricating endpoints", async () => {
@@ -98,11 +138,9 @@ describe("useAcademyProgramsViewModel (UAT08-01 Program Manage)", () => {
       { id: "off-03", programId: "prog-03", nameEn: "Other Cohort" },
     ];
 
-    // Filter for prog-01 (has 2 offerings)
     const prog1Offerings = mockOfferings.filter((o) => o.programId === "prog-01");
     expect(prog1Offerings).toHaveLength(2);
 
-    // Filter for prog-02 (empty offerings state)
     const prog2Offerings = mockOfferings.filter((o) => o.programId === "prog-02");
     expect(prog2Offerings).toHaveLength(0);
   });

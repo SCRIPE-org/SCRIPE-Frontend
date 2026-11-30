@@ -13,7 +13,7 @@ export function BookingStepperHeader({ isContextual, step, t }: BookingStepperHe
   return (
     <div
       data-testid="click-to-book-stepper"
-      className="flex items-center justify-between rounded-nx-lg border border-nx-line bg-nx-raised/40 px-3.5 py-2.5"
+      className="flex items-center justify-between rounded-nx-lg border border-nx-line bg-nx-raised px-3.5 py-2.5"
     >
       {!isContextual && (
         <>

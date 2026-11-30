@@ -281,7 +281,7 @@ export function NavItem({
 
         {isCustomStartPage && (
           <Home
-            className="size-3 shrink-0 text-nx-ink-3/70"
+            className="size-3 shrink-0 text-nx-ink-3"
             aria-label={startPageIndicatorLabel || undefined}
           />
         )}

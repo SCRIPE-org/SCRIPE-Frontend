@@ -7,6 +7,7 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { AcademyWorkspaceGate } from "@modules/academy/shared";
 import { SessionFormDialog } from "../components/SessionFormDialog";
 import { SessionFailure, SessionStatusBadge, SessionTimeRange } from "../components/SessionPrimitives";
 import { SessionTransitionDialog } from "../components/SessionTransitionDialog";
@@ -22,7 +23,8 @@ export function SessionDetailView({ id }: { id: string }) {
   const reload = () => void vm.query.refetch();
 
   return (
-    <section dir={direction} aria-labelledby="session-title" className="mx-auto w-full max-w-5xl min-w-0 space-y-5 p-4 text-nx-ink sm:p-6">
+    <AcademyWorkspaceGate>
+      <section dir={direction} aria-labelledby="session-title" className="mx-auto w-full max-w-5xl min-w-0 space-y-5 p-4 text-nx-ink sm:p-6">
       <Button asChild variant="ghost" className="min-h-11 gap-2">
         <Link href="/academy/sessions"><ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />{copy("back")}</Link>
       </Button>
@@ -113,6 +115,7 @@ export function SessionDetailView({ id }: { id: string }) {
           </div>
         </>
       )}
-    </section>
+      </section>
+    </AcademyWorkspaceGate>
   );
 }

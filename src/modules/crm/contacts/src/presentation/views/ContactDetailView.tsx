@@ -120,7 +120,7 @@ export function ContactDetailView({ contactId }: ContactDetailViewProps) {
                   </span>
                   <Badge variant="outline" className="border-nx-line bg-nx-raised text-[10px]">{t("crmContacts.detail.primaryBadge")}</Badge>
                 </div>
-                <Button type="button" variant="outline" size="sm" onClick={() => router.push(`/crm/accounts/${contact.primaryAccountId}`)} className="w-full text-xs h-8 border-nx-line bg-nx-raised/60 hover:bg-nx-raised text-nx-ink justify-between">
+                <Button type="button" variant="outline" size="sm" onClick={() => router.push(`/crm/accounts/${contact.primaryAccountId}`)} className="w-full text-xs h-8 border-nx-line bg-nx-raised hover:bg-nx-raised text-nx-ink justify-between">
                   <span>{t("crmContacts.detail.viewAccount360")}</span>
                   <ArrowUpRight className="size-3.5 text-nx-accent" />
                 </Button>

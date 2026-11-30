@@ -126,7 +126,7 @@ export function ConvertLeadFormFields({
         {conversionPreview.isDifferent && amount > 0 && (
           <div
             data-testid="convert-lead-conversion-preview"
-            className="text-[11px] font-mono tabular-nums text-nx-accent bg-nx-accent-wash border border-nx-accent/30 rounded-nx-sm px-2 py-1"
+            className="text-[11px] font-mono tabular-nums text-nx-accent bg-nx-accent-wash border border-primary/30 rounded-nx-sm px-2 py-1"
           >
             ≈ {conversionPreview.formattedConverted} ({t("crmLeads.conversion.baseCurrencyLabel")} {baseCurrency})
           </div>
@@ -179,7 +179,7 @@ export function ConvertLeadFormFields({
                 className={cn(
                   "h-8 px-2 text-xs font-medium rounded-nx-md border",
                   isSelected
-                    ? "border-nx-accent/40 bg-nx-accent-wash text-nx-accent font-semibold"
+                    ? "border-primary/40 bg-nx-accent-wash text-nx-accent font-semibold"
                     : "border-nx-line bg-nx-surface text-nx-ink hover:bg-nx-raised",
                 )}
               >

@@ -47,7 +47,7 @@ export function buildLeadsTableColumns({
           variant="ghost"
           onClick={() => onNavigateLead(lead.id)}
           data-testid={`lead-row-link-${lead.id}`}
-          className="h-auto w-full p-0 max-w-xs flex flex-col items-start justify-start text-start whitespace-normal hover:bg-transparent group"
+          className="h-auto w-full p-0 max-w-[220px] flex flex-col items-start justify-start text-start whitespace-normal hover:bg-transparent group"
         >
           <span className="font-semibold text-nx-ink group-hover:text-nx-accent transition-colors line-clamp-1 flex items-center gap-1">
             <span>{lead.title}</span>
@@ -109,8 +109,8 @@ export function buildLeadsTableColumns({
           </div>
           {lead.phone && (
             <span className="text-[11px] text-nx-ink-3 flex items-center gap-1 mt-0.5">
-              <Phone className="size-2.5" />
-              {lead.phone}
+              <Phone className="size-2.5 shrink-0" />
+              <span dir="ltr">{lead.phone}</span>
             </span>
           )}
         </div>
@@ -162,6 +162,8 @@ export function buildLeadsTableColumns({
       key: "createdAt",
       label: t("crmLeads.table.date"),
       sortable: true,
+      width: "120px",
+      className: "whitespace-nowrap",
       render: (_val, lead: CrmLead) => {
         const formattedDate = lead.createdAt
           ? new Date(lead.createdAt).toLocaleDateString(language === "ar" ? "ar-SA" : "en-US", {
@@ -171,8 +173,8 @@ export function buildLeadsTableColumns({
             })
           : "—";
         return (
-          <span className="inline-flex items-center gap-1 text-nx-ink-3">
-            <Calendar className="size-2.5" />
+          <span className="inline-flex items-center gap-1 whitespace-nowrap text-nx-ink-3">
+            <Calendar className="size-2.5 shrink-0" />
             {formattedDate}
           </span>
         );

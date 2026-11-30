@@ -54,9 +54,11 @@ describe("TrainingGroupsService", () => {
     const mockCreated = { id: "grp-new", ...payload };
     vi.mocked(mockApi.post).mockResolvedValue(mockCreated);
 
-    const result = await service.createGroup(payload);
+    const result = await service.createGroup(payload, "idem-grp-1");
 
-    expect(mockApi.post).toHaveBeenCalledWith("/v1/academy/groups", payload);
+    expect(mockApi.post).toHaveBeenCalledWith("/v1/academy/groups", payload, undefined, {
+      idempotencyKey: "idem-grp-1",
+    });
     expect(result).toEqual(mockCreated);
   });
 
@@ -71,9 +73,11 @@ describe("TrainingGroupsService", () => {
     const mockUpdated = { id: "grp-1", ...payload };
     vi.mocked(mockApi.put).mockResolvedValue(mockUpdated);
 
-    const result = await service.updateGroup("grp-1", payload);
+    const result = await service.updateGroup("grp-1", payload, "idem-grp-2");
 
-    expect(mockApi.put).toHaveBeenCalledWith("/v1/academy/groups/grp-1", payload);
+    expect(mockApi.put).toHaveBeenCalledWith("/v1/academy/groups/grp-1", payload, undefined, {
+      idempotencyKey: "idem-grp-2",
+    });
     expect(result).toEqual(mockUpdated);
   });
 
@@ -104,9 +108,11 @@ describe("TrainingGroupsService", () => {
     const mockMembership = { id: "mem-1", groupId: "grp-1", enrollmentId: "enr-1" };
     vi.mocked(mockApi.post).mockResolvedValue(mockMembership);
 
-    const result = await service.assignAthlete("grp-1", payload);
+    const result = await service.assignAthlete("grp-1", payload, "idem-grp-3");
 
-    expect(mockApi.post).toHaveBeenCalledWith("/v1/academy/groups/grp-1/memberships", payload);
+    expect(mockApi.post).toHaveBeenCalledWith("/v1/academy/groups/grp-1/memberships", payload, undefined, {
+      idempotencyKey: "idem-grp-3",
+    });
     expect(result).toEqual(mockMembership);
   });
 
@@ -120,11 +126,13 @@ describe("TrainingGroupsService", () => {
     const mockNewMembership = { id: "mem-2", groupId: "grp-2" };
     vi.mocked(mockApi.post).mockResolvedValue(mockNewMembership);
 
-    const result = await service.transferAthlete("grp-1", "mem-1", payload);
+    const result = await service.transferAthlete("grp-1", "mem-1", payload, "idem-grp-4");
 
     expect(mockApi.post).toHaveBeenCalledWith(
       "/v1/academy/groups/grp-1/memberships/mem-1/transfer",
-      payload
+      payload,
+      undefined,
+      { idempotencyKey: "idem-grp-4" }
     );
     expect(result).toEqual(mockNewMembership);
   });
@@ -137,13 +145,15 @@ describe("TrainingGroupsService", () => {
     const mockCoach = { id: "coach-1", groupId: "grp-1", ...payload };
     vi.mocked(mockApi.post).mockResolvedValue(mockCoach);
 
-    const result = await service.assignCoach("grp-1", payload);
+    const result = await service.assignCoach("grp-1", payload, "idem-grp-5");
 
-    expect(mockApi.post).toHaveBeenCalledWith("/v1/academy/groups/grp-1/coaches", payload);
+    expect(mockApi.post).toHaveBeenCalledWith("/v1/academy/groups/grp-1/coaches", payload, undefined, {
+      idempotencyKey: "idem-grp-5",
+    });
     expect(result).toEqual(mockCoach);
   });
 
-  it("fetches available coaches via GET", async () => {
+  it("fetches available coaches via GET with optional sportId and branchId", async () => {
     const mockCoaches = [
       {
         staffMemberId: "staff-1",
@@ -151,15 +161,16 @@ describe("TrainingGroupsService", () => {
         email: "tariq@scripe.com",
         sportId: "sport-1",
         sportNameEn: "Football",
+        sportNameAr: "كرة القدم",
         qualificationLevel: "UEFA-A",
         licenseExpiryDate: "2027-12-31"
       }
     ];
     vi.mocked(mockApi.get).mockResolvedValue(mockCoaches);
 
-    const result = await service.getAvailableCoaches("sport-1");
+    const result = await service.getAvailableCoaches("sport-1", "branch-1");
 
-    expect(mockApi.get).toHaveBeenCalledWith("/v1/academy/groups/available-coaches?sportId=sport-1");
+    expect(mockApi.get).toHaveBeenCalledWith("/v1/academy/groups/available-coaches?sportId=sport-1&branchId=branch-1");
     expect(result).toEqual(mockCoaches);
   });
 });

@@ -61,8 +61,8 @@ export function HoldCountdownBadge({
       className={cn(
         "gap-1.5 border px-2.5 py-1 font-mono text-xs transition-colors",
         isCritical
-          ? "animate-pulse border-nx-destructive/50 bg-nx-destructive/10 text-nx-destructive"
-          : "border-nx-warning/30 bg-nx-warning/10 text-nx-warning",
+          ? "animate-pulse border-destructive/50 bg-destructive/10 text-nx-destructive"
+          : "border-warning/30 bg-warning/10 text-nx-warning",
         className
       )}
     >

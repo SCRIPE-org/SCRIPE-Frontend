@@ -15,6 +15,11 @@ describe("ACADEMY_PERMISSIONS", () => {
     expect(ACADEMY_PERMISSIONS.ACADEMY_ENROLLMENTS_OVERRIDE).toBe("academy-enrollments.override");
     expect(ACADEMY_PERMISSIONS.ACADEMY_GROUPS_VIEW).toBe("academy-groups.view");
     expect(ACADEMY_PERMISSIONS.ACADEMY_SESSIONS_VIEW).toBe("academy-sessions.view");
+    expect(ACADEMY_PERMISSIONS.ACADEMY_SESSIONS_VIEW_ALL).toBe("academy-sessions.view-all");
+    expect(ACADEMY_PERMISSIONS.ACADEMY_SESSIONS_CREATE).toBe("academy-sessions.create");
+    expect(ACADEMY_PERMISSIONS.ACADEMY_SESSIONS_UPDATE).toBe("academy-sessions.update");
+    expect(ACADEMY_PERMISSIONS.ACADEMY_SESSIONS_CANCEL).toBe("academy-sessions.cancel");
+    expect("ACADEMY_SESSIONS_DELETE" in ACADEMY_PERMISSIONS).toBe(false);
     expect(ACADEMY_PERMISSIONS.ACADEMY_ATTENDANCE_VIEW).toBe("academy-attendance.view");
     expect(ACADEMY_PERMISSIONS.ACADEMY_ATTENDANCE_RECORD).toBe("academy-attendance.record");
     expect(ACADEMY_PERMISSIONS.ACADEMY_ATTENDANCE_OVERRIDE).toBe("academy-attendance.override");

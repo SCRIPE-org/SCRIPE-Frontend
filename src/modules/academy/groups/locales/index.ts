@@ -1,12 +1,2 @@
-import { groupsEn } from "./groups.en";
-import { groupsAr } from "./groups.ar";
-
-export const en = {
-  academyGroups: groupsEn,
-  groups: groupsEn,
-};
-
-export const ar = {
-  academyGroups: groupsAr,
-  groups: groupsAr,
-};
+export { en, groupsEn } from "./groups.en";
+export { ar, groupsAr } from "./groups.ar";

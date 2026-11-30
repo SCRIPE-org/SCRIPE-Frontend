@@ -68,7 +68,7 @@ export function CrmWorkflowTransitionDynamicFields({
       )}
 
       {flags.needsSolutionFit && (
-        <div className="space-y-1.5 rounded-nx-md border border-nx-line bg-nx-surface/60 p-2.5">
+        <div className="space-y-1.5 rounded-nx-md border border-nx-line bg-nx-surface p-2.5">
           <div className="flex items-start gap-2">
             <Controller control={control} name="solutionFitConfirmed" render={({ field }) => (
               <Checkbox id="transition-solution-fit" checked={Boolean(field.value)} onCheckedChange={(checked) => field.onChange(Boolean(checked))} className="mt-0.5" />

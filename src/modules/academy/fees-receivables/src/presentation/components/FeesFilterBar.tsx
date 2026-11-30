@@ -1,214 +1,113 @@
 "use client";
 
 import React from "react";
-import {
-  Search,
-  LayoutGrid,
-  CheckCircle2,
-  Clock,
-  AlertTriangle,
-  PieChart,
-  List,
-  Columns,
-  RefreshCw,
-  Download
-} from "lucide-react";
+import { useI18n } from "@core/providers/i18n-provider";
+import { Checkbox } from "@core/ui/checkbox";
+import { Label } from "@core/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
+import { preferredName } from "@modules/academy/shared";
+import type { AcademyFeeReceivableItem } from "../../domain/entities/AcademyReceivable";
 
-interface FilterCounts {
-  all: number;
-  paid: number;
-  partial: number;
-  pending: number;
-  overdue: number;
-}
+const ALL_VALUE = "all";
 
 interface FeesFilterBarProps {
-  statusFilter: string;
+  items: AcademyFeeReceivableItem[];
+  branchFilter: string;
+  programFilter: string;
   currencyFilter: string;
   overdueOnly: boolean;
-  searchQuery: string;
-  programFilter?: string;
-  programs?: string[];
-  counts?: FilterCounts;
-  loading: boolean;
-  onStatusChange: (status: string) => void;
-  onCurrencyChange?: (currency: string) => void;
-  onProgramChange?: (program: string) => void;
-  onOverdueToggle?: (overdueOnly: boolean) => void;
-  onSearchChange: (search: string) => void;
-  onRefresh: () => void;
-  onExportCsv: () => void;
-  t: (key: string, options?: Record<string, string | number>) => string;
+  onBranchChange: (val: string) => void;
+  onProgramChange: (val: string) => void;
+  onCurrencyChange: (val: string) => void;
+  onOverdueChange: (val: boolean) => void;
 }
 
 export function FeesFilterBar({
-  statusFilter,
+  items,
+  branchFilter,
+  programFilter,
   currencyFilter,
   overdueOnly,
-  searchQuery,
-  programFilter = "",
-  programs = [],
-  counts = { all: 1248, paid: 896, partial: 84, pending: 192, overdue: 76 },
-  loading,
-  onStatusChange,
-  onCurrencyChange,
+  onBranchChange,
   onProgramChange,
-  onOverdueToggle,
-  onSearchChange,
-  onRefresh,
-  onExportCsv,
-  t
+  onCurrencyChange,
+  onOverdueChange,
 }: FeesFilterBarProps) {
-  const tabs = [
-    {
-      id: "",
-      label: t("filters.all") || "All",
-      count: counts.all,
-      icon: LayoutGrid
-    },
-    {
-      id: "Paid",
-      label: t("status.paid") || "Paid",
-      count: counts.paid,
-      icon: CheckCircle2
-    },
-    {
-      id: "PartiallyPaid",
-      label: t("status.partiallyPaid") || "Partial",
-      count: counts.partial,
-      icon: PieChart
-    },
-    {
-      id: "Invoiced",
-      label: t("status.invoiced") || "Pending",
-      count: counts.pending,
-      icon: Clock
-    },
-    {
-      id: "Overdue",
-      label: t("status.overdue") || "Overdue",
-      count: counts.overdue,
-      icon: AlertTriangle
-    }
-  ];
+  const { t, language } = useI18n();
+
+  const branches = Array.from(new Set(items.map((i) => i.branchId).filter(Boolean)));
+  const programs = Array.from(
+    new Map(
+      items.map((i) => [
+        i.programId,
+        preferredName(i.programNameEn, i.programNameAr, language) || i.programId,
+      ]),
+    ).entries(),
+  );
+  const currencies = Array.from(new Set(items.map((i) => i.priceCurrency).filter(Boolean)));
 
   return (
-    <div className="space-y-4">
-      {/* ── Segment Tabs Ribbon matching Design Pack ── */}
-      <div className="flex flex-wrap items-center gap-2">
-        {tabs.map((tab) => {
-          const isActive = statusFilter === tab.id;
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => onStatusChange(tab.id)}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
-                isActive
-                  ? "border border-nx-accent-fill bg-nx-accent-fill/10 text-white shadow-nx-glow"
-                  : "border border-nx-line bg-nx-surface text-zinc-400 hover:border-zinc-700 hover:text-nx-ink"
-              }`}
-            >
-              <Icon className={`h-3.5 w-3.5 ${isActive ? "text-nx-accent" : "text-zinc-500"}`} />
-              <span>{tab.label}</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-mono ${
-                  isActive
-                    ? "bg-nx-accent-fill/20 text-nx-accent"
-                    : "bg-nx-raised text-zinc-400"
-                }`}
-              >
-                {tab.count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+    <div className="flex flex-wrap items-center gap-2.5 text-xs">
+      <Select
+        value={branchFilter || ALL_VALUE}
+        onValueChange={(val) => onBranchChange(val === ALL_VALUE ? "" : val)}
+      >
+        <SelectTrigger className="w-40" aria-label={t("academy.feesReceivables.filters.branch")}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL_VALUE}>{t("academy.feesReceivables.filters.allBranches")}</SelectItem>
+          {branches.map((branchId, idx) => (
+            <SelectItem key={branchId} value={branchId}>
+              {`${t("academy.feesReceivables.filters.branch")} ${idx + 1}`}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
-      {/* ── Search & Filter Controls Toolbar ── */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        {/* Search Input with Icon */}
-        <div className="relative w-full lg:w-96">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={t("filters.searchPlaceholder") || "Search by invoice number, athlete, or program..."}
-            className="h-10 w-full rounded-xl border border-nx-line bg-nx-surface ps-9 pe-4 text-xs text-white placeholder-zinc-500 focus:border-nx-accent focus:outline-none focus:ring-1 focus:ring-nx-accent/30 transition-colors"
-          />
-        </div>
+      <Select
+        value={programFilter || ALL_VALUE}
+        onValueChange={(val) => onProgramChange(val === ALL_VALUE ? "" : val)}
+      >
+        <SelectTrigger className="w-44" aria-label={t("academy.feesReceivables.filters.program")}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL_VALUE}>{t("academy.feesReceivables.filters.allPrograms")}</SelectItem>
+          {programs.map(([id, name]) => (
+            <SelectItem key={id} value={id}>
+              {name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
-        {/* Filters Group */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Program Filter */}
-          <select
-            value={programFilter}
-            onChange={(e) => onProgramChange?.(e.target.value)}
-            className="h-10 rounded-xl border border-nx-line bg-nx-surface px-3 text-xs font-medium text-nx-ink focus:border-nx-accent focus:outline-none transition-colors"
-          >
-            <option value="">{t("filters.allPrograms") || "All Programs"}</option>
-            {programs.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
+      <Select
+        value={currencyFilter || ALL_VALUE}
+        onValueChange={(val) => onCurrencyChange(val === ALL_VALUE ? "" : val)}
+      >
+        <SelectTrigger className="w-36" aria-label={t("academy.feesReceivables.filters.currency")}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL_VALUE}>{t("academy.feesReceivables.filters.allCurrencies")}</SelectItem>
+          {currencies.map((curr) => (
+            <SelectItem key={curr} value={curr}>
+              {curr}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
-          {/* Status Filter */}
-          <select
-            value={statusFilter}
-            onChange={(e) => onStatusChange(e.target.value)}
-            className="h-10 rounded-xl border border-nx-line bg-nx-surface px-3 text-xs font-medium text-nx-ink focus:border-nx-accent focus:outline-none transition-colors"
-          >
-            <option value="">{t("filters.allStatuses") || "All Statuses"}</option>
-            <option value="Paid">{t("status.paid") || "Paid"}</option>
-            <option value="Invoiced">{t("status.invoiced") || "Invoiced"}</option>
-            <option value="Overdue">{t("status.overdue") || "Overdue"}</option>
-            <option value="PartiallyPaid">{t("status.partiallyPaid") || "Partially Paid"}</option>
-            <option value="Waived">{t("status.waived") || "Waived"}</option>
-            <option value="Unbilled">{t("status.unbilled") || "Unbilled"}</option>
-          </select>
-
-          {/* Season Filter */}
-          <select
-            className="h-10 rounded-xl border border-nx-line bg-nx-surface px-3 text-xs font-medium text-nx-ink focus:border-nx-accent focus:outline-none transition-colors"
-          >
-            <option value="">All Seasons</option>
-            <option value="2026/2027">2026/2027 Season</option>
-            <option value="2025/2026">2025/2026 Season</option>
-          </select>
-
-          {/* Refresh Button */}
-          <button
-            type="button"
-            onClick={onRefresh}
-            disabled={loading}
-            aria-label="Refresh"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-nx-line bg-nx-surface text-zinc-400 hover:border-zinc-700 hover:text-nx-ink transition-colors"
-          >
-            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-          </button>
-
-          {/* View Toggle */}
-          <div className="flex items-center rounded-xl border border-nx-line bg-nx-surface p-1">
-            <button
-              type="button"
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-nx-raised text-nx-accent"
-              title="Table view"
-            >
-              <List className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 hover:text-nx-ink"
-              title="Card view"
-            >
-              <Columns className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
+      <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-nx-line bg-nx-raised">
+        <Checkbox
+          id="fees-overdue-only"
+          checked={overdueOnly}
+          onCheckedChange={(checked) => onOverdueChange(checked === true)}
+        />
+        <Label htmlFor="fees-overdue-only" className="text-xs cursor-pointer">
+          {t("academy.feesReceivables.filters.overdueOnly")}
+        </Label>
       </div>
     </div>
   );

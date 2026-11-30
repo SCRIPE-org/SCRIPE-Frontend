@@ -1,4 +1,9 @@
-export type OfferingStatus = "Draft" | "OpenForEnrollment" | "InProgress" | "Completed" | "Cancelled";
+export type OfferingStatus =
+  | "Draft"
+  | "OpenForEnrollment"
+  | "InProgress"
+  | "Completed"
+  | "Cancelled";
 
 export interface ProgramOffering {
   id: string;
@@ -29,4 +34,10 @@ export interface CreateOfferingPayload {
   maxCapacity: number;
   minCapacity: number;
   catalogPriceDefinitionId?: string | null;
+}
+
+export interface BranchSummary {
+  id: string;
+  nameEn: string;
+  nameAr: string;
 }

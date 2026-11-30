@@ -132,13 +132,13 @@ export function VenueOverviewOperationalLoad({ buckets, t }: Props) {
                         )}
                         {b.completed > 0 && (
                           <div
-                            className="bg-nx-ink-3/40 w-full"
+                            className="bg-muted-foreground/40 w-full"
                             style={{ height: `${completedPct}%` }}
                           />
                         )}
                       </div>
                     ) : (
-                      <div className="bg-nx-line/30 rounded-t-nx-xs h-1 w-full" />
+                      <div className="bg-nx-raised-2 rounded-t-nx-xs h-1 w-full" />
                     )}
                   </div>
                 );

@@ -257,7 +257,7 @@ export function CreateOrganizationDialog({
           </DialogHeader>
 
           <div className="grid gap-4 py-4">
-            <div className="border-nx-line bg-nx-raised/40 space-y-2.5 rounded-lg border p-4">
+            <div className="border-nx-line bg-nx-raised space-y-2.5 rounded-lg border p-4">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-nx-ink-3">Canonical Party ID</span>
                 <span className="font-mono font-semibold text-nx-ink">

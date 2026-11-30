@@ -3,8 +3,9 @@
 import { useId, useState } from "react";
 import { CheckCircle, Play, XCircle } from "lucide-react";
 import { stripHtmlTags } from "@core/common/sanitize";
+import { useConfirmedAction } from "@core/hooks/use-confirmed-action";
 import { Button } from "@core/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@core/ui/dialog";
+import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import type { SessionAction, TrainingSession } from "../../domain/entities/TrainingSession";
@@ -16,77 +17,134 @@ const actionIcons = { start: Play, complete: CheckCircle, cancel: XCircle } as c
 const successNotice = { start: "started", complete: "completed", cancel: "cancelled" } as const;
 const intros = { start: "startIntro", complete: "completeIntro", cancel: "cancelIntro" } as const;
 
-export function SessionTransitionDialog({ session, action, onSaved, onReload }: {
+export function SessionTransitionDialog({
+  session,
+  action,
+  onSaved,
+  onReload,
+}: {
   session: TrainingSession;
   action: SessionAction;
   onSaved: (notice: SessionCopyKey) => void;
   onReload: () => void;
 }) {
-  const { copy } = useSessionsCopy();
-  const [base, setBase] = useState<TrainingSession | null>(null);
-  const [busy, setBusy] = useState(false);
-  const Icon = actionIcons[action];
-  return (
-    <Dialog open={Boolean(base)} onOpenChange={(open) => { if (!busy) setBase(open ? session : null); }}>
-      <DialogTrigger asChild>
-        <Button type="button" className="min-h-11 gap-2" variant={action === "cancel" ? "outline" : "default"}>
-          <Icon className="size-4" aria-hidden="true" />
-          {copy(action)}
-        </Button>
-      </DialogTrigger>
-      {base && <TransitionForm session={base} action={action} onBusy={setBusy} onSaved={() => {
-        setBase(null);
-        onSaved(successNotice[action]);
-      }} onReload={() => { setBase(null); onReload(); }} />}
-    </Dialog>
-  );
-}
-
-function TransitionForm({ session, action, onBusy, onSaved, onReload }: {
-  session: TrainingSession;
-  action: SessionAction;
-  onBusy: (busy: boolean) => void;
-  onSaved: () => void;
-  onReload: () => void;
-}) {
   const { copy, direction } = useSessionsCopy();
+  const confirmed = useConfirmedAction();
   const [reason, setReason] = useState("");
   const [missingReason, setMissingReason] = useState(false);
   const reasonId = useId();
   const mutation = useTransitionSession(session, action);
+
+  const Icon = actionIcons[action];
   const error = mutation.error ? sessionErrorKey(mutation.error, "transition") : null;
-  return (
-    <DialogContent dir={direction} className="max-h-[90dvh] overflow-y-auto">
-      <DialogHeader><DialogTitle>{copy(action)}</DialogTitle><DialogDescription>{copy(intros[action])}</DialogDescription></DialogHeader>
-      <form className="min-w-0 space-y-4" aria-busy={mutation.isPending} noValidate onSubmit={(event) => {
-        event.preventDefault();
-        if (mutation.isPending || error === "conflict") return;
-        const cleanReason = stripHtmlTags(reason).trim();
+  const cleanReason = stripHtmlTags(reason).trim();
+
+  const handleOpen = () => {
+    setReason("");
+    setMissingReason(false);
+    mutation.reset();
+    confirmed.requestConfirmation(
+      async () => {
         if (action === "cancel" && !cleanReason) {
           setMissingReason(true);
-          return;
+          throw new Error("REASON_REQUIRED");
         }
-        onBusy(true);
-        mutation.mutate(action === "cancel" ? cleanReason : undefined, {
-          onSuccess: onSaved,
-          onSettled: () => onBusy(false),
-        });
-      }}>
-        {action === "cancel" && (
-          <div className="space-y-1.5">
-            <Label htmlFor={reasonId}>{copy("reason")}</Label>
-            <Textarea id={reasonId} required aria-invalid={missingReason} disabled={mutation.isPending}
-              rows={3} maxLength={500} value={reason} onChange={(event) => { setReason(event.target.value); setMissingReason(false); }} />
-          </div>
-        )}
-        {missingReason && <SessionFailure error="reasonRequired" copy={copy} />}
-        {error && <SessionFailure error={error} copy={copy} retry={error === "conflict" ? onReload : undefined} retryLabel="reload" />}
-        <DialogFooter>
-          <DialogClose asChild><Button type="button" variant="outline" disabled={mutation.isPending}>{copy("close")}</Button></DialogClose>
-          <Button type="submit" loading={mutation.isPending} disabled={error === "conflict"}
-            variant={action === "cancel" ? "destructive" : "default"}>{copy(mutation.isPending ? "saving" : action)}</Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
+        await mutation.mutateAsync(action === "cancel" ? cleanReason : undefined);
+        onSaved(successNotice[action]);
+      },
+      {
+        title:
+          action === "complete"
+            ? copy("completeConfirmTitle")
+            : action === "cancel"
+            ? copy("cancelConfirmTitle")
+            : copy(action),
+        description:
+          action === "complete"
+            ? copy("completeConfirmDesc")
+            : action === "cancel"
+            ? copy("cancelConfirmDesc")
+            : copy(intros[action]),
+        variant: action === "cancel" ? "destructive" : "default",
+        confirmButtonText: copy(action),
+      },
+    );
+  };
+
+  const handleConfirm = async () => {
+    if (action === "cancel" && !stripHtmlTags(reason).trim()) {
+      setMissingReason(true);
+      return;
+    }
+    await confirmed.execute();
+  };
+
+  return (
+    <>
+      <Button
+        type="button"
+        className="min-h-11 gap-2"
+        variant={action === "cancel" ? "outline" : "default"}
+        onClick={handleOpen}
+      >
+        <Icon className="size-4" aria-hidden="true" />
+        <span>{copy(action)}</span>
+      </Button>
+
+      <ConfirmationDialog
+        open={confirmed.isOpen}
+        onOpenChange={(open) => {
+          if (!open && !mutation.isPending) confirmed.cancel();
+        }}
+        dir={direction}
+        title={confirmed.options.title ?? copy(action)}
+        description={confirmed.options.description ?? copy(intros[action])}
+        confirmText={copy(mutation.isPending ? "saving" : action)}
+        cancelText={copy("close")}
+        variant={action === "cancel" ? "destructive" : "default"}
+        isLoading={confirmed.isPending || mutation.isPending}
+        disableConfirm={error === "conflict" || (action === "cancel" && !cleanReason)}
+        preventAutoClose
+        onConfirm={handleConfirm}
+        onCancel={confirmed.cancel}
+      >
+        <div className="space-y-3 text-start">
+          {action === "cancel" && (
+            <div className="space-y-1.5">
+              <Label htmlFor={reasonId}>{copy("reason")}</Label>
+              <Textarea
+                id={reasonId}
+                required
+                aria-invalid={missingReason}
+                disabled={mutation.isPending}
+                rows={3}
+                maxLength={500}
+                value={reason}
+                onChange={(event) => {
+                  setReason(event.target.value);
+                  setMissingReason(false);
+                }}
+              />
+            </div>
+          )}
+          {missingReason && <SessionFailure error="reasonRequired" copy={copy} />}
+          {error && (
+            <SessionFailure
+              error={error}
+              copy={copy}
+              retry={
+                error === "conflict"
+                  ? () => {
+                      confirmed.cancel();
+                      onReload();
+                    }
+                  : undefined
+              }
+              retryLabel="reload"
+            />
+          )}
+        </div>
+      </ConfirmationDialog>
+    </>
   );
 }

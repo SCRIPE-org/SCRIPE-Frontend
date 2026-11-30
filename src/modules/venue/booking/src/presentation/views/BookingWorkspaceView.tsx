@@ -154,7 +154,7 @@ export const BookingWorkspaceView = React.memo(function BookingWorkspaceView({
               className={cn(
                 "flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors sm:text-sm",
                 isCurrent
-                  ? "bg-nx-accent/10 text-nx-ink font-semibold"
+                  ? "bg-nx-accent-wash text-nx-ink font-semibold"
                   : isCompleted
                     ? "text-nx-ink"
                     : "text-nx-ink-3"

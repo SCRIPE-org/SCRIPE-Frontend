@@ -352,7 +352,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
                 <DropdownMenuSeparator className="bg-nx-line" />
                 <DropdownMenuItem
                   onClick={handleSignOut}
-                  className="text-nx-danger focus:text-nx-danger focus:bg-nx-danger/10 cursor-pointer"
+                  className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
                 >
                   <LogOut className="me-2 h-4 w-4" aria-hidden="true" />
                   <span>{t("profile.accountPortal.signOut")}</span>
@@ -377,7 +377,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
         tabIndex={-1}
         className={
           privacyBlur
-            ? "flex-1 w-full min-w-0 overflow-x-clip max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 md:py-8 outline-none [&_code]:blur-xs [&_.font-mono]:blur-[3px]"
+            ? "flex-1 w-full min-w-0 overflow-x-clip max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 md:py-8 outline-none [&_code]:blur-[3px] [&_.font-mono]:blur-[3px]"
             : "flex-1 w-full min-w-0 overflow-x-clip max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 md:py-8 outline-none"
         }
       >

@@ -5,4 +5,5 @@ export * from "./src/data/services/academy-trials.endpoints";
 export * from "./src/data/services/AcademyTrialsService";
 export * from "./src/data/repositories/AcademyTrialsRepository";
 export * from "./src/presentation/viewmodels/useAcademyTrialsViewModel";
+export * from "./src/presentation/components/TrialRubricScorer";
 export * from "./src/presentation/views/AcademyTrialsView";

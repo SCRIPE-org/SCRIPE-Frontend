@@ -6,9 +6,9 @@ import { Button } from "@core/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@core/ui/dialog";
 import { Label } from "@core/ui/label";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Textarea } from "@core/ui/textarea";
-import { SessionSelect } from "@modules/academy/sessions/src/presentation/components/SessionPrimitives";
-import { formatSessionTime } from "@modules/academy/sessions/src/domain/session-time";
+import { formatSessionTime } from "@modules/academy/shared";
 import { attendanceReasonValid } from "../../domain/attendance-draft";
 import { ATTENDANCE_REASON_LIMIT, ATTENDANCE_STATUSES, type AttendanceCorrection, type AttendanceRecord, type AttendanceStatus } from "../../domain/entities/Attendance";
 import type { AttendanceCopy, AttendanceCopyKey } from "../viewmodels/useAttendanceCopy";
@@ -94,9 +94,23 @@ function CorrectionForm({ name, snapshot, saving, setSaving, onSave, onSaved, on
         }
       }}>
         <p className="flex flex-wrap items-center gap-2 text-sm text-nx-ink-2">{copy("currentStatus")} <AttendanceBadge status={record.status} copy={copy} /></p>
-        <SessionSelect id={statusId} label={copy("status")} value={status} disabled={saving || reload}
-          onValueChange={(value) => { setStatus(value as AttendanceStatus); if (value === "Present") setReason(""); }}
-          options={ATTENDANCE_STATUSES.map((value) => ({ value, label: copy(value) }))} />
+        <div className="space-y-1.5">
+          <Label htmlFor={statusId}>{copy("status")}</Label>
+          <Select
+            value={status}
+            disabled={saving || reload}
+            onValueChange={(value) => { setStatus(value as AttendanceStatus); if (value === "Present") setReason(""); }}
+          >
+            <SelectTrigger id={statusId}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {ATTENDANCE_STATUSES.map((value) => (
+                <SelectItem key={value} value={value}>{copy(value)}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         <AttendanceReasonField mark={{ status, reason }} copy={copy} disabled={saving || reload} invalid={validate && !reasonValid} onChange={setReason} />
         <div className="space-y-1.5">
           <Label htmlFor={correctionId}>{copy("correctionReason")}</Label>

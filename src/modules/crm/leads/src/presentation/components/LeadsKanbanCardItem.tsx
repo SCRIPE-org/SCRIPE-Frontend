@@ -90,7 +90,7 @@ export function LeadsKanbanCardItem({
       {lead.estimatedValue !== undefined && lead.estimatedValue !== null && (
         <div
           data-testid={`lead-card-fx-${lead.id}`}
-          className="rounded-md bg-nx-surface/80 border border-nx-line/60 px-2.5 py-1.5 text-xs font-bold text-nx-ink font-mono"
+          className="rounded-md bg-nx-surface border border-nx-line px-2.5 py-1.5 text-xs font-bold text-nx-ink font-mono"
         >
           <div className="flex items-center justify-between gap-2">
             <span>
@@ -143,7 +143,7 @@ export function LeadsKanbanCardItem({
         </div>
       )}
       <div
-        className="pt-2 border-t border-nx-line/50 flex items-center justify-between gap-1.5"
+        className="pt-2 border-t border-nx-line flex items-center justify-between gap-1.5"
         onPointerDown={(e) => e.stopPropagation()}
       >
         <div className="flex flex-wrap items-center gap-1" onPointerDown={(e) => e.stopPropagation()}>

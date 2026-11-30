@@ -109,7 +109,7 @@ export function LinkPartyDialog({
           )}
 
           {/* Lead Summary Box */}
-          <div className="p-3 rounded-nx-md bg-nx-raised/50 border border-nx-line space-y-1.5 text-xs">
+          <div className="p-3 rounded-nx-md bg-nx-raised border border-nx-line space-y-1.5 text-xs">
             <div className="flex items-center gap-2 text-nx-ink font-medium">
               <Building2 className="size-3.5 text-nx-ink-3 shrink-0" />
               <span>{lead?.companyName || t("crmLeads.partyLink.noCompany")}</span>
@@ -176,7 +176,7 @@ export function LinkPartyDialog({
               />
             </div>
 
-            <div className="flex items-center justify-between gap-2 pt-2 border-t border-nx-line/60">
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-nx-line">
               <Label
                 htmlFor="auto-create-switch"
                 className="text-xs font-medium text-nx-ink cursor-pointer"

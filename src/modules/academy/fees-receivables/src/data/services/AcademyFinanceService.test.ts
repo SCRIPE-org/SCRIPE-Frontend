@@ -7,6 +7,7 @@ describe("AcademyFinanceService", () => {
   let service: AcademyFinanceService;
   let mockApi: {
     get: ReturnType<typeof vi.fn>;
+    getBlob: ReturnType<typeof vi.fn>;
     post: ReturnType<typeof vi.fn>;
     put: ReturnType<typeof vi.fn>;
     delete: ReturnType<typeof vi.fn>;
@@ -17,6 +18,7 @@ describe("AcademyFinanceService", () => {
   beforeEach(() => {
     mockApi = {
       get: vi.fn(),
+      getBlob: vi.fn(),
       post: vi.fn(),
       put: vi.fn(),
       delete: vi.fn(),
@@ -39,6 +41,7 @@ describe("AcademyFinanceService", () => {
           offeringNameAr: "العرض 1",
           programId: "prog-1",
           programNameEn: "Football Academy",
+          programNameAr: "أكاديمية كرة القدم",
           branchId: "branch-1",
           enrollmentDate: "2026-11-01",
           enrollmentStatus: "Active",
@@ -101,7 +104,7 @@ describe("AcademyFinanceService", () => {
     expect(res.summaries[0].totalInvoiced).toBe(1500);
   });
 
-  it("constructs authoritative export CSV URL with query parameters", () => {
+  it("constructs authoritative export CSV URL with query parameters and downloads authenticated blob", async () => {
     const exportUrl = service.getExportUrl({
       branchId: "branch-riyadh-1",
       billingStatus: "Overdue",
@@ -112,5 +115,14 @@ describe("AcademyFinanceService", () => {
     expect(exportUrl).toContain("branchId=branch-riyadh-1");
     expect(exportUrl).toContain("billingStatus=Overdue");
     expect(exportUrl).toContain("currencyCode=SAR");
+
+    const mockBlob = new Blob(["enrollmentId\n"], { type: "text/csv" });
+    mockApi.getBlob.mockResolvedValue(mockBlob);
+    const blob = await service.exportCsv({ branchId: "branch-riyadh-1" });
+    expect(mockApi.getBlob).toHaveBeenCalledWith(
+      expect.stringContaining("/academy/finance/fees-receivables/export?branchId=branch-riyadh-1"),
+      undefined
+    );
+    expect(blob).toBe(mockBlob);
   });
 });

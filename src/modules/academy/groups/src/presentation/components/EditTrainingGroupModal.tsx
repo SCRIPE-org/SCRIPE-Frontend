@@ -1,31 +1,47 @@
 "use client";
 
 import React, { useState } from "react";
+import { useI18n } from "@core/providers/i18n-provider";
+import { useModuleLocales } from "@core/hooks/use-module-locales";
+import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
-import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
-import { useAcademyServiceLocator } from "@modules/academy/di";
-import type { TrainingGroup, TrainingGroupStatus, UpdateTrainingGroupPayload } from "../../domain/entities/TrainingGroup";
-import { WeeklyScheduleControl, type WeeklyScheduleValue } from "./WeeklyScheduleControl";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@core/ui/dialog";
+import { Input } from "@core/ui/input";
+import { Label } from "@core/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
+import {
+  WeeklySchedulePicker,
+  type WeeklyScheduleValue,
+} from "@core/ui/forms/weekly-schedule-picker";
+import type {
+  TrainingGroup,
+  TrainingGroupStatus,
+  UpdateTrainingGroupPayload,
+} from "../../domain/entities/TrainingGroup";
 
 export interface EditTrainingGroupModalProps {
   group: TrainingGroup;
   isOpen: boolean;
   onClose: () => void;
-  onSuccess?: (updated: TrainingGroup) => void;
-  language?: string;
+  onSubmit: (groupId: string, payload: UpdateTrainingGroupPayload) => Promise<void>;
+  onSuccess?: () => void;
 }
 
 export function EditTrainingGroupModal({
   group,
   isOpen,
   onClose,
+  onSubmit,
   onSuccess,
-  language = "en"
 }: EditTrainingGroupModalProps) {
-  const isAr = language === "ar";
-  const dir = isAr ? "rtl" : "ltr";
-  const locator = useAcademyServiceLocator();
+  const { t, direction } = useI18n();
+  useModuleLocales(() => import("../../../locales"), "academyGroups");
 
   const [nameEn, setNameEn] = useState(group.nameEn);
   const [nameAr, setNameAr] = useState(group.nameAr);
@@ -33,208 +49,168 @@ export function EditTrainingGroupModal({
   const [minCapacity, setMinCapacity] = useState(group.minCapacity);
   const [maxCapacity, setMaxCapacity] = useState(group.maxCapacity);
   const [status, setStatus] = useState<TrainingGroupStatus>(
-    (group.status as TrainingGroupStatus) || "Active"
+    (group.status as TrainingGroupStatus) || "Active",
   );
 
   const [scheduleVal, setScheduleVal] = useState<WeeklyScheduleValue>({
     daysOfWeek: group.scheduleDaysOfWeek ? [...group.scheduleDaysOfWeek] : [],
     startTime: group.scheduleStartTime || "",
     endTime: group.scheduleEndTime || "",
-    timeZoneId: group.scheduleTimeZoneId || "Asia/Riyadh",
+    timeZoneId: group.scheduleTimeZoneId || "UTC",
     descriptionEn: group.scheduleDescriptionEn || "",
     descriptionAr: group.scheduleDescriptionAr || "",
-    isValid: true
+    isValid: true,
   });
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!isOpen) return null;
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
+
     if (!scheduleVal.isValid) {
-      setError(
-        isAr
-          ? "يرجى التحقق من أوقات الجدول الزمني (وقت الانتهاء بعد وقت البدء)"
-          : "Please check schedule times (end time must be after start time)"
-      );
+      setError(t("academyGroups.invalidScheduleTimes"));
       return;
     }
 
     if (maxCapacity < group.activeMemberCount) {
-      setError(
-        isAr
-          ? `لا يمكن تقليل السعة القصوى عن عدد الأعضاء الحاليين (${group.activeMemberCount})`
-          : `Cannot reduce max capacity below current active members (${group.activeMemberCount})`
-      );
+      setError(t("academyGroups.capacityBelowMembers", { count: group.activeMemberCount }));
       return;
     }
 
     setLoading(true);
-    setError(null);
-
     const payload: UpdateTrainingGroupPayload = {
       nameEn: nameEn.trim(),
       nameAr: nameAr.trim(),
       code: code.trim() || null,
-      minCapacity,
-      maxCapacity,
+      minCapacity: Number(minCapacity),
+      maxCapacity: Number(maxCapacity),
       status,
-      scheduleDescriptionEn: scheduleVal.descriptionEn || null,
-      scheduleDescriptionAr: scheduleVal.descriptionAr || null,
+      expectedVersion: group.rowVersion ?? null,
       scheduleDaysOfWeek: scheduleVal.daysOfWeek.length > 0 ? scheduleVal.daysOfWeek : null,
       scheduleStartTime: scheduleVal.startTime || null,
       scheduleEndTime: scheduleVal.endTime || null,
-      scheduleTimeZoneId: scheduleVal.timeZoneId || null
+      scheduleTimeZoneId: scheduleVal.timeZoneId || "UTC",
+      scheduleDescriptionEn: scheduleVal.descriptionEn || null,
+      scheduleDescriptionAr: scheduleVal.descriptionAr || null,
     };
 
     try {
-      const updated = await locator.groupsRepository.updateGroup(group.id, payload);
-      onSuccess?.(updated);
+      await onSubmit(group.id, payload);
+      onSuccess?.();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update training group");
+      setError(err instanceof Error ? err.message : t("academyGroups.updateError"));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div
-        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-nx-line bg-nx-surface p-6 shadow-2xl space-y-4"
-        dir={dir}
-      >
-        <h2 className="text-lg font-bold text-nx-ink">
-          {isAr ? "تعديل المجموعة التدريبية" : "Edit Training Group"}
-        </h2>
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open && !loading) onClose(); }}>
+      <DialogContent dir={direction} className="max-w-xl max-h-[90vh] overflow-y-auto bg-nx-surface border-nx-line">
+        <DialogHeader>
+          <DialogTitle>{t("academyGroups.modalEditTitle")}</DialogTitle>
+        </DialogHeader>
 
         {error && (
           <Alert variant="destructive">
-            <AlertTitle>{isAr ? "خطأ" : "Error"}</AlertTitle>
+            <AlertTitle>{t("academyGroups.errorTitle")}</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-xs font-semibold text-nx-ink-2 block mb-1">
-                {isAr ? "اسم المجموعة (EN) *" : "Group Name (EN) *"}
-              </label>
-              <input
-                type="text"
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-group-name-en">{t("academyGroups.groupNameEn")}</Label>
+              <Input
+                id="edit-group-name-en"
                 required
                 value={nameEn}
-                onChange={e => setNameEn(e.target.value)}
-                className="w-full h-9 px-3 rounded-md border border-nx-line bg-nx-canvas text-sm text-nx-ink"
+                onChange={(e) => setNameEn(e.target.value)}
               />
             </div>
-            <div>
-              <label className="text-xs font-semibold text-nx-ink-2 block mb-1">
-                {isAr ? "اسم المجموعة (AR) *" : "Group Name (AR) *"}
-              </label>
-              <input
-                type="text"
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-group-name-ar">{t("academyGroups.groupNameAr")}</Label>
+              <Input
+                id="edit-group-name-ar"
                 required
                 value={nameAr}
-                onChange={e => setNameAr(e.target.value)}
-                className="w-full h-9 px-3 rounded-md border border-nx-line bg-nx-canvas text-sm text-nx-ink"
+                onChange={(e) => setNameAr(e.target.value)}
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-xs font-semibold text-nx-ink-2 block mb-1">
-                {isAr ? "رمز الفريق" : "Squad Code"}
-              </label>
-              <input
-                type="text"
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-group-code">{t("academyGroups.code")}</Label>
+              <Input
+                id="edit-group-code"
                 value={code}
-                onChange={e => setCode(e.target.value)}
-                className="w-full h-9 px-3 rounded-md border border-nx-line bg-nx-canvas text-sm text-nx-ink"
+                onChange={(e) => setCode(e.target.value)}
               />
             </div>
-            <div>
-              <label className="text-xs font-semibold text-nx-ink-2 block mb-1">
-                {isAr ? "الحالة" : "Status"}
-              </label>
-              <select
-                value={status}
-                onChange={e => setStatus(e.target.value as TrainingGroupStatus)}
-                className="w-full h-9 px-3 rounded-md border border-nx-line bg-nx-canvas text-sm text-nx-ink"
-              >
-                <option value="Active">{isAr ? "نشط" : "Active"}</option>
-                <option value="Draft">{isAr ? "مسودة" : "Draft"}</option>
-                <option value="Archived">{isAr ? "مؤرشف" : "Archived"}</option>
-              </select>
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-group-status">{t("academyGroups.status")}</Label>
+              <Select value={status} onValueChange={(v) => setStatus(v as TrainingGroupStatus)}>
+                <SelectTrigger id="edit-group-status">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Active">{t("academyGroups.statusActive")}</SelectItem>
+                  <SelectItem value="Draft">{t("academyGroups.statusDraft")}</SelectItem>
+                  <SelectItem value="Archived">{t("academyGroups.statusArchived")}</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-xs font-semibold text-nx-ink-2 block mb-1">
-                {isAr ? "الحد الأدنى للسعة" : "Min Capacity"}
-              </label>
-              <input
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-group-min-cap">{t("academyGroups.minCapacity")}</Label>
+              <Input
+                id="edit-group-min-cap"
                 type="number"
-                min="1"
+                min={1}
                 value={minCapacity}
-                onChange={e => setMinCapacity(Number(e.target.value))}
-                className="w-full h-9 px-3 rounded-md border border-nx-line bg-nx-canvas text-sm text-nx-ink"
+                onChange={(e) => setMinCapacity(Number(e.target.value))}
               />
             </div>
-            <div>
-              <label className="text-xs font-semibold text-nx-ink-2 block mb-1">
-                {isAr ? "الحد الأقصى للسعة *" : "Max Capacity *"}
-              </label>
-              <input
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-group-max-cap">{t("academyGroups.maxCapacity")}</Label>
+              <Input
+                id="edit-group-max-cap"
                 type="number"
-                min="1"
+                min={1}
                 required
                 value={maxCapacity}
-                onChange={e => setMaxCapacity(Number(e.target.value))}
-                className="w-full h-9 px-3 rounded-md border border-nx-line bg-nx-canvas text-sm text-nx-ink"
+                onChange={(e) => setMaxCapacity(Number(e.target.value))}
               />
             </div>
           </div>
 
-          {/* Structured Weekly Schedule Control */}
-          <div>
-            <WeeklyScheduleControl
-              initialDaysOfWeek={group.scheduleDaysOfWeek}
-              initialStartTime={group.scheduleStartTime}
-              initialEndTime={group.scheduleEndTime}
-              initialTimeZoneId={group.scheduleTimeZoneId}
-              initialDescriptionEn={group.scheduleDescriptionEn}
-              initialDescriptionAr={group.scheduleDescriptionAr}
-              language={language}
-              onChange={setScheduleVal}
-            />
-          </div>
+          <WeeklySchedulePicker
+            initialDaysOfWeek={group.scheduleDaysOfWeek}
+            initialStartTime={group.scheduleStartTime}
+            initialEndTime={group.scheduleEndTime}
+            initialTimeZoneId={group.scheduleTimeZoneId}
+            initialDescriptionEn={group.scheduleDescriptionEn}
+            initialDescriptionAr={group.scheduleDescriptionAr}
+            onChange={setScheduleVal}
+          />
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-nx-line">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-              className="border-nx-line text-nx-ink"
-            >
-              {isAr ? "إلغاء" : "Cancel"}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose} disabled={loading}>
+              {t("academyGroups.cancel")}
             </Button>
-            <Button
-              type="submit"
-              disabled={loading || !scheduleVal.isValid}
-              className="bg-nx-accent text-nx-surface"
-            >
-              {loading && <LoadingSpinner className="mr-2 size-4" />}
-              {isAr ? "حفظ التغييرات" : "Save Changes"}
+            <Button type="submit" loading={loading} disabled={loading || !scheduleVal.isValid}>
+              {t("academyGroups.save")}
             </Button>
-          </div>
+          </DialogFooter>
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

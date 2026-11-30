@@ -30,11 +30,11 @@ export function GenericWorkflowKanbanDragOverlay<TItem = any>({
           className="pointer-events-none w-[288px] cursor-grabbing opacity-95 ring-2 ring-nx-accent rounded-xl select-none"
         >
           {renderCard ? (
-            <div className="rounded-nx-md ring-1 ring-nx-accent/50 shadow-nx-modal rotate-[1deg] scale-[1.02] overflow-hidden bg-nx-surface">
+            <div className="rounded-nx-md ring-1 ring-primary/50 shadow-nx-modal rotate-[1deg] scale-[1.02] overflow-hidden bg-nx-surface">
               {renderCard(activeItem, null, 0)}
             </div>
           ) : (
-            <Card className="flex flex-col justify-between rounded-nx-md border border-nx-accent bg-nx-surface p-3 shadow-nx-modal ring-1 ring-nx-accent/40 rotate-[1.5deg] scale-[1.02]">
+            <Card className="flex flex-col justify-between rounded-nx-md border border-nx-accent bg-nx-surface p-3 shadow-nx-modal ring-1 ring-primary/40 rotate-[1.5deg] scale-[1.02]">
               <div className="space-y-1.5">
                 <span className="font-semibold text-nx-ink text-sm truncate">
                   {getItemDisplayName?.(activeItem) ||

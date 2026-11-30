@@ -77,7 +77,7 @@ export const PartyTableSection = memo(function PartyTableSection({
             return (
               <TableRow
                 key={party.id}
-                className="border-nx-line hover:bg-nx-raised/50 group cursor-pointer transition-colors"
+                className="border-nx-line hover:bg-nx-raised group cursor-pointer transition-colors"
                 onClick={() => onNavigateToProfile(party.id)}
               >
                 <TableCell>

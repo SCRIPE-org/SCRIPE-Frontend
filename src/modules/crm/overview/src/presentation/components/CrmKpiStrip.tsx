@@ -112,7 +112,7 @@ export function CrmKpiStrip({ stats, onSelectKpi, className }: CrmKpiStripProps)
             data-testid={`crm-kpi-card-${stat.id}`}
             className={cn(
               "rounded-nx-lg border border-nx-line bg-nx-surface p-4 sm:p-5 flex flex-col justify-between transition-colors duration-nx-micro hover:border-nx-line-hi",
-              onSelectKpi && "cursor-pointer hover:bg-nx-raised/30"
+              onSelectKpi && "cursor-pointer hover:bg-nx-raised"
             )}
           >
             <div className="flex items-center justify-between text-xs font-semibold text-nx-ink-2">

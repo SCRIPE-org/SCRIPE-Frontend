@@ -18,7 +18,7 @@ export function HubLaunchpadFallback() {
       data-testid="hub-launchpad-fallback"
       className="flex min-h-0 flex-1 flex-col bg-nx-ground"
     >
-      <div className="flex h-14 min-h-[56px] shrink-0 items-center justify-between border-b border-nx-line/70 px-3 sm:px-5">
+      <div className="flex h-14 min-h-[56px] shrink-0 items-center justify-between border-b border-nx-line px-3 sm:px-5">
         <div className="flex items-center gap-3">
           <Skeleton shape="block" className="h-8 w-8 rounded-nx-md" />
           <Skeleton shape="text" className="h-4 w-24" />

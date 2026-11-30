@@ -46,7 +46,7 @@ export function evaluateGroupCapacity(
       isActive: true,
       badgeLabelEn: "Active",
       badgeLabelAr: "نشط",
-      badgeVariantClass: "border-nx-accent-fill/40 bg-nx-accent-fill/15 text-nx-accent",
+      badgeVariantClass: "border-primary/20 bg-nx-accent-wash text-nx-accent",
       barColorClass: "bg-nx-accent-fill",
     };
   }
@@ -61,20 +61,20 @@ export function evaluateGroupCapacity(
   let status: GroupCapacityStatus = "Active";
   let badgeLabelEn = "Active";
   let badgeLabelAr = "نشط";
-  let badgeVariantClass = "border-nx-accent-fill/40 bg-nx-accent-fill/15 text-nx-accent";
+  let badgeVariantClass = "border-primary/20 bg-nx-accent-wash text-nx-accent";
   let barColorClass = "bg-nx-accent-fill";
 
   if (isFull) {
     status = "Full";
     badgeLabelEn = "Full";
     badgeLabelAr = "ممتلئ";
-    badgeVariantClass = "border-rose-500/50 bg-rose-500/15 text-rose-500";
-    barColorClass = "bg-rose-500";
+    badgeVariantClass = "border-destructive/30 bg-destructive/15 text-destructive";
+    barColorClass = "bg-destructive";
   } else if (isNearFull) {
     status = "NearFull";
     badgeLabelEn = "Near Full";
     badgeLabelAr = "شبه ممتلئ";
-    badgeVariantClass = "border-warning/50 bg-warning/15 text-warning";
+    badgeVariantClass = "border-warning-strong/30 bg-warning/15 text-nx-warning-strong";
     barColorClass = "bg-warning";
   }
 

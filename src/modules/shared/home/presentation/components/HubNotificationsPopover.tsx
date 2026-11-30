@@ -191,7 +191,7 @@ export function HubNotificationsPopover({
                       "h-7 rounded-nx-sm border px-2.5 text-xs transition-colors",
                       isSelected
                         ? "border-nx-line-hi bg-nx-raised font-semibold text-nx-ink hover:bg-nx-raised"
-                        : "border-transparent bg-transparent font-medium text-nx-ink-2 hover:bg-nx-raised/60 hover:text-nx-ink"
+                        : "border-transparent bg-transparent font-medium text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink"
                     )}
                   >
                     {t(`workspaceHub.notifications.tabs.${tabKey}`)}

@@ -86,7 +86,7 @@ export function TelemetryHudBadges({
           size="sm"
           onClick={onTriggerSudo}
           className={`h-auto py-2 px-3 rounded-lg border bg-nx-raised hover:border-nx-line-hi flex items-center gap-2 shrink-0 whitespace-nowrap ${
-            effectiveSudoActive ? "border-nx-accent/50" : "border-nx-line"
+            effectiveSudoActive ? "border-primary/50" : "border-nx-line"
           }`}
           data-testid="sudo-mode-badge"
         >

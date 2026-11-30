@@ -28,7 +28,7 @@ function CrmStartFlowNodeComponent({ id, data, selected }: NodeProps<StartFlowNo
       }}
       className={`group relative w-[92px] h-[48px] rounded-full border-2 bg-nx-surface flex items-center justify-center gap-2 px-3 shadow-none transition-colors cursor-default ${
         selected
-          ? "border-nx-accent ring-2 ring-nx-accent/50"
+          ? "border-nx-accent ring-2 ring-primary/50"
           : "border-success/60 hover:border-success"
       }`}
     >

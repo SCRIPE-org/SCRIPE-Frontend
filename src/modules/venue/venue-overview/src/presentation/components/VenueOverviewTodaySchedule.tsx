@@ -57,7 +57,7 @@ export function VenueOverviewTodaySchedule({ items, t }: Props) {
           </Link>
         </Card>
       ) : (
-        <Card className="divide-nx-line/60 rounded-nx-xl divide-y overflow-hidden border border-nx-line bg-nx-surface">
+        <Card className="divide-nx-line rounded-nx-xl divide-y overflow-hidden border border-nx-line bg-nx-surface">
           {displayItems.map((item, idx) => {
             const badgeClass =
               item.variant === "progress"
@@ -67,7 +67,7 @@ export function VenueOverviewTodaySchedule({ items, t }: Props) {
             return (
               <div
                 key={`${item.court}-${item.time}-${idx}`}
-                className="hover:bg-nx-raised/40 flex items-center justify-between gap-3 p-3.5 transition-colors"
+                className="hover:bg-nx-raised flex items-center justify-between gap-3 p-3.5 transition-colors"
               >
                 {/* Time Pill */}
                 <span className="shrink-0 text-xs font-medium tabular-nums text-nx-ink-3">

@@ -24,21 +24,39 @@ describe("AcademyTrialsService", () => {
     service = new AcademyTrialsService(mockApi as unknown as IApiService);
   });
 
-  it("fetches trials with optional filters", async () => {
+  it("fetches active trial rubric via GET /academy/trials/rubric", async () => {
+    const mockRubric = {
+      sportId: "11111111-1111-1111-1111-111111111111",
+      sportCode: "FOOTBALL",
+      criteria: [
+        { key: "ball_control", labelEn: "Ball Control", labelAr: "التحكم بالكرة", weightPercent: 30 }
+      ]
+    };
+    mockApi.get.mockResolvedValue(mockRubric);
+
+    const res = await service.getActiveRubric("11111111-1111-1111-1111-111111111111", "FOOTBALL");
+
+    expect(mockApi.get).toHaveBeenCalledWith(
+      expect.stringContaining("/academy/trials/rubric?sportId=11111111-1111-1111-1111-111111111111&sportCode=FOOTBALL")
+    );
+    expect(res).toEqual(mockRubric);
+  });
+
+  it("fetches trials with optional filters including branchId", async () => {
     const mockTrials = [
       { id: "tr1", athleteId: "ath1", offeringId: "off1", status: "Scheduled" }
     ];
     mockApi.get.mockResolvedValue(mockTrials);
 
-    const res = await service.getTrials("off1", "ath1", "Scheduled");
+    const res = await service.getTrials("off1", "ath1", "Scheduled", "br-1");
 
     expect(mockApi.get).toHaveBeenCalledWith(
-      expect.stringContaining("/academy/trials?offeringId=off1&athleteId=ath1&status=Scheduled")
+      expect.stringContaining("/academy/trials?offeringId=off1&athleteId=ath1&branchId=br-1&status=Scheduled")
     );
     expect(res).toEqual(mockTrials);
   });
 
-  it("schedules a new trial via POST /academy/trials", async () => {
+  it("schedules a new trial via POST /academy/trials with Idempotency-Key", async () => {
     const payload: RequestTrialPayload = {
       athleteId: "ath1",
       offeringId: "off1",
@@ -48,11 +66,13 @@ describe("AcademyTrialsService", () => {
     const created = { id: "tr-new", ...payload, status: "Scheduled" };
     mockApi.post.mockResolvedValue(created);
 
-    const res = await service.requestTrial(payload);
+    const res = await service.requestTrial(payload, "idem-tr-1");
 
     expect(mockApi.post).toHaveBeenCalledWith(
       expect.stringContaining("/academy/trials"),
-      payload
+      payload,
+      undefined,
+      { idempotencyKey: "idem-tr-1" }
     );
     expect(res.id).toBe("tr-new");
     expect(res.status).toBe("Scheduled");
@@ -68,11 +88,13 @@ describe("AcademyTrialsService", () => {
     const evaluated = { id: "tr1", status: "Evaluated", ...payload };
     mockApi.post.mockResolvedValue(evaluated);
 
-    const res = await service.submitEvaluation("tr1", payload);
+    const res = await service.submitEvaluation("tr/1", payload, "idem-tr-2");
 
     expect(mockApi.post).toHaveBeenCalledWith(
-      expect.stringContaining("/academy/trials/tr1/evaluation"),
-      payload
+      expect.stringContaining("/academy/trials/tr%2F1/evaluation"),
+      payload,
+      undefined,
+      { idempotencyKey: "idem-tr-2" }
     );
     expect(res.status).toBe("Evaluated");
     expect(res.technicalScore).toBe(8);
@@ -87,11 +109,13 @@ describe("AcademyTrialsService", () => {
     const accepted = { id: "tr1", status: "Accepted", adminDecisionNotes: "Approved for full term" };
     mockApi.post.mockResolvedValue(accepted);
 
-    const res = await service.decideTrial("tr1", payload);
+    const res = await service.decideTrial("tr/1", payload, "idem-tr-3");
 
     expect(mockApi.post).toHaveBeenCalledWith(
-      expect.stringContaining("/academy/trials/tr1/decision"),
-      payload
+      expect.stringContaining("/academy/trials/tr%2F1/decision"),
+      payload,
+      undefined,
+      { idempotencyKey: "idem-tr-3" }
     );
     expect(res.status).toBe("Accepted");
   });

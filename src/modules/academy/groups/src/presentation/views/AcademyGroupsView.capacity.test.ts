@@ -67,8 +67,8 @@ describe("AcademyGroupsView Capacity Policy & Thresholds (DEF-006)", () => {
     expect(full100.badgeLabelAr).toBe("ممتلئ");
     expect(full100.isFull).toBe(true);
     expect(full100.isNearFull).toBe(false);
-    expect(full100.badgeVariantClass).toContain("rose");
-    expect(full100.barColorClass).toContain("rose");
+    expect(full100.badgeVariantClass).toContain("destructive");
+    expect(full100.barColorClass).toContain("destructive");
 
     // 4. Over capacity (21/20) - Hard block and clamped bar
     const overCap = evaluateGroupCapacity(21, 20);

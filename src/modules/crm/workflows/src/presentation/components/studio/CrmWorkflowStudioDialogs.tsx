@@ -78,7 +78,7 @@ export function CrmWorkflowStudioDialogs(props: CrmWorkflowStudioDialogsProps) {
               <div className="space-y-1"><Label className="text-xs">{t("crmWorkflows.pipelinesPage.defaultProbabilityPctLabel")}</Label><Input type="number" min={0} max={100} value={newStageProb} onChange={(e) => setNewStageProb(Number(e.target.value) || 0)} /></div>
               <div className="space-y-1"><Label className="text-xs">{t("crmWorkflows.pipelinesPage.slaDaysLabel")}</Label><Input type="number" min={0} value={newStageSla} onChange={(e) => setNewStageSla(Number(e.target.value) || 0)} /></div>
             </div>
-            <div className="space-y-1.5 rounded-md border border-nx-line bg-nx-raised/30 p-2" data-testid="new-status-color-picker">
+            <div className="space-y-1.5 rounded-md border border-nx-line bg-nx-raised p-2" data-testid="new-status-color-picker">
               <div className="flex items-center justify-between">
                 <Label className="text-[11px] inline-flex items-center gap-1.5"><Palette className="w-3 h-3 text-nx-ink-2" />{t("crmWorkflows.pipelinesPage.stageColorLabel")}</Label>
                 {newStageCustomHex && <Button type="button" size="sm" variant="ghost" className="h-5 px-1.5 text-[10px]" onClick={() => setNewStageCustomHex?.("")}>{t("crmWorkflows.pipelinesPage.resetHexBtn")}</Button>}

@@ -13,6 +13,9 @@ import type {
   AthleteSportTaxonomyItem
 } from "../../domain/entities/AcademyAthlete";
 
+/**
+ * Repository for Academy athletes and digital QR pass management.
+ */
 export class AcademyAthletesRepository implements IAcademyAthletesRepository {
   constructor(private readonly service: IAcademyAthletesService) {}
 
@@ -28,28 +31,36 @@ export class AcademyAthletesRepository implements IAcademyAthletesRepository {
     return await this.service.getAthleteQr(athleteId);
   }
 
-  async getAthleteCard(cardToken: string): Promise<AthleteCard> {
-    return await this.service.getAthleteCard(cardToken);
+  async rotateAthleteQr(athleteId: string, idempotencyKey?: string): Promise<AthleteQr> {
+    return await this.service.rotateAthleteQr(athleteId, idempotencyKey);
   }
 
-  async searchGuardians(query?: string): Promise<GuardianSummary[]> {
-    return await this.service.searchGuardians(query);
+  async getAthleteCard(cardToken: string, signal?: AbortSignal): Promise<AthleteCard> {
+    return await this.service.getAthleteCard(cardToken, signal);
   }
 
-  async registerChild(payload: RegisterChildAthletePayload): Promise<AcademyAthlete> {
-    return await this.service.registerChild(payload);
+  async searchGuardians(query?: string, branchId?: string): Promise<GuardianSummary[]> {
+    return await this.service.searchGuardians(query, branchId);
   }
 
-  async registerAdult(payload: RegisterAdultAthletePayload): Promise<AcademyAthlete> {
-    return await this.service.registerAdult(payload);
+  async registerChild(payload: RegisterChildAthletePayload, idempotencyKey?: string): Promise<AcademyAthlete> {
+    return await this.service.registerChild(payload, idempotencyKey);
   }
 
-  async linkSibling(payload: LinkSiblingAthletePayload): Promise<AcademyAthlete> {
-    return await this.service.linkSibling(payload);
+  async registerAdult(payload: RegisterAdultAthletePayload, idempotencyKey?: string): Promise<AcademyAthlete> {
+    return await this.service.registerAdult(payload, idempotencyKey);
   }
 
-  async addSportParticipation(athleteId: string, payload: AddSportParticipationPayload): Promise<AthleteSportParticipation> {
-    return await this.service.addSportParticipation(athleteId, payload);
+  async linkSibling(payload: LinkSiblingAthletePayload, idempotencyKey?: string): Promise<AcademyAthlete> {
+    return await this.service.linkSibling(payload, idempotencyKey);
+  }
+
+  async addSportParticipation(
+    athleteId: string,
+    payload: AddSportParticipationPayload,
+    idempotencyKey?: string
+  ): Promise<AthleteSportParticipation> {
+    return await this.service.addSportParticipation(athleteId, payload, idempotencyKey);
   }
 
   async getSports(): Promise<AthleteSportTaxonomyItem[]> {

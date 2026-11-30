@@ -1,9 +1,29 @@
-export const feesReceivablesAr = {
-  title: "الرسوم والمستحقات المالية",
+export const ar = {
+  academy: {
+    feesReceivables: {
+      title: "الرسوم والمستحقات المالية",
   subtitle: "المطابقة المالية المعتمدة بين تسجيلات الأكاديمية ومستحقات الإدارة المالية.",
   asOf: "بتاريخ",
   sourceFinanceNotice: "الحقيقة المالية مملوكة حصرياً لنظام المالية (Finance). الحالات التشغيلية في الأكاديمية لا تفترض السداد تلقائياً.",
+  financeSystemOfRecord: "النظام المالي المعتمد",
+  liveReconciliation: "مطابقة مباشرة",
   exportCsv: "تصدير CSV",
+  exporting: "جاري التصدير...",
+  exportSuccess: "تم تنزيل ملف الرسوم والمستحقات بنجاح.",
+  exportError: "تعذر تصدير ملف الرسوم والمستحقات.",
+  loadError: "تعذر تحميل بيانات الرسوم والمستحقات.",
+  unauthorizedTitle: "صلاحية مقيدة",
+  unauthorizedDescription: "ليس لديك صلاحية عرض الرسوم والمستحقات المالية للأكاديمية.",
+  generateInvoice: "إصدار فاتورة",
+  generateInvoiceNotice: "يتم إصدار الفواتير عبر نظام سكرايب المالي وفق قواعد الفوترة المعتمدة.",
+  importPayments: "استيراد المدفوعات",
+  importPaymentsNotice: "تتم إدارة كشوفات البنك ودفعات السداد عبر البوابة المالية.",
+  recordPayment: "تسجيل دفعة",
+  recordPaymentNotice: "معالجة المدفوعات تخضع حصرياً لنظام سكرايب المالي.",
+  viewReceipt: "عرض الإيصال",
+  viewReceiptNotice: "يتم عرض إيصالات الدفع من خلال بوابة المطابقة المالية.",
+  sendReminder: "إرسال تذكير",
+  reminderSent: "تم إرسال التذكير",
   refresh: "تحديث",
   loading: "جاري تحميل الرسوم والمستحقات المعتمدة...",
   filters: {
@@ -25,7 +45,9 @@ export const feesReceivablesAr = {
     paid: "مسددة بالكامل",
     partiallyPaid: "مسددة جزئياً",
     overdue: "متأخرة",
-    waived: "معفاة بتصريح"
+    waived: "معفاة بتصريح",
+    pendingFinanceSync: "قيد المطابقة المالية",
+    voided: "ملغاة"
   },
   summary: {
     totalInvoiced: "إجمالي المفوتر",
@@ -69,14 +91,33 @@ export const feesReceivablesAr = {
     allocatedAt: "تاريخ التخصيص",
     waiverProvenance: "توثيق الإعفاء التجاري",
     waiverNotice: "استثناء تشغيلي معتمد. تم إسقاط الالتزام المالي بموافقة رسمية موثقة.",
+    paymentTimeline: "الجدول الزمني للسداد",
+    invoiceIssued: "إصدار الفاتورة",
+    paymentReceived: "الدفعات المستلمة",
+    dueDateStep: "تاريخ الاستحقاق",
+    fullyPaid: "سداد كامل",
+    billingBreakdown: "تفاصيل البنود المالية",
+    itemLabel: "البند",
+    quantityLabel: "الكمية",
+    unitPriceLabel: "سعر الوحدة",
+    amountLabel: "المبلغ",
+    totalAmountLabel: "المبلغ الإجمالي",
+    quoteLineItem: "رسوم التسجيل في البرنامج",
+    quickActions: "إجراءات سريعة",
+    noInvoiceAssigned: "بانتظار الفوترة",
+    unassignedAthlete: "رياضي غير مسمى",
     close: "إغلاق"
   },
   blocked: {
     title: "إفصاحات الفجوات التعاقدية الموثقة",
     installments: "عرض جدول الأقساط محظور حالياً: في انتظار إطلاق مجمع الأقساط في نظام المالية (ADR-ACAD-A7-01)."
   },
-  empty: {
-    title: "لا توجد رسوم أو مستحقات",
-    description: "لا توجد التزامات مالية تطابق محددات البحث والفروع المختارة."
+      empty: {
+        title: "لا توجد رسوم أو مستحقات",
+        description: "لا توجد التزامات مالية تطابق محددات البحث والفروع المختارة."
+      }
+    }
   }
 };
+
+export const feesReceivablesAr = ar.academy.feesReceivables;

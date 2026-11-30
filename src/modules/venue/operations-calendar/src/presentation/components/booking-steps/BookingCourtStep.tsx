@@ -123,7 +123,7 @@ export function BookingCourtStep({
             {t("operationsCalendar.clickToBook.courtStep.duration")}
           </Label>
           {allowedDurations.length <= 1 ? (
-            <div className="flex h-8 w-full items-center rounded-nx-control border border-nx-line bg-nx-raised/40 px-3 text-xs font-semibold text-nx-ink">
+            <div className="flex h-8 w-full items-center rounded-nx-control border border-nx-line bg-nx-raised px-3 text-xs font-semibold text-nx-ink">
               {t("operationsCalendar.clickToBook.courtStep.minutes", {
                 minutes: allowedDurations[0] ?? 60,
               })}

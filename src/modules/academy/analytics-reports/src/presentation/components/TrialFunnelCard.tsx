@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Card, CardContent } from "@core/ui/card";
 import type { TrialFunnelMetric } from "../../domain/entities/AcademyAnalytics";
 
 interface TrialFunnelCardProps {
@@ -18,61 +19,96 @@ export function TrialFunnelCard({ funnel, t }: TrialFunnelCardProps) {
   const conversionRate = funnel?.conversionRatePercent ?? 0;
 
   const stages = [
-    { label: t("trialFunnel.requested"), count: requested, color: "text-nx-ink-2", barColor: "bg-nx-ink-3/40" },
-    { label: t("trialFunnel.scheduled"), count: scheduled, color: "text-sky-500", barColor: "bg-sky-500" },
-    { label: t("trialFunnel.attendedEvaluated"), count: completed, color: "text-amber-500", barColor: "bg-amber-500" },
-    { label: t("trialFunnel.accepted"), count: accepted, color: "text-emerald-500", barColor: "bg-emerald-500" },
-    { label: t("trialFunnel.rejected"), count: rejected, color: "text-rose-500", barColor: "bg-rose-500" }
+    {
+      label: t("academy.reports.trialFunnel.requested"),
+      count: requested,
+      color: "text-nx-ink-2",
+      barColor: "bg-nx-ink-3",
+    },
+    {
+      label: t("academy.reports.trialFunnel.scheduled"),
+      count: scheduled,
+      color: "text-info",
+      barColor: "bg-info",
+    },
+    {
+      label: t("academy.reports.trialFunnel.attendedEvaluated"),
+      count: completed,
+      color: "text-nx-warning-strong",
+      barColor: "bg-warning",
+    },
+    {
+      label: t("academy.reports.trialFunnel.accepted"),
+      count: accepted,
+      color: "text-success",
+      barColor: "bg-success",
+    },
+    {
+      label: t("academy.reports.trialFunnel.rejected"),
+      count: rejected,
+      color: "text-destructive",
+      barColor: "bg-destructive",
+    },
   ];
 
   return (
-    <div className="rounded-lg border border-nx-line bg-nx-surface p-4 flex flex-col justify-between">
-      <div>
-        <div className="flex items-center justify-between border-b border-nx-line pb-3">
-          <div>
-            <h2 className="text-sm font-semibold text-nx-ink">
-              {t("trialFunnel.title")}
-            </h2>
-            <p className="text-xs text-nx-ink-3 mt-0.5">
-              {t("trialFunnel.totalTrials")}: <span className="font-mono font-medium text-nx-ink">{total}</span>
-            </p>
+    <Card className="flex flex-col justify-between border-nx-line bg-nx-surface p-4">
+      <CardContent className="flex h-full flex-col justify-between p-0">
+        <div>
+          <div className="flex items-center justify-between border-b border-nx-line pb-3">
+            <div>
+              <h2 className="text-sm font-semibold text-nx-ink">
+                {t("academy.reports.trialFunnel.title")}
+              </h2>
+              <p className="mt-0.5 text-xs text-nx-ink-3">
+                {t("academy.reports.trialFunnel.totalTrials")}:{" "}
+                <span className="font-mono font-medium text-nx-ink tabular-nums">
+                  {total}
+                </span>
+              </p>
+            </div>
+            <div className="text-end">
+              <span className="block text-xs text-nx-ink-3">
+                {t("academy.reports.trialFunnel.conversionRate")}
+              </span>
+              <span className="font-mono text-lg font-bold text-success tabular-nums">
+                {conversionRate.toFixed(1)}%
+              </span>
+            </div>
           </div>
-          <div className="text-end">
-            <span className="text-xs text-nx-ink-3 block">{t("trialFunnel.conversionRate")}</span>
-            <span className="text-lg font-bold font-mono text-emerald-500">
-              {conversionRate.toFixed(1)}%
-            </span>
-          </div>
-        </div>
 
-        {/* Funnel bars */}
-        <div className="mt-4 space-y-3">
-          {stages.map((stage) => {
-            const pct = total > 0 ? (stage.count / total) * 100 : 0;
-            return (
-              <div key={stage.label} className="space-y-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-nx-ink-2">{stage.label}</span>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-nx-ink-3 text-[11px]">{pct.toFixed(0)}%</span>
-                    <span className={`font-mono font-bold ${stage.color}`}>{stage.count}</span>
+          <div className="mt-4 space-y-3">
+            {stages.map((stage) => {
+              const pct = total > 0 ? (stage.count / total) * 100 : 0;
+              return (
+                <div key={stage.label} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-nx-ink-2">{stage.label}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs text-nx-ink-3 tabular-nums">
+                        {pct.toFixed(0)}%
+                      </span>
+                      <span className={`font-mono font-bold tabular-nums ${stage.color}`}>
+                        {stage.count}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-nx-raised-2">
+                    <div
+                      className={`h-full rounded-full ${stage.barColor}`}
+                      style={{ width: `${Math.max(pct, stage.count > 0 ? 3 : 0)}%` }}
+                    />
                   </div>
                 </div>
-                <div className="h-1.5 w-full rounded-full bg-nx-ground overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${stage.barColor}`}
-                    style={{ width: `${Math.max(pct, stage.count > 0 ? 3 : 0)}%` }}
-                  />
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
-      </div>
 
-      <p className="mt-4 text-[11px] text-nx-ink-3 border-t border-nx-line pt-2">
-        {t("trialFunnel.conversionNote")}
-      </p>
-    </div>
+        <p className="mt-4 border-t border-nx-line pt-2 text-xs text-nx-ink-3">
+          {t("academy.reports.trialFunnel.conversionNote")}
+        </p>
+      </CardContent>
+    </Card>
   );
 }

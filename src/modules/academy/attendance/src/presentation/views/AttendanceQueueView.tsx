@@ -1,62 +1,77 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  CalendarDays,
-  ClipboardCheck,
-  CheckCircle2,
-  Clock,
   AlertCircle,
-  Users,
-  Search,
-  Filter,
-  RefreshCw,
-  ArrowUpRight,
-  ShieldAlert,
-  Calendar,
-  MapPin,
-  PlayCircle,
-  FileSpreadsheet,
-  CheckSquare,
-  LockKeyhole,
-  X,
   ArrowLeft,
-  RotateCcw,
-  Check,
-  FileText,
-  AlertTriangle,
-  ChevronDown
+  ArrowUpRight,
+  Calendar,
+  CheckCircle2,
+  CheckSquare,
+  ClipboardCheck,
+  Clock,
+  MapPin,
+  RefreshCw,
+  ShieldAlert,
+  Users,
+  X,
 } from "lucide-react";
-import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { TanStackCrudTable, type CrudColumn } from "@core/crud";
+import { DataExchangeToolbarActions } from "@core/data-exchange";
+import { Alert, AlertDescription } from "@core/ui/alert";
+import { Badge } from "@core/ui/badge";
+import { Button } from "@core/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@core/ui/dialog";
-import { SESSION_STATUSES, type SessionStatus, type TrainingSession } from "@modules/academy/sessions/src/domain/entities/TrainingSession";
-import { SessionSelect } from "@modules/academy/sessions/src/presentation/components/SessionPrimitives";
-import { useSessionsCopy } from "@modules/academy/sessions/src/presentation/viewmodels/useSessionsCopy";
-import { useSessionScope } from "@modules/academy/sessions/src/presentation/viewmodels/useSessionsViewModel";
-import { formatSessionTime } from "@modules/academy/sessions/src/domain/session-time";
-import { ATTENDANCE_STATUSES, type AttendanceStatus, type AttendanceRow } from "../../domain/entities/Attendance";
-import { AttendanceFailure, AttendanceSessionContext, AttendanceBadge } from "../components/AttendancePrimitives";
+import { Input } from "@core/ui/input";
+import { Label } from "@core/ui/label";
+import { LoadingSpinner } from "@core/ui/loading-spinner";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
+import { StatGrid, type StatGridItem } from "@core/ui/stat-card";
+import {
+  AcademyWorkspaceGate,
+  SESSION_STATUSES,
+  formatSessionTime,
+  preferredName,
+  useAcademyScope,
+  type SessionStatus,
+  type TrainingSession,
+} from "@modules/academy/shared";
+import { ATTENDANCE_STATUSES, type AttendanceRow, type AttendanceStatus } from "../../domain/entities/Attendance";
+import { AttendanceBadge, AttendanceFailure } from "../components/AttendancePrimitives";
 import { useAttendanceCopy } from "../viewmodels/useAttendanceCopy";
-import { attendanceFailure, useAttendanceQueue, useAttendanceRegister, useAttendanceHistory } from "../viewmodels/useAttendanceViewModel";
+import {
+  attendanceFailure,
+  useAttendanceHistory,
+  useAttendanceQueue,
+  useAttendanceRegister,
+} from "../viewmodels/useAttendanceViewModel";
 
 const ALL = "all";
 
+interface AttendanceTableRow extends AttendanceRow {
+  id: string;
+}
+
+const sessionStatusVariants: Record<SessionStatus, "info" | "warning" | "success" | "destructive"> = {
+  Scheduled: "info",
+  InProgress: "warning",
+  Completed: "success",
+  Cancelled: "destructive",
+};
+
 export function AttendanceQueueView() {
   const { copy, language, direction } = useAttendanceCopy();
-  const isAr = language === "ar";
-  const { copy: sessionCopy } = useSessionsCopy();
   const vm = useAttendanceQueue();
   const result = vm.query.data;
   const pages = result ? Math.max(1, Math.ceil(result.totalCount / result.pageSize)) : 1;
 
-  // Screen 20: Attendance Corrections & Audit Workspace state
   const [showCorrectionWorkspace, setShowCorrectionWorkspace] = useState(false);
   const [initialCorrectionSessionId, setInitialCorrectionSessionId] = useState<string | undefined>(undefined);
 
@@ -71,304 +86,275 @@ export function AttendanceQueueView() {
     }
   }, []);
 
-  const items = result?.items || [];
-  const totalSessionsCount = result?.totalCount || items.length;
+  const items = useMemo(() => result?.items ?? [], [result?.items]);
+  const totalSessionsCount = result?.totalCount ?? items.length;
 
-  // Real KPI derivations
-  const completedCount = useMemo(() => items.filter(s => s.status === "Completed").length, [items]);
-  const inProgressCount = useMemo(() => items.filter(s => s.status === "InProgress").length, [items]);
-  const scheduledCount = useMemo(() => items.filter(s => s.status === "Scheduled").length, [items]);
+  const completedCount = useMemo(() => items.filter((s) => s.status === "Completed").length, [items]);
+  const inProgressCount = useMemo(() => items.filter((s) => s.status === "InProgress").length, [items]);
+  const scheduledCount = useMemo(() => items.filter((s) => s.status === "Scheduled").length, [items]);
+
+  const kpiItems: StatGridItem[] = useMemo(() => {
+    const pct = totalSessionsCount > 0 ? Math.round((completedCount / totalSessionsCount) * 100) : 100;
+    return [
+      {
+        label: copy("kpiTodaySessions"),
+        value: totalSessionsCount,
+        icon: Calendar,
+        delta: copy("kpiTodaySessionsHint"),
+        featured: true,
+      },
+      {
+        label: copy("kpiCompletedSheets"),
+        value: `${completedCount} / ${totalSessionsCount}`,
+        icon: CheckCircle2,
+        delta: totalSessionsCount > 0 ? copy("kpiCompletedPct", { pct }) : copy("kpiAllComplete"),
+      },
+      {
+        label: copy("kpiPending"),
+        value: scheduledCount + inProgressCount,
+        icon: Clock,
+        delta: copy("kpiPendingHint"),
+      },
+      {
+        label: copy("kpiCohortReadiness"),
+        value: items.length,
+        icon: Users,
+        delta: copy("kpiCohortHint"),
+      },
+    ];
+  }, [completedCount, copy, inProgressCount, items.length, scheduledCount, totalSessionsCount]);
 
   return (
-    <div dir={direction} className="relative min-h-[calc(100vh-3.5rem)] w-full bg-nx-surface text-nx-ink p-4 md:p-6 space-y-6 overflow-hidden">
-      {/* Background Atmosphere Glows */}
-      <div className="pointer-events-none absolute -top-40 right-1/4 h-96 w-96 rounded-full bg-nx-accent-fill/10 blur-[120px]" />
-      <div className="pointer-events-none absolute top-1/3 -left-40 h-80 w-80 rounded-full bg-nx-accent-fill/5 blur-[100px]" />
-
-      {/* 1. Header Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-nx-line bg-gradient-to-r from-nx-surface via-nx-raised to-nx-surface p-5 shadow-2xl">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_600px_200px_at_85%_20%,rgba(200,255,5,0.08),transparent_75%)]" />
-
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-nx-accent-fill/40 bg-nx-accent-fill/15 text-nx-accent shadow-[0_0_20px_rgba(200,255,5,0.18)]">
-              <ClipboardCheck className="h-6 w-6" />
+    <AcademyWorkspaceGate>
+      <div dir={direction} className="relative min-h-[calc(100vh-3.5rem)] w-full bg-nx-surface text-nx-ink p-4 md:p-6 space-y-6">
+        <div className="rounded-2xl border border-nx-line bg-nx-raised p-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-nx-accent bg-nx-accent-wash text-nx-accent">
+                <ClipboardCheck className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <div>
+                <h1 className="text-xl font-semibold tracking-tight text-nx-ink">
+                  {copy("queuePageTitle")}
+                </h1>
+                <p className="text-xs md:text-sm text-nx-ink-2 mt-0.5 max-w-2xl">
+                  {copy("queuePageSubtitle")}
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-xl md:text-2xl font-black tracking-tight text-white">
-                {isAr ? "حضور وغياب الحصص" : "Session Attendance"}
-              </h1>
-              <p className="text-xs md:text-sm text-nx-ink-2 mt-0.5 max-w-2xl">
-                {isAr
-                  ? "تسجيل ومتابعة حضور الرياضيين للحصص التدريبية وإدارة الاستثناءات والتقارير الميدانية."
-                  : "Track, record, and manage athlete attendance for training sessions."}
-              </p>
-            </div>
-          </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
-            <button
-              onClick={() => {
-                const firstCompleted = items.find(s => s.status === "Completed")?.id;
-                setInitialCorrectionSessionId(firstCompleted || items[0]?.id);
-                setShowCorrectionWorkspace(true);
-              }}
-              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-nx-accent-fill/40 bg-nx-accent-fill/15 text-nx-accent hover:bg-nx-accent-fill hover:text-nx-on-fill text-xs font-semibold transition-all cursor-pointer shadow-nx-glow"
-            >
-              <CheckSquare className="h-4 w-4" />
-              <span>{isAr ? "تصحيحات الحضور والتدقيق" : "Attendance Corrections & Audit"}</span>
-            </button>
-            <button
-              onClick={() => vm.query.refetch()}
-              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-nx-line bg-nx-raised text-nx-ink-2 hover:text-nx-ink hover:border-nx-accent text-xs font-semibold transition-all cursor-pointer"
-            >
-              <RefreshCw className={`h-4 w-4 ${vm.query.isFetching ? "animate-spin" : ""}`} />
-              <span>{isAr ? "تحديث القائمة" : "Refresh"}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <DataExchangeToolbarActions
+                entityKey="academy.session-attendance"
+                activeFilters={vm.status ? { status: vm.status } : undefined}
+                onImportComplete={() => void vm.query.refetch()}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  const firstCompleted = items.find((s) => s.status === "Completed")?.id;
+                  setInitialCorrectionSessionId(firstCompleted || items[0]?.id);
+                  setShowCorrectionWorkspace(true);
+                }}
+                className="gap-1.5"
+              >
+                <CheckSquare className="h-4 w-4" aria-hidden="true" />
+                <span>{copy("correctionsWorkspaceBtn")}</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void vm.query.refetch()}
+                className="gap-1.5"
+              >
+                <RefreshCw className={`h-4 w-4 ${vm.query.isFetching ? "animate-spin" : ""}`} aria-hidden="true" />
+                <span>{copy("refresh")}</span>
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {!vm.canView ? (
-        <AttendanceFailure message="forbidden" copy={copy} />
-      ) : (
-        <>
-          {/* 2. Four Authentic KPI Metric Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-            {/* Card 1: Today's Sessions (Glow Lime Border) */}
-            <div className="relative rounded-2xl border-2 border-nx-accent-fill bg-nx-accent-fill/15 p-4 shadow-[0_0_20px_rgba(200,255,5,0.12)] flex flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <span className="text-xs text-nx-ink-2 font-semibold">{isAr ? "حصص اليوم" : "Today's Sessions"}</span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-nx-accent-fill/15 text-nx-accent">
-                  <Calendar className="h-4 w-4" />
-                </div>
-              </div>
-              <div className="mt-2">
-                <div className="text-3xl font-black tracking-tight text-white">{totalSessionsCount}</div>
-                <div className="text-[11px] text-nx-accent font-semibold mt-1">
-                  {isAr ? "حصص مسجلة بالجدول" : "Active verified schedule"}
-                </div>
-              </div>
-            </div>
+        {!vm.canView ? (
+          <AttendanceFailure message="forbidden" copy={copy} />
+        ) : (
+          <>
+            <StatGrid items={kpiItems} columns={4} />
 
-            {/* Card 2: Completed Attendance Sheets */}
-            <div className="relative rounded-2xl border border-nx-line bg-nx-surface p-4 shadow-lg flex flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <span className="text-xs text-nx-ink-2 font-semibold">{isAr ? "سجلات الحضور المكتملة" : "Completed Sheets"}</span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-nx-raised text-nx-accent">
-                  <CheckCircle2 className="h-4 w-4" />
-                </div>
-              </div>
-              <div className="mt-2">
-                <div className="text-3xl font-black tracking-tight text-white">{completedCount} <span className="text-sm font-normal text-nx-ink-2">/ {totalSessionsCount}</span></div>
-                <div className="text-[11px] text-nx-accent font-semibold mt-1">
-                  {totalSessionsCount > 0 ? `${Math.round((completedCount / totalSessionsCount) * 100)}% attendance closed` : "100% complete"}
-                </div>
-              </div>
-            </div>
-
-            {/* Card 3: Pending / In Progress */}
-            <div className="relative rounded-2xl border border-nx-line bg-nx-surface p-4 shadow-lg flex flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <span className="text-xs text-nx-ink-2 font-semibold">{isAr ? "حصص قيد التنفيذ أو معلقة" : "Pending Registration"}</span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-nx-raised text-warning">
-                  <Clock className="h-4 w-4" />
-                </div>
-              </div>
-              <div className="mt-2">
-                <div className="text-3xl font-black tracking-tight text-white">{scheduledCount + inProgressCount}</div>
-                <div className="text-[11px] text-warning font-semibold mt-1">
-                  {isAr ? "في انتظار رصد الحضور" : "Awaiting attendance entry"}
-                </div>
-              </div>
-            </div>
-
-            {/* Card 4: Registered Squads */}
-            <div className="relative rounded-2xl border border-nx-line bg-nx-surface p-4 shadow-lg flex flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <span className="text-xs text-nx-ink-2 font-semibold">{isAr ? "المجموعات التدريبية" : "Cohort Readiness"}</span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-nx-raised text-info">
-                  <Users className="h-4 w-4" />
-                </div>
-              </div>
-              <div className="mt-2">
-                <div className="text-3xl font-black tracking-tight text-white">100%</div>
-                <div className="text-[11px] text-info font-semibold mt-1">
-                  {isAr ? "قوائم فعالة معتمدة" : "Effective-dated rosters active"}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 3. Filter Ribbon */}
-          <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-nx-line bg-nx-surface shadow-lg text-xs">
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-nx-line bg-nx-raised text-xs">
               <div className="flex items-center gap-2">
-                <span className="text-nx-ink-2 font-semibold">{copy("sessionFilter")}:</span>
-                <select
+                <Label htmlFor="attendance-session-filter" className="text-nx-ink-2 font-semibold">
+                  {copy("sessionFilter")}
+                </Label>
+                <Select
                   value={vm.status || ALL}
-                  onChange={(e) => vm.filterStatus(e.target.value === ALL ? "" : (e.target.value as SessionStatus))}
-                  className="bg-nx-raised border border-nx-line text-white rounded-xl px-3 py-1.5 outline-none focus:border-nx-accent"
+                  onValueChange={(value) => vm.filterStatus(value === ALL ? "" : (value as SessionStatus))}
                 >
-                  <option value={ALL}>{copy("allStatuses")}</option>
-                  {SESSION_STATUSES.map((status) => (
-                    <option key={status} value={status}>{sessionCopy(status)}</option>
-                  ))}
-                </select>
+                  <SelectTrigger id="attendance-session-filter" className="w-48">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL}>{copy("allStatuses")}</SelectItem>
+                    {SESSION_STATUSES.map((status) => (
+                      <SelectItem key={status} value={status}>{copy(status)}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
+
+              {result && !vm.query.isError && (
+                <span className="text-nx-ink-2 font-mono">
+                  {copy("sessionCount", { count: result.totalCount })}
+                </span>
+              )}
             </div>
+
+            {vm.query.isPending && (
+              <div className="py-24 flex flex-col items-center justify-center text-center">
+                <LoadingSpinner size="lg" />
+                <p className="text-xs text-nx-ink-2 mt-2">{copy("loadingQueue")}</p>
+              </div>
+            )}
+
+            {vm.query.isError && (
+              <AttendanceFailure
+                message={attendanceFailure(vm.query.error)}
+                copy={copy}
+                retry={{ action: () => void vm.query.refetch() }}
+              />
+            )}
 
             {result && !vm.query.isError && (
-              <span className="text-nx-ink-2 font-mono">
-                {copy("sessionCount", { count: result.totalCount })}
-              </span>
-            )}
-          </div>
+              <>
+                {result.items.length ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {result.items.map((session) => {
+                      const locName =
+                        session.locationName(language) ||
+                        session.data.partnerReservationReference ||
+                        copy(session.data.locationMode) ||
+                        copy("locationFallback");
+                      const grpName = session.groupName(language) || copy("trainingCohortFallback");
+                      const offName = session.offeringName(language) || copy("academyProgramFallback");
+                      const startFmt = formatSessionTime(session.data.startUtc, session.data.timeZoneId, language);
+                      const endFmt = formatSessionTime(session.data.endUtc, session.data.timeZoneId, language);
 
-          {/* 4. Sessions Queue Cards */}
-          {vm.query.isPending && (
-            <div className="py-24 flex flex-col items-center justify-center text-center">
-              <LoadingSpinner size="lg" />
-              <p className="text-xs text-nx-ink-2 mt-2">Loading attendance queue...</p>
-            </div>
-          )}
-
-          {vm.query.isError && (
-            <AttendanceFailure
-              message={attendanceFailure(vm.query.error)}
-              copy={copy}
-              retry={{ action: () => void vm.query.refetch() }}
-            />
-          )}
-
-          {result && !vm.query.isError && (
-            <>
-              {result.items.length ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {result.items.map((session) => {
-                    const locName = session.locationName(language) || "Al Hilal Main Pitch";
-                    const grpName = session.groupName(language) || "Training Cohort";
-                    const offName = session.offeringName(language) || "Academy Program";
-                    const timeString = `${new Date(session.data.startUtc).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false })} - ${new Date(session.data.endUtc).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false })}`;
-
-                    return (
-                      <div
-                        key={session.id}
-                        className="p-5 rounded-2xl border border-nx-line bg-nx-surface hover:border-nx-accent/60 transition-all space-y-3.5 shadow-xl flex flex-col justify-between"
-                      >
-                        <div className="space-y-2.5">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="h-10 w-10 rounded-xl border border-nx-accent-fill/40 bg-nx-accent-fill/15 text-nx-accent flex items-center justify-center font-bold text-xs shrink-0">
-                                <Users className="h-5 w-5" />
+                      return (
+                        <div
+                          key={session.id}
+                          className="p-5 rounded-2xl border border-nx-line bg-nx-raised hover:border-nx-line-hi transition-colors space-y-3.5 flex flex-col justify-between"
+                        >
+                          <div className="space-y-2.5">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <div className="h-10 w-10 rounded-xl border border-nx-accent bg-nx-accent-wash text-nx-accent flex items-center justify-center shrink-0">
+                                  <Users className="h-5 w-5" aria-hidden="true" />
+                                </div>
+                                <div className="min-w-0">
+                                  <h3 className="text-sm font-bold text-nx-ink truncate">
+                                    <bdi>{grpName}</bdi>
+                                  </h3>
+                                  <p className="text-xs text-nx-ink-2 truncate">
+                                    <bdi>{offName}</bdi>
+                                  </p>
+                                </div>
                               </div>
-                              <div className="min-w-0">
-                                <h3 className="text-sm font-bold text-nx-ink truncate">
-                                  {grpName}
-                                </h3>
-                                <p className="text-xs text-nx-ink-2 truncate">
-                                  {offName} • ID: {session.id.slice(0, 8)}
-                                </p>
-                              </div>
+
+                              <Badge variant={sessionStatusVariants[session.status]}>{copy(session.status)}</Badge>
                             </div>
 
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border border-nx-accent-fill/40 bg-nx-accent-fill/15 text-nx-accent shrink-0">
-                              {session.status}
-                            </span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-2 border-t border-nx-line">
+                              <div className="flex items-center gap-1.5 text-nx-ink-2 min-w-0">
+                                <Clock className="h-3.5 w-3.5 shrink-0 text-nx-accent" aria-hidden="true" />
+                                <span className="font-mono text-nx-ink truncate">{startFmt} – {endFmt}</span>
+                              </div>
+                              <div className="flex items-center gap-1.5 text-nx-ink-2 min-w-0">
+                                <MapPin className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+                                <span className="truncate"><bdi>{locName}</bdi></span>
+                              </div>
+                            </div>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-nx-line">
-                            <div className="flex items-center gap-1.5 text-nx-ink-2">
-                              <Clock className="h-3.5 w-3.5 text-info" />
-                              <span className="font-mono text-white">{timeString}</span>
-                            </div>
-                            <div className="flex items-center gap-1.5 text-nx-ink-2">
-                              <MapPin className="h-3.5 w-3.5 text-warning" />
-                              <span className="truncate">{locName}</span>
+                          <div className="flex items-center justify-between pt-2 border-t border-nx-line">
+                            <span className="text-xs text-nx-ink-3">{session.data.timeZoneId}</span>
+
+                            <div className="flex items-center gap-2">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setInitialCorrectionSessionId(session.id);
+                                  setShowCorrectionWorkspace(true);
+                                }}
+                                className="gap-1"
+                              >
+                                <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>{copy("auditBtn")}</span>
+                              </Button>
+                              <Button asChild size="sm">
+                                <Link href={"/academy/attendance/" + encodeURIComponent(session.id)} className="gap-1.5">
+                                  <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>{copy("openRegister")}</span>
+                                  <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden="true" />
+                                </Link>
+                              </Button>
                             </div>
                           </div>
                         </div>
-
-                        <div className="flex items-center justify-between pt-2 border-t border-nx-line">
-                          <span className="text-[10px] text-nx-ink-2">
-                            {new Date(session.data.startUtc).toLocaleDateString(language, { weekday: "short", month: "short", day: "numeric" })}
-                          </span>
-
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setInitialCorrectionSessionId(session.id);
-                                setShowCorrectionWorkspace(true);
-                              }}
-                              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-nx-raised text-nx-ink-2 border border-nx-line hover:text-nx-accent hover:border-nx-accent text-xs font-semibold transition-all"
-                            >
-                              <CheckSquare className="h-3 w-3" />
-                              <span>{isAr ? "تدقيق" : "Audit"}</span>
-                            </button>
-                            <Link
-                              href={"/academy/attendance/" + encodeURIComponent(session.id)}
-                              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-nx-accent-fill/15 text-nx-accent border border-nx-accent-fill/40 hover:bg-nx-accent-fill hover:text-nx-on-fill text-xs font-bold transition-all shadow-nx-glow"
-                            >
-                              <CheckSquare className="h-3.5 w-3.5" />
-                              <span>{copy("openRegister") || "Take Attendance"}</span>
-                              <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="p-12 rounded-2xl border border-nx-line bg-nx-surface text-center space-y-2">
-                  <ClipboardCheck className="mx-auto h-8 w-8 text-nx-ink-2" />
-                  <h3 className="font-bold text-nx-ink text-sm">{copy("queueEmpty") || "No sessions requiring attendance."}</h3>
-                  <p className="text-xs text-nx-ink-2">{copy("queueEmptyHint") || "All scheduled sessions have verified attendance records."}</p>
-                </div>
-              )}
-
-              {(pages > 1 || vm.page > 1) && (
-                <div className="flex items-center justify-between pt-2 text-xs">
-                  <span className="text-nx-ink-2">{copy("page", { page: result.page, pages })}</span>
-                  <div className="flex gap-2">
-                    <button
-                      disabled={vm.page <= 1}
-                      onClick={() => vm.setPage(vm.page - 1)}
-                      className="px-3 py-1.5 rounded-lg border border-nx-line bg-nx-raised text-white disabled:opacity-40"
-                    >
-                      {copy("previous") || "Previous"}
-                    </button>
-                    <button
-                      disabled={vm.page >= pages}
-                      onClick={() => vm.setPage(vm.page + 1)}
-                      className="px-3 py-1.5 rounded-lg border border-nx-line bg-nx-raised text-white disabled:opacity-40"
-                    >
-                      {copy("next") || "Next"}
-                    </button>
+                      );
+                    })}
                   </div>
-                </div>
-              )}
-            </>
-          )}
-        </>
-      )}
+                ) : (
+                  <div className="p-12 rounded-2xl border border-nx-line bg-nx-raised text-center space-y-2">
+                    <ClipboardCheck className="mx-auto h-8 w-8 text-nx-ink-3" aria-hidden="true" />
+                    <h3 className="font-bold text-nx-ink text-sm">{copy("queueEmpty")}</h3>
+                    <p className="text-xs text-nx-ink-2">{copy("queueEmptyHint")}</p>
+                  </div>
+                )}
 
-      {/* Screen 20: Real Governed Attendance Corrections & Audit Workspace */}
-      {showCorrectionWorkspace && (
-        <AttendanceCorrectionWorkspaceModal
-          sessions={items}
-          initialSessionId={initialCorrectionSessionId}
-          onClose={() => setShowCorrectionWorkspace(false)}
-        />
-      )}
-    </div>
+                {(pages > 1 || vm.page > 1) && (
+                  <div className="flex items-center justify-between pt-2 text-xs">
+                    <span className="text-nx-ink-2">{copy("page", { page: result.page, pages })}</span>
+                    <div className="flex gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={vm.page <= 1}
+                        onClick={() => vm.setPage(vm.page - 1)}
+                      >
+                        {copy("previous")}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={vm.page >= pages}
+                        onClick={() => vm.setPage(vm.page + 1)}
+                      >
+                        {copy("next")}
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </>
+        )}
+
+        {showCorrectionWorkspace && (
+          <AttendanceCorrectionWorkspaceModal
+            sessions={items}
+            initialSessionId={initialCorrectionSessionId}
+            onClose={() => setShowCorrectionWorkspace(false)}
+          />
+        )}
+      </div>
+    </AcademyWorkspaceGate>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Screen 20: Real Governed Attendance Correction Workspace Modal Component
-// ---------------------------------------------------------------------------
 function AttendanceCorrectionWorkspaceModal({
   sessions,
   initialSessionId,
@@ -379,32 +365,29 @@ function AttendanceCorrectionWorkspaceModal({
   onClose: () => void;
 }) {
   const { copy, language, direction } = useAttendanceCopy();
-  const isAr = language === "ar";
-  const scope = useSessionScope();
+  const scope = useAcademyScope();
 
-  // Find initial completed session or fallback to first session
-  const defaultSessionId = initialSessionId || sessions.find((s) => s.status === "Completed")?.id || sessions[0]?.id || "";
+  const defaultSessionId =
+    initialSessionId || sessions.find((s) => s.status === "Completed")?.id || sessions[0]?.id || "";
   const [selectedSessionId, setSelectedSessionId] = useState<string>(defaultSessionId);
 
-  // Sync selected session once sessions are loaded or initialSessionId changes
   useEffect(() => {
     if (!selectedSessionId && sessions.length > 0) {
       const target = initialSessionId || sessions.find((s) => s.status === "Completed")?.id || sessions[0]?.id;
-      if (target) {
-        setSelectedSessionId(target);
-      }
+      if (target) setSelectedSessionId(target);
     }
   }, [sessions, initialSessionId, selectedSessionId]);
 
-  // Hook into real register ViewModel
   const registerVm = useAttendanceRegister(selectedSessionId, scope);
   const register = registerVm.query.data;
-  const rows = register?.rows || [];
+  const rows = useMemo(() => register?.rows ?? [], [register?.rows]);
+  const tableRows: AttendanceTableRow[] = useMemo(
+    () => rows.map((row) => ({ ...row, id: row.athleteId })),
+    [rows],
+  );
 
-  // Active athlete for correction
   const [selectedAthleteId, setSelectedAthleteId] = useState<string>("");
 
-  // Sync selected athlete once rows are loaded
   useEffect(() => {
     if (rows.length > 0) {
       if (!selectedAthleteId || !rows.some((r) => r.athleteId === selectedAthleteId)) {
@@ -415,8 +398,11 @@ function AttendanceCorrectionWorkspaceModal({
   }, [rows, selectedAthleteId]);
 
   const selectedRow = useMemo(() => rows.find((r) => r.athleteId === selectedAthleteId), [rows, selectedAthleteId]);
+  const selectedRowAthleteId = selectedRow?.athleteId ?? null;
+  const selectedRowAttendanceStatus = selectedRow?.attendance?.status ?? "Present";
+  const selectedRowAttendanceReason = selectedRow?.attendance?.reason ?? "";
+  const selectedRowVersion = selectedRow?.attendance?.version ?? null;
 
-  // Form states for the selected athlete
   const [correctionStatus, setCorrectionStatus] = useState<AttendanceStatus>("Present");
   const [medicalReason, setMedicalReason] = useState<string>("");
   const [auditReason, setAuditReason] = useState<string>("");
@@ -424,47 +410,88 @@ function AttendanceCorrectionWorkspaceModal({
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  // Update form inputs when selectedRow changes
   useEffect(() => {
-    if (selectedRow) {
-      setCorrectionStatus(selectedRow.attendance?.status || "Present");
-      setMedicalReason(selectedRow.attendance?.reason || "");
+    if (selectedRowAthleteId) {
+      setCorrectionStatus(selectedRowAttendanceStatus);
+      setMedicalReason(selectedRowAttendanceReason);
       setAuditReason("");
       setSaveSuccess(null);
       setSaveError(null);
     }
-  }, [selectedRow?.athleteId, selectedRow?.attendance?.version]);
+  }, [selectedRowAthleteId, selectedRowVersion, selectedRowAttendanceStatus, selectedRowAttendanceReason]);
 
-  // Real KPI derivations from real rows
   const presentCount = useMemo(() => rows.filter((r) => r.attendance?.status === "Present").length, [rows]);
   const lateCount = useMemo(() => rows.filter((r) => r.attendance?.status === "Late").length, [rows]);
   const absentCount = useMemo(
     () => rows.filter((r) => r.attendance?.status === "AbsentExcused" || r.attendance?.status === "AbsentUnexcused").length,
-    [rows]
+    [rows],
   );
   const expectedCount = rows.length;
   const presentPercent = expectedCount > 0 ? Math.round((presentCount / expectedCount) * 100) : 0;
 
-  // Real audit history for selected athlete
+  const kpiStats: StatGridItem[] = useMemo(
+    () => [
+      { label: copy("kpiPresent"), value: presentCount, icon: CheckCircle2, delta: `${presentPercent}%`, featured: true },
+      { label: copy("kpiLate"), value: lateCount, icon: Clock },
+      { label: copy("kpiAbsent"), value: absentCount, icon: X },
+      { label: copy("kpiExpected"), value: expectedCount, icon: Users },
+    ],
+    [absentCount, copy, expectedCount, lateCount, presentCount, presentPercent],
+  );
+
   const historyQuery = useAttendanceHistory(selectedSessionId, selectedAthleteId);
-  const historyEntries = historyQuery.data || [];
+  const historyEntries = historyQuery.data ?? [];
+
+  const rosterColumns: CrudColumn<AttendanceTableRow>[] = useMemo(
+    () => [
+      {
+        key: "athlete",
+        label: copy("athleteCol"),
+        render: (row) => {
+          const athleteName = preferredName(row.displayNameEn, row.displayNameAr, language) || copy("nameUnavailable");
+          const isSelected = row.athleteId === selectedAthleteId;
+          return (
+            <div className="flex items-center gap-2">
+              <span className="font-medium text-nx-ink"><bdi>{athleteName}</bdi></span>
+              {isSelected && <Badge variant="default">{copy("selectedBadge")}</Badge>}
+            </div>
+          );
+        },
+      },
+      {
+        key: "status",
+        label: copy("currentStatusCol"),
+        render: (row) => <AttendanceBadge status={row.attendance?.status ?? "Unmarked"} copy={copy} />,
+      },
+      {
+        key: "auditMark",
+        label: copy("auditMarkCol"),
+        render: (row) => (
+          <span className="text-nx-ink-2 text-xs truncate max-w-[200px] block">
+            {row.attendance?.reason || (row.attendance?.version ? `v${row.attendance.version.slice(0, 6)}` : "—")}
+          </span>
+        ),
+      },
+    ],
+    [copy, language, selectedAthleteId],
+  );
 
   const handleSaveCorrection = async () => {
     if (!selectedRow) return;
     if (!selectedRow.attendance) {
-      setSaveError(isAr ? "الرياضي لا يملك سجلاً سابقاً للتصحيح" : "Athlete does not have an existing attendance record to correct.");
+      setSaveError(copy("errNoPriorRecord"));
       return;
     }
     if (!auditReason.trim()) {
-      setSaveError(isAr ? "سبب التصحيح مطلوب لسجل التدقيق الإلزامي" : "Correction reason is mandatory for the audit log.");
+      setSaveError(copy("errAuditReasonRequired"));
       return;
     }
     if ((correctionStatus === "Medical" || correctionStatus === "AbsentExcused") && !medicalReason.trim()) {
-      setSaveError(isAr ? "ملاحظة العذر / التقرير الطبي مطلوبة للحالات الطبية والمعذورة" : "A note or reason is required for medical or excused absence.");
+      setSaveError(copy("errMedicalNoteRequired"));
       return;
     }
     if (!registerVm.canCorrect) {
-      setSaveError(isAr ? "ليس لديك صلاحية تصحيح الحضور (تتطلب academy:attendance:override)" : "Insufficient permissions to correct attendance.");
+      setSaveError(copy("errOverridePermission"));
       return;
     }
 
@@ -475,7 +502,7 @@ function AttendanceCorrectionWorkspaceModal({
     try {
       const failure = await registerVm.correct(selectedAthleteId, {
         expectedVersion: selectedRow.attendance.version,
-        expectedSessionVersion: register?.session.version || "",
+        expectedSessionVersion: register?.session.version ?? "",
         status: correctionStatus,
         reason: medicalReason.trim() || undefined,
         correctionReason: auditReason.trim(),
@@ -484,13 +511,13 @@ function AttendanceCorrectionWorkspaceModal({
       if (failure) {
         setSaveError(copy(failure));
       } else {
-        setSaveSuccess(isAr ? "تم حفظ التصحيح وتوثيقه بنجاح في سجل التدقيق الرسمي" : "Correction successfully saved and audited to official ledger.");
+        setSaveSuccess(copy("correctionSavedToast"));
         setAuditReason("");
         void historyQuery.refetch();
         void registerVm.refresh(true);
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Correction operation failed";
+      const msg = err instanceof Error ? err.message : copy("correctionFailedGeneric");
       setSaveError(msg);
     } finally {
       setSaving(false);
@@ -499,501 +526,338 @@ function AttendanceCorrectionWorkspaceModal({
 
   const handleDiscard = () => {
     if (selectedRow) {
-      setCorrectionStatus(selectedRow.attendance?.status || "Present");
-      setMedicalReason(selectedRow.attendance?.reason || "");
+      setCorrectionStatus(selectedRow.attendance?.status ?? "Present");
+      setMedicalReason(selectedRow.attendance?.reason ?? "");
       setAuditReason("");
       setSaveError(null);
       setSaveSuccess(null);
     }
   };
 
+  const selectedAthleteDisplay = selectedRow
+    ? preferredName(selectedRow.displayNameEn, selectedRow.displayNameAr, language) || copy("nameUnavailable")
+    : "";
+
   return (
     <Dialog open={true} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent
         dir={direction}
-        className="w-[calc(100vw-1.5rem)] sm:w-[calc(100vw-3rem)] max-w-7xl h-[92vh] max-h-[96vh] p-0 overflow-hidden flex flex-col border border-nx-line bg-nx-surface text-nx-ink rounded-2xl shadow-2xl duration-200"
+        className="w-[calc(100vw-1.5rem)] sm:w-[calc(100vw-3rem)] max-w-7xl h-[92vh] max-h-[96vh] p-0 overflow-hidden flex flex-col border border-nx-line bg-nx-surface text-nx-ink rounded-2xl"
       >
-        {/* 1. Sticky Workspace Top Bar */}
-        <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 sm:px-6 py-3.5 border-b border-nx-line bg-nx-raised/80 backdrop-blur-md">
+        <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 sm:px-6 py-3.5 border-b border-nx-line bg-nx-raised">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-nx-accent-fill/40 bg-nx-accent-fill/15 text-nx-accent shadow-sm font-bold text-lg">
-              <ClipboardCheck className="h-5 w-5" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-nx-accent bg-nx-accent-wash text-nx-accent">
+              <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <DialogTitle className="text-base sm:text-lg font-black tracking-tight text-nx-ink">
-                  {isAr ? "تصحيحات الحضور والتدقيق" : "Attendance Corrections & Audit"}
+                <DialogTitle className="text-base sm:text-lg font-semibold tracking-tight text-nx-ink">
+                  {copy("correctionsWorkspaceBtn")}
                 </DialogTitle>
-                <span className="hidden sm:inline-flex text-[10px] font-mono px-2 py-0.5 rounded bg-nx-accent-fill/15 text-nx-accent border border-nx-accent-fill/40 font-bold">
-                  GOVERNED
-                </span>
+                <Badge variant="outline" className="hidden sm:inline-flex font-mono">{copy("governedBadge")}</Badge>
               </div>
               <DialogDescription className="text-xs text-nx-ink-2 truncate max-w-xl">
-                {isAr
-                  ? "تصحيحات خاضعة للرقابة بعد الإرسال دون فقدان سجل الحصة أو أهلية القائمة."
-                  : "Controlled post-submission corrections without losing session history or roster eligibility."}
+                {copy("correctionsSubtitle")}
               </DialogDescription>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
-            {/* Session Selector */}
             {sessions.length > 0 && (
-              <div className="flex items-center gap-1.5 bg-nx-surface border border-nx-line rounded-xl px-2.5 py-1.5 text-xs shadow-sm">
-                <span className="text-nx-ink-2 font-medium shrink-0">{isAr ? "الحصة:" : "Session:"}</span>
-                <select
-                  value={selectedSessionId}
-                  onChange={(e) => setSelectedSessionId(e.target.value)}
-                  className="bg-transparent text-nx-ink font-semibold outline-none cursor-pointer max-w-[210px] truncate"
-                  aria-label={isAr ? "اختيار الحصة" : "Select Session"}
-                >
-                  {sessions.map((s) => (
-                    <option key={s.id} value={s.id} className="bg-nx-surface text-nx-ink">
-                      {s.groupName(language) || s.data?.offeringNameEn || "Session"} ({s.status})
-                    </option>
-                  ))}
-                </select>
+              <div className="flex items-center gap-1.5">
+                <Label htmlFor="correction-session-select" className="text-xs text-nx-ink-2 shrink-0">
+                  {copy("sessionLabel")}
+                </Label>
+                <Select value={selectedSessionId} onValueChange={setSelectedSessionId}>
+                  <SelectTrigger id="correction-session-select" className="w-56" aria-label={copy("selectSessionLabel")}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {sessions.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>
+                        {(s.groupName(language) || copy("trainingCohortFallback"))} ({copy(s.status)})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-nx-line bg-nx-surface text-nx-ink text-xs font-bold hover:bg-nx-raised transition-all cursor-pointer shadow-sm"
-            >
-              <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
-              <span>{isAr ? "← جدول الحصص" : "← Session Attendance"}</span>
-            </button>
+            <Button type="button" size="sm" variant="outline" onClick={onClose} className="gap-1.5">
+              <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              <span>{copy("backToSessionAttendance")}</span>
+            </Button>
           </div>
         </div>
 
-        {/* 2. Scrollable Body Content */}
         <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-6">
-          {/* 4 Authentic KPI Metric Cards Derived From Real Register */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-            {/* Present */}
-            <div className="relative rounded-2xl border border-nx-accent-fill/40 bg-nx-raised/40 p-4 shadow-sm flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-nx-accent-fill/15 text-nx-accent flex items-center justify-center text-lg font-bold">
-                  <CheckCircle2 className="h-5 w-5" />
-                </div>
-                <div>
-                  <div className="text-2xl font-black tracking-tight text-nx-ink">{presentCount}</div>
-                  <div className="text-xs text-nx-ink-2">{isAr ? "حاضر" : "Present"}</div>
-                </div>
-              </div>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-nx-accent-fill/15 text-nx-accent">
-                {presentPercent}%
-              </span>
-            </div>
+          <StatGrid items={kpiStats} columns={4} />
 
-            {/* Late */}
-            <div className="rounded-2xl border border-nx-line bg-nx-raised/40 p-4 shadow-sm flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-warning/15 text-warning flex items-center justify-center text-lg font-bold">
-                <Clock className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="text-2xl font-black tracking-tight text-nx-ink">{lateCount}</div>
-                <div className="text-xs text-nx-ink-2">{isAr ? "متأخر" : "Late"}</div>
-              </div>
-            </div>
-
-            {/* Absent */}
-            <div className="rounded-2xl border border-nx-line bg-nx-raised/40 p-4 shadow-sm flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-destructive/15 text-destructive flex items-center justify-center text-lg font-bold">
-                <X className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="text-2xl font-black tracking-tight text-nx-ink">{absentCount}</div>
-                <div className="text-xs text-nx-ink-2">{isAr ? "غائب" : "Absent"}</div>
-              </div>
-            </div>
-
-            {/* Expected */}
-            <div className="rounded-2xl border border-nx-line bg-nx-raised/40 p-4 shadow-sm flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-info/15 text-info flex items-center justify-center text-lg font-bold">
-                <Users className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="text-2xl font-black tracking-tight text-nx-ink">{expectedCount}</div>
-                <div className="text-xs text-nx-ink-2">{isAr ? "متوقع" : "Expected"}</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Two-Column Workspace Layout */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left Column: Register Correction Mode */}
-            <div className="lg:col-span-8 rounded-2xl border border-nx-line bg-nx-surface p-5 space-y-4 shadow-sm">
+            <div className="lg:col-span-8 rounded-2xl border border-nx-line bg-nx-raised p-5 space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-nx-line">
                 <div className="flex items-center gap-2">
                   <strong className="text-sm md:text-base font-bold text-nx-ink">
-                    {isAr ? "سجل الحضور · وضع التصحيح" : "Attendance Register · Correction Mode"}
+                    {copy("registerCorrectionMode")}
                   </strong>
                   {register?.session?.version && (
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-nx-accent-fill/15 text-nx-accent border border-nx-accent-fill/40">
+                    <Badge variant="outline" className="font-mono">
                       v{register.session.version.slice(0, 8)}
-                    </span>
+                    </Badge>
                   )}
                 </div>
-                <button
-                  type="button"
-                  onClick={handleDiscard}
-                  className="text-xs text-nx-accent font-bold hover:underline cursor-pointer"
-                >
-                  {isAr ? "استعادة السجل" : "Restore Record"}
-                </button>
+                <Button type="button" size="sm" variant="ghost" onClick={handleDiscard}>
+                  {copy("restoreRecord")}
+                </Button>
               </div>
 
-              {/* Callout Notice */}
-              <div className="p-3.5 rounded-xl border border-nx-accent-fill/40 bg-nx-accent-fill/10 text-xs text-nx-accent flex items-start gap-2">
-                <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>
-                  {isAr
-                    ? "وضع التصحيح — الحصة مكتملة. يتطلب التعديل إذنًا صريحًا وسببًا وسجل تدقيق."
-                    : "Correction mode — session completed. Edits require explicit permission, reason, and audit record."}
-                </span>
-              </div>
+              <Alert>
+                <ShieldAlert className="h-4 w-4 text-nx-accent" aria-hidden="true" />
+                <AlertDescription>{copy("correctionNotice")}</AlertDescription>
+              </Alert>
 
-              {/* Status Alert Messages */}
               {saveSuccess && (
-                <div className="p-3 rounded-xl border border-nx-accent-fill/40 bg-nx-accent-fill/15 text-nx-accent text-xs flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  <span>{saveSuccess}</span>
-                </div>
+                <Alert>
+                  <CheckCircle2 className="h-4 w-4 text-nx-accent" aria-hidden="true" />
+                  <AlertDescription>{saveSuccess}</AlertDescription>
+                </Alert>
               )}
               {saveError && (
-                <div className="p-3 rounded-xl border border-destructive/40 bg-destructive/15 text-destructive text-xs flex items-center gap-2">
-                  <AlertCircle className="h-4 w-4 shrink-0" />
-                  <span>{saveError}</span>
-                </div>
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                  <AlertDescription>{saveError}</AlertDescription>
+                </Alert>
               )}
 
-              {/* Interactive Roster Listing */}
-              {registerVm.query.isPending ? (
-                <div className="py-12 flex flex-col items-center justify-center">
-                  <LoadingSpinner size="md" />
-                  <p className="text-xs text-nx-ink-2 mt-2">{isAr ? "جاري تحميل القائمة..." : "Loading session roster..."}</p>
-                </div>
-              ) : rows.length === 0 ? (
-                <div className="py-12 text-center text-xs text-nx-ink-2">
-                  {isAr ? "لا توجد سجلات رياضيين لهذه الحصة." : "No athlete roster records found for this session."}
-                </div>
-              ) : (
-                <>
-                  {/* Desktop / Laptop Table */}
-                  <div className="hidden sm:block overflow-x-auto rounded-xl border border-nx-line">
-                    <table className="w-full text-xs border-collapse">
-                      <thead>
-                        <tr className="h-10 bg-nx-raised text-nx-ink-2 font-bold text-[11px] text-start border-b border-nx-line">
-                          <th className="px-3.5 text-start">{isAr ? "الرياضي" : "Athlete"}</th>
-                          <th className="px-3.5 text-start">{isAr ? "الحالة الحالية" : "Current Status"}</th>
-                          <th className="px-3.5 text-start">{isAr ? "الإصدار والتدقيق" : "Audit Reason / Mark"}</th>
-                          <th className="px-3.5 text-end">{isAr ? "الإجراء" : "Action"}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-nx-line">
-                        {rows.map((row) => {
-                          const isSelected = row.athleteId === selectedAthleteId;
-                          const athleteName = isAr ? row.displayNameAr || row.displayNameEn : row.displayNameEn;
-                          const currentStatus = row.attendance?.status || "Unrecorded";
-
-                          return (
-                            <tr
-                              key={row.athleteId}
-                              onClick={() => setSelectedAthleteId(row.athleteId)}
-                              className={`h-12 transition-colors cursor-pointer ${
-                                isSelected
-                                  ? "bg-nx-accent-fill/15 font-semibold"
-                                  : "hover:bg-nx-raised/50"
-                              }`}
-                            >
-                              <td className={`px-3.5 text-nx-ink ${isSelected ? "border-l-2 rtl:border-l-0 rtl:border-r-2 border-nx-accent" : ""}`}>
-                                <div className="flex items-center gap-2">
-                                  <span>{athleteName}</span>
-                                  {isSelected && (
-                                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-nx-accent-fill text-nx-on-fill">
-                                      {isAr ? "محدد" : "Selected"}
-                                    </span>
-                                  )}
-                                </div>
-                              </td>
-                              <td className="px-3.5">
-                                <span
-                                  className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
-                                    currentStatus === "Present"
-                                      ? "border-nx-accent-fill/40 bg-nx-accent-fill/15 text-nx-accent"
-                                      : currentStatus === "Late"
-                                      ? "border-warning/30 bg-warning/15 text-warning"
-                                      : currentStatus.startsWith("Absent")
-                                      ? "border-destructive/30 bg-destructive/15 text-destructive"
-                                      : "border-nx-line bg-nx-raised text-nx-ink-2"
-                                  }`}
-                                >
-                                  {currentStatus}
-                                </span>
-                              </td>
-                              <td className="px-3.5 text-nx-ink-2 truncate max-w-[200px]">
-                                {row.attendance?.reason || (row.attendance?.version ? `v${row.attendance.version.slice(0, 6)}` : "—")}
-                              </td>
-                              <td className="px-3.5 text-end">
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setSelectedAthleteId(row.athleteId);
-                                  }}
-                                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                                    isSelected
-                                      ? "bg-nx-accent-fill text-nx-on-fill shadow-nx-glow"
-                                      : "border border-nx-accent-fill/40 bg-nx-accent-fill/15 text-nx-accent hover:bg-nx-accent-fill/25"
-                                  }`}
-                                >
-                                  {isSelected ? (isAr ? "قيد التعديل" : "Editing") : (isAr ? "تعديل" : "Edit")}
-                                </button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {/* Mobile Responsive Cards */}
-                  <div className="sm:hidden space-y-2.5">
-                    {rows.map((row) => {
-                      const isSelected = row.athleteId === selectedAthleteId;
-                      const athleteName = isAr ? row.displayNameAr || row.displayNameEn : row.displayNameEn;
-                      const currentStatus = row.attendance?.status || "Unrecorded";
-
-                      return (
-                        <div
-                          key={row.athleteId}
-                          onClick={() => setSelectedAthleteId(row.athleteId)}
-                          className={`p-3 rounded-xl border transition-all cursor-pointer ${
-                            isSelected
-                              ? "border-nx-accent bg-nx-accent-fill/15 shadow-sm"
-                              : "border-nx-line bg-nx-raised/40 hover:bg-nx-raised"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-bold text-xs text-nx-ink">{athleteName}</span>
-                            <span
-                              className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                                currentStatus === "Present"
-                                  ? "border-nx-accent-fill/40 bg-nx-accent-fill/15 text-nx-accent"
-                                  : currentStatus === "Late"
-                                  ? "border-warning/30 bg-warning/15 text-warning"
-                                  : currentStatus.startsWith("Absent")
-                                  ? "border-destructive/30 bg-destructive/15 text-destructive"
-                                  : "border-nx-line bg-nx-raised text-nx-ink-2"
-                              }`}
-                            >
-                              {currentStatus}
-                            </span>
-                          </div>
-                          {row.attendance?.reason && (
-                            <p className="text-[11px] text-nx-ink-2 mt-1 truncate">{row.attendance.reason}</p>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
+              <TanStackCrudTable<AttendanceTableRow>
+                data={tableRows}
+                columns={rosterColumns}
+                loading={registerVm.query.isPending}
+                emptyLabel={copy("noRosterRecords")}
+                selectedRowId={selectedAthleteId}
+                onRowClick={(row) => setSelectedAthleteId(row.athleteId)}
+                hidePagination
+                renderRowActionButtons={(row) => {
+                  const isSelected = row.athleteId === selectedAthleteId;
+                  return (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={isSelected ? "default" : "outline"}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedAthleteId(row.athleteId);
+                      }}
+                    >
+                      {isSelected ? copy("editingBtn") : copy("editBtn")}
+                    </Button>
+                  );
+                }}
+                renderMobileCard={(row) => {
+                  const isSelected = row.athleteId === selectedAthleteId;
+                  const athleteName = preferredName(row.displayNameEn, row.displayNameAr, language) || copy("nameUnavailable");
+                  return (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setSelectedAthleteId(row.athleteId)}
+                      className={`w-full h-auto flex-col items-stretch text-start p-3 rounded-xl border transition-colors ${
+                        isSelected ? "border-nx-accent bg-nx-accent-wash" : "border-nx-line bg-nx-surface"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-xs text-nx-ink"><bdi>{athleteName}</bdi></span>
+                        <AttendanceBadge status={row.attendance?.status ?? "Unmarked"} copy={copy} />
+                      </div>
+                      {row.attendance?.reason && (
+                        <p className="text-xs text-nx-ink-2 mt-1 truncate" dir="auto">{row.attendance.reason}</p>
+                      )}
+                    </Button>
+                  );
+                }}
+              />
             </div>
 
-            {/* Right Column: Governed Audit Trail (Bound to Real API History) */}
-            <div className="lg:col-span-4 rounded-2xl border border-nx-line bg-nx-surface p-5 space-y-4 shadow-sm">
+            <div className="lg:col-span-4 rounded-2xl border border-nx-line bg-nx-raised p-5 space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-nx-line">
                 <strong className="text-sm md:text-base font-bold text-nx-ink">
-                  {isAr ? "سجل التدقيق الحاكم" : "Governed Audit Trail"}
+                  {copy("auditTrailTitle")}
                 </strong>
-                <span className="text-xs text-nx-accent font-bold px-2 py-0.5 rounded bg-nx-accent-fill/10 border border-nx-accent-fill/30">
-                  {isAr ? "سجل للقراءة فقط" : "Read-only log"}
-                </span>
+                <Badge variant="outline">{copy("readOnlyLogBadge")}</Badge>
               </div>
 
               <div className="space-y-3">
-                <div className="text-[11px] uppercase tracking-wider text-nx-ink-2 font-bold">
-                  {isAr ? "معلومات الحصة والرياضي" : "Session & Athlete Info"}
+                <div className="text-xs text-nx-ink-2 font-semibold">
+                  {copy("sessionAthleteInfo")}
                 </div>
                 <div className="h-px bg-nx-line" />
 
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between items-center py-1 border-b border-nx-line">
-                    <span className="text-[11px] text-nx-ink-2">{isAr ? "الحصة" : "Session"}</span>
+                    <span className="text-nx-ink-2">{copy("sessionLabel")}</span>
                     <b className="text-nx-ink truncate max-w-[180px]">
-                      {register?.session ? (register.session.groupName(language) || register.session.data?.offeringNameEn || "Session") : "—"}
+                      {register?.session ? (register.session.groupName(language) || copy("trainingCohortFallback")) : "—"}
                     </b>
                   </div>
                   <div className="flex justify-between items-center py-1 border-b border-nx-line">
-                    <span className="text-[11px] text-nx-ink-2">{isAr ? "حالة الحصة" : "Status"}</span>
-                    <span className="inline-flex px-2 py-0.5 rounded-full border border-nx-accent-fill/40 bg-nx-accent-fill/15 text-nx-accent text-[11px] font-bold">
-                      {register?.session?.status || "Completed"}
-                    </span>
+                    <span className="text-nx-ink-2">{copy("sessionStatusLabel")}</span>
+                    <Badge variant={sessionStatusVariants[register?.session?.status ?? "Completed"]}>
+                      {copy(register?.session?.status ?? "Completed")}
+                    </Badge>
                   </div>
                   <div className="flex justify-between items-center py-1 border-b border-nx-line">
-                    <span className="text-[11px] text-nx-ink-2">{isAr ? "إصدار السجل" : "Version"}</span>
-                    <b className="text-nx-ink font-mono">{selectedRow?.attendance?.version ? `v${selectedRow.attendance.version.slice(0, 8)}` : "v1"}</b>
-                  </div>
-                  <div className="flex justify-between items-center py-1 border-b border-nx-line">
-                    <span className="text-[11px] text-nx-ink-2">{isAr ? "الرياضي" : "Athlete"}</span>
-                    <b className="text-nx-ink truncate max-w-[180px]">
-                      {selectedRow ? (isAr ? selectedRow.displayNameAr || selectedRow.displayNameEn : selectedRow.displayNameEn) : "—"}
+                    <span className="text-nx-ink-2">{copy("recordVersionLabel")}</span>
+                    <b className="text-nx-ink font-mono">
+                      {selectedRow?.attendance?.version ? `v${selectedRow.attendance.version.slice(0, 8)}` : "v1"}
                     </b>
                   </div>
                   <div className="flex justify-between items-center py-1 border-b border-nx-line">
-                    <span className="text-[11px] text-nx-ink-2">{isAr ? "السبب مطلوب" : "Reason required"}</span>
-                    <span
-                      className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold border ${
-                        auditReason.trim()
-                          ? "border-nx-accent-fill/40 bg-nx-accent-fill/15 text-nx-accent"
-                          : "border-warning/30 bg-warning/15 text-warning"
-                      }`}
-                    >
-                      {auditReason.trim() ? (isAr ? "مكتمل" : "Provided") : (isAr ? "مطلوب" : "Required")}
-                    </span>
+                    <span className="text-nx-ink-2">{copy("athleteCol")}</span>
+                    <b className="text-nx-ink truncate max-w-[180px]">
+                      {selectedAthleteDisplay || "—"}
+                    </b>
+                  </div>
+                  <div className="flex justify-between items-center py-1 border-b border-nx-line">
+                    <span className="text-nx-ink-2">{copy("reasonRequiredLabel")}</span>
+                    <Badge variant={auditReason.trim() ? "success" : "warning"}>
+                      {auditReason.trim() ? copy("providedBadge") : copy("requiredBadge")}
+                    </Badge>
                   </div>
                 </div>
 
                 <div className="h-px bg-nx-line" />
-                <div className="text-[11px] uppercase tracking-wider text-nx-ink-2 font-bold">
-                  {isAr ? "سجل التدقيق والتصحيحات السابقة" : "Immutable Audit History"}
+                <div className="text-xs text-nx-ink-2 font-semibold">
+                  {copy("immutableAuditHistory")}
                 </div>
 
                 <div className="space-y-2 mt-2 max-h-56 overflow-y-auto">
                   {historyQuery.isPending ? (
                     <div className="py-4 text-center">
                       <LoadingSpinner size="sm" />
-                      <span className="text-[11px] text-nx-ink-2 mt-1 block">Loading audit history...</span>
+                      <span className="text-xs text-nx-ink-2 mt-1 block">{copy("loadingHistory")}</span>
                     </div>
                   ) : historyEntries.length > 0 ? (
-                    historyEntries.map((entry, idx) => (
-                      <div key={idx} className="p-3 rounded-xl bg-nx-raised/60 border border-nx-line space-y-1.5">
-                        <div className="flex items-center justify-between text-[11px]">
+                    historyEntries.map((entry) => (
+                      <div key={entry.after.version} className="p-3 rounded-xl bg-nx-surface border border-nx-line space-y-1.5">
+                        <div className="flex items-center justify-between text-xs">
                           <span className="font-bold text-nx-accent">
-                            {entry.before?.status || "—"} → {entry.after?.status || "—"}
+                            {copy(entry.before?.status ?? "Unmarked")} → {copy(entry.after?.status ?? "Unmarked")}
                           </span>
                           <span className="text-nx-ink-2">
-                            {new Date(entry.changedAtUtc).toLocaleDateString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
+                            {formatSessionTime(entry.changedAtUtc, register?.session.data.timeZoneId ?? "UTC", language)}
                           </span>
                         </div>
-                        <div className="text-xs text-nx-ink [overflow-wrap:anywhere] font-medium">
-                          {entry.correctionReason || "Administrative correction"}
+                        <div className="text-xs text-nx-ink [overflow-wrap:anywhere] font-medium" dir="auto">
+                          {entry.correctionReason || copy("adminCorrectionFallback")}
                         </div>
-                        <div className="text-[10px] text-nx-ink-2 font-mono truncate">
-                          Actor: {entry.actorId.slice(0, 12)}...
+                        <div className="text-xs text-nx-ink-3 font-mono truncate">
+                          {copy("actorShort", { actor: copy("actorUnavailable") })}
                         </div>
                       </div>
                     ))
                   ) : (
-                    <div className="p-3 rounded-xl bg-nx-raised/40 border border-nx-line text-center text-xs text-nx-ink-2">
-                      {isAr ? "لا توجد تعديلات تدقيق سابقة لهذا الرياضي." : "No prior audit corrections recorded for this athlete."}
+                    <div className="p-3 rounded-xl bg-nx-surface border border-nx-line text-center text-xs text-nx-ink-2">
+                      {copy("noAuditRecords")}
                     </div>
                   )}
                 </div>
 
-                <div className="p-3 rounded-xl border border-nx-accent-fill/30 bg-nx-accent-fill/10 text-nx-accent text-xs">
-                  {isAr
-                    ? "لا تستبدل أبداً سجل حضور مرسل دون تسجيل الفاعل، والوقت، والقيم القديمة والجديدة، والسبب وقرار التفويض."
-                    : "Never silently overwrite a submitted attendance record. Record actor, time, old/new values, reason and authorization decision."}
-                </div>
+                <Alert>
+                  <AlertDescription className="text-xs">{copy("auditPolicyNote")}</AlertDescription>
+                </Alert>
               </div>
             </div>
           </div>
         </div>
 
-        {/* 3. Sticky Bottom Correction Action Bar */}
-        <div className="shrink-0 border-t border-nx-line bg-nx-raised/95 backdrop-blur-md p-4">
+        <div className="shrink-0 border-t border-nx-line bg-nx-raised p-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2">
-              <div className="h-2 w-2 rounded-full bg-nx-accent animate-pulse" />
               <span className="font-semibold text-nx-ink">
                 {selectedRow ? (
                   <>
-                    {isAr ? "الرياضي المحدد:" : "Selected Athlete:"}{" "}
-                    <strong className="text-nx-accent font-bold">
-                      {isAr ? selectedRow.displayNameAr || selectedRow.displayNameEn : selectedRow.displayNameEn}
-                    </strong>{" "}
+                    {copy("selectedAthleteLabel")}{" "}
+                    <strong className="text-nx-accent font-bold"><bdi>{selectedAthleteDisplay}</bdi></strong>{" "}
                     <span className="text-nx-ink-2">
-                      ({selectedRow.attendance?.status || "Unrecorded"})
+                      ({copy(selectedRow.attendance?.status ?? "Unmarked")})
                     </span>
                   </>
                 ) : (
-                  <span className="text-nx-ink-2">{isAr ? "اختر رياضياً للتصحيح" : "Select an athlete to correct"}</span>
+                  <span className="text-nx-ink-2">{copy("selectAthleteHint")}</span>
                 )}
               </span>
               {!registerVm.canCorrect && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-warning/15 text-warning border border-warning/30">
-                  {isAr ? "للقراءة فقط" : "Read-only"}
-                </span>
+                <Badge variant="warning">{copy("readOnlyBadge")}</Badge>
               )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              {/* Correction Status Selector */}
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-nx-ink-2 font-medium">{isAr ? "الحالة الجديدة:" : "New Status:"}</span>
-                <select
+                <Label htmlFor="correction-status-select" className="text-xs text-nx-ink-2 font-medium">
+                  {copy("newStatusLabel")}
+                </Label>
+                <Select
                   value={correctionStatus}
-                  onChange={(e) => setCorrectionStatus(e.target.value as AttendanceStatus)}
+                  onValueChange={(value) => setCorrectionStatus(value as AttendanceStatus)}
                   disabled={!registerVm.canCorrect || !selectedRow}
-                  aria-label={isAr ? "الحالة الجديدة للتصحيح" : "New Correction Status"}
-                  data-testid="correction-status-select"
-                  className="h-9 px-2.5 rounded-xl border border-nx-line bg-nx-surface text-nx-ink text-xs font-semibold focus:outline-none focus:border-nx-accent cursor-pointer shadow-sm disabled:opacity-50"
                 >
-                  {ATTENDANCE_STATUSES.map((st) => (
-                    <option key={st} value={st} className="bg-nx-surface text-nx-ink">
-                      {st}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger
+                    id="correction-status-select"
+                    aria-label={copy("newStatusAria")}
+                    data-testid="correction-status-select"
+                    className="w-40"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ATTENDANCE_STATUSES.map((st) => (
+                      <SelectItem key={st} value={st}>{copy(st)}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
-              {/* Medical / Excused Note Input (Conditional) */}
               {(correctionStatus === "Medical" || correctionStatus === "AbsentExcused") && (
                 <div className="flex-1 sm:w-56 min-w-[180px]">
-                  <input
+                  <Input
                     type="text"
                     value={medicalReason}
                     onChange={(e) => setMedicalReason(e.target.value)}
-                    placeholder={isAr ? "ملاحظة العذر / الطبي..." : "Medical / excuse note..."}
+                    placeholder={copy("medicalNotePlaceholder")}
                     disabled={!registerVm.canCorrect || !selectedRow}
-                    aria-label={isAr ? "ملاحظة العذر الطبي" : "Medical or excuse note"}
+                    aria-label={copy("medicalNoteAria")}
                     data-testid="medical-reason-input"
-                    className="h-9 px-3 w-full rounded-xl border border-nx-line bg-nx-surface text-nx-ink placeholder:text-nx-ink-3 text-xs focus:outline-none focus:border-nx-accent shadow-sm disabled:opacity-50"
                   />
                 </div>
               )}
 
-              {/* Mandatory Audit Reason Input */}
               <div className="flex-1 sm:w-64 min-w-[200px]">
-                <input
+                <Input
                   type="text"
                   value={auditReason}
                   onChange={(e) => setAuditReason(e.target.value)}
-                  placeholder={isAr ? "سبب إلزامي للتصحيح..." : "Mandatory audit reason..."}
+                  placeholder={copy("auditReasonPlaceholder")}
                   disabled={!registerVm.canCorrect || !selectedRow}
-                  aria-label={isAr ? "سبب التصحيح الإلزامي" : "Mandatory audit reason"}
+                  aria-label={copy("auditReasonAria")}
                   data-testid="correction-reason-input"
-                  className="h-9 px-3 w-full rounded-xl border border-nx-line bg-nx-surface text-nx-ink placeholder:text-nx-ink-3 text-xs focus:outline-none focus:border-nx-accent shadow-sm disabled:opacity-50"
                 />
               </div>
 
-              {/* Actions */}
               <div className="flex items-center gap-2 shrink-0">
-                <button
+                <Button
                   type="button"
+                  size="sm"
+                  variant="outline"
                   onClick={handleDiscard}
                   disabled={saving || !selectedRow}
-                  className="h-9 px-3.5 rounded-xl border border-nx-line bg-nx-surface text-nx-ink text-xs font-bold hover:bg-nx-raised disabled:opacity-40 cursor-pointer shadow-sm"
                 >
-                  {isAr ? "تراجع" : "Discard"}
-                </button>
-                <button
+                  {copy("discardBtn")}
+                </Button>
+                <Button
                   type="button"
+                  size="sm"
                   onClick={handleSaveCorrection}
+                  loading={saving}
                   disabled={
                     saving ||
                     !auditReason.trim() ||
@@ -1002,15 +866,9 @@ function AttendanceCorrectionWorkspaceModal({
                     !selectedRow?.attendance
                   }
                   data-testid="save-correction-button"
-                  className="h-9 flex items-center gap-1.5 px-4 rounded-xl bg-nx-accent-fill text-nx-on-fill text-xs font-bold shadow-nx-glow hover:bg-nx-accent-fill disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
-                  {saving && <LoadingSpinner size="sm" />}
-                  <span>
-                    {saving
-                      ? (isAr ? "جاري الحفظ..." : "Saving...")
-                      : (isAr ? "حفظ التصحيح المدقق" : "Save Audited Correction")}
-                  </span>
-                </button>
+                  {saving ? copy("saving") : copy("saveAuditedCorrection")}
+                </Button>
               </div>
             </div>
           </div>

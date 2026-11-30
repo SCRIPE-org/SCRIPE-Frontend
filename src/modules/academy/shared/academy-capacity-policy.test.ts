@@ -54,8 +54,8 @@ describe("evaluateGroupCapacity (DEF-006)", () => {
     expect(res100.isFull).toBe(true);
     expect(res100.badgeLabelEn).toBe("Full");
     expect(res100.badgeLabelAr).toBe("ممتلئ");
-    expect(res100.badgeVariantClass).toContain("rose");
-    expect(res100.barColorClass).toContain("rose");
+    expect(res100.badgeVariantClass).toContain("destructive");
+    expect(res100.barColorClass).toContain("destructive");
   });
 
   it("evaluates groups above 100% capacity as Full with clamped bar fill", () => {

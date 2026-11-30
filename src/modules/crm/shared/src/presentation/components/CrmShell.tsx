@@ -150,8 +150,8 @@ export function CrmShell({
                   className={cn(
                     "relative inline-flex shrink-0 select-none items-center gap-1 rounded-nx-md px-1.5 py-1 text-[11px] font-semibold transition-all duration-nx-micro h-auto",
                     isActive
-                      ? "border-nx-line/80 border bg-nx-surface font-bold text-nx-ink"
-                      : "hover:bg-nx-surface/60 text-nx-ink-2 hover:text-nx-ink"
+                      ? "border-nx-line border bg-nx-surface font-bold text-nx-ink"
+                      : "hover:bg-nx-surface text-nx-ink-2 hover:text-nx-ink"
                   )}
                 >
                   <Icon

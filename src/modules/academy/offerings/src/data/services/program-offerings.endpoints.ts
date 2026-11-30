@@ -10,4 +10,5 @@ export const PROGRAM_OFFERINGS_ENDPOINTS = {
     return `${V1}/academy/offerings${qs ? `?${qs}` : ""}`;
   },
   CREATE: () => `${V1}/academy/offerings`,
+  BRANCHES: () => `${V1}/Branches?pageSize=100`,
 } as const;

@@ -30,7 +30,6 @@ export interface AcademyAthlete {
   primaryBranchId?: string | null;
   membershipNumber: string;
   phoneNumber?: string | null;
-  qrCodeToken?: string | null;
   firstNameEn: string;
   lastNameEn: string;
   firstNameAr: string;
@@ -52,19 +51,28 @@ export interface AcademyAthlete {
   participations: AthleteSportParticipation[];
 }
 
+export interface AthleteCardSport {
+  sportNameEn: string;
+  sportNameAr: string;
+  disciplineNameEn?: string | null;
+  disciplineNameAr?: string | null;
+}
+
 export interface AthleteCard {
-  athleteId: string;
   membershipNumber: string;
   firstNameEn: string;
   lastNameEn: string;
   firstNameAr: string;
   lastNameAr: string;
-  academyName?: string | null;
-  primaryBranchName?: string | null;
-  sports: string[];
+  academyNameEn?: string | null;
+  academyNameAr?: string | null;
+  primaryBranchNameEn?: string | null;
+  primaryBranchNameAr?: string | null;
+  sports: AthleteCardSport[];
   status: string;
   intakeDate: string;
   cardToken: string;
+  qrCodeDataUri?: string | null;
 }
 
 export interface AthleteQr {
@@ -150,4 +158,5 @@ export interface AddSportParticipationPayload {
   sportId: string;
   disciplineId?: string | null;
   skillLevel?: string;
+  joinedDate?: string;
 }

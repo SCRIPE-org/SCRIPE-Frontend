@@ -64,7 +64,7 @@ export const PartyStatsCards = memo(function PartyStatsCards({
             className={`overflow-hidden rounded-xl border transition-all ${
               isSelected
                 ? card.activeCardClass
-                : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-raised/40"
+                : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-raised"
             }`}
           >
             <Button

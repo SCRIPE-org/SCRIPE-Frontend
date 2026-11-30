@@ -61,4 +61,29 @@ describe("ProgramOfferingsService", () => {
     );
     expect(res).toEqual(created);
   });
+
+  it("fetches operational branches via injected organization API client", async () => {
+    const mockOrgApi = {
+      get: vi.fn().mockResolvedValue({
+        items: [{ id: "branch-1", nameEn: "Riyadh Main", nameAr: "فرع الرياض" }],
+      }),
+    };
+    const serviceWithOrg = new ProgramOfferingsService(
+      mockApi as unknown as IApiService,
+      mockOrgApi as unknown as IApiService
+    );
+
+    const branches = await serviceWithOrg.getBranches();
+
+    expect(mockOrgApi.get).toHaveBeenCalledWith("/v1/Branches?pageSize=100");
+    expect(branches).toEqual([
+      { id: "branch-1", nameEn: "Riyadh Main", nameAr: "فرع الرياض" },
+    ]);
+  });
+
+  it("fails closed when fetching branches without organization API client", async () => {
+    await expect(service.getBranches()).rejects.toThrow(
+      "Organization branch API client is not configured."
+    );
+  });
 });

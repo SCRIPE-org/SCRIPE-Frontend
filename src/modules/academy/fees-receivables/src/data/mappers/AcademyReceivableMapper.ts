@@ -11,6 +11,40 @@ import type {
   PaymentAllocationSummaryModel
 } from "../models/AcademyReceivableModel";
 
+/**
+ * Normalizes raw Finance / Academy wire billing statuses into canonical Academy reconciliation labels
+ * while preserving unknown statuses verbatim so unbilled fallbacks never mask real Finance states.
+ */
+export function normalizeBillingStatus(
+  status: string,
+  paidAmount: number,
+  outstandingAmount: number,
+): string {
+  if (status === "Waived") return "Waived";
+  if (status === "Voided" || status === "Void") return "Voided";
+  if (status === "Overdue") return "Overdue";
+  if (status === "PendingFinanceSync") return "PendingFinanceSync";
+
+  if (status === "Paid" || status === "CreditBalance") {
+    return paidAmount > 0 && outstandingAmount > 0 ? "PartiallyPaid" : "Paid";
+  }
+
+  if (status === "PartiallyPaid") return "PartiallyPaid";
+
+  if (status === "Issued" || status === "Invoiced") {
+    return paidAmount > 0 && outstandingAmount > 0 ? "PartiallyPaid" : "Invoiced";
+  }
+
+  if (status === "Draft" || status === "Unbilled") {
+    return paidAmount > 0 && outstandingAmount > 0 ? "PartiallyPaid" : "Unbilled";
+  }
+
+  return status;
+}
+
+/**
+ * Maps Academy fees & receivables wire models into presentation-ready domain entities.
+ */
 export class AcademyReceivableMapper {
   static toAllocationEntity(model: PaymentAllocationSummaryModel): PaymentAllocationSummary {
     return {
@@ -33,11 +67,16 @@ export class AcademyReceivableMapper {
       offeringNameEn: model.offeringNameEn,
       offeringNameAr: model.offeringNameAr,
       programId: model.programId,
-      programNameEn: model.programNameEn,
+      programNameEn: model.programNameEn ?? "",
+      programNameAr: model.programNameAr ?? model.programNameEn ?? "",
       branchId: model.branchId,
       enrollmentDate: model.enrollmentDate,
       enrollmentStatus: model.enrollmentStatus,
-      billingStatus: model.billingStatus,
+      billingStatus: normalizeBillingStatus(
+        model.billingStatus,
+        model.paidAmount,
+        model.outstandingAmount,
+      ),
       quoteAmount: model.quoteAmount,
       priceCurrency: model.priceCurrency,
       financeInvoiceReference: model.financeInvoiceReference,

@@ -139,7 +139,7 @@ export function SudoVerificationModal() {
         <DialogHeader className="space-y-2">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="h-9 w-9 rounded-nx-lg bg-nx-accent-wash border border-nx-accent/30 text-nx-accent flex items-center justify-center shrink-0">
+              <div className="h-9 w-9 rounded-nx-lg bg-nx-accent-wash border border-primary/30 text-nx-accent flex items-center justify-center shrink-0">
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               </div>
               <div className="min-w-0">

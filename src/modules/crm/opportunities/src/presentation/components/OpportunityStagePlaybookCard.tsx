@@ -121,7 +121,7 @@ export function OpportunityStagePlaybookCard({
             className={
               allComplete
                 ? "text-[10px] font-mono border-success/40 bg-success/10 text-success shrink-0"
-                : "text-[10px] font-mono border-nx-accent/40 text-nx-accent shrink-0"
+                : "text-[10px] font-mono border-primary/40 text-nx-accent shrink-0"
             }
           >
             {completedCount}/{steps.length}{" "}
@@ -138,7 +138,7 @@ export function OpportunityStagePlaybookCard({
             return (
               <div
                 key={step.id}
-                className="rounded border border-nx-line bg-nx-raised/40 px-2.5 py-2 flex items-center justify-between gap-2"
+                className="rounded border border-nx-line bg-nx-raised px-2.5 py-2 flex items-center justify-between gap-2"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <Checkbox

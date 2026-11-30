@@ -4,11 +4,18 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { stripHtmlTags } from "@core/common/sanitize";
 import { useAcademyServiceLocator } from "@modules/academy/di";
-import type { GroupCoach } from "@modules/academy/groups/src/domain/entities/TrainingGroup";
 import type { TrainingSession } from "../../domain/entities/TrainingSession";
 import { addWallClockMinutes, localSessionTimeToUtc, utcToSessionInput } from "../../domain/session-time";
 import { useSaveSession, useSessionScope } from "./useSessionsViewModel";
 import type { SessionCopyKey } from "./useSessionsCopy";
+
+interface AssignedCoachWindow {
+  staffMemberId: string;
+  staffFullName?: string | null;
+  assignedDate: string;
+  unassignedDate?: string | null;
+  isActive: boolean;
+}
 
 type LocationMode = "ExternalLocation" | "PartnerReference";
 
@@ -48,7 +55,7 @@ function createFields(initial?: TrainingSession): FormFields {
   };
 }
 
-function assignedOn(coach: GroupCoach, day: string) {
+function assignedOn(coach: AssignedCoachWindow, day: string) {
   return day
     ? coach.assignedDate.slice(0, 10) <= day && (!coach.unassignedDate || coach.unassignedDate.slice(0, 10) > day)
     : coach.isActive;

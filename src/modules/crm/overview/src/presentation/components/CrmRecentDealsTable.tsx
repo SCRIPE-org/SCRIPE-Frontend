@@ -77,7 +77,7 @@ export function CrmRecentDealsTable({ deals, className }: CrmRecentDealsTablePro
       <div className="w-full overflow-x-auto" dir={isRtl ? "rtl" : "ltr"}>
         <Table className="w-full text-start text-xs border-collapse">
           <TableHeader>
-            <TableRow className="border-b border-nx-line bg-nx-raised/50 text-nx-ink-2 font-semibold">
+            <TableRow className="border-b border-nx-line bg-nx-raised text-nx-ink-2 font-semibold">
               <TableHead className="px-4 py-3 text-start">{t("crm.recentDeals.dealName")}</TableHead>
               <TableHead className="px-4 py-3 text-start">{t("crm.recentDeals.party")}</TableHead>
               <TableHead className="px-4 py-3 text-start">{t("crm.recentDeals.stage")}</TableHead>
@@ -102,7 +102,7 @@ export function CrmRecentDealsTable({ deals, className }: CrmRecentDealsTablePro
                 <TableRow
                   key={deal.id}
                   onClick={() => router.push(`/crm/opportunities/${deal.id}`)}
-                  className="group hover:bg-nx-raised/40 transition-colors duration-nx-micro cursor-pointer"
+                  className="group hover:bg-nx-raised transition-colors duration-nx-micro cursor-pointer"
                 >
                   <TableCell className="px-4 py-3 font-semibold text-nx-ink max-w-xs truncate">
                     {deal.title}

@@ -1,2 +1,2 @@
-export * from "./fees-receivables.en";
-export * from "./fees-receivables.ar";
+export { feesReceivablesEn, en } from "./fees-receivables.en";
+export { feesReceivablesAr, ar } from "./fees-receivables.ar";

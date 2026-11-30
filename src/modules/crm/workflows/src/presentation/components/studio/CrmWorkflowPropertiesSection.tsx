@@ -84,7 +84,7 @@ export function CrmWorkflowPropertiesSection({
             {entries.length > 0 && (
               <div className="space-y-1.5">
                 {entries.map(([pk, pv]) => (
-                  <div key={pk} className="grid grid-cols-12 items-center gap-2 rounded border border-nx-line bg-nx-raised/40 px-2.5 py-1.5 text-xs font-mono">
+                  <div key={pk} className="grid grid-cols-12 items-center gap-2 rounded border border-nx-line bg-nx-raised px-2.5 py-1.5 text-xs font-mono">
                     <span className="col-span-5 truncate font-semibold text-nx-ink">{pk}</span>
                     <span className="col-span-6 truncate text-nx-ink-2">{pv}</span>
                     <Button type="button" size="icon" variant="ghost" className="col-span-1 h-6 w-6 text-destructive" onClick={() => onRemoveProperty(pk)} aria-label={`${t("crmWorkflows.pipelinesPage.removePropertyLabel")}: ${pk}`}>

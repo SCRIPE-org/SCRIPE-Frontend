@@ -36,8 +36,11 @@ export function LeadsToolbarContent({
   onStatusFilterChange,
 }: LeadsToolbarContentProps) {
   return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1" dir={isRtl ? "rtl" : "ltr"}>
-      <div className="relative flex-1 max-w-sm">
+    <div
+      className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 flex-1 min-w-0 w-full"
+      dir={isRtl ? "rtl" : "ltr"}
+    >
+      <div className="relative w-full sm:flex-1 sm:max-w-sm min-w-0">
         <Search className="absolute start-3 top-2.5 size-3.5 text-nx-ink-3 pointer-events-none" />
         <Input
           value={search}
@@ -46,7 +49,7 @@ export function LeadsToolbarContent({
           className="h-8 ps-8 pe-3 text-xs border-nx-line bg-nx-surface text-nx-ink"
         />
       </div>
-      <div className="w-auto min-w-[12.5rem] max-w-[17rem] shrink-0">
+      <div className="w-full sm:w-auto sm:min-w-[12.5rem] sm:max-w-[17rem] min-w-0">
         <PipelineSelector
           pipelines={leadWorkflows}
           value={matchedLeadWorkflow?.id ?? ""}
@@ -57,7 +60,7 @@ export function LeadsToolbarContent({
           data-testid="lead-pipeline-selector"
         />
       </div>
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <div className="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
         {statuses.map((item) => {
           const isSelected = statusFilter === item.key;
           return (
@@ -70,7 +73,7 @@ export function LeadsToolbarContent({
               className={cn(
                 "h-7 px-2.5 text-xs font-medium rounded-nx-md transition-all select-none whitespace-nowrap",
                 isSelected
-                  ? "border-nx-accent/40 bg-nx-accent-wash text-nx-accent font-semibold"
+                  ? "border-primary/40 bg-nx-accent-wash text-nx-accent font-semibold"
                   : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink"
               )}
             >

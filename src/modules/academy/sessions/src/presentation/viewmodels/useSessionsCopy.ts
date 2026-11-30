@@ -7,11 +7,21 @@ import type { sessionsEn } from "../../../locales/sessions.en";
 
 export type SessionCopyKey = keyof typeof sessionsEn;
 
+/**
+ * Bilingual copy hook for Academy sessions without dynamic key-prefix concatenation.
+ */
 export function useSessionsCopy() {
-  const { language, direction, t } = useI18n();
+  const { language, direction } = useI18n();
   useModuleLocales(() => import("../../../locales"), "academy.sessionsUi");
   const dictionary = language === "ar" ? ar.academy.sessionsUi : en.academy.sessionsUi;
-  const copy = (key: SessionCopyKey, params?: Record<string, string | number>) =>
-    t("academy.sessionsUi." + key, { defaultValue: dictionary[key], ...params });
+  const copy = (key: SessionCopyKey, params?: Record<string, string | number>) => {
+    let text: string = dictionary[key] ?? en.academy.sessionsUi[key];
+    if (params) {
+      for (const [paramKey, paramValue] of Object.entries(params)) {
+        text = text.replace(`{${paramKey}}`, String(paramValue));
+      }
+    }
+    return text;
+  };
   return { language, direction, copy };
 }

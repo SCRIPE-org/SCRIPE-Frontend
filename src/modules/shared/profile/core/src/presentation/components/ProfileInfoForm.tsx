@@ -137,7 +137,7 @@ export function ProfileInfoForm({
             variant="outline"
             data-testid="edit-profile-btn"
             onClick={() => setIsEditing(true)}
-            className="h-8 text-xs font-semibold gap-1.5 border-nx-accent/40 text-nx-accent hover:bg-nx-accent-wash"
+            className="h-8 text-xs font-semibold gap-1.5 border-primary/40 text-nx-accent hover:bg-nx-accent-wash"
           >
             <Pencil className="h-3.5 w-3.5" style={{ minWidth: 14, minHeight: 14 }} />
             <span>{t("profile.editProfileBtn")}</span>

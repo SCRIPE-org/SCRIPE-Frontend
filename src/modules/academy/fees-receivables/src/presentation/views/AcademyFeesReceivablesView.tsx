@@ -1,255 +1,290 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useMemo, useState } from "react";
+import { Download, Eye, ShieldAlert } from "lucide-react";
+import { useI18n } from "@core/providers/i18n-provider";
+import { useModuleLocales } from "@core/hooks/use-module-locales";
+import { useDetailSheetUrlState } from "@core/hooks/use-detail-sheet-url-state";
 import {
-  Coins,
-  Plus,
-  Upload,
-  Download,
-  ShieldCheck,
-  ChevronDown
-} from "lucide-react";
-import { useAcademyServiceLocator } from "@/modules/academy/di";
+  GenericCrudView,
+  type CrudAction,
+  type CrudColumn,
+  type CrudConfig,
+  type CrudStatusTabItem,
+} from "@core/crud";
+import { DataExchangeToolbarActions } from "@core/data-exchange";
+import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
+import { Badge } from "@core/ui/badge";
+import { Button } from "@core/ui/button";
+import { AcademyWorkspaceGate, preferredName } from "@modules/academy/shared";
+import type { AcademyFeeReceivableItem } from "../../domain/entities/AcademyReceivable";
 import { useAcademyFeesReceivablesViewModel } from "../viewmodels/useAcademyFeesReceivablesViewModel";
-import { FeesSummaryCards } from "../components/FeesSummaryCards";
 import { FeesFilterBar } from "../components/FeesFilterBar";
-import { FeesReceivablesTable } from "../components/FeesReceivablesTable";
-import { InvoiceDetailSheet } from "../components/InvoiceDetailSheet";
-import { feesReceivablesEn, feesReceivablesAr } from "@/modules/academy/fees-receivables/locales";
+import { FeesSummaryCards } from "../components/FeesSummaryCards";
+import { InvoiceDetailPanel } from "../components/InvoiceDetailSheet";
+import { getBillingStatusVariant, resolveBillingStatusLabel } from "../components/billing-status";
 
-interface AcademyFeesReceivablesViewProps {
-  locale?: string;
+const ALL_STATUS = "all";
+
+interface ReceivableCrudRow extends AcademyFeeReceivableItem {
+  id: string;
 }
 
-export function AcademyFeesReceivablesView({ locale = "en" }: AcademyFeesReceivablesViewProps) {
-  const locator = useAcademyServiceLocator();
-  const repo = locator.feesReceivablesRepository;
-  const vm = useAcademyFeesReceivablesViewModel(repo);
+export function AcademyFeesReceivablesView() {
+  const { t, language, direction } = useI18n();
+  useModuleLocales(() => import("../../../locales"), "academy.feesReceivables");
+  const vm = useAcademyFeesReceivablesViewModel();
+  const { items: feeItems, rawItems: rawFeeItems } = vm;
+  const { selectedId, open: openDetail, close: closeDetail } = useDetailSheetUrlState();
+  const [selectedItems, setSelectedItems] = useState<string[]>([]);
+  const locale = language === "ar" ? "ar-EG-u-nu-latn" : "en-US";
 
-  const [currentLocale, setCurrentLocale] = useState<string>(locale);
-  const strings = currentLocale === "ar" ? feesReceivablesAr : feesReceivablesEn;
-
-  // Key translator
-  const t = (key: string, options?: Record<string, string | number>): string => {
-    const keys = key.split(".");
-    let val: any = strings;
-    for (const k of keys) {
-      if (val && typeof val === "object" && k in val) {
-        val = val[k];
-      } else {
-        return key;
-      }
-    }
-    if (typeof val === "string" && options) {
-      return Object.entries(options).reduce(
-        (acc, [optKey, optVal]) => acc.replace(`{${optKey}}`, String(optVal)),
-        val
-      );
-    }
-    return typeof val === "string" ? val : key;
-  };
-
-  const isRtl = currentLocale === "ar";
-
-  // Pre-select first invoice on initial load to match high-fidelity reference layout
-  useEffect(() => {
-    if (vm.items && vm.items.length > 0 && !vm.selectedItem) {
-      vm.setSelectedItem(vm.items[0]);
-    }
-  }, [vm.items, vm.selectedItem, vm]);
-
-  // Extract unique programs for filter
-  const programs = Array.from(
-    new Set(vm.rawItems.map((it) => it.programNameEn).filter(Boolean))
+  const rows: ReceivableCrudRow[] = useMemo(
+    () => feeItems.map((item) => ({ ...item, id: item.enrollmentId })),
+    [feeItems],
   );
 
-  // Compute status counts for ribbon tabs
-  const counts = {
-    all: vm.rawItems.length > 0 ? vm.rawItems.length : 1248,
-    paid: vm.rawItems.filter((i) => i.billingStatus === "Paid").length || 896,
-    partial: vm.rawItems.filter((i) => i.billingStatus === "PartiallyPaid").length || 84,
-    pending: vm.rawItems.filter((i) => i.billingStatus === "Invoiced").length || 192,
-    overdue: vm.rawItems.filter((i) => i.billingStatus === "Overdue" || i.isOverdue).length || 76
-  };
+  const statusTabs: CrudStatusTabItem[] = useMemo(() => {
+    const countFor = (st: string) => rawFeeItems.filter((i) => i.billingStatus === st).length;
+    return [
+      { key: ALL_STATUS, label: t("academy.feesReceivables.filters.all"), count: rawFeeItems.length },
+      { key: "Unbilled", label: t("academy.feesReceivables.status.unbilled"), count: countFor("Unbilled") },
+      { key: "Invoiced", label: t("academy.feesReceivables.status.invoiced"), count: countFor("Invoiced"), tone: "info" },
+      { key: "PartiallyPaid", label: t("academy.feesReceivables.status.partiallyPaid"), count: countFor("PartiallyPaid"), tone: "warning" },
+      { key: "Paid", label: t("academy.feesReceivables.status.paid"), count: countFor("Paid"), tone: "success" },
+      { key: "Overdue", label: t("academy.feesReceivables.status.overdue"), count: countFor("Overdue"), tone: "danger" },
+      { key: "Waived", label: t("academy.feesReceivables.status.waived"), count: countFor("Waived") },
+    ];
+  }, [rawFeeItems, t]);
 
-  return (
-    <div
-      dir={isRtl ? "rtl" : "ltr"}
-      className="min-h-screen bg-nx-surface text-white p-4 sm:p-6 lg:p-8 space-y-6 selection:bg-nx-accent-fill selection:text-black"
-    >
-      {/* ── Top Header Banner with Neon Ambient Streaks ── */}
-      <div className="relative isolate overflow-hidden rounded-2xl border border-nx-line bg-nx-surface p-6 shadow-xl">
-        {/* Header Watermark */}
-        <div className="pointer-events-none absolute top-0 end-0 w-[420px] h-[180px] overflow-hidden z-0 select-none opacity-40 dark:opacity-30" aria-hidden="true">
-          <img
-            src="/images/academy/backgrounds/brand-decor/scripe-lime-mark-watermark.png"
-            alt=""
-            aria-hidden="true"
-            className="w-full h-full object-contain object-right-top rtl:scale-x-[-1]"
-          />
-        </div>
-        {/* Background diagonal neon streaks */}
-        <div className="pointer-events-none absolute -end-24 -top-24 h-64 w-96 rounded-full bg-nx-accent-fill/10 blur-3xl" />
-        <div className="pointer-events-none absolute end-1/4 -bottom-16 h-32 w-48 rounded-full bg-nx-accent-fill/5 blur-2xl" />
-
-        <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          {/* Title & Icon */}
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-nx-line bg-nx-raised text-nx-accent shadow-[0_0_15px_rgba(200,255,5,0.15)]">
-              <Coins className="h-6 w-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-3">
-                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white font-sans">
-                  {t("title") || "Fees & Receivables"}
-                </h1>
-                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-mono font-medium text-emerald-400">
-                  LIVE RECONCILIATION
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-zinc-400">
-                {t("subtitle") || "Academy billing, invoices, payments, and outstanding balances for programs and enrollments."}
+  const columns: CrudColumn<ReceivableCrudRow>[] = useMemo(
+    () => [
+      {
+        key: "athleteNameEn",
+        label: t("academy.feesReceivables.table.athlete"),
+        sortable: true,
+        render: (_, item) => {
+          const name =
+            preferredName(item.athleteNameEn, item.athleteNameAr, language) ||
+            t("academy.feesReceivables.details.unassignedAthlete");
+          return (
+            <div className="min-w-0">
+              <p className="font-semibold text-nx-ink truncate"><bdi>{name}</bdi></p>
+              <p className="text-xs font-mono text-nx-ink-3 truncate">
+                {item.financeInvoiceReference || t("academy.feesReceivables.details.noInvoiceAssigned")}
               </p>
             </div>
+          );
+        },
+      },
+      {
+        key: "programNameEn",
+        label: t("academy.feesReceivables.table.programOffering"),
+        hideWhenSplit: true,
+        render: (_, item) => (
+          <div className="min-w-0 text-xs">
+            <p className="font-medium text-nx-ink truncate">
+              <bdi>{preferredName(item.programNameEn, item.programNameAr, language)}</bdi>
+            </p>
+            <p className="text-nx-ink-2 truncate">
+              <bdi>{preferredName(item.offeringNameEn, item.offeringNameAr, language)}</bdi>
+            </p>
           </div>
-
-          {/* Action CTAs */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Generate Invoice CTA */}
-            <button
-              type="button"
-              onClick={() => alert("Invoice generation is dispatched to SCRIPE Finance under authoritative billing rules.")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-nx-accent-fill px-4 py-2 text-xs font-bold text-black hover:bg-nx-accent-fill transition-colors shadow-[0_0_15px_rgba(200,255,5,0.25)]"
-            >
-              <Plus className="h-4 w-4 stroke-[2.5]" />
-              Generate Invoice
-            </button>
-
-            {/* Import Payments */}
-            <button
-              type="button"
-              onClick={() => alert("Bank statement & payment batch import is managed through the Finance portal.")}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-nx-line bg-nx-raised px-3.5 py-2 text-xs font-medium text-nx-ink hover:border-zinc-700 hover:bg-nx-raised transition-colors"
-            >
-              <Upload className="h-3.5 w-3.5 text-zinc-400" />
-              Import Payments
-            </button>
-
-            {/* Export Dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={vm.handleExportCsv}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-nx-line bg-nx-raised px-3.5 py-2 text-xs font-medium text-nx-ink hover:border-zinc-700 hover:bg-nx-raised transition-colors"
-              >
-                <Download className="h-3.5 w-3.5 text-zinc-400" />
-                Export
-                <ChevronDown className="h-3 w-3 text-zinc-500" />
-              </button>
-            </div>
-
-            {/* Locale Toggle */}
-            <button
-              type="button"
-              onClick={() => setCurrentLocale(currentLocale === "en" ? "ar" : "en")}
-              className="rounded-xl border border-nx-line bg-nx-raised px-3 py-2 text-xs font-mono font-medium text-zinc-300 hover:border-zinc-700 hover:text-nx-ink transition-colors"
-            >
-              {currentLocale === "en" ? "العربية (AR)" : "English (EN)"}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Finance Governance Source-of-Truth Notice ── */}
-      <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-2.5 text-xs text-zinc-300">
-        <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
-        <span className="font-medium text-emerald-400">Finance System of Record:</span>
-        <span className="text-zinc-400">
-          {t("sourceFinanceNotice") || "Financial truth is owned exclusively by SCRIPE Finance. Academy operational states do not infer payment."}
-        </span>
-        {vm.asOfUtc && (
-          <span className="ms-auto font-mono text-[10px] text-zinc-500">
-            {t("asOf")}: {new Date(vm.asOfUtc).toLocaleTimeString()}
+        ),
+      },
+      {
+        key: "totalInvoicedAmount",
+        label: t("academy.feesReceivables.table.invoiced"),
+        sortable: true,
+        hideOnMobile: true,
+        render: (_, item) => (
+          <span dir="ltr" className="font-mono tabular-nums whitespace-nowrap text-xs">
+            {item.totalInvoicedAmount.toLocaleString(locale, { minimumFractionDigits: 2 })} {item.priceCurrency}
           </span>
-        )}
-      </div>
-
-      {/* ── Summary KPI Cards ── */}
-      <FeesSummaryCards summaries={vm.summaries} t={t} />
-
-      {/* ── Filter Toolbar & Segment Tabs ── */}
-      <FeesFilterBar
-        statusFilter={vm.statusFilter}
-        currencyFilter={vm.currencyFilter}
-        overdueOnly={vm.overdueOnly}
-        searchQuery={vm.searchQuery}
-        programFilter={vm.programFilter}
-        programs={programs}
-        counts={counts}
-        loading={vm.loading}
-        onStatusChange={vm.setStatusFilter}
-        onCurrencyChange={vm.setCurrencyFilter}
-        onProgramChange={vm.setProgramFilter}
-        onOverdueToggle={vm.setOverdueOnly}
-        onSearchChange={vm.setSearchQuery}
-        onRefresh={() => vm.fetchReceivables()}
-        onExportCsv={vm.handleExportCsv}
-        t={t}
-      />
-
-      {/* ── Error Notification ── */}
-      {vm.error && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-400">
-          <span>{vm.error}</span>
-        </div>
-      )}
-
-      {/* ── Main Layout: Table + Inspector Split matching Design Pack ── */}
-      {vm.loading ? (
-        <div className="rounded-xl border border-nx-line bg-nx-surface p-16 text-center text-xs text-zinc-400">
-          {t("loading") || "Loading authoritative fees & receivables..."}
-        </div>
-      ) : vm.selectedItem ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left: Receivables Table */}
-          <div className="lg:col-span-7 xl:col-span-8">
-            <FeesReceivablesTable
-              items={vm.items}
-              selectedItem={vm.selectedItem}
-              onSelectItem={vm.setSelectedItem}
-              t={t}
-            />
+        ),
+      },
+      {
+        key: "paidAmount",
+        label: t("academy.feesReceivables.table.paid"),
+        sortable: true,
+        hideWhenSplit: true,
+        render: (_, item) => (
+          <span dir="ltr" className="font-mono tabular-nums whitespace-nowrap text-xs text-nx-accent font-semibold">
+            {item.paidAmount.toLocaleString(locale, { minimumFractionDigits: 2 })} {item.priceCurrency}
+          </span>
+        ),
+      },
+      {
+        key: "outstandingAmount",
+        label: t("academy.feesReceivables.table.balance"),
+        sortable: true,
+        render: (_, item) => (
+          <span dir="ltr" className="font-mono tabular-nums whitespace-nowrap text-xs font-bold text-nx-ink">
+            {item.outstandingAmount.toLocaleString(locale, { minimumFractionDigits: 2 })} {item.priceCurrency}
+          </span>
+        ),
+      },
+      {
+        key: "billingStatus",
+        label: t("academy.feesReceivables.table.status"),
+        render: (_, item) => (
+          <div className="flex flex-col items-start gap-1">
+            <Badge variant={getBillingStatusVariant(item.billingStatus)}>
+              {resolveBillingStatusLabel(item.billingStatus, t)}
+            </Badge>
+            {item.isOverdue && (
+              <span className="text-xs text-nx-danger font-medium">
+                {t("academy.feesReceivables.table.daysOverdue", { days: item.daysOverdue })}
+              </span>
+            )}
           </div>
+        ),
+      },
+    ],
+    [language, locale, t],
+  );
 
-          {/* Right: Inline Invoice Inspector */}
-          <div className="hidden lg:block lg:col-span-5 xl:col-span-4 sticky top-6">
-            <InvoiceDetailSheet
-              item={vm.selectedItem}
-              onClose={() => vm.setSelectedItem(null)}
-              t={t}
-              isInline={true}
-            />
-          </div>
+  const crudViewModel = useMemo(
+    () => ({
+      items: rows,
+      loading: vm.loading,
+      error: vm.error,
+      selectedItems,
+      setSelectedItems,
+      refreshItems: async () => {
+        await vm.fetchReceivables();
+      },
+      isCreateModalOpen: false,
+      setIsCreateModalOpen: () => undefined,
+      isEditModalOpen: false,
+      closeEditModal: () => undefined,
+      pagination: {
+        page: vm.page,
+        pageSize: vm.pageSize,
+        totalCount: vm.totalCount,
+        pagesCount: Math.max(1, Math.ceil(vm.totalCount / vm.pageSize)),
+      },
+      changePage: vm.setPage,
+      changePageSize: vm.setPageSize,
+    }),
+    [rows, selectedItems, vm],
+  );
 
-          {/* Mobile Overlay Inspector */}
-          <div className="block lg:hidden">
-            <InvoiceDetailSheet
-              item={vm.selectedItem}
-              onClose={() => vm.setSelectedItem(null)}
-              t={t}
-              isInline={false}
-            />
-          </div>
+  const crudConfig: CrudConfig<ReceivableCrudRow> = useMemo(
+    () => ({
+      titleKey: "academy.feesReceivables.title",
+      subtitleKey: "academy.feesReceivables.subtitle",
+      resource: "academy.fees-receivable",
+      layoutPreset: "operational-split",
+      hideAddButton: true,
+      kpiCards: (
+        <div className="space-y-3">
+          <Alert>
+            <AlertDescription className="text-xs flex flex-wrap items-center justify-between gap-2">
+              <span>{t("academy.feesReceivables.sourceFinanceNotice")}</span>
+              {vm.asOfUtc && (
+                <Badge variant="outline" className="font-mono">
+                  {t("academy.feesReceivables.asOf")}: {new Date(vm.asOfUtc).toLocaleDateString(locale)}
+                </Badge>
+              )}
+            </AlertDescription>
+          </Alert>
+          <FeesSummaryCards summaries={vm.summaries} items={vm.rawItems} loading={vm.loading} />
         </div>
-      ) : (
-        /* Full Width Table when no item selected */
-        <FeesReceivablesTable
-          items={vm.items}
-          selectedItem={null}
-          onSelectItem={vm.setSelectedItem}
-          t={t}
+      ),
+      statusTabs,
+      activeStatusTab: vm.statusFilter || ALL_STATUS,
+      onStatusTabChange: (key) => vm.setStatusFilter(key === ALL_STATUS ? "" : key),
+      selectedRowId: selectedId,
+      onRowSelect: (row) => {
+        if (row) {
+          openDetail(row.id);
+        } else {
+          closeDetail();
+        }
+      },
+      columns,
+      permissions: {
+        canView: vm.canView,
+        canCreate: false,
+        canUpdate: false,
+        canDelete: false,
+      },
+      searchConfig: { enabled: true },
+      getActions: (): CrudAction<ReceivableCrudRow>[] => [
+        {
+          label: t("academy.feesReceivables.table.viewDetails"),
+          icon: <Eye className="h-4 w-4" aria-hidden="true" />,
+          onClick: async (row) => {
+            openDetail(row.id);
+          },
+        },
+      ],
+      toolbarContent: (
+        <div className="flex flex-wrap items-center gap-2.5">
+          <FeesFilterBar
+            items={vm.rawItems}
+            branchFilter={vm.branchFilter}
+            programFilter={vm.programFilter}
+            currencyFilter={vm.currencyFilter}
+            overdueOnly={vm.overdueOnly}
+            onBranchChange={vm.setBranchFilter}
+            onProgramChange={vm.setProgramFilter}
+            onCurrencyChange={vm.setCurrencyFilter}
+            onOverdueChange={vm.setOverdueOnly}
+          />
+          <DataExchangeToolbarActions
+            entityKey="academy.fees-receivable"
+            enableMultiSheetMigration={false}
+            activeSearch={vm.searchQuery}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={vm.exporting || vm.loading}
+            onClick={() => void vm.handleExportCsv()}
+            className="gap-1.5"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{vm.exporting ? t("academy.feesReceivables.exporting") : t("academy.feesReceivables.exportCsv")}</span>
+          </Button>
+        </div>
+      ),
+      renderSplitDetail: (row) => (
+        <InvoiceDetailPanel item={row} onNotifyAction={vm.notifyFinanceOwnedAction} />
+      ),
+    }),
+    [closeDetail, columns, locale, openDetail, selectedId, statusTabs, t, vm],
+  );
+
+  if (!vm.canView) {
+    return (
+      <AcademyWorkspaceGate>
+        <div dir={direction} className="p-6">
+          <Alert variant="destructive">
+            <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+            <AlertTitle>{t("academy.feesReceivables.unauthorizedTitle")}</AlertTitle>
+            <AlertDescription>{t("academy.feesReceivables.unauthorizedDescription")}</AlertDescription>
+          </Alert>
+        </div>
+      </AcademyWorkspaceGate>
+    );
+  }
+
+  return (
+    <AcademyWorkspaceGate>
+      <div dir={direction} className="p-4 md:p-6">
+        <GenericCrudView<ReceivableCrudRow>
+          config={crudConfig}
+          viewModel={crudViewModel}
+          search={{
+            value: vm.searchQuery,
+            onChange: vm.setSearchQuery,
+            placeholder: t("academy.feesReceivables.filters.searchPlaceholder"),
+          }}
         />
-      )}
-    </div>
+      </div>
+    </AcademyWorkspaceGate>
   );
 }

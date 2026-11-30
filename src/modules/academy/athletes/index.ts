@@ -5,4 +5,5 @@ export * from "./src/data/services/academy-athletes.endpoints";
 export * from "./src/data/services/AcademyAthletesService";
 export * from "./src/data/repositories/AcademyAthletesRepository";
 export * from "./src/presentation/viewmodels/useAcademyAthletesViewModel";
+export * from "./src/presentation/viewmodels/usePublicAthleteCardViewModel";
 export * from "./src/presentation/views/AcademyAthletesView";

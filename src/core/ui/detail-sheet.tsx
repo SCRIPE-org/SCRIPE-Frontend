@@ -79,6 +79,9 @@ export interface DetailSheetProps {
    * which is where a detail opened from a list is expected to appear.
    */
   side?: "start" | "end";
+  onOpenAutoFocus?: (event: Event) => void;
+  onCloseAutoFocus?: (event: Event) => void;
+  onEscapeKeyDown?: (event: KeyboardEvent) => void;
   className?: string;
   children: React.ReactNode;
 }
@@ -93,6 +96,9 @@ export function DetailSheet({
   description,
   width = "md",
   side = "end",
+  onOpenAutoFocus,
+  onCloseAutoFocus,
+  onEscapeKeyDown,
   className,
   children,
 }: DetailSheetProps) {
@@ -100,6 +106,9 @@ export function DetailSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side={side}
+        onOpenAutoFocus={onOpenAutoFocus}
+        onCloseAutoFocus={onCloseAutoFocus}
+        onEscapeKeyDown={onEscapeKeyDown}
         // A non-scrolling flex column: header and footer slots pin
         // themselves by structure and DetailSheetBody is the only scroll
         // region. gap-0/p-0 clear the primitive's dialog-style padding —

@@ -34,14 +34,20 @@ function metrics(): AcademyOperationalMetrics {
       rejectedCount: 1,
       conversionRatePercent: 50,
     },
-    financialReceivables: { currencySummaries: [], asOfUtc: "2026-11-20T00:00:00Z" },
-    deferredCodexMetrics: {
+    financialReceivables: {
+      currencySummaries: [],
+      summariesByCurrency: [],
+      totalOverdueCount: 0,
+      totalPendingCount: 0,
+      asOfUtc: "2026-11-20T00:00:00Z",
+    },
+    sessionMetrics: {
       attendanceRatePercent: null,
       coachSessionWorkloadHours: null,
       sessionUtilizationRatePercent: null,
-      status: "DEFERRED",
-      reason: "Not available",
-      expectedMetrics: [],
+      totalScheduledSessions: 0,
+      totalCompletedSessions: 0,
+      status: "Computed",
     },
     metadata: {
       asOfUtc: "2026-11-20T00:00:00Z",

@@ -1,30 +1,60 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
+import { useI18n } from "@core/providers/i18n-provider";
+import { usePermission } from "@core/hooks/use-permission";
+import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { useAcademyServiceLocator } from "@modules/academy/di";
+import {
+  ACADEMY_PERMISSIONS,
+  useAcademyScope,
+  type AcademyEnrollmentSummary,
+} from "@modules/academy/shared";
 import type { ITrainingGroupsRepository } from "../../domain/interfaces/ITrainingGroupsRepository";
 import type {
   TrainingGroup,
   GroupRosterItem,
-  GroupCoach,
+  AvailableCoach,
   AssignAthletePayload,
   TransferAthletePayload,
-  AssignCoachPayload
+  AssignCoachPayload,
+  UpdateTrainingGroupPayload
 } from "../../domain/entities/TrainingGroup";
 
-export function useTrainingGroupDetailViewModel(repository: ITrainingGroupsRepository) {
+/**
+ * ViewModel managing single training group detail, squad roster, coach assignments,
+ * PBAC permissions, tenant scoping, and Sileo notifications.
+ */
+export function useTrainingGroupDetailViewModel(repositoryOverride?: ITrainingGroupsRepository) {
+  const locator = useAcademyServiceLocator();
+  const repository = repositoryOverride ?? locator.groupsRepository;
+  const { t, language } = useI18n();
+  const toast = useEnhancedToast();
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
+  const [tenantId] = useAcademyScope();
+
+  const canView = usePermission(ACADEMY_PERMISSIONS.ACADEMY_GROUPS_VIEW);
+  const canManage = usePermission(ACADEMY_PERMISSIONS.ACADEMY_GROUPS_UPDATE);
+  const canTransfer = usePermission(ACADEMY_PERMISSIONS.ACADEMY_ENROLLMENTS_TRANSFER);
+  const canOverrideAge = usePermission(ACADEMY_PERMISSIONS.ACADEMY_ENROLLMENTS_OVERRIDE);
+
   const [group, setGroup] = useState<TrainingGroup | null>(null);
   const [roster, setRoster] = useState<GroupRosterItem[]>([]);
+  const [availableEnrollments, setAvailableEnrollments] = useState<AcademyEnrollmentSummary[]>([]);
+  const [otherGroups, setOtherGroups] = useState<TrainingGroup[]>([]);
+  const [availableCoaches, setAvailableCoaches] = useState<AvailableCoach[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
+  const [loadingSelectors, setLoadingSelectors] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const clearMessages = useCallback(() => {
     setError(null);
-    setSuccessMessage(null);
   }, []);
 
   const loadGroupDetails = useCallback(
     async (groupId: string, activeOnly = true) => {
+      if (!canView || !tenantId || !groupId) return;
       setLoading(true);
       setError(null);
       try {
@@ -35,12 +65,90 @@ export function useTrainingGroupDetailViewModel(repository: ITrainingGroupsRepos
         setGroup(groupData);
         setRoster(rosterData);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load group details");
+        const msg = err instanceof Error ? err.message : t("academyGroups.loadError");
+        setError(msg);
+        toastRef.current.error(t("academyGroups.loadError"), { description: msg });
       } finally {
         setLoading(false);
       }
     },
-    [repository]
+    [canView, tenantId, repository, t]
+  );
+
+  const loadEligibleEnrollments = useCallback(
+    async (offeringId: string) => {
+      if (!canView || !tenantId || !locator.enrollmentsRepository) return;
+      setLoadingSelectors(true);
+      try {
+        const data = await locator.enrollmentsRepository.getEnrollments(offeringId);
+        const activeRosterIds = new Set(roster.filter((r) => r.status === "Active").map((r) => r.enrollmentId));
+        setAvailableEnrollments(
+          ((data ?? []) as unknown as AcademyEnrollmentSummary[]).filter((e) => !activeRosterIds.has(e.id))
+        );
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("academyGroups.loadError");
+        toastRef.current.error(t("academyGroups.loadError"), { description: msg });
+      } finally {
+        setLoadingSelectors(false);
+      }
+    },
+    [canView, tenantId, locator.enrollmentsRepository, roster, t]
+  );
+
+  const loadTransferTargets = useCallback(
+    async (offeringId: string, currentGroupId: string) => {
+      if (!canView || !tenantId) return;
+      setLoadingSelectors(true);
+      try {
+        const data = await repository.getGroups(offeringId);
+        setOtherGroups((data ?? []).filter((g) => g.id !== currentGroupId && g.status === "Active"));
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("academyGroups.loadError");
+        toastRef.current.error(t("academyGroups.loadError"), { description: msg });
+      } finally {
+        setLoadingSelectors(false);
+      }
+    },
+    [canView, tenantId, repository, t]
+  );
+
+  const loadAvailableCoaches = useCallback(
+    async (sportId?: string, branchId?: string) => {
+      if (!canView || !tenantId) return;
+      setLoadingSelectors(true);
+      try {
+        const data = await repository.getAvailableCoaches(sportId, branchId);
+        const assignedIds = new Set((group?.coaches ?? []).filter((c) => c.isActive).map((c) => c.staffMemberId));
+        setAvailableCoaches((data ?? []).filter((c) => !assignedIds.has(c.staffMemberId)));
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("academyGroups.loadError");
+        toastRef.current.error(t("academyGroups.loadError"), { description: msg });
+      } finally {
+        setLoadingSelectors(false);
+      }
+    },
+    [canView, tenantId, repository, group?.coaches, t]
+  );
+
+  const updateGroup = useCallback(
+    async (groupId: string, payload: UpdateTrainingGroupPayload) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const updated = await repository.updateGroup(groupId, payload);
+        setGroup(updated);
+        toastRef.current.success(t("academyGroups.groupUpdatedSuccess"));
+        return updated;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("academyGroups.updateError");
+        setError(msg);
+        toastRef.current.error(t("academyGroups.updateError"), { description: msg });
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [repository, t]
   );
 
   const assignAthlete = useCallback(
@@ -49,18 +157,18 @@ export function useTrainingGroupDetailViewModel(repository: ITrainingGroupsRepos
       setError(null);
       try {
         await repository.assignAthlete(groupId, payload);
-        setSuccessMessage("Athlete assigned to training group successfully.");
-        // Reload roster and group count
+        toastRef.current.success(t("academyGroups.athleteAssignedSuccess"));
         await loadGroupDetails(groupId);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to assign athlete";
+        const msg = err instanceof Error ? err.message : t("academyGroups.assignAthleteError");
         setError(msg);
+        toastRef.current.error(t("academyGroups.assignAthleteError"), { description: msg });
         throw err;
       } finally {
         setLoading(false);
       }
     },
-    [repository, loadGroupDetails]
+    [repository, loadGroupDetails, t]
   );
 
   const removeAthlete = useCallback(
@@ -69,17 +177,18 @@ export function useTrainingGroupDetailViewModel(repository: ITrainingGroupsRepos
       setError(null);
       try {
         await repository.removeAthlete(groupId, membershipId, reason);
-        setSuccessMessage("Athlete removed from training group.");
+        toastRef.current.success(t("academyGroups.athleteRemovedSuccess"));
         await loadGroupDetails(groupId);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to remove athlete";
+        const msg = err instanceof Error ? err.message : t("academyGroups.removeAthleteError");
         setError(msg);
+        toastRef.current.error(t("academyGroups.removeAthleteError"), { description: msg });
         throw err;
       } finally {
         setLoading(false);
       }
     },
-    [repository, loadGroupDetails]
+    [repository, loadGroupDetails, t]
   );
 
   const transferAthlete = useCallback(
@@ -88,17 +197,18 @@ export function useTrainingGroupDetailViewModel(repository: ITrainingGroupsRepos
       setError(null);
       try {
         await repository.transferAthlete(groupId, membershipId, payload);
-        setSuccessMessage("Athlete transferred successfully.");
+        toastRef.current.success(t("academyGroups.athleteTransferredSuccess"));
         await loadGroupDetails(groupId);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to transfer athlete";
+        const msg = err instanceof Error ? err.message : t("academyGroups.transferAthleteError");
         setError(msg);
+        toastRef.current.error(t("academyGroups.transferAthleteError"), { description: msg });
         throw err;
       } finally {
         setLoading(false);
       }
     },
-    [repository, loadGroupDetails]
+    [repository, loadGroupDetails, t]
   );
 
   const assignCoach = useCallback(
@@ -107,17 +217,18 @@ export function useTrainingGroupDetailViewModel(repository: ITrainingGroupsRepos
       setError(null);
       try {
         await repository.assignCoach(groupId, payload);
-        setSuccessMessage("Coach assigned to training group successfully.");
+        toastRef.current.success(t("academyGroups.coachAssignedSuccess"));
         await loadGroupDetails(groupId);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to assign coach";
+        const msg = err instanceof Error ? err.message : t("academyGroups.assignCoachError");
         setError(msg);
+        toastRef.current.error(t("academyGroups.assignCoachError"), { description: msg });
         throw err;
       } finally {
         setLoading(false);
       }
     },
-    [repository, loadGroupDetails]
+    [repository, loadGroupDetails, t]
   );
 
   const removeCoach = useCallback(
@@ -126,28 +237,51 @@ export function useTrainingGroupDetailViewModel(repository: ITrainingGroupsRepos
       setError(null);
       try {
         await repository.removeCoach(groupId, coachId);
-        setSuccessMessage("Coach unassigned from training group.");
+        toastRef.current.success(t("academyGroups.coachRemovedSuccess"));
         await loadGroupDetails(groupId);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to remove coach";
+        const msg = err instanceof Error ? err.message : t("academyGroups.removeCoachError");
         setError(msg);
+        toastRef.current.error(t("academyGroups.removeCoachError"), { description: msg });
         throw err;
       } finally {
         setLoading(false);
       }
     },
-    [repository, loadGroupDetails]
+    [repository, loadGroupDetails, t]
   );
 
+  useEffect(() => {
+    setGroup(null);
+    setRoster([]);
+    setAvailableEnrollments([]);
+    setOtherGroups([]);
+    setAvailableCoaches([]);
+    setError(null);
+  }, [tenantId]);
+
   return {
+    canView,
+    canManage,
+    canTransfer,
+    canOverrideAge,
+    tenantId,
+    language,
     group,
     roster,
     coaches: group?.coaches ?? [],
+    availableEnrollments,
+    otherGroups,
+    availableCoaches,
     loading,
+    loadingSelectors,
     error,
-    successMessage,
     clearMessages,
     loadGroupDetails,
+    loadEligibleEnrollments,
+    loadTransferTargets,
+    loadAvailableCoaches,
+    updateGroup,
     assignAthlete,
     removeAthlete,
     transferAthlete,

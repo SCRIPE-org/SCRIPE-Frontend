@@ -11,3 +11,4 @@ export * from "./enrollments";
 export * from "./groups";
 export * from "./fees-receivables";
 export * from "./analytics-reports";
+export * from "./setup/sports";

@@ -129,7 +129,7 @@ export function CreateAccountDialog({
           </div>
 
           {mode === "create" ? (
-            <div className="space-y-3 rounded-nx-md border border-nx-line bg-nx-ground/40 p-3.5">
+            <div className="space-y-3 rounded-nx-md border border-nx-line bg-nx-ground p-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium text-nx-ink">
@@ -155,7 +155,7 @@ export function CreateAccountDialog({
               </div>
             </div>
           ) : (
-            <div className="space-y-2.5 rounded-nx-md border border-nx-line bg-nx-ground/40 p-3.5">
+            <div className="space-y-2.5 rounded-nx-md border border-nx-line bg-nx-ground p-3.5">
               <Label className="text-xs font-medium text-nx-ink">
                 {t("crmAccounts.create.selectOrganization")} <span className="text-destructive">*</span>
               </Label>

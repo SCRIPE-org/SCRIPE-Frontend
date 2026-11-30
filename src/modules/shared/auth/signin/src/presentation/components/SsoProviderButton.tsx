@@ -134,7 +134,7 @@ export function SsoProviderButton({
       {isOrganizationScoped && (
         <Badge
           variant="outline"
-          className="shrink-0 border-nx-accent/40 bg-nx-accent-wash px-1.5 py-0 text-[10px] font-semibold text-nx-accent"
+          className="shrink-0 border-primary/40 bg-nx-accent-wash px-1.5 py-0 text-[10px] font-semibold text-nx-accent"
         >
           {t("auth.sso.organizationScope")}
         </Badge>

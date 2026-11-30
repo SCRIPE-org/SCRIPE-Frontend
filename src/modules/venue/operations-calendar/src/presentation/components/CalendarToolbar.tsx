@@ -124,7 +124,7 @@ export function CalendarToolbar(props: CalendarToolbarProps) {
             onClick={() => setShowFilters((prev) => !prev)}
             className={`h-8 gap-1.5 text-xs font-semibold transition-colors ${
               filtersActive
-                ? "border-nx-accent/40 bg-nx-accent-wash font-semibold text-nx-accent"
+                ? "border-primary/40 bg-nx-accent-wash font-semibold text-nx-accent"
                 : "border-nx-line text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink"
             }`}
           >
@@ -192,7 +192,7 @@ export function CalendarToolbar(props: CalendarToolbarProps) {
 
       {/* Collapsible filter row */}
       {showFilters && (
-        <div className="grid gap-3 border-t border-nx-line/60 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 border-t border-nx-line pt-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1.5">
             <Label
               id="calendar-facility-label"

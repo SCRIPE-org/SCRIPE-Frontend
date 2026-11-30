@@ -29,7 +29,7 @@ export function RecentIncidentsSection({
       <div className="flex items-center justify-between border-b border-nx-line pb-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-destructive/30 bg-destructive/10 text-destructive">
-            <AlertCircle className="h-4.5 w-4.5" />
+            <AlertCircle className="h-4 w-4" />
           </div>
           <div>
             <h2 className="text-base font-bold tracking-tight text-nx-ink">
@@ -81,7 +81,7 @@ export function RecentIncidentsSection({
                 className={`group flex h-auto w-full items-center justify-between gap-3 whitespace-normal rounded-lg border p-3 text-start font-normal transition-all ${
                   isSelected
                     ? "border-primary/50 bg-nx-raised text-nx-ink hover:bg-nx-raised"
-                    : "border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised/40"
+                    : "border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-3">
@@ -110,7 +110,7 @@ export function RecentIncidentsSection({
                       <span className="font-medium text-nx-ink-3">
                         {t("platformHealth.incidents.affectedService") || "Affected"}:
                       </span>{" "}
-                      <span className="font-mono text-[11px] text-nx-ink/80">
+                      <span className="font-mono text-[11px] text-nx-ink-2">
                         {inc.affectedService}
                       </span>
                     </span>

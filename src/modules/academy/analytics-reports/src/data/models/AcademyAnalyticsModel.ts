@@ -1,3 +1,5 @@
+import type { CurrencyReceivableSummary } from "../../domain/entities/AcademyAnalytics";
+
 export interface SportEnrollmentMetricModel {
   sportId: string;
   sportNameEn: string;
@@ -32,6 +34,7 @@ export interface GroupDetailMetricModel {
   groupNameAr: string;
   offeringId: string;
   offeringNameEn: string;
+  offeringNameAr?: string;
   branchId: string;
   minCapacity: number;
   maxCapacity: number;
@@ -55,15 +58,18 @@ export interface TrialFunnelMetricModel {
   completedCount: number;
   acceptedCount: number;
   rejectedCount: number;
+  waitlisted?: number;
   conversionRatePercent: number;
 }
 
-export interface DeferredCodexMetricsModel {
+export interface SessionAttendanceMetricsModel {
   attendanceRatePercent: number | null;
   coachSessionWorkloadHours: number | null;
   sessionUtilizationRatePercent: number | null;
+  totalScheduledSessions?: number;
+  totalCompletedSessions?: number;
   status: string;
-  reason: string;
+  reason?: string;
   expectedMetrics?: string[];
 }
 
@@ -91,9 +97,12 @@ export interface AcademyOperationalMetricsModel {
   groupCapacityUtilization: GroupUtilizationMetricModel;
   trialFunnel: TrialFunnelMetricModel;
   financialReceivables: {
-    currencySummaries?: any[];
+    currencySummaries?: CurrencyReceivableSummary[];
+    summariesByCurrency?: CurrencyReceivableSummary[];
+    totalOverdueCount?: number;
+    totalPendingCount?: number;
     asOfUtc?: string;
   };
-  deferredCodexMetrics: DeferredCodexMetricsModel;
+  sessionMetrics?: SessionAttendanceMetricsModel;
   metadata: MetricFreshnessMetadataModel;
 }

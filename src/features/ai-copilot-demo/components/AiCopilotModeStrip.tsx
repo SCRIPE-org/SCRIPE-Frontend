@@ -57,7 +57,7 @@ export function AiCopilotModeStrip({
             className={cn(
               "h-8 flex-1 cursor-pointer gap-1 rounded-nx-sm px-2 text-[11px] font-medium",
               isActive
-                ? "border-nx-accent/40 bg-nx-accent-wash text-nx-accent font-semibold"
+                ? "border-primary/40 bg-nx-accent-wash text-nx-accent font-semibold"
                 : "text-nx-ink-3 hover:text-nx-ink"
             )}
           >

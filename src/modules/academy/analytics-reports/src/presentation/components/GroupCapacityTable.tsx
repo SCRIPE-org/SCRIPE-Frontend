@@ -1,119 +1,152 @@
 "use client";
 
 import React from "react";
+import { useI18n } from "@core/providers/i18n-provider";
+import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
+import { Badge } from "@core/ui/badge";
+import { TanStackCrudTable, type CrudColumn } from "@core/crud";
 import { evaluateGroupCapacity } from "@modules/academy/shared";
 import type { GroupDetailMetric } from "../../domain/entities/AcademyAnalytics";
 
 interface GroupCapacityTableProps {
   groups: GroupDetailMetric[];
-  locale?: string;
   t: (key: string, options?: Record<string, string | number>) => string;
 }
 
-export function GroupCapacityTable({ groups, locale = "en", t }: GroupCapacityTableProps) {
-  const isAr = locale === "ar";
+export function GroupCapacityTable({ groups, t }: GroupCapacityTableProps) {
+  const { language } = useI18n();
+  const isAr = language === "ar";
+
+  const columns: CrudColumn<GroupDetailMetric>[] = [
+    {
+      key: "groupNameEn",
+      label: t("academy.reports.groupTable.groupName"),
+      sortable: true,
+      render: (_, group) => (
+        <span className="font-medium text-nx-ink">
+          {isAr ? group.groupNameAr || group.groupNameEn : group.groupNameEn || group.groupNameAr}
+        </span>
+      ),
+    },
+    {
+      key: "offeringNameEn",
+      label: t("academy.reports.groupTable.offering"),
+      sortable: true,
+      render: (_, group) => (
+        <span className="text-nx-ink-2">
+          {isAr
+            ? group.offeringNameAr || group.offeringNameEn
+            : group.offeringNameEn || group.offeringNameAr}
+        </span>
+      ),
+    },
+    {
+      key: "maxCapacity",
+      label: t("academy.reports.groupTable.capacity"),
+      sortable: true,
+      hideOnMobile: true,
+      render: (_, group) => (
+        <span className="font-mono text-nx-ink-2 tabular-nums">
+          {group.maxCapacity === 0
+            ? t("academy.reports.groupTable.zeroCapacityWarning")
+            : t("academy.reports.groupTable.minMaxFormat", {
+                min: group.minCapacity,
+                max: group.maxCapacity,
+              })}
+        </span>
+      ),
+    },
+    {
+      key: "activeMembers",
+      label: t("academy.reports.groupTable.activeMembers"),
+      sortable: true,
+      render: (_, group) => (
+        <span className="font-mono font-semibold text-nx-ink tabular-nums">
+          {group.activeMembers}
+        </span>
+      ),
+    },
+    {
+      key: "fillRatePercent",
+      label: t("academy.reports.groupTable.fillRate"),
+      sortable: true,
+      render: (_, group) => {
+        if (group.maxCapacity === 0) {
+          return (
+            <Badge variant="warning">
+              0.0% ({t("academy.reports.groupTable.zeroCapacityWarning")})
+            </Badge>
+          );
+        }
+        const capacity = evaluateGroupCapacity(group.activeMembers, group.maxCapacity);
+        return (
+          <div className="flex items-center gap-2">
+            <div className="h-1.5 w-16 overflow-hidden rounded-full bg-nx-ground">
+              <div
+                className={`h-full rounded-full ${capacity.barColorClass}`}
+                style={{ width: `${capacity.clampedFillPercent}%` }}
+              />
+            </div>
+            <span className="font-mono text-xs font-medium text-nx-ink tabular-nums">
+              {group.fillRatePercent.toFixed(1)}%
+            </span>
+          </div>
+        );
+      },
+    },
+    {
+      key: "status",
+      label: t("academy.reports.groupTable.status"),
+      sortable: true,
+      render: (_, group) => {
+        const isZeroMax = group.maxCapacity === 0;
+        const capacity = evaluateGroupCapacity(group.activeMembers, group.maxCapacity);
+        const variant = isZeroMax
+          ? "warning"
+          : capacity.isFull
+            ? "destructive"
+            : capacity.isNearFull
+              ? "warning"
+              : "accent";
+        const statusLabel = isZeroMax
+          ? t("academy.reports.groupTable.statusUncapped")
+          : isAr
+            ? capacity.badgeLabelAr
+            : capacity.badgeLabelEn;
+
+        return (
+          <Badge variant={variant}>
+            {statusLabel}
+          </Badge>
+        );
+      },
+    },
+  ];
 
   return (
-    <div className="rounded-lg border border-nx-line bg-nx-surface overflow-hidden">
-      <div className="p-4 border-b border-nx-line flex items-center justify-between">
+    <Card className="overflow-hidden border-nx-line bg-nx-surface">
+      <CardHeader className="flex flex-row items-center justify-between border-b border-nx-line p-4">
         <div>
-          <h2 className="text-sm font-semibold text-nx-ink">
-            {t("groupTable.title")}
-          </h2>
-          <p className="text-xs text-nx-ink-3 mt-0.5">
-            {t("kpi.groupCapacitySub")}
+          <CardTitle className="text-sm font-semibold text-nx-ink">
+            {t("academy.reports.groupTable.title")}
+          </CardTitle>
+          <p className="mt-0.5 text-xs text-nx-ink-3">
+            {t("academy.reports.kpi.groupCapacitySub")}
           </p>
         </div>
-        <span className="text-xs font-mono text-nx-ink-3">
-          {groups.length} {isAr ? "مجموعات" : "groups"}
+        <span className="font-mono text-xs text-nx-ink-3 tabular-nums">
+          {t("academy.reports.groupTable.groupsCount", { count: groups.length })}
         </span>
-      </div>
-
-      <div className="overflow-x-auto">
-        <table className="w-full text-left rtl:text-right border-collapse text-xs">
-          <thead>
-            <tr className="border-b border-nx-line bg-nx-ground/50 text-nx-ink-3">
-              <th className="py-2.5 px-4 font-medium">{t("groupTable.groupName")}</th>
-              <th className="py-2.5 px-4 font-medium">{t("groupTable.offering")}</th>
-              <th className="py-2.5 px-4 font-medium">{t("groupTable.capacity")}</th>
-              <th className="py-2.5 px-4 font-medium">{t("groupTable.activeMembers")}</th>
-              <th className="py-2.5 px-4 font-medium">{t("groupTable.fillRate")}</th>
-              <th className="py-2.5 px-4 font-medium">{t("groupTable.status")}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-nx-line/60">
-            {groups.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="py-8 text-center text-nx-ink-3">
-                  {t("groupTable.empty")}
-                </td>
-              </tr>
-            ) : (
-              groups.map((group) => {
-                const name = isAr && group.groupNameAr ? group.groupNameAr : group.groupNameEn;
-                const offering = isAr && group.offeringNameEn ? group.offeringNameEn : group.offeringNameEn;
-                const isZeroMax = group.maxCapacity === 0;
-                const capacity = evaluateGroupCapacity(group.activeMembers, group.maxCapacity);
-
-                const statusLabel = isZeroMax
-                  ? t("groupTable.statusUncapped")
-                  : isAr
-                  ? capacity.badgeLabelAr
-                  : capacity.badgeLabelEn;
-
-                return (
-                  <tr key={group.groupId} className="hover:bg-nx-raised/40 transition-colors">
-                    <td className="py-3 px-4 font-medium text-nx-ink">
-                      {name}
-                    </td>
-                    <td className="py-3 px-4 text-nx-ink-2">
-                      {offering}
-                    </td>
-                    <td className="py-3 px-4 font-mono text-nx-ink-2">
-                      {isZeroMax
-                        ? t("groupTable.zeroCapacityWarning")
-                        : t("groupTable.minMaxFormat", { min: group.minCapacity, max: group.maxCapacity })}
-                    </td>
-                    <td className="py-3 px-4 font-mono font-semibold text-nx-ink">
-                      {group.activeMembers}
-                    </td>
-                    <td className="py-3 px-4">
-                      {isZeroMax ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono bg-amber-500/10 text-amber-500 border border-amber-500/20">
-                          0.0% ({t("groupTable.zeroCapacityWarning")})
-                        </span>
-                      ) : (
-                        <div className="flex items-center gap-2">
-                          <div className="w-16 h-1.5 rounded-full bg-nx-ground overflow-hidden">
-                            <div
-                              className={`h-full rounded-full ${capacity.barColorClass}`}
-                              style={{ width: `${capacity.clampedFillPercent}%` }}
-                            />
-                          </div>
-                          <span className="font-mono text-[11px] font-medium text-nx-ink">
-                            {group.fillRatePercent.toFixed(1)}%
-                          </span>
-                        </div>
-                      )}
-                    </td>
-                    <td className="py-3 px-4">
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border ${
-                          isZeroMax
-                            ? "bg-amber-500/10 text-amber-500 border-amber-500/20"
-                            : capacity.badgeVariantClass
-                        }`}
-                      >
-                        {statusLabel}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
+      </CardHeader>
+      <CardContent className="p-0">
+        <TanStackCrudTable<GroupDetailMetric>
+          data={groups}
+          columns={columns}
+          hidePagination
+          enableColumnVisibility={false}
+          emptyLabel={t("academy.reports.groupTable.empty")}
+        />
+      </CardContent>
+    </Card>
   );
 }

@@ -355,6 +355,10 @@ import {
   reportsEn as academyReportsEn,
   reportsAr as academyReportsAr,
 } from "@modules/academy/analytics-reports/locales";
+import {
+  en as academySportsSetupEn,
+  ar as academySportsSetupAr,
+} from "@modules/academy/setup/sports/locales";
 // ─── CRM ───────────────────────────────────────────────
 import { en as crmSharedEn, ar as crmSharedAr } from "@modules/crm/shared/locales";
 import { en as crmOverviewEn, ar as crmOverviewAr } from "@modules/crm/overview/locales";
@@ -505,7 +509,8 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   academySessionsEn,
   academyAttendanceEn,
   { academy: { feesReceivables: academyFeesReceivablesEn } },
-  { academy: { reports: academyReportsEn } },
+  academyReportsEn,
+  academySportsSetupEn,
   // CRM
   crmSharedEn,
   crmOverviewEn,
@@ -655,7 +660,8 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   academySessionsAr,
   academyAttendanceAr,
   { academy: { feesReceivables: academyFeesReceivablesAr } },
-  { academy: { reports: academyReportsAr } },
+  academyReportsAr,
+  academySportsSetupAr,
   // CRM
   crmSharedAr,
   crmOverviewAr,

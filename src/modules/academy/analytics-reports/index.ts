@@ -16,9 +16,9 @@ export * from "./src/presentation/components/AnalyticsKpiCards";
 export * from "./src/presentation/components/GroupCapacityTable";
 export * from "./src/presentation/components/TrialFunnelCard";
 export * from "./src/presentation/components/ReceivablesSnapshotCard";
-export * from "./src/presentation/components/DeferredMetricsNotice";
+export * from "./src/presentation/components/SessionMetricsCard";
 export * from "./src/presentation/components/ExportDialog";
 export * from "./src/presentation/views/AcademyReportsView";
 
 // Locales
-export * from "./locales";
+export { reportsEn, reportsAr } from "./locales";

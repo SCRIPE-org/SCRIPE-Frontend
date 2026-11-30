@@ -6,21 +6,21 @@ describe("AcademyAnalyticsService", () => {
   let service: AcademyAnalyticsService;
   let mockApi: {
     get: ReturnType<typeof vi.fn>;
+    getBlob: ReturnType<typeof vi.fn>;
     post: ReturnType<typeof vi.fn>;
     put: ReturnType<typeof vi.fn>;
     delete: ReturnType<typeof vi.fn>;
     patch: ReturnType<typeof vi.fn>;
-    getBaseUrl: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(() => {
     mockApi = {
       get: vi.fn(),
+      getBlob: vi.fn(),
       post: vi.fn(),
       put: vi.fn(),
       delete: vi.fn(),
       patch: vi.fn(),
-      getBaseUrl: vi.fn().mockReturnValue("https://api.scripe.local/api/v1")
     };
     service = new AcademyAnalyticsService(mockApi as unknown as IApiService);
   });
@@ -43,7 +43,7 @@ describe("AcademyAnalyticsService", () => {
         totalCapacity: 100,
         totalActiveMembers: 75,
         averageFillRatePercent: 75.0,
-        groups: []
+        groups: [],
       },
       trialFunnel: {
         totalTrials: 20,
@@ -52,26 +52,26 @@ describe("AcademyAnalyticsService", () => {
         completedCount: 10,
         acceptedCount: 8,
         rejectedCount: 2,
-        conversionRatePercent: 80.0
+        conversionRatePercent: 80.0,
       },
       financialReceivables: {
         currencySummaries: [],
-        asOfUtc: "2026-11-08T12:00:00Z"
+        asOfUtc: "2026-11-08T12:00:00Z",
       },
-      deferredCodexMetrics: {
-        attendanceRatePercent: null,
-        coachSessionWorkloadHours: null,
-        sessionUtilizationRatePercent: null,
-        status: "DEFERRED_PENDING_CODEX_S5_S6",
-        reason: "Awaiting Codex S5/S6 modules",
-        expectedMetrics: ["AttendanceRatePercent", "CoachSessionWorkloadHours", "SessionUtilizationRatePercent"]
+      sessionMetrics: {
+        attendanceRatePercent: 90.0,
+        coachSessionWorkloadHours: 16.0,
+        sessionUtilizationRatePercent: 85.0,
+        totalScheduledSessions: 12,
+        totalCompletedSessions: 10,
+        status: "Computed",
       },
       metadata: {
         asOfUtc: "2026-11-08T12:00:00Z",
         tenantId: "tenant-1",
         scopedBranchIds: [],
-        denominatorRules: {}
-      }
+        denominatorRules: {},
+      },
     };
 
     mockApi.get.mockResolvedValue(mockMetrics);
@@ -79,7 +79,7 @@ describe("AcademyAnalyticsService", () => {
     const res = await service.getOperationalMetrics({ branchId: "branch-1" });
 
     expect(mockApi.get).toHaveBeenCalledWith(
-      expect.stringContaining("/academy/analytics/operational-metrics?branchId=branch-1")
+      "/v1/academy/analytics/operational-metrics?branchId=branch-1"
     );
     expect(res.totalRegisteredAthletes).toBe(60);
     expect(res.uniqueAthletesWithEnrollments).toBe(45);
@@ -87,14 +87,19 @@ describe("AcademyAnalyticsService", () => {
     expect(res.activeEnrollmentsCount).toBe(50);
     expect(res.totalUniqueAthletes).toBe(42);
     expect(res.multiSportAthletesCount).toBe(8);
-    expect(res.deferredCodexMetrics.status).toBe("DEFERRED_PENDING_CODEX_S5_S6");
-    expect(res.deferredCodexMetrics.expectedMetrics).toContain("AttendanceRatePercent");
+    expect(res.sessionMetrics.status).toBe("Computed");
+    expect(res.sessionMetrics.attendanceRatePercent).toBe(90.0);
   });
 
-  it("constructs governed export URL with dataset parameter", () => {
-    const url = service.getExportUrl("athletes", { branchId: "branch-1" });
-    expect(url).toContain("/academy/analytics/operational-export");
-    expect(url).toContain("dataset=athletes");
-    expect(url).toContain("branchId=branch-1");
+  it("downloads governed export as authenticated Blob", async () => {
+    const blob = new Blob(["a,b\n1,2"], { type: "text/csv" });
+    mockApi.getBlob.mockResolvedValue(blob);
+
+    const result = await service.downloadExport("athletes", { branchId: "branch-1" });
+
+    expect(mockApi.getBlob).toHaveBeenCalledWith(
+      "/v1/academy/analytics/operational-export?dataset=athletes&branchId=branch-1"
+    );
+    expect(result).toBe(blob);
   });
 });

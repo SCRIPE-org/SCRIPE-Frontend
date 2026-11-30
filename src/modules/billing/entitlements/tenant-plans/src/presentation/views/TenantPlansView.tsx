@@ -211,7 +211,7 @@ export function TenantPlansView() {
           label: tFn("entitlements.tenantPlans.archive"),
           onClick: (item: TenantPlan) => setConfirmAction({ type: "archive", plan: item }),
           variant: "ghost" as const,
-          className: "text-nx-warning-strong hover:text-nx-warning-strong/80",
+          className: "text-nx-warning-strong hover:text-nx-warning-strong hover:opacity-80",
           icon: <Archive className="h-4 w-4" />,
           show: (item: TenantPlan) => item.isPublished,
         },

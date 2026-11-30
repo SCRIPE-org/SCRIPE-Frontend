@@ -1,108 +1,156 @@
 "use client";
 
 import React, { useState } from "react";
+import { Lock, ShieldCheck } from "lucide-react";
+import { ACADEMY_PERMISSIONS } from "@modules/academy/shared";
+import { Badge } from "@core/ui/badge";
+import { Button } from "@core/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@core/ui/dialog";
+import { Label } from "@core/ui/label";
+import { RadioGroup, RadioGroupItem } from "@core/ui/radio-group";
 
 interface ExportDialogProps {
   isOpen: boolean;
+  exporting?: boolean;
+  datasetPermissions: {
+    athletes: boolean;
+    enrollments: boolean;
+    groups: boolean;
+    trials: boolean;
+  };
   onClose: () => void;
-  onDownload: (dataset: string) => void;
+  onDownload: (dataset: string) => void | Promise<void>;
   t: (key: string, options?: Record<string, string | number>) => string;
 }
 
-export function ExportDialog({ isOpen, onClose, onDownload, t }: ExportDialogProps) {
-  const [dataset, setDataset] = useState<string>("athletes");
-
-  if (!isOpen) return null;
-
+export function ExportDialog({
+  isOpen,
+  exporting = false,
+  datasetPermissions,
+  onClose,
+  onDownload,
+  t,
+}: ExportDialogProps) {
   const datasets = [
-    { id: "athletes", label: t("exportDialog.datasetAthletes"), desc: "Deduplicated athlete profiles, status, DOB year, medical clearance flag" },
-    { id: "enrollments", label: t("exportDialog.datasetEnrollments"), desc: "Active & historical enrollments, offerings, branch scopes, finance invoice refs" },
-    { id: "groups", label: t("exportDialog.datasetGroups"), desc: "Training groups, capacities, active roster headcount, fill rate %" },
-    { id: "trials", label: t("exportDialog.datasetTrials"), desc: "Trial pipeline records, evaluation outcomes, conversion timestamps" }
+    {
+      id: "athletes",
+      label: t("academy.reports.exportDialog.datasetAthletes"),
+      desc: t("academy.reports.exportDialog.datasetAthletesDesc"),
+      allowed: datasetPermissions.athletes,
+      permission: ACADEMY_PERMISSIONS.ACADEMY_ATHLETES_VIEW,
+    },
+    {
+      id: "enrollments",
+      label: t("academy.reports.exportDialog.datasetEnrollments"),
+      desc: t("academy.reports.exportDialog.datasetEnrollmentsDesc"),
+      allowed: datasetPermissions.enrollments,
+      permission: ACADEMY_PERMISSIONS.ACADEMY_ENROLLMENTS_VIEW,
+    },
+    {
+      id: "groups",
+      label: t("academy.reports.exportDialog.datasetGroups"),
+      desc: t("academy.reports.exportDialog.datasetGroupsDesc"),
+      allowed: datasetPermissions.groups,
+      permission: ACADEMY_PERMISSIONS.ACADEMY_GROUPS_VIEW,
+    },
+    {
+      id: "trials",
+      label: t("academy.reports.exportDialog.datasetTrials"),
+      desc: t("academy.reports.exportDialog.datasetTrialsDesc"),
+      allowed: datasetPermissions.trials,
+      permission: ACADEMY_PERMISSIONS.ACADEMY_TRIALS_VIEW,
+    },
   ];
 
+  const firstAllowed = datasets.find((d) => d.allowed)?.id ?? "athletes";
+  const [dataset, setDataset] = useState<string>(firstAllowed);
+
+  const selectedEntry = datasets.find((d) => d.id === dataset);
+  const canDownloadSelected = Boolean(selectedEntry?.allowed) && !exporting;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="w-full max-w-lg rounded-xl border border-nx-line bg-nx-surface p-6 shadow-2xl space-y-5 animate-in fade-in-0 zoom-in-95">
-        <div className="flex items-center justify-between border-b border-nx-line pb-3">
-          <h2 className="text-base font-semibold text-nx-ink">
-            {t("exportDialog.title")}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-nx-ink-3 hover:text-nx-ink transition-colors p-1"
-          >
-            ✕
-          </button>
-        </div>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t("academy.reports.exportDialog.title")}</DialogTitle>
+          <DialogDescription>
+            {t("academy.reports.exportDialog.description")}
+          </DialogDescription>
+        </DialogHeader>
 
-        <p className="text-xs text-nx-ink-2 leading-relaxed">
-          {t("exportDialog.description")}
-        </p>
-
-        {/* Dataset Selection */}
-        <div className="space-y-2">
-          <label className="text-xs font-semibold text-nx-ink uppercase tracking-wider">
-            {t("exportDialog.datasetLabel")}
-          </label>
-          <div className="space-y-2">
+        <div className="space-y-3">
+          <Label className="text-xs font-semibold text-nx-ink">
+            {t("academy.reports.exportDialog.datasetLabel")}
+          </Label>
+          <RadioGroup value={dataset} onValueChange={setDataset} className="space-y-2">
             {datasets.map((d) => (
-              <label
+              <Label
                 key={d.id}
-                className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
-                  dataset === d.id
-                    ? "border-nx-accent bg-nx-accent/5 text-nx-ink"
-                    : "border-nx-line bg-nx-ground/40 text-nx-ink-2 hover:bg-nx-raised/30"
+                htmlFor={`export-dataset-${d.id}`}
+                className={`flex cursor-pointer items-start gap-3 rounded-nx-lg border p-3 transition-colors ${
+                  !d.allowed
+                    ? "cursor-not-allowed border-nx-line bg-nx-raised opacity-60"
+                    : dataset === d.id
+                      ? "border-primary/30 bg-nx-accent-wash text-nx-ink"
+                      : "border-nx-line bg-nx-surface text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-raised"
                 }`}
               >
-                <input
-                  type="radio"
-                  name="exportDataset"
+                <RadioGroupItem
+                  id={`export-dataset-${d.id}`}
                   value={d.id}
-                  checked={dataset === d.id}
-                  onChange={() => setDataset(d.id)}
+                  disabled={!d.allowed}
                   className="mt-0.5"
                 />
-                <div className="text-xs">
-                  <span className="font-semibold block">{d.label}</span>
-                  <span className="text-[11px] text-nx-ink-3 block mt-0.5">{d.desc}</span>
+                <div className="flex-1 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-nx-ink">{d.label}</span>
+                    {!d.allowed && (
+                      <Badge variant="neutral">
+                        <Lock className="h-3 w-3" />
+                        <span>{d.permission}</span>
+                      </Badge>
+                    )}
+                  </div>
+                  <span className="mt-0.5 block text-xs font-normal text-nx-ink-3">
+                    {d.desc}
+                  </span>
                 </div>
-              </label>
+              </Label>
             ))}
+          </RadioGroup>
+
+          <div className="space-y-2 rounded-nx-lg border border-nx-line bg-nx-raised p-3 text-xs text-nx-ink-2">
+            <div className="flex items-center gap-1.5 font-medium text-success">
+              <ShieldCheck className="h-4 w-4 shrink-0" />
+              <span>{t("academy.reports.exportDialog.piiNotice")}</span>
+            </div>
+            <div className="flex items-center gap-1.5 text-nx-ink-3">
+              <Lock className="h-3.5 w-3.5 shrink-0" />
+              <span>{t("academy.reports.exportDialog.csvSanitizationNotice")}</span>
+            </div>
           </div>
         </div>
 
-        {/* Safeguarding & Security Notice */}
-        <div className="rounded-lg border border-nx-line bg-nx-ground/60 p-3 space-y-2 text-[11px] text-nx-ink-2">
-          <div className="flex items-center gap-1.5 font-medium text-emerald-500">
-            <span>🛡️</span>
-            <span>{t("exportDialog.piiNotice")}</span>
-          </div>
-          <div className="flex items-center gap-1.5 text-nx-ink-3">
-            <span>🔒</span>
-            <span>{t("exportDialog.csvSanitizationNotice")}</span>
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div className="flex items-center justify-end gap-3 pt-2 border-t border-nx-line">
-          <button
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose} disabled={exporting}>
+            {t("academy.reports.exportDialog.cancel")}
+          </Button>
+          <Button
             type="button"
-            onClick={onClose}
-            className="rounded-md border border-nx-line bg-nx-surface px-4 py-2 text-xs font-medium text-nx-ink transition-colors hover:bg-nx-raised"
+            disabled={!canDownloadSelected}
+            onClick={() => void onDownload(dataset)}
           >
-            {t("exportDialog.cancel")}
-          </button>
-          <button
-            type="button"
-            onClick={() => onDownload(dataset)}
-            className="rounded-md bg-nx-accent px-4 py-2 text-xs font-semibold text-nx-ink transition-opacity hover:opacity-90 shadow-sm"
-          >
-            {t("exportDialog.download")}
-          </button>
-        </div>
-      </div>
-    </div>
+            {t("academy.reports.exportDialog.download")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

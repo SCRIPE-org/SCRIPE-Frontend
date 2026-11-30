@@ -17,10 +17,11 @@ export interface GroupCoach {
 export interface AvailableCoach {
   staffMemberId: string;
   fullName: string;
-  email: string;
+  email?: string | null;
   sportId: string;
   sportNameEn: string;
-  qualificationLevel: string;
+  sportNameAr: string;
+  qualificationLevel?: string | null;
   licenseExpiryDate?: string | null;
 }
 
@@ -29,6 +30,7 @@ export interface TrainingGroup {
   offeringId: string;
   offeringNameEn?: string | null;
   offeringNameAr?: string | null;
+  sportId?: string | null;
   branchId?: string | null;
   nameEn: string;
   nameAr: string;
@@ -46,6 +48,7 @@ export interface TrainingGroup {
   scheduleStartTime?: string | null;
   scheduleEndTime?: string | null;
   scheduleTimeZoneId?: string | null;
+  rowVersion?: string | null;
   coaches?: GroupCoach[];
 }
 
@@ -62,6 +65,7 @@ export interface GroupMembership {
   endDate?: string | null;
   status: GroupMembershipStatus | string;
   transferReason?: string | null;
+  rowVersion?: string | null;
 }
 
 export interface GroupRosterItem {
@@ -77,6 +81,8 @@ export interface GroupRosterItem {
   status: GroupMembershipStatus | string;
   guardianNameEn?: string | null;
   emergencyPhone?: string | null;
+  emergencyContactName?: string | null;
+  emergencyContactPhone?: string | null;
 }
 
 export interface CreateTrainingGroupPayload {
@@ -92,6 +98,7 @@ export interface CreateTrainingGroupPayload {
   scheduleStartTime?: string | null;
   scheduleEndTime?: string | null;
   scheduleTimeZoneId?: string | null;
+  expectedVersion?: string | null;
 }
 
 export interface UpdateTrainingGroupPayload {
@@ -107,6 +114,7 @@ export interface UpdateTrainingGroupPayload {
   scheduleStartTime?: string | null;
   scheduleEndTime?: string | null;
   scheduleTimeZoneId?: string | null;
+  expectedVersion?: string | null;
 }
 
 export interface AssignAthletePayload {

@@ -126,7 +126,7 @@ export function EnrollPasskeyModal({
           <>
             <DialogHeader>
               <div className="flex items-center gap-2 mb-1">
-                <div className="h-8 w-8 rounded-lg bg-nx-accent-wash flex items-center justify-center text-nx-accent border border-nx-accent/30">
+                <div className="h-8 w-8 rounded-lg bg-nx-accent-wash flex items-center justify-center text-nx-accent border border-primary/30">
                   <ShieldCheck className="h-4 w-4" style={{ minWidth: 16, minHeight: 16 }} />
                 </div>
                 <DialogTitle className="text-base font-bold text-nx-ink">

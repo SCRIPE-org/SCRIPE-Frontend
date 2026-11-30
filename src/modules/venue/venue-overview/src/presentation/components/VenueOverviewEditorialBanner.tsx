@@ -48,7 +48,7 @@ export function VenueOverviewEditorialBanner({
             <Button
               type="button"
               onClick={onNewBooking}
-              className="hover:bg-nx-accent/90 text-nx-on-fill h-9 gap-2 rounded-nx-lg bg-nx-accent px-4 text-xs font-bold"
+              className="hover:bg-nx-accent hover:opacity-90 text-nx-on-fill h-9 gap-2 rounded-nx-lg bg-nx-accent px-4 text-xs font-bold"
             >
               <span>Keep the games going</span>
               <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
@@ -56,7 +56,7 @@ export function VenueOverviewEditorialBanner({
           ) : (
             <Button
               asChild
-              className="hover:bg-nx-accent/90 text-nx-on-fill h-9 gap-2 rounded-nx-lg bg-nx-accent px-4 text-xs font-bold"
+              className="hover:bg-nx-accent hover:opacity-90 text-nx-on-fill h-9 gap-2 rounded-nx-lg bg-nx-accent px-4 text-xs font-bold"
             >
               <Link href="/venue/calendar">
                 <span>Keep the games going</span>

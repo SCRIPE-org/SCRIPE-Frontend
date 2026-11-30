@@ -69,7 +69,7 @@ export function BookingPricingStep({
   return (
     <div className="space-y-3">
       {selectedCustomer && (
-        <div className="flex items-center justify-between rounded-nx-lg border border-nx-line bg-nx-raised/30 p-2.5 text-xs">
+        <div className="flex items-center justify-between rounded-nx-lg border border-nx-line bg-nx-raised p-2.5 text-xs">
           <div className="flex min-w-0 items-center gap-2">
             <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-nx-accent-fill text-xs font-bold text-nx-on-fill">
               {selectedCustomer.displayName.charAt(0)}
@@ -94,7 +94,7 @@ export function BookingPricingStep({
       )}
 
       {holdCountdown && (
-        <div className="flex items-center justify-between rounded-nx-control border border-nx-accent/40 bg-nx-accent-wash p-2 text-xs text-nx-accent">
+        <div className="flex items-center justify-between rounded-nx-control border border-primary/40 bg-nx-accent-wash p-2 text-xs text-nx-accent">
           <span className="flex items-center gap-1.5 font-medium">
             <Timer className="size-3.5" aria-hidden="true" />
             {t("operationsCalendar.clickToBook.hold.temporaryBadge")}
@@ -155,7 +155,7 @@ export function BookingPricingStep({
         </Alert>
       )}
 
-      <div className="space-y-2 rounded-nx-lg border border-nx-line bg-nx-raised/40 p-3.5">
+      <div className="space-y-2 rounded-nx-lg border border-nx-line bg-nx-raised p-3.5">
         <div className="flex items-center justify-between">
           <h5 className="text-xs font-bold text-nx-ink">
             {t("operationsCalendar.clickToBook.pricing.title")}

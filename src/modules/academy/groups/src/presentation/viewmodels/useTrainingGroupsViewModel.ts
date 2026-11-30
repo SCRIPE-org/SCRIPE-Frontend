@@ -1,6 +1,15 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
+import { useI18n } from "@core/providers/i18n-provider";
+import { usePermission } from "@core/hooks/use-permission";
+import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { useAcademyServiceLocator } from "@modules/academy/di";
+import {
+  ACADEMY_PERMISSIONS,
+  useAcademyScope,
+  type ProgramOfferingSummary,
+} from "@modules/academy/shared";
 import type { ITrainingGroupsRepository } from "../../domain/interfaces/ITrainingGroupsRepository";
 import type {
   TrainingGroup,
@@ -8,34 +17,95 @@ import type {
   UpdateTrainingGroupPayload
 } from "../../domain/entities/TrainingGroup";
 
-export function useTrainingGroupsViewModel(repository: ITrainingGroupsRepository) {
+/**
+ * ViewModel managing Academy training groups list, offering selectors,
+ * PBAC gating, tenant scoping, and Sileo feedback.
+ */
+export function useTrainingGroupsViewModel(repositoryOverride?: ITrainingGroupsRepository) {
+  const locator = useAcademyServiceLocator();
+  const repository = repositoryOverride ?? locator.groupsRepository;
+  const { t, language } = useI18n();
+  const toast = useEnhancedToast();
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
+  const [tenantId] = useAcademyScope();
+
+  const canView = usePermission(ACADEMY_PERMISSIONS.ACADEMY_GROUPS_VIEW);
+  const canCreate = usePermission(ACADEMY_PERMISSIONS.ACADEMY_GROUPS_CREATE);
+  const canManage = usePermission(ACADEMY_PERMISSIONS.ACADEMY_GROUPS_UPDATE);
+  const canDelete = usePermission(ACADEMY_PERMISSIONS.ACADEMY_GROUPS_DELETE);
+
   const [groups, setGroups] = useState<TrainingGroup[]>([]);
+  const [offerings, setOfferings] = useState<ProgramOfferingSummary[]>([]);
+  const [loadingOfferings, setLoadingOfferings] = useState<boolean>(false);
+  const [offeringsError, setOfferingsError] = useState<string | null>(null);
   const [selectedGroup, setSelectedGroup] = useState<TrainingGroup | null>(null);
   const [selectedOfferingId, setSelectedOfferingId] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const clearMessages = useCallback(() => {
     setError(null);
-    setSuccessMessage(null);
   }, []);
 
   const fetchGroups = useCallback(
     async (offeringId?: string, branchId?: string, status?: string) => {
+      if (!canView || !tenantId) {
+        setGroups([]);
+        return;
+      }
+
       setLoading(true);
       setError(null);
       try {
-        const data = await repository.getGroups(offeringId || undefined, branchId, status || undefined);
+        const data = await repository.getGroups(
+          offeringId || undefined,
+          branchId,
+          status || undefined
+        );
         setGroups(data);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load training groups");
+        const msg = err instanceof Error ? err.message : t("academyGroups.loadError");
+        setError(msg);
+        toastRef.current.error(t("academyGroups.loadError"), { description: msg });
       } finally {
         setLoading(false);
       }
     },
-    [repository]
+    [canView, tenantId, repository, t]
+  );
+
+  const loadOfferings = useCallback(async () => {
+    if (!canView || !tenantId || !locator.offeringsRepository) {
+      return;
+    }
+
+    setLoadingOfferings(true);
+    setOfferingsError(null);
+    try {
+      const data = await locator.offeringsRepository.fetchOfferings();
+      setOfferings((data ?? []) as unknown as ProgramOfferingSummary[]);
+    } catch {
+      setOfferings([]);
+      setOfferingsError(t("academyGroups.unableToLoadOfferings"));
+    } finally {
+      setLoadingOfferings(false);
+    }
+  }, [canView, tenantId, locator.offeringsRepository, t]);
+
+  const getGroupsForOffering = useCallback(
+    async (offeringId: string): Promise<TrainingGroup[]> => {
+      if (!canView || !tenantId) return [];
+      try {
+        return await repository.getGroups(offeringId);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("academyGroups.loadError");
+        toastRef.current.error(t("academyGroups.loadError"), { description: msg });
+        return [];
+      }
+    },
+    [canView, tenantId, repository, t]
   );
 
   const createGroup = useCallback(
@@ -44,18 +114,19 @@ export function useTrainingGroupsViewModel(repository: ITrainingGroupsRepository
       setError(null);
       try {
         const created = await repository.createGroup(payload);
-        setGroups(prev => [created, ...prev]);
-        setSuccessMessage("Training group created successfully.");
+        setGroups((prev) => [created, ...prev]);
+        toastRef.current.success(t("academyGroups.groupCreatedSuccess"));
         return created;
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to create training group";
+        const msg = err instanceof Error ? err.message : t("academyGroups.createError");
         setError(msg);
+        toastRef.current.error(t("academyGroups.createError"), { description: msg });
         throw err;
       } finally {
         setLoading(false);
       }
     },
-    [repository]
+    [repository, t]
   );
 
   const updateGroup = useCallback(
@@ -64,19 +135,20 @@ export function useTrainingGroupsViewModel(repository: ITrainingGroupsRepository
       setError(null);
       try {
         const updated = await repository.updateGroup(id, payload);
-        setGroups(prev => prev.map(g => (g.id === id ? updated : g)));
+        setGroups((prev) => prev.map((g) => (g.id === id ? updated : g)));
         if (selectedGroup?.id === id) setSelectedGroup(updated);
-        setSuccessMessage("Training group updated successfully.");
+        toastRef.current.success(t("academyGroups.groupUpdatedSuccess"));
         return updated;
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to update training group";
+        const msg = err instanceof Error ? err.message : t("academyGroups.updateError");
         setError(msg);
+        toastRef.current.error(t("academyGroups.updateError"), { description: msg });
         throw err;
       } finally {
         setLoading(false);
       }
     },
-    [repository, selectedGroup]
+    [repository, selectedGroup, t]
   );
 
   const archiveGroup = useCallback(
@@ -85,21 +157,39 @@ export function useTrainingGroupsViewModel(repository: ITrainingGroupsRepository
       setError(null);
       try {
         await repository.archiveGroup(id);
-        setGroups(prev => prev.map(g => (g.id === id ? { ...g, status: "Archived" } : g)));
-        setSuccessMessage("Training group archived successfully.");
+        setGroups((prev) => prev.map((g) => (g.id === id ? { ...g, status: "Archived" } : g)));
+        toastRef.current.success(t("academyGroups.groupArchivedSuccess"));
       } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to archive training group";
+        const msg = err instanceof Error ? err.message : t("academyGroups.archiveError");
         setError(msg);
+        toastRef.current.error(t("academyGroups.archiveError"), { description: msg });
         throw err;
       } finally {
         setLoading(false);
       }
     },
-    [repository]
+    [repository, t]
   );
 
+  useEffect(() => {
+    setSelectedGroup(null);
+    setGroups([]);
+    setOfferings([]);
+    setOfferingsError(null);
+    setError(null);
+  }, [tenantId]);
+
   return {
+    canView,
+    canCreate,
+    canManage,
+    canDelete,
+    tenantId,
+    language,
     groups,
+    offerings,
+    loadingOfferings,
+    offeringsError,
     selectedGroup,
     setSelectedGroup,
     selectedOfferingId,
@@ -108,9 +198,10 @@ export function useTrainingGroupsViewModel(repository: ITrainingGroupsRepository
     setStatusFilter,
     loading,
     error,
-    successMessage,
     clearMessages,
     fetchGroups,
+    loadOfferings,
+    getGroupsForOffering,
     createGroup,
     updateGroup,
     archiveGroup

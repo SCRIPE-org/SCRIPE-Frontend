@@ -83,7 +83,7 @@ export function FlatSection({
 
   return (
     <div className={cn(hasMatrix && "border-t border-nx-line", className)}>
-      <div className="bg-nx-surface-sunken/40 flex items-center justify-between border-b border-nx-line px-4 py-2">
+      <div className="bg-nx-raised flex items-center justify-between border-b border-nx-line px-4 py-2">
         <span className="text-xs font-semibold uppercase tracking-wider text-nx-ink-2">
           {t("roleDetail.additionalCapabilities")}
         </span>
@@ -96,9 +96,9 @@ export function FlatSection({
         const catSelected = catPerms.filter((p) => selectedPermissionCodes.has(p.code)).length;
 
         return (
-          <div key={categoryName} className="border-nx-line/60 border-b last:border-b-0">
+          <div key={categoryName} className="border-nx-line border-b last:border-b-0">
             {permsByCategory.size > 1 && (
-              <div className="bg-nx-surface-sunken/20 flex items-center justify-between px-4 py-1.5 text-xs">
+              <div className="bg-nx-raised flex items-center justify-between px-4 py-1.5 text-xs">
                 <div className="flex items-center gap-2">
                   <TriStateCheckbox
                     total={catPerms.length}
@@ -224,7 +224,7 @@ export function FlatPermRow({
                     "h-6 shrink-0 gap-1 rounded-nx-sm px-2 py-0.5 text-[11px] font-normal transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                     "focus-visible:shadow-nx-focus focus-visible:outline-none",
                     custom
-                      ? "bg-nx-accent-wash/30 hover:bg-nx-accent-wash/50 border-nx-accent text-nx-accent"
+                      ? "bg-nx-accent-wash hover:bg-nx-accent-wash border-nx-accent text-nx-accent"
                       : "border-nx-line text-nx-ink-3 hover:border-nx-line-hi hover:text-nx-ink-2"
                   )}
                 >

@@ -64,7 +64,7 @@ export function AccountDealsCard({
                 type="button"
                 variant="ghost"
                 onClick={() => onSelectOpportunity(opp.id)}
-                className="group h-auto w-full justify-between gap-3 whitespace-normal rounded-nx-md px-1 py-2 text-start font-normal text-nx-ink hover:bg-nx-raised/30 hover:text-nx-ink"
+                className="group h-auto w-full justify-between gap-3 whitespace-normal rounded-nx-md px-1 py-2 text-start font-normal text-nx-ink hover:bg-nx-raised hover:text-nx-ink"
               >
                 <span className="block min-w-0">
                   <span className="block text-xs font-semibold text-nx-ink group-hover:text-nx-accent">

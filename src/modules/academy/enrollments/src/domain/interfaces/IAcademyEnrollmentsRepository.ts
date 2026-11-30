@@ -1,13 +1,37 @@
 import type {
   AcademyEnrollment,
+  ActivateEnrollmentPayload,
   CreateEnrollmentPayload,
-  FinanceHandoffPayload
+  FinanceHandoffPayload,
+  WithdrawEnrollmentPayload
 } from "../entities/AcademyEnrollment";
 
+/**
+ * Repository contract for Academy enrollment management.
+ */
 export interface IAcademyEnrollmentsRepository {
-  getEnrollments(offeringId?: string, athleteId?: string, status?: string, billingStatus?: string): Promise<AcademyEnrollment[]>;
+  getEnrollments(
+    offeringId?: string,
+    athleteId?: string,
+    status?: string,
+    billingStatus?: string,
+    branchId?: string
+  ): Promise<AcademyEnrollment[]>;
   getEnrollmentById(id: string): Promise<AcademyEnrollment>;
-  createEnrollment(payload: CreateEnrollmentPayload): Promise<AcademyEnrollment>;
-  handoffToFinance(enrollmentId: string, payload?: FinanceHandoffPayload): Promise<AcademyEnrollment>;
-  activateEnrollment(enrollmentId: string): Promise<AcademyEnrollment>;
+  createEnrollment(payload: CreateEnrollmentPayload, idempotencyKey?: string): Promise<AcademyEnrollment>;
+  handoffToFinance(
+    enrollmentId: string,
+    payload?: FinanceHandoffPayload,
+    idempotencyKey?: string
+  ): Promise<AcademyEnrollment>;
+  activateEnrollment(
+    enrollmentId: string,
+    payload?: ActivateEnrollmentPayload,
+    idempotencyKey?: string
+  ): Promise<AcademyEnrollment>;
+  withdrawEnrollment(
+    enrollmentId: string,
+    payload?: WithdrawEnrollmentPayload,
+    idempotencyKey?: string
+  ): Promise<AcademyEnrollment>;
 }

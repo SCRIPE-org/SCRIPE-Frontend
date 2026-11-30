@@ -3,16 +3,19 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePermission } from "@core/hooks/use-permission";
+import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useAcademyServiceLocator } from "@modules/academy/di";
-import { ACADEMY_PERMISSIONS } from "@modules/academy/shared/permission-constants";
-import type { SessionStatus } from "@modules/academy/sessions/src/domain/entities/TrainingSession";
-import { useSessionScope } from "@modules/academy/sessions/src/presentation/viewmodels/useSessionsViewModel";
+import {
+  ACADEMY_PERMISSIONS,
+  useAcademyScope,
+  type SessionStatus,
+} from "@modules/academy/shared";
 import { buildBulkAttendance, canMarkAttendance, changeAttendanceMark, markAllPresent, reconcileDraft, type AttendanceDraft } from "../../domain/attendance-draft";
 import { ATTENDANCE_BULK_LIMIT, AttendanceRequestError, type AttendanceCorrection, type AttendanceRegister, type AttendanceStatus, type BulkAttendanceIntent } from "../../domain/entities/Attendance";
-import type { AttendanceCopyKey } from "./useAttendanceCopy";
+import { useAttendanceCopy, type AttendanceCopyKey } from "./useAttendanceCopy";
 
 const PAGE_SIZE = 25;
-type AttendanceScope = ReturnType<typeof useSessionScope>;
+type AttendanceScope = ReturnType<typeof useAcademyScope>;
 const attendanceKey = (scope: AttendanceScope) => ["academy-attendance", ...scope] as const;
 const historyKey = (scope: AttendanceScope, id: string, athleteId: string) => [...attendanceKey(scope), "history", id, athleteId] as const;
 
@@ -20,17 +23,22 @@ export function attendanceFailure(error: unknown) {
   return error instanceof AttendanceRequestError ? error.kind : "unavailable";
 }
 
+/**
+ * ViewModel for the Academy attendance queue with tenant and PBAC gating.
+ */
 export function useAttendanceQueue() {
   const { attendanceRepository } = useAcademyServiceLocator();
-  const scope = useSessionScope();
+  const scope = useAcademyScope();
+  const [tenantId] = scope;
   const canView = usePermission(ACADEMY_PERMISSIONS.ACADEMY_ATTENDANCE_VIEW);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE);
   const [status, setStatus] = useState<SessionStatus | "">("");
   const query = useQuery({
-    queryKey: [...attendanceKey(scope), "queue", page, status],
-    enabled: canView,
+    queryKey: [...attendanceKey(scope), "queue", page, pageSize, status],
+    enabled: Boolean(canView && tenantId),
     retry: false,
-    queryFn: ({ signal }) => attendanceRepository.list({ page, pageSize: PAGE_SIZE, status: status || undefined }, signal),
+    queryFn: ({ signal }) => attendanceRepository.list({ page, pageSize, status: status || undefined }, signal),
   });
 
   function filterStatus(next: SessionStatus | "") {
@@ -38,7 +46,20 @@ export function useAttendanceQueue() {
     setPage(1);
   }
 
-  return { canView, query, page, setPage, status, filterStatus };
+  return {
+    canView,
+    tenantId,
+    query,
+    page,
+    setPage,
+    pageSize,
+    setPageSize: (next: number) => {
+      setPage(1);
+      setPageSize(Math.min(100, Math.max(1, next)));
+    },
+    status,
+    filterStatus
+  };
 }
 
 type WriteOperation = { kind: "bulk"; intent: BulkAttendanceIntent }
@@ -47,13 +68,15 @@ type WriteOperation = { kind: "bulk"; intent: BulkAttendanceIntent }
 export function useAttendanceRegister(id: string, scope: AttendanceScope) {
   const { attendanceRepository } = useAcademyServiceLocator();
   const queryClient = useQueryClient();
+  const toast = useEnhancedToast();
+  const { copy } = useAttendanceCopy();
   const canView = usePermission(ACADEMY_PERMISSIONS.ACADEMY_ATTENDANCE_VIEW);
   const hasRecordPermission = usePermission(ACADEMY_PERMISSIONS.ACADEMY_ATTENDANCE_RECORD);
   const hasCorrectPermission = usePermission(ACADEMY_PERMISSIONS.ACADEMY_ATTENDANCE_OVERRIDE);
   const key = [...attendanceKey(scope), "register", id] as const;
   const query = useQuery({
     queryKey: key,
-    enabled: canView && !!id && id.trim().length > 0,
+    enabled: Boolean(canView && scope[0] && id && id.trim().length > 0),
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
@@ -118,7 +141,9 @@ export function useAttendanceRegister(id: string, scope: AttendanceScope) {
         void queryClient.invalidateQueries({ queryKey: historyKey(scope, id, operation.athleteId) });
       }
       setRetryIntent(undefined);
-      setNotice(operation.kind === "bulk" ? "saved" : "corrected");
+      const noticeKey = operation.kind === "bulk" ? "saved" : "corrected";
+      setNotice(noticeKey);
+      toast.success(copy(noticeKey));
       await refresh(true);
       return null;
     } catch (error) {
@@ -128,6 +153,7 @@ export function useAttendanceRegister(id: string, scope: AttendanceScope) {
       setNeedsReload(reload);
       setRetryIntent(kind === "unavailable" && operation.kind === "bulk" ? operation.intent : undefined);
       if (operation.kind === "bulk" || reload) setFailure(message);
+      toast.error(copy(message));
       return message;
     } finally {
       inFlight.current = false;
@@ -182,11 +208,11 @@ export function useAttendanceRegister(id: string, scope: AttendanceScope) {
 
 export function useAttendanceHistory(id: string, athleteId: string) {
   const { attendanceRepository } = useAcademyServiceLocator();
-  const scope = useSessionScope();
+  const scope = useAcademyScope();
   const canView = usePermission(ACADEMY_PERMISSIONS.ACADEMY_ATTENDANCE_VIEW);
   return useQuery({
     queryKey: historyKey(scope, id, athleteId),
-    enabled: canView && !!id && id.trim().length > 0 && !!athleteId && athleteId.trim().length > 0,
+    enabled: Boolean(canView && scope[0] && id && id.trim().length > 0 && athleteId && athleteId.trim().length > 0),
     retry: false,
     queryFn: ({ signal }) => attendanceRepository.history(id, athleteId, signal),
   });

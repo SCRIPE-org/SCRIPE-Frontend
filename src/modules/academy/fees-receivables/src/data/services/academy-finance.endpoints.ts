@@ -1,5 +1,9 @@
+import { V1 } from "@core/config/api-endpoints/_shared";
 import type { FeesReceivablesFilters } from "../../domain/entities/AcademyReceivable";
 
+/**
+ * Endpoint definitions for Academy Finance fees and receivables reconciliation.
+ */
 export const ACADEMY_FINANCE_ENDPOINTS = {
   FEES_RECEIVABLES: (filters?: FeesReceivablesFilters) => {
     const params = new URLSearchParams();
@@ -14,7 +18,7 @@ export const ACADEMY_FINANCE_ENDPOINTS = {
     if (filters?.pageSize) params.append("pageSize", String(filters.pageSize));
 
     const qs = params.toString();
-    return qs ? `/api/v1/academy/finance/fees-receivables?${qs}` : "/api/v1/academy/finance/fees-receivables";
+    return qs ? `${V1}/academy/finance/fees-receivables?${qs}` : `${V1}/academy/finance/fees-receivables`;
   },
 
   EXPORT_CSV: (filters?: FeesReceivablesFilters) => {
@@ -28,6 +32,6 @@ export const ACADEMY_FINANCE_ENDPOINTS = {
     if (filters?.currencyCode) params.append("currencyCode", filters.currencyCode);
 
     const qs = params.toString();
-    return qs ? `/api/v1/academy/finance/fees-receivables/export?${qs}` : "/api/v1/academy/finance/fees-receivables/export";
+    return qs ? `${V1}/academy/finance/fees-receivables/export?${qs}` : `${V1}/academy/finance/fees-receivables/export`;
   }
-};
+} as const;

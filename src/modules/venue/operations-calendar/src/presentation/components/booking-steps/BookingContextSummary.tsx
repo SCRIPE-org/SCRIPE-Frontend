@@ -81,7 +81,7 @@ export function BookingContextSummary({
   t,
 }: BookingContextSummaryProps) {
   return (
-    <div className="flex items-center gap-3 rounded-nx-lg border border-nx-line bg-nx-raised/40 p-3">
+    <div className="flex items-center gap-3 rounded-nx-lg border border-nx-line bg-nx-raised p-3">
       <div className="relative size-12 shrink-0 overflow-hidden rounded-nx-control border border-nx-line bg-nx-surface">
         <Image
           src={getCourtImage(resource.name)}
@@ -91,7 +91,7 @@ export function BookingContextSummary({
           unoptimized
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-nx-ground/60 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-nx-ground via-transparent to-transparent" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between">

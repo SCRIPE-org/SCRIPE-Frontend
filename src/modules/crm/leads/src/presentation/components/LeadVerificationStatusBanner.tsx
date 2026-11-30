@@ -32,7 +32,7 @@ export function LeadVerificationStatusBanner({
         </Alert>
       )}
       {isConvertible && !isQualified && (
-        <div className="rounded-nx-md border border-nx-accent/30 bg-nx-accent-wash px-3 py-2 text-xs text-nx-ink-2">
+        <div className="rounded-nx-md border border-primary/30 bg-nx-accent-wash px-3 py-2 text-xs text-nx-ink-2">
           {t("crmLeads.conversion.autoQualifyNotice")}
         </div>
       )}

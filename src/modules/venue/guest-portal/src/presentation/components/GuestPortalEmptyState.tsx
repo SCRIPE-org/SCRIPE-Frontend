@@ -20,7 +20,7 @@ export function GuestPortalEmptyState({
 }: GuestPortalEmptyStateProps) {
   return (
     <div className="flex min-h-[70vh] items-center justify-center p-4">
-      <Card className="border-nx-line/70 w-full max-w-md space-y-5 border bg-nx-surface p-6 text-center sm:p-8">
+      <Card className="border-nx-line w-full max-w-md space-y-5 border bg-nx-surface p-6 text-center sm:p-8">
         <div className="mx-auto flex size-14 items-center justify-center rounded-full border border-warning/20 bg-warning/10 text-warning">
           <ShieldAlert className="size-7" aria-hidden="true" />
         </div>
@@ -34,7 +34,7 @@ export function GuestPortalEmptyState({
           </p>
         </div>
 
-        <div className="bg-nx-surfaceSubtle border-nx-line/50 rounded-nx-md border p-3.5 text-xs text-nx-ink-3">
+        <div className="bg-nx-surfaceSubtle border-nx-line rounded-nx-md border p-3.5 text-xs text-nx-ink-3">
           {t("guestPortal.errors.contactVenue")}
         </div>
 

@@ -5,6 +5,9 @@ import type {
   FeesReceivablesFilters
 } from "../../domain/entities/AcademyReceivable";
 
+/**
+ * Repository for Academy fees and receivables domain operations.
+ */
 export class AcademyFinanceRepository implements IAcademyFinanceRepository {
   constructor(private readonly service: IAcademyFinanceService) {}
 
@@ -14,5 +17,9 @@ export class AcademyFinanceRepository implements IAcademyFinanceRepository {
 
   getExportUrl(filters?: FeesReceivablesFilters): string {
     return this.service.getExportUrl(filters);
+  }
+
+  async exportCsv(filters?: FeesReceivablesFilters, signal?: AbortSignal): Promise<Blob> {
+    return await this.service.exportCsv(filters, signal);
   }
 }

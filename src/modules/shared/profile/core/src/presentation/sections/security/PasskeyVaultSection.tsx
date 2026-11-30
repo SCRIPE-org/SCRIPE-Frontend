@@ -118,7 +118,7 @@ export function PasskeyVaultSection({
                           className={`text-[10px] py-0 px-1.5 ${
                             pk.isBackedUp
                               ? "border-info/30 text-info bg-info/10"
-                              : "border-nx-accent/30 text-nx-accent bg-nx-accent-wash"
+                              : "border-primary/30 text-nx-accent bg-nx-accent-wash"
                           }`}
                         >
                           {pk.isBackedUp

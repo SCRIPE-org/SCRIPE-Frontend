@@ -121,7 +121,7 @@ export function ResourceAdvancedTab({ vm }: Props) {
                 size="sm"
                 disabled={vm.saving}
                 onClick={() => void vm.publishCourt()}
-                className="gap-1.5 bg-nx-accent-fill text-xs font-bold text-nx-on-fill hover:bg-nx-accent-fill/90"
+                className="gap-1.5 bg-nx-accent-fill text-xs font-bold text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
               >
                 <Send className="size-3.5" aria-hidden="true" />
                 <span>
@@ -195,8 +195,8 @@ export function ResourceAdvancedTab({ vm }: Props) {
                   onClick={() => setAllocationMode("SingleUnit")}
                   className={`cursor-pointer rounded-xl border p-3.5 transition-colors ${
                     allocationMode === "SingleUnit"
-                      ? "border-nx-accent bg-nx-accent/5 ring-1 ring-nx-accent"
-                      : "border-nx-line bg-nx-surface hover:border-nx-line/80"
+                      ? "border-nx-accent bg-nx-accent-wash ring-1 ring-nx-accent"
+                      : "border-nx-line bg-nx-surface hover:border-nx-line"
                   }`}
                 >
                   <div className="flex items-center gap-2 text-xs font-bold text-nx-ink">
@@ -216,8 +216,8 @@ export function ResourceAdvancedTab({ vm }: Props) {
                   onClick={() => setAllocationMode("PooledUnits")}
                   className={`cursor-pointer rounded-xl border p-3.5 transition-colors ${
                     allocationMode === "PooledUnits"
-                      ? "border-nx-accent bg-nx-accent/5 ring-1 ring-nx-accent"
-                      : "border-nx-line bg-nx-surface hover:border-nx-line/80"
+                      ? "border-nx-accent bg-nx-accent-wash ring-1 ring-nx-accent"
+                      : "border-nx-line bg-nx-surface hover:border-nx-line"
                   }`}
                 >
                   <div className="flex items-center gap-2 text-xs font-bold text-nx-ink">
@@ -271,7 +271,7 @@ export function ResourceAdvancedTab({ vm }: Props) {
             </div>
 
             {/* Composite Court Settings */}
-            <div className="space-y-3 rounded-xl border border-nx-line bg-nx-raised/40 p-4">
+            <div className="space-y-3 rounded-xl border border-nx-line bg-nx-raised p-4">
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-nx-ink">
@@ -326,7 +326,7 @@ export function ResourceAdvancedTab({ vm }: Props) {
                 type="submit"
                 disabled={vm.saving}
                 size="sm"
-                className="gap-1.5 bg-nx-accent-fill text-xs font-bold text-nx-on-fill hover:bg-nx-accent-fill/90"
+                className="gap-1.5 bg-nx-accent-fill text-xs font-bold text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
               >
                 {vm.saving ? (
                   <LoadingSpinner size="sm" showText={false} />

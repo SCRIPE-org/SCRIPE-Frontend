@@ -154,7 +154,7 @@ export function AccountLifecycleCard({
                 <span className="text-xs font-bold text-nx-ink">
                   {t("profile.lifecycle.exportTitle")}
                 </span>
-                <Badge className="bg-nx-accent-wash text-nx-accent border border-nx-accent/30 text-[10px]">
+                <Badge className="bg-nx-accent-wash text-nx-accent border border-primary/30 text-[10px]">
                   JSON
                 </Badge>
               </div>

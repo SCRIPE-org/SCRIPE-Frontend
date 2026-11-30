@@ -94,7 +94,7 @@ export function BlockTimeModal(props: Props) {
                 onClick={() => vm.setReasonType("Unavailable")}
                 className={`rounded-nx-md border p-2.5 text-start text-xs font-semibold transition-all ${
                   vm.reasonType === "Unavailable"
-                    ? "border-nx-accent/40 bg-nx-accent-wash font-semibold text-nx-accent"
+                    ? "border-primary/40 bg-nx-accent-wash font-semibold text-nx-accent"
                     : "border-nx-line text-nx-ink-2 hover:bg-nx-raised"
                 }`}
               >

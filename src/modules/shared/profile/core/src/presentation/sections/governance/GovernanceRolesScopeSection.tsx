@@ -44,7 +44,7 @@ export function GovernanceRolesScopeSection({
             assignedRoleNames.map((role) => (
               <Badge
                 key={role}
-                className="bg-nx-accent-wash text-nx-accent border border-nx-accent/30 text-xs"
+                className="bg-nx-accent-wash text-nx-accent border border-primary/30 text-xs"
               >
                 {role}
               </Badge>
@@ -63,7 +63,7 @@ export function GovernanceRolesScopeSection({
           </div>
           <div className="flex flex-wrap gap-1.5">
             {isPlatformAdmin ? (
-              <Badge variant="outline" className="text-[11px] border-nx-accent/30 text-nx-accent">
+              <Badge variant="outline" className="text-[11px] border-primary/30 text-nx-accent">
                 {controlPlaneLabel || t("profile.rail.globalControlPlane")}
               </Badge>
             ) : allowedBranches.length > 0 ? (

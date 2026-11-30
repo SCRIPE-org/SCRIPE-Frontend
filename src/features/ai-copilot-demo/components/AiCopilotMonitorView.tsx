@@ -138,7 +138,7 @@ export function AiCopilotMonitorView({
               data-testid={`monitor-filter-${pill.id}`}
               className={cn(
                 "h-7 cursor-pointer gap-1.5 rounded-full px-2.5 text-[11px]",
-                isActive && "border-nx-accent/40 bg-nx-accent-wash text-nx-accent font-semibold"
+                isActive && "border-primary/40 bg-nx-accent-wash text-nx-accent font-semibold"
               )}
             >
               <span>{tc(pill.labelKey)}</span>

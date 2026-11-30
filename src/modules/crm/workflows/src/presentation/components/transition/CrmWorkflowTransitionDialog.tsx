@@ -114,7 +114,7 @@ export function CrmWorkflowTransitionDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit(handleFormSubmit)} noValidate className="space-y-4 px-6 pb-6 pt-2 max-h-[75vh] overflow-y-auto">
-          <Alert variant="default" className="border-nx-line bg-nx-raised/40 py-2.5">
+          <Alert variant="default" className="border-nx-line bg-nx-raised py-2.5">
             <AlertCircle className="size-3.5 text-nx-accent shrink-0" />
             <AlertDescription className="text-[11px] text-nx-ink-2">{t("crm.transitionDialog.fieldsRequiredNotice")}</AlertDescription>
           </Alert>

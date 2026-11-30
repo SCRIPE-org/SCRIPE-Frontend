@@ -59,6 +59,10 @@ import { AcademyAnalyticsService } from "./analytics-reports/src/data/services/A
 import { AcademyAnalyticsRepository } from "./analytics-reports/src/data/repositories/AcademyAnalyticsRepository";
 import type { IAcademyAnalyticsRepository } from "./analytics-reports/src/domain/interfaces/IAcademyAnalyticsRepository";
 
+import { AcademySportsService } from "./setup/sports/src/data/services/AcademySportsService";
+import { AcademySportsRepository } from "./setup/sports/src/data/repositories/AcademySportsRepository";
+import type { IAcademySportsRepository } from "./setup/sports/src/domain/interfaces/IAcademySportsRepository";
+
 export interface IAcademyServiceLocator {
   attendanceRepository: IAttendanceRepository;
   sessionsRepository: ISessionsRepository;
@@ -73,6 +77,7 @@ export interface IAcademyServiceLocator {
   groupsRepository: ITrainingGroupsRepository;
   feesReceivablesRepository: IAcademyFinanceRepository;
   analyticsRepository: IAcademyAnalyticsRepository;
+  setupSportsRepository: IAcademySportsRepository;
 }
 
 class AcademyContainer implements IAcademyServiceLocator {
@@ -89,6 +94,7 @@ class AcademyContainer implements IAcademyServiceLocator {
   private _groupsRepository?: ITrainingGroupsRepository;
   private _feesReceivablesRepository?: IAcademyFinanceRepository;
   private _analyticsRepository?: IAcademyAnalyticsRepository;
+  private _setupSportsRepository?: IAcademySportsRepository;
 
   get overviewRepository(): IAcademyOverviewRepository {
     if (!this._overviewRepository) {
@@ -111,7 +117,8 @@ class AcademyContainer implements IAcademyServiceLocator {
   get offeringsRepository(): IProgramOfferingsRepository {
     if (!this._offeringsRepository) {
       const api = getModuleApiService("ACADEMY");
-      const service = new ProgramOfferingsService(api);
+      const orgApi = getModuleApiService("ORGANIZATIONCORE");
+      const service = new ProgramOfferingsService(api, orgApi);
       this._offeringsRepository = new ProgramOfferingsRepository(service);
     }
     return this._offeringsRepository;
@@ -201,6 +208,15 @@ class AcademyContainer implements IAcademyServiceLocator {
       this._analyticsRepository = new AcademyAnalyticsRepository(service);
     }
     return this._analyticsRepository;
+  }
+
+  get setupSportsRepository(): IAcademySportsRepository {
+    if (!this._setupSportsRepository) {
+      const api = getModuleApiService("ACADEMY");
+      const service = new AcademySportsService(api);
+      this._setupSportsRepository = new AcademySportsRepository(service);
+    }
+    return this._setupSportsRepository;
   }
 }
 

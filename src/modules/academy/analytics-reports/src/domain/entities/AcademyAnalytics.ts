@@ -1,4 +1,14 @@
-import type { AcademyFeesSummaryByCurrency } from "@/modules/academy/fees-receivables/src/domain/entities/AcademyReceivable";
+export interface CurrencyReceivableSummary {
+  currencyCode: string;
+  totalInvoiced: number;
+  totalPaid: number;
+  totalOutstanding: number;
+  totalOverdue: number;
+  invoicedCount: number;
+  paidCount: number;
+  overdueCount: number;
+  unbilledCount: number;
+}
 
 export interface SportEnrollmentMetric {
   sportId: string;
@@ -34,6 +44,7 @@ export interface GroupDetailMetric {
   groupNameAr: string;
   offeringId: string;
   offeringNameEn: string;
+  offeringNameAr: string;
   branchId: string;
   minCapacity: number;
   maxCapacity: number;
@@ -57,16 +68,19 @@ export interface TrialFunnelMetric {
   completedCount: number;
   acceptedCount: number;
   rejectedCount: number;
+  waitlisted?: number;
   conversionRatePercent: number;
 }
 
-export interface DeferredCodexMetrics {
+export interface SessionAttendanceMetrics {
   attendanceRatePercent: number | null;
   coachSessionWorkloadHours: number | null;
   sessionUtilizationRatePercent: number | null;
+  totalScheduledSessions: number;
+  totalCompletedSessions: number;
   status: string;
-  reason: string;
-  expectedMetrics: string[];
+  reason?: string;
+  expectedMetrics?: string[];
 }
 
 export interface MetricFreshnessMetadata {
@@ -93,10 +107,13 @@ export interface AcademyOperationalMetrics {
   groupCapacityUtilization: GroupUtilizationMetric;
   trialFunnel: TrialFunnelMetric;
   financialReceivables: {
-    currencySummaries: AcademyFeesSummaryByCurrency[];
+    currencySummaries: CurrencyReceivableSummary[];
+    summariesByCurrency: CurrencyReceivableSummary[];
+    totalOverdueCount: number;
+    totalPendingCount: number;
     asOfUtc: string;
   };
-  deferredCodexMetrics: DeferredCodexMetrics;
+  sessionMetrics: SessionAttendanceMetrics;
   metadata: MetricFreshnessMetadata;
 }
 

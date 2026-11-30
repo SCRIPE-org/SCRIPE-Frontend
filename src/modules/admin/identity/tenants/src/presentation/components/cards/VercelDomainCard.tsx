@@ -341,7 +341,7 @@ function VercelDomainCardComponent({
 
       {/* ── Collapsible DNS Records Table (BIND standard) ───── */}
       {showDns && (
-        <div className="bg-nx-raised/40 space-y-3 border-t border-nx-line p-4 sm:p-5">
+        <div className="bg-nx-raised space-y-3 border-t border-nx-line p-4 sm:p-5">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-nx-ink">
@@ -367,7 +367,7 @@ function VercelDomainCardComponent({
           <div className="overflow-x-auto rounded-nx-md border border-nx-line bg-nx-surface">
             <Table className="w-full text-start text-xs">
               <TableHeader>
-                <TableRow className="bg-nx-raised/80 border-b border-nx-line text-nx-ink-2">
+                <TableRow className="bg-nx-raised border-b border-nx-line text-nx-ink-2">
                   <TableHead className="px-3 py-2.5 text-start font-semibold">
                     {t("tenant.domainsRecordType")}
                   </TableHead>
@@ -390,7 +390,7 @@ function VercelDomainCardComponent({
               </TableHeader>
               <TableBody className="divide-y divide-nx-line font-mono text-[11px]">
                 {/* Row 1: Routing Record */}
-                <TableRow className="hover:bg-nx-raised/30 transition-colors">
+                <TableRow className="hover:bg-nx-raised transition-colors">
                   <TableCell className="px-3 py-2.5 font-bold text-info">
                     <span className="rounded bg-info/10 px-1.5 py-0.5">{routingType}</span>
                   </TableCell>
@@ -463,9 +463,9 @@ function VercelDomainCardComponent({
                 </TableRow>
 
                 {/* Row 2: Verification TXT Record */}
-                <TableRow className="hover:bg-nx-raised/30 transition-colors">
+                <TableRow className="hover:bg-nx-raised transition-colors">
                   <TableCell className="px-3 py-2.5 font-bold text-nx-accent">
-                    <span className="bg-nx-accent/10 rounded px-1.5 py-0.5">{verifyType}</span>
+                    <span className="bg-nx-accent-wash rounded px-1.5 py-0.5">{verifyType}</span>
                   </TableCell>
                   <TableCell className="px-3 py-2.5">
                     <div className="flex items-center gap-1.5">

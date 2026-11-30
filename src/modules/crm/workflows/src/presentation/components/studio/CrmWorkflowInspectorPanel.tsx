@@ -76,7 +76,7 @@ export function CrmWorkflowInspectorPanel({
         <div className="space-y-3">
           <h3 className="text-xs font-bold uppercase tracking-wider text-nx-ink-2">{t("crmWorkflows.pipelinesPage.inspectorEmptyTitle")}</h3>
           <p className="text-xs text-nx-ink-3 leading-relaxed">{t("crmWorkflows.pipelinesPage.inspectorEmptyDesc")}</p>
-          <div className="rounded-md border border-nx-line bg-nx-raised/40 p-3 space-y-2 text-xs">
+          <div className="rounded-md border border-nx-line bg-nx-raised p-3 space-y-2 text-xs">
             <div className="flex justify-between"><span className="text-nx-ink-2">{t("crmWorkflows.pipelinesPage.statStatusesLabel")}</span><span className="font-mono font-bold text-nx-ink">{stages.length}</span></div>
             <div className="flex justify-between"><span className="text-nx-ink-2">{t("crmWorkflows.pipelinesPage.statTransitionsLabel")}</span><span className="font-mono font-bold text-nx-ink">{transitions.length}</span></div>
           </div>
@@ -127,7 +127,7 @@ export function CrmWorkflowInspectorPanel({
         </Select>
       </div>
 
-      <div className="space-y-2 rounded-md border border-nx-line bg-nx-raised/30 p-2.5" data-testid="status-inspector-color-picker">
+      <div className="space-y-2 rounded-md border border-nx-line bg-nx-raised p-2.5" data-testid="status-inspector-color-picker">
         <div className="flex items-center justify-between">
           <Label className="text-[11px] inline-flex items-center gap-1.5"><Palette className="w-3 h-3 text-nx-ink-2" />{t("crmWorkflows.pipelinesPage.stageColorLabel")} ({customHexValue || (isAr ? STAGE_COLOR_PALETTE[activeColor]?.labelAr : STAGE_COLOR_PALETTE[activeColor]?.labelEn) || activeColor})</Label>
           {customHexValue && <Button type="button" size="sm" variant="ghost" className="h-5 px-1.5 text-[10px]" onClick={() => applyCustomHex("")}>{t("crmWorkflows.pipelinesPage.resetHexBtn")}</Button>}
@@ -153,7 +153,7 @@ export function CrmWorkflowInspectorPanel({
       </div>
 
       {activeEntity === "lead" && (
-        <div className="rounded-md border border-nx-line bg-nx-raised/40 p-2.5 flex items-center gap-2.5">
+        <div className="rounded-md border border-nx-line bg-nx-raised p-2.5 flex items-center gap-2.5">
           <Checkbox id="stage-converts-deal" checked={Boolean(selectedStage.convertsToDeal)} onCheckedChange={(v) => onStageChange({ ...selectedStage, convertsToDeal: Boolean(v) })} data-testid="inspector-stage-converts-to-deal" />
           <Label htmlFor="stage-converts-deal" className="text-xs cursor-pointer font-semibold text-nx-ink">{t("crmWorkflows.pipelinesPage.convertsToDealToggleTitle")}</Label>
         </div>
@@ -170,7 +170,7 @@ export function CrmWorkflowInspectorPanel({
         onSelectTransition={onSelectTransition} onCreateTransition={onCreateTransition} onStageChange={onStageChange} canCreateCustomField={Boolean(onAddCrmCustomField)}
       />
 
-      <div className="rounded-md border border-nx-line bg-nx-raised/40 p-2.5">
+      <div className="rounded-md border border-nx-line bg-nx-raised p-2.5">
         <CrmWorkflowPropertiesSection
           t={t} properties={vm.stageProps} showForm={vm.showStagePropForm} onToggleForm={() => vm.setShowStagePropForm((v) => !v)}
           propKey={vm.stagePropKey} onPropKeyChange={vm.setStagePropKey} propVal={vm.stagePropVal} onPropValChange={vm.setStagePropVal}

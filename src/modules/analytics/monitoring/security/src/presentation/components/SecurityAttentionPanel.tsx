@@ -132,9 +132,9 @@ export const SecurityAttentionPanel = memo(function SecurityAttentionPanel({
                 <div
                   key={sigKey}
                   onClick={() => onSelectSignal?.(sig)}
-                  className={`group flex items-start gap-3 rounded-lg border border-nx-line bg-nx-raised/40 p-2.5 transition-colors ${
+                  className={`group flex items-start gap-3 rounded-lg border border-nx-line bg-nx-raised p-2.5 transition-colors ${
                     onSelectSignal
-                      ? "cursor-pointer hover:border-nx-line-hi hover:bg-nx-raised/60"
+                      ? "cursor-pointer hover:border-nx-line-hi hover:bg-nx-raised"
                       : ""
                   }`}
                 >

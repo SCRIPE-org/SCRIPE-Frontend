@@ -17,6 +17,7 @@ export interface AcademyFeeReceivableItemModel {
   offeringNameAr: string;
   programId: string;
   programNameEn: string;
+  programNameAr?: string | null;
   branchId: string;
   enrollmentDate: string;
   enrollmentStatus: string;

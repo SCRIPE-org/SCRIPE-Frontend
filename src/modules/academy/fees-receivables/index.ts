@@ -8,4 +8,4 @@ export * from "./src/data/services/AcademyFinanceService";
 export * from "./src/data/repositories/AcademyFinanceRepository";
 export * from "./src/presentation/viewmodels/useAcademyFeesReceivablesViewModel";
 export * from "./src/presentation/views/AcademyFeesReceivablesView";
-export * from "./locales";
+export { feesReceivablesEn, feesReceivablesAr } from "./locales";

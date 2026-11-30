@@ -2,37 +2,41 @@ import { describe, it, expect } from "vitest";
 import type {
   AcademyTrial,
   RubricEvaluationSnapshot,
-  RubricCriterionScorePayload
+  TrialRubricCriterion,
 } from "../../domain/entities/AcademyTrial";
-import { DEFAULT_FOOTBALL_RUBRIC } from "./AcademyTrialsView";
+import {
+  computeWeightedRubricScore,
+  parseRubricSnapshot,
+} from "../components/TrialRubricScorer";
 
-describe("AcademyTrialsView — Technical Evaluation Rubric Breakdown (DEF-005)", () => {
-  it("verifies active football rubric config has 30/20/20/15/15 weights summing to 100%", () => {
-    expect(DEFAULT_FOOTBALL_RUBRIC).toHaveLength(5);
+const sampleFootballRubric: TrialRubricCriterion[] = [
+  { key: "ball_control", labelEn: "Ball Control & Agility", labelAr: "التحكم بالكرة والمراوغة", weightPercent: 30 },
+  { key: "tactical_awareness", labelEn: "Tactical Awareness", labelAr: "الوعي التكتيكي واتخاذ القرار", weightPercent: 20 },
+  { key: "speed_endurance", labelEn: "Speed & Endurance", labelAr: "السرعة واللياقة البدنية", weightPercent: 20 },
+  { key: "composure", labelEn: "Coachability & Composure", labelAr: "الانضباط وقابلية التوجيه", weightPercent: 15 },
+  { key: "game_simulation", labelEn: "Game Simulation", labelAr: "أداء مباريات المحاكاة", weightPercent: 15 },
+];
 
-    const totalWeight = DEFAULT_FOOTBALL_RUBRIC.reduce((acc, c) => acc + c.weightPercent, 0);
+describe("TrialRubricScorer & Technical Evaluation Rubric Breakdown", () => {
+  it("computes weighted rubric average on dynamic API criteria summing to 100%", () => {
+    expect(sampleFootballRubric).toHaveLength(5);
+    const totalWeight = sampleFootballRubric.reduce((acc, c) => acc + c.weightPercent, 0);
     expect(totalWeight).toBe(100);
 
-    expect(DEFAULT_FOOTBALL_RUBRIC[0].key).toBe("ball_control");
-    expect(DEFAULT_FOOTBALL_RUBRIC[0].weightPercent).toBe(30);
-
-    expect(DEFAULT_FOOTBALL_RUBRIC[1].key).toBe("tactical_awareness");
-    expect(DEFAULT_FOOTBALL_RUBRIC[1].weightPercent).toBe(20);
-
-    expect(DEFAULT_FOOTBALL_RUBRIC[2].key).toBe("speed_endurance");
-    expect(DEFAULT_FOOTBALL_RUBRIC[2].weightPercent).toBe(20);
-
-    expect(DEFAULT_FOOTBALL_RUBRIC[3].key).toBe("composure");
-    expect(DEFAULT_FOOTBALL_RUBRIC[3].weightPercent).toBe(15);
-
-    expect(DEFAULT_FOOTBALL_RUBRIC[4].key).toBe("game_simulation");
-    expect(DEFAULT_FOOTBALL_RUBRIC[4].weightPercent).toBe(15);
+    const score = computeWeightedRubricScore([
+      { ...sampleFootballRubric[0], score: 8.8 },
+      { ...sampleFootballRubric[1], score: 8.5 },
+      { ...sampleFootballRubric[2], score: 8.0 },
+      { ...sampleFootballRubric[3], score: 9.0 },
+      { ...sampleFootballRubric[4], score: 8.6 },
+    ]);
+    expect(score).toBe(8.58);
   });
 
   it("evaluates server decimal score from snapshot without client recalculation", () => {
     const snapshot: RubricEvaluationSnapshot = {
       schemaVersion: 1,
-      sportId: "7ef8a28e-9adf-4135-a27f-354720ba0bdc",
+      sportId: "11111111-1111-1111-1111-111111111111",
       overallScore: 8.58,
       criteria: [
         { key: "ball_control", label: "Ball Control & Agility", labelEn: "Ball Control & Agility", labelAr: "التحكم بالكرة والمراوغة", weight: 30, score: 8.8, weightedScore: 2.64 },
@@ -47,6 +51,8 @@ describe("AcademyTrialsView — Technical Evaluation Rubric Breakdown (DEF-005)"
       id: "trial-evaluated-1",
       athleteId: "ath-1",
       offeringId: "off-1",
+      sportId: "11111111-1111-1111-1111-111111111111",
+      sportCode: "FOOTBALL",
       scheduledDate: "2026-11-12",
       status: "Evaluated",
       overallScore: 8.58,
@@ -54,16 +60,15 @@ describe("AcademyTrialsView — Technical Evaluation Rubric Breakdown (DEF-005)"
       rubricBreakdownJson: JSON.stringify(snapshot)
     };
 
-    // Client parses snapshot and presents server's exact decimal
-    const parsed = JSON.parse(trial.rubricBreakdownJson!) as RubricEvaluationSnapshot;
-    expect(parsed.overallScore).toBe(8.58);
+    const parsed = parseRubricSnapshot(trial.rubricBreakdownJson);
+    expect(parsed).not.toBeNull();
+    expect(parsed!.overallScore).toBe(8.58);
     expect(trial.overallScore?.toFixed(2)).toBe("8.58");
-    expect(parsed.criteria).toHaveLength(5);
-    expect(parsed.criteria[0].weightedScore).toBe(2.64);
+    expect(parsed!.criteria).toHaveLength(5);
+    expect(parsed!.criteria[0].weightedScore).toBe(2.64);
   });
 
   it("historical legacy trial displays 'Legacy score' badge and '—' for criteria rows", () => {
-    // Historical trial with no rubric snapshot (overallScore is null, technicalScore is 8)
     const legacyTrial: AcademyTrial = {
       id: "trial-legacy-1",
       athleteId: "ath-legacy",
@@ -78,11 +83,9 @@ describe("AcademyTrialsView — Technical Evaluation Rubric Breakdown (DEF-005)"
     const isLegacy = legacyTrial.overallScore == null && legacyTrial.technicalScore != null;
     expect(isLegacy).toBe(true);
 
-    // Historical trials NEVER replicate technicalScore across criteria rows
-    const criteriaRowScores = DEFAULT_FOOTBALL_RUBRIC.map(() => (isLegacy ? "—" : "val"));
+    const criteriaRowScores = sampleFootballRubric.map(() => (isLegacy ? "—" : "val"));
     expect(criteriaRowScores).toEqual(["—", "—", "—", "—", "—"]);
 
-    // Overall displays the integer score with legacy designation
     const displayScore = isLegacy ? Number(legacyTrial.technicalScore).toFixed(1) : legacyTrial.overallScore?.toFixed(2);
     expect(displayScore).toBe("8.0");
   });

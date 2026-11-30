@@ -10,16 +10,10 @@
  * 4. Under-age athletes (CompetitionAge < minAge): Eligible ONLY if playing-up override permission is held AND a non-empty justification is provided.
  */
 
+import { computeExactAge } from "@core/utils/date";
+
 export function exactAge(dateOfBirth: string | Date | null | undefined, asOfDate: Date = new Date()): number | null {
-  if (!dateOfBirth) return null;
-  const dob = typeof dateOfBirth === "string" ? new Date(dateOfBirth) : dateOfBirth;
-  if (isNaN(dob.getTime())) return null;
-  let age = asOfDate.getUTCFullYear() - dob.getUTCFullYear();
-  const m = asOfDate.getUTCMonth() - dob.getUTCMonth();
-  if (m < 0 || (m === 0 && asOfDate.getUTCDate() < dob.getUTCDate())) {
-    age--;
-  }
-  return Math.max(0, age);
+  return computeExactAge(dateOfBirth, asOfDate);
 }
 
 export function formatExactAge(

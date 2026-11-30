@@ -96,8 +96,8 @@ export function BookingPaymentStep(props: BookingPaymentStepProps) {
         <div
           className={`flex items-start gap-3 rounded-nx-lg border p-3 transition-colors ${
             props.paymentChoice === "later"
-              ? "border-nx-accent/40 bg-nx-accent-wash"
-              : "border-nx-line hover:bg-nx-raised/50"
+              ? "border-primary/40 bg-nx-accent-wash"
+              : "border-nx-line hover:bg-nx-raised"
           }`}
         >
           <RadioGroupItem id="booking-payment-later" value="later" className="mt-0.5" />
@@ -115,8 +115,8 @@ export function BookingPaymentStep(props: BookingPaymentStepProps) {
           <div
             className={`flex items-start gap-3 rounded-nx-lg border p-3 transition-colors ${
               props.paymentChoice === "now"
-                ? "border-nx-accent/40 bg-nx-accent-wash"
-                : "border-nx-line hover:bg-nx-raised/50"
+                ? "border-primary/40 bg-nx-accent-wash"
+                : "border-nx-line hover:bg-nx-raised"
             }`}
           >
             <RadioGroupItem id="booking-payment-now" value="now" className="mt-0.5" />

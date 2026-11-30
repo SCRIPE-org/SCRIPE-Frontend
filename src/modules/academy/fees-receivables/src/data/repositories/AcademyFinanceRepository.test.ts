@@ -7,12 +7,14 @@ describe("AcademyFinanceRepository", () => {
   let mockService: {
     getFeesReceivables: ReturnType<typeof vi.fn>;
     getExportUrl: ReturnType<typeof vi.fn>;
+    exportCsv: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(() => {
     mockService = {
       getFeesReceivables: vi.fn(),
-      getExportUrl: vi.fn()
+      getExportUrl: vi.fn(),
+      exportCsv: vi.fn()
     };
     repository = new AcademyFinanceRepository(mockService as unknown as IAcademyFinanceService);
   });

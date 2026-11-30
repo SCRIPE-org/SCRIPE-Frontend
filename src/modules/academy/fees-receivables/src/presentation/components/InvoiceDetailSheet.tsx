@@ -1,309 +1,240 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
+import { AlertCircle, CheckCircle2, CreditCard, FileText, Receipt, ShieldAlert } from "lucide-react";
+import { useI18n } from "@core/providers/i18n-provider";
+import { Alert, AlertDescription } from "@core/ui/alert";
+import { Badge } from "@core/ui/badge";
+import { Button } from "@core/ui/button";
 import {
-  X,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  PieChart,
-  User,
-  Phone,
-  Mail,
-  Send,
-  CreditCard,
-  Receipt,
-  Check
-} from "lucide-react";
+  DetailSheet,
+  DetailSheetBody,
+  DetailSheetFooter,
+  DetailSheetHeader,
+} from "@core/ui/detail-sheet";
+import { preferredName } from "@modules/academy/shared";
 import type { AcademyFeeReceivableItem } from "../../domain/entities/AcademyReceivable";
+import { getBillingStatusVariant, resolveBillingStatusLabel } from "./billing-status";
 
-interface InvoiceDetailSheetProps {
-  item: AcademyFeeReceivableItem | null;
-  onClose: () => void;
-  t: (key: string, options?: Record<string, string | number>) => string;
-  isInline?: boolean;
+interface InvoiceDetailPanelProps {
+  item: AcademyFeeReceivableItem;
+  onNotifyAction: (messageKey: string) => void;
 }
 
-export function InvoiceDetailSheet({
-  item,
-  onClose,
-  t,
-  isInline = false
-}: InvoiceDetailSheetProps) {
-  const [reminderSent, setReminderSent] = useState(false);
+export function InvoiceDetailPanel({ item, onNotifyAction }: InvoiceDetailPanelProps) {
+  const { t, language } = useI18n();
+  const locale = language === "ar" ? "ar-EG-u-nu-latn" : "en-US";
 
-  if (!item) return null;
+  const athleteName =
+    preferredName(item.athleteNameEn, item.athleteNameAr, language) ||
+    t("academy.feesReceivables.details.unassignedAthlete");
+  const programName = preferredName(item.programNameEn, item.programNameAr, language);
+  const offeringName = preferredName(item.offeringNameEn, item.offeringNameAr, language);
+  const invoiceRef = item.financeInvoiceReference || t("academy.feesReceivables.details.noInvoiceAssigned");
 
-  const currency = item.priceCurrency || "SAR";
-  const invNumber = item.financeInvoiceReference || "INV-106784";
-  const athleteName = item.athleteNameEn || "Ahmed Essam";
-  const issuedDate = item.issuedAtUtc ? new Date(item.issuedAtUtc).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "Jun 20, 2026";
-  const dueDate = item.dueAtUtc ? new Date(item.dueAtUtc).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "Jul 20, 2026";
+  const formatMoney = (amount: number) =>
+    `${amount.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${item.priceCurrency}`;
 
-  const getStatusBadge = () => {
-    if (item.billingStatus === "Paid") {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-400">
-          <CheckCircle2 className="h-3.5 w-3.5" />
-          {t("status.paid") || "Paid"}
-        </span>
-      );
-    }
-    if (item.billingStatus === "Overdue" || item.isOverdue) {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-0.5 text-xs font-semibold text-rose-400">
-          <AlertTriangle className="h-3.5 w-3.5" />
-          {t("status.overdue") || "Overdue"}
-        </span>
-      );
-    }
-    if (item.billingStatus === "PartiallyPaid") {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-400">
-          <PieChart className="h-3.5 w-3.5" />
-          {t("status.partiallyPaid") || "Partial"}
-        </span>
-      );
-    }
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-yellow-500/30 bg-yellow-500/10 px-2.5 py-0.5 text-xs font-semibold text-yellow-400">
-        <Clock className="h-3.5 w-3.5" />
-        {t("status.invoiced") || "Pending"}
-      </span>
-    );
-  };
-
-  const handleSendReminder = () => {
-    setReminderSent(true);
-    setTimeout(() => setReminderSent(false), 3000);
-  };
-
-  const content = (
-    <div className="space-y-5">
-      {/* ── Header ── */}
-      <div className="flex items-start justify-between border-b border-nx-line pb-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold font-mono tracking-tight text-white">{invNumber}</h2>
-            {getStatusBadge()}
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl border border-nx-line bg-nx-raised p-4 space-y-2">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="text-base font-bold text-nx-ink truncate"><bdi>{athleteName}</bdi></h3>
+            <p className="text-xs text-nx-ink-2 truncate"><bdi>{programName} · {offeringName}</bdi></p>
           </div>
-          <p className="mt-1 text-xs text-zinc-400">
-            Issued: <span className="text-zinc-300 font-mono">{issuedDate}</span> • Due:{" "}
-            <span className="text-zinc-300 font-mono">{dueDate}</span>
-            {item.isOverdue && (
-              <span className="text-rose-400 font-semibold ms-1">
-                ({item.daysOverdue || 5} days overdue)
-              </span>
-            )}
-          </p>
+          <Badge variant={getBillingStatusVariant(item.billingStatus)}>
+            {resolveBillingStatusLabel(item.billingStatus, t)}
+          </Badge>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 hover:bg-nx-raised hover:text-nx-ink"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
 
-      {/* ── Athlete & Guardian Information Card ── */}
-      <div className="rounded-xl border border-nx-line bg-nx-raised p-3.5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {/* Athlete Info */}
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-nx-raised border border-nx-line text-sm font-bold text-nx-ink">
-              {athleteName.charAt(0)}
-            </div>
-            <div>
-              <span className="block font-semibold text-nx-ink text-xs">{athleteName}</span>
-              <span className="block text-[11px] font-mono text-zinc-400">
-                ATH-001245 • 8 yrs
-              </span>
-            </div>
+        <div className="grid grid-cols-2 gap-3 pt-2 border-t border-nx-line text-xs">
+          <div>
+            <span className="text-nx-ink-3 block">{t("academy.feesReceivables.details.invoiceReference")}</span>
+            <span className="font-mono font-semibold text-nx-ink">{invoiceRef}</span>
           </div>
-
-          {/* Guardian Info */}
-          <div className="space-y-1 text-xs text-zinc-400 sm:border-s sm:border-nx-line sm:ps-3">
-            <div className="flex items-center gap-1.5 text-zinc-200">
-              <User className="h-3.5 w-3.5 text-zinc-500" />
-              <span className="font-medium">Essam Ahmed (Guardian)</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Phone className="h-3.5 w-3.5 text-zinc-500" />
-              <span className="font-mono text-[11px] text-zinc-400">+20 100 456 7890</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Mail className="h-3.5 w-3.5 text-zinc-500" />
-              <span className="font-mono text-[11px] text-zinc-400">essam.ahmed@email.com</span>
-            </div>
+          <div>
+            <span className="text-nx-ink-3 block">{t("academy.feesReceivables.table.enrollmentDate")}</span>
+            <span className="text-nx-ink">{item.enrollmentDate || "—"}</span>
+          </div>
+          <div>
+            <span className="text-nx-ink-3 block">{t("academy.feesReceivables.details.issuedAt")}</span>
+            <span className="text-nx-ink">
+              {item.issuedAtUtc ? new Date(item.issuedAtUtc).toLocaleDateString(locale) : "—"}
+            </span>
+          </div>
+          <div>
+            <span className="text-nx-ink-3 block">{t("academy.feesReceivables.details.dueAt")}</span>
+            <span className="text-nx-ink">
+              {item.dueAtUtc ? new Date(item.dueAtUtc).toLocaleDateString(locale) : "—"}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* ── Payment Timeline Stepper matching Design Pack ── */}
-      <div className="space-y-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-          Payment Timeline
-        </h3>
-        <div className="rounded-xl border border-nx-line bg-nx-raised p-4">
-          <div className="relative flex items-center justify-between">
-            {/* Horizontal Track Line */}
-            <div className="absolute left-6 right-6 top-3 h-0.5 bg-nx-raised" />
-            <div
-              className="absolute left-6 top-3 h-0.5 bg-emerald-500 transition-all"
-              style={{ width: item.billingStatus === "Paid" ? "100%" : "50%" }}
-            />
+      {item.isOverdue && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" aria-hidden="true" />
+          <AlertDescription>
+            {t("academy.feesReceivables.details.overdueAlert", { days: item.daysOverdue })}
+          </AlertDescription>
+        </Alert>
+      )}
 
-            {/* Step 1: Invoice Issued */}
-            <div className="relative z-10 flex flex-col items-center text-center">
-              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-black">
-                <Check className="h-3.5 w-3.5 stroke-[3]" />
-              </div>
-              <span className="mt-1.5 text-[11px] font-medium text-nx-ink">Invoice Issued</span>
-              <span className="font-mono text-[10px] text-zinc-500">{issuedDate}</span>
-            </div>
+      {item.billingStatus === "Waived" && (
+        <Alert>
+          <ShieldAlert className="h-4 w-4 text-nx-accent" aria-hidden="true" />
+          <AlertDescription>
+            <strong className="block text-xs">{t("academy.feesReceivables.details.waiverProvenance")}</strong>
+            <span className="text-xs text-nx-ink-2">{item.notes || t("academy.feesReceivables.details.waiverNotice")}</span>
+          </AlertDescription>
+        </Alert>
+      )}
 
-            {/* Step 2: Payment Received */}
-            <div className="relative z-10 flex flex-col items-center text-center">
-              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-black">
-                <Check className="h-3.5 w-3.5 stroke-[3]" />
-              </div>
-              <span className="mt-1.5 text-[11px] font-medium text-nx-ink">Payment Received</span>
-              <span className="font-mono text-[10px] text-emerald-400 font-semibold">
-                {currency} {item.paidAmount > 0 ? item.paidAmount.toLocaleString() : "6,000"}
-              </span>
-            </div>
-
-            {/* Step 3: Due Date */}
-            <div className="relative z-10 flex flex-col items-center text-center">
-              <div className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-amber-400 bg-nx-surface">
-                <div className="h-2 w-2 rounded-full bg-amber-400" />
-              </div>
-              <span className="mt-1.5 text-[11px] font-medium text-nx-ink">Due Date</span>
-              <span className="font-mono text-[10px] text-rose-400 font-medium">Overdue</span>
-            </div>
-
-            {/* Step 4: Fully Paid */}
-            <div className="relative z-10 flex flex-col items-center text-center">
-              <div className="flex h-6 w-6 items-center justify-center rounded-full border border-zinc-600 bg-nx-surface">
-                <div className="h-2 w-2 rounded-full bg-zinc-600" />
-              </div>
-              <span className="mt-1.5 text-[11px] font-medium text-zinc-500">Fully Paid</span>
-              <span className="font-mono text-[10px] text-zinc-600">—</span>
-            </div>
+      <div className="rounded-xl border border-nx-line bg-nx-raised p-4 space-y-2 text-xs">
+        <h4 className="font-semibold text-nx-ink">
+          {t("academy.feesReceivables.details.billingBreakdown")}
+        </h4>
+        <div className="space-y-1.5 divide-y divide-nx-line">
+          <div className="flex justify-between py-1.5">
+            <span className="text-nx-ink-2">{t("academy.feesReceivables.table.quote")}</span>
+            <span dir="ltr" className="font-mono tabular-nums text-nx-ink">{formatMoney(item.quoteAmount)}</span>
+          </div>
+          <div className="flex justify-between py-1.5">
+            <span className="text-nx-ink-2">{t("academy.feesReceivables.table.invoiced")}</span>
+            <span dir="ltr" className="font-mono tabular-nums text-nx-ink">{formatMoney(item.totalInvoicedAmount)}</span>
+          </div>
+          <div className="flex justify-between py-1.5">
+            <span className="text-nx-ink-2">{t("academy.feesReceivables.table.paid")}</span>
+            <span dir="ltr" className="font-mono tabular-nums text-nx-accent font-semibold">{formatMoney(item.paidAmount)}</span>
+          </div>
+          <div className="flex justify-between py-1.5">
+            <span className="text-nx-ink-2">{t("academy.feesReceivables.table.balance")}</span>
+            <span dir="ltr" className="font-mono tabular-nums text-nx-ink font-semibold">{formatMoney(item.outstandingAmount)}</span>
           </div>
         </div>
       </div>
 
-      {/* ── Billing Items Breakdown Table matching Design Pack ── */}
-      <div className="space-y-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-          Billing Items
-        </h3>
-        <div className="overflow-hidden rounded-xl border border-nx-line bg-nx-raised">
-          <table className="w-full text-start text-xs">
-            <thead>
-              <tr className="border-b border-nx-line bg-nx-raised text-zinc-400">
-                <th className="px-3 py-2 text-start font-medium">Item</th>
-                <th className="px-3 py-2 text-center font-medium">Qty</th>
-                <th className="px-3 py-2 text-end font-medium">Unit Price</th>
-                <th className="px-3 py-2 text-end font-medium">Amount</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-nx-line">
-              <tr>
-                <td className="px-3 py-2 text-zinc-200">
-                  {item.programNameEn || "U12 Football"} – Term Fee (Season 2026)
-                </td>
-                <td className="px-3 py-2 text-center font-mono text-zinc-400">1</td>
-                <td className="px-3 py-2 text-end font-mono text-zinc-300">
-                  {currency} 15,000
-                </td>
-                <td className="px-3 py-2 text-end font-mono font-medium text-nx-ink">
-                  {currency} 15,000
-                </td>
-              </tr>
-              <tr>
-                <td className="px-3 py-2 text-zinc-200">Training Kit & Gear</td>
-                <td className="px-3 py-2 text-center font-mono text-zinc-400">1</td>
-                <td className="px-3 py-2 text-end font-mono text-zinc-300">
-                  {currency} 3,000
-                </td>
-                <td className="px-3 py-2 text-end font-mono font-medium text-nx-ink">
-                  {currency} 3,000
-                </td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr className="border-t border-nx-line bg-nx-raised">
-                <td colSpan={3} className="px-3 py-2.5 font-semibold text-nx-ink">
-                  Total Amount
-                </td>
-                <td className="px-3 py-2.5 text-end font-mono font-bold text-nx-ink">
-                  {currency} {item.totalInvoicedAmount > 0 ? item.totalInvoicedAmount.toLocaleString() : "18,000"}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
+      <div className="rounded-xl border border-nx-line bg-nx-raised p-4 space-y-2.5 text-xs">
+        <div className="flex items-center justify-between">
+          <h4 className="font-semibold text-nx-ink">
+            {t("academy.feesReceivables.details.paymentAllocations")}
+          </h4>
+          <Badge variant="outline">{item.allocations.length}</Badge>
         </div>
+
+        {item.allocations.length === 0 ? (
+          <p className="text-nx-ink-2">{t("academy.feesReceivables.details.noAllocations")}</p>
+        ) : (
+          <div className="space-y-2">
+            {item.allocations.map((alloc) => (
+              <div key={alloc.paymentId} className="p-2.5 rounded-lg border border-nx-line bg-nx-surface space-y-1">
+                <div className="flex items-center justify-between">
+                  <span dir="ltr" className="font-mono tabular-nums font-semibold text-nx-ink">{alloc.paymentNumber}</span>
+                  <span dir="ltr" className="font-mono tabular-nums font-semibold text-nx-accent">
+                    {alloc.amount.toLocaleString(locale, { minimumFractionDigits: 2 })} {alloc.currencyCode}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-nx-ink-2">
+                  <span>{alloc.receiptNumber ? `${t("academy.feesReceivables.details.receiptNumber")}: ${alloc.receiptNumber}` : "—"}</span>
+                  <span dir="ltr" className="tabular-nums">{new Date(alloc.allocatedAtUtc).toLocaleDateString(locale)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* ── Quick Actions matching Design Pack ── */}
-      <div className="space-y-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-          Quick Actions
-        </h3>
-        <div className="flex flex-col sm:flex-row items-center gap-2">
-          {/* Send Reminder CTA */}
-          <button
-            type="button"
-            onClick={handleSendReminder}
-            className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-nx-accent-fill px-4 py-2.5 text-xs font-bold text-black hover:bg-nx-accent-fill transition-colors shadow-[0_0_15px_rgba(200,255,5,0.2)]"
-          >
-            <Send className="h-3.5 w-3.5" />
-            {reminderSent ? "Reminder Sent!" : "Send Reminder"}
-          </button>
-
-          {/* Record Payment */}
-          <button
-            type="button"
-            onClick={() => alert("Payment processing is governed exclusively by SCRIPE Finance (ADR-ACAD-A7-01).")}
-            className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-nx-line bg-nx-raised px-3.5 py-2.5 text-xs font-medium text-nx-ink hover:border-zinc-700 hover:bg-nx-raised transition-colors"
-          >
-            <CreditCard className="h-3.5 w-3.5 text-zinc-400" />
-            Record Payment
-          </button>
-
-          {/* View Receipt */}
-          <button
-            type="button"
-            onClick={() => alert("Finance receipt viewer opened.")}
-            className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-nx-line bg-nx-raised px-3.5 py-2.5 text-xs font-medium text-nx-ink hover:border-zinc-700 hover:bg-nx-raised transition-colors"
-          >
-            <Receipt className="h-3.5 w-3.5 text-zinc-400" />
-            View Receipt
-          </button>
+      <div className="space-y-2 pt-2 border-t border-nx-line">
+        <p className="text-xs font-semibold text-nx-ink-2">
+          {t("academy.feesReceivables.details.quickActions")}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {item.billingStatus === "Unbilled" && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => onNotifyAction("academy.feesReceivables.generateInvoiceNotice")}
+              className="gap-1.5"
+            >
+              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t("academy.feesReceivables.generateInvoice")}</span>
+            </Button>
+          )}
+          {item.outstandingAmount > 0 &&
+            item.billingStatus !== "Unbilled" &&
+            item.billingStatus !== "Waived" &&
+            item.billingStatus !== "Voided" && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => onNotifyAction("academy.feesReceivables.recordPaymentNotice")}
+              className="gap-1.5"
+            >
+              <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t("academy.feesReceivables.recordPayment")}</span>
+            </Button>
+          )}
+          {item.allocations.length > 0 && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => onNotifyAction("academy.feesReceivables.viewReceiptNotice")}
+              className="gap-1.5"
+            >
+              <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t("academy.feesReceivables.viewReceipt")}</span>
+            </Button>
+          )}
+          {item.isOverdue && item.billingStatus !== "Waived" && item.billingStatus !== "Voided" && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => onNotifyAction("academy.feesReceivables.reminderSent")}
+              className="gap-1.5"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t("academy.feesReceivables.sendReminder")}</span>
+            </Button>
+          )}
         </div>
       </div>
     </div>
   );
+}
 
-  // If inline, render in a contained card
-  if (isInline) {
-    return (
-      <div className="rounded-xl border border-nx-line bg-nx-surface p-5 shadow-xl">
-        {content}
-      </div>
-    );
-  }
+interface InvoiceDetailSheetProps {
+  item: AcademyFeeReceivableItem | null;
+  onClose: () => void;
+  onNotifyAction: (messageKey: string) => void;
+}
 
-  // Otherwise, slide-over / drawer overlay
+export function InvoiceDetailSheet({ item, onClose, onNotifyAction }: InvoiceDetailSheetProps) {
+  const { t } = useI18n();
+
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs">
-      <div className="flex h-full w-full max-w-lg flex-col border-s border-nx-line bg-nx-surface p-6 shadow-2xl overflow-y-auto">
-        {content}
-      </div>
-    </div>
+    <DetailSheet
+      open={Boolean(item)}
+      onOpenChange={(open) => { if (!open) onClose(); }}
+      title={t("academy.feesReceivables.details.title")}
+      side="end"
+      width="lg"
+    >
+      <DetailSheetHeader>
+        <h2 className="text-base font-bold text-nx-ink">{t("academy.feesReceivables.details.title")}</h2>
+      </DetailSheetHeader>
+      <DetailSheetBody className="p-5">
+        {item && <InvoiceDetailPanel item={item} onNotifyAction={onNotifyAction} />}
+      </DetailSheetBody>
+      <DetailSheetFooter>
+        <Button type="button" variant="outline" onClick={onClose}>
+          {t("academy.feesReceivables.details.close")}
+        </Button>
+      </DetailSheetFooter>
+    </DetailSheet>
   );
 }

@@ -143,7 +143,7 @@ export function ImportDataModal({
         <DialogHeader className="border-b border-nx-line pb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="bg-nx-accent/10 flex size-9 items-center justify-center rounded-lg text-nx-accent">
+              <div className="bg-nx-accent-wash flex size-9 items-center justify-center rounded-lg text-nx-accent">
                 <FileSpreadsheet className="size-5" />
               </div>
               <div>
@@ -218,12 +218,12 @@ export function ImportDataModal({
                     variant="outline"
                     className={`h-auto min-h-20 w-full justify-start whitespace-normal p-4 text-start transition-all ${
                       importType === "customers"
-                        ? "bg-nx-accent/5 border-nx-accent ring-1 ring-nx-accent"
-                        : "hover:border-nx-line/80 border-nx-line bg-nx-surface"
+                        ? "bg-nx-accent-wash border-nx-accent ring-1 ring-nx-accent"
+                        : "hover:border-nx-line border-nx-line bg-nx-surface"
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="bg-nx-accent/10 flex size-8 items-center justify-center rounded-lg text-nx-accent">
+                      <div className="bg-nx-accent-wash flex size-8 items-center justify-center rounded-lg text-nx-accent">
                         <Users className="size-4" />
                       </div>
                       <div>
@@ -243,12 +243,12 @@ export function ImportDataModal({
                     variant="outline"
                     className={`h-auto min-h-20 w-full justify-start whitespace-normal p-4 text-start transition-all ${
                       importType === "courts"
-                        ? "bg-nx-accent/5 border-nx-accent ring-1 ring-nx-accent"
-                        : "hover:border-nx-line/80 border-nx-line bg-nx-surface"
+                        ? "bg-nx-accent-wash border-nx-accent ring-1 ring-nx-accent"
+                        : "hover:border-nx-line border-nx-line bg-nx-surface"
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="bg-nx-accent/10 flex size-8 items-center justify-center rounded-lg text-nx-accent">
+                      <div className="bg-nx-accent-wash flex size-8 items-center justify-center rounded-lg text-nx-accent">
                         <Layers className="size-4" />
                       </div>
                       <div>
@@ -325,7 +325,7 @@ export function ImportDataModal({
                     type="button"
                     size="sm"
                     onClick={handlePasteSubmit}
-                    className="text-nx-on-fill hover:bg-nx-accent/90 gap-1.5 bg-nx-accent text-xs"
+                    className="text-nx-on-fill hover:bg-nx-accent hover:opacity-90 gap-1.5 bg-nx-accent text-xs"
                   >
                     <span>{t("venueReports.import.parsePasted")}</span>
                     <ArrowRight className="size-3 rtl:rotate-180" />
@@ -567,7 +567,7 @@ export function ImportDataModal({
                       size="sm"
                       onClick={handleRetryFailedCustomers}
                       disabled={isCommitting}
-                      className="bg-nx-accent text-xs text-nx-on-fill hover:bg-nx-accent/90"
+                      className="bg-nx-accent text-xs text-nx-on-fill hover:bg-nx-accent hover:opacity-90"
                     >
                       {isCommitting ? (
                         <Loader2 className="me-1 size-3 animate-spin" />
@@ -616,7 +616,7 @@ export function ImportDataModal({
                 type="button"
                 size="sm"
                 onClick={onExecuteValidation}
-                className="text-nx-on-fill hover:bg-nx-accent/90 gap-1.5 bg-nx-accent text-xs"
+                className="text-nx-on-fill hover:bg-nx-accent hover:opacity-90 gap-1.5 bg-nx-accent text-xs"
               >
                 <span>{t("venueReports.import.validate")}</span>
                 <ArrowRight className="size-3 rtl:rotate-180" />
