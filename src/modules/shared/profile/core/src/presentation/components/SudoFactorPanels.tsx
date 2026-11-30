@@ -111,7 +111,7 @@ export function SudoFactorPanels({
           data-testid="sudo-panel-passkey"
           className="py-5 px-4 rounded-nx-lg border border-nx-line bg-nx-raised flex flex-col items-center text-center space-y-3"
         >
-          <div className="h-14 w-14 rounded-2xl bg-nx-accent-wash border border-nx-accent/30 flex items-center justify-center text-nx-accent">
+          <div className="h-14 w-14 rounded-2xl bg-nx-accent-wash border border-primary/30 flex items-center justify-center text-nx-accent">
             {isSubmitting ? (
               <Loader2 className="h-7 w-7 animate-spin" aria-hidden="true" />
             ) : (

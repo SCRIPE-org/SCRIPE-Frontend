@@ -115,7 +115,7 @@ export function FinancialReportCard({
           <div className="grid grid-cols-3 gap-2">
             {MONTHLY_FINANCIAL_SERIES.map((m) => (
               <div key={m.id} className="space-y-1">
-                <div className="flex h-11 items-end gap-1 rounded-nx-sm bg-nx-surface/60 px-1.5 pt-1">
+                <div className="flex h-11 items-end gap-1 rounded-nx-sm bg-nx-surface px-1.5 pt-1">
                   <div
                     className="w-1/2 rounded-t-sm"
                     style={{
@@ -142,7 +142,7 @@ export function FinancialReportCard({
         </div>
 
         {/* Top Insight + Payroll Privacy Notice */}
-        <div className="space-y-1.5 rounded-nx-md border border-nx-line bg-nx-raised/70 p-2.5 text-[11px]">
+        <div className="space-y-1.5 rounded-nx-md border border-nx-line bg-nx-raised p-2.5 text-[11px]">
           <div className="flex items-center justify-between gap-2">
             <span className="font-semibold text-nx-ink">
               {tc(EXECUTIVE_INSIGHTS[3].titleKey)}

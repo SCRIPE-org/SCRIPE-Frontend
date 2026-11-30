@@ -63,7 +63,7 @@ export function CrmWorkflowStageExitGatesSection({
 
   return (
     <>
-      <div className="rounded-md border border-nx-line bg-nx-raised/40 p-2.5 flex items-center gap-2.5">
+      <div className="rounded-md border border-nx-line bg-nx-raised p-2.5 flex items-center gap-2.5">
         <Checkbox
           id={`stage-allow-any-${selectedStage.stageKey}`}
           checked={isAnyAllowed}
@@ -75,7 +75,7 @@ export function CrmWorkflowStageExitGatesSection({
         </Label>
       </div>
 
-      <div className="rounded-md border border-nx-line bg-nx-raised/30 p-3 space-y-2.5">
+      <div className="rounded-md border border-nx-line bg-nx-raised p-3 space-y-2.5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-nx-ink inline-flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-info" />
@@ -149,7 +149,7 @@ export function CrmWorkflowStageExitGatesSection({
               const sourceStage = stages.find((s) => s.stageKey === tr.fromStageKey);
               const sourceLabel = tr.fromStageKey === "*" ? t("crmWorkflows.pipelinesPage.anyStageGlobal") : sourceStage ? (isAr ? sourceStage.labelAr : sourceStage.labelEn) : tr.fromStageKey;
               return (
-                <Button type="button" variant="ghost" key={tr.id} onClick={() => onSelectTransition(tr.id)} className="w-full h-auto rounded-md border border-nx-line bg-nx-raised/40 px-2.5 py-1.5 justify-between text-xs hover:border-nx-line-hi hover:bg-nx-raised/60" data-testid={`inspector-incoming-tr-${tr.id}`}>
+                <Button type="button" variant="ghost" key={tr.id} onClick={() => onSelectTransition(tr.id)} className="w-full h-auto rounded-md border border-nx-line bg-nx-raised px-2.5 py-1.5 justify-between text-xs hover:border-nx-line-hi hover:bg-nx-raised" data-testid={`inspector-incoming-tr-${tr.id}`}>
                   <span className="inline-flex items-center gap-1.5 font-medium text-nx-ink truncate"><Zap className="w-3 h-3 text-info shrink-0" />{isAr ? tr.nameAr : tr.nameEn}</span>
                   <Badge variant="outline" className="text-[10px]">{sourceLabel}</Badge>
                 </Button>
@@ -175,7 +175,7 @@ export function CrmWorkflowStageExitGatesSection({
               const targetStage = stages.find((s) => s.stageKey === tr.toStageKey);
               const targetLabel = targetStage ? (isAr ? targetStage.labelAr : targetStage.labelEn) : tr.toStageKey;
               return (
-                <Button type="button" variant="ghost" key={tr.id} onClick={() => onSelectTransition(tr.id)} className="w-full h-auto rounded-md border border-nx-line bg-nx-raised/50 px-2.5 py-1.5 justify-between text-xs hover:border-nx-line-hi hover:bg-nx-raised/70" data-testid={`inspector-outgoing-tr-${tr.id}`}>
+                <Button type="button" variant="ghost" key={tr.id} onClick={() => onSelectTransition(tr.id)} className="w-full h-auto rounded-md border border-nx-line bg-nx-raised px-2.5 py-1.5 justify-between text-xs hover:border-nx-line-hi hover:bg-nx-raised" data-testid={`inspector-outgoing-tr-${tr.id}`}>
                   <span className="inline-flex items-center gap-1.5 font-semibold text-nx-ink truncate"><Zap className="w-3 h-3 text-nx-warning-strong shrink-0" />{isAr ? tr.nameAr : tr.nameEn}</span>
                   <Badge variant="outline" className="text-[10px]">{targetLabel}</Badge>
                 </Button>

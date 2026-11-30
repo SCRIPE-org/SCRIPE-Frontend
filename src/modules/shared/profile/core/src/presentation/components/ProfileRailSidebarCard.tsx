@@ -204,7 +204,7 @@ export function ProfileRailIdentityCard({
           </div>
           <Badge
             variant="outline"
-            className="border-nx-accent/30 text-nx-accent text-[10px] py-0 px-1.5 shrink-0"
+            className="border-primary/30 text-nx-accent text-[10px] py-0 px-1.5 shrink-0"
           >
             {t("profile.hud.soleRootGuard")}
           </Badge>

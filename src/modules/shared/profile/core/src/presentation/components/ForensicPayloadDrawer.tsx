@@ -98,7 +98,7 @@ export function ForensicPayloadDrawer({
       <SheetContent className="sm:max-w-lg bg-nx-surface border-nx-line p-6 flex flex-col h-full overflow-hidden">
         <SheetHeader className="space-y-1">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-nx-accent-wash text-nx-accent border border-nx-accent/20">
+            <div className="p-2 rounded-lg bg-nx-accent-wash text-nx-accent border border-primary/20">
               <FileCode className="h-4 w-4" style={{ minWidth: 16, minHeight: 16 }} />
             </div>
             <SheetTitle className="text-sm font-bold text-nx-ink">

@@ -109,7 +109,7 @@ export function MonitoringOverview({ vm }: { vm: CommandCenter }) {
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8.5 cursor-pointer gap-2 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:bg-nx-raised"
+                className="h-9 cursor-pointer gap-2 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:bg-nx-raised"
               >
                 <Calendar className="h-3.5 w-3.5 text-nx-ink-3" />
                 <span>{currentRangeLabel}</span>
@@ -170,7 +170,7 @@ export function MonitoringOverview({ vm }: { vm: CommandCenter }) {
             size="sm"
             onClick={() => vm.refetchAll()}
             disabled={vm.isRefreshing}
-            className="h-8.5 cursor-pointer gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:bg-nx-raised"
+            className="h-9 cursor-pointer gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:bg-nx-raised"
           >
             <RotateCw
               className={`h-3.5 w-3.5 text-nx-ink-3 ${vm.isRefreshing ? "animate-spin motion-reduce:animate-none text-nx-accent" : ""}`}

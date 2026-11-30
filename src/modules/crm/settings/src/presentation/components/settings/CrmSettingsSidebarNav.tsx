@@ -106,7 +106,7 @@ export function CrmSettingsSidebarNav({
         );
         if (filtered.length === 0) return null;
         return (
-          <div key={group.groupKey} className="space-y-1 pt-1 border-t border-nx-line/60">
+          <div key={group.groupKey} className="space-y-1 pt-1 border-t border-nx-line">
             <div className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-nx-ink-3">
               {t(group.groupKey)}
             </div>

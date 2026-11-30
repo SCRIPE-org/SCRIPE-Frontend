@@ -30,11 +30,11 @@ export const STAGE_COLOR_PALETTE: Record<CrmStageColorToken, CrmStageColorPalett
     labelEn: "Zinc",
     labelAr: "زنك",
     swatchClass: "bg-nx-ink-3",
-    borderClass: "border-nx-line-hi bg-nx-raised/40 hover:border-nx-ink-3",
+    borderClass: "border-nx-line-hi bg-nx-raised hover:border-nx-ink-3",
     badgeClass: "border-nx-line bg-nx-raised text-nx-ink-2",
     headerBorderClass: "border-t-2 border-t-nx-ink-3",
     dotClass: "bg-nx-ink-3",
-    minimapClass: "border-nx-line-hi bg-nx-raised/60",
+    minimapClass: "border-nx-line-hi bg-nx-raised",
     accentBarClass: "bg-nx-ink-3",
   },
   blue: {

@@ -245,7 +245,7 @@ export function AiCopilotExecuteView({
           {QUEUED_WORKFLOWS.map((wf) => (
             <div
               key={wf.id}
-              className="flex flex-col justify-between gap-2.5 rounded-nx-md border border-nx-line bg-nx-raised/70 p-3"
+              className="flex flex-col justify-between gap-2.5 rounded-nx-md border border-nx-line bg-nx-raised p-3"
             >
               <div className="space-y-1">
                 <div className="flex items-start justify-between gap-2">

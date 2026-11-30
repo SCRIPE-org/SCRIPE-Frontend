@@ -103,7 +103,7 @@ export function VenueCustomersView() {
     const s = status.toLowerCase();
     if (s.includes("confirm")) {
       return (
-        <Badge variant="outline" className="border-nx-accent/40 bg-nx-accent/15 text-xs font-semibold text-nx-ink">
+        <Badge variant="outline" className="border-primary/40 bg-nx-accent-wash text-xs font-semibold text-nx-ink">
           {status}
         </Badge>
       );
@@ -181,11 +181,11 @@ export function VenueCustomersView() {
 
       {/* Selected / Spotlight Customer Banner if navigated from Booking 360 */}
       {selectedCustomer && (
-        <Card className="border-nx-accent/30 bg-nx-accent/5">
+        <Card className="border-primary/30 bg-nx-accent-wash">
           <CardHeader className="pb-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-full bg-nx-accent/10 text-nx-accent">
+                <div className="flex size-10 items-center justify-center rounded-full bg-nx-accent-wash text-nx-accent">
                   {selectedCustomer.type === "Organization" ? (
                     <Building className="size-5" />
                   ) : (
@@ -456,7 +456,7 @@ export function VenueCustomersView() {
           <>
             <DetailSheetHeader>
               <div className="flex items-center gap-3">
-                <div className="flex size-11 items-center justify-center rounded-full bg-nx-accent/10 text-nx-accent">
+                <div className="flex size-11 items-center justify-center rounded-full bg-nx-accent-wash text-nx-accent">
                   {selectedCustomer.type === "Organization" ? (
                     <Building className="size-5" />
                   ) : (

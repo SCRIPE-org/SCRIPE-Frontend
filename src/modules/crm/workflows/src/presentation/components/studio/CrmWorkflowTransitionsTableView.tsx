@@ -82,7 +82,7 @@ export function CrmWorkflowTransitionsTableView({
                   key={tr.id}
                   data-testid={`transition-row-${tr.fromStageKey}`}
                   onClick={() => onSelectTransition(tr.id)}
-                  className={`cursor-pointer transition-colors ${isSelected ? "bg-nx-raised" : "hover:bg-nx-raised/60"}`}
+                  className={`cursor-pointer transition-colors ${isSelected ? "bg-nx-raised" : "hover:bg-nx-raised"}`}
                 >
                   <TableCell className="px-3.5 py-2.5 font-semibold text-nx-ink">
                     <span className="inline-flex items-center gap-1.5">

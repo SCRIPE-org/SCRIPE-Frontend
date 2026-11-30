@@ -19,10 +19,15 @@
 
 import { Button } from "@core/ui/button";
 import { sanitizeCsvCell } from "@core/common/sanitize";
-import { Card, CardHeader, CardTitle, CardContent } from "@core/ui/card";
-import { Badge } from "@core/ui/badge";
+import { Card } from "@core/ui/card";
 import { Alert, AlertDescription } from "@core/ui/alert";
-import { GenericTable } from "./generic-table";
+import { DetailSheet, DetailSheetHeader, DetailSheetBody } from "@core/ui/detail-sheet";
+import { StatGrid, type StatGridItem, type StatGridProps } from "@core/ui/stat-card";
+import {
+  CrudStatusTabs,
+  type CrudStatusTabItem,
+  type CrudStatusTabTone,
+} from "./crud-status-tabs";
 import { GenericModal } from "./generic-modal";
 import {
   DataExchangeToolbarActions,
@@ -56,7 +61,7 @@ import { useSettings } from "@core/providers/settings-provider";
 import { cn } from "@core/common/utils";
 import type { PaginationInfo } from "@core/common/pagination";
 import { useCrudI18n } from "../hooks/useCrudI18n";
-import { useCallback, useMemo, memo, useEffect, useState, useRef } from "react";
+import { useCallback, useMemo, memo, useEffect, useState, useRef, isValidElement } from "react";
 import {
   Users,
   Sliders,
@@ -102,8 +107,13 @@ import {
   CrudCardGridSection,
   CrudSplitPaneSection,
   CrudCalendarSection,
+  type CrudCalendarLayout,
 } from "../views";
-import { TanStackCrudTable } from "../table";
+import {
+  TanStackCrudTable,
+  type TanStackCrudTableProps,
+  type TanStackCrudTablePagination,
+} from "../table";
 
 export type {
   WorkflowKanbanConfig,
@@ -112,10 +122,18 @@ export type {
   DropState,
   CardDensity,
   SwimlaneMode,
+  CrudCalendarLayout,
+  CrudStatusTabItem,
+  CrudStatusTabTone,
+  StatGridItem,
+  StatGridProps,
+  TanStackCrudTableProps,
+  TanStackCrudTablePagination,
 };
 export {
   GenericWorkflowKanban,
   TanStackCrudTable,
+  CrudStatusTabs,
   CrudCardGridSection,
   CrudSplitPaneSection,
   CrudCalendarSection,
@@ -128,6 +146,8 @@ export {
 export type CrudViewMode = "Table" | "Kanban" | "CardGrid" | "Calendar" | "SplitPane";
 export type CrudFormSurface = "Modal" | "FullPage" | "SlideOverDrawer" | "Wizard";
 
+export type CrudLayoutPreset = "standard" | "operational-split";
+
 /**
  * Configuration for table columns
  * @template TItem - The type of items being displayed
@@ -139,12 +159,16 @@ export interface CrudColumn<TItem = any> {
   label: string;
   /** Whether the column supports sorting */
   sortable?: boolean;
+  /** Custom width for the column, as a CSS length (e.g. "12rem", "120px"). */
+  width?: string;
   /** Custom render function for the column content */
   render?: (value: any, item: TItem, index: number) => React.ReactNode;
   /** CSS classes for the column */
   className?: string;
   /** Whether the column is hidden on mobile */
   hideOnMobile?: boolean;
+  /** Omit low-priority columns when `layoutPreset="operational-split"` narrows the desktop table pane */
+  hideWhenSplit?: boolean;
   /** Pin column to the inline-start ('left') or inline-end ('right') edge of the scrollable table */
   pin?: "left" | "right" | "none";
 }
@@ -366,10 +390,30 @@ export interface CrudConfig<TItem = any> {
   customHeaderContent?: React.ReactNode;
   /** Custom footer content (after table) */
   customFooterContent?: React.ReactNode;
-  /** Additional props for the GenericTable component */
-  customTableProps?: Partial<React.ComponentProps<typeof GenericTable>>;
+  /** Additional props forwarded to the TanStackCrudTable engine */
+  customTableProps?: Partial<TanStackCrudTableProps<any>>;
   /** Enable sticky actions column */
   stickyActions?: boolean;
+  /** Optional layout preset ("standard" default, or "operational-split" 8/4 table + sticky inspector) */
+  layoutPreset?: CrudLayoutPreset;
+  /** Optional KPI cards strip (StatGridItem[], StatGridProps, or custom ReactNode) rendered above the workspace */
+  kpiCards?: StatGridItem[] | StatGridProps | React.ReactNode;
+  /** Optional counted status filter tabs rendered above the CRUD table */
+  statusTabs?: CrudStatusTabItem[];
+  /** Active key for `statusTabs` */
+  activeStatusTab?: string;
+  /** Callback when the user activates a tab in `statusTabs` */
+  onStatusTabChange?: (key: string) => void;
+  /** Controlled active row ID for `layoutPreset="operational-split"` */
+  selectedRowId?: string | null;
+  /** Callback when a row is selected or cleared in `layoutPreset="operational-split"` */
+  onRowSelect?: (item: TItem | null) => void;
+  /** Width preset for `< lg` DetailSheet fallback in `layoutPreset="operational-split"` */
+  splitInspectorWidth?: "sm" | "md" | "lg" | "xl";
+  /** Auto-select the first row on desktop in `layoutPreset="operational-split"` (default: true) */
+  autoSelectFirstInSplit?: boolean;
+  /** Custom mobile card renderer forwarded to TanStackCrudTable */
+  renderMobileCard?: (item: TItem, actions?: CrudAction<TItem>[]) => React.ReactNode;
   /** Function to get display name for items */
   getItemDisplayName?: (item: TItem) => string;
   /** Translation key for item type */
@@ -433,6 +477,14 @@ export interface CrudConfig<TItem = any> {
 
   /** Field key used to group records by date in Calendar view */
   calendarDateField?: string;
+  /** Calendar layout preset: "agenda-cards" (default) or "month-grid" */
+  calendarLayout?: CrudCalendarLayout;
+  /** Controlled active month for `calendarLayout="month-grid"` */
+  calendarMonth?: Date;
+  /** Callback when month changes in `calendarLayout="month-grid"` */
+  onCalendarMonthChange?: (month: Date) => void;
+  /** Authoritative IANA timezone ID for Calendar day bucketing */
+  calendarTimeZone?: string;
   /** Custom render function for Calendar items */
   renderCalendarItem?: (item: TItem, actions: React.ReactNode, index: number) => React.ReactNode;
   /** Custom group title formatter for Calendar view */
@@ -1218,6 +1270,31 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   const [splitSelectedId, setSplitSelectedId] = useState<string | null>(null);
   const [isDataExchangeOpen, setIsDataExchangeOpen] = useState(false);
   const csvInputRef = useRef<HTMLInputElement | null>(null);
+  const isBelowLg = useIsBelowLg();
+  const isOperationalSplit = config?.layoutPreset === "operational-split";
+  const hasControlledRowSelection = config?.selectedRowId !== undefined;
+  const activeSplitRowId = hasControlledRowSelection
+    ? (config?.selectedRowId ?? null)
+    : splitSelectedId;
+  const onRowSelect = config?.onRowSelect;
+
+  const handleOperationalRowClick = useCallback(
+    (item: any) => {
+      const nextId = String(item?.id ?? "");
+      if (!hasControlledRowSelection) {
+        setSplitSelectedId(nextId || null);
+      }
+      onRowSelect?.(item as T);
+    },
+    [hasControlledRowSelection, onRowSelect]
+  );
+
+  const handleClearOperationalSelection = useCallback(() => {
+    if (!hasControlledRowSelection) {
+      setSplitSelectedId(null);
+    }
+    onRowSelect?.(null);
+  }, [hasControlledRowSelection, onRowSelect]);
 
   const handleCsvExport = useCallback(() => {
     const items: any[] = viewModel.items || [];
@@ -1354,7 +1431,15 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     viewModel.viewModalOpen ||
     isDataExchangeOpen;
 
-  if (viewModel.loading && viewModel.items.length === 0 && !anyModalOpen && !config?.toolbarContent) {
+  if (
+    viewModel.loading &&
+    viewModel.items.length === 0 &&
+    !anyModalOpen &&
+    !config?.toolbarContent &&
+    !config?.kpiCards &&
+    !config?.statusTabs &&
+    config?.layoutPreset !== "operational-split"
+  ) {
     return <LoadingSpinner showText={false} />;
   }
 
@@ -1364,13 +1449,15 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
 
   const availableViewModes: CrudViewMode[] =
     config?.viewModes && config.viewModes.length > 0 ? config.viewModes : ["Table"];
+  const effectiveViewSwitchPosition =
+    config?.viewSwitchPosition ?? (config?.hidePageHeader ? "toolbar" : "header");
 
   const renderViewSwitcher = (className?: string) => {
     if (availableViewModes.length <= 1) return null;
     return (
       <fieldset
         className={cn(
-          "m-0 min-w-0 inline-flex items-center rounded-nx-md border border-nx-line bg-nx-surface p-0.5",
+          "m-0 max-w-full min-w-0 inline-flex flex-wrap items-center rounded-nx-md border border-nx-line bg-nx-surface p-0.5",
           className
         )}
         aria-label={t("crud.views.switcherLabel", { defaultValue: "View mode switcher" })}
@@ -1441,7 +1528,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   return (
     // The settings-driven rhythm rides the ONE --spacing-unit the applicator
     // writes — the per-size space-y switch collapsed into it.
-    <div className="flex flex-col" style={{ gap: "calc(var(--spacing-unit) * 1.5)" }}>
+    <div className="flex min-w-0 flex-col" style={{ gap: "calc(var(--spacing-unit) * 1.5)" }}>
       {/* Hidden CSV file input when CSV import is enabled */}
       {config?.bulkOptions?.enableCsvImport && (
         <input
@@ -1466,7 +1553,8 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         description={subtitle}
         actions={
           <>
-            {renderViewSwitcher()}
+            {(effectiveViewSwitchPosition === "header" || effectiveViewSwitchPosition === "both") &&
+              renderViewSwitcher()}
             {effectiveDataExchange && !effectiveDataExchange.hideToolbarActions && (
               <DataExchangeToolbarActions
                 entityKey={effectiveDataExchange.entityKey}
@@ -1637,10 +1725,10 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         (availableViewModes.length > 1 ||
           (effectiveDataExchange && !effectiveDataExchange.hideToolbarActions))) ||
         config?.toolbarContent ||
-        config?.viewSwitchPosition === "toolbar" ||
-        config?.viewSwitchPosition === "both") && (
+        effectiveViewSwitchPosition === "toolbar" ||
+        effectiveViewSwitchPosition === "both") && (
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0 basis-full sm:basis-auto sm:flex-1">
             {config?.toolbarContent}
           </div>
           {config?.hidePageHeader &&
@@ -1658,12 +1746,46 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                 />
               </div>
             )}
-          {renderViewSwitcher("shrink-0 ms-auto")}
+          {(effectiveViewSwitchPosition === "toolbar" || effectiveViewSwitchPosition === "both") &&
+            renderViewSwitcher("max-w-full sm:ms-auto")}
         </div>
       )}
 
       {/* Custom header content */}
       {config?.customHeaderContent && <div className="mb-6">{config.customHeaderContent}</div>}
+
+      {/* Optional KPI summary cards strip */}
+      {config?.kpiCards && (
+        <div>
+          {isStatGridItemsArray(config.kpiCards) ? (
+            <StatGrid
+              items={config.kpiCards}
+              columns={
+                config.kpiCards.length === 5
+                  ? 5
+                  : config.kpiCards.length === 3
+                    ? 3
+                    : config.kpiCards.length === 2
+                      ? 2
+                      : 4
+              }
+            />
+          ) : isStatGridProps(config.kpiCards) ? (
+            <StatGrid {...config.kpiCards} />
+          ) : (
+            <>{config.kpiCards}</>
+          )}
+        </div>
+      )}
+
+      {/* Optional counted status filter tabs */}
+      {config?.statusTabs && config.statusTabs.length > 0 && (
+        <CrudStatusTabs
+          tabs={config.statusTabs}
+          activeKey={config.activeStatusTab ?? config.statusTabs[0].key}
+          onChange={(key) => config.onStatusTabChange?.(key)}
+        />
+      )}
 
       {/* Non-destructive error banner when background refresh fails while existing items remain visible */}
       {viewModel.error && viewModel.items.length > 0 && (
@@ -1778,6 +1900,10 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
           renderRowActionButtons={renderRowActionButtons}
           emptyState={emptyState}
           emptyLabel={t("common.noData")}
+          calendarLayout={config?.calendarLayout}
+          calendarMonth={config?.calendarMonth}
+          onCalendarMonthChange={config?.onCalendarMonthChange}
+          timeZone={config?.calendarTimeZone}
         />
       ) : activeViewMode === "SplitPane" ? (
         <CrudSplitPaneSection
@@ -1794,39 +1920,189 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
           emptyState={emptyState}
           emptyLabel={t("common.noData")}
         />
-      ) : (
-        <GenericTable
-          data={viewModel.items}
-          columns={columns}
-          actions={actions}
-          loading={viewModel.loading}
-          selectable={config?.enableBulkActions === true}
-          selectedItems={viewModel.selectedItems}
-          onSelectionChange={viewModel.setSelectedItems}
-          pagination={
-            pagination && Number.isFinite(pagination.page) && Number.isFinite(pagination.pageSize)
-              ? {
-                  ...pagination,
-                  currentPage: pagination.page, // Map page to currentPage for GenericTable
-                }
-              : undefined
+      ) : (() => {
+        const currentItems: any[] = viewModel.items || [];
+        const explicitSelectedSplitItem =
+          activeSplitRowId != null
+            ? currentItems.find((r) => String(r?.id) === String(activeSplitRowId)) ?? null
+            : null;
+        const desktopInspectorItem =
+          explicitSelectedSplitItem ??
+          (config?.autoSelectFirstInSplit !== false ? currentItems[0] ?? null : null);
+        const tableColumns =
+          isOperationalSplit && !isBelowLg
+            ? columns.filter((col) => !col.hideWhenSplit)
+            : columns;
+
+        const resolveSplitItemTitle = (item: any): string => {
+          if (config?.getItemDisplayName) {
+            return config.getItemDisplayName(item);
           }
-          onSearch={search?.onChange}
-          searchValue={search?.value}
-          searchInputRef={search?.inputRef}
-          searchPlaceholder={search?.placeholder}
-          // The empty branch routes through the core EmptyState, so every CRUD
-          // list inherits the nexus empty anatomy. `bare` because the table
-          // container already draws the surface; customTableProps can still
-          // override the node below.
-          emptyMessage={emptyState || <EmptyState bare icon={Inbox} title={t("common.noData")} />}
-          stickyActions={config?.stickyActions}
-          renderActions={
-            config?.renderActions ? (row) => config.renderActions?.(row as T) : undefined
+          const primaryCol = columns[0];
+          return String(
+            (primaryCol ? item?.[primaryCol.key] : undefined) ??
+              item?.name ??
+              item?.title ??
+              item?.id ??
+              title
+          );
+        };
+
+        const renderOperationalInspectorBody = (item: any, includeHeader = true) => {
+          if (config?.renderSplitDetail) {
+            return config.renderSplitDetail(item, renderRowActionButtons(item));
           }
-          {...(config?.customTableProps || {})}
-        />
-      )}
+          return (
+            <div className="space-y-4">
+              {includeHeader && (
+                <div className="flex items-center justify-between border-b border-nx-line pb-3">
+                  <h3 className="text-base font-semibold text-nx-ink truncate">
+                    {resolveSplitItemTitle(item)}
+                  </h3>
+                  {renderRowActionButtons(item)}
+                </div>
+              )}
+              <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {columns.map((col, idx) => {
+                  const detailRaw = item?.[col.key];
+                  return (
+                    <div
+                      key={col.key}
+                      className="rounded-nx-md border border-nx-line bg-nx-raised p-2.5 text-sm"
+                    >
+                      <dt className="text-xs text-nx-ink-3">{col.label}</dt>
+                      <dd
+                        className={cn(
+                          "mt-1 font-medium text-nx-ink",
+                          typeof detailRaw === "number" && "tabular-nums"
+                        )}
+                      >
+                        {col.render ? col.render(detailRaw, item, idx) : String(detailRaw ?? "—")}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </div>
+          );
+        };
+
+        const tableElement = (
+          <TanStackCrudTable
+            data={viewModel.items}
+            columns={tableColumns}
+            actions={actions}
+            loading={viewModel.loading}
+            selectable={config?.enableBulkActions === true}
+            selectedItems={viewModel.selectedItems}
+            onSelectionChange={
+              config?.enableBulkActions === true ? viewModel.setSelectedItems : undefined
+            }
+            pagination={
+              pagination && Number.isFinite(pagination.page) && Number.isFinite(pagination.pageSize)
+                ? {
+                    ...pagination,
+                    currentPage: pagination.page,
+                  }
+                : undefined
+            }
+            onSearch={search?.onChange}
+            searchValue={search?.value}
+            searchInputRef={search?.inputRef}
+            searchPlaceholder={search?.placeholder}
+            searchDebounceMs={config?.searchConfig?.debounceMs}
+            emptyMessage={emptyState || <EmptyState bare icon={Inbox} title={t("common.noData")} />}
+            stickyActions={config?.stickyActions}
+            renderActions={
+              config?.renderActions ? (row) => config.renderActions?.(row as T) : undefined
+            }
+            renderMobileCard={
+              config?.renderMobileCard
+                ? (row, rowActions) =>
+                    config.renderMobileCard?.(row as T, rowActions as CrudAction<T>[] | undefined)
+                : undefined
+            }
+            selectedRowId={
+              isOperationalSplit
+                ? desktopInspectorItem
+                  ? String(desktopInspectorItem.id ?? "")
+                  : null
+                : undefined
+            }
+            onRowClick={isOperationalSplit ? handleOperationalRowClick : undefined}
+            {...(config?.customTableProps || {})}
+          />
+        );
+
+        if (!isOperationalSplit || (currentItems.length === 0 && !viewModel.loading)) {
+          return tableElement;
+        }
+
+        return (
+          <>
+            <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+              <div className="min-w-0 lg:col-span-8">{tableElement}</div>
+              <aside className="hidden min-w-0 lg:sticky lg:top-4 lg:col-span-4 lg:block">
+                <Card className="flex max-h-[calc(100dvh-8rem)] flex-col overflow-hidden border-nx-line bg-nx-surface">
+                  <div className="custom-scrollbar flex-1 overflow-y-auto p-4">
+                    {desktopInspectorItem ? (
+                      renderOperationalInspectorBody(desktopInspectorItem, true)
+                    ) : viewModel.loading ? (
+                      <div
+                        className="space-y-3"
+                        aria-busy="true"
+                        aria-label={t("common.loading", { defaultValue: "Loading" })}
+                      >
+                        <Skeleton className="h-5 w-2/3" />
+                        <Skeleton className="h-14 w-full rounded-nx-md" />
+                        <Skeleton className="h-14 w-full rounded-nx-md" />
+                      </div>
+                    ) : (
+                      <EmptyState
+                        bare
+                        icon={Inbox}
+                        title={t("crud.split.selectRecord", {
+                          defaultValue: "Select a record to inspect",
+                        })}
+                      />
+                    )}
+                  </div>
+                </Card>
+              </aside>
+            </div>
+
+            {isBelowLg && explicitSelectedSplitItem && (
+              <DetailSheet
+                open={true}
+                onOpenChange={(open) => {
+                  if (!open) handleClearOperationalSelection();
+                }}
+                title={resolveSplitItemTitle(explicitSelectedSplitItem)}
+                width={config?.splitInspectorWidth ?? "lg"}
+                side="end"
+              >
+                {config?.renderSplitDetail ? (
+                  <DetailSheetBody className="p-5 pt-12 sm:p-6">
+                    {renderOperationalInspectorBody(explicitSelectedSplitItem, true)}
+                  </DetailSheetBody>
+                ) : (
+                  <>
+                    <DetailSheetHeader className="flex items-center justify-between gap-2">
+                      <h3 className="text-base font-semibold text-nx-ink truncate">
+                        {resolveSplitItemTitle(explicitSelectedSplitItem)}
+                      </h3>
+                      {renderRowActionButtons(explicitSelectedSplitItem)}
+                    </DetailSheetHeader>
+                    <DetailSheetBody className="p-5 sm:p-6">
+                      {renderOperationalInspectorBody(explicitSelectedSplitItem, false)}
+                    </DetailSheetBody>
+                  </>
+                )}
+              </DetailSheet>
+            )}
+          </>
+        );
+      })()}
 
       {/* Custom footer content */}
       {config?.customFooterContent && <div className="mt-6">{config.customFooterContent}</div>}
@@ -2095,6 +2371,45 @@ function getCustomFieldsExtensionOrThrow() {
     );
   }
   return api;
+}
+
+function useIsBelowLg(): boolean {
+  const [isBelowLg, setIsBelowLg] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return;
+    }
+    const mql = window.matchMedia("(max-width: 1023px)");
+    const sync = () => setIsBelowLg(mql.matches);
+    sync();
+    if (typeof mql.addEventListener === "function") {
+      mql.addEventListener("change", sync);
+      return () => mql.removeEventListener("change", sync);
+    }
+    mql.addListener?.(sync);
+    return () => mql.removeListener?.(sync);
+  }, []);
+
+  return isBelowLg;
+}
+
+function isStatGridProps(value: unknown): value is StatGridProps {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !isValidElement(value) &&
+    Array.isArray((value as StatGridProps).items)
+  );
+}
+
+function isStatGridItemsArray(value: unknown): value is StatGridItem[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) => typeof item === "object" && item !== null && "label" in item && "value" in item
+    )
+  );
 }
 
 function CustomFieldsExtensionTrigger(props: {

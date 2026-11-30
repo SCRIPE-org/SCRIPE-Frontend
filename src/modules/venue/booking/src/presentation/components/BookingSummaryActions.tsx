@@ -315,7 +315,7 @@ export function BookingSummaryActions({
 
         {held && state.hold ? (
           <>
-            <div className="bg-nx-warning/10 flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
+            <div className="bg-warning/10 flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
               <div>
                 <p className="font-medium text-nx-ink">
                   {t("booking.hold.expires", {

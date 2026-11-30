@@ -50,7 +50,7 @@ function statusBlockClasses(status: OperationsCalendarBlock["status"]) {
       return "border-nx-line bg-nx-surfaceSubtle text-nx-ink-2 hover:bg-nx-hover";
     case "Confirmed":
     default:
-      return "border-nx-accent/50 bg-nx-accent/15 text-nx-accent hover:bg-nx-accent/25 focus-visible:ring-nx-accent";
+      return "border-primary/50 bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash focus-visible:ring-nx-accent";
   }
 }
 
@@ -169,7 +169,7 @@ export function VenueOverviewHeroTimeline({
       {/* Delicate Court Geometry Watermark */}
       <VenueCourtMotif variant="padel" />
 
-      <CardHeader className="bg-nx-surface/90 relative z-10 border-b border-nx-line pb-3 backdrop-blur-sm">
+      <CardHeader className="bg-nx-surface relative z-10 border-b border-nx-line pb-3 backdrop-blur-sm">
         <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
           <div>
             <div className="flex items-center gap-2">
@@ -236,7 +236,7 @@ export function VenueOverviewHeroTimeline({
                 {slots.map((slot) => (
                   <div
                     key={slot.instantUtc}
-                    className="border-nx-line/50 w-[72px] shrink-0 border-r px-2 py-2 text-center font-mono text-[11px] tabular-nums text-nx-ink-2"
+                    className="border-nx-line w-[72px] shrink-0 border-r px-2 py-2 text-center font-mono text-[11px] tabular-nums text-nx-ink-2"
                   >
                     {slot.label}
                   </div>
@@ -296,11 +296,11 @@ export function VenueOverviewHeroTimeline({
                           type="button"
                           key={slot.instantUtc}
                           className={cn(
-                            "border-nx-line/40 h-full w-[72px] shrink-0 rounded-none border-r p-0 text-transparent outline-none transition-colors",
+                            "border-nx-line h-full w-[72px] shrink-0 rounded-none border-r p-0 text-transparent outline-none transition-colors",
                             occupied
                               ? "cursor-default hover:bg-transparent"
                               : canCreateBooking
-                                ? "hover:bg-nx-accent/5 focus-visible:bg-nx-accent/10 cursor-pointer focus-visible:z-10"
+                                ? "hover:bg-nx-accent-wash focus-visible:bg-nx-accent-wash cursor-pointer focus-visible:z-10"
                                 : "cursor-default hover:bg-transparent"
                           )}
                           aria-label={

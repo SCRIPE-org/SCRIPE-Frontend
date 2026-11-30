@@ -234,10 +234,10 @@ export function VenueOverviewLiveCourts({ items, overview, t }: VenueOverviewLiv
               <Card
                 key={court.resourceId || idx}
                 onClick={() => router.push(courtCalendarUrl)}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-nx-line bg-nx-surface transition-all hover:border-nx-line-hi hover:bg-nx-raised/40 cursor-pointer"
+                className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-nx-line bg-nx-surface transition-all hover:border-nx-line-hi hover:bg-nx-raised cursor-pointer"
               >
                 {/* Court Header: Clean Architectural Sport Header */}
-                <div className="relative flex h-14 w-full items-center justify-between border-b border-nx-line bg-nx-raised/40 px-3 py-2">
+                <div className="relative flex h-14 w-full items-center justify-between border-b border-nx-line bg-nx-raised px-3 py-2">
                   <span className="inline-flex items-center rounded border border-nx-line bg-nx-surface px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-nx-ink">
                     {sportInfo.label}
                   </span>

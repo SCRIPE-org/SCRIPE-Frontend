@@ -118,7 +118,7 @@ export function CrmSmartGuideModal({ open, onOpenChange, isRtl = false }: CrmSma
             })}
           </div>
 
-          <div className="md:col-span-7 rounded-md border border-nx-line bg-nx-raised/40 p-4 space-y-3" data-testid={`smart-guide-panel-${current.id}`}>
+          <div className="md:col-span-7 rounded-md border border-nx-line bg-nx-raised p-4 space-y-3" data-testid={`smart-guide-panel-${current.id}`}>
             <div className="space-y-1">
               <h4 className="text-sm font-bold text-nx-ink">{t(current.titleKey)}</h4>
               <p className="text-xs text-nx-ink-2 leading-relaxed">{t(current.summaryKey)}</p>

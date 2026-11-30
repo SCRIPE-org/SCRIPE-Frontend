@@ -97,7 +97,7 @@ export function SovereignSessionRadar({
         </div>
 
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="border-nx-accent/30 text-nx-accent font-mono text-xs gap-1.5">
+          <Badge variant="outline" className="border-primary/30 text-nx-accent font-mono text-xs gap-1.5">
             <Wifi className="h-3 w-3" style={{ minWidth: 12, minHeight: 12 }} />
             <span>
               {nodes.length} {t("profile.sessions.activeNodesBadge")}

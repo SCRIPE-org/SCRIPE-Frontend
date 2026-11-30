@@ -132,7 +132,7 @@ export function AccountNotificationsView() {
             </Badge>
           )}
           {vm.testNotificationSent && (
-            <Badge variant="outline" className="border-nx-accent/40 text-nx-accent bg-nx-accent-wash text-xs gap-1">
+            <Badge variant="outline" className="border-primary/40 text-nx-accent bg-nx-accent-wash text-xs gap-1">
               <CheckCircle2 className="h-3.5 w-3.5" />
               <span>{t("profile.notifications.testSentNotice")}</span>
             </Badge>

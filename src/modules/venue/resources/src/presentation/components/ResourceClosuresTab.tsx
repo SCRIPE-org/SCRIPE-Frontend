@@ -118,9 +118,9 @@ export function ResourceClosuresTab({ vm }: Props) {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-nx-line/60 divide-y">
+              <tbody className="divide-nx-line divide-y">
                 {allClosures.map((closure) => (
-                  <tr key={closure.id} className="hover:bg-nx-raised/50 transition-colors">
+                  <tr key={closure.id} className="hover:bg-nx-raised transition-colors">
                     <td className="p-3 font-medium">
                       {closure.kind === "maintenance" ? (
                         <Badge
@@ -195,7 +195,7 @@ export function ResourceClosuresTab({ vm }: Props) {
                     className={`rounded-nx-md border p-2.5 text-start text-xs font-semibold transition-all ${
                       reasonType === "Maintenance"
                         ? "border-warning/40 bg-warning/10 text-nx-warning-strong ring-1 ring-warning/30"
-                        : "hover:bg-nx-raised/50 border-nx-line text-nx-ink-2"
+                        : "hover:bg-nx-raised border-nx-line text-nx-ink-2"
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
@@ -212,8 +212,8 @@ export function ResourceClosuresTab({ vm }: Props) {
                     onClick={() => setReasonType("Unavailable")}
                     className={`rounded-nx-md border p-2.5 text-start text-xs font-semibold transition-all ${
                       reasonType === "Unavailable"
-                        ? "border-nx-accent bg-nx-accent/10 text-nx-ink ring-1 ring-nx-accent font-bold"
-                        : "hover:bg-nx-raised/50 border-nx-line text-nx-ink-2"
+                        ? "border-nx-accent bg-nx-accent-wash text-nx-ink ring-1 ring-nx-accent font-bold"
+                        : "hover:bg-nx-raised border-nx-line text-nx-ink-2"
                     }`}
                   >
                     <div className="flex items-center gap-1.5">

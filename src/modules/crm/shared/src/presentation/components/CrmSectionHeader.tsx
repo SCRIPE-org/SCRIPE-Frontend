@@ -50,7 +50,9 @@ export function CrmSectionHeader({
           </p>
         )}
       </div>
-      {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+      {actions && (
+        <div className="flex flex-wrap items-center gap-2 max-w-full min-w-0">{actions}</div>
+      )}
     </div>
   );
 }

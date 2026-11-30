@@ -45,7 +45,7 @@ export function OpportunityAuditTimeline({ stageHistory, isRtl }: OpportunityAud
         <div className="overflow-x-auto no-scrollbar" dir={isRtl ? "rtl" : "ltr"}>
           <Table className="w-full text-start text-xs border-collapse">
             <TableHeader>
-              <TableRow className="border-b border-nx-line bg-nx-raised/50 text-nx-ink-2 font-semibold">
+              <TableRow className="border-b border-nx-line bg-nx-raised text-nx-ink-2 font-semibold">
                 <TableHead className="px-4 py-2.5 text-start">{t("crmOpportunities.detail.occurredAt")}</TableHead>
                 <TableHead className="px-4 py-2.5 text-start">{t("crmOpportunities.detail.fromStage")}</TableHead>
                 <TableHead className="px-4 py-2.5 text-start">{t("crmOpportunities.detail.toStage")}</TableHead>
@@ -55,7 +55,7 @@ export function OpportunityAuditTimeline({ stageHistory, isRtl }: OpportunityAud
             </TableHeader>
             <TableBody className="divide-y divide-nx-line">
               {stageHistory.map((hist) => (
-                <TableRow key={hist.id} className="hover:bg-nx-raised/30">
+                <TableRow key={hist.id} className="hover:bg-nx-raised">
                   <TableCell className="px-4 py-2.5 text-nx-ink-3 whitespace-nowrap">
                     {new Date(hist.occurredAtUtc).toLocaleString()}
                   </TableCell>

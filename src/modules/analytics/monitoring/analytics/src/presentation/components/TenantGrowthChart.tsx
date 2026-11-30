@@ -116,7 +116,7 @@ export function TenantGrowthChart({ data, isLoading, timeRangeLabel }: TenantGro
                   content={({ active, payload, label }) => {
                     if (active && payload && payload.length) {
                       return (
-                        <div className="rounded-lg border border-nx-line bg-nx-surface/95 p-2.5 backdrop-blur-md">
+                        <div className="rounded-lg border border-nx-line bg-nx-surface p-2.5 backdrop-blur-md">
                           <p className="mb-1 text-[11px] font-semibold text-nx-ink">{label}</p>
                           {payload.map((entry, idx) => (
                             <div

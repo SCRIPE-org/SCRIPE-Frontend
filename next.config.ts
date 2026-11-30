@@ -62,7 +62,7 @@ function buildNextHeaderRules() {
 const nextConfig: NextConfig = {
   // Silence the "multiple lockfiles" warning in the SCRIPE monorepo
   turbopack: {
-    root: path.resolve(__dirname, ".."),
+    root: process.env.TURBOPACK_ROOT || path.resolve(__dirname, ".."),
   },
   experimental: {
     // Tree-shake heavy libraries — only bundle what's actually imported

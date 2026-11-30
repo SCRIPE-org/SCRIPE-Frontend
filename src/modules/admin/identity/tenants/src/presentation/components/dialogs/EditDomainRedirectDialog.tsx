@@ -106,7 +106,7 @@ function EditDomainRedirectForm({
             className={cn(
               "flex cursor-pointer items-start gap-3 rounded-nx-md border p-3.5 transition-colors",
               connectMode === "workspace"
-                ? "bg-nx-accent/5 border-nx-accent"
+                ? "bg-nx-accent-wash border-nx-accent"
                 : "border-nx-line bg-nx-surface hover:border-nx-line-hi"
             )}
             onClick={() => setConnectMode("workspace")}
@@ -133,7 +133,7 @@ function EditDomainRedirectForm({
             className={cn(
               "flex cursor-pointer items-start gap-3 rounded-nx-md border p-3.5 transition-colors",
               connectMode === "redirect"
-                ? "bg-nx-accent/5 border-nx-accent"
+                ? "bg-nx-accent-wash border-nx-accent"
                 : "border-nx-line bg-nx-surface hover:border-nx-line-hi"
             )}
             onClick={() => setConnectMode("redirect")}

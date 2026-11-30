@@ -168,7 +168,7 @@ export function KanbanCard({
 
       <div
         className={cn(
-          "rounded-md bg-nx-raised/60 border border-nx-line/60 px-2 py-1",
+          "rounded-md bg-nx-raised border border-nx-line px-2 py-1",
           totalStages >= 6 && convertedInBase !== null ? "flex flex-col items-start gap-0.5" : "flex items-center justify-between gap-1.5",
         )}
       >
@@ -189,14 +189,14 @@ export function KanbanCard({
         </div>
       )}
 
-      <div className="flex items-center justify-between pt-1 border-t border-nx-line/60 text-[11px] text-nx-ink-3">
+      <div className="flex items-center justify-between pt-1 border-t border-nx-line text-[11px] text-nx-ink-3">
         {formattedCloseDate ? (
           <span className="inline-flex items-center gap-1 font-mono text-[10px] whitespace-nowrap shrink-0">
             <Calendar className="size-3 shrink-0" />
             {formattedCloseDate}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 text-[10px] text-nx-ink-3/80 truncate">
+          <span className="inline-flex items-center gap-1 text-[10px] text-nx-ink-3 truncate">
             <Briefcase className="size-3 shrink-0" />
             {(isRtl && opportunity.stageLabelArSnapshot ? opportunity.stageLabelArSnapshot : opportunity.stageLabelEnSnapshot) || t("crmOpportunities.status.open", { defaultValue: "Open" })}
           </span>

@@ -62,7 +62,7 @@ export function CrmWorkflowTransitionRulesSection({
       </div>
 
       {RULE_CATEGORY_CARDS.map((cat) => (
-        <div key={cat.id} className="rounded-md border border-nx-line bg-nx-raised/40 overflow-hidden">
+        <div key={cat.id} className="rounded-md border border-nx-line bg-nx-raised overflow-hidden">
           <div className="flex items-center justify-between pe-2">
             <Button
               variant="ghost"

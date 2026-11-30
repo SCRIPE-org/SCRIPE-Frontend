@@ -1389,7 +1389,7 @@ export function GenericForm({
         {showErrorSummary && Object.keys(errors).length > 0 && (
           <div
             role="alert"
-            className="rounded-nx-md border border-nx-danger/40 bg-nx-danger/10 p-3.5 text-nx-ink"
+            className="rounded-nx-md border border-destructive/40 bg-destructive/10 p-3.5 text-nx-ink"
           >
             <div className="flex items-start gap-2.5">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-nx-danger" aria-hidden="true" />

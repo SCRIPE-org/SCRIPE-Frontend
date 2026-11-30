@@ -3,7 +3,7 @@ export * from "./kanban";
 export * from "./table";
 export * from "./views";
 export * from "./components/generic-crud-view";
-export * from "./components/generic-table";
+export * from "./components/crud-status-tabs";
 export * from "./components/generic-modal";
 export * from "./components/generic-select";
 export * from "./components/generic-tree-view";

@@ -261,7 +261,7 @@ function EditPartyForm({
             </div>
 
             {/* Optional Additional Names Accordion */}
-            <div className="border-nx-line bg-nx-raised/40 rounded-lg border p-3">
+            <div className="border-nx-line bg-nx-raised rounded-lg border p-3">
               <Button
                 type="button"
                 variant="ghost"
@@ -277,7 +277,7 @@ function EditPartyForm({
               </Button>
 
               {showAdditionalNames && (
-                <div className="border-nx-line/60 mt-2 grid grid-cols-1 gap-2 border-t pt-3 sm:grid-cols-3">
+                <div className="border-nx-line mt-2 grid grid-cols-1 gap-2 border-t pt-3 sm:grid-cols-3">
                   <div className="grid gap-1.5">
                     <Label htmlFor="edit-person-given-name" className="text-xs text-nx-ink-2">
                       {t("party.dialog.givenName")}

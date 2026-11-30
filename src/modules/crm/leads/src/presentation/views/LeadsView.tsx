@@ -140,7 +140,7 @@ export function LeadsView() {
         subtitle={t("crmLeads.subtitle")}
         badge={`${state.totalCount} ${t("crm.tabs.leads")}`}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-w-full">
             <DataExchangeToolbarActions entityKey="crm.lead" enableMultiSheetMigration activeSearch={search} onImportComplete={refresh} />
             <Button type="button" variant="outline" size="sm" onClick={refresh} className="h-8 gap-1.5 border-nx-line bg-nx-surface text-xs text-nx-ink hover:bg-nx-raised">
               <RefreshCw className="size-3.5 text-nx-ink-2" />

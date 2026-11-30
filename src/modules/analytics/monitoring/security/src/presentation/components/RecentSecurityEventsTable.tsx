@@ -125,7 +125,7 @@ export const RecentSecurityEventsTable = memo(function RecentSecurityEventsTable
                     <TableRow
                       key={eventKey}
                       onClick={() => onSelectEvent(event)}
-                      className="cursor-pointer border-b border-nx-line transition-colors hover:bg-nx-raised/40"
+                      className="cursor-pointer border-b border-nx-line transition-colors hover:bg-nx-raised"
                     >
                       <TableCell className="whitespace-nowrap py-2.5 text-xs tabular-nums text-nx-ink-3">
                         {formatDateTimeUtc(event.timestamp)}

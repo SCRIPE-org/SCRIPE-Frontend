@@ -137,7 +137,7 @@ export function LeadDetailProfileCards({
           </div>
         </div>
 
-        <div className="rounded-nx-md border border-nx-line bg-nx-raised/40 p-3 space-y-2" data-testid="lead-bant-summary">
+        <div className="rounded-nx-md border border-nx-line bg-nx-raised p-3 space-y-2" data-testid="lead-bant-summary">
           <div className="flex items-center justify-between text-[11px]">
             <span className="font-bold uppercase tracking-wider text-nx-ink-2">{t("crmLeads.detail.bantSummaryTitle")}</span>
             <span className="font-mono text-nx-ink-3">
@@ -171,7 +171,7 @@ export function LeadDetailProfileCards({
             <span className="text-[11px] font-semibold text-nx-ink-3 uppercase block mb-1">
               {t("crmLeads.detail.qualificationNotes")}
             </span>
-            <p className="text-xs text-nx-ink-2 bg-nx-raised/40 p-3 rounded-nx-md border border-nx-line">
+            <p className="text-xs text-nx-ink-2 bg-nx-raised p-3 rounded-nx-md border border-nx-line">
               {lead.notes}
             </p>
           </div>

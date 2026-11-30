@@ -129,7 +129,7 @@ export function CrmCustomFieldsStudioCard({
 
       <CrmIntegrationsToggleGrid t={t} settings={settings} />
 
-      <form onSubmit={handleSubmitField} className="rounded-nx-md border border-nx-line bg-nx-raised/25 p-4 space-y-3" data-testid="crm-settings-create-cf-form">
+      <form onSubmit={handleSubmitField} className="rounded-nx-md border border-nx-line bg-nx-raised p-4 space-y-3" data-testid="crm-settings-create-cf-form">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-nx-ink">{t("crm.settings.integrations.customFieldsTitle")}</span>
           <Badge variant="outline" className="border-nx-line text-nx-ink-3 text-[10px] font-mono">custom:&lt;field_key&gt;</Badge>
@@ -224,7 +224,7 @@ export function CrmCustomFieldsStudioCard({
               <Badge variant="outline" className="text-[10px] border-nx-line text-nx-ink-3">{field.entityTypeKey}</Badge>
               <Badge variant="outline" className="text-[10px] border-nx-line text-nx-ink-3">{field.valueType}</Badge>
               {field.defaultStageGateKey && (
-                <Badge variant="outline" className="border-nx-accent/40 bg-nx-accent-wash text-nx-accent text-[10px] gap-1">
+                <Badge variant="outline" className="border-primary/40 bg-nx-accent-wash text-nx-accent text-[10px] gap-1">
                   <CheckCircle2 className="size-2.5" /> {t("crm.settings.integrations.gatePrefix")}: {field.defaultStageGateKey}
                 </Badge>
               )}

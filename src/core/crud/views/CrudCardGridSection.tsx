@@ -129,7 +129,7 @@ export const CrudCardGridSection = memo(function CrudCardGridSection<TItem = any
                     return (
                       <div
                         key={col.key}
-                        className="flex flex-col gap-0.5 rounded-nx-control bg-nx-raised/40 p-2.5 border border-nx-line/60"
+                        className="flex flex-col gap-0.5 rounded-nx-control bg-nx-raised p-2.5 border border-nx-line"
                       >
                         <span className="text-[11px] font-medium text-nx-ink-3 truncate">
                           {col.label}

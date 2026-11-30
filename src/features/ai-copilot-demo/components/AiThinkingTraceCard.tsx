@@ -58,7 +58,7 @@ export function AiThinkingTraceCard({
   return (
     <Card
       data-testid="ai-thinking-trace"
-      className="border-nx-line bg-nx-raised/70"
+      className="border-nx-line bg-nx-raised"
     >
       <Collapsible open={isExpanded} onOpenChange={onExpandedChange}>
         <CollapsibleTrigger asChild>
@@ -68,7 +68,7 @@ export function AiThinkingTraceCard({
             aria-label={
               isExpanded ? tc("thinking.hideDetails") : tc("thinking.showDetails")
             }
-            className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-start transition-colors duration-nx-micro hover:bg-nx-surface/60"
+            className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-start transition-colors duration-nx-micro hover:bg-nx-surface"
           >
             <div className="flex min-w-0 items-center gap-2">
               {isDone ? (
@@ -136,10 +136,10 @@ export function AiThinkingTraceCard({
                     className={cn(
                       "flex flex-wrap items-center justify-between gap-2 rounded-nx-md border px-2.5 py-1.5 text-xs transition-colors duration-nx-micro",
                       isRunningTool
-                        ? "border-nx-accent/40 bg-nx-accent-wash/50"
+                        ? "border-primary/40 bg-nx-accent-wash"
                         : isDoneTool
                           ? "border-nx-line bg-nx-surface"
-                          : "border-nx-line/60 bg-nx-ground/60 opacity-70"
+                          : "border-nx-line bg-nx-ground opacity-70"
                     )}
                   >
                     <div className="flex min-w-0 items-center gap-2">

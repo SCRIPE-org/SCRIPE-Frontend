@@ -235,7 +235,7 @@ export function AddDomainsDialog({
 
           {/* Apex ⇄ WWW Auto-Pair Recommendation */}
           {canAutoPair && partnerDomain && (
-            <div className="border-nx-accent/30 bg-nx-accent/5 space-y-2 rounded-nx-md border p-3.5 transition-all">
+            <div className="border-primary/30 bg-nx-accent-wash space-y-2 rounded-nx-md border p-3.5 transition-all">
               <div className="flex items-start gap-3">
                 <Checkbox
                   id="auto-pair-checkbox"
@@ -281,7 +281,7 @@ export function AddDomainsDialog({
                 className={cn(
                   "flex cursor-pointer items-start gap-3 rounded-nx-md border p-3.5 transition-colors",
                   connectMode === "workspace"
-                    ? "bg-nx-accent/5 border-nx-accent"
+                    ? "bg-nx-accent-wash border-nx-accent"
                     : "border-nx-line bg-nx-surface hover:border-nx-line-hi"
                 )}
                 onClick={() => setConnectMode("workspace")}
@@ -308,7 +308,7 @@ export function AddDomainsDialog({
                 className={cn(
                   "flex cursor-pointer items-start gap-3 rounded-nx-md border p-3.5 transition-colors",
                   connectMode === "redirect"
-                    ? "bg-nx-accent/5 border-nx-accent"
+                    ? "bg-nx-accent-wash border-nx-accent"
                     : "border-nx-line bg-nx-surface hover:border-nx-line-hi"
                 )}
                 onClick={() => setConnectMode("redirect")}

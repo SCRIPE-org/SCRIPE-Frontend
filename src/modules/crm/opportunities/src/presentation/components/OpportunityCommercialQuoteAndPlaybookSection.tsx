@@ -124,7 +124,7 @@ export function OpportunityCommercialQuoteAndPlaybookSection({
             {quoteItems.map((item) => {
               const lineTotal = Math.round(item.quantity * item.unitPrice * (1 - item.discountPct / 100));
               return (
-                <div key={item.id} className="rounded-md border border-nx-line bg-nx-raised/40 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div key={item.id} className="rounded-md border border-nx-line bg-nx-raised px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-medium text-nx-ink truncate flex-1 min-w-32">{item.itemName}</span>
                   <div className="flex items-center gap-1.5 shrink-0 font-mono text-[11px]">
                     <Input

@@ -88,7 +88,7 @@ export function EnrollPasskeySelectStep({
               variant="outline"
               data-testid={`passkey-option-${opt.id}`}
               onClick={() => onSelectOption(opt)}
-              className="w-full h-auto text-start p-3.5 rounded-xl border border-nx-line hover:border-nx-accent/60 bg-nx-raised hover:bg-nx-raised/80 transition-all flex items-start justify-start gap-3.5 group cursor-pointer whitespace-normal relative"
+              className="w-full h-auto text-start p-3.5 rounded-xl border border-nx-line hover:border-primary/60 bg-nx-raised hover:bg-nx-raised transition-all flex items-start justify-start gap-3.5 group cursor-pointer whitespace-normal relative"
             >
               <div className="p-2.5 rounded-lg border border-nx-line bg-nx-surface text-nx-ink group-hover:text-nx-accent transition-colors shrink-0">
                 <Icon className="h-5 w-5" style={{ minWidth: 20, minHeight: 20 }} />
@@ -100,7 +100,7 @@ export function EnrollPasskeySelectStep({
                       {opt.title}
                     </span>
                     {opt.isRecommended && (
-                      <Badge className="bg-nx-accent-wash text-nx-accent border border-nx-accent/40 text-[9px] font-semibold py-0 px-1.5 flex items-center gap-1">
+                      <Badge className="bg-nx-accent-wash text-nx-accent border border-primary/40 text-[9px] font-semibold py-0 px-1.5 flex items-center gap-1">
                         <Sparkles className="h-2.5 w-2.5" />
                         <span>{t("profile.passkeys.recommendedBadge")}</span>
                       </Badge>

@@ -21,6 +21,8 @@
     "paths": {
       "@/*": ["./src/*"],
       "@core/*": ["./src/core/*"],
+      "@modules/academy": ["./src/modules/academy"],
+      "@modules/academy/*": ["./src/modules/academy/*"],
       "@modules/analytics": ["./src/modules/analytics/analytics"],
       "@modules/analytics/*": ["./src/modules/analytics/analytics/*"],
       "@modules/auth": ["./src/modules/shared/auth"],

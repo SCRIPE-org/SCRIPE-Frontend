@@ -179,7 +179,7 @@ export const AuditLogTable = memo(function AuditLogTable({
     <div aria-live="polite" className="space-y-4">
       <div className="overflow-x-auto rounded-lg border border-nx-line bg-nx-surface">
         <Table>
-          <TableHeader className="bg-nx-raised/40">
+          <TableHeader className="bg-nx-raised">
             <TableRow className="hover:bg-transparent">
               <TableHead className="w-[145px] text-xs font-semibold text-nx-ink-3">
                 {t("audit.table.timestamp") || "Timestamp (UTC)"}
@@ -217,7 +217,7 @@ export const AuditLogTable = memo(function AuditLogTable({
                   onClick={() => onRowClick(log.id)}
                   onKeyDown={(e) => handleKeyDown(e, log.id)}
                   tabIndex={0}
-                  className="group cursor-pointer text-xs transition-colors hover:bg-nx-raised/30"
+                  className="group cursor-pointer text-xs transition-colors hover:bg-nx-raised"
                   aria-label={`${log.eventType} by ${log.username ?? "System"}`}
                 >
                   {/* 1. Timestamp */}
@@ -284,13 +284,13 @@ export const AuditLogTable = memo(function AuditLogTable({
                       <div className="flex items-center gap-1 font-mono text-[11px]">
                         <span className="font-semibold text-nx-ink">{log.entityType}</span>
                         {log.entityId && (
-                          <span className="text-nx-ink-3/80">
+                          <span className="text-nx-ink-3">
                             #{log.entityId.slice(0, 8)}
                           </span>
                         )}
                       </div>
                     ) : (
-                      <span className="text-nx-ink-3/50">—</span>
+                      <span className="text-nx-ink-3">—</span>
                     )}
                   </TableCell>
 
@@ -299,7 +299,7 @@ export const AuditLogTable = memo(function AuditLogTable({
                     <div className="flex flex-col">
                       <span className="text-nx-ink">{log.ipAddress ?? "—"}</span>
                       {log.endpoint && (
-                        <span className="truncate text-[10px] text-nx-ink-3/70">
+                        <span className="truncate text-[10px] text-nx-ink-3">
                           {log.httpMethod ? `${log.httpMethod} ` : ""}
                           {log.endpoint}
                         </span>

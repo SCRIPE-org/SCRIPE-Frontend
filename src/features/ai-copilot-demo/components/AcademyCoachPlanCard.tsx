@@ -229,7 +229,7 @@ export function AcademyCoachPlanCard({
                     </TableRow>
 
                     {isExpanded && (
-                      <TableRow className="border-b border-nx-line bg-nx-raised/60 hover:bg-nx-raised/60">
+                      <TableRow className="border-b border-nx-line bg-nx-raised hover:bg-nx-raised">
                         <TableCell colSpan={4} className="px-3.5 py-2.5">
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-nx-ink-2">
                             <span className="inline-flex items-center gap-1 tabular-nums">

@@ -85,7 +85,7 @@ export function ToastViewportPreferencesSection({
         </div>
       </CardHeader>
       <CardContent className="space-y-4 min-w-0">
-        <div className="p-3 rounded-lg border border-nx-line bg-nx-ground/60 space-y-3 min-w-0">
+        <div className="p-3 rounded-lg border border-nx-line bg-nx-ground space-y-3 min-w-0">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0">
             {POSITION_OPTIONS.map((pos) => {
               const isSelected = currentLogicalPosition === pos.id;

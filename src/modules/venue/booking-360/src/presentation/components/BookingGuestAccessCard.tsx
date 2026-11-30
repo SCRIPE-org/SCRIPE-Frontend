@@ -88,7 +88,7 @@ export function BookingGuestAccessCard({
 
   return (
     <Card className="overflow-hidden border border-nx-line bg-nx-surface" data-testid="guest-access-card">
-      <CardHeader className="flex flex-row items-center justify-between border-b border-nx-line/50 bg-nx-raised/50 px-4 py-3 sm:px-6">
+      <CardHeader className="flex flex-row items-center justify-between border-b border-nx-line bg-nx-raised px-4 py-3 sm:px-6">
         <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
           <Link2 className="size-4 text-nx-accent" aria-hidden="true" />
           <span>{t("booking360.guestAccess.title", { defaultValue: "No-App Guest Access" })}</span>
@@ -185,7 +185,7 @@ export function BookingGuestAccessCard({
                       </Button>
                     </div>
                   ) : (
-                    <div className="flex items-center justify-between rounded-nx-md border border-nx-line/60 bg-nx-raised p-3 text-xs">
+                    <div className="flex items-center justify-between rounded-nx-md border border-nx-line bg-nx-raised p-3 text-xs">
                       <div className="flex items-center gap-2 text-nx-ink-2">
                         <ShieldCheck className="size-4 text-success" aria-hidden="true" />
                         <span>Link generated & active. Generate again to view and copy token.</span>
@@ -248,7 +248,7 @@ export function BookingGuestAccessCard({
 
                   {/* QR Code Scannable Pass */}
                   <div className="flex items-center gap-3 rounded-nx-md border border-nx-line bg-nx-raised p-3">
-                    <div className="shrink-0 rounded border border-nx-line/60 bg-white p-1">
+                    <div className="shrink-0 rounded border border-nx-line bg-white p-1">
                       <canvas
                         ref={canvasRef}
                         data-testid="guest-access-qrcode"
@@ -273,7 +273,7 @@ export function BookingGuestAccessCard({
                 </div>
 
                 {/* Actions row: Dispath to email or Revoke */}
-                <div className="border-nx-line/40 flex flex-wrap items-center justify-between gap-2 border-t pt-2">
+                <div className="border-nx-line flex flex-wrap items-center justify-between gap-2 border-t pt-2">
                   <div className="flex items-center gap-2">
                     <Button
                       variant="outline"
@@ -305,7 +305,7 @@ export function BookingGuestAccessCard({
             ) : (
               /* When no link exists or previous was revoked */
               <div className="space-y-3">
-                <div className="bg-nx-raised/70 border-nx-line/50 rounded-nx-md border p-3 text-xs leading-relaxed text-nx-ink-2">
+                <div className="bg-nx-raised border-nx-line rounded-nx-md border p-3 text-xs leading-relaxed text-nx-ink-2">
                   <p>
                     Guest access links allow customers to view their booking details and request
                     cancellations via a self-service portal without requiring an account or mobile app.

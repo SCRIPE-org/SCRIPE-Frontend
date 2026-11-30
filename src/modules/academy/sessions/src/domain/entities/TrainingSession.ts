@@ -1,0 +1,15 @@
+export {
+  SESSION_STATUSES,
+  SESSION_LOCATION_MODES,
+  TrainingSession,
+  SessionRequestError,
+  type SessionStatus,
+  type SessionLocationMode,
+  type SessionAction,
+  type SessionCoach,
+  type TrainingSessionData,
+  type SessionListFilters,
+  type SessionPage,
+  type SessionSchedule,
+  type SessionGroupContext,
+} from "@modules/academy/shared";

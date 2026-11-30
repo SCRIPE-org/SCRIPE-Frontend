@@ -25,7 +25,7 @@ export interface CountryFlagProps extends React.HTMLAttributes<HTMLSpanElement> 
 const sizeClasses: Record<"sm" | "md" | "lg", string> = {
   sm: "h-3.5 w-5",
   md: "h-4 w-6",
-  lg: "h-5 w-7.5",
+  lg: "h-5 w-7",
 };
 
 export const CountryFlag = React.forwardRef<HTMLSpanElement, CountryFlagProps>(
@@ -54,7 +54,7 @@ export const CountryFlag = React.forwardRef<HTMLSpanElement, CountryFlagProps>(
       <span
         ref={ref}
         className={cn(
-          "rounded-nx-xs border-nx-line/70 shadow-nx-xs inline-flex shrink-0 items-center justify-center overflow-hidden border bg-nx-raised",
+          "rounded-nx-xs border-nx-line shadow-nx-xs inline-flex shrink-0 items-center justify-center overflow-hidden border bg-nx-raised",
           sizeClasses[size],
           className
         )}

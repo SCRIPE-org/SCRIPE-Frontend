@@ -49,7 +49,7 @@ export function ContactsToolbarContent({
           className={cn(
             "h-7 px-2.5 text-xs rounded-nx-md shrink-0 transition-all",
             !accountId
-              ? "border-nx-accent/40 bg-nx-accent-wash text-nx-accent font-semibold"
+              ? "border-primary/40 bg-nx-accent-wash text-nx-accent font-semibold"
               : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink"
           )}
         >
@@ -68,7 +68,7 @@ export function ContactsToolbarContent({
               className={cn(
                 "h-7 px-2.5 text-xs rounded-nx-md shrink-0 transition-all",
                 isSelected
-                  ? "border-nx-accent/40 bg-nx-accent-wash text-nx-accent font-semibold"
+                  ? "border-primary/40 bg-nx-accent-wash text-nx-accent font-semibold"
                   : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink"
               )}
             >

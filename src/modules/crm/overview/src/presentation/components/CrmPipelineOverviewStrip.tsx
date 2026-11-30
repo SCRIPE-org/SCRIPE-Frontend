@@ -144,7 +144,7 @@ export function CrmPipelineOverviewStrip({
                 colorMeta.headerBorderClass,
                 isSelected
                   ? "border-nx-accent bg-nx-raised ring-1 ring-nx-accent"
-                  : cn("hover:border-nx-line-hi hover:bg-nx-raised/40", colorMeta.borderClass)
+                  : cn("hover:border-nx-line-hi hover:bg-nx-raised", colorMeta.borderClass)
               )}
             >
               <div className="flex items-center justify-between w-full">
@@ -178,7 +178,7 @@ export function CrmPipelineOverviewStrip({
               </div>
 
               {isProposalOrAfter && (
-                <div className="mt-2 pt-1.5 border-t border-nx-line/50 flex items-center gap-1 text-[10px] text-nx-warning-strong font-semibold w-full">
+                <div className="mt-2 pt-1.5 border-t border-nx-line flex items-center gap-1 text-[10px] text-nx-warning-strong font-semibold w-full">
                   <ShieldCheck className="size-3 shrink-0" />
                   <span className="truncate">
                     {t("crm.pipeline.partyGate")}

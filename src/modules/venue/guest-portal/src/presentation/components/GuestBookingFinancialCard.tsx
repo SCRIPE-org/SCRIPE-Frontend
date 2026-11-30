@@ -31,8 +31,8 @@ export function GuestBookingFinancialCard({
   const isFullyPaid = financialSummary.outstandingAmount <= 0;
 
   return (
-    <Card className="border-nx-line/80 overflow-hidden border bg-nx-surface shadow-sm">
-      <CardHeader className="bg-nx-surfaceSubtle/50 border-nx-line/50 flex flex-row items-center justify-between border-b px-4 py-3 sm:px-6">
+    <Card className="border-nx-line overflow-hidden border bg-nx-surface shadow-sm">
+      <CardHeader className="bg-nx-surfaceSubtle/50 border-nx-line flex flex-row items-center justify-between border-b px-4 py-3 sm:px-6">
         <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
           <CreditCard className="size-4 text-nx-accent" aria-hidden="true" />
           {t("guestPortal.finance.title")}
@@ -55,7 +55,7 @@ export function GuestBookingFinancialCard({
 
       <CardContent className="space-y-4 p-4 sm:p-6">
         {financialSummary.invoiceNumber && (
-          <div className="border-nx-line/40 flex items-center justify-between border-b pb-2 text-xs text-nx-ink-2">
+          <div className="border-nx-line flex items-center justify-between border-b pb-2 text-xs text-nx-ink-2">
             <span>{t("guestPortal.finance.invoiceNumber")}</span>
             <span className="font-mono font-medium text-nx-ink" dir="ltr">
               {financialSummary.invoiceNumber}
@@ -64,7 +64,7 @@ export function GuestBookingFinancialCard({
         )}
 
         <div className="grid grid-cols-3 gap-2 text-center sm:gap-4">
-          <div className="bg-nx-surfaceSubtle border-nx-line/40 rounded-nx-md border p-2.5 sm:p-3">
+          <div className="bg-nx-surfaceSubtle border-nx-line rounded-nx-md border p-2.5 sm:p-3">
             <span className="block text-[11px] font-semibold uppercase tracking-wider text-nx-ink-3">
               {t("guestPortal.finance.totalAmount")}
             </span>
@@ -86,7 +86,7 @@ export function GuestBookingFinancialCard({
             className={`rounded-nx-md border p-2.5 sm:p-3 ${
               financialSummary.outstandingAmount > 0
                 ? "border-warning/20 bg-warning/10"
-                : "bg-nx-surfaceSubtle border-nx-line/40"
+                : "bg-nx-surfaceSubtle border-nx-line"
             }`}
           >
             <span

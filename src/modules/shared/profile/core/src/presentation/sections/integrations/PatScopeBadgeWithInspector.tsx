@@ -287,7 +287,7 @@ export function PatScopeBadgeWithInspector({
         align="start"
         side="top"
         testId={`pat-scope-pill-info-${scope.code}`}
-        triggerClassName="h-5 w-5 text-current/70 hover:text-nx-ink hover:bg-nx-raised/80"
+        triggerClassName="h-5 w-5 text-current/70 hover:text-nx-ink hover:bg-nx-raised"
       />
     </Badge>
   );

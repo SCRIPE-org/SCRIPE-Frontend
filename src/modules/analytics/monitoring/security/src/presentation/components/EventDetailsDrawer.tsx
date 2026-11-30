@@ -143,7 +143,7 @@ export function EventDetailsDrawer({ event, open, onOpenChange }: EventDetailsDr
           )}
 
           {/* Event / Correlation ID */}
-          <div className="space-y-2 rounded-lg border border-nx-line bg-nx-raised/40 p-3">
+          <div className="space-y-2 rounded-lg border border-nx-line bg-nx-raised p-3">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold text-nx-ink-3">
                 Audit Record ID

@@ -151,7 +151,7 @@ function CrmTransitionFlowEdgeComponent({
               title={isAr ? transition.nameAr : transition.nameEn}
               className={`h-auto inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-semibold transition-all ${
                 isSelected
-                  ? "border-nx-accent bg-nx-raised text-nx-accent ring-2 ring-nx-accent/30"
+                  ? "border-nx-accent bg-nx-raised text-nx-accent ring-2 ring-primary/30"
                   : "border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
               }`}
             >

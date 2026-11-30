@@ -90,7 +90,7 @@ export function GovernanceBreakGlassSection({
 
       <CardContent>
         {hasStandingRoot ? (
-          <div className="p-4 rounded-xl border border-nx-accent/30 bg-nx-accent-wash space-y-1.5">
+          <div className="p-4 rounded-xl border border-primary/30 bg-nx-accent-wash space-y-1.5">
             <p className="text-xs font-semibold text-nx-ink">
               {t("profile.governance.standingRootActiveBadge")}
             </p>

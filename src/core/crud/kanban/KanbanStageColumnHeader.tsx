@@ -142,7 +142,7 @@ export function KanbanStageColumnHeader<TItem = any>({
           ) : (
             <Badge
               variant="outline"
-              className="w-full justify-start text-[11px] font-semibold gap-1 px-1.5 py-0.5 border-nx-accent/50 text-nx-accent bg-nx-accent-wash truncate"
+              className="w-full justify-start text-[11px] font-semibold gap-1 px-1.5 py-0.5 border-primary/50 text-nx-accent bg-nx-accent-wash truncate"
             >
               <Sparkles className="size-3 shrink-0" aria-hidden="true" />
               <span className="truncate">{resolveDropEvaluationBadgeLabel(evalResult, t)}</span>

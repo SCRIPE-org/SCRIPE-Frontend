@@ -125,7 +125,7 @@ export function ResourceWorkingHoursTab({ vm }: Props) {
               <div
                 className={`flex cursor-pointer items-start gap-3 rounded-nx-md border p-3.5 transition-all ${
                   isOpen247
-                    ? "bg-nx-accent/5 border-nx-accent ring-1 ring-nx-accent"
+                    ? "bg-nx-accent-wash border-nx-accent ring-1 ring-nx-accent"
                     : "hover:bg-nx-surfaceSubtle border-nx-line"
                 }`}
               >
@@ -153,7 +153,7 @@ export function ResourceWorkingHoursTab({ vm }: Props) {
               <div
                 className={`flex cursor-pointer items-start gap-3 rounded-nx-md border p-3.5 transition-all ${
                   !isOpen247
-                    ? "bg-nx-accent/5 border-nx-accent ring-1 ring-nx-accent"
+                    ? "bg-nx-accent-wash border-nx-accent ring-1 ring-nx-accent"
                     : "hover:bg-nx-surfaceSubtle border-nx-line"
                 }`}
               >
@@ -192,7 +192,7 @@ export function ResourceWorkingHoursTab({ vm }: Props) {
                   </div>
                 </div>
 
-                <div className="divide-nx-line/60 divide-y">
+                <div className="divide-nx-line divide-y">
                   {DAYS.map((day) => {
                     const { start, end, closed } = dailyWindows[day];
                     return (
@@ -268,7 +268,7 @@ export function ResourceWorkingHoursTab({ vm }: Props) {
       </Card>
 
       {/* Advanced Availability Escape Hatch */}
-      <Card className="border-nx-line/80 bg-nx-surfaceSubtle/40">
+      <Card className="border-nx-line bg-nx-surfaceSubtle/40">
         <CardContent className="flex items-center justify-between p-4">
           <div className="space-y-0.5">
             <p className="text-xs font-semibold text-nx-ink">

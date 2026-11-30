@@ -95,7 +95,7 @@ export function CoreServicesGrid({
           Array.from({ length: 9 }).map((_, i) => (
             <div
               key={i}
-              className="h-[74px] animate-pulse rounded-lg border border-nx-line bg-nx-raised/40"
+              className="h-[74px] animate-pulse rounded-lg border border-nx-line bg-nx-raised"
             />
           ))
         ) : modules.length > 0 ? (
@@ -115,11 +115,11 @@ export function CoreServicesGrid({
             return (
               <div
                 key={mod.name}
-                className="group relative flex items-center justify-between gap-3 rounded-lg border border-nx-line bg-nx-surface p-3 transition-all hover:border-nx-line-hi hover:bg-nx-raised/40"
+                className="group relative flex items-center justify-between gap-3 rounded-lg border border-nx-line bg-nx-surface p-3 transition-all hover:border-nx-line-hi hover:bg-nx-raised"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-nx-line bg-nx-raised text-nx-ink-3 transition-colors group-hover:border-primary/30 group-hover:text-primary">
-                    <Icon className="h-4.5 w-4.5" />
+                    <Icon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
                     <div className="truncate text-sm font-semibold text-nx-ink">{mod.name}</div>

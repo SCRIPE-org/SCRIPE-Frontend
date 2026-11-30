@@ -66,7 +66,7 @@ export function AvailabilityView({
             </div>
           )}
 
-          <div className="rounded-xl border border-nx-line bg-nx-raised/40 p-4">
+          <div className="rounded-xl border border-nx-line bg-nx-raised p-4">
             <div className="flex items-start gap-3">
               <Clock className="mt-0.5 size-4 text-nx-accent" />
               <div className="space-y-1">

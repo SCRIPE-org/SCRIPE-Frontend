@@ -48,7 +48,7 @@ import { Toast, ToastContent, ToastProvider } from "@core/ui/enhanced-toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@core/ui/tooltip";
 import { TreeView } from "@core/ui/tree-view";
 import { Logo } from "@core/ui/logo";
-import { GenericTable } from "@core/crud/components/generic-table";
+import { TanStackCrudTable } from "@core/crud/table/TanStackCrudTable";
 import GenericSelect from "@core/crud/components/generic-select";
 import { GenericModal } from "@core/crud/components/generic-modal";
 import { GenericForm, type FieldConfig } from "@core/ui/forms/generic-form";
@@ -205,7 +205,13 @@ function TableSurface({ t }: { t: T }) {
   ];
   const columns = [
     { key: "name" as const, label: t("settings.sampleTable.name"), sortable: true },
-    { key: "email" as const, label: t("settings.sampleTable.email") },
+    {
+      key: "email" as const,
+      label: t("settings.sampleTable.email"),
+      render: (value: string) => (
+        <span className="block max-w-[105px] truncate text-xs text-nx-ink-2">{value}</span>
+      ),
+    },
     {
       key: "status" as const,
       label: t("settings.sampleTable.status"),
@@ -218,7 +224,7 @@ function TableSurface({ t }: { t: T }) {
       ),
     },
   ];
-  return <GenericTable data={data} columns={columns} loading={false} />;
+  return <TanStackCrudTable data={data} columns={columns} loading={false} enableColumnVisibility={false} />;
 }
 
 function BadgeSurface({ t }: { t: T }) {

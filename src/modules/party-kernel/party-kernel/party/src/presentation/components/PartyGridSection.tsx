@@ -201,7 +201,7 @@ export const PartyGridSection = memo(function PartyGridSection({
               </div>
             </CardContent>
 
-            <div className="border-nx-line bg-nx-raised/40 flex items-center justify-between border-t px-6 py-3">
+            <div className="border-nx-line bg-nx-raised flex items-center justify-between border-t px-6 py-3">
               <div className="flex items-center gap-1">
                 <Button
                   type="button"

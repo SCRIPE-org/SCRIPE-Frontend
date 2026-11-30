@@ -53,7 +53,7 @@ function CrmStageFlowNodeComponent({ data, selected }: NodeProps<StageFlowNode>)
       style={{ width: 248, minHeight: 140, ...(customHex.isValidHex && !isSelected ? customHex.nodeCardStyle : {}) }}
       className={`group relative rounded-md border p-2.5 flex flex-col justify-between transition-colors shadow-none cursor-pointer ${
         isSelected
-          ? `border-nx-accent ring-2 ring-nx-accent/60 bg-nx-surface ${palette.headerBorderClass}`
+          ? `border-nx-accent ring-2 ring-primary/60 bg-nx-surface ${palette.headerBorderClass}`
           : customHex.isValidHex
             ? "bg-nx-surface hover:border-nx-line-hi"
             : `${palette.borderClass} ${palette.headerBorderClass}`
@@ -78,7 +78,7 @@ function CrmStageFlowNodeComponent({ data, selected }: NodeProps<StageFlowNode>)
             }}
             title={t("crmWorkflows.workflowStudio.globalInboundTooltip")}
             className={`h-6 px-2 text-[10px] font-semibold tracking-wide border shadow-none bg-nx-raised text-nx-ink hover:border-nx-accent transition-colors flex items-center gap-1 ${
-              matchedGlobalTransition && selectedTransitionId === matchedGlobalTransition.id ? "border-nx-accent ring-1 ring-nx-accent/50 text-nx-accent" : "border-info/50 hover:border-info"
+              matchedGlobalTransition && selectedTransitionId === matchedGlobalTransition.id ? "border-nx-accent ring-1 ring-primary/50 text-nx-accent" : "border-info/50 hover:border-info"
             }`}
           >
             <span className="text-nx-warning-strong font-bold">⚡</span>

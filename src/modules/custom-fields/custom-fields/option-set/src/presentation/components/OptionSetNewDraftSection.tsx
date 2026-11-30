@@ -50,7 +50,7 @@ export function OptionSetNewDraftSection({
 
   return (
     <div
-      className="bg-nx-raised-2/40 flex flex-col gap-3 rounded-nx-md border border-nx-line p-3"
+      className="bg-nx-raised-2 flex flex-col gap-3 rounded-nx-md border border-nx-line p-3"
       aria-labelledby={headingId}
       role="group"
     >

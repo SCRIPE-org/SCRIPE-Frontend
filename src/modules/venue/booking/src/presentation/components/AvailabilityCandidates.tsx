@@ -49,7 +49,7 @@ function CandidateCard({
 }) {
   return (
     <div
-      className={`rounded-xl border p-4 ${selected ? "bg-nx-accent/5 border-nx-accent" : "border-nx-line bg-nx-surface"}`}
+      className={`rounded-xl border p-4 ${selected ? "bg-nx-accent-wash border-nx-accent" : "border-nx-line bg-nx-surface"}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">

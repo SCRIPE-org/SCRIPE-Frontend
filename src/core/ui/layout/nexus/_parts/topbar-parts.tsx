@@ -369,7 +369,7 @@ export function TopbarBreadcrumbs({
     <nav aria-label={t("nav.breadcrumb")} className="min-w-0 flex-1 overflow-hidden">
       <ol className="flex min-w-0 items-center gap-1 text-[13px] sm:gap-1.5">
         {/* ── Level 1: Workspace ── */}
-        <li className="flex min-w-0 shrink-0 items-center gap-0.5">
+        <li className="flex min-w-0 max-w-[175px] shrink-0 items-center gap-0.5">
           {(() => {
             const level1Button = (
               <Button
@@ -383,7 +383,7 @@ export function TopbarBreadcrumbs({
                   router.push(startTarget.route);
                 }}
                 className={cn(
-                  "h-auto min-w-0 cursor-pointer whitespace-nowrap rounded-nx-sm px-1.5 py-0.5 duration-nx-micro hover:bg-nx-raised hover:text-nx-ink",
+                  "h-auto min-w-0 max-w-full cursor-pointer whitespace-nowrap rounded-nx-sm px-1.5 py-0.5 duration-nx-micro hover:bg-nx-raised hover:text-nx-ink",
                   isWorkspaceCurrent ? "font-semibold text-nx-ink" : "font-medium text-nx-ink-3",
                   CONTROL_MOTION,
                   FOCUS_RING
@@ -487,7 +487,7 @@ export function TopbarBreadcrumbs({
             <li role="presentation" aria-hidden="true" className="inline-flex shrink-0 items-center">
               <BreadcrumbSep isRTL={isRTL} />
             </li>
-            <li className="flex min-w-0 shrink items-center gap-0.5">
+            <li className="flex min-w-[4.5rem] max-w-[160px] shrink items-center gap-0.5">
               <Button
                 type="button"
                 variant="ghost"
@@ -711,7 +711,7 @@ export interface TopbarSearchButtonProps {
 export function TopbarSearchButton({ onOpenSearch, placeholder }: TopbarSearchButtonProps) {
   return (
     <>
-      {/* Mobile compact icon trigger (<768px) */}
+      {/* Mobile / Tablet compact icon trigger (<1024px) */}
       <Button
         onClick={onOpenSearch}
         type="button"
@@ -719,7 +719,7 @@ export function TopbarSearchButton({ onOpenSearch, placeholder }: TopbarSearchBu
         size="icon"
         aria-label={placeholder}
         className={cn(
-          "flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-nx-control border border-nx-line bg-nx-surface p-0 text-nx-ink-2 md:hidden",
+          "flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-nx-control border border-nx-line bg-nx-surface p-0 text-nx-ink-2 lg:hidden",
           CONTROL_MOTION,
           "duration-nx-micro hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink",
           FOCUS_RING
@@ -728,7 +728,7 @@ export function TopbarSearchButton({ onOpenSearch, placeholder }: TopbarSearchBu
         <Search size={15} aria-hidden="true" />
       </Button>
 
-      {/* Desktop search trigger (>=768px) */}
+      {/* Desktop search trigger (>=1024px) */}
       <Button
         onClick={onOpenSearch}
         type="button"
@@ -737,7 +737,7 @@ export function TopbarSearchButton({ onOpenSearch, placeholder }: TopbarSearchBu
         className={cn(
           // Border and surface live in classes, not inline: an inline `border`
           // shorthand silently beat the hover rule, so the field never lit up.
-          "group hidden h-9 items-center rounded-nx-control border border-nx-line bg-nx-surface duration-nx-micro hover:bg-nx-surface md:flex",
+          "group hidden h-9 items-center rounded-nx-control border border-nx-line bg-nx-surface duration-nx-micro hover:bg-nx-surface lg:flex",
           CONTROL_MOTION,
           "text-nx-ink-3 hover:border-nx-line-hi",
           FOCUS_RING

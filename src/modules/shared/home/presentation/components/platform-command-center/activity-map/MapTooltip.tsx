@@ -43,12 +43,12 @@ export function MapTooltip({ hoveredCountry, mapStageRef }: MapTooltipProps) {
       <div className="flex items-center justify-between gap-2">
         <b className="block font-semibold text-nx-ink">{hoveredCountry.country.name}</b>
         {hoveredCountry.country.isHost && (
-          <span className="py-0.2 shrink-0 rounded border border-nx-accent bg-nx-accent-wash px-1.5 font-mono text-[9px] text-nx-accent">
+          <span className="py-0.5 shrink-0 rounded border border-nx-accent bg-nx-accent-wash px-1.5 font-mono text-[9px] text-nx-accent">
             Host
           </span>
         )}
         {hoveredCountry.country.tenantCount > 0 && !hoveredCountry.country.isHost && (
-          <span className="py-0.2 shrink-0 rounded border border-info/30 bg-info/20 px-1.5 font-mono text-[9px] text-info">
+          <span className="py-0.5 shrink-0 rounded border border-info/30 bg-info/20 px-1.5 font-mono text-[9px] text-info">
             {hoveredCountry.country.tenantCount}{" "}
             {hoveredCountry.country.tenantCount === 1 ? "tenant" : "tenants"}
           </span>

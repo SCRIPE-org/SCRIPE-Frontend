@@ -90,7 +90,7 @@ export function BookingCustomerStep({
       </div>
 
       {quickAddOpen ? (
-        <div className="space-y-2.5 rounded-nx-lg border border-nx-line bg-nx-raised/40 p-3.5">
+        <div className="space-y-2.5 rounded-nx-lg border border-nx-line bg-nx-raised p-3.5">
           <h5 className="text-xs font-bold text-nx-ink">
             {t("operationsCalendar.clickToBook.customer.quickAddTitle")}
           </h5>
@@ -139,7 +139,7 @@ export function BookingCustomerStep({
           </Button>
         </div>
       ) : selectedCustomer ? (
-        <div className="flex items-center justify-between rounded-nx-lg border border-nx-accent/40 bg-nx-accent-wash p-3">
+        <div className="flex items-center justify-between rounded-nx-lg border border-primary/40 bg-nx-accent-wash p-3">
           <div className="flex items-center gap-3">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-nx-accent-fill text-xs font-bold text-nx-on-fill">
               {selectedCustomer.displayName.charAt(0)}
@@ -201,7 +201,7 @@ export function BookingCustomerStep({
             !customerSearchError &&
             customerSearch.trim().length >= 2 &&
             customerResults.length === 0 && (
-              <div className="rounded-nx-lg border border-nx-line bg-nx-raised/30 p-4 text-center">
+              <div className="rounded-nx-lg border border-nx-line bg-nx-raised p-4 text-center">
                 <p className="text-xs font-semibold text-nx-ink">
                   {t("operationsCalendar.clickToBook.customer.noResultsFound")}
                 </p>
@@ -233,7 +233,7 @@ export function BookingCustomerStep({
                     onSelectCustomer(cust);
                     onAdvanceToPricing();
                   }}
-                  className="group h-auto w-full justify-between rounded-nx-lg border border-nx-line p-2.5 text-start text-xs transition-colors hover:border-nx-accent/40 hover:bg-nx-raised/60"
+                  className="group h-auto w-full justify-between rounded-nx-lg border border-nx-line p-2.5 text-start text-xs transition-colors hover:border-primary/40 hover:bg-nx-raised"
                 >
                   <div className="flex items-center gap-2.5">
                     <div

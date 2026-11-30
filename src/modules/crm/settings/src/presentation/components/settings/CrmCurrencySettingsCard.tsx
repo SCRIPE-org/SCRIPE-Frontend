@@ -74,7 +74,7 @@ export function CrmCurrencySettingsCard({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="border-nx-accent/40 bg-nx-accent-wash text-nx-accent font-mono text-xs px-2.5 py-1">
+          <Badge variant="outline" className="border-primary/40 bg-nx-accent-wash text-nx-accent font-mono text-xs px-2.5 py-1">
             {baseCurrency}
           </Badge>
           {settings.userOverrideCurrency && (
@@ -149,7 +149,7 @@ export function CrmCurrencySettingsCard({
         </div>
       </div>
 
-      <div className="rounded-nx-md border border-nx-line bg-nx-raised/30 p-4 space-y-3" data-testid="crm-currency-simulator">
+      <div className="rounded-nx-md border border-nx-line bg-nx-raised p-4 space-y-3" data-testid="crm-currency-simulator">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ArrowRightLeft className="size-3.5 text-nx-accent" />
@@ -175,14 +175,14 @@ export function CrmCurrencySettingsCard({
               </SelectContent>
             </Select>
           </div>
-          <div className="rounded-nx-md border border-nx-accent/30 bg-nx-accent-wash px-3 py-1.5" data-testid="crm-sim-result-box">
+          <div className="rounded-nx-md border border-primary/30 bg-nx-accent-wash px-3 py-1.5" data-testid="crm-sim-result-box">
             <span className="text-[10px] text-nx-ink-3 uppercase font-semibold block">{t("crm.settings.currency.convertedOutput")} ({baseCurrency})</span>
             <span className="text-sm font-bold text-nx-accent font-mono tabular-nums block">{baseCurrency} {convertedSim.toLocaleString()}</span>
             <span className="text-[10px] font-mono text-nx-ink-2">1 {simFromCurrency} = {crossRate.toFixed(4)} {baseCurrency}</span>
           </div>
         </div>
 
-        <div className="pt-2 border-t border-nx-line/60">
+        <div className="pt-2 border-t border-nx-line">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-semibold text-nx-ink-3">{t("crm.settings.currency.rateTableTitle")}</span>
             {Object.keys(settings.customRateOverrides).length > 0 && (

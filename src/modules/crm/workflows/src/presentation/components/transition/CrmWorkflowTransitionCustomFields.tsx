@@ -36,7 +36,7 @@ export function CrmWorkflowTransitionCustomFields({
   if (customFields.length === 0) return null;
 
   return (
-    <div className="space-y-2.5 pt-1 border-t border-nx-line/70">
+    <div className="space-y-2.5 pt-1 border-t border-nx-line">
       <p className="text-[11px] font-bold uppercase tracking-wider text-nx-ink-2">
         {t("crm.transitionDialog.customFieldsSectionTitle")}
       </p>

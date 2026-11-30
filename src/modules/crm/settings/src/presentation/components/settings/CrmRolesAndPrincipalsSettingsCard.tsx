@@ -105,7 +105,7 @@ export function CrmRolesAndPrincipalsSettingsCard({
           <div className="flex items-center gap-2 flex-wrap">
             <ShieldCheck className="size-4 text-nx-accent" />
             <h2 className="text-sm font-bold text-nx-ink">{t("crm.settings.rolesCard.title")}</h2>
-            <Badge variant="outline" className="text-[10px] font-mono border-nx-accent/40 text-nx-accent">
+            <Badge variant="outline" className="text-[10px] font-mono border-primary/40 text-nx-accent">
               {t("crm.settings.rolesCard.badge")}
             </Badge>
           </div>
@@ -114,7 +114,7 @@ export function CrmRolesAndPrincipalsSettingsCard({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div className="lg:col-span-12 rounded-lg border border-nx-line bg-nx-ground/40 p-2.5 space-y-2.5">
+        <div className="lg:col-span-12 rounded-lg border border-nx-line bg-nx-ground p-2.5 space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-nx-ink">
               {t("crm.settings.rolesCard.section1Title")}
@@ -162,7 +162,7 @@ export function CrmRolesAndPrincipalsSettingsCard({
           </div>
 
           {canManageRoles && (
-            <div className="space-y-1.5 pt-1 border-t border-nx-line/60" data-testid="crm-settings-role-creation-form">
+            <div className="space-y-1.5 pt-1 border-t border-nx-line" data-testid="crm-settings-role-creation-form">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <Input value={nameEn} onChange={(e) => setNameEn(e.target.value)} placeholder={t("crm.settings.rolesCard.queueNameEnPlaceholder")} className="h-7 text-xs" data-testid="crm-settings-role-name-en" />
                 <Input dir={nameAr ? "rtl" : "auto"} value={nameAr} onChange={(e) => setNameAr(e.target.value)} placeholder={t("crm.settings.rolesCard.queueNameArPlaceholder")} className="h-7 text-xs" data-testid="crm-settings-role-name-ar" />
@@ -180,7 +180,7 @@ export function CrmRolesAndPrincipalsSettingsCard({
         </div>
 
         <div className="lg:col-span-12 grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div className="rounded-lg border border-nx-line bg-nx-ground/40 p-2.5 space-y-1.5">
+          <div className="rounded-lg border border-nx-line bg-nx-ground p-2.5 space-y-1.5">
             <div className="flex items-center gap-1.5">
               <UserCheck className="size-3.5 text-info shrink-0" />
               <span className="text-[11px] font-bold uppercase tracking-wider text-nx-ink">
@@ -197,7 +197,7 @@ export function CrmRolesAndPrincipalsSettingsCard({
             </div>
           </div>
 
-          <div className="rounded-lg border border-nx-line bg-nx-ground/40 p-2.5 space-y-2">
+          <div className="rounded-lg border border-nx-line bg-nx-ground p-2.5 space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <Users className="size-3.5 text-nx-accent shrink-0" />

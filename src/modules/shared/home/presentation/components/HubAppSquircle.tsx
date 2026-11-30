@@ -108,7 +108,7 @@ export function HubAppSquircle({
           disabled={isPinLoading || isPinDisabled}
           aria-label={pinAriaLabel}
           className={cn(
-            "absolute end-1 top-0.5 z-20 h-7 w-7 rounded-full border border-nx-line/80 bg-nx-surface/95 p-0 transition-opacity duration-nx-micro hover:border-nx-line-hi hover:bg-nx-raised focus-visible:outline-none focus-visible:shadow-nx-focus [@media(pointer:coarse)]:h-9 [@media(pointer:coarse)]:w-9 motion-reduce:transition-none",
+            "absolute end-1 top-0.5 z-20 h-7 w-7 rounded-full border border-nx-line bg-nx-surface p-0 transition-opacity duration-nx-micro hover:border-nx-line-hi hover:bg-nx-raised focus-visible:outline-none focus-visible:shadow-nx-focus [@media(pointer:coarse)]:h-9 [@media(pointer:coarse)]:w-9 motion-reduce:transition-none",
             isPinned
               ? "opacity-100 text-nx-accent"
               : "text-nx-ink-3 opacity-100 hover:text-nx-ink sm:opacity-0 sm:focus-visible:opacity-100 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 [@media(pointer:coarse)]:opacity-100",

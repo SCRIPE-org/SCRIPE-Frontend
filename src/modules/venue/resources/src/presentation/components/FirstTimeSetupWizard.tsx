@@ -374,7 +374,7 @@ export function FirstTimeSetupWizard({
           <div className="space-y-4 py-3">
             {/* Explicit Mode Selector if authorized facilities exist */}
             {facilities.length > 0 && (
-              <div className="bg-nx-raised/40 flex gap-1 rounded-lg border border-nx-line p-1">
+              <div className="bg-nx-raised flex gap-1 rounded-lg border border-nx-line p-1">
                 <Button
                   variant="ghost"
                   type="button"
@@ -487,7 +487,7 @@ export function FirstTimeSetupWizard({
               />
             </div>
 
-            <div className="border-nx-line/60 space-y-2 border-t pt-2">
+            <div className="border-nx-line space-y-2 border-t pt-2">
               <Label className="text-sm font-semibold">
                 {t("resources.wizard.managementMode", {
                   defaultValue: "Who will manage this venue?",
@@ -693,7 +693,7 @@ export function FirstTimeSetupWizard({
                         </p>
 
                         {!isOpen247 && (
-                          <div className="border-nx-line/60 mt-2 grid grid-cols-2 gap-2 border-t pt-2">
+                          <div className="border-nx-line mt-2 grid grid-cols-2 gap-2 border-t pt-2">
                             <div>
                               <Label className="text-[10px] text-nx-ink-3">
                                 {t("resources.workingHours.openTime", { defaultValue: "Opens At" })}
@@ -855,7 +855,7 @@ export function FirstTimeSetupWizard({
                 </div>
 
                 {/* 4. Configuration Review Summary */}
-                <div className="border-nx-border bg-nx-raised/40 space-y-2 rounded-xl border p-3 text-xs">
+                <div className="border-nx-border bg-nx-raised space-y-2 rounded-xl border p-3 text-xs">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-nx-ink">
                     {t("resources.wizard.configurationReview", {
                       defaultValue: "Configuration Review",
@@ -953,7 +953,7 @@ export function FirstTimeSetupWizard({
               <Button
                 asChild
                 size="sm"
-                className="bg-nx-accent-fill font-bold text-nx-on-fill hover:bg-nx-accent-fill/90"
+                className="bg-nx-accent-fill font-bold text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
               >
                 <Link href="/venue/calendar">
                   <CalendarDays className="me-1.5 size-4" aria-hidden="true" />
@@ -1015,7 +1015,7 @@ export function FirstTimeSetupWizard({
                   disabled={submitting}
                   loading={submitting}
                   onClick={() => void handleFinish(true)}
-                  className="bg-nx-accent-fill font-bold text-nx-on-fill hover:bg-nx-accent-fill/90"
+                  className="bg-nx-accent-fill font-bold text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
                 >
                   {submitting
                     ? t("resources.wizard.finishing", { defaultValue: "Setting up venue..." })

@@ -286,7 +286,7 @@ export function CreatePersonDialog({
           </DialogHeader>
 
           <div className="grid gap-4 py-4">
-            <div className="border-nx-line bg-nx-raised/40 space-y-2.5 rounded-lg border p-4">
+            <div className="border-nx-line bg-nx-raised space-y-2.5 rounded-lg border p-4">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-nx-ink-3">Canonical Party ID</span>
                 <span className="font-mono font-semibold text-nx-ink">
@@ -408,7 +408,7 @@ export function CreatePersonDialog({
             </div>
 
             {/* Optional Additional Names Accordion */}
-            <div className="border-nx-line bg-nx-raised/30 rounded-lg border p-3">
+            <div className="border-nx-line bg-nx-raised rounded-lg border p-3">
               <Button
                 type="button"
                 variant="ghost"
@@ -424,7 +424,7 @@ export function CreatePersonDialog({
               </Button>
 
               {showAdditionalNames && (
-                <div className="border-nx-line/60 mt-2 grid gap-3 border-t pt-3">
+                <div className="border-nx-line mt-2 grid gap-3 border-t pt-3">
                   <div className="grid gap-1.5">
                     <Label htmlFor="person-display-name" className="text-xs text-nx-ink-2">
                       {t("party.dialog.displayName")}

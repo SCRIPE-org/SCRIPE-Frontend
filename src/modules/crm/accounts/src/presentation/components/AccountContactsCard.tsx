@@ -59,7 +59,7 @@ export function AccountContactsCard({
                 type="button"
                 variant="ghost"
                 onClick={() => onSelectContact(c.id)}
-                className="group h-auto w-full justify-between gap-2 whitespace-normal rounded-nx-md px-1 py-2 text-start font-normal text-nx-ink hover:bg-nx-raised/30 hover:text-nx-ink"
+                className="group h-auto w-full justify-between gap-2 whitespace-normal rounded-nx-md px-1 py-2 text-start font-normal text-nx-ink hover:bg-nx-raised hover:text-nx-ink"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-nx-line bg-nx-raised">

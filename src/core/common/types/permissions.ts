@@ -30,6 +30,7 @@ import { WORK_MANAGEMENT_PERMISSIONS } from "@modules/work-management/permission
 import { CUSTOM_FIELDS_PERMISSIONS } from "@modules/custom-fields/permission-constants";
 import { ANALYTICS_EVENTS_PERMISSIONS } from "@modules/analytics/permission-constants";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
+import { ACADEMY_PERMISSIONS } from "@modules/academy/shared/permission-constants";
 import { CRM_PERMISSIONS } from "@modules/crm/shared/src/constants/permission-constants";
 
 // ── Re-export individual module permissions for direct access ─────────────────
@@ -51,6 +52,7 @@ export {
   CUSTOM_FIELDS_PERMISSIONS,
   ANALYTICS_EVENTS_PERMISSIONS,
   VENUE_PERMISSIONS,
+  ACADEMY_PERMISSIONS,
   CRM_PERMISSIONS,
 };
 
@@ -320,9 +322,14 @@ export const ORGANIZATION_CORE_PERMISSIONS = {
   TEAM_DELETE: "teams.delete",
 } as const;
 
+export const SPORTS_CORE_PERMISSIONS = {
+  SPORTS_CORE_SPORTS_VIEW: "sports-core.sports.view",
+} as const;
+
 export const SYSTEM_PERMISSIONS = {
   ...IDENTITY_PERMISSIONS,
   ...ORGANIZATION_CORE_PERMISSIONS,
+  ...SPORTS_CORE_PERMISSIONS,
   ...ENTITLEMENTS_PERMISSIONS,
   ...COMMUNICATION_PERMISSIONS,
   ...INTEGRATIONS_PERMISSIONS,
@@ -340,6 +347,7 @@ export const SYSTEM_PERMISSIONS = {
   ...ANALYTICS_EVENTS_PERMISSIONS,
   ...VENUE_PERMISSIONS,
   VENUE_REPORTS_VIEW: "venue-reports.view",
+  ...ACADEMY_PERMISSIONS,
   ...CRM_PERMISSIONS,
   ...DATA_TRANSFER_PERMISSIONS,
 } as const;
@@ -592,6 +600,25 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   // Canonical operational detail — enrichment and action permissions are checked independently.
   "/venue/bookings/[reservationId]": [SYSTEM_PERMISSIONS.RESERVATION_VIEW],
 
+  // Academy Module
+  "/academy": [ACADEMY_PERMISSIONS.ACADEMY_OVERVIEW_VIEW],
+  "/academy/seasons": [ACADEMY_PERMISSIONS.ACADEMY_PROGRAMS_VIEW],
+  "/academy/programs": [ACADEMY_PERMISSIONS.ACADEMY_PROGRAMS_VIEW],
+  "/academy/setup/sports": [ACADEMY_PERMISSIONS.ACADEMY_PROGRAMS_VIEW],
+  "/academy/locations": [ACADEMY_PERMISSIONS.ACADEMY_LOCATIONS_VIEW],
+  "/academy/offerings": [ACADEMY_PERMISSIONS.ACADEMY_OFFERINGS_VIEW],
+  "/academy/athletes": [ACADEMY_PERMISSIONS.ACADEMY_ATHLETES_VIEW],
+  "/academy/trials": [ACADEMY_PERMISSIONS.ACADEMY_TRIALS_VIEW],
+  "/academy/enrollments": [ACADEMY_PERMISSIONS.ACADEMY_ENROLLMENTS_VIEW],
+  "/academy/groups": [ACADEMY_PERMISSIONS.ACADEMY_GROUPS_VIEW],
+  "/academy/groups/[id]": [ACADEMY_PERMISSIONS.ACADEMY_GROUPS_VIEW],
+  "/academy/sessions": [ACADEMY_PERMISSIONS.ACADEMY_SESSIONS_VIEW],
+  "/academy/sessions/[id]": [ACADEMY_PERMISSIONS.ACADEMY_SESSIONS_VIEW],
+  "/academy/attendance": [ACADEMY_PERMISSIONS.ACADEMY_ATTENDANCE_VIEW],
+  "/academy/attendance/[sessionId]": [ACADEMY_PERMISSIONS.ACADEMY_ATTENDANCE_VIEW],
+  "/academy/fees-receivables": [ACADEMY_PERMISSIONS.ACADEMY_ENROLLMENTS_VIEW],
+  "/academy/reports": [ACADEMY_PERMISSIONS.ACADEMY_OVERVIEW_VIEW],
+
   // Work Items Module
   "/work-items": [SYSTEM_PERMISSIONS.WORK_ITEM_VIEW],
 
@@ -670,6 +697,7 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   "/data-exchange/presets": [DATA_TRANSFER_PERMISSIONS.PRESETS_VIEW],
 
   // Public / Hub / Auth endpoints (explicit empty arrays so RouteGuard allows only declared non-privileged routes)
+  "/academy/card/[token]": [],
   "/activate-workspace": [],
   "/authorize": [],
   "/bookings/guest": [],

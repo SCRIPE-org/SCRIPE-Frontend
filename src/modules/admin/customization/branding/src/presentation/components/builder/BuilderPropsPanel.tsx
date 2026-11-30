@@ -504,7 +504,7 @@ function ComponentSpecificProps({
               />
             </div>
           ))}
-          <div className="border-nx-line/50 border-t pt-2">
+          <div className="border-nx-line border-t pt-2">
             <Label className="text-[10px] font-semibold text-nx-ink-3">
               {t("studio.builder.props.formStyleSection")}
             </Label>

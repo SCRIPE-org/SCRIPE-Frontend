@@ -126,7 +126,7 @@ export function IdentityChangeStep1({
           data-testid="identity-step1-passkey-panel"
           className="rounded-lg border border-nx-line bg-nx-ground p-4 flex items-center gap-3"
         >
-          <div className="h-9 w-9 rounded-lg bg-nx-accent-wash border border-nx-accent/30 text-nx-accent flex items-center justify-center shrink-0">
+          <div className="h-9 w-9 rounded-lg bg-nx-accent-wash border border-primary/30 text-nx-accent flex items-center justify-center shrink-0">
             <Fingerprint className="h-4 w-4" aria-hidden="true" />
           </div>
           <div className="space-y-0.5 min-w-0">
@@ -239,7 +239,7 @@ export function IdentityChangeStep3({
 
   return (
     <div className="space-y-4 py-1" data-testid="identity-step-3">
-      <div className="rounded-lg border border-nx-accent/30 bg-nx-accent-wash p-3">
+      <div className="rounded-lg border border-primary/30 bg-nx-accent-wash p-3">
         <p className="text-[11px] text-nx-ink-2">
           {t("profile.identityModal.otpSentNotice", { target: newValue })}
         </p>

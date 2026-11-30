@@ -34,8 +34,8 @@ export function resolveKanbanDropStateClasses(
   }
   if (evalResult?.state === "blocked") {
     return isColumnHovered
-      ? "border-nx-danger/80 ring-2 ring-nx-danger/40 bg-nx-danger/10"
-      : "border-nx-line/50 opacity-60 bg-nx-surface";
+      ? "border-destructive/80 ring-2 ring-destructive/40 bg-destructive/10"
+      : "border-nx-line opacity-60 bg-nx-surface";
   }
   if (evalResult?.state === "allowed_screen_required") {
     return isColumnHovered
@@ -43,7 +43,7 @@ export function resolveKanbanDropStateClasses(
       : "border-warning/40 bg-warning/5";
   }
   return isColumnHovered
-    ? "border-nx-accent ring-2 ring-nx-accent/30 bg-nx-accent-wash/40"
+    ? "border-nx-accent ring-2 ring-primary/30 bg-nx-accent-wash"
     : "border-nx-line hover:border-nx-line-hi bg-nx-surface";
 }
 

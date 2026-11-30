@@ -101,7 +101,7 @@ export function PermissionProvenanceGraph({
               {t("profile.governance.matrixSubtitle")}
             </CardDescription>
           </div>
-          <Badge className="bg-nx-accent-wash text-nx-accent border border-nx-accent/30 text-xs font-semibold w-fit">
+          <Badge className="bg-nx-accent-wash text-nx-accent border border-primary/30 text-xs font-semibold w-fit">
             {t("profile.governance.showingCapabilitiesCount", {
               shown: filteredCaps.length,
               total: mappedCaps.length,

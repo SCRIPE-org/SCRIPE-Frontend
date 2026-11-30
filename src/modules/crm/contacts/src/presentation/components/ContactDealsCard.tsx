@@ -47,7 +47,7 @@ export function ContactDealsCard({
       </div>
 
       <div
-        className="rounded-nx-md border border-nx-line bg-nx-raised/40 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+        className="rounded-nx-md border border-nx-line bg-nx-raised px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
         data-testid="contact-buying-committee-summary"
       >
         <div className="flex items-center gap-2">
@@ -81,7 +81,7 @@ export function ContactDealsCard({
           {opportunities.map((opp) => (
             <div
               key={opp.id}
-              className="py-2.5 flex items-center justify-between gap-3 hover:bg-nx-raised/30 px-1 rounded-nx-md cursor-pointer transition-colors"
+              className="py-2.5 flex items-center justify-between gap-3 hover:bg-nx-raised px-1 rounded-nx-md cursor-pointer transition-colors"
               onClick={() => onSelectOpportunity(opp.id)}
             >
               <div>
