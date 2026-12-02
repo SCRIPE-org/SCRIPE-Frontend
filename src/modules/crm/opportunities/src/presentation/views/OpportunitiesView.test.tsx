@@ -20,6 +20,13 @@ vi.mock("@core/providers/i18n-provider", () => ({
 
 vi.mock("@core/hooks/use-permission", () => ({
   usePermission: () => true,
+  usePermissions: () => ({
+    permissions: [],
+    has: () => true,
+    hasAny: () => true,
+    hasAll: () => true,
+    isLoading: false,
+  }),
 }));
 
 vi.mock("@core/providers/permission-provider", () => ({
@@ -368,7 +375,7 @@ describe("OpportunitiesView Component", () => {
     useCrmWorkflowsStore.getState().resetDefaults();
   });
 
-  it("widens Deal Title column, pipeline selector, and uses concise search placeholder", async () => {
+  it("keeps compact Deal Title column, single-row pipeline selector, and unclipped search placeholder", async () => {
     const { en } = await import("../../../locales/crm-opportunities.en");
     const { ar } = await import("../../../locales/crm-opportunities.ar");
 
@@ -379,17 +386,17 @@ describe("OpportunitiesView Component", () => {
     });
 
     const titleBtn = screen.getAllByTestId("deal-row-link-opp-001")[0];
-    const titleCellWrapper = titleBtn.parentElement!;
-    expect(titleCellWrapper.className).toContain("min-w-[260px]");
-    expect(titleCellWrapper.className).toContain("max-w-[380px]");
+    const titleCellWrapper = titleBtn.closest(".max-w-full")!;
+    expect(titleCellWrapper.className).toContain("min-w-0");
+    expect(titleCellWrapper.className).toContain("max-w-full");
 
     const searchInput = screen.getByPlaceholderText("crmOpportunities.actions.searchPlaceholder");
-    expect(searchInput.parentElement!.className).toContain("max-w-md");
+    expect(searchInput.parentElement!.className).toContain("max-w-sm");
 
-    const pipelineWrapper = screen.getByTestId("deal-pipeline-selector").closest(".w-56");
+    const pipelineWrapper = screen.getByTestId("deal-pipeline-selector").closest(".max-w-\\[155px\\], .w-\\[155px\\]");
     expect(pipelineWrapper).not.toBeNull();
 
-    expect(en.crmOpportunities.actions.searchPlaceholder).toBe("Search deals by title or currency...");
+    expect(en.crmOpportunities.actions.searchPlaceholder).toBe("Search deals...");
     expect(ar.crmOpportunities.actions.searchPlaceholder.length).toBeLessThanOrEqual(45);
   });
 });

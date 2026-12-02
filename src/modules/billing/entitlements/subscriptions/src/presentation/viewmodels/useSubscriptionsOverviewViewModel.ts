@@ -83,6 +83,13 @@ export function useSubscriptionsOverviewViewModel() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
+
+  const handleSortChange = (column: string, direction: "asc" | "desc") => {
+    setSortBy(column);
+    setSortDirection(direction);
+  };
 
   const {
     data: subscriptions = [],
@@ -90,8 +97,11 @@ export function useSubscriptionsOverviewViewModel() {
     error,
     refetch,
   } = useQuery<GlobalSubscriptionItem[]>({
-    queryKey: ["subscriptions", "all"],
-    queryFn: () => entitlementsContainer.subscriptionRepository.getAll(),
+    queryKey: ["subscriptions", "all", sortBy ?? "", sortDirection],
+    queryFn: () =>
+      entitlementsContainer.subscriptionRepository.getAll(
+        sortBy ? { sortBy, sortDirection } : undefined
+      ),
     staleTime: 2 * 60 * 1000,
   });
 
@@ -274,6 +284,9 @@ export function useSubscriptionsOverviewViewModel() {
     setTypeFilter,
     search,
     setSearch,
+    sortBy,
+    sortDirection,
+    handleSortChange,
     formatDisplay,
     isConverting,
     displayCurrency,

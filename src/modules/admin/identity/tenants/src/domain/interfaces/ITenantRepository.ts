@@ -40,6 +40,8 @@ export interface TenantListParams {
   pageSize: number;
   search?: string;
   parentId?: string;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /**

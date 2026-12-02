@@ -19,13 +19,16 @@ export const en = {
     actions: {
       createDeal: "New Deal",
       createLead: "New Lead",
-      searchPlaceholder: "Search deals, accounts, contacts or owners...",
+      searchPlaceholder: "Search deals & accounts...",
+      clearSearch: "Clear search",
       filter: "Filter",
       refresh: "Refresh",
       viewPipeline: "View Full Pipeline",
       verifyParty: "Link Account / Contact",
       cancel: "Cancel",
       dismiss: "Dismiss",
+      newShort: "New",
+      filters: "Filters",
     },
     pipeline: {
       stages: {
@@ -42,6 +45,7 @@ export const en = {
       filterPipelineLabel: "Filter by pipeline",
     },
     toolbar: {
+      workspacePreferences: "Workspace preferences",
       currencyLabel: "Currency:",
       currencyTooltip: "CRM Base Reporting Currency (Live Exchange Rate Conversion)",
       quickSettingsPlaceholder: "Quick Settings",

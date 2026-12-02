@@ -41,8 +41,8 @@ import { OptionSetMapper } from "../mappers/OptionSetMapper";
 export class OptionSetRepository implements IOptionSetRepository {
   constructor(private readonly service: IOptionSetService) {}
 
-  async getAll(): Promise<OptionSet[]> {
-    const models = await this.service.getAll();
+  async getAll(params?: { sortBy?: string; sortDirection?: "asc" | "desc" }): Promise<OptionSet[]> {
+    const models = await this.service.getAll(params);
     return models.map((model) => OptionSetMapper.toEntity(model));
   }
 

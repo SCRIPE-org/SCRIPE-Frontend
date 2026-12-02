@@ -20,8 +20,13 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useConfirmedAction } from "@core/hooks/use-confirmed-action";
 import { useDetailSheetUrlState } from "@core/hooks/use-detail-sheet-url-state";
 import {
+  CellDate,
+  CellIdentity,
+  CellNumeric,
+  CellStatusDot,
   GenericCrudView,
   GenericSelect,
+  type CellStatusDotTone,
   type CrudAction,
   type CrudColumn,
   type CrudConfig,
@@ -53,30 +58,24 @@ import { useAcademyEnrollmentsViewModel } from "../viewmodels/useAcademyEnrollme
 const ALL_STATUS = "all";
 const ALL_BILLING = "all";
 
-const enrollmentStatusVariants: Record<
-  EnrollmentStatus,
-  "default" | "secondary" | "destructive" | "outline" | "success" | "warning" | "info"
-> = {
+const enrollmentStatusTones: Record<EnrollmentStatus, CellStatusDotTone> = {
   Active: "success",
-  Draft: "outline",
+  Draft: "neutral",
   Review: "info",
   PendingFinance: "warning",
-  Paused: "secondary",
+  Paused: "neutral",
   Transferred: "info",
   Completed: "success",
-  Cancelled: "destructive",
-  Withdrawn: "destructive",
+  Cancelled: "danger",
+  Withdrawn: "danger",
 };
 
-const billingStatusVariants: Record<
-  BillingStatus,
-  "default" | "secondary" | "destructive" | "outline" | "success" | "warning" | "info"
-> = {
+const billingStatusTones: Record<BillingStatus, CellStatusDotTone> = {
   Paid: "success",
   Invoiced: "info",
-  Unbilled: "outline",
-  Overdue: "destructive",
-  Waived: "secondary",
+  Unbilled: "neutral",
+  Overdue: "danger",
+  Waived: "neutral",
 };
 
 function getStatusLabelKey(status: EnrollmentStatus): string {
@@ -135,6 +134,9 @@ export function AcademyEnrollmentsView() {
     billingFilter,
     setBillingFilter,
     branchFilter,
+    sortBy: vmSortBy,
+    sortDirection: vmSortDirection,
+    handleSortChange: vmHandleSortChange,
     fetchEnrollments,
     activateEnrollment,
     exportCsv,
@@ -272,28 +274,35 @@ export function AcademyEnrollmentsView() {
         key: "athleteNameEn",
         label: t("academyEnrollments.colAthlete"),
         sortable: true,
+        locked: true,
+        priority: "core",
         render: (_, item) => (
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="font-semibold text-nx-ink truncate">
-                <bdi>{preferredName(item.athleteNameEn, item.athleteNameAr, language) || t("academyEnrollments.unnamedAthlete")}</bdi>
-              </span>
-              {item.isAgeOverride && (
+          <CellIdentity
+            primary={
+              <bdi>
+                {preferredName(item.athleteNameEn, item.athleteNameAr, language) ||
+                  t("academyEnrollments.unnamedAthlete")}
+              </bdi>
+            }
+            secondary={
+              item.financeInvoiceReference ||
+              (item.billingStatus === "Waived"
+                ? t("academyEnrollments.billingWaived")
+                : t("academyEnrollments.billingUnbilled"))
+            }
+            trailing={
+              item.isAgeOverride ? (
                 <Badge variant="warning">{t("academyEnrollments.ageOverrideBadge")}</Badge>
-              )}
-            </div>
-            <p className="text-xs text-nx-ink-3 truncate">
-              {item.financeInvoiceReference ||
-                (item.billingStatus === "Waived"
-                  ? t("academyEnrollments.billingWaived")
-                  : t("academyEnrollments.billingUnbilled"))}
-            </p>
-          </div>
+              ) : undefined
+            }
+          />
         ),
       },
       {
         key: "offeringNameEn",
         label: t("academyEnrollments.colOffering"),
+        sortable: true,
+        priority: "secondary",
         render: (_, item) => (
           <span className="text-xs font-medium text-nx-ink truncate block max-w-[200px]">
             <bdi>{preferredName(item.offeringNameEn, item.offeringNameAr, language) || t("academyEnrollments.unnamedOffering")}</bdi>
@@ -303,36 +312,53 @@ export function AcademyEnrollmentsView() {
       {
         key: "enrollmentDate",
         label: t("academyEnrollments.colDate"),
+        sortable: true,
+        priority: "detail",
         hideWhenSplit: true,
         hideOnMobile: true,
-        render: (_, item) => <span className="text-xs text-nx-ink-2">{item.enrollmentDate}</span>,
+        render: (_, item) => <CellDate value={item.enrollmentDate} format="medium" locale={locale} muted />,
       },
       {
         key: "priceAmount",
         label: t("academyEnrollments.colAmount"),
+        sortable: true,
+        priority: "secondary",
+        numeric: true,
+        align: "end",
         hideWhenSplit: true,
         render: (_, item) => (
-          <span className="font-mono tabular-nums text-xs text-nx-ink">
-            {item.priceAmount.toLocaleString(locale, { minimumFractionDigits: 2 })} {item.priceCurrency}
-          </span>
+          <CellNumeric
+            value={item.priceAmount}
+            format="currency"
+            currency={item.priceCurrency || undefined}
+            minimumFractionDigits={2}
+            maximumFractionDigits={2}
+            locale={locale}
+          />
         ),
       },
       {
         key: "status",
         label: t("academyEnrollments.colStatus"),
+        sortable: true,
+        priority: "core",
         render: (_, item) => (
-          <Badge variant={enrollmentStatusVariants[item.status] ?? "outline"}>
-            {t(getStatusLabelKey(item.status))}
-          </Badge>
+          <CellStatusDot
+            label={t(getStatusLabelKey(item.status))}
+            tone={enrollmentStatusTones[item.status] ?? "neutral"}
+          />
         ),
       },
       {
         key: "billingStatus",
         label: t("academyEnrollments.colBilling"),
+        sortable: true,
+        priority: "core",
         render: (_, item) => (
-          <Badge variant={billingStatusVariants[item.billingStatus] ?? "outline"}>
-            {t(getBillingLabelKey(item.billingStatus))}
-          </Badge>
+          <CellStatusDot
+            label={t(getBillingLabelKey(item.billingStatus))}
+            tone={billingStatusTones[item.billingStatus] ?? "neutral"}
+          />
         ),
       },
     ],
@@ -346,6 +372,9 @@ export function AcademyEnrollmentsView() {
       error: vmError,
       selectedItems,
       setSelectedItems,
+      sortBy: vmSortBy,
+      sortDirection: vmSortDirection,
+      handleSortChange: vmHandleSortChange,
       refreshItems: async () => {
         await fetchEnrollments(undefined, undefined, statusFilter, billingFilter, branchFilter);
       },
@@ -354,7 +383,7 @@ export function AcademyEnrollmentsView() {
       isEditModalOpen: false,
       closeEditModal: () => undefined,
     }),
-    [billingFilter, branchFilter, fetchEnrollments, filteredEnrollments, selectedItems, statusFilter, vmError, vmLoading],
+    [billingFilter, branchFilter, fetchEnrollments, filteredEnrollments, selectedItems, statusFilter, vmError, vmHandleSortChange, vmLoading, vmSortBy, vmSortDirection],
   );
 
   const triggerActivate = useCallback(
@@ -382,11 +411,18 @@ export function AcademyEnrollmentsView() {
 
   const crudConfig: CrudConfig<AcademyEnrollment> = useMemo(
     () => ({
+      tableId: "academy.enrollments",
+      defaultSummaryCollapsed: true,
       titleKey: "academyEnrollments.title",
       subtitleKey: "academyEnrollments.subtitle",
       resource: "academy.enrollments",
       layoutPreset: "operational-split",
-      kpiCards: { items: kpiCards, columns: 3 },
+      integratedToolbar: true,
+      kpiStyle: "compact",
+      kpiCollapsible: true,
+      enableDensityToggle: true,
+      statusTabsVariant: "underline",
+      kpiCards,
       statusTabs,
       activeStatusTab: statusFilter || ALL_STATUS,
       onStatusTabChange: (key) => setStatusFilter(key === ALL_STATUS ? "" : key),
@@ -494,12 +530,14 @@ export function AcademyEnrollmentsView() {
               <h3 className="text-base font-bold text-nx-ink truncate"><bdi>{athleteName}</bdi></h3>
               <p className="text-xs text-nx-ink-2 truncate"><bdi>{offeringName}</bdi></p>
               <div className="flex flex-wrap gap-1.5 pt-1">
-                <Badge variant={enrollmentStatusVariants[item.status] ?? "outline"}>
-                  {t(getStatusLabelKey(item.status))}
-                </Badge>
-                <Badge variant={billingStatusVariants[item.billingStatus] ?? "outline"}>
-                  {t(getBillingLabelKey(item.billingStatus))}
-                </Badge>
+                <CellStatusDot
+                  label={t(getStatusLabelKey(item.status))}
+                  tone={enrollmentStatusTones[item.status] ?? "neutral"}
+                />
+                <CellStatusDot
+                  label={t(getBillingLabelKey(item.billingStatus))}
+                  tone={billingStatusTones[item.billingStatus] ?? "neutral"}
+                />
                 {item.isAgeOverride && (
                   <Badge variant="warning">{t("academyEnrollments.ageOverrideBadge")}</Badge>
                 )}

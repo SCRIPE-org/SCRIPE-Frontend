@@ -18,6 +18,13 @@ vi.mock("@core/providers/i18n-provider", () => ({
 
 vi.mock("@core/hooks/use-permission", () => ({
   usePermission: () => true,
+  usePermissions: () => ({
+    permissions: [],
+    has: () => true,
+    hasAny: () => true,
+    hasAll: () => true,
+    isLoading: false,
+  }),
 }));
 
 vi.mock("@core/providers/permission-provider", () => ({
@@ -120,9 +127,9 @@ describe("LeadsView Component", () => {
     mockCreateLead = vi.fn().mockResolvedValue({
       id: "lead-new",
       title: "Test Lead",
-      firstName: "John",
-      lastName: "Doe",
-      fullName: "John Doe",
+      firstName: "Tariq",
+      lastName: "Al-Mansour",
+      fullName: "Tariq Al-Mansour",
       status: "New",
       statusName: "New",
       currency: "SAR",
@@ -212,21 +219,28 @@ describe("LeadsView Component", () => {
       totalPages: 1,
     } as PagedLeadsResult);
 
-    render(<LeadsView />);
+    const prevWidth = window.innerWidth;
+    window.innerWidth = 1440;
+    try {
+      render(<LeadsView />);
 
-    await waitFor(() => {
-      expect(screen.getAllByText("Al-Hilal Season Ticket Partnership")[0]).toBeDefined();
-      expect(screen.getAllByText("Fahad Al-Otaibi")[0]).toBeDefined();
-      expect(screen.getAllByText("Riyadh Academy Fleet Deal")[0]).toBeDefined();
-      expect(screen.getAllByText("Sara Al-Dosari")[0]).toBeDefined();
-    });
+      await waitFor(() => {
+        expect(screen.getAllByText("Al-Hilal Season Ticket Partnership")[0]).toBeDefined();
+        expect(screen.getAllByText("Fahad Al-Otaibi")[0]).toBeDefined();
+        expect(screen.getAllByText("Riyadh Academy Fleet Deal")[0]).toBeDefined();
+        expect(screen.getAllByText("Sara Al-Dosari")[0]).toBeDefined();
+      });
 
-    const leadsTable = screen.getByRole("table");
-    expect(within(leadsTable).getByText("+966501112233")).toHaveAttribute("dir", "ltr");
-    expect(screen.getByRole("group", { name: /view mode switcher/i })).toHaveClass(
-      "flex-wrap",
-      "max-w-full"
-    );
+      const leadsTable = screen.getByRole("table");
+      expect(within(leadsTable).getByText("fahad@alhilal.sa")).toHaveAttribute("dir", "ltr");
+      expect(within(leadsTable).getByText("+966501112233")).toHaveAttribute("dir", "ltr");
+      expect(screen.getByRole("group", { name: /view mode switcher/i })).toHaveClass(
+        "flex-wrap",
+        "max-w-full"
+      );
+    } finally {
+      window.innerWidth = prevWidth;
+    }
   });
 
   it("opens the create lead dialog when 'New Lead' is clicked", async () => {

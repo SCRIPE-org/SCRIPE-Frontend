@@ -2,7 +2,11 @@
  * Subscription Service — API calls only
  */
 import type { IApiService } from "@core/interfaces/api.interface";
-import type { ISubscriptionService } from "../../domain/interfaces/ISubscriptionService";
+import { buildUrl } from "@/core/config/api-endpoints/_shared";
+import type {
+  ISubscriptionService,
+  SubscriptionListQueryParams,
+} from "../../domain/interfaces/ISubscriptionService";
 import type {
   SubscriptionModel,
   SubscriptionListModel,
@@ -19,12 +23,28 @@ export class SubscriptionService implements ISubscriptionService {
 
   // ── Queries ──
 
-  async getAll(): Promise<GlobalSubscriptionModel[]> {
-    return this.api.get<GlobalSubscriptionModel[]>(SUBSCRIPTION_ENDPOINTS.LIST_ALL);
+  async getAll(params?: SubscriptionListQueryParams): Promise<GlobalSubscriptionModel[]> {
+    const url = params?.sortBy
+      ? buildUrl(SUBSCRIPTION_ENDPOINTS.LIST_ALL, {
+          sortBy: params.sortBy,
+          sortDirection: params.sortDirection,
+        })
+      : SUBSCRIPTION_ENDPOINTS.LIST_ALL;
+    return this.api.get<GlobalSubscriptionModel[]>(url);
   }
 
-  async getByTenant(tenantId: string): Promise<SubscriptionListModel[]> {
-    return this.api.get<SubscriptionListModel[]>(SUBSCRIPTION_ENDPOINTS.LIST_BY_TENANT(tenantId));
+  async getByTenant(
+    tenantId: string,
+    params?: SubscriptionListQueryParams
+  ): Promise<SubscriptionListModel[]> {
+    const endpoint = SUBSCRIPTION_ENDPOINTS.LIST_BY_TENANT(tenantId);
+    const url = params?.sortBy
+      ? buildUrl(endpoint, {
+          sortBy: params.sortBy,
+          sortDirection: params.sortDirection,
+        })
+      : endpoint;
+    return this.api.get<SubscriptionListModel[]>(url);
   }
 
   async getById(id: string): Promise<SubscriptionModel> {

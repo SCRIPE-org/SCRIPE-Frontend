@@ -45,6 +45,8 @@ export class RoleService implements IRoleService {
       search: params.search,
       tenantId: params.tenantId,
       strict: params.strict,
+      sortBy: params.sortBy,
+      sortDirection: params.sortDirection,
     });
 
     const response = await this.api.get<RoleListResponseJson>(url);
@@ -65,6 +67,8 @@ export class RoleService implements IRoleService {
       page: params.page,
       pageSize: params.pageSize,
       search: params.search,
+      sortBy: params.sortBy,
+      sortDirection: params.sortDirection,
     });
 
     const response = await this.api.get<RoleListResponseJson>(url);

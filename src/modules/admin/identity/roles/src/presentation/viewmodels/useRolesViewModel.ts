@@ -96,12 +96,16 @@ export function useRolesViewModel(params: UseRolesViewModelParams = {}) {
               page: queryParams.page,
               pageSize: queryParams.pageSize,
               search: queryParams.search,
+              sortBy: queryParams.sortBy,
+              sortDirection: queryParams.sortDirection,
             })
           : await roleRepository.getAll({
               page: queryParams.page,
               pageSize: queryParams.pageSize,
               search: queryParams.search,
               tenantId,
+              sortBy: queryParams.sortBy,
+              sortDirection: queryParams.sortDirection,
             });
         return {
           items: res.items || [],

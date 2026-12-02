@@ -7,14 +7,15 @@
 "use client";
 
 import React from "react";
+import { CellDate, CellStatusDot } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
 import { useEmploymentRecordViewModel } from "../viewmodels/useEmploymentRecordViewModel";
 import type { EmploymentRecord } from "../../domain/entities/EmploymentRecord";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { Badge } from "@core/ui/badge";
 import { resolveIntlLocale } from "@core/common/utils";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 
@@ -28,41 +29,56 @@ export const EmploymentRecordListView = React.memo(function EmploymentRecordList
   const { t, language } = useI18n();
   const locale = resolveIntlLocale(language);
 
-  const config: CrudConfig<EmploymentRecord> = {
-    titleKey: "employmentRecord.title",
-    subtitleKey: "employmentRecord.description",
-    resource: "employment-records",
-    entityTypeKey: "hrms.employment-record",
-    columns: [
+  const columns: DataGridColumn<EmploymentRecord>[] = [
       {
         key: "staffMemberId",
         label: t("employmentRecord.fields.staffMemberId"),
         sortable: true,
+        locked: true,
+        priority: "core",
       },
       {
         key: "employmentType",
         label: t("employmentRecord.fields.employmentType"),
         sortable: true,
-        render: (value: string) => <Badge variant="secondary">{value}</Badge>,
+        priority: "core",
+        render: (value: string) => <CellStatusDot label={value} tone="info" />,
       },
       {
         key: "startDate",
         label: t("employmentRecord.fields.startDate"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
+        priority: "core",
+        render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
         sortable: true,
       },
       {
         key: "endDate",
         label: t("employmentRecord.fields.endDate"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
+        priority: "secondary",
+        render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
         sortable: true,
       },
       {
         key: "createdAt",
         label: t("common.createdAt"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
+        priority: "detail",
+        render: (value: string) => (
+          <CellDate value={value} format="medium" locale={locale} muted />
+        ),
       },
-    ],
+  ];
+
+  const config: CrudConfig<EmploymentRecord> = {
+    titleKey: "employmentRecord.title",
+    subtitleKey: "employmentRecord.description",
+    resource: "employment-records",
+    entityTypeKey: "hrms.employment-record",
+    tableId: "hrms.employment-records",
+    defaultSummaryCollapsed: true,
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    enableDensityToggle: true,
+    columns,
     createFields: [
       {
         name: "staffMemberId",

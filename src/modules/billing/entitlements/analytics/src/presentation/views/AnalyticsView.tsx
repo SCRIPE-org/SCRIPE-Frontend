@@ -165,6 +165,10 @@ export function AnalyticsView() {
               page={vm.healthPage}
               pageSize={vm.healthPageSize}
               onPageChange={vm.handleHealthPageChange}
+              sortColumn={vm.healthSortBy}
+              sortDirection={vm.healthSortDirection}
+              onSortChange={vm.handleHealthSortChange}
+              onRefresh={() => vm.healthRefetch()}
             />
           ) : (
             <EmptyState t={t} />

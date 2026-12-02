@@ -215,6 +215,8 @@ export interface OpportunitiesFilterParams {
   search?: string;
   stageKey?: string;
   status?: OpportunityStatus;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /** Paginated list response containing CRM Opportunity records and page metadata. */

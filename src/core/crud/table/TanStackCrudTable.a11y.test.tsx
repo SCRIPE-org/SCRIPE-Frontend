@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { TanStackCrudTable } from "./TanStackCrudTable";
 import type { CrudColumn } from "../components/generic-crud-view";
@@ -71,7 +71,7 @@ describe("TanStackCrudTable accessibility, sorting, pagination & mobile card par
     expect(amountCell).toHaveClass("tabular-nums");
   });
 
-  it("blocks disabled previous/first/next/last/current pagination clicks from firing", () => {
+  it("blocks disabled previous/next/current pagination clicks from firing", () => {
     const onPageChange = vi.fn();
     const { rerender } = render(
       <TanStackCrudTable
@@ -92,13 +92,13 @@ describe("TanStackCrudTable accessibility, sorting, pagination & mobile card par
     fireEvent.click(currentPageLink);
     expect(onPageChange).not.toHaveBeenCalled();
 
-    const firstBtn = screen.getByRole("link", { name: /first/i });
-    expect(firstBtn).toHaveAttribute("aria-disabled", "true");
-    fireEvent.click(firstBtn);
+    const prevBtn = screen.getByRole("link", { name: /previous page/i });
+    expect(prevBtn).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(prevBtn);
     expect(onPageChange).not.toHaveBeenCalled();
 
     const disabledControls = Array.from(document.querySelectorAll('[aria-disabled="true"]'));
-    expect(disabledControls.length).toBeGreaterThanOrEqual(2);
+    expect(disabledControls.length).toBeGreaterThanOrEqual(1);
     for (const control of disabledControls) {
       fireEvent.click(control);
     }
@@ -118,15 +118,15 @@ describe("TanStackCrudTable accessibility, sorting, pagination & mobile card par
       />
     );
 
-    const lastBtn = screen.getByRole("link", { name: /last/i });
-    expect(lastBtn).toHaveAttribute("aria-disabled", "true");
+    const nextBtn = screen.getByRole("link", { name: /next page/i });
+    expect(nextBtn).toHaveAttribute("aria-disabled", "true");
     for (const control of Array.from(document.querySelectorAll('[aria-disabled="true"]'))) {
       fireEvent.click(control);
     }
     expect(onPageChange).not.toHaveBeenCalled();
   });
 
-  it("prevents mobile card labels from wrapping and omits empty action footer when all actions are hidden", () => {
+  it("renders sleek mobile cards cleanly and omits empty action triggers when all actions are hidden", () => {
     const { container } = render(
       <TanStackCrudTable
         data={ROWS}
@@ -141,12 +141,11 @@ describe("TanStackCrudTable accessibility, sorting, pagination & mobile card par
       />
     );
 
-    const mobileCardLabels = screen.getAllByText("Name:");
-    expect(mobileCardLabels.length).toBeGreaterThan(0);
-    for (const label of mobileCardLabels) {
-      expect(label.className).toContain("shrink-0");
-      expect(label.className).toContain("whitespace-nowrap");
-    }
+    const mobileList = screen.getByTestId("datagrid-mobile-list");
+    expect(within(mobileList).getByText("Alpha")).toBeInTheDocument();
+    expect(within(mobileList).getByText("120")).toBeInTheDocument();
+    expect(within(mobileList).getByText("Beta")).toBeInTheDocument();
+    expect(within(mobileList).getByText("240")).toBeInTheDocument();
 
     expect(
       container.querySelectorAll('button[aria-label="table.actions"], button[aria-label="Actions"]')

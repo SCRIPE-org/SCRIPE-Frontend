@@ -39,6 +39,8 @@ export class AdminService implements IAdminService {
       pageSize: params.pageSize,
       search: params.search,
       isActive: params.isActive,
+      sortBy: params.sortBy,
+      sortDirection: params.sortDirection,
     });
 
     const response = await this.api.get<AdminListResponseJson>(url);
@@ -60,6 +62,8 @@ export class AdminService implements IAdminService {
       pageSize: params.pageSize,
       search: params.search,
       isActive: params.isActive,
+      sortBy: params.sortBy,
+      sortDirection: params.sortDirection,
     });
 
     const response = await this.api.get<AdminListResponseJson>(url);
@@ -81,6 +85,8 @@ export class AdminService implements IAdminService {
       pageSize: params.pageSize,
       search: params.search,
       isActive: params.isActive,
+      sortBy: params.sortBy,
+      sortDirection: params.sortDirection,
     });
 
     const response = await this.api.get<AdminListResponseJson>(url);

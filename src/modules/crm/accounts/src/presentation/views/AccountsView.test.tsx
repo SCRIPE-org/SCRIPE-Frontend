@@ -20,6 +20,13 @@ vi.mock("@core/providers/i18n-provider", () => ({
 
 vi.mock("@core/hooks/use-permission", () => ({
   usePermission: () => true,
+  usePermissions: () => ({
+    permissions: [],
+    has: () => true,
+    hasAny: () => true,
+    hasAll: () => true,
+    isLoading: false,
+  }),
 }));
 
 vi.mock("@core/providers/permission-provider", () => ({

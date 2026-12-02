@@ -6,6 +6,7 @@ export interface MoneyInvoice {
   invoiceNumber: string;
   status: string;
   payerPartyId: string;
+  payerDisplayName?: string | null;
   reservationId: string | null;
   schedulableResourceId: string | null;
   currencyCode: string;
@@ -32,6 +33,7 @@ export interface MoneyPayment {
   allocatedAmount: number;
   unallocatedAmount: number;
   payerPartyId: string;
+  payerDisplayName?: string | null;
   reservationId: string | null;
   schedulableResourceId: string | null;
   facilityResourceProfileId: string | null;
@@ -56,6 +58,8 @@ export interface MoneyPage<T> {
 export interface MoneyListFilter {
   reservationId?: string;
   payerPartyId?: string;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /**

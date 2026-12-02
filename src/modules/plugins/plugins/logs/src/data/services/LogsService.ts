@@ -1,4 +1,5 @@
 import type { IApiService } from "@core/interfaces/api.interface";
+import { buildUrl } from "@/core/config/api-endpoints/_shared";
 import type { ILogsService } from "../../domain/interfaces/ILogsService";
 import type { PluginExecutionLogModel, PagedResult } from "../models/LogsModels";
 import { LOGS_ENDPOINTS } from "./logs.endpoints";
@@ -13,10 +14,16 @@ export class LogsService implements ILogsService {
   getLogs(
     installationId: string,
     page: number,
-    pageSize: number
+    pageSize: number,
+    sortBy?: string,
+    sortDirection?: "asc" | "desc"
   ): Promise<PagedResult<PluginExecutionLogModel>> {
-    return this.api.get<PagedResult<PluginExecutionLogModel>>(
-      `${LOGS_ENDPOINTS.LOGS(installationId)}?page=${page}&pageSize=${pageSize}`
-    );
+    const url = buildUrl(LOGS_ENDPOINTS.LOGS(installationId), {
+      page,
+      pageSize,
+      sortBy,
+      sortDirection: sortBy ? sortDirection : undefined,
+    });
+    return this.api.get<PagedResult<PluginExecutionLogModel>>(url);
   }
 }

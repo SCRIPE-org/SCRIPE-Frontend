@@ -1,16 +1,22 @@
 "use client";
 
 import React from "react";
-import { User, Mail, Phone, Calendar, Link as LinkIcon, Building2, ArrowUpRight } from "lucide-react";
-import type { CrudColumn } from "@core/crud/components/generic-crud-view";
-import { Button } from "@core/ui/button";
-import { LeadStatusBadge } from "./LeadStatusBadge";
+import { Calendar, Link as LinkIcon } from "lucide-react";
+import {
+  CellAvatar,
+  CellDate,
+  CellIdentity,
+  CellNumeric,
+  CellStatusDot,
+  type CellStatusDotTone,
+} from "@core/crud/cells";
+import type { DataGridColumn } from "@core/crud/table/types";
 import {
   formatLeadSourceLabel,
   renderLeadsCardGridItemCard,
   renderLeadsSplitDetailCard,
 } from "./LeadCardRenderers";
-import type { CrmLead } from "../../domain/entities/LeadEntity";
+import type { CrmLead, LeadStatus } from "../../domain/entities/LeadEntity";
 
 /** Re-exported card-grid and split-detail renderers for CRM Leads views. */
 export { renderLeadsCardGridItemCard, renderLeadsSplitDetailCard };
@@ -26,109 +32,120 @@ export interface BuildLeadsTableColumnsParams {
   onNavigateLead: (leadId: string) => void;
 }
 
-/** Builds column definitions for the CRM Leads `GenericCrudView` table. */
+function resolveLeadStatusTone(status: LeadStatus): { tone: CellStatusDotTone; key: string } {
+  switch (status) {
+    case "Working":
+      return { tone: "info", key: "crmLeads.status.working" };
+    case "Qualified":
+      return { tone: "accent", key: "crmLeads.status.qualified" };
+    case "Converted":
+      return { tone: "success", key: "crmLeads.status.converted" };
+    case "Disqualified":
+      return { tone: "danger", key: "crmLeads.status.disqualified" };
+    case "New":
+    default:
+      return { tone: "neutral", key: "crmLeads.status.new" };
+  }
+}
+
+/** Builds column definitions for the CRM Leads `GenericCrudView` table using `@core/crud/cells`. */
 export function buildLeadsTableColumns({
   t,
-  language,
   baseCurrency,
   autoConvertToBase,
   showOriginalCurrencyBadge,
   convertAmount,
   onNavigateLead,
-}: BuildLeadsTableColumnsParams): CrudColumn<CrmLead>[] {
+}: BuildLeadsTableColumnsParams): DataGridColumn<CrmLead>[] {
   return [
     {
       key: "title",
       label: t("crmLeads.table.title"),
+      locked: true,
       sortable: true,
+      priority: "core",
+      minWidth: 165,
+      maxWidth: 260,
       render: (_val, lead: CrmLead) => (
-        <Button
-          type="button"
-          variant="ghost"
+        <CellIdentity
+          className="min-w-0 max-w-full"
+          primary={
+            <span data-testid={`lead-row-link-${lead.id}`} dir="auto" className="block truncate">
+              {lead.title}
+            </span>
+          }
+          secondary={
+            lead.notes ? (
+              <span dir="auto" className="block truncate">
+                {lead.notes}
+              </span>
+            ) : undefined
+          }
+          title={lead.title}
           onClick={() => onNavigateLead(lead.id)}
-          data-testid={`lead-row-link-${lead.id}`}
-          className="h-auto w-full p-0 max-w-[220px] flex flex-col items-start justify-start text-start whitespace-normal hover:bg-transparent group"
-        >
-          <span className="font-semibold text-nx-ink group-hover:text-nx-accent transition-colors line-clamp-1 flex items-center gap-1">
-            <span>{lead.title}</span>
-            <ArrowUpRight className="size-3 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
-          </span>
-          {lead.notes && <span className="text-[11px] font-normal text-nx-ink-3 line-clamp-1 mt-0.5">{lead.notes}</span>}
-        </Button>
+        />
       ),
     },
     {
       key: "fullName",
       label: t("crmLeads.table.contact"),
       sortable: true,
-      render: (_val, lead: CrmLead) => (
-        <div className="flex items-center gap-1.5">
-          <div className="size-5 rounded-full bg-nx-raised border border-nx-line flex items-center justify-center shrink-0">
-            <User className="size-3 text-nx-ink-3" />
-          </div>
-          <div>
-            <div className="flex items-center gap-1">
-              <span className="font-medium text-nx-ink block">
-                {lead.fullName || `${lead.firstName || ""} ${lead.lastName || ""}`.trim() || "—"}
-              </span>
-              {lead.personPartyId && (
-                <span
-                  title={t("crmLeads.partyLink.partyLinked")}
-                  className="inline-flex items-center size-3.5 rounded-full bg-nx-accent-wash text-nx-accent"
-                >
-                  <LinkIcon className="size-2 mx-auto" />
-                </span>
-              )}
-            </div>
-            {lead.email && (
-              <span className="text-[11px] text-nx-ink-3 flex items-center gap-1">
-                <Mail className="size-2.5" />
-                {lead.email}
-              </span>
-            )}
-          </div>
-        </div>
-      ),
-    },
-    {
-      key: "companyName",
-      label: t("crmLeads.table.company"),
-      sortable: true,
-      render: (_val, lead: CrmLead) => (
-        <div>
-          <div className="flex items-center gap-1">
-            <span className="font-medium text-nx-ink-2 truncate max-w-[160px] block">{lead.companyName || "—"}</span>
-            {lead.organizationPartyId && (
+      priority: "secondary",
+      minWidth: 145,
+      maxWidth: 205,
+      render: (_val, lead: CrmLead) => {
+        const name = lead.fullName || `${lead.firstName || ""} ${lead.lastName || ""}`.trim() || "—";
+        return (
+          <div className="flex items-center gap-1.5 min-w-0 max-w-[205px]">
+            <CellAvatar
+              name={name}
+              subtitle={
+                lead.email ? (
+                  <span dir="ltr" className="block truncate">
+                    {lead.email}
+                  </span>
+                ) : undefined
+              }
+              size="sm"
+              className="min-w-0 flex-1"
+            />
+            {lead.personPartyId && (
               <span
                 title={t("crmLeads.partyLink.partyLinked")}
-                className="inline-flex items-center size-3.5 rounded-full bg-nx-accent-wash text-nx-accent"
+                className="inline-flex items-center justify-center size-4 rounded-full bg-nx-accent-wash text-nx-accent shrink-0"
               >
-                <Building2 className="size-2.5 mx-auto" />
+                <LinkIcon className="size-2.5" aria-hidden="true" />
               </span>
             )}
           </div>
-          {lead.phone && (
-            <span className="text-[11px] text-nx-ink-3 flex items-center gap-1 mt-0.5">
-              <Phone className="size-2.5 shrink-0" />
-              <span dir="ltr">{lead.phone}</span>
-            </span>
-          )}
-        </div>
-      ),
+        );
+      },
     },
     {
       key: "status",
       label: t("crmLeads.table.status"),
       sortable: true,
-      render: (_val, lead: CrmLead) => <LeadStatusBadge status={lead.status} />,
+      priority: "core",
+      groupable: true,
+      minWidth: 105,
+      maxWidth: 130,
+      render: (_val, lead: CrmLead) => {
+        const meta = resolveLeadStatusTone(lead.status);
+        return <CellStatusDot label={t(meta.key)} tone={meta.tone} />;
+      },
     },
     {
       key: "estimatedValue",
       label: t("crmLeads.table.estimatedValue"),
       sortable: true,
+      priority: "core",
+      numeric: true,
+      align: "end",
+      minWidth: 120,
+      maxWidth: 145,
       render: (_val, lead: CrmLead) => {
         if (lead.estimatedValue === undefined || lead.estimatedValue === null) {
-          return <span className="font-bold text-nx-ink">—</span>;
+          return <CellNumeric value={null} align="end" />;
         }
         const origCurr = (lead.currency || "SAR").toUpperCase();
         const isConverted = autoConvertToBase && origCurr !== baseCurrency;
@@ -136,12 +153,17 @@ export function buildLeadsTableColumns({
           ? Math.round(convertAmount(lead.estimatedValue, origCurr, baseCurrency))
           : lead.estimatedValue;
         return (
-          <div className="flex flex-col">
-            <span className="font-bold text-nx-ink font-mono tabular-nums">
-              {origCurr} {lead.estimatedValue.toLocaleString()}
-            </span>
+          <div className="flex flex-col items-end w-full">
+            <CellNumeric
+              value={lead.estimatedValue}
+              format="currency"
+              currency={origCurr}
+              maximumFractionDigits={0}
+              align="end"
+              emphasize
+            />
             {isConverted && showOriginalCurrencyBadge && (
-              <span className="text-[10px] font-mono tabular-nums text-nx-accent">
+              <span dir="ltr" className="text-[11px] text-nx-accent tabular-nums">
                 ≈ {baseCurrency} {convertedVal.toLocaleString()}
               </span>
             )}
@@ -150,11 +172,56 @@ export function buildLeadsTableColumns({
       },
     },
     {
+      key: "companyName",
+      label: t("crmLeads.table.company"),
+      sortable: true,
+      priority: "secondary",
+      minWidth: 140,
+      maxWidth: 185,
+      render: (_val, lead: CrmLead) => (
+        <CellIdentity
+          className="max-w-[180px]"
+          primary={
+            <span dir="auto" className="block truncate">
+              {lead.companyName || "—"}
+            </span>
+          }
+          secondary={
+            lead.phone ? (
+              <span dir="ltr" className="inline-block tabular-nums">
+                {lead.phone}
+              </span>
+            ) : undefined
+          }
+        />
+      ),
+    },
+    {
       key: "source",
       label: t("crmLeads.table.source"),
+      sortable: true,
+      priority: "secondary",
+      defaultHidden: true,
+      groupable: true,
+      minWidth: 130,
       render: (_val, lead: CrmLead) => (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-nx-sm bg-nx-raised border border-nx-line text-[11px] text-nx-ink-2">
-          {formatLeadSourceLabel(lead.source, t)}
+        <CellStatusDot
+          variant="pill"
+          tone="neutral"
+          label={formatLeadSourceLabel(lead.source, t)}
+          className="whitespace-nowrap"
+        />
+      ),
+    },
+    {
+      key: "leadSourceChannel",
+      label: t("crmLeads.table.sourceCode", { defaultValue: "Campaign Source Code" }),
+      priority: "detail",
+      defaultHidden: true,
+      minWidth: 150,
+      render: (_val, lead: CrmLead) => (
+        <span className="text-xs text-nx-ink-2 whitespace-nowrap truncate max-w-[160px] block">
+          {lead.leadSourceChannel || "—"}
         </span>
       ),
     },
@@ -162,23 +229,17 @@ export function buildLeadsTableColumns({
       key: "createdAt",
       label: t("crmLeads.table.date"),
       sortable: true,
-      width: "120px",
-      className: "whitespace-nowrap",
-      render: (_val, lead: CrmLead) => {
-        const formattedDate = lead.createdAt
-          ? new Date(lead.createdAt).toLocaleDateString(language === "ar" ? "ar-SA" : "en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })
-          : "—";
-        return (
-          <span className="inline-flex items-center gap-1 whitespace-nowrap text-nx-ink-3">
-            <Calendar className="size-2.5 shrink-0" />
-            {formattedDate}
-          </span>
-        );
-      },
+      priority: "detail",
+      defaultHidden: true,
+      minWidth: 120,
+      render: (_val, lead: CrmLead) => (
+        <CellDate
+          value={lead.createdAt}
+          format="medium"
+          muted
+          leadingIcon={<Calendar className="size-3.5" />}
+        />
+      ),
     },
   ];
 }

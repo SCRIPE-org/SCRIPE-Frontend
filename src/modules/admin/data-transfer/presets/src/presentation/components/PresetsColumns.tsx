@@ -25,11 +25,12 @@ export function createPresetsColumns({
       key: "name",
       label: t("adminDataTransferPresets.columns.name"),
       sortable: true,
+      priority: "core",
       render: (_value: unknown, preset: DataExchangePreset) => (
         <div className="flex items-center gap-2">
           <span className="font-semibold text-sm text-nx-ink">{preset.name}</span>
           {preset.isDefault && (
-            <Badge variant="success" className="text-[10px] px-1.5 py-0.5">
+            <Badge variant="success" className="text-xs px-1.5 py-0.5">
               {t("adminDataTransferPresets.status.isDefaultBadge")}
             </Badge>
           )}
@@ -40,6 +41,7 @@ export function createPresetsColumns({
       key: "entityKey",
       label: t("adminDataTransferPresets.columns.entityKey"),
       sortable: true,
+      priority: "core",
       render: (_value: unknown, preset: DataExchangePreset) => {
         const displayName = resolveEntityName(preset.entityKey);
         return (
@@ -56,6 +58,7 @@ export function createPresetsColumns({
       key: "importMode",
       label: t("adminDataTransferPresets.columns.importMode"),
       sortable: true,
+      priority: "secondary",
       render: (_value: unknown, preset: DataExchangePreset) => (
         <Badge variant="outline" className="text-xs font-medium">
           {t(`adminDataTransferPresets.modes.${preset.importMode}`, {
@@ -67,6 +70,8 @@ export function createPresetsColumns({
     {
       key: "mappingsCount",
       label: t("adminDataTransferPresets.columns.mappingsCount"),
+      priority: "secondary",
+      numeric: true,
       render: (_value: unknown, preset: DataExchangePreset) => (
         <Badge dir="ltr" variant="secondary" className="font-mono text-xs tabular-nums">
           {preset.mappingCount}
@@ -76,6 +81,7 @@ export function createPresetsColumns({
     {
       key: "createdAt",
       label: t("adminDataTransferPresets.columns.createdAt"),
+      priority: "detail",
       render: (value: unknown) => {
         if (!value) return null;
         const date = new Date(String(value));

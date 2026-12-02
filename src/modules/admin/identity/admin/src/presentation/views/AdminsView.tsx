@@ -9,7 +9,7 @@
 "use client";
 
 import { useState, useCallback, useMemo } from "react";
-import { GenericCrudView } from "@core/crud/components/generic-crud-view";
+import { GenericCrudView, CellDate, CellStatusDot } from "@core/crud";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
 import { Admin } from "../../domain/entities/Admin";
 import { useAdminsViewModel } from "../viewmodels/useAdminsViewModel";
@@ -34,7 +34,6 @@ import {
   Users,
   Mail,
 } from "lucide-react";
-import { formatUtc } from "@core/common/utils";
 import { ResetPasswordDialog } from "../components/AdminRoleDialogs";
 import { ResetAdminMfaDialog } from "../components/ResetAdminMfaDialog";
 import { ManageRolesDialog } from "../components/ManageRolesDialog";
@@ -165,14 +164,17 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
   // Configuration for the generic view
   const config: CrudConfig<Admin> = useMemo(
     () => ({
+      tableId: tenantId ? `admin.admins.${tenantId}` : "admin.admins",
       titleKey: "admin.title",
       subtitleKey: "admin.description",
       resource: "admins", // Checks permissions (admins.view, admins.create, etc.)
+      integratedToolbar: true,
       columns: [
         {
           key: "username",
           label: t("admin.username"),
           sortable: true,
+          priority: "core",
           render: (_val: unknown, admin: Admin) => (
             <div className="flex items-center gap-2">
               <span className={cn(!admin.username && "text-nx-ink-3")}>
@@ -200,6 +202,8 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
         {
           key: "name",
           label: t("admin.name"),
+          sortable: true,
+          priority: "secondary",
           render: (_val: unknown, admin: Admin) => (
             <span className={cn(!admin.displayName && "text-nx-ink-3")}>
               {admin.displayName || "—"}
@@ -209,6 +213,8 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
         {
           key: "email",
           label: t("admin.email"),
+          sortable: true,
+          priority: "core",
           render: (_val: unknown, admin: Admin) =>
             admin.email ? (
               <a href={`mailto:${admin.email}`} className="text-sm text-nx-accent hover:underline">
@@ -221,6 +227,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
         {
           key: "roles",
           label: t("admin.roles"),
+          priority: "secondary",
           render: (_val: unknown, admin: Admin) => {
             const roles = admin.getLocalizedRoles(language);
             return (
@@ -241,6 +248,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
         {
           key: "groups",
           label: t("admin.groups"),
+          priority: "detail",
           render: (_val: unknown, admin: Admin) => {
             const groups = admin.getLocalizedGroups(language);
             return (
@@ -261,11 +269,14 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
         {
           key: "isActive",
           label: t("admin.status"),
+          sortable: true,
+          priority: "core",
           render: (value: boolean, admin: Admin) => (
             <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant={value ? "success" : "secondary"} className="whitespace-nowrap">
-                {value ? t("common.active") : t("common.inactive")}
-              </Badge>
+              <CellStatusDot
+                label={value ? t("common.active") : t("common.inactive")}
+                tone={value ? "success" : "neutral"}
+              />
               {admin?.needsAccountSetup && (
                 <Badge variant="warning" className="whitespace-nowrap">
                   {t("admin.pendingSetup")}
@@ -282,7 +293,9 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
         {
           key: "createdAt",
           label: t("admin.createdAt"),
-          render: (value: string) => (value ? formatUtc(value, "MMM d, yyyy") : "-"),
+          sortable: true,
+          priority: "detail",
+          render: (value: string) => <CellDate value={value} format="medium" muted />,
         },
       ],
       // Spread configBase with defaults to satisfy required fields

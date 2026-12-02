@@ -57,6 +57,8 @@ export interface IConnectService {
       status?: string;
       fromDate?: string;
       toDate?: string;
+      sortBy?: string;
+      sortDirection?: "asc" | "desc";
     }
   ): Promise<PagedResultModel<CommissionResponseModel>>;
   getDashboard(): Promise<CommissionDashboardResponseModel>;
@@ -71,6 +73,8 @@ export interface IConnectService {
     type?: string;
     fromDate?: string;
     toDate?: string;
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
   }): Promise<TenantTransactionsResponseModel>;
   syncMyAccount(): Promise<ConnectAccountResponseModel>;
 }

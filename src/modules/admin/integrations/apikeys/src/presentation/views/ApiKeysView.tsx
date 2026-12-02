@@ -10,7 +10,7 @@
 
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { GenericCrudView } from "@core/crud/components/generic-crud-view";
+import { GenericCrudView, CellDate, CellStatusDot } from "@core/crud";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useApiKeysViewModel } from "../viewmodels/useApiKeysViewModel";
@@ -20,7 +20,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
 import { GeneratedKeyDialog } from "../components/GeneratedKeyDialog";
 import { ApiKey } from "../../domain/entities/ApiKey";
 import { Key, Trash2, Eye } from "lucide-react";
-import { formatUtc } from "@core/common/utils";
 
 /**
  * Documentation for module export
@@ -40,11 +39,13 @@ export function ApiKeysView() {
       subtitleKey: "apikeys.description",
       resource: "apikeys",
       entityTypeKey: "integrations.api-key",
+      integratedToolbar: true,
       columns: [
         {
           key: "name",
           label: t("apikeys.name"),
           sortable: true,
+          priority: "core",
           render: (_val: unknown, item: ApiKey) => (
             <div className="flex items-center gap-2">
               <Key className="h-4 w-4 shrink-0 text-nx-accent" />
@@ -60,8 +61,12 @@ export function ApiKeysView() {
         {
           key: "prefix",
           label: t("apikeys.prefix"),
+          priority: "core",
           render: (_val: unknown, item: ApiKey) => (
-            <span className="rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-0.5 font-mono text-xs">
+            <span
+              dir="ltr"
+              className="rounded-nx-sm border border-nx-line bg-nx-raised px-2 py-0.5 font-mono text-xs"
+            >
               {item.prefix}...
             </span>
           ),
@@ -69,32 +74,21 @@ export function ApiKeysView() {
         {
           key: "status",
           label: t("apikeys.statusLabel"),
+          priority: "core",
           render: (_val: unknown, item: ApiKey) => {
-            const status = item.status;
-            let variant: "default" | "secondary" | "outline" | "destructive" = "default";
-            let className = "";
-
-            if (status === "active") {
-              variant = "default";
-              className = "bg-success/15 text-success hover:bg-success/15";
-            } else if (status === "expired") {
-              variant = "outline";
-              className = "bg-warning/15 text-warning hover:bg-warning/15 border-warning/40";
-            } else {
-              variant = "destructive";
-              className = "bg-destructive/15 text-destructive hover:bg-destructive/15";
-            }
-
-            return (
-              <Badge variant={variant} className={`text-xs ${className}`}>
-                {t(`apikeys.status.${status}`)}
-              </Badge>
-            );
+            const tone =
+              item.status === "active"
+                ? "success"
+                : item.status === "expired"
+                  ? "warning"
+                  : "danger";
+            return <CellStatusDot label={t(`apikeys.status.${item.status}`)} tone={tone} />;
           },
         },
         {
           key: "scopes",
           label: t("apikeys.scopes"),
+          priority: "secondary",
           render: (_val: unknown, item: ApiKey) => {
             const list = item.scopesList;
             if (list.length === 0) return <span className="text-xs text-nx-ink-3">—</span>;
@@ -109,7 +103,7 @@ export function ApiKeysView() {
                   <Badge
                     key={scope}
                     variant="secondary"
-                    className="shrink-0 border border-[color:color-mix(in_srgb,var(--nx-accent)_25%,transparent)] bg-nx-accent-wash px-2 py-0.5 font-mono text-[10px] text-nx-accent"
+                    className="shrink-0 border border-[color:color-mix(in_srgb,var(--nx-accent)_25%,transparent)] bg-nx-accent-wash px-2 py-0.5 font-mono text-xs text-nx-accent"
                   >
                     {scope}
                   </Badge>
@@ -119,7 +113,7 @@ export function ApiKeysView() {
                     <PopoverTrigger asChild>
                       <Badge
                         variant="outline"
-                        className="shrink-0 cursor-pointer border border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-accent)_15%,transparent)] px-2 py-0.5 font-mono text-[10px] text-nx-accent hover:bg-[color:color-mix(in_srgb,var(--nx-accent)_25%,transparent)]"
+                        className="shrink-0 cursor-pointer border border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-accent)_15%,transparent)] px-2 py-0.5 font-mono text-xs text-nx-accent hover:bg-[color:color-mix(in_srgb,var(--nx-accent)_25%,transparent)]"
                       >
                         +{extraCount} {t("apikeys.more")}
                       </Badge>
@@ -131,7 +125,7 @@ export function ApiKeysView() {
                           <Badge
                             key={scope}
                             variant="secondary"
-                            className="border border-[color:color-mix(in_srgb,var(--nx-accent)_25%,transparent)] bg-nx-accent-wash px-2 py-0.5 font-mono text-[10px] text-nx-accent"
+                            className="border border-[color:color-mix(in_srgb,var(--nx-accent)_25%,transparent)] bg-nx-accent-wash px-2 py-0.5 font-mono text-xs text-nx-accent"
                           >
                             {scope}
                           </Badge>
@@ -147,26 +141,21 @@ export function ApiKeysView() {
         {
           key: "createdAt",
           label: t("apikeys.createdAt"),
+          priority: "detail",
           render: (_val: unknown, item: ApiKey) => (
-            <span className="font-mono text-xs text-nx-ink-3">
-              {item.createdAt ? formatUtc(item.createdAt, "MMM d, yyyy") : "—"}
-            </span>
+            <CellDate value={item.createdAt} format="medium" muted />
           ),
         },
         {
           key: "expiresAt",
           label: t("apikeys.expiresAt"),
-          render: (_val: unknown, item: ApiKey) => (
-            <span className="font-mono text-xs text-nx-ink-3">
-              {item.expiresAt ? (
-                formatUtc(item.expiresAt, "MMM d, yyyy")
-              ) : (
-                <span className="font-sans font-normal text-success">
-                  {t("apikeys.neverExpires")}
-                </span>
-              )}
-            </span>
-          ),
+          priority: "secondary",
+          render: (_val: unknown, item: ApiKey) =>
+            item.expiresAt ? (
+              <CellDate value={item.expiresAt} format="medium" muted />
+            ) : (
+              <span className="text-xs font-normal text-success">{t("apikeys.neverExpires")}</span>
+            ),
         },
       ],
       createFields: configBase.createFields || [],

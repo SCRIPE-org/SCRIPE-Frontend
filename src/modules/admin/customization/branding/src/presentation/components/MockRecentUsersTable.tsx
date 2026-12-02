@@ -133,7 +133,7 @@ export function MockRecentUsersTable({ className }: MockRecentUsersTableProps) {
                     {statusLabels[row.status]}
                   </span>
                 </td>
-                <td className="p-3 text-sm text-nx-ink-3">{row.date}</td>
+                <td className="p-3 text-sm tabular-nums text-nx-ink-3">{row.date}</td>
               </tr>
             ))}
           </tbody>

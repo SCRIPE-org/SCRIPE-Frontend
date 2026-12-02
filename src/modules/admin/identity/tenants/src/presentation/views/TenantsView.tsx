@@ -69,7 +69,7 @@ export function TenantsView() {
   }
 
   return (
-    <div className="space-y-4" dir={direction}>
+    <div className="space-y-3" dir={direction}>
       {/* Header with stats + search */}
       <TenantListHeader
         tree={vm.tree}

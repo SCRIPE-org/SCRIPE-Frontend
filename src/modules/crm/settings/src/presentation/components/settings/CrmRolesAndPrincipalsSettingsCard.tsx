@@ -116,7 +116,7 @@ export function CrmRolesAndPrincipalsSettingsCard({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
         <div className="lg:col-span-12 rounded-lg border border-nx-line bg-nx-ground p-2.5 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-nx-ink">
+            <span className="text-xs font-semibold text-nx-ink">
               {t("crm.settings.rolesCard.section1Title")}
             </span>
             <Badge variant="outline" className="text-[10px] font-mono">

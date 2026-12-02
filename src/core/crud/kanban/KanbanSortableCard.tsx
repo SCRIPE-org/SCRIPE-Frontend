@@ -1,12 +1,19 @@
 "use client";
 
-import React, { memo } from "react";
+import React, { memo, useMemo, useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Card } from "@core/ui/card";
-import { useCrudI18n } from "../hooks/useCrudI18n";
 import { cn } from "@core/common/utils";
-import type { CardDensity } from "./types";
+import { useCrudI18n } from "../hooks/useCrudI18n";
+import {
+  KanbanCardGripIndicator,
+  KanbanCardPendingIndicator,
+  KanbanCardSelectionCheckbox,
+} from "./KanbanCardAffordances";
+import { KanbanCardStageMoveMenu } from "./KanbanCardStageMoveMenu";
+import { KanbanDefaultCardBody } from "./KanbanDefaultCardBody";
+import { resolveKanbanItemTitle } from "./kanbanStageStyleUtils";
+import type { CardDensity, DropEvaluationResult, WorkflowKanbanStageConfig } from "./types";
 import type { CrudColumn } from "../components/generic-crud-view";
 
 export interface KanbanSortableCardProps<TItem = any> {
@@ -16,6 +23,13 @@ export interface KanbanSortableCardProps<TItem = any> {
   index: number;
   density?: CardDensity;
   disabled?: boolean;
+  isSelected?: boolean;
+  onToggleSelect?: (id: string, selected: boolean) => void;
+  isPendingMove?: boolean;
+  enableKeyboardMove?: boolean;
+  stages?: WorkflowKanbanStageConfig<any>[];
+  evaluateDropTarget?: (item: any, targetStageKey: string) => DropEvaluationResult;
+  onMoveToStage?: (item: any, targetStageKey: string) => void;
   renderCard?: (item: any, actions: React.ReactNode, index: number) => React.ReactNode;
   renderActionButtons?: (item: any) => React.ReactNode;
   columns?: CrudColumn<any>[];
@@ -29,32 +43,27 @@ export const KanbanSortableCard = memo(function KanbanSortableCard({
   index,
   density = "standard",
   disabled = false,
+  isSelected = false,
+  onToggleSelect,
+  isPendingMove = false,
+  enableKeyboardMove = true,
+  stages,
+  evaluateDropTarget,
+  onMoveToStage,
   renderCard,
   renderActionButtons,
   columns,
   displayName,
 }: KanbanSortableCardProps) {
   const { t } = useCrudI18n();
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({
+  const [isMoveMenuOpen, setIsMoveMenuOpen] = useState(false);
+  const effectiveDisabled = disabled || isPendingMove;
+
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
-    data: {
-      type: "card",
-      item,
-      stageKey,
-      index,
-    },
-    attributes: {
-      role: "group",
-      roleDescription: "sortable",
-    },
-    disabled,
+    data: { type: "card", item, stageKey, index },
+    attributes: { role: "group", roleDescription: "sortable" },
+    disabled: effectiveDisabled,
   });
 
   const style: React.CSSProperties = {
@@ -63,13 +72,23 @@ export const KanbanSortableCard = memo(function KanbanSortableCard({
   };
 
   const actionButtons = renderActionButtons ? renderActionButtons(item) : null;
-
   const densityClasses =
     density === "compact"
       ? "p-2 gap-1.5 text-xs"
       : density === "comfortable"
       ? "p-4 gap-3 text-sm"
       : "p-3 gap-2 text-sm";
+
+  const targetStages = useMemo(
+    () => (stages ?? []).filter((stage) => stage.stageKey !== stageKey),
+    [stages, stageKey]
+  );
+
+  const showMoveMenu =
+    enableKeyboardMove &&
+    !effectiveDisabled &&
+    Boolean(onMoveToStage) &&
+    targetStages.length > 0;
 
   if (isDragging) {
     return (
@@ -85,71 +104,117 @@ export const KanbanSortableCard = memo(function KanbanSortableCard({
     );
   }
 
-  const rawItem = item as any;
-  const resolvedTitle =
-    displayName || rawItem?.title || rawItem?.name || rawItem?.id || `Item #${index + 1}`;
+  const resolvedTitle = resolveKanbanItemTitle(
+    item,
+    index,
+    displayName ? () => displayName : undefined
+  );
+
+  const selectionCheckbox = onToggleSelect ? (
+    <KanbanCardSelectionCheckbox
+      id={id}
+      resolvedTitle={resolvedTitle}
+      isSelected={isSelected}
+      disabled={effectiveDisabled}
+      onToggleSelect={onToggleSelect}
+    />
+  ) : null;
+
+  const moveMenuControl = showMoveMenu ? (
+    <KanbanCardStageMoveMenu
+      id={id}
+      item={item}
+      resolvedTitle={resolvedTitle}
+      targetStages={targetStages}
+      evaluateDropTarget={evaluateDropTarget}
+      onMoveToStage={onMoveToStage}
+      isOverlayCard={Boolean(renderCard)}
+      isOpen={isMoveMenuOpen}
+      onOpenChange={setIsMoveMenuOpen}
+    />
+  ) : null;
+
+  const gripIndicator = !effectiveDisabled ? (
+    <KanbanCardGripIndicator id={id} isSelected={isSelected} />
+  ) : null;
+
+  const pendingIndicator = isPendingMove ? <KanbanCardPendingIndicator id={id} /> : null;
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- @dnd-kit attributes apply role="group" + aria-roledescription="sortable"; Ctrl/Cmd+Click supplements Checkbox selection without wrapping interactive children in role="button".
     <div
       ref={setNodeRef}
       style={style}
       data-testid="kanban-sortable-card"
+      data-selected={isSelected ? "true" : "false"}
+      data-pending-move={isPendingMove ? "true" : "false"}
+      aria-busy={isPendingMove ? true : undefined}
       aria-label={t("crud.kanban.dragCard", {
-        name: String(resolvedTitle),
-        defaultValue: String(resolvedTitle),
+        name: resolvedTitle,
+        defaultValue: resolvedTitle,
       })}
+      onClick={(e) => {
+        if (onToggleSelect && !effectiveDisabled && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          e.stopPropagation();
+          onToggleSelect(id, !isSelected);
+        }
+      }}
       {...attributes}
-      {...(!disabled ? listeners : {})}
+      {...(!effectiveDisabled ? listeners : {})}
+      onKeyDown={(e) => {
+        if (onToggleSelect && !effectiveDisabled && (e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          e.stopPropagation();
+          onToggleSelect(id, !isSelected);
+          return;
+        }
+        if (!effectiveDisabled && listeners?.onKeyDown) {
+          (listeners.onKeyDown as React.KeyboardEventHandler<HTMLDivElement>)(e);
+        }
+      }}
       className={cn(
         "group relative rounded-nx-md transition-colors duration-nx-micro focus-visible:outline-none focus-visible:shadow-nx-focus",
-        disabled ? "cursor-default" : "cursor-grab active:cursor-grabbing"
+        isPendingMove ? "cursor-wait opacity-70" : disabled ? "cursor-default" : "cursor-grab active:cursor-grabbing",
+        renderCard &&
+          (isSelected
+            ? "border border-nx-accent-fill ring-1 ring-nx-accent rounded-nx-md"
+            : "hover:ring-1 hover:ring-[color:color-mix(in_srgb,var(--nx-accent)_45%,transparent)] focus-visible:ring-1 focus-visible:ring-nx-accent")
       )}
     >
       {renderCard ? (
-        renderCard(item, actionButtons, index)
-      ) : (
-        <Card
-          className={cn(
-            "flex flex-col justify-between rounded-nx-md border border-nx-line bg-nx-surface hover:border-nx-line-hi transition-colors",
-            densityClasses
-          )}
-        >
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5">
-              <span className="font-semibold text-nx-ink truncate flex-1">{resolvedTitle}</span>
-            </div>
-            {columns && columns.length > 0 && (
-              <div className="space-y-1 pt-1">
-                {columns.slice(0, 3).map((col) => {
-                  const rawVal = rawItem?.[col.key];
-                  return (
-                    <div key={col.key} className="flex items-center justify-between gap-2 text-xs">
-                      <span className="text-nx-ink-3 truncate">{col.label}</span>
-                      <span
-                        className={cn(
-                          "font-medium text-nx-ink-2 truncate",
-                          typeof rawVal === "number" && "tabular-nums"
-                        )}
-                      >
-                        {col.render
-                          ? col.render(rawVal, item, index)
-                          : String(rawVal ?? "—")}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-          {actionButtons && (
+        <>
+          {renderCard(item, actionButtons, index)}
+          {gripIndicator}
+          {(selectionCheckbox || moveMenuControl || pendingIndicator) && (
             <div
-              className="border-t border-nx-line pt-2 mt-2 flex items-center justify-end gap-1"
-              onPointerDown={(e) => e.stopPropagation()}
+              className={cn(
+                "absolute top-1.5 end-1.5 z-raised flex items-center gap-1 rounded-nx-control transition-opacity duration-nx-micro motion-reduce:transition-none",
+                isPendingMove || isSelected || isMoveMenuOpen
+                  ? "opacity-100"
+                  : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
+              )}
             >
-              {actionButtons}
+              {pendingIndicator}
+              {selectionCheckbox}
+              {moveMenuControl}
             </div>
           )}
-        </Card>
+        </>
+      ) : (
+        <KanbanDefaultCardBody
+          item={item}
+          index={index}
+          resolvedTitle={resolvedTitle}
+          densityClasses={densityClasses}
+          isSelected={isSelected}
+          columns={columns}
+          actionButtons={actionButtons}
+          gripIndicator={gripIndicator}
+          selectionCheckbox={selectionCheckbox}
+          pendingIndicator={pendingIndicator}
+          moveMenuControl={moveMenuControl}
+        />
       )}
     </div>
   );

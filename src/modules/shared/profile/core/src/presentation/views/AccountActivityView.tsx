@@ -77,7 +77,7 @@ export function AccountActivityView() {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <Badge variant="outline" className="text-xs font-mono border-nx-line text-nx-ink-2">
+          <Badge variant="outline" className="text-xs tabular-nums border-nx-line text-nx-ink-2">
             {t("profile.activity.totalEntriesBadge", { count: vm.totalEntries })}
           </Badge>
 
@@ -114,19 +114,22 @@ export function AccountActivityView() {
         viewModel={crudViewModel}
         emptyState={<ActivityEmptyState t={t} />}
         config={{
+          tableId: "shared.account-activity",
           titleKey: "profile.activity.title",
           subtitleKey: "profile.activity.description",
           hidePageHeader: true,
           hideAddButton: true,
           hideActionButtons: true,
           stickyActions: true,
+          integratedToolbar: true,
+          enableDensityToggle: true,
           viewModes: ["Table", "CardGrid"],
           defaultView: "CardGrid",
           searchConfig: { enabled: false },
           cardGridClassName: "grid-cols-1 md:grid-cols-1 xl:grid-cols-1 gap-2.5",
           permissions: { canCreate: false, canUpdate: false, canDelete: false },
           toolbarContent: (
-            <Badge variant="outline" className="text-xs font-mono border-nx-line text-nx-ink-2">
+            <Badge variant="outline" className="text-xs border-nx-line text-nx-ink-2">
               {t("profile.activity.sectionTitle")}
             </Badge>
           ),

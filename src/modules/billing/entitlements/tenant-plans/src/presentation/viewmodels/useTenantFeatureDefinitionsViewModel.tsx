@@ -17,6 +17,7 @@ import type {
 } from "../../domain/entities/TenantPlanRequests";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { CrudColumn } from "@core/crud/components/generic-crud-view";
+import { CellIdentity, CellStatusDot, CellNumeric } from "@core/crud";
 import { Badge } from "@core/ui/badge";
 import { resolveBilingualLabel } from "@core/common/utils";
 
@@ -75,22 +76,31 @@ export function useTenantFeatureDefinitionsViewModel() {
       {
         key: "sortOrder",
         label: t("common.serial"),
+        priority: "detail",
+        numeric: true,
+        align: "end",
         sortable: true,
+        render: (value: number) => <CellNumeric value={value} />,
       },
       {
         key: "key",
         label: t("entitlements.featureDefinitions.key"),
+        priority: "core",
         sortable: true,
+        render: (value: string) => <CellIdentity primary={value} />,
       },
       {
         key: "displayName",
         label: t("entitlements.featureDefinitions.displayName"),
+        priority: "core",
         render: (_v: unknown, item: TenantFeatureDefinition) =>
           resolveBilingualLabel(item.displayNameEn, item.displayNameAr, language),
       },
       {
         key: "valueType",
         label: t("entitlements.featureDefinitions.valueType"),
+        priority: "secondary",
+        groupable: true,
         render: (value: string) => (
           <Badge variant={valueTypeVariant[value] ?? "outline"}>
             {t(`entitlements.featureDefinitions.type${value}`)}
@@ -100,24 +110,32 @@ export function useTenantFeatureDefinitionsViewModel() {
       {
         key: "category",
         label: t("entitlements.featureDefinitions.category"),
+        priority: "secondary",
+        groupable: true,
         sortable: true,
       },
       {
         key: "defaultValue",
         label: t("entitlements.featureDefinitions.defaultValue"),
+        priority: "detail",
       },
       {
         key: "planUsageCount",
         label: t("entitlements.featureDefinitions.usageCount"),
-        render: (value: number) => <Badge variant="secondary">{value ?? 0}</Badge>,
+        priority: "secondary",
+        numeric: true,
+        align: "end",
+        render: (value: number) => <CellNumeric value={value ?? 0} />,
       },
       {
         key: "isActive",
         label: t("common.active"),
+        priority: "core",
         render: (_v: unknown, item: TenantFeatureDefinition) => (
-          <Badge variant={item.isActive ? "default" : "secondary"}>
-            {item.isActive ? t("common.active") : t("common.inactive")}
-          </Badge>
+          <CellStatusDot
+            tone={item.isActive ? "success" : "neutral"}
+            label={item.isActive ? t("common.active") : t("common.inactive")}
+          />
         ),
       },
     ];

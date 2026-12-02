@@ -71,6 +71,14 @@ vi.mock("@core/providers/service-provider", () => ({
 
 vi.mock("@core/providers/tenant-context-provider", () => ({
   useCurrentTenantId: () => "tenant-1",
+  useOptionalTenantContext: () => ({
+    currentTenantId: "tenant-1",
+    isInTenantWorld: false,
+  }),
+  useTenantContext: () => ({
+    currentTenantId: "tenant-1",
+    isInTenantWorld: false,
+  }),
 }));
 
 vi.mock("@core/providers/navigation-provider", () => ({

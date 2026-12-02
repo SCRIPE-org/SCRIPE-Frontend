@@ -54,7 +54,9 @@ function InfoRow({
   return (
     <div className="flex items-start justify-between gap-4 border-b border-nx-line px-5 py-3.5 last:border-b-0">
       <span className="shrink-0 text-sm text-nx-ink-2">{label}</span>
-      <span className={`text-end text-sm font-medium ${mono ? "font-mono" : ""}`}>{value}</span>
+      <span className={`text-end text-sm font-medium text-nx-ink ${mono ? "tabular-nums" : ""}`}>
+        {value}
+      </span>
     </div>
   );
 }
@@ -141,7 +143,7 @@ export function EditionOverviewView({ editionId }: EditionOverviewViewProps) {
               {edition.isSystem && (
                 <Badge
                   variant="outline"
-                  className="border-warning/50 font-mono text-xs text-nx-warning-strong"
+                  className="border-warning/50 text-xs text-nx-warning-strong"
                 >
                   SYSTEM
                 </Badge>
@@ -227,8 +229,8 @@ export function EditionOverviewView({ editionId }: EditionOverviewViewProps) {
       {/* ── Content Grid ── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* ── General Information ── */}
-        <Card className="border shadow-none">
-          <CardHeader className="border-b bg-[color:color-mix(in_srgb,var(--nx-raised)_30%,transparent)] pb-3">
+        <Card className="border-nx-line shadow-none">
+          <CardHeader className="border-b border-nx-line bg-nx-raised pb-3">
             <CardTitle className="flex items-center gap-2 text-sm font-semibold">
               <Tag className="h-4 w-4 text-nx-accent" />
               {t("entitlements.editions.wizard.sectionGeneral")}
@@ -279,8 +281,8 @@ export function EditionOverviewView({ editionId }: EditionOverviewViewProps) {
         </Card>
 
         {/* ── Billing Configuration ── */}
-        <Card className="border shadow-none">
-          <CardHeader className="border-b bg-[color:color-mix(in_srgb,var(--nx-raised)_30%,transparent)] pb-3">
+        <Card className="border-nx-line shadow-none">
+          <CardHeader className="border-b border-nx-line bg-nx-raised pb-3">
             <CardTitle className="flex items-center gap-2 text-sm font-semibold">
               <CalendarRange className="h-4 w-4 text-nx-accent" />
               {t("entitlements.editions.wizard.sectionBilling")}
@@ -339,8 +341,8 @@ export function EditionOverviewView({ editionId }: EditionOverviewViewProps) {
         </Card>
 
         {/* ── Trial & Grace Period ── */}
-        <Card className="border shadow-none">
-          <CardHeader className="border-b bg-[color:color-mix(in_srgb,var(--nx-raised)_30%,transparent)] pb-3">
+        <Card className="border-nx-line shadow-none">
+          <CardHeader className="border-b border-nx-line bg-nx-raised pb-3">
             <CardTitle className="flex items-center gap-2 text-sm font-semibold">
               <ShieldCheck className="h-4 w-4 text-nx-accent" />
               {t("entitlements.editions.wizard.sectionTrial")}
@@ -390,8 +392,8 @@ export function EditionOverviewView({ editionId }: EditionOverviewViewProps) {
         </Card>
 
         {/* ── Access & Checkout ── */}
-        <Card className="border shadow-none">
-          <CardHeader className="border-b bg-[color:color-mix(in_srgb,var(--nx-raised)_30%,transparent)] pb-3">
+        <Card className="border-nx-line shadow-none">
+          <CardHeader className="border-b border-nx-line bg-nx-raised pb-3">
             <CardTitle className="flex items-center gap-2 text-sm font-semibold">
               <ShoppingCart className="h-4 w-4 text-nx-accent" />
               {t("entitlements.editions.wizard.sectionAccess")}
@@ -437,8 +439,8 @@ export function EditionOverviewView({ editionId }: EditionOverviewViewProps) {
 
       {/* ── Pricing Matrix (full width) ── */}
       {edition.prices.length > 0 && (
-        <Card className="border shadow-none">
-          <CardHeader className="border-b bg-[color:color-mix(in_srgb,var(--nx-raised)_30%,transparent)] pb-3">
+        <Card className="border-nx-line shadow-none">
+          <CardHeader className="border-b border-nx-line bg-nx-raised pb-3">
             <CardTitle className="flex items-center gap-2 text-sm font-semibold">
               <DollarSign className="h-4 w-4 text-nx-accent" />
               {t("entitlements.editions.wizard.sectionPricing")}
@@ -446,17 +448,19 @@ export function EditionOverviewView({ editionId }: EditionOverviewViewProps) {
           </CardHeader>
           <CardContent className="p-0">
             <Table>
-              <TableHeader>
-                <TableRow>
+              <TableHeader sticky>
+                <TableRow className="border-nx-line">
                   <TableHead>{t("entitlements.editions.wizard.currency")}</TableHead>
                   {cycles.map((c) => (
-                    <TableHead key={c}>{c}</TableHead>
+                    <TableHead key={c} variant="numeric">
+                      {c}
+                    </TableHead>
                   ))}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {Array.from(new Set(edition.prices.map((p) => p.currency))).map((currency) => (
-                  <TableRow key={currency}>
+                  <TableRow key={currency} className="border-nx-line">
                     <TableCell className="font-semibold text-nx-ink">{currency}</TableCell>
                     {cycles.map((cycle) => {
                       const price = edition.getPriceForCycle(cycle, currency);
@@ -467,7 +471,7 @@ export function EditionOverviewView({ editionId }: EditionOverviewViewProps) {
                             ? t("entitlements.editions.wizard.perYear")
                             : t("entitlements.editions.wizard.oneTime");
                       return (
-                        <TableCell key={cycle}>
+                        <TableCell key={cycle} variant="numeric">
                           {price !== undefined ? (
                             <span className="font-semibold tabular-nums text-success">
                               {price.toFixed(2)}{" "}
@@ -497,8 +501,8 @@ export function EditionOverviewView({ editionId }: EditionOverviewViewProps) {
 
       {/* ── Badges ── */}
       {badges.length > 0 && (
-        <Card className="border shadow-none">
-          <CardHeader className="border-b bg-[color:color-mix(in_srgb,var(--nx-raised)_30%,transparent)] pb-3">
+        <Card className="border-nx-line shadow-none">
+          <CardHeader className="border-b border-nx-line bg-nx-raised pb-3">
             <CardTitle className="flex items-center gap-2 text-sm font-semibold">
               <Award className="h-4 w-4 text-nx-accent" />
               {t("entitlements.editions.wizard.sectionBadges")}

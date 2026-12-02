@@ -131,7 +131,7 @@ export function CrmCustomFieldsStudioCard({
 
       <form onSubmit={handleSubmitField} className="rounded-nx-md border border-nx-line bg-nx-raised p-4 space-y-3" data-testid="crm-settings-create-cf-form">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-nx-ink">{t("crm.settings.integrations.customFieldsTitle")}</span>
+          <span className="text-xs font-semibold text-nx-ink">{t("crm.settings.integrations.customFieldsTitle")}</span>
           <Badge variant="outline" className="border-nx-line text-nx-ink-3 text-[10px] font-mono">custom:&lt;field_key&gt;</Badge>
         </div>
 

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, ExternalLink, ReceiptText } from "lucide-react";
-import { Badge } from "@core/ui/badge";
+import { resolveIntlLocale } from "@core/common/utils";
+import { CellNumeric, CellStatusDot, type CellStatusDotTone } from "@core/crud/cells";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
@@ -16,7 +17,24 @@ import {
 } from "@core/ui/table";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { MoneyInvoice } from "../../../domain/entities/Money";
-import { formatMoney, getInvoiceStatusMeta } from "./moneyLandingFormatters";
+import { getInvoiceStatusMeta } from "./moneyLandingFormatters";
+
+function mapBadgeVariantToTone(
+  variant: ReturnType<typeof getInvoiceStatusMeta>["variant"]
+): CellStatusDotTone {
+  switch (variant) {
+    case "success":
+      return "success";
+    case "warning":
+      return "warning";
+    case "destructive":
+      return "danger";
+    case "info":
+      return "info";
+    default:
+      return "neutral";
+  }
+}
 
 interface OutstandingReceivablesCardProps {
   outstandingInvoices: MoneyInvoice[];
@@ -35,6 +53,7 @@ export function OutstandingReceivablesCard({
   canRecordPayment,
 }: OutstandingReceivablesCardProps) {
   const { t, language } = useI18n();
+  const intlLocale = resolveIntlLocale(language);
 
   return (
     <Card className="flex flex-col justify-between">
@@ -77,22 +96,22 @@ export function OutstandingReceivablesCard({
             </div>
           ) : (
             <Table>
-              <TableHeader>
+              <TableHeader sticky>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="h-9 px-3 text-[11px]">
+                  <TableHead className="h-9 px-3 text-xs">
                     {t("money.landing.tables.invoice")}
                   </TableHead>
-                  <TableHead className="h-9 px-3 text-[11px]">
+                  <TableHead className="h-9 px-3 text-xs">
                     {t("money.landing.tables.status")}
                   </TableHead>
-                  <TableHead className="h-9 px-3 text-end text-[11px]">
+                  <TableHead variant="numeric" className="h-9 px-3 text-xs">
                     {t("money.landing.tables.total")}
                   </TableHead>
-                  <TableHead className="h-9 px-3 text-end text-[11px]">
+                  <TableHead variant="numeric" className="h-9 px-3 text-xs">
                     {t("money.landing.tables.balance")}
                   </TableHead>
                   {canRecordPayment && (
-                    <TableHead className="h-9 px-3 text-end text-[11px]">
+                    <TableHead className="h-9 px-3 text-end text-xs">
                       {t("money.landing.tables.actions")}
                     </TableHead>
                   )}
@@ -120,23 +139,47 @@ export function OutstandingReceivablesCard({
                             </Link>
                           )}
                         </div>
+                        {inv.payerDisplayName?.trim() && (
+                          <p className="mt-0.5 truncate text-[11px] text-nx-ink-3">
+                            {inv.payerDisplayName.trim()}
+                          </p>
+                        )}
                       </TableCell>
                       <TableCell className="px-3 py-2.5">
-                        <Badge variant={statusMeta.variant} className="px-1.5 py-0 text-[10px]">
-                          {statusLabel}
-                        </Badge>
+                        <CellStatusDot
+                          label={statusLabel}
+                          tone={mapBadgeVariantToTone(statusMeta.variant)}
+                        />
                       </TableCell>
-                      <TableCell className="px-3 py-2.5 text-end font-mono text-nx-ink-2">
-                        <div>
-                          {formatMoney(inv.effectiveTotalAmount, inv.currencyCode, language)}
-                        </div>
-                        <div className="text-[10px] text-nx-ink-3">
-                          {t("money.landing.tables.paid")}:{" "}
-                          {formatMoney(inv.paidAmount, inv.currencyCode, language)}
+                      <TableCell variant="numeric" className="px-3 py-2.5 text-nx-ink-2">
+                        <CellNumeric
+                          value={inv.effectiveTotalAmount}
+                          format="currency"
+                          currency={inv.currencyCode || undefined}
+                          locale={intlLocale}
+                          tone="muted"
+                        />
+                        <div className="mt-0.5 flex items-center justify-end gap-1 text-[11px] text-nx-ink-3">
+                          <span>{t("money.landing.tables.paid")}:</span>
+                          <CellNumeric
+                            value={inv.paidAmount}
+                            format="currency"
+                            currency={inv.currencyCode || undefined}
+                            locale={intlLocale}
+                            tone="muted"
+                            className="text-[11px]"
+                          />
                         </div>
                       </TableCell>
-                      <TableCell className="px-3 py-2.5 text-end font-mono font-bold text-warning">
-                        {formatMoney(inv.outstandingAmount, inv.currencyCode, language)}
+                      <TableCell variant="numeric" className="px-3 py-2.5">
+                        <CellNumeric
+                          value={inv.outstandingAmount}
+                          format="currency"
+                          currency={inv.currencyCode || undefined}
+                          locale={intlLocale}
+                          tone={inv.outstandingAmount > 0 ? "negative" : "default"}
+                          emphasize
+                        />
                       </TableCell>
                       {canRecordPayment && (
                         <TableCell className="px-3 py-2.5 text-end">
@@ -144,7 +187,7 @@ export function OutstandingReceivablesCard({
                             asChild
                             variant="outline"
                             size="sm"
-                            className="h-6 px-2 text-[10px]"
+                            className="h-7 px-2.5 text-xs"
                           >
                             <Link href="/venue/money/payments">
                               <span>{t("money.landing.tables.recordPaymentAction")}</span>

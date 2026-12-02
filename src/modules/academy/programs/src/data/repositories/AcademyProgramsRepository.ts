@@ -10,8 +10,13 @@ import { AcademyProgramMapper } from "../mappers/AcademyProgramMapper";
 export class AcademyProgramsRepository implements IAcademyProgramsRepository {
   constructor(private readonly service: IAcademyProgramsService) {}
 
-  async fetchPrograms(sportId?: string, isPublishedOnly?: boolean): Promise<AcademyProgram[]> {
-    const dtos = await this.service.getPrograms(sportId, isPublishedOnly);
+  async fetchPrograms(
+    sportId?: string,
+    isPublishedOnly?: boolean,
+    sortBy?: string,
+    sortDirection?: "asc" | "desc"
+  ): Promise<AcademyProgram[]> {
+    const dtos = await this.service.getPrograms(sportId, isPublishedOnly, sortBy, sortDirection);
     return dtos.map(AcademyProgramMapper.toEntity);
   }
 

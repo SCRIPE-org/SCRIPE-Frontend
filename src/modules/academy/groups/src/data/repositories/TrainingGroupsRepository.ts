@@ -19,8 +19,14 @@ import type {
 export class TrainingGroupsRepository implements ITrainingGroupsRepository {
   constructor(private readonly service: ITrainingGroupsService) {}
 
-  async getGroups(offeringId?: string, branchId?: string, status?: string): Promise<TrainingGroup[]> {
-    return await this.service.getGroups(offeringId, branchId, status);
+  async getGroups(
+    offeringId?: string,
+    branchId?: string,
+    status?: string,
+    sortBy?: string,
+    sortDirection?: "asc" | "desc"
+  ): Promise<TrainingGroup[]> {
+    return await this.service.getGroups(offeringId, branchId, status, sortBy, sortDirection);
   }
 
   async getGroupById(id: string): Promise<TrainingGroup> {

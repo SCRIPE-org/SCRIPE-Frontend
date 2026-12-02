@@ -88,6 +88,7 @@ export function EntitiesCatalogView(): React.ReactElement {
     titleKey: "dataTransferEntities.title",
     subtitleKey: "dataTransferEntities.subtitle",
     columns,
+    integratedToolbar: true,
     viewModes: ["Table", "CardGrid", "SplitPane"],
     defaultView: "Table",
     stickyActions: true,

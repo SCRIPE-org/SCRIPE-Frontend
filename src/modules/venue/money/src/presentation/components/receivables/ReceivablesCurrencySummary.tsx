@@ -71,7 +71,10 @@ export function ReceivablesCurrencySummary({
                   {isUnspecified ? t("money.receivables.unspecifiedCurrency") : curr}
                 </Badge>
                 <span className="text-[11px] tabular-nums text-nx-ink-3">
-                  {stats.count} {t("money.receivables.invoicesCount")}
+                  {stats.count}{" "}
+                  {stats.count === 1
+                    ? t("money.receivables.invoiceCountSingular")
+                    : t("money.receivables.invoicesCount")}
                 </span>
               </div>
 

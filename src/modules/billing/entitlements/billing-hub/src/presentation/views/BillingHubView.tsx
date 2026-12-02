@@ -116,7 +116,7 @@ export function BillingHubView() {
         </TabsContent>
 
         <TabsContent value="subscriptions" className="outline-none">
-          <SubscriptionsOverviewView />
+          <SubscriptionsOverviewView embedded />
         </TabsContent>
 
         <TabsContent value="stripe-connect" className="outline-none">

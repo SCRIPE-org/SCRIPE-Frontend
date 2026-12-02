@@ -12,8 +12,14 @@ import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import {
+  CellIdentity,
+  CellStatusDot,
+  CellNumeric,
+  CellDate,
+  type CellStatusDotTone,
+} from "@core/crud";
 import type { ConnectAccountListItem } from "../../domain/entities/ConnectAccount";
-import { Badge, type BadgeProps } from "@core/ui/badge";
 import {
   ExternalLink,
   RefreshCw,
@@ -21,19 +27,12 @@ import {
   Eye,
   CheckCircle2,
   XCircle,
-  Clock,
-  AlertTriangle,
-  type LucideIcon,
 } from "lucide-react";
-import { formatDateUtc } from "@core/common/utils";
 
-// Status → icon + Badge tone. Same triple the account detail card and the
-// tenant-facing stepper use, so a "Complete" account reads identically
-// wherever it appears.
-const STATUS_BADGE: Record<string, { icon: LucideIcon; variant: BadgeProps["variant"] }> = {
-  Complete: { icon: CheckCircle2, variant: "success" },
-  Pending: { icon: Clock, variant: "warning" },
-  Restricted: { icon: AlertTriangle, variant: "destructive" },
+const STATUS_TONE: Record<string, CellStatusDotTone> = {
+  Complete: "success",
+  Pending: "warning",
+  Restricted: "danger",
 };
 
 const QUERY_KEY = ["entitlements", "stripe-connect", "accounts"];
@@ -189,30 +188,36 @@ export function useConnectViewModel() {
       titleKey: "entitlements.stripeConnect.accounts",
       subtitleKey: "entitlements.stripeConnect.accountsDesc",
       resource: "stripe_connect",
+      integratedToolbar: true,
+      enableColumnResizing: true,
+      enableDensityToggle: true,
       stickyActions: true,
       columns: [
         {
           key: "tenantName",
           label: t("entitlements.stripeConnect.columns.tenant"),
+          priority: "core",
           sortable: true,
+          render: (_val: unknown, row: ConnectAccountListItem) => (
+            <CellIdentity primary={row.tenantName} />
+          ),
         },
         {
           key: "onboardingStatus",
           label: t("entitlements.stripeConnect.statusLabel"),
-          render: (val: string) => {
-            const status = STATUS_BADGE[val] ?? STATUS_BADGE.Pending;
-            const StatusIcon = status.icon;
-            return (
-              <Badge variant={status.variant}>
-                <StatusIcon className="h-3 w-3" aria-hidden="true" />
-                {t(`entitlements.stripeConnect.status.${val}`)}
-              </Badge>
-            );
-          },
+          priority: "core",
+          groupable: true,
+          render: (val: string) => (
+            <CellStatusDot
+              tone={STATUS_TONE[val] ?? "warning"}
+              label={t(`entitlements.stripeConnect.status.${val}`)}
+            />
+          ),
         },
         {
           key: "flags",
           label: t("entitlements.stripeConnect.capabilities"),
+          priority: "secondary",
           render: (_val: unknown, row: ConnectAccountListItem) => (
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center gap-1">
@@ -237,14 +242,23 @@ export function useConnectViewModel() {
         {
           key: "rate",
           label: t("entitlements.stripeConnect.effectiveRate"),
+          priority: "core",
+          numeric: true,
+          align: "end",
           render: (_val: unknown, row: ConnectAccountListItem) => (
-            <span className="tabular-nums">{(row.effectiveCommissionRate * 100).toFixed(1)}%</span>
+            <CellNumeric
+              value={row.effectiveCommissionRate * 100}
+              format="percent"
+              minimumFractionDigits={1}
+              maximumFractionDigits={1}
+            />
           ),
         },
         {
           key: "createdAt",
           label: t("common.createdAt"),
-          render: (val: string) => formatDateUtc(val),
+          priority: "detail",
+          render: (val: string) => <CellDate value={val} format="medium" muted />,
         },
       ],
       getActions: (

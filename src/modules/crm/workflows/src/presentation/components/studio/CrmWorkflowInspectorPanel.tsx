@@ -74,7 +74,7 @@ export function CrmWorkflowInspectorPanel({
     return (
       <div className="w-80 xl:w-[352px] border-s border-nx-line bg-nx-surface flex flex-col justify-between p-4 shrink-0" data-testid="workflow-inspector-panel">
         <div className="space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-nx-ink-2">{t("crmWorkflows.pipelinesPage.inspectorEmptyTitle")}</h3>
+          <h3 className="text-xs font-semibold text-nx-ink-2">{t("crmWorkflows.pipelinesPage.inspectorEmptyTitle")}</h3>
           <p className="text-xs text-nx-ink-3 leading-relaxed">{t("crmWorkflows.pipelinesPage.inspectorEmptyDesc")}</p>
           <div className="rounded-md border border-nx-line bg-nx-raised p-3 space-y-2 text-xs">
             <div className="flex justify-between"><span className="text-nx-ink-2">{t("crmWorkflows.pipelinesPage.statStatusesLabel")}</span><span className="font-mono font-bold text-nx-ink">{stages.length}</span></div>

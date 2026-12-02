@@ -690,6 +690,26 @@ describe("Internal tenant mapping and UI guards", () => {
     expect(screen.queryByText("tenant.description")).not.toBeInTheDocument();
   });
 
+  it("TenantListHeader collapses KPI summary strip by default and expands on toggle", () => {
+    render(
+      <TenantListHeader
+        tree={[]}
+        search=""
+        onSearchChange={vi.fn()}
+        onAdd={vi.fn()}
+        canCreate={true}
+      />
+    );
+
+    const toggle = screen.getByRole("button", { name: /tenant\.summary/i });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("tenant.totalTenants")).not.toBeInTheDocument();
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("tenant.totalTenants")).toBeInTheDocument();
+  });
+
   it("TenantHeaderStatusBanners renders noExpiryBadge instead of 100% progress bar when daysLeft is null", () => {
     const { container } = render(
       <TenantHeaderStatusBanners

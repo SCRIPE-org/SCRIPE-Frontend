@@ -17,7 +17,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { TanStackCrudTable, type CrudColumn } from "@core/crud";
+import { CellIdentity, TanStackCrudTable, type CrudColumn } from "@core/crud";
 import { DataExchangeToolbarActions } from "@core/data-exchange";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { Badge } from "@core/ui/badge";
@@ -447,26 +447,31 @@ function AttendanceCorrectionWorkspaceModal({
       {
         key: "athlete",
         label: copy("athleteCol"),
-        render: (row) => {
-          const athleteName = preferredName(row.displayNameEn, row.displayNameAr, language) || copy("nameUnavailable");
+        priority: "core",
+        render: (_value, row) => {
+          const athleteName =
+            preferredName(row.displayNameEn, row.displayNameAr, language) ||
+            copy("nameUnavailable");
           const isSelected = row.athleteId === selectedAthleteId;
           return (
-            <div className="flex items-center gap-2">
-              <span className="font-medium text-nx-ink"><bdi>{athleteName}</bdi></span>
-              {isSelected && <Badge variant="default">{copy("selectedBadge")}</Badge>}
-            </div>
+            <CellIdentity
+              primary={<bdi>{athleteName}</bdi>}
+              trailing={isSelected ? <Badge variant="default">{copy("selectedBadge")}</Badge> : undefined}
+            />
           );
         },
       },
       {
         key: "status",
         label: copy("currentStatusCol"),
-        render: (row) => <AttendanceBadge status={row.attendance?.status ?? "Unmarked"} copy={copy} />,
+        priority: "core",
+        render: (_value, row) => <AttendanceBadge status={row.attendance?.status ?? "Unmarked"} copy={copy} />,
       },
       {
         key: "auditMark",
         label: copy("auditMarkCol"),
-        render: (row) => (
+        priority: "secondary",
+        render: (_value, row) => (
           <span className="text-nx-ink-2 text-xs truncate max-w-[200px] block">
             {row.attendance?.reason || (row.attendance?.version ? `v${row.attendance.version.slice(0, 6)}` : "—")}
           </span>
@@ -630,12 +635,15 @@ function AttendanceCorrectionWorkspaceModal({
               )}
 
               <TanStackCrudTable<AttendanceTableRow>
+                tableId="academy.attendance-roster"
                 data={tableRows}
                 columns={rosterColumns}
                 loading={registerVm.query.isPending}
                 emptyLabel={copy("noRosterRecords")}
                 selectedRowId={selectedAthleteId}
                 onRowClick={(row) => setSelectedAthleteId(row.athleteId)}
+                enableResponsiveColumns
+                enableDensityToggle
                 hidePagination
                 renderRowActionButtons={(row) => {
                   const isSelected = row.athleteId === selectedAthleteId;

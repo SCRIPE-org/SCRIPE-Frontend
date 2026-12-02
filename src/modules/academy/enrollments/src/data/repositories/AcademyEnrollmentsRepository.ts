@@ -19,9 +19,19 @@ export class AcademyEnrollmentsRepository implements IAcademyEnrollmentsReposito
     athleteId?: string,
     status?: string,
     billingStatus?: string,
-    branchId?: string
+    branchId?: string,
+    sortBy?: string,
+    sortDirection?: "asc" | "desc"
   ): Promise<AcademyEnrollment[]> {
-    return await this.service.getEnrollments(offeringId, athleteId, status, billingStatus, branchId);
+    return await this.service.getEnrollments(
+      offeringId,
+      athleteId,
+      status,
+      billingStatus,
+      branchId,
+      sortBy,
+      sortDirection
+    );
   }
 
   async getEnrollmentById(id: string): Promise<AcademyEnrollment> {

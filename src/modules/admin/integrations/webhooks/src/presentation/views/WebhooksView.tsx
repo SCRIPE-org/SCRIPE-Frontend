@@ -7,7 +7,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { GenericCrudView } from "@core/crud/components/generic-crud-view";
+import { GenericCrudView, CellDate } from "@core/crud";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
 import type { WebhookSubscriptionListItem } from "../../domain/entities/Webhook";
 import { useWebhooksViewModel } from "../viewmodels/useWebhooksViewModel";
@@ -15,7 +15,6 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
 import { WebhookStatusBadge } from "../components/WebhookStatusBadge";
 import { Eye, Trash2, ToggleLeft, Globe, Zap } from "lucide-react";
-import { formatUtc } from "@core/common/utils";
 import { useRouter } from "next/navigation";
 import { WebhookForm } from "../components/WebhookForm";
 import { WebhookHealthDashboard } from "../components/WebhookHealthDashboard";
@@ -42,15 +41,17 @@ export function WebhooksView() {
       subtitleKey: "webhooks.description",
       resource: "webhooks",
       entityTypeKey: "integrations.webhook-subscription",
+      integratedToolbar: true,
       columns: [
         {
           key: "url",
           label: t("webhooks.url"),
           sortable: true,
+          priority: "core",
           render: (_val: unknown, item: WebhookSubscriptionListItem) => (
             <div className="flex max-w-[280px] items-center gap-2">
               <Globe className="h-4 w-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
-              <span className="truncate font-mono text-sm" title={item.url}>
+              <span dir="ltr" className="truncate font-mono text-sm" title={item.url}>
                 {item.url}
               </span>
             </div>
@@ -59,6 +60,7 @@ export function WebhooksView() {
         {
           key: "scope",
           label: t("webhooks.scope.label"),
+          priority: "secondary",
           render: (_val: unknown, item: WebhookSubscriptionListItem) => {
             // Scope breadth, not a health signal — variants differentiate by
             // weight alone (accent for the widest reach, quieter neutrals
@@ -83,7 +85,7 @@ export function WebhooksView() {
                 </Badge>
                 {item.tenantName && (
                   <span
-                    className="max-w-[120px] truncate text-[10px] text-nx-ink-3"
+                    className="max-w-[120px] truncate text-xs text-nx-ink-3"
                     title={item.tenantName}
                   >
                     {item.tenantName}
@@ -96,6 +98,7 @@ export function WebhooksView() {
         {
           key: "description",
           label: t("webhooks.description_field"),
+          priority: "detail",
           render: (_val: unknown, item: WebhookSubscriptionListItem) => (
             <span className="text-sm text-nx-ink-2">{item.description || "—"}</span>
           ),
@@ -103,6 +106,7 @@ export function WebhooksView() {
         {
           key: "events",
           label: t("webhooks.events"),
+          priority: "secondary",
           render: (_val: unknown, item: WebhookSubscriptionListItem) => {
             const count = item.events.length;
             const label =
@@ -122,6 +126,7 @@ export function WebhooksView() {
         {
           key: "isActive",
           label: t("webhooks.statusLabel"),
+          priority: "core",
           render: (_val: unknown, item: WebhookSubscriptionListItem) => (
             <WebhookStatusBadge isActive={item.isActive} isAutoDisabled={item.isAutoDisabled} />
           ),
@@ -129,6 +134,8 @@ export function WebhooksView() {
         {
           key: "successRate",
           label: t("webhooks.stats.successRate"),
+          priority: "secondary",
+          numeric: true,
           render: (_val: unknown, item: WebhookSubscriptionListItem) => {
             if (item.totalDeliveries === 0) {
               return <span className="text-sm text-nx-ink-3">—</span>;
@@ -137,7 +144,7 @@ export function WebhooksView() {
             const color =
               rate >= 95 ? "text-success" : rate >= 80 ? "text-warning" : "text-destructive";
             return (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center justify-end gap-2">
                 <div className="h-1.5 w-16 overflow-hidden rounded-full bg-nx-raised-2">
                   <div
                     className={`h-full rounded-full ${
@@ -156,10 +163,9 @@ export function WebhooksView() {
         {
           key: "lastDeliveryAt",
           label: t("webhooks.lastDelivery"),
+          priority: "detail",
           render: (_val: unknown, item: WebhookSubscriptionListItem) => (
-            <span className="text-sm text-nx-ink-2">
-              {item.lastDeliveryAt ? formatUtc(item.lastDeliveryAt, "MMM d, HH:mm") : "—"}
-            </span>
+            <CellDate value={item.lastDeliveryAt} format="datetime" muted />
           ),
         },
       ],

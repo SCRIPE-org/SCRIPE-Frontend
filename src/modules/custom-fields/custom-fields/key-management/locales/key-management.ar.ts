@@ -32,6 +32,7 @@ export const keyManagementAr = {
     auditLogsTitle: "سجل التدقيق الأمني للتشفير",
     auditLogsDesc:
       "سجل وصول غير قابل للتعديل لأحداث كشف الحقول المشفرة وعمليات دورة حياة المفاتيح.",
+    auditLogsEmpty: "لم يتم تسجيل أي أحداث تشفير بعد.",
     action: "الإجراء",
     field: "الحقل",
     actor: "المستخدم",

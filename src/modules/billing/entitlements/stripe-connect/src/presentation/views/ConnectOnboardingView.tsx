@@ -37,7 +37,13 @@ export function ConnectOnboardingView() {
 
   return (
     <div className="space-y-6">
-      <GenericCrudView viewModel={vm} config={vm.getConfigBase()} />
+      <GenericCrudView
+        viewModel={vm}
+        config={{
+          ...vm.getConfigBase(),
+          integratedToolbar: true,
+        }}
+      />
 
       {/* View Detail Modal - Using custom state to prevent GenericCrudView modal clashes */}
       <Dialog

@@ -188,11 +188,13 @@ export function OptionSetItemsEditor({
         </>
       ) : (
         <>
-          <div className="rounded-nx-md border border-nx-line">
+          <div className="overflow-hidden rounded-nx-md border border-nx-line">
             <Table>
-              <TableHeader>
+              <TableHeader sticky>
                 <TableRow>
-                  <TableHead className="w-16">{t("optionSet.items.fields.sortOrder")}</TableHead>
+                  <TableHead variant="numeric" className="w-16 text-start">
+                    {t("optionSet.items.fields.sortOrder")}
+                  </TableHead>
                   <TableHead>{t("optionSet.items.fields.key")}</TableHead>
                   <TableHead>{t("optionSet.items.fields.labelEn")}</TableHead>
                   <TableHead>{t("optionSet.items.fields.labelAr")}</TableHead>

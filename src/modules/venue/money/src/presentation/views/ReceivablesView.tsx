@@ -14,18 +14,22 @@ import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
 import { PageHeader } from "@core/ui/page-header";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
-import type { CrudAction, CrudConfig } from "@core/crud/components/generic-crud-view";
+import type { CrudAction, CrudConfig, CrudStatusTabItem } from "@core/crud/components/generic-crud-view";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
 import { useI18n } from "@core/providers/i18n-provider";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
 import { VenueMoneyNav } from "@modules/venue";
 import type { MoneyInvoice } from "../../domain/entities/Money";
-import { useReceivablesViewModel } from "../viewmodels/useReceivablesViewModel";
+import {
+  useReceivablesViewModel,
+  type ReceivablesStatusFilter,
+} from "../viewmodels/useReceivablesViewModel";
 import { ReceivablesCurrencySummary } from "../components/receivables/ReceivablesCurrencySummary";
 import { ReceivablesToolbar } from "../components/receivables/ReceivablesToolbar";
 import { buildReceivablesColumns } from "../components/receivables/receivablesColumns";
 import { ReceivablesCardGridItem } from "../components/receivables/ReceivablesCardGridItem";
+import { ReceivablesDetailDrawerContent } from "../components/receivables/ReceivablesDetailDrawerContent";
 import { ReceivablesSplitDetail } from "../components/receivables/ReceivablesSplitDetail";
 
 /**
@@ -82,7 +86,36 @@ export function ReceivablesView() {
 
   const columns = buildReceivablesColumns({ language, t });
 
+  const statusTabs: CrudStatusTabItem[] = [
+    {
+      key: "all",
+      label: t("money.receivables.filterAll"),
+      count: model.statusCounts.all,
+      tone: "neutral",
+    },
+    {
+      key: "outstanding",
+      label: t("money.receivables.filterOutstanding"),
+      count: model.statusCounts.outstanding,
+      tone: "warning",
+    },
+    {
+      key: "partiallyPaid",
+      label: t("money.receivables.filterPartiallyPaid"),
+      count: model.statusCounts.partiallyPaid,
+      tone: "info",
+    },
+    {
+      key: "paid",
+      label: t("money.receivables.filterPaid"),
+      count: model.statusCounts.paid,
+      tone: "success",
+    },
+  ];
+
   const crudConfig: CrudConfig<MoneyInvoice> = {
+    tableId: "venue.money.receivables",
+    defaultSummaryCollapsed: true,
     titleKey: "money.receivables.title",
     subtitleKey: "money.receivables.description",
     itemTypeKey: "money.receivables.itemType",
@@ -91,6 +124,14 @@ export function ReceivablesView() {
     hideAddButton: true,
     hideActionButtons: true,
     stickyActions: true,
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    kpiCollapsible: true,
+    enableDensityToggle: true,
+    statusTabsVariant: "underline",
+    statusTabs,
+    activeStatusTab: model.statusFilter,
+    onStatusTabChange: (key) => model.setStatusFilter(key as ReceivablesStatusFilter),
     searchConfig: { enabled: false },
     viewSwitchPosition: "toolbar",
     viewModes: ["Table", "CardGrid", "SplitPane"],
@@ -103,15 +144,35 @@ export function ReceivablesView() {
     },
     toolbarContent: (
       <ReceivablesToolbar
-        statusFilter={model.statusFilter}
-        onStatusFilterChange={model.setStatusFilter}
         searchQuery={model.searchQuery}
         onSearchChange={model.setSearchQuery}
         t={t}
       />
     ),
+    summaryContent:
+      Object.keys(model.currencyTotals).length > 0 ? (
+        <ReceivablesCurrencySummary
+          currencyTotals={model.currencyTotals}
+          filteredCount={model.filteredItems.length}
+          totalCount={model.totalCount}
+          isPartial={model.isPartial}
+          language={language}
+          t={t}
+        />
+      ) : undefined,
     columns,
     getItemDisplayName: (invoice) => invoice.invoiceNumber,
+    detailDrawerTitle: (invoice) => invoice.invoiceNumber,
+    detailDrawerSubtitle: (invoice) =>
+      invoice.payerDisplayName?.trim() || t("money.receivables.payerUnavailable"),
+    renderDetailDrawer: (invoice) => (
+      <ReceivablesDetailDrawerContent
+        invoice={invoice}
+        canRecordPayment={canRecordPayment}
+        language={language}
+        t={t}
+      />
+    ),
     getActions: (_vm, tFn): CrudAction<MoneyInvoice>[] => [
       {
         label: tFn("money.receivables.recordPayment"),
@@ -174,7 +235,7 @@ export function ReceivablesView() {
     );
 
   return (
-    <div className="space-y-6" dir={direction} data-testid="venue-receivables">
+    <div className="space-y-3" dir={direction} data-testid="venue-receivables">
       <VenueMoneyNav />
 
       <PageHeader
@@ -200,15 +261,6 @@ export function ReceivablesView() {
             )}
           </div>
         }
-      />
-
-      <ReceivablesCurrencySummary
-        currencyTotals={model.currencyTotals}
-        filteredCount={model.filteredItems.length}
-        totalCount={model.totalCount}
-        isPartial={model.isPartial}
-        language={language}
-        t={t}
       />
 
       <GenericCrudView<MoneyInvoice>

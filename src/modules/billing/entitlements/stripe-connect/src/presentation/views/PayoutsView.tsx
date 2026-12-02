@@ -64,6 +64,10 @@ export function PayoutsView() {
           totalPages={vm.totalPages}
           filter={vm.filter}
           isLoading={vm.isCommissionsLoading}
+          sortColumn={vm.sortBy}
+          sortDirection={vm.sortDirection}
+          onSortChange={vm.handleSortChange}
+          onRefresh={vm.refetchCommissions}
           onPageChange={vm.setPage}
           onFilterChange={vm.setFilter}
           onClearFilter={vm.clearFilter}

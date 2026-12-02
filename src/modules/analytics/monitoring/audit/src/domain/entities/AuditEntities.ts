@@ -71,6 +71,8 @@ export interface AuditFilterParams {
   dateFrom?: string;
   dateTo?: string;
   isSuccess?: boolean;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /** Audit analytics summary */

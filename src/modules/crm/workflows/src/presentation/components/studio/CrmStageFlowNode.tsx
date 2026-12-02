@@ -2,7 +2,7 @@
 
 import React, { memo } from "react";
 import type { Node, NodeProps } from "@xyflow/react";
-import { CheckCircle2, Clock, GripVertical, Lock, Palette, Sparkles, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, GripVertical, Lock, Palette, Sparkles, XCircle, Zap } from "lucide-react";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
@@ -81,7 +81,7 @@ function CrmStageFlowNodeComponent({ data, selected }: NodeProps<StageFlowNode>)
               matchedGlobalTransition && selectedTransitionId === matchedGlobalTransition.id ? "border-nx-accent ring-1 ring-primary/50 text-nx-accent" : "border-info/50 hover:border-info"
             }`}
           >
-            <span className="text-nx-warning-strong font-bold">⚡</span>
+            <Zap className="size-3 text-nx-warning-strong shrink-0" aria-hidden="true" />
             <span>{t("crmWorkflows.workflowStudio.globalAllBadge")}</span>
             {globalLabel && <span className="text-nx-ink-2 truncate max-w-[84px]">· {globalLabel}</span>}
           </Button>

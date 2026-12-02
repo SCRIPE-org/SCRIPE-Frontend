@@ -29,7 +29,9 @@ export async function fetchAggregatedActivities(
   activeKind: SalesActivityKind | undefined,
   searchTerm: string,
   pageToLoad: number,
-  sizeToLoad: number
+  sizeToLoad: number,
+  sortBy?: string,
+  sortDirection?: "asc" | "desc"
 ): Promise<{ items: CrmActivity[]; totalCount: number }> {
   // First attempt backend workspace-wide feed via includeAllVisible
   try {
@@ -38,6 +40,7 @@ export async function fetchAggregatedActivities(
       activityKind: activeKind,
       page: pageToLoad,
       pageSize: sizeToLoad,
+      ...(sortBy ? { sortBy, sortDirection: sortDirection ?? ("asc" as const) } : {}),
     });
     if (res?.items && Array.isArray(res.items) && res.items.length > 0) {
       let items = [...res.items];

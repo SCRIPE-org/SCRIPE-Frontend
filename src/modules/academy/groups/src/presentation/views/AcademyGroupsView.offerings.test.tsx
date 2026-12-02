@@ -64,7 +64,10 @@ vi.mock("@core/providers/i18n-provider", async () => {
   };
   return { useI18n: () => i18n };
 });
-vi.mock("@core/hooks/use-permission", () => ({ usePermission: () => true }));
+vi.mock("@core/hooks/use-permission", () => ({
+  usePermission: () => true,
+  usePermissions: () => testMocks.permissions,
+}));
 vi.mock("@core/hooks/use-permissions", () => ({ usePermissions: () => testMocks.permissions }));
 vi.mock("@core/providers/permission-provider", () => ({
   usePermissions: () => testMocks.permissions,

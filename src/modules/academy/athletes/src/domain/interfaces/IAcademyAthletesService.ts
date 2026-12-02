@@ -15,7 +15,13 @@ import type {
  * Service contract for Academy athletes, guardian search, QR passes, and public verification cards.
  */
 export interface IAcademyAthletesService {
-  getAthletes(branchId?: string, sportId?: string, search?: string): Promise<AcademyAthlete[]>;
+  getAthletes(
+    branchId?: string,
+    sportId?: string,
+    search?: string,
+    sortBy?: string,
+    sortDirection?: "asc" | "desc"
+  ): Promise<AcademyAthlete[]>;
   getAthleteById(id: string): Promise<AcademyAthlete>;
   getAthleteQr(athleteId: string): Promise<AthleteQr>;
   rotateAthleteQr(athleteId: string, idempotencyKey?: string): Promise<AthleteQr>;

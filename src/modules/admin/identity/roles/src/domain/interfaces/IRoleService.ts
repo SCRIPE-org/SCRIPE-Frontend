@@ -27,6 +27,8 @@ export interface ServiceRoleListParams {
   search?: string;
   tenantId?: string;
   strict?: boolean;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 // Re-export for convenience (single source of truth in IRoleRepository)

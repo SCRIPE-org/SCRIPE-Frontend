@@ -24,6 +24,9 @@ export function useFacilityViewModel() {
           page: params.page,
           pageSize: params.pageSize,
           search: params.search,
+          ...(params.sortBy
+            ? { sortBy: params.sortBy, sortDirection: params.sortDirection }
+            : {}),
         });
         return {
           items: res.items || [],

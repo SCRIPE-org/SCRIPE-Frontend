@@ -362,7 +362,8 @@ export const CrudCalendarSection = memo(function CrudCalendarSection<TItem = any
                   className={cn(
                     "flex min-h-[108px] flex-col justify-start gap-1.5 border-b border-e border-nx-line p-2 [&:nth-child(7n)]:border-e-0",
                     cell.isCurrentMonth ? "bg-nx-surface" : "bg-nx-raised text-nx-ink-3",
-                    isToday && "border-primary/20 bg-nx-accent-wash"
+                    isToday &&
+                      "border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash"
                   )}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -487,7 +488,8 @@ export const CrudCalendarSection = memo(function CrudCalendarSection<TItem = any
                   key={cell.dateKey}
                   className={cn(
                     "space-y-2.5 rounded-nx-lg border border-nx-line bg-nx-surface p-3.5",
-                    isToday && "border-primary/20 bg-nx-accent-wash"
+                    isToday &&
+                      "border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash"
                   )}
                 >
                   <div className="flex items-center justify-between border-b border-nx-line pb-2">

@@ -146,5 +146,8 @@ export const ar = {
     dobLabel: "تاريخ الميلاد",
     minorBadge: "قاصر",
     adultBadge: "بالغ",
+    refresh: "تحديث",
+    noFilteredAthletes: "لا يوجد رياضيون يطابقون عوامل التصفية",
+    resetFilters: "إعادة ضبط التصفية",
   },
 };

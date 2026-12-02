@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { ArrowRight, CreditCard, ExternalLink } from "lucide-react";
-import { Badge } from "@core/ui/badge";
+import { resolveIntlLocale } from "@core/common/utils";
+import { CellDate, CellNumeric, CellStatusDot } from "@core/crud/cells";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
@@ -16,11 +17,7 @@ import {
 } from "@core/ui/table";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { MoneyPayment } from "../../../domain/entities/Money";
-import {
-  formatDateTime,
-  formatMoney,
-  getPaymentMethodLocaleKey,
-} from "./moneyLandingFormatters";
+import { getPaymentMethodLocaleKey } from "./moneyLandingFormatters";
 
 interface RecentPaymentsCardProps {
   payments: MoneyPayment[];
@@ -39,6 +36,7 @@ export function RecentPaymentsCard({
   canUpdateAllocations,
 }: RecentPaymentsCardProps) {
   const { t, language } = useI18n();
+  const intlLocale = resolveIntlLocale(language);
 
   return (
     <Card className="flex flex-col justify-between">
@@ -80,22 +78,22 @@ export function RecentPaymentsCard({
             </div>
           ) : (
             <Table>
-              <TableHeader>
+              <TableHeader sticky>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="h-9 px-3 text-[11px]">
+                  <TableHead className="h-9 px-3 text-xs">
                     {t("money.landing.tables.payment")}
                   </TableHead>
-                  <TableHead className="h-9 px-3 text-[11px]">
+                  <TableHead className="h-9 px-3 text-xs">
                     {t("money.landing.tables.method")}
                   </TableHead>
-                  <TableHead className="h-9 px-3 text-[11px]">
+                  <TableHead className="h-9 px-3 text-xs">
                     {t("money.landing.tables.allocationState")}
                   </TableHead>
-                  <TableHead className="h-9 px-3 text-end text-[11px]">
+                  <TableHead variant="numeric" className="h-9 px-3 text-xs">
                     {t("money.landing.tables.amount")}
                   </TableHead>
                   {canUpdateAllocations && (
-                    <TableHead className="h-9 px-3 text-end text-[11px]">
+                    <TableHead className="h-9 px-3 text-end text-xs">
                       {t("money.landing.tables.actions")}
                     </TableHead>
                   )}
@@ -124,28 +122,44 @@ export function RecentPaymentsCard({
                             </Link>
                           )}
                         </div>
-                        <p className="mt-0.5 text-[10px] text-nx-ink-3">
-                          {formatDateTime(pay.recordedAtUtc, language)}
-                        </p>
+                        <div className="mt-0.5">
+                          <CellDate
+                            value={pay.recordedAtUtc}
+                            format="datetime"
+                            locale={intlLocale}
+                            muted
+                            className="text-[11px]"
+                          />
+                        </div>
                       </TableCell>
                       <TableCell className="px-3 py-2.5 text-nx-ink-2">{methodLabel}</TableCell>
                       <TableCell className="px-3 py-2.5">
                         {pay.status === "Refunded" ? (
-                          <Badge variant="destructive" className="px-1.5 py-0 text-[9px]">
-                            {t("money.landing.tables.refundedBadge")}
-                          </Badge>
+                          <CellStatusDot
+                            label={t("money.landing.tables.refundedBadge")}
+                            tone="danger"
+                          />
                         ) : pay.unallocatedAmount > 0 ? (
-                          <Badge variant="warning" className="px-1.5 py-0 text-[9px]">
-                            {t("money.landing.tables.unallocated")}
-                          </Badge>
+                          <CellStatusDot
+                            label={t("money.landing.tables.unallocated")}
+                            tone="warning"
+                          />
                         ) : (
-                          <Badge variant="success" className="px-1.5 py-0 text-[9px]">
-                            {t("money.landing.tables.allocated")}
-                          </Badge>
+                          <CellStatusDot
+                            label={t("money.landing.tables.allocated")}
+                            tone="success"
+                          />
                         )}
                       </TableCell>
-                      <TableCell className="px-3 py-2.5 text-end font-mono font-bold text-success">
-                        {formatMoney(pay.amount, pay.currencyCode, language)}
+                      <TableCell variant="numeric" className="px-3 py-2.5">
+                        <CellNumeric
+                          value={pay.amount}
+                          format="currency"
+                          currency={pay.currencyCode || undefined}
+                          locale={intlLocale}
+                          tone="positive"
+                          emphasize
+                        />
                       </TableCell>
                       {canUpdateAllocations && (
                         <TableCell className="px-3 py-2.5 text-end">
@@ -154,7 +168,7 @@ export function RecentPaymentsCard({
                               asChild
                               variant="outline"
                               size="sm"
-                              className="h-6 border-warning/40 px-2 text-[10px]"
+                              className="h-7 border-warning/40 px-2.5 text-xs"
                             >
                               <Link href="/venue/money/payments">
                                 <span>{t("money.landing.tables.allocateAction")}</span>

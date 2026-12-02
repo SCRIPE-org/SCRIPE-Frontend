@@ -14,8 +14,13 @@ import { ACADEMY_PROGRAMS_ENDPOINTS } from "./academy-programs.endpoints";
 export class AcademyProgramsService implements IAcademyProgramsService {
   constructor(private readonly api: IApiService) {}
 
-  async getPrograms(sportId?: string, isPublishedOnly?: boolean): Promise<AcademyProgram[]> {
-    const url = ACADEMY_PROGRAMS_ENDPOINTS.LIST(sportId, isPublishedOnly);
+  async getPrograms(
+    sportId?: string,
+    isPublishedOnly?: boolean,
+    sortBy?: string,
+    sortDirection?: "asc" | "desc"
+  ): Promise<AcademyProgram[]> {
+    const url = ACADEMY_PROGRAMS_ENDPOINTS.LIST(sportId, isPublishedOnly, sortBy, sortDirection);
     return await this.api.get<AcademyProgramModel[]>(url);
   }
 

@@ -22,7 +22,7 @@ interface ApiSuccessResponse<T> {
 export class CrmAccountService implements ICrmAccountService {
   constructor(private readonly api: IApiService) {}
 
-  /** Fetches a paginated list of CRM Accounts matching the given search and tier filters. */
+  /** Fetches a paginated list of CRM Accounts matching the given search, tier, and sort filters. */
   async getAccounts(params?: AccountsFilterParams): Promise<PagedAccountsResult> {
     const cleanSearch = stripHtmlTags(params?.search ?? "").trim();
     const cleanTier = stripHtmlTags(params?.tierCode ?? "").trim();
@@ -31,6 +31,8 @@ export class CrmAccountService implements ICrmAccountService {
       pageSize: params?.pageSize ?? 20,
       search: cleanSearch || undefined,
       tierCode: cleanTier || undefined,
+      sortBy: params?.sortBy || undefined,
+      sortDirection: params?.sortBy ? (params?.sortDirection || "asc") : undefined,
     });
 
     const response = await this.api.get<

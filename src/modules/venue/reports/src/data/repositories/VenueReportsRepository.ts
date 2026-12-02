@@ -10,6 +10,8 @@ export class VenueReportsRepository implements IVenueReportsRepository {
     page?: number;
     pageSize?: number;
     resourceId?: string;
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
   }): Promise<BookingReportItem[]> {
     const res = await this.service.getBookings(params);
     return (res.items || []).map(VenueReportsMapper.toEntity);

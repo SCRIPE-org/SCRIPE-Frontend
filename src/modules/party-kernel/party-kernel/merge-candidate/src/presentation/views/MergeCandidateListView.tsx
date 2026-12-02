@@ -7,25 +7,23 @@
 "use client";
 
 import React from "react";
+import { CellDate, CellNumeric, CellStatusDot } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
 import { useMergeCandidateViewModel } from "../viewmodels/useMergeCandidateViewModel";
 import type { MergeCandidate } from "../../domain/entities/MergeCandidate";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { Badge } from "@core/ui/badge";
 import { resolveIntlLocale } from "@core/common/utils";
 
 // MergeCandidateStatus (backend enum, serialized as its string name): Pending, Confirmed,
 // Rejected, Merged — this is a genuine workflow state, so it gets the semantic status ramp.
-const STATUS_BADGE_VARIANT: Record<
-  string,
-  "pending" | "success" | "destructive" | "info" | "secondary"
-> = {
-  Pending: "pending",
+const STATUS_TONE: Record<string, "warning" | "success" | "danger" | "info" | "neutral"> = {
+  Pending: "warning",
   Confirmed: "success",
-  Rejected: "destructive",
+  Rejected: "danger",
   Merged: "info",
 };
 
@@ -52,17 +50,13 @@ export const MergeCandidateListView = React.memo(function MergeCandidateListView
     { value: "Merged", label: t("mergeCandidate.statuses.Merged") },
   ];
 
-  const config: CrudConfig<MergeCandidate> = {
-    stickyActions: true,
-    titleKey: "mergeCandidate.title",
-    subtitleKey: "mergeCandidate.description",
-    resource: "merge-candidates",
-    entityTypeKey: "party.merge-candidate",
-    columns: [
+  const columns: DataGridColumn<MergeCandidate>[] = [
       {
         key: "primaryPartyId",
         label: t("mergeCandidate.columns.primaryPartyId"),
         sortable: true,
+        locked: true,
+        priority: "core",
         render: (value: string) => (
           <span className="font-mono text-xs" title={value}>
             {shortId(value)}
@@ -73,6 +67,7 @@ export const MergeCandidateListView = React.memo(function MergeCandidateListView
         key: "duplicatePartyId",
         label: t("mergeCandidate.columns.duplicatePartyId"),
         sortable: true,
+        priority: "core",
         render: (value: string) => (
           <span className="font-mono text-xs" title={value}>
             {shortId(value)}
@@ -83,38 +78,64 @@ export const MergeCandidateListView = React.memo(function MergeCandidateListView
         key: "matchScore",
         label: t("mergeCandidate.columns.matchScore"),
         sortable: true,
+        priority: "core",
+        numeric: true,
+        align: "end",
         render: (value: number | undefined) =>
           value === undefined ? (
-            "-"
+            "—"
           ) : (
-            <Badge variant={value >= 0.9 ? "active" : value >= 0.7 ? "pending" : "secondary"}>
-              {Math.round(value * 100)}%
-            </Badge>
+            <CellNumeric
+              value={Math.round(value * 100)}
+              format="percent"
+              maximumFractionDigits={0}
+              tone={value >= 0.9 ? "positive" : "default"}
+              emphasize={value >= 0.9}
+              locale={resolveIntlLocale(language)}
+            />
           ),
       },
       {
         key: "status",
         label: t("mergeCandidate.columns.status"),
         sortable: true,
+        priority: "core",
         render: (value: string) => (
-          <Badge variant={STATUS_BADGE_VARIANT[value] ?? "secondary"}>
-            {t(`mergeCandidate.statuses.${value}`) || value}
-          </Badge>
+          <CellStatusDot
+            label={t(`mergeCandidate.statuses.${value}`) || value}
+            tone={STATUS_TONE[value] ?? "neutral"}
+          />
         ),
       },
       {
         key: "reason",
         label: t("mergeCandidate.columns.reason"),
         sortable: true,
-        render: (value: string) => value || "-",
+        priority: "secondary",
+        render: (value: string) => value || "—",
       },
       {
         key: "createdAt",
         label: t("mergeCandidate.columns.createdAt"),
-        render: (value: string) =>
-          value ? new Date(value).toLocaleDateString(resolveIntlLocale(language)) : "-",
+        priority: "detail",
+        render: (value: string) => (
+          <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+        ),
       },
-    ],
+  ];
+
+  const config: CrudConfig<MergeCandidate> = {
+    stickyActions: true,
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    enableDensityToggle: true,
+    tableId: "party-kernel.merge-candidates",
+    defaultSummaryCollapsed: true,
+    titleKey: "mergeCandidate.title",
+    subtitleKey: "mergeCandidate.description",
+    resource: "merge-candidates",
+    entityTypeKey: "party.merge-candidate",
+    columns,
     createFields: [
       {
         name: "primaryPartyId",

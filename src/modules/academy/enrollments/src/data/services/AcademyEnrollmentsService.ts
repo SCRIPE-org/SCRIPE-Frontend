@@ -24,9 +24,19 @@ export class AcademyEnrollmentsService implements IAcademyEnrollmentsService {
     athleteId?: string,
     status?: string,
     billingStatus?: string,
-    branchId?: string
+    branchId?: string,
+    sortBy?: string,
+    sortDirection?: "asc" | "desc"
   ): Promise<AcademyEnrollment[]> {
-    const url = ACADEMY_ENROLLMENTS_ENDPOINTS.LIST(offeringId, athleteId, status, billingStatus, branchId);
+    const url = ACADEMY_ENROLLMENTS_ENDPOINTS.LIST(
+      offeringId,
+      athleteId,
+      status,
+      billingStatus,
+      branchId,
+      sortBy,
+      sortDirection
+    );
     return await this.api.get<AcademyEnrollment[]>(url);
   }
 

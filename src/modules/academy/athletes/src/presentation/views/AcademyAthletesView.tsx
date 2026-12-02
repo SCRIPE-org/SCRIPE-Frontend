@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Eye,
   Plus,
+  RefreshCw,
   ShieldAlert,
   UserCheck,
   Users,
@@ -16,6 +17,8 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
 import { useDetailSheetUrlState } from "@core/hooks/use-detail-sheet-url-state";
 import {
+  CellIdentity,
+  CellStatusDot,
   GenericCrudView,
   type CrudAction,
   type CrudColumn,
@@ -29,6 +32,8 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card, CardContent } from "@core/ui/card";
 import { Checkbox } from "@core/ui/checkbox";
+import { EmptyState } from "@core/ui/empty-state";
+import { PageHeader } from "@core/ui/page-header";
 import {
   DetailSheet,
   DetailSheetBody,
@@ -179,31 +184,35 @@ export function AcademyAthletesView() {
         key: "firstNameEn",
         label: t("academyAthletes.colAthlete"),
         sortable: true,
+        locked: true,
+        priority: "core",
         render: (_, item) => {
           const nameEn = `${item.firstNameEn} ${item.lastNameEn}`.trim();
           const nameAr = `${item.firstNameAr} ${item.lastNameAr}`.trim();
           return (
-            <div className="min-w-0">
-              <p className="font-semibold text-nx-ink truncate">
-                <bdi>{preferredName(nameEn, nameAr, language)}</bdi>
-              </p>
-              <p className="text-xs font-mono text-nx-ink-3">{item.membershipNumber}</p>
-            </div>
+            <CellIdentity
+              primary={<bdi>{preferredName(nameEn, nameAr, language)}</bdi>}
+              secondary={<span className="font-mono">{item.membershipNumber}</span>}
+            />
           );
         },
       },
       {
         key: "isMinor",
         label: t("academyAthletes.colAgeGroup"),
+        sortable: true,
+        priority: "secondary",
         render: (_, item) => (
-          <Badge variant={item.isMinor ? "info" : "secondary"}>
-            {item.isMinor ? t("academyAthletes.minorBadge") : t("academyAthletes.adultBadge")}
-          </Badge>
+          <CellStatusDot
+            label={item.isMinor ? t("academyAthletes.minorBadge") : t("academyAthletes.adultBadge")}
+            tone={item.isMinor ? "info" : "neutral"}
+          />
         ),
       },
       {
         key: "participations",
         label: t("academyAthletes.colSports"),
+        priority: "secondary",
         render: (_, item) => {
           const unique = uniqueParticipations(item);
           return unique.length ? (
@@ -222,18 +231,30 @@ export function AcademyAthletesView() {
       {
         key: "guardianConsentSigned",
         label: t("academyAthletes.colConsent"),
+        sortable: true,
+        priority: "detail",
         hideOnMobile: true,
         render: (_, item) => (
-          <Badge variant={item.medicalClearanceSigned ? "success" : "warning"}>
-            {item.medicalClearanceSigned ? t("academyAthletes.statusCleared") : t("academyAthletes.tabPending")}
-          </Badge>
+          <CellStatusDot
+            label={
+              item.medicalClearanceSigned
+                ? t("academyAthletes.statusCleared")
+                : t("academyAthletes.tabPending")
+            }
+            tone={item.medicalClearanceSigned ? "success" : "warning"}
+          />
         ),
       },
       {
         key: "status",
         label: t("academyAthletes.colStatus"),
+        sortable: true,
+        priority: "core",
         render: (_, item) => (
-          <Badge variant={item.status === "Active" ? "success" : "secondary"}>{item.status}</Badge>
+          <CellStatusDot
+            label={item.status}
+            tone={item.status === "Active" ? "success" : "neutral"}
+          />
         ),
       },
     ],
@@ -247,6 +268,9 @@ export function AcademyAthletesView() {
       error: vm.error,
       selectedItems,
       setSelectedItems,
+      sortBy: vm.sortBy,
+      sortDirection: vm.sortDirection,
+      handleSortChange: vm.handleSortChange,
       refreshItems: async () => {
         await vm.fetchAthletes(undefined, vm.selectedSportId, vm.searchQuery);
       },
@@ -260,17 +284,32 @@ export function AcademyAthletesView() {
 
   const crudConfig: CrudConfig<AcademyAthlete> = useMemo(
     () => ({
+      tableId: "academy.athletes",
+      defaultSummaryCollapsed: true,
       titleKey: "academyAthletes.title",
       subtitleKey: "academyAthletes.subtitle",
       resource: "academy.athlete",
       viewModes: ["CardGrid", "Table"],
       defaultView: "CardGrid",
+      viewSwitchPosition: "toolbar",
+      integratedToolbar: true,
+      kpiStyle: "compact",
+      kpiCollapsible: true,
+      enableDensityToggle: true,
+      statusTabsVariant: "underline",
       kpiCards,
       statusTabs,
       activeStatusTab: selectedStatus,
       onStatusTabChange: setSelectedStatus,
+      hidePageHeader: true,
+      hideActionButtons: true,
       hideAddButton: true,
       columns,
+      getRowHref: (athlete) => `/academy/athletes?selected=${encodeURIComponent(athlete.id)}`,
+      onRowClick: (athlete) => {
+        openDetail(athlete.id);
+        void vm.selectAthlete(athlete.id);
+      },
       permissions: {
         canView: vm.canView,
         canCreate: vm.canCreate,
@@ -322,13 +361,6 @@ export function AcademyAthletesView() {
             activeSearch={vm.searchQuery}
             onImportComplete={() => void vm.fetchAthletes(undefined, vm.selectedSportId, vm.searchQuery)}
           />
-
-          {vm.canCreate && (
-            <Button type="button" size="sm" onClick={() => setShowIntakeWizard(true)} className="gap-1.5">
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t("academyAthletes.intakeAthlete")}</span>
-            </Button>
-          )}
         </div>
       ),
       renderCardGridItem: (item) => {
@@ -508,12 +540,91 @@ export function AcademyAthletesView() {
     );
   }
 
+  const hasActiveFilters =
+    selectedStatus !== ALL_STATUS ||
+    Boolean(vm.selectedSportId) ||
+    Boolean(vm.searchQuery.trim());
+
+  const handleResetFilters = () => {
+    setSelectedStatus(ALL_STATUS);
+    vm.setSelectedSportId("");
+    vm.setSearchQuery("");
+  };
+
+  const emptyStateNode =
+    athletesList.length > 0 && hasActiveFilters ? (
+      <EmptyState
+        bare
+        variant="filtered"
+        icon={Users}
+        title={t("academyAthletes.noFilteredAthletes")}
+        action={
+          <Button variant="outline" size="sm" onClick={handleResetFilters} className="text-xs">
+            {t("academyAthletes.resetFilters")}
+          </Button>
+        }
+      />
+    ) : (
+      <EmptyState
+        bare
+        icon={Users}
+        title={t("academyAthletes.noAthletes")}
+        description={t("academyAthletes.noAthletesDesc")}
+        action={
+          vm.canCreate ? (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setShowIntakeWizard(true)}
+              className="gap-1.5"
+            >
+              <Plus className="size-3.5" aria-hidden="true" />
+              <span>{t("academyAthletes.intakeAthlete")}</span>
+            </Button>
+          ) : undefined
+        }
+      />
+    );
+
   return (
     <AcademyWorkspaceGate>
-      <div dir={direction} className="p-4 md:p-6">
+      <div dir={direction} className="space-y-4 p-4 md:p-6">
+        <PageHeader
+          compact
+          icon={Users}
+          title={t("academyAthletes.title")}
+          description={t("academyAthletes.subtitle")}
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void vm.fetchAthletes(undefined, vm.selectedSportId, vm.searchQuery)}
+                className="h-8 gap-1.5 text-xs"
+              >
+                <RefreshCw className="size-3.5" aria-hidden="true" />
+                <span>{t("academyAthletes.refresh")}</span>
+              </Button>
+              {vm.canCreate && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => setShowIntakeWizard(true)}
+                  className="h-8 gap-1.5 text-xs font-semibold"
+                >
+                  <Plus className="size-3.5" aria-hidden="true" />
+                  <span>{t("academyAthletes.intakeAthlete")}</span>
+                </Button>
+              )}
+            </div>
+          }
+        />
+
         <GenericCrudView<AcademyAthlete>
           config={crudConfig}
           viewModel={crudViewModel}
+          emptyState={emptyStateNode}
           search={{
             value: vm.searchQuery,
             onChange: vm.setSearchQuery,

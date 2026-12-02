@@ -24,6 +24,12 @@ export const en = {
     filters: {
       allAccounts: "All Accounts",
     },
+    kpi: {
+      totalContacts: "Total contacts",
+      linkedAccounts: "Linked to account",
+      withEmail: "With email",
+      withPhone: "With phone",
+    },
     statuses: {
       Open: "Open",
       Won: "Closed Won",

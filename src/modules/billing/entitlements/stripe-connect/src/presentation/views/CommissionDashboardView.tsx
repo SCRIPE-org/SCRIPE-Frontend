@@ -20,6 +20,7 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useCommissionDashboardViewModel } from "../viewmodels/useCommissionDashboardViewModel";
 import { CommissionKpiCards } from "../components/CommissionKpiCards";
 import { CommissionChart } from "../components/CommissionChart";
+import { CellNumeric } from "@core/crud";
 import { PageHeader } from "@core/ui/page-header";
 import { SectionState } from "@core/ui/section-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
@@ -34,13 +35,6 @@ export function CommissionDashboardView() {
   useModuleLocales(() => import("../../../locales"), "stripe-connect");
   const { t } = useI18n();
   const vm = useCommissionDashboardViewModel();
-
-  const fmt = (n: number) =>
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: 2,
-    }).format(n);
 
   return (
     <div className="p-6">
@@ -69,14 +63,14 @@ export function CommissionDashboardView() {
 
           {/* Top Tenants takes 1/3 */}
           <div className="xl:col-span-1">
-            <Card className="h-full">
-              <CardHeader>
-                <CardTitle className="text-base">
+            <Card className="h-full border-nx-line">
+              <CardHeader className="border-b border-nx-line pb-3">
+                <CardTitle className="text-base text-nx-ink">
                   {t("entitlements.commissions.topTenantsTitle")}
                 </CardTitle>
                 <CardDescription>{t("entitlements.commissions.topTenantsDesc")}</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-0">
                 <SectionState
                   isLoading={vm.isTopTenantsLoading}
                   isEmpty={vm.topTenants.length === 0}
@@ -86,8 +80,8 @@ export function CommissionDashboardView() {
                   skeletonRows={5}
                 >
                   <Table>
-                    <TableHeader>
-                      <TableRow>
+                    <TableHeader sticky>
+                      <TableRow className="border-nx-line">
                         <TableHead>{t("entitlements.commissions.topTenantId")}</TableHead>
                         <TableHead variant="numeric">
                           {t("entitlements.commissions.topTenantTotal")}
@@ -99,16 +93,23 @@ export function CommissionDashboardView() {
                     </TableHeader>
                     <TableBody>
                       {vm.topTenants.map((tenant, idx) => (
-                        <TableRow key={tenant.tenantId}>
-                          <TableCell className="max-w-[100px] truncate font-mono text-xs">
+                        <TableRow key={tenant.tenantId} className="border-nx-line">
+                          <TableCell className="max-w-[140px] truncate text-xs font-medium text-nx-ink">
                             <span className="me-1.5 tabular-nums text-nx-ink-3">{idx + 1}.</span>
                             {tenant.tenantId}
                           </TableCell>
-                          <TableCell variant="numeric" className="text-xs font-medium">
-                            {fmt(tenant.totalCommission)}
+                          <TableCell variant="numeric" className="tabular-nums">
+                            <CellNumeric
+                              value={tenant.totalCommission}
+                              format="currency"
+                              currency="USD"
+                              minimumFractionDigits={2}
+                              maximumFractionDigits={2}
+                              emphasize
+                            />
                           </TableCell>
-                          <TableCell variant="numeric" className="text-xs text-nx-ink-3">
-                            {new Intl.NumberFormat("en-US").format(tenant.transactionCount)}
+                          <TableCell variant="numeric" className="tabular-nums">
+                            <CellNumeric value={tenant.transactionCount} tone="muted" />
                           </TableCell>
                         </TableRow>
                       ))}

@@ -4,11 +4,21 @@ import { V1 } from "@core/config/api-endpoints/_shared";
  * Endpoint definitions for Academy training groups, rosters, and coach assignments.
  */
 export const TRAINING_GROUPS_ENDPOINTS = {
-  LIST: (offeringId?: string, branchId?: string, status?: string) => {
+  LIST: (
+    offeringId?: string,
+    branchId?: string,
+    status?: string,
+    sortBy?: string,
+    sortDirection?: "asc" | "desc"
+  ) => {
     const params = new URLSearchParams();
     if (offeringId) params.append("offeringId", offeringId);
     if (branchId) params.append("branchId", branchId);
     if (status) params.append("status", status);
+    if (sortBy) {
+      params.append("sortBy", sortBy);
+      if (sortDirection) params.append("sortDirection", sortDirection);
+    }
     const qs = params.toString();
     return `${V1}/academy/groups${qs ? `?${qs}` : ""}`;
   },

@@ -36,7 +36,7 @@ export interface UpdateDefinitionRequest extends Partial<CreateDefinitionRequest
  * Calls base API service routines and resolves DTO objects mapping to domain entities.
  */
 export interface IDefinitionsRepository {
-  getAll(): Promise<PluginDefinition[]>;
+  getAll(params?: { sortBy?: string; sortDirection?: "asc" | "desc" }): Promise<PluginDefinition[]>;
   getById(id: string): Promise<PluginDefinition>;
   create(request: CreateDefinitionRequest): Promise<string>;
   update(request: UpdateDefinitionRequest): Promise<void>;

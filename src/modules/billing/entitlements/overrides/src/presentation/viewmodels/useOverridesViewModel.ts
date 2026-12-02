@@ -216,6 +216,7 @@ export function useOverridesViewModel(tenantId: string) {
 
     // Overrides tab
     overrides,
+    overridesCount: overrides.length,
     paginatedOverrides,
     overridesPage: safeOverridesPage,
     overridesTotalPages,
@@ -223,6 +224,7 @@ export function useOverridesViewModel(tenantId: string) {
 
     // Resolved features tab
     resolvedFeatures,
+    filteredResolvedCount: filteredResolved.length,
     paginatedResolved,
     resolvedPage: safeResolvedPage,
     resolvedTotalPages,

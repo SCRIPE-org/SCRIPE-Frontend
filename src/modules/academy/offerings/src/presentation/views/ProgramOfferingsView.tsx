@@ -17,6 +17,7 @@ import {
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useDetailSheetUrlState } from "@core/hooks/use-detail-sheet-url-state";
+import { CellDate, CellIdentity, CellNumeric, CellStatusDot } from "@core/crud/cells";
 import {
   GenericCrudView,
   type CrudAction,
@@ -194,21 +195,20 @@ export function ProgramOfferingsView() {
         key: "nameEn",
         label: t("academyOfferings.columns.name"),
         sortable: true,
+        locked: true,
+        priority: "core",
         render: (_value, offering) => (
-          <div className="space-y-0.5">
-            <div className="font-semibold text-nx-ink">
-              {preferredName(offering.nameEn, offering.nameAr, lang)}
-            </div>
-            <div className="text-xs text-nx-ink-2">
-              {programOptions.find((p) => p.value === offering.programId)?.label || "—"}
-            </div>
-          </div>
+          <CellIdentity
+            primary={preferredName(offering.nameEn, offering.nameAr, lang)}
+            secondary={programOptions.find((p) => p.value === offering.programId)?.label || "—"}
+          />
         ),
       },
       {
         key: "branchId",
         label: t("academyOfferings.columns.branch"),
         sortable: true,
+        priority: "secondary",
         render: (_value, offering) => (
           <span className="inline-flex items-center gap-1.5 text-xs text-nx-ink-2">
             <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
@@ -220,9 +220,12 @@ export function ProgramOfferingsView() {
         key: "startDate",
         label: t("academyOfferings.columns.dates"),
         sortable: true,
+        priority: "secondary",
         render: (_value, offering) => (
-          <span className="font-mono text-xs text-nx-ink-2">
-            {offering.startDate} → {offering.endDate}
+          <span className="inline-flex items-center gap-1 text-xs text-nx-ink-2 tabular-nums">
+            <CellDate value={offering.startDate} format="short" />
+            <span>→</span>
+            <CellDate value={offering.endDate} format="short" />
           </span>
         ),
       },
@@ -230,23 +233,39 @@ export function ProgramOfferingsView() {
         key: "enrolledCount",
         label: t("academyOfferings.columns.capacity"),
         sortable: true,
+        priority: "core",
+        numeric: true,
+        align: "end",
         render: (_value, offering) => (
-          <span className="font-semibold text-xs text-nx-ink">
-            {offering.enrolledCount} / {offering.maxCapacity}
-          </span>
+          <CellNumeric
+            value={offering.enrolledCount}
+            suffix={` / ${offering.maxCapacity}`}
+            emphasize
+          />
         ),
       },
       {
         key: "status",
         label: t("academyOfferings.columns.status"),
         sortable: true,
-        render: (_value, offering) => (
-          <Badge variant={offeringStatusVariant(offering.status)}>
-            {t(`academyOfferings.statuses.${offering.status}`, {
-              defaultValue: offering.status,
-            })}
-          </Badge>
-        ),
+        priority: "core",
+        render: (_value, offering) => {
+          const variant = offeringStatusVariant(offering.status);
+          const tone =
+            variant === "default"
+              ? "success"
+              : variant === "secondary"
+                ? "info"
+                : "neutral";
+          return (
+            <CellStatusDot
+              label={t(`academyOfferings.statuses.${offering.status}`, {
+                defaultValue: offering.status,
+              })}
+              tone={tone}
+            />
+          );
+        },
       },
     ],
     [lang, programOptions, resolveBranchLabel, t]
@@ -288,6 +307,8 @@ export function ProgramOfferingsView() {
   };
 
   const crudConfig: CrudConfig<ProgramOffering> = {
+    tableId: "academy.offerings",
+    defaultSummaryCollapsed: true,
     titleKey: "academyOfferings.title",
     subtitleKey: "academyOfferings.subtitle",
     resource: "academy.offerings",
@@ -298,6 +319,10 @@ export function ProgramOfferingsView() {
     viewModes: ["Table", "CardGrid"],
     defaultView: "Table",
     viewSwitchPosition: "toolbar",
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    kpiCollapsible: true,
+    enableDensityToggle: true,
     kpiCards,
     searchConfig: {
       enabled: true,

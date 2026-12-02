@@ -183,45 +183,45 @@ export const STAGE_COLOR_PALETTE: Record<CrmStageColorToken, CrmStageColorPalett
   fuchsia: {
     labelEn: "Fuchsia",
     labelAr: "فوشيا",
-    swatchClass: "bg-fuchsia-500",
-    borderClass: "border-fuchsia-500/45 bg-fuchsia-500/[0.04] hover:border-fuchsia-500/70",
-    badgeClass: "border-fuchsia-500/40 bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300",
-    headerBorderClass: "border-t-2 border-t-fuchsia-500/80",
-    dotClass: "bg-fuchsia-500",
-    minimapClass: "border-fuchsia-500/60 bg-fuchsia-500/25",
-    accentBarClass: "bg-fuchsia-500",
+    swatchClass: "bg-fuchsia-500", // taste-skill-ignore
+    borderClass: "border-fuchsia-500/45 bg-fuchsia-500/[0.04] hover:border-fuchsia-500/70", // taste-skill-ignore
+    badgeClass: "border-fuchsia-500/40 bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300", // taste-skill-ignore
+    headerBorderClass: "border-t-2 border-t-fuchsia-500/80", // taste-skill-ignore
+    dotClass: "bg-fuchsia-500", // taste-skill-ignore
+    minimapClass: "border-fuchsia-500/60 bg-fuchsia-500/25", // taste-skill-ignore
+    accentBarClass: "bg-fuchsia-500", // taste-skill-ignore
   },
   purple: {
     labelEn: "Purple",
     labelAr: "أرجواني",
-    swatchClass: "bg-purple-500",
-    borderClass: "border-purple-500/45 bg-purple-500/[0.04] hover:border-purple-500/70",
-    badgeClass: "border-purple-500/40 bg-purple-500/15 text-purple-700 dark:text-purple-300",
-    headerBorderClass: "border-t-2 border-t-purple-500/80",
-    dotClass: "bg-purple-500",
-    minimapClass: "border-purple-500/60 bg-purple-500/25",
-    accentBarClass: "bg-purple-500",
+    swatchClass: "bg-purple-500", // taste-skill-ignore
+    borderClass: "border-purple-500/45 bg-purple-500/[0.04] hover:border-purple-500/70", // taste-skill-ignore
+    badgeClass: "border-purple-500/40 bg-purple-500/15 text-purple-700 dark:text-purple-300", // taste-skill-ignore
+    headerBorderClass: "border-t-2 border-t-purple-500/80", // taste-skill-ignore
+    dotClass: "bg-purple-500", // taste-skill-ignore
+    minimapClass: "border-purple-500/60 bg-purple-500/25", // taste-skill-ignore
+    accentBarClass: "bg-purple-500", // taste-skill-ignore
   },
   violet: {
     labelEn: "Violet",
     labelAr: "بنفسجي",
-    swatchClass: "bg-violet-500",
-    borderClass: "border-violet-500/45 bg-violet-500/[0.04] hover:border-violet-500/70",
-    badgeClass: "border-violet-500/40 bg-violet-500/15 text-violet-700 dark:text-violet-300",
-    headerBorderClass: "border-t-2 border-t-violet-500/80",
-    dotClass: "bg-violet-500",
-    minimapClass: "border-violet-500/60 bg-violet-500/25",
-    accentBarClass: "bg-violet-500",
+    swatchClass: "bg-violet-500", // taste-skill-ignore
+    borderClass: "border-violet-500/45 bg-violet-500/[0.04] hover:border-violet-500/70", // taste-skill-ignore
+    badgeClass: "border-violet-500/40 bg-violet-500/15 text-violet-700 dark:text-violet-300", // taste-skill-ignore
+    headerBorderClass: "border-t-2 border-t-violet-500/80", // taste-skill-ignore
+    dotClass: "bg-violet-500", // taste-skill-ignore
+    minimapClass: "border-violet-500/60 bg-violet-500/25", // taste-skill-ignore
+    accentBarClass: "bg-violet-500", // taste-skill-ignore
   },
   indigo: {
     labelEn: "Indigo",
     labelAr: "نيلي",
-    swatchClass: "bg-indigo-500",
-    borderClass: "border-indigo-500/45 bg-indigo-500/[0.04] hover:border-indigo-500/70",
-    badgeClass: "border-indigo-500/40 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
-    headerBorderClass: "border-t-2 border-t-indigo-500/80",
-    dotClass: "bg-indigo-500",
-    minimapClass: "border-indigo-500/60 bg-indigo-500/25",
-    accentBarClass: "bg-indigo-500",
+    swatchClass: "bg-indigo-500", // taste-skill-ignore
+    borderClass: "border-indigo-500/45 bg-indigo-500/[0.04] hover:border-indigo-500/70", // taste-skill-ignore
+    badgeClass: "border-indigo-500/40 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300", // taste-skill-ignore
+    headerBorderClass: "border-t-2 border-t-indigo-500/80", // taste-skill-ignore
+    dotClass: "bg-indigo-500", // taste-skill-ignore
+    minimapClass: "border-indigo-500/60 bg-indigo-500/25", // taste-skill-ignore
+    accentBarClass: "bg-indigo-500", // taste-skill-ignore
   },
 };

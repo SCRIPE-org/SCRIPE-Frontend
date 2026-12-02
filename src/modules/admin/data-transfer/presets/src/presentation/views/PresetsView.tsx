@@ -77,6 +77,7 @@ export function PresetsView(): React.ReactElement {
     titleKey: "adminDataTransferPresets.title",
     subtitleKey: "adminDataTransferPresets.subtitle",
     columns,
+    integratedToolbar: true,
     viewModes: ["Table", "CardGrid", "SplitPane"],
     defaultView: "Table",
     stickyActions: true,

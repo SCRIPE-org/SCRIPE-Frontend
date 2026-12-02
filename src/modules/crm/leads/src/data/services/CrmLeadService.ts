@@ -37,7 +37,7 @@ export class CrmLeadService implements ICrmLeadService {
       : (response as T);
   }
 
-  /** Fetches paginated CRM Leads matching the specified search and status filters. */
+  /** Fetches paginated CRM Leads matching the specified search, status, and sort filters. */
   async getLeads(params?: LeadsFilterParams): Promise<PagedLeadsResult> {
     const cleanSearch = stripHtmlTags(params?.search ?? "").trim();
     const url = buildUrl(CRM_LEAD_ENDPOINTS.LEADS, {
@@ -45,6 +45,8 @@ export class CrmLeadService implements ICrmLeadService {
       pageSize: params?.pageSize ?? 20,
       search: cleanSearch || undefined,
       status: params?.status || undefined,
+      sortBy: params?.sortBy || undefined,
+      sortDirection: params?.sortBy ? (params?.sortDirection || "asc") : undefined,
     });
 
     const response = await this.api.get<LeadApiSuccessResponse<PagedLeadsResult> | PagedLeadsResult>(

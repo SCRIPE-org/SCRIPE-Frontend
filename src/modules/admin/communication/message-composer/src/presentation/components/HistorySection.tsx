@@ -21,13 +21,11 @@ import {
   FileText,
   Paperclip,
   AlertTriangle,
-  CheckCircle2,
-  Clock,
   Search,
   Sun,
   Moon,
 } from "lucide-react";
-import { formatUtc } from "@core/common/utils";
+import { CellDate, CellStatusDot, type CellStatusDotTone } from "@core/crud";
 import type { SentEmail } from "../../domain/entities/Email";
 
 // ─── Preview Canvas Skins ───────────────────────────────────
@@ -87,14 +85,13 @@ const STATUS_CONFIG: Record<
   string,
   {
     labelKey: string;
-    variant: "success" | "destructive" | "secondary" | "outline";
-    icon: typeof CheckCircle2;
+    tone: CellStatusDotTone;
   }
 > = {
-  Sent: { labelKey: "messaging.email.statusSent", variant: "success", icon: CheckCircle2 },
-  Failed: { labelKey: "messaging.email.statusFailed", variant: "destructive", icon: AlertTriangle },
-  Pending: { labelKey: "messaging.email.statusPending", variant: "secondary", icon: Clock },
-  Cancelled: { labelKey: "messaging.email.statusCancelled", variant: "outline", icon: Clock },
+  Sent: { labelKey: "messaging.email.statusSent", tone: "success" },
+  Failed: { labelKey: "messaging.email.statusFailed", tone: "danger" },
+  Pending: { labelKey: "messaging.email.statusPending", tone: "warning" },
+  Cancelled: { labelKey: "messaging.email.statusCancelled", tone: "neutral" },
 };
 
 // ─── Expanded Row ───────────────────────────────────────────
@@ -153,7 +150,7 @@ function ExpandedEmailRow({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-6 gap-1 px-1.5 text-[10px]"
+                className="h-6 gap-1 px-1.5 text-xs"
                 onClick={onToggleCanvasTheme}
               >
                 {canvasTheme === "dark" ? (
@@ -360,74 +357,74 @@ export function HistorySection(vm: HistorySectionProps) {
           skeletonType="rows"
           skeletonRows={5}
         >
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-8" />
-                <TableHead>{t("messaging.email.to")}</TableHead>
-                <TableHead>{t("messaging.email.subject")}</TableHead>
-                <TableHead>{t("common.status")}</TableHead>
-                <TableHead>{t("messaging.email.sentAt")}</TableHead>
-                <TableHead className="w-20">{t("common.actions")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {vm.history.map((email, idx) => {
-                const isExpanded = expandedId === email.id;
-                const statusConf = STATUS_CONFIG[email.status] || STATUS_CONFIG.Pending;
-                const StatusIcon = statusConf.icon;
+          <div className="overflow-x-auto rounded-nx-md border border-nx-line">
+            <Table>
+              <TableHeader className="bg-nx-raised">
+                <TableRow className="border-b border-nx-line hover:bg-transparent">
+                  <TableHead className="w-8" />
+                  <TableHead>{t("messaging.email.to")}</TableHead>
+                  <TableHead>{t("messaging.email.subject")}</TableHead>
+                  <TableHead>{t("common.status")}</TableHead>
+                  <TableHead>{t("messaging.email.sentAt")}</TableHead>
+                  <TableHead className="w-20">{t("common.actions")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {vm.history.map((email, idx) => {
+                  const isExpanded = expandedId === email.id;
+                  const statusConf = STATUS_CONFIG[email.status] || STATUS_CONFIG.Pending;
 
-                return (
-                  <React.Fragment key={email.id || idx}>
-                    <TableRow selected={isExpanded}>
-                      {/* Expand toggle */}
-                      <TableCell className="pe-0">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 text-nx-ink-3 hover:text-nx-ink"
-                          aria-expanded={isExpanded}
-                          aria-label={`${t("messaging.email.bodyPreview")}: ${email.subject}`}
-                          onClick={() => toggleExpand(email.id)}
-                        >
-                          {isExpanded ? (
-                            <ChevronUp className="h-4 w-4" aria-hidden="true" />
-                          ) : (
-                            <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                          )}
-                        </Button>
-                      </TableCell>
+                  return (
+                    <React.Fragment key={email.id || idx}>
+                      <TableRow
+                        selected={isExpanded}
+                        className="border-b border-nx-line last:border-b-0"
+                      >
+                        {/* Expand toggle */}
+                        <TableCell className="pe-0">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7 text-nx-ink-3 hover:text-nx-ink"
+                            aria-expanded={isExpanded}
+                            aria-label={`${t("messaging.email.bodyPreview")}: ${email.subject}`}
+                            onClick={() => toggleExpand(email.id)}
+                          >
+                            {isExpanded ? (
+                              <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                            ) : (
+                              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                            )}
+                          </Button>
+                        </TableCell>
 
-                      {/* To */}
-                      <TableCell>
-                        <span
-                          className="inline-block max-w-[200px] truncate font-medium text-nx-ink"
-                          title={email.to}
-                        >
-                          {email.to}
-                        </span>
-                      </TableCell>
+                        {/* To */}
+                        <TableCell>
+                          <span
+                            className="inline-block max-w-[200px] truncate font-medium text-nx-ink"
+                            title={email.to}
+                          >
+                            {email.to}
+                          </span>
+                        </TableCell>
 
-                      {/* Subject */}
-                      <TableCell>
-                        <span className="inline-block max-w-[250px] truncate text-nx-ink">
-                          {email.subject}
-                        </span>
-                      </TableCell>
+                        {/* Subject */}
+                        <TableCell>
+                          <span className="inline-block max-w-[250px] truncate text-nx-ink">
+                            {email.subject}
+                          </span>
+                        </TableCell>
 
-                      {/* Status */}
-                      <TableCell>
-                        <Badge variant={statusConf.variant} className="gap-1">
-                          <StatusIcon className="h-3 w-3" aria-hidden="true" />
-                          {t(statusConf.labelKey)}
-                        </Badge>
-                      </TableCell>
+                        {/* Status */}
+                        <TableCell>
+                          <CellStatusDot label={t(statusConf.labelKey)} tone={statusConf.tone} />
+                        </TableCell>
 
-                      {/* Sent At */}
-                      <TableCell className="text-sm text-nx-ink-2">
-                        {email.sentAt ? formatUtc(email.sentAt, "MMM d, yyyy HH:mm") : "-"}
-                      </TableCell>
+                        {/* Sent At */}
+                        <TableCell>
+                          <CellDate value={email.sentAt} format="datetime" />
+                        </TableCell>
 
                       {/* Quick Actions */}
                       <TableCell>
@@ -471,11 +468,12 @@ export function HistorySection(vm: HistorySectionProps) {
                         }
                       />
                     )}
-                  </React.Fragment>
-                );
-              })}
-            </TableBody>
-          </Table>
+                    </React.Fragment>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
 
           {/* Pagination */}
           {vm.historyTotalPages > 1 && (

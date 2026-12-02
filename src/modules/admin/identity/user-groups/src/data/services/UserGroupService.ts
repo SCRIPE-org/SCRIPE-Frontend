@@ -31,6 +31,8 @@ export interface UserGroupServiceListParams {
   search?: string;
   tenantId?: string;
   isActive?: boolean;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /**
@@ -60,6 +62,8 @@ export class UserGroupService {
       search: params.search,
       tenantId: params.tenantId,
       isActive: params.isActive,
+      sortBy: params.sortBy,
+      sortDirection: params.sortDirection,
     });
 
     const response = await this.api.get<UserGroupListResponseJson>(url);
@@ -83,6 +87,8 @@ export class UserGroupService {
       pageSize: params.pageSize,
       search: params.search,
       isActive: params.isActive,
+      sortBy: params.sortBy,
+      sortDirection: params.sortDirection,
     });
 
     const response = await this.api.get<UserGroupListResponseJson>(url);

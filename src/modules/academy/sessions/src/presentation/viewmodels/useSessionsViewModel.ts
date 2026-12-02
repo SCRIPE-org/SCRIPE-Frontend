@@ -75,10 +75,19 @@ export function useSessionsViewModel(initialGroupId?: string) {
   }));
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | undefined>(undefined);
   const [filterError, setFilterError] = useState<SessionCopyKey | null>(null);
   const [created, setCreated] = useState<TrainingSession | null>(null);
+
+  const handleSortChange = (column: string, direction: "asc" | "desc") => {
+    setSortBy(column);
+    setSortDirection(direction);
+    setPage(1);
+  };
+
   const query = useQuery({
-    queryKey: [...keys.list, filters, page, pageSize],
+    queryKey: [...keys.list, filters, page, pageSize, sortBy, sortDirection],
     enabled: Boolean(canView && tenantId),
     retry: false,
     queryFn: ({ signal }) => sessionsRepository.list({
@@ -88,6 +97,7 @@ export function useSessionsViewModel(initialGroupId?: string) {
       toUtc: filters.through ? afterUtcDay(filters.through) : undefined,
       groupId: filters.group || undefined,
       status: filters.status || undefined,
+      ...(sortBy ? { sortBy, sortDirection: sortDirection ?? "asc" } : {}),
     }, signal),
   });
   const groups = useQuery({
@@ -149,6 +159,9 @@ export function useSessionsViewModel(initialGroupId?: string) {
     page,
     setPage,
     pageSize,
+    sortBy,
+    sortDirection,
+    handleSortChange,
     setPageSize: (next: number) => {
       setPage(1);
       setPageSize(Math.min(100, Math.max(1, next)));

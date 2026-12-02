@@ -21,7 +21,7 @@ interface ApiSuccessResponse<T> {
 export class CrmContactService implements ICrmContactService {
   constructor(private readonly api: IApiService) {}
 
-  /** Fetches paginated CRM Contacts filtered by search term and primary account. */
+  /** Fetches paginated CRM Contacts filtered by search term, primary account, and sort parameters. */
   async getContacts(params?: ContactsFilterParams): Promise<PagedContactsResult> {
     const cleanSearch = stripHtmlTags(params?.search ?? "").trim();
     const cleanAccountId = stripHtmlTags(params?.accountId ?? "").trim();
@@ -30,6 +30,8 @@ export class CrmContactService implements ICrmContactService {
       pageSize: params?.pageSize ?? 20,
       search: cleanSearch || undefined,
       accountId: cleanAccountId || undefined,
+      sortBy: params?.sortBy || undefined,
+      sortDirection: params?.sortBy ? (params?.sortDirection || "asc") : undefined,
     });
 
     const response = await this.api.get<

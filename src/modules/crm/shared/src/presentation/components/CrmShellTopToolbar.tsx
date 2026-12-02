@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Coins, HelpCircle, Plus, Search } from "lucide-react";
+import { Coins, HelpCircle, Plus, Search, X } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import {
@@ -130,14 +130,26 @@ export function CrmShellTopToolbar({
 
       {onSearchChange && (
         <div className="relative w-full sm:w-56">
-          <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 size-3.5 text-nx-ink-3" />
+          <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 size-3.5 text-nx-ink-3 pointer-events-none" />
           <Input
             type="text"
             placeholder={t("crm.actions.searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="h-7 ps-8 pe-2.5 text-xs bg-nx-surface border-nx-line focus-visible:ring-nx-accent text-nx-ink placeholder:text-nx-ink-3"
+            className="h-7 ps-8 pe-7 text-xs bg-nx-surface border-nx-line focus-visible:ring-nx-accent text-nx-ink placeholder:text-nx-ink-3"
           />
+          {searchQuery.length > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => onSearchChange("")}
+              aria-label={t("crm.actions.clearSearch")}
+              className="absolute end-1 top-1/2 h-5 w-5 -translate-y-1/2 p-0 text-nx-ink-3 hover:text-nx-ink"
+            >
+              <X className="size-3" aria-hidden="true" />
+            </Button>
+          )}
         </div>
       )}
 

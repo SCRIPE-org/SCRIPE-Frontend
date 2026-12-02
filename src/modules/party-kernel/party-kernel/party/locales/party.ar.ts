@@ -39,6 +39,7 @@ export const ar = {
       sortNameAsc: "الاسم (أ-ي)",
       sortNameDesc: "الاسم (ي-أ)",
       sortNewest: "الأحدث أولاً",
+      sortOldest: "الأقدم أولاً",
       newPerson: "شخص جديد",
       newOrganization: "مؤسسة جديدة",
       addPerson: "شخص جديد",

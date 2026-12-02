@@ -86,6 +86,10 @@ export function TenantStripeConnectView() {
             pageSize={vm.txnPageSize}
             status={vm.txnStatus}
             type={vm.txnType}
+            sortColumn={vm.txnSortBy}
+            sortDirection={vm.txnSortDirection}
+            onSortChange={vm.handleTxnSortChange}
+            onRefresh={vm.refetchTransactions}
             setPage={vm.setTxnPage}
             setStatus={vm.setTxnStatus}
             setType={vm.setTxnType}

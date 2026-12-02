@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
+import { CellDate, CellIdentity, CellStatusDot } from "@core/crud/cells";
 import {
   GenericCrudView,
   type CrudColumn,
@@ -385,24 +386,25 @@ export function AcademySeasonsView() {
         key: "nameEn",
         label: t("academySeasons.columns.name"),
         sortable: true,
+        locked: true,
+        priority: "core",
         render: (_val, season) => (
-          <div className="space-y-0.5">
-            <div className="font-semibold text-nx-ink">
-              {preferredName(season.nameEn, season.nameAr, lang)}
-            </div>
-            <div className="font-mono text-[11px] text-nx-ink-2">
-              {deriveSeasonCode(season)}
-            </div>
-          </div>
+          <CellIdentity
+            primary={preferredName(season.nameEn, season.nameAr, lang)}
+            secondary={<span className="font-mono">{deriveSeasonCode(season)}</span>}
+          />
         ),
       },
       {
         key: "startDate",
         label: t("academySeasons.columns.dates"),
         sortable: true,
+        priority: "secondary",
         render: (_val, season) => (
-          <span className="font-mono text-xs text-nx-ink-2">
-            {season.startDate.substring(0, 10)} → {season.endDate.substring(0, 10)}
+          <span className="inline-flex items-center gap-1 text-xs text-nx-ink-2 tabular-nums">
+            <CellDate value={season.startDate} format="short" />
+            <span>→</span>
+            <CellDate value={season.endDate} format="short" />
           </span>
         ),
       },
@@ -410,13 +412,23 @@ export function AcademySeasonsView() {
         key: "status",
         label: t("academySeasons.columns.status"),
         sortable: true,
-        render: (_val, season) => renderStatusBadge(season.status),
+        priority: "core",
+        render: (_val, season) => (
+          <CellStatusDot
+            label={t(`academySeasons.statuses.${season.status}`, {
+              defaultValue: String(season.status),
+            })}
+            tone={season.status === "Active" ? "success" : "neutral"}
+          />
+        ),
       },
     ],
-    [lang, renderStatusBadge, t]
+    [lang, t]
   );
 
   const crudConfig: CrudConfig<AcademySeason> = {
+    tableId: "academy.seasons",
+    defaultSummaryCollapsed: true,
     titleKey: "academySeasons.title",
     subtitleKey: "academySeasons.subtitle",
     resource: "academy.seasons",
@@ -427,6 +439,10 @@ export function AcademySeasonsView() {
     viewModes: ["SplitPane", "Table"],
     defaultView: "SplitPane",
     viewSwitchPosition: "toolbar",
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    kpiCollapsible: true,
+    enableDensityToggle: true,
     kpiCards,
     searchConfig: {
       enabled: true,

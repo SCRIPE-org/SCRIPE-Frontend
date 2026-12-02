@@ -66,7 +66,13 @@ export function useAdminsViewModel(options: AdminsViewModelOptions = {}) {
     queryKey,
     {
       getAll: async (params) => {
-        const listParams = { page: params.page, pageSize: params.pageSize, search: params.search };
+        const listParams = {
+          page: params.page,
+          pageSize: params.pageSize,
+          search: params.search,
+          sortBy: params.sortBy,
+          sortDirection: params.sortDirection,
+        };
         const res = tenantId
           ? await adminRepository.getByTenantId(tenantId, listParams)
           : useMyTenant

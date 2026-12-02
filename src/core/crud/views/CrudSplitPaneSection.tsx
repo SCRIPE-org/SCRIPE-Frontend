@@ -1,6 +1,7 @@
 "use client";
 
 import React, { memo } from "react";
+import { Button } from "@core/ui/button";
 import { Skeleton } from "@core/ui/skeleton";
 import { EmptyState } from "@core/ui/empty-state";
 import { useCrudI18n } from "../hooks/useCrudI18n";
@@ -33,18 +34,21 @@ function CrudSplitPaneSectionInner<TItem = any>({
   renderSplitDetail,
   renderRowActionButtons,
   getItemDisplayName,
-  defaultTitle = "Item Details",
+  defaultTitle,
   emptyState,
-  emptyLabel = "No items",
+  emptyLabel,
 }: CrudSplitPaneSectionProps<TItem>) {
-  const { direction } = useCrudI18n();
+  const { t, direction } = useCrudI18n();
+  const resolvedDefaultTitle =
+    defaultTitle || t("crud.split.itemDetails", { defaultValue: "Item Details" });
+  const resolvedEmptyLabel = emptyLabel || t("common.noData", { defaultValue: "No items" });
   const selectedRow: any =
     items.find((r: any) => String(r?.id) === String(selectedId)) || items[0] || null;
 
   return (
     <div dir={direction} className="grid grid-cols-1 gap-4 lg:grid-cols-12">
       {/* Left List Pane */}
-      <div className="space-y-2 rounded-nx-lg border border-nx-line bg-nx-surface p-3 lg:col-span-5 max-h-[calc(100dvh-260px)] overflow-y-auto">
+      <div className="min-w-0 space-y-2 rounded-nx-lg border border-nx-line bg-nx-surface p-3 lg:col-span-5 max-h-[calc(100dvh-260px)] overflow-y-auto">
         {loading ? (
           [0, 1, 2, 3, 4].map((i) => (
             <div
@@ -56,7 +60,7 @@ function CrudSplitPaneSectionInner<TItem = any>({
             </div>
           ))
         ) : items.length === 0 ? (
-          emptyState || <EmptyState bare icon={Inbox} title={emptyLabel} />
+          emptyState || <EmptyState bare icon={Inbox} title={resolvedEmptyLabel} />
         ) : (
           items.map((row: any, idx) => {
             const rowKey = String(row?.id ?? idx);
@@ -70,18 +74,19 @@ function CrudSplitPaneSectionInner<TItem = any>({
                     row?.name ??
                     row?.title ??
                     row?.id ??
-                    `${defaultTitle} ${idx + 1}`
+                    `${resolvedDefaultTitle} ${idx + 1}`
                 );
 
             if (renderSplitListItem) {
               return (
                 <div key={rowKey} className="relative rounded-nx-md">
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
                     aria-pressed={isCurrent}
                     aria-label={itemLabel}
                     onClick={() => onSelectId(String(row?.id))}
-                    className="absolute inset-0 z-0 rounded-nx-md text-start focus-visible:outline-none focus-visible:shadow-nx-focus"
+                    className="absolute inset-0 z-0 h-auto w-full rounded-nx-md p-0 text-start hover:bg-transparent active:shadow-none focus-visible:outline-none focus-visible:shadow-nx-focus"
                   />
                   <div className="relative z-10 pointer-events-none [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_input]:pointer-events-auto [&_select]:pointer-events-auto">
                     {renderSplitListItem(row, isCurrent, idx)}
@@ -97,24 +102,25 @@ function CrudSplitPaneSectionInner<TItem = any>({
               <div
                 key={rowKey}
                 className={cn(
-                  "relative w-full rounded-nx-md border p-3 text-start transition-colors",
+                  "relative w-full rounded-nx-md border p-3 text-start transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                   isCurrent
-                    ? "border-nx-accent bg-nx-accent-wash"
-                    : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-raised"
+                    ? "border-nx-accent bg-nx-accent-wash before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-nx-accent"
+                    : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover"
                 )}
               >
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
                   aria-pressed={isCurrent}
                   aria-label={itemLabel}
                   onClick={() => onSelectId(String(row?.id))}
-                  className="absolute inset-0 z-0 rounded-nx-md text-start focus-visible:outline-none focus-visible:shadow-nx-focus"
+                  className="absolute inset-0 z-0 h-auto w-full rounded-nx-md p-0 text-start hover:bg-transparent active:shadow-none focus-visible:outline-none focus-visible:shadow-nx-focus"
                 />
-                <div className="relative z-10 pointer-events-none flex flex-col items-start [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+                <div className="relative z-10 pointer-events-none flex min-w-0 flex-col items-start [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
                   <div
                     className={cn(
-                      "text-sm font-medium text-nx-ink",
-                      typeof primaryRaw === "number" && "tabular-nums"
+                      "w-full truncate text-sm font-medium text-nx-ink",
+                      (primaryCol?.numeric || typeof primaryRaw === "number") && "tabular-nums"
                     )}
                   >
                     {primaryCol?.render
@@ -126,8 +132,8 @@ function CrudSplitPaneSectionInner<TItem = any>({
                   {secondaryCol && (
                     <div
                       className={cn(
-                        "mt-0.5 text-xs text-nx-ink-3",
-                        typeof secondaryRaw === "number" && "tabular-nums"
+                        "mt-0.5 w-full truncate text-xs text-nx-ink-3",
+                        (secondaryCol.numeric || typeof secondaryRaw === "number") && "tabular-nums"
                       )}
                     >
                       {secondaryCol.render
@@ -143,7 +149,7 @@ function CrudSplitPaneSectionInner<TItem = any>({
       </div>
 
       {/* Right Detail Pane */}
-      <div className="rounded-nx-lg border border-nx-line bg-nx-surface p-4 lg:col-span-7">
+      <div className="min-w-0 rounded-nx-lg border border-nx-line bg-nx-surface p-4 lg:col-span-7">
         {loading ? (
           <div className="space-y-4">
             <div className="flex items-center justify-between border-b border-nx-line pb-3">
@@ -170,11 +176,11 @@ function CrudSplitPaneSectionInner<TItem = any>({
             )
           ) : (
             <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-nx-line pb-3">
-                <h3 className="text-base font-semibold text-nx-ink">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-nx-line pb-3">
+                <h3 className="min-w-0 truncate text-base font-semibold text-nx-ink">
                   {getItemDisplayName
                     ? getItemDisplayName(selectedRow)
-                    : String(selectedRow?.name || selectedRow?.id || defaultTitle)}
+                    : String(selectedRow?.name || selectedRow?.id || resolvedDefaultTitle)}
                 </h3>
                 {renderRowActionButtons?.(selectedRow)}
               </div>
@@ -189,8 +195,10 @@ function CrudSplitPaneSectionInner<TItem = any>({
                       <div className="text-xs text-nx-ink-3">{col.label}</div>
                       <div
                         className={cn(
-                          "mt-1 font-medium text-nx-ink",
-                          typeof detailRaw === "number" && "tabular-nums"
+                          "mt-1 break-words font-medium text-nx-ink",
+                          (col.numeric || typeof detailRaw === "number") && "tabular-nums",
+                          col.align === "end" && "text-end",
+                          col.align === "center" && "text-center"
                         )}
                       >
                         {col.render
@@ -204,7 +212,7 @@ function CrudSplitPaneSectionInner<TItem = any>({
             </div>
           )
         ) : (
-          emptyState || <EmptyState bare icon={Inbox} title={emptyLabel} />
+          emptyState || <EmptyState bare icon={Inbox} title={resolvedEmptyLabel} />
         )}
       </div>
     </div>

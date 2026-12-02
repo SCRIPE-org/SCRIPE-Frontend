@@ -32,6 +32,7 @@ export function createJobsColumns({
       key: "jobId",
       label: t("adminDataTransferJobs.columns.jobId"),
       sortable: true,
+      priority: "core",
       render: (_value: unknown, job: DataTransferJob) => (
         <div className="flex flex-col gap-0.5">
           <JobIdCopyChip
@@ -55,13 +56,14 @@ export function createJobsColumns({
       key: "entityKey",
       label: t("adminDataTransferJobs.columns.entityKey"),
       sortable: true,
+      priority: "core",
       render: (_value: unknown, job: DataTransferJob) => {
         const displayName = resolveEntityName(job.entityKey);
         return (
           <div className="flex flex-col gap-0.5">
             <div className="flex items-center gap-1.5 whitespace-nowrap">
               <span className="font-semibold text-xs text-nx-ink">{displayName}</span>
-              <Badge variant="outline" className="text-[10px] px-1.5 py-0 font-medium uppercase">
+              <Badge variant="outline" className="text-xs px-1.5 py-0 font-medium">
                 {t(`adminDataTransferJobs.kinds.${job.kind}`, { defaultValue: job.kind })}
               </Badge>
             </div>
@@ -75,6 +77,7 @@ export function createJobsColumns({
     {
       key: "status",
       label: t("adminDataTransferJobs.columns.status"),
+      priority: "core",
       render: (_value: unknown, job: DataTransferJob) => (
         <JobStatusBadge
           status={job.status}
@@ -85,6 +88,7 @@ export function createJobsColumns({
     {
       key: "progress",
       label: t("adminDataTransferJobs.columns.progress"),
+      priority: "secondary",
       render: (_value: unknown, job: DataTransferJob) => {
         const clampedPercent = Math.min(100, Math.max(0, job.progressPercent));
         return (
@@ -94,7 +98,7 @@ export function createJobsColumns({
               className="flex items-center justify-between text-xs font-mono tabular-nums text-nx-ink-2"
             >
               <span>{Math.round(clampedPercent)}%</span>
-              <span className="text-[10px] text-nx-ink-3">
+              <span className="text-[11px] text-nx-ink-3">
                 {job.processedRows.toLocaleString()}/{job.totalRows.toLocaleString()}
               </span>
             </div>
@@ -110,10 +114,12 @@ export function createJobsColumns({
     {
       key: "metrics",
       label: t("adminDataTransferJobs.columns.metrics"),
+      priority: "secondary",
+      numeric: true,
       render: (_value: unknown, job: DataTransferJob) => (
         <div
           dir="ltr"
-          className="flex items-center gap-1.5 text-xs font-mono tabular-nums w-fit"
+          className="ms-auto flex w-fit items-center gap-1.5 font-mono text-xs tabular-nums"
         >
           <span className="text-nx-success">{job.committedRows.toLocaleString()}</span>
           <span className="text-nx-ink-3">/</span>
@@ -126,6 +132,7 @@ export function createJobsColumns({
     {
       key: "createdAt",
       label: t("adminDataTransferJobs.columns.createdAt"),
+      priority: "detail",
       render: (value: unknown) => {
         const formatted = formatJobTimestamp(value ? String(value) : null, isAr);
         if (!formatted) return null;

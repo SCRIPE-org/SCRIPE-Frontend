@@ -146,5 +146,8 @@ export const en = {
     dobLabel: "DOB",
     minorBadge: "Minor",
     adultBadge: "Adult",
+    refresh: "Refresh",
+    noFilteredAthletes: "No athletes match your filters",
+    resetFilters: "Reset Filters",
   },
 };

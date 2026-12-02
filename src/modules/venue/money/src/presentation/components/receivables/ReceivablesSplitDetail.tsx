@@ -3,14 +3,14 @@
 import type React from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
-import { Badge } from "@core/ui/badge";
+import { CellStatusDot } from "@core/crud/cells";
 import { Button } from "@core/ui/button";
 import type { MoneyInvoice } from "../../../domain/entities/Money";
 import {
   formatInvoiceStatusLabel,
   formatReceivableDate,
   formatReceivableMoney,
-  getInvoiceStatusBadgeVariant,
+  getInvoiceStatusTone,
 } from "./receivablesFormatters";
 
 interface ReceivablesSplitDetailProps {
@@ -32,6 +32,7 @@ export function ReceivablesSplitDetail({
   t,
 }: ReceivablesSplitDetailProps) {
   const hasBalance = invoice.outstandingAmount > 0;
+  const payerName = invoice.payerDisplayName?.trim() || t("money.receivables.payerUnavailable");
   const currencyLabel = invoice.currencyCode?.trim()
     ? invoice.currencyCode.toUpperCase()
     : t("money.receivables.unspecifiedCurrency");
@@ -44,11 +45,12 @@ export function ReceivablesSplitDetail({
             <h3 className="font-mono text-base font-bold text-nx-ink" dir="ltr">
               {invoice.invoiceNumber}
             </h3>
-            <Badge variant={getInvoiceStatusBadgeVariant(invoice)}>
-              {formatInvoiceStatusLabel(invoice.status, t)}
-            </Badge>
+            <CellStatusDot
+              label={formatInvoiceStatusLabel(invoice.status, t)}
+              tone={getInvoiceStatusTone(invoice)}
+            />
           </div>
-          <p className="font-mono text-xs text-nx-ink-3">{invoice.payerPartyId}</p>
+          <p className="text-xs font-medium text-nx-ink-2">{payerName}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -126,7 +128,7 @@ export function ReceivablesSplitDetail({
 
         <div className="rounded-nx-md border border-nx-line bg-nx-raised p-3">
           <dt className="text-xs text-nx-ink-3">{t("money.receivables.payerLabel")}</dt>
-          <dd className="mt-1 break-all font-mono text-xs text-nx-ink">{invoice.payerPartyId}</dd>
+          <dd className="mt-1 text-sm font-medium text-nx-ink">{payerName}</dd>
         </div>
 
         {invoice.reservationId && (

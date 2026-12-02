@@ -83,7 +83,7 @@ export function CrmKpiStrip({ stats, onSelectKpi, className }: CrmKpiStripProps)
   return (
     <div
       className={cn(
-        "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4",
+        "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3",
         className
       )}
       dir={isRtl ? "rtl" : "ltr"}
@@ -111,7 +111,7 @@ export function CrmKpiStrip({ stats, onSelectKpi, className }: CrmKpiStripProps)
             }
             data-testid={`crm-kpi-card-${stat.id}`}
             className={cn(
-              "rounded-nx-lg border border-nx-line bg-nx-surface p-4 sm:p-5 flex flex-col justify-between transition-colors duration-nx-micro hover:border-nx-line-hi",
+              "rounded-nx-lg border border-nx-line bg-nx-surface p-3.5 flex flex-col justify-between transition-colors duration-nx-micro hover:border-nx-line-hi",
               onSelectKpi && "cursor-pointer hover:bg-nx-raised"
             )}
           >
@@ -137,7 +137,7 @@ export function CrmKpiStrip({ stats, onSelectKpi, className }: CrmKpiStripProps)
               )}
             </div>
 
-            <div className="my-2 text-2xl font-black text-nx-ink tracking-tight font-heading">
+            <div className="my-1 text-xl font-bold text-nx-ink tracking-tight font-heading tabular-nums">
               {displayValue}
             </div>
 

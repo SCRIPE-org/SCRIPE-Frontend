@@ -84,7 +84,7 @@ export function CrmPipelineOverviewStrip({
   return (
     <Card
       className={cn(
-        "rounded-nx-lg border border-nx-line bg-nx-surface p-4 sm:p-5 space-y-4",
+        "rounded-nx-lg border border-nx-line bg-nx-surface p-3.5 sm:p-4 space-y-3",
         className
       )}
       dir={isRtl ? "rtl" : "ltr"}
@@ -93,7 +93,7 @@ export function CrmPipelineOverviewStrip({
         <div className="space-y-0.5">
           <h2 className="text-sm font-bold text-nx-ink flex items-center gap-2">
             <span>{t("crm.pipeline.title")}</span>
-            <span className="text-[11px] font-semibold text-nx-ink-3">
+            <span className="text-xs font-medium text-nx-ink-3">
               ({getPipelineDisplayName()})
             </span>
           </h2>
@@ -101,20 +101,20 @@ export function CrmPipelineOverviewStrip({
             {t("crm.pipeline.subtitle")}
           </p>
         </div>
-        <div className="flex items-center gap-3 self-end sm:self-auto text-xs">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-nx-sm bg-nx-raised border border-nx-line text-nx-ink-2">
+        <div className="flex items-center gap-2 self-end sm:self-auto text-xs">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-nx-sm bg-nx-raised border border-nx-line text-nx-ink-2 tabular-nums">
             <span className="font-semibold text-nx-ink">{pipeline.totalDeals}</span>
             <span>{t("crm.pipeline.dealsCount")}</span>
           </div>
           <div
             data-testid="crm-overview-pipeline-total"
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-nx-sm bg-nx-raised border border-nx-line text-nx-ink-2"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-nx-sm bg-nx-raised border border-nx-line text-nx-ink-2 tabular-nums"
           >
-            <span className="font-bold text-nx-accent font-mono">
+            <span dir="ltr" className="font-bold text-nx-accent tabular-nums">
               {displayCurrency} {convertedTotal.toLocaleString()}
             </span>
             {autoConvertToBase && sourceCurrency !== displayCurrency && (
-              <span className="text-[10px] text-nx-ink-3 font-mono">
+              <span dir="ltr" className="text-[11px] text-nx-ink-3 tabular-nums">
                 ({sourceCurrency} {(pipeline?.totalPipelineValue ?? 0).toLocaleString()})
               </span>
             )}
@@ -122,7 +122,7 @@ export function CrmPipelineOverviewStrip({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-2">
         {(Array.isArray(pipeline?.stages)
           ? [...pipeline.stages].sort((a, b) => a.sortOrder - b.sortOrder)
           : []
@@ -140,7 +140,7 @@ export function CrmPipelineOverviewStrip({
               data-stage-color={stageColor}
               onClick={() => onSelectStage?.(stage.key)}
               className={cn(
-                "group relative flex h-auto flex-col items-stretch justify-between p-3.5 rounded-nx-md border text-start transition-all duration-nx-micro select-none whitespace-normal",
+                "group relative flex h-auto flex-col items-stretch justify-between p-2.5 rounded-nx-md border text-start transition-colors duration-nx-micro select-none whitespace-normal",
                 colorMeta.headerBorderClass,
                 isSelected
                   ? "border-nx-accent bg-nx-raised ring-1 ring-nx-accent"
@@ -148,7 +148,7 @@ export function CrmPipelineOverviewStrip({
               )}
             >
               <div className="flex items-center justify-between w-full">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-nx-ink-2 group-hover:text-nx-ink">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-nx-ink-2 group-hover:text-nx-ink">
                   <span className={cn("w-2 h-2 rounded-full shrink-0", colorMeta.dotClass)} />
                   <span>{getStageDisplayName(stage.key, stage.name)}</span>
                 </span>
@@ -160,25 +160,25 @@ export function CrmPipelineOverviewStrip({
                     <Lock className="size-3 text-nx-warning-strong" aria-hidden="true" />
                   </span>
                 ) : (
-                  <span className={cn("text-[10px] font-mono px-1.5 py-0.5 rounded border", colorMeta.badgeClass)}>#{idx + 1}</span>
+                  <span className={cn("text-[11px] tabular-nums px-1.5 py-0.5 rounded border", colorMeta.badgeClass)}>#{idx + 1}</span>
                 )}
               </div>
 
-              <div className="mt-2.5 space-y-0.5 w-full">
-                <div className="text-base font-extrabold tabular-nums text-nx-ink">
+              <div className="mt-2 space-y-0.5 w-full">
+                <div className="text-sm font-bold tabular-nums text-nx-ink">
                   {stage.count}
-                  <span className="text-[10px] font-normal text-nx-ink-3 ms-1">
+                  <span className="text-[11px] font-normal text-nx-ink-3 ms-1">
                     {t("crm.pipeline.dealsCount")}
                   </span>
                 </div>
-                <div className="text-[11px] font-medium font-mono tabular-nums text-nx-ink-2 truncate">
+                <div dir="ltr" className="text-xs font-medium tabular-nums text-nx-ink-2 truncate">
                   {displayCurrency}{" "}
                   {convertAmount(stage.value, sourceCurrency, displayCurrency).toLocaleString()}
                 </div>
               </div>
 
               {isProposalOrAfter && (
-                <div className="mt-2 pt-1.5 border-t border-nx-line flex items-center gap-1 text-[10px] text-nx-warning-strong font-semibold w-full">
+                <div className="mt-1.5 pt-1 border-t border-nx-line flex items-center gap-1 text-[11px] text-nx-warning-strong font-medium w-full">
                   <ShieldCheck className="size-3 shrink-0" />
                   <span className="truncate">
                     {t("crm.pipeline.partyGate")}

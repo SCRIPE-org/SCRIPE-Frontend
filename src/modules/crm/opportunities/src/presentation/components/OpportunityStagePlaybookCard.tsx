@@ -109,7 +109,7 @@ export function OpportunityStagePlaybookCard({
       <Card className="p-4 border-nx-line bg-nx-surface space-y-2.5" data-testid="deal-stage-playbook-card">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-nx-ink">
+            <span className="text-xs font-semibold text-nx-ink">
               {t("crmOpportunities.commercialSuite.stagePlaybookTitle")}
             </span>
             <p className="text-[11px] text-nx-ink-3 mt-0.5">

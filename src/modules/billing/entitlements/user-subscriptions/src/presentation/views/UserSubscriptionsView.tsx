@@ -14,14 +14,29 @@
 import { useMemo, useState, useCallback } from "react";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import {
+  CellIdentity,
+  CellStatusDot,
+  CellNumeric,
+  CellDate,
+  type CellStatusDotTone,
+} from "@core/crud";
 import { useUserSubscriptionsViewModel } from "../viewmodels/useUserSubscriptionsViewModel";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { UserSubscription } from "../../domain/entities/UserSubscription";
-import { Badge } from "@core/ui/badge";
-import { Eye, XCircle, RefreshCw, User, Mail, ArrowLeftRight } from "lucide-react";
-import { formatUtc } from "@core/common/utils";
+import { Eye, XCircle, RefreshCw, ArrowLeftRight } from "lucide-react";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { SubscriptionDetailModal } from "../components/SubscriptionDetailModal";
+
+const SUB_STATUS_TONE: Record<string, CellStatusDotTone> = {
+  Free: "neutral",
+  Trial: "info",
+  Active: "success",
+  PastDue: "warning",
+  Cancelled: "danger",
+  Expired: "neutral",
+  PendingPayment: "warning",
+};
 
 /**
  * Presentation UI component rendering the user subscriptions view.
@@ -68,70 +83,84 @@ export function UserSubscriptionsView() {
       titleKey: "entitlements.userSubscriptions.title",
       subtitleKey: "entitlements.userSubscriptions.description",
       resource: "user_subscriptions",
+      integratedToolbar: true,
+      enableColumnResizing: true,
+      enableDensityToggle: true,
       entityTypeKey: "entitlements.user-subscription",
       columns: [
         {
           key: "userName",
           label: t("entitlements.userSubscriptions.user"),
+          priority: "core",
           sortable: true,
           render: (_val: unknown, sub: UserSubscription) => (
-            <div className="flex min-w-[120px] flex-col gap-0.5">
-              <div className="flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" />
-                <span className="max-w-[180px] truncate text-sm font-medium">
-                  {sub.userName || t("entitlements.userSubscriptions.detailUnknownUser")}
-                </span>
-              </div>
-              {sub.userEmail && (
-                <div className="flex items-center gap-1.5">
-                  <Mail className="h-3 w-3 shrink-0 text-nx-ink-3" />
-                  <span className="max-w-[180px] truncate text-xs text-nx-ink-3">
-                    {sub.userEmail}
-                  </span>
-                </div>
-              )}
-            </div>
+            <CellIdentity
+              primary={sub.userName || t("entitlements.userSubscriptions.detailUnknownUser")}
+              secondary={sub.userEmail || undefined}
+            />
           ),
         },
         {
           key: "planName",
           label: t("entitlements.userSubscriptions.plan"),
+          priority: "core",
+          groupable: true,
           sortable: true,
-          render: (value: string) => <span className="font-medium">{value}</span>,
+          render: (value: string) => <span className="font-medium text-nx-ink">{value}</span>,
         },
         {
           key: "status",
           label: t("common.status"),
+          priority: "core",
+          groupable: true,
           render: (_val: unknown, sub: UserSubscription) => (
-            <Badge variant={sub.statusColor}>{statusMap[sub.status] || sub.status}</Badge>
+            <CellStatusDot
+              tone={SUB_STATUS_TONE[sub.status] ?? "neutral"}
+              label={statusMap[sub.status] || sub.status}
+            />
           ),
         },
         {
           key: "startedAt",
           label: t("entitlements.userSubscriptions.startedAt"),
-          render: (value: string) => (value ? formatUtc(value, "MMM d, yyyy") : "-"),
+          priority: "secondary",
+          render: (value: string) => <CellDate value={value} format="medium" muted />,
         },
         {
           key: "expiresAt",
           label: t("entitlements.userSubscriptions.expiresAt"),
-          render: (value: string | undefined) => (value ? formatUtc(value, "MMM d, yyyy") : "∞"),
+          priority: "secondary",
+          render: (value: string | undefined) =>
+            value ? (
+              <CellDate value={value} format="medium" muted />
+            ) : (
+              <span className="text-sm text-nx-ink-3 tabular-nums">∞</span>
+            ),
         },
         {
           key: "daysRemaining",
           label: t("entitlements.userSubscriptions.daysRemaining"),
+          priority: "secondary",
+          numeric: true,
+          align: "end",
           render: (_val: unknown, sub: UserSubscription) => {
-            if (sub.daysRemaining == null) return <span className="text-nx-ink-3">∞</span>;
+            if (sub.daysRemaining == null) {
+              return <span className="text-sm text-nx-ink-3 tabular-nums">∞</span>;
+            }
             return (
-              <Badge variant={sub.isExpiringSoon ? "warning" : "outline"}>
-                {sub.daysRemaining}d
-              </Badge>
+              <CellNumeric
+                value={sub.daysRemaining}
+                suffix="d"
+                tone={sub.isExpiringSoon ? "negative" : "default"}
+              />
             );
           },
         },
         {
           key: "createdAt",
           label: t("common.createdAt"),
-          render: (value: string) => (value ? formatUtc(value, "MMM d, yyyy") : "-"),
+          priority: "detail",
+          render: (value: string) => <CellDate value={value} format="medium" muted />,
         },
       ],
       createFields: [

@@ -48,7 +48,7 @@ describe("crmWorkflowEngine & Instant Auto-Drop Engine", () => {
       expect(result.allowed).toBe(true);
       expect(result.status).toBe("allowed_instant");
       expect(result.requiresScreen).toBe(false);
-      expect(result.actionLabel).toBe("⚡ Drop to Move");
+      expect(result.actionLabel).toBe("Drop to Move");
     });
 
     it("allows instant auto-drop from New -> Working", () => {
@@ -224,7 +224,7 @@ describe("crmWorkflowEngine & Instant Auto-Drop Engine", () => {
       const resAr = evaluateWorkflowTransition(dealWorkflow, "default.discovery", "default.qualification", {
         locale: "ar",
       });
-      expect(resAr.actionLabel).toBe("⚡ أفلت للنقل");
+      expect(resAr.actionLabel).toBe("أفلت للنقل");
       expect(resAr.reason).toBe("الانتقال متاح فوراً.");
     });
 

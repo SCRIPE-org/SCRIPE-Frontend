@@ -40,6 +40,8 @@ export function useWorkItemViewModel() {
           page: params.page,
           pageSize: params.pageSize,
           search: params.search,
+          sortBy: params.sortBy,
+          sortDirection: params.sortDirection,
         });
         return {
           items: res.items || [],

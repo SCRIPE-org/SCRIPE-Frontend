@@ -130,7 +130,7 @@ export function OpportunityCommercialAndCommitteeSection({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Users className="size-4 text-nx-accent" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-nx-ink">{t("crmOpportunities.commercialSuite.buyingCommitteeTitle")}</h3>
+              <h3 className="text-xs font-semibold text-nx-ink">{t("crmOpportunities.commercialSuite.buyingCommitteeTitle")}</h3>
             </div>
             <Badge variant="outline" className="text-[10px] font-mono">
               {contactRoles.length} {t("crmOpportunities.commercialSuite.stakeholdersCount")}

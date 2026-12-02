@@ -8,12 +8,13 @@
  */
 import { memo } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
+import { cn } from "@core/common/utils";
+import { CellDate, CellStatusDot } from "@core/crud";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { SectionState } from "@core/ui/section-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { Shield } from "lucide-react";
-import { formatDateTimeUtc } from "@core/common/utils";
 import type { BlockedIP } from "../../domain/entities/SecurityEntities";
 
 interface Props {
@@ -37,7 +38,7 @@ export const BlockedIPsTable = memo(function BlockedIPsTable({
   const { t } = useI18n();
 
   return (
-    <Card className={cardClasses}>
+    <Card className={cn("border-nx-line bg-nx-surface text-nx-ink", cardClasses)}>
       <CardHeader className="pb-2">
         <div className="flex items-center gap-2">
           <Shield className="h-4 w-4 text-nx-warning-strong" aria-hidden="true" />
@@ -57,7 +58,7 @@ export const BlockedIPsTable = memo(function BlockedIPsTable({
           skeletonRows={5}
         >
           <Table>
-            <TableHeader>
+            <TableHeader sticky>
               <TableRow>
                 <TableHead>{t("dashboard.blockedIPs.ipAddress")}</TableHead>
                 <TableHead variant="numeric">{t("dashboard.blockedIPs.attempts")}</TableHead>
@@ -68,7 +69,9 @@ export const BlockedIPsTable = memo(function BlockedIPsTable({
             <TableBody>
               {data.map((ip) => (
                 <TableRow key={ip.ipAddress}>
-                  <TableCell className="font-mono text-sm">{ip.ipAddress}</TableCell>
+                  <TableCell className="text-sm tabular-nums text-nx-ink" dir="ltr">
+                    {ip.ipAddress}
+                  </TableCell>
                   <TableCell variant="numeric">
                     <Badge
                       variant={ip.failedCount >= 10 ? "destructive" : "secondary"}
@@ -77,15 +80,20 @@ export const BlockedIPsTable = memo(function BlockedIPsTable({
                       {ip.failedCount}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-sm tabular-nums text-nx-ink-2">
-                    {formatDateTimeUtc(ip.latestAttempt)}
+                  <TableCell>
+                    <CellDate value={ip.latestAttempt} format="datetime" />
                   </TableCell>
                   <TableCell className="text-center">
-                    <Badge variant={ip.failedCount >= 5 ? "destructive" : "outline"}>
-                      {ip.failedCount >= 5
-                        ? t("dashboard.blockedIPs.blocked")
-                        : t("dashboard.blockedIPs.active")}
-                    </Badge>
+                    <div className="flex justify-center">
+                      <CellStatusDot
+                        tone={ip.failedCount >= 5 ? "danger" : "success"}
+                        label={
+                          ip.failedCount >= 5
+                            ? t("dashboard.blockedIPs.blocked")
+                            : t("dashboard.blockedIPs.active")
+                        }
+                      />
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}

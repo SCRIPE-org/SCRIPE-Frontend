@@ -17,7 +17,14 @@ const QUERY_KEYS = {
   cohort: (months: number) => ["analytics", "cohort", months],
   ltv: () => ["analytics", "ltv"],
   forecast: (months: number) => ["analytics", "forecast", months],
-  healthScores: (page: number, pageSize: number) => ["analytics", "health-scores", page, pageSize],
+  healthScores: (page: number, pageSize: number, sortBy?: string, sortDirection?: string) => [
+    "analytics",
+    "health-scores",
+    page,
+    pageSize,
+    sortBy ?? "",
+    sortDirection ?? "desc",
+  ],
   reportPreferences: () => ["analytics", "report-preferences"],
 };
 
@@ -41,6 +48,8 @@ export function useAnalyticsViewModel() {
   const [forecastMonths, setForecastMonths] = useState(6);
   const [healthPage, setHealthPage] = useState(1);
   const [healthPageSize, setHealthPageSize] = useState(20);
+  const [healthSortBy, setHealthSortBy] = useState<string | undefined>(undefined);
+  const [healthSortDirection, setHealthSortDirection] = useState<"asc" | "desc">("desc");
 
   // ── Overview ──
   const overviewQuery = useQuery({
@@ -84,8 +93,14 @@ export function useAnalyticsViewModel() {
 
   // ── Health Scores ──
   const healthQuery = useQuery({
-    queryKey: QUERY_KEYS.healthScores(healthPage, healthPageSize),
-    queryFn: () => analyticsRepository.getHealthScores(healthPage, healthPageSize),
+    queryKey: QUERY_KEYS.healthScores(healthPage, healthPageSize, healthSortBy, healthSortDirection),
+    queryFn: () =>
+      analyticsRepository.getHealthScores(
+        healthPage,
+        healthPageSize,
+        healthSortBy,
+        healthSortBy ? healthSortDirection === "desc" : undefined
+      ),
     enabled: activeTab === "health",
     staleTime: 5 * 60 * 1000,
   });
@@ -147,6 +162,12 @@ export function useAnalyticsViewModel() {
     setHealthPage(page);
   }, []);
 
+  const handleHealthSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setHealthSortBy(column);
+    setHealthSortDirection(direction);
+    setHealthPage(1);
+  }, []);
+
   const handleExport = useCallback(
     async (format: string) => {
       await exportMutation.mutateAsync(format);
@@ -165,6 +186,8 @@ export function useAnalyticsViewModel() {
     forecastMonths,
     healthPage,
     healthPageSize,
+    healthSortBy,
+    healthSortDirection,
 
     // Queries
     overview: overviewQuery.data,
@@ -209,6 +232,7 @@ export function useAnalyticsViewModel() {
     handleMonthsChange,
     handleForecastMonthsChange,
     handleHealthPageChange,
+    handleHealthSortChange,
   };
 }
 

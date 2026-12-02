@@ -10,10 +10,9 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
+import { resolveIntlLocale } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
-import { Card, CardContent } from "@core/ui/card";
 import { Skeleton } from "@core/ui/skeleton";
-import { Badge } from "@core/ui/badge";
 
 interface AuditKpis {
   totalEvents: number;
@@ -32,7 +31,7 @@ interface AuditKpiSummaryProps {
 }
 
 /**
- * AuditKpiSummary
+ * AuditKpiSummary — Calm, compact flat ruled strip for key audit trail metrics.
  */
 export function AuditKpiSummary({
   kpis,
@@ -40,21 +39,20 @@ export function AuditKpiSummary({
   hasActiveFilters,
   activeFilterCount,
 }: AuditKpiSummaryProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const intlLocale = resolveIntlLocale(language);
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Card key={i} className="border-nx-line bg-nx-surface p-4">
-            <div className="flex items-center justify-between">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-8 w-8 rounded-md" />
+      <div className="overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface">
+        <div className="-ms-px -mt-px grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="border-s border-t border-nx-line px-4 py-2.5">
+              <Skeleton className="h-3.5 w-24" />
+              <Skeleton className="mt-2 h-5 w-16" />
             </div>
-            <Skeleton className="mt-3 h-7 w-20" />
-            <Skeleton className="mt-2 h-3.5 w-32" />
-          </Card>
-        ))}
+          ))}
+        </div>
       </div>
     );
   }
@@ -62,146 +60,112 @@ export function AuditKpiSummary({
   const isTrendPositive = kpis.todayTrendPercentage >= 0;
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {/* 1. Total Audit Events */}
-      <Card className="border-nx-line bg-nx-surface text-nx-ink transition-colors hover:border-nx-line-hi">
-        <CardContent className="p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-nx-ink-3">
+    <div className="overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface">
+      <ul
+        className="-ms-px -mt-px grid list-none grid-cols-1 p-0 sm:grid-cols-2 lg:grid-cols-4"
+        aria-label={t("audit.title") || "Audit Log"}
+      >
+        {/* 1. Total Audit Events */}
+        <li className="flex items-start gap-2.5 border-s border-t border-nx-line px-4 py-2.5">
+          <Database className="mt-0.5 h-4 w-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="truncate text-xs font-medium text-nx-ink-3">
               {t("audit.kpis.totalEvents") || "Total Events"}
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary">
-              <Database className="h-4 w-4" />
-            </div>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold tabular-nums tracking-tight text-nx-ink">
-              {kpis.totalEvents.toLocaleString()}
-            </span>
-            {hasActiveFilters && (
-              <Badge
-                variant="outline"
-                className="border-primary/40 bg-primary/5 px-1.5 py-0 text-[10px] font-medium text-primary"
-              >
-                {activeFilterCount}{" "}
-                {t("audit.kpis.activeFilters") || (activeFilterCount === 1 ? "filter" : "filters")}
-              </Badge>
-            )}
-          </div>
-          <p className="mt-1 text-xs text-nx-ink-3">
-            {hasActiveFilters
-              ? t("audit.kpis.matchedEvents") || "Matching active filter criteria"
-              : t("audit.kpis.allAuditTrail") || "Total indexed platform trail"}
-          </p>
-        </CardContent>
-      </Card>
-
-      {/* 2. Today's Activity & Velocity */}
-      <Card className="border-nx-line bg-nx-surface text-nx-ink transition-colors hover:border-nx-line-hi">
-        <CardContent className="p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-nx-ink-3">
-              {t("audit.kpis.todayActivity") || "Today's Activity"}
-            </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-info/10 text-info">
-              <Activity className="h-4 w-4" />
-            </div>
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold tabular-nums tracking-tight text-nx-ink">
-              {kpis.todayActionCount.toLocaleString()}
-            </span>
-            {kpis.yesterdayActionCount > 0 && (
-              <span
-                className={`inline-flex items-center text-xs font-semibold ${
-                  isTrendPositive ? "text-success" : "text-nx-warning-strong"
-                }`}
-              >
-                {isTrendPositive ? (
-                  <ArrowUpRight className="me-0.5 h-3 w-3" />
-                ) : (
-                  <ArrowDownRight className="me-0.5 h-3 w-3" />
-                )}
-                {Math.abs(kpis.todayTrendPercentage)}%
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="text-lg font-semibold tabular-nums leading-none text-nx-ink">
+                {kpis.totalEvents.toLocaleString(intlLocale)}
               </span>
-            )}
-          </div>
-          <p className="mt-1 text-xs text-nx-ink-3">
-            {kpis.yesterdayActionCount > 0
-              ? `${kpis.yesterdayActionCount.toLocaleString()} ${t("audit.kpis.yesterday") || "yesterday"}`
-              : t("audit.kpis.eventsLoggedToday") || "Audit events recorded today"}
-          </p>
-        </CardContent>
-      </Card>
-
-      {/* 3. Intercepted / Failed Actions */}
-      <Card className="border-nx-line bg-nx-surface text-nx-ink transition-colors hover:border-nx-line-hi">
-        <CardContent className="p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-nx-ink-3">
-              {t("audit.kpis.failedActions") || "Failed / Intercepted"}
-            </span>
-            <div
-              className={`flex h-8 w-8 items-center justify-center rounded-md ${
-                kpis.failedEventsCount > 0
-                  ? "bg-destructive/10 text-destructive"
-                  : "bg-success/10 text-success"
-              }`}
-            >
-              {kpis.failedEventsCount > 0 ? (
-                <ShieldAlert className="h-4 w-4" />
-              ) : (
-                <ShieldCheck className="h-4 w-4" />
+              {hasActiveFilters && (
+                <span className="text-xs font-medium tabular-nums text-nx-accent">
+                  {activeFilterCount}{" "}
+                  {t("audit.kpis.activeFilters") ||
+                    (activeFilterCount === 1 ? "filter" : "filters")}
+                </span>
               )}
             </div>
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span
-              className={`text-2xl font-extrabold tabular-nums tracking-tight ${
-                kpis.failedEventsCount > 0 ? "text-destructive" : "text-nx-ink"
-              }`}
-            >
-              {kpis.failedEventsCount.toLocaleString()}
-            </span>
-            <Badge
-              variant={kpis.failedEventsCount > 0 ? "destructive" : "secondary"}
-              className="px-1.5 py-0 text-[10px] font-medium"
-            >
-              {kpis.failedEventsCount > 0
-                ? t("audit.kpis.attentionNeeded") || "Failed"
-                : t("audit.kpis.clean") || "0 Errors"}
-            </Badge>
-          </div>
-          <p className="mt-1 text-xs text-nx-ink-3">
-            {t("audit.kpis.failedSubtext") || "Security blocks, 4xx/5xx responses"}
-          </p>
-        </CardContent>
-      </Card>
+        </li>
 
-      {/* 4. Active Subsystems / Modules */}
-      <Card className="border-nx-line bg-nx-surface text-nx-ink transition-colors hover:border-nx-line-hi">
-        <CardContent className="p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-nx-ink-3">
-              {t("audit.kpis.activeServices") || "Active Services"}
+        {/* 2. Today's Activity & Velocity */}
+        <li className="flex items-start gap-2.5 border-s border-t border-nx-line px-4 py-2.5">
+          <Activity className="mt-0.5 h-4 w-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="truncate text-xs font-medium text-nx-ink-3">
+              {t("audit.kpis.todayActivity") || "Today's Activity"}
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary">
-              <Server className="h-4 w-4" />
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="text-lg font-semibold tabular-nums leading-none text-nx-ink">
+                {kpis.todayActionCount.toLocaleString(intlLocale)}
+              </span>
+              {kpis.yesterdayActionCount > 0 && (
+                <span
+                  className={`inline-flex items-center text-xs font-semibold tabular-nums ${
+                    isTrendPositive ? "text-success" : "text-nx-warning-strong"
+                  }`}
+                >
+                  {isTrendPositive ? (
+                    <ArrowUpRight className="me-0.5 h-3 w-3" aria-hidden="true" />
+                  ) : (
+                    <ArrowDownRight className="me-0.5 h-3 w-3" aria-hidden="true" />
+                  )}
+                  {Math.abs(kpis.todayTrendPercentage)}%
+                </span>
+              )}
             </div>
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-extrabold tabular-nums tracking-tight text-nx-ink">
-              {kpis.todayModuleCount}
+        </li>
+
+        {/* 3. Intercepted / Failed Actions */}
+        <li className="flex items-start gap-2.5 border-s border-t border-nx-line px-4 py-2.5">
+          {kpis.failedEventsCount > 0 ? (
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
+          ) : (
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+          )}
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="truncate text-xs font-medium text-nx-ink-3">
+              {t("audit.kpis.failedActions") || "Failed / Intercepted"}
             </span>
-            <span className="text-xs font-semibold text-success">
-              {t("audit.kpis.reporting") || "Reporting"}
-            </span>
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span
+                className={`text-lg font-semibold tabular-nums leading-none ${
+                  kpis.failedEventsCount > 0 ? "text-destructive" : "text-nx-ink"
+                }`}
+              >
+                {kpis.failedEventsCount.toLocaleString(intlLocale)}
+              </span>
+              <span
+                className={`text-xs font-medium ${
+                  kpis.failedEventsCount > 0 ? "text-destructive" : "text-nx-ink-3"
+                }`}
+              >
+                {kpis.failedEventsCount > 0
+                  ? t("audit.kpis.attentionNeeded") || "Failed"
+                  : t("audit.kpis.clean") || "0 Errors"}
+              </span>
+            </div>
           </div>
-          <p className="mt-1 text-xs text-nx-ink-3">
-            {t("audit.kpis.subsystemsLogged") || "Subsystems generating audit telemetry"}
-          </p>
-        </CardContent>
-      </Card>
+        </li>
+
+        {/* 4. Active Subsystems / Modules */}
+        <li className="flex items-start gap-2.5 border-s border-t border-nx-line px-4 py-2.5">
+          <Server className="mt-0.5 h-4 w-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="truncate text-xs font-medium text-nx-ink-3">
+              {t("audit.kpis.activeServices") || "Active Services"}
+            </span>
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="text-lg font-semibold tabular-nums leading-none text-nx-ink">
+                {kpis.todayModuleCount.toLocaleString(intlLocale)}
+              </span>
+              <span className="text-xs font-medium text-success">
+                {t("audit.kpis.reporting") || "Reporting"}
+              </span>
+            </div>
+          </div>
+        </li>
+      </ul>
     </div>
   );
 }

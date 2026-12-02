@@ -7,8 +7,10 @@
 "use client";
 
 import React from "react";
+import { CellDate, CellIdentity } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
 import { useCertificationViewModel } from "../viewmodels/useCertificationViewModel";
 import type { Certification } from "../../domain/entities/Certification";
@@ -27,45 +29,64 @@ export const CertificationListView = React.memo(function CertificationListView()
   const { t, language } = useI18n();
   const locale = resolveIntlLocale(language);
 
-  const config: CrudConfig<Certification> = {
-    titleKey: "certification.title",
-    subtitleKey: "certification.description",
-    resource: "certifications",
-    entityTypeKey: "hrms.certification",
-    columns: [
+  const columns: DataGridColumn<Certification>[] = [
       {
         key: "name",
         label: t("certification.fields.name"),
         sortable: true,
+        locked: true,
+        priority: "core",
+        render: (value: string, row: Certification) => (
+          <CellIdentity primary={value} secondary={row.issuer} />
+        ),
       },
       {
         key: "issuer",
         label: t("certification.fields.issuer"),
         sortable: true,
+        priority: "secondary",
       },
       {
         key: "staffMemberId",
         label: t("certification.fields.staffMemberId"),
         sortable: true,
+        priority: "secondary",
       },
       {
         key: "issuedOn",
         label: t("certification.fields.issuedOn"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
+        priority: "secondary",
+        render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
         sortable: true,
       },
       {
         key: "expiresOn",
         label: t("certification.fields.expiresOn"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
+        priority: "core",
+        render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
         sortable: true,
       },
       {
         key: "createdAt",
         label: t("common.createdAt"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
+        priority: "detail",
+        render: (value: string) => (
+          <CellDate value={value} format="medium" locale={locale} muted />
+        ),
       },
-    ],
+  ];
+
+  const config: CrudConfig<Certification> = {
+    titleKey: "certification.title",
+    subtitleKey: "certification.description",
+    resource: "certifications",
+    entityTypeKey: "hrms.certification",
+    tableId: "hrms.certifications",
+    defaultSummaryCollapsed: true,
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    enableDensityToggle: true,
+    columns,
     createFields: [
       {
         name: "staffMemberId",

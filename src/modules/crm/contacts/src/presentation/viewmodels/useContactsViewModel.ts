@@ -29,6 +29,8 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
   const [pageSize, setPageSize] = useState(20);
   const [search, setSearch] = useState<string>(initialSearch ?? "");
   const [accountId, setAccountId] = useState<string | undefined>(initialAccountId);
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | undefined>(undefined);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -45,6 +47,7 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
     pageSize,
     search: search.trim() || undefined,
     accountId: accountId || undefined,
+    ...(sortBy ? { sortBy, sortDirection: sortDirection ?? ("asc" as const) } : {}),
   };
 
   const contactsQuery = useQuery<PagedContactsResult>(
@@ -91,6 +94,12 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
 
   const handlePageSizeChange = useCallback((newSize: number) => {
     setPageSize(newSize);
+    setPage(1);
+  }, []);
+
+  const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setSortBy(column);
+    setSortDirection(direction);
     setPage(1);
   }, []);
 
@@ -160,6 +169,9 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
     state,
     search,
     accountId,
+    sortBy,
+    sortDirection,
+    handleSortChange,
     accountsList: accountsLookupQuery.data ?? [],
     isCreateOpen,
     isSubmitting,

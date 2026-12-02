@@ -1,213 +1,244 @@
 "use client";
 
-import type React from "react";
-import { ShieldCheck, ShieldAlert, Calendar, User } from "lucide-react";
-import { Button } from "@core/ui/button";
-import { Card } from "@core/ui/card";
-import type { CrudColumn } from "@core/crud/components/generic-crud-view";
-import type { CrmOpportunity } from "../../domain/entities/OpportunityEntity";
-import { OpportunityStatusBadge } from "./OpportunityStatusBadge";
-import { OpportunityStageBadge } from "./OpportunityStageBadge";
-import { renderOpportunitySplitDetail } from "./opportunitySplitDetailRenderer";
+import { Calendar } from "lucide-react";
+import {
+  CellAvatar,
+  CellDate,
+  CellIdentity,
+  CellNumeric,
+  CellProgress,
+  CellStatusDot,
+} from "@core/crud/cells";
+import type { DataGridColumn } from "@core/crud/table/types";
+import type { CrmOpportunity, PipelineStageConfig } from "../../domain/entities/OpportunityEntity";
+import {
+  resolveOpportunityProbability,
+  resolveOpportunityStageDotTone,
+} from "../utils/opportunityShowcaseHelpers";
+import { renderOpportunityCardGridItem, renderOpportunitySplitDetail } from "./opportunitySplitDetailRenderer";
 
-/** Re-exported split-pane detail renderer for CRM Opportunities views. */
-export { renderOpportunitySplitDetail };
+/** Re-exported card-grid and split-pane detail renderers for CRM Opportunities views. */
+export { renderOpportunityCardGridItem, renderOpportunitySplitDetail };
 
-/**
- * Builds GenericCrudView columns for CrmOpportunity records.
- */
+/** Builds `GenericCrudView` columns for `CrmOpportunity` records using `@core/crud/cells`. */
 export function buildOpportunityColumns(
   t: (key: string, params?: Record<string, string | number>) => string,
   language: string,
-  onSelectOpportunity: (opp: CrmOpportunity) => void
-): CrudColumn<CrmOpportunity>[] {
+  onSelectOpportunity: (opp: CrmOpportunity) => void,
+  pipelineStages?: readonly PipelineStageConfig[]
+): DataGridColumn<CrmOpportunity>[] {
+  const stageProbMap = new Map<string, number>();
+  for (const stg of pipelineStages ?? []) {
+    if (typeof stg.winProbabilityPercent === "number") {
+      stageProbMap.set(stg.stageKey, stg.winProbabilityPercent);
+    }
+  }
+
   return [
     {
       key: "title",
       label: t("crmOpportunities.table.title"),
+      locked: true,
       sortable: true,
-      render: (_val, opp: CrmOpportunity) => (
-        <div className="min-w-[260px] max-w-[380px] overflow-hidden">
-          <Button
-            type="button"
-            variant="link"
-            data-testid={`deal-row-link-${opp.id}`}
-            onClick={() => onSelectOpportunity(opp)}
+      priority: "core",
+      minWidth: 165,
+      maxWidth: 280,
+      render: (_val, opp: CrmOpportunity) => {
+        const accountName = opp.accountDisplayName || opp.partyDisplayName || opp.primaryContactName;
+        const kindLabel = t(`crmOpportunities.dealKind.${opp.dealKind}`, {
+          defaultValue: opp.dealKind === "NewBusiness" ? "New Business" : opp.dealKind,
+        });
+        const secondaryParts = [accountName, kindLabel, opp.directCreateRationale].filter(Boolean);
+        return (
+          <CellIdentity
+            className="min-w-0 max-w-full"
+            primary={<span data-testid={`deal-row-link-${opp.id}`} dir="auto" className="block truncate">{opp.title}</span>}
+            secondary={<span dir="auto" className="block truncate">{secondaryParts.join(" · ")}</span>}
             title={opp.title}
-            className="p-0 h-auto max-w-full whitespace-normal line-clamp-2 font-semibold text-nx-ink hover:text-nx-accent transition-colors text-start leading-snug"
-          >
-            {opp.title}
-          </Button>
-          <div className="flex items-center gap-1.5 mt-0.5">
-            <span className="text-[11px] text-nx-ink-3 font-medium">
-              {t(`crmOpportunities.dealKind.${opp.dealKind}`, {
-                defaultValue: opp.dealKind === "NewBusiness" ? "New Business" : opp.dealKind,
-              })}
-            </span>
-            {opp.directCreateRationale && (
-              <span
-                className="text-[11px] text-nx-ink-3 truncate max-w-[110px]"
-                title={opp.directCreateRationale}
-              >
-                • {opp.directCreateRationale}
-              </span>
-            )}
-          </div>
-        </div>
-      ),
+            onClick={() => onSelectOpportunity(opp)}
+          />
+        );
+      },
     },
     {
       key: "stageKey",
       label: t("crmOpportunities.table.stage"),
       sortable: true,
-      render: (_val, opp: CrmOpportunity) => (
-        <OpportunityStageBadge
-          stageKey={opp.stageKey}
-          label={
-            language === "ar" && opp.stageLabelArSnapshot
-              ? opp.stageLabelArSnapshot
-              : opp.stageLabelEnSnapshot
-          }
-        />
-      ),
+      priority: "core",
+      groupable: true,
+      minWidth: 100,
+      maxWidth: 130,
+      render: (_val, opp: CrmOpportunity) => {
+        const label =
+          language === "ar" && opp.stageLabelArSnapshot
+            ? opp.stageLabelArSnapshot
+            : opp.stageLabelEnSnapshot || opp.stageKey.replace("default.", "").replace("_", " ");
+        return <CellStatusDot label={label} tone={resolveOpportunityStageDotTone(opp.stageKey)} />;
+      },
     },
     {
       key: "status",
       label: t("crmOpportunities.table.status"),
       sortable: true,
-      render: (_val, opp: CrmOpportunity) => <OpportunityStatusBadge status={opp.status} />,
+      priority: "secondary",
+      groupable: true,
+      minWidth: 85,
+      maxWidth: 110,
+      render: (_val, opp: CrmOpportunity) => {
+        const statusTone = opp.status === "Won" ? "success" : opp.status === "Lost" ? "danger" : "info";
+        const statusKey =
+          opp.status === "Won"
+            ? "crmOpportunities.status.won"
+            : opp.status === "Lost"
+              ? "crmOpportunities.status.lost"
+              : "crmOpportunities.status.open";
+        return <CellStatusDot label={t(statusKey)} tone={statusTone} />;
+      },
     },
     {
       key: "estimatedAmount",
       label: t("crmOpportunities.table.amount"),
       sortable: true,
-      render: (_val, opp: CrmOpportunity) => (
-        <span className="font-bold font-mono tabular-nums text-nx-ink whitespace-nowrap">
-          {opp.maskedFieldKeys?.includes("estimatedAmount")
-            ? "••••••"
-            : opp.estimatedAmount != null
-            ? `${opp.currencyCode} ${Number(opp.estimatedAmount).toLocaleString()}`
-            : "—"}
-        </span>
-      ),
-    },
-    {
-      key: "partyId",
-      label: t("crmOpportunities.table.party"),
+      priority: "core",
+      numeric: true,
+      align: "end",
+      minWidth: 105,
+      maxWidth: 140,
       render: (_val, opp: CrmOpportunity) => {
-        const customerLabel = opp.accountDisplayName || opp.partyDisplayName || opp.primaryContactName;
-        return opp.partyId || opp.accountId ? (
-          <span className="inline-flex items-center gap-1 text-[11px] text-success font-medium whitespace-nowrap max-w-44 truncate">
-            <ShieldCheck className="size-3.5 shrink-0" />
-            <span className="truncate">{customerLabel || t("crmOpportunities.kanban.partyVerified")}</span>
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1 text-[11px] text-nx-ink-3 whitespace-nowrap">
-            <ShieldAlert className="size-3.5 text-nx-warning-strong shrink-0" />
-            {t("crmOpportunities.kanban.partyUnlinked")}
-          </span>
+        if (opp.maskedFieldKeys?.includes("estimatedAmount")) {
+          return (
+            <span className="flex w-full justify-end text-end text-sm font-medium text-nx-ink-3 tabular-nums">
+              ••••••
+            </span>
+          );
+        }
+        return (
+          <CellNumeric
+            value={opp.estimatedAmount}
+            format="currency"
+            currency={opp.currencyCode || "SAR"}
+            maximumFractionDigits={0}
+            align="end"
+            emphasize
+          />
         );
       },
     },
     {
-      key: "ownerUserId",
-      label: t("crmOpportunities.table.owner"),
+      key: "probability",
+      label: t("crmOpportunities.table.probability", { defaultValue: "Probability" }),
+      sortable: true,
+      priority: "secondary",
+      minWidth: 115,
+      maxWidth: 135,
       render: (_val, opp: CrmOpportunity) => (
-        <span className="inline-flex items-center gap-1 text-[11px] text-nx-ink-2 whitespace-nowrap max-w-36 truncate">
-          <User className="size-3 text-nx-ink-3 shrink-0" />
-          <span className="truncate">{opp.ownerDisplayName || t("crmOpportunities.kanban.swimlaneUnassigned")}</span>
-        </span>
+        <CellProgress
+          value={resolveOpportunityProbability(opp, stageProbMap)}
+          variant="default"
+          barWidthClassName="w-14"
+        />
       ),
     },
     {
       key: "targetCloseDate",
       label: t("crmOpportunities.table.targetClose"),
       sortable: true,
+      priority: "secondary",
+      minWidth: 115,
+      maxWidth: 135,
       render: (_val, opp: CrmOpportunity) => {
-        const parsedDate = opp.targetCloseDate ? new Date(opp.targetCloseDate) : null;
-        const formattedTargetClose =
-          parsedDate && !Number.isNaN(parsedDate.getTime()) && parsedDate.getFullYear() > 1900
-            ? parsedDate.toLocaleDateString(
-                language === "ar" ? "ar-SA" : "en-US",
-                { month: "short", day: "numeric", year: "numeric" }
-              )
-            : "—";
-        return <span className="text-nx-ink-2 whitespace-nowrap">{formattedTargetClose}</span>;
+        const parsed = opp.targetCloseDate ? new Date(opp.targetCloseDate) : null;
+        const validDate = parsed && !Number.isNaN(parsed.getTime()) && parsed.getFullYear() > 1900 ? opp.targetCloseDate : null;
+        return <CellDate value={validDate} format="medium" leadingIcon={<Calendar className="size-3.5" />} className="whitespace-nowrap" />;
       },
+    },
+    {
+      key: "ownerUserId",
+      label: t("crmOpportunities.table.owner"),
+      priority: "secondary",
+      groupable: true,
+      minWidth: 120,
+      maxWidth: 155,
+      render: (_val, opp: CrmOpportunity) => (
+        <CellAvatar
+          name={opp.ownerDisplayName || t("crmOpportunities.kanban.swimlaneUnassigned")}
+          size="sm"
+          className="max-w-[150px]"
+        />
+      ),
+    },
+    {
+      key: "partyId",
+      label: t("crmOpportunities.table.party"),
+      priority: "secondary",
+      defaultHidden: true,
+      minWidth: 145,
+      render: (_val, opp: CrmOpportunity) => {
+        const customerLabel = opp.accountDisplayName || opp.partyDisplayName || opp.primaryContactName;
+        const hasParty = Boolean(opp.partyId || opp.accountId);
+        return (
+          <CellStatusDot
+            variant="inline"
+            tone={hasParty ? "success" : "warning"}
+            label={customerLabel || t(hasParty ? "crmOpportunities.kanban.partyVerified" : "crmOpportunities.kanban.partyUnlinked")}
+          />
+        );
+      },
+    },
+    {
+      key: "directCreateSource",
+      label: t("crmOpportunities.table.source", { defaultValue: "Source" }),
+      priority: "detail",
+      minWidth: 105,
+      maxWidth: 130,
+      render: (_val, opp: CrmOpportunity) => (
+        <span className="text-xs text-nx-ink-2 truncate max-w-[125px] block">
+          {opp.directCreateSource || "—"}
+        </span>
+      ),
+    },
+    {
+      key: "nextStepSummary",
+      label: t("crmOpportunities.table.activity", { defaultValue: "Activity" }),
+      priority: "detail",
+      minWidth: 130,
+      maxWidth: 170,
+      render: (_val, opp: CrmOpportunity) => (
+        <span className="text-xs text-nx-ink-2 truncate max-w-[165px] block">
+          {opp.nextStepSummary || "—"}
+        </span>
+      ),
     },
     {
       key: "createdAt",
       label: t("crmOpportunities.table.createdAt"),
       sortable: true,
-      render: (_val, opp: CrmOpportunity) => {
-        const formattedDate = opp.createdAt
-          ? new Date(opp.createdAt).toLocaleDateString(language === "ar" ? "ar-SA" : "en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })
-          : "—";
-        return (
-          <span className="inline-flex items-center gap-1 text-nx-ink-3 whitespace-nowrap">
-            <Calendar className="size-2.5" />
-            {formattedDate}
-          </span>
-        );
-      },
+      priority: "detail",
+      defaultHidden: true,
+      minWidth: 120,
+      render: (_val, opp: CrmOpportunity) => (
+        <CellDate value={opp.createdAt} format="medium" muted leadingIcon={<Calendar className="size-3.5" />} />
+      ),
+    },
+    {
+      key: "discountPercent",
+      label: t("crmOpportunities.table.discountPercent"),
+      priority: "detail",
+      defaultHidden: true,
+      numeric: true,
+      align: "end",
+      minWidth: 110,
+      render: (_val, opp: CrmOpportunity) => <CellNumeric value={opp.discountPercent} format="percent" align="end" />,
+    },
+    {
+      key: "approvalEvidenceRef",
+      label: t("crmOpportunities.table.boardApprovalRef"),
+      priority: "detail",
+      defaultHidden: true,
+      minWidth: 140,
+      render: (_val, opp: CrmOpportunity) => (
+        <span className="text-xs text-nx-ink-2 truncate max-w-[160px] block">{opp.approvalEvidenceRef || "—"}</span>
+      ),
     },
   ];
-}
-
-/**
- * Renders a CardGrid item for CrmOpportunity in GenericCrudView.
- */
-export function renderOpportunityCardGridItem(
-  opp: CrmOpportunity,
-  actions: React.ReactNode,
-  language: string,
-  onSelectOpportunity: (opp: CrmOpportunity) => void
-) {
-  return (
-    <Card className="flex flex-col justify-between gap-3 rounded-nx-lg border border-nx-line bg-nx-surface p-4 hover:border-nx-line-hi transition-all">
-      <div className="space-y-2">
-        <div className="flex items-start justify-between gap-2 overflow-hidden">
-          <Button
-            type="button"
-            variant="link"
-            data-testid={`deal-row-link-${opp.id}`}
-            onClick={() => onSelectOpportunity(opp)}
-            title={opp.title}
-            className="p-0 h-auto max-w-full font-bold text-sm text-nx-ink hover:text-nx-accent truncate block text-start"
-          >
-            {opp.title}
-          </Button>
-          <OpportunityStatusBadge status={opp.status} />
-        </div>
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <OpportunityStageBadge
-            stageKey={opp.stageKey}
-            label={
-              language === "ar" && opp.stageLabelArSnapshot
-                ? opp.stageLabelArSnapshot
-                : opp.stageLabelEnSnapshot
-            }
-          />
-          <span className="font-bold text-nx-accent">
-            {opp.maskedFieldKeys?.includes("estimatedAmount")
-              ? "••••••"
-              : opp.estimatedAmount != null
-              ? `${opp.currencyCode} ${Number(opp.estimatedAmount).toLocaleString()}`
-              : "—"}
-          </span>
-        </div>
-      </div>
-      <div className="border-t border-nx-line pt-3 flex items-center justify-between gap-2">
-        <span className="text-[11px] text-nx-ink-3 font-medium truncate">
-          {opp.accountDisplayName || opp.partyDisplayName || opp.primaryContactName || (opp.dealKind === "NewBusiness" ? "New Business" : opp.dealKind)}
-          {opp.ownerDisplayName ? ` · ${opp.ownerDisplayName}` : ""}
-        </span>
-        {actions}
-      </div>
-    </Card>
-  );
 }

@@ -37,6 +37,8 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | undefined>(undefined);
   const [completedActivityIds, setCompletedActivityIds] = useState<Record<string, boolean>>({});
   const [isCreateOpen, setIsCreateOpen] = useState(urlCreateParam);
   const didAutoOpenCreateRef = useRef(urlCreateParam);
@@ -65,13 +67,14 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
         page,
         pageSize,
         accountsCount: accounts.length,
+        ...(sortBy ? { sortBy, sortDirection: sortDirection ?? ("asc" as const) } : {}),
       }),
       queryFn: async () => {
         const repo = getCrmContainer().activityRepository;
         if (!repo) throw new Error("Activities repository not configured");
         return selectedAccountId === "all"
-          ? fetchAggregatedActivities(repo, accounts, activeKind, search, page, pageSize)
-          : fetchScopedAccountActivities(repo.getActivities.bind(repo), selectedAccountId, activeKind, search, page, pageSize);
+          ? fetchAggregatedActivities(repo, accounts, activeKind, search, page, pageSize, sortBy, sortDirection)
+          : fetchScopedAccountActivities(repo.getActivities.bind(repo), selectedAccountId, activeKind, search, page, pageSize, sortBy, sortDirection);
       },
       enabled: !isLoadingAccounts,
       staleTime: 20_000,
@@ -153,6 +156,12 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
     }
   }, []);
 
+  const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setSortBy(column);
+    setSortDirection(direction);
+    setPage(1);
+  }, []);
+
   return {
     accounts: filters.accounts, accountsMap: filters.accountsMap,
     selectedAccountId: filters.selectedAccountId, selectedAccountName: filters.selectedAccountName,
@@ -177,6 +186,6 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
       (p) => setPage(p),
       (s) => { setPageSize(s); setPage(1); }
     ),
-    searchValue: search, selectedItems, setSelectedItems, viewItem, setViewItem,
+    searchValue: search, sortBy, sortDirection, handleSortChange, selectedItems, setSelectedItems, viewItem, setViewItem,
   };
 }

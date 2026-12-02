@@ -12,7 +12,8 @@ function makeInvoice(overrides: Partial<MoneyInvoice> = {}): MoneyInvoice {
     invoiceNumber: "INV-2026-001",
     status: "Issued",
     currencyCode: "EGP",
-    payerPartyId: "payer-ahly-01",
+    payerPartyId: "enc_cipher_ahly_01",
+    payerDisplayName: "Al Ahly SC",
     reservationId: "res-101",
     schedulableResourceId: null,
     totalAmount: 1000,
@@ -123,7 +124,8 @@ describe("useReceivablesViewModel", () => {
       makeInvoice({
         id: "inv-open",
         invoiceNumber: "INV-OPEN-1",
-        payerPartyId: "club-alpha",
+        payerPartyId: "enc_cipher_alpha",
+        payerDisplayName: "Club Alpha",
         status: "Issued",
         paidAmount: 0,
         outstandingAmount: 500,
@@ -131,7 +133,8 @@ describe("useReceivablesViewModel", () => {
       makeInvoice({
         id: "inv-part",
         invoiceNumber: "INV-PART-2",
-        payerPartyId: "club-beta",
+        payerPartyId: "enc_cipher_beta",
+        payerDisplayName: "Club Beta",
         status: "PartiallyPaid",
         paidAmount: 300,
         outstandingAmount: 200,
@@ -139,7 +142,8 @@ describe("useReceivablesViewModel", () => {
       makeInvoice({
         id: "inv-paid",
         invoiceNumber: "INV-PAID-3",
-        payerPartyId: "club-gamma",
+        payerPartyId: "enc_cipher_gamma",
+        payerDisplayName: "Club Gamma",
         status: "Paid",
         paidAmount: 500,
         outstandingAmount: 0,
@@ -165,10 +169,14 @@ describe("useReceivablesViewModel", () => {
 
     act(() => {
       result.current.setStatusFilter("all");
-      result.current.setSearchQuery("beta");
+      result.current.setSearchQuery("Club Beta");
     });
     expect(result.current.items.map((i) => i.id)).toEqual(["inv-part"]);
     expect(result.current.isPartial).toBe(true);
+
+    // Encrypted payerPartyId must never be matched by search
+    act(() => result.current.setSearchQuery("enc_cipher_beta"));
+    expect(result.current.items).toEqual([]);
 
     act(() => result.current.resetFilters());
     expect(result.current.statusFilter).toBe("all");
@@ -224,5 +232,31 @@ describe("useReceivablesViewModel", () => {
     });
     expect(result.current.error).toBeNull();
     expect(result.current.items).toEqual([invoice]);
+  });
+
+  it("resets to page 1 and forwards server sortBy/sortDirection when handleSortChange is called", async () => {
+    const moneyRepository = {
+      getInvoices: vi.fn().mockResolvedValue({ items: [makeInvoice()], totalCount: 150 }),
+    };
+    vi.mocked(getVenueContainer).mockReturnValue({ moneyRepository } as never);
+
+    const { result } = renderHook(() => useReceivablesViewModel(true, "unavailable"));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    act(() => result.current.pagination.onPageChange(2));
+    await waitFor(() =>
+      expect(moneyRepository.getInvoices).toHaveBeenLastCalledWith(2, 100, undefined)
+    );
+
+    act(() => result.current.handleSortChange("outstandingAmount", "desc"));
+    await waitFor(() =>
+      expect(moneyRepository.getInvoices).toHaveBeenLastCalledWith(1, 100, {
+        sortBy: "outstandingAmount",
+        sortDirection: "desc",
+      })
+    );
+    expect(result.current.sortBy).toBe("outstandingAmount");
+    expect(result.current.sortDirection).toBe("desc");
+    expect(result.current.pagination.currentPage).toBe(1);
   });
 });

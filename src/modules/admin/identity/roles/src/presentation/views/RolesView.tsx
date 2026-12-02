@@ -100,9 +100,12 @@ export function RolesView() {
   const columns = getRolesCrudColumns(t, language);
 
   const config: CrudConfig<Role> = {
+    tableId: "admin.roles",
     titleKey: "roles.title",
     subtitleKey: "roles.description",
     resource: "roles", // Checks permissions (roles.view, roles.create, etc.)
+    integratedToolbar: true,
+    getRowHref: (role) => `/roles/${encodeURIComponent(role.id)}`,
     columns,
     createFields: getRoleCreateFields(t, {
       language,
@@ -136,7 +139,7 @@ export function RolesView() {
       {
         label: t("roles.managePermissions"),
         icon: <Shield className="h-4 w-4" />,
-        onClick: (role) => router.push(`/roles/${role.id}`),
+        onClick: (role) => router.push(`/roles/${encodeURIComponent(role.id)}`),
         requiredPermission: SYSTEM_PERMISSIONS.ROLES_MANAGE_PERMISSIONS,
       },
       // Clone Role

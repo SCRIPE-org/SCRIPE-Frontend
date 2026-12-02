@@ -57,7 +57,7 @@ export function KanbanStageValueSummary({
           onDropStage(opp, stageKey);
         }
       }}
-      className="flex items-center justify-between text-[11px] font-mono text-nx-ink-3 pt-0.5 tabular-nums"
+      className="flex items-center justify-between text-xs font-medium text-nx-ink-2 pt-0.5 tabular-nums"
     >
       <span>{formattedTotal}</span>
     </div>

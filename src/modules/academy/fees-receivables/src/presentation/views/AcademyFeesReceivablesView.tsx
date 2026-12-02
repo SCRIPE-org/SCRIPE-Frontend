@@ -6,7 +6,11 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useDetailSheetUrlState } from "@core/hooks/use-detail-sheet-url-state";
 import {
+  CellIdentity,
+  CellNumeric,
+  CellStatusDot,
   GenericCrudView,
+  type CellStatusDotTone,
   type CrudAction,
   type CrudColumn,
   type CrudConfig,
@@ -57,83 +61,122 @@ export function AcademyFeesReceivablesView() {
     ];
   }, [rawFeeItems, t]);
 
+  const mapBillingTone = (status: string): CellStatusDotTone => {
+    const variant = getBillingStatusVariant(status);
+    if (variant === "success") return "success";
+    if (variant === "warning") return "warning";
+    if (variant === "destructive") return "danger";
+    if (variant === "info") return "info";
+    return "neutral";
+  };
+
   const columns: CrudColumn<ReceivableCrudRow>[] = useMemo(
     () => [
       {
         key: "athleteNameEn",
         label: t("academy.feesReceivables.table.athlete"),
         sortable: true,
+        locked: true,
+        priority: "core",
         render: (_, item) => {
           const name =
             preferredName(item.athleteNameEn, item.athleteNameAr, language) ||
             t("academy.feesReceivables.details.unassignedAthlete");
           return (
-            <div className="min-w-0">
-              <p className="font-semibold text-nx-ink truncate"><bdi>{name}</bdi></p>
-              <p className="text-xs font-mono text-nx-ink-3 truncate">
-                {item.financeInvoiceReference || t("academy.feesReceivables.details.noInvoiceAssigned")}
-              </p>
-            </div>
+            <CellIdentity
+              primary={<bdi>{name}</bdi>}
+              secondary={
+                <span className="font-mono">
+                  {item.financeInvoiceReference || t("academy.feesReceivables.details.noInvoiceAssigned")}
+                </span>
+              }
+            />
           );
         },
       },
       {
         key: "programNameEn",
         label: t("academy.feesReceivables.table.programOffering"),
+        priority: "secondary",
         hideWhenSplit: true,
         render: (_, item) => (
-          <div className="min-w-0 text-xs">
-            <p className="font-medium text-nx-ink truncate">
-              <bdi>{preferredName(item.programNameEn, item.programNameAr, language)}</bdi>
-            </p>
-            <p className="text-nx-ink-2 truncate">
-              <bdi>{preferredName(item.offeringNameEn, item.offeringNameAr, language)}</bdi>
-            </p>
-          </div>
+          <CellIdentity
+            primary={<bdi>{preferredName(item.programNameEn, item.programNameAr, language)}</bdi>}
+            secondary={<bdi>{preferredName(item.offeringNameEn, item.offeringNameAr, language)}</bdi>}
+          />
         ),
       },
       {
         key: "totalInvoicedAmount",
         label: t("academy.feesReceivables.table.invoiced"),
         sortable: true,
+        priority: "detail",
+        numeric: true,
+        align: "end",
         hideOnMobile: true,
         render: (_, item) => (
-          <span dir="ltr" className="font-mono tabular-nums whitespace-nowrap text-xs">
-            {item.totalInvoicedAmount.toLocaleString(locale, { minimumFractionDigits: 2 })} {item.priceCurrency}
-          </span>
+          <CellNumeric
+            value={item.totalInvoicedAmount}
+            format="currency"
+            currency={item.priceCurrency || undefined}
+            minimumFractionDigits={2}
+            maximumFractionDigits={2}
+            locale={locale}
+          />
         ),
       },
       {
         key: "paidAmount",
         label: t("academy.feesReceivables.table.paid"),
         sortable: true,
+        priority: "secondary",
+        numeric: true,
+        align: "end",
         hideWhenSplit: true,
         render: (_, item) => (
-          <span dir="ltr" className="font-mono tabular-nums whitespace-nowrap text-xs text-nx-accent font-semibold">
-            {item.paidAmount.toLocaleString(locale, { minimumFractionDigits: 2 })} {item.priceCurrency}
-          </span>
+          <CellNumeric
+            value={item.paidAmount}
+            format="currency"
+            currency={item.priceCurrency || undefined}
+            minimumFractionDigits={2}
+            maximumFractionDigits={2}
+            locale={locale}
+            tone="positive"
+          />
         ),
       },
       {
         key: "outstandingAmount",
         label: t("academy.feesReceivables.table.balance"),
         sortable: true,
+        priority: "core",
+        numeric: true,
+        align: "end",
         render: (_, item) => (
-          <span dir="ltr" className="font-mono tabular-nums whitespace-nowrap text-xs font-bold text-nx-ink">
-            {item.outstandingAmount.toLocaleString(locale, { minimumFractionDigits: 2 })} {item.priceCurrency}
-          </span>
+          <CellNumeric
+            value={item.outstandingAmount}
+            format="currency"
+            currency={item.priceCurrency || undefined}
+            minimumFractionDigits={2}
+            maximumFractionDigits={2}
+            locale={locale}
+            tone={item.outstandingAmount > 0 ? "negative" : "default"}
+            emphasize
+          />
         ),
       },
       {
         key: "billingStatus",
         label: t("academy.feesReceivables.table.status"),
+        priority: "core",
         render: (_, item) => (
           <div className="flex flex-col items-start gap-1">
-            <Badge variant={getBillingStatusVariant(item.billingStatus)}>
-              {resolveBillingStatusLabel(item.billingStatus, t)}
-            </Badge>
+            <CellStatusDot
+              label={resolveBillingStatusLabel(item.billingStatus, t)}
+              tone={mapBillingTone(item.billingStatus)}
+            />
             {item.isOverdue && (
-              <span className="text-xs text-nx-danger font-medium">
+              <span className="text-xs text-destructive font-medium">
                 {t("academy.feesReceivables.table.daysOverdue", { days: item.daysOverdue })}
               </span>
             )}
@@ -172,10 +215,16 @@ export function AcademyFeesReceivablesView() {
 
   const crudConfig: CrudConfig<ReceivableCrudRow> = useMemo(
     () => ({
+      tableId: "academy.fees-receivables",
+      defaultSummaryCollapsed: true,
       titleKey: "academy.feesReceivables.title",
       subtitleKey: "academy.feesReceivables.subtitle",
       resource: "academy.fees-receivable",
       layoutPreset: "operational-split",
+      integratedToolbar: true,
+      kpiStyle: "compact",
+      enableDensityToggle: true,
+      statusTabsVariant: "underline",
       hideAddButton: true,
       kpiCards: (
         <div className="space-y-3">

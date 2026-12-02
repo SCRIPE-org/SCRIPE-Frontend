@@ -46,6 +46,13 @@ export function useAcademyAthletesViewModel(repositoryOverride?: IAcademyAthlete
 
   const [selectedSportId, setSelectedSportId] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | undefined>(undefined);
+
+  const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setSortBy(column);
+    setSortDirection(direction);
+  }, []);
 
   const fetchSports = useCallback(async () => {
     if (!canView || !tenantId) {
@@ -63,7 +70,13 @@ export function useAcademyAthletesViewModel(repositoryOverride?: IAcademyAthlete
     }
   }, [canView, tenantId, repository, t]);
 
-  const fetchAthletes = useCallback(async (branchId?: string, sportId?: string, search?: string) => {
+  const fetchAthletes = useCallback(async (
+    branchId?: string,
+    sportId?: string,
+    search?: string,
+    targetSortBy = sortBy,
+    targetSortDirection = sortDirection
+  ) => {
     if (!canView || !tenantId) {
       setAthletes([]);
       return;
@@ -71,7 +84,15 @@ export function useAcademyAthletesViewModel(repositoryOverride?: IAcademyAthlete
     setLoading(true);
     setError(null);
     try {
-      const data = await repository.getAthletes(branchId, sportId || undefined, search || undefined);
+      const data = targetSortBy
+        ? await repository.getAthletes(
+            branchId,
+            sportId || undefined,
+            search || undefined,
+            targetSortBy,
+            targetSortDirection
+          )
+        : await repository.getAthletes(branchId, sportId || undefined, search || undefined);
       setAthletes(data);
     } catch (err) {
       const msg = err instanceof Error ? err.message : t("academyAthletes.loadError");
@@ -80,7 +101,7 @@ export function useAcademyAthletesViewModel(repositoryOverride?: IAcademyAthlete
     } finally {
       setLoading(false);
     }
-  }, [canView, tenantId, repository, t]);
+  }, [canView, tenantId, repository, t, sortBy, sortDirection]);
 
   const searchGuardians = useCallback(async (query?: string, branchId?: string) => {
     if (!canView || !tenantId) return;
@@ -217,8 +238,8 @@ export function useAcademyAthletesViewModel(repositoryOverride?: IAcademyAthlete
   }, [fetchSports]);
 
   useEffect(() => {
-    void fetchAthletes(undefined, selectedSportId, searchQuery);
-  }, [fetchAthletes, selectedSportId, searchQuery]);
+    void fetchAthletes(undefined, selectedSportId, searchQuery, sortBy, sortDirection);
+  }, [fetchAthletes, selectedSportId, searchQuery, sortBy, sortDirection]);
 
   return {
     canView,
@@ -235,6 +256,9 @@ export function useAcademyAthletesViewModel(repositoryOverride?: IAcademyAthlete
     error,
     selectedSportId,
     searchQuery,
+    sortBy,
+    sortDirection,
+    handleSortChange,
     setSelectedSportId,
     setSearchQuery,
     fetchAthletes,

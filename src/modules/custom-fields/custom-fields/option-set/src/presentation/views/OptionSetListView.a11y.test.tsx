@@ -53,7 +53,7 @@
  * actions at all. The last case in the first block withholds them all, which is the other half.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "fs";
@@ -229,7 +229,8 @@ function wrapper({ children }: { children: ReactNode }) {
 async function renderScreen() {
   render(<OptionSetListView />, { wrapper });
   await waitFor(() => {
-    expect(screen.getByText("Training intensity")).toBeInTheDocument();
+    const table = screen.getByRole("table");
+    expect(within(table).getByText("Training intensity")).toBeInTheDocument();
   });
 }
 
@@ -285,11 +286,12 @@ describe("OptionSetListView — accessible structure", () => {
 
     // The row actions are the only names that repeat per row, so they are the only ones that can
     // collapse into several identically named controls.
+    const table = screen.getByRole("table");
     expect(
-      screen.getByRole("button", { name: "common.edit Training intensity" })
+      within(table).getByRole("button", { name: "common.edit Training intensity" })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "common.delete Training intensity" })
+      within(table).getByRole("button", { name: "common.delete Training intensity" })
     ).toBeInTheDocument();
   });
 
@@ -320,8 +322,9 @@ describe("OptionSetListView — accessible structure", () => {
     await renderScreen();
 
     // The row is present and badged...
-    expect(screen.getByText("Countries")).toBeInTheDocument();
-    expect(screen.getByText("optionSet.badge.systemManaged")).toBeInTheDocument();
+    const table = screen.getByRole("table");
+    expect(within(table).getByText("Countries")).toBeInTheDocument();
+    expect(within(table).getByText("optionSet.badge.systemManaged")).toBeInTheDocument();
 
     // ...and carries no write affordance at all, disabled or otherwise. Asserted by NAME so a
     // rendered-but-disabled button would still fail: `queryByRole` finds disabled buttons.
@@ -356,7 +359,9 @@ describe("OptionSetListView — accessible structure", () => {
  */
 async function selectEditableSet() {
   await renderScreen();
-  fireEvent.click(screen.getByRole("button", { name: "Training intensity" }));
+  fireEvent.click(
+    within(screen.getByRole("table")).getByRole("button", { name: "Training intensity" })
+  );
   await waitFor(() => {
     expect(
       screen.getByRole("button", { name: "optionSet.versions.openVersion 3" })

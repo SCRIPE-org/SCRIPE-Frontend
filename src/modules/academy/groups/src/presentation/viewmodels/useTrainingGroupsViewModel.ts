@@ -42,15 +42,28 @@ export function useTrainingGroupsViewModel(repositoryOverride?: ITrainingGroupsR
   const [selectedGroup, setSelectedGroup] = useState<TrainingGroup | null>(null);
   const [selectedOfferingId, setSelectedOfferingId] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("");
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | undefined>(undefined);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+
+  const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setSortBy(column);
+    setSortDirection(direction);
+  }, []);
 
   const clearMessages = useCallback(() => {
     setError(null);
   }, []);
 
   const fetchGroups = useCallback(
-    async (offeringId?: string, branchId?: string, status?: string) => {
+    async (
+      offeringId?: string,
+      branchId?: string,
+      status?: string,
+      targetSortBy = sortBy,
+      targetSortDirection = sortDirection
+    ) => {
       if (!canView || !tenantId) {
         setGroups([]);
         return;
@@ -59,11 +72,19 @@ export function useTrainingGroupsViewModel(repositoryOverride?: ITrainingGroupsR
       setLoading(true);
       setError(null);
       try {
-        const data = await repository.getGroups(
-          offeringId || undefined,
-          branchId,
-          status || undefined
-        );
+        const data = targetSortBy
+          ? await repository.getGroups(
+              offeringId || undefined,
+              branchId,
+              status || undefined,
+              targetSortBy,
+              targetSortDirection
+            )
+          : await repository.getGroups(
+              offeringId || undefined,
+              branchId,
+              status || undefined
+            );
         setGroups(data);
       } catch (err) {
         const msg = err instanceof Error ? err.message : t("academyGroups.loadError");
@@ -73,7 +94,7 @@ export function useTrainingGroupsViewModel(repositoryOverride?: ITrainingGroupsR
         setLoading(false);
       }
     },
-    [canView, tenantId, repository, t]
+    [canView, tenantId, repository, t, sortBy, sortDirection]
   );
 
   const loadOfferings = useCallback(async () => {
@@ -196,6 +217,9 @@ export function useTrainingGroupsViewModel(repositoryOverride?: ITrainingGroupsR
     setSelectedOfferingId,
     statusFilter,
     setStatusFilter,
+    sortBy,
+    sortDirection,
+    handleSortChange,
     loading,
     error,
     clearMessages,
