@@ -9,6 +9,7 @@
 "use client";
 
 import React from "react";
+import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import {
@@ -123,17 +124,18 @@ export function CreateTenantStep1({ vm, t }: CreateTenantStep1Props) {
             const isSelected = vm.form.organizationType === type.id;
             const Icon = type.icon;
             return (
-              <button
+              <Button
                 key={type.id}
                 type="button"
+                variant="ghost"
                 role="radio"
                 aria-checked={isSelected}
                 onClick={() => vm.updateField("organizationType", type.id)}
                 className={cn(
-                  "duration-nx-fast ease-nx-ease group relative flex flex-col justify-between rounded-nx-lg border p-3.5 text-start transition-all",
+                  "duration-nx-fast ease-nx-ease group relative flex h-auto flex-col items-stretch justify-between whitespace-normal rounded-nx-lg border p-3.5 text-start font-normal transition-all",
                   isSelected
-                    ? "bg-nx-accent-wash/60 ring-nx-accent/30 border-nx-accent shadow-nx-sm ring-1"
-                    : "hover:border-nx-line-strong hover:bg-nx-raised/40 border-nx-line bg-nx-ground text-nx-ink"
+                    ? "bg-nx-accent-wash ring-primary/30 border-nx-accent shadow-nx-sm ring-1 hover:bg-nx-accent-wash"
+                    : "hover:border-nx-line-strong hover:bg-nx-raised border-nx-line bg-nx-ground text-nx-ink"
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -141,11 +143,11 @@ export function CreateTenantStep1({ vm, t }: CreateTenantStep1Props) {
                     className={cn(
                       "flex h-9 w-9 shrink-0 items-center justify-center rounded-nx-md border transition-colors",
                       isSelected
-                        ? "border-nx-accent/30 bg-nx-accent-wash text-nx-accent"
+                        ? "border-primary/30 bg-nx-accent-wash text-nx-accent"
                         : "group-hover:border-nx-line-strong group-hover:text-nx-ink-1 border-nx-line bg-nx-raised text-nx-ink-2"
                     )}
                   >
-                    <Icon className="h-4.5 w-4.5" />
+                    <Icon className="h-4 w-4" />
                   </div>
                   <div
                     className={cn(
@@ -172,7 +174,7 @@ export function CreateTenantStep1({ vm, t }: CreateTenantStep1Props) {
                     {type.desc}
                   </p>
                 </div>
-              </button>
+              </Button>
             );
           })}
         </div>

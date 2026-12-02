@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { pluginsContainer } from "@modules/plugins/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
@@ -106,17 +106,52 @@ export function useDefinitionsViewModel() {
   const openDeleteConfirm = (def: PluginDefinition) => setDeletingDefinition(def);
   const closeDeleteConfirm = () => setDeletingDefinition(null);
 
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+
+  const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setSortBy(column);
+    setSortDirection(direction);
+  }, []);
+
   // ── Data Fetching ──────────────────────────────────────────────────────────
   const {
-    data: definitions = [],
+    data: rawDefinitions = [],
     isLoading,
     isError,
     refetch,
   } = useQuery({
-    queryKey: QUERY_KEY,
-    queryFn: () => definitionsRepository.getAll(),
+    queryKey: sortBy ? [...QUERY_KEY, sortBy, sortDirection] : QUERY_KEY,
+    queryFn: () =>
+      definitionsRepository.getAll(sortBy ? { sortBy, sortDirection } : undefined),
     staleTime: 2 * 60_000,
   });
+
+  const definitions = useMemo(() => {
+    if (!sortBy) return rawDefinitions;
+    const factor = sortDirection === "asc" ? 1 : -1;
+    return [...rawDefinitions].sort((a, b) => {
+      switch (sortBy) {
+        case "key":
+          return a.key.localeCompare(b.key) * factor;
+        case "name":
+          return a.name.localeCompare(b.name) * factor;
+        case "tier":
+          return (Number(a.isTier1) - Number(b.isTier1)) * factor;
+        case "status": {
+          const rank = (d: PluginDefinition) => (d.isDeprecated ? 2 : d.isPublished ? 1 : 0);
+          return (rank(a) - rank(b)) * factor;
+        }
+        case "createdAt":
+          return (
+            (new Date(a.createdAt ?? 0).getTime() - new Date(b.createdAt ?? 0).getTime()) *
+            factor
+          );
+        default:
+          return 0;
+      }
+    });
+  }, [rawDefinitions, sortBy, sortDirection]);
 
   // ── Create Mutation ─────────────────────────────────────────────────────────
   // No onSuccess here -- success side effects (invalidate, toast, closeForm)
@@ -240,6 +275,9 @@ export function useDefinitionsViewModel() {
     isError,
     refetch,
     stats,
+    sortBy,
+    sortDirection,
+    handleSortChange,
 
     // Form
     isFormOpen,

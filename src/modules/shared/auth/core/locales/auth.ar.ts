@@ -12,7 +12,7 @@ export const ar = {
     loginFailed: "فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.",
     welcome: "SCRIPE",
     pleaseLogin: "يرجى تسجيل الدخول للمتابعة",
-    usernamePlaceholder: "name@example.com أو اسم المستخدم",
+    usernamePlaceholder: "البريد الإلكتروني أو اسم المستخدم",
     connectionError: "خطأ في الاتصال بالخادم. يرجى المحاولة مرة أخرى.",
     redirecting: "جاري التحويل...",
     welcomeBack: "أهلاً بعودتك!",
@@ -45,6 +45,9 @@ export const ar = {
       headlineL2Pre: "كما يديره ",
       headlineL2Accent: "المحترفون.",
       subtitle: "الحصص والفرق والملاعب وتطوير اللاعبين — نظام تشغيل واحد لمن يديرون اللعبة.",
+      pillarVenue: "المنشآت",
+      pillarAcademy: "الأكاديمية",
+      pillarFootball: "ذكاء كرة القدم",
       featureSecurity: "أمان مؤسسي",
       featureSecurityDesc: "بيانات لاعبيك محمية من البداية إلى النهاية",
       featureMultiTenant: "كل الفروع",
@@ -70,6 +73,7 @@ export const ar = {
     sso: {
       orContinueWith: "أو تابع عبر",
       signInWith: "تسجيل الدخول عبر",
+      signInWithProvider: "تسجيل الدخول عبر {{provider}}",
       signingIn: "جاري تسجيل الدخول...",
       callbackProcessing: "إتمام تسجيل الدخول",
       callbackProcessingDesc: "جاري التحقق من هويتك مع المزود...",
@@ -83,6 +87,43 @@ export const ar = {
       loginSuccess: "تم تسجيل الدخول بنجاح",
       redirecting: "جاري التحويل إلى لوحة التحكم...",
       backToLogin: "العودة لتسجيل الدخول",
+      organizationScope: "المنظمة",
+      accountLinkedSuccess: "تم ربط موفر تسجيل الدخول الموحد بنجاح.",
+      discoveryError:
+        "تعذّر تحميل موفري تسجيل الدخول الموحد. لا يزال بإمكانك تسجيل الدخول ببيانات الاعتماد أو المحاولة مرة أخرى.",
+      discoveryRateLimited:
+        "تم إرسال عدد كبير من الطلبات لجلب موفري الدخول. يرجى الانتظار لحظة ثم المحاولة مجدداً، أو تسجيل الدخول ببيانات الاعتماد.",
+      retryProviders: "إعادة المحاولة",
+      errors: {
+        accountLocked:
+          "تم قفل حسابك مؤقتاً. يرجى الانتظار قبل المحاولة مجدداً أو التواصل مع المسؤول.",
+        accountDeactivated: "تم تعطيل هذا الحساب. يرجى التواصل مع مسؤول مؤسستك للمساعدة.",
+        subjectMismatch: "هوية تسجيل الدخول هذه لا تطابق حساب SSO المرتبط المتوقع.",
+        linkedElsewhere: "هوية الدخول الموحد الخارجية هذه مرتبطة بالفعل بحساب آخر.",
+        accessDenied: "تم إلغاء تسجيل الدخول أو رفضه من قِبل موفر الهوية.",
+        invalidCredentials: "تعذّر التحقق من بيانات الاعتماد الخارجية. يرجى المحاولة مرة أخرى.",
+        invalidProvider: "موفر تسجيل الدخول هذا غير متاح أو به خطأ في الإعداد.",
+        stateExpired: "انتهت صلاحية جلسة تسجيل الدخول. يرجى البدء من جديد.",
+        csrfMismatch:
+          "تعذّر التحقق من جلسة تسجيل الدخول لعلامة التبويب هذه. يرجى بدء تسجيل الدخول من جديد.",
+        originMismatch:
+          "فشل التحقق من نطاق تسليم تسجيل الدخول. يرجى بدء تسجيل الدخول مجدداً من مساحة عملك.",
+        temporarilyUnavailable:
+          "موفر الهوية غير متاح مؤقتاً. يرجى المحاولة مرة أخرى بعد قليل.",
+      },
+    },
+    ssoOnly: {
+      title: "تسجيل الدخول الموحد (SSO) مطلوب",
+      subtitle:
+        "تفرض مساحة العمل هذه تسجيل الدخول الموحد. اختر موفر الهوية الخاص بمؤسستك أدناه للمتابعة.",
+      noProvidersWarning:
+        "لا يوجد موفرو تسجيل دخول موحد نشطون متاحون حالياً لمساحة العمل هذه.",
+      breakGlassToggle: "تسجيل الدخول المحلي الطارئ لمالك مساحة العمل (Break-Glass)",
+      breakGlassWarningTitle: "وصول طارئ مُدقَّق أمنياً",
+      breakGlassWarningDesc:
+        "تسجيل الدخول المحلي الطارئ مخصص حصراً لمالكي مساحة العمل المؤهلين أثناء انقطاع موفر SSO. يتم تسجيل كل محاولة بشكل دائم.",
+      breakGlassSubmit: "دخول طارئ (Break-Glass)",
+      localDisabledNotice: "تم تعطيل تسجيل الدخول المحلي بكلمة المرور وفقاً لسياسة أمان مساحة العمل.",
     },
     forgotPassword: "نسيت كلمة المرور؟",
     forgotPasswordDesc: "أدخل بريدك الإلكتروني وسنرسل لك تعليمات إعادة تعيين كلمة المرور.",
@@ -161,6 +202,22 @@ export const ar = {
     magicLinkSentSubtitle: "أرسلنا رابط الاستعادة إلى {{email}}. انقر عليه لتعيين كلمة مرور جديدة.",
     resetSuccessTitle: "تم تحديث كلمة المرور!",
     resetSuccessSubtitle: "تم إعادة تعيين كلمة مرورك. يمكنك الآن تسجيل الدخول ببياناتك الجديدة.",
+    resetPasswordBannerTitle: "تم تحديث كلمة المرور",
+    resetPasswordBannerDesc: "سجّل الدخول بكلمة المرور الجديدة للمتابعة.",
+    rateLimitedRetryAfter: "عدد كبير جداً من المحاولات. يرجى الانتظار {{seconds}}ث ثم المحاولة مجدداً.",
+    rateLimited: "عدد كبير جداً من المحاولات. يرجى الانتظار لحظة ثم المحاولة مجدداً.",
+    recoveryNetworkError: "تعذّر الاتصال بالخادم. يرجى التحقق من الاتصال والمحاولة مرة أخرى.",
+    recoveryPolicyLoadError: "تعذّر تحميل متطلبات كلمة المرور لمساحة العمل.",
+    recoveryActiveSessionTitle: "تم اكتشاف جلسة نشطة",
+    recoveryActiveSessionDesc:
+      "أنت مسجل الدخول حالياً باسم {{email}}. لإعادة تعيين كلمة المرور بأمان، يرجى تسجيل الخروج من جلستك الحالية أولاً.",
+    recoveryActiveSessionDescAnonymous:
+      "أنت مسجل الدخول حالياً. لإعادة تعيين كلمة المرور بأمان، يرجى تسجيل الخروج من جلستك الحالية أولاً.",
+    recoverySignOutAndContinue: "تسجيل الخروج والمتابعة",
+    recoverySigningOut: "جارٍ تسجيل الخروج…",
+    recoveryReturnToDashboard: "العودة إلى لوحة التحكم",
+    recoverySigningOutNotice:
+      "سيؤدي إكمال إعادة تعيين كلمة المرور إلى تسجيل خروج جلستك الحالية في هذا المتصفح.",
     signInHeading: "تسجيل الدخول",
     signInSubheading: "أهلاً بعودتك. سجّل دخولك للمتابعة.",
     signingIn: "جارٍ تسجيل الدخول…",
@@ -227,9 +284,12 @@ export const ar = {
       availableWorkspaces: "مساحات العمل المتاحة",
     },
     accountSetup: {
-      activationRequiredTitle: "إعداد الحساب مطلوب",
+      activationRequiredTitle: "أكمل إعداد حسابك",
       activationRequiredDesc:
-        "حسابك غير نشط بعد. تم إرسال رابط الإعداد تلقائياً إلى بريدك الإلكتروني.",
+        "تحقق من بريدك الإلكتروني للحصول على رابط الإعداد لإكمال تجهيز حسابك.",
+      resendAvailableIn: "إعادة الإرسال متاحة خلال {{seconds}}ث",
+      didNotReceiveEmail: "لم تستلم البريد الإلكتروني؟",
+      resendEmailAction: "إعادة إرسال البريد",
       missingToken: "لم يتم توفير رمز الإعداد. يرجى استخدام الرابط الموجود في بريدك الإلكتروني.",
       invalidToken: "رابط الإعداد غير صالح أو انتهت صلاحيته.",
       validationFailed: "تعذر التحقق من رابط الإعداد. قد تكون صلاحيته انتهت.",

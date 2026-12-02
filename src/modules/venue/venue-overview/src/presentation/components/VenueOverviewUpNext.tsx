@@ -1,10 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Clock, User, ExternalLink } from "lucide-react";
-import { Badge } from "@core/ui/badge";
+import { ArrowUpRight, Clock, ExternalLink } from "lucide-react";
+import { CellAvatar, CellStatusDot, type CellStatusDotTone } from "@core/crud/cells";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@core/ui/table";
 import type { Booking360Status } from "@modules/venue";
 import type { VenueOverviewUpNextItem } from "../../domain/entities/VenueOverview";
 import { resolveSportIcon } from "@modules/venue";
@@ -30,16 +38,16 @@ const STATUS_LABELS: Record<Booking360Status, string> = {
   Expired: "Expired",
 };
 
-function statusBadgeClass(status: Booking360Status) {
+function getStatusTone(status: Booking360Status): CellStatusDotTone {
   switch (status) {
     case "Held":
-      return "border-warning/30 bg-warning/10 text-warning font-medium";
+      return "warning";
     case "Confirmed":
-      return "border-nx-accent/50 bg-nx-accent/15 text-nx-accent font-medium";
+      return "accent";
     case "CheckedIn":
-      return "border-success/50 bg-success/15 text-success font-semibold";
+      return "success";
     default:
-      return "border-nx-line bg-nx-surfaceSubtle text-nx-ink-2";
+      return "neutral";
   }
 }
 
@@ -84,117 +92,115 @@ export function VenueOverviewUpNext({ items, t }: Props) {
             })}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-xs">
-              <thead>
-                <tr className="bg-nx-surfaceSubtle/60 border-b border-nx-line text-[11px] font-semibold uppercase tracking-wider text-nx-ink-3">
-                  <th scope="col" className="px-4 py-2.5">
-                    {t("venueOverview.upNext.columns.time", { defaultValue: "Time" })}
-                  </th>
-                  <th scope="col" className="px-4 py-2.5">
-                    {t("venueOverview.upNext.columns.customer", { defaultValue: "Customer" })}
-                  </th>
-                  <th scope="col" className="px-4 py-2.5">
-                    {t("venueOverview.upNext.columns.resource", { defaultValue: "Resource" })}
-                  </th>
-                  <th scope="col" className="px-4 py-2.5">
-                    {t("venueOverview.upNext.columns.status", { defaultValue: "Status" })}
-                  </th>
-                  <th scope="col" className="px-4 py-2.5 text-right">
-                    {t("venueOverview.upNext.columns.action", { defaultValue: "Action" })}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-nx-line">
-                {items.map((item) => {
-                  const timePart =
-                    item.startLocal.split("T")[1]?.slice(0, 5) ?? item.startLocal.slice(11, 16);
-                  const endTimePart =
-                    item.endLocal.split("T")[1]?.slice(0, 5) ?? item.endLocal.slice(11, 16);
-                  const SportIcon = resolveSportIcon(item.resourceName);
+          <Table className="text-xs">
+            <TableHeader sticky>
+              <TableRow className="bg-nx-raised hover:bg-nx-raised">
+                <TableHead className="text-xs font-semibold text-nx-ink-2">
+                  {t("venueOverview.upNext.columns.time", { defaultValue: "Time" })}
+                </TableHead>
+                <TableHead className="text-xs font-semibold text-nx-ink-2">
+                  {t("venueOverview.upNext.columns.customer", { defaultValue: "Customer" })}
+                </TableHead>
+                <TableHead className="text-xs font-semibold text-nx-ink-2">
+                  {t("venueOverview.upNext.columns.resource", { defaultValue: "Resource" })}
+                </TableHead>
+                <TableHead className="text-xs font-semibold text-nx-ink-2">
+                  {t("venueOverview.upNext.columns.status", { defaultValue: "Status" })}
+                </TableHead>
+                <TableHead className="text-end text-xs font-semibold text-nx-ink-2">
+                  {t("venueOverview.upNext.columns.action", { defaultValue: "Action" })}
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {items.map((item) => {
+                const timePart =
+                  item.startLocal.split("T")[1]?.slice(0, 5) ?? item.startLocal.slice(11, 16);
+                const endTimePart =
+                  item.endLocal.split("T")[1]?.slice(0, 5) ?? item.endLocal.slice(11, 16);
+                const SportIcon = resolveSportIcon(item.resourceName);
+                const customerLabel =
+                  item.customerDisplayName ||
+                  (item.customerPartyId
+                    ? t("venueOverview.upNext.customerUnavailable", {
+                        defaultValue: "Customer unavailable",
+                      })
+                    : t("venueOverview.upNext.customerRestricted", {
+                        defaultValue: "Restricted",
+                      }));
 
-                  return (
-                    <tr
-                      key={item.reservationId}
-                      className="hover:bg-nx-surfaceSubtle/50 group transition-colors"
-                    >
-                      {/* Time */}
-                      <td className="whitespace-nowrap px-4 py-3">
-                        <div
-                          className="flex items-center gap-1.5 font-mono font-bold tabular-nums text-nx-ink"
+                return (
+                  <TableRow
+                    key={item.reservationId}
+                    className="group transition-colors hover:bg-nx-hover"
+                  >
+                    {/* Time */}
+                    <TableCell className="whitespace-nowrap">
+                      <div
+                        className="flex items-center gap-1.5 font-mono font-bold tabular-nums text-nx-ink"
+                        dir="ltr"
+                      >
+                        <Clock className="size-3.5 text-nx-ink-3" aria-hidden="true" />
+                        <span>
+                          {timePart} – {endTimePart}
+                        </span>
+                      </div>
+                    </TableCell>
+
+                    {/* Customer */}
+                    <TableCell className="whitespace-nowrap">
+                      <CellAvatar
+                        name={customerLabel}
+                        size="sm"
+                        className="max-w-[180px]"
+                      />
+                    </TableCell>
+
+                    {/* Resource */}
+                    <TableCell className="whitespace-nowrap">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-nx-accent">{SportIcon}</span>
+                        <span className="max-w-[140px] truncate font-semibold text-nx-ink">
+                          {item.resourceName}
+                        </span>
+                      </div>
+                    </TableCell>
+
+                    {/* Status & Reference */}
+                    <TableCell className="whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        <CellStatusDot
+                          label={STATUS_LABELS[item.status] || item.status}
+                          tone={getStatusTone(item.status)}
+                        />
+                        <span
+                          className="hidden font-mono text-[11px] text-nx-ink-3 sm:inline"
                           dir="ltr"
                         >
-                          <Clock className="size-3.5 text-nx-ink-3" aria-hidden="true" />
-                          <span>
-                            {timePart} – {endTimePart}
-                          </span>
-                        </div>
-                      </td>
+                          {item.reservationNumber}
+                        </span>
+                      </div>
+                    </TableCell>
 
-                      {/* Customer */}
-                      <td className="whitespace-nowrap px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <div className="bg-nx-surfaceSubtle flex size-6 items-center justify-center rounded-full border border-nx-line text-[10px] font-bold text-nx-ink-2">
-                            <User className="size-3 text-nx-ink-3" aria-hidden="true" />
-                          </div>
-                          <span className="max-w-[130px] truncate font-semibold text-nx-ink">
-                            {item.customerDisplayName ||
-                              (item.customerPartyId
-                                ? t("venueOverview.upNext.customerUnavailable", {
-                                    defaultValue: "Customer unavailable",
-                                  })
-                                : t("venueOverview.upNext.customerRestricted", {
-                                    defaultValue: "Restricted",
-                                  }))}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Resource */}
-                      <td className="whitespace-nowrap px-4 py-3">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-nx-accent">{SportIcon}</span>
-                          <span className="max-w-[140px] truncate font-semibold text-nx-ink">
-                            {item.resourceName}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Status & Reference */}
-                      <td className="whitespace-nowrap px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <Badge variant="outline" className={statusBadgeClass(item.status)}>
-                            {STATUS_LABELS[item.status] || item.status}
-                          </Badge>
-                          <span
-                            className="hidden font-mono text-[11px] text-nx-ink-3 sm:inline"
-                            dir="ltr"
-                          >
-                            {item.reservationNumber}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Action */}
-                      <td className="whitespace-nowrap px-4 py-3 text-right">
-                        <Button
-                          asChild
-                          variant="outline"
-                          size="sm"
-                          className="h-7 gap-1 border-nx-line px-2.5 text-xs hover:border-nx-accent hover:text-nx-accent"
-                        >
-                          <Link href={`/venue/bookings/${encodeURIComponent(item.reservationId)}`}>
-                            <span>{item.status === "Held" ? "Review" : "Open"}</span>
-                            <ExternalLink className="size-3" aria-hidden="true" />
-                          </Link>
-                        </Button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                    {/* Action */}
+                    <TableCell className="whitespace-nowrap text-end">
+                      <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="h-7 gap-1 border-nx-line px-2.5 text-xs hover:border-nx-accent hover:text-nx-accent"
+                      >
+                        <Link href={`/venue/bookings/${encodeURIComponent(item.reservationId)}`}>
+                          <span>{item.status === "Held" ? "Review" : "Open"}</span>
+                          <ExternalLink className="size-3" aria-hidden="true" />
+                        </Link>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
         )}
       </CardContent>
     </Card>

@@ -46,9 +46,9 @@ function renderDialog(onOpenChange: (open: boolean) => void) {
 
 // Radix's DismissableLayer registers its `pointerdown` listener on
 // `document` inside a `setTimeout(0)` (so the open-triggering pointerdown
-// itself is never seen), and @radix-ui/react-dialog configures
-// `deferPointerDownOutside: true`, so left-button dismissal dispatches on
-// the `click` that completes the pointer-down outside the dialog.
+// itself is never seen), and `@radix-ui/react-dialog` 1.3+ passes `deferPointerDownOutside: true`,
+// deferring left-click outside dismissal until the completing `click` event.
+// Firing `pointerDown`, `pointerUp`, and `click` exercises both immediate and deferred paths.
 function pointerDownOutside(target: Element) {
   fireEvent.pointerDown(target, { pointerId: 1, button: 0, pointerType: "mouse" });
   fireEvent.pointerUp(target, { pointerId: 1, button: 0, pointerType: "mouse" });

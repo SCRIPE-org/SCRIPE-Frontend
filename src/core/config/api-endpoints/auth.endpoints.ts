@@ -5,9 +5,11 @@ export const AUTH_ENDPOINTS = {
     LOGIN: `${V1}/auth/admin/login`,
     LOGOUT: `${V1}/auth/admin/logout`,
     REFRESH: `${V1}/auth/admin/refresh`,
-    ME: `${V1}/Admins/me`,
+    DOSSIER: `${V1}/account/dossier`,
     IMPERSONATE: (id: string) => `${V1}/auth/admin/impersonate/${id}`,
     STOP_IMPERSONATION: `${V1}/auth/admin/stop-impersonation`,
+    // ── Password Policy (public with optional ?tenantId=&tenantCode= or bearer context) ──
+    PASSWORD_POLICY: `${V1}/auth/admin/password-policy`,
     // ── Admin Password Reset (targets Admins table, not Users) ──
     ADMIN_REQUEST_PASSWORD_RESET: `${V1}/auth/admin/request-password-reset`,
     ADMIN_VERIFY_RESET_OTP: `${V1}/auth/admin/verify-reset-otp`,
@@ -101,17 +103,17 @@ export const AUTH_ENDPOINTS = {
   },
 
   ACCOUNT_SETUP: {
-    VALIDATE_TOKEN: (token: string) =>
-      `${V1}/account-setup/validate?token=${encodeURIComponent(token)}`,
+    VALIDATE_TOKEN: `${V1}/account-setup/validate`,
+    CUSTOM_FIELDS: `${V1}/account-setup/custom-fields`,
     ACTIVATE: `${V1}/account-setup/activate`,
     RESEND_SETUP_EMAIL: `${V1}/account-setup/resend`,
   },
 
   PROFILE: {
-    ME: `${V1}/Admins/me`,
-    UPDATE_ME: `${V1}/Admins/me`,
-    AVATAR: `${V1}/Admins/me/avatar`,
-    CHANGE_PASSWORD: (id: string) => `${V1}/Admins/${id}/change-password`,
+    DOSSIER: `${V1}/account/dossier`,
+    UPDATE_DOSSIER: `${V1}/account/dossier`,
+    AVATAR: `${V1}/account/dossier/avatar`,
+    CHANGE_PASSWORD: (id: string) => `${V1}/admins/${id}/change-password`,
     SESSIONS: `${V1}/auth/admin/sessions`,
     REVOKE_SESSION: (tokenId: string) => `${V1}/auth/admin/sessions/${tokenId}`,
     REVOKE_ALL_SESSIONS: `${V1}/auth/admin/sessions/revoke-all`,

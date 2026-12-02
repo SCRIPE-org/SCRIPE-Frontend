@@ -16,12 +16,26 @@
 import { useState, useMemo, useCallback } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { usePermission } from "@core/hooks/use-permission";
+import { useAppStore } from "@core/store/useAppStore";
+import { isSudoCancelledError } from "@core/store/useSudoStore";
+import { qk } from "@core/common/query-keys";
+import { useOptionalNavigation } from "@core/providers/navigation-provider";
+import { syncCurrentSessionAuthorization } from "@core/hooks/use-authorization-sync";
+import { SYSTEM_PERMISSIONS, isPlatformSuperAdminUser } from "@core/common/types/permissions";
+import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useWorkspace } from "@core/providers/workspace-provider";
 import { resolveBilingualLabel } from "@core/common/utils";
 import type { FieldConfig, FieldOption } from "@core/ui/forms/generic-form";
 
 // Role module imports (cross-module boundary via public API)
-import { Role, useRolesViewModel } from "@modules/identity/core";
+import {
+  Role,
+  getRoleEditInitialValues,
+  getRoleLandingFields,
+  useRolesViewModel,
+} from "@modules/identity/core";
 
 // DI Container
 import { identityContainer } from "@modules/identity/di";
@@ -47,7 +61,7 @@ export interface TenantRolesViewModelResult {
 
   // Form Fields (Dynamic based on create/edit)
   createFields: FieldConfig[];
-  editFields: FieldConfig[];
+  editFields: FieldConfig[] | ((item: Role) => FieldConfig[]);
 
   // Initial Values
   createInitialValues: Record<string, unknown>;
@@ -80,9 +94,20 @@ export function useTenantRolesViewModel({
   tenantName,
 }: UseTenantRolesViewModelParams): TenantRolesViewModelResult {
   const { t, language } = useI18n();
+  const { workspaceGroups } = useWorkspace();
+  const cachedWorkspaces = useNavigationStore((s) => s.workspaces);
+  const nav = useOptionalNavigation();
+  const user = useAppStore((s) => s.user);
+  const userTenantId = user?.tenantId ?? null;
+  const isPlatformSuperAdmin = isPlatformSuperAdminUser(user);
+  const canViewTenants = usePermission(SYSTEM_PERMISSIONS.TENANTS_VIEW);
+  const useCrossTenantEndpoint = Boolean(
+    tenantId && (isPlatformSuperAdmin || (tenantId !== userTenantId && canViewTenants))
+  );
+  const useMyTenant = Boolean(!useCrossTenantEndpoint && (!tenantId || tenantId === userTenantId));
 
   // Delegate to core roles ViewModel - Dependency Inversion Principle
-  const rolesVm = useRolesViewModel({ tenantId });
+  const rolesVm = useRolesViewModel({ tenantId: useMyTenant ? undefined : tenantId, useMyTenant });
 
   // ─────────────────────────────────────────────────────────────────
   // Permissions Dialog State - Single Responsibility (dialog management)
@@ -107,8 +132,15 @@ export function useTenantRolesViewModel({
     () =>
       async (query: string): Promise<FieldOption[]> => {
         try {
-          // Use tenantService to get tenant's available permissions
-          const permissions = await identityContainer.tenantService.getTenantPermissions(tenantId);
+          const rawPermissions = useCrossTenantEndpoint
+            ? await identityContainer.tenantRepository.getTenantPermissions(tenantId)
+            : await identityContainer.roleRepository.getCurrentTenantAvailablePermissions();
+          const isTenantScoped = Boolean(tenantId || userTenantId);
+          const permissions = isTenantScoped
+            ? rawPermissions.filter(
+                (p) => (p as { platformOnly?: boolean }).platformOnly !== true
+              )
+            : rawPermissions;
 
           // Client-side filter if there's a search query
           let filtered = permissions;
@@ -122,7 +154,7 @@ export function useTenantRolesViewModel({
               );
               return (
                 name?.toLowerCase().includes(lowerQuery) ||
-                p.permissionCode?.toLowerCase().includes(lowerQuery)
+                p.code?.toLowerCase().includes(lowerQuery)
               );
             });
           }
@@ -133,7 +165,7 @@ export function useTenantRolesViewModel({
               p.nameAr || p.nameEn || "",
               language
             );
-            const code = p.permissionCode || `${p.resource}.${p.action}`;
+            const code = p.code || `${p.resource}.${p.action}`;
             return {
               value: p.id,
               label: `${name} (${code})`,
@@ -144,7 +176,7 @@ export function useTenantRolesViewModel({
           return [];
         }
       },
-    [tenantId, language]
+    [tenantId, language, useCrossTenantEndpoint, userTenantId]
   );
 
   // ─────────────────────────────────────────────────────────────────
@@ -207,15 +239,25 @@ export function useTenantRolesViewModel({
         allowClear: true,
         noResultsText: t("permission.noPermissionsFound"),
       },
+      ...getRoleLandingFields(
+        t,
+        {
+          language,
+          workspaceGroups,
+          cachedWorkspaces,
+          isTenantRole: true,
+        },
+        false
+      ),
     ],
-    [t, createPermissionSearch]
+    [t, createPermissionSearch, language, workspaceGroups, cachedWorkspaces]
   );
 
   // ─────────────────────────────────────────────────────────────────
   // Edit Form Fields - basic fields (permissions via dialog)
   // ─────────────────────────────────────────────────────────────────
-  const editFields: FieldConfig[] = useMemo(
-    () => [
+  const editFields = useCallback(
+    (item: Role): FieldConfig[] => [
       {
         name: "nameEn",
         label: t("roles.nameEn"),
@@ -251,8 +293,20 @@ export function useTenantRolesViewModel({
         placeholder: "100",
         required: false,
       },
+      ...getRoleLandingFields(
+        t,
+        {
+          language,
+          workspaceGroups,
+          cachedWorkspaces,
+          isTenantRole: true,
+          isSystemRole: item.isSystem,
+          currentTarget: item.defaultLandingTarget,
+        },
+        true
+      ),
     ],
-    [t]
+    [t, language, workspaceGroups, cachedWorkspaces]
   );
 
   // ─────────────────────────────────────────────────────────────────
@@ -295,9 +349,11 @@ export function useTenantRolesViewModel({
   // ─────────────────────────────────────────────────────────────────
   const createInitialValues = useMemo(
     () => ({
-      name: "",
+      nameEn: "",
+      nameAr: "",
       code: "",
-      description: "",
+      descriptionEn: "",
+      descriptionAr: "",
       priority: 100,
       permissionIds: [] as string[],
     }),
@@ -305,16 +361,8 @@ export function useTenantRolesViewModel({
   );
 
   const getEditInitialValues = useCallback(
-    (item: Role) => ({
-      name: resolveBilingualLabel(item.nameEn, item.nameAr, language),
-      description: resolveBilingualLabel(
-        item.descriptionEn ?? "",
-        item.descriptionAr ?? "",
-        language
-      ),
-      priority: item.priority,
-    }),
-    [language]
+    (item: Role) => getRoleEditInitialValues(item),
+    []
   );
 
   // ─────────────────────────────────────────────────────────────────
@@ -327,17 +375,34 @@ export function useTenantRolesViewModel({
   // Resync permissions mutation
   // ─────────────────────────────────────────────────────────────────
   const queryClient = useQueryClient();
-  const { success: toastSuccess, error: toastError } = useEnhancedToast();
+  const { success: toastSuccess, error: toastError, info: toastInfo } = useEnhancedToast();
   const resyncMutation = useMutation({
-    mutationFn: () => identityContainer.tenantService.resyncPermissions(tenantId),
-    onSuccess: () => {
+    mutationFn: () => identityContainer.tenantRepository.resyncPermissions(tenantId),
+    onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ["tenant-permissions-raw", tenantId] });
       queryClient.invalidateQueries({ queryKey: ["tenant-current-permissions-service", tenantId] });
+      queryClient.invalidateQueries({ queryKey: qk.roles.all });
+      try {
+        await syncCurrentSessionAuthorization({
+          queryClient,
+          refreshNavigation: nav?.refreshNavigation,
+          targetTenantId: tenantId,
+        });
+      } catch {
+        // Non-fatal: permission resync succeeded even if background auth sync fails
+      }
       toastSuccess({
         title: t("tenant.permissionsResynced"),
       });
     },
     onError: (err: Error) => {
+      if (isSudoCancelledError(err)) {
+        toastInfo?.({
+          title: t("profile.sudo.cancelledTitle"),
+          description: t("profile.sudo.cancelledDescription"),
+        });
+        return;
+      }
       toastError({ title: t("common.error"), description: err.message });
     },
   });

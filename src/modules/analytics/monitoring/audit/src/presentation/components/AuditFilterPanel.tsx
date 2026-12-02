@@ -6,7 +6,6 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { Input } from "@core/ui/input";
 import { DatePicker } from "@core/ui/date-picker";
 import { Button } from "@core/ui/button";
-import { Badge } from "@core/ui/badge";
 import {
   Select,
   SelectContent,
@@ -183,18 +182,19 @@ export const AuditFilterPanel = memo(function AuditFilterPanel({
             className="h-9 pe-8 ps-9 text-xs"
           />
           {filters.search && (
-            /* UI-EXCEPTION */ <button
+            <Button
               type="button"
+              variant="ghost"
               onClick={() => updateFilter("search", "")}
-              className="absolute end-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-nx-ink-3 hover:text-nx-ink"
+              className="absolute end-2.5 top-1/2 h-auto -translate-y-1/2 p-0 text-nx-ink-3 hover:bg-transparent hover:text-nx-ink"
             >
               <X className="h-3.5 w-3.5" />
-            </button>
+            </Button>
           )}
         </div>
 
         {/* Date Presets Pill Group */}
-        <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-nx-line bg-nx-raised/40 p-1">
+        <div className="flex flex-wrap items-center gap-1 rounded-nx-md bg-nx-raised p-1">
           <Calendar className="me-0.5 ms-1.5 h-3.5 w-3.5 shrink-0 text-nx-ink-3" />
           {DATE_PRESETS.map((p) => {
             const isActive = filters.datePreset === p.key;
@@ -205,9 +205,9 @@ export const AuditFilterPanel = memo(function AuditFilterPanel({
                 variant={isActive ? "secondary" : "ghost"}
                 size="sm"
                 onClick={() => setDatePreset(p.key)}
-                className={`h-7 cursor-pointer px-2.5 text-xs font-semibold ${
+                className={`h-7 cursor-pointer px-2.5 text-xs font-medium ${
                   isActive
-                    ? "border border-nx-line bg-nx-surface font-bold text-nx-ink"
+                    ? "bg-nx-surface font-semibold text-nx-ink shadow-none"
                     : "text-nx-ink-3 hover:text-nx-ink"
                 }`}
               >
@@ -220,7 +220,7 @@ export const AuditFilterPanel = memo(function AuditFilterPanel({
 
       {/* Optional Custom Date Range Row */}
       {filters.datePreset === "custom" && (
-        <div className="flex flex-wrap items-center gap-2 rounded-md border border-nx-line bg-nx-raised/40 p-2.5">
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-nx-line bg-nx-raised p-2.5">
           <span className="text-xs font-semibold text-nx-ink-2">
             {t("audit.filters.customRange") || "Custom Range"}:
           </span>
@@ -243,9 +243,9 @@ export const AuditFilterPanel = memo(function AuditFilterPanel({
       )}
 
       {/* Row 2: Faceted Select Filters & Clear Button */}
-      <div className="flex flex-wrap items-center gap-2.5 border-t border-nx-line pt-1">
+      <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
         <div className="me-1 flex items-center gap-1.5 text-xs font-semibold text-nx-ink-2">
-          <Filter className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+          <Filter className="h-3.5 w-3.5 text-nx-ink-3" aria-hidden="true" />
           <span>{t("common.filter") || "Filters"}</span>
         </div>
 
@@ -261,7 +261,7 @@ export const AuditFilterPanel = memo(function AuditFilterPanel({
             <SelectItem value="all">{t("audit.filters.allEvents") || "All Events"}</SelectItem>
             {EVENT_TYPE_GROUPS.map((group) => (
               <SelectGroup key={group.key}>
-                <SelectLabel className="text-[11px] font-bold uppercase tracking-wider text-nx-ink-3">
+                <SelectLabel className="text-xs font-semibold text-nx-ink-3">
                   {t(`audit.filters.groups.${group.key}`) || group.key}
                 </SelectLabel>
                 {group.members.map((type) => (
@@ -273,7 +273,7 @@ export const AuditFilterPanel = memo(function AuditFilterPanel({
             ))}
             {UNGROUPED_EVENT_TYPES.length > 0 && (
               <SelectGroup>
-                <SelectLabel className="text-[11px] font-bold uppercase tracking-wider text-nx-ink-3">
+                <SelectLabel className="text-xs font-semibold text-nx-ink-3">
                   {t("audit.filters.groups.other") || "Other"}
                 </SelectLabel>
                 {UNGROUPED_EVENT_TYPES.map((type) => (
@@ -317,10 +317,16 @@ export const AuditFilterPanel = memo(function AuditFilterPanel({
           <SelectContent>
             <SelectItem value="all">{t("audit.filters.allStatus") || "All Status"}</SelectItem>
             <SelectItem value="success" className="text-xs font-medium text-success">
-              ✓ {t("audit.filters.success") || "Success"}
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
+                {t("audit.filters.success") || "Success"}
+              </span>
             </SelectItem>
             <SelectItem value="failed" className="text-xs font-medium text-destructive">
-              ✕ {t("audit.filters.failed") || "Failed"}
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-destructive" aria-hidden="true" />
+                {t("audit.filters.failed") || "Failed"}
+              </span>
             </SelectItem>
           </SelectContent>
         </Select>
@@ -335,13 +341,14 @@ export const AuditFilterPanel = memo(function AuditFilterPanel({
             className="h-8 ps-7 text-xs"
           />
           {filters.username && (
-            /* UI-EXCEPTION */ <button
+            <Button
               type="button"
+              variant="ghost"
               onClick={() => updateFilter("username", "")}
-              className="absolute end-1.5 top-1/2 -translate-y-1/2 cursor-pointer text-nx-ink-3 hover:text-nx-ink"
+              className="absolute end-1.5 top-1/2 h-auto -translate-y-1/2 p-0 text-nx-ink-3 hover:bg-transparent hover:text-nx-ink"
             >
               <X className="h-3 w-3" />
-            </button>
+            </Button>
           )}
         </div>
 
@@ -355,13 +362,14 @@ export const AuditFilterPanel = memo(function AuditFilterPanel({
             className="h-8 ps-7 font-mono text-xs"
           />
           {filters.correlationId && (
-            /* UI-EXCEPTION */ <button
+            <Button
               type="button"
+              variant="ghost"
               onClick={() => updateFilter("correlationId", "")}
-              className="absolute end-1.5 top-1/2 -translate-y-1/2 cursor-pointer text-nx-ink-3 hover:text-nx-ink"
+              className="absolute end-1.5 top-1/2 h-auto -translate-y-1/2 p-0 text-nx-ink-3 hover:bg-transparent hover:text-nx-ink"
             >
               <X className="h-3 w-3" />
-            </button>
+            </Button>
           )}
         </div>
 
@@ -376,9 +384,9 @@ export const AuditFilterPanel = memo(function AuditFilterPanel({
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t("audit.filters.reset") || "Reset"}</span>
-            <Badge variant="secondary" className="ms-1 h-4 px-1 text-[10px] tabular-nums">
-              {activeFilterCount}
-            </Badge>
+            <span className="ms-1 text-xs font-medium tabular-nums text-nx-ink-2">
+              ({activeFilterCount})
+            </span>
           </Button>
         )}
       </div>

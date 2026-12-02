@@ -75,6 +75,10 @@ export function CommissionInvoicesView() {
           titleKey: "",
           subtitleKey: "",
           columns: invoiceColumnsWithActions,
+          integratedToolbar: true,
+          enableColumnResizing: true,
+          enableDensityToggle: true,
+          stickyActions: true,
           hideAddButton: true,
         }}
       />

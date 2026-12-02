@@ -7,24 +7,25 @@
 "use client";
 
 import React from "react";
+import { CellDate, CellStatusDot } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
 import { usePartyRoleViewModel } from "../viewmodels/usePartyRoleViewModel";
 import type { PartyRole } from "../../domain/entities/PartyRole";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { Badge } from "@core/ui/badge";
 import { resolveIntlLocale } from "@core/common/utils";
 
 // PartyRoleType (backend enum, serialized as its string name): Customer, Booker, Payer,
 // Partner, Vendor, AcademyOrganization.
-const TYPE_BADGE_VARIANT: Record<string, "secondary" | "info" | "success"> = {
-  Customer: "secondary",
+const TYPE_STATUS_TONE: Record<string, "neutral" | "info" | "success"> = {
+  Customer: "neutral",
   Booker: "info",
   Payer: "success",
-  Partner: "secondary",
-  Vendor: "secondary",
+  Partner: "neutral",
+  Vendor: "neutral",
   AcademyOrganization: "info",
 };
 
@@ -54,16 +55,13 @@ export const PartyRoleListView = React.memo(function PartyRoleListView() {
     { value: "AcademyOrganization", label: t("partyRole.types.AcademyOrganization") },
   ];
 
-  const config: CrudConfig<PartyRole> = {
-    titleKey: "partyRole.title",
-    subtitleKey: "partyRole.description",
-    resource: "party-roles",
-    entityTypeKey: "party.role",
-    columns: [
+  const columns: DataGridColumn<PartyRole>[] = [
       {
         key: "partyId",
         label: t("partyRole.columns.partyId"),
         sortable: true,
+        locked: true,
+        priority: "core",
         render: (value: string) => (
           <span className="font-mono text-xs" title={value}>
             {shortId(value)}
@@ -74,19 +72,36 @@ export const PartyRoleListView = React.memo(function PartyRoleListView() {
         key: "roleType",
         label: t("partyRole.columns.roleType"),
         sortable: true,
+        priority: "core",
         render: (value: string) => (
-          <Badge variant={TYPE_BADGE_VARIANT[value] ?? "secondary"}>
-            {t(`partyRole.types.${value}`) || value}
-          </Badge>
+          <CellStatusDot
+            label={t(`partyRole.types.${value}`) || value}
+            tone={TYPE_STATUS_TONE[value] ?? "neutral"}
+          />
         ),
       },
       {
         key: "createdAt",
         label: t("partyRole.columns.createdAt"),
-        render: (value: string) =>
-          value ? new Date(value).toLocaleDateString(resolveIntlLocale(language)) : "-",
+        priority: "detail",
+        render: (value: string) => (
+          <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+        ),
       },
-    ],
+  ];
+
+  const config: CrudConfig<PartyRole> = {
+    stickyActions: true,
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    enableDensityToggle: true,
+    tableId: "party-kernel.party-roles",
+    defaultSummaryCollapsed: true,
+    titleKey: "partyRole.title",
+    subtitleKey: "partyRole.description",
+    resource: "party-roles",
+    entityTypeKey: "party.role",
+    columns,
     createFields: [
       {
         name: "partyId",

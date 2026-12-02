@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import DOMPurify from "dompurify";
+import { sanitizeEmailHtml, sanitizeHttpUrl } from "@core/common/sanitize";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
@@ -21,13 +21,11 @@ import {
   FileText,
   Paperclip,
   AlertTriangle,
-  CheckCircle2,
-  Clock,
   Search,
   Sun,
   Moon,
 } from "lucide-react";
-import { formatUtc } from "@core/common/utils";
+import { CellDate, CellStatusDot, type CellStatusDotTone } from "@core/crud";
 import type { SentEmail } from "../../domain/entities/Email";
 
 // ─── Preview Canvas Skins ───────────────────────────────────
@@ -52,47 +50,6 @@ function detectDir(text: string): { lang: string; dir: "rtl" | "ltr" } {
   const dir = ARABIC_SCRIPT_RE.test(text) ? "rtl" : "ltr";
   return { lang: dir === "rtl" ? "ar" : "en", dir };
 }
-
-// Same DOMPurify allow-list as templates/PreviewDialog.tsx — one sanitization
-// policy for every surface that renders admin- or lead-controlled HTML into a
-// srcDoc iframe, instead of each preview inventing its own regex denylist.
-const SANITIZE_OPTIONS = {
-  ALLOWED_TAGS: [
-    "h1",
-    "h2",
-    "h3",
-    "h4",
-    "h5",
-    "h6",
-    "p",
-    "br",
-    "hr",
-    "span",
-    "div",
-    "strong",
-    "b",
-    "em",
-    "i",
-    "u",
-    "s",
-    "ul",
-    "ol",
-    "li",
-    "table",
-    "thead",
-    "tbody",
-    "tr",
-    "th",
-    "td",
-    "a",
-    "img",
-    "blockquote",
-    "pre",
-    "code",
-  ],
-  ALLOWED_ATTR: ["href", "src", "alt", "class", "style", "target", "rel", "width", "height"],
-  ALLOW_DATA_ATTR: false,
-};
 
 // ─── Props ──────────────────────────────────────────────────
 /**
@@ -128,14 +85,13 @@ const STATUS_CONFIG: Record<
   string,
   {
     labelKey: string;
-    variant: "success" | "destructive" | "secondary" | "outline";
-    icon: typeof CheckCircle2;
+    tone: CellStatusDotTone;
   }
 > = {
-  Sent: { labelKey: "messaging.email.statusSent", variant: "success", icon: CheckCircle2 },
-  Failed: { labelKey: "messaging.email.statusFailed", variant: "destructive", icon: AlertTriangle },
-  Pending: { labelKey: "messaging.email.statusPending", variant: "secondary", icon: Clock },
-  Cancelled: { labelKey: "messaging.email.statusCancelled", variant: "outline", icon: Clock },
+  Sent: { labelKey: "messaging.email.statusSent", tone: "success" },
+  Failed: { labelKey: "messaging.email.statusFailed", tone: "danger" },
+  Pending: { labelKey: "messaging.email.statusPending", tone: "warning" },
+  Cancelled: { labelKey: "messaging.email.statusCancelled", tone: "neutral" },
 };
 
 // ─── Expanded Row ───────────────────────────────────────────
@@ -160,7 +116,7 @@ function ExpandedEmailRow({
     () => detectDir(`${emailSubject} ${emailBody}`),
     [emailSubject, emailBody]
   );
-  const sanitizedBody = useMemo(() => DOMPurify.sanitize(emailBody, SANITIZE_OPTIONS), [emailBody]);
+  const sanitizedBody = useMemo(() => sanitizeEmailHtml(emailBody), [emailBody]);
   const previewSrcDoc = useMemo(
     () =>
       `<!DOCTYPE html><html dir="${previewDir}" lang="${previewLang}"><head><meta charset="utf-8"/><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:13px;line-height:1.5;color:${skin.text};padding:12px;background:${skin.surface}}img{max-width:100%;height:auto}a{color:${skin.link}}</style></head><body>${sanitizedBody}</body></html>`,
@@ -194,7 +150,7 @@ function ExpandedEmailRow({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-6 gap-1 px-1.5 text-[10px]"
+                className="h-6 gap-1 px-1.5 text-xs"
                 onClick={onToggleCanvasTheme}
               >
                 {canvasTheme === "dark" ? (
@@ -217,7 +173,7 @@ function ExpandedEmailRow({
               {email.body.includes("<") ? (
                 <iframe
                   srcDoc={previewSrcDoc}
-                  sandbox="allow-same-origin"
+                  sandbox=""
                   className="w-full border-0"
                   style={{ height: "180px" }}
                   title={t("messaging.email.bodyPreview")}
@@ -251,13 +207,25 @@ function ExpandedEmailRow({
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {urls.map((url, i) => {
+                      const safeUrl = sanitizeHttpUrl(url, { allowRelative: true });
                       const fileName = decodeURIComponent(
                         url.split("/").pop() || `attachment-${i + 1}`
                       );
+                      if (!safeUrl) {
+                        return (
+                          <span
+                            key={i}
+                            className="inline-flex items-center gap-1.5 rounded-nx-md border border-nx-line bg-nx-raised-2 px-3 py-1.5 text-xs font-medium text-nx-ink-3"
+                          >
+                            <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span className="max-w-[200px] truncate">{fileName}</span>
+                          </span>
+                        );
+                      }
                       return (
                         <a
                           key={i}
-                          href={url}
+                          href={safeUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 rounded-nx-md border border-nx-line bg-nx-raised-2 px-3 py-1.5 text-xs font-medium text-nx-ink transition-colors duration-nx-micro ease-nx-enter hover:bg-nx-raised focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none"
@@ -389,82 +357,78 @@ export function HistorySection(vm: HistorySectionProps) {
           skeletonType="rows"
           skeletonRows={5}
         >
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-8" />
-                <TableHead>{t("messaging.email.to")}</TableHead>
-                <TableHead>{t("messaging.email.subject")}</TableHead>
-                <TableHead>{t("common.status")}</TableHead>
-                <TableHead>{t("messaging.email.sentAt")}</TableHead>
-                <TableHead className="w-20">{t("common.actions")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {vm.history.map((email, idx) => {
-                const isExpanded = expandedId === email.id;
-                const statusConf = STATUS_CONFIG[email.status] || STATUS_CONFIG.Pending;
-                const StatusIcon = statusConf.icon;
+          <div className="overflow-x-auto rounded-nx-md border border-nx-line">
+            <Table>
+              <TableHeader className="bg-nx-raised">
+                <TableRow className="border-b border-nx-line hover:bg-transparent">
+                  <TableHead className="w-8" />
+                  <TableHead>{t("messaging.email.to")}</TableHead>
+                  <TableHead>{t("messaging.email.subject")}</TableHead>
+                  <TableHead>{t("common.status")}</TableHead>
+                  <TableHead>{t("messaging.email.sentAt")}</TableHead>
+                  <TableHead className="w-20">{t("common.actions")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {vm.history.map((email, idx) => {
+                  const isExpanded = expandedId === email.id;
+                  const statusConf = STATUS_CONFIG[email.status] || STATUS_CONFIG.Pending;
 
-                return (
-                  <React.Fragment key={email.id || idx}>
-                    <TableRow
-                      clickable
-                      selected={isExpanded}
-                      aria-expanded={isExpanded}
-                      onClick={() => toggleExpand(email.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          toggleExpand(email.id);
-                        }
-                      }}
-                    >
-                      {/* Expand toggle */}
-                      <TableCell className="pe-0">
-                        {isExpanded ? (
-                          <ChevronUp className="h-4 w-4 text-nx-ink-3" aria-hidden="true" />
-                        ) : (
-                          <ChevronDown className="h-4 w-4 text-nx-ink-3" aria-hidden="true" />
-                        )}
-                      </TableCell>
+                  return (
+                    <React.Fragment key={email.id || idx}>
+                      <TableRow
+                        selected={isExpanded}
+                        className="border-b border-nx-line last:border-b-0"
+                      >
+                        {/* Expand toggle */}
+                        <TableCell className="pe-0">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7 text-nx-ink-3 hover:text-nx-ink"
+                            aria-expanded={isExpanded}
+                            aria-label={`${t("messaging.email.bodyPreview")}: ${email.subject}`}
+                            onClick={() => toggleExpand(email.id)}
+                          >
+                            {isExpanded ? (
+                              <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                            ) : (
+                              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                            )}
+                          </Button>
+                        </TableCell>
 
-                      {/* To */}
-                      <TableCell>
-                        <span
-                          className="inline-block max-w-[200px] truncate font-medium text-nx-ink"
-                          title={email.to}
-                        >
-                          {email.to}
-                        </span>
-                      </TableCell>
+                        {/* To */}
+                        <TableCell>
+                          <span
+                            className="inline-block max-w-[200px] truncate font-medium text-nx-ink"
+                            title={email.to}
+                          >
+                            {email.to}
+                          </span>
+                        </TableCell>
 
-                      {/* Subject */}
-                      <TableCell>
-                        <span className="inline-block max-w-[250px] truncate text-nx-ink">
-                          {email.subject}
-                        </span>
-                      </TableCell>
+                        {/* Subject */}
+                        <TableCell>
+                          <span className="inline-block max-w-[250px] truncate text-nx-ink">
+                            {email.subject}
+                          </span>
+                        </TableCell>
 
-                      {/* Status */}
-                      <TableCell>
-                        <Badge variant={statusConf.variant} className="gap-1">
-                          <StatusIcon className="h-3 w-3" aria-hidden="true" />
-                          {t(statusConf.labelKey)}
-                        </Badge>
-                      </TableCell>
+                        {/* Status */}
+                        <TableCell>
+                          <CellStatusDot label={t(statusConf.labelKey)} tone={statusConf.tone} />
+                        </TableCell>
 
-                      {/* Sent At */}
-                      <TableCell className="text-sm text-nx-ink-2">
-                        {email.sentAt ? formatUtc(email.sentAt, "MMM d, yyyy HH:mm") : "-"}
-                      </TableCell>
+                        {/* Sent At */}
+                        <TableCell>
+                          <CellDate value={email.sentAt} format="datetime" />
+                        </TableCell>
 
                       {/* Quick Actions */}
                       <TableCell>
-                        <div
-                          className="flex items-center gap-1"
-                          onClick={(e) => e.stopPropagation()}
-                        >
+                        <div className="flex items-center gap-1">
                           {email.status === "Failed" && vm.onResend && (
                             <Button
                               variant="ghost"
@@ -504,11 +468,12 @@ export function HistorySection(vm: HistorySectionProps) {
                         }
                       />
                     )}
-                  </React.Fragment>
-                );
-              })}
-            </TableBody>
-          </Table>
+                    </React.Fragment>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
 
           {/* Pagination */}
           {vm.historyTotalPages > 1 && (

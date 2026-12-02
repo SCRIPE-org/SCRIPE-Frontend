@@ -35,7 +35,7 @@ export function ApiPerformanceTelemetry({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-nx-line pb-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-info/20 bg-info/10 text-info">
-            <Activity className="h-4.5 w-4.5" />
+            <Activity className="h-4 w-4" />
           </div>
           <div>
             <h2 className="flex items-center gap-2 text-base font-bold tracking-tight text-nx-ink">
@@ -48,7 +48,7 @@ export function ApiPerformanceTelemetry({
           </div>
         </div>
 
-        <span className="rounded border border-nx-line bg-nx-raised/40 px-2 py-0.5 font-mono text-[11px] text-nx-ink-3">
+        <span className="rounded border border-nx-line bg-nx-raised px-2 py-0.5 font-mono text-[11px] text-nx-ink-3">
           {timeRange === "1h" ? "1 hour" : timeRange === "7d" ? "7 days" : "Last 24 hours"}
         </span>
       </div>
@@ -141,7 +141,7 @@ export function ApiPerformanceTelemetry({
       {/* CLR Telemetry Vitals Grid */}
       <div className="grid grid-cols-2 gap-2.5 pt-1 sm:grid-cols-4">
         {/* Workers */}
-        <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-2.5">
+        <div className="rounded-lg border border-nx-line bg-nx-raised p-2.5">
           <div className="flex items-center gap-1.5 text-[11px] text-nx-ink-3">
             <Cpu className="h-3 w-3 text-primary" />
             <span>{t("platformHealth.performance.activeThreads") || "Worker Threads"}</span>
@@ -155,7 +155,7 @@ export function ApiPerformanceTelemetry({
         </div>
 
         {/* Heap */}
-        <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-2.5">
+        <div className="rounded-lg border border-nx-line bg-nx-raised p-2.5">
           <div className="flex items-center gap-1.5 text-[11px] text-nx-ink-3">
             <Gauge className="h-3 w-3 text-info" />
             <span>{t("platformHealth.performance.managedHeap") || "Managed Heap"}</span>
@@ -166,9 +166,9 @@ export function ApiPerformanceTelemetry({
         </div>
 
         {/* GC Collections */}
-        <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-2.5">
+        <div className="rounded-lg border border-nx-line bg-nx-raised p-2.5">
           <div className="flex items-center gap-1.5 text-[11px] text-nx-ink-3">
-            <Layers className="h-3 w-3 text-warning" />
+            <Layers className="h-3 w-3 text-nx-warning-strong" />
             <span>{t("platformHealth.performance.gcCollections") || "GC Counts"}</span>
           </div>
           <div className="mt-1 font-mono text-sm font-bold text-nx-ink">
@@ -179,7 +179,7 @@ export function ApiPerformanceTelemetry({
         </div>
 
         {/* Runtime Version */}
-        <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-2.5">
+        <div className="rounded-lg border border-nx-line bg-nx-raised p-2.5">
           <div className="text-[11px] text-nx-ink-3">
             {t("platformHealth.performance.clrVersion") || "CLR Runtime"}
           </div>

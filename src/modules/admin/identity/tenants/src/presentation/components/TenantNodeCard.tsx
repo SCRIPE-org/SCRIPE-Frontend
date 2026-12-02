@@ -170,7 +170,7 @@ export function TenantNodeCard({
 
   const nodeId = node.id;
   const handleViewDetails = useCallback(() => {
-    router.push(`/tenants/${nodeId}`);
+    router.push(`/tenants/${encodeURIComponent(nodeId)}`);
   }, [router, nodeId]);
 
   const handleEnterWorld = useCallback(() => {

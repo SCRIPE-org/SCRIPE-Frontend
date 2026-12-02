@@ -20,6 +20,7 @@
  * there must surface as a failure, not as a reassuring receipt.
  */
 import type { IApiService } from "@core/interfaces/api.interface";
+import { buildUrl } from "@/core/config/api-endpoints/_shared";
 import {
   OptionSetModel,
   OptionSetDetailModel,
@@ -43,10 +44,19 @@ import { OPTION_SET_ENDPOINTS } from "./option-set.endpoints";
 export class OptionSetService implements IOptionSetService {
   constructor(private readonly api: IApiService) {}
 
-  async getAll(): Promise<OptionSetModel[]> {
+  async getAll(params?: {
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
+  }): Promise<OptionSetModel[]> {
     // Bare array, NOT a PagedResult envelope -- there is no pagination on this read. `?? []` guards a
-    // 204/empty body rather than letting `.map` throw on undefined.
-    const response = await this.api.get<OptionSetJson[]>(OPTION_SET_ENDPOINTS.LIST);
+    // 204/empty body rather than letting `.map` throw on undefined. Keep base route untouched when unsorted.
+    const url = params?.sortBy
+      ? buildUrl(OPTION_SET_ENDPOINTS.LIST, {
+          sortBy: params.sortBy,
+          sortDirection: params.sortDirection,
+        })
+      : OPTION_SET_ENDPOINTS.LIST;
+    const response = await this.api.get<OptionSetJson[]>(url);
     return (response ?? []).map((json) => OptionSetModel.fromJson(json));
   }
 

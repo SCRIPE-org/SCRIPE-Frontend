@@ -18,9 +18,6 @@
  * - No access to secure token service
  */
 "use client";
-// UI-EXCEPTION: compact studio layout — native <button> used for pixel-precise
-// compact controls (toggle switches, gradient pickers, layout thumbnails, etc.)
-// where @core/ui/button's padding/sizing would break the layout.
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useSearchParams } from "next/navigation";
@@ -33,7 +30,17 @@ import { Eye, EyeOff, Lock, User, Mail, ArrowLeft, KeyRound, Accessibility } fro
 import { LanguageSwitcher } from "@core/ui/layout/common/language-switcher";
 import { ThemeSwitcher } from "@core/ui/layout/common/theme-switcher";
 import { BRAND } from "@core/config/branding";
-import { sanitizeCss } from "@core/common/sanitize";
+import {
+  buildSafePerPageBgCss,
+  sanitizeCss,
+  sanitizeCssAssetUrl,
+} from "@core/common/sanitize";
+import {
+  isTrustedSameOriginParentMessage,
+  parseStudioDraftUpdateMessage,
+  parseStudioThemeMessage,
+  postToSameOriginParent,
+} from "@core/common/postmessage-security";
 import {
   useCoreLoginBrandingTokens as useLoginBrandingTokens,
   CoreLoginBranding as LoginBranding,
@@ -66,9 +73,10 @@ export function LoginPreviewShell() {
   // Listen for theme commands from studio parent
   useEffect(() => {
     const handler = (e: MessageEvent) => {
-      if (e.origin !== window.location.origin) return;
-      if (e.data?.type === "SCRIPE_STUDIO_SET_THEME") {
-        setTheme(e.data.theme);
+      if (!isTrustedSameOriginParentMessage(e)) return;
+      const validTheme = parseStudioThemeMessage(e.data);
+      if (validTheme) {
+        setTheme(validTheme);
       }
     };
     window.addEventListener("message", handler);
@@ -85,12 +93,14 @@ export function LoginPreviewShell() {
   // Listen for postMessage from studio parent
   useEffect(() => {
     // Signal to studio that preview is ready
-    window.parent?.postMessage({ type: "SCRIPE_PREVIEW_READY" }, window.location.origin);
+    postToSameOriginParent({ type: "SCRIPE_PREVIEW_READY" });
 
     const handler = (e: MessageEvent) => {
-      if (e.origin !== window.location.origin) return;
-      if (e.data?.type === "SCRIPE_STUDIO_DRAFT_UPDATE") {
-        setDraftOverrides(e.data.payload);
+      if (!isTrustedSameOriginParentMessage(e)) return;
+      const validDraft = parseStudioDraftUpdateMessage(e.data);
+      if (validDraft) {
+        setDraftOverrides(validDraft);
+        return;
       }
       if (e.data?.type === "SCRIPE_STUDIO_RESET") {
         setDraftOverrides(null);
@@ -176,7 +186,8 @@ export function LoginPreviewShell() {
     }
   })();
 
-  const logoUrl = (rawParsed.logoUrl as string) || "/brand/app-logo-1024.png";
+  const logoUrl =
+    sanitizeCssAssetUrl(rawParsed.logoUrl as string | undefined) || "/brand/app-logo-1024.png";
   const companyName = (rawParsed.companyName as string) || BRAND.name;
   const copyrightText = (rawParsed.copyrightText as string) || "";
 
@@ -193,50 +204,11 @@ export function LoginPreviewShell() {
   // Falls back to the global layout from useLoginBrandingTokens
   const effectiveLayout = (pageOverride.layout as string) || layout;
 
-  // Per-page background CSS override (M9) — when inheritBackground is false,
-  // the page has its own background instead of the global login background.
-  const perPageBgCss = (() => {
-    // Login page always uses global bg; skip if no override
-    if (activePageId === "login") return "";
-    const po = pageOverride as Record<string, unknown>;
-    // Default: inherit from login page
-    if (po.inheritBackground !== false) return "";
-
-    const rules: string[] = [];
-    const bgType = (po.bgType as string) || "solid";
-
-    if (bgType === "solid" && po.bgColor) {
-      rules.push(`--login-bg: ${po.bgColor};`);
-      rules.push(`background: ${po.bgColor} !important;`);
-    } else if (bgType === "gradient") {
-      const dir = (po.bgGradientDirection as string) || "135deg";
-      const from = (po.bgGradientFrom as string) || "#3b82f6";
-      const to = (po.bgGradientTo as string) || "#8b5cf6";
-      const grad = `linear-gradient(${dir}, ${from}, ${to})`;
-      rules.push(`--login-bg: ${from};`);
-      rules.push(`background: ${grad} !important;`);
-    } else if (bgType === "image" && po.bgImageUrl) {
-      const fit = (po.bgImageFit as string) || "cover";
-      const pos = (po.bgImagePosition as string) || "center";
-      rules.push(`background-image: url(${po.bgImageUrl}) !important;`);
-      rules.push(`background-size: ${fit === "fill" ? "100% 100%" : fit} !important;`);
-      rules.push(`background-position: ${pos} !important;`);
-      rules.push(`background-repeat: no-repeat !important;`);
-      // Overlay
-      if (po.bgOverlayEnabled) {
-        const overlayColor = (po.bgOverlayColor as string) || "#000000";
-        const overlayOpacity = (po.bgOverlayOpacity as number) ?? 30;
-        const hex = overlayColor.replace("#", "");
-        const r = parseInt(hex.substring(0, 2), 16);
-        const g = parseInt(hex.substring(2, 4), 16);
-        const b = parseInt(hex.substring(4, 6), 16);
-        rules.push(`--login-overlay: rgba(${r},${g},${b},${overlayOpacity / 100});`);
-      }
-    }
-
-    if (rules.length === 0) return "";
-    return `.login-page { ${rules.join(" ")} }`;
-  })();
+  // Per-page background CSS override (M9) — built with strict CSS property allowlisting
+  const perPageBgCss = buildSafePerPageBgCss(
+    activePageId,
+    pageOverride as Record<string, unknown>
+  );
 
   // Per-page custom CSS
   const perPageCustomCss = ((pageOverride as Record<string, unknown>).customCss as string) || "";
@@ -319,13 +291,14 @@ export function LoginPreviewShell() {
         >
           {t("auth.sendResetLink")}
         </Button>
-        <button
+        <Button
           type="button"
-          className="flex items-center justify-center gap-1.5 text-sm text-[var(--login-primary,hsl(var(--primary)))] hover:underline"
+          variant="ghost"
+          className="flex h-auto items-center justify-center gap-1.5 p-0 text-sm font-normal text-[var(--login-primary,hsl(var(--primary)))] hover:bg-transparent hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           {t("auth.backToLogin")}
-        </button>
+        </Button>
       </form>
       <SlotRenderer slotId="login.form.below" slotConfig={slotConfig} className="mt-6" />
     </div>
@@ -458,13 +431,15 @@ export function LoginPreviewShell() {
                 borderColor: "var(--login-border, hsl(var(--border)))",
               }}
             />
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute end-3 top-1/2 -translate-y-1/2 text-[var(--login-text-muted,hsl(var(--muted-foreground)))] hover:text-[var(--login-text,hsl(var(--foreground)))]"
+              className="absolute end-3 top-1/2 h-auto w-auto -translate-y-1/2 p-0 text-[var(--login-text-muted,hsl(var(--muted-foreground)))] hover:bg-transparent hover:text-[var(--login-text,hsl(var(--foreground)))]"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -956,7 +931,7 @@ export function LoginPreviewShell() {
                 backgroundPosition: "center",
               }}
             >
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[color:color-mix(in_srgb,var(--scripe-void)_80%,transparent)] via-[color:color-mix(in_srgb,var(--scripe-void)_40%,transparent)] to-transparent" />
               <div className="relative z-10 max-w-2xl">
                 <h1
                   className="login-heading text-6xl leading-[1.1] tracking-tight text-[var(--login-text,white)]"

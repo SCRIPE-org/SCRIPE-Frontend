@@ -28,6 +28,7 @@ import { TenantListHeader } from "../components/TenantListHeader";
 import { TenantDeleteDialog } from "../components/TenantDeleteDialog";
 import { EditTenantDialog } from "../components/TenantDialogs";
 import { useTenantsViewModel } from "../viewmodels/useTenantsViewModel";
+import { isInternalTenantNode } from "../../domain/entities/Tenant";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 
 // ============================================
@@ -68,7 +69,7 @@ export function TenantsView() {
   }
 
   return (
-    <div className="space-y-4" dir={direction}>
+    <div className="space-y-3" dir={direction}>
       {/* Header with stats + search */}
       <TenantListHeader
         tree={vm.tree}
@@ -106,10 +107,12 @@ export function TenantsView() {
         open={vm.editDialogOpen}
         onOpenChange={vm.setEditDialogOpen}
         tenantName={vm.editingNode?.name || ""}
+        tenantCode={vm.editingNode?.code}
         form={vm.editForm}
         setForm={vm.setEditForm}
         onSubmit={vm.handleEditSubmit}
         isLoading={vm.isSaving}
+        isInternal={isInternalTenantNode(vm.editingNode)}
       />
 
       {/* Delete Dialog */}

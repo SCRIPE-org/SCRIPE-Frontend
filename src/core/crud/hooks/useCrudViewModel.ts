@@ -5,9 +5,15 @@ import { useGenericMutations } from "./useGenericMutations";
 import { BaseEntity, PaginatedResult } from "../types";
 import { useAppStore } from "@core/store/useAppStore";
 
+export type SortDirection = "asc" | "desc";
+
 export interface CrudViewModelOptions {
   initialPageSize?: number;
   enabled?: boolean;
+  /** Optional initial server-side sort column key. */
+  initialSortBy?: string;
+  /** Optional initial server-side sort direction (defaults to "asc" when initialSortBy is provided). */
+  initialSortDirection?: SortDirection;
   /**
    * Hold back the create/update success toast AND the automatic modal-close
    * on a successful save. For a caller doing additional async work after the
@@ -20,9 +26,9 @@ export interface CrudViewModelOptions {
    * existing caller keeps today's immediate toast + auto-close.
    */
   deferSuccessEffects?: boolean;
+  /** Optional mutation error hook invoked after useGenericMutations error handling. */
+  onError?: (error: Error) => void;
 }
-
-export type SortDirection = "asc" | "desc";
 
 export function useCrudViewModel<T extends BaseEntity, TCreate = any, TUpdate = any>(
   key: any[],
@@ -45,13 +51,15 @@ export function useCrudViewModel<T extends BaseEntity, TCreate = any, TUpdate = 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Server-side sort — optional and additive (F-85). `sortBy` stays undefined
-  // until a caller explicitly wires a column-header click to `handleSortChange`
-  // (see GenericTable's `onSortChange` prop). Until then, `queryParams` below
-  // never contains a sortBy/sortDirection key at all, so the object handed to
-  // `getAll` is byte-identical to before this existed — no behavior change for
-  // the ~10+ other modules built on this same shared hook.
-  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
-  const [sortDirection, setSortDirection] = useState<SortDirection | undefined>(undefined);
+  // until `initialSortBy` is supplied or a column-header click invokes
+  // `handleSortChange`. Until then, `queryParams` never contains sortBy/sortDirection
+  // so existing callers keep byte-identical query params.
+  const [sortBy, setSortBy] = useState<string | undefined>(options.initialSortBy);
+  const [sortDirection, setSortDirection] = useState<SortDirection | undefined>(
+    options.initialSortBy
+      ? (options.initialSortDirection ?? "asc")
+      : options.initialSortDirection
+  );
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -103,6 +111,7 @@ export function useCrudViewModel<T extends BaseEntity, TCreate = any, TUpdate = 
   const mutations = useGenericMutations<T, TCreate, TUpdate>(key, services, {
     optimisticDelete: true,
     deferSuccessToast: deferSuccessEffects,
+    onError: options.onError,
     onCreateSuccess: () => {
       if (!deferSuccessEffects) setIsCreateModalOpen(false);
     },
@@ -126,14 +135,18 @@ export function useCrudViewModel<T extends BaseEntity, TCreate = any, TUpdate = 
     setPage(1);
   }, []);
 
-  // Server-side sort handler. Wire this to GenericTable's `onSortChange` (via
-  // `customTableProps` on the CRUD config) to opt a specific list into real
-  // server-side sorting; leaving it unwired keeps the existing client-side,
-  // current-page-only sort behavior for that list.
+  // Server-side sort handler. Forwarded automatically to TanStackCrudTable by
+  // GenericCrudView (unless config.clientSideSorting === true).
   const handleSortChange = useCallback((column: string, direction: SortDirection) => {
     setSortBy(column);
     setSortDirection(direction);
     setPage(1); // Reset to page 1 — a new sort order invalidates the current page position
+  }, []);
+
+  const clearSort = useCallback(() => {
+    setSortBy(undefined);
+    setSortDirection(undefined);
+    setPage(1);
   }, []);
 
   const openEditModal = useCallback((item: T) => {
@@ -210,6 +223,7 @@ export function useCrudViewModel<T extends BaseEntity, TCreate = any, TUpdate = 
     changePage,
     changePageSize,
     handleSortChange,
+    clearSort,
     openEditModal,
     closeEditModal,
     openViewModal,

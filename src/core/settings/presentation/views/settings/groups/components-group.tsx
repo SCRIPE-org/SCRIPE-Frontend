@@ -61,14 +61,17 @@ import { ROW } from "../settings-map";
 function MiniTable({ style, t }: { style: TableStyle; t: (key: string) => string }) {
   return (
     <span aria-hidden data-table-style={style} className="block w-full">
-      <span className="block w-full overflow-hidden rounded-nx-sm border border-nx-line bg-nx-surface">
+      <span
+        data-scripe-grid-surface=""
+        className="block w-full overflow-hidden rounded-nx-sm border border-nx-line bg-nx-surface"
+      >
         <table className="w-full text-[0.625rem]">
           <thead>
             <tr className="border-b border-nx-line-hi bg-nx-hover text-nx-ink-2">
-              <th className="px-2 py-1.5 text-start font-semibold">
+              <th className="whitespace-nowrap px-2 py-2 text-start font-semibold">
                 {t("settings.sampleTable.name")}
               </th>
-              <th className="px-2 py-1.5 text-start font-semibold">
+              <th className="whitespace-nowrap px-2 py-2 text-start font-semibold">
                 {t("settings.sampleTable.role")}
               </th>
             </tr>
@@ -76,10 +79,10 @@ function MiniTable({ style, t }: { style: TableStyle; t: (key: string) => string
           <tbody>
             {["john", "jane", "bob"].map((person) => (
               <tr key={person} className="border-b border-nx-line last:border-0">
-                <td className="px-2 py-1.5 text-nx-ink">
+                <td className="whitespace-nowrap px-2 py-2 text-nx-ink">
                   {t(`settings.sampleTable.data.${person}`)}
                 </td>
-                <td className="px-2 py-1.5 text-nx-ink-3">
+                <td className="whitespace-nowrap px-2 py-2 text-nx-ink-3">
                   {t("settings.sampleTable.roles.user")}
                 </td>
               </tr>
@@ -116,18 +119,16 @@ const INPUT_STYLES: InputStyle[] = ["default", "rounded", "underlined", "filled"
 // The five survivors. The seven retired skins still render — globals.css
 // aliases each to its nearest survivor — they just stop being offered.
 //
-// "compact" is a skin the TableStyle union never gained; the previous picker
-// offered it through an `as any` on the setter. Dropping it would remove a
-// setting, so it stays, flagged here rather than cast at the call site. It
-// also has no strings of its own, so it borrows the spacing option's
-// "Compact" and the form style's "Tighter spacing" line — both say exactly
-// what the skin does.
-const TABLE_STYLES: { value: TableStyle; offUnion?: true }[] = [
-  { value: "default" },
-  { value: "striped" },
-  { value: "bordered" },
-  { value: "minimal" },
-  { value: "compact" as TableStyle, offUnion: true },
+// "compact" is now a real TableStyle member (types.ts) with its own CSS
+// backing in globals.css [data-table-style="compact"]: it tightens row and
+// header density for high-signal operational grids. It is a distinct density
+// skin, not a substitute for the spacingSize axis — they compose.
+const TABLE_STYLES: TableStyle[] = [
+  "default",
+  "striped",
+  "bordered",
+  "minimal",
+  "compact",
 ];
 
 const BADGE_STYLES: BadgeStyle[] = [
@@ -232,14 +233,10 @@ export function ComponentsGroup() {
 
   const tableOptions = useMemo<ChoiceOption<TableStyle>[]>(
     () =>
-      TABLE_STYLES.map(({ value, offUnion }) => ({
+      TABLE_STYLES.map((value) => ({
         value,
-        label: offUnion
-          ? t("settings.spacing.options.compact")
-          : t(`settings.tableStyle.options.${value}.title`),
-        description: offUnion
-          ? t("settings.formStyle.options.compact.description")
-          : t(`settings.tableStyle.options.${value}.description`),
+        label: t(`settings.tableStyle.options.${value}.title`),
+        description: t(`settings.tableStyle.options.${value}.description`),
         sample: <MiniTable style={value} t={t} />,
       })),
     [t]
@@ -443,6 +440,7 @@ export function ComponentsGroup() {
           onSelect={(value) => settings.setButtonStyle(value)}
           options={buttonOptions}
           settingKey="buttonStyle"
+          gridClassName="grid-cols-2 sm:grid-cols-2 lg:grid-cols-2"
         />
       </Row>
 
@@ -453,7 +451,7 @@ export function ComponentsGroup() {
           onSelect={(value) => settings.setInputStyle(value)}
           options={inputOptions}
           settingKey="inputStyle"
-          gridClassName="sm:grid-cols-2 lg:grid-cols-4"
+          gridClassName="grid-cols-2 sm:grid-cols-2 lg:grid-cols-2"
         />
       </Row>
 
@@ -464,7 +462,7 @@ export function ComponentsGroup() {
           onSelect={(value) => settings.setTableStyle(value)}
           options={tableOptions}
           settingKey="tableStyle"
-          gridClassName="sm:grid-cols-2 lg:grid-cols-3"
+          gridClassName="grid-cols-1 sm:grid-cols-2 lg:grid-cols-2"
         />
       </Row>
 

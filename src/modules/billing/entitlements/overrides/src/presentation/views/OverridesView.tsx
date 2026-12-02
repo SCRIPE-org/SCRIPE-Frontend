@@ -1,23 +1,32 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// FILE-EXCEPTION: file length
 /**
  * Feature Overrides View
  *
  * Tenant-scoped view showing:
  * 1. Resolved features table with set-override action
- * 2. Current overrides table with edit/remove actions
- * 3. Set-override dialog with value + reason fields
+ * 2. Current overrides table with edit/remove/cost actions
+ * 3. Set-override and cost dialogs
  *
  * SOLID: Zero useState, zero business logic.
  * All state and pagination managed by ViewModel.
  */
 "use client";
 
+import { useMemo } from "react";
 import { useOverridesViewModel } from "../viewmodels/useOverridesViewModel";
 import { useI18n } from "@core/providers/i18n-provider";
+import {
+  TanStackCrudTable,
+  CellIdentity,
+  CellStatusDot,
+  CellNumeric,
+  CellDate,
+  type DataGridColumn,
+  type CellStatusDotTone,
+  type CrudAction,
+} from "@core/crud";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import {
   Dialog,
   DialogContent,
@@ -33,7 +42,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core
 import { Trash2, Pencil, Shield, Layers, DollarSign } from "lucide-react";
 import { Textarea } from "@core/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
-import { formatUtc, resolveBilingualLabel } from "@core/common/utils";
+import { resolveBilingualLabel } from "@core/common/utils";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import { ErrorMessage } from "@core/ui/error-message";
@@ -42,25 +51,32 @@ import { ErrorMessage } from "@core/ui/error-message";
  * CONSTANTS
  * ============================================ */
 
-const SOURCE_BADGES: Record<string, "default" | "secondary" | "outline" | "destructive"> = {
-  Default: "outline",
-  Edition: "secondary",
-  Override: "default",
+const PAGE_SIZE = 10;
+
+const SOURCE_TONE: Record<string, CellStatusDotTone> = {
+  Default: "neutral",
+  Edition: "info",
+  Override: "accent",
 };
 
-/* ============================================
- * VIEW
- * ============================================ */
-
-interface OverridesViewProps {
-  tenantId: string;
+type VM = ReturnType<typeof useOverridesViewModel>;
+type TFn = (key: string, params?: Record<string, any>) => string;
+interface ResolvedFeatureRow {
+  id: string;
+  featureId: string;
+  key: string;
+  nameEn: string;
+  nameAr: string;
+  valueType: string;
+  effectiveValue: string;
+  source: "Default" | "Edition" | "Override";
 }
+type OverrideRow = VM["paginatedOverrides"][number];
 
 /**
  * Presentation UI component rendering the overrides view.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
  */
-export function OverridesView({ tenantId }: OverridesViewProps) {
+export function OverridesView({ tenantId }: { tenantId: string }) {
   useModuleLocales(() => import("../../../../core/locales"), "entitlements-shared");
   const { t } = useI18n();
   const vm = useOverridesViewModel(tenantId);
@@ -76,21 +92,23 @@ export function OverridesView({ tenantId }: OverridesViewProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">{t("entitlements.overrides.title")}</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-nx-ink">
+          {t("entitlements.overrides.title")}
+        </h2>
         <p className="text-nx-ink-2">{t("entitlements.overrides.description")}</p>
       </div>
 
       <Tabs defaultValue="resolved" className="space-y-4">
         <TabsList>
           <TabsTrigger value="resolved" className="gap-2">
-            <Layers className="h-4 w-4" />
+            <Layers className="h-4 w-4" aria-hidden="true" />
             {t("entitlements.overrides.resolvedFeatures")}
           </TabsTrigger>
           <TabsTrigger value="overrides" className="gap-2">
-            <Shield className="h-4 w-4" />
+            <Shield className="h-4 w-4" aria-hidden="true" />
             {t("entitlements.overrides.title")}
             {vm.overrides.length > 0 && (
-              <Badge variant="secondary" className="ms-1">
+              <Badge variant="secondary" className="ms-1 tabular-nums">
                 {vm.overrides.length}
               </Badge>
             )}
@@ -116,96 +134,124 @@ export function OverridesView({ tenantId }: OverridesViewProps) {
  * RESOLVED FEATURES CARD
  * ============================================ */
 
-type VM = ReturnType<typeof useOverridesViewModel>;
-type TFn = (key: string, params?: Record<string, any>) => string;
-
 function ResolvedFeaturesCard({ vm, t }: { vm: VM; t: TFn }) {
   const { language } = useI18n();
 
+  const resolvedRows = useMemo<ResolvedFeatureRow[]>(
+    () =>
+      vm.paginatedResolved.map((item) => ({
+        id: `resolved-${item.featureId}`,
+        featureId: item.featureId,
+        key: item.key,
+        nameEn: item.nameEn,
+        nameAr: item.nameAr,
+        valueType: item.valueType,
+        effectiveValue: item.effectiveValue,
+        source: item.source,
+      })),
+    [vm.paginatedResolved]
+  );
+
+  const columns = useMemo<DataGridColumn<ResolvedFeatureRow>[]>(
+    () => [
+      {
+        key: "featureName",
+        label: t("entitlements.features.featureName"),
+        priority: "core",
+        locked: true,
+        minWidth: 200,
+        render: (_value, f) => (
+          <CellIdentity
+            primary={resolveBilingualLabel(f.nameEn, f.nameAr, language)}
+            secondary={f.key}
+          />
+        ),
+      },
+      {
+        key: "valueType",
+        label: t("entitlements.features.valueType"),
+        priority: "secondary",
+        groupable: true,
+        minWidth: 110,
+        render: (_value, f) => <Badge variant="outline">{f.valueType}</Badge>,
+      },
+      {
+        key: "effectiveValue",
+        label: t("entitlements.features.defaultValue"),
+        priority: "core",
+        minWidth: 120,
+        render: (_value, f) =>
+          f.valueType === "Boolean" ? (
+            <CellStatusDot
+              tone={f.effectiveValue === "true" ? "success" : "neutral"}
+              label={f.effectiveValue === "true" ? t("tenant.enabled") : t("tenant.disabled")}
+            />
+          ) : (
+            <span className="font-semibold tabular-nums text-nx-ink">{f.effectiveValue}</span>
+          ),
+      },
+      {
+        key: "source",
+        label: t("entitlements.overrides.source"),
+        priority: "core",
+        groupable: true,
+        minWidth: 120,
+        render: (_value, f) => (
+          <CellStatusDot
+            tone={SOURCE_TONE[f.source] ?? "neutral"}
+            label={t(`entitlements.overrides.source${f.source}`)}
+          />
+        ),
+      },
+    ],
+    [language, t]
+  );
+
+  const actions = useMemo<CrudAction<ResolvedFeatureRow>[]>(
+    () => [
+      {
+        label: t("entitlements.overrides.set"),
+        icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
+        onClick: (f) => vm.openSetOverride(f.featureId, f.key, f.valueType, f.effectiveValue),
+      },
+    ],
+    [t, vm]
+  );
+
   return (
     <Card>
-      <CardHeader className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-        <div>
-          <CardTitle>{t("entitlements.overrides.resolvedFeatures")}</CardTitle>
-          <CardDescription>{t("entitlements.overrides.resolvedDesc")}</CardDescription>
-        </div>
-        <Input
-          placeholder={t("common.search")}
-          className="max-w-xs"
-          value={vm.resolvedSearch}
-          onChange={(e) => vm.setResolvedSearch(e.target.value)}
-        />
+      <CardHeader>
+        <CardTitle>{t("entitlements.overrides.resolvedFeatures")}</CardTitle>
+        <CardDescription>{t("entitlements.overrides.resolvedDesc")}</CardDescription>
       </CardHeader>
-      <CardContent>
-        {vm.paginatedResolved.length === 0 ? (
-          <p className="py-8 text-center text-nx-ink-3">
-            {vm.resolvedFeatures.length === 0
+      <CardContent className="p-0">
+        <TanStackCrudTable
+          key="resolved-features-table"
+          tableId="billing.overrides.resolved"
+          data={resolvedRows}
+          columns={columns}
+          actions={actions}
+          overrideTableStyle="minimal"
+          enableResponsiveColumns
+          enableDensityToggle
+          searchValue={vm.resolvedSearch}
+          onSearch={vm.setResolvedSearch}
+          searchPlaceholder={t("common.search")}
+          hasActiveFilters={Boolean(vm.resolvedSearch)}
+          onClearFilters={() => vm.setResolvedSearch("")}
+          emptyLabel={
+            vm.resolvedFeatures.length === 0
               ? t("common.noResults")
-              : t("common.noResultsForSearch")}
-          </p>
-        ) : (
-          <>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("entitlements.features.featureName")}</TableHead>
-                  <TableHead>{t("entitlements.features.featureKey")}</TableHead>
-                  <TableHead>{t("entitlements.features.valueType")}</TableHead>
-                  <TableHead>{t("entitlements.features.defaultValue")}</TableHead>
-                  <TableHead>{t("entitlements.overrides.source")}</TableHead>
-                  <TableHead className="text-end">{t("common.actions")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {vm.paginatedResolved.map((f) => (
-                  <TableRow key={f.featureId}>
-                    <TableCell className="font-medium">
-                      {resolveBilingualLabel(f.nameEn, f.nameAr, language)}
-                    </TableCell>
-                    <TableCell>
-                      <span className="font-mono text-xs">{f.key}</span>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{f.valueType}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      {f.valueType === "Boolean" ? (
-                        <Badge variant={f.effectiveValue === "true" ? "default" : "secondary"}>
-                          {f.effectiveValue === "true" ? t("tenant.enabled") : t("tenant.disabled")}
-                        </Badge>
-                      ) : (
-                        <span className="font-semibold">{f.effectiveValue}</span>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={SOURCE_BADGES[f.source] ?? "outline"}>
-                        {t(`entitlements.overrides.source${f.source}`)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-end">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          vm.openSetOverride(f.featureId, f.key, f.valueType, f.effectiveValue)
-                        }
-                      >
-                        <Pencil className="me-1 h-4 w-4" />
-                        {t("entitlements.overrides.set")}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            <PaginationBar
-              page={vm.resolvedPage}
-              totalPages={vm.resolvedTotalPages}
-              setPage={vm.setResolvedPage}
-              t={t}
-            />
-          </>
-        )}
+              : t("common.noResultsForSearch")
+          }
+          pagination={{
+            page: vm.resolvedPage,
+            pageSize: PAGE_SIZE,
+            totalCount: vm.filteredResolvedCount,
+            pagesCount: vm.resolvedTotalPages,
+            onPageChange: vm.setResolvedPage,
+          }}
+        />
       </CardContent>
     </Card>
   );
@@ -218,6 +264,104 @@ function ResolvedFeaturesCard({ vm, t }: { vm: VM; t: TFn }) {
 function CurrentOverridesCard({ vm, t }: { vm: VM; t: TFn }) {
   const totalCostUsd = vm.overrides.reduce((sum, o) => sum + (o.costAmountUsd ?? 0), 0);
 
+  const columns = useMemo<DataGridColumn<OverrideRow>[]>(
+    () => [
+      {
+        key: "featureName",
+        label: t("entitlements.features.featureName"),
+        priority: "core",
+        locked: true,
+        minWidth: 180,
+        render: (_value, o) => <CellIdentity primary={o.featureName} secondary={o.valueType} />,
+      },
+      {
+        key: "value",
+        label: t("entitlements.features.defaultValue"),
+        priority: "core",
+        minWidth: 120,
+        render: (_value, o) =>
+          o.valueType === "Boolean" ? (
+            <CellStatusDot
+              tone={o.value === "true" ? "success" : "neutral"}
+              label={o.value === "true" ? t("tenant.enabled") : t("tenant.disabled")}
+            />
+          ) : (
+            <span className="font-semibold tabular-nums text-nx-ink">{o.value}</span>
+          ),
+      },
+      {
+        key: "reason",
+        label: t("entitlements.overrides.reason"),
+        priority: "secondary",
+        minWidth: 160,
+        render: (_value, o) => (
+          <span className="text-sm text-nx-ink-2">{o.reason || "—"}</span>
+        ),
+      },
+      {
+        key: "createdAt",
+        label: t("common.createdAt"),
+        priority: "detail",
+        minWidth: 120,
+        render: (_value, o) => <CellDate value={o.createdAt} format="medium" muted />,
+      },
+      {
+        key: "costAmountUsd",
+        label: t("entitlements.overrides.costAmount"),
+        priority: "secondary",
+        numeric: true,
+        align: "end",
+        minWidth: 130,
+        render: (_value, o) =>
+          o.costAmountUsd != null && o.costAmountUsd > 0 ? (
+            <div className="flex flex-col items-end">
+              <CellNumeric
+                value={o.costAmountUsd}
+                format="currency"
+                currency="USD"
+                tone="positive"
+                emphasize
+              />
+              {o.costReason && (
+                <span
+                  className="mt-0.5 max-w-[140px] truncate text-xs text-nx-ink-3"
+                  title={o.costReason}
+                >
+                  {o.costReason}
+                </span>
+              )}
+            </div>
+          ) : (
+            <CellNumeric value={null} />
+          ),
+      },
+    ],
+    [t]
+  );
+
+  const actions = useMemo<CrudAction<OverrideRow>[]>(
+    () => [
+      {
+        label: t("common.edit"),
+        icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
+        onClick: (o) => vm.openSetOverride(o.featureId, o.featureName, o.valueType, o.value),
+      },
+      {
+        label: t("entitlements.overrides.setCost"),
+        icon: <DollarSign className="h-4 w-4" aria-hidden="true" />,
+        onClick: (o) => vm.openCostDialog(o.id),
+      },
+      {
+        label: t("common.delete"),
+        variant: "destructive",
+        icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
+        disabled: (o) => vm.isRemoving(o.featureId),
+        onClick: (o) => vm.removeOverride(o.featureId),
+      },
+    ],
+    [t, vm]
+  );
+
   return (
     <Card>
       <CardHeader className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
@@ -226,117 +370,41 @@ function CurrentOverridesCard({ vm, t }: { vm: VM; t: TFn }) {
           <CardDescription>{t("entitlements.overrides.description")}</CardDescription>
         </div>
         {totalCostUsd > 0 && (
-          <div className="flex items-center gap-2 rounded-nx-md border border-success/30 bg-success/5 px-3 py-2">
-            <DollarSign className="h-4 w-4 text-success" />
-            <div className="text-sm">
-              <span className="text-nx-ink-3">{t("entitlements.overrides.totalCost")}:</span>{" "}
-              <span className="font-bold text-success">${totalCostUsd.toFixed(2)} USD</span>
+          <div className="flex items-center gap-2 rounded-nx-md border border-success/30 bg-success/10 px-3 py-2">
+            <DollarSign className="h-4 w-4 text-success" aria-hidden="true" />
+            <div className="flex items-baseline gap-1.5 text-sm">
+              <span className="text-nx-ink-2">{t("entitlements.overrides.totalCost")}:</span>
+              <CellNumeric
+                value={totalCostUsd}
+                format="currency"
+                currency="USD"
+                tone="positive"
+                emphasize
+                className="w-auto"
+              />
             </div>
           </div>
         )}
       </CardHeader>
-      <CardContent>
-        {vm.overrides.length === 0 ? (
-          <p className="py-8 text-center text-nx-ink-3">
-            {t("entitlements.overrides.noOverrides")}
-          </p>
-        ) : (
-          <>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("entitlements.features.featureName")}</TableHead>
-                  <TableHead>{t("entitlements.features.valueType")}</TableHead>
-                  <TableHead>{t("entitlements.features.defaultValue")}</TableHead>
-                  <TableHead>{t("entitlements.overrides.reason")}</TableHead>
-                  <TableHead>{t("common.createdAt")}</TableHead>
-                  <TableHead>{t("entitlements.overrides.costAmount")}</TableHead>
-                  <TableHead className="text-end">{t("common.actions")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {vm.paginatedOverrides.map((o) => (
-                  <TableRow key={o.id}>
-                    <TableCell>
-                      <span className="font-mono text-xs">{o.featureName}</span>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{o.valueType}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      {o.valueType === "Boolean" ? (
-                        <Badge variant={o.value === "true" ? "default" : "secondary"}>
-                          {o.value === "true" ? t("tenant.enabled") : t("tenant.disabled")}
-                        </Badge>
-                      ) : (
-                        <span className="font-semibold">{o.value}</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-sm text-nx-ink-3">{o.reason || "—"}</TableCell>
-                    <TableCell className="text-sm">
-                      {formatUtc(o.createdAt, "MMM d, yyyy")}
-                    </TableCell>
-                    <TableCell>
-                      {o.costAmountUsd != null && o.costAmountUsd > 0 ? (
-                        <div>
-                          <span className="font-bold text-success">
-                            ${o.costAmountUsd.toFixed(2)}
-                          </span>
-                          {o.costReason && (
-                            <p
-                              className="mt-0.5 max-w-[120px] truncate text-xs text-nx-ink-3"
-                              title={o.costReason}
-                            >
-                              {o.costReason}
-                            </p>
-                          )}
-                        </div>
-                      ) : (
-                        <span className="text-xs text-nx-ink-3">—</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-end">
-                      <div className="flex justify-end gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            vm.openSetOverride(o.featureId, o.featureName, o.valueType, o.value)
-                          }
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          title={t("entitlements.overrides.setCost")}
-                          onClick={() => vm.openCostDialog(o.id)}
-                        >
-                          <DollarSign className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-destructive"
-                          onClick={() => vm.removeOverride(o.featureId)}
-                          loading={vm.isRemoving(o.featureId)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            <PaginationBar
-              page={vm.overridesPage}
-              totalPages={vm.overridesTotalPages}
-              setPage={vm.setOverridesPage}
-              t={t}
-            />
-          </>
-        )}
+      <CardContent className="p-0">
+        <TanStackCrudTable
+          key="current-overrides-table"
+          tableId="billing.overrides.current"
+          data={vm.paginatedOverrides}
+          columns={columns}
+          actions={actions}
+          overrideTableStyle="minimal"
+          enableResponsiveColumns
+          enableDensityToggle
+          emptyLabel={t("entitlements.overrides.noOverrides")}
+          pagination={{
+            page: vm.overridesPage,
+            pageSize: PAGE_SIZE,
+            totalCount: vm.overridesCount,
+            pagesCount: vm.overridesTotalPages,
+            onPageChange: vm.setOverridesPage,
+          }}
+        />
       </CardContent>
     </Card>
   );
@@ -360,7 +428,9 @@ function SetOverrideDialog({ vm, t }: { vm: VM; t: TFn }) {
             <Label className="text-xs text-nx-ink-3">
               {t("entitlements.features.featureName")}
             </Label>
-            <p className="mt-1 font-mono text-sm">{vm.editingFeature?.featureName}</p>
+            <p className="mt-1 text-sm font-medium text-nx-ink">
+              {vm.editingFeature?.featureName}
+            </p>
           </div>
 
           <div className="space-y-2">
@@ -460,43 +530,5 @@ function CostDialog({ vm, t }: { vm: VM; t: TFn }) {
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-/* ============================================
- * PAGINATION BAR
- * ============================================ */
-
-function PaginationBar({
-  page,
-  totalPages,
-  setPage,
-  t,
-}: {
-  page: number;
-  totalPages: number;
-  setPage: (p: number) => void;
-  t: TFn;
-}) {
-  if (totalPages <= 1) return null;
-  return (
-    <div className="mt-3 flex items-center justify-between border-t pt-3">
-      <p className="text-sm text-nx-ink-3">
-        {t("common.page")} {page} / {totalPages}
-      </p>
-      <div className="flex items-center gap-1">
-        <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-          {t("common.previous")}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={page >= totalPages}
-          onClick={() => setPage(page + 1)}
-        >
-          {t("common.next")}
-        </Button>
-      </div>
-    </div>
   );
 }

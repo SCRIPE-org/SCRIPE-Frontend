@@ -19,17 +19,29 @@
  * @module auth/data
  */
 import { secureTokenService } from "@core/common/secure-token-service";
+import { clearActivePrincipalKey } from "@core/common/active-principal";
+import { mapPasswordPolicyDto, type PasswordPolicyModel } from "@core/common/password-policy";
 import { authBroadcast } from "@core/common/broadcast-auth";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
+import { useAppStore } from "@core/store/useAppStore";
 import { LoginRequest, LoginResponse } from "../../domain/entities/Auth";
 import { User } from "../../domain/entities/User";
+import type {
+  PasskeyAuthBeginOptions,
+  PasskeyAuthVerifyResult,
+  VerifyPasskeyAuthRequestData,
+} from "../../domain/types/AuthTypes";
 import { AuthMapper } from "../mappers/AuthMapper";
 import { appLogger } from "@core/common/logger";
 import { LoginRequestModel, type UserProfileJson } from "../models/AuthModel";
 import { getBrowserDeviceInfo } from "../utils/browser-device-info";
 import { Verify2FARequestModel } from "../models/TwoFactorModels";
 import type { IAuthService } from "../../domain/interfaces/IAuthService";
-import type { IAuthRepository, LoginResult } from "../../domain/interfaces/IAuthRepository";
+import type {
+  IAuthRepository,
+  LoginResult,
+  Verify2FAOptions,
+} from "../../domain/interfaces/IAuthRepository";
 import { WorkspaceInfo } from "../../domain/entities/WorkspaceInfo";
 import { Result } from "@core/common/types/result";
 import {
@@ -67,7 +79,9 @@ export class AuthRepository implements IAuthRepository {
       credentials.password,
       credentials.tenantId,
       credentials.deviceInfo ?? getBrowserDeviceInfo(),
-      credentials.isPlatformAdmin
+      credentials.isPlatformAdmin,
+      credentials.staySignedIn,
+      credentials.breakGlass
     );
 
     const responseModel = await this.service.login(requestModel);
@@ -76,7 +90,10 @@ export class AuthRepository implements IAuthRepository {
 
     if (responseModel.requires2FA) {
       appLogger.auth("2FA verification required");
-      throw new TwoFactorRequiredError();
+      throw new TwoFactorRequiredError(
+        responseModel.twoFactorPendingToken ?? null,
+        Boolean(responseModel.staySignedIn ?? credentials.staySignedIn)
+      );
     }
 
     if (responseModel.requiresWorkspaceSelection && responseModel.availableWorkspaces) {
@@ -108,12 +125,13 @@ export class AuthRepository implements IAuthRepository {
       if (mappedUser) {
         user = mappedUser;
       } else {
-        user = await this.getMe();
+        user = await this.getCurrentPrincipal();
       }
 
       return {
         user,
         mustChangePassword: responseModel.mustChangePassword ?? false,
+        requireMfaEnrollment: responseModel.requireMfaEnrollment ?? false,
         subscriptionStatus: responseModel.subscriptionStatus ?? null,
         gracePhase: responseModel.gracePhase ?? null,
         editionName: responseModel.editionName ?? null,
@@ -124,19 +142,50 @@ export class AuthRepository implements IAuthRepository {
   }
 
   /**
-   * Verify 2FA code during login.
-   * Called after login() throws TwoFactorRequiredError.
+   * Verify 2FA code during login (supports both password-based and passwordless pending-token flows,
+   * including post-MFA cross-origin handoff bridging back to verified custom domains).
    */
   async verify2FA(
     identifier: string,
-    password: string,
+    password: string | null,
     code: string,
-    tenantId?: string
+    tenantId?: string,
+    twoFactorPendingToken?: string | null,
+    staySignedIn: boolean = false,
+    options?: Verify2FAOptions
   ): Promise<LoginResult> {
-    const requestModel = new Verify2FARequestModel(identifier, password, code, tenantId);
+    const requestModel = new Verify2FARequestModel(
+      identifier,
+      twoFactorPendingToken ? null : password,
+      code,
+      tenantId,
+      twoFactorPendingToken ?? null,
+      staySignedIn,
+      options?.returnOrigin ?? null,
+      options?.returnPath ?? null,
+      options?.principalType ?? "admin"
+    );
     const responseModel = await this.service.verify2FA(requestModel);
 
     appLogger.auth("2FA verification successful");
+
+    if (responseModel.handoffCode && responseModel.handoffState && responseModel.returnOrigin) {
+      return {
+        user: AuthMapper.userFromUnknown(responseModel.userProfile) ?? (null as unknown as User),
+        mustChangePassword: responseModel.mustChangePassword ?? false,
+        requireMfaEnrollment: responseModel.requireMfaEnrollment ?? false,
+        subscriptionStatus: responseModel.subscriptionStatus ?? null,
+        gracePhase: responseModel.gracePhase ?? null,
+        editionName: responseModel.editionName ?? null,
+        defaultRedirectPath: responseModel.returnPath ?? responseModel.defaultRedirectPath ?? "/",
+        handoff: {
+          code: responseModel.handoffCode,
+          state: responseModel.handoffState,
+          returnOrigin: responseModel.returnOrigin,
+          returnPath: responseModel.returnPath ?? null,
+        },
+      };
+    }
 
     if (responseModel.accessToken) {
       secureTokenService.setAccessToken(responseModel.accessToken);
@@ -146,12 +195,13 @@ export class AuthRepository implements IAuthRepository {
       if (mappedUser) {
         user = mappedUser;
       } else {
-        user = await this.getMe();
+        user = await this.getCurrentPrincipal();
       }
 
       return {
         user,
         mustChangePassword: responseModel.mustChangePassword ?? false,
+        requireMfaEnrollment: responseModel.requireMfaEnrollment ?? false,
         subscriptionStatus: responseModel.subscriptionStatus ?? null,
         gracePhase: responseModel.gracePhase ?? null,
         editionName: responseModel.editionName ?? null,
@@ -161,20 +211,30 @@ export class AuthRepository implements IAuthRepository {
     throw new Error("2FA verification failed: No access token received.");
   }
 
-  async logout(): Promise<void> {
+  async logout(logoutScope: "app" | "central" = "app"): Promise<void> {
+    const appState = useAppStore.getState();
+    const scope = {
+      origin: typeof window !== "undefined" ? window.location.origin : undefined,
+      tenantId: appState.user?.tenantId ?? null,
+      tenantCode: appState.tenantCode ?? null,
+      principalId: appState.user?.id ? String(appState.user.id) : null,
+      principalType: "admin" as const,
+      logoutScope,
+    };
     try {
-      await this.service.logout();
+      await this.service.logout(logoutScope);
     } catch (error) {
       appLogger.warn("Logout API call failed, clearing tokens locally:", error);
     } finally {
+      clearActivePrincipalKey();
       clearAllLocalStorage();
-      authBroadcast.broadcastLogout();
+      authBroadcast.broadcastLogout(scope);
     }
   }
 
-  async getMe(): Promise<User> {
+  async getCurrentPrincipal(): Promise<User> {
     try {
-      const response = await this.service.getMe<UserProfileJson | string>();
+      const response = await this.service.getCurrentPrincipal<UserProfileJson | string>();
       return AuthMapper.userFromJson(response);
     } catch (error) {
       appLogger.error("Failed to get current user:", error);
@@ -210,7 +270,14 @@ export class AuthRepository implements IAuthRepository {
 
         if (responseModel.isSuccessful) {
           secureTokenService.setAccessToken(responseModel.accessToken);
-          authBroadcast.broadcastTokenRefreshed(responseModel.accessToken);
+          const appState = useAppStore.getState();
+          authBroadcast.broadcastTokenRefreshed(responseModel.accessToken, undefined, {
+            origin: typeof window !== "undefined" ? window.location.origin : undefined,
+            tenantId: appState.user?.tenantId ?? null,
+            tenantCode: appState.tenantCode ?? null,
+            principalId: appState.user?.id ? String(appState.user.id) : null,
+            principalType: "admin",
+          });
           const loginResponse = AuthMapper.loginResponseFromModel(responseModel);
           return Result.ok(loginResponse);
         }
@@ -273,120 +340,171 @@ export class AuthRepository implements IAuthRepository {
 
   buildOidcConsentForm(
     searchParams: URLSearchParams,
-    accessToken: string
+    decision: "approve" | "deny" = "approve"
   ): { action: string; params: Record<string, string> } {
-    return this.impersonation.buildOidcConsentForm(searchParams, accessToken);
+    return this.impersonation.buildOidcConsentForm(searchParams, decision);
   }
 
-  async linkExternalLogin(data: {
-    identityProviderId: string;
-    providerName: string;
-    providerKey: string;
-    email: string;
-    displayName?: string;
-  }): Promise<void> {
-    return this.impersonation.linkExternalLogin(data);
+  buildOidcAuthorizeUrl(searchParams: URLSearchParams): string {
+    return this.impersonation.buildOidcAuthorizeUrl(searchParams);
+  }
+
+  buildOidcLogoutUrl(searchParams: URLSearchParams): string {
+    return this.impersonation.buildOidcLogoutUrl(searchParams);
   }
 
   // ── Passkey / WebAuthn authentication (delegated) ─────────────────────────
-  async beginPasskeyAuth(): Promise<{
-    challengeId: string;
-    options: PublicKeyCredentialRequestOptions;
-  }> {
-    return this.service.beginPasskeyAuth();
+  async beginPasskeyAuth(
+    identifier?: string,
+    tenantId?: string | null
+  ): Promise<PasskeyAuthBeginOptions> {
+    return this.service.beginPasskeyAuth(identifier, tenantId);
   }
 
   /**
-   * Verify WebAuthn assertion — delegates attestation payload to AuthService to get JWT tokens.
+   * Verify WebAuthn assertion — delegates assertion payload to AuthService to get JWT tokens.
    *
-   * @param data Assertion payload containing raw/credential IDs, clientDataJSON, authenticatorData, signature, userHandle, and optional tenantId.
-   * @returns A promise resolving to the access and refresh tokens.
+   * @param data Assertion payload containing raw/credential IDs, clientDataJSON, authenticatorData, signature, userHandle, challengeToken, clientExtensionResults, and optional tenantId.
+   * @returns A promise resolving to the access/refresh tokens and auth flags.
    * @security
    * - Communicates via secure public endpoint, with CORS whitelisting on API gateway.
    * - Bound session parameters are protected by backend replay checks and CSRF double-submit cookies.
    */
-  async verifyPasskeyAuth(data: {
-    challengeId: string;
-    credentialId: string;
-    rawId: string;
-    clientDataJSON: string;
-    authenticatorData: string;
-    signature: string;
-    userHandle: string | null;
-    tenantId?: string | null;
-  }): Promise<{ accessToken: string; refreshToken: string }> {
+  async verifyPasskeyAuth(data: VerifyPasskeyAuthRequestData): Promise<PasskeyAuthVerifyResult> {
     return this.service.verifyPasskeyAuth(data);
   }
 
   // ── Phone OTP (delegated) ─────────────────────────────────────────────────
   async requestPhoneOtp(
-    phoneNumber: string
+    identifier: string,
+    tenantId?: string | null
   ): Promise<{ sent: boolean; retryAfterSeconds: number }> {
-    return this.service.requestPhoneOtp(phoneNumber);
+    return this.service.requestPhoneOtp(identifier, tenantId);
   }
 
   async verifyPhoneOtp(
-    phoneNumber: string,
-    code: string
+    identifier: string,
+    code: string,
+    tenantId?: string | null,
+    staySignedIn: boolean = false,
+    isPlatformAdmin: boolean = false
   ): Promise<import("../../domain/types/AuthTypes").LoginResponseModel> {
-    const raw = await this.service.verifyPhoneOtp(phoneNumber, code);
-    // Map the service response (superset) to the full LoginResponseModel shape.
-    // Fields not returned by the backend (e.g. userProfile) default to safe values.
+    const raw = await this.service.verifyPhoneOtp(
+      identifier,
+      code,
+      tenantId,
+      staySignedIn,
+      isPlatformAdmin
+    );
     return {
-      accessToken: raw.accessToken,
+      accessToken: raw.accessToken ?? "",
       refreshToken: raw.refreshToken ?? "",
       expiresAt: raw.expiresAt ?? "",
-      success: !raw.requiresWorkspaceSelection,
-      requires2FA: false,
+      success: !raw.requiresWorkspaceSelection && !raw.requires2FA,
+      requires2FA: Boolean(raw.requires2FA),
+      twoFactorPendingToken: raw.twoFactorPendingToken ?? null,
+      staySignedIn: Boolean(raw.staySignedIn),
       requiresWorkspaceSelection: raw.requiresWorkspaceSelection ?? false,
       availableWorkspaces:
         (raw.availableWorkspaces as import("../../domain/types/AuthTypes").LoginResponseModel["availableWorkspaces"]) ??
         null,
       mustChangePassword: raw.mustChangePassword ?? false,
-      subscriptionStatus: null,
-      gracePhase: null,
-      editionName: null,
+      requireMfaEnrollment: raw.requireMfaEnrollment ?? false,
+      subscriptionStatus: raw.subscriptionStatus ?? null,
+      gracePhase: raw.gracePhase ?? null,
+      editionName: raw.editionName ?? null,
       userProfile: null,
-      isSuccessful: !raw.requiresWorkspaceSelection,
+      isSuccessful: !raw.requiresWorkspaceSelection && !raw.requires2FA && Boolean(raw.accessToken),
       defaultRedirectPath: raw.defaultRedirectPath ?? "/",
       toJson: () => raw as import("../../domain/types/AuthTypes").LoginResponseJson,
     };
   }
 
   // ── QR Cross-Device Sign-In (delegated) ───────────────────────────────────
-  async beginQrSignIn(): Promise<{
+  async beginQrSignIn(tenantId?: string | null): Promise<{
     sessionId: string;
+    sessionToken?: string;
     qrData: string;
     expiresAt: string;
   }> {
-    return this.service.beginQrSignIn();
+    return this.service.beginQrSignIn(tenantId);
   }
 
   async checkQrSignIn(sessionId: string): Promise<{
-    status: "pending" | "scanned" | "approved" | "expired";
+    status: "pending" | "scanned" | "approved" | "rejected" | "expired" | "consumed";
     accessToken?: string;
     refreshToken?: string;
+    expiresAt?: string;
+    approverName?: string | null;
+    defaultRedirectPath?: string | null;
+    subscriptionStatus?: string | null;
+    gracePhase?: string | null;
+    editionName?: string | null;
+    mustChangePassword?: boolean;
   }> {
     return this.service.checkQrSignIn(sessionId);
   }
 
-  async approveQrSignIn(sessionId: string): Promise<void> {
-    return this.service.approveQrSignIn(sessionId);
+  async approveQrSignIn(sessionToken: string, deviceInfo?: string): Promise<void> {
+    return this.service.approveQrSignIn(sessionToken, deviceInfo);
   }
 
-  async rejectQrSignIn(sessionId: string): Promise<void> {
-    return this.service.rejectQrSignIn(sessionId);
+  async rejectQrSignIn(sessionToken: string): Promise<void> {
+    return this.service.rejectQrSignIn(sessionToken);
   }
 
   // ── Magic Link ───────────────────────────────────────────────────────────
-  async verifyMagicLink(token: string, tenantId?: string) {
-    const responseModel = await this.service.verifyMagicLink(token, tenantId);
+  async getPasswordPolicy(params?: {
+    tenantId?: string | null;
+    tenantCode?: string | null;
+    isPublic?: boolean;
+  }): Promise<PasswordPolicyModel> {
+    const dto = await this.service.getPasswordPolicy(params);
+    return mapPasswordPolicyDto(dto);
+  }
+
+  async requestMagicLink(email: string, tenantId?: string): Promise<{ sent: boolean }> {
+    return this.service.requestMagicLink(email, tenantId);
+  }
+
+  async verifyMagicLink(
+    token: string,
+    tenantId?: string,
+    staySignedIn: boolean = false,
+    isPlatformAdmin: boolean = false
+  ) {
+    const responseModel = await this.service.verifyMagicLink(
+      token,
+      tenantId,
+      getBrowserDeviceInfo(),
+      staySignedIn,
+      isPlatformAdmin
+    );
+
+    // Hybrid MFA challenge: passwordless 2FA pending token — no access token issued yet
+    if (responseModel.requires2FA && responseModel.twoFactorPendingToken) {
+      return {
+        requires2FA: true,
+        twoFactorPendingToken: responseModel.twoFactorPendingToken,
+        staySignedIn: responseModel.staySignedIn ?? staySignedIn,
+        requiresWorkspaceSelection: false,
+        availableWorkspaces: null,
+        mustChangePassword: false,
+        subscriptionStatus: null as string | null,
+        gracePhase: null as string | null,
+        editionName: null as string | null,
+        defaultRedirectPath: "/",
+      };
+    }
 
     // Multi-workspace: no token issued yet — return workspace list for picker
     if (responseModel.requiresWorkspaceSelection && responseModel.availableWorkspaces) {
       return {
+        requires2FA: false,
+        twoFactorPendingToken: null as string | null,
+        staySignedIn: false,
         requiresWorkspaceSelection: true,
-        availableWorkspaces: responseModel.availableWorkspaces as any,
+        availableWorkspaces: responseModel.availableWorkspaces ?? null,
         mustChangePassword: false,
         subscriptionStatus: null as string | null,
         gracePhase: null as string | null,
@@ -403,14 +521,18 @@ export class AuthRepository implements IAuthRepository {
       if (mappedUser) {
         user = mappedUser;
       } else {
-        user = await this.getMe();
+        user = await this.getCurrentPrincipal();
       }
 
       return {
         user,
+        requires2FA: false,
+        twoFactorPendingToken: null as string | null,
+        staySignedIn: false,
         requiresWorkspaceSelection: false,
         availableWorkspaces: null,
         mustChangePassword: responseModel.mustChangePassword ?? false,
+        requireMfaEnrollment: responseModel.requireMfaEnrollment ?? false,
         subscriptionStatus: responseModel.subscriptionStatus ?? null,
         gracePhase: responseModel.gracePhase ?? null,
         editionName: responseModel.editionName ?? null,

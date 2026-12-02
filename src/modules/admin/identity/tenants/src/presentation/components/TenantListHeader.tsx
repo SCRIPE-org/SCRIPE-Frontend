@@ -80,10 +80,14 @@ export function TenantListHeader({
 
   return (
     <PageHeader
+      compact
       icon={Building2}
       title={t("tenant.title")}
-      description={t("tenant.description")}
+      description={t("tenant.listDescription")}
       meta={meta}
+      metaCollapsible
+      defaultMetaCollapsed
+      metaLabel={t("tenant.summary")}
       actions={
         canCreate ? (
           <Button onClick={onAdd} className="gap-2">

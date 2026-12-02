@@ -7,14 +7,15 @@
 "use client";
 
 import React from "react";
+import { CellDate, CellStatusDot } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
 import { useStaffAssignmentViewModel } from "../viewmodels/useStaffAssignmentViewModel";
 import type { StaffAssignment } from "../../domain/entities/StaffAssignment";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { Badge } from "@core/ui/badge";
 import { resolveIntlLocale } from "@core/common/utils";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 
@@ -28,46 +29,62 @@ export const StaffAssignmentListView = React.memo(function StaffAssignmentListVi
   const { t, language } = useI18n();
   const locale = resolveIntlLocale(language);
 
-  const config: CrudConfig<StaffAssignment> = {
-    titleKey: "staffAssignment.title",
-    subtitleKey: "staffAssignment.description",
-    resource: "staff-assignments",
-    entityTypeKey: "hrms.staff-assignment",
-    columns: [
+  const columns: DataGridColumn<StaffAssignment>[] = [
       {
         key: "staffMemberId",
         label: t("staffAssignment.fields.staffMemberId"),
         sortable: true,
+        locked: true,
+        priority: "core",
       },
       {
         key: "organizationUnitId",
         label: t("staffAssignment.fields.organizationUnitId"),
         sortable: true,
+        priority: "secondary",
       },
       {
         key: "assignmentType",
         label: t("staffAssignment.fields.assignmentType"),
         sortable: true,
-        render: (value: string) => <Badge variant="secondary">{value}</Badge>,
+        priority: "core",
+        render: (value: string) => <CellStatusDot label={value} tone="info" />,
       },
       {
         key: "validFrom",
         label: t("staffAssignment.fields.validFrom"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
+        priority: "core",
+        render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
         sortable: true,
       },
       {
         key: "validTo",
         label: t("staffAssignment.fields.validTo"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
+        priority: "secondary",
+        render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
         sortable: true,
       },
       {
         key: "createdAt",
         label: t("common.createdAt"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
+        priority: "detail",
+        render: (value: string) => (
+          <CellDate value={value} format="medium" locale={locale} muted />
+        ),
       },
-    ],
+  ];
+
+  const config: CrudConfig<StaffAssignment> = {
+    titleKey: "staffAssignment.title",
+    subtitleKey: "staffAssignment.description",
+    resource: "staff-assignments",
+    entityTypeKey: "hrms.staff-assignment",
+    tableId: "hrms.staff-assignments",
+    defaultSummaryCollapsed: true,
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    enableDensityToggle: true,
+    columns,
     createFields: [
       {
         name: "staffMemberId",

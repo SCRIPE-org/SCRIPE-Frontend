@@ -40,7 +40,7 @@ export function TenantActivityCharts({
                 color: "var(--info)",
               }}
             >
-              <TrendingUp className="h-4.5 w-4.5" />
+              <TrendingUp className="h-4 w-4" />
             </div>
             <div className="min-w-0">
               <h3 className="truncate text-sm font-semibold text-nx-ink">
@@ -63,7 +63,7 @@ export function TenantActivityCharts({
               {t("tenantCommandCenter.charts.bookings") || "Bookings"}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-primary" />
+              <span className="h-2 w-2 rounded-full bg-nx-accent-fill" />
               {t("tenantCommandCenter.charts.staff") || "Staff"}
             </span>
           </div>
@@ -131,7 +131,7 @@ export function TenantActivityCharts({
                 color: "var(--success)",
               }}
             >
-              <BarChart3 className="h-4.5 w-4.5" />
+              <BarChart3 className="h-4 w-4" />
             </div>
             <div>
               <h3 className="text-sm font-semibold text-nx-ink">

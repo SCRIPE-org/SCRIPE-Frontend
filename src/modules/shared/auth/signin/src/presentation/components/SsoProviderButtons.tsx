@@ -1,152 +1,80 @@
 /**
- * SsoProviderButtons — Dynamic SSO provider chips below the credentials form.
+ * SsoProviderButtons — Dynamic SSO provider buttons below the credentials form.
  * Reads provider list from the backend (GET /auth/oidc/providers/admin or /user).
- * Uses Vault surface tokens for glass chip styling — no hardcoded colors.
- *
- * Design spec: 3 equal-width buttons in a horizontal row with "OR CONTINUE WITH"
- * divider above. Each button has flex:1 for equal sizing.
+ * Uses Nexus/Vault surface tokens — no hardcoded theme-breaking colors.
  */
 "use client";
 
-import { useState } from "react";
+import { RefreshCw } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
 import type { SsoProvider } from "@modules/auth/core/domain/entities/SsoProvider";
-import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
-import Image from "next/image";
-import { BrandIcon } from "@core/ui/brand-icons";
+import { SsoProviderButton } from "./SsoProviderButton";
 
 interface SsoProviderButtonsProps {
   providers: SsoProvider[];
   isLoading: boolean;
   error: string | null;
+  discoveryError?: string | null;
+  onRetryProviders?: () => void;
   onProviderClick: (providerId: string, protocol?: string) => void;
+  hideDivider?: boolean;
 }
 
-const SsoButton = ({
-  provider,
-  onProviderClick,
-}: {
-  provider: SsoProvider;
-  onProviderClick: (providerId: string, protocol?: string) => void;
-}) => {
-  const [hover, setHover] = useState(false);
-  const resolvedIconUrl = useResolvedFileUrl(provider.iconUrl);
-
-  const label =
-    provider.buttonLabel ||
-    (() => {
-      const lowerName = provider.name.toLowerCase();
-      const lowerSlug = provider.slug.toLowerCase();
-
-      if (lowerName.includes("google") || lowerSlug.includes("google")) {
-        return "Google";
-      }
-      if (
-        lowerName.includes("microsoft") ||
-        lowerName.includes("entra") ||
-        lowerName.includes("azure") ||
-        lowerSlug.includes("microsoft") ||
-        lowerSlug.includes("entra") ||
-        lowerSlug.includes("azure")
-      ) {
-        return "Microsoft";
-      }
-      if (lowerName.includes("apple") || lowerSlug.includes("apple")) {
-        return "Apple";
-      }
-      if (lowerName.includes("github") || lowerSlug.includes("github")) {
-        return "GitHub";
-      }
-      if (lowerName.includes("facebook") || lowerSlug.includes("facebook")) {
-        return "Facebook";
-      }
-      return provider.name;
-    })();
-
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      className="group flex flex-1 items-center justify-center gap-2 rounded-[10px] border text-[13px] font-medium shadow-none transition-all duration-150 hover:scale-[1.02] active:scale-[0.98]"
-      style={{
-        height: 44,
-        padding: "11px 12px",
-        background: hover
-          ? "var(--sx-field-bg-focus, rgba(198,255,0,0.05))"
-          : "var(--sx-chip-bg, rgba(255,255,255,.03))",
-        borderColor: hover
-          ? "var(--sx-field-border-focus, rgba(198,255,0,0.55))"
-          : "var(--sx-chip-border, rgba(255,255,255,.08))",
-        color: "var(--sx-text, hsl(var(--foreground)))",
-        cursor: "pointer",
-        width: "100%",
-      }}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      onClick={() => onProviderClick(provider.id, provider.protocol)}
-    >
-      {provider.iconUrl && resolvedIconUrl ? (
-        <Image
-          src={resolvedIconUrl}
-          alt=""
-          width={18}
-          height={18}
-          className="object-contain"
-          onError={(e) => {
-            e.currentTarget.style.display = "none";
-          }}
-        />
-      ) : (
-        <BrandIcon slug={provider.slug} name={provider.name} protocol={provider.protocol} />
-      )}
-      <span>{label}</span>
-    </Button>
-  );
-};
-
 /**
- * SsoProviderButtons renders a row of dynamic SSO login buttons matching the tenant identity provider rules.
- * Automatically resolves brand names (Google, Microsoft, Apple, GitHub, etc.) to present consistent, accessible button actions.
- *
- * @param props Props containing the provider list, loading states, error handlers, and trigger clicks.
+ * SsoProviderButtons renders dynamic SSO login buttons matching the active tenant or platform
+ * identity provider rules, staying strictly contained within the login card width.
  */
 export function SsoProviderButtons({
   providers,
   isLoading,
   error,
+  discoveryError = null,
+  onRetryProviders,
   onProviderClick,
+  hideDivider = false,
 }: SsoProviderButtonsProps) {
   const { t } = useI18n();
 
-  if (!isLoading && providers.length === 0) return null;
+  if (!isLoading && providers.length === 0 && !discoveryError && !error) return null;
+
+  const isSingleProvider = providers.length === 1;
+  const orgProviders =
+    providers.length >= 3
+      ? providers.filter((p) => p.scope?.toLowerCase() === "organization")
+      : [];
+  const globalProviders =
+    providers.length >= 3
+      ? providers.filter((p) => p.scope?.toLowerCase() !== "organization")
+      : providers;
 
   return (
-    <div className="mt-1">
-      {/* ── Divider — "OR CONTINUE WITH" ─────────────── */}
-      <div className="my-1 flex items-center gap-3" style={{ margin: "4px 0" }}>
-        <div
-          className="h-px flex-1"
-          style={{ background: "var(--sx-divider, hsl(var(--border)))" }}
-        />
-        <span
-          className="shrink-0 text-[11px] font-medium uppercase tracking-[0.15em]"
-          style={{
-            color: "var(--sx-text-faint, hsl(var(--muted-foreground)/0.5))",
-            fontFamily: "var(--font-mono, ui-monospace, monospace)",
-          }}
-        >
-          {t("auth.sso.orContinueWith")}
-        </span>
-        <div
-          className="h-px flex-1"
-          style={{ background: "var(--sx-divider, hsl(var(--border)))" }}
-        />
-      </div>
+    <div className="mt-1 w-full min-w-0">
+      {!hideDivider && (
+        <div className="my-1 flex items-center gap-3" style={{ margin: "4px 0" }}>
+          <div
+            className="h-px flex-1"
+            style={{ background: "var(--sx-divider, hsl(var(--border)))" }}
+          />
+          <span
+            className="shrink-0 text-[11px] font-medium uppercase tracking-[0.15em]"
+            style={{
+              color: "var(--sx-text-faint, hsl(var(--muted-foreground)/0.5))",
+              fontFamily: "var(--font-mono, ui-monospace, monospace)",
+            }}
+          >
+            {t("auth.sso.orContinueWith")}
+          </span>
+          <div
+            className="h-px flex-1"
+            style={{ background: "var(--sx-divider, hsl(var(--border)))" }}
+          />
+        </div>
+      )}
 
-      {/* ── SSO error ───────────────────────────────────── */}
       {error && (
         <div
+          role="alert"
           className="mb-3 rounded-xl px-4 py-3"
           style={{
             background: "var(--sx-error-bg, rgba(248,113,113,.10))",
@@ -155,47 +83,92 @@ export function SsoProviderButtons({
         >
           <p
             className="text-center text-[13px] font-medium"
-            style={{ color: "var(--sx-error-text, #FCA5A5)" }}
+            style={{ color: "var(--sx-error-text, hsl(var(--destructive)))" }}
           >
             {error.startsWith("auth.") ? t(error as string) : error}
           </p>
         </div>
       )}
 
-      {/* ── Loading skeletons ───────────────────────────── */}
+      {!isLoading && discoveryError && providers.length === 0 && (
+        <div
+          role="alert"
+          data-testid="sso-discovery-error"
+          className="mt-3 flex items-center justify-between gap-3 rounded-[10px] border px-3.5 py-2.5 text-xs"
+          style={{
+            background: "var(--sx-chip-bg, rgba(255,255,255,.03))",
+            borderColor: "var(--sx-chip-border, rgba(255,255,255,.08))",
+            color: "var(--sx-text-mute, var(--nx-ink-2))",
+          }}
+        >
+          <span className="min-w-0 leading-snug">
+            {discoveryError.startsWith("auth.") ? t(discoveryError) : discoveryError}
+          </span>
+          {onRetryProviders && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onRetryProviders}
+              className="h-7 shrink-0 gap-1.5 rounded-lg px-2.5 text-[11px] font-medium"
+            >
+              <RefreshCw className="h-3 w-3" aria-hidden="true" />
+              {t("auth.sso.retryProviders")}
+            </Button>
+          )}
+        </div>
+      )}
+
       {isLoading && (
-        <div className="mt-3 flex gap-2">
-          {[1, 2, 3].map((i) => (
+        <div className="mt-3 flex flex-col gap-2">
+          {[1, 2].map((i) => (
             <div
               key={i}
-              className="h-[44px] flex-1 animate-pulse rounded-[10px]"
+              className="h-11 w-full animate-pulse rounded-[10px]"
               style={{ background: "var(--sx-chip-bg, hsl(var(--muted)/0.5))" }}
             />
           ))}
         </div>
       )}
 
-      {/* ── Provider buttons — dynamic responsive layout ── */}
       {!isLoading && providers.length > 0 && (
         <div
-          className="mt-3"
+          data-testid="sso-provider-buttons-grid"
+          className="mt-3 grid w-full min-w-0 gap-2"
           style={{
-            display: "grid",
-            gridTemplateColumns:
-              providers.length > 3 ? "repeat(2, 1fr)" : `repeat(${providers.length}, 1fr)`,
-            gap: "8px",
+            gridTemplateColumns: isSingleProvider ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))",
           }}
         >
-          {providers.map((provider, index) => {
-            const isLastOdd =
-              providers.length > 3 && providers.length % 2 !== 0 && index === providers.length - 1;
+          {orgProviders.map((provider) => (
+            <div
+              key={provider.id}
+              style={{ gridColumn: "span 2" }}
+              className="col-span-2 flex min-w-0"
+            >
+              <SsoProviderButton
+                provider={provider}
+                isCompact={false}
+                onProviderClick={onProviderClick}
+              />
+            </div>
+          ))}
+          {globalProviders.map((provider, index) => {
+            const isTrailingOddGlobal =
+              providers.length >= 3 &&
+              globalProviders.length % 2 !== 0 &&
+              index === globalProviders.length - 1;
+            const isCompactSlot = !isSingleProvider && !isTrailingOddGlobal;
             return (
               <div
                 key={provider.id}
-                style={isLastOdd ? { gridColumn: "span 2" } : undefined}
-                className="flex"
+                style={isTrailingOddGlobal ? { gridColumn: "span 2" } : undefined}
+                className={isTrailingOddGlobal ? "col-span-2 flex min-w-0" : "flex min-w-0"}
               >
-                <SsoButton provider={provider} onProviderClick={onProviderClick} />
+                <SsoProviderButton
+                  provider={provider}
+                  isCompact={isCompactSlot}
+                  onProviderClick={onProviderClick}
+                />
               </div>
             );
           })}

@@ -8,6 +8,7 @@ import type {
   DowngradeImpactReport,
 } from "../entities/Subscription";
 import type { ExportParams, ExportFileResult } from "../entities/SubscriptionExport";
+import type { SubscriptionListQueryParams } from "./ISubscriptionService";
 
 /**
  * Repository layer implementing client request queries for i subscription.
@@ -15,10 +16,13 @@ import type { ExportParams, ExportFileResult } from "../entities/SubscriptionExp
  */
 export interface ISubscriptionRepository {
   // Queries
-  getAll(): Promise<GlobalSubscriptionItem[]>;
-  getByTenant(tenantId: string): Promise<SubscriptionListItem[]>;
+  getAll(params?: SubscriptionListQueryParams): Promise<GlobalSubscriptionItem[]>;
+  getByTenant(
+    tenantId: string,
+    params?: SubscriptionListQueryParams
+  ): Promise<SubscriptionListItem[]>;
   getById(id: string): Promise<Subscription>;
-  getMyTenantSubscription(): Promise<Subscription | null>;
+  getCurrentTenantSubscription(): Promise<Subscription | null>;
 
   // Export
   exportSubscriptions(params: ExportParams): Promise<ExportFileResult>;

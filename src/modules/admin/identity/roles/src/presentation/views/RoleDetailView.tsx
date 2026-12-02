@@ -6,8 +6,14 @@
  */
 "use client";
 
+import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useRoleDetailViewModel } from "../viewmodels/useRoleDetailViewModel";
-import { RoleInfoCard, RoleDetailHeader, PermissionTreeCard } from "../components";
+import {
+  RoleInfoCard,
+  RoleDetailHeader,
+  PermissionTreeCard,
+  RoleWorkspaceStartPagesCard,
+} from "../components";
 
 /**
  * Interface defining property specifications, keys types, and structural contract rules for role detail view props.
@@ -27,6 +33,7 @@ export interface RoleDetailViewProps {
  * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*).
  */
 export default function RoleDetailView({ roleId }: RoleDetailViewProps) {
+  useModuleLocales(() => import("../../../locales"), "roles");
   const vm = useRoleDetailViewModel(roleId);
 
   return (
@@ -35,8 +42,13 @@ export default function RoleDetailView({ roleId }: RoleDetailViewProps) {
       <RoleDetailHeader {...vm.header} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
-        {/* Role Info Sidebar */}
-        <RoleInfoCard {...vm.info} />
+        <div className="space-y-6 lg:col-span-1 lg:self-start">
+          {/* Role Info Sidebar */}
+          <RoleInfoCard {...vm.info} className="lg:static" />
+
+          {/* Sparse Per-Workspace Start Pages Policy Editor */}
+          <RoleWorkspaceStartPagesCard {...vm.workspaceEntries} />
+        </div>
 
         {/* Permissions Tree */}
         <PermissionTreeCard {...vm.permissions} />

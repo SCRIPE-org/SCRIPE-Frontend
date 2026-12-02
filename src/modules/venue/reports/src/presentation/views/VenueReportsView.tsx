@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import {
   BarChart3,
   CircleDollarSign,
@@ -13,21 +13,77 @@ import {
   AlertCircle,
   FileSpreadsheet,
 } from "lucide-react";
+import { resolveIntlLocale } from "@core/common/utils";
+import {
+  CellDate,
+  CellIdentity,
+  CellNumeric,
+  CellStatusDot,
+  type CellStatusDotTone,
+} from "@core/crud/cells";
+import { TanStackCrudTable, type DataGridColumn } from "@core/crud/table";
 import { Button } from "@core/ui/button";
+import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
 import { PageHeader } from "@core/ui/page-header";
 import { Badge } from "@core/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@core/ui/tabs";
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@core/ui/table";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@core/ui/dropdown-menu";
-import { useVenueReportsViewModel, ReportCategory } from "../viewmodels/useVenueReportsViewModel";
+import type {
+  MoneyInvoice,
+  MoneyPayment,
+  MoneyResourcePerformance,
+} from "@modules/venue/money/src/domain/entities/Money";
+import {
+  useVenueReportsViewModel,
+  ReportCategory,
+  type BookingReportItem,
+} from "../viewmodels/useVenueReportsViewModel";
 import { ImportDataModal } from "../components/ImportDataModal";
+
+function getReportStatusTone(status: string): CellStatusDotTone {
+  const normalized = status.toLowerCase();
+  if (
+    normalized.includes("paid") && !normalized.includes("partial") ||
+    normalized === "confirmed" ||
+    normalized === "checkedin" ||
+    normalized === "completed" ||
+    normalized === "allocated"
+  ) {
+    return "success";
+  }
+  if (normalized.includes("partial") || normalized === "held" || normalized === "pendingapproval") {
+    return "warning";
+  }
+  if (
+    normalized === "overdue" ||
+    normalized === "cancelled" ||
+    normalized === "void" ||
+    normalized === "voided" ||
+    normalized === "rejected" ||
+    normalized === "refunded"
+  ) {
+    return "danger";
+  }
+  if (normalized === "issued" || normalized === "creditbalance") {
+    return "info";
+  }
+  return "neutral";
+}
+
+function resolveReportCurrency(currencyCode: string | null | undefined): string | undefined {
+  const trimmed = currencyCode?.trim();
+  if (!trimmed || trimmed.toUpperCase() === "UNSPECIFIED") {
+    return undefined;
+  }
+  return trimmed.toUpperCase();
+}
 
 export function VenueReportsView() {
   const vm = useVenueReportsViewModel();
@@ -36,11 +92,17 @@ export function VenueReportsView() {
     setCategory,
     filters,
     setFilters,
+    financialSort,
+    bookingsSort,
+    collectionsSort,
+    handleFinancialSortChange,
+    handleBookingsSortChange,
+    handleCollectionsSortChange,
     isLoading,
     error,
     refresh,
-    sites,
     resources,
+    customerLookup,
     invoices,
     bookings,
     courtPerformance,
@@ -64,8 +126,426 @@ export function VenueReportsView() {
     commitImport,
     resetImport,
     t,
+    language,
     isRtl,
   } = vm;
+  const intlLocale = resolveIntlLocale(language);
+
+  const resourceNameById = useMemo(
+    () => new Map(resources.map((r) => [r.id, r.name])),
+    [resources]
+  );
+
+  const financialColumns = useMemo<DataGridColumn<MoneyInvoice>[]>(
+    () => [
+      {
+        key: "invoiceNumber",
+        label: t("venueReports.ui.invoiceNumber"),
+        sortable: true,
+        locked: true,
+        priority: "core",
+        render: (value: string) => (
+          <span className="font-mono text-xs font-semibold text-nx-ink" dir="ltr">
+            {value}
+          </span>
+        ),
+      },
+      {
+        key: "payerDisplayName",
+        label: t("venueReports.ui.payer"),
+        sortable: true,
+        priority: "core",
+        render: (_value: string | null | undefined, inv: MoneyInvoice) => {
+          const payerName =
+            inv.payerDisplayName?.trim() ||
+            customerLookup.get(inv.payerPartyId) ||
+            t("venueReports.ui.payerUnavailable");
+          return <CellIdentity primary={payerName} />;
+        },
+      },
+      {
+        key: "status",
+        label: t("venueReports.ui.status"),
+        sortable: true,
+        priority: "core",
+        render: (value: string) => (
+          <CellStatusDot label={value} tone={getReportStatusTone(value)} />
+        ),
+      },
+      {
+        key: "issuedAtUtc",
+        label: t("venueReports.ui.issuedDate"),
+        sortable: true,
+        priority: "secondary",
+        render: (value: string) => <CellDate value={value} format="medium" locale={intlLocale} />,
+      },
+      {
+        key: "currencyCode",
+        label: t("venueReports.table.currency"),
+        priority: "secondary",
+        render: (value: string) => <span className="font-mono text-xs">{value}</span>,
+      },
+      {
+        key: "totalAmount",
+        label: t("venueReports.ui.total"),
+        sortable: true,
+        priority: "core",
+        numeric: true,
+        align: "end",
+        render: (value: number, inv: MoneyInvoice) => {
+          const curr = resolveReportCurrency(inv.currencyCode);
+          return (
+            <CellNumeric
+              value={value}
+              format={curr ? "currency" : "number"}
+              currency={curr}
+              minimumFractionDigits={2}
+              maximumFractionDigits={2}
+              locale={intlLocale}
+              emphasize
+            />
+          );
+        },
+      },
+      {
+        key: "paidAmount",
+        label: t("venueReports.ui.paid"),
+        sortable: true,
+        priority: "secondary",
+        numeric: true,
+        align: "end",
+        render: (value: number, inv: MoneyInvoice) => {
+          const curr = resolveReportCurrency(inv.currencyCode);
+          return (
+            <CellNumeric
+              value={value}
+              format={curr ? "currency" : "number"}
+              currency={curr}
+              minimumFractionDigits={2}
+              maximumFractionDigits={2}
+              locale={intlLocale}
+              tone="positive"
+            />
+          );
+        },
+      },
+      {
+        key: "outstandingAmount",
+        label: t("venueReports.ui.outstanding"),
+        sortable: true,
+        priority: "core",
+        numeric: true,
+        align: "end",
+        render: (value: number, inv: MoneyInvoice) => {
+          const curr = resolveReportCurrency(inv.currencyCode);
+          return (
+            <CellNumeric
+              value={value}
+              format={curr ? "currency" : "number"}
+              currency={curr}
+              minimumFractionDigits={2}
+              maximumFractionDigits={2}
+              locale={intlLocale}
+              tone={value > 0 ? "negative" : "default"}
+              emphasize={value > 0}
+            />
+          );
+        },
+      },
+    ],
+    [customerLookup, intlLocale, t]
+  );
+
+  const bookingColumns = useMemo<DataGridColumn<BookingReportItem>[]>(
+    () => [
+      {
+        key: "reservationNumber",
+        label: t("venueReports.ui.reservationReference"),
+        sortable: true,
+        locked: true,
+        priority: "core",
+        render: (value: string) => (
+          <span className="font-mono text-xs font-semibold text-nx-ink" dir="ltr">
+            {value}
+          </span>
+        ),
+      },
+      {
+        key: "resourceName",
+        label: t("venueReports.ui.court"),
+        sortable: true,
+        priority: "core",
+        render: (_value: string, b: BookingReportItem) => (
+          <span className="text-xs font-medium text-nx-ink">
+            {b.resourceName || resourceNameById.get(b.resourceId) || b.resourceId}
+          </span>
+        ),
+      },
+      {
+        key: "status",
+        label: t("venueReports.ui.status"),
+        sortable: true,
+        priority: "core",
+        render: (value: string) => (
+          <CellStatusDot label={value} tone={getReportStatusTone(value)} />
+        ),
+      },
+      {
+        key: "requestedStartUtc",
+        label: t("venueReports.ui.startTime"),
+        sortable: true,
+        priority: "core",
+        render: (value: string) => <CellDate value={value} format="datetime" locale={intlLocale} />,
+      },
+      {
+        key: "requestedEndUtc",
+        label: t("venueReports.ui.endTime"),
+        sortable: true,
+        priority: "secondary",
+        render: (value: string) => <CellDate value={value} format="datetime" locale={intlLocale} />,
+      },
+      {
+        key: "quantity",
+        label: t("venueReports.ui.slots"),
+        sortable: true,
+        priority: "secondary",
+        numeric: true,
+        align: "end",
+        render: (value: number) => <CellNumeric value={value} locale={intlLocale} />,
+      },
+      {
+        key: "createdAt",
+        label: t("venueReports.ui.created"),
+        sortable: true,
+        priority: "detail",
+        render: (value: string) => (
+          <CellDate value={value} format="medium" locale={intlLocale} muted />
+        ),
+      },
+    ],
+    [intlLocale, resourceNameById, t]
+  );
+
+  const courtPerformanceColumns = useMemo<DataGridColumn<MoneyResourcePerformance>[]>(
+    () => [
+      {
+        key: "resourceId",
+        label: t("venueReports.ui.court"),
+        sortable: true,
+        locked: true,
+        priority: "core",
+        render: (value: string) => (
+          <span className="text-xs font-semibold text-nx-ink">
+            {resourceNameById.get(value) || value}
+          </span>
+        ),
+      },
+      {
+        key: "currencyCode",
+        label: t("venueReports.table.currency"),
+        priority: "secondary",
+        render: (value: string) => <span className="font-mono text-xs">{value}</span>,
+      },
+      {
+        key: "commercialValue",
+        label: t("venueReports.ui.commercialValue"),
+        sortable: true,
+        priority: "core",
+        numeric: true,
+        align: "end",
+        render: (value: number, row: MoneyResourcePerformance) => {
+          const curr = resolveReportCurrency(row.currencyCode);
+          return (
+            <CellNumeric
+              value={value}
+              format={curr ? "currency" : "number"}
+              currency={curr}
+              minimumFractionDigits={2}
+              maximumFractionDigits={2}
+              locale={intlLocale}
+              emphasize
+            />
+          );
+        },
+      },
+      {
+        key: "collected",
+        label: t("venueReports.ui.collected"),
+        sortable: true,
+        priority: "core",
+        numeric: true,
+        align: "end",
+        render: (value: number, row: MoneyResourcePerformance) => {
+          const curr = resolveReportCurrency(row.currencyCode);
+          return (
+            <CellNumeric
+              value={value}
+              format={curr ? "currency" : "number"}
+              currency={curr}
+              minimumFractionDigits={2}
+              maximumFractionDigits={2}
+              locale={intlLocale}
+              tone="positive"
+            />
+          );
+        },
+      },
+      {
+        key: "outstanding",
+        label: t("venueReports.ui.outstanding"),
+        sortable: true,
+        priority: "core",
+        numeric: true,
+        align: "end",
+        render: (value: number, row: MoneyResourcePerformance) => {
+          const curr = resolveReportCurrency(row.currencyCode);
+          return (
+            <CellNumeric
+              value={value}
+              format={curr ? "currency" : "number"}
+              currency={curr}
+              minimumFractionDigits={2}
+              maximumFractionDigits={2}
+              locale={intlLocale}
+              tone={value > 0 ? "negative" : "default"}
+            />
+          );
+        },
+      },
+      {
+        key: "invoiceCount",
+        label: t("venueReports.ui.invoices"),
+        sortable: true,
+        priority: "secondary",
+        numeric: true,
+        align: "end",
+        render: (value: number) => <CellNumeric value={value} locale={intlLocale} />,
+      },
+      {
+        key: "paymentCount",
+        label: t("venueReports.ui.payments"),
+        sortable: true,
+        priority: "detail",
+        numeric: true,
+        align: "end",
+        render: (value: number) => <CellNumeric value={value} locale={intlLocale} />,
+      },
+    ],
+    [intlLocale, resourceNameById, t]
+  );
+
+  const collectionColumns = useMemo<DataGridColumn<MoneyPayment>[]>(
+    () => [
+      {
+        key: "paymentNumber",
+        label: t("venueReports.ui.paymentNumber"),
+        sortable: true,
+        locked: true,
+        priority: "core",
+        render: (value: string) => (
+          <span className="font-mono text-xs font-semibold text-nx-ink" dir="ltr">
+            {value}
+          </span>
+        ),
+      },
+      {
+        key: "payerDisplayName",
+        label: t("venueReports.ui.payer"),
+        sortable: true,
+        priority: "secondary",
+        render: (_value: string | null | undefined, p: MoneyPayment) => {
+          const payerName =
+            p.payerDisplayName?.trim() ||
+            customerLookup.get(p.payerPartyId) ||
+            t("venueReports.ui.payerUnavailable");
+          return <CellIdentity primary={payerName} />;
+        },
+      },
+      {
+        key: "method",
+        label: t("venueReports.ui.method"),
+        sortable: true,
+        priority: "core",
+        render: (value: string) => <CellStatusDot label={value} tone="neutral" />,
+      },
+      {
+        key: "status",
+        label: t("venueReports.ui.status"),
+        sortable: true,
+        priority: "core",
+        render: (value: string) => (
+          <CellStatusDot label={value} tone={getReportStatusTone(value)} />
+        ),
+      },
+      {
+        key: "currencyCode",
+        label: t("venueReports.table.currency"),
+        priority: "secondary",
+        render: (value: string) => <span className="font-mono text-xs">{value}</span>,
+      },
+      {
+        key: "amount",
+        label: t("venueReports.ui.amount"),
+        sortable: true,
+        priority: "core",
+        numeric: true,
+        align: "end",
+        render: (value: number, p: MoneyPayment) => {
+          const curr = resolveReportCurrency(p.currencyCode);
+          return (
+            <CellNumeric
+              value={value}
+              format={curr ? "currency" : "number"}
+              currency={curr}
+              minimumFractionDigits={2}
+              maximumFractionDigits={2}
+              locale={intlLocale}
+              tone="positive"
+              emphasize
+            />
+          );
+        },
+      },
+      {
+        key: "allocatedAmount",
+        label: t("venueReports.ui.allocated"),
+        sortable: true,
+        priority: "secondary",
+        numeric: true,
+        align: "end",
+        render: (value: number, p: MoneyPayment) => {
+          const curr = resolveReportCurrency(p.currencyCode);
+          return (
+            <CellNumeric
+              value={value}
+              format={curr ? "currency" : "number"}
+              currency={curr}
+              minimumFractionDigits={2}
+              maximumFractionDigits={2}
+              locale={intlLocale}
+              tone="muted"
+            />
+          );
+        },
+      },
+      {
+        key: "recordedAtUtc",
+        label: t("venueReports.ui.recordedDate"),
+        sortable: true,
+        priority: "secondary",
+        render: (value: string) => <CellDate value={value} format="medium" locale={intlLocale} />,
+      },
+      {
+        key: "externalReference",
+        label: t("venueReports.ui.externalReference"),
+        priority: "detail",
+        render: (value: string | null) => (
+          <span className="font-mono text-xs text-nx-ink-3">{value || "—"}</span>
+        ),
+      },
+    ],
+    [customerLookup, intlLocale, t]
+  );
 
   return (
     <div
@@ -108,7 +588,7 @@ export function VenueReportsView() {
             <DropdownMenuTrigger asChild>
               <Button
                 size="sm"
-                className="hover:bg-nx-accent/90 text-nx-on-fill h-9 gap-1.5 bg-nx-accent text-xs font-semibold"
+                className="hover:bg-nx-accent hover:opacity-90 text-nx-on-fill h-9 gap-1.5 bg-nx-accent text-xs font-semibold"
               >
                 <Download className="size-3.5" />
                 <span>{t("venueReports.ui.exportReport")}</span>
@@ -146,28 +626,28 @@ export function VenueReportsView() {
         <TabsList className="bg-nx-surfaceSubtle rounded-nx-xl grid h-auto w-full grid-cols-2 border border-nx-line p-1 md:grid-cols-4">
           <TabsTrigger
             value="financial"
-            className="data-[state=active]:shadow-xs gap-2 py-2.5 text-xs font-semibold data-[state=active]:bg-nx-surface"
+            className="data-[state=active]:gap-2 py-2.5 text-xs font-semibold data-[state=active]:bg-nx-surface"
           >
             <CircleDollarSign className="size-4 text-success" />
             <span>{t("venueReports.ui.financialReport")}</span>
           </TabsTrigger>
           <TabsTrigger
             value="bookings"
-            className="data-[state=active]:shadow-xs gap-2 py-2.5 text-xs font-semibold data-[state=active]:bg-nx-surface"
+            className="data-[state=active]:gap-2 py-2.5 text-xs font-semibold data-[state=active]:bg-nx-surface"
           >
             <CalendarDays className="size-4 text-nx-accent" />
             <span>{t("venueReports.ui.bookingOperations")}</span>
           </TabsTrigger>
           <TabsTrigger
             value="court-performance"
-            className="data-[state=active]:shadow-xs gap-2 py-2.5 text-xs font-semibold data-[state=active]:bg-nx-surface"
+            className="data-[state=active]:gap-2 py-2.5 text-xs font-semibold data-[state=active]:bg-nx-surface"
           >
             <Layers className="size-4 text-nx-accent" />
             <span>{t("venueReports.ui.courtPerformance")}</span>
           </TabsTrigger>
           <TabsTrigger
             value="collections"
-            className="data-[state=active]:shadow-xs gap-2 py-2.5 text-xs font-semibold data-[state=active]:bg-nx-surface"
+            className="data-[state=active]:gap-2 py-2.5 text-xs font-semibold data-[state=active]:bg-nx-surface"
           >
             <Receipt className="size-4 text-warning" />
             <span>{t("venueReports.ui.collectionsReport")}</span>
@@ -197,7 +677,7 @@ export function VenueReportsView() {
               return (
                 <Card
                   key={curr}
-                  className={`rounded-nx-xl shadow-xs border-nx-line bg-nx-surface ${
+                  className={`rounded-nx-xl border-nx-line bg-nx-surface ${
                     isUnspecified ? "border-warning/30 bg-warning/5" : ""
                   }`}
                 >
@@ -213,7 +693,7 @@ export function VenueReportsView() {
                         {t("venueReports.ui.isolatedCurrencyBalance")}
                       </span>
                     </div>
-                    <div className="border-nx-line/50 grid grid-cols-3 gap-2 border-t pt-1 text-center">
+                    <div className="border-nx-line grid grid-cols-3 gap-2 border-t pt-1 text-center">
                       <div>
                         <div className="text-[10px] font-semibold uppercase text-nx-ink-3">
                           {t("venueReports.ui.commercialValue")}
@@ -258,12 +738,12 @@ export function VenueReportsView() {
 
       {/* Filter Bar (A9) */}
       {category === "bookings" && (
-        <Card className="rounded-nx-xl shadow-xs border-nx-line bg-nx-surface">
+        <Card className="rounded-nx-xl border-nx-line bg-nx-surface">
           <CardContent className="p-4">
             <div className="max-w-sm space-y-1">
-              <label className="text-[11px] font-semibold text-nx-ink-2">
+              <Label className="text-[11px] font-semibold text-nx-ink-2">
                 {t("venueReports.ui.court")}
-              </label>
+              </Label>
               <Select
                 value={filters.resourceId || "all"}
                 onValueChange={(resourceId) =>
@@ -292,8 +772,8 @@ export function VenueReportsView() {
       )}
 
       {/* Authoritative Live Preview Table (A10) */}
-      <Card className="rounded-nx-xl shadow-xs overflow-hidden border-nx-line bg-nx-surface">
-        <CardHeader className="border-nx-line/60 bg-nx-surfaceSubtle/30 flex flex-row items-center justify-between border-b pb-3">
+      <Card className="rounded-nx-xl overflow-hidden border-nx-line bg-nx-surface">
+        <CardHeader className="flex flex-row items-center justify-between border-b border-nx-line bg-nx-raised pb-3">
           <div>
             <CardTitle className="text-sm font-bold">
               {category === "financial" && t("venueReports.ui.financialPreview")}
@@ -319,232 +799,80 @@ export function VenueReportsView() {
         </CardHeader>
 
         <CardContent className="p-0">
-          {isLoading ? (
-            <div className="py-16 text-center text-xs text-nx-ink-2">
-              <RefreshCw className="mx-auto mb-2 size-6 animate-spin text-nx-accent" />
-              <span>{t("venueReports.ui.loading")}</span>
-            </div>
-          ) : error ? (
+          {error ? (
             <div className="space-y-1 py-12 text-center text-xs text-destructive">
               <AlertCircle className="mx-auto mb-1 size-6 text-destructive" />
               <div className="font-semibold">{error}</div>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              {/* Category 1: Financial */}
+            <div className="p-3">
               {category === "financial" && (
-                <Table>
-                  <TableHeader className="bg-nx-surfaceSubtle/80">
-                    <TableRow>
-                      <TableHead>{t("venueReports.ui.invoiceNumber")}</TableHead>
-                      <TableHead>{t("venueReports.ui.payer")}</TableHead>
-                      <TableHead>{t("venueReports.ui.status")}</TableHead>
-                      <TableHead>{t("venueReports.ui.issuedDate")}</TableHead>
-                      <TableHead>{t("venueReports.table.currency")}</TableHead>
-                      <TableHead className="text-end">{t("venueReports.ui.total")}</TableHead>
-                      <TableHead className="text-end">{t("venueReports.ui.paid")}</TableHead>
-                      <TableHead className="text-end">{t("venueReports.ui.outstanding")}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {invoices.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={8} className="py-12 text-center text-xs text-nx-ink-3">
-                          {t("venueReports.ui.noInvoices")}
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      invoices.map((inv) => (
-                        <TableRow key={inv.id}>
-                          <TableCell className="font-mono text-xs font-semibold">
-                            {inv.invoiceNumber}
-                          </TableCell>
-                          <TableCell className="text-xs">
-                            {inv.payerPartyId.slice(0, 8)}...
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant="outline" className="text-[10px]">
-                              {inv.status}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-xs text-nx-ink-2">
-                            {inv.issuedAtUtc.slice(0, 10)}
-                          </TableCell>
-                          <TableCell className="font-mono text-xs">{inv.currencyCode}</TableCell>
-                          <TableCell className="text-end font-mono text-xs font-semibold">
-                            {inv.totalAmount.toFixed(2)}
-                          </TableCell>
-                          <TableCell className="text-end font-mono text-xs text-success">
-                            {inv.paidAmount.toFixed(2)}
-                          </TableCell>
-                          <TableCell className="text-end font-mono text-xs text-warning">
-                            {inv.outstandingAmount.toFixed(2)}
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
+                <TanStackCrudTable<MoneyInvoice>
+                  tableId="venue.reports.financial"
+                  data={invoices}
+                  columns={financialColumns}
+                  loading={isLoading}
+                  emptyMessage={t("venueReports.ui.noInvoices")}
+                  overrideTableStyle="minimal"
+                  enableResponsiveColumns
+                  enableDensityToggle
+                  sortColumn={financialSort.sortBy}
+                  sortDirection={financialSort.sortDirection}
+                  onSortChange={handleFinancialSortChange}
+                  hidePagination={invoices.length <= 25}
+                />
               )}
 
-              {/* Category 2: Bookings */}
               {category === "bookings" && (
-                <Table>
-                  <TableHeader className="bg-nx-surfaceSubtle/80">
-                    <TableRow>
-                      <TableHead>{t("venueReports.ui.reservationReference")}</TableHead>
-                      <TableHead>{t("venueReports.ui.court")}</TableHead>
-                      <TableHead>{t("venueReports.ui.status")}</TableHead>
-                      <TableHead>{t("venueReports.ui.startTime")}</TableHead>
-                      <TableHead>{t("venueReports.ui.endTime")}</TableHead>
-                      <TableHead className="text-end">{t("venueReports.ui.slots")}</TableHead>
-                      <TableHead>{t("venueReports.ui.created")}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {bookings.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={7} className="py-12 text-center text-xs text-nx-ink-3">
-                          {t("venueReports.ui.noBookings")}
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      bookings.map((b) => (
-                        <TableRow key={b.id}>
-                          <TableCell className="font-mono text-xs font-semibold">
-                            {b.reservationNumber}
-                          </TableCell>
-                          <TableCell className="text-xs font-medium">
-                            {b.resourceName || b.resourceId}
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant="outline" className="text-[10px]">
-                              {b.status}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-xs text-nx-ink-2">
-                            {new Date(b.requestedStartUtc).toLocaleString()}
-                          </TableCell>
-                          <TableCell className="text-xs text-nx-ink-2">
-                            {new Date(b.requestedEndUtc).toLocaleString()}
-                          </TableCell>
-                          <TableCell className="text-end font-mono text-xs">{b.quantity}</TableCell>
-                          <TableCell className="text-xs text-nx-ink-3">
-                            {b.createdAt.slice(0, 10)}
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
+                <TanStackCrudTable<BookingReportItem>
+                  tableId="venue.reports.bookings"
+                  data={bookings}
+                  columns={bookingColumns}
+                  loading={isLoading}
+                  emptyMessage={t("venueReports.ui.noBookings")}
+                  overrideTableStyle="minimal"
+                  enableResponsiveColumns
+                  enableDensityToggle
+                  sortColumn={bookingsSort.sortBy}
+                  sortDirection={bookingsSort.sortDirection}
+                  onSortChange={handleBookingsSortChange}
+                  getRowHref={(b) => (b.id ? `/venue/bookings/${encodeURIComponent(b.id)}` : undefined)}
+                  hidePagination={bookings.length <= 25}
+                />
               )}
 
-              {/* Category 3: Court Performance */}
               {category === "court-performance" && (
-                <Table>
-                  <TableHeader className="bg-nx-surfaceSubtle/80">
-                    <TableRow>
-                      <TableHead>{t("venueReports.ui.court")}</TableHead>
-                      <TableHead>{t("venueReports.table.currency")}</TableHead>
-                      <TableHead className="text-end">
-                        {t("venueReports.ui.commercialValue")}
-                      </TableHead>
-                      <TableHead className="text-end">{t("venueReports.ui.collected")}</TableHead>
-                      <TableHead className="text-end">{t("venueReports.ui.outstanding")}</TableHead>
-                      <TableHead className="text-end">{t("venueReports.ui.invoices")}</TableHead>
-                      <TableHead className="text-end">{t("venueReports.ui.payments")}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {courtPerformance.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={7} className="py-12 text-center text-xs text-nx-ink-3">
-                          {t("venueReports.ui.noPerformance")}
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      courtPerformance.map((row, idx) => {
-                        const courtName =
-                          resources.find((r) => r.id === row.resourceId)?.name || row.resourceId;
-                        return (
-                          <TableRow key={idx}>
-                            <TableCell className="text-xs font-semibold">{courtName}</TableCell>
-                            <TableCell className="font-mono text-xs">{row.currencyCode}</TableCell>
-                            <TableCell className="text-end font-mono text-xs">
-                              {row.commercialValue.toFixed(2)}
-                            </TableCell>
-                            <TableCell className="text-end font-mono text-xs text-success">
-                              {row.collected.toFixed(2)}
-                            </TableCell>
-                            <TableCell className="text-end font-mono text-xs text-warning">
-                              {row.outstanding.toFixed(2)}
-                            </TableCell>
-                            <TableCell className="text-end font-mono text-xs">
-                              {row.invoiceCount}
-                            </TableCell>
-                            <TableCell className="text-end font-mono text-xs">
-                              {row.paymentCount}
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })
-                    )}
-                  </TableBody>
-                </Table>
+                <TanStackCrudTable<MoneyResourcePerformance>
+                  tableId="venue.reports.court-performance"
+                  data={courtPerformance}
+                  columns={courtPerformanceColumns}
+                  loading={isLoading}
+                  emptyMessage={t("venueReports.ui.noPerformance")}
+                  overrideTableStyle="minimal"
+                  enableResponsiveColumns
+                  enableDensityToggle
+                  getRowHref={(r) =>
+                    r.resourceId ? `/venue/resources/${encodeURIComponent(r.resourceId)}` : undefined
+                  }
+                  hidePagination={courtPerformance.length <= 25}
+                />
               )}
 
-              {/* Category 4: Collections */}
               {category === "collections" && (
-                <Table>
-                  <TableHeader className="bg-nx-surfaceSubtle/80">
-                    <TableRow>
-                      <TableHead>{t("venueReports.ui.paymentNumber")}</TableHead>
-                      <TableHead>{t("venueReports.ui.method")}</TableHead>
-                      <TableHead>{t("venueReports.ui.status")}</TableHead>
-                      <TableHead>{t("venueReports.table.currency")}</TableHead>
-                      <TableHead className="text-end">{t("venueReports.ui.amount")}</TableHead>
-                      <TableHead className="text-end">{t("venueReports.ui.allocated")}</TableHead>
-                      <TableHead>{t("venueReports.ui.recordedDate")}</TableHead>
-                      <TableHead>{t("venueReports.ui.externalReference")}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {payments.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={8} className="py-12 text-center text-xs text-nx-ink-3">
-                          {t("venueReports.ui.noPayments")}
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      payments.map((p) => (
-                        <TableRow key={p.id}>
-                          <TableCell className="font-mono text-xs font-semibold">
-                            {p.paymentNumber}
-                          </TableCell>
-                          <TableCell className="text-xs">
-                            <Badge variant="outline" className="text-[10px]">
-                              {p.method}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-xs">{p.status}</TableCell>
-                          <TableCell className="font-mono text-xs">{p.currencyCode}</TableCell>
-                          <TableCell className="text-end font-mono text-xs font-semibold text-success">
-                            {p.amount.toFixed(2)}
-                          </TableCell>
-                          <TableCell className="text-end font-mono text-xs text-nx-ink-2">
-                            {p.allocatedAmount.toFixed(2)}
-                          </TableCell>
-                          <TableCell className="text-xs text-nx-ink-2">
-                            {p.recordedAtUtc.slice(0, 10)}
-                          </TableCell>
-                          <TableCell className="font-mono text-xs text-nx-ink-3">
-                            {p.externalReference || "-"}
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
+                <TanStackCrudTable<MoneyPayment>
+                  tableId="venue.reports.collections"
+                  data={payments}
+                  columns={collectionColumns}
+                  loading={isLoading}
+                  emptyMessage={t("venueReports.ui.noPayments")}
+                  overrideTableStyle="minimal"
+                  enableResponsiveColumns
+                  enableDensityToggle
+                  sortColumn={collectionsSort.sortBy}
+                  sortDirection={collectionsSort.sortDirection}
+                  onSortChange={handleCollectionsSortChange}
+                  hidePagination={payments.length <= 25}
+                />
               )}
             </div>
           )}

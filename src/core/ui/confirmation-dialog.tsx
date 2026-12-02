@@ -15,6 +15,8 @@ import { Button } from "@core/ui/button";
 import { Trash2, AlertTriangle, Info, HelpCircle } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { appLogger } from "@core/common/logger";
+import { useI18n } from "@core/providers/i18n-provider";
+import { isSudoCancelledError, useSudoStore } from "@core/store/useSudoStore";
 
 export interface ConfirmationDialogProps {
   open: boolean;
@@ -28,10 +30,20 @@ export interface ConfirmationDialogProps {
   variant?: "destructive" | "warning" | "info" | "default";
   icon?: React.ReactNode;
   isLoading?: boolean;
+  /**
+   * Prevent Radix AlertDialogAction from firing onOpenChange(false) synchronously on Confirm click.
+   * Use for async or Sudo-protected confirmations so failures and Sudo cancellations keep the dialog open.
+   */
+  preventAutoClose?: boolean;
   /** Custom content to render in the dialog body */
   children?: React.ReactNode;
   /** Disable confirm button externally (e.g., validation not met) */
   disableConfirm?: boolean;
+  className?: string;
+  dir?: "ltr" | "rtl";
+  confirmButtonProps?: Partial<React.ComponentProps<typeof Button>> & { "data-testid"?: string; [key: `data-${string}`]: unknown };
+  cancelButtonProps?: Partial<React.ComponentProps<typeof Button>> & { "data-testid"?: string; [key: `data-${string}`]: unknown };
+  "data-testid"?: string;
 }
 
 // The chip tint pairs the nx status alias for the glyph with a slash-alpha
@@ -45,76 +57,138 @@ export interface ConfirmationDialogProps {
 const variantConfig = {
   destructive: {
     icon: Trash2,
-    chipClass: "bg-destructive/10 text-nx-danger",
+    chipClass: "border border-destructive/30 bg-destructive/10 text-nx-danger",
     confirmVariant: "destructive" as const,
-    title: "Delete Item",
-    description: "Are you sure you want to delete this item? This action cannot be undone.",
+    titleKey: "common.confirmDelete",
+    defaultTitle: "Confirm Delete",
+    descriptionKey: "common.confirmDeleteDescription",
+    defaultDescription: "Are you sure you want to delete this item? This action cannot be undone.",
   },
   warning: {
     icon: AlertTriangle,
-    chipClass: "bg-warning/10 text-nx-warning",
+    chipClass: "border border-warning-strong/30 bg-warning/15 text-nx-warning-strong",
     confirmVariant: "default" as const,
-    title: "Warning",
-    description: "Please confirm this action.",
+    titleKey: "common.warning",
+    defaultTitle: "Warning",
+    descriptionKey: "common.pleaseConfirmAction",
+    defaultDescription: "Please confirm this action.",
   },
   info: {
     icon: Info,
-    chipClass: "bg-info/10 text-nx-info",
+    chipClass: "border border-info/30 bg-info/10 text-nx-info",
     confirmVariant: "default" as const,
-    title: "Information",
-    description: "Please confirm this action.",
+    titleKey: "common.info",
+    defaultTitle: "Information",
+    descriptionKey: "common.pleaseConfirmAction",
+    defaultDescription: "Please confirm this action.",
   },
   default: {
     icon: HelpCircle,
     chipClass: "border border-nx-line bg-nx-raised-2 text-nx-ink-2",
     confirmVariant: "default" as const,
-    title: "Confirm Action",
-    description: "Are you sure you want to proceed?",
+    titleKey: "common.confirmAction",
+    defaultTitle: "Confirm Action",
+    descriptionKey: "common.confirmProceed",
+    defaultDescription: "Are you sure you want to proceed?",
   },
 };
 
-export function ConfirmationDialog({
-  open,
-  onOpenChange,
-  title,
-  description,
-  confirmText = "Confirm",
-  cancelText = "Cancel",
-  onConfirm,
-  onCancel,
-  variant = "default",
-  icon,
-  isLoading = false,
-  children,
-  disableConfirm = false,
-}: ConfirmationDialogProps) {
+export function ConfirmationDialog(props: ConfirmationDialogProps) {
+  const {
+    open,
+    onOpenChange,
+    title,
+    description,
+    confirmText,
+    cancelText,
+    onConfirm,
+    onCancel,
+    variant = "default",
+    icon,
+    isLoading = false,
+    preventAutoClose = false,
+    children,
+    disableConfirm = false,
+    className,
+    dir,
+    confirmButtonProps,
+    cancelButtonProps,
+  } = props;
+  const { t } = useI18n();
+  const [isConfirming, setIsConfirming] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!open) {
+      setIsConfirming(false);
+    }
+  }, [open]);
+
+  const effectiveLoading = isLoading || isConfirming;
+  const tr = (key: string, defaultValue: string) => {
+    const resolved = t(key, { defaultValue });
+    return resolved === key ? defaultValue : resolved;
+  };
   const config = variantConfig[variant];
   const IconComponent = config.icon;
+  const resolvedTitle = title || tr(config.titleKey, config.defaultTitle);
+  const resolvedDescription = description || tr(config.descriptionKey, config.defaultDescription);
+  const resolvedConfirmText = confirmText ?? tr("common.confirm", "Confirm");
+  const resolvedCancelText = cancelText ?? tr("common.cancel", "Cancel");
 
   const handleConfirm = async () => {
+    if (effectiveLoading) return;
+    setIsConfirming(true);
     try {
       await onConfirm();
     } catch (error) {
-      appLogger.error("Confirmation action failed:", error);
+      if (!isSudoCancelledError(error)) {
+        appLogger.error("Confirmation action failed:", error);
+      }
+    } finally {
+      setIsConfirming(false);
     }
   };
 
+  const handleConfirmClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    confirmButtonProps?.onClick?.(event);
+    if (event.defaultPrevented) {
+      return;
+    }
+    if (preventAutoClose) {
+      // Stop Radix AlertDialogAction (DialogPrimitive.Close) from closing synchronously before onConfirm resolves.
+      event.preventDefault();
+    }
+    void handleConfirm();
+  };
+
   const handleCancel = () => {
+    if (effectiveLoading || useSudoStore.getState().modalOpen) {
+      return;
+    }
     onCancel?.();
     onOpenChange(false);
   };
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen && (effectiveLoading || useSudoStore.getState().modalOpen)) {
+      return;
+    }
+    onOpenChange(nextOpen);
+  };
+
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
+    <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogContent
-        className="sm:max-w-md"
-        aria-busy={isLoading || undefined}
+        dir={dir}
+        className={cn("sm:max-w-md", className)}
+        aria-busy={effectiveLoading || undefined}
+        data-testid={props["data-testid"]}
         // The loading state is a real state, not a spinner bolted onto the
         // happy path: while the confirmed action is in flight the panel stops
         // being dismissable, so Escape can no longer orphan a half-finished
         // delete with no UI left to report its outcome.
         onEscapeKeyDown={(event) => {
-          if (isLoading) event.preventDefault();
+          if (effectiveLoading || useSudoStore.getState().modalOpen) event.preventDefault();
         }}
       >
         <AlertDialogHeader>
@@ -135,8 +209,8 @@ export function ConfirmationDialog({
               </div>
             )}
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <AlertDialogTitle>{title || config.title}</AlertDialogTitle>
-              <AlertDialogDescription>{description || config.description}</AlertDialogDescription>
+              <AlertDialogTitle>{resolvedTitle}</AlertDialogTitle>
+              <AlertDialogDescription>{resolvedDescription}</AlertDialogDescription>
             </div>
           </div>
         </AlertDialogHeader>
@@ -150,21 +224,28 @@ export function ConfirmationDialog({
             inline-end edge at >= sm and on top of the stack below it. */}
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
-            <Button variant="outline" onClick={handleCancel} disabled={isLoading}>
-              {cancelText}
+            <Button
+              {...cancelButtonProps}
+              variant="outline"
+              onClick={handleCancel}
+              disabled={effectiveLoading}
+              className={cancelButtonProps?.className}
+            >
+              {resolvedCancelText}
             </Button>
           </AlertDialogCancel>
           <AlertDialogAction asChild>
             <Button
+              {...confirmButtonProps}
               variant={config.confirmVariant}
-              onClick={handleConfirm}
-              loading={isLoading}
+              onClick={handleConfirmClick}
+              loading={effectiveLoading}
               disabled={disableConfirm}
               // Holds the button's width steady when the label swaps for a
               // spinner, so the footer does not reflow mid-request.
-              className="min-w-20"
+              className={cn("min-w-20", confirmButtonProps?.className)}
             >
-              {confirmText}
+              {resolvedConfirmText}
             </Button>
           </AlertDialogAction>
         </AlertDialogFooter>

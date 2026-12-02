@@ -1,4 +1,3 @@
-// UI-EXCEPTION: compact studio layout
 /**
  * Dashboard Builder Widget Components — Placeholder renderers for dashboard builder preview.
  * Each widget renders demo/placeholder data in the builder canvas.
@@ -15,8 +14,10 @@
 "use client";
 
 import React from "react";
+import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
+import { CellStatusDot } from "@core/crud";
 import { Badge } from "@core/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
@@ -198,40 +199,38 @@ export function WidgetDataTable({ props }: { props: Record<string, unknown> }) {
   };
 
   return (
-    <Card className={TILE}>
+    <Card className={cn(TILE, "border-nx-line bg-nx-surface text-nx-ink")}>
       <CardHeader className={TILE_HEADER}>
         <CardTitle className={TILE_TITLE}>{title}</CardTitle>
       </CardHeader>
       <CardContent className={cn(TILE_BODY, "overflow-hidden")}>
         <Table className="text-xs">
           <TableHeader>
-            <TableRow>
-              <TableHead className="h-auto px-0 pb-2 text-xs">{t("common.name")}</TableHead>
-              <TableHead className="h-auto px-0 pb-2 text-xs">{t("common.status")}</TableHead>
-              <TableHead variant="numeric" className="h-auto px-0 pb-2 text-xs">
+            <TableRow className="border-nx-line">
+              <TableHead className="h-auto px-0 pb-2 text-xs text-nx-ink-2">{t("common.name")}</TableHead>
+              <TableHead className="h-auto px-0 pb-2 text-xs text-nx-ink-2">{t("common.status")}</TableHead>
+              <TableHead variant="numeric" className="h-auto px-0 pb-2 text-xs text-nx-ink-2">
                 {t("dashboard.builder.preview.columnDate")}
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.map((row, i) => (
-              <TableRow key={i}>
-                <TableCell className="px-0 py-1.5 font-medium">{row.name}</TableCell>
+              <TableRow key={i} className="border-nx-line">
+                <TableCell className="px-0 py-1.5 font-medium text-nx-ink">{row.name}</TableCell>
                 <TableCell className="px-0 py-1.5">
-                  <Badge
-                    variant={
+                  <CellStatusDot
+                    tone={
                       row.status === "active"
                         ? "success"
                         : row.status === "pending"
                           ? "warning"
-                          : "error"
+                          : "danger"
                     }
-                    className="px-2 py-0 text-[10px]"
-                  >
-                    {statusLabel[row.status]}
-                  </Badge>
+                    label={statusLabel[row.status]}
+                  />
                 </TableCell>
-                <TableCell variant="numeric" className="px-0 py-1.5 text-nx-ink-2">
+                <TableCell variant="numeric" className="px-0 py-1.5 tabular-nums text-nx-ink-2">
                   {row.date}
                 </TableCell>
               </TableRow>
@@ -263,7 +262,7 @@ export function WidgetQuickActions({ props }: { props: Record<string, unknown> }
         <div className={cn("grid h-full gap-2", columns === 2 ? "grid-cols-2" : "grid-cols-3")}>
           {actions.map((action, i) => (
             // A preview of a button, not a button: these carry no action, so
-            // rendering them as <button> would put dead stops in the tab order
+            // rendering them as interactive buttons would put dead stops in the tab order
             // of every canvas tile.
             <span
               key={i}
@@ -297,7 +296,7 @@ export function WidgetActivityFeed({ props }: { props: Record<string, unknown> }
     },
     {
       icon: AlertTriangle,
-      color: "text-warning",
+      color: "text-nx-warning-strong",
       text: t("dashboard.builder.preview.activity.loginFailed"),
       time: t("common.timeAgo.minutesAgo", { count: 5 }),
     },
@@ -535,7 +534,7 @@ export function WidgetAnnouncement({ props }: { props: Record<string, unknown> }
     warning: {
       bg: "bg-warning/10",
       border: "border-warning/30 hover:border-warning/30",
-      tone: "text-warning",
+      tone: "text-nx-warning-strong",
       icon: AlertTriangle,
     },
   };
@@ -558,16 +557,16 @@ export function WidgetAnnouncement({ props }: { props: Record<string, unknown> }
 export function WidgetCustom({ props }: { props: Record<string, unknown> }) {
   const { t } = useI18n();
   const title = (props.title as string) || t("dashboard.builder.widget.customWidget");
-  const url = (props.url as string) || "";
+  const safeUrl = sanitizeHttpUrl(props.url as string | undefined);
   const height = (props.height as number) || 300;
 
   return (
     <Card className={cn(TILE, "overflow-hidden")}>
       <CardHeader className={cn(TILE_HEADER, "border-b border-nx-line px-4 py-2 pb-2")}>
         <CardTitle className={TILE_TITLE}>{title}</CardTitle>
-        {url && (
+        {safeUrl && (
           <a
-            href={url}
+            href={safeUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t("dashboard.builder.preview.openCustomSource")}
@@ -577,13 +576,13 @@ export function WidgetCustom({ props }: { props: Record<string, unknown> }) {
           </a>
         )}
       </CardHeader>
-      {url ? (
+      {safeUrl ? (
         <iframe
-          src={url}
+          src={safeUrl}
           className="flex-1 border-0"
           style={{ minHeight: height }}
           title={title}
-          sandbox="allow-scripts allow-same-origin"
+          sandbox="allow-scripts"
         />
       ) : (
         <CardContent

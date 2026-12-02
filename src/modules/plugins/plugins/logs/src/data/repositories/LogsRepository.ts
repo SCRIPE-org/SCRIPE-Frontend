@@ -14,9 +14,17 @@ export class LogsRepository implements ILogsRepository {
   async getLogs(
     installationId: string,
     page: number,
-    pageSize: number
+    pageSize: number,
+    sortBy?: string,
+    sortDirection?: "asc" | "desc"
   ): Promise<PagedResult<PluginExecutionLog>> {
-    const result = await this.service.getLogs(installationId, page, pageSize);
+    const result = await this.service.getLogs(
+      installationId,
+      page,
+      pageSize,
+      sortBy,
+      sortDirection
+    );
     return {
       ...result,
       items: result.items.map(LogsMapper.toEntity),

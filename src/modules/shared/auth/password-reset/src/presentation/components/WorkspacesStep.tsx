@@ -1,4 +1,3 @@
-// UI-EXCEPTION: compact studio layout
 "use client";
 
 import * as React from "react";
@@ -7,18 +6,18 @@ import { Button } from "@core/ui/button";
 import { Building2 } from "lucide-react";
 import { StepDots } from "./StepDots";
 import { WorkspaceCheckCard } from "./WorkspaceCheckCard";
-import type { useForgotPasswordViewModel } from "../viewmodels/useForgotPasswordViewModel";
+import type { UsePasswordRecoveryViewModelReturn } from "../viewmodels/usePasswordRecoveryViewModel";
 
 interface WorkspacesStepProps {
-  vm: ReturnType<typeof useForgotPasswordViewModel>;
-  totalSteps: number;
+  vm: UsePasswordRecoveryViewModelReturn;
+  totalSteps?: number;
+  showStepDots?: boolean;
 }
 
 /**
- * Presentation UI component rendering the workspaces step.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*).
+ * Shared multi-tenant workspace picker for both `/forgot-password` and `/reset-password`.
  */
-export function WorkspacesStep({ vm, totalSteps }: WorkspacesStepProps) {
+export function WorkspacesStep({ vm, totalSteps = 5, showStepDots = true }: WorkspacesStepProps) {
   const { t } = useI18n();
 
   return (
@@ -48,24 +47,23 @@ export function WorkspacesStep({ vm, totalSteps }: WorkspacesStepProps) {
         </p>
       </div>
 
-      <StepDots current={4} total={totalSteps} />
+      {showStepDots && <StepDots current={4} total={totalSteps} />}
 
-      {/* Select All toggle */}
       <div className="flex items-center justify-between">
         <span className="text-[12px]" style={{ color: "var(--sx-text-mute)" }}>
           {vm.selectedWorkspaces.length} / {vm.workspaces.length} {t("auth.workspacesSelected")}
         </span>
-        <button
+        <Button
           type="button"
+          variant="ghost"
           onClick={vm.allSelected ? vm.deselectAllWorkspaces : vm.selectAllWorkspaces}
-          className="text-[12px] font-semibold transition-opacity hover:opacity-70"
+          className="h-auto p-0 text-[12px] font-semibold transition-opacity hover:bg-transparent hover:opacity-70"
           style={{ color: "var(--sx-accent-text)" }}
         >
           {vm.allSelected ? t("auth.deselectAll") : t("auth.selectAll")}
-        </button>
+        </Button>
       </div>
 
-      {/* Workspace checklist */}
       <div className="flex max-h-64 flex-col gap-2 overflow-y-auto">
         {vm.workspaces.map((w) => (
           <WorkspaceCheckCard
@@ -77,13 +75,12 @@ export function WorkspacesStep({ vm, totalSteps }: WorkspacesStepProps) {
         ))}
       </div>
 
-      {/* Continue button */}
       <Button
         type="button"
         onClick={vm.confirmWorkspaceSelection}
         disabled={!vm.canConfirmWorkspaces || vm.isLoading}
         loading={vm.isLoading}
-        className="flex h-12 w-full items-center justify-center rounded-xl text-[15px] font-semibold text-white transition-all active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50"
+        className="flex h-12 w-full items-center justify-center rounded-xl text-[15px] font-semibold text-nx-on-fill transition-all active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50"
       >
         {vm.selectedWorkspaces.length === vm.workspaces.length
           ? t("auth.resetAllWorkspaces")

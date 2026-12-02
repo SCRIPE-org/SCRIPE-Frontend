@@ -53,8 +53,8 @@ export class CustomFieldRepository implements ICustomFieldRepository {
     return CustomFieldMapper.toEntity(model);
   }
 
-  async getEntityTypes() {
-    return this.service.getEntityTypes();
+  async getEntityTypes(params?: { sortBy?: string; sortDirection?: "asc" | "desc" }) {
+    return this.service.getEntityTypes(params);
   }
 
   async create(data: Record<string, unknown>): Promise<string> {

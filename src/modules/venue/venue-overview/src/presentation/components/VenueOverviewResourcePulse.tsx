@@ -64,7 +64,7 @@ export function VenueOverviewResourcePulse({ items, t }: Props) {
               {t("venueOverview.resourcePulse.inUse", { defaultValue: "In Use" })}
             </span>
           </div>
-          <div className="rounded-nx-xs bg-nx-accent/10 border-nx-accent/30 border p-2 text-nx-accent">
+          <div className="rounded-nx-xs bg-nx-accent-wash border-primary/30 border p-2 text-nx-accent">
             <span className="block text-xs font-bold tabular-nums">{upcomingCount}</span>
             <span className="block truncate text-[10px]">
               {t("venueOverview.resourcePulse.upcoming", { defaultValue: "Upcoming" })}
@@ -108,7 +108,7 @@ export function VenueOverviewResourcePulse({ items, t }: Props) {
                   time: startLocalTime,
                   defaultValue: `Next · ${startLocalTime}`,
                 });
-                badgeStyle = "border-nx-accent/50 bg-nx-accent/15 text-nx-accent font-medium";
+                badgeStyle = "border-primary/50 bg-nx-accent-wash text-nx-accent font-medium";
               }
 
               return (
@@ -121,7 +121,7 @@ export function VenueOverviewResourcePulse({ items, t }: Props) {
                       {SportIcon}
                     </div>
                     <Link
-                      href={`/venue/availability?resourceId=${encodeURIComponent(item.resourceId)}`}
+                      href={`/venue/resources/${encodeURIComponent(item.resourceId)}?tab=workingHours`}
                       className="truncate font-semibold text-nx-ink hover:text-nx-accent hover:underline"
                     >
                       {item.resourceName}

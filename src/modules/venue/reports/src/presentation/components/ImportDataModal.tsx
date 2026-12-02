@@ -11,6 +11,7 @@ import {
 } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
+import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
@@ -142,7 +143,7 @@ export function ImportDataModal({
         <DialogHeader className="border-b border-nx-line pb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="bg-nx-accent/10 flex size-9 items-center justify-center rounded-lg text-nx-accent">
+              <div className="bg-nx-accent-wash flex size-9 items-center justify-center rounded-lg text-nx-accent">
                 <FileSpreadsheet className="size-5" />
               </div>
               <div>
@@ -207,9 +208,9 @@ export function ImportDataModal({
             <div className="space-y-6">
               {/* Scope Selection (A13: Safe Scope Only) */}
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-nx-ink-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-nx-ink-2">
                   {t("venueReports.import.stepOne")}
-                </label>
+                </Label>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Button
                     type="button"
@@ -217,12 +218,12 @@ export function ImportDataModal({
                     variant="outline"
                     className={`h-auto min-h-20 w-full justify-start whitespace-normal p-4 text-start transition-all ${
                       importType === "customers"
-                        ? "bg-nx-accent/5 border-nx-accent ring-1 ring-nx-accent"
-                        : "hover:border-nx-line/80 border-nx-line bg-nx-surface"
+                        ? "bg-nx-accent-wash border-nx-accent ring-1 ring-nx-accent"
+                        : "hover:border-nx-line border-nx-line bg-nx-surface"
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="bg-nx-accent/10 flex size-8 items-center justify-center rounded-lg text-nx-accent">
+                      <div className="bg-nx-accent-wash flex size-8 items-center justify-center rounded-lg text-nx-accent">
                         <Users className="size-4" />
                       </div>
                       <div>
@@ -242,12 +243,12 @@ export function ImportDataModal({
                     variant="outline"
                     className={`h-auto min-h-20 w-full justify-start whitespace-normal p-4 text-start transition-all ${
                       importType === "courts"
-                        ? "bg-nx-accent/5 border-nx-accent ring-1 ring-nx-accent"
-                        : "hover:border-nx-line/80 border-nx-line bg-nx-surface"
+                        ? "bg-nx-accent-wash border-nx-accent ring-1 ring-nx-accent"
+                        : "hover:border-nx-line border-nx-line bg-nx-surface"
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="bg-nx-accent/10 flex size-8 items-center justify-center rounded-lg text-nx-accent">
+                      <div className="bg-nx-accent-wash flex size-8 items-center justify-center rounded-lg text-nx-accent">
                         <Layers className="size-4" />
                       </div>
                       <div>
@@ -265,10 +266,10 @@ export function ImportDataModal({
 
               {/* Upload Dropzone */}
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-nx-ink-2">
+                <Label className="text-xs font-bold uppercase tracking-wider text-nx-ink-2">
                   {t("venueReports.import.upload")}
-                </label>
-                <label className="rounded-nx-xl bg-nx-surfaceSubtle/40 hover:bg-nx-surfaceSubtle/70 flex cursor-pointer flex-col items-center justify-center border-2 border-dashed border-nx-line p-8 transition-colors hover:border-nx-accent">
+                </Label>
+                <Label className="rounded-nx-xl bg-nx-surfaceSubtle/40 hover:bg-nx-surfaceSubtle/70 flex cursor-pointer flex-col items-center justify-center border-2 border-dashed border-nx-line p-8 transition-colors hover:border-nx-accent">
                   <UploadCloud className="mb-2 size-10 text-nx-accent" />
                   <span className="text-sm font-semibold text-nx-ink">
                     {t("venueReports.import.dropFile")}
@@ -282,15 +283,15 @@ export function ImportDataModal({
                     onChange={handleFileUpload}
                     className="hidden"
                   />
-                </label>
+                </Label>
               </div>
 
               {/* Quick Paste Alternative */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-nx-ink-2">
+                  <Label className="text-xs font-semibold text-nx-ink-2">
                     {t("venueReports.import.pasteHint")}
-                  </label>
+                  </Label>
                   <Button
                     type="button"
                     variant="ghost"
@@ -324,7 +325,7 @@ export function ImportDataModal({
                     type="button"
                     size="sm"
                     onClick={handlePasteSubmit}
-                    className="text-nx-on-fill hover:bg-nx-accent/90 gap-1.5 bg-nx-accent text-xs"
+                    className="text-nx-on-fill hover:bg-nx-accent hover:opacity-90 gap-1.5 bg-nx-accent text-xs"
                   >
                     <span>{t("venueReports.import.parsePasted")}</span>
                     <ArrowRight className="size-3 rtl:rotate-180" />
@@ -337,7 +338,7 @@ export function ImportDataModal({
           {/* STEP 2: Column Mapping */}
           {importStep === 2 && parsedTable && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between rounded-lg bg-blue-50/70 p-3 text-xs text-blue-800 dark:bg-blue-950/30 dark:text-blue-300">
+              <div className="border-info/20 bg-info/10 text-info flex items-center justify-between rounded-lg border p-3 text-xs">
                 <span>
                   {t("venueReports.import.detectedRows", {
                     columns: parsedTable.headers.length,
@@ -451,11 +452,13 @@ export function ImportDataModal({
               </div>
 
               {/* Preview Table */}
-              <div className="overflow-hidden rounded-nx-lg border border-nx-line">
+              <div className="overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface">
                 <Table>
-                  <TableHeader className="bg-nx-surfaceSubtle/80">
-                    <TableRow>
-                      <TableHead className="w-16">{t("venueReports.import.rowNumber")}</TableHead>
+                  <TableHeader sticky className="bg-nx-raised">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead variant="numeric" className="w-16 text-start">
+                        {t("venueReports.import.rowNumber")}
+                      </TableHead>
                       <TableHead>{t("venueReports.import.status")}</TableHead>
                       <TableHead>{t("venueReports.import.name")}</TableHead>
                       <TableHead>{t("venueReports.import.details")}</TableHead>
@@ -465,7 +468,7 @@ export function ImportDataModal({
                   <TableBody>
                     {validationReport.rows.slice(0, 15).map((row) => (
                       <TableRow key={row.rowNumber}>
-                        <TableCell className="font-mono text-xs text-nx-ink-3">
+                        <TableCell variant="numeric" className="text-start font-mono text-xs text-nx-ink-3">
                           {row.rowNumber}
                         </TableCell>
                         <TableCell>
@@ -566,7 +569,7 @@ export function ImportDataModal({
                       size="sm"
                       onClick={handleRetryFailedCustomers}
                       disabled={isCommitting}
-                      className="bg-nx-accent text-xs text-nx-on-fill hover:bg-nx-accent/90"
+                      className="bg-nx-accent text-xs text-nx-on-fill hover:bg-nx-accent hover:opacity-90"
                     >
                       {isCommitting ? (
                         <Loader2 className="me-1 size-3 animate-spin" />
@@ -615,7 +618,7 @@ export function ImportDataModal({
                 type="button"
                 size="sm"
                 onClick={onExecuteValidation}
-                className="text-nx-on-fill hover:bg-nx-accent/90 gap-1.5 bg-nx-accent text-xs"
+                className="text-nx-on-fill hover:bg-nx-accent hover:opacity-90 gap-1.5 bg-nx-accent text-xs"
               >
                 <span>{t("venueReports.import.validate")}</span>
                 <ArrowRight className="size-3 rtl:rotate-180" />

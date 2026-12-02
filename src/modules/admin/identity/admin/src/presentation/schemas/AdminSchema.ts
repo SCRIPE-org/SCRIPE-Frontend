@@ -6,133 +6,98 @@
 import { z } from "zod";
 import { isValidPhoneNumber } from "@core/ui/phone-input";
 
+export type TranslateAdminFn = (key: string, params?: Record<string, string | number>) => string;
+
 /**
- * Create admin form schema
- *
- * Supports two modes:
- * 1. sendSetupEmail=true (default): Email invitation — password not required, email required
- * 2. sendSetupEmail=false: Manual password — password required, mustChangePassword optional
+ * Builds the create-admin Zod schema (strictly email-invitation-only).
+ * Creators never assign local passwords; the invited admin sets their own credentials
+ * via the single-use setup link sent to their email address.
  */
-export const createAdminSchema = z
-  .object({
+export function buildCreateAdminSchema(t: TranslateAdminFn) {
+  return z.object({
     username: z
       .string()
-      .min(3, "Username must be at least 3 characters")
-      .max(100, "Username must be at most 100 characters")
-      .regex(/^[a-zA-Z0-9_]+$/, "Username can only contain letters, numbers, and underscores"),
-    password: z
-      .string()
-      .max(100, "Password must be at most 100 characters")
-      .optional()
-      .or(z.literal("")),
-    firstName: z.string().max(100, "First name must be at most 100 characters").optional(),
-    lastName: z.string().max(100, "Last name must be at most 100 characters").optional(),
+      .min(3, t("admin.validation.usernameMin"))
+      .max(100, t("admin.validation.usernameMax"))
+      .regex(/^[a-zA-Z0-9_]+$/, t("admin.validation.usernameFormat")),
+    firstName: z.string().max(100, t("admin.validation.firstNameMax")).optional(),
+    lastName: z.string().max(100, t("admin.validation.lastNameMax")).optional(),
     phoneNumber: z
       .string()
-      .max(20, "Phone number must be at most 20 characters")
+      .max(20, t("admin.validation.phoneMax"))
       .refine((val) => !val || !val.trim() || isValidPhoneNumber(val), {
-        message: "Invalid phone number format",
+        message: t("admin.validation.invalidPhone"),
       })
       .optional()
       .or(z.literal("")),
     email: z
       .string()
-      .email("Invalid email format")
-      .max(256, "Email must be at most 256 characters")
+      .min(1, t("admin.validation.emailRequiredForInvite"))
+      .email(t("admin.validation.invalidEmail"))
+      .max(200, t("admin.validation.emailMax")),
+    notes: z.string().max(500, t("admin.validation.notesMax")).optional(),
+  });
+}
+
+/**
+ * Builds the update-admin Zod schema with localized validation messages.
+ */
+export function buildUpdateAdminSchema(t: TranslateAdminFn) {
+  return z.object({
+    firstName: z.string().max(100, t("admin.validation.firstNameMax")).optional(),
+    lastName: z.string().max(100, t("admin.validation.lastNameMax")).optional(),
+    phoneNumber: z
+      .string()
+      .max(20, t("admin.validation.phoneMax"))
+      .refine((val) => !val || !val.trim() || isValidPhoneNumber(val), {
+        message: t("admin.validation.invalidPhone"),
+      })
       .optional()
       .or(z.literal("")),
-    notes: z.string().max(500, "Notes must be at most 500 characters").optional(),
-    /** true = email invitation (default), false = manual password */
-    sendSetupEmail: z.boolean().optional().default(true),
-    /** Only used when sendSetupEmail=false */
-    mustChangePassword: z.boolean().optional().default(false),
-  })
-  .superRefine((data, ctx) => {
-    // When NOT sending setup email (manual password mode), password is required
-    if (!data.sendSetupEmail) {
-      if (!data.password || data.password.length < 6) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "Password must be at least 6 characters",
-          path: ["password"],
-        });
-      }
-    }
-    // When sending setup email, email is required
-    if (data.sendSetupEmail) {
-      if (!data.email || data.email.length === 0) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "Email is required for email invitation",
-          path: ["email"],
-        });
-      }
-    }
-  });
-
-/**
- * Update admin form schema
- */
-export const updateAdminSchema = z.object({
-  firstName: z.string().max(100, "First name must be at most 100 characters").optional(),
-  lastName: z.string().max(100, "Last name must be at most 100 characters").optional(),
-  phoneNumber: z
-    .string()
-    .max(20, "Phone number must be at most 20 characters")
-    .refine((val) => !val || !val.trim() || isValidPhoneNumber(val), {
-      message: "Invalid phone number format",
-    })
-    .optional()
-    .or(z.literal("")),
-  email: z
-    .string()
-    .email("Invalid email format")
-    .max(256, "Email must be at most 256 characters")
-    .optional()
-    .or(z.literal("")),
-  notes: z.string().max(500, "Notes must be at most 500 characters").optional(),
-  isActive: z.boolean().optional(),
-});
-
-/**
- * Reset password schema
- */
-export const resetPasswordSchema = z
-  .object({
-    newPassword: z
+    email: z
       .string()
-      .min(6, "Password must be at least 6 characters")
-      .max(100, "Password must be at most 100 characters"),
-    confirmPassword: z.string(),
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Passwords do not match",
-    path: ["confirmPassword"],
+      .email(t("admin.validation.invalidEmail"))
+      .max(200, t("admin.validation.emailMax"))
+      .optional()
+      .or(z.literal("")),
+    notes: z.string().max(500, t("admin.validation.notesMax")).optional(),
+    isActive: z.boolean().optional(),
   });
+}
 
 /**
- * Assign role schema
+ * Builds the reset-password-link Zod schema (optional audit reason up to 500 chars).
  */
-export const assignRoleSchema = z.object({
-  roleId: z.string().min(1, "Role is required"),
-  tenantId: z.string().optional(),
-  inheritToChildren: z.boolean().optional(),
-  expiresAt: z.string().optional(),
-});
+export function buildResetPasswordSchema(t: TranslateAdminFn) {
+  return z.object({
+    reason: z.string().max(500, t("admin.validation.reasonMax")).optional(),
+  });
+}
 
 /**
- * Exported type defining parameters and fields for create admin form data configurations.
+ * Builds the reset-MFA Zod schema (optional audit reason + revokePasskeys toggle).
  */
-export type CreateAdminFormData = z.infer<typeof createAdminSchema>;
+export function buildResetMfaSchema(t: TranslateAdminFn) {
+  return z.object({
+    reason: z.string().max(500, t("admin.validation.reasonMax")).optional(),
+    revokePasskeys: z.boolean().default(false),
+  });
+}
+
 /**
- * Exported type defining parameters and fields for update admin form data configurations.
+ * Builds the assign-role Zod schema with localized messages.
  */
-export type UpdateAdminFormData = z.infer<typeof updateAdminSchema>;
-/**
- * Exported type defining parameters and fields for reset password form data configurations.
- */
-export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
-/**
- * Exported type defining parameters and fields for assign role form data configurations.
- */
-export type AssignRoleFormData = z.infer<typeof assignRoleSchema>;
+export function buildAssignRoleSchema(t: TranslateAdminFn) {
+  return z.object({
+    roleId: z.string().min(1, t("admin.validation.roleRequired")),
+    tenantId: z.string().optional(),
+    inheritToChildren: z.boolean().optional(),
+    expiresAt: z.string().optional(),
+  });
+}
+
+export type CreateAdminFormData = z.infer<ReturnType<typeof buildCreateAdminSchema>>;
+export type UpdateAdminFormData = z.infer<ReturnType<typeof buildUpdateAdminSchema>>;
+export type ResetPasswordFormData = z.infer<ReturnType<typeof buildResetPasswordSchema>>;
+export type ResetMfaFormData = z.infer<ReturnType<typeof buildResetMfaSchema>>;
+export type AssignRoleFormData = z.infer<ReturnType<typeof buildAssignRoleSchema>>;

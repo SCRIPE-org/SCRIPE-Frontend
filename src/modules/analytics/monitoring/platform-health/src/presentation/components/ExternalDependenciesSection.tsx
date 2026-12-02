@@ -73,7 +73,7 @@ export function ExternalDependenciesSection({
       <div className="flex items-center justify-between border-b border-nx-line pb-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-info/20 bg-info/10 text-info">
-            <Link2 className="h-4.5 w-4.5" />
+            <Link2 className="h-4 w-4" />
           </div>
           <div>
             <h2 className="text-base font-bold tracking-tight text-nx-ink">
@@ -97,7 +97,7 @@ export function ExternalDependenciesSection({
           return (
             <div
               key={dep.name}
-              className="flex flex-col justify-between gap-3 rounded-lg border border-nx-line bg-nx-surface p-3.5 transition-colors hover:border-nx-line-hi hover:bg-nx-raised/40"
+              className="flex flex-col justify-between gap-3 rounded-lg border border-nx-line bg-nx-surface p-3.5 transition-colors hover:border-nx-line-hi hover:bg-nx-raised"
             >
               <div className="flex items-center justify-between">
                 <div className="flex h-8 w-8 items-center justify-center rounded-md border border-nx-line bg-nx-raised text-nx-ink-3">
@@ -105,7 +105,7 @@ export function ExternalDependenciesSection({
                 </div>
                 <span
                   className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
-                    isHealthy ? "text-success" : isDegraded ? "text-warning" : "text-destructive"
+                    isHealthy ? "text-success" : isDegraded ? "text-nx-warning-strong" : "text-destructive"
                   }`}
                 >
                   <span

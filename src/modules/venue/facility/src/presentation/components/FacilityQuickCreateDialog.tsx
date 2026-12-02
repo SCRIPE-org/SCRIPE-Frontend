@@ -42,6 +42,7 @@ export function FacilityQuickCreateDialog({
 }: FacilityQuickCreateDialogProps) {
   const { t } = useI18n();
   const { success, error: toastError } = useEnhancedToast();
+  const canViewVenueProfiles = usePermission(VENUE_PERMISSIONS.VENUE_PROFILE_VIEW);
   const canCreateVenueProfile = usePermission(VENUE_PERMISSIONS.VENUE_PROFILE_CREATE);
 
   const [venueProfiles, setVenueProfiles] = useState<VenueProfile[]>([]);
@@ -58,6 +59,9 @@ export function FacilityQuickCreateDialog({
   );
 
   const loadVenueProfiles = useCallback(async () => {
+    if (!canViewVenueProfiles) {
+      return;
+    }
     try {
       setLoadingVenueProfiles(true);
       const res = await useVenueServiceLocatorStatic.venueProfileRepository.getAll({
@@ -73,7 +77,7 @@ export function FacilityQuickCreateDialog({
     } finally {
       setLoadingVenueProfiles(false);
     }
-  }, []);
+  }, [canViewVenueProfiles]);
 
   useEffect(() => {
     if (open) {
@@ -169,7 +173,7 @@ export function FacilityQuickCreateDialog({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="hover:text-nx-accent/80 h-6 px-1.5 text-xs text-nx-accent"
+                      className="hover:text-nx-accent hover:opacity-80 h-6 px-1.5 text-xs text-nx-accent"
                       onClick={() => setVenueProfileQuickCreateOpen(true)}
                     >
                       <Plus className="mr-1 size-3" />

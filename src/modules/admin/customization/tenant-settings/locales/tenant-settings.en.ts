@@ -19,10 +19,16 @@ export const en = {
     passwordMinLengthHelp: "Minimum password length required.",
     passwordRequireUppercase: "Require Uppercase",
     passwordRequireUppercaseHelp: "Password must contain uppercase letters.",
+    passwordRequireLowercase: "Require Lowercase",
+    passwordRequireLowercaseHelp: "Password must contain lowercase letters.",
     passwordRequireNumber: "Require Number",
     passwordRequireNumberHelp: "Password must contain numbers.",
     passwordRequireSpecial: "Require Special Character",
     passwordRequireSpecialHelp: "Password must contain special characters (!@#$%).",
+    passwordHistoryCount: "Password History Count",
+    passwordHistoryCountHelp: "Previous passwords that cannot be reused (0-24).",
+    checkBreachedPasswords: "Screen Breached Passwords",
+    checkBreachedPasswordsHelp: "Block commonly leaked or breached passwords.",
     passwordExpiryDays: "Password Expiry (Days)",
     passwordExpiryDaysHelp: "Days before password expires. 0 for no expiry.",
     loginLockoutThreshold: "Lockout Threshold",
@@ -31,6 +37,32 @@ export const en = {
     loginLockoutMinutesHelp: "Minutes before locked account is released.",
     require2FA: "Require 2FA",
     require2FAHelp: "All users must enable two-factor authentication.",
+    identityProviderMode: "SSO Identity Provider Mode",
+    identityProviderModeHelp:
+      "Controls which Single Sign-On providers appear on your organization's login page and security settings.",
+    identityProviderModeInherit: "Inherit Global + Organization",
+    identityProviderModeInheritDesc:
+      "Show both platform-wide global providers and your organization's providers. Organization providers override global ones with the same slug.",
+    identityProviderModeCustom: "Custom Organization Only",
+    identityProviderModeCustomDesc:
+      "Hide platform-wide global providers and allow only identity providers configured specifically for your organization.",
+    authenticationMode: "Authentication Mode",
+    authenticationModeHelp:
+      "Controls whether standard local password sign-in is permitted alongside federated SSO.",
+    authenticationModeHybrid: "Hybrid (Local Password + SSO)",
+    authenticationModeHybridDesc:
+      "Users and administrators can sign in using local passwords or configured SSO identity providers.",
+    authenticationModeSsoOnly: "SSO Only (Federated Required)",
+    authenticationModeSsoOnlyDesc:
+      "Standard local password login and self-service password recovery are disabled; federated SSO is required.",
+    authenticationModeSsoOnlyWarning:
+      "Enabling SSO Only disables standard local password login and self-service password recovery. Ensure at least one active SSO provider is enabled before saving.",
+    allowOwnerBreakGlassLocalLogin: "Allow Owner Break-Glass Local Sign-In",
+    allowOwnerBreakGlassLocalLoginDesc:
+      "Permits eligible workspace owners to use an audited emergency local sign-in fallback if your SSO provider is unreachable.",
+    platformManaged: "Platform Managed",
+    quotasReadOnlyNotice:
+      "Resource quotas are managed by the platform administrator and are read-only for organization admins.",
     auditEnabled: "Enable Audit Logging",
     auditEnabledHelp: "Track all user actions in audit log.",
     auditRetentionDays: "Audit Retention (Days)",

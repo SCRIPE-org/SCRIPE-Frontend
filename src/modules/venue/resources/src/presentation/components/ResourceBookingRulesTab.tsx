@@ -84,10 +84,10 @@ export function ResourceBookingRulesTab({ vm }: Props) {
                   type="button"
                   key={value}
                   onClick={() => handleDurationChange(value)}
-                  className={`h-auto justify-start rounded-nx-md border p-3 text-left transition-all rtl:text-right ${
+                  className={`flex flex-col items-start h-auto justify-start rounded-nx-md border p-3 text-start transition-all ${
                     slotDuration === value
-                      ? "bg-nx-accent/10 border-nx-accent font-bold text-nx-ink ring-1 ring-nx-accent"
-                      : "hover:bg-nx-surfaceSubtle border-nx-line text-nx-ink-2"
+                      ? "bg-nx-accent-wash border-nx-accent font-bold text-nx-ink ring-1 ring-nx-accent"
+                      : "hover:bg-nx-raised border-nx-line text-nx-ink-2"
                   }`}
                 >
                   <p className="text-xs font-semibold">
@@ -104,7 +104,7 @@ export function ResourceBookingRulesTab({ vm }: Props) {
             </div>
           </div>
 
-          <div className="border-nx-line/60 space-y-2 border-t pt-2">
+          <div className="border-nx-line space-y-2 border-t pt-2">
             <Label className="text-xs font-semibold text-nx-ink">
               {t("resources.bookingRules.bookingStartsEvery", {
                 defaultValue: "Booking Starts Every",
@@ -153,7 +153,7 @@ export function ResourceBookingRulesTab({ vm }: Props) {
             </div>
           </div>
 
-          <div className="border-nx-line/60 space-y-2 border-t pt-2">
+          <div className="border-nx-line space-y-2 border-t pt-2">
             <div className="bg-nx-surfaceSubtle/30 flex items-start gap-3 rounded-nx-md border border-nx-line p-3.5">
               <Checkbox
                 id="allow-multi-slot"

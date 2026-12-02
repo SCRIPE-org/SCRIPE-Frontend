@@ -3,18 +3,22 @@
  */
 "use client";
 
+import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { Button } from "@core/ui/button";
-import { Badge, type BadgeProps } from "@core/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
-import { SectionState } from "@core/ui/section-state";
+import {
+  TanStackCrudTable,
+  CellStatusDot,
+  CellDate,
+  CellNumeric,
+  type CellStatusDotTone,
+  type DataGridColumn,
+} from "@core/crud";
 import { RefreshCw } from "lucide-react";
 import type { ApiKeyActivityEntry } from "../../domain/entities/ApiKeyActivity";
 import { getStatusCodeGroup } from "../../domain/entities/ApiKeyActivity";
 import { useI18n } from "@core/providers/i18n-provider";
-import { formatDateTimeUtc } from "@core/common/utils";
 import { ApiKeyActivityFilterBar } from "./ApiKeyActivityFilterBar";
-import { ApiKeyActivityPagination } from "./ApiKeyActivityPagination";
 
 /**
  * Properties passed to the ApiKeyActivityLog component.
@@ -43,14 +47,14 @@ export interface ApiKeyActivityLogProps {
 }
 
 /**
- * Map connecting HTTP response status groups to theme Badge variants.
+ * Map connecting HTTP response status groups to CellStatusDot semantic tones.
  */
-const STATUS_BADGE_VARIANT: Record<ReturnType<typeof getStatusCodeGroup>, BadgeProps["variant"]> = {
+const STATUS_TONE: Record<ReturnType<typeof getStatusCodeGroup>, CellStatusDotTone> = {
   "2xx": "success",
   "3xx": "warning",
-  "4xx": "pending",
-  "5xx": "destructive",
-  other: "destructive",
+  "4xx": "warning",
+  "5xx": "danger",
+  other: "danger",
 };
 
 /**
@@ -76,23 +80,89 @@ export function ApiKeyActivityLog({
   const totalCount = activity?.totalCount ?? 0;
   const items = activity?.items ?? [];
 
-  const sortableHeadProps = (field: string) => ({
-    sortable: true as const,
-    sortDirection: (sortBy === field ? (sortDesc ? "desc" : "asc") : null) as "asc" | "desc" | null,
-    tabIndex: 0,
-    onClick: () => onSortChange(field, sortBy === field ? !sortDesc : true),
-    onKeyDown: (e: React.KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        onSortChange(field, sortBy === field ? !sortDesc : true);
-      }
-    },
-  });
+  const columns = useMemo<DataGridColumn<ApiKeyActivityEntry>[]>(
+    () => [
+      {
+        key: "method",
+        label: t("apikeys.activity.method"),
+        sortable: true,
+        priority: "core",
+        width: "100px",
+        render: (_val, log) => (
+          <span className="font-mono text-xs font-bold text-nx-ink">{log.method}</span>
+        ),
+      },
+      {
+        key: "endpoint",
+        label: t("apikeys.activity.endpoint"),
+        sortable: true,
+        locked: true,
+        priority: "core",
+        render: (_val, log) => (
+          <span
+            className="block max-w-md select-all truncate font-mono text-xs text-nx-ink"
+            title={log.endpoint}
+          >
+            {log.endpoint}
+          </span>
+        ),
+      },
+      {
+        key: "status",
+        label: t("apikeys.activity.status"),
+        sortable: true,
+        priority: "core",
+        width: "120px",
+        render: (_val, log) => (
+          <CellStatusDot
+            label={String(log.statusCode)}
+            tone={STATUS_TONE[getStatusCodeGroup(log.statusCode)]}
+          />
+        ),
+      },
+      {
+        key: "latency",
+        label: t("apikeys.activity.duration"),
+        sortable: true,
+        numeric: true,
+        priority: "core",
+        width: "120px",
+        render: (_val, log) => (
+          <CellNumeric
+            value={log.responseTimeMs}
+            suffix={<span className="text-xs text-nx-ink-3">ms</span>}
+          />
+        ),
+      },
+      {
+        key: "ipAddress",
+        label: t("apikeys.activity.ip"),
+        priority: "secondary",
+        width: "150px",
+        render: (_val, log) => (
+          <span className="block select-all truncate font-mono text-xs text-nx-ink-2">
+            {log.ipAddress || "—"}
+          </span>
+        ),
+      },
+      {
+        key: "time",
+        label: t("apikeys.activity.time"),
+        sortable: true,
+        priority: "core",
+        width: "180px",
+        render: (_val, log) => <CellDate value={log.requestedAt} format="datetime" />,
+      },
+    ],
+    [t]
+  );
 
   return (
-    <Card className="flex min-h-[220px] flex-col overflow-hidden">
+    <Card className="flex min-h-[220px] flex-col overflow-hidden border-nx-line bg-nx-surface">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-nx-line pb-3">
-        <CardTitle className="text-sm font-semibold">{t("apikeys.activity.title")}</CardTitle>
+        <CardTitle className="text-sm font-semibold text-nx-ink">
+          {t("apikeys.activity.title")}
+        </CardTitle>
         <Button
           variant="outline"
           size="icon"
@@ -109,72 +179,29 @@ export function ApiKeyActivityLog({
         {/* Filter Bar */}
         <ApiKeyActivityFilterBar isLoading={isLoading} onFilterChange={onFilterChange} />
 
-        {/* Table Area */}
-        <div className="max-h-[400px] min-h-[120px] flex-1 overflow-auto">
-          <SectionState
-            isLoading={isLoading}
-            isEmpty={items.length === 0}
+        {/* DataGrid Table + Pagination */}
+        <div className="flex-1 p-4">
+          <TanStackCrudTable<ApiKeyActivityEntry>
+            tableId="admin.apikeys.activity"
+            data={items}
+            columns={columns}
+            loading={isLoading}
+            enableResponsiveColumns
+            enableDensityToggle
+            onRefresh={onRefresh}
+            sortColumn={sortBy}
+            sortDirection={sortDesc ? "desc" : "asc"}
+            onSortChange={(col, dir) => onSortChange(col, dir === "desc")}
             emptyMessage={t("apikeys.activity.noLogs")}
-            skeletonType="rows"
-            skeletonRows={5}
-          >
-            <Table>
-              <TableHeader sticky>
-                <TableRow>
-                  <TableHead className="w-[100px]" {...sortableHeadProps("method")}>
-                    {t("apikeys.activity.method")}
-                  </TableHead>
-                  <TableHead {...sortableHeadProps("endpoint")}>
-                    {t("apikeys.activity.endpoint")}
-                  </TableHead>
-                  <TableHead className="w-[120px]" {...sortableHeadProps("status")}>
-                    {t("apikeys.activity.status")}
-                  </TableHead>
-                  <TableHead
-                    className="w-[120px]"
-                    variant="numeric"
-                    {...sortableHeadProps("latency")}
-                  >
-                    {t("apikeys.activity.duration")}
-                  </TableHead>
-                  <TableHead className="w-[150px]">{t("apikeys.activity.ip")}</TableHead>
-                  <TableHead className="w-[180px]" {...sortableHeadProps("time")}>
-                    {t("apikeys.activity.time")}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((log) => (
-                  <TableRow key={log.id} className="font-mono text-xs">
-                    <TableCell className="font-bold">{log.method}</TableCell>
-                    <TableCell className="max-w-md select-all truncate" title={log.endpoint}>
-                      {log.endpoint}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={STATUS_BADGE_VARIANT[getStatusCodeGroup(log.statusCode)]}>
-                        {log.statusCode}
-                      </Badge>
-                    </TableCell>
-                    <TableCell variant="numeric">{log.responseTimeMs} ms</TableCell>
-                    <TableCell className="select-all truncate">{log.ipAddress || "—"}</TableCell>
-                    <TableCell className="text-nx-ink-2">
-                      {formatDateTimeUtc(log.requestedAt)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </SectionState>
+            hidePagination={false}
+            pagination={{
+              currentPage: page,
+              pageSize,
+              totalCount,
+              onPageChange,
+            }}
+          />
         </div>
-
-        {/* Pagination Bar */}
-        <ApiKeyActivityPagination
-          totalCount={totalCount}
-          page={page}
-          pageSize={pageSize}
-          isLoading={isLoading}
-          onPageChange={onPageChange}
-        />
       </CardContent>
     </Card>
   );

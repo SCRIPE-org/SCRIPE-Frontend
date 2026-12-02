@@ -1,8 +1,10 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useTransition } from "react";
+import { CellDate, CellIdentity } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { useSiteViewModel } from "../viewmodels/useSiteViewModel";
 import type { Site } from "../../domain/entities/Site";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -15,7 +17,15 @@ import { SiteFormDialog } from "../components/SiteFormDialog";
 /**
  * Documentation for module export
  */
-export const SiteListView = React.memo(function SiteListView() {
+export const SiteListView = React.memo(function SiteListView({
+  hideNav = false,
+  hidePageHeader = false,
+  hideHeader = false,
+}: {
+  hideNav?: boolean;
+  hidePageHeader?: boolean;
+  hideHeader?: boolean;
+} = {}) {
   const { vm } = useSiteViewModel();
   const { t, language } = useI18n();
   const [, startTransition] = useTransition();
@@ -28,21 +38,48 @@ export const SiteListView = React.memo(function SiteListView() {
     site: null,
   });
 
-  const config: CrudConfig<Site> = {
-    titleKey: "site.title",
-    subtitleKey: "site.description",
-    resource: "sites",
-    columns: [
-      { key: "name", label: t("site.fields.name"), sortable: true },
-      { key: "address", label: t("site.fields.address") },
-      { key: "timeZone", label: t("site.fields.timeZone") },
+  const columns: DataGridColumn<Site>[] = [
+      {
+        key: "name",
+        label: t("site.fields.name"),
+        sortable: true,
+        locked: true,
+        priority: "core",
+        render: (value: string, row: Site) => (
+          <CellIdentity primary={value} secondary={row.address} />
+        ),
+      },
+      {
+        key: "address",
+        label: t("site.fields.address"),
+        priority: "secondary",
+      },
+      {
+        key: "timeZone",
+        label: t("site.fields.timeZone"),
+        priority: "secondary",
+      },
       {
         key: "createdAt",
         label: t("common.createdAt"),
-        render: (value: string) =>
-          value ? new Date(value).toLocaleDateString(resolveIntlLocale(language)) : "-",
+        priority: "detail",
+        render: (value: string) => (
+          <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+        ),
       },
-    ],
+    ];
+
+  const config: CrudConfig<Site> = {
+    tableId: "venue.sites",
+    defaultSummaryCollapsed: true,
+    titleKey: "site.title",
+    subtitleKey: "site.description",
+    resource: "sites",
+    hidePageHeader: hidePageHeader || hideHeader,
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    enableDensityToggle: true,
+    columns,
     onCreateClick: () => {
       setFormDialog({ open: true, site: null });
     },
@@ -71,7 +108,7 @@ export const SiteListView = React.memo(function SiteListView() {
 
   return (
     <div className="space-y-4">
-      <VenueResourceNav />
+      {!hideNav && <VenueResourceNav />}
       <GenericCrudView viewModel={vm} config={config} />
       <SiteFormDialog
         open={formDialog.open}

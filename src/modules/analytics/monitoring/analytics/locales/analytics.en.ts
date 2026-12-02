@@ -681,6 +681,7 @@ export const en = {
         edition: "Edition",
         region: "Region",
         status: "Status",
+        domains: "Domains",
         hierarchy: "Hierarchy",
         created: "Created",
         actions: "Actions",

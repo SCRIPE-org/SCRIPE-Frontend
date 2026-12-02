@@ -885,34 +885,86 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
   });
 
   it("16. Step 0 (Global Mode B): date and time changes update the start instant without timezone skew", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-10-25T08:00:00Z"));
+    try {
+      render(
+        <ClickToBookModal
+          open={true}
+          onOpenChange={vi.fn()}
+          resource={mockResource}
+          instantUtc={null} // Global Mode B
+          resources={[mockResource]}
+          timeZoneId="Africa/Cairo"
+          onSuccess={vi.fn()}
+        />
+      );
+
+      // Step 0 Court & Time is rendered
+      expect(screen.getByText("Court & Time")).toBeInTheDocument();
+
+      const dateInput = screen.getByLabelText("Booking Date");
+      const timeInput = screen.getByRole("combobox", { name: "Start Time" });
+
+      expect(dateInput).toBeInTheDocument();
+      expect(timeInput).toBeInTheDocument();
+
+      // Change date to 2026-10-25
+      fireEvent.change(dateInput, { target: { value: "2026-10-25" } });
+      expect(dateInput).toHaveValue("2026-10-25");
+
+      // Change time to 15:00
+      fireEvent.click(timeInput);
+      fireEvent.click(screen.getByRole("option", { name: "15:00" }));
+      expect(timeInput).toHaveTextContent("15:00");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("17. Customer search displays empty state when query returns no results", async () => {
+    mockCustomerRepository.search.mockResolvedValueOnce([]);
+
     render(
       <ClickToBookModal
         open={true}
         onOpenChange={vi.fn()}
         resource={mockResource}
-        instantUtc={null} // Global Mode B
+        instantUtc="2026-10-28T10:00:00.000Z"
         resources={[mockResource]}
         timeZoneId="Africa/Cairo"
         onSuccess={vi.fn()}
       />
     );
 
-    // Step 0 Court & Time is rendered
-    expect(screen.getByText("Court & Time")).toBeInTheDocument();
+    const searchInput = screen.getByPlaceholderText("Search customer by name, phone or email...");
+    fireEvent.change(searchInput, { target: { value: "Unknown Customer" } });
 
-    const dateInput = screen.getByLabelText("Booking Date");
+    await waitFor(() => {
+      expect(screen.getByText("No customers found")).toBeInTheDocument();
+    });
+  });
+
+  it("18. Mode B start time defaults to next rounded slot boundary instead of odd minutes", () => {
+    render(
+      <ClickToBookModal
+        open={true}
+        onOpenChange={vi.fn()}
+        resource={null}
+        instantUtc={null}
+        resources={[mockResource]}
+        timeZoneId="Africa/Cairo"
+        onSuccess={vi.fn()}
+      />
+    );
+
     const timeInput = screen.getByRole("combobox", { name: "Start Time" });
-
-    expect(dateInput).toBeInTheDocument();
     expect(timeInput).toBeInTheDocument();
-
-    // Change date to 2026-10-25
-    fireEvent.change(dateInput, { target: { value: "2026-10-25" } });
-    expect(dateInput).toHaveValue("2026-10-25");
-
-    // Change time to 15:00
-    fireEvent.click(timeInput);
-    fireEvent.click(screen.getByRole("option", { name: "15:00" }));
-    expect(timeInput).toHaveTextContent("15:00");
+    // Minute component of default time should be a 00 or 30 multiple, never unrounded e.g. :41
+    const timeText = timeInput.textContent || "";
+    const minute = timeText.includes(":") ? timeText.split(":")[1]?.trim() : "";
+    if (minute) {
+      expect(Number(minute) % 30).toBe(0);
+    }
   });
 });

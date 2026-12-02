@@ -136,7 +136,7 @@ export function VenueOverviewLiveFeed({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span
-              className="flex size-2 animate-pulse rounded-full bg-success shadow-[0_0_6px_rgba(34,197,94,0.7)]"
+              className="flex size-2 animate-pulse rounded-full bg-success"
               aria-hidden="true"
             />
             <CardTitle className="text-sm font-bold text-nx-ink">
@@ -174,7 +174,7 @@ export function VenueOverviewLiveFeed({
           <div className="relative space-y-4 ps-6 before:absolute before:bottom-2 before:start-2.5 before:top-2 before:w-px before:bg-nx-line">
             {sortedEvents.map((evt) => {
               let Icon = CalendarCheck2;
-              let iconStyle = "bg-nx-accent/10 text-nx-accent border-nx-accent/30";
+              let iconStyle = "bg-nx-accent-wash text-nx-accent border-primary/30";
 
               if (evt.type === "checkedIn") {
                 Icon = LogIn;

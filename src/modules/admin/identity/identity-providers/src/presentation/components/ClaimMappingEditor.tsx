@@ -170,7 +170,7 @@ export function ClaimMappingEditor({ value, onChange }: Props) {
             disabled={!!jsonError}
             className={`h-7 gap-1.5 px-2.5 text-xs ${
               mode === "visual"
-                ? "bg-nx-surface text-nx-ink shadow-nx-sm hover:bg-nx-surface"
+                ? "bg-nx-surface text-nx-ink border border-nx-line hover:bg-nx-surface"
                 : "text-nx-ink-3 hover:text-nx-ink"
             }`}
           >
@@ -184,7 +184,7 @@ export function ClaimMappingEditor({ value, onChange }: Props) {
             onClick={() => setMode("json")}
             className={`h-7 gap-1.5 px-2.5 text-xs ${
               mode === "json"
-                ? "bg-nx-surface text-nx-ink shadow-nx-sm hover:bg-nx-surface"
+                ? "bg-nx-surface text-nx-ink border border-nx-line hover:bg-nx-surface"
                 : "text-nx-ink-3 hover:text-nx-ink"
             }`}
           >
@@ -219,21 +219,21 @@ export function ClaimMappingEditor({ value, onChange }: Props) {
           ) : (
             <div className="overflow-hidden rounded-nx-md border border-nx-line">
               <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[45%] py-2 text-xs font-semibold">
+                <TableHeader className="bg-nx-raised">
+                  <TableRow className="border-b border-nx-line hover:bg-transparent">
+                    <TableHead className="w-[45%] px-3 py-2.5 text-xs font-semibold text-nx-ink-2">
                       {t("identityProviders.internalAttribute")}
                     </TableHead>
-                    <TableHead className="w-[45%] py-2 text-xs font-semibold">
+                    <TableHead className="w-[45%] px-3 py-2.5 text-xs font-semibold text-nx-ink-2">
                       {t("identityProviders.externalClaimKey")}
                     </TableHead>
-                    <TableHead className="w-[10%] py-2 text-end"></TableHead>
+                    <TableHead className="w-[10%] px-3 py-2.5 text-end"></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {visualMappings.map((row, idx) => (
-                    <TableRow key={idx}>
-                      <TableCell className="py-2.5">
+                    <TableRow key={idx} className="border-b border-nx-line last:border-b-0">
+                      <TableCell className="px-3 py-2.5">
                         <Select
                           value={row.internalKey}
                           onValueChange={(val) => updateMappingRow(idx, "internalKey", val)}
@@ -257,15 +257,16 @@ export function ClaimMappingEditor({ value, onChange }: Props) {
                           </SelectContent>
                         </Select>
                       </TableCell>
-                      <TableCell className="py-2.5">
+                      <TableCell className="px-3 py-2.5">
                         <Input
+                          dir="ltr"
                           value={row.externalClaim}
                           onChange={(e) => updateMappingRow(idx, "externalClaim", e.target.value)}
                           placeholder={t("identityProviders.claimPlaceholder")}
                           className="h-9 font-mono text-xs"
                         />
                       </TableCell>
-                      <TableCell className="py-2.5 text-end">
+                      <TableCell className="px-3 py-2.5 text-end">
                         <Button
                           type="button"
                           variant="ghost"
@@ -303,6 +304,7 @@ export function ClaimMappingEditor({ value, onChange }: Props) {
       {mode === "json" && (
         <div className="space-y-2">
           <Textarea
+            dir="ltr"
             value={jsonText}
             onChange={(e) => handleJsonChange(e.target.value)}
             placeholder='{ "email": "email", "firstName": "given_name" }'

@@ -87,7 +87,7 @@ export function TenantStatusDistribution({
                       if (active && payload && payload.length) {
                         const item = payload[0];
                         return (
-                          <div className="rounded-lg border border-nx-line bg-nx-surface/95 p-2 text-xs backdrop-blur-md">
+                          <div className="rounded-lg border border-nx-line bg-nx-surface p-2 text-xs backdrop-blur-md">
                             <span className="font-semibold text-nx-ink">{item.name}: </span>
                             <span className="font-bold text-primary">{item.value}</span>
                           </div>

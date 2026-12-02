@@ -33,6 +33,10 @@ export interface FlatSectionProps {
   selectedPermissionCodes: Set<string>;
   /** Optional map of existing permission assignment overrides. */
   assignments?: Map<string, PermissionAssignmentJson>;
+  /** Disables selection checkboxes (for permission-locked or read-only views). */
+  disabled?: boolean;
+  /** Whether cross-tenant `all_tenants` scope option may be offered. */
+  allowAllTenants?: boolean;
   /** Optional custom CSS class name. */
   className?: string;
   /** Callback fired when an individual permission code is toggled. */
@@ -51,6 +55,8 @@ export function FlatSection({
   permissions,
   selectedPermissionCodes,
   assignments,
+  disabled,
+  allowAllTenants,
   className,
   onTogglePermission,
   onToggleGroup,
@@ -77,7 +83,7 @@ export function FlatSection({
 
   return (
     <div className={cn(hasMatrix && "border-t border-nx-line", className)}>
-      <div className="bg-nx-surface-sunken/40 flex items-center justify-between border-b border-nx-line px-4 py-2">
+      <div className="bg-nx-raised flex items-center justify-between border-b border-nx-line px-4 py-2">
         <span className="text-xs font-semibold uppercase tracking-wider text-nx-ink-2">
           {t("roleDetail.additionalCapabilities")}
         </span>
@@ -90,14 +96,14 @@ export function FlatSection({
         const catSelected = catPerms.filter((p) => selectedPermissionCodes.has(p.code)).length;
 
         return (
-          <div key={categoryName} className="border-nx-line/60 border-b last:border-b-0">
+          <div key={categoryName} className="border-nx-line border-b last:border-b-0">
             {permsByCategory.size > 1 && (
-              <div className="bg-nx-surface-sunken/20 flex items-center justify-between px-4 py-1.5 text-xs">
+              <div className="bg-nx-raised flex items-center justify-between px-4 py-1.5 text-xs">
                 <div className="flex items-center gap-2">
                   <TriStateCheckbox
                     total={catPerms.length}
                     selected={catSelected}
-                    disabled={catPerms.length === 0}
+                    disabled={disabled || catPerms.length === 0}
                     onToggle={() => onToggleGroup(catPerms)}
                     label={categoryName}
                   />
@@ -115,6 +121,8 @@ export function FlatSection({
                 permission={permission}
                 isSelected={selectedPermissionCodes.has(permission.code)}
                 assignment={assignments?.get(permission.code)}
+                disabled={disabled}
+                allowAllTenants={allowAllTenants}
                 onToggle={() => onTogglePermission(permission.code)}
                 onUpdateConfig={onUpdateConfig}
               />
@@ -136,6 +144,10 @@ export interface FlatPermRowProps {
   isSelected: boolean;
   /** Optional current assignment configuration. */
   assignment?: PermissionAssignmentJson;
+  /** Disables selection checkboxes (for permission-locked or read-only views). */
+  disabled?: boolean;
+  /** Whether cross-tenant `all_tenants` scope option may be offered. */
+  allowAllTenants?: boolean;
   /** Optional custom CSS class name. */
   className?: string;
   /** Callback fired when the selection state is toggled. */
@@ -151,6 +163,8 @@ export function FlatPermRow({
   permission,
   isSelected,
   assignment,
+  disabled,
+  allowAllTenants,
   className,
   onToggle,
   onUpdateConfig,
@@ -174,6 +188,7 @@ export function FlatPermRow({
     >
       <Checkbox
         checked={isSelected}
+        disabled={disabled}
         onCheckedChange={onToggle}
         aria-label={permission.getLocalizedName(language)}
       />
@@ -184,14 +199,13 @@ export function FlatPermRow({
       <TooltipProvider delayDuration={150}>
         <Tooltip>
           <TooltipTrigger asChild>
-            <span
-              className="hidden shrink-0 cursor-help font-mono text-xs text-nx-ink-3 sm:inline"
-              tabIndex={0}
-            >
-              {permission.code}
+            <span className="hidden shrink-0 cursor-help font-mono text-xs text-nx-ink-3 sm:inline">
+              <bdi dir="ltr">{permission.code}</bdi>
             </span>
           </TooltipTrigger>
-          <TooltipContent side="top">{permission.code}</TooltipContent>
+          <TooltipContent side="top">
+            <bdi dir="ltr">{permission.code}</bdi>
+          </TooltipContent>
         </Tooltip>
       </TooltipProvider>
 
@@ -210,7 +224,7 @@ export function FlatPermRow({
                     "h-6 shrink-0 gap-1 rounded-nx-sm px-2 py-0.5 text-[11px] font-normal transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                     "focus-visible:shadow-nx-focus focus-visible:outline-none",
                     custom
-                      ? "bg-nx-accent-wash/30 hover:bg-nx-accent-wash/50 border-nx-accent text-nx-accent"
+                      ? "bg-nx-accent-wash hover:bg-nx-accent-wash border-nx-accent text-nx-accent"
                       : "border-nx-line text-nx-ink-3 hover:border-nx-line-hi hover:text-nx-ink-2"
                   )}
                 >
@@ -240,8 +254,11 @@ export function FlatPermRow({
                 id: permission.id,
                 code: permission.code,
                 displayName: permission.getLocalizedName(language),
+                resource: permission.resource,
               }}
               currentAssignment={assignment}
+              allowAllTenants={allowAllTenants}
+              isReadOnly={disabled}
               onSave={(next) => onUpdateConfig?.(permission.code, next)}
             />
           )}

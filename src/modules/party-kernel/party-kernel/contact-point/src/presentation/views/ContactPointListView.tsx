@@ -7,24 +7,25 @@
 "use client";
 
 import React from "react";
+import { CellDate, CellStatusDot } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
 import { useContactPointViewModel } from "../viewmodels/useContactPointViewModel";
 import type { ContactPoint } from "../../domain/entities/ContactPoint";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { Badge } from "@core/ui/badge";
 import { resolveIntlLocale } from "@core/common/utils";
 
 // ContactPointType (backend enum, serialized as its string name): Email, Phone, Fax, Other.
 // Colour is a light categorical read, not a status signal — unrecognized values still
-// render (outline fallback) instead of disappearing.
-const TYPE_BADGE_VARIANT: Record<string, "info" | "success" | "secondary" | "outline"> = {
+// render (neutral fallback) instead of disappearing.
+const TYPE_STATUS_TONE: Record<string, "info" | "success" | "neutral"> = {
   Email: "info",
   Phone: "success",
-  Fax: "secondary",
-  Other: "outline",
+  Fax: "neutral",
+  Other: "neutral",
 };
 
 // Party IDs are raw GUIDs with no denormalized name on this entity (or on the backend
@@ -50,16 +51,12 @@ export const ContactPointListView = React.memo(function ContactPointListView() {
     { value: "Other", label: t("contactPoint.types.Other") },
   ];
 
-  const config: CrudConfig<ContactPoint> = {
-    titleKey: "contactPoint.title",
-    subtitleKey: "contactPoint.description",
-    resource: "contact-points",
-    entityTypeKey: "party.contact-point",
-    columns: [
+  const columns: DataGridColumn<ContactPoint>[] = [
       {
         key: "partyId",
         label: t("contactPoint.columns.partyId"),
         sortable: true,
+        priority: "secondary",
         render: (value: string) => (
           <span className="font-mono text-xs" title={value}>
             {shortId(value)}
@@ -70,34 +67,55 @@ export const ContactPointListView = React.memo(function ContactPointListView() {
         key: "type",
         label: t("contactPoint.columns.type"),
         sortable: true,
+        priority: "core",
         render: (value: string) => (
-          <Badge variant={TYPE_BADGE_VARIANT[value] ?? "outline"}>
-            {t(`contactPoint.types.${value}`) || value}
-          </Badge>
+          <CellStatusDot
+            label={t(`contactPoint.types.${value}`) || value}
+            tone={TYPE_STATUS_TONE[value] ?? "neutral"}
+          />
         ),
       },
       {
         key: "value",
         label: t("contactPoint.columns.value"),
         sortable: true,
+        locked: true,
+        priority: "core",
       },
       {
         key: "isPrimary",
         label: t("contactPoint.columns.isPrimary"),
         sortable: true,
+        priority: "core",
         render: (value: boolean) => (
-          <Badge variant={value ? "active" : "inactive"}>
-            {value ? t("contactPoint.badges.primary") : t("contactPoint.badges.secondary")}
-          </Badge>
+          <CellStatusDot
+            label={value ? t("contactPoint.badges.primary") : t("contactPoint.badges.secondary")}
+            tone={value ? "success" : "neutral"}
+          />
         ),
       },
       {
         key: "createdAt",
         label: t("contactPoint.columns.createdAt"),
-        render: (value: string) =>
-          value ? new Date(value).toLocaleDateString(resolveIntlLocale(language)) : "-",
+        priority: "detail",
+        render: (value: string) => (
+          <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+        ),
       },
-    ],
+  ];
+
+  const config: CrudConfig<ContactPoint> = {
+    stickyActions: true,
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    enableDensityToggle: true,
+    tableId: "party-kernel.contact-points",
+    defaultSummaryCollapsed: true,
+    titleKey: "contactPoint.title",
+    subtitleKey: "contactPoint.description",
+    resource: "contact-points",
+    entityTypeKey: "party.contact-point",
+    columns,
     createFields: [
       {
         name: "partyId",

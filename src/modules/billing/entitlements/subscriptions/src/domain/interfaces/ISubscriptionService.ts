@@ -11,15 +11,26 @@ import type {
 } from "../../data/models/SubscriptionModels";
 
 /**
+ * Optional query parameters for listing subscriptions.
+ */
+export interface SubscriptionListQueryParams {
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
+}
+
+/**
  * Http API network service for i subscription.
  * Maps request properties to core endpoint paths and delegates HTTP client fetching calls.
  */
 export interface ISubscriptionService {
   // ── Queries ──
-  getAll(): Promise<GlobalSubscriptionModel[]>;
-  getByTenant(tenantId: string): Promise<SubscriptionListModel[]>;
+  getAll(params?: SubscriptionListQueryParams): Promise<GlobalSubscriptionModel[]>;
+  getByTenant(
+    tenantId: string,
+    params?: SubscriptionListQueryParams
+  ): Promise<SubscriptionListModel[]>;
   getById(id: string): Promise<SubscriptionModel>;
-  getMyTenantSubscription(): Promise<SubscriptionModel | null>;
+  getCurrentTenantSubscription(): Promise<SubscriptionModel | null>;
 
   // ── Lifecycle Actions ──
   assign(

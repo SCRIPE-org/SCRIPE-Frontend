@@ -114,7 +114,7 @@ export function VenueOverviewStatusDonut({ items, t }: Props) {
                   r={radius}
                   fill="none"
                   stroke="currentColor"
-                  className="text-nx-line/40"
+                  className="text-nx-line"
                   strokeWidth="12"
                 />
                 {/* Colored Segments */}

@@ -163,7 +163,10 @@ function VercelDomainCardComponent({
           {/* Domain Info & Destination */}
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="truncate font-mono text-base font-bold tracking-tight text-nx-ink">
+              <span
+                dir="ltr"
+                className="truncate font-mono text-base font-bold tracking-tight text-nx-ink"
+              >
                 {currentDomain.domain}
               </span>
 
@@ -201,7 +204,7 @@ function VercelDomainCardComponent({
               {currentDomain.isPrimary && (
                 <Badge
                   variant="outline"
-                  className="border-info/40 bg-info/10 px-2 text-[10px] text-info"
+                  className="border-info/40 bg-info/10 px-2 text-xs text-info"
                 >
                   <Star className="me-1 h-3 w-3 fill-info" aria-hidden="true" />
                   {t("tenant.domainsPrimary")}
@@ -214,20 +217,19 @@ function VercelDomainCardComponent({
               {currentDomain.isRedirect && currentDomain.redirectTo ? (
                 <div className="flex items-center gap-1.5 font-medium text-nx-ink">
                   <CornerDownRight className="h-3.5 w-3.5 text-nx-ink-3" aria-hidden="true" />
-                  <Badge
-                    variant="outline"
-                    className="border-nx-line px-1 py-0 font-mono text-[10px]"
-                  >
+                  <Badge variant="outline" className="border-nx-line px-1.5 py-0 font-mono text-xs">
                     {currentDomain.redirectStatusCode || 308}
                   </Badge>
-                  <span className="font-mono text-nx-accent">{currentDomain.redirectTo}</span>
+                  <span dir="ltr" className="font-mono text-nx-accent">
+                    {currentDomain.redirectTo}
+                  </span>
                 </div>
               ) : (
                 <div className="flex items-center gap-1.5">
                   <Globe className="h-3.5 w-3.5 text-nx-ink-3" aria-hidden="true" />
                   <Badge
                     variant="outline"
-                    className="border-nx-line bg-nx-raised text-[10px] font-medium"
+                    className="border-nx-line bg-nx-raised text-xs font-medium"
                   >
                     {t("tenant.domainsWorkspaceTarget")}
                   </Badge>
@@ -341,13 +343,13 @@ function VercelDomainCardComponent({
 
       {/* ── Collapsible DNS Records Table (BIND standard) ───── */}
       {showDns && (
-        <div className="bg-nx-raised/40 space-y-3 border-t border-nx-line p-4 sm:p-5">
+        <div className="space-y-3 border-t border-nx-line bg-nx-raised p-4 sm:p-5">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-nx-ink">
+              <span className="text-xs font-semibold text-nx-ink">
                 {t("tenant.domainsDnsRecordsTitle")}
               </span>
-              <Badge variant="outline" className="font-mono text-[10px] text-nx-ink-2">
+              <Badge variant="outline" className="border-nx-line font-mono text-xs text-nx-ink-2">
                 {isApex ? "Apex Domain" : "Subdomain"}
               </Badge>
             </div>
@@ -366,37 +368,39 @@ function VercelDomainCardComponent({
           {/* DNS Table Container */}
           <div className="overflow-x-auto rounded-nx-md border border-nx-line bg-nx-surface">
             <Table className="w-full text-start text-xs">
-              <TableHeader>
-                <TableRow className="bg-nx-raised/80 border-b border-nx-line text-nx-ink-2">
-                  <TableHead className="px-3 py-2.5 text-start font-semibold">
+              <TableHeader className="bg-nx-raised">
+                <TableRow className="border-b border-nx-line bg-nx-raised text-nx-ink-2 hover:bg-nx-raised">
+                  <TableHead className="px-3 py-2.5 text-start font-semibold text-nx-ink-2">
                     {t("tenant.domainsRecordType")}
                   </TableHead>
-                  <TableHead className="px-3 py-2.5 text-start font-semibold">
+                  <TableHead className="px-3 py-2.5 text-start font-semibold text-nx-ink-2">
                     {t("tenant.domainsRecordName")}
                   </TableHead>
-                  <TableHead className="px-3 py-2.5 text-start font-semibold">
+                  <TableHead className="px-3 py-2.5 text-start font-semibold text-nx-ink-2">
                     {t("tenant.domainsRecordValue")}
                   </TableHead>
-                  <TableHead className="px-3 py-2.5 text-start font-semibold">
+                  <TableHead className="px-3 py-2.5 text-start font-semibold text-nx-ink-2">
                     {t("tenant.domainsRecordTtl")}
                   </TableHead>
-                  <TableHead className="px-3 py-2.5 text-start font-semibold">
+                  <TableHead className="px-3 py-2.5 text-start font-semibold text-nx-ink-2">
                     {t("tenant.domainsRecordPurpose")}
                   </TableHead>
-                  <TableHead className="px-3 py-2.5 text-start font-semibold">
+                  <TableHead className="px-3 py-2.5 text-start font-semibold text-nx-ink-2">
                     {t("tenant.domainsRecordStatus")}
                   </TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody className="divide-y divide-nx-line font-mono text-[11px]">
+              <TableBody className="divide-y divide-nx-line font-mono text-xs">
                 {/* Row 1: Routing Record */}
-                <TableRow className="hover:bg-nx-raised/30 transition-colors">
+                <TableRow className="border-b border-nx-line transition-colors hover:bg-nx-hover">
                   <TableCell className="px-3 py-2.5 font-bold text-info">
                     <span className="rounded bg-info/10 px-1.5 py-0.5">{routingType}</span>
                   </TableCell>
                   <TableCell className="px-3 py-2.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-nx-ink">{routingName}</span>
+                      <span dir="ltr" className="font-semibold text-nx-ink">
+                        {routingName}
+                      </span>
                       <Button
                         type="button"
                         variant="ghost"
@@ -418,7 +422,9 @@ function VercelDomainCardComponent({
                   </TableCell>
                   <TableCell className="px-3 py-2.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="max-w-[260px] truncate text-nx-ink">{routingValue}</span>
+                      <span dir="ltr" className="max-w-[260px] truncate text-nx-ink">
+                        {routingValue}
+                      </span>
                       <Button
                         type="button"
                         variant="ghost"
@@ -438,7 +444,9 @@ function VercelDomainCardComponent({
                       </Button>
                     </div>
                   </TableCell>
-                  <TableCell className="px-3 py-2.5 text-nx-ink-2">60s / Auto</TableCell>
+                  <TableCell className="px-3 py-2.5 tabular-nums text-nx-ink-2">
+                    60s / Auto
+                  </TableCell>
                   <TableCell className="px-3 py-2.5 font-sans text-nx-ink-2">
                     {t("tenant.domainsPurposeRouting")}
                   </TableCell>
@@ -463,13 +471,15 @@ function VercelDomainCardComponent({
                 </TableRow>
 
                 {/* Row 2: Verification TXT Record */}
-                <TableRow className="hover:bg-nx-raised/30 transition-colors">
+                <TableRow className="border-b border-nx-line last:border-b-0 transition-colors hover:bg-nx-hover">
                   <TableCell className="px-3 py-2.5 font-bold text-nx-accent">
-                    <span className="bg-nx-accent/10 rounded px-1.5 py-0.5">{verifyType}</span>
+                    <span className="rounded bg-nx-accent-wash px-1.5 py-0.5">{verifyType}</span>
                   </TableCell>
                   <TableCell className="px-3 py-2.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-nx-ink">{verifyName}</span>
+                      <span dir="ltr" className="font-semibold text-nx-ink">
+                        {verifyName}
+                      </span>
                       <Button
                         type="button"
                         variant="ghost"
@@ -491,7 +501,9 @@ function VercelDomainCardComponent({
                   </TableCell>
                   <TableCell className="px-3 py-2.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="max-w-[260px] truncate text-nx-ink">{verifyValue}</span>
+                      <span dir="ltr" className="max-w-[260px] truncate text-nx-ink">
+                        {verifyValue}
+                      </span>
                       <Button
                         type="button"
                         variant="ghost"
@@ -511,7 +523,9 @@ function VercelDomainCardComponent({
                       </Button>
                     </div>
                   </TableCell>
-                  <TableCell className="px-3 py-2.5 text-nx-ink-2">60s / Auto</TableCell>
+                  <TableCell className="px-3 py-2.5 tabular-nums text-nx-ink-2">
+                    60s / Auto
+                  </TableCell>
                   <TableCell className="px-3 py-2.5 font-sans text-nx-ink-2">
                     {t("tenant.domainsPurposeVerification")}
                   </TableCell>

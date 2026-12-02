@@ -64,6 +64,8 @@ export interface IConnectRepository {
       status?: string;
       fromDate?: string;
       toDate?: string;
+      sortBy?: string;
+      sortDirection?: "asc" | "desc";
     }
   ): Promise<PagedResult<Commission>>;
   getDashboard(): Promise<CommissionDashboard>;
@@ -85,6 +87,8 @@ export interface IConnectRepository {
     type?: string;
     fromDate?: string;
     toDate?: string;
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
   }): Promise<TenantTransactionsResult>;
   syncMyAccount(): Promise<ConnectAccount>;
 }

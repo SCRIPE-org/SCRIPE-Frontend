@@ -9,14 +9,12 @@
 "use client";
 
 import { useMemo } from "react";
-import { GenericCrudView } from "@core/crud/components/generic-crud-view";
+import { GenericCrudView, CellDate, CellStatusDot } from "@core/crud";
 import type { CrudConfig, CrudAction, BulkAction } from "@core/crud/components/generic-crud-view";
 import type { UsersEntity } from "../../domain/entities/UsersEntity";
 import { useUsersViewModel } from "../viewmodels/useUsersViewModel";
 import { useI18n } from "@core/providers/i18n-provider";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
-import { formatDateUtc } from "@core/common/utils";
-import { Badge } from "@core/ui/badge";
 import { Pencil, Unlock, UserCheck, UserX } from "lucide-react";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 
@@ -79,15 +77,53 @@ export function UsersView() {
   // ============ Config ============
   const config: CrudConfig<UsersEntity> = useMemo(
     () => ({
+      tableId: "admin.users",
       titleKey: "users.title",
       subtitleKey: "users.description",
       resource: "users",
       entityTypeKey: "identity.user",
+      integratedToolbar: true,
+      detailDrawerTitle: (user) => user.displayName,
+      detailDrawerSubtitle: (user) => user.email || user.username,
+      renderDetailDrawer: (user) => (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between rounded-nx-md border border-nx-line bg-nx-raised px-3.5 py-2.5">
+            <span className="text-xs font-medium text-nx-ink-3">{t("users.columns.status")}</span>
+            <CellStatusDot
+              label={user.isActive ? t("users.status.active") : t("users.status.inactive")}
+              tone={user.isActive ? "success" : "neutral"}
+            />
+          </div>
+          <dl className="divide-y divide-nx-line rounded-nx-md border border-nx-line bg-nx-surface text-sm">
+            <div className="flex items-center justify-between gap-4 px-3.5 py-2.5">
+              <dt className="text-xs text-nx-ink-3">{t("users.columns.username")}</dt>
+              <dd className="font-mono text-xs font-medium text-nx-ink" dir="ltr">
+                {user.username || "—"}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-4 px-3.5 py-2.5">
+              <dt className="text-xs text-nx-ink-3">{t("users.columns.name")}</dt>
+              <dd className="font-medium text-nx-ink">{user.displayName}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-4 px-3.5 py-2.5">
+              <dt className="text-xs text-nx-ink-3">{t("users.columns.email")}</dt>
+              <dd className="text-nx-ink-2">{user.email || "—"}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-4 px-3.5 py-2.5">
+              <dt className="text-xs text-nx-ink-3">{t("users.columns.createdAt")}</dt>
+              <dd>
+                <CellDate value={user.createdAt} format="medium" muted />
+              </dd>
+            </div>
+          </dl>
+        </div>
+      ),
       columns: [
         {
           key: "username",
           label: t("users.columns.username"),
           sortable: true,
+          priority: "core",
           render: (_val: unknown, user: UsersEntity) => (
             <span className="font-medium">{user.username}</span>
           ),
@@ -95,11 +131,15 @@ export function UsersView() {
         {
           key: "name",
           label: t("users.columns.name"),
+          sortable: true,
+          priority: "secondary",
           render: (_val: unknown, user: UsersEntity) => <span>{user.displayName}</span>,
         },
         {
           key: "email",
           label: t("users.columns.email"),
+          sortable: true,
+          priority: "core",
           render: (_val: unknown, user: UsersEntity) =>
             user.email ? (
               <a href={`mailto:${user.email}`} className="text-sm text-nx-accent hover:underline">
@@ -112,19 +152,22 @@ export function UsersView() {
         {
           key: "isActive",
           label: t("users.columns.status"),
+          sortable: true,
+          priority: "core",
           render: (_val: unknown, user: UsersEntity) => (
-            <Badge variant={user.isActive ? "success" : "secondary"}>
-              {user.isActive ? t("users.status.active") : t("users.status.inactive")}
-            </Badge>
+            <CellStatusDot
+              label={user.isActive ? t("users.status.active") : t("users.status.inactive")}
+              tone={user.isActive ? "success" : "neutral"}
+            />
           ),
         },
         {
           key: "createdAt",
           label: t("users.columns.createdAt"),
+          sortable: true,
+          priority: "secondary",
           render: (_val: unknown, user: UsersEntity) => (
-            <span className="text-sm text-nx-ink-2">
-              {user.createdAt ? formatDateUtc(user.createdAt) : "—"}
-            </span>
+            <CellDate value={user.createdAt} format="medium" muted />
           ),
         },
       ],
@@ -138,6 +181,7 @@ export function UsersView() {
             icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
             onClick: (user: UsersEntity) => vm.openEditModal(user),
             requiredPermission: SYSTEM_PERMISSIONS.USERS_UPDATE,
+            isEdit: true,
           },
           // Activate (shown when inactive)
           {
@@ -173,6 +217,7 @@ export function UsersView() {
       ...configBase,
       // No create endpoint — users self-register
       hideAddButton: true,
+      dataExchange: { entityKey: "identity.user" },
     }),
     [t, configBase, bulkActions, handleToggleActive, handleUnlock, isTogglingActive]
   );

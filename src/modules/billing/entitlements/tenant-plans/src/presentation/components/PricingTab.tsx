@@ -1,5 +1,4 @@
 // FILE-EXCEPTION: file length
-// UI-EXCEPTION: compact studio layout
 /**
  * PricingTab — Hybrid Pricing Model (mirrors Edition PricingTab)
  *
@@ -413,9 +412,13 @@ export const PricingTab = memo(function PricingTab(props: PricingTabProps) {
                       {/* Currency Header */}
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="text-lg leading-none" aria-hidden="true">
-                            {info?.flag || "💱"}
-                          </span>
+                          {info?.flag ? (
+                            <span className="text-lg leading-none" aria-hidden="true">
+                              {info.flag}
+                            </span>
+                          ) : (
+                            <Globe className="h-4 w-4 text-nx-ink-2" aria-hidden="true" />
+                          )}
                           <span className="text-sm font-semibold">{row.currency}</span>
                           <span className="text-xs text-nx-ink-2">
                             {info?.name || row.currency}
@@ -430,7 +433,7 @@ export const PricingTab = memo(function PricingTab(props: PricingTabProps) {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7 text-nx-ink-2 opacity-0 transition-opacity duration-nx-micro ease-nx-enter hover:text-nx-danger group-hover:opacity-100 motion-reduce:transition-none"
+                          className="h-7 w-7 text-nx-ink-2 opacity-0 transition-opacity duration-nx-micro ease-nx-enter hover:text-nx-danger group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none"
                           onClick={() => removeOverride(row.currency)}
                           aria-label={t("common.remove")}
                         >
@@ -577,81 +580,87 @@ export const PricingTab = memo(function PricingTab(props: PricingTabProps) {
               </div>
 
               {/* Preview Table */}
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t("entitlements.tenantPlans.currency")}</TableHead>
-                    {plan.allowMonthly && (
-                      <TableHead variant="numeric">
-                        {t("entitlements.tenantPlans.monthly")}
-                      </TableHead>
-                    )}
-                    {plan.allowYearly && (
-                      <TableHead variant="numeric">
-                        {t("entitlements.tenantPlans.yearly")}
-                      </TableHead>
-                    )}
-                    {plan.allowLifetime && (
-                      <TableHead variant="numeric">
-                        {t("entitlements.tenantPlans.lifetime")}
-                      </TableHead>
-                    )}
-                    <TableHead>{t("entitlements.tenantPlans.source")}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {preview.map((row) => {
-                    const info = getCurrencyInfo(row.currency);
-                    return (
-                      <TableRow
-                        key={row.currency}
-                        className={cn(
-                          "border-b border-nx-line",
-                          row.source === "auto" && "bg-nx-raised"
-                        )}
-                      >
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <span className="text-base leading-none" aria-hidden="true">
-                              {info?.flag || "💱"}
-                            </span>
-                            <span className="font-medium">{row.currency}</span>
-                            {row.rate && (
-                              <span className="text-[10px] text-nx-ink-3">
-                                ×{row.rate.toFixed(2)}
-                              </span>
-                            )}
-                          </div>
-                        </TableCell>
-                        {plan.allowMonthly && (
-                          <TableCell variant="numeric" className="font-medium">
-                            {formatPreviewAmount(row.monthlyAmount, row.currency)}
+              <div className="overflow-hidden rounded-nx-md border border-nx-line">
+                <Table>
+                  <TableHeader sticky>
+                    <TableRow className="border-nx-line">
+                      <TableHead>{t("entitlements.tenantPlans.currency")}</TableHead>
+                      {plan.allowMonthly && (
+                        <TableHead variant="numeric">
+                          {t("entitlements.tenantPlans.monthly")}
+                        </TableHead>
+                      )}
+                      {plan.allowYearly && (
+                        <TableHead variant="numeric">
+                          {t("entitlements.tenantPlans.yearly")}
+                        </TableHead>
+                      )}
+                      {plan.allowLifetime && (
+                        <TableHead variant="numeric">
+                          {t("entitlements.tenantPlans.lifetime")}
+                        </TableHead>
+                      )}
+                      <TableHead>{t("entitlements.tenantPlans.source")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {preview.map((row) => {
+                      const info = getCurrencyInfo(row.currency);
+                      return (
+                        <TableRow
+                          key={row.currency}
+                          className={cn(
+                            "border-b border-nx-line",
+                            row.source === "auto" && "bg-nx-raised"
+                          )}
+                        >
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              {info?.flag ? (
+                                <span className="text-base leading-none" aria-hidden="true">
+                                  {info.flag}
+                                </span>
+                              ) : (
+                                <Globe className="h-4 w-4 text-nx-ink-2" aria-hidden="true" />
+                              )}
+                              <span className="font-medium text-nx-ink">{row.currency}</span>
+                              {row.rate && (
+                                <span className="text-xs tabular-nums text-nx-ink-3">
+                                  ×{row.rate.toFixed(2)}
+                                </span>
+                              )}
+                            </div>
                           </TableCell>
-                        )}
-                        {plan.allowYearly && (
-                          <TableCell variant="numeric" className="font-medium">
-                            {formatPreviewAmount(row.yearlyAmount, row.currency)}
+                          {plan.allowMonthly && (
+                            <TableCell variant="numeric" className="font-medium tabular-nums">
+                              {formatPreviewAmount(row.monthlyAmount, row.currency)}
+                            </TableCell>
+                          )}
+                          {plan.allowYearly && (
+                            <TableCell variant="numeric" className="font-medium tabular-nums">
+                              {formatPreviewAmount(row.yearlyAmount, row.currency)}
+                            </TableCell>
+                          )}
+                          {plan.allowLifetime && (
+                            <TableCell variant="numeric" className="font-medium tabular-nums">
+                              {row.lifetimeAmount > 0
+                                ? formatPreviewAmount(row.lifetimeAmount, row.currency)
+                                : "—"}
+                            </TableCell>
+                          )}
+                          <TableCell>
+                            <Badge variant={row.source === "explicit" ? "default" : "secondary"}>
+                              {row.source === "explicit"
+                                ? t("entitlements.tenantPlans.sourceExplicit")
+                                : t("entitlements.tenantPlans.sourceAuto")}
+                            </Badge>
                           </TableCell>
-                        )}
-                        {plan.allowLifetime && (
-                          <TableCell variant="numeric" className="font-medium">
-                            {row.lifetimeAmount > 0
-                              ? formatPreviewAmount(row.lifetimeAmount, row.currency)
-                              : "—"}
-                          </TableCell>
-                        )}
-                        <TableCell>
-                          <Badge variant={row.source === "explicit" ? "default" : "secondary"}>
-                            {row.source === "explicit"
-                              ? t("entitlements.tenantPlans.sourceExplicit")
-                              : t("entitlements.tenantPlans.sourceAuto")}
-                          </Badge>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
             </CardContent>
           </Card>
         )}
@@ -672,14 +681,15 @@ export const PricingTab = memo(function PricingTab(props: PricingTabProps) {
 
           <div className="max-h-[300px] space-y-2 overflow-y-auto py-3">
             {availableCurrencies.map((curr) => (
-              <button
+              <Button
                 key={curr.code}
                 type="button"
+                variant="ghost"
                 onClick={() => {
                   addOverride(curr.code);
                   setShowAddDialog(false);
                 }}
-                className="flex w-full items-center gap-3 rounded-nx-md border-2 border-transparent p-3 text-start transition-colors duration-nx-micro ease-nx-enter hover:border-nx-line-hi hover:bg-nx-hover focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none"
+                className="flex h-auto w-full items-center justify-start gap-3 rounded-nx-md border-2 border-transparent p-3 text-start transition-colors duration-nx-micro ease-nx-enter hover:border-nx-line-hi hover:bg-nx-hover focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none"
               >
                 <span className="text-lg" aria-hidden="true">
                   {curr.flag}
@@ -689,7 +699,7 @@ export const PricingTab = memo(function PricingTab(props: PricingTabProps) {
                   <span className="ms-2 text-xs text-nx-ink-2">{curr.name}</span>
                 </div>
                 <span className="text-xs text-nx-ink-2">{curr.symbol}</span>
-              </button>
+              </Button>
             ))}
             {availableCurrencies.length === 0 && (
               <p className="py-4 text-center text-sm text-nx-ink-2">

@@ -8,6 +8,7 @@ import type { useLoginViewModel } from "../viewmodels/use-login-viewmodel";
 import type { useSsoProviders } from "../viewmodels/useSsoProviders";
 import { CredentialsForm } from "./CredentialsForm";
 import { CredentialsFormFooter } from "./CredentialsFormFooter";
+import { SsoOnlyCredentialsPanel } from "./SsoOnlyCredentialsPanel";
 import { MagicLinkRequestForm } from "./MagicLinkRequestForm";
 import { MagicLinkSentScreen } from "./MagicLinkSentScreen";
 import { PostCredentialWorkspaceSelector } from "./PostCredentialWorkspaceSelector";
@@ -32,6 +33,10 @@ interface LoginFormRouterProps {
   safeModeActive: boolean;
   /** True when rendered on the platform login surface (no tenant scope). */
   isPlatformMode?: boolean;
+  /** Tenant authentication enforcement mode resolved from workspace branding. */
+  authenticationMode?: "Hybrid" | "SsoOnly";
+  /** Whether eligible owners can use break-glass local sign-in when SsoOnly is enforced. */
+  allowOwnerBreakGlassLocalLogin?: boolean;
 }
 
 /**
@@ -55,16 +60,21 @@ export function LoginFormRouter({
   isRTL,
   safeModeActive,
   isPlatformMode = false,
+  authenticationMode = "Hybrid",
+  allowOwnerBreakGlassLocalLogin = true,
 }: LoginFormRouterProps) {
   const { t } = useI18n();
-  const { completeTokenLogin } = useTokenLogin();
+  const { completeTokenLogin } = useTokenLogin({
+    onTwoFactorRequired: (pendingToken, staySignedIn) =>
+      vm.enterTwoFactor(pendingToken, staySignedIn),
+  });
 
   return (
     <div
       id="login-main-content"
       className="mx-auto w-full"
       style={{ maxWidth: "var(--login-form-width, 380px)" }}
-      {...(a11y.ariaLandmarks ? { role: "main", "aria-label": t("auth.loginFormAriaLabel") } : {})}
+      {...(a11y.ariaLandmarks ? { role: "region", "aria-label": t("auth.loginFormAriaLabel") } : {})}
     >
       {/* Safe-mode notice */}
       {safeModeActive && (
@@ -105,6 +115,34 @@ export function LoginFormRouter({
           onResend={vm.resendMagicLink}
           isRTL={isRTL}
         />
+      ) : vm.loginStep === "credentials" && authenticationMode === "SsoOnly" && !isPlatformMode ? (
+        <>
+          <SsoOnlyCredentialsPanel
+            formData={vm.formData}
+            showPassword={vm.showPassword}
+            isLoading={vm.isLoading}
+            isFormValid={vm.isFormValid}
+            error={vm.error}
+            shakeKey={vm.shakeKey}
+            isRTL={isRTL}
+            errorAnnounce={a11y.errorAnnounce}
+            allowOwnerBreakGlassLocalLogin={allowOwnerBreakGlassLocalLogin}
+            isBreakGlassExpanded={vm.isBreakGlassExpanded}
+            onToggleBreakGlass={vm.toggleBreakGlass}
+            updateField={vm.updateField}
+            togglePasswordVisibility={vm.togglePasswordVisibility}
+            handleBreakGlassLogin={() =>
+              vm.handleLogin(tenantId ?? undefined, { breakGlass: true })
+            }
+            providers={sso.providers}
+            isProvidersLoading={sso.isLoading}
+            ssoError={sso.error}
+            discoveryError={sso.discoveryError}
+            onRetryProviders={sso.retryProviders}
+            onProviderClick={sso.initiateSsoLogin}
+          />
+          <CredentialsFormFooter isPlatformMode={isPlatformMode} arrow={isRTL ? "←" : "→"} t={t} />
+        </>
       ) : vm.loginStep === "credentials" ? (
         <>
           <CredentialsForm
@@ -128,39 +166,46 @@ export function LoginFormRouter({
             accountNotActivatedMessage={vm.accountNotActivatedMessage}
             cooldownSeconds={vm.cooldownSeconds}
             onResendSetupEmail={vm.resendSetupEmail}
+            isPasswordResetSuccess={vm.isPasswordResetSuccess}
+            forgotPasswordHref={vm.forgotPasswordHref}
           />
           <SsoProviderButtons
             providers={sso.providers}
             isLoading={sso.isLoading}
             error={sso.error}
+            discoveryError={sso.discoveryError}
+            onRetryProviders={sso.retryProviders}
             onProviderClick={sso.initiateSsoLogin}
           />
           <CredentialsFormFooter isPlatformMode={isPlatformMode} arrow={isRTL ? "←" : "→"} t={t} />
         </>
       ) : vm.loginStep === "phone-otp" ? (
         <PhoneOtpForm
-          onSuccess={(result) => {
-            completeTokenLogin(result);
-          }}
-          onBack={vm.goBackToCredentials}
-          isRTL={isRTL}
-        />
-      ) : vm.loginStep === "passkey" ? (
-        <PasskeyPrompt
-          onSuccess={(result) => {
-            completeTokenLogin(result);
-          }}
+          onSuccess={(result) => void completeTokenLogin(result)}
           onBack={vm.goBackToCredentials}
           isRTL={isRTL}
           tenantId={tenantId}
+          onTwoFactorRequired={(pendingToken, staySignedIn) =>
+            vm.enterTwoFactor(pendingToken, staySignedIn)
+          }
+        />
+      ) : vm.loginStep === "passkey" ? (
+        <PasskeyPrompt
+          onSuccess={(result) => void completeTokenLogin(result)}
+          onTwoFactorRequired={(pendingToken, staySignedIn) =>
+            vm.enterTwoFactor(pendingToken, staySignedIn)
+          }
+          onBack={vm.goBackToCredentials}
+          isRTL={isRTL}
+          tenantId={tenantId}
+          identifier={vm.formData.identifier}
         />
       ) : vm.loginStep === "qr-login" ? (
         <QrSignInView
-          onSuccess={(result) => {
-            completeTokenLogin(result);
-          }}
+          onSuccess={(result) => void completeTokenLogin(result)}
           onBack={vm.goBackToCredentials}
           isRTL={isRTL}
+          tenantId={tenantId}
         />
       ) : (
         <TwoFactorForm

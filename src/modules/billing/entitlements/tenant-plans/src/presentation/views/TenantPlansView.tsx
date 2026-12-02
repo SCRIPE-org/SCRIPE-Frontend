@@ -14,6 +14,13 @@
 import { useMemo, useState } from "react";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import {
+  CellIdentity,
+  CellStatusDot,
+  CellNumeric,
+  CellDate,
+  type CellStatusDotTone,
+} from "@core/crud";
 import { useTenantPlansViewModel } from "../viewmodels/useTenantPlansViewModel";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { TenantPlan } from "../../domain/entities/TenantPlan";
@@ -28,9 +35,15 @@ import {
   DialogDescription,
 } from "@core/ui/dialog";
 import { Pencil, Trash2, Eye, Rocket, Archive, Settings2, Columns } from "lucide-react";
-import { formatUtc } from "@core/common/utils";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useRouter } from "next/navigation";
+
+const PLAN_STATUS_TONE: Record<string, CellStatusDotTone> = {
+  Published: "success",
+  Active: "success",
+  Draft: "warning",
+  Archived: "neutral",
+};
 
 /**
  * Presentation UI component rendering the tenant plans view.
@@ -61,6 +74,10 @@ export function TenantPlansView() {
       titleKey: "entitlements.tenantPlans.title",
       subtitleKey: "entitlements.tenantPlans.description",
       resource: "tenant_plans",
+      integratedToolbar: true,
+      enableColumnResizing: true,
+      enableDensityToggle: true,
+      stickyActions: true,
       entityTypeKey: "entitlements.tenant-plan",
       customActions: [
         {
@@ -77,36 +94,47 @@ export function TenantPlansView() {
         {
           key: "name",
           label: t("entitlements.tenantPlans.planName"),
+          priority: "core",
           sortable: true,
           render: (_val: unknown, plan: TenantPlan) => (
-            <div className="flex items-center gap-2">
-              {plan.color && (
-                <div
-                  className="h-3 w-3 rounded-full ring-1 ring-nx-line"
-                  style={{ backgroundColor: plan.color }}
-                />
-              )}
-              <div>
-                <span className="font-medium">{plan.name}</span>
-                {plan.badgeText && (
-                  <Badge variant="outline" className="ms-2 text-xs">
+            <CellIdentity
+              primary={plan.name}
+              leading={
+                plan.color ? (
+                  <span
+                    className="block h-3 w-3 rounded-full ring-1 ring-nx-line"
+                    style={{ backgroundColor: plan.color }}
+                  />
+                ) : undefined
+              }
+              trailing={
+                plan.badgeText ? (
+                  <Badge variant="outline" className="text-xs">
                     {plan.badgeText}
                   </Badge>
-                )}
-              </div>
-            </div>
+                ) : undefined
+              }
+            />
           ),
         },
         {
           key: "status",
           label: t("common.status"),
+          priority: "core",
+          groupable: true,
           render: (_val: unknown, plan: TenantPlan) => (
-            <Badge variant={plan.statusColor}>{plan.status}</Badge>
+            <CellStatusDot
+              tone={PLAN_STATUS_TONE[plan.status] ?? "neutral"}
+              label={plan.status}
+            />
           ),
         },
         {
           key: "pricing",
           label: t("entitlements.tenantPlans.pricing"),
+          priority: "core",
+          numeric: true,
+          align: "end",
           render: (_val: unknown, plan: TenantPlan) => (
             <span className="text-sm font-medium tabular-nums text-success">
               {plan.formattedStartingPrice}
@@ -116,6 +144,7 @@ export function TenantPlansView() {
         {
           key: "cycles",
           label: t("entitlements.tenantPlans.billingCycles"),
+          priority: "detail",
           render: (_val: unknown, plan: TenantPlan) => (
             <div className="flex flex-wrap gap-1">
               {plan.supportedCycles.map((cycle) => (
@@ -132,6 +161,9 @@ export function TenantPlansView() {
         {
           key: "maxUsers",
           label: t("entitlements.tenantPlans.maxUsers"),
+          priority: "secondary",
+          numeric: true,
+          align: "end",
           render: (_val: unknown, plan: TenantPlan) => (
             <span className="tabular-nums">{plan.maxUsersDisplay}</span>
           ),
@@ -139,33 +171,43 @@ export function TenantPlansView() {
         {
           key: "activeSubscriberCount",
           label: t("entitlements.tenantPlans.subscribers"),
+          priority: "secondary",
+          numeric: true,
+          align: "end",
           render: (_val: unknown, plan: TenantPlan) => (
-            <Badge variant={plan.hasActiveSubscribers ? "default" : "secondary"}>
-              {plan.activeSubscriberCount}
-            </Badge>
+            <CellNumeric
+              value={plan.activeSubscriberCount}
+              tone={plan.hasActiveSubscribers ? "default" : "muted"}
+              emphasize={plan.hasActiveSubscribers}
+            />
           ),
         },
         {
           key: "tierLevel",
           label: t("entitlements.tenantPlans.tier"),
-          render: (_val: unknown, plan: TenantPlan) => (
-            <span className="text-sm tabular-nums">{plan.tierLevel}</span>
-          ),
+          priority: "detail",
+          numeric: true,
+          align: "end",
+          render: (_val: unknown, plan: TenantPlan) => <CellNumeric value={plan.tierLevel} />,
         },
         {
           key: "trialDays",
           label: t("entitlements.tenantPlans.trialDays"),
+          priority: "detail",
+          numeric: true,
+          align: "end",
           render: (_val: unknown, plan: TenantPlan) =>
             plan.hasTrial ? (
-              <Badge variant="outline">{plan.trialDays}d</Badge>
+              <CellNumeric value={plan.trialDays} suffix="d" />
             ) : (
-              <span className="text-nx-ink-3">—</span>
+              <CellNumeric value={null} />
             ),
         },
         {
           key: "createdAt",
           label: t("common.createdAt"),
-          render: (value: string) => (value ? formatUtc(value, "MMM d, yyyy") : "-"),
+          priority: "detail",
+          render: (value: string) => <CellDate value={value} format="medium" muted />,
         },
       ],
       getItemDisplayName: (plan: TenantPlan) => plan.name,
@@ -210,7 +252,7 @@ export function TenantPlansView() {
           label: tFn("entitlements.tenantPlans.archive"),
           onClick: (item: TenantPlan) => setConfirmAction({ type: "archive", plan: item }),
           variant: "ghost" as const,
-          className: "text-warning hover:text-warning/80",
+          className: "text-nx-warning-strong hover:text-nx-warning-strong hover:opacity-80",
           icon: <Archive className="h-4 w-4" />,
           show: (item: TenantPlan) => item.isPublished,
         },
@@ -244,7 +286,7 @@ export function TenantPlansView() {
                 </>
               ) : (
                 <>
-                  <Archive className="h-4 w-4 text-warning" />{" "}
+                  <Archive className="h-4 w-4 text-nx-warning-strong" />{" "}
                   {t("entitlements.tenantPlans.archive")}
                 </>
               )}
@@ -258,7 +300,7 @@ export function TenantPlansView() {
           </DialogHeader>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setConfirmAction(null)}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               onClick={handleConfirmAction}

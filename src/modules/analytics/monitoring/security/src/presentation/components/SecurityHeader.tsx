@@ -99,7 +99,7 @@ export function SecurityHeader({
             <Button
               variant="outline"
               size="sm"
-              className="h-8.5 cursor-pointer gap-2 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
+              className="h-9 cursor-pointer gap-2 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
             >
               <Calendar className="h-3.5 w-3.5 text-nx-ink-3" />
               <span>{currentRangeLabel}</span>
@@ -127,7 +127,7 @@ export function SecurityHeader({
           size="sm"
           onClick={onRefresh}
           disabled={isRefetching}
-          className="h-8.5 cursor-pointer gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
+          className="h-9 cursor-pointer gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
         >
           <RotateCw className={`h-3.5 w-3.5 ${isRefetching ? "animate-spin text-primary" : ""}`} />
           <span className="hidden sm:inline">
@@ -143,7 +143,7 @@ export function SecurityHeader({
           variant="outline"
           size="sm"
           asChild
-          className="h-8.5 gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
+          className="h-9 gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
         >
           <Link href="/audit" title="Open authoritative Audit Log console">
             <ScrollText className="h-3.5 w-3.5 text-nx-ink-3" />
@@ -157,7 +157,7 @@ export function SecurityHeader({
           variant="outline"
           size="sm"
           onClick={onOpenExport}
-          className="h-8.5 cursor-pointer gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
+          className="h-9 cursor-pointer gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
         >
           <FileDown className="h-3.5 w-3.5 text-nx-ink-3" />
           <span className="hidden sm:inline">{t("security.export") || "Export"}</span>
@@ -170,7 +170,7 @@ export function SecurityHeader({
             variant="outline"
             size="sm"
             onClick={onOpenStudio}
-            className="h-8.5 cursor-pointer border-nx-line bg-nx-surface px-2.5 text-xs text-nx-ink-3 hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink"
+            className="h-9 cursor-pointer border-nx-line bg-nx-surface px-2.5 text-xs text-nx-ink-3 hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink"
             title="Dashboard Studio"
           >
             <Settings2 className="h-3.5 w-3.5" />

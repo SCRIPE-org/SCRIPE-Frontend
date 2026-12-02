@@ -44,7 +44,7 @@ export function InfrastructureHealthSection({
       <div className="flex items-center justify-between border-b border-nx-line pb-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
-            <Database className="h-4.5 w-4.5" />
+            <Database className="h-4 w-4" />
           </div>
           <div>
             <h2 className="text-base font-bold tracking-tight text-nx-ink">
@@ -61,7 +61,7 @@ export function InfrastructureHealthSection({
       {/* Grid of 4 Infrastructure Nodes */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {/* 1. Primary Relational Database */}
-        <div className="flex flex-col justify-between gap-3 rounded-lg border border-nx-line bg-nx-surface p-3.5 transition-colors hover:border-nx-line-hi hover:bg-nx-raised/40">
+        <div className="flex flex-col justify-between gap-3 rounded-lg border border-nx-line bg-nx-surface p-3.5 transition-colors hover:border-nx-line-hi hover:bg-nx-raised">
           <div className="flex items-center justify-between">
             <div className="flex h-8 w-8 items-center justify-center rounded-md border border-primary/20 bg-primary/10 text-primary">
               <Database className="h-4 w-4" />
@@ -102,14 +102,14 @@ export function InfrastructureHealthSection({
         </div>
 
         {/* 2. Redis Distributed Cache */}
-        <div className="flex flex-col justify-between gap-3 rounded-lg border border-nx-line bg-nx-surface p-3.5 transition-colors hover:border-nx-line-hi hover:bg-nx-raised/40">
+        <div className="flex flex-col justify-between gap-3 rounded-lg border border-nx-line bg-nx-surface p-3.5 transition-colors hover:border-nx-line-hi hover:bg-nx-raised">
           <div className="flex items-center justify-between">
             <div className="flex h-8 w-8 items-center justify-center rounded-md border border-info/20 bg-info/10 text-info">
               <Layers className="h-4 w-4" />
             </div>
             <span
               className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
-                redisHealthy ? "text-success" : "text-warning"
+                redisHealthy ? "text-success" : "text-nx-warning-strong"
               }`}
             >
               <span
@@ -136,16 +136,16 @@ export function InfrastructureHealthSection({
 
           <div className="flex items-center justify-between border-t border-nx-line pt-2 text-[11px] text-nx-ink-3">
             <span>Latency: {isLoading ? "..." : `${redis?.latencyMs ?? 1} ms`}</span>
-            <span className={`font-semibold ${redis?.isConnected ? "text-success" : "text-warning"}`}>
+            <span className={`font-semibold ${redis?.isConnected ? "text-success" : "text-nx-warning-strong"}`}>
               {redis?.isConnected ? "Active" : "In-Memory Fallback"}
             </span>
           </div>
         </div>
 
         {/* 3. Object Storage (Blob / S3 / R2) */}
-        <div className="flex flex-col justify-between gap-3 rounded-lg border border-nx-line bg-nx-surface p-3.5 transition-colors hover:border-nx-line-hi hover:bg-nx-raised/40">
+        <div className="flex flex-col justify-between gap-3 rounded-lg border border-nx-line bg-nx-surface p-3.5 transition-colors hover:border-nx-line-hi hover:bg-nx-raised">
           <div className="flex items-center justify-between">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-warning/20 bg-warning/10 text-warning">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-warning/20 bg-warning/10 text-nx-warning-strong">
               <HardDrive className="h-4 w-4" />
             </div>
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-success">
@@ -168,7 +168,7 @@ export function InfrastructureHealthSection({
         </div>
 
         {/* 4. Message Queue & In-Process Bus */}
-        <div className="flex flex-col justify-between gap-3 rounded-lg border border-nx-line bg-nx-surface p-3.5 transition-colors hover:border-nx-line-hi hover:bg-nx-raised/40">
+        <div className="flex flex-col justify-between gap-3 rounded-lg border border-nx-line bg-nx-surface p-3.5 transition-colors hover:border-nx-line-hi hover:bg-nx-raised">
           <div className="flex items-center justify-between">
             <div className="flex h-8 w-8 items-center justify-center rounded-md border border-primary/20 bg-primary/10 text-primary">
               <Network className="h-4 w-4" />

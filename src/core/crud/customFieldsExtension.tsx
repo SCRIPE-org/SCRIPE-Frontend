@@ -15,7 +15,7 @@
  */
 "use client";
 
-import type { Column } from "@core/crud/components/generic-table";
+import type { CrudColumn } from "./components/generic-crud-view";
 import type { FieldConfig } from "@core/ui/forms/generic-form";
 import { useI18n } from "@core/providers/i18n-provider";
 
@@ -327,6 +327,11 @@ export interface CustomFieldsSectionProps {
   className?: string;
 }
 
+export type HostCustomFieldsSectionProps = Omit<CustomFieldsSectionProps, "configs"> & {
+  configs?: readonly FieldConfig[];
+  disabled?: boolean;
+};
+
 let registeredApi: CustomFieldsExtensionApi | null = null;
 
 export function registerCustomFieldsExtension(api: CustomFieldsExtensionApi): void {
@@ -335,6 +340,34 @@ export function registerCustomFieldsExtension(api: CustomFieldsExtensionApi): vo
 
 export function getCustomFieldsExtension(): CustomFieldsExtensionApi | null {
   return registeredApi;
+}
+
+export function CustomFieldsSection(props: HostCustomFieldsSectionProps) {
+  const { fieldConfigs, isLoading, refetch } = useCustomFieldsFormFields(
+    props.configs ? undefined : props.entityTypeKey,
+    undefined
+  );
+  const resolvedConfigs = props.configs ?? fieldConfigs;
+  const resolvedLoading = props.isLoading ?? isLoading;
+  const api = getCustomFieldsExtension();
+  const Section = api?.Section;
+
+  if (!Section) {
+    if (resolvedConfigs.length === 0 && !resolvedLoading && props.emptyMessage) {
+      return <p className="text-sm text-nx-ink-2">{props.emptyMessage}</p>;
+    }
+    return null;
+  }
+
+  return (
+    <Section
+      {...props}
+      configs={resolvedConfigs}
+      isLoading={resolvedLoading}
+      isViewMode={props.isViewMode ?? props.disabled}
+      onFieldCreated={props.onFieldCreated ?? (() => void refetch())}
+    />
+  );
 }
 
 /**
@@ -354,6 +387,24 @@ export function decodeCustomFieldName(name: string): string | null {
   return name.startsWith(CUSTOM_FIELD_NAME_PREFIX)
     ? name.slice(CUSTOM_FIELD_NAME_PREFIX.length)
     : null;
+}
+
+/**
+ * Normalizes a form custom-field values dictionary (which may use encoded `__cf__<key>`
+ * names from `<CustomFieldsSection>` or plain field keys) into a plain-keyed dictionary
+ * suitable for `CustomFieldsExtensionApi.saveValues`.
+ */
+export function normalizeCustomFieldValuesForSave(
+  values: Record<string, unknown> | undefined | null
+): Record<string, unknown> {
+  if (!values) return {};
+  const normalized: Record<string, unknown> = {};
+  for (const [rawKey, rawVal] of Object.entries(values)) {
+    const key = decodeCustomFieldName(rawKey) ?? rawKey;
+    if (!key || rawVal === undefined) continue;
+    normalized[key] = rawVal === "" ? null : rawVal;
+  }
+  return normalized;
 }
 
 /**
@@ -484,7 +535,7 @@ function buildCustomFieldColumn(
   /** Wave 5 row 5.3 — per owner, the keys a rule hides for that record. */
   hiddenKeysByOwnerId?: Record<string, string[]> | null,
   entityTypeKey?: string
-): Column<any> {
+): CrudColumn<any> {
   return {
     // Synthetic key: no row type in the host screen has a real property
     // named after a custom field's machine key. GenericTable evaluates
@@ -495,7 +546,7 @@ function buildCustomFieldColumn(
     // site, the same "synthetic key + cast" shape used for dynamic keys
     // elsewhere in this codebase (e.g. `as keyof Settings` in
     // core/settings/merge-engine.ts).
-    key: definition.key as keyof any,
+    key: definition.key,
     label: language === "ar" && definition.labelAr ? definition.labelAr : definition.labelEn,
     // Matches the numeric-column convention already established across this
     // table (end-aligned, tabular figures) rather than inventing a new one.
@@ -569,7 +620,7 @@ export function useCustomFieldColumns(
   entityTypeKey: string | undefined,
   ownerIds: string[]
 ): {
-  columns: Column<any>[];
+  columns: CrudColumn<any>[];
   isLoading: boolean;
   error: Error | null;
 } {
@@ -650,7 +701,7 @@ export function useCustomFieldColumns(
     void fetchColumns(false);
   }, [fetchColumns]);
 
-  const columns = useMemo<Column<any>[]>(
+  const columns = useMemo<CrudColumn<any>[]>(
     () =>
       state.definitions.map((definition) =>
         buildCustomFieldColumn(

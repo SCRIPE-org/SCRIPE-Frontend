@@ -1,0 +1,163 @@
+import React from "react";
+import fs from "node:fs";
+import path from "node:path";
+import { describe, it, expect, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from "../table";
+
+let mockDirection: "ltr" | "rtl" = "ltr";
+let mockSpacingSize = "default";
+
+vi.mock("@core/providers/i18n-provider", () => ({
+  useI18n: () => ({
+    language: mockDirection === "rtl" ? "ar" : "en",
+    direction: mockDirection,
+    t: (key: string, params?: Record<string, string | number>) =>
+      (params?.defaultValue as string | undefined) ?? key,
+  }),
+}));
+
+vi.mock("@core/providers/settings-provider", () => ({
+  useSettings: () => ({
+    spacingSize: mockSpacingSize,
+  }),
+}));
+
+describe("Table primitives", () => {
+  it("always applies the 2px --nx-accent inline-start selection rail even when TableRow receives custom className", () => {
+    mockDirection = "ltr";
+    mockSpacingSize = "default";
+
+    render(
+      <Table>
+        <TableHeader>
+          <TableRow className="border-b border-nx-line-hi bg-nx-raised hover:bg-nx-raised">
+            <TableHead>Opportunity</TableHead>
+            <TableHead variant="numeric" sortable sortDirection="asc">
+              Value
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow selected className="custom-row-hover hover:bg-nx-raised">
+            <TableCell>Al Ahly Sporting Club</TableCell>
+            <TableCell variant="numeric">1,200,000</TableCell>
+          </TableRow>
+          <TableRow data-state="selected" className="relative custom-row">
+            <TableCell>Zamalek SC</TableCell>
+            <TableCell variant="numeric">600,000</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell>Default Row</TableCell>
+            <TableCell variant="numeric">450,000</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+
+    const rows = screen.getAllByRole("row");
+    const selectedWithProp = rows[1];
+    const selectedWithAttr = rows[2];
+    const unselectedDefault = rows[3];
+
+    for (const row of [selectedWithProp, selectedWithAttr]) {
+      expect(row).toHaveAttribute("data-state", "selected");
+      expect(row.className).toContain("data-[state=selected]:bg-nx-accent-wash");
+      expect(row.className).toContain(
+        "ltr:[&[data-state=selected]>td:first-child]:shadow-[inset_2px_0_0_var(--nx-accent)]"
+      );
+      expect(row.className).toContain(
+        "rtl:[&[data-state=selected]>td:first-child]:shadow-[inset_-2px_0_0_var(--nx-accent)]"
+      );
+    }
+
+    // Custom className suppresses default hover:bg-nx-hover so consumer controls hover
+    expect(selectedWithProp.className).toContain("custom-row-hover");
+    expect(selectedWithProp.className).not.toContain("hover:bg-nx-hover");
+
+    // Default row without className keeps the calm background-only hover
+    expect(unselectedDefault.className).toContain("hover:bg-nx-hover");
+    expect(unselectedDefault.className).toContain(
+      "ltr:[&[data-state=selected]>td:first-child]:shadow-[inset_2px_0_0_var(--nx-accent)]"
+    );
+  });
+
+  it("renders TableHead sentence-case styling, sort state, numeric tabular alignment, and density spacing", () => {
+    mockDirection = "rtl";
+    mockSpacingSize = "compact";
+
+    const { container } = render(
+      <Table>
+        <TableHeader sticky>
+          <TableRow>
+            <TableHead sortable>Name</TableHead>
+            <TableHead variant="numeric" sortable sortDirection="desc">
+              Amount
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow clickable striped>
+            <TableCell>Account A</TableCell>
+            <TableCell variant="numeric">42,500</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+
+    const wrapper = container.firstElementChild as HTMLElement;
+    expect(wrapper).toHaveAttribute("dir", "rtl");
+
+    const nameHeader = screen.getByRole("columnheader", { name: "Name" });
+    expect(nameHeader).toHaveAttribute("aria-sort", "none");
+    expect(nameHeader.className).toContain("text-[13px]");
+    expect(nameHeader.className).toContain("text-nx-ink-2");
+    expect(nameHeader.className).toContain("h-9");
+    expect(nameHeader.className).not.toContain("uppercase");
+
+    const amountHeader = screen.getByRole("columnheader", { name: "Amount" });
+    expect(amountHeader).toHaveAttribute("aria-sort", "descending");
+    expect(amountHeader.className).toContain("text-end");
+    expect(amountHeader.className).toContain("tabular-nums");
+    expect(amountHeader.querySelector("svg")?.getAttribute("class")).toContain("rotate-180");
+
+    const numericCell = screen.getByText("42,500").closest("td");
+    expect(numericCell?.className).toContain("text-end");
+    expect(numericCell?.className).toContain("tabular-nums");
+    expect(numericCell?.className).toContain("py-2");
+  });
+
+  it("keeps globals.css table styles scoped to [data-scripe-grid-surface] table/cells without stripping toolbar or footer borders", () => {
+    const globalsPath = path.resolve(process.cwd(), "src/app/globals.css");
+    const css = fs.readFileSync(globalsPath, "utf-8");
+    const tableCss = css.slice(css.indexOf("TABLE STYLES"));
+
+    // Must not use broad `[data-table-style="minimal"] > div {` border-stripping rule
+    expect(tableCss).not.toMatch(/\[data-table-style="minimal"\]\s*>\s*div\s*\{/);
+    // Must clear table thead & th backgrounds for minimal style
+    expect(tableCss).toContain(
+      ':where(:not(html))[data-table-style="minimal"] [data-scripe-grid-surface] table thead th'
+    );
+    // Must scope compact table style onto [data-scripe-grid-surface] table cells
+    expect(tableCss).toContain(
+      ':where(:not(html))[data-table-style="compact"] [data-scripe-grid-surface]:where(:not([data-density="comfortable"])) table td'
+    );
+    // Must support table-level density override without being outranked by :not(html)
+    expect(tableCss).toContain('[data-scripe-grid-surface][data-density="compact"]');
+    expect(tableCss).toContain('[data-scripe-grid-surface][data-density="comfortable"]');
+    expect(tableCss).toContain('[data-scripe-grid-surface][data-density="comfortable"] table tbody tr');
+    expect(tableCss).not.toMatch(/:not\(html\)[^)]/);
+    expect(tableCss).toContain(':where(:not(html))[data-table-style="compact"]');
+    expect(tableCss).toContain(':where(:not([data-density="comfortable"]))');
+    // Must not re-introduce glowing tr:hover box-shadow
+    expect(css).not.toMatch(/table\s+tbody\s+tr:hover\s*\{[^}]*box-shadow/);
+  });
+});

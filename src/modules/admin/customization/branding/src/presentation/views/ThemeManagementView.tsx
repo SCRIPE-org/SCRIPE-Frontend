@@ -23,7 +23,6 @@ import { useThemeManagementViewModel } from "../viewmodels/useThemeManagementVie
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { Badge } from "@core/ui/badge";
-import { StatCard } from "@core/ui/stat-card";
 import {
   Eye,
   Copy,
@@ -60,7 +59,7 @@ function TierBadge({
     return (
       <Badge
         variant="outline"
-        className="border-success/20 bg-success/10 text-[10px] font-semibold text-success"
+        className="border-success/20 bg-success/10 text-xs font-semibold text-success"
       >
         <Sparkles className="me-0.5 h-3 w-3" aria-hidden="true" />
         {t(`${T}.tier.free`)}
@@ -71,7 +70,7 @@ function TierBadge({
     return (
       <Badge
         variant="outline"
-        className="border-nx-accent text-[10px] font-semibold text-nx-accent"
+        className="border-nx-accent text-xs font-semibold text-nx-accent"
       >
         <Crown className="me-0.5 h-3 w-3" aria-hidden="true" />
         {t(`${T}.tier.premium`)}
@@ -87,7 +86,7 @@ function TierBadge({
   return (
     <Badge
       variant="outline"
-      className="border-info/20 bg-info/10 text-[10px] font-semibold text-info"
+      className="border-info/20 bg-info/10 text-xs font-semibold text-info"
     >
       <Crown className="me-0.5 h-3 w-3" aria-hidden="true" />
       {tierMap[minTierLevel] || t(`${T}.tier.tierN`, { n: minTierLevel })}
@@ -103,7 +102,7 @@ function FeatureBadges({ theme }: { theme: ThemeCard }) {
       {theme.hasDarkMode && (
         <Badge
           variant="outline"
-          className="h-4 border-nx-line bg-nx-raised px-1.5 py-0 text-[9px] text-nx-ink-2"
+          className="h-5 border-nx-line bg-nx-raised px-1.5 py-0 text-xs text-nx-ink-2"
         >
           <Moon className="me-0.5 h-2.5 w-2.5" aria-hidden="true" />
           {t(`${T}.features.dark`)}
@@ -112,7 +111,7 @@ function FeatureBadges({ theme }: { theme: ThemeCard }) {
       {theme.hasAccessibilityPreset && (
         <Badge
           variant="outline"
-          className="h-4 border-info/40 bg-info/10 px-1.5 py-0 text-[9px] text-info"
+          className="h-5 border-info/40 bg-info/10 px-1.5 py-0 text-xs text-info"
         >
           <Accessibility className="me-0.5 h-2.5 w-2.5" aria-hidden="true" />
           {t(`${T}.features.a11y`)}
@@ -121,7 +120,7 @@ function FeatureBadges({ theme }: { theme: ThemeCard }) {
       {theme.hasContentBlocks && (
         <Badge
           variant="outline"
-          className="h-4 border-nx-accent px-1.5 py-0 text-[9px] text-nx-accent"
+          className="h-5 border-nx-accent px-1.5 py-0 text-xs text-nx-accent"
         >
           <Blocks className="me-0.5 h-2.5 w-2.5" aria-hidden="true" />
           {t(`${T}.features.blocks`)}
@@ -148,20 +147,58 @@ export function ThemeManagementView() {
       titleKey: `${T}.title`,
       subtitleKey: `${T}.subtitle`,
       resource: "themes",
+      integratedToolbar: true,
+      kpiStyle: "compact",
+      kpiCards: [
+        {
+          id: "total",
+          icon: Palette,
+          tone: "neutral",
+          label: t(`${T}.stats.total`),
+          value: statistics.total,
+        },
+        {
+          id: "free",
+          icon: Sparkles,
+          tone: "success",
+          label: t(`${T}.stats.free`),
+          value: statistics.free,
+        },
+        {
+          id: "featured",
+          icon: Star,
+          tone: "warning",
+          label: t(`${T}.stats.featured`),
+          value: statistics.featured,
+        },
+        {
+          id: "system",
+          icon: TrendingUp,
+          tone: "info",
+          label: t(`${T}.stats.system`),
+          value: statistics.system,
+        },
+        {
+          id: "deprecated",
+          icon: Archive,
+          tone: "danger",
+          label: t(`${T}.stats.deprecated`),
+          value: statistics.deprecated,
+        },
+      ],
       columns: [
         {
           key: "name",
           label: t(`${T}.columns.theme`),
           sortable: true,
+          priority: "core",
           render: (_val: unknown, item: ThemeCard) => (
             <div className="flex min-w-[200px] items-center gap-3">
               {/* Color accent swatch */}
               <div
-                className="h-9 w-9 shrink-0 rounded-nx-md border border-nx-line shadow-nx-sm"
+                className="h-9 w-9 shrink-0 rounded-nx-md border border-nx-line"
                 style={{
-                  background: item.accentColor
-                    ? `linear-gradient(135deg, ${item.accentColor}, color-mix(in srgb, ${item.accentColor} 60%, black))`
-                    : "linear-gradient(135deg, var(--nx-accent), color-mix(in srgb, var(--nx-accent) 60%, transparent))",
+                  backgroundColor: item.accentColor || "var(--nx-accent)",
                 }}
                 aria-hidden="true"
               />
@@ -177,7 +214,7 @@ export function ThemeManagementView() {
                   {item.isNew && (
                     <Badge
                       variant="outline"
-                      className="h-3.5 border-success/30 bg-success/10 px-1 py-0 text-[9px] text-success"
+                      className="h-4 border-success/30 bg-success/10 px-1.5 py-0 text-xs text-success"
                     >
                       {t(`${T}.new`)}
                     </Badge>
@@ -185,7 +222,7 @@ export function ThemeManagementView() {
                   {item.isDeprecated && (
                     <Badge
                       variant="outline"
-                      className="h-3.5 border-destructive/30 bg-destructive/10 px-1 py-0 text-[9px] text-destructive"
+                      className="h-4 border-destructive/30 bg-destructive/10 px-1.5 py-0 text-xs text-destructive"
                     >
                       {t(`${T}.deprecated`)}
                     </Badge>
@@ -202,6 +239,7 @@ export function ThemeManagementView() {
           key: "category",
           label: t(`${T}.columns.category`),
           sortable: true,
+          priority: "core",
           render: (_val: unknown, item: ThemeCard) => (
             <Badge variant="outline" className="text-xs capitalize">
               <Palette className="me-1 h-3 w-3" aria-hidden="true" />
@@ -212,6 +250,7 @@ export function ThemeManagementView() {
         {
           key: "pricingType",
           label: t(`${T}.columns.tier`),
+          priority: "secondary",
           render: (_val: unknown, item: ThemeCard) => (
             <TierBadge
               isFree={item.isFree}
@@ -223,14 +262,17 @@ export function ThemeManagementView() {
         {
           key: "features",
           label: t(`${T}.columns.features`),
+          priority: "detail",
           render: (_val: unknown, item: ThemeCard) => <FeatureBadges theme={item} />,
         },
         {
           key: "usageCount",
           label: t(`${T}.columns.usage`),
           sortable: true,
+          priority: "secondary",
+          numeric: true,
           render: (_val: unknown, item: ThemeCard) => (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center justify-end gap-3 tabular-nums">
               <div className="flex items-center gap-1 text-nx-ink-2">
                 <Users className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="text-xs font-medium">{item.usageCount}</span>
@@ -245,10 +287,11 @@ export function ThemeManagementView() {
         {
           key: "isSystem",
           label: t(`${T}.columns.type`),
+          priority: "detail",
           render: (_val: unknown, item: ThemeCard) => (
             <Badge
               variant={item.isSystem ? "default" : "outline"}
-              className={item.isSystem ? "bg-info text-[10px] text-info-foreground" : "text-[10px]"}
+              className={item.isSystem ? "bg-info text-xs text-info-foreground" : "text-xs"}
             >
               {item.isSystem ? t(`${T}.type.system`) : t(`${T}.type.custom`)}
             </Badge>
@@ -300,47 +343,8 @@ export function ThemeManagementView() {
         },
       ],
     }),
-    [t, configBase, handleDuplicate, handleDeprecate, handleToggleFavorite, router]
+    [t, configBase, statistics, handleDuplicate, handleDeprecate, handleToggleFavorite, router]
   );
 
-  return (
-    <div className="space-y-6">
-      {/* ── Statistics Cards ── */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        <StatCard
-          icon={Palette}
-          tone="neutral"
-          label={t(`${T}.stats.total`)}
-          value={statistics.total}
-        />
-        <StatCard
-          icon={Sparkles}
-          tone="success"
-          label={t(`${T}.stats.free`)}
-          value={statistics.free}
-        />
-        <StatCard
-          icon={Star}
-          tone="warning"
-          label={t(`${T}.stats.featured`)}
-          value={statistics.featured}
-        />
-        <StatCard
-          icon={TrendingUp}
-          tone="info"
-          label={t(`${T}.stats.system`)}
-          value={statistics.system}
-        />
-        <StatCard
-          icon={Archive}
-          tone="danger"
-          label={t(`${T}.stats.deprecated`)}
-          value={statistics.deprecated}
-        />
-      </div>
-
-      {/* ── CRUD Table ── */}
-      <GenericCrudView viewModel={vm} config={config} />
-    </div>
-  );
+  return <GenericCrudView viewModel={vm} config={config} />;
 }

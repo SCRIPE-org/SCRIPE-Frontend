@@ -7,8 +7,10 @@
 "use client";
 
 import React from "react";
+import { CellDate, CellIdentity } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
 import { usePartyOrganizationViewModel } from "../viewmodels/usePartyOrganizationViewModel";
 import type { PartyOrganization } from "../../domain/entities/PartyOrganization";
@@ -32,16 +34,12 @@ export const PartyOrganizationListView = React.memo(function PartyOrganizationLi
   const { vm, lookupOrganizations } = usePartyOrganizationViewModel();
   const { t, language } = useI18n();
 
-  const config: CrudConfig<PartyOrganization> = {
-    titleKey: "partyOrganization.title",
-    subtitleKey: "partyOrganization.description",
-    resource: "party-organizations",
-    entityTypeKey: "party.organization",
-    columns: [
+  const columns: DataGridColumn<PartyOrganization>[] = [
       {
         key: "partyId",
         label: t("partyOrganization.columns.partyId"),
         sortable: true,
+        priority: "secondary",
         render: (value: string) => (
           <span className="font-mono text-xs" title={value}>
             {shortId(value)}
@@ -52,20 +50,40 @@ export const PartyOrganizationListView = React.memo(function PartyOrganizationLi
         key: "legalName",
         label: t("partyOrganization.columns.legalName"),
         sortable: true,
+        locked: true,
+        priority: "core",
+        render: (value: string) => <CellIdentity primary={value} />,
       },
       {
         key: "taxId",
         label: t("partyOrganization.columns.taxId"),
         sortable: true,
-        render: (value: string) => value || "-",
+        priority: "secondary",
+        render: (value: string) => value || "—",
       },
       {
         key: "createdAt",
         label: t("partyOrganization.columns.createdAt"),
-        render: (value: string) =>
-          value ? new Date(value).toLocaleDateString(resolveIntlLocale(language)) : "-",
+        priority: "detail",
+        render: (value: string) => (
+          <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+        ),
       },
-    ],
+  ];
+
+  const config: CrudConfig<PartyOrganization> = {
+    stickyActions: true,
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    enableDensityToggle: true,
+    tableId: "party-kernel.party-organizations",
+    defaultSummaryCollapsed: true,
+    titleKey: "partyOrganization.title",
+    subtitleKey: "partyOrganization.description",
+    resource: "party-organizations",
+    entityTypeKey: "party.organization",
+    dataExchange: { entityKey: "party.organization" },
+    columns,
     createFields: [
       {
         name: "partyId",

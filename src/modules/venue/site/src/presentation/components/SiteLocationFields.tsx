@@ -48,9 +48,9 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
 
   const divisionLabel = isAr ? territory.divisionLabelAr : territory.divisionLabel;
   const cityLabel = isAr ? territory.cityLabelAr : territory.cityLabel;
-  const districtLabel = isAr
-    ? (territory.districtLabelAr ?? "الحي / المنطقة الفرعية")
-    : (territory.districtLabel ?? "Neighborhood / District");
+  const districtLabel =
+    (isAr ? territory.districtLabelAr : territory.districtLabel) ??
+    t("site.location.defaultDistrictLabel");
 
   // Country options with crisp vector SVG flags
   const countryOptions: GenericSelectOption[] = useMemo(
@@ -68,26 +68,21 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
     () =>
       states.map((s) => ({
         value: s.code,
-        label: isAr ? `${s.nameAr} (${s.name})` : `${s.name} (${s.nameAr})`,
+        label: t("site.location.stateOption", { name: s.name, nameAr: s.nameAr }),
       })),
-    [states, isAr]
+    [states, t]
   );
 
   // Available cities / districts for the selected administrative division
-  const citySuggestions = useMemo(() => {
-    if (states.length === 0) return [];
-    const selectedState = states.find((s) => s.code === state || s.name === state);
-    return selectedState ? selectedState.cities : [];
-  }, [states, state]);
+  const citySuggestions =
+    states.length === 0
+      ? []
+      : (states.find((s) => s.code === state || s.name === state)?.cities ?? []);
 
   const cityPlaceholder =
     states.length > 0 && !state
-      ? isAr
-        ? `يرجى اختيار ${divisionLabel} أولاً...`
-        : `Select ${divisionLabel} first...`
-      : isAr
-        ? `اختر أو اكتب اسم ${cityLabel}...`
-        : `Select or type ${cityLabel}...`;
+      ? t("site.location.selectFirst", { label: divisionLabel })
+      : t("site.location.selectOrType", { label: cityLabel });
 
   const recalculateAddress = (
     cCode: string,
@@ -198,10 +193,10 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
   };
 
   return (
-    <div className="bg-nx-raised/40 space-y-4 rounded-nx-md border border-nx-line p-4 sm:p-5">
+    <div className="bg-nx-raised space-y-4 rounded-nx-md border border-nx-line p-4 sm:p-5">
       {/* Header */}
-      <div className="border-nx-line/60 flex items-center gap-2.5 border-b pb-3">
-        <div className="bg-nx-accent/15 flex h-7 w-7 items-center justify-center rounded-nx-sm text-nx-accent">
+      <div className="border-nx-line flex items-center gap-2.5 border-b pb-3">
+        <div className="bg-nx-accent-wash flex h-7 w-7 items-center justify-center rounded-nx-sm text-nx-accent">
           <MapPin className="h-4 w-4" />
         </div>
         <div>
@@ -277,10 +272,8 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
               options={stateOptions}
               value={state}
               onValueChange={handleStateChange}
-              placeholder={isAr ? `اختر ${divisionLabel}...` : `Select ${divisionLabel}...`}
-              searchPlaceholder={
-                isAr ? `البحث في ${divisionLabel}...` : `Search ${divisionLabel}...`
-              }
+              placeholder={t("site.location.selectDivision", { label: divisionLabel })}
+              searchPlaceholder={t("site.location.searchDivision", { label: divisionLabel })}
             />
           </div>
         ) : (
@@ -288,13 +281,13 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
             <Label htmlFor="site-state" className="flex items-center gap-1.5 text-xs font-medium">
               <Building2 className="h-3.5 w-3.5 text-nx-ink-2" />
               {divisionLabel}{" "}
-              <span className="text-[10px] text-nx-ink-3">({isAr ? "اختياري" : "Optional"})</span>
+              <span className="text-[10px] text-nx-ink-3">({t("site.location.optional")})</span>
             </Label>
             <Input
               id="site-state"
               value={state}
               onChange={(e) => handleStateChange(e.target.value)}
-              placeholder={isAr ? `أدخل ${divisionLabel}...` : `Enter ${divisionLabel}...`}
+              placeholder={t("site.location.enterDivision", { label: divisionLabel })}
               maxLength={100}
             />
           </div>
@@ -312,15 +305,9 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
             value={city}
             onChange={handleCityChange}
             placeholder={cityPlaceholder}
-            searchPlaceholder={
-              isAr ? `ابحث أو اكتب اسم ${cityLabel}...` : `Search or type ${cityLabel}...`
-            }
-            emptyText={
-              isAr
-                ? "لا توجد نتائج مطابقة، يمكنك استخدام ما كتبته أعلاه"
-                : "No preset match. You can use typed entry above."
-            }
-            createLabel={(q) => (isAr ? `+ استخدام "${q}"` : `+ Use "${q}"`)}
+            searchPlaceholder={t("site.location.searchOrTypeCity", { label: cityLabel })}
+            emptyText={t("site.location.noCityMatch")}
+            createLabel={(q) => t("site.location.useTypedCity", { query: q })}
             allowCreate={true}
             allowClear={true}
             disabled={territory.states.length > 0 && !state}
@@ -337,15 +324,13 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
               className="flex items-center gap-1.5 text-xs font-medium"
             >
               <span>{districtLabel}</span>
-              <span className="text-[10px] text-nx-ink-3">({isAr ? "اختياري" : "Optional"})</span>
+              <span className="text-[10px] text-nx-ink-3">({t("site.location.optional")})</span>
             </Label>
             <Input
               id="site-district"
               value={district}
               onChange={(e) => handleDistrictChange(e.target.value)}
-              placeholder={
-                isAr ? "مثال: المعادي الجديدة، حي النرجس، العليا" : "e.g. New Maadi, Al Olaya, etc."
-              }
+              placeholder={t("site.location.districtPlaceholder")}
               maxLength={100}
             />
           </div>
@@ -356,7 +341,7 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
             <Label htmlFor="site-postal" className="text-xs font-medium">
               {t("site.postalCode")}
               <span className="ms-1.5 text-[10px] text-nx-ink-3">
-                ({isAr ? "اختياري" : "Optional"})
+                ({t("site.location.optional")})
               </span>
             </Label>
             {(isAr ? territory.postalCodeHelpTextAr : territory.postalCodeHelpText) && (
@@ -391,8 +376,8 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
 
       {/* Row 5: Real-time Formatted Address Preview (UPU S42) */}
       {address && (
-        <div className="border-nx-line/50 bg-nx-ground/70 shadow-nx-xs flex items-center gap-2.5 rounded-nx-sm border px-3.5 py-2.5 text-xs text-nx-ink-2">
-          <div className="bg-nx-accent/20 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-nx-accent">
+        <div className="border-nx-line bg-nx-ground shadow-nx-xs flex items-center gap-2.5 rounded-nx-sm border px-3.5 py-2.5 text-xs text-nx-ink-2">
+          <div className="bg-nx-accent-wash flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-nx-accent">
             <MapPin className="h-3 w-3" />
           </div>
           <div className="min-w-0 flex-1">

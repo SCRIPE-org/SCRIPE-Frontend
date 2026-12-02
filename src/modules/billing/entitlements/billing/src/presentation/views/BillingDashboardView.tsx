@@ -14,10 +14,10 @@ import { StripeTestModeBanner } from "../components/StripeTestModeBanner";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
-import { Badge } from "@core/ui/badge";
 import { Skeleton } from "@core/ui/skeleton";
 import { Button } from "@core/ui/button";
 import { Separator } from "@core/ui/separator";
+import { CellNumeric } from "@core/crud";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { StatCard } from "@core/ui/stat-card";
 import { EmptyState } from "@core/ui/empty-state";
@@ -177,36 +177,43 @@ function EditionBreakdownChart({
 /** Edition breakdown table */
 interface EditionBreakdownTableProps {
   data: { editionId: string; editionName: string; activeCount: number; revenue: number }[];
-  formatCurrency: (val: number) => string;
+  currency?: string;
   labels: { title: string; editionName: string; activeCount: string; revenue: string };
 }
 
-function EditionBreakdownTable({ data, formatCurrency, labels }: EditionBreakdownTableProps) {
+function EditionBreakdownTable({ data, currency = "USD", labels }: EditionBreakdownTableProps) {
   if (data.length === 0) return null;
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className="border-nx-line">
+      <CardHeader className="border-b border-nx-line pb-3">
         <CardTitle>{labels.title}</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-0">
         <Table>
-          <TableHeader>
-            <TableRow>
+          <TableHeader sticky>
+            <TableRow className="border-nx-line">
               <TableHead>{labels.editionName}</TableHead>
-              <TableHead>{labels.activeCount}</TableHead>
-              <TableHead>{labels.revenue}</TableHead>
+              <TableHead variant="numeric">{labels.activeCount}</TableHead>
+              <TableHead variant="numeric">{labels.revenue}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {data.map((edition) => (
-              <TableRow key={edition.editionId}>
-                <TableCell className="font-medium">{edition.editionName}</TableCell>
-                <TableCell>
-                  <Badge variant="outline">{edition.activeCount}</Badge>
+              <TableRow key={edition.editionId} className="border-nx-line">
+                <TableCell className="font-medium text-nx-ink">{edition.editionName}</TableCell>
+                <TableCell variant="numeric" className="tabular-nums">
+                  <CellNumeric value={edition.activeCount} />
                 </TableCell>
-                <TableCell className="font-mono text-sm">
-                  {formatCurrency(edition.revenue)}
+                <TableCell variant="numeric" className="tabular-nums">
+                  <CellNumeric
+                    value={edition.revenue}
+                    format="currency"
+                    currency={currency.toUpperCase()}
+                    minimumFractionDigits={0}
+                    maximumFractionDigits={0}
+                    emphasize
+                  />
                 </TableCell>
               </TableRow>
             ))}
@@ -389,7 +396,7 @@ export function BillingDashboardView() {
       {/* ── Edition Table ── */}
       <EditionBreakdownTable
         data={dashboard.editionBreakdown}
-        formatCurrency={formatCurrency}
+        currency={dashboard.currency}
         labels={{
           title: t("billing.dashboard.editionBreakdown"),
           editionName: t("billing.dashboard.editionName"),

@@ -12,6 +12,8 @@ export interface SchedulableResourceListParams {
   search?: string;
   /** FacilityOperations-owned profile IDs, used only as neutral cross-module references. */
   facilityResourceProfileIds?: string[];
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /**
@@ -31,6 +33,7 @@ export interface ISchedulableResourceRepository {
   create(data: Record<string, unknown>): Promise<string>;
   update(id: string, data: Record<string, unknown>): Promise<void>;
   delete(id: string): Promise<void>;
+  deleteResource(id: string): Promise<void>;
   getPublicationChecklist(id: string): Promise<PublicationChecklistReport>;
   publish(id: string): Promise<void>;
 }

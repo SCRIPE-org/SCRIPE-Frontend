@@ -2,9 +2,10 @@
 "use client";
 
 import type React from "react";
+import { useEffect } from "react";
 import dynamic from "next/dynamic";
 import { ThemeProvider } from "@core/providers/theme-provider";
-import { I18nProvider } from "@core/providers/i18n-provider";
+import { I18nProvider, type Language } from "@core/providers/i18n-provider";
 import { ServiceProvider } from "@core/providers/service-provider";
 import { SettingsProvider } from "@core/providers/settings-provider";
 import { NavigationProvider } from "@core/providers/navigation-provider";
@@ -83,16 +84,36 @@ import { queryClient } from "@core/query-client";
  *
  * @param children - The app content to be wrapped
  */
-export function AppProvider({ children }: { children: React.ReactNode }) {
+export function AppProvider({
+  children,
+  initialLanguage = "en",
+  nonce,
+}: {
+  children: React.ReactNode;
+  initialLanguage?: Language;
+  nonce?: string;
+}) {
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      "serviceWorker" in navigator &&
+      window.location.protocol === "https:"
+    ) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {
+        // Non-fatal in unsupported/private browsing contexts
+      });
+    }
+  }, []);
+
   return (
     <>
       <QueryClientProvider client={queryClient}>
-        <ThemeProvider attribute="class" disableTransitionOnChange={false}>
+        <ThemeProvider attribute="class" disableTransitionOnChange={true} nonce={nonce}>
           <TooltipProvider>
             <RoutingProgressBar />
             <ServiceProvider>
               <SettingsProvider>
-                <I18nProvider>
+                <I18nProvider initialLanguage={initialLanguage}>
                   <QueryAwareErrorBoundary>
                     <PermissionProvider>
                       <TenantContextProvider>

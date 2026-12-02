@@ -106,10 +106,10 @@ export function VenueOverviewDemandChart({ buckets, t }: Props) {
                       className={cn(
                         "rounded-t-nx-xs w-full transition-all duration-nx-micro",
                         b.total === 0
-                          ? "bg-nx-line/30"
+                          ? "bg-nx-raised-2"
                           : isPeak
                             ? "shadow-nx-xs bg-nx-accent"
-                            : "bg-nx-accent/70 hover:bg-nx-accent"
+                            : "bg-primary/70 hover:bg-nx-accent"
                       )}
                       style={{ height: `${heightPercent}%` }}
                     />

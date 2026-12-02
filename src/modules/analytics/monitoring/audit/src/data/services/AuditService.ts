@@ -37,6 +37,8 @@ export class AuditService implements IAuditService {
       dateFrom: params?.dateFrom,
       dateTo: params?.dateTo,
       isSuccess: params?.isSuccess,
+      sortBy: params?.sortBy,
+      sortDirection: params?.sortBy ? params.sortDirection : undefined,
     });
     return this.api.get<AuditLogPage>(url);
   }

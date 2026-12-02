@@ -30,9 +30,9 @@ export function VenueOverviewKpiStrip({ kpis, attentionCount, t }: Props) {
       data-testid="venue-overview-kpi-strip"
     >
       <Link href="/venue/calendar" className="group block">
-        <Card className="hover:border-nx-accent/50 border-nx-line bg-nx-surface transition-all duration-nx-micro">
+        <Card className="hover:border-primary/50 border-nx-line bg-nx-surface transition-all duration-nx-micro">
           <CardContent className="flex items-center gap-3.5 p-4">
-            <div className="border-nx-accent/30 bg-nx-accent/10 group-hover:bg-nx-accent/20 flex size-11 shrink-0 items-center justify-center rounded-nx-md border text-nx-accent transition-colors">
+            <div className="border-primary/30 bg-nx-accent-wash group-hover:bg-nx-accent-wash flex size-11 shrink-0 items-center justify-center rounded-nx-md border text-nx-accent transition-colors">
               <CalendarCheck2 className="size-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
@@ -120,7 +120,7 @@ export function VenueOverviewKpiStrip({ kpis, attentionCount, t }: Props) {
         </Link>
       ) : (
         <Link href="/venue/facilities" className="group block">
-          <Card className="hover:border-nx-accent/50 border-nx-line bg-nx-surface transition-all duration-nx-micro">
+          <Card className="hover:border-primary/50 border-nx-line bg-nx-surface transition-all duration-nx-micro">
             <CardContent className="flex items-center gap-3.5 p-4">
               <div className="bg-nx-surfaceSubtle flex size-11 shrink-0 items-center justify-center rounded-nx-md border border-nx-line text-nx-ink-2 transition-colors group-hover:bg-nx-hover">
                 <Layers className="size-5" aria-hidden="true" />
@@ -146,10 +146,18 @@ export function VenueOverviewKpiStrip({ kpis, attentionCount, t }: Props) {
   );
 }
 
+const KPI_DEFAULT_LABELS: Record<string, string> = {
+  todayReservations: "Bookings Today",
+  checkedInNow: "Checked In Now",
+  activeHolds: "Active Holds",
+  needsAttention: "Needs Attention",
+  activeResources: "Active Resources Today",
+};
+
 function MetricHeading({ t, label }: { t: Props["t"]; label: string }) {
   return (
     <p className="truncate text-xs font-semibold text-nx-ink-2">
-      {t(`venueOverview.kpis.${label}`, { defaultValue: label })}
+      {t(`venueOverview.kpis.${label}`, { defaultValue: KPI_DEFAULT_LABELS[label] ?? label })}
     </p>
   );
 }

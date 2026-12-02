@@ -26,12 +26,16 @@ export class WorkItemService implements IWorkItemService {
     pageSize: number;
     search?: string;
     ownerEntityTypeKey?: string;
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
   }): Promise<WorkItemListResult> {
     const url = buildUrl(WORK_ITEM_ENDPOINTS.LIST, {
       page: params.page,
       pageSize: params.pageSize,
       search: params.search,
       ownerEntityTypeKey: params.ownerEntityTypeKey,
+      sortBy: params.sortBy,
+      sortDirection: params.sortDirection,
     });
 
     const response = await this.api.get<WorkItemListResponseJson>(url);

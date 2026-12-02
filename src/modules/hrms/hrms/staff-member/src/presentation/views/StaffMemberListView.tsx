@@ -7,14 +7,15 @@
 "use client";
 
 import React from "react";
+import { CellDate, CellIdentity, CellStatusDot } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
 import { useStaffMemberViewModel } from "../viewmodels/useStaffMemberViewModel";
 import type { StaffMember } from "../../domain/entities/StaffMember";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { Badge } from "@core/ui/badge";
 import { resolveIntlLocale } from "@core/common/utils";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 
@@ -27,39 +28,47 @@ export const StaffMemberListView = React.memo(function StaffMemberListView() {
   const { vm, searchIdentityUsers } = useStaffMemberViewModel();
   const { t, language } = useI18n();
 
-  const config: CrudConfig<StaffMember> = {
-    titleKey: "staffMember.title",
-    subtitleKey: "staffMember.description",
-    resource: "staff-members",
-    entityTypeKey: "hrms.staff-member",
-    columns: [
+  const columns: DataGridColumn<StaffMember>[] = [
       {
         key: "firstName",
         label: t("staffMember.fields.firstName"),
         sortable: true,
+        locked: true,
+        priority: "core",
+        render: (_value: string, row: StaffMember) => (
+          <CellIdentity
+            primary={`${row.firstName ?? ""} ${row.lastName ?? ""}`.trim() || "—"}
+            secondary={row.email}
+          />
+        ),
       },
       {
         key: "lastName",
         label: t("staffMember.fields.lastName"),
         sortable: true,
+        priority: "detail",
       },
       {
         key: "email",
         label: t("staffMember.fields.email"),
         sortable: true,
+        priority: "secondary",
       },
       {
         key: "jobTitle",
         label: t("staffMember.fields.jobTitle"),
         sortable: true,
+        priority: "core",
       },
       {
         key: "isActive",
         label: t("staffMember.fields.isActive"),
+        priority: "core",
         render: (value: boolean) => (
-          <Badge variant={value ? "active" : "inactive"}>
-            {value ? t("common.active") : t("common.inactive")}
-          </Badge>
+          <CellStatusDot
+            label={value ? t("common.active") : t("common.inactive")}
+            tone={value ? "success" : "neutral"}
+          />
         ),
       },
       {
@@ -71,19 +80,35 @@ export const StaffMemberListView = React.memo(function StaffMemberListView() {
         // picker (editInitialValues below).
         key: "identityUserId",
         label: t("staffMember.fields.identityUserId"),
+        priority: "secondary",
         render: (value: string | null) => (
-          <Badge variant={value ? "active" : "inactive"}>
-            {value ? t("staffMember.status.linked") : t("staffMember.status.notLinked")}
-          </Badge>
+          <CellStatusDot
+            label={value ? t("staffMember.status.linked") : t("staffMember.status.notLinked")}
+            tone={value ? "success" : "neutral"}
+          />
         ),
       },
       {
         key: "createdAt",
         label: t("common.createdAt"),
-        render: (value: string) =>
-          value ? new Date(value).toLocaleDateString(resolveIntlLocale(language)) : "-",
+        priority: "detail",
+        render: (value: string) => (
+          <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+        ),
       },
-    ],
+  ];
+
+  const config: CrudConfig<StaffMember> = {
+    titleKey: "staffMember.title",
+    subtitleKey: "staffMember.description",
+    resource: "staff-members",
+    entityTypeKey: "hrms.staff-member",
+    tableId: "hrms.staff-members",
+    defaultSummaryCollapsed: true,
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    enableDensityToggle: true,
+    columns,
     createFields: [
       {
         // F-86: was a bare free-text input asking the admin to hand-type an

@@ -23,22 +23,56 @@ import { MONEY_ENDPOINTS } from "./money.endpoints";
 export class MoneyService implements IMoneyService {
   constructor(private readonly api: IApiService) {}
 
-  getInvoices(page = 1, pageSize = 50, filter?: MoneyListFilter): Promise<MoneyPage<MoneyInvoice>> {
+  async getInvoices(
+    page = 1,
+    pageSize = 50,
+    filter?: MoneyListFilter
+  ): Promise<MoneyPage<MoneyInvoice>> {
     const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
     if (filter?.reservationId) query.set("reservationId", filter.reservationId);
     if (filter?.payerPartyId) query.set("payerPartyId", filter.payerPartyId);
-    return this.api.get(`${MONEY_ENDPOINTS.INVOICES}?${query.toString()}`);
+    if (filter?.sortBy) query.set("sortBy", filter.sortBy);
+    if (filter?.sortDirection) query.set("sortDirection", filter.sortDirection);
+    const res = await this.api.get<MoneyPage<MoneyInvoice>>(
+      `${MONEY_ENDPOINTS.INVOICES}?${query.toString()}`
+    );
+    if (!res) return res;
+    return {
+      ...res,
+      items: (res.items ?? []).map((item) => ({
+        ...item,
+        payerDisplayName: item.payerDisplayName ?? null,
+      })),
+    };
   }
 
-  getPayments(page = 1, pageSize = 50, filter?: MoneyListFilter): Promise<MoneyPage<MoneyPayment>> {
+  async getPayments(
+    page = 1,
+    pageSize = 50,
+    filter?: MoneyListFilter
+  ): Promise<MoneyPage<MoneyPayment>> {
     const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
     if (filter?.reservationId) query.set("reservationId", filter.reservationId);
     if (filter?.payerPartyId) query.set("payerPartyId", filter.payerPartyId);
-    return this.api.get(`${MONEY_ENDPOINTS.PAYMENTS}?${query.toString()}`);
+    if (filter?.sortBy) query.set("sortBy", filter.sortBy);
+    if (filter?.sortDirection) query.set("sortDirection", filter.sortDirection);
+    const res = await this.api.get<MoneyPage<MoneyPayment>>(
+      `${MONEY_ENDPOINTS.PAYMENTS}?${query.toString()}`
+    );
+    if (!res) return res;
+    return {
+      ...res,
+      items: (res.items ?? []).map((item) => ({
+        ...item,
+        payerDisplayName: item.payerDisplayName ?? null,
+      })),
+    };
   }
 
   recordPayment(input: RecordManualPaymentInput): Promise<MoneyPayment> {
-    return this.api.post(MONEY_ENDPOINTS.PAYMENTS, input);
+    const { idempotencyKey, ...payload } = input;
+    const options = idempotencyKey ? { idempotencyKey } : undefined;
+    return this.api.post(MONEY_ENDPOINTS.PAYMENTS, payload, undefined, options);
   }
 
   async allocatePayment(
@@ -47,19 +81,27 @@ export class MoneyService implements IMoneyService {
     amount: number,
     idempotencyKey: string
   ): Promise<void> {
-    await this.api.post(MONEY_ENDPOINTS.ALLOCATIONS(paymentId), {
-      invoiceId,
-      amount,
-      idempotencyKey,
-    });
+    const options = idempotencyKey ? { idempotencyKey } : undefined;
+    await this.api.post(
+      MONEY_ENDPOINTS.ALLOCATIONS(paymentId),
+      {
+        invoiceId,
+        amount,
+      },
+      undefined,
+      options
+    );
   }
 
   async issueReceipt(paymentId: string, idempotencyKey: string): Promise<void> {
-    await this.api.post(MONEY_ENDPOINTS.RECEIPTS(paymentId), { idempotencyKey, notes: null });
+    const options = idempotencyKey ? { idempotencyKey } : undefined;
+    await this.api.post(MONEY_ENDPOINTS.RECEIPTS(paymentId), { notes: null }, undefined, options);
   }
 
   async refundPayment(paymentId: string, input: RefundPaymentInput): Promise<void> {
-    await this.api.post(MONEY_ENDPOINTS.REFUNDS(paymentId), input);
+    const { idempotencyKey, ...payload } = input;
+    const options = idempotencyKey ? { idempotencyKey } : undefined;
+    await this.api.post(MONEY_ENDPOINTS.REFUNDS(paymentId), payload, undefined, options);
   }
 
   getPaymentTimeline(paymentId: string): Promise<MoneyPaymentTimeline> {

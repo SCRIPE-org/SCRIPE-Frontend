@@ -280,4 +280,28 @@ describe("usePartyDirectoryViewModel", () => {
       })
     );
   });
+
+  it("maps TanStackCrudTable sort headers to server sortBy tokens and resets page to 1", () => {
+    const { result } = renderHook(() => usePartyDirectoryViewModel());
+
+    act(() => {
+      result.current.setPage(3);
+    });
+    expect(result.current.page).toBe(3);
+
+    act(() => {
+      result.current.handleTableSortChange("displayName", "desc");
+    });
+    expect(result.current.sortBy).toBe("name_desc");
+    expect(result.current.tableSortColumn).toBe("displayName");
+    expect(result.current.tableSortDirection).toBe("desc");
+    expect(result.current.page).toBe(1);
+
+    act(() => {
+      result.current.handleTableSortChange("createdAt", "asc");
+    });
+    expect(result.current.sortBy).toBe("oldest");
+    expect(result.current.tableSortColumn).toBe("createdAt");
+    expect(result.current.tableSortDirection).toBe("asc");
+  });
 });

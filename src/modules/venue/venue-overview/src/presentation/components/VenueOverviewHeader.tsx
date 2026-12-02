@@ -6,8 +6,6 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 
-import { useAppStore } from "@core/store/useAppStore";
-
 interface FacilityOption {
   id: string;
   name: string;
@@ -57,8 +55,6 @@ export function VenueOverviewHeader({
   onBlockTime,
   t,
 }: Props) {
-  const user = useAppStore((s) => s.user);
-  const userName = user?.firstName || user?.username || "Mohamed";
   const formattedDate = formatDisplayDate(localDate, timeZoneId);
 
   return (
@@ -75,9 +71,9 @@ export function VenueOverviewHeader({
           {facilityName && (
             <Badge
               variant="outline"
-              className="border-nx-line/80 bg-nx-surfaceSubtle px-2 py-0.5 text-xs font-semibold"
+              className="border-nx-line bg-nx-raised px-2 py-0.5 text-xs font-semibold"
             >
-              <Building2 className="me-1.5 size-3 text-nx-accent" aria-hidden="true" />
+              <Building2 className="me-1.5 size-3 text-primary" aria-hidden="true" />
               <span>{facilityName}</span>
             </Badge>
           )}
@@ -85,8 +81,8 @@ export function VenueOverviewHeader({
 
         <p className="text-xs text-nx-ink-2">
           {t("venueOverview.greetingSubtext", {
-            facility: facilityName || "Nasr City Club",
-            defaultValue: `Here's what's happening at ${facilityName || "Nasr City Club"} today.`,
+            facility: facilityName || t("venueOverview.allFacilities", { defaultValue: "your venue" }),
+            defaultValue: `Here's what's happening at ${facilityName || "your venue"} today.`,
           })}
         </p>
 
@@ -112,7 +108,7 @@ export function VenueOverviewHeader({
         {facilities.length > 1 && (
           <Select value={selectedFacilityId} onValueChange={onFacilityChange}>
             <SelectTrigger
-              className="h-8.5 w-auto min-w-[130px] bg-nx-surface text-xs"
+              className="h-9 w-auto min-w-[130px] bg-nx-surface text-xs"
               aria-label={t("venueOverview.header.facility", { defaultValue: "Facility" })}
             >
               <SelectValue />
@@ -134,21 +130,25 @@ export function VenueOverviewHeader({
             variant="outline"
             size="sm"
             onClick={onBlockTime}
-            className="h-8.5 hover:bg-nx-surfaceSubtle gap-1.5 border-nx-line text-xs font-medium"
+            className="h-9 hover:bg-nx-surfaceSubtle gap-1.5 border-nx-line text-xs font-medium"
           >
             <span className="font-bold text-warning">⊘</span>
-            <span className="hidden sm:inline">Block Time</span>
+            <span className="hidden sm:inline">
+              {t("venueOverview.quickActions.blockTime", { defaultValue: "Block Time" })}
+            </span>
           </Button>
         ) : (
           <Button
             asChild
             variant="outline"
             size="sm"
-            className="h-8.5 hover:bg-nx-surfaceSubtle gap-1.5 border-nx-line text-xs font-medium"
+            className="h-9 hover:bg-nx-surfaceSubtle gap-1.5 border-nx-line text-xs font-medium"
           >
             <Link href="/venue/calendar">
               <span className="font-bold text-warning">⊘</span>
-              <span className="hidden sm:inline">Block Time</span>
+              <span className="hidden sm:inline">
+                {t("venueOverview.quickActions.blockTime", { defaultValue: "Block Time" })}
+              </span>
             </Link>
           </Button>
         )}
@@ -158,11 +158,13 @@ export function VenueOverviewHeader({
           asChild
           variant="outline"
           size="sm"
-          className="h-8.5 hover:bg-nx-surfaceSubtle gap-1.5 border-nx-line text-xs font-medium"
+          className="h-9 hover:bg-nx-surfaceSubtle gap-1.5 border-nx-line text-xs font-medium"
         >
           <Link href="/venue/money/payments">
             <span className="font-bold text-success">$</span>
-            <span className="hidden sm:inline">Record Payment</span>
+            <span className="hidden sm:inline">
+              {t("venueOverview.quickActions.recordPayment", { defaultValue: "Record Payment" })}
+            </span>
           </Link>
         </Button>
 
@@ -171,7 +173,7 @@ export function VenueOverviewHeader({
           asChild
           variant="outline"
           size="sm"
-          className="h-8.5 gap-1.5 border-nx-line text-xs font-semibold hover:border-nx-accent hover:text-nx-accent"
+          className="h-9 gap-1.5 border-nx-line text-xs font-semibold hover:border-nx-accent hover:text-nx-accent"
         >
           <Link href="/venue/calendar">
             <CalendarDays className="size-3.5 text-nx-accent" aria-hidden="true" />
@@ -189,7 +191,7 @@ export function VenueOverviewHeader({
           onClick={onRefresh}
           disabled={refreshing}
           aria-label={t("venueOverview.header.refresh", { defaultValue: "Refresh data" })}
-          className="h-8.5 w-8.5 gap-1.5 border-nx-line p-0 text-xs font-medium sm:w-auto sm:px-2.5"
+          className="h-9 w-9 gap-1.5 border-nx-line p-0 text-xs font-medium sm:w-auto sm:px-2.5"
           title={t("venueOverview.header.refresh", { defaultValue: "Refresh" })}
         >
           <RefreshCw
@@ -204,7 +206,7 @@ export function VenueOverviewHeader({
         </Button>
 
         {/* Primary CTA: + New Booking */}
-        <Button asChild size="sm" className="h-8.5 gap-1.5 px-3.5 text-xs font-bold shadow-nx-sm">
+        <Button asChild size="sm" className="h-9 gap-1.5 px-3.5 text-xs font-bold shadow-nx-sm">
           <Link href="/venue/bookings/new">
             <Plus className="size-4" aria-hidden="true" />
             <span>

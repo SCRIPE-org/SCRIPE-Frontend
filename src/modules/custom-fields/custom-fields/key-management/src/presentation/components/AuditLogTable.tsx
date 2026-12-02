@@ -1,10 +1,15 @@
-/* eslint-disable unused-imports/no-unused-vars */
 "use client";
 
+import { useMemo } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@core/ui/card";
-import { Badge } from "@core/ui/badge";
-import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@core/ui/table";
+import {
+  TanStackCrudTable,
+  CellDate,
+  CellIdentity,
+  CellStatusDot,
+  type DataGridColumn,
+} from "@core/crud";
 import { ShieldAlert, FileKey } from "lucide-react";
 import type { EncryptionAuditLog } from "../../domain/entities/EncryptionAuditLog";
 
@@ -15,78 +20,120 @@ interface AuditLogTableProps {
 }
 
 /**
- * Documentation for module export
+ * Cryptographic key-management audit trail table.
  */
 export function AuditLogTable({ logs, totalCount, isLoading }: AuditLogTableProps) {
   const { t } = useI18n();
 
+  const columns = useMemo<DataGridColumn<EncryptionAuditLog>[]>(
+    () => [
+      {
+        key: "action",
+        label: t("customFieldsSecurity.action"),
+        priority: "core",
+        locked: true,
+        render: (_value, log) => {
+          const actionLower = log.action.toLowerCase();
+          const tone =
+            actionLower.includes("revoke") || actionLower.includes("fail")
+              ? "danger"
+              : actionLower.includes("rotate") || actionLower.includes("rewrap")
+                ? "warning"
+                : "info";
+          return <CellStatusDot tone={tone} label={log.action} />;
+        },
+      },
+      {
+        key: "fieldKey",
+        label: t("customFieldsSecurity.field"),
+        priority: "core",
+        render: (_value, log) => (
+          <CellIdentity
+            leading={<FileKey className="h-3.5 w-3.5 text-nx-ink-3" aria-hidden="true" />}
+            primary={log.fieldKey || log.fieldDefinitionId.substring(0, 8)}
+          />
+        ),
+      },
+      {
+        key: "keyVersion",
+        label: t("customFieldsSecurity.colKeyId"),
+        priority: "secondary",
+        render: (_value, log) => (
+          <span className="text-xs text-nx-ink-2 tabular-nums" dir="ltr">
+            {`P#${log.platformKeyId} / T-v${log.tenantKeyVersion}`}
+          </span>
+        ),
+      },
+      {
+        key: "actorId",
+        label: t("customFieldsSecurity.actor"),
+        priority: "secondary",
+        render: (_value, log) => <span className="text-sm text-nx-ink">{log.actorId}</span>,
+      },
+      {
+        key: "ipAddress",
+        label: t("customFieldsSecurity.ipAddress"),
+        priority: "detail",
+        render: (_value, log) => (
+          <span className="text-xs text-nx-ink-2 tabular-nums" dir="ltr">
+            {log.ipAddress || "—"}
+          </span>
+        ),
+      },
+      {
+        key: "timestamp",
+        label: t("customFieldsSecurity.timestamp"),
+        priority: "core",
+        render: (_value, log) => (
+          <CellDate
+            value={log.timestamp ?? log.formattedTimestamp}
+            format="datetime"
+            fallback={log.formattedTimestamp || "—"}
+            muted
+          />
+        ),
+      },
+    ],
+    [t]
+  );
+
   return (
-    <Card className="border border-border shadow-sm">
+    <Card className="border-nx-line">
       <CardHeader className="pb-3">
-        <div className="flex items-center gap-2.5">
-          <ShieldAlert className="h-5 w-5 text-muted-foreground" />
-          <div>
-            <CardTitle className="text-base font-semibold">
-              {t("customFieldsSecurity.auditLogsTitle")}
-            </CardTitle>
-            <CardDescription>{t("customFieldsSecurity.auditLogsDesc")}</CardDescription>
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <ShieldAlert className="h-5 w-5 text-nx-ink-3" aria-hidden="true" />
+            <div>
+              <CardTitle className="text-base font-semibold text-nx-ink">
+                {t("customFieldsSecurity.auditLogsTitle")}
+              </CardTitle>
+              <CardDescription className="text-nx-ink-3">
+                {t("customFieldsSecurity.auditLogsDesc")}
+              </CardDescription>
+            </div>
           </div>
+          {totalCount > 0 && (
+            <span className="text-xs font-medium text-nx-ink-3 tabular-nums">
+              {totalCount.toLocaleString()}
+            </span>
+          )}
         </div>
       </CardHeader>
-      <CardContent>
-        {isLoading ? (
-          <div className="py-8 text-center text-sm text-muted-foreground">
-            Loading audit trail...
-          </div>
-        ) : logs.length === 0 ? (
-          <div className="py-8 text-center text-sm text-muted-foreground">
-            No cryptographic events recorded yet.
-          </div>
-        ) : (
-          <div className="overflow-hidden rounded-lg border border-border/60 bg-card">
-            <Table>
-              <TableHeader>
-                <TableRow className="border-b border-border/60 bg-muted/40">
-                  <TableHead className="text-xs">{t("customFieldsSecurity.action")}</TableHead>
-                  <TableHead className="text-xs">{t("customFieldsSecurity.field")}</TableHead>
-                  <TableHead className="text-xs">Key Ver</TableHead>
-                  <TableHead className="text-xs">{t("customFieldsSecurity.actor")}</TableHead>
-                  <TableHead className="text-xs">{t("customFieldsSecurity.ipAddress")}</TableHead>
-                  <TableHead className="text-xs">{t("customFieldsSecurity.timestamp")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {logs.map((log) => (
-                  <TableRow key={log.id} className="font-mono transition-colors hover:bg-muted/15">
-                    <TableCell className="px-3 py-2.5">
-                      <Badge variant="outline" className="font-mono text-[10px]">
-                        {log.action}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="px-3 py-2.5 font-sans">
-                      <div className="flex items-center gap-1.5">
-                        <FileKey className="h-3.5 w-3.5 text-muted-foreground" />
-                        <span className="font-medium">
-                          {log.fieldKey || log.fieldDefinitionId.substring(0, 8)}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="px-3 py-2.5 text-muted-foreground">
-                      P#{log.platformKeyId} / T-v{log.tenantKeyVersion}
-                    </TableCell>
-                    <TableCell className="px-3 py-2.5 font-sans">{log.actorId}</TableCell>
-                    <TableCell className="px-3 py-2.5 text-muted-foreground">
-                      {log.ipAddress || "—"}
-                    </TableCell>
-                    <TableCell className="px-3 py-2.5 font-sans text-muted-foreground">
-                      {log.formattedTimestamp}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        )}
+      <CardContent className="pt-0">
+        <TanStackCrudTable
+          tableId="custom-fields.key-management.audit"
+          data={logs}
+          columns={columns}
+          loading={isLoading}
+          hideToolbar
+          hidePagination
+          enableColumnVisibility={false}
+          enableResponsiveColumns
+          overrideTableStyle="minimal"
+          emptyLabel={t("customFieldsSecurity.auditLogsEmpty", {
+            defaultValue: "No cryptographic events recorded yet.",
+          })}
+        />
       </CardContent>
     </Card>
   );

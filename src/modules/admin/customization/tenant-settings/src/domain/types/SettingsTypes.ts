@@ -7,6 +7,26 @@
  * @module tenant-settings/domain
  */
 
+/** Governs whether a tenant inherits platform identity providers or uses custom tenant IdPs only. */
+export type IdentityProviderMode = "inherit" | "custom";
+
+/** Governs whether local password sign-in remains allowed (Hybrid) or federated SSO is enforced (SsoOnly). */
+export type TenantAuthenticationMode = "Hybrid" | "SsoOnly";
+
+/**
+ * Normalizes backend `TenantAuthenticationMode` enum values (string or numeric) into `"Hybrid" | "SsoOnly"`.
+ */
+export function normalizeTenantAuthenticationMode(value: unknown): TenantAuthenticationMode {
+  if (typeof value === "string") {
+    return value.trim().toLowerCase() === "ssoonly" || value.trim() === "1" ? "SsoOnly" : "Hybrid";
+  }
+  if (value === 1) return "SsoOnly";
+  return "Hybrid";
+}
+
+/**
+ * Raw API model shape for tenant security, quota, audit, and branding settings.
+ */
 export interface TenantSettingsModel {
   // Quotas
   maxAdmins: number;
@@ -16,14 +36,22 @@ export interface TenantSettingsModel {
   // Security - Password
   passwordMinLength: number;
   passwordRequireUppercase: boolean;
+  passwordRequireLowercase?: boolean;
   passwordRequireNumber: boolean;
   passwordRequireSpecial: boolean;
+  passwordHistoryCount?: number;
+  checkBreachedPasswords?: boolean;
   passwordExpiryDays: number | null;
 
   // Security - Login
   loginLockoutThreshold: number;
   loginLockoutMinutes: number;
   require2FA: boolean;
+
+  // Identity Provider Governance
+  identityProviderMode?: IdentityProviderMode;
+  authenticationMode?: TenantAuthenticationMode;
+  allowOwnerBreakGlassLocalLogin?: boolean;
 
   // Audit
   auditEnabled: boolean;
@@ -52,6 +80,9 @@ export interface TenantSettingsModel {
   privacyPolicyUrl: string | null;
   settingsVersion: number;
   isSafeMode: boolean;
+
+  // Context mode returned by backend ("my" | "system" | "tenant")
+  mode?: "my" | "system" | "tenant";
 }
 
 /**
@@ -63,12 +94,18 @@ export interface UpdateTenantSettingsRequest {
   maxSubTenants?: number;
   passwordMinLength?: number;
   passwordRequireUppercase?: boolean;
+  passwordRequireLowercase?: boolean;
   passwordRequireNumber?: boolean;
   passwordRequireSpecial?: boolean;
+  passwordHistoryCount?: number;
+  checkBreachedPasswords?: boolean;
   passwordExpiryDays?: number | null;
   loginLockoutThreshold?: number;
   loginLockoutMinutes?: number;
   require2FA?: boolean;
+  identityProviderMode?: IdentityProviderMode;
+  authenticationMode?: TenantAuthenticationMode;
+  allowOwnerBreakGlassLocalLogin?: boolean;
   auditEnabled?: boolean;
   auditRetentionDays?: number;
   logoUrl?: string | null;

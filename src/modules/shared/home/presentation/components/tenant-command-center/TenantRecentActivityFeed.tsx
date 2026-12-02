@@ -26,7 +26,7 @@ export function TenantRecentActivityFeed({ activityFeed }: TenantRecentActivityF
               color: "var(--info)",
             }}
           >
-            <History className="h-4.5 w-4.5" />
+            <History className="h-4 w-4" />
           </div>
           <div className="min-w-0">
             <h3 className="truncate text-sm font-semibold text-nx-ink">

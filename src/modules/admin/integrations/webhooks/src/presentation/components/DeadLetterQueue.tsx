@@ -33,8 +33,9 @@ import {
   PaginationPrevious,
   PaginationNext,
 } from "@core/ui/pagination";
-import { formatUtc, cn } from "@core/common/utils";
+import { cn } from "@core/common/utils";
 import { EmptyState } from "@core/ui/empty-state";
+import { CellDate, CellStatusDot } from "@core/crud";
 
 interface DeadLetterQueueProps {
   logs: WebhookDeliveryLog[];
@@ -143,10 +144,10 @@ export function DeadLetterQueue({
         {/* Table */}
         {!isLoading && logs.length > 0 && (
           <>
-            <div className="mx-4 mb-4 rounded-nx-lg border border-nx-line">
+            <div className="mx-4 mb-4 overflow-hidden rounded-nx-lg border border-nx-line">
               <Table>
-                <TableHeader>
-                  <TableRow className="bg-destructive/5 hover:bg-destructive/5">
+                <TableHeader className="bg-nx-raised">
+                  <TableRow className="border-b border-nx-line bg-nx-raised hover:bg-nx-raised">
                     <TableHead className="w-8" />
                     <TableHead>{t("webhooks.eventType")}</TableHead>
                     <TableHead variant="numeric">{t("webhooks.httpCode")}</TableHead>
@@ -165,6 +166,7 @@ export function DeadLetterQueue({
                         aria-expanded={expandedId === log.id}
                         onClick={() => toggleExpand(log.id)}
                         onKeyDown={(e) => handleRowKeyDown(e, log.id)}
+                        className="border-b border-nx-line last:border-b-0"
                       >
                         <TableCell>
                           {expandedId === log.id ? (
@@ -176,7 +178,7 @@ export function DeadLetterQueue({
                         <TableCell>
                           <div className="flex items-center gap-1.5">
                             <Zap className="h-3 w-3 shrink-0 text-warning" aria-hidden="true" />
-                            <span className="text-sm font-medium">
+                            <span className="text-sm font-medium text-nx-ink">
                               {
                                 (t(`webhooks.eventNames.${log.eventType}`) ||
                                   log.eventType) as string
@@ -186,12 +188,12 @@ export function DeadLetterQueue({
                           <span className="font-mono text-xs text-nx-ink-3">{log.eventType}</span>
                         </TableCell>
                         <TableCell variant="numeric">
-                          <Badge
-                            variant="outline"
-                            className="border-destructive/30 bg-destructive/10 font-mono text-xs text-destructive"
-                          >
-                            {log.httpStatusCode || t("webhooks.notAvailable")}
-                          </Badge>
+                          <div className="flex justify-end">
+                            <CellStatusDot
+                              label={String(log.httpStatusCode || t("webhooks.notAvailable"))}
+                              tone="danger"
+                            />
+                          </div>
                         </TableCell>
                         <TableCell variant="numeric" className="text-nx-ink-2">
                           {log.attemptNumber}/{log.maxAttempts}
@@ -202,9 +204,7 @@ export function DeadLetterQueue({
                           </span>
                         </TableCell>
                         <TableCell>
-                          <span className="text-xs text-nx-ink-3">
-                            {formatUtc(log.createdAt, "MMM d, HH:mm")}
-                          </span>
+                          <CellDate value={log.createdAt} format="datetime" muted />
                         </TableCell>
                         <TableCell className="text-center">
                           {canReplay && (
@@ -227,7 +227,7 @@ export function DeadLetterQueue({
 
                       {/* Expanded row: payload + response details */}
                       {expandedId === log.id && (
-                        <TableRow className="bg-nx-raised hover:bg-nx-raised">
+                        <TableRow className="border-b border-nx-line bg-nx-raised hover:bg-nx-raised">
                           <TableCell colSpan={7} className="p-0">
                             <div className="space-y-3 p-4">
                               <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
@@ -236,7 +236,7 @@ export function DeadLetterQueue({
                                   <p className="mb-1.5 text-xs font-medium text-nx-ink-3">
                                     {t("webhooks.payload")}
                                   </p>
-                                  <pre className="max-h-[200px] overflow-x-auto overflow-y-auto rounded-nx-md bg-nx-raised p-3 text-xs text-nx-ink">
+                                  <pre className="max-h-[200px] overflow-x-auto overflow-y-auto rounded-nx-md border border-nx-line bg-nx-surface p-3 text-xs text-nx-ink">
                                     {(() => {
                                       try {
                                         return JSON.stringify(JSON.parse(log.payloadJson), null, 2);
@@ -263,7 +263,7 @@ export function DeadLetterQueue({
                               {/* Correlation ID */}
                               <div className="flex items-center gap-2 text-xs text-nx-ink-3">
                                 <span className="font-medium">{t("webhooks.deliveryId")}:</span>
-                                <code className="rounded-nx-sm bg-nx-raised px-1.5 py-0.5 font-mono text-[10px]">
+                                <code className="rounded-nx-sm bg-nx-surface px-1.5 py-0.5 font-mono text-xs">
                                   {log.eventDeliveryId}
                                 </code>
                               </div>

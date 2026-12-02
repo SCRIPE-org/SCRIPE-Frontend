@@ -24,6 +24,8 @@ export interface IWorkItemService {
     pageSize: number;
     search?: string;
     ownerEntityTypeKey?: string;
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
   }): Promise<WorkItemListResult>;
   getById(id: string): Promise<WorkItemModel>;
   create(data: Record<string, unknown>): Promise<{ id: string }>;

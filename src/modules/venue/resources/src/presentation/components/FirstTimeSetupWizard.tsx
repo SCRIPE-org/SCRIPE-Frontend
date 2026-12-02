@@ -24,6 +24,7 @@ import {
   FileCheck,
   RotateCcw,
 } from "lucide-react";
+import { resolveTenantScopedStorageKey } from "@core/common/session-cleanup-registry";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { Facility } from "@modules/venue";
 import type {
@@ -117,7 +118,7 @@ export function FirstTimeSetupWizard({
   const [finished, setFinished] = useState(false);
   const [partialResults, setPartialResults] = useState<CourtCreationResult[]>([]);
 
-  const DRAFT_STORAGE_KEY = "scripe_venue_wizard_draft";
+  const DRAFT_STORAGE_KEY = resolveTenantScopedStorageKey("scripe_venue_wizard_draft");
 
   // Restore draft from sessionStorage on mount (preserving resource IDs across browser refresh)
   useEffect(() => {
@@ -235,7 +236,7 @@ export function FirstTimeSetupWizard({
           ? undefined
           : {
               opensAt,
-              closesAt,
+              closesAt: closesAt === "00:00" ? "23:59:59" : closesAt,
               days: [0, 1, 2, 3, 4, 5, 6],
             },
         slotDurationMinutes,
@@ -373,7 +374,7 @@ export function FirstTimeSetupWizard({
           <div className="space-y-4 py-3">
             {/* Explicit Mode Selector if authorized facilities exist */}
             {facilities.length > 0 && (
-              <div className="bg-nx-raised/40 flex gap-1 rounded-lg border border-nx-line p-1">
+              <div className="bg-nx-raised flex gap-1 rounded-lg border border-nx-line p-1">
                 <Button
                   variant="ghost"
                   type="button"
@@ -386,7 +387,7 @@ export function FirstTimeSetupWizard({
                   }}
                   className={`flex-1 rounded-md px-3 py-1.5 text-xs font-bold transition-all ${
                     facilityMode === "existing"
-                      ? "shadow-xs bg-nx-accent text-nx-on-fill"
+                      ? "bg-nx-accent-fill text-nx-on-fill"
                       : "text-nx-ink-2 hover:text-nx-ink"
                   }`}
                 >
@@ -404,7 +405,7 @@ export function FirstTimeSetupWizard({
                   }}
                   className={`flex-1 rounded-md px-3 py-1.5 text-xs font-bold transition-all ${
                     facilityMode === "new"
-                      ? "shadow-xs bg-nx-accent text-nx-on-fill"
+                      ? "bg-nx-accent-fill text-nx-on-fill"
                       : "text-nx-ink-2 hover:text-nx-ink"
                   }`}
                 >
@@ -423,14 +424,15 @@ export function FirstTimeSetupWizard({
                 </Label>
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {facilities.map((fac) => (
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
                       key={fac.id}
                       onClick={() => {
                         setSelectedFacilityId(fac.id);
                         setBranchName(fac.name);
                       }}
-                      className={`flex h-auto w-full flex-col items-start gap-1 rounded-xl border p-3 text-left transition-all hover:bg-nx-raised focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rtl:text-right ${
+                      className={`flex h-auto w-full flex-col items-start justify-start gap-1 whitespace-normal rounded-xl border p-3 text-start font-normal transition-all hover:bg-nx-raised focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary ${
                         selectedFacilityId === fac.id
                           ? "border-primary bg-primary/10 font-semibold ring-1 ring-primary"
                           : "border-nx-line bg-nx-surface text-nx-ink-2"
@@ -446,7 +448,7 @@ export function FirstTimeSetupWizard({
                             defaultValue: "Standard Facility",
                           })}
                       </span>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -485,17 +487,18 @@ export function FirstTimeSetupWizard({
               />
             </div>
 
-            <div className="border-nx-line/60 space-y-2 border-t pt-2">
+            <div className="border-nx-line space-y-2 border-t pt-2">
               <Label className="text-sm font-semibold">
                 {t("resources.wizard.managementMode", {
                   defaultValue: "Who will manage this venue?",
                 })}
               </Label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
                   onClick={() => handleSelectManagementMode("solo")}
-                  className={`flex h-auto w-full flex-col items-start gap-1 rounded-xl border p-3 text-left transition-all hover:bg-nx-raised focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rtl:text-right ${
+                  className={`flex h-auto w-full flex-col items-start justify-start gap-1 whitespace-normal rounded-xl border p-3 text-start font-normal transition-all hover:bg-nx-raised focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary ${
                     managementMode === "solo"
                       ? "border-primary bg-primary/10 ring-1 ring-primary"
                       : "border-nx-line bg-nx-surface text-nx-ink-2"
@@ -510,11 +513,12 @@ export function FirstTimeSetupWizard({
                       defaultValue: "Operate everything directly. Simple & fast.",
                     })}
                   </span>
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="ghost"
                   onClick={() => handleSelectManagementMode("team")}
-                  className={`flex h-auto w-full flex-col items-start gap-1 rounded-xl border p-3 text-left transition-all hover:bg-nx-raised focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rtl:text-right ${
+                  className={`flex h-auto w-full flex-col items-start justify-start gap-1 whitespace-normal rounded-xl border p-3 text-start font-normal transition-all hover:bg-nx-raised focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary ${
                     managementMode === "team"
                       ? "border-primary bg-primary/10 ring-1 ring-primary"
                       : "border-nx-line bg-nx-surface text-nx-ink-2"
@@ -529,7 +533,7 @@ export function FirstTimeSetupWizard({
                       defaultValue: "Invite managers and receptionists in Settings.",
                     })}
                   </span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -556,7 +560,7 @@ export function FirstTimeSetupWizard({
                     }}
                     className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
                       sportType === type
-                        ? "shadow-xs bg-nx-accent text-nx-on-fill"
+                        ? "bg-nx-accent-fill text-nx-on-fill"
                         : "border border-nx-line bg-nx-surface text-nx-ink hover:bg-nx-raised"
                     }`}
                   >
@@ -576,7 +580,7 @@ export function FirstTimeSetupWizard({
                 })}
               </p>
 
-              <div className="max-h-48 space-y-2 overflow-y-auto pr-1">
+              <div className="max-h-48 space-y-2 overflow-y-auto pe-1">
                 {courtItems.map((courtItem, index) => (
                   <div key={courtItem.clientKey || index} className="flex items-center gap-2">
                     <Input
@@ -689,7 +693,7 @@ export function FirstTimeSetupWizard({
                         </p>
 
                         {!isOpen247 && (
-                          <div className="border-nx-line/60 mt-2 grid grid-cols-2 gap-2 border-t pt-2">
+                          <div className="border-nx-line mt-2 grid grid-cols-2 gap-2 border-t pt-2">
                             <div>
                               <Label className="text-[10px] text-nx-ink-3">
                                 {t("resources.workingHours.openTime", { defaultValue: "Opens At" })}
@@ -741,18 +745,18 @@ export function FirstTimeSetupWizard({
                         type="button"
                         key={duration}
                         onClick={() => setSlotDurationMinutes(duration)}
-                        className={`rounded-xl border p-2 text-left transition-all rtl:text-right ${
+                        className={`flex flex-col items-start justify-center h-auto w-full py-2.5 px-3 rounded-xl border text-start transition-all ${
                           slotDurationMinutes === duration
                             ? "border-primary bg-primary/10 font-bold text-nx-ink ring-1 ring-primary"
                             : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-raised"
                         }`}
                       >
-                        <p className="text-xs font-semibold">
+                        <p className="text-xs font-semibold leading-tight">
                           {t(`resources.bookingRules.${labelKey}`, {
                             defaultValue: `${duration} minutes`,
                           })}
                         </p>
-                        <p className="text-[10px] text-nx-ink-3">
+                        <p className="mt-0.5 text-[10px] leading-tight text-nx-ink-3">
                           {t("resources.wizard.everyMinutes", {
                             defaultValue: "Every {{value}} minutes",
                             value: duration,
@@ -788,9 +792,9 @@ export function FirstTimeSetupWizard({
                           step={10}
                           value={pricePerSlot}
                           onChange={(e) => setPricePerSlot(Number(e.target.value) || 0)}
-                          className="h-9 pr-12 text-sm font-semibold rtl:pl-12 rtl:pr-3"
+                          className="h-9 pe-12 text-sm font-semibold"
                         />
-                        <span className="absolute right-3 top-2 text-xs font-bold text-nx-ink-3 rtl:left-3 rtl:right-auto">
+                        <span className="absolute end-3 top-2 text-xs font-bold text-nx-ink-3">
                           {currencyCode}
                         </span>
                       </div>
@@ -851,7 +855,7 @@ export function FirstTimeSetupWizard({
                 </div>
 
                 {/* 4. Configuration Review Summary */}
-                <div className="border-nx-border bg-nx-raised/40 space-y-2 rounded-xl border p-3 text-xs">
+                <div className="border-nx-border bg-nx-raised space-y-2 rounded-xl border p-3 text-xs">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-nx-ink">
                     {t("resources.wizard.configurationReview", {
                       defaultValue: "Configuration Review",
@@ -895,7 +899,7 @@ export function FirstTimeSetupWizard({
             {/* Partial Failure Breakdown & Safe Retry */}
             {partialResults.length > 0 && partialResults.some((r) => !r.success) && (
               <div className="mt-3 space-y-2 rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs">
-                <p className="font-bold text-warning">
+                <p className="font-bold text-nx-warning-strong">
                   Partial Creation Status:
                 </p>
                 <div className="space-y-1">
@@ -905,7 +909,7 @@ export function FirstTimeSetupWizard({
                       {r.success ? (
                         <span className="text-[11px] font-bold text-success">Created ✓</span>
                       ) : (
-                        <span className="text-[11px] font-medium text-warning">
+                        <span className="text-[11px] font-medium text-nx-warning-strong">
                           Failed ({r.stepFailed || "create"}): {r.error}
                         </span>
                       )}
@@ -917,9 +921,9 @@ export function FirstTimeSetupWizard({
                   size="sm"
                   variant="outline"
                   onClick={retryFailedCourts}
-                  className="mt-2 w-full border-warning/40 text-xs text-warning hover:bg-warning/10"
+                  className="mt-2 w-full border-warning/40 text-xs text-nx-warning-strong hover:bg-warning/10"
                 >
-                  <RotateCcw className="mr-1.5 size-3.5" />
+                  <RotateCcw className="me-1.5 size-3.5" />
                   <span>Retry Only Failed Courts</span>
                 </Button>
               </div>
@@ -949,10 +953,10 @@ export function FirstTimeSetupWizard({
               <Button
                 asChild
                 size="sm"
-                className="bg-nx-accent font-bold text-nx-on-fill shadow-sm hover:bg-nx-accent/90"
+                className="bg-nx-accent-fill font-bold text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
               >
                 <Link href="/venue/calendar">
-                  <CalendarDays className="mr-1.5 size-4" aria-hidden="true" />
+                  <CalendarDays className="me-1.5 size-4" aria-hidden="true" />
                   <span>
                     {t("resources.wizard.goToCalendar", { defaultValue: "Open Calendar" })}
                   </span>
@@ -1000,7 +1004,7 @@ export function FirstTimeSetupWizard({
                   onClick={() => void handleFinish(false)}
                   className="border-nx-border text-xs font-medium"
                 >
-                  <FileCheck className="mr-1.5 size-3.5" />
+                  <FileCheck className="me-1.5 size-3.5" />
                   <span>Save as Draft</span>
                 </Button>
 
@@ -1011,7 +1015,7 @@ export function FirstTimeSetupWizard({
                   disabled={submitting}
                   loading={submitting}
                   onClick={() => void handleFinish(true)}
-                  className="bg-nx-accent font-bold text-nx-on-fill shadow-sm hover:bg-nx-accent/90"
+                  className="bg-nx-accent-fill font-bold text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
                 >
                   {submitting
                     ? t("resources.wizard.finishing", { defaultValue: "Setting up venue..." })

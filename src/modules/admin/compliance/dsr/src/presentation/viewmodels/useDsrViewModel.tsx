@@ -271,6 +271,7 @@ export function useDsrViewModel() {
           key: "subjectEmail",
           label: t("compliance.columns.subjectEmail"),
           sortable: true,
+          priority: "core",
           render: (_val, dsr) => (
             <div className="flex items-center gap-3">
               <div
@@ -289,6 +290,7 @@ export function useDsrViewModel() {
         {
           key: "requestType",
           label: t("compliance.columns.requestType"),
+          priority: "core",
           render: (_val, dsr) => (
             <DsrTypeCell
               requestType={dsr.requestType}
@@ -299,6 +301,7 @@ export function useDsrViewModel() {
         {
           key: "status",
           label: t("compliance.columns.status"),
+          priority: "core",
           render: (_val, dsr) => (
             <Badge variant={STATUS_VARIANT[dsr.status] ?? "outline"}>
               {t(`compliance.${dsr.status.charAt(0).toLowerCase() + dsr.status.slice(1)}`)}
@@ -308,11 +311,14 @@ export function useDsrViewModel() {
         {
           key: "slaPercent",
           label: t("compliance.sla"),
+          priority: "secondary",
+          numeric: true,
           render: (_val, dsr) => <DsrSlaCell percent={dsr.slaPercent} color={dsr.slaColor} />,
         },
         {
           key: "daysRemaining",
           label: t("compliance.columns.deadline"),
+          priority: "secondary",
           render: (_val, dsr) => (
             <DsrDeadlineCell
               dsr={dsr}

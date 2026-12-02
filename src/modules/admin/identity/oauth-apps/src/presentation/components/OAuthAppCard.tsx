@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button, buttonVariants } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
@@ -46,6 +48,7 @@ export interface OAuthAppItem {
 
 interface OAuthAppCardProps {
   item: OAuthAppItem;
+  detailHref?: string;
   copiedField: string | null;
   copyToClipboard: (text: string, field: string) => void;
   onEdit: (id: string) => void;
@@ -59,6 +62,7 @@ interface OAuthAppCardProps {
  */
 export function OAuthAppCard({
   item,
+  detailHref,
   copiedField,
   copyToClipboard,
   onEdit,
@@ -66,13 +70,26 @@ export function OAuthAppCard({
   onDelete,
 }: OAuthAppCardProps) {
   const { t } = useI18n();
+  const router = useRouter();
   // `item.logoUri` was already run through the old (now-broken) resolveFileUrl
   // by OAuthAppMapper; unresolve it back to a relative path first so the
   // session hook can tell it apart from a genuinely-public absolute URL.
   const resolvedLogoUri = useResolvedFileUrl(unresolveFileUrl(item.logoUri));
 
+  const handleCardClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!detailHref) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button,a,input,select,textarea,[role="button"],[role="menuitem"],[role="menu"]')) {
+      return;
+    }
+    router.push(detailHref);
+  };
+
   return (
-    <Card className="group relative overflow-hidden">
+    <Card
+      onClick={handleCardClick}
+      className={detailHref ? "group relative cursor-pointer overflow-hidden transition-[border-color] duration-nx-micro hover:border-nx-line-hi motion-reduce:transition-none" : "group relative overflow-hidden"}
+    >
       <CardContent className="p-5">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
           {/* Left Side: Brand Logo, Name & Description */}
@@ -97,7 +114,13 @@ export function OAuthAppCard({
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-semibold tracking-tight text-nx-ink">
-                  {item.displayName}
+                  {detailHref ? (
+                    <Link href={detailHref} className="hover:underline focus-visible:outline-none focus-visible:underline">
+                      {item.displayName}
+                    </Link>
+                  ) : (
+                    item.displayName
+                  )}
                 </h3>
                 <Badge variant="outline" className="px-1.5 py-0 font-mono text-[10px]">
                   {item.clientType === "confidential"

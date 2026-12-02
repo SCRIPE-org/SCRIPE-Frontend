@@ -78,12 +78,16 @@ export function TenantSettingsView() {
       {/* Show Quotas & Security only for tenant contexts, not system defaults */}
       {vm.mode !== "system" && (
         <>
-          <QuotasSection settings={vm.settings} updateField={vm.updateField} />
+          <QuotasSection
+            settings={vm.settings}
+            updateField={vm.updateField}
+            readOnly={vm.mode === "my"}
+          />
           <SecuritySection settings={vm.settings} updateField={vm.updateField} />
           <Card className="border-nx-line bg-nx-surface p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
-                <div className="bg-nx-accent/10 flex h-10 w-10 shrink-0 items-center justify-center rounded-nx-md text-nx-accent">
+                <div className="bg-nx-accent-wash flex h-10 w-10 shrink-0 items-center justify-center rounded-nx-md text-nx-accent">
                   <Globe className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>

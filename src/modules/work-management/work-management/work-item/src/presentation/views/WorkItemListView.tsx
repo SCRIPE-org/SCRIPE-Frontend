@@ -4,31 +4,31 @@
 "use client";
 
 import React, { useMemo } from "react";
+import { CellDate, CellStatusDot } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
 import { useWorkItemViewModel } from "../viewmodels/useWorkItemViewModel";
 import type { WorkItem } from "../../domain/entities/WorkItem";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { Badge } from "@core/ui/badge";
 import { resolveIntlLocale } from "@core/common/utils";
 import { Pencil, Trash2 } from "lucide-react";
 
-// WorkItemStatus (0..4) mapped onto the nx Badge semantic tones.
-const STATUS_VARIANTS: Record<number, "secondary" | "info" | "warning" | "success" | "inactive"> = {
-  0: "secondary", // To Do
+// WorkItemStatus (0..4) mapped onto CellStatusDot tones.
+const STATUS_TONES: Record<number, "neutral" | "info" | "warning" | "success"> = {
+  0: "neutral", // To Do
   1: "info", // In Progress
   2: "warning", // Blocked
   3: "success", // Done
-  4: "inactive", // Cancelled
+  4: "neutral", // Cancelled
 };
 
-// WorkItemPriority (0..3) mapped onto the nx Badge semantic tones.
-const PRIORITY_VARIANTS: Record<number, "secondary" | "info" | "warning" | "destructive"> = {
-  0: "secondary", // Low
+// WorkItemPriority (0..3) mapped onto CellStatusDot tones.
+const PRIORITY_TONES: Record<number, "neutral" | "info" | "warning" | "danger"> = {
+  0: "neutral", // Low
   1: "info", // Normal
   2: "warning", // High
-  3: "destructive", // Critical
+  3: "danger", // Critical
 };
 
 // Soft client-side format hint for the raw-GUID ownerEntityId field (native
@@ -96,45 +96,75 @@ export const WorkItemListView = React.memo(function WorkItemListView() {
       subtitleKey: "workItem.description",
       resource: "work-items",
       entityTypeKey: "workmanagement.work-item",
+      tableId: "work-management.work-items",
+      defaultSummaryCollapsed: true,
+      integratedToolbar: true,
+      kpiStyle: "compact",
+      enableDensityToggle: true,
       columns: [
-        { key: "title", label: t("workItem.fields.title"), sortable: true },
+        {
+          key: "title",
+          label: t("workItem.fields.title"),
+          sortable: true,
+          locked: true,
+          priority: "core",
+        },
         {
           key: "status",
           label: t("workItem.fields.status"),
+          sortable: true,
+          priority: "core",
           render: (value: number) => (
-            <Badge variant={STATUS_VARIANTS[value] ?? "secondary"}>
-              {statusLabels[value] ?? String(value)}
-            </Badge>
+            <CellStatusDot
+              label={statusLabels[value] ?? String(value)}
+              tone={STATUS_TONES[value] ?? "neutral"}
+            />
           ),
         },
         {
           key: "priority",
           label: t("workItem.fields.priority"),
+          sortable: true,
+          priority: "core",
           render: (value: number) => (
-            <Badge variant={PRIORITY_VARIANTS[value] ?? "secondary"}>
-              {priorityLabels[value] ?? String(value)}
-            </Badge>
+            <CellStatusDot
+              label={priorityLabels[value] ?? String(value)}
+              tone={PRIORITY_TONES[value] ?? "neutral"}
+            />
           ),
         },
-        { key: "ownerEntityTypeKey", label: t("workItem.fields.ownerEntityTypeKey") },
+        {
+          key: "ownerEntityTypeKey",
+          label: t("workItem.fields.ownerEntityTypeKey"),
+          sortable: true,
+          priority: "secondary",
+        },
         {
           key: "assignedToId",
           label: t("workItem.fields.assignedToId"),
-          render: (value: string | null | undefined) => value ?? "-",
+          sortable: true,
+          priority: "secondary",
+          render: (value: string | null | undefined) => value ?? "—",
         },
         {
           key: "dueAt",
           label: t("workItem.fields.dueAt"),
-          render: (value: string) =>
-            value ? new Date(value).toLocaleDateString(resolveIntlLocale(language)) : "-",
+          sortable: true,
+          priority: "secondary",
+          render: (value: string) => (
+            <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} />
+          ),
         },
         {
           key: "isActive",
           label: t("workItem.fields.isActive"),
+          sortable: true,
+          priority: "detail",
           render: (value: boolean) => (
-            <Badge variant={value ? "active" : "inactive"}>
-              {value ? t("common.yes") : t("common.no")}
-            </Badge>
+            <CellStatusDot
+              label={value ? t("common.yes") : t("common.no")}
+              tone={value ? "success" : "neutral"}
+            />
           ),
         },
       ],
