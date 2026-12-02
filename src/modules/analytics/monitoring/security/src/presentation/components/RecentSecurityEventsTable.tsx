@@ -3,13 +3,14 @@
 import React, { memo } from "react";
 import Link from "next/link";
 import { useI18n } from "@core/providers/i18n-provider";
+import { cn } from "@core/common/utils";
+import { CellDate, CellStatusDot } from "@core/crud";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { SectionState } from "@core/ui/section-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { Shield, Eye, ExternalLink } from "lucide-react";
-import { formatDateTimeUtc } from "@core/common/utils";
 import type { SecurityChange } from "../../domain/entities/SecurityEntities";
 
 interface RecentSecurityEventsTableProps {
@@ -47,11 +48,11 @@ export const RecentSecurityEventsTable = memo(function RecentSecurityEventsTable
   const { t } = useI18n();
 
   return (
-    <Card className={`flex h-full flex-col border-nx-line bg-nx-surface text-nx-ink ${cardClasses || ""}`}>
+    <Card className={cn("flex h-full flex-col border-nx-line bg-nx-surface text-nx-ink", cardClasses)}>
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="rounded-md border border-primary/20 bg-primary/10 p-1.5 text-primary">
+            <div className="rounded-nx-md border border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash p-1.5 text-nx-accent">
               <Shield className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
@@ -67,10 +68,10 @@ export const RecentSecurityEventsTable = memo(function RecentSecurityEventsTable
 
           <Link
             href="/audit"
-            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-medium text-nx-accent hover:underline"
           >
             <span>{t("security.events.viewAllAudit") || "View in Audit Log"}</span>
-            <ExternalLink className="h-3 w-3" />
+            <ExternalLink className="h-3 w-3" aria-hidden="true" />
           </Link>
         </div>
       </CardHeader>
@@ -89,26 +90,14 @@ export const RecentSecurityEventsTable = memo(function RecentSecurityEventsTable
         >
           <div className="max-h-[340px] overflow-x-auto overflow-y-auto pe-1">
             <Table>
-              <TableHeader className="sticky top-0 z-10 bg-nx-surface">
+              <TableHeader sticky>
                 <TableRow className="border-b border-nx-line hover:bg-transparent">
-                  <TableHead className="bg-nx-surface text-xs font-semibold text-nx-ink-3">
-                    {t("security.events.time") || "Timestamp"}
-                  </TableHead>
-                  <TableHead className="bg-nx-surface text-xs font-semibold text-nx-ink-3">
-                    {t("security.events.eventType") || "Event Type"}
-                  </TableHead>
-                  <TableHead className="bg-nx-surface text-xs font-semibold text-nx-ink-3">
-                    {t("security.events.actor") || "Actor / User"}
-                  </TableHead>
-                  <TableHead className="bg-nx-surface text-xs font-semibold text-nx-ink-3">
-                    {t("security.events.sourceIp") || "IP Address"}
-                  </TableHead>
-                  <TableHead className="bg-nx-surface text-center text-xs font-semibold text-nx-ink-3">
-                    {t("common.status") || "Status"}
-                  </TableHead>
-                  <TableHead className="bg-nx-surface text-end text-xs font-semibold text-nx-ink-3">
-                    {t("common.details") || "Details"}
-                  </TableHead>
+                  <TableHead>{t("security.events.time") || "Timestamp"}</TableHead>
+                  <TableHead>{t("security.events.eventType") || "Event Type"}</TableHead>
+                  <TableHead>{t("security.events.actor") || "Actor / User"}</TableHead>
+                  <TableHead>{t("security.events.sourceIp") || "IP Address"}</TableHead>
+                  <TableHead className="text-center">{t("common.status") || "Status"}</TableHead>
+                  <TableHead className="text-end">{t("common.details") || "Details"}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -124,15 +113,21 @@ export const RecentSecurityEventsTable = memo(function RecentSecurityEventsTable
                   return (
                     <TableRow
                       key={eventKey}
+                      clickable
                       onClick={() => onSelectEvent(event)}
-                      className="cursor-pointer border-b border-nx-line transition-colors hover:bg-nx-raised"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          onSelectEvent(event);
+                        }
+                      }}
                     >
-                      <TableCell className="whitespace-nowrap py-2.5 text-xs tabular-nums text-nx-ink-3">
-                        {formatDateTimeUtc(event.timestamp)}
+                      <TableCell className="py-2.5">
+                        <CellDate value={event.timestamp} format="datetime" muted className="text-xs" />
                       </TableCell>
 
                       <TableCell className="py-2.5">
-                        <Badge variant={badgeVariant} className="px-1.5 py-0 font-mono text-[10px]">
+                        <Badge variant={badgeVariant} className="border-nx-line px-2 py-0.5 text-xs">
                           {event.eventType}
                         </Badge>
                       </TableCell>
@@ -141,20 +136,17 @@ export const RecentSecurityEventsTable = memo(function RecentSecurityEventsTable
                         {event.username || "System / Anonymous"}
                       </TableCell>
 
-                      <TableCell
-                        className="py-2.5 font-mono text-xs text-nx-ink-2"
-                        dir="ltr"
-                      >
-                        {event.ipAddress || "—"}
+                      <TableCell className="py-2.5 text-xs tabular-nums text-nx-ink-2" dir="ltr">
+                        {event.ipAddress || "-"}
                       </TableCell>
 
                       <TableCell className="py-2.5 text-center">
-                        <Badge
-                          variant={event.isSuccess ? "success" : "destructive"}
-                          className="text-[10px] font-bold uppercase"
-                        >
-                          {event.isSuccess ? "Success" : "Blocked"}
-                        </Badge>
+                        <div className="flex justify-center">
+                          <CellStatusDot
+                            tone={event.isSuccess ? "success" : "danger"}
+                            label={event.isSuccess ? "Success" : "Blocked"}
+                          />
+                        </div>
                       </TableCell>
 
                       <TableCell className="py-2.5 text-end">
@@ -167,8 +159,9 @@ export const RecentSecurityEventsTable = memo(function RecentSecurityEventsTable
                           }}
                           className="h-7 w-7 p-0 text-nx-ink-3 hover:text-nx-ink"
                           title="View event details"
+                          aria-label={t("common.details") || "Details"}
                         >
-                          <Eye className="h-3.5 w-3.5" />
+                          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                         </Button>
                       </TableCell>
                     </TableRow>

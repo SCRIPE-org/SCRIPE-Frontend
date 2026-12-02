@@ -218,7 +218,7 @@ export function FeatureComparison({
                           </span>
                         )}
                         <span
-                          className="text-[0.6875rem] font-semibold"
+                          className="text-xs font-semibold tabular-nums"
                           style={{ color: tokens.cyan }}
                         >
                           {headerPrice(edition)}
@@ -397,7 +397,7 @@ function Cell({
       );
     }
     return (
-      <span className="text-[0.75rem] font-semibold" style={{ color: tokens.ink }}>
+      <span className="text-[0.75rem] font-semibold tabular-nums" style={{ color: tokens.ink }}>
         {Number(cell.value).toLocaleString()}
       </span>
     );

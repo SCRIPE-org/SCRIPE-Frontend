@@ -3283,22 +3283,13 @@ html[dir="rtl"][data-hover-effect-type="slide"] .card:hover {
   transform: translate(calc(var(--hover-slide) * -1), var(--hover-lift));
 }
 
-/* Tables — depth only; transforms would break row layout and sticky columns */
-html[data-hover-effect-type]:not([data-hover-effect-type="none"]) table tbody tr {
-  transition: box-shadow var(--nx-t-standard) var(--nx-ease-enter);
-}
-
-html[data-hover-effect-type="elevate"] table tbody tr:hover,
-html[data-hover-effect-type="scale"] table tbody tr:hover,
-html[data-hover-effect-type="slide"] table tbody tr:hover,
-html[data-hover-effect-type="rotate"] table tbody tr:hover {
-  box-shadow: var(--hover-shadow);
-}
-
-html[data-hover-effect-type="glow"] table tbody tr:hover,
-html[data-hover-effect-type="shimmer"] table tbody tr:hover {
-  box-shadow: var(--hover-glow);
-}
+/* Tables — rows stay calm on hover: a background crossfade only. No
+   box-shadow (a glowing row violates DESIGN.md §14; a colored --hover-glow
+   is forbidden, and a box-shadow on a collapsed-borders <tr> is swallowed
+   anyway and would break sticky columns) and no transform (it would break
+   row layout and sticky pinning). The table component owns the background
+   hover step; the hover-effect setting deliberately does not leak onto
+   rows, so a dense operational grid never turns into floating chrome. */
 
 /* Reduced motion: keep the depth/edge feedback, strip the movement.
    (html[data-reduced-motion="true"] above already kills the transitions.) */
@@ -4680,46 +4671,43 @@ a.bg-nx-accent-fill:not([aria-disabled="true"]),
 }
 
 /* ============================================================================
-   TABLE STYLES — [data-table-style] (settings-driven)
+   TABLE STYLES — [data-table-style] & [data-scripe-grid-surface]
    ----------------------------------------------------------------------------
-   generic-table emits data-table-style on its root; this section is the
-   consumer. Four survivors, one best default — a calm hairline table out of
-   the box, with the louder skins as explicit opt-ins for a specific data need:
+   TanStackCrudTable and Settings MiniTable emit data-table-style and/or
+   [data-scripe-grid-surface]. Five survivors, one best default — a calm
+   hairline table out of the box, with explicit opt-ins for specific data needs:
 
      default  — flush hairline frame, hairline rows, sticky header on
-                --nx-surface, calm background hover. No rules here by design:
-                the quietest correct table is the component's own skin, and it
-                ships as the app-wide default.
+                --nx-surface, calm background hover.
      zebra    — default + an even-row ink wash, for dense numeric / financial
                 tables only. Hovered and selected rows stay excluded.
      bordered — default + interior column hairlines at --nx-line, for true
                 grid / matrix data only; the frame keeps its default weight.
-     minimal  — frame and header chrome go transparent; only the row hairlines
-                remain, for embedding inside an already-bordered card.
+     minimal  — table and header chrome go transparent (including [&_th]
+                sticky header cells in both Light and Dark themes); only the
+                row hairlines remain, while docked toolbars and fused footers
+                keep their own borders intact.
+     compact  — higher-density table padding and row height, composable with
+                table-level [data-scripe-grid-surface][data-density="compact"].
 
-   "compact" is NO LONGER a skin — density is one deliberate axis driven by the
-   spacing setting (table.tsx getHeadDensity / getCellDensity), never conflated
-   with the visual style. The retired decorative skins (gradient, luxury,
-   matrix, neon, cyberpunk, glass, neumorphism, diamond) are dropped here; the
-   merge engine migrates their persisted values (glass → minimal, the rest →
-   default). The legacy "striped" value is honoured alongside "zebra" only
-   while that rename lands, so no shipped table loses its skin mid-migration.
-
-   SCOPE — every selector's first hop is `> div` off the attribute holder.
-   <html> also carries data-table-style (dom-applicator), but html's only
-   element children are head/body, so these rules can only fire from a
-   component root that re-declares the attribute — generic-table always does,
-   and the settings preview mirrors the same structure. That keeps raw
-   <table> primitives elsewhere unstyled and lets overrideTableStyle win by
-   construction. Colours are nx tokens only; edges are logical
-   (border-inline-*); the skins are static — no motion is added, so no
-   reduced-motion branch is owed here. */
+   SCOPE — <html> also carries data-table-style (dom-applicator). Rules target
+   [data-scripe-grid-surface] directly (or non-<html> holders wrapping
+   [data-scripe-grid-surface] / `> div table`), never bare `> div`, so docked
+   toolbar containers and fused footers never lose borders or surfaces and
+   overrideTableStyle wins by construction. */
 
 /* zebra — even rows carry a 4% ink wash so dense numeric columns keep their
-   place; it sits below the 5% --nx-hover step so row hover still reads.
-   Hovered and selected rows are excluded: the component's own hover crossfade
-   and the --nx-accent-wash selection stay the louder statements. The legacy
-   "striped" value renders here too until the settings rename lands. */
+   place; it sits below the --nx-hover step so row hover still reads.
+   Hovered and selected rows are excluded. */
+:is([data-table-style="zebra"], [data-table-style="striped"])[data-scripe-grid-surface]
+  table
+  tbody
+  tr:nth-child(even):not(:hover):not([data-state="selected"]),
+:where(:not(html)):is([data-table-style="zebra"], [data-table-style="striped"])
+  [data-scripe-grid-surface]
+  table
+  tbody
+  tr:nth-child(even):not(:hover):not([data-state="selected"]),
 :is([data-table-style="zebra"], [data-table-style="striped"])
   > div
   table
@@ -4728,26 +4716,96 @@ a.bg-nx-accent-fill:not([aria-disabled="true"]),
   background-color: color-mix(in srgb, var(--nx-ink) 4%, transparent);
 }
 
-/* bordered — interior column hairlines only, always --nx-line (never
-   --nx-line-hi, so the grid stays quiet); the frame keeps its default weight.
-   Collapsed table borders merge each cell's inline-end line with the sticky
-   actions column's own border-s instead of doubling it. */
+/* bordered — interior column hairlines only, always --nx-line. */
+[data-table-style="bordered"][data-scripe-grid-surface] table :is(th, td):not(:last-child),
+:where(:not(html))[data-table-style="bordered"] [data-scripe-grid-surface] table :is(th, td):not(:last-child),
 [data-table-style="bordered"] > div table :is(th, td):not(:last-child) {
   border-inline-end: 1px solid var(--nx-line);
 }
 
-/* minimal — the frame, header band and pagination band drop their chrome; the
-   row hairlines carry the structure on transparent ground, for embedding
-   inside an already-bordered card. The `> div` hop also lands on the search
-   and mobile-card wrappers, which have no border/fill to clear; the mobile
-   card slabs are nested deeper and keep their --nx-surface, as do the sticky
-   actions cells (their own bg-nx-surface), so a scrolled column can't read
-   through them and the surface seam vanishes against the host card. */
-[data-table-style="minimal"] > div {
-  border-color: transparent;
+/* minimal — clear table and header backgrounds (including [&_th] sticky cells
+   in both Light & Dark themes) without touching docked toolbar or fused footer
+   container borders. */
+[data-table-style="minimal"][data-scripe-grid-surface] table,
+:where(:not(html))[data-table-style="minimal"] [data-scripe-grid-surface] table,
+[data-table-style="minimal"] > div table {
   background-color: transparent;
 }
 
-[data-table-style="minimal"] > div table thead tr {
+[data-table-style="minimal"][data-scripe-grid-surface] table thead,
+:where(:not(html))[data-table-style="minimal"] [data-scripe-grid-surface] table thead,
+[data-table-style="minimal"] > div table thead,
+[data-table-style="minimal"][data-scripe-grid-surface] table thead tr,
+:where(:not(html))[data-table-style="minimal"] [data-scripe-grid-surface] table thead tr,
+[data-table-style="minimal"] > div table thead tr,
+[data-table-style="minimal"][data-scripe-grid-surface] table thead th,
+:where(:not(html))[data-table-style="minimal"] [data-scripe-grid-surface] table thead th,
+[data-table-style="minimal"] > div table thead th {
   background-color: transparent;
+}
+
+/* compact — high-density padding and row rhythm scoped strictly to table
+   elements inside [data-scripe-grid-surface] (never broad `> div`).
+   Wrapped in :where(:not(html)) + :where(:not([data-density="comfortable"])) so
+   table-level [data-density="comfortable"] overrides always win cleanly. */
+[data-table-style="compact"][data-scripe-grid-surface]:where(:not([data-density="comfortable"])) table th,
+:where(:not(html))[data-table-style="compact"] [data-scripe-grid-surface]:where(:not([data-density="comfortable"])) table th,
+[data-table-style="compact"] > div:where(:not([data-density="comfortable"])) table th {
+  height: auto;
+  padding-block: 0.375rem;
+}
+
+[data-table-style="compact"][data-scripe-grid-surface]:where(:not([data-density="comfortable"])) table td,
+:where(:not(html))[data-table-style="compact"] [data-scripe-grid-surface]:where(:not([data-density="comfortable"])) table td,
+[data-table-style="compact"] > div:where(:not([data-density="comfortable"])) table td {
+  padding-block: 0.375rem; /* 6px vertical — was 8px default / 12px comfortable */
+}
+
+[data-table-style="compact"][data-scripe-grid-surface]:where(:not([data-density="comfortable"])) table :is(th, td):not(:has([role="checkbox"])),
+:where(:not(html))[data-table-style="compact"] [data-scripe-grid-surface]:where(:not([data-density="comfortable"])) table :is(th, td):not(:has([role="checkbox"])),
+[data-table-style="compact"] > div:where(:not([data-density="comfortable"])) table :is(th, td):not(:has([role="checkbox"])) {
+  padding-inline: 0.75rem; /* 12px horizontal — was 16px */
+}
+
+[data-table-style="compact"][data-scripe-grid-surface]:where(:not([data-density="comfortable"])) table tbody tr,
+:where(:not(html))[data-table-style="compact"] [data-scripe-grid-surface]:where(:not([data-density="comfortable"])) table tbody tr,
+[data-table-style="compact"] > div:where(:not([data-density="comfortable"])) table tbody tr {
+  min-height: 2.25rem; /* 36px row vs ~44px comfortable */
+}
+
+/* Table-level density override — controlled directly on [data-scripe-grid-surface]
+   via data-density ("compact" | "comfortable"), decoupled from Settings tableStyle
+   so toolbar controls and footer chrome remain untouched. */
+[data-scripe-grid-surface][data-density="compact"] table th {
+  height: 2.25rem;
+  padding-block: 0.375rem;
+}
+
+[data-scripe-grid-surface][data-density="compact"] table td {
+  padding-block: 0.375rem;
+}
+
+[data-scripe-grid-surface][data-density="compact"] table :is(th, td):not(:has([role="checkbox"])) {
+  padding-inline: 0.75rem;
+}
+
+[data-scripe-grid-surface][data-density="compact"] table tbody tr {
+  min-height: 2.25rem;
+}
+
+[data-scripe-grid-surface][data-density="comfortable"] table th {
+  height: 2.75rem;
+  padding-block: 0.75rem;
+}
+
+[data-scripe-grid-surface][data-density="comfortable"] table td {
+  padding-block: 0.75rem;
+}
+
+[data-scripe-grid-surface][data-density="comfortable"] table :is(th, td):not(:has([role="checkbox"])) {
+  padding-inline: 1rem;
+}
+
+[data-scripe-grid-surface][data-density="comfortable"] table tbody tr {
+  min-height: 2.75rem;
 }

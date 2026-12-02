@@ -44,14 +44,24 @@ export async function fetchScopedAccountActivities(
     activityKind?: import("../../domain/entities/CrmActivityEntity").SalesActivityKind;
     page: number;
     pageSize: number;
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
   }) => Promise<{ items?: readonly CrmActivity[]; totalCount?: number; page?: number; pageSize?: number }>,
   accountId: string,
   activityKind: import("../../domain/entities/CrmActivityEntity").SalesActivityKind | undefined,
   searchTerm: string,
   pageToLoad: number,
-  sizeToLoad: number
+  sizeToLoad: number,
+  sortBy?: string,
+  sortDirection?: "asc" | "desc"
 ) {
-  const res = await getActivities({ accountId, activityKind, page: pageToLoad, pageSize: sizeToLoad });
+  const res = await getActivities({
+    accountId,
+    activityKind,
+    page: pageToLoad,
+    pageSize: sizeToLoad,
+    ...(sortBy ? { sortBy, sortDirection: sortDirection ?? ("asc" as const) } : {}),
+  });
   let items = [...(res.items ?? [])];
   if (searchTerm.trim()) {
     const term = searchTerm.toLowerCase();

@@ -103,20 +103,22 @@ export function WizardStepPricing({ form, prices, onPriceChange }: WizardStepPri
 
       <div className="overflow-hidden rounded-nx-md border border-nx-line">
         <Table>
-          <TableHeader>
-            <TableRow>
+          <TableHeader sticky>
+            <TableRow className="border-nx-line">
               <TableHead>{t("entitlements.editions.wizard.currency")}</TableHead>
               {cycles.map((c) => (
-                <TableHead key={c.key}>{c.label}</TableHead>
+                <TableHead key={c.key} variant="numeric" className="text-start">
+                  {c.label}
+                </TableHead>
               ))}
             </TableRow>
           </TableHeader>
           <TableBody>
             {currencies.map((currency) => (
-              <TableRow key={currency}>
+              <TableRow key={currency} className="border-nx-line">
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-nx-sm bg-nx-raised text-xs font-bold text-nx-ink-2">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-nx-sm bg-nx-raised text-xs font-bold text-nx-ink-2 tabular-nums">
                       {CURRENCY_SYMBOLS[currency] || currency[0]}
                     </span>
                     <span className="font-semibold text-nx-ink">{currency}</span>
@@ -125,9 +127,9 @@ export function WizardStepPricing({ form, prices, onPriceChange }: WizardStepPri
                 {cycles.map((c) => {
                   const key = `${currency}_${c.key}`;
                   return (
-                    <TableCell key={key}>
+                    <TableCell key={key} variant="numeric" className="text-start tabular-nums">
                       <div className="flex items-center gap-1.5">
-                        <span className="shrink-0 text-xs text-nx-ink-3">
+                        <span className="shrink-0 text-xs text-nx-ink-3 tabular-nums">
                           {CURRENCY_SYMBOLS[currency] || ""}
                         </span>
                         <Input
@@ -137,7 +139,7 @@ export function WizardStepPricing({ form, prices, onPriceChange }: WizardStepPri
                           value={prices[key] ?? ""}
                           onChange={(e) => onPriceChange(key, e.target.value)}
                           placeholder="—"
-                          className="h-8 w-28 text-sm tabular-nums"
+                          className="h-8 w-28 text-end text-sm tabular-nums"
                         />
                       </div>
                     </TableCell>

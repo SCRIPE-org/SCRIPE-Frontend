@@ -71,6 +71,8 @@ export function useAcademyProgramsViewModel(
   const [selectedSportTab, setSelectedSportTab] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | undefined>(undefined);
 
   const loadOfferings = useCallback(async () => {
     if (!canView) return;
@@ -96,7 +98,11 @@ export function useAcademyProgramsViewModel(
   }, [canView, fetchOfferingsOverride, locator.offeringsRepository, repositoryArg]);
 
   const loadData = useCallback(
-    async (sportId?: string) => {
+    async (
+      sportId?: string,
+      targetSortBy = sortBy,
+      targetSortDirection = sortDirection
+    ) => {
       if (!canView) {
         setState((prev) => ({ ...prev, stage: "ready", programs: [], sports: [] }));
         return;
@@ -105,7 +111,9 @@ export function useAcademyProgramsViewModel(
       setState((prev) => ({ ...prev, stage: "loading", errorMessage: null }));
       try {
         const [programsResult, sportsResult] = await Promise.allSettled([
-          repository.fetchPrograms(sportId),
+          targetSortBy
+            ? repository.fetchPrograms(sportId, undefined, targetSortBy, targetSortDirection)
+            : repository.fetchPrograms(sportId),
           repository.fetchSports(),
         ]);
 
@@ -158,8 +166,13 @@ export function useAcademyProgramsViewModel(
         });
       }
     },
-    [canView, repository]
+    [canView, repository, sortBy, sortDirection]
   );
+
+  const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setSortBy(column);
+    setSortDirection(direction);
+  }, []);
 
   useEffect(() => {
     void loadData();
@@ -342,6 +355,9 @@ export function useAcademyProgramsViewModel(
     refreshItems: reload,
     searchValue,
     handleSearchChange: setSearchValue,
+    sortBy,
+    sortDirection,
+    handleSortChange,
     selectedItems,
     setSelectedItems,
     pagination,

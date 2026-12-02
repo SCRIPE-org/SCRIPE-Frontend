@@ -177,6 +177,9 @@ export const PartyDirectoryView = memo(function PartyDirectoryView() {
           onDeleteParty={vm.setDeletingParty}
           canEdit={vm.permissions.canEdit}
           canDelete={vm.permissions.canDelete}
+          sortColumn={vm.tableSortColumn}
+          sortDirection={vm.tableSortDirection}
+          onSortChange={vm.handleTableSortChange}
         />
       ) : (
         <PartyGridSection

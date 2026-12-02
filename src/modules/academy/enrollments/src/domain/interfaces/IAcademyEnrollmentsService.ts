@@ -15,7 +15,9 @@ export interface IAcademyEnrollmentsService {
     athleteId?: string,
     status?: string,
     billingStatus?: string,
-    branchId?: string
+    branchId?: string,
+    sortBy?: string,
+    sortDirection?: "asc" | "desc"
   ): Promise<AcademyEnrollment[]>;
   getEnrollmentById(id: string): Promise<AcademyEnrollment>;
   createEnrollment(payload: CreateEnrollmentPayload, idempotencyKey?: string): Promise<AcademyEnrollment>;

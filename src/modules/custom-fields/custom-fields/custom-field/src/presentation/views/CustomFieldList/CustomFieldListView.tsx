@@ -338,6 +338,8 @@ export const CustomFieldListView = React.memo(function CustomFieldListView() {
       subtitleKey: "customField.description",
       resource: "custom-fields",
       stickyActions: true,
+      integratedToolbar: true,
+      enableDensityToggle: true,
       customHeaderContent: (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap gap-2">

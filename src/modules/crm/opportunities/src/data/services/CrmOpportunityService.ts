@@ -29,13 +29,15 @@ export class CrmOpportunityService implements ICrmOpportunityService {
     return response as T;
   }
 
-  /** Fetches paginated CRM Opportunities filtered by search, stageKey, and status. */
+  /** Fetches paginated CRM Opportunities filtered by search, stageKey, status, and sort parameters. */
   async getOpportunities(params?: OpportunitiesFilterParams): Promise<PagedOpportunitiesResult> {
     const queryParams: Record<string, unknown> = { page: params?.page ?? 1, pageSize: params?.pageSize ?? 20 };
     const cleanSearch = stripHtmlTags(params?.search ?? "").trim();
     if (cleanSearch) queryParams.search = cleanSearch;
     if (params?.stageKey) queryParams.stageKey = params.stageKey;
     if (params?.status) queryParams.status = params.status;
+    if (params?.sortBy) queryParams.sortBy = params.sortBy;
+    if (params?.sortBy && params?.sortDirection) queryParams.sortDirection = params.sortDirection;
     const response = await this.api.get<ApiSuccessResponse<PagedOpportunitiesResult> | PagedOpportunitiesResult>(
       CRM_OPPORTUNITY_ENDPOINTS.OPPORTUNITIES, queryParams
     );

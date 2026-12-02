@@ -67,6 +67,7 @@ export function JobsExecutionView(): React.ReactElement {
     titleKey: "adminDataTransferJobs.title",
     subtitleKey: "adminDataTransferJobs.subtitle",
     columns,
+    integratedToolbar: true,
     viewModes: ["Table", "CardGrid", "SplitPane"],
     defaultView: "Table",
     stickyActions: true,

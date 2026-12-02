@@ -60,7 +60,7 @@ export function OAuthAppsView() {
   };
 
   const handleEdit = (id: string) => {
-    router.push(`/settings/oauth-apps/${id}`);
+    router.push(`/settings/oauth-apps/${encodeURIComponent(id)}`);
   };
 
   return (
@@ -132,6 +132,7 @@ export function OAuthAppsView() {
             <OAuthAppCard
               key={item.id}
               item={item as OAuthAppItem}
+              detailHref={`/settings/oauth-apps/${encodeURIComponent(item.id)}`}
               copiedField={copiedField}
               copyToClipboard={copyToClipboard}
               onEdit={handleEdit}

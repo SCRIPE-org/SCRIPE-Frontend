@@ -4,11 +4,21 @@ import { V1 } from "@core/config/api-endpoints/_shared";
  * Endpoint definitions for Academy athletes, guardians, QR passes, and public verification cards.
  */
 export const ACADEMY_ATHLETES_ENDPOINTS = {
-  LIST: (branchId?: string, sportId?: string, search?: string) => {
+  LIST: (
+    branchId?: string,
+    sportId?: string,
+    search?: string,
+    sortBy?: string,
+    sortDirection?: "asc" | "desc"
+  ) => {
     const params = new URLSearchParams();
     if (branchId) params.append("branchId", branchId);
     if (sportId) params.append("sportId", sportId);
     if (search) params.append("search", search);
+    if (sortBy) {
+      params.append("sortBy", sortBy);
+      if (sortDirection) params.append("sortDirection", sortDirection);
+    }
     const query = params.toString();
     return `${V1}/academy/athletes${query ? `?${query}` : ""}`;
   },

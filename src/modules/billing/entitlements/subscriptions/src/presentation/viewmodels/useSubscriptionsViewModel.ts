@@ -64,12 +64,23 @@ export function useSubscriptionsViewModel(tenantId: string) {
   const [skipPayment, setSkipPayment] = useState(false);
 
   // ─── Query keys ─────────────────────────────────────
-  const queryKey = ["entitlements", "subscriptions", tenantId];
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
+  const queryKey = ["entitlements", "subscriptions", tenantId, sortBy ?? "", sortDirection];
+
+  const handleSortChange = (column: string, direction: "asc" | "desc") => {
+    setSortBy(column);
+    setSortDirection(direction);
+  };
 
   // ─── Fetch subscriptions ────────────────────────────
   const subscriptionsQuery = useQuery({
     queryKey,
-    queryFn: () => subscriptionRepository.getByTenant(tenantId),
+    queryFn: () =>
+      subscriptionRepository.getByTenant(
+        tenantId,
+        sortBy ? { sortBy, sortDirection } : undefined
+      ),
     enabled: !!tenantId,
   });
 
@@ -646,5 +657,8 @@ export function useSubscriptionsViewModel(tenantId: string) {
     checkoutEmailSent,
     cancelImmediately,
     setCancelImmediately,
+    sortBy,
+    sortDirection,
+    handleSortChange,
   };
 }

@@ -108,6 +108,8 @@ export interface SessionListFilters {
   groupId?: string;
   status?: SessionStatus;
   coachStaffMemberId?: string;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 export interface SessionPage {

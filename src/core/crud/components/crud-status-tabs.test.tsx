@@ -37,9 +37,13 @@ describe("CrudStatusTabs", () => {
     expect(paidTab).toHaveAttribute("aria-selected", "false");
     const activeCountBadge = screen.getByText("42");
     expect(activeCountBadge).toBeInTheDocument();
-    expect(activeCountBadge.className).toContain("bg-black/10");
-    expect(activeCountBadge.className).toContain("text-nx-on-fill");
-    expect(activeCountBadge.className).not.toContain("bg-nx-surface");
+    // Active tab uses a neutral raised pill with a restrained accent underline
+    // (DESIGN §2.2: Lime is reserved for the primary CTA, not the active filter
+    // tab). The count badge on the active tab therefore carries a neutral
+    // raised-2 wash, never a lime block.
+    expect(activeCountBadge.className).toContain("bg-nx-raised-2");
+    expect(activeCountBadge.className).toContain("text-nx-ink-2");
+    expect(activeCountBadge.className).not.toContain("bg-nx-accent-fill");
 
     fireEvent.click(paidTab);
     expect(onChange).toHaveBeenCalledWith("paid");
@@ -75,5 +79,80 @@ describe("CrudStatusTabs", () => {
 
     fireEvent.keyDown(allTab, { key: "ArrowRight" });
     expect(onChange).toHaveBeenCalledWith("overdue");
+  });
+
+  it("renders underline variant with Signal Lime bottom rule, neutral count badge, ReactNode label, and trailingAction", () => {
+    const onChange = vi.fn();
+    const onCreateView = vi.fn();
+    render(
+      <CrudStatusTabs
+        variant="underline"
+        tabs={[
+          { key: "all", label: <span>All opportunities</span>, count: 128 },
+          { key: "mine", label: "My pipeline", count: 24 },
+          { key: "closing", label: "Closing this month", count: 12 },
+        ]}
+        activeKey="all"
+        onChange={onChange}
+        trailingAction={
+          <button type="button" onClick={onCreateView} aria-label="Save view">
+            +
+          </button>
+        }
+      />
+    );
+
+    const tablist = screen.getByRole("tablist");
+    expect(tablist.parentElement).toHaveAttribute("data-variant", "underline");
+    expect(tablist.parentElement?.className).toContain("border-b");
+    expect(tablist.parentElement?.className).toContain("border-nx-line");
+    expect(tablist.className).toContain("flex-nowrap");
+    expect(tablist.className).toContain("overflow-x-auto");
+    expect(tablist.className).toContain("[scrollbar-width:none]");
+    expect(tablist.className).toContain("[&::-webkit-scrollbar]:hidden");
+
+    const allTab = screen.getByRole("tab", { name: /All opportunities/i });
+    expect(allTab).toHaveAttribute("aria-selected", "true");
+    expect(allTab.className).toContain("after:bg-nx-accent-fill");
+    expect(allTab.className).toContain("text-nx-ink");
+    expect(allTab.className).not.toContain("text-white");
+
+    const countBadge = screen.getByText("128");
+    expect(countBadge.className).toContain("bg-nx-raised-2");
+    expect(countBadge.className).toContain("text-nx-ink-2");
+    expect(countBadge.className).not.toContain("bg-nx-accent-fill");
+
+    const saveBtn = screen.getByRole("button", { name: "Save view" });
+    expect(tablist.contains(saveBtn)).toBe(false);
+    fireEvent.click(saveBtn);
+    expect(onCreateView).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("tab", { name: /My pipeline/i }));
+    expect(onChange).toHaveBeenCalledWith("mine");
+  });
+
+  it("skips disabled tabs on click and keyboard navigation", () => {
+    const onChange = vi.fn();
+    render(
+      <CrudStatusTabs
+        variant="underline"
+        tabs={[
+          { key: "first", label: "First" },
+          { key: "middle", label: "Middle", disabled: true },
+          { key: "last", label: "Last" },
+        ]}
+        activeKey="first"
+        onChange={onChange}
+      />
+    );
+
+    const middleTab = screen.getByRole("tab", { name: "Middle" });
+    expect(middleTab).toBeDisabled();
+    fireEvent.click(middleTab);
+    expect(onChange).not.toHaveBeenCalled();
+
+    const firstTab = screen.getByRole("tab", { name: "First" });
+    fireEvent.keyDown(firstTab, { key: "ArrowRight" });
+    expect(onChange).toHaveBeenCalledWith("last");
   });
 });

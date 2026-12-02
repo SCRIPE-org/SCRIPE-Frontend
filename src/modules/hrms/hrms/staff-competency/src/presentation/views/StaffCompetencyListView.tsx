@@ -7,14 +7,15 @@
 "use client";
 
 import React from "react";
+import { CellDate, CellStatusDot } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
 import { useStaffCompetencyViewModel } from "../viewmodels/useStaffCompetencyViewModel";
 import type { StaffCompetency } from "../../domain/entities/StaffCompetency";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { Badge } from "@core/ui/badge";
 import { resolveIntlLocale } from "@core/common/utils";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 
@@ -28,34 +29,48 @@ export const StaffCompetencyListView = React.memo(function StaffCompetencyListVi
   const { t, language } = useI18n();
   const locale = resolveIntlLocale(language);
 
-  const config: CrudConfig<StaffCompetency> = {
-    titleKey: "staffCompetency.title",
-    subtitleKey: "staffCompetency.description",
-    resource: "staff-competencies",
-    entityTypeKey: "hrms.staff-competency",
-    columns: [
+  const columns: DataGridColumn<StaffCompetency>[] = [
       {
         key: "competencyName",
         label: t("staffCompetency.fields.competencyName"),
         sortable: true,
+        locked: true,
+        priority: "core",
       },
       {
         key: "level",
         label: t("staffCompetency.fields.level"),
         sortable: true,
-        render: (value: string) => <Badge variant="secondary">{value}</Badge>,
+        priority: "core",
+        render: (value: string) => <CellStatusDot label={value} tone="accent" />,
       },
       {
         key: "staffMemberId",
         label: t("staffCompetency.fields.staffMemberId"),
         sortable: true,
+        priority: "secondary",
       },
       {
         key: "createdAt",
         label: t("common.createdAt"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
+        priority: "detail",
+        render: (value: string) => (
+          <CellDate value={value} format="medium" locale={locale} muted />
+        ),
       },
-    ],
+  ];
+
+  const config: CrudConfig<StaffCompetency> = {
+    titleKey: "staffCompetency.title",
+    subtitleKey: "staffCompetency.description",
+    resource: "staff-competencies",
+    entityTypeKey: "hrms.staff-competency",
+    tableId: "hrms.staff-competencies",
+    defaultSummaryCollapsed: true,
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    enableDensityToggle: true,
+    columns,
     createFields: [
       {
         name: "staffMemberId",

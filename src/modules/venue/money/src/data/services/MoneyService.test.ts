@@ -52,6 +52,21 @@ describe("MoneyService", () => {
     );
   });
 
+  it("appends server-side sortBy and sortDirection query params only when sortBy is provided", async () => {
+    const api = { get: vi.fn(), post: vi.fn() } as any;
+    const service = new MoneyService(api);
+
+    await service.getInvoices(2, 25, { sortBy: "outstandingAmount", sortDirection: "desc" });
+    await service.getPayments(1, 50, { sortBy: "amount", sortDirection: "asc" });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/finance/customer-invoices?page=2&pageSize=25&sortBy=outstandingAmount&sortDirection=desc"
+    );
+    expect(api.get).toHaveBeenCalledWith(
+      "/v1/finance/recorded-payments?page=1&pageSize=50&sortBy=amount&sortDirection=asc"
+    );
+  });
+
   it("uses Finance's explicit refund action and never invents a provider payment operation", async () => {
     const api = { get: vi.fn(), post: vi.fn() } as any;
     const service = new MoneyService(api);

@@ -23,6 +23,8 @@ export interface ISchedulableResourceService {
     pageSize: number;
     search?: string;
     facilityResourceProfileIds?: string[];
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
   }): Promise<SchedulableResourceListResult>;
   getById(id: string): Promise<SchedulableResourceModel>;
   create(data: Record<string, unknown>): Promise<{ id: string }>;

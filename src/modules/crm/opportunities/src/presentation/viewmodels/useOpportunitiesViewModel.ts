@@ -36,6 +36,8 @@ export function useOpportunitiesViewModel(initialSearch?: string) {
   const [search, setSearch] = useState<string>(initialSearch ?? "");
   const [stageFilter, setStageFilter] = useState<string | undefined>(undefined);
   const [statusFilter, setStatusFilter] = useState<OpportunityStatus | undefined>(undefined);
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | undefined>(undefined);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -53,6 +55,7 @@ export function useOpportunitiesViewModel(initialSearch?: string) {
     search: search.trim() || undefined,
     stageKey: stageFilter || undefined,
     status: statusFilter || undefined,
+    ...(sortBy ? { sortBy, sortDirection: sortDirection ?? ("asc" as const) } : {}),
   };
   const oppQueryKey = qk.crm.opportunities(tenantId, queryParams);
 
@@ -111,6 +114,11 @@ export function useOpportunitiesViewModel(initialSearch?: string) {
 
   const handlePageChange = useCallback((newPage: number) => setPage(newPage), []);
   const handlePageSizeChange = useCallback((newSize: number) => { setPageSize(newSize); setPage(1); }, []);
+  const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setSortBy(column);
+    setSortDirection(direction);
+    setPage(1);
+  }, []);
 
   const activeDealWorkflow = useCrmWorkflowsStore((s) => s.getActiveWorkflow("deal"));
   const effectivePipelineStages: PipelineStageConfig[] =
@@ -164,6 +172,9 @@ export function useOpportunitiesViewModel(initialSearch?: string) {
     search,
     stageFilter,
     statusFilter,
+    sortBy,
+    sortDirection,
+    handleSortChange,
     pipeline: pipelinesQuery.data?.[0] ?? lifecycle.pipeline,
     pipelineStages: effectivePipelineStages,
     isCreateOpen,

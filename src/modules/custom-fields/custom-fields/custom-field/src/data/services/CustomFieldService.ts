@@ -69,8 +69,17 @@ export class CustomFieldService implements ICustomFieldService {
     return CustomFieldModel.fromJson(json);
   }
 
-  async getEntityTypes(): Promise<EntityTypeItemJson[]> {
-    return this.api.get<EntityTypeItemJson[]>(CUSTOM_FIELD_ENDPOINTS.ENTITY_TYPES);
+  async getEntityTypes(params?: {
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
+  }): Promise<EntityTypeItemJson[]> {
+    const url = params?.sortBy
+      ? buildUrl(CUSTOM_FIELD_ENDPOINTS.ENTITY_TYPES, {
+          sortBy: params.sortBy,
+          sortDirection: params.sortDirection,
+        })
+      : CUSTOM_FIELD_ENDPOINTS.ENTITY_TYPES;
+    return this.api.get<EntityTypeItemJson[]>(url);
   }
 
   async create(data: Record<string, unknown>): Promise<{ id: string }> {

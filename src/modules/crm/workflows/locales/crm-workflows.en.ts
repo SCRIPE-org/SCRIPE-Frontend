@@ -106,7 +106,7 @@ export const en = {
       fieldConditionFailed: 'Field "{{field}}" does not satisfy condition "{{operator}} {{expected}}" for "{{transition}}".',
       roleOrPermissionRequired: 'Transition "{{transition}}" requires role, principal, or permission ({{requirements}}).',
       activeQuoteRequired: 'An active Commercial Quote must be attached before executing "{{transition}}".',
-      dropToMove: "⚡ Drop to Move",
+      dropToMove: "Drop to Move",
       opensTransitionScreen: "ⓘ Opens Transition Screen",
       instantReason: "Transition is valid and available immediately.",
       screenRequiredReason: "Transition requires confirmation or input fields.",

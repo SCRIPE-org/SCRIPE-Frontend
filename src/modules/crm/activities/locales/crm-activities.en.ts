@@ -148,6 +148,12 @@ export const en = {
       noFollowUp: "None Scheduled",
       viewDetail: "View Details",
     },
+    kpi: {
+      totalActivities: "Total activities",
+      openFollowUps: "Open follow-ups",
+      completedTasks: "Completed",
+      linkedAccounts: "Accounts engaged",
+    },
     filters: {
       allTypes: "All Types",
       allKinds: "All Kinds",

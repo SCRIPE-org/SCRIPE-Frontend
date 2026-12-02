@@ -24,6 +24,12 @@ export const en = {
     filters: {
       allTiers: "All Tiers",
     },
+    kpi: {
+      totalAccounts: "Total accounts",
+      enterpriseTier: "Enterprise & Platinum",
+      linkedContacts: "Linked contacts",
+      activeDeals: "Active deals",
+    },
     empty: {
       title: "No Accounts Found",
       description: "No commercial accounts match the current filter or search criteria.",

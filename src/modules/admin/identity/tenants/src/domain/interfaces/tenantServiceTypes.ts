@@ -73,6 +73,10 @@ export interface ServiceTenantListParams {
   search?: string;
   /** Optional parent tenant identifier filter */
   parentId?: string;
+  /** Optional server-side sort column key */
+  sortBy?: string;
+  /** Optional server-side sort direction */
+  sortDirection?: "asc" | "desc";
 }
 
 /**

@@ -67,6 +67,8 @@ export class TenantService implements ITenantService {
       pageSize: params.pageSize,
       search: params.search,
       parentId: params.parentId,
+      sortBy: params.sortBy,
+      sortDirection: params.sortDirection,
     });
 
     const response = await this.api.get<TenantListResponseJson>(url);
@@ -92,6 +94,8 @@ export class TenantService implements ITenantService {
       page: params?.page,
       pageSize: params?.pageSize,
       search: params?.search,
+      sortBy: params?.sortBy,
+      sortDirection: params?.sortDirection,
     });
     const response = await this.api.get<TenantTreeListResponseJson>(url);
     return {

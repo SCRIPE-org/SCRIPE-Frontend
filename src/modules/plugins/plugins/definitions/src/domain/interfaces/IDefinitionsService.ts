@@ -6,7 +6,10 @@ import type { CreateDefinitionRequest, UpdateDefinitionRequest } from "./IDefini
  * Maps request properties to core endpoint paths and delegates HTTP client fetching calls.
  */
 export interface IDefinitionsService {
-  getAll(): Promise<PluginDefinitionModel[]>;
+  getAll(params?: {
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
+  }): Promise<PluginDefinitionModel[]>;
   getById(id: string): Promise<PluginDefinitionModel>;
   create(request: CreateDefinitionRequest): Promise<string>;
   update(request: UpdateDefinitionRequest): Promise<void>;

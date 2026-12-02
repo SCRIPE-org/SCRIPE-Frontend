@@ -3,10 +3,16 @@
 import { useMemo } from "react";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig } from "@core/crud/components/generic-crud-view";
+import {
+  CellIdentity,
+  CellStatusDot,
+  CellNumeric,
+  CellDate,
+  type CellStatusDotTone,
+} from "@core/crud";
 import { useInvoiceViewModel } from "../viewmodels/useInvoiceViewModel";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
-import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import {
@@ -19,20 +25,13 @@ import {
 import { MoreHorizontal, Download, Mail, FileDown } from "lucide-react";
 import type { InvoiceListItem } from "../../domain/entities/Invoice";
 import { CurrencyDisplayToggle } from "@core/ui/currency-display-toggle";
-import { formatUtc } from "@core/common/utils";
 
-// Invoice lifecycle states mapped onto the nx Badge semantic tones — paid reads
-// success, overdue destructive, pending on the warning-strong "pending" chip;
-// draft/void stay neutral, refunded is informational.
-const STATUS_VARIANTS: Record<
-  string,
-  "success" | "warning" | "pending" | "destructive" | "info" | "secondary" | "inactive"
-> = {
-  Draft: "secondary",
-  Pending: "pending",
+const STATUS_TONE: Record<string, CellStatusDotTone> = {
+  Draft: "neutral",
+  Pending: "warning",
   Paid: "success",
-  Overdue: "destructive",
-  Void: "inactive",
+  Overdue: "danger",
+  Void: "neutral",
   Refunded: "info",
 };
 
@@ -44,7 +43,6 @@ const STATUS_VARIANTS: Record<
  *   View → ViewModel → Repository → Service → IApiService → HTTP
  */
 export function InvoiceListView() {
-  // Load billing-scoped locale (billing/locales/) — not the shared entitlements locale
   useModuleLocales(() => import("../../../../core/locales"), "billing");
 
   const { t } = useI18n();
@@ -55,6 +53,9 @@ export function InvoiceListView() {
       titleKey: "billing.title",
       subtitleKey: "billing.description",
       resource: "invoices",
+      integratedToolbar: true,
+      enableColumnResizing: true,
+      enableDensityToggle: true,
       stickyActions: true,
       hideAddButton: true,
       searchable: false,
@@ -68,69 +69,72 @@ export function InvoiceListView() {
           disabled: !vm.items || vm.items.length === 0,
         },
       ],
-      customHeaderContent: (
-        <div className="-mt-2 mb-2 flex justify-end">
-          <CurrencyDisplayToggle />
-        </div>
-      ),
+      toolbarContent: <CurrencyDisplayToggle />,
       columns: [
         {
           key: "invoiceNumber",
           label: t("billing.columns.invoiceNumber"),
-          render: (value: string) => <span className="font-mono text-sm">{value}</span>,
+          priority: "core",
           sortable: true,
+          render: (value: string) => <CellIdentity primary={value} />,
         },
         {
           key: "tenantName",
           label: t("billing.columns.tenantName"),
-          render: (value: string) => <span className="font-medium">{value || "—"}</span>,
+          priority: "core",
+          render: (value: string) => <CellIdentity primary={value || "—"} />,
         },
         {
           key: "total",
           label: t("billing.columns.total"),
-          // Money column: tabular figures so the digits column-align down the
-          // list (the numeric treatment the nexus table variant carries).
-          render: (value: number, item: InvoiceListItem) => {
-            let formatted: string;
-            try {
-              formatted = new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency: item.currency?.toUpperCase() ?? "USD",
-              }).format(value);
-            } catch {
-              formatted = `${item.currency} ${value.toFixed(2)}`;
-            }
-            return <span className="tabular-nums">{formatted}</span>;
-          },
+          priority: "core",
+          numeric: true,
+          align: "end",
+          render: (value: number, item: InvoiceListItem) => (
+            <CellNumeric
+              value={value}
+              format="currency"
+              currency={item.currency?.toUpperCase() ?? "USD"}
+              emphasize
+            />
+          ),
         },
         {
           key: "status",
           label: t("billing.columns.status"),
+          priority: "core",
+          groupable: true,
           render: (value: string) => (
-            <Badge variant={STATUS_VARIANTS[value] ?? "secondary"}>
-              {t(`billing.status.${value}`)}
-            </Badge>
+            <CellStatusDot
+              tone={STATUS_TONE[value] ?? "neutral"}
+              label={t(`billing.status.${value}`)}
+            />
           ),
         },
         {
           key: "billingCycle",
           label: t("billing.columns.billingCycle"),
-          render: (value: string) => <span className="capitalize">{value}</span>,
+          priority: "secondary",
+          groupable: true,
+          render: (value: string) => <span className="capitalize text-nx-ink-2">{value}</span>,
         },
         {
           key: "dueDate",
           label: t("billing.columns.dueDate"),
-          render: (value: string) => (value ? formatUtc(value, "MMM d, yyyy") : "—"),
+          priority: "secondary",
+          render: (value: string) => <CellDate value={value} format="medium" muted />,
         },
         {
           key: "paidAt",
           label: t("billing.columns.paidAt"),
-          render: (value: string) => (value ? formatUtc(value, "MMM d, yyyy") : "—"),
+          priority: "detail",
+          render: (value: string) => <CellDate value={value} format="medium" muted />,
         },
         {
           key: "createdAt",
           label: t("common.createdAt"),
-          render: (value: string) => (value ? formatUtc(value, "MMM d, yyyy") : "—"),
+          priority: "detail",
+          render: (value: string) => <CellDate value={value} format="medium" muted />,
         },
       ],
 

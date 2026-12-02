@@ -44,12 +44,13 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { PageHeader } from "@core/ui/page-header";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
-import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@core/ui/table";
+import { TanStackCrudTable, CellStatusDot, type DataGridColumn } from "@core/crud";
 import { ChevronLeft, ChevronRight, ListTree } from "lucide-react";
 import {
   VALUE_TYPE_CATALOG,
   ALL_VALUE_TYPES,
   type CustomFieldValueTypeName,
+  type ValueTypeCatalogEntry,
 } from "../../registries/valueTypeRegistry";
 
 /**
@@ -64,19 +65,25 @@ import {
  */
 const VALIDATOR_ELIGIBLE_VALUE_TYPE: CustomFieldValueTypeName = "Text";
 
+interface ValueTypeCatalogRow {
+  id: CustomFieldValueTypeName;
+  type: CustomFieldValueTypeName;
+  entry: ValueTypeCatalogEntry;
+  descriptionKey: string;
+}
+
 /**
  * Presentation UI component rendering the read-only Value Types catalog.
- * Arranges layout boundaries and accessible table semantics (real
- * <table>/<th>/<td>, headers reachable via getByRole) using the core design
- * library (@core/ui/*). No data fetching -- every row comes from the
- * compile-time ALL_VALUE_TYPES / VALUE_TYPE_CATALOG constants.
+ * Uses `TanStackCrudTable` over `@core/ui/table` preserving real
+ * `<table>`/`<th>`/`<td>` roles and `getByRole` header semantics. No data
+ * fetching -- every row comes from `ALL_VALUE_TYPES` / `VALUE_TYPE_CATALOG`.
  */
 export function ValueTypeCatalogView() {
   useModuleLocales(() => import("../../../../locales"), "customFields");
   const { t, direction } = useI18n();
   const BackIcon = direction === "rtl" ? ChevronRight : ChevronLeft;
 
-  const rows = useMemo(
+  const rows = useMemo<ValueTypeCatalogRow[]>(
     () =>
       ALL_VALUE_TYPES.map((type) => {
         const entry = VALUE_TYPE_CATALOG[type];
@@ -87,6 +94,7 @@ export function ValueTypeCatalogView() {
         // they cover -- there is no second hand-kept type -> key map here.
         const leafKey = entry.labelKey.split(".").pop() ?? type;
         return {
+          id: type,
           type,
           entry,
           descriptionKey: `customField.valueTypeCatalog.descriptions.${leafKey}`,
@@ -104,6 +112,65 @@ export function ValueTypeCatalogView() {
     ).length;
     return { total: ALL_VALUE_TYPES.length, withOptions, withValidator };
   }, []);
+
+  const columns = useMemo<DataGridColumn<ValueTypeCatalogRow>[]>(
+    () => [
+      {
+        key: "valueType",
+        label: t("customField.valueTypeCatalog.columns.valueType"),
+        priority: "core",
+        locked: true,
+        render: (_value, row) => (
+          <Badge variant={row.entry.badgeVariant}>{t(row.entry.labelKey)}</Badge>
+        ),
+      },
+      {
+        key: "description",
+        label: t("customField.valueTypeCatalog.columns.description"),
+        priority: "secondary",
+        render: (_value, row) => (
+          <span className="max-w-md text-sm text-nx-ink-2">{t(row.descriptionKey)}</span>
+        ),
+      },
+      {
+        key: "placeholder",
+        label: t("customField.valueTypeCatalog.columns.placeholder"),
+        priority: "secondary",
+        render: (_value, row) => (
+          <CellStatusDot
+            tone={row.entry.hasPlaceholder ? "success" : "neutral"}
+            label={row.entry.hasPlaceholder ? t("common.yes") : t("common.no")}
+          />
+        ),
+      },
+      {
+        key: "options",
+        label: t("customField.valueTypeCatalog.columns.options"),
+        priority: "secondary",
+        render: (_value, row) => (
+          <CellStatusDot
+            tone={row.entry.hasOptions ? "success" : "neutral"}
+            label={row.entry.hasOptions ? t("common.yes") : t("common.no")}
+          />
+        ),
+      },
+      {
+        key: "validator",
+        label: t("customField.valueTypeCatalog.columns.validator"),
+        priority: "core",
+        render: (_value, row) => {
+          const isEligible = row.type === VALIDATOR_ELIGIBLE_VALUE_TYPE;
+          return (
+            <CellStatusDot
+              tone={isEligible ? "success" : "neutral"}
+              label={isEligible ? t("common.yes") : t("common.no")}
+            />
+          );
+        },
+      },
+    ],
+    [t]
+  );
 
   return (
     <div className="flex flex-col gap-6 pb-12">
@@ -129,46 +196,15 @@ export function ValueTypeCatalogView() {
         ]}
       />
 
-      <div className="overflow-hidden rounded-nx-md border border-nx-line">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("customField.valueTypeCatalog.columns.valueType")}</TableHead>
-              <TableHead>{t("customField.valueTypeCatalog.columns.description")}</TableHead>
-              <TableHead>{t("customField.valueTypeCatalog.columns.placeholder")}</TableHead>
-              <TableHead>{t("customField.valueTypeCatalog.columns.options")}</TableHead>
-              <TableHead>{t("customField.valueTypeCatalog.columns.validator")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map(({ type, entry, descriptionKey }) => (
-              <TableRow key={type}>
-                <TableCell>
-                  <Badge variant={entry.badgeVariant}>{t(entry.labelKey)}</Badge>
-                </TableCell>
-                <TableCell className="max-w-md text-sm text-nx-ink-2">
-                  {t(descriptionKey)}
-                </TableCell>
-                <TableCell>
-                  <Badge variant={entry.hasPlaceholder ? "active" : "inactive"}>
-                    {entry.hasPlaceholder ? t("common.yes") : t("common.no")}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <Badge variant={entry.hasOptions ? "active" : "inactive"}>
-                    {entry.hasOptions ? t("common.yes") : t("common.no")}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <Badge variant={type === VALIDATOR_ELIGIBLE_VALUE_TYPE ? "active" : "inactive"}>
-                    {type === VALIDATOR_ELIGIBLE_VALUE_TYPE ? t("common.yes") : t("common.no")}
-                  </Badge>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+      <TanStackCrudTable
+        tableId="custom-fields.value-types"
+        data={rows}
+        columns={columns}
+        hideToolbar
+        hidePagination
+        enableColumnVisibility={false}
+        enableResponsiveColumns
+      />
     </div>
   );
 }

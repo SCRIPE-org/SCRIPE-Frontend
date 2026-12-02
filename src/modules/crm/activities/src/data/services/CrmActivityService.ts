@@ -32,6 +32,8 @@ export class CrmActivityService implements ICrmActivityService {
     if (filter.opportunityId) queryParams.opportunityId = filter.opportunityId;
     if (filter.activityKind) queryParams.activityKind = filter.activityKind;
     if (filter.includeAllVisible) queryParams.includeAllVisible = filter.includeAllVisible;
+    if (filter.sortBy) queryParams.sortBy = filter.sortBy;
+    if (filter.sortBy && filter.sortDirection) queryParams.sortDirection = filter.sortDirection;
 
     const response = await this.api.get<
       ApiSuccessResponse<PagedActivitiesResult> | PagedActivitiesResult

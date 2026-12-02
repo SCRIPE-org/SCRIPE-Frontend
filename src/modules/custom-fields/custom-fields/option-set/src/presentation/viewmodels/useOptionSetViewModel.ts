@@ -55,17 +55,46 @@ export function useOptionSetViewModel(selectedSetId: string | null) {
   const canBind = isSuperAdmin || hasPermission(CUSTOM_FIELDS_PERMISSIONS.OPTION_SET_BIND);
 
   const isPlatformContext = isSuperAdmin && !isInTenantWorld;
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+
+  const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setSortBy(column);
+    setSortDirection(direction);
+  }, []);
 
   const {
-    data: sets = [],
+    data: rawSets = [],
     isLoading: isSetsLoading,
     isError: isSetsError,
     refetch: refetchSets,
   } = useQuery({
-    queryKey: optionSetsQueryKey(),
-    queryFn: () => optionSetRepository.getAll(),
+    queryKey: sortBy
+      ? [...optionSetsQueryKey(), sortBy, sortDirection]
+      : optionSetsQueryKey(),
+    queryFn: () =>
+      optionSetRepository.getAll(sortBy ? { sortBy, sortDirection } : undefined),
     enabled: canView,
   });
+
+  const sets = useMemo(() => {
+    if (!sortBy) return rawSets;
+    const factor = sortDirection === "asc" ? 1 : -1;
+    return [...rawSets].sort((a, b) => {
+      switch (sortBy) {
+        case "label":
+          return a.labelEn.localeCompare(b.labelEn) * factor;
+        case "stableKey":
+          return a.stableKey.localeCompare(b.stableKey) * factor;
+        case "versions":
+          return (a.versionCount - b.versionCount) * factor;
+        case "publishedVersion":
+          return ((a.publishedVersionNumber ?? -1) - (b.publishedVersionNumber ?? -1)) * factor;
+        default:
+          return 0;
+      }
+    });
+  }, [rawSets, sortBy, sortDirection]);
 
   const {
     data: detail,
@@ -185,6 +214,9 @@ export function useOptionSetViewModel(selectedSetId: string | null) {
     isSetsLoading,
     isSetsError,
     refetchSets,
+    sortBy,
+    sortDirection,
+    handleSortChange,
     detail,
     selectedSet,
     versions,

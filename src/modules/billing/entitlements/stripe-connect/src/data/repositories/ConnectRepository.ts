@@ -120,6 +120,8 @@ export class ConnectRepository implements IConnectRepository {
       status?: string;
       fromDate?: string;
       toDate?: string;
+      sortBy?: string;
+      sortDirection?: "asc" | "desc";
     }
   ): Promise<PagedResult<Commission>> {
     const result = await this.service.getTenantCommissions(tenantId, params);
@@ -161,6 +163,8 @@ export class ConnectRepository implements IConnectRepository {
     type?: string;
     fromDate?: string;
     toDate?: string;
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
   }): Promise<TenantTransactionsResult> {
     const dto = await this.service.getMyTransactions(params);
     return ConnectMapper.toTransactionsResultEntity(dto);

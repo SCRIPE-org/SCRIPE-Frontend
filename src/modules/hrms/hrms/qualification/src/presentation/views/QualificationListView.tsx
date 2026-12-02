@@ -7,8 +7,10 @@
 "use client";
 
 import React from "react";
+import { CellDate, CellIdentity } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
 import { useQualificationViewModel } from "../viewmodels/useQualificationViewModel";
 import type { Qualification } from "../../domain/entities/Qualification";
@@ -27,39 +29,57 @@ export const QualificationListView = React.memo(function QualificationListView()
   const { t, language } = useI18n();
   const locale = resolveIntlLocale(language);
 
-  const config: CrudConfig<Qualification> = {
-    titleKey: "qualification.title",
-    subtitleKey: "qualification.description",
-    resource: "qualifications",
-    entityTypeKey: "hrms.qualification",
-    columns: [
+  const columns: DataGridColumn<Qualification>[] = [
       {
         key: "title",
         label: t("qualification.fields.title"),
         sortable: true,
+        locked: true,
+        priority: "core",
+        render: (value: string, row: Qualification) => (
+          <CellIdentity primary={value} secondary={row.institution} />
+        ),
       },
       {
         key: "institution",
         label: t("qualification.fields.institution"),
         sortable: true,
+        priority: "secondary",
       },
       {
         key: "staffMemberId",
         label: t("qualification.fields.staffMemberId"),
         sortable: true,
+        priority: "secondary",
       },
       {
         key: "awardedOn",
         label: t("qualification.fields.awardedOn"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
+        priority: "core",
+        render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
         sortable: true,
       },
       {
         key: "createdAt",
         label: t("common.createdAt"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
+        priority: "detail",
+        render: (value: string) => (
+          <CellDate value={value} format="medium" locale={locale} muted />
+        ),
       },
-    ],
+  ];
+
+  const config: CrudConfig<Qualification> = {
+    titleKey: "qualification.title",
+    subtitleKey: "qualification.description",
+    resource: "qualifications",
+    entityTypeKey: "hrms.qualification",
+    tableId: "hrms.qualifications",
+    defaultSummaryCollapsed: true,
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    enableDensityToggle: true,
+    columns,
     createFields: [
       {
         name: "staffMemberId",

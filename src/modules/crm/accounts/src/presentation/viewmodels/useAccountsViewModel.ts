@@ -28,6 +28,8 @@ export function useAccountsViewModel(initialSearch?: string) {
   const [pageSize, setPageSize] = useState(20);
   const [search, setSearch] = useState<string>(initialSearch ?? "");
   const [tierFilter, setTierFilter] = useState<string | undefined>(undefined);
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | undefined>(undefined);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -44,6 +46,7 @@ export function useAccountsViewModel(initialSearch?: string) {
     pageSize,
     search: search.trim() || undefined,
     tierCode: tierFilter || undefined,
+    ...(sortBy ? { sortBy, sortDirection: sortDirection ?? ("asc" as const) } : {}),
   };
 
   const accountsQuery = useQuery<PagedAccountsResult>(
@@ -76,6 +79,12 @@ export function useAccountsViewModel(initialSearch?: string) {
 
   const handlePageSizeChange = useCallback((newSize: number) => {
     setPageSize(newSize);
+    setPage(1);
+  }, []);
+
+  const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setSortBy(column);
+    setSortDirection(direction);
     setPage(1);
   }, []);
 
@@ -134,6 +143,9 @@ export function useAccountsViewModel(initialSearch?: string) {
     state,
     search,
     tierFilter,
+    sortBy,
+    sortDirection,
+    handleSortChange,
     isCreateOpen,
     isSubmitting,
     submitError,

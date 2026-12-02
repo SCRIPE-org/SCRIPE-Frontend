@@ -17,6 +17,7 @@ import React from "react";
 import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
+import { CellStatusDot } from "@core/crud";
 import { Badge } from "@core/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
@@ -198,40 +199,38 @@ export function WidgetDataTable({ props }: { props: Record<string, unknown> }) {
   };
 
   return (
-    <Card className={TILE}>
+    <Card className={cn(TILE, "border-nx-line bg-nx-surface text-nx-ink")}>
       <CardHeader className={TILE_HEADER}>
         <CardTitle className={TILE_TITLE}>{title}</CardTitle>
       </CardHeader>
       <CardContent className={cn(TILE_BODY, "overflow-hidden")}>
         <Table className="text-xs">
           <TableHeader>
-            <TableRow>
-              <TableHead className="h-auto px-0 pb-2 text-xs">{t("common.name")}</TableHead>
-              <TableHead className="h-auto px-0 pb-2 text-xs">{t("common.status")}</TableHead>
-              <TableHead variant="numeric" className="h-auto px-0 pb-2 text-xs">
+            <TableRow className="border-nx-line">
+              <TableHead className="h-auto px-0 pb-2 text-xs text-nx-ink-2">{t("common.name")}</TableHead>
+              <TableHead className="h-auto px-0 pb-2 text-xs text-nx-ink-2">{t("common.status")}</TableHead>
+              <TableHead variant="numeric" className="h-auto px-0 pb-2 text-xs text-nx-ink-2">
                 {t("dashboard.builder.preview.columnDate")}
               </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.map((row, i) => (
-              <TableRow key={i}>
-                <TableCell className="px-0 py-1.5 font-medium">{row.name}</TableCell>
+              <TableRow key={i} className="border-nx-line">
+                <TableCell className="px-0 py-1.5 font-medium text-nx-ink">{row.name}</TableCell>
                 <TableCell className="px-0 py-1.5">
-                  <Badge
-                    variant={
+                  <CellStatusDot
+                    tone={
                       row.status === "active"
                         ? "success"
                         : row.status === "pending"
                           ? "warning"
-                          : "error"
+                          : "danger"
                     }
-                    className="px-2 py-0 text-[10px]"
-                  >
-                    {statusLabel[row.status]}
-                  </Badge>
+                    label={statusLabel[row.status]}
+                  />
                 </TableCell>
-                <TableCell variant="numeric" className="px-0 py-1.5 text-nx-ink-2">
+                <TableCell variant="numeric" className="px-0 py-1.5 tabular-nums text-nx-ink-2">
                   {row.date}
                 </TableCell>
               </TableRow>

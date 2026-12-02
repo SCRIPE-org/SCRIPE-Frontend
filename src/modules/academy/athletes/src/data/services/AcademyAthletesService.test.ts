@@ -200,4 +200,14 @@ describe("AcademyAthletesService", () => {
     );
     expect(res).toEqual(mockCard);
   });
+
+  it("forwards server-side sortBy and sortDirection query params when provided", async () => {
+    mockApi.get.mockResolvedValue([]);
+
+    await service.getAthletes("branch-1", undefined, undefined, "firstNameEn", "desc");
+
+    expect(mockApi.get).toHaveBeenCalledWith(
+      expect.stringContaining("sortBy=firstNameEn&sortDirection=desc")
+    );
+  });
 });

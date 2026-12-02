@@ -24,6 +24,12 @@ export const ar = {
     filters: {
       allAccounts: "كافة الحسابات",
     },
+    kpi: {
+      totalContacts: "إجمالي جهات الاتصال",
+      linkedAccounts: "مرتبطة بحساب",
+      withEmail: "لديها بريد إلكتروني",
+      withPhone: "لديها هاتف",
+    },
     statuses: {
       Open: "مفتوحة",
       Won: "رابحة",

@@ -46,7 +46,7 @@ const MATRIX_ROW =
  * it steps to the raised fill instead, the same value that tint resolves to.
  */
 const STICKY_LABEL_COLUMN =
-  "sticky start-0 bg-nx-surface transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none group-hover:bg-nx-raised";
+  "sticky start-0 z-raised border-e border-nx-line bg-nx-surface transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none group-hover:bg-nx-raised";
 
 // ─── Feature Value Cell ─────────────────────────────────────────────────────
 /**
@@ -370,9 +370,9 @@ export function TenantPlanComparisonView() {
             hairline and the corner radius. */}
         <div className="overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface">
           <Table>
-            <TableHeader>
+            <TableHeader sticky>
               <TableRow className="border-b border-nx-line bg-nx-raised">
-                <TableHead className="sticky start-0 z-raised w-64 bg-nx-raised font-semibold text-nx-ink">
+                <TableHead className="sticky start-0 z-20 w-64 border-e border-nx-line bg-nx-raised font-semibold text-nx-ink">
                   {t("entitlements.tenantPlans.feature")}
                 </TableHead>
                 {plans.map((plan: TenantPlan) => (

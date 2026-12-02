@@ -302,7 +302,7 @@ export function NexusTopbar({
       // flows — it scrolls away with the page.
       className={cn(
         stickyHeader ? "sticky top-0 z-sticky" : "relative z-raised",
-        "flex h-14 min-h-[56px] shrink-0 items-center gap-1.5 border-b border-nx-line px-2.5 sm:gap-3 sm:px-3 lg:pe-3 lg:ps-5"
+        "flex h-14 min-h-[56px] max-w-full shrink-0 items-center gap-1.5 overflow-x-hidden border-b border-nx-line px-2.5 sm:gap-2.5 sm:px-3 lg:pe-3 lg:ps-5"
       )}
       style={{
         direction: isRTL ? "rtl" : "ltr",
@@ -342,7 +342,7 @@ export function NexusTopbar({
       )}
 
       {/* Right-side controls */}
-      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+      <div className="flex min-w-0 shrink-0 items-center gap-1 sm:gap-1.5 xl:gap-2">
         <TopbarContextPill
           isModuleMode={isModuleMode}
           tenantName={tenantName}

@@ -6,30 +6,22 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
-import { AlertCircle, RefreshCw, Plus, SlidersHorizontal } from "lucide-react";
-import { cn } from "@core/common/utils";
+import { AlertCircle, Plus, SlidersHorizontal } from "lucide-react";
 import {
-  CRM_PERMISSIONS,
-  CrmShell,
-  CrmSectionHeader,
-  useCrmClientPrefsStore,
-  useCrmWorkflowsStore,
-  CrmWorkflowTransitionDialog,
-  type CrmWorkflowTransitionSubmitPayload,
-  type EvaluatedWorkflowTransition,
+  CRM_PERMISSIONS, CrmShell, CrmSectionHeader, useCrmClientPrefsStore, useCrmCurrency,
+  useCrmWorkflowsStore, CrmWorkflowTransitionDialog,
+  type CrmWorkflowTransitionSubmitPayload, type EvaluatedWorkflowTransition,
 } from "@modules/crm";
 import { GenericCrudView, type DropEvaluationResult } from "@core/crud/components/generic-crud-view";
 import { DataExchangeToolbarActions } from "@core/data-exchange";
 import { CreateOpportunityDialog } from "../components/CreateOpportunityDialog";
 import { AssignOwnerDialog } from "../components/AssignOwnerDialog";
-import { BoardSettingsDialog, type BoardSettingsConfig } from "../components/BoardSettingsDialog";
+import { type BoardSettingsConfig } from "../components/BoardSettingsDialog";
+import { OpportunitiesOverlays } from "../components/OpportunitiesOverlays";
 import { useOpportunitiesViewModel } from "../viewmodels/useOpportunitiesViewModel";
 import { useOpportunitiesCrudConfig } from "../viewmodels/useOpportunitiesCrudConfig";
-import {
-  buildOpportunityFilterOptions,
-  evaluateDealStageTransition,
-  mapDealTransitionPayload,
-} from "../utils/opportunityTransitionHelpers";
+import { useOpportunitiesBulkAndFilterState } from "../viewmodels/useOpportunitiesBulkAndFilterState";
+import { buildOpportunityFilterOptions, evaluateDealStageTransition, mapDealTransitionPayload } from "../utils/opportunityTransitionHelpers";
 import type { CrmOpportunity } from "../../domain/entities/OpportunityEntity";
 
 /** Primary CRM Opportunities & Commercial Deals pipeline workspace view (<200 lines). */
@@ -42,6 +34,7 @@ export function OpportunitiesView() {
   const [autoOpenedCreate, setAutoOpenedCreate] = useState(false);
   const { t, language } = useI18n();
   const isRtl = language === "ar";
+  const { baseCurrency } = useCrmCurrency();
   const canCreateOpp = usePermission(CRM_PERMISSIONS.OPPORTUNITIES_CREATE);
 
   const defaultDealViewMode = useCrmClientPrefsStore((s) => s.defaultDealViewMode);
@@ -53,6 +46,7 @@ export function OpportunitiesView() {
   const dealWorkflows = workflows.filter((w) => w.entityType === "deal");
 
   const [isBoardSettingsOpen, setIsBoardSettingsOpen] = useState(false);
+  const [createInitialStageKey, setCreateInitialStageKey] = useState<string | undefined>(undefined);
   const boardSettings: BoardSettingsConfig = persistedBoardSettings ?? { swimlaneMode: "none", cardDensity: "Standard", wipLimits: {} };
 
   const viewModel = useOpportunitiesViewModel();
@@ -75,6 +69,12 @@ export function OpportunitiesView() {
   }, [shouldAutoOpenCreate, canCreateOpp, autoOpenedCreate, setIsCreateOpen]);
 
   const { stages, statuses } = buildOpportunityFilterOptions(pipelineStages, isRtl, t);
+  const bf = useOpportunitiesBulkAndFilterState({
+    items: state.items, totalCount: state.totalCount, stageFilter, statusFilter,
+    onStageFilterChange: handleStageFilterChange, onStatusFilterChange: handleStatusFilterChange,
+    setSelectedItems: viewModel.setSelectedItems, refresh, t,
+  });
+  const filteredViewModel = { ...viewModel, items: bf.filteredItems, state: { ...state, items: bf.filteredItems, totalCount: bf.effectiveTotalCount } };
   const openTransitionModal = useCallback((opp: CrmOpportunity, targetStageKey: string) => {
     const evalResult = evaluateDealStageTransition(opp, targetStageKey, isRtl);
     if (evalResult.status === "blocked") {
@@ -110,40 +110,49 @@ export function OpportunitiesView() {
     return success;
   }, [handleMoveStage, transitionTarget]);
 
+  const handleAddItemToStage = useCallback((stageKey: string) => {
+    setCreateInitialStageKey(stageKey);
+    setIsCreateOpen(true);
+  }, [setIsCreateOpen]);
+
   const { crudConfig, columns } = useOpportunitiesCrudConfig({
-    router, t, language, state, search, handleSearchChange,
+    router, t, language, state: filteredViewModel.state, search, handleSearchChange,
     activeDealWorkflowId, setActiveWorkflow, dealWorkflows,
     stageFilter, handleStageFilterChange, stages, statusFilter, handleStatusFilterChange, statuses,
     defaultDealViewMode, pipelineStages, boardSettings,
     handleOpportunityStageTransition, onOpenTransitionModal: openTransitionModal,
-    openAssignOwnerDialog, setIsCreateOpen,
+    openAssignOwnerDialog, setIsCreateOpen, onAddItemToStage: handleAddItemToStage,
+    activeFilterCount: bf.activeFilterCount, drawerFilters: bf.drawerFilters,
+    availableSources: bf.availableSources, onDrawerFiltersChange: bf.setDrawerFilters,
+    onOpenFilters: () => bf.setIsFiltersOpen(true), onRefresh: refresh,
+    onBulkAssign: bf.setBulkAssignIds, onBulkStage: bf.setBulkStageIds, onBulkExport: bf.handleExportSelected,
   });
 
   const fromStage = pipelineStages?.find((s) => s.stageKey === transitionTarget?.opportunity.stageKey);
   const toStage = pipelineStages?.find((s) => s.stageKey === transitionTarget?.targetStageKey);
+  const transitionRecord = transitionTarget?.opportunity
+    ? { ...transitionTarget.opportunity, contactDisplayName: transitionTarget.opportunity.primaryContactName, estimatedValue: transitionTarget.opportunity.estimatedAmount, currency: transitionTarget.opportunity.currencyCode }
+    : null;
 
   return (
     <CrmShell activeTab="deals" onTabChange={(tab) => { if (tab !== "deals") router.push(tab === "overview" ? "/crm" : `/crm/${tab}`); }}>
-      <div className="space-y-5" dir={isRtl ? "rtl" : "ltr"}>
+      <div className="space-y-3.5" dir={isRtl ? "rtl" : "ltr"}>
         <CrmSectionHeader
           title={t("crmOpportunities.title")}
           subtitle={t("crmOpportunities.subtitle")}
-          badge={t("crmOpportunities.overview.dealsBadge", { count: state.totalCount, defaultValue: `${state.totalCount} deals` })}
+          badge={t("crmOpportunities.overview.dealsBadge", { count: bf.effectiveTotalCount, defaultValue: `${bf.effectiveTotalCount} deals` })}
           actions={
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 max-w-full">
               <DataExchangeToolbarActions entityKey="crm.opportunity" enableMultiSheetMigration activeSearch={search} onImportComplete={refresh} />
-              <Button type="button" variant="outline" size="sm" onClick={refresh} disabled={state.stage === "loading"} className="h-8 gap-1.5 text-xs">
-                <RefreshCw className={cn("size-3.5", state.stage === "loading" && "animate-spin")} />
-                <span className="hidden sm:inline">{t("crmOpportunities.actions.refresh")}</span>
-              </Button>
               <Button type="button" variant="outline" size="sm" onClick={() => setIsBoardSettingsOpen(true)} className="h-8 gap-1.5 shrink-0 font-medium text-xs" data-testid="board-settings-button">
                 <SlidersHorizontal className="size-3.5" />
-                {t("crmOpportunities.boardSettings.buttonLabel")}
+                <span className="hidden sm:inline">{t("crmOpportunities.boardSettings.buttonLabel")}</span>
               </Button>
               {canCreateOpp && (
                 <Button type="button" size="sm" onClick={() => setIsCreateOpen(true)} className="h-8 gap-1.5 shrink-0 text-xs font-bold" data-testid="create-opportunity-button">
                   <Plus className="size-3.5" />
-                  {t("crmOpportunities.actions.newDeal")}
+                  <span className="sm:hidden">{t("crm.actions.newShort", { defaultValue: "New" })}</span>
+                  <span className="hidden sm:inline">{t("crmOpportunities.actions.newDeal")}</span>
                 </Button>
               )}
             </div>
@@ -170,26 +179,13 @@ export function OpportunitiesView() {
             </AlertDescription>
           </Alert>
         ) : (
-          <GenericCrudView<CrmOpportunity> config={crudConfig} columns={columns} viewModel={viewModel} pagination={viewModel.pagination} />
+          <GenericCrudView<CrmOpportunity> config={crudConfig} columns={columns} viewModel={filteredViewModel} pagination={viewModel.pagination} />
         )}
 
-        <CreateOpportunityDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} onSubmit={handleCreateOpportunity} initialAccountId={queryAccountId || undefined} initialPartyId={queryPartyId || undefined} isSubmitting={isSubmitting} submitError={submitError} />
+        <OpportunitiesOverlays t={t} isRtl={isRtl} baseCurrency={baseCurrency} activeDealWorkflowId={activeDealWorkflowId} onSelectWorkflow={(id) => setActiveWorkflow("deal", id)} dealWorkflows={dealWorkflows} stages={stages} stageFilter={stageFilter} pipelineStages={pipelineStages ?? []} isFiltersOpen={bf.isFiltersOpen} onFiltersOpenChange={bf.setIsFiltersOpen} drawerFilters={bf.drawerFilters} availableSources={bf.availableSources} onApplyFilters={bf.handleApplyDrawerFilters} onResetFilters={bf.handleResetDrawerFilters} bulkAssignIds={bf.bulkAssignIds} onClearBulkAssign={() => bf.setBulkAssignIds(null)} onBulkAssignConfirm={bf.handleBulkAssignSubmit} bulkStageIds={bf.bulkStageIds} onClearBulkStage={() => bf.setBulkStageIds(null)} onBulkStageConfirm={bf.handleBulkStageSubmit} isBulkSubmitting={bf.isBulkSubmitting} isBoardSettingsOpen={isBoardSettingsOpen} onBoardSettingsOpenChange={setIsBoardSettingsOpen} boardSettings={boardSettings} onBoardConfigChange={setPersistedBoardSettings} />
+        <CreateOpportunityDialog open={isCreateOpen} onOpenChange={(next) => { if (!next) setCreateInitialStageKey(undefined); setIsCreateOpen(next); }} onSubmit={handleCreateOpportunity} initialAccountId={queryAccountId || undefined} initialPartyId={queryPartyId || undefined} initialStageKey={createInitialStageKey} isSubmitting={isSubmitting} submitError={submitError} />
         <AssignOwnerDialog open={isAssignOwnerOpen} onOpenChange={setIsAssignOwnerOpen} opportunity={activeOpportunity} onSubmit={handleAssignOwner} isSubmitting={isSubmitting} submitError={submitError} />
-        <BoardSettingsDialog open={isBoardSettingsOpen} onOpenChange={setIsBoardSettingsOpen} stages={(pipelineStages ?? []).map((s) => ({ stageKey: s.stageKey, labelEn: s.labelEn, labelAr: s.labelAr }))} config={boardSettings} onConfigChange={setPersistedBoardSettings} />
-
-        <CrmWorkflowTransitionDialog
-          open={isTransitionDialogOpen}
-          onOpenChange={setIsTransitionDialogOpen}
-          entityType="deal"
-          record={transitionTarget?.opportunity ? { ...transitionTarget.opportunity, contactDisplayName: transitionTarget.opportunity.primaryContactName, estimatedValue: transitionTarget.opportunity.estimatedAmount, currency: transitionTarget.opportunity.currencyCode } : null}
-          fromStageKey={transitionTarget?.opportunity?.stageKey ?? ""}
-          toStageKey={transitionTarget?.targetStageKey ?? ""}
-          fromStageLabel={fromStage ? (isRtl && fromStage.labelAr ? fromStage.labelAr : fromStage.labelEn) : undefined}
-          toStageLabel={toStage ? (isRtl && toStage.labelAr ? toStage.labelAr : toStage.labelEn) : undefined}
-          evalResult={transitionTarget?.evalResult}
-          onSubmit={handleTransitionDialogSubmit}
-          isSubmitting={isSubmitting}
-        />
+        <CrmWorkflowTransitionDialog open={isTransitionDialogOpen} onOpenChange={setIsTransitionDialogOpen} entityType="deal" record={transitionRecord} fromStageKey={transitionTarget?.opportunity?.stageKey ?? ""} toStageKey={transitionTarget?.targetStageKey ?? ""} fromStageLabel={fromStage ? (isRtl && fromStage.labelAr ? fromStage.labelAr : fromStage.labelEn) : undefined} toStageLabel={toStage ? (isRtl && toStage.labelAr ? toStage.labelAr : toStage.labelEn) : undefined} evalResult={transitionTarget?.evalResult} onSubmit={handleTransitionDialogSubmit} isSubmitting={isSubmitting} />
       </div>
     </CrmShell>
   );

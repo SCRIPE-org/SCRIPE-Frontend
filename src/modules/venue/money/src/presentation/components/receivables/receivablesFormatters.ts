@@ -1,3 +1,5 @@
+import { resolveIntlLocale } from "@core/common/utils";
+import type { CellStatusDotTone } from "@core/crud/cells";
 import type { MoneyInvoice } from "../../../domain/entities/Money";
 
 export interface CurrencySummaryTotals {
@@ -34,7 +36,7 @@ export function formatReceivableMoney(
     return safeValue.toFixed(2);
   }
   try {
-    return new Intl.NumberFormat(locale, {
+    return new Intl.NumberFormat(resolveIntlLocale(locale), {
       style: "currency",
       currency: trimmed.toUpperCase(),
     }).format(safeValue);
@@ -55,19 +57,30 @@ export function formatReceivableDate(
   const parsed = new Date(isoDate);
   if (Number.isNaN(parsed.getTime())) return "—";
   try {
-    return new Intl.DateTimeFormat(locale, { dateStyle }).format(parsed);
+    return new Intl.DateTimeFormat(resolveIntlLocale(locale), { dateStyle }).format(parsed);
   } catch {
     return isoDate;
   }
 }
 
 /**
- * Truncates a party identifier for compact table/card presentation.
+ * Maps an invoice's current financial state to a CellStatusDot tone.
  */
-export function formatShortPartyId(payerPartyId: string | null | undefined): string {
-  if (!payerPartyId) return "—";
-  if (payerPartyId.length <= 12) return payerPartyId;
-  return `${payerPartyId.slice(0, 8)}...`;
+export function getInvoiceStatusTone(invoice: MoneyInvoice): CellStatusDotTone {
+  const status = invoice.status;
+  if (status === "Voided" || status === "Void" || status === "Cancelled" || status === "Overdue") {
+    return "danger";
+  }
+  if (status === "CreditBalance" || invoice.creditAmount > 0) {
+    return "info";
+  }
+  if (status === "Paid" || (invoice.outstandingAmount === 0 && invoice.paidAmount > 0)) {
+    return "success";
+  }
+  if (status === "PartiallyPaid" || invoice.outstandingAmount > 0) {
+    return "warning";
+  }
+  return "neutral";
 }
 
 /**

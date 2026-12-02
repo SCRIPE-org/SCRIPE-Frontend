@@ -135,6 +135,8 @@ export class ConnectService implements IConnectService {
       status?: string;
       fromDate?: string;
       toDate?: string;
+      sortBy?: string;
+      sortDirection?: "asc" | "desc";
     }
   ): Promise<PagedResultModel<CommissionResponseModel>> {
     const url = buildUrl(STRIPE_CONNECT_ENDPOINTS.COMMISSIONS.BY_TENANT(tenantId), {
@@ -143,6 +145,8 @@ export class ConnectService implements IConnectService {
       status: params.status,
       fromDate: params.fromDate,
       toDate: params.toDate,
+      sortBy: params.sortBy,
+      sortDirection: params.sortDirection,
     });
     return this.api.get<PagedResultModel<CommissionResponseModel>>(url);
   }
@@ -178,6 +182,8 @@ export class ConnectService implements IConnectService {
     type?: string;
     fromDate?: string;
     toDate?: string;
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
   }): Promise<TenantTransactionsResponseModel> {
     const url = buildUrl(STRIPE_CONNECT_ENDPOINTS.TENANT_STRIPE_CONNECT.TRANSACTIONS, {
       page: params.page,
@@ -186,6 +192,8 @@ export class ConnectService implements IConnectService {
       type: params.type,
       fromDate: params.fromDate,
       toDate: params.toDate,
+      sortBy: params.sortBy,
+      sortDirection: params.sortDirection,
     });
     return this.api.get<TenantTransactionsResponseModel>(url);
   }

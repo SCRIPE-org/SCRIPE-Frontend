@@ -23,12 +23,17 @@ export class SchedulableResourceService implements ISchedulableResourceService {
     pageSize: number;
     search?: string;
     facilityResourceProfileIds?: string[];
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
   }): Promise<SchedulableResourceListResult> {
     const url = buildUrl(SCHEDULABLE_RESOURCE_ENDPOINTS.LIST, {
       page: params.page,
       pageSize: params.pageSize,
       search: params.search,
       facilityResourceProfileIds: params.facilityResourceProfileIds?.join(","),
+      ...(params.sortBy
+        ? { sortBy: params.sortBy, sortDirection: params.sortDirection ?? "asc" }
+        : {}),
     });
     const response = await this.api.get<SchedulableResourceListResponseJson>(url);
     return {

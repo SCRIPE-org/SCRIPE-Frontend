@@ -393,6 +393,58 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
       expect(screen.queryByTestId("hub-topbar")).toBeNull();
       expect(screen.queryByTestId("hub-footer")).toBeNull();
     });
+
+    it("auto-collapses secondary sidebar when viewport matches (max-width: 1280px) while keeping manual toggle functional", () => {
+      const originalMatchMedia = window.matchMedia;
+      let compactListener: ((e: MediaQueryListEvent) => void) | null = null;
+      let isCompact = true;
+
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: query === "(max-width: 1280px)" ? isCompact : false,
+        media: query,
+        onchange: null,
+        addEventListener: (_type: string, cb: (e: MediaQueryListEvent) => void) => {
+          if (query === "(max-width: 1280px)") {
+            compactListener = cb;
+          }
+        },
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }));
+
+      try {
+        render(
+          <TooltipProvider>
+            <NexusLayout>
+              <div>Responsive Body</div>
+            </NexusLayout>
+          </TooltipProvider>
+        );
+
+        const rail = screen.getByTestId("nexus-secondary-rail");
+        expect(rail).toHaveAttribute("data-collapsed", "true");
+
+        const toggleBtn = screen.getByRole("button", { name: "navigation.togglePanel" });
+        fireEvent.click(toggleBtn);
+        expect(rail).toHaveAttribute("data-collapsed", "false");
+
+        act(() => {
+          isCompact = false;
+          compactListener?.({ matches: false } as MediaQueryListEvent);
+        });
+        expect(rail).toHaveAttribute("data-collapsed", "false");
+
+        act(() => {
+          isCompact = true;
+          compactListener?.({ matches: true } as MediaQueryListEvent);
+        });
+        expect(rail).toHaveAttribute("data-collapsed", "true");
+      } finally {
+        window.matchMedia = originalMatchMedia;
+      }
+    });
   });
 
   describe("2. NexusTopbar Single-Source Identity, Panel Toggle & Search Controls", () => {
@@ -542,7 +594,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
       expect(mockPush).toHaveBeenCalledWith("/hub");
     });
 
-    it("keeps TopbarPanelToggle visible on mobile (<768px) via md:hidden even when !hasSubmenu", () => {
+    it("keeps TopbarPanelToggle visible on tablet/mobile (<1024px) via lg:hidden even when !hasSubmenu", () => {
       mockIsHubMode = true;
       mockPathname = "/hub";
       render(
@@ -558,9 +610,9 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
       );
 
       const toggleBtn = screen.getByRole("button", { name: "navigation.togglePanel" });
-      expect(toggleBtn.className).toContain("md:hidden");
+      expect(toggleBtn.className).toContain("lg:hidden");
       expect(toggleBtn.className).not.toBe(
-        toggleBtn.className.replace("flex md:hidden", "")
+        toggleBtn.className.replace("flex lg:hidden", "")
       );
     });
   });

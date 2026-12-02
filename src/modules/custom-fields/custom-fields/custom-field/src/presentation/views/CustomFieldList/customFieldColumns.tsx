@@ -4,10 +4,10 @@
 "use client";
 
 import React from "react";
-import type { CrudAction } from "@core/crud/components/generic-crud-view";
+import type { CrudAction, CrudColumn } from "@core/crud/components/generic-crud-view";
+import { CellDate, CellNumeric, CellStatusDot } from "@core/crud";
 import type { CustomField } from "../../../domain/entities/CustomField";
 import { Badge } from "@core/ui/badge";
-import { resolveIntlLocale } from "@core/common/utils";
 import {
   VALUE_TYPE_CATALOG,
   hasOptionsList,
@@ -40,17 +40,23 @@ export interface BuildCustomFieldColumnsArgs {
  */
 export function buildCustomFieldColumns({
   t,
-  language,
+  language: _language,
   isPlatformContext,
   valueTypeLabelOf,
-}: BuildCustomFieldColumnsArgs) {
+}: BuildCustomFieldColumnsArgs): CrudColumn<CustomField>[] {
   return [
-    { key: "entityTypeKey", label: t("customField.fields.entityTypeKey"), sortable: true },
-    { key: "key", label: t("customField.fields.key"), sortable: true },
-    { key: "labelEn", label: t("customField.fields.labelEn"), sortable: true },
+    {
+      key: "entityTypeKey",
+      label: t("customField.fields.entityTypeKey"),
+      sortable: true,
+      priority: "core",
+    },
+    { key: "key", label: t("customField.fields.key"), sortable: true, priority: "core" },
+    { key: "labelEn", label: t("customField.fields.labelEn"), sortable: true, priority: "core" },
     {
       key: "isGlobal",
       label: t("customField.fields.scope"),
+      priority: "secondary",
       render: (value: boolean) => (
         <Badge variant="outline">
           {value
@@ -64,6 +70,7 @@ export function buildCustomFieldColumns({
     {
       key: "valueType",
       label: t("customField.fields.valueType"),
+      priority: "core",
       render: (value: string) => (
         <Badge
           variant={
@@ -77,27 +84,39 @@ export function buildCustomFieldColumns({
     {
       key: "isRequired",
       label: t("customField.fields.isRequired"),
+      priority: "secondary",
       render: (value: boolean) => (
-        <Badge variant={value ? "info" : "secondary"}>
-          {value ? t("customField.required") : t("customField.optional")}
-        </Badge>
+        <CellStatusDot
+          tone={value ? "info" : "neutral"}
+          label={value ? t("customField.required") : t("customField.optional")}
+        />
       ),
     },
-    { key: "sortOrder", label: t("customField.fields.sortOrder"), sortable: true },
+    {
+      key: "sortOrder",
+      label: t("customField.fields.sortOrder"),
+      sortable: true,
+      priority: "detail",
+      numeric: true,
+      align: "end",
+      render: (value: number) => <CellNumeric value={value} align="end" />,
+    },
     {
       key: "isActive",
       label: t("customField.fields.isActive"),
+      priority: "core",
       render: (value: boolean) => (
-        <Badge variant={value ? "active" : "inactive"}>
-          {value ? t("common.yes") : t("common.no")}
-        </Badge>
+        <CellStatusDot
+          tone={value ? "success" : "neutral"}
+          label={value ? t("common.yes") : t("common.no")}
+        />
       ),
     },
     {
       key: "createdAt",
       label: t("common.createdAt"),
-      render: (value: string) =>
-        value ? new Date(value).toLocaleDateString(resolveIntlLocale(language)) : "-",
+      priority: "detail",
+      render: (value: string) => <CellDate value={value} format="medium" fallback="-" muted />,
     },
   ];
 }

@@ -15,7 +15,10 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { resolveIntlLocale } from "@core/common/utils";
 import {
+  CellIdentity,
+  CellNumeric,
   GenericCrudView,
   type CrudColumn,
   type CrudConfig,
@@ -64,6 +67,9 @@ export function SessionsListView() {
     groups: sessionGroups,
     page: vmPage,
     pageSize: vmPageSize,
+    sortBy: vmSortBy,
+    sortDirection: vmSortDirection,
+    handleSortChange: vmHandleSortChange,
     setPage,
     setPageSize,
     canView,
@@ -174,19 +180,22 @@ export function SessionsListView() {
         key: "groupName",
         label: copy("colGroup"),
         sortable: true,
+        locked: true,
+        priority: "core",
         render: (_, row) => (
-          <div className="min-w-0">
-            <p className="font-semibold text-nx-ink truncate"><bdi>{row.groupName}</bdi></p>
-            <p className="text-xs text-nx-ink-2 truncate"><bdi>{row.offeringName}</bdi></p>
-          </div>
+          <CellIdentity
+            primary={<bdi>{row.groupName}</bdi>}
+            secondary={<bdi>{row.offeringName}</bdi>}
+          />
         ),
       },
       {
         key: "startUtc",
         label: copy("colSchedule"),
         sortable: true,
+        priority: "core",
         render: (_, row) => {
-          const dateLabel = new Date(row.startUtc).toLocaleDateString(language, {
+          const dateLabel = new Date(row.startUtc).toLocaleDateString(resolveIntlLocale(language), {
             month: "short",
             day: "numeric",
           });
@@ -203,6 +212,8 @@ export function SessionsListView() {
       {
         key: "locationName",
         label: copy("colLocation"),
+        sortable: true,
+        priority: "secondary",
         hideWhenSplit: true,
         render: (_, row) => (
           <span className="inline-flex items-center gap-1.5 text-xs text-nx-ink-2 truncate max-w-[180px]">
@@ -214,18 +225,23 @@ export function SessionsListView() {
       {
         key: "coaches",
         label: copy("colCoaches"),
+        priority: "detail",
+        numeric: true,
+        align: "end",
         hideOnMobile: true,
         hideWhenSplit: true,
         render: (_, row) => (
-          <span className="inline-flex items-center gap-1.5 text-xs text-nx-ink-2">
-            <Users className="h-3.5 w-3.5 text-nx-ink-3" aria-hidden="true" />
-            <span>{row.session.data.coaches.length}</span>
-          </span>
+          <CellNumeric
+            value={row.session.data.coaches.length}
+            prefix={<Users className="h-3.5 w-3.5 text-nx-ink-3" aria-hidden="true" />}
+          />
         ),
       },
       {
         key: "status",
         label: copy("colStatus"),
+        sortable: true,
+        priority: "core",
         render: (_, row) => <SessionStatusBadge status={row.status} copy={copy} />,
       },
     ],
@@ -244,6 +260,9 @@ export function SessionsListView() {
       error: isSessionQueryError ? copy(sessionErrorKey(sessionQueryError, "read")) : null,
       selectedItems,
       setSelectedItems,
+      sortBy: vmSortBy,
+      sortDirection: vmSortDirection,
+      handleSortChange: vmHandleSortChange,
       refreshItems: handleRefresh,
       isCreateModalOpen: false,
       setIsCreateModalOpen: () => undefined,
@@ -271,19 +290,29 @@ export function SessionsListView() {
       setPageSize,
       tableRows,
       totalSessionsCount,
+      vmHandleSortChange,
       vmPage,
       vmPageSize,
+      vmSortBy,
+      vmSortDirection,
     ],
   );
 
   const crudConfig: CrudConfig<SessionCrudRow> = useMemo(
     () => ({
+      tableId: "academy.sessions",
+      defaultSummaryCollapsed: true,
       titleKey: "academy.sessionsUi.title",
       subtitleKey: "academy.sessionsUi.subtitle",
       resource: "academy.sessions",
       layoutPreset: "operational-split",
       viewModes: ["Table", "Calendar"],
       defaultView: "Table",
+      integratedToolbar: true,
+      kpiStyle: "compact",
+      kpiCollapsible: true,
+      enableDensityToggle: true,
+      statusTabsVariant: "underline",
       calendarLayout: "month-grid",
       calendarDateField: "startUtc",
       calendarMonth,
@@ -297,6 +326,7 @@ export function SessionsListView() {
         setFilter("status", nextStatus, true);
       },
       selectedRowId: selectedSessionId,
+      getRowHref: (row) => `/academy/sessions/${encodeURIComponent(row.id)}`,
       onRowSelect: (row) => setSelectedSessionId(row?.id ?? null),
       hideAddButton: true,
       columns,

@@ -55,10 +55,13 @@ export function TenantFeatureDefinitionsView() {
       titleKey: "entitlements.featureDefinitions.title",
       subtitleKey: "entitlements.featureDefinitions.description",
       resource: "tenant_feature_definitions",
+      integratedToolbar: true,
+      enableColumnResizing: true,
+      enableDensityToggle: true,
       stickyActions: true,
       entityTypeKey: "entitlements.tenant-feature-definition",
       columns,
-      customHeaderContent: (
+      toolbarContent: (
         <Badge variant="outline" className="w-fit text-xs">
           {t("entitlements.featureDefinitions.tier2Badge")}
         </Badge>

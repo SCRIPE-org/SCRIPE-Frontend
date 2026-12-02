@@ -28,6 +28,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useDetailSheetUrlState } from "@core/hooks/use-detail-sheet-url-state";
+import { CellIdentity, CellNumeric, CellStatusDot } from "@core/crud/cells";
 import {
   GenericCrudView,
   type CrudAction,
@@ -367,19 +368,20 @@ export function AcademyProgramsView() {
         key: "nameEn",
         label: t("academyPrograms.columns.program"),
         sortable: true,
+        locked: true,
+        priority: "core",
         render: (_val, program) => (
-          <div className="space-y-0.5">
-            <div className="font-semibold text-nx-ink">
-              {preferredName(program.nameEn, program.nameAr, lang)}
-            </div>
-            <div className="font-mono text-[11px] text-nx-accent">{program.code}</div>
-          </div>
+          <CellIdentity
+            primary={preferredName(program.nameEn, program.nameAr, lang)}
+            secondary={<span className="font-mono text-nx-accent">{program.code}</span>}
+          />
         ),
       },
       {
         key: "sportId",
         label: t("academyPrograms.columns.sport"),
         sortable: true,
+        priority: "secondary",
         render: (_val, program) => {
           const sport = state.sports.find((s) => s.id === program.sportId);
           return (
@@ -395,8 +397,9 @@ export function AcademyProgramsView() {
         key: "minAge",
         label: t("academyPrograms.columns.age"),
         sortable: true,
+        priority: "secondary",
         render: (_val, program) => (
-          <span className="font-mono text-xs text-nx-ink">
+          <span className="font-mono text-xs text-nx-ink tabular-nums">
             {program.minAge}–{program.maxAge} {t("academyPrograms.ageUnit")}
           </span>
         ),
@@ -405,6 +408,7 @@ export function AcademyProgramsView() {
         key: "level",
         label: t("academyPrograms.columns.level"),
         sortable: true,
+        priority: "detail",
         render: (_val, program) => (
           <span className="text-xs text-nx-ink-2">
             {levelLabel(program.level)} • {genderLabel(program.genderCriteria)}
@@ -415,20 +419,23 @@ export function AcademyProgramsView() {
         key: "groupsCount",
         label: t("academyPrograms.columns.groups"),
         sortable: true,
+        priority: "secondary",
+        numeric: true,
+        align: "end",
         render: (_val, program) => (
-          <span className="font-semibold text-xs text-nx-accent">
-            {program.groupsCount ?? 0}
-          </span>
+          <CellNumeric value={program.groupsCount ?? 0} emphasize />
         ),
       },
       {
         key: "status",
         label: t("academyPrograms.columns.status"),
         sortable: true,
+        priority: "core",
         render: (_val, program) => (
-          <Badge variant={programStatusVariant(program.status)}>
-            {statusLabel(program.status)}
-          </Badge>
+          <CellStatusDot
+            label={statusLabel(program.status)}
+            tone={program.status === "Published" ? "success" : "neutral"}
+          />
         ),
       },
     ],
@@ -436,6 +443,8 @@ export function AcademyProgramsView() {
   );
 
   const crudConfig: CrudConfig<AcademyProgram> = {
+    tableId: "academy.programs",
+    defaultSummaryCollapsed: true,
     titleKey: "academyPrograms.title",
     subtitleKey: "academyPrograms.subtitle",
     resource: "academy.programs",
@@ -446,6 +455,10 @@ export function AcademyProgramsView() {
     viewModes: ["CardGrid", "Table"],
     defaultView: "CardGrid",
     viewSwitchPosition: "toolbar",
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    kpiCollapsible: true,
+    enableDensityToggle: true,
     cardGridClassName: "grid grid-cols-1 xl:grid-cols-2 gap-5",
     kpiCards,
     searchConfig: {

@@ -30,6 +30,17 @@ vi.mock("@core/providers/permission-provider", () => ({
 
 vi.mock("@core/hooks/use-permission", () => ({
   usePermission: () => true,
+  usePermissions: () => ({
+    permissions: [],
+    user: null,
+    has: () => true,
+    hasAny: () => true,
+    hasAll: () => true,
+    isAuthenticated: true,
+    isPlatformSuperAdmin: false,
+    isTenantSuperAdmin: false,
+    isSuperAdmin: false,
+  }),
 }));
 
 vi.mock("@core/hooks/use-module-locales", () => ({

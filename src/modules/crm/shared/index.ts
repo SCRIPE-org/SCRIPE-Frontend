@@ -56,10 +56,14 @@ export {
   type UseCrmEntitySearchViewModelOptions,
 } from "./src/presentation/viewmodels/useCrmEntitySearchViewModel";
 export { useCrmCurrency } from "./src/presentation/viewmodels/useCrmCurrency";
+export { useHiddenCustomFieldColumns } from "./src/presentation/utils/useHiddenCustomFieldColumns";
 export {
   CrmShell,
   type CrmShellProps,
 } from "./src/presentation/components/CrmShell";
+export {
+  CrmWorkspaceMenuButton,
+} from "./src/presentation/components/CrmWorkspaceMenuButton";
 export {
   CrmShellTopToolbar,
   type CrmShellTopToolbarProps,

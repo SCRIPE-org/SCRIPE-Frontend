@@ -19,13 +19,16 @@ export const ar = {
     actions: {
       createDeal: "صفقة جديدة",
       createLead: "عميل محتمل جديد",
-      searchPlaceholder: "البحث في الصفقات، الحسابات، جهات الاتصال أو المسؤولين...",
+      searchPlaceholder: "البحث في الصفقات والحسابات...",
+      clearSearch: "مسح البحث",
       filter: "تصفية",
       refresh: "تحديث",
       viewPipeline: "عرض مسار الصفقات بالكامل",
       verifyParty: "ربط الحساب أو جهة الاتصال",
       cancel: "إلغاء",
       dismiss: "إغلاق",
+      newShort: "جديد",
+      filters: "تصفية",
     },
     pipeline: {
       stages: {
@@ -42,6 +45,7 @@ export const ar = {
       filterPipelineLabel: "تصفية حسب المسار",
     },
     toolbar: {
+      workspacePreferences: "تفضيلات مساحة العمل",
       currencyLabel: "العملة:",
       currencyTooltip: "عملة إعداد التقارير الأساسية في CRM (تحويل أسعار الصرف الحية)",
       quickSettingsPlaceholder: "انتقال سريع للإعدادات",

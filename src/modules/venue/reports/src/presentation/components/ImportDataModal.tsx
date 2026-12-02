@@ -452,11 +452,13 @@ export function ImportDataModal({
               </div>
 
               {/* Preview Table */}
-              <div className="overflow-hidden rounded-nx-lg border border-nx-line">
+              <div className="overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface">
                 <Table>
-                  <TableHeader className="bg-nx-surfaceSubtle/80">
-                    <TableRow>
-                      <TableHead className="w-16">{t("venueReports.import.rowNumber")}</TableHead>
+                  <TableHeader sticky className="bg-nx-raised">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead variant="numeric" className="w-16 text-start">
+                        {t("venueReports.import.rowNumber")}
+                      </TableHead>
                       <TableHead>{t("venueReports.import.status")}</TableHead>
                       <TableHead>{t("venueReports.import.name")}</TableHead>
                       <TableHead>{t("venueReports.import.details")}</TableHead>
@@ -466,7 +468,7 @@ export function ImportDataModal({
                   <TableBody>
                     {validationReport.rows.slice(0, 15).map((row) => (
                       <TableRow key={row.rowNumber}>
-                        <TableCell className="font-mono text-xs text-nx-ink-3">
+                        <TableCell variant="numeric" className="text-start font-mono text-xs text-nx-ink-3">
                           {row.rowNumber}
                         </TableCell>
                         <TableCell>

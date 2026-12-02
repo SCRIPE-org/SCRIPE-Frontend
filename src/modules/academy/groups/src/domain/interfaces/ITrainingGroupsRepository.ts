@@ -15,7 +15,13 @@ import type {
  * Repository contract for Academy training groups and squad operations.
  */
 export interface ITrainingGroupsRepository {
-  getGroups(offeringId?: string, branchId?: string, status?: string): Promise<TrainingGroup[]>;
+  getGroups(
+    offeringId?: string,
+    branchId?: string,
+    status?: string,
+    sortBy?: string,
+    sortDirection?: "asc" | "desc"
+  ): Promise<TrainingGroup[]>;
   getGroupById(id: string): Promise<TrainingGroup>;
   createGroup(payload: CreateTrainingGroupPayload, idempotencyKey?: string): Promise<TrainingGroup>;
   updateGroup(id: string, payload: UpdateTrainingGroupPayload, idempotencyKey?: string): Promise<TrainingGroup>;

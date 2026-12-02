@@ -98,7 +98,7 @@ export function CrmOverviewView() {
       )}
 
       {state.data && activePipeline && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           <CrmKpiStrip
             stats={state.data.stats}
             onSelectKpi={(statId) => {

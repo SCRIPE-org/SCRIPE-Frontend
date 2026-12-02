@@ -79,6 +79,8 @@ export interface AuditFilterState {
   dateFrom: string;
   dateTo: string;
   isSuccess: boolean | undefined;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 const defaultFilters: AuditFilterState = {
@@ -93,6 +95,8 @@ const defaultFilters: AuditFilterState = {
   dateFrom: "",
   dateTo: "",
   isSuccess: undefined,
+  sortBy: undefined,
+  sortDirection: "desc",
 };
 
 /**
@@ -158,6 +162,10 @@ export function useAuditFilterViewModel() {
     setFilters((prev) => ({ ...prev, pageSize, page: 1 }));
   }, []);
 
+  const setSort = useCallback((column: string, direction: "asc" | "desc") => {
+    setFilters((prev) => ({ ...prev, sortBy: column, sortDirection: direction, page: 1 }));
+  }, []);
+
   const apiParams = useMemo<AuditFilterParams>(
     () => ({
       page: filters.page,
@@ -170,6 +178,8 @@ export function useAuditFilterViewModel() {
       dateFrom: filters.dateFrom || undefined,
       dateTo: filters.dateTo || undefined,
       isSuccess: filters.isSuccess,
+      sortBy: filters.sortBy || undefined,
+      sortDirection: filters.sortBy ? filters.sortDirection : undefined,
     }),
     [
       filters.page,
@@ -182,6 +192,8 @@ export function useAuditFilterViewModel() {
       filters.dateFrom,
       filters.dateTo,
       filters.isSuccess,
+      filters.sortBy,
+      filters.sortDirection,
     ]
   );
 
@@ -206,6 +218,7 @@ export function useAuditFilterViewModel() {
     resetFilters,
     setPage,
     setPageSize,
+    setSort,
     apiParams,
     hasActiveFilters,
     activeFilterCount,
@@ -307,6 +320,7 @@ export function useAuditViewModel() {
     resetFilters: filterVM.resetFilters,
     setPage: filterVM.setPage,
     setPageSize: filterVM.setPageSize,
+    setSort: filterVM.setSort,
     hasActiveFilters: filterVM.hasActiveFilters,
     activeFilterCount: filterVM.activeFilterCount,
 

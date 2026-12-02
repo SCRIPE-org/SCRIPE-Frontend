@@ -23,6 +23,7 @@ export function getRolesCrudColumns(
       key: "nameAr",
       label: t("roles.name"),
       sortable: true,
+      priority: "core",
       className: "font-medium",
       render: (_value: unknown, role: Role) => (
         <div className="flex flex-wrap items-center gap-1.5">
@@ -44,13 +45,19 @@ export function getRolesCrudColumns(
       key: "code",
       label: t("roles.code"),
       sortable: true,
-      className: "font-mono text-xs text-nx-ink-3",
-      render: (_value: unknown, role: Role) => <bdi dir="ltr">{role.code}</bdi>,
+      priority: "core",
+      render: (_value: unknown, role: Role) => (
+        <bdi dir="ltr" className="font-mono text-xs text-nx-ink-3">
+          {role.code}
+        </bdi>
+      ),
     },
     {
       key: "description",
       label: t("roles.descriptionField"),
-      className: "hidden max-w-[28rem] truncate md:table-cell",
+      sortable: true,
+      priority: "secondary",
+      className: "max-w-[28rem] truncate",
       render: (_value: unknown, role: Role) => {
         const text = role.getLocalizedDescription(language);
         return text ? (
@@ -66,11 +73,14 @@ export function getRolesCrudColumns(
       key: "priority",
       label: t("roles.priority"),
       sortable: true,
+      priority: "secondary",
+      numeric: true,
       className: "text-end tabular-nums",
     },
     {
       key: "groups",
       label: t("roles.groups"),
+      priority: "secondary",
       render: (_val: unknown, role: Role) => {
         const groups = role.getLocalizedGroups(language);
         if (groups.length === 0) {

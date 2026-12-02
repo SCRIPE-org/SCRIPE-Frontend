@@ -386,6 +386,10 @@ export const en = {
           title: "Minimal",
           description: "Clean and simple design with minimal styling",
         },
+        compact: {
+          title: "Compact",
+          description: "Tighter row padding for dense operational tables",
+        },
         glass: {
           title: "Glass Morphism",
           description: "Stunning glass effect with backdrop blur",

@@ -188,6 +188,8 @@ export interface LeadsFilterParams {
   pageSize?: number;
   search?: string;
   status?: LeadStatus;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /** Paginated list response containing CRM Lead records and total count. */

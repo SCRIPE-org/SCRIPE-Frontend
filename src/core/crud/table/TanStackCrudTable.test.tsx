@@ -39,13 +39,14 @@ describe("TanStackCrudTable", () => {
     expect(within(table).getByText("Bob")).toBeInTheDocument();
     expect(within(table).getByText("Charlie")).toBeInTheDocument();
 
-    // Mobile cards omit `hideOnMobile` ("Status") while preserving non-wrapping labels
-    const mobileLabels = screen.getAllByText("Name:");
-    expect(mobileLabels).toHaveLength(3);
-    for (const label of mobileLabels) {
-      expect(label).toHaveClass("shrink-0", "whitespace-nowrap");
-    }
-    expect(screen.queryByText("Status:")).not.toBeInTheDocument();
+    // Mobile sleek 3-line cards omit `hideOnMobile` ("Status") while displaying primary & subtitle lines
+    const mobileList = screen.getByTestId("datagrid-mobile-list");
+    expect(within(mobileList).getByText("Alice")).toBeInTheDocument();
+    expect(within(mobileList).getByText("Admin")).toBeInTheDocument();
+    expect(within(mobileList).getByText("Bob")).toBeInTheDocument();
+    expect(within(mobileList).getByText("Coach")).toBeInTheDocument();
+    expect(within(mobileList).queryByText("Active")).not.toBeInTheDocument();
+    expect(within(mobileList).queryByText("Pending")).not.toBeInTheDocument();
 
     // Verify no Tailwind v4 border-nx-line/60 utility remains
     expect(container.innerHTML).not.toContain("border-nx-line/60");
@@ -257,7 +258,7 @@ describe("TanStackCrudTable", () => {
     );
   });
 
-  it("renders pagination controls with aria-disabled boundary guards, page size options, and Enter-to-jump", () => {
+  it("renders concise workbench pagination controls with aria-disabled boundary guards and page size options", () => {
     const onPageChange = vi.fn();
     const onPageSizeChange = vi.fn();
 
@@ -279,24 +280,24 @@ describe("TanStackCrudTable", () => {
 
     expect(
       screen.getByText(
-        (_, node) => node?.tagName === "P" && /Showing 1–20 of 120 results/.test(node.textContent ?? "")
+        (_, node) => node?.tagName === "P" && /1–20\s+of\s+120/.test(node.textContent ?? "")
       )
     ).toBeInTheDocument();
     expect(screen.getByText("1–20")).toHaveAttribute("dir", "ltr");
+    expect(screen.getByText("Rows per page")).toBeInTheDocument();
 
     const currentPageLink = screen.getByRole("link", { name: "1" });
     expect(currentPageLink).toHaveAttribute("aria-current", "page");
     fireEvent.click(currentPageLink);
     expect(onPageChange).not.toHaveBeenCalled();
 
-    const firstBtn = screen.getByRole("link", { name: /first page/i });
-    expect(firstBtn).toHaveAttribute("aria-disabled", "true");
-    fireEvent.click(firstBtn);
+    const prevBtn = screen.getByRole("link", { name: /previous page/i });
+    expect(prevBtn).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(prevBtn);
     expect(onPageChange).not.toHaveBeenCalled();
 
-    const jumpInput = screen.getByLabelText(/go to page/i) as HTMLInputElement;
-    fireEvent.change(jumpInput, { target: { value: "4" } });
-    fireEvent.keyDown(jumpInput, { key: "Enter" });
+    const page4Link = screen.getByRole("link", { name: "4" });
+    fireEvent.click(page4Link);
     expect(onPageChange).toHaveBeenCalledWith(4);
 
     rerender(
@@ -339,20 +340,35 @@ describe("TanStackCrudTable", () => {
         />
       );
 
-      const input = screen.getByPlaceholderText("Filter rows...");
+      const input = screen.getByPlaceholderText("Filter rows...") as HTMLInputElement;
       expect(searchRef.current).toBe(input);
+      expect(screen.queryByTestId("datagrid-search-clear")).not.toBeInTheDocument();
 
       fireEvent.change(input, { target: { value: "Bob" } });
       expect(onSearch).not.toHaveBeenCalled();
+      const clearBtn = screen.getByTestId("datagrid-search-clear");
       vi.advanceTimersByTime(500);
       expect(onSearch).toHaveBeenCalledWith("Bob");
+
+      // Typing a custom-debounced query and clicking Clear cancels pending debounce and emits "" immediately
+      fireEvent.change(input, { target: { value: "Alice" } });
+      expect(onSearch).toHaveBeenCalledTimes(1);
+      fireEvent.click(clearBtn);
+      expect(input.value).toBe("");
+      expect(onSearch).toHaveBeenCalledTimes(2);
+      expect(onSearch).toHaveBeenLastCalledWith("");
+      vi.advanceTimersByTime(600);
+      expect(onSearch).toHaveBeenCalledTimes(2);
+      expect(screen.queryByTestId("datagrid-search-clear")).not.toBeInTheDocument();
 
       expect(screen.getByTestId("mobile-card-1")).toHaveTextContent("Alice Card");
 
       const table = screen.getByRole("table");
       const bobRow = within(table).getByText("Bob").closest("tr");
       expect(bobRow).toHaveAttribute("data-state", "selected");
-      expect(bobRow?.className).toContain("shadow-[inset_2px_0_0_var(--nx-accent)]");
+      expect(bobRow).toHaveClass("bg-nx-accent-wash");
+      const firstCell = bobRow?.querySelector("td");
+      expect(firstCell?.className).toContain("before:bg-nx-accent");
       fireEvent.click(bobRow!);
       expect(onRowClick).toHaveBeenCalledWith(mockData[1]);
     } finally {

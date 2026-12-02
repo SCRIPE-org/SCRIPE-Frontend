@@ -24,6 +24,12 @@ export const ar = {
     filters: {
       allTiers: "كافة الفئات",
     },
+    kpi: {
+      totalAccounts: "إجمالي الحسابات",
+      enterpriseTier: "المؤسسات والبلاتيني",
+      linkedContacts: "جهات الاتصال المرتبطة",
+      activeDeals: "الصفقات النشطة",
+    },
     empty: {
       title: "لم يتم العثور على حسابات",
       description: "لا توجد حسابات تجارية تطابق معايير التصفية أو البحث الحالية.",

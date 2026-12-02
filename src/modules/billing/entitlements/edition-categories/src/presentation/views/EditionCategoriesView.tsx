@@ -5,6 +5,7 @@ import { useEditionCategoriesViewModel } from "../viewmodels/useEditionCategorie
 import { useI18n } from "@core/providers/i18n-provider";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import { CellIdentity, CellNumeric } from "@core/crud";
 import type { EditionCategory } from "../../domain/entities/EditionCategory";
 import { Pencil, Trash2 } from "lucide-react";
 
@@ -20,24 +21,34 @@ export function EditionCategoriesView() {
     () => ({
       titleKey: "entitlements.editions.categories.title",
       subtitleKey: "entitlements.editions.categories.description",
+      integratedToolbar: true,
+      enableColumnResizing: true,
+      enableDensityToggle: true,
       stickyActions: true,
 
       columns: [
         {
           key: "name",
           label: t("common.name"),
-          render: (_val: unknown, cat: EditionCategory) => cat.getDisplayName(language),
+          priority: "core",
+          render: (_val: unknown, cat: EditionCategory) => (
+            <CellIdentity primary={cat.getDisplayName(language)} secondary={cat.name} />
+          ),
           sortable: true,
         },
         {
           key: "description",
           label: t("common.description"),
+          priority: "secondary",
           render: (_val: unknown, cat: EditionCategory) => cat.description || "—",
         },
         {
           key: "sortOrder",
           label: t("entitlements.editions.categories.sortOrder"),
-          render: (_val: unknown, cat: EditionCategory) => String(cat.sortOrder),
+          priority: "secondary",
+          numeric: true,
+          align: "end",
+          render: (_val: unknown, cat: EditionCategory) => <CellNumeric value={cat.sortOrder} />,
         },
       ],
 

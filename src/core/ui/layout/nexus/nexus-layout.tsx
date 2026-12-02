@@ -68,6 +68,8 @@ interface NexusLayoutProps {
   children: React.ReactNode;
 }
 
+const COMPACT_PANEL_MEDIA_QUERY = "(max-width: 1280px)";
+
 export function NexusLayout({ children }: NexusLayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isPanelCollapsed, setIsPanelCollapsed] = useState(false);
@@ -76,6 +78,18 @@ export function NexusLayout({ children }: NexusLayoutProps) {
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const { direction, t } = useI18n();
   const { showFooter, collapsibleSidebar, showNotifications = true } = useSettings();
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia(COMPACT_PANEL_MEDIA_QUERY);
+    const syncViewportPanel = (matches: boolean) => {
+      setIsPanelCollapsed(matches);
+    };
+    syncViewportPanel(mq.matches);
+    const handleChange = (e: MediaQueryListEvent) => syncViewportPanel(e.matches);
+    mq.addEventListener("change", handleChange);
+    return () => mq.removeEventListener("change", handleChange);
+  }, []);
 
   const openMobile = useCallback(() => setMobileMenuOpen(true), []);
   const closeMobile = useCallback(() => setMobileMenuOpen(false), []);
@@ -232,14 +246,13 @@ export function NexusLayout({ children }: NexusLayoutProps) {
               <main
                 id="nexus-content"
                 tabIndex={-1}
-                className="focus:outline-none"
+                className="p-3 sm:p-4 lg:px-5 lg:py-4 focus:outline-none"
                 style={{
                   // Grow to fill short pages so the footer sits on the bottom
                   // edge; never shrink, so long pages scroll past it.
                   flex: "1 0 auto",
                   width: "100%",
                   minWidth: 0,
-                  padding: "16px 20px",
                   background: "var(--nx-ground, hsl(var(--background)))",
                   // Routing dim — opacity only. A blur() here repaints the whole
                   // scroll field on every navigation; the crossfade is the effect.

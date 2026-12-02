@@ -44,7 +44,10 @@ export interface ICustomFieldService {
     entityTypeKey?: string;
   }): Promise<CustomFieldListResult>;
   getById(id: string): Promise<CustomFieldModel>;
-  getEntityTypes(): Promise<EntityTypeItemJson[]>;
+  getEntityTypes(params?: {
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
+  }): Promise<EntityTypeItemJson[]>;
   create(data: Record<string, unknown>): Promise<{ id: string }>;
   update(id: string, data: Record<string, unknown>): Promise<void>;
   /**

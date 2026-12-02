@@ -148,6 +148,12 @@ export const ar = {
       noFollowUp: "لا توجد متابعة مجدولة",
       viewDetail: "عرض التفاصيل",
     },
+    kpi: {
+      totalActivities: "إجمالي الأنشطة",
+      openFollowUps: "المتابعات المفتوحة",
+      completedTasks: "المكتملة",
+      linkedAccounts: "الحسابات المتفاعلة",
+    },
     filters: {
       allTypes: "كافة الأنواع",
       allKinds: "جميع الأنواع",

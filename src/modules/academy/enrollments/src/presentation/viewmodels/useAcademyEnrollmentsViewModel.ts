@@ -69,6 +69,8 @@ export function useAcademyEnrollmentsViewModel(repositoryOverride?: IAcademyEnro
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [billingFilter, setBillingFilter] = useState<string>("");
   const [branchFilter, setBranchFilter] = useState<string>("");
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | undefined>(undefined);
   const [loading, setLoading] = useState<boolean>(false);
   const [loadingSelectors, setLoadingSelectors] = useState<boolean>(false);
   const [athletesList, setAthletesList] = useState<EnrollmentAthleteSelectorItem[]>([]);
@@ -76,12 +78,19 @@ export function useAcademyEnrollmentsViewModel(repositoryOverride?: IAcademyEnro
   const [programsList, setProgramsList] = useState<EnrollmentProgramSelectorItem[]>([]);
   const [error, setError] = useState<string | null>(null);
 
+  const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setSortBy(column);
+    setSortDirection(direction);
+  }, []);
+
   const fetchEnrollments = useCallback(async (
     offeringId?: string,
     athleteId?: string,
     status?: string,
     billingStatus?: string,
-    branchId?: string
+    branchId?: string,
+    targetSortBy = sortBy,
+    targetSortDirection = sortDirection
   ) => {
     if (!canView || !tenantId) {
       setEnrollments([]);
@@ -91,13 +100,23 @@ export function useAcademyEnrollmentsViewModel(repositoryOverride?: IAcademyEnro
     setLoading(true);
     setError(null);
     try {
-      const data = await repository.getEnrollments(
-        offeringId,
-        athleteId,
-        status || undefined,
-        billingStatus || undefined,
-        branchId || branchFilter || undefined
-      );
+      const data = targetSortBy
+        ? await repository.getEnrollments(
+            offeringId,
+            athleteId,
+            status || undefined,
+            billingStatus || undefined,
+            branchId || branchFilter || undefined,
+            targetSortBy,
+            targetSortDirection
+          )
+        : await repository.getEnrollments(
+            offeringId,
+            athleteId,
+            status || undefined,
+            billingStatus || undefined,
+            branchId || branchFilter || undefined
+          );
       setEnrollments(data);
     } catch (err) {
       const msg = err instanceof Error ? err.message : t("academyEnrollments.loadError");
@@ -106,7 +125,7 @@ export function useAcademyEnrollmentsViewModel(repositoryOverride?: IAcademyEnro
     } finally {
       setLoading(false);
     }
-  }, [canView, tenantId, repository, branchFilter, t]);
+  }, [canView, tenantId, repository, branchFilter, t, sortBy, sortDirection]);
 
   const loadSelectors = useCallback(async () => {
     if (!canView || !tenantId || repositoryOverride) return;
@@ -231,8 +250,8 @@ export function useAcademyEnrollmentsViewModel(repositoryOverride?: IAcademyEnro
   }, [tenantId]);
 
   useEffect(() => {
-    void fetchEnrollments(undefined, undefined, statusFilter, billingFilter, branchFilter);
-  }, [fetchEnrollments, statusFilter, billingFilter, branchFilter]);
+    void fetchEnrollments(undefined, undefined, statusFilter, billingFilter, branchFilter, sortBy, sortDirection);
+  }, [fetchEnrollments, statusFilter, billingFilter, branchFilter, sortBy, sortDirection]);
 
   useEffect(() => {
     void loadSelectors();
@@ -252,6 +271,9 @@ export function useAcademyEnrollmentsViewModel(repositoryOverride?: IAcademyEnro
     statusFilter,
     billingFilter,
     branchFilter,
+    sortBy,
+    sortDirection,
+    handleSortChange,
     loading,
     loadingSelectors,
     athletesList,

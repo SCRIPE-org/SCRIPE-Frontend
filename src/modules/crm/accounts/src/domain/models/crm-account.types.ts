@@ -96,6 +96,8 @@ export interface AccountsFilterParams {
   pageSize?: number;
   search?: string;
   tierCode?: string;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /** Paginated list response containing CRM Account records and total count. */

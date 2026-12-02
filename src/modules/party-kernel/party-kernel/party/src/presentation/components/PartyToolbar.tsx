@@ -54,6 +54,7 @@ export const PartyToolbar = memo(function PartyToolbar({
             <SelectItem value="name_asc">{t("party.directory.sortNameAsc")}</SelectItem>
             <SelectItem value="name_desc">{t("party.directory.sortNameDesc")}</SelectItem>
             <SelectItem value="newest">{t("party.directory.sortNewest")}</SelectItem>
+            <SelectItem value="oldest">{t("party.directory.sortOldest")}</SelectItem>
           </SelectContent>
         </Select>
 

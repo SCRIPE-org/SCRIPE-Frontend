@@ -30,13 +30,21 @@ export function useLeadsViewModel(initialSearch?: string) {
   const [pageSize, setPageSize] = useState(20);
   const [search, setSearch] = useState<string>(initialSearch ?? "");
   const [statusFilter, setStatusFilter] = useState<LeadStatus | undefined>(undefined);
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | undefined>(undefined);
   const [optimisticItems, setOptimisticItems] = useState<CrmLead[] | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const modalState = useLeadModalState();
   const { handleSetIsCreateOpen, setIsAssignOwnerOpen, setIsSubmitting, setSubmitError } = modalState;
 
-  const queryParams = { page, pageSize, search: search.trim() || undefined, status: statusFilter || undefined };
+  const queryParams = {
+    page,
+    pageSize,
+    search: search.trim() || undefined,
+    status: statusFilter || undefined,
+    ...(sortBy ? { sortBy, sortDirection: sortDirection ?? ("asc" as const) } : {}),
+  };
   const leadsQuery = useQuery<PagedLeadsResult>(
     { queryKey: qk.crm.leads(tenantId, queryParams), queryFn: () => getCrmContainer().leadRepository.getLeads(queryParams), staleTime: 30_000 },
     safeQueryClient
@@ -108,6 +116,13 @@ export function useLeadsViewModel(initialSearch?: string) {
   const handlePageSizeChange = useCallback((newSize: number) => {
     setOptimisticItems(null);
     setPageSize(newSize);
+    setPage(1);
+  }, []);
+
+  const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setOptimisticItems(null);
+    setSortBy(column);
+    setSortDirection(direction);
     setPage(1);
   }, []);
 
@@ -205,6 +220,7 @@ export function useLeadsViewModel(initialSearch?: string) {
     setIsCreateOpen: handleSetIsCreateOpen, setIsQualifyOpen: wfActions.setIsQualifyOpen,
     setIsLinkPartyOpen: wfActions.setIsLinkPartyOpen, setIsConvertOpen: wfActions.setIsConvertOpen, setActiveLead: wfActions.setActiveLead,
     handleSearchChange, handleStatusFilterChange, handlePageChange, handleCreateLead,
+    sortBy, sortDirection, handleSortChange,
     handleQualifyLead: wfActions.handleQualifyLead, handleLinkParty: wfActions.handleLinkParty,
     handleConvertLead: wfActions.handleConvertLead, handleAssignLeadOwner, linkPartyBeforeConvert,
     openQualifyDialog: wfActions.openQualifyDialog, openLinkPartyDialog: wfActions.openLinkPartyDialog,

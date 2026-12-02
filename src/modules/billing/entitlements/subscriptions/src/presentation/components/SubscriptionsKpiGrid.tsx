@@ -1,7 +1,8 @@
 // FILE-EXCEPTION: file length
 "use client";
 
-import { cn } from "@core/common/utils";
+import { cn, resolveIntlLocale } from "@core/common/utils";
+import { useI18n } from "@core/providers/i18n-provider";
 import { StatCard, type StatTone } from "@core/ui/stat-card";
 import {
   DollarSign,
@@ -63,6 +64,8 @@ export function SubscriptionsKpiGrid({
   formatDisplay,
   t,
 }: SubscriptionsKpiGridProps) {
+  const { language } = useI18n();
+  const intlLocale = resolveIntlLocale(language);
   const churnTone: StatTone =
     kpis.churnRate > 10 ? "danger" : kpis.churnRate > 5 ? "warning" : "success";
 
@@ -112,7 +115,7 @@ export function SubscriptionsKpiGrid({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label={t("entSubscriptions.activeCount")}
-          value={kpis.activeCount.toLocaleString()}
+          value={kpis.activeCount.toLocaleString(intlLocale)}
           subtitle={t("dashboard.kpi.activeDesc")}
           icon={CreditCard}
           tone="success"
@@ -120,7 +123,7 @@ export function SubscriptionsKpiGrid({
         />
         <StatCard
           label={t("entSubscriptions.trialCount")}
-          value={kpis.trialCount.toLocaleString()}
+          value={kpis.trialCount.toLocaleString(intlLocale)}
           subtitle={t("dashboard.kpi.trialDesc")}
           icon={Clock}
           tone="info"
@@ -128,7 +131,7 @@ export function SubscriptionsKpiGrid({
         />
         <StatCard
           label={t("dashboard.kpi.suspendedCount")}
-          value={kpis.suspendedCount.toLocaleString()}
+          value={kpis.suspendedCount.toLocaleString(intlLocale)}
           subtitle={t("dashboard.kpi.suspendedDesc")}
           icon={Pause}
           tone="warning"
@@ -136,7 +139,7 @@ export function SubscriptionsKpiGrid({
         />
         <StatCard
           label={t("dashboard.kpi.canceledCount")}
-          value={kpis.canceledCount.toLocaleString()}
+          value={kpis.canceledCount.toLocaleString(intlLocale)}
           subtitle={t("dashboard.kpi.canceledDesc")}
           icon={XCircle}
           tone="danger"
@@ -155,15 +158,14 @@ export function SubscriptionsKpiGrid({
         />
         <StatCard
           label={t("dashboard.kpi.churnRate")}
-          value={kpis.churnRate}
-          suffix="%"
+          value={`${kpis.churnRate.toLocaleString(intlLocale)}%`}
           subtitle={t("dashboard.kpi.churnRateDesc")}
           icon={Percent}
           tone={churnTone}
         />
         <StatCard
           label={t("dashboard.kpi.renewals")}
-          value={kpis.renewalCount.toLocaleString()}
+          value={kpis.renewalCount.toLocaleString(intlLocale)}
           subtitle={t("dashboard.kpi.renewalsDesc")}
           icon={CalendarClock}
           tone="info"

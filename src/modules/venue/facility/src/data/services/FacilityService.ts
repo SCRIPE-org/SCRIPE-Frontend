@@ -21,11 +21,16 @@ export class FacilityService implements IFacilityService {
     page: number;
     pageSize: number;
     search?: string;
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
   }): Promise<FacilityListResult> {
     const url = buildUrl(FACILITY_ENDPOINTS.LIST, {
       page: params.page,
       pageSize: params.pageSize,
       search: params.search,
+      ...(params.sortBy
+        ? { sortBy: params.sortBy, sortDirection: params.sortDirection ?? "asc" }
+        : {}),
     });
     const response = await this.api.get<FacilityListResponseJson>(url);
     return {

@@ -8,7 +8,12 @@
 "use client";
 
 import { useMemo } from "react";
-import { GenericCrudView } from "@core/crud/components/generic-crud-view";
+import {
+  GenericCrudView,
+  CellIdentity,
+  CellNumeric,
+  CellStatusDot,
+} from "@core/crud";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
 import {
   useUserGroupsViewModel,
@@ -17,13 +22,10 @@ import {
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermissions } from "@core/hooks/use-permission";
 import { resolveBilingualLabel } from "@core/common/utils";
-import { Badge } from "@core/ui/badge";
 import {
   Eye,
   Pencil,
   Trash2,
-  Users,
-  Shield,
   ShieldCheck,
   ShieldAlert,
   UserCheck,
@@ -63,9 +65,12 @@ export function UserGroupsView() {
 
   const config: CrudConfig<UserGroupListItem> = useMemo(
     () => ({
+      tableId: "admin.user-groups",
       titleKey: "userGroups.title",
       subtitleKey: "userGroups.description",
       resource: "user_groups",
+      integratedToolbar: true,
+      getRowHref: (item) => `/user-groups/${encodeURIComponent(item.id)}`,
       // Registered in the backend's IdentityEntityTypeCatalog -- must match
       // exactly. Create/edit both route through GenericCrudView's own modal
       // here, so this one line is all the wiring this screen needs.
@@ -75,18 +80,22 @@ export function UserGroupsView() {
           key: "nameEn",
           label: t("common.name"),
           sortable: true,
+          priority: "core",
           render: (_val: unknown, item: UserGroupListItem) => (
-            <div className="flex flex-col">
-              <span className="font-medium">
-                {resolveBilingualLabel(item.nameEn, item.nameAr, language)}
-              </span>
-              <span className="font-mono text-xs text-nx-ink-2">{item.code}</span>
-            </div>
+            <CellIdentity
+              primary={resolveBilingualLabel(item.nameEn, item.nameAr, language)}
+              secondary={
+                <span dir="ltr" className="font-mono">
+                  {item.code}
+                </span>
+              }
+            />
           ),
         },
         {
           key: "tenantName",
           label: t("common.tenant"),
+          priority: "secondary",
           render: (_val: unknown, item: UserGroupListItem) => (
             <span className="text-sm text-nx-ink-2">{item.tenantName || "—"}</span>
           ),
@@ -94,34 +103,33 @@ export function UserGroupsView() {
         {
           key: "memberCount",
           label: t("userGroups.members"),
+          sortable: true,
+          priority: "secondary",
+          numeric: true,
           render: (_val: unknown, item: UserGroupListItem) => (
-            <div className="flex items-center gap-1.5">
-              <Users className="h-3.5 w-3.5 text-info" aria-hidden="true" />
-              <Badge variant="outline" className="text-xs">
-                {item.memberCount}
-              </Badge>
-            </div>
+            <CellNumeric value={item.memberCount} />
           ),
         },
         {
           key: "roleCount",
           label: t("userGroups.roles"),
+          sortable: true,
+          priority: "secondary",
+          numeric: true,
           render: (_val: unknown, item: UserGroupListItem) => (
-            <div className="flex items-center gap-1.5">
-              <Shield className="h-3.5 w-3.5 text-nx-accent" aria-hidden="true" />
-              <Badge variant="outline" className="text-xs">
-                {item.roleCount}
-              </Badge>
-            </div>
+            <CellNumeric value={item.roleCount} />
           ),
         },
         {
           key: "isActive",
           label: t("common.status"),
+          sortable: true,
+          priority: "core",
           render: (_val: unknown, item: UserGroupListItem) => (
-            <Badge variant={item.isActive ? "default" : "secondary"}>
-              {item.isActive ? t("common.active") : t("common.inactive")}
-            </Badge>
+            <CellStatusDot
+              label={item.isActive ? t("common.active") : t("common.inactive")}
+              tone={item.isActive ? "success" : "neutral"}
+            />
           ),
         },
       ],
@@ -139,7 +147,7 @@ export function UserGroupsView() {
       ): CrudAction<UserGroupListItem>[] => [
         {
           label: tFn("common.view"),
-          onClick: (item: UserGroupListItem) => router.push(`/user-groups/${item.id}`),
+          onClick: (item: UserGroupListItem) => router.push(`/user-groups/${encodeURIComponent(item.id)}`),
           variant: "ghost" as const,
           icon: <Eye className="h-4 w-4" aria-hidden="true" />,
         },

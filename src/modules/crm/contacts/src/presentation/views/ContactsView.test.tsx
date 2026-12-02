@@ -20,6 +20,13 @@ vi.mock("@core/providers/i18n-provider", () => ({
 
 vi.mock("@core/hooks/use-permission", () => ({
   usePermission: () => true,
+  usePermissions: () => ({
+    permissions: [],
+    has: () => true,
+    hasAny: () => true,
+    hasAll: () => true,
+    isLoading: false,
+  }),
 }));
 
 vi.mock("@core/providers/permission-provider", () => ({
@@ -85,7 +92,7 @@ describe("ContactsView Component", () => {
       ownerUserId: "user-002",
       ownerTeamId: undefined,
       commercialNotes: "Unassigned contact.",
-      email: "ahmed.s@example.com",
+      email: "ahmed.s@zamalek.sa",
       phone: "+201098765432",
       rowVersion: "BBBB==",
       createdAt: "2026-10-05T00:00:00Z",

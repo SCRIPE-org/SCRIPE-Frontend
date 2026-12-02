@@ -113,6 +113,8 @@ export function useUserGroupsViewModel(options?: { useMyTenant?: boolean; tenant
           pageSize: params.pageSize ?? 10,
           search: params.search as string | undefined,
           tenantId,
+          sortBy: params.sortBy as string | undefined,
+          sortDirection: params.sortDirection as "asc" | "desc" | undefined,
         };
         const result = useMyTenant
           ? await repo.getCurrentTenantGroups(payload)

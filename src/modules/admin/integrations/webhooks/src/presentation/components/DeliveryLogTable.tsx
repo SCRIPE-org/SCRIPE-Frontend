@@ -15,8 +15,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { Skeleton } from "@core/ui/skeleton";
 import { EmptyState } from "@core/ui/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
-import type { WebhookDeliveryLog } from "../../domain/entities/Webhook";
-import { CheckCircle2, XCircle, ChevronDown, ChevronUp, Clock, Zap, Filter } from "lucide-react";
+import type { WebhookDeliveryLog, DeliveryStatus } from "../../domain/entities/Webhook";
+import { ChevronDown, ChevronUp, Clock, Zap, Filter } from "lucide-react";
 import {
   Pagination,
   PaginationContent,
@@ -24,8 +24,20 @@ import {
   PaginationPrevious,
   PaginationNext,
 } from "@core/ui/pagination";
-import { formatUtc, cn } from "@core/common/utils";
-import { DeliveryStatusBadge } from "./DeliveryStatusBadge";
+import { cn } from "@core/common/utils";
+import {
+  CellDate,
+  CellNumeric,
+  CellStatusDot,
+  type CellStatusDotTone,
+} from "@core/crud";
+
+const DELIVERY_STATUS_META: Record<DeliveryStatus, { labelKey: string; tone: CellStatusDotTone }> = {
+  Pending: { labelKey: "webhooks.deliveryStatus.pending", tone: "neutral" },
+  Delivered: { labelKey: "webhooks.deliveryStatus.delivered", tone: "success" },
+  Retrying: { labelKey: "webhooks.deliveryStatus.retrying", tone: "warning" },
+  DeadLettered: { labelKey: "webhooks.deliveryStatus.deadLettered", tone: "danger" },
+};
 
 interface DeliveryLogTableProps {
   logs: WebhookDeliveryLog[];
@@ -124,10 +136,10 @@ export function DeliveryLogTable({
 
         {/* Table */}
         {!isLoading && logs.length > 0 && (
-          <div className="rounded-nx-lg border border-nx-line">
+          <div className="overflow-hidden rounded-nx-lg border border-nx-line">
             <Table>
-              <TableHeader>
-                <TableRow className="bg-nx-raised hover:bg-nx-raised">
+              <TableHeader className="bg-nx-raised">
+                <TableRow className="border-b border-nx-line bg-nx-raised hover:bg-nx-raised">
                   <TableHead className="w-8" />
                   <TableHead>{t("webhooks.eventType")}</TableHead>
                   <TableHead>{t("webhooks.statusLabel")}</TableHead>
@@ -146,6 +158,7 @@ export function DeliveryLogTable({
                       aria-expanded={expandedId === log.id}
                       onClick={() => toggleExpand(log.id)}
                       onKeyDown={(e) => handleRowKeyDown(e, log.id)}
+                      className="border-b border-nx-line last:border-b-0"
                     >
                       <TableCell>
                         {expandedId === log.id ? (
@@ -157,7 +170,7 @@ export function DeliveryLogTable({
                       <TableCell>
                         <div className="flex items-center gap-1.5">
                           <Zap className="h-3 w-3 shrink-0 text-warning" aria-hidden="true" />
-                          <span className="text-sm font-medium">
+                          <span className="text-sm font-medium text-nx-ink">
                             {(t(`webhooks.eventNames.${log.eventType}`) || log.eventType) as string}
                           </span>
                         </div>
@@ -165,23 +178,20 @@ export function DeliveryLogTable({
                       </TableCell>
                       <TableCell>
                         {log.status ? (
-                          <DeliveryStatusBadge status={log.status} />
+                          <CellStatusDot
+                            label={t((DELIVERY_STATUS_META[log.status] ?? DELIVERY_STATUS_META.Pending).labelKey)}
+                            tone={(DELIVERY_STATUS_META[log.status] ?? DELIVERY_STATUS_META.Pending).tone}
+                          />
                         ) : log.isSuccess ? (
-                          <Badge variant="success" className="gap-1 text-xs">
-                            <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                            {t("webhooks.status.success")}
-                          </Badge>
+                          <CellStatusDot label={t("webhooks.status.success")} tone="success" />
                         ) : (
-                          <Badge variant="destructive" className="gap-1 text-xs">
-                            <XCircle className="h-3 w-3" aria-hidden="true" />
-                            {t("webhooks.status.failed")}
-                          </Badge>
+                          <CellStatusDot label={t("webhooks.status.failed")} tone="danger" />
                         )}
                       </TableCell>
                       <TableCell variant="numeric">
                         <Badge
                           variant="outline"
-                          className={`font-mono text-xs ${
+                          className={`font-mono text-xs tabular-nums ${
                             log.httpStatusCode >= 200 && log.httpStatusCode < 300
                               ? "text-success"
                               : log.httpStatusCode >= 400
@@ -197,26 +207,26 @@ export function DeliveryLogTable({
                         {log.maxAttempts ? `/${log.maxAttempts}` : ""}
                       </TableCell>
                       <TableCell variant="numeric">
-                        <span
-                          className={`font-medium ${
+                        <CellNumeric
+                          value={Math.round(log.latencyMs)}
+                          suffix="ms"
+                          tone={
                             log.latencyMs < 500
-                              ? "text-success"
+                              ? "positive"
                               : log.latencyMs < 2000
-                                ? "text-warning"
-                                : "text-destructive"
-                          }`}
-                        >
-                          {log.latencyMs.toFixed(0)}ms
-                        </span>
+                                ? "default"
+                                : "negative"
+                          }
+                        />
                       </TableCell>
-                      <TableCell className="whitespace-nowrap text-nx-ink-2">
-                        {formatUtc(log.createdAt, "MMM d, HH:mm:ss")}
+                      <TableCell className="whitespace-nowrap">
+                        <CellDate value={log.createdAt} format="datetime" muted />
                       </TableCell>
                     </TableRow>
 
                     {/* Expanded details */}
                     {expandedId === log.id && (
-                      <TableRow className="bg-nx-hover hover:bg-nx-hover">
+                      <TableRow className="border-b border-nx-line bg-nx-hover hover:bg-nx-hover">
                         <TableCell colSpan={7} className="p-0">
                           <div className="space-y-3 border-t border-nx-line p-6">
                             {/* Delivery metadata */}
@@ -224,7 +234,7 @@ export function DeliveryLogTable({
                               {log.eventDeliveryId && (
                                 <div className="flex items-center gap-1">
                                   <span className="font-medium">{t("webhooks.deliveryId")}:</span>
-                                  <code className="rounded-nx-sm bg-nx-raised px-1.5 py-0.5 font-mono text-[10px]">
+                                  <code className="rounded-nx-sm bg-nx-raised px-1.5 py-0.5 font-mono text-xs">
                                     {log.eventDeliveryId}
                                   </code>
                                 </div>
@@ -232,10 +242,8 @@ export function DeliveryLogTable({
                               {log.nextRetryAt && (
                                 <div className="flex items-center gap-1">
                                   <Clock className="h-3 w-3" aria-hidden="true" />
-                                  <span>
-                                    {t("webhooks.nextRetry")}:{" "}
-                                    {formatUtc(log.nextRetryAt, "MMM d, HH:mm:ss")}
-                                  </span>
+                                  <span>{t("webhooks.nextRetry")}:</span>
+                                  <CellDate value={log.nextRetryAt} format="datetime" muted />
                                 </div>
                               )}
                             </div>

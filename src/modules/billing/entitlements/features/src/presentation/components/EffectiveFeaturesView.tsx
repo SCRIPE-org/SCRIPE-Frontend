@@ -7,14 +7,14 @@
 "use client";
 
 import { useMemo } from "react";
-import { Badge } from "@core/ui/badge";
+import { CellStatusDot } from "@core/crud";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { EmptyState } from "@core/ui/empty-state";
 import { ErrorMessage } from "@core/ui/error-message";
 import { PageHeader } from "@core/ui/page-header";
 import { Skeleton } from "@core/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
-import { ArrowUpDown, Inbox, Layers3 } from "lucide-react";
+import { Inbox, Layers3 } from "lucide-react";
 import type { TenantEffectiveFeature } from "../../domain/entities/TenantEffectiveFeature";
 import { FeatureValueBadge } from "./FeatureValueBadge";
 
@@ -28,7 +28,6 @@ interface EffectiveFeaturesViewProps {
 
 /**
  * Presentation UI component rendering the effective features view.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*).
  */
 export function EffectiveFeaturesView({
   features,
@@ -37,7 +36,6 @@ export function EffectiveFeaturesView({
   t,
   language,
 }: EffectiveFeaturesViewProps) {
-  // Group by category
   const grouped = useMemo(() => {
     const groups: Record<string, TenantEffectiveFeature[]> = {};
     for (const f of features) {
@@ -79,17 +77,17 @@ export function EffectiveFeaturesView({
       />
 
       {Object.entries(grouped).map(([category, categoryFeatures]) => (
-        <Card key={category}>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg">{category}</CardTitle>
-            <CardDescription>
+        <Card key={category} className="border-nx-line">
+          <CardHeader className="border-b border-nx-line pb-3">
+            <CardTitle className="text-lg text-nx-ink">{category}</CardTitle>
+            <CardDescription className="tabular-nums">
               {categoryFeatures.length} {t("entitlements.features.featureCount")}
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0">
             <Table>
-              <TableHeader>
-                <TableRow>
+              <TableHeader sticky>
+                <TableRow className="border-nx-line">
                   <TableHead>{t("entitlements.features.displayName")}</TableHead>
                   <TableHead>{t("entitlements.features.featureName")}</TableHead>
                   <TableHead className="text-center">
@@ -105,30 +103,31 @@ export function EffectiveFeaturesView({
               </TableHeader>
               <TableBody>
                 {categoryFeatures.map((feature) => (
-                  <TableRow key={feature.featureId}>
-                    <TableCell className="font-medium">
+                  <TableRow key={feature.featureId} className="border-nx-line">
+                    <TableCell className="font-medium text-nx-ink">
                       {feature.getDisplayName(language)}
                     </TableCell>
                     <TableCell>
-                      <span className="font-mono text-xs text-nx-ink-2">{feature.name}</span>
+                      <span className="text-xs text-nx-ink-2 tabular-nums">{feature.name}</span>
                     </TableCell>
-                    <TableCell className="text-center">
+                    <TableCell className="text-center tabular-nums">
                       <FeatureValueBadge
                         value={feature.editionValue}
                         valueType={feature.valueType}
                       />
                     </TableCell>
-                    <TableCell className="text-center">
+                    <TableCell className="text-center tabular-nums">
                       {feature.hasOverride ? (
-                        <Badge variant="warning">
-                          <ArrowUpDown className="me-1 h-3 w-3" aria-hidden="true" />
-                          {feature.overrideValue}
-                        </Badge>
+                        <CellStatusDot
+                          tone="warning"
+                          label={feature.overrideValue ?? ""}
+                          className="tabular-nums"
+                        />
                       ) : (
-                        <span className="text-nx-ink-3">—</span>
+                        <span className="text-nx-ink-3 tabular-nums">—</span>
                       )}
                     </TableCell>
-                    <TableCell className="text-center">
+                    <TableCell className="text-center tabular-nums">
                       <FeatureValueBadge
                         value={feature.effectiveValue}
                         valueType={feature.valueType}

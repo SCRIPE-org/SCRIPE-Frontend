@@ -18,6 +18,8 @@ export interface AdminListParams {
   pageSize: number;
   search?: string;
   isActive?: boolean;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /**

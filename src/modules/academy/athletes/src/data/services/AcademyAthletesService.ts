@@ -24,8 +24,14 @@ function nextIdempotencyKey(explicit?: string): string {
 export class AcademyAthletesService implements IAcademyAthletesService {
   constructor(private readonly api: IApiService) {}
 
-  async getAthletes(branchId?: string, sportId?: string, search?: string): Promise<AcademyAthlete[]> {
-    const url = ACADEMY_ATHLETES_ENDPOINTS.LIST(branchId, sportId, search);
+  async getAthletes(
+    branchId?: string,
+    sportId?: string,
+    search?: string,
+    sortBy?: string,
+    sortDirection?: "asc" | "desc"
+  ): Promise<AcademyAthlete[]> {
+    const url = ACADEMY_ATHLETES_ENDPOINTS.LIST(branchId, sportId, search, sortBy, sortDirection);
     return await this.api.get<AcademyAthlete[]>(url);
   }
 

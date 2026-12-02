@@ -27,6 +27,8 @@ export interface ServiceAdminListParams {
   pageSize: number;
   search?: string;
   isActive?: boolean;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /**

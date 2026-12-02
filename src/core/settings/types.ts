@@ -152,6 +152,7 @@ export type TableStyle =
   | "striped"
   | "bordered"
   | "minimal"
+  | "compact"
   | "glass"
   | "neon"
   | "gradient"

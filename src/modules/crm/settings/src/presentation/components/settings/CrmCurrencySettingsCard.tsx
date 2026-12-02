@@ -153,7 +153,7 @@ export function CrmCurrencySettingsCard({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ArrowRightLeft className="size-3.5 text-nx-accent" />
-            <span className="text-xs font-bold text-nx-ink uppercase tracking-wider">{t("crm.settings.currency.simulatorTitle")}</span>
+            <span className="text-xs font-semibold text-nx-ink">{t("crm.settings.currency.simulatorTitle")}</span>
           </div>
           <Button type="button" variant="outline" size="sm" onClick={handleRefresh} disabled={isRefreshingRates} data-testid="crm-refresh-rates-btn" className="h-7 text-[11px] gap-1.5 border-nx-line bg-nx-surface">
             <RefreshCw className={`size-3 ${isRefreshingRates ? "animate-spin" : ""}`} />

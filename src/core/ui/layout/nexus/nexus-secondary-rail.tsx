@@ -264,7 +264,7 @@ export function NexusSecondaryRail({
                 onManageStartPages={handleManageStartPages}
                 t={t}
               />
-              <div className="space-y-2 border-b border-nx-line px-3 py-2.5 md:hidden">
+              <div className="space-y-2 border-b border-nx-line px-3 py-2.5 lg:hidden">
                 <div className="flex flex-col gap-1.5">
                   {onOpenAppLauncher && (
                     <Button
@@ -348,7 +348,7 @@ export function NexusSecondaryRail({
                 <div className="flex-1" />
               )}
               {mobileFooter && (
-                <div className="mt-auto border-t border-nx-line p-2 md:hidden">{mobileFooter}</div>
+                <div className="mt-auto border-t border-nx-line p-2 lg:hidden">{mobileFooter}</div>
               )}
             </div>
           </div>

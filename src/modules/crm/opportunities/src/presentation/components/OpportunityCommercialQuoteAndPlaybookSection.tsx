@@ -106,7 +106,7 @@ export function OpportunityCommercialQuoteAndPlaybookSection({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <FileSpreadsheet className="size-4 text-info" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-nx-ink">{t("crmOpportunities.commercialSuite.quoteTitle")}</h3>
+              <h3 className="text-xs font-semibold text-nx-ink">{t("crmOpportunities.commercialSuite.quoteTitle")}</h3>
             </div>
             <span className="text-xs font-mono font-bold text-nx-ink tabular-nums">
               {opp.currencyCode} {Math.round(grandTotal).toLocaleString()}

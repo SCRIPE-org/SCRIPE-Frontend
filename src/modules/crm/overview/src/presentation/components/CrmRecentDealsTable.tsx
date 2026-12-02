@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
-import { ShieldCheck, AlertCircle, ArrowUpRight, User } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Button } from "@core/ui/button";
-import { Card } from "@core/ui/card";
 import { EmptyState } from "@core/ui/empty-state";
+import { CellAvatar, CellIdentity, CellNumeric, CellStatusDot } from "@core/crud/cells";
 import {
   Table,
   TableBody,
@@ -25,7 +25,7 @@ export interface CrmRecentDealsTableProps {
 }
 
 /**
- * Displays active deals scoped to the selected pipeline/stage in a Nexus surface card.
+ * Displays active deals scoped to the selected pipeline/stage in a Nexus surface.
  */
 export function CrmRecentDealsTable({ deals, className }: CrmRecentDealsTableProps) {
   const router = useRouter();
@@ -36,24 +36,24 @@ export function CrmRecentDealsTable({ deals, className }: CrmRecentDealsTablePro
 
   if (deals.length === 0) {
     return (
-      <Card className="rounded-nx-lg border border-nx-line bg-nx-surface p-8 text-center">
+      <div className="rounded-nx-lg border border-nx-line bg-nx-surface p-8 text-center">
         <EmptyState
           title={t("crm.recentDeals.emptyTitle")}
           description={t("crm.recentDeals.emptyDescription")}
         />
-      </Card>
+      </div>
     );
   }
 
   return (
-    <Card
+    <div
       className={cn(
-        "rounded-nx-lg border border-nx-line bg-nx-surface overflow-hidden p-0 gap-0",
+        "rounded-nx-lg border border-nx-line bg-nx-surface overflow-hidden",
         className
       )}
       dir={isRtl ? "rtl" : "ltr"}
     >
-      <div className="p-4 sm:p-5 border-b border-nx-line flex items-center justify-between gap-2">
+      <div className="px-4 py-3 border-b border-nx-line flex items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-nx-ink font-heading">
             {t("crm.recentDeals.title")}
@@ -76,19 +76,19 @@ export function CrmRecentDealsTable({ deals, className }: CrmRecentDealsTablePro
 
       <div className="w-full overflow-x-auto" dir={isRtl ? "rtl" : "ltr"}>
         <Table className="w-full text-start text-xs border-collapse">
-          <TableHeader>
-            <TableRow className="border-b border-nx-line bg-nx-raised text-nx-ink-2 font-semibold">
-              <TableHead className="px-4 py-3 text-start">{t("crm.recentDeals.dealName")}</TableHead>
-              <TableHead className="px-4 py-3 text-start">{t("crm.recentDeals.party")}</TableHead>
-              <TableHead className="px-4 py-3 text-start">{t("crm.recentDeals.stage")}</TableHead>
-              <TableHead className="px-4 py-3 text-start">
+          <TableHeader sticky>
+            <TableRow className="bg-nx-raised text-nx-ink-2 font-semibold">
+              <TableHead className="px-4 py-2.5 text-start">{t("crm.recentDeals.dealName")}</TableHead>
+              <TableHead className="px-4 py-2.5 text-start">{t("crm.recentDeals.party")}</TableHead>
+              <TableHead className="px-4 py-2.5 text-start">{t("crm.recentDeals.stage")}</TableHead>
+              <TableHead variant="numeric" className="px-4 py-2.5">
                 {t("crm.recentDeals.value")} ({autoConvertToBase ? baseCurrency : t("crm.recentDeals.nativeCurrency")})
               </TableHead>
-              <TableHead className="px-4 py-3 text-start">{t("crm.recentDeals.owner")}</TableHead>
-              <TableHead className="px-4 py-3 text-end">{t("crm.recentDeals.actions")}</TableHead>
+              <TableHead className="px-4 py-2.5 text-start">{t("crm.recentDeals.owner")}</TableHead>
+              <TableHead className="px-4 py-2.5 text-end">{t("crm.recentDeals.actions")}</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody className="divide-y divide-nx-line">
+          <TableBody>
             {deals.map((deal) => {
               const dealCurr = (deal.currency || "SAR").toUpperCase();
               const targetCurr = autoConvertToBase ? baseCurrency : dealCurr;
@@ -101,64 +101,61 @@ export function CrmRecentDealsTable({ deals, className }: CrmRecentDealsTablePro
               return (
                 <TableRow
                   key={deal.id}
+                  clickable
                   onClick={() => router.push(`/crm/opportunities/${deal.id}`)}
-                  className="group hover:bg-nx-raised transition-colors duration-nx-micro cursor-pointer"
+                  className="group"
                 >
-                  <TableCell className="px-4 py-3 font-semibold text-nx-ink max-w-xs truncate">
-                    {deal.title}
+                  <TableCell className="px-4 py-2.5 max-w-[260px]">
+                    <CellIdentity
+                      className="max-w-[260px]"
+                      primary={<span dir="auto" className="block truncate">{deal.title}</span>}
+                      title={deal.title}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        router.push(`/crm/opportunities/${deal.id}`);
+                      }}
+                    />
                   </TableCell>
 
-                  <TableCell className="px-4 py-3">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-medium text-nx-ink-2 truncate max-w-[180px]">
-                        {deal.partyName || t("crm.recentDeals.unlinkedParty")}
-                      </span>
-                      {deal.partyVerified ? (
-                        <span
-                          title={t("crm.recentDeals.verified")}
-                          className="text-success inline-flex items-center"
-                        >
-                          <ShieldCheck className="size-3.5 text-success shrink-0" />
-                        </span>
-                      ) : (
-                        <span
-                          title={t("crm.recentDeals.unverified")}
-                          className="text-nx-warning-strong inline-flex items-center"
-                        >
-                          <AlertCircle className="size-3.5 text-nx-warning-strong shrink-0" />
+                  <TableCell className="px-4 py-2.5">
+                    <CellStatusDot
+                      variant="inline"
+                      tone={deal.partyVerified ? "success" : "warning"}
+                      label={deal.partyName || t("crm.recentDeals.unlinkedParty")}
+                    />
+                  </TableCell>
+
+                  <TableCell className="px-4 py-2.5">
+                    <CrmStatusBadge stage={deal.stageKey} />
+                  </TableCell>
+
+                  <TableCell variant="numeric" className="px-4 py-2.5">
+                    <div className="flex flex-col items-end w-full">
+                      <CellNumeric
+                        value={converted}
+                        format="currency"
+                        currency={targetCurr}
+                        maximumFractionDigits={0}
+                        align="end"
+                        emphasize
+                      />
+                      {showDual && (
+                        <span dir="ltr" className="text-[11px] font-normal text-nx-ink-3 tabular-nums">
+                          ({dealCurr} {deal.amount.toLocaleString()})
                         </span>
                       )}
                     </div>
                   </TableCell>
 
-                  <TableCell className="px-4 py-3">
-                    <CrmStatusBadge stage={deal.stageKey} />
-                  </TableCell>
-
-                  <TableCell className="px-4 py-3 font-bold font-mono tabular-nums text-nx-ink">
-                    <span>
-                      {targetCurr} {converted.toLocaleString()}
-                    </span>
-                    {showDual && (
-                      <span className="block text-[10px] font-normal text-nx-ink-3">
-                        ({dealCurr} {deal.amount.toLocaleString()})
-                      </span>
-                    )}
-                  </TableCell>
-
-                  <TableCell className="px-4 py-3">
-                    <div className="flex items-center gap-1.5 text-nx-ink-2">
-                      <div className="size-5 rounded-full bg-nx-raised border border-nx-line flex items-center justify-center shrink-0">
-                        <User className="size-3 text-nx-ink-3" />
-                      </div>
-                      <span className="truncate max-w-[120px]">
-                        {deal.ownerName || t("crm.recentDeals.unassignedOwner")}
-                      </span>
-                    </div>
+                  <TableCell className="px-4 py-2.5">
+                    <CellAvatar
+                      name={deal.ownerName || t("crm.recentDeals.unassignedOwner")}
+                      size="sm"
+                    />
                   </TableCell>
 
                   <TableCell
-                    className="px-4 py-3 text-end"
+                    className="px-4 py-2.5 text-end"
                     onClick={(e) => {
                       e.stopPropagation();
                       router.push(`/crm/opportunities/${deal.id}`);
@@ -181,6 +178,6 @@ export function CrmRecentDealsTable({ deals, className }: CrmRecentDealsTablePro
           </TableBody>
         </Table>
       </div>
-    </Card>
+    </div>
   );
 }

@@ -106,7 +106,7 @@ export const ar = {
       fieldConditionFailed: 'الحقل "{{field}}" لا يستوفي الشرط "{{operator}} {{expected}}" للانتقال "{{transition}}".',
       roleOrPermissionRequired: 'الانتقال "{{transition}}" مقيد بالأدوار أو المسؤولين أو الصلاحيات ({{requirements}}).',
       activeQuoteRequired: 'يجب ربط عرض سعر تجاري نشط قبل تنفيذ "{{transition}}".',
-      dropToMove: "⚡ أفلت للنقل",
+      dropToMove: "أفلت للنقل",
       opensTransitionScreen: "ⓘ فتح شاشة الانتقال",
       instantReason: "الانتقال متاح فوراً.",
       screenRequiredReason: "يتطلب الانتقال تأكيداً أو استيفاء حقول.",

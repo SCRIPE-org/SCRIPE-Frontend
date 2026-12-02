@@ -7,14 +7,15 @@
 "use client";
 
 import React from "react";
+import { CellDate, CellIdentity, CellStatusDot } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
 import { usePartyPersonViewModel } from "../viewmodels/usePartyPersonViewModel";
 import type { PartyPerson } from "../../domain/entities/PartyPerson";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { Badge } from "@core/ui/badge";
 import { resolveIntlLocale } from "@core/common/utils";
 
 // Party ID is a raw GUID with no denormalized name on this entity (or on the backend
@@ -33,24 +34,20 @@ export const PartyPersonListView = React.memo(function PartyPersonListView() {
   const { vm, lookupParties } = usePartyPersonViewModel();
   const { t, language } = useI18n();
 
-  const config: CrudConfig<PartyPerson> = {
-    stickyActions: true,
-    titleKey: "partyPerson.title",
-    subtitleKey: "partyPerson.description",
-    resource: "party-people",
-    entityTypeKey: "party.person",
-    dataExchange: { entityKey: "party.person" },
-    columns: [
+  const columns: DataGridColumn<PartyPerson>[] = [
       {
         key: "fullName",
         label: t("partyPerson.columns.fullName"),
         sortable: true,
-        render: (_value: string, item: PartyPerson) => item.displayName,
+        locked: true,
+        priority: "core",
+        render: (_value: string, item: PartyPerson) => <CellIdentity primary={item.displayName} />,
       },
       {
         key: "partyId",
         label: t("partyPerson.columns.partyId"),
         sortable: true,
+        priority: "detail",
         render: (value: string) => (
           <span className="font-mono text-xs" title={value}>
             {shortId(value)}
@@ -61,29 +58,49 @@ export const PartyPersonListView = React.memo(function PartyPersonListView() {
         key: "firstName",
         label: t("partyPerson.columns.firstName"),
         sortable: true,
+        priority: "secondary",
       },
       {
         key: "lastName",
         label: t("partyPerson.columns.lastName"),
         sortable: true,
+        priority: "secondary",
       },
       {
         key: "isMinor",
         label: t("partyPerson.columns.isMinor"),
         sortable: true,
+        priority: "core",
         render: (value: boolean) => (
-          <Badge variant={value ? "warning" : "secondary"}>
-            {value ? t("partyPerson.badges.minor") : t("partyPerson.badges.adult")}
-          </Badge>
+          <CellStatusDot
+            label={value ? t("partyPerson.badges.minor") : t("partyPerson.badges.adult")}
+            tone={value ? "warning" : "neutral"}
+          />
         ),
       },
       {
         key: "createdAt",
         label: t("partyPerson.columns.createdAt"),
-        render: (value: string) =>
-          value ? new Date(value).toLocaleDateString(resolveIntlLocale(language)) : "-",
+        priority: "detail",
+        render: (value: string) => (
+          <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+        ),
       },
-    ],
+  ];
+
+  const config: CrudConfig<PartyPerson> = {
+    stickyActions: true,
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    enableDensityToggle: true,
+    tableId: "party-kernel.party-people",
+    defaultSummaryCollapsed: true,
+    titleKey: "partyPerson.title",
+    subtitleKey: "partyPerson.description",
+    resource: "party-people",
+    entityTypeKey: "party.person",
+    dataExchange: { entityKey: "party.person" },
+    columns,
     createFields: [
       {
         name: "partyId",

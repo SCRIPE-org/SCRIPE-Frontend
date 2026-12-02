@@ -16,6 +16,7 @@ import {
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useDetailSheetUrlState } from "@core/hooks/use-detail-sheet-url-state";
+import { CellIdentity, CellStatusDot } from "@core/crud/cells";
 import {
   GenericCrudView,
   type CrudAction,
@@ -132,33 +133,31 @@ export function ExternalLocationsView() {
         key: "nameEn",
         label: t("academyLocations.columns.name"),
         sortable: true,
+        locked: true,
+        priority: "core",
         render: (_val, location) => {
           const thumb = getLocationThumbnail(location.nameEn, location.address);
           return (
-            <div className="flex items-center gap-3">
-              <div className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-nx-line bg-nx-raised">
-                {thumb ? (
-                  <Image
-                    src={thumb}
-                    alt=""
-                    fill
-                    unoptimized
-                    aria-hidden="true"
-                    className="object-cover"
-                  />
-                ) : (
-                  <MapPin className="size-4 text-nx-accent" aria-hidden="true" />
-                )}
-              </div>
-              <div className="min-w-0">
-                <div className="truncate font-semibold text-nx-ink">
-                  {preferredName(location.nameEn, location.nameAr, lang)}
+            <CellIdentity
+              leading={
+                <div className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-nx-line bg-nx-raised">
+                  {thumb ? (
+                    <Image
+                      src={thumb}
+                      alt=""
+                      fill
+                      unoptimized
+                      aria-hidden="true"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <MapPin className="size-4 text-nx-accent" aria-hidden="true" />
+                  )}
                 </div>
-                {location.address && (
-                  <div className="truncate text-xs text-nx-ink-2">{location.address}</div>
-                )}
-              </div>
-            </div>
+              }
+              primary={preferredName(location.nameEn, location.nameAr, lang)}
+              secondary={location.address}
+            />
           );
         },
       },
@@ -166,6 +165,7 @@ export function ExternalLocationsView() {
         key: "branchId",
         label: t("academyLocations.columns.branch"),
         sortable: true,
+        priority: "secondary",
         render: (_val, location) => (
           <span className="text-xs text-nx-ink-2">{resolveBranchLabel(location.branchId)}</span>
         ),
@@ -173,27 +173,28 @@ export function ExternalLocationsView() {
       {
         key: "contactName",
         label: t("academyLocations.columns.contact"),
+        priority: "secondary",
         render: (_val, location) => (
-          <div className="text-xs">
-            <div className="font-medium text-nx-ink">
-              {location.contactName || t("academyLocations.unavailable")}
-            </div>
-            {location.contactPhone && (
-              <div className="text-nx-ink-2">{location.contactPhone}</div>
-            )}
-          </div>
+          <CellIdentity
+            primary={location.contactName || t("academyLocations.unavailable")}
+            secondary={location.contactPhone}
+          />
         ),
       },
       {
         key: "isActive",
         label: t("academyLocations.columns.status"),
         sortable: true,
+        priority: "core",
         render: (_val, location) => (
-          <Badge variant={location.isActive ? "default" : "outline"}>
-            {location.isActive
-              ? t("academyLocations.statusActive")
-              : t("academyLocations.statusInactive")}
-          </Badge>
+          <CellStatusDot
+            label={
+              location.isActive
+                ? t("academyLocations.statusActive")
+                : t("academyLocations.statusInactive")
+            }
+            tone={location.isActive ? "success" : "neutral"}
+          />
         ),
       },
     ],
@@ -229,6 +230,8 @@ export function ExternalLocationsView() {
   }
 
   const crudConfig: CrudConfig<ExternalLocation> = {
+    tableId: "academy.locations",
+    defaultSummaryCollapsed: true,
     titleKey: "academyLocations.title",
     subtitleKey: "academyLocations.subtitle",
     resource: "academy.locations",
@@ -239,6 +242,10 @@ export function ExternalLocationsView() {
     viewModes: ["Table", "CardGrid"],
     defaultView: "Table",
     viewSwitchPosition: "toolbar",
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    kpiCollapsible: true,
+    enableDensityToggle: true,
     kpiCards,
     searchConfig: {
       enabled: true,

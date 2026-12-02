@@ -39,6 +39,7 @@ export const en = {
       sortNameAsc: "Name (A-Z)",
       sortNameDesc: "Name (Z-A)",
       sortNewest: "Newest First",
+      sortOldest: "Oldest First",
       newPerson: "New Person",
       newOrganization: "New Organization",
       addPerson: "New Person",

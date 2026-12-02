@@ -3,7 +3,7 @@
 import type React from "react";
 import Link from "next/link";
 import { Calendar, Clock, ExternalLink } from "lucide-react";
-import { Badge } from "@core/ui/badge";
+import { CellStatusDot } from "@core/crud/cells";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import type { MoneyInvoice } from "../../../domain/entities/Money";
@@ -11,8 +11,7 @@ import {
   formatInvoiceStatusLabel,
   formatReceivableDate,
   formatReceivableMoney,
-  formatShortPartyId,
-  getInvoiceStatusBadgeVariant,
+  getInvoiceStatusTone,
 } from "./receivablesFormatters";
 
 interface ReceivablesCardGridItemProps {
@@ -34,6 +33,7 @@ export function ReceivablesCardGridItem({
   t,
 }: ReceivablesCardGridItemProps) {
   const hasBalance = invoice.outstandingAmount > 0;
+  const payerName = invoice.payerDisplayName?.trim() || t("money.receivables.payerUnavailable");
   const issuedDate = formatReceivableDate(invoice.issuedAtUtc, language, "medium");
   const dueDate = invoice.dueAtUtc ? formatReceivableDate(invoice.dueAtUtc, language, "short") : null;
 
@@ -45,9 +45,10 @@ export function ReceivablesCardGridItem({
             <CardTitle className="font-mono text-sm font-bold text-nx-ink" dir="ltr">
               {invoice.invoiceNumber}
             </CardTitle>
-            <Badge variant={getInvoiceStatusBadgeVariant(invoice)} className="px-1.5 py-0 text-[10px]">
-              {formatInvoiceStatusLabel(invoice.status, t)}
-            </Badge>
+            <CellStatusDot
+              label={formatInvoiceStatusLabel(invoice.status, t)}
+              tone={getInvoiceStatusTone(invoice)}
+            />
             {invoice.reservationId && (
               <Link
                 href={`/venue/bookings/${encodeURIComponent(invoice.reservationId)}`}
@@ -70,8 +71,8 @@ export function ReceivablesCardGridItem({
                 {t("money.receivables.due", { value: dueDate })}
               </span>
             )}
-            <span className="font-mono text-[11px] text-nx-ink-3" title={invoice.payerPartyId}>
-              {t("money.receivables.payer", { id: formatShortPartyId(invoice.payerPartyId) })}
+            <span className="text-xs text-nx-ink-2">
+              {t("money.receivables.payer", { id: payerName })}
             </span>
           </div>
         </div>

@@ -20,6 +20,9 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useConfirmedAction } from "@core/hooks/use-confirmed-action";
 import { useDetailSheetUrlState } from "@core/hooks/use-detail-sheet-url-state";
 import {
+  CellIdentity,
+  CellNumeric,
+  CellStatusDot,
   GenericCrudView,
   GenericSelect,
   type CrudAction,
@@ -179,20 +182,20 @@ export function AcademyGroupsView() {
         key: "nameEn",
         label: t("academyGroups.groupName"),
         sortable: true,
+        locked: true,
+        priority: "core",
         render: (_, g) => (
-          <div className="min-w-0">
-            <p className="font-semibold text-nx-ink truncate">
-              <bdi>{preferredName(g.nameEn, g.nameAr, language)}</bdi>
-            </p>
-            <p className="text-xs text-nx-ink-2 truncate">
-              <bdi>{preferredName(g.offeringNameEn, g.offeringNameAr, language) || g.code || "—"}</bdi>
-            </p>
-          </div>
+          <CellIdentity
+            primary={<bdi>{preferredName(g.nameEn, g.nameAr, language)}</bdi>}
+            secondary={<bdi>{preferredName(g.offeringNameEn, g.offeringNameAr, language) || g.code || "—"}</bdi>}
+          />
         ),
       },
       {
         key: "code",
         label: t("academyGroups.code"),
+        sortable: true,
+        priority: "detail",
         hideWhenSplit: true,
         hideOnMobile: true,
         render: (_, g) => <span className="font-mono text-xs text-nx-ink-2">{g.code || "—"}</span>,
@@ -200,17 +203,24 @@ export function AcademyGroupsView() {
       {
         key: "activeMemberCount",
         label: t("academyGroups.capacity"),
+        sortable: true,
+        priority: "core",
+        numeric: true,
+        align: "end",
         render: (_, g) => {
           const cap = evaluateGroupCapacity(g.activeMemberCount, g.maxCapacity);
-          const variant = cap.isFull ? "destructive" : cap.isNearFull ? "warning" : "success";
+          const tone = cap.isFull ? "danger" : cap.isNearFull ? "warning" : "success";
           return (
-            <div className="flex items-center gap-2">
-              <span className="font-mono tabular-nums text-xs font-semibold text-nx-ink">
-                {g.activeMemberCount}/{g.maxCapacity}
-              </span>
-              <Badge variant={variant}>
-                {preferredName(cap.badgeLabelEn, cap.badgeLabelAr, language)}
-              </Badge>
+            <div className="flex items-center justify-end gap-2">
+              <CellNumeric
+                value={g.activeMemberCount}
+                suffix={`/${g.maxCapacity}`}
+                emphasize
+              />
+              <CellStatusDot
+                label={preferredName(cap.badgeLabelEn, cap.badgeLabelAr, language)}
+                tone={tone}
+              />
             </div>
           );
         },
@@ -218,8 +228,13 @@ export function AcademyGroupsView() {
       {
         key: "status",
         label: t("academyGroups.status"),
+        sortable: true,
+        priority: "core",
         render: (_, g) => (
-          <Badge variant={g.status === "Active" ? "success" : "secondary"}>{g.status}</Badge>
+          <CellStatusDot
+            label={g.status}
+            tone={g.status === "Active" ? "success" : "neutral"}
+          />
         ),
       },
     ],
@@ -233,6 +248,9 @@ export function AcademyGroupsView() {
       error: vmError,
       selectedItems,
       setSelectedItems,
+      sortBy: vm.sortBy,
+      sortDirection: vm.sortDirection,
+      handleSortChange: vm.handleSortChange,
       refreshItems: async () => {
         await fetchGroups();
       },
@@ -241,20 +259,28 @@ export function AcademyGroupsView() {
       isEditModalOpen: false,
       closeEditModal: () => undefined,
     }),
-    [fetchGroups, filteredGroups, selectedItems, vmError, vmLoading],
+    [fetchGroups, filteredGroups, selectedItems, vm.handleSortChange, vm.sortBy, vm.sortDirection, vmError, vmLoading],
   );
 
   const crudConfig: CrudConfig<TrainingGroup> = useMemo(
     () => ({
+      tableId: "academy.groups",
+      defaultSummaryCollapsed: true,
       titleKey: "academyGroups.title",
       subtitleKey: "academyGroups.subtitle",
       resource: "academy.groups",
       layoutPreset: "operational-split",
+      integratedToolbar: true,
+      kpiStyle: "compact",
+      kpiCollapsible: true,
+      enableDensityToggle: true,
+      statusTabsVariant: "underline",
       kpiCards,
       statusTabs,
       activeStatusTab: vm.statusFilter || ALL_STATUS,
       onStatusTabChange: (key) => vm.setStatusFilter(key === ALL_STATUS ? "" : key),
       selectedRowId: selectedId,
+      getRowHref: (g) => `/academy/groups/${encodeURIComponent(g.id)}`,
       onRowSelect: (row) => {
         if (row) openDetail(row.id);
         else closeDetail();

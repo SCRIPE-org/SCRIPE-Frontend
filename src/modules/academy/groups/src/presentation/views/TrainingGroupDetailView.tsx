@@ -19,7 +19,11 @@ import {
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useConfirmedAction } from "@core/hooks/use-confirmed-action";
+import { resolveIntlLocale } from "@core/common/utils";
 import {
+  CellDate,
+  CellIdentity,
+  CellStatusDot,
   GenericSelect,
   TanStackCrudTable,
   type CrudAction,
@@ -229,17 +233,18 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
         key: "athleteNameEn",
         label: t("academyGroups.athleteName"),
         sortable: true,
+        locked: true,
+        priority: "core",
         render: (_, item) => (
-          <div className="min-w-0">
-            <p className="font-semibold text-nx-ink truncate">
-              <bdi>{preferredName(item.athleteNameEn, item.athleteNameAr, language) || "—"}</bdi>
-            </p>
-          </div>
+          <CellIdentity
+            primary={<bdi>{preferredName(item.athleteNameEn, item.athleteNameAr, language) || "—"}</bdi>}
+          />
         ),
       },
       {
         key: "dateOfBirth",
         label: t("academyGroups.dobGender"),
+        priority: "detail",
         hideOnMobile: true,
         render: (_, item) => (
           <span className="text-xs text-nx-ink-2">
@@ -250,16 +255,26 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
       {
         key: "enrollmentStatus",
         label: t("academyGroups.enrollmentStatus"),
-        render: (_, item) => <Badge variant="outline">{item.enrollmentStatus}</Badge>,
+        priority: "core",
+        render: (_, item) => (
+          <CellStatusDot
+            label={item.enrollmentStatus}
+            tone={item.enrollmentStatus === "Active" ? "success" : "neutral"}
+          />
+        ),
       },
       {
         key: "startDate",
         label: t("academyGroups.joinedDate"),
-        render: (_, item) => <span className="text-xs text-nx-ink-2">{item.startDate}</span>,
+        priority: "secondary",
+        render: (_, item) => (
+          <CellDate value={item.startDate} format="medium" locale={resolveIntlLocale(language)} muted />
+        ),
       },
       {
         key: "emergencyPhone",
         label: t("academyGroups.emergencyContact"),
+        priority: "secondary",
         render: (_, item) => (
           <div className="text-xs space-y-0.5">
             {(item.guardianNameEn || item.emergencyContactName) && (
@@ -540,11 +555,14 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
             )}
 
             <TanStackCrudTable<GroupRosterTableRow>
+              tableId="academy.group-roster"
               data={rosterRows}
               columns={rosterColumns}
               actions={rosterActions}
               loading={loading}
               emptyLabel={t("academyGroups.emptyRoster")}
+              enableResponsiveColumns
+              enableDensityToggle
               hidePagination
             />
           </div>

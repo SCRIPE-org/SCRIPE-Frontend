@@ -39,6 +39,7 @@ export interface CreateOpportunityDialogProps {
   initialAccountId?: string;
   initialPartyId?: string;
   initialPartyLabel?: string;
+  initialStageKey?: string;
   isSubmitting?: boolean;
   submitError?: string | null;
 }
@@ -51,6 +52,7 @@ export function CreateOpportunityDialog({
   initialAccountId,
   initialPartyId,
   initialPartyLabel,
+  initialStageKey,
   isSubmitting = false,
   submitError,
 }: CreateOpportunityDialogProps) {
@@ -88,15 +90,19 @@ export function CreateOpportunityDialog({
   const [prevOpenSyncKey, setPrevOpenSyncKey] = useState("");
 
   const syncKey = open
-    ? `${defaultStageKey}:${defaultDealCurrency}:${baseCurrency}:${initialAccountId ?? ""}:${initialPartyId ?? ""}:${initialPartyLabel ?? ""}`
+    ? `${defaultStageKey}:${initialStageKey ?? ""}:${defaultDealCurrency}:${baseCurrency}:${initialAccountId ?? ""}:${initialPartyId ?? ""}:${initialPartyLabel ?? ""}`
     : "";
   if (syncKey && syncKey !== prevOpenSyncKey) {
     setPrevOpenSyncKey(syncKey);
+    const requestedStage =
+      initialStageKey && stageOptions.some((s) => s.stageKey === initialStageKey)
+        ? initialStageKey
+        : undefined;
     const hasStage = stageOptions.some((s) => s.stageKey === formData.targetStageKey);
     setFormData((prev) => ({
       ...prev,
       currencyCode: prev.currencyCode || defaultDealCurrency || baseCurrency || "SAR",
-      targetStageKey: hasStage ? prev.targetStageKey : defaultStageKey,
+      targetStageKey: requestedStage ?? (hasStage ? prev.targetStageKey : defaultStageKey),
       partyId: initialPartyId || prev.partyId || "",
       accountId: initialAccountId || prev.accountId || "",
     }));

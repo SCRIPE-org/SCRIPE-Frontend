@@ -18,82 +18,114 @@ import type { PermissionModuleGroup } from "../../domain/entities/Permission";
 
 interface PermissionCategoryAccordionProps {
   groups: PermissionModuleGroup[];
+  /** Expand all module categories initially (e.g. while search/category filters are active). */
+  defaultExpandAll?: boolean;
 }
 
 /**
  * Presentation UI component rendering the permission category accordion.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*).
+ * Collapses categories after the first category by default to keep initial DOM light and calm.
  */
-export function PermissionCategoryAccordion({ groups }: PermissionCategoryAccordionProps) {
+export function PermissionCategoryAccordion({
+  groups,
+  defaultExpandAll = false,
+}: PermissionCategoryAccordionProps) {
   const { t, language } = useI18n();
 
   return (
     <div className="space-y-4">
-      {groups.map((moduleGroup) => (
-        <div key={moduleGroup.module} className="rounded-nx-lg border border-nx-line bg-nx-surface">
-          {/* ── Module Header ── */}
-          <div className="flex items-center gap-2.5 border-b border-nx-line bg-nx-raised px-4 py-3">
-            <Layers className="h-4 w-4 text-nx-accent" aria-hidden="true" />
-            <span className="text-sm font-semibold tracking-wide text-nx-ink">
-              {moduleGroup.module}
-            </span>
-            <Badge variant="secondary" className="ms-auto text-xs">
-              {moduleGroup.categories.reduce((sum, cat) => sum + cat.permissions.length, 0)}
-            </Badge>
-          </div>
+      {groups.map((moduleGroup, moduleIndex) => {
+        const defaultExpandedValues = defaultExpandAll
+          ? moduleGroup.categories.map((c) => `${moduleGroup.module}:${c.category}`)
+          : moduleIndex === 0 && moduleGroup.categories.length > 0
+            ? [`${moduleGroup.module}:${moduleGroup.categories[0].category}`]
+            : [];
 
-          {/* ── Category Accordions within Module ── */}
-          <Accordion
-            type="multiple"
-            className="w-full"
-            defaultValue={moduleGroup.categories.map((c) => `${moduleGroup.module}:${c.category}`)}
+        return (
+          <div
+            key={moduleGroup.module}
+            className="overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface"
           >
+            {/* ── Module Header ── */}
+            <div className="flex items-center gap-2.5 border-b border-nx-line bg-nx-raised px-4 py-3">
+              <Layers className="h-4 w-4 text-nx-accent" aria-hidden="true" />
+              <span className="text-sm font-semibold text-nx-ink">{moduleGroup.module}</span>
+              <Badge
+                variant="outline"
+                className="ms-auto border-nx-line bg-nx-surface text-xs tabular-nums text-nx-ink-2"
+              >
+                {moduleGroup.categories.reduce((sum, cat) => sum + cat.permissions.length, 0)}
+              </Badge>
+            </div>
+
+            {/* ── Category Accordions within Module ── */}
+            <Accordion type="multiple" className="w-full" defaultValue={defaultExpandedValues}>
             {moduleGroup.categories.map((categoryGroup) => (
               <AccordionItem
                 key={categoryGroup.category}
                 value={`${moduleGroup.module}:${categoryGroup.category}`}
-                className="border-b border-nx-line last:border-0"
+                className="border-b border-nx-line last:border-b-0"
               >
-                <AccordionTrigger className="px-4 hover:no-underline">
+                <AccordionTrigger className="px-4 py-3 hover:bg-nx-hover hover:no-underline">
                   <div className="flex items-center gap-2">
                     <Key className="h-3.5 w-3.5 text-nx-ink-3" aria-hidden="true" />
-                    <span className="text-sm font-medium">{categoryGroup.category}</span>
-                    <Badge variant="outline" className="ms-1 text-xs">
+                    <span className="text-sm font-medium text-nx-ink">
+                      {categoryGroup.category}
+                    </span>
+                    <Badge
+                      variant="outline"
+                      className="ms-1 border-nx-line bg-nx-raised text-xs tabular-nums text-nx-ink-2"
+                    >
                       {categoryGroup.permissions.length}
                     </Badge>
                   </div>
                 </AccordionTrigger>
-                <AccordionContent className="px-4 pb-3 pt-0">
-                  <div className="rounded-nx-md border border-nx-line">
+                <AccordionContent className="px-0 pb-0 pt-0">
+                  <div className="overflow-x-auto border-t border-nx-line">
                     <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>{t("permission.name")}</TableHead>
-                          <TableHead>{t("permission.code")}</TableHead>
-                          <TableHead>{t("permission.resource")}</TableHead>
-                          <TableHead>{t("permission.action")}</TableHead>
-                          <TableHead>{t("permission.descriptionCol")}</TableHead>
-                          <TableHead>{t("permission.scope")}</TableHead>
+                      <TableHeader className="bg-nx-raised">
+                        <TableRow className="border-b border-nx-line hover:bg-transparent">
+                          <TableHead className="text-nx-ink-2">{t("permission.name")}</TableHead>
+                          <TableHead className="text-nx-ink-2">{t("permission.code")}</TableHead>
+                          <TableHead className="text-nx-ink-2">{t("permission.resource")}</TableHead>
+                          <TableHead className="text-nx-ink-2">{t("permission.action")}</TableHead>
+                          <TableHead className="text-nx-ink-2">
+                            {t("permission.descriptionCol")}
+                          </TableHead>
+                          <TableHead className="text-nx-ink-2">{t("permission.scope")}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {categoryGroup.permissions.map((permission) => (
-                          <TableRow key={permission.id}>
-                            <TableCell className="text-sm font-medium">
+                          <TableRow
+                            key={permission.id}
+                            className="border-b border-nx-line last:border-b-0 hover:bg-nx-hover"
+                          >
+                            <TableCell className="text-sm font-medium text-nx-ink">
                               {permission.getLocalizedName(language)}
                             </TableCell>
                             <TableCell>
-                              <code className="rounded-nx-sm bg-nx-raised px-2 py-1 text-sm">
+                              <code
+                                dir="ltr"
+                                className="inline-block w-fit whitespace-nowrap font-mono text-xs text-nx-ink-3"
+                              >
                                 {permission.code}
                               </code>
                             </TableCell>
-                            <TableCell className="text-sm">{permission.resource}</TableCell>
-                            <TableCell className="text-sm">{permission.action}</TableCell>
+                            <TableCell className="text-sm text-nx-ink-2">
+                              {permission.resource}
+                            </TableCell>
+                            <TableCell className="text-sm text-nx-ink-2">
+                              {permission.action}
+                            </TableCell>
                             <TableCell className="max-w-xs truncate text-sm text-nx-ink-2">
-                              {permission.getLocalizedDescription(language) || "-"}
+                              {permission.getLocalizedDescription(language) || "—"}
                             </TableCell>
                             <TableCell>
-                              <Badge variant="outline" className="text-xs">
+                              <Badge
+                                variant="outline"
+                                className="whitespace-nowrap border-nx-line bg-nx-raised text-xs text-nx-ink-2"
+                              >
                                 {permission.defaultScope}
                               </Badge>
                             </TableCell>
@@ -107,7 +139,8 @@ export function PermissionCategoryAccordion({ groups }: PermissionCategoryAccord
             ))}
           </Accordion>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

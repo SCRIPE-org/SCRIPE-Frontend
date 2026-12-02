@@ -10,6 +10,8 @@ export interface WorkItemListParams {
   pageSize: number;
   search?: string;
   ownerEntityTypeKey?: string;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /**

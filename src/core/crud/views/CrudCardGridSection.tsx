@@ -4,6 +4,7 @@ import React, { memo } from "react";
 import { Card } from "@core/ui/card";
 import { Skeleton } from "@core/ui/skeleton";
 import { EmptyState } from "@core/ui/empty-state";
+import { useCrudI18n } from "../hooks/useCrudI18n";
 import { cn } from "@core/common/utils";
 import { Inbox } from "lucide-react";
 import type { CrudColumn } from "../components/generic-crud-view";
@@ -49,8 +50,10 @@ export const CrudCardGridSection = memo(function CrudCardGridSection<TItem = any
   cardGridClassName,
   getCardClassName,
   emptyState,
-  emptyLabel = "No items",
+  emptyLabel,
 }: CrudCardGridSectionProps<TItem>) {
+  const { t, direction } = useCrudI18n();
+  const resolvedEmptyLabel = emptyLabel || t("common.noData", { defaultValue: "No items" });
   // Separate header column and data columns for default fallback
   const nonActionColumns = columns.filter((col) => col.key !== "actions");
   const headerColumn = nonActionColumns[0];
@@ -58,6 +61,7 @@ export const CrudCardGridSection = memo(function CrudCardGridSection<TItem = any
 
   return (
     <div
+      dir={direction}
       className={cn(
         "grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3",
         cardGridClassName
@@ -79,7 +83,7 @@ export const CrudCardGridSection = memo(function CrudCardGridSection<TItem = any
         ))
       ) : items.length === 0 ? (
         <div className="col-span-full rounded-nx-lg border border-nx-line bg-nx-surface p-8">
-          {emptyState || <EmptyState bare icon={Inbox} title={emptyLabel} />}
+          {emptyState || <EmptyState bare icon={Inbox} title={resolvedEmptyLabel} />}
         </div>
       ) : (
         items.map((row: any, idx: number) => {
@@ -94,23 +98,32 @@ export const CrudCardGridSection = memo(function CrudCardGridSection<TItem = any
           }
 
           // Crisp executive fallback card with header and hairline grid
+          const headerRaw = headerColumn ? row[headerColumn.key] : undefined;
           const headerValue = headerColumn
             ? headerColumn.render
-              ? headerColumn.render(row[headerColumn.key], row, idx)
-              : String(row[headerColumn.key] ?? "—")
-            : `Item ${idx + 1}`;
+              ? headerColumn.render(headerRaw, row, idx)
+              : String(headerRaw ?? "—")
+            : t("crud.card.itemFallback", {
+                index: idx + 1,
+                defaultValue: `Item ${idx + 1}`,
+              });
 
           return (
             <Card
               key={rowKey}
               className={cn(
-                "flex flex-col justify-between gap-3.5 rounded-nx-lg border border-nx-line bg-nx-surface p-5 hover:border-nx-line-hi transition-colors",
+                "flex flex-col justify-between gap-3.5 rounded-nx-lg border border-nx-line bg-nx-surface p-5 transition-colors duration-nx-micro ease-nx-enter hover:border-nx-line-hi motion-reduce:transition-none",
                 getCardClassName?.(row)
               )}
             >
               <div className="flex items-start justify-between gap-3 pb-3 border-b border-nx-line">
                 <div className="min-w-0 flex-1">
-                  <div className="font-semibold text-nx-ink text-sm sm:text-base truncate">
+                  <div
+                    className={cn(
+                      "font-semibold text-nx-ink text-sm sm:text-base truncate",
+                      (headerColumn?.numeric || typeof headerRaw === "number") && "tabular-nums"
+                    )}
+                  >
                     {headerValue}
                   </div>
                   {headerColumn && (
@@ -137,7 +150,9 @@ export const CrudCardGridSection = memo(function CrudCardGridSection<TItem = any
                         <div
                           className={cn(
                             "text-nx-ink font-medium text-xs break-words",
-                            typeof rawVal === "number" && "tabular-nums"
+                            (col.numeric || typeof rawVal === "number") && "tabular-nums",
+                            col.align === "end" && "text-end",
+                            col.align === "center" && "text-center"
                           )}
                         >
                           {col.render

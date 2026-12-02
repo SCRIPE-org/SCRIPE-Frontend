@@ -187,6 +187,10 @@ export function OptionSetListView() {
               onEditSet={(id) => vm.startEdit(id)}
               onDeleteSet={(s) => setPendingDelete(s)}
               language={language}
+              sortColumn={vm.sortBy}
+              sortDirection={vm.sortDirection}
+              onSortChange={vm.handleSortChange}
+              onRefresh={() => void vm.refetchSets()}
             />
           )}
         </SectionState>

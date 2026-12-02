@@ -44,6 +44,8 @@ export class RoleRepository implements IRoleRepository {
       search: params.search,
       tenantId: params.tenantId,
       strict: params.strict,
+      sortBy: params.sortBy,
+      sortDirection: params.sortDirection,
     });
 
     return {

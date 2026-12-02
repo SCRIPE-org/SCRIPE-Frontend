@@ -369,7 +369,7 @@ export function TopbarBreadcrumbs({
     <nav aria-label={t("nav.breadcrumb")} className="min-w-0 flex-1 overflow-hidden">
       <ol className="flex min-w-0 items-center gap-1 text-[13px] sm:gap-1.5">
         {/* ── Level 1: Workspace ── */}
-        <li className="flex min-w-0 max-w-[175px] shrink-0 items-center gap-0.5">
+        <li className="flex min-w-0 max-w-[112px] sm:max-w-[155px] xl:max-w-[175px] shrink-0 items-center gap-0.5">
           {(() => {
             const level1Button = (
               <Button
@@ -484,10 +484,14 @@ export function TopbarBreadcrumbs({
         {/* ── Level 2: Root Active Group (Deduplicated against workspace name) ── */}
         {showActiveRoot && activeRootItem && (
           <>
-            <li role="presentation" aria-hidden="true" className="inline-flex shrink-0 items-center">
+            <li
+              role="presentation"
+              aria-hidden="true"
+              className="hidden lg:inline-flex shrink-0 items-center"
+            >
               <BreadcrumbSep isRTL={isRTL} />
             </li>
-            <li className="flex min-w-[4.5rem] max-w-[160px] shrink items-center gap-0.5">
+            <li className="hidden lg:flex min-w-0 max-w-[130px] xl:max-w-[160px] shrink items-center gap-0.5">
               <Button
                 type="button"
                 variant="ghost"
@@ -569,10 +573,19 @@ export function TopbarBreadcrumbs({
           const isLastIntermediate = idx === filteredIntermediates.length - 1 && !showDisplayPage;
           return (
             <React.Fragment key={`${seg}-${idx}`}>
-              <li role="presentation" aria-hidden="true" className="inline-flex shrink-0 items-center">
+              <li
+                role="presentation"
+                aria-hidden="true"
+                className="hidden md:inline-flex shrink-0 items-center"
+              >
                 <BreadcrumbSep isRTL={isRTL} />
               </li>
-              <li className={cn("min-w-0 shrink", isLastIntermediate && "max-w-[120px] sm:shrink-0 sm:max-w-[240px]")}>
+              <li
+                className={cn(
+                  "hidden md:block min-w-0 shrink",
+                  isLastIntermediate && "max-w-[120px] xl:shrink-0 sm:max-w-[240px]"
+                )}
+              >
                 <span
                   aria-current={isLastIntermediate ? "page" : undefined}
                   className={cn(
@@ -593,7 +606,7 @@ export function TopbarBreadcrumbs({
             <li role="presentation" aria-hidden="true" className="inline-flex shrink-0 items-center">
               <BreadcrumbSep isRTL={isRTL} />
             </li>
-            <li className="min-w-0 shrink max-w-[120px] sm:shrink-0 sm:max-w-[240px]">
+            <li className="min-w-0 shrink max-w-[120px] sm:max-w-[240px] xl:shrink-0">
               <span
                 aria-current="page"
                 className="block truncate px-1.5 py-0.5 font-semibold tracking-[-0.2px] text-nx-ink duration-nx-standard animate-in fade-in motion-reduce:animate-none"
@@ -684,7 +697,7 @@ export function TopbarPanelToggle({
               "border border-nx-line bg-transparent text-nx-ink-2",
               CONTROL_MOTION,
               "duration-nx-micro hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink",
-              !hasSubmenu ? "flex md:hidden" : collapsible ? "flex" : "flex lg:hidden",
+              !hasSubmenu ? "flex lg:hidden" : collapsible ? "flex" : "flex lg:hidden",
               FOCUS_RING
             )}
           >
@@ -711,7 +724,7 @@ export interface TopbarSearchButtonProps {
 export function TopbarSearchButton({ onOpenSearch, placeholder }: TopbarSearchButtonProps) {
   return (
     <>
-      {/* Mobile / Tablet compact icon trigger (<1024px) */}
+      {/* Mobile / Tablet / Compact Desktop quick icon trigger (<1280px) */}
       <Button
         onClick={onOpenSearch}
         type="button"
@@ -719,7 +732,7 @@ export function TopbarSearchButton({ onOpenSearch, placeholder }: TopbarSearchBu
         size="icon"
         aria-label={placeholder}
         className={cn(
-          "flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-nx-control border border-nx-line bg-nx-surface p-0 text-nx-ink-2 lg:hidden",
+          "flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-nx-control border border-nx-line bg-nx-surface p-0 text-nx-ink-2 xl:hidden",
           CONTROL_MOTION,
           "duration-nx-micro hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink",
           FOCUS_RING
@@ -728,7 +741,7 @@ export function TopbarSearchButton({ onOpenSearch, placeholder }: TopbarSearchBu
         <Search size={15} aria-hidden="true" />
       </Button>
 
-      {/* Desktop search trigger (>=1024px) */}
+      {/* Full desktop search trigger (>=1280px) */}
       <Button
         onClick={onOpenSearch}
         type="button"
@@ -737,7 +750,7 @@ export function TopbarSearchButton({ onOpenSearch, placeholder }: TopbarSearchBu
         className={cn(
           // Border and surface live in classes, not inline: an inline `border`
           // shorthand silently beat the hover rule, so the field never lit up.
-          "group hidden h-9 items-center rounded-nx-control border border-nx-line bg-nx-surface duration-nx-micro hover:bg-nx-surface lg:flex",
+          "group hidden h-9 items-center rounded-nx-control border border-nx-line bg-nx-surface duration-nx-micro hover:bg-nx-surface xl:flex",
           CONTROL_MOTION,
           "text-nx-ink-3 hover:border-nx-line-hi",
           FOCUS_RING
@@ -747,7 +760,7 @@ export function TopbarSearchButton({ onOpenSearch, placeholder }: TopbarSearchBu
           padding: "0 12px",
           fontSize: "12px",
           fontWeight: 500,
-          minWidth: 160,
+          minWidth: 148,
           cursor: "pointer",
         }}
       >

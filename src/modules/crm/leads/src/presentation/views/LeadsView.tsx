@@ -6,7 +6,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
-import { AlertCircle, RefreshCw, Plus } from "lucide-react";
+import { AlertCircle, Plus } from "lucide-react";
 import { CRM_PERMISSIONS, CrmShell, CrmSectionHeader, useCrmCurrency, useCrmClientPrefsStore } from "@modules/crm/shared";
 import { useCrmWorkflowsStore, CrmWorkflowTransitionDialog, type EvaluatedWorkflowTransition } from "@modules/crm";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
@@ -121,10 +121,11 @@ export function LeadsView() {
         ];
 
   const { crudConfig, columns } = useLeadsCrudConfig({
-    router, t, language, baseCurrency, autoConvertToBase, convertAmount, showOriginalCurrencyBadge,
+    router, t, language, items: state.items, totalCount: state.totalCount,
+    baseCurrency, autoConvertToBase, convertAmount, showOriginalCurrencyBadge,
     activeLeadWorkflow, leadWorkflows, activeLeadWorkflowId, setActiveWorkflow, defaultDealViewMode,
     search, handleSearchChange, statusFilter, handleStatusFilterChange, statuses, sumLeadsInBaseCurrency,
-    handleLeadStageTransition, handleUpdateLeadStatus, openQualifyDialog, openLinkPartyDialog, openConvertDialog, openAssignOwnerDialog, canAssignOwner, setIsCreateOpen,
+    handleLeadStageTransition, handleUpdateLeadStatus, openQualifyDialog, openLinkPartyDialog, openConvertDialog, openAssignOwnerDialog, canAssignOwner, setIsCreateOpen, onRefresh: refresh,
   });
 
   const onTabNav = (tab: string) => {
@@ -140,16 +141,13 @@ export function LeadsView() {
         subtitle={t("crmLeads.subtitle")}
         badge={`${state.totalCount} ${t("crm.tabs.leads")}`}
         actions={
-          <div className="flex flex-wrap items-center gap-2 max-w-full">
+          <div className="flex flex-wrap items-center gap-1.5 max-w-full">
             <DataExchangeToolbarActions entityKey="crm.lead" enableMultiSheetMigration activeSearch={search} onImportComplete={refresh} />
-            <Button type="button" variant="outline" size="sm" onClick={refresh} className="h-8 gap-1.5 border-nx-line bg-nx-surface text-xs text-nx-ink hover:bg-nx-raised">
-              <RefreshCw className="size-3.5 text-nx-ink-2" />
-              <span>{t("crmLeads.actions.refresh")}</span>
-            </Button>
             {canCreateLead && (
-              <Button type="button" size="sm" onClick={() => setIsCreateOpen(true)} className="h-8 gap-1.5 text-xs font-bold">
+              <Button type="button" size="sm" onClick={() => setIsCreateOpen(true)} className="h-8 gap-1.5 shrink-0 text-xs font-bold">
                 <Plus className="size-3.5" />
-                <span>{t("crmLeads.actions.newLead")}</span>
+                <span className="sm:hidden">{t("crm.actions.newShort", { defaultValue: "New" })}</span>
+                <span className="hidden sm:inline">{t("crmLeads.actions.newLead")}</span>
               </Button>
             )}
           </div>

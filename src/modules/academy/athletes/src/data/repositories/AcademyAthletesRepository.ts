@@ -19,8 +19,14 @@ import type {
 export class AcademyAthletesRepository implements IAcademyAthletesRepository {
   constructor(private readonly service: IAcademyAthletesService) {}
 
-  async getAthletes(branchId?: string, sportId?: string, search?: string): Promise<AcademyAthlete[]> {
-    return await this.service.getAthletes(branchId, sportId, search);
+  async getAthletes(
+    branchId?: string,
+    sportId?: string,
+    search?: string,
+    sortBy?: string,
+    sortDirection?: "asc" | "desc"
+  ): Promise<AcademyAthlete[]> {
+    return await this.service.getAthletes(branchId, sportId, search, sortBy, sortDirection);
   }
 
   async getAthleteById(id: string): Promise<AcademyAthlete> {
