@@ -320,7 +320,7 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
               type="button"
               disabled={vm.isSubmittingContract || !vm.createContractForm.startDate}
               onClick={vm.handleCreateContract}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+ className="font-medium"
             >
               {vm.isSubmittingContract ? "..." : t("staffMember.contracts.newContract")}
             </Button>
@@ -584,7 +584,7 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
                 !vm.renewContractForm.amendmentReason.trim()
               }
               onClick={vm.handleRenewContract}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+ className="font-medium"
             >
               {vm.isSubmittingContract ? "..." : t("staffMember.contracts.renewAmend")}
             </Button>
@@ -974,7 +974,7 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
               type="button"
               disabled={vm.isSavingPersonal}
               onClick={vm.handleSavePersonal}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+ className="font-medium"
             >
               {vm.isSavingPersonal ? "..." : t("staffMember.profile.savePersonalButton")}
             </Button>
@@ -1125,7 +1125,7 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
               type="button"
               disabled={vm.isSubmittingDoc || !vm.uploadDocForm.title.trim() || !vm.uploadDocForm.fileName.trim()}
               onClick={vm.handleCreateDocument}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+ className="font-medium"
             >
               {vm.isSubmittingDoc
                 ? t("staffMember.documentsSection.uploading")

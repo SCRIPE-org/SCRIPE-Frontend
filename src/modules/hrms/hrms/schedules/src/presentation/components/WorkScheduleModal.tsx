@@ -310,9 +310,8 @@ export function WorkScheduleModal({
                 return (
                   <div
                     key={day.dayOfWeek}
-                    className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 text-xs ${
-                      day.isWorkingDay ? "bg-nx-surface" : "bg-nx-raised opacity-70"
-                    }`}
+                    className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 text-xs ${day.isWorkingDay ? "bg-nx-surface" : "bg-nx-raised opacity-70"
+                      }`}
                   >
                     <div className="flex items-center gap-2.5 w-28 shrink-0">
                       <Checkbox
@@ -406,13 +405,13 @@ export function WorkScheduleModal({
             <Button
               type="submit"
               disabled={isSaving}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+              className="font-medium"
             >
               {isSaving
                 ? t("workSchedules.saving")
                 : editingItem
-                ? t("workSchedules.updateSchedule")
-                : t("workSchedules.createSchedule")}
+                  ? t("workSchedules.updateSchedule")
+                  : t("workSchedules.createSchedule")}
             </Button>
           </DialogFooter>
         </form>

@@ -108,7 +108,7 @@ export function JobPositionsView() {
           {canCreate && (
             <Button
               onClick={vm.openCreateModal}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium gap-2"
+ className="font-medium gap-2"
             >
               <Plus className="h-4 w-4" />
               {t("jobPositions.addNew")}
@@ -263,7 +263,7 @@ export function JobPositionsView() {
               <Button
                 type="submit"
                 disabled={vm.isSaving}
-                className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+ className="font-medium"
               >
                 {vm.isSaving
                   ? t("jobPositions.saving")

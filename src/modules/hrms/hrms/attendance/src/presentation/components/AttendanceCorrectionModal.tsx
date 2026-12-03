@@ -224,7 +224,7 @@ export function AttendanceCorrectionModal({
             <Button
               type="submit"
               disabled={isSubmitting || !reason.trim()}
-              className="bg-primary text-nx-on-fill font-medium hover:opacity-90"
+ className="font-medium"
             >
               {isSubmitting ? t("attendance.correctionModal.submitting") : t("attendance.correctionModal.submit")}
             </Button>

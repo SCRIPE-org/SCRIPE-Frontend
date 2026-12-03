@@ -248,7 +248,7 @@ export function ManualPunchModal({
             <Button
               type="submit"
               disabled={isSaving}
-              className="bg-primary text-nx-on-fill font-medium hover:opacity-90"
+ className="font-medium"
             >
               {isSaving ? t("attendance.punchModal.saving") : isEditing ? t("attendance.punchModal.updateBtn") : t("attendance.punchModal.createBtn")}
             </Button>

@@ -310,7 +310,7 @@ export function ScheduleAssignmentModal({
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="bg-primary text-nx-on-fill font-medium hover:opacity-90"
+ className="font-medium"
                 >
                   {isSubmitting ? t("attendance.assignmentModal.assigning") : t("attendance.assignmentModal.assignScheduleBtn")}
                 </Button>
@@ -397,7 +397,7 @@ export function ScheduleAssignmentModal({
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="bg-primary text-nx-on-fill font-medium hover:opacity-90"
+ className="font-medium"
                 >
                   {isSubmitting ? t("attendance.assignmentModal.assigning") : t("attendance.assignmentModal.assignShiftBtn")}
                 </Button>

@@ -70,7 +70,7 @@ export function CandidateInterviewsTab({
         {canManageInterviews && canSchedule && (
           <Button
             onClick={onSchedule}
-            className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium gap-2 shrink-0"
+ className="font-medium gap-2 shrink-0"
           >
             <Plus className="h-4 w-4" />
             {t("recruitment.profile.interviews.scheduleButton")}

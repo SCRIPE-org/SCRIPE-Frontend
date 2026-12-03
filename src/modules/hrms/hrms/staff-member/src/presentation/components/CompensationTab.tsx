@@ -276,7 +276,7 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
               <Button
                 size="sm"
                 onClick={() => setIsRegisterModalOpen(true)}
-                className="bg-primary text-nx-on-fill font-medium hover:bg-primary/90"
+ className="font-medium"
               >
                 <Plus className="me-1.5 h-4 w-4" />
                 {t("staffMember.compensation.actionRegister") || "Register Rate"}
@@ -465,7 +465,7 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
                   setSelectedComponent(null);
                   setIsCreateComponentOpen(true);
                 }}
-                className="bg-primary text-nx-on-fill font-medium hover:bg-primary/90"
+ className="font-medium"
               >
                 <Plus className="me-1.5 h-4 w-4" />
                 {t("staffMember.components.actionAdd") || "Add Component"}

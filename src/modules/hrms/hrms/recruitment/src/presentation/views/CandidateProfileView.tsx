@@ -177,7 +177,7 @@ export function CandidateProfileView({ candidateId }: CandidateProfileViewProps)
           {canConvert && candidate.canConvert && (
             <Button
               onClick={vm.openConvertDialog}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium gap-2"
+ className="font-medium gap-2"
             >
               <UserPlus className="h-4 w-4" />
               {t("recruitment.profile.convertToEmployee")}
@@ -189,7 +189,7 @@ export function CandidateProfileView({ candidateId }: CandidateProfileViewProps)
               onClick={() =>
                 vm.navigateToEmployee(candidate.convertedStaffMemberId!)
               }
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium gap-2"
+ className="font-medium gap-2"
             >
               <UserCheck className="h-4 w-4" />
               {t("recruitment.profile.viewEmployeeProfile")}
@@ -354,7 +354,7 @@ export function CandidateProfileView({ candidateId }: CandidateProfileViewProps)
                   onClick={() =>
                     vm.navigateToEmployee(candidate.convertedStaffMemberId!)
                   }
-                  className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium gap-1.5 shrink-0"
+ className="font-medium gap-1.5 shrink-0"
                 >
                   {t("recruitment.profile.viewEmployeeProfile")}
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" />

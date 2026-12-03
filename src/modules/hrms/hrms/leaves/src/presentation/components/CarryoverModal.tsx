@@ -118,7 +118,7 @@ export function CarryoverModal({
             <Button
               type="submit"
               disabled={isLoading || fromYear >= toYear}
-              className="bg-primary text-nx-on-fill text-xs font-semibold hover:bg-primary/90"
+ className="text-xs font-semibold"
             >
               {isLoading ? t("common.loading") : t("leaves.actions.executeCarryover")}
             </Button>

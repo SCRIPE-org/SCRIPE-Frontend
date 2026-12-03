@@ -359,7 +359,7 @@ export function QuickAddEmployeeModal({
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="bg-primary text-nx-on-fill font-medium hover:bg-primary/90"
+ className="font-medium"
             >
               {isSubmitting
                 ? t("staffMember.quickAdd.submitting")

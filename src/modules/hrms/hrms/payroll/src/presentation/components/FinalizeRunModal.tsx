@@ -107,7 +107,7 @@ export function FinalizeRunModal({
             <Button
               type="submit"
               disabled={isLoading || (needsReviewCount > 0 && !forceOverride)}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+ className="font-medium"
             >
               {isLoading ? t("hrms.payroll.finalizing") : t("hrms.payroll.finalize")}
             </Button>

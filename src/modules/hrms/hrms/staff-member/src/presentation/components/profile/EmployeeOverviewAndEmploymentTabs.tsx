@@ -257,7 +257,7 @@ export function EmployeeOverviewAndEmploymentTabs({
                 <div className="py-2 space-y-1">
                   <div className="flex justify-between items-center">
                     <span className="text-nx-ink-3">{t("staffMember.profile.probationPeriod")}</span>
-                    {Boolean(employee.probationStartDate || employee.probationEndDate || employee.probationOutcome) ? (
+                    {employee.probationStartDate || employee.probationEndDate || employee.probationOutcome ? (
                       <Badge
                         className={
                           employee.probationOutcome === "Passed"

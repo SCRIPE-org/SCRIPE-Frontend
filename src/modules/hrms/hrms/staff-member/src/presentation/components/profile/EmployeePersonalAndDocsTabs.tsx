@@ -87,7 +87,7 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
             </div>
             <Button
               onClick={vm.openEditPersonal}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium gap-2 shrink-0"
+ className="font-medium gap-2 shrink-0"
             >
               <Edit3 className="h-4 w-4" />
               {t("staffMember.profile.editPersonalButton")}
@@ -323,7 +323,7 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
             </div>
             <Button
               onClick={vm.openUploadDoc}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium gap-2 shrink-0"
+ className="font-medium gap-2 shrink-0"
             >
               <Upload className="h-4 w-4" />
               {t("staffMember.documentsSection.uploadDocument")}
@@ -355,7 +355,7 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
               </p>
               <Button
                 onClick={vm.openUploadDoc}
-                className="mt-4 bg-primary text-nx-on-fill hover:bg-primary/90 font-medium gap-2"
+ className="mt-4 font-medium gap-2"
               >
                 <Upload className="h-4 w-4" />
                 {t("staffMember.documentsSection.uploadFirst")}

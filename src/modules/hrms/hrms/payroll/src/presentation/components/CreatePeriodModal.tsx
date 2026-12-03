@@ -136,7 +136,6 @@ export function CreatePeriodModal({ isOpen, onClose, onSubmit }: Props) {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90"
             >
               {isSubmitting
                 ? t("hrms.payroll.creating")

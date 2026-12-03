@@ -188,7 +188,7 @@ function ConvertCandidateFormInner({
           <Button
             type="button"
             onClick={() => onNavigateToEmployee(conversionSuccess.staffMemberId)}
-            className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium gap-2"
+ className="font-medium gap-2"
           >
             {t("recruitment.profile.convert.goToEmployee")}
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
@@ -400,7 +400,7 @@ function ConvertCandidateFormInner({
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+ className="font-medium"
         >
           {isSubmitting
             ? t("recruitment.profile.convert.converting")

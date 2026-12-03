@@ -408,7 +408,7 @@ export function RecruitmentDirectoryView() {
           {canCreate && (
             <Button
               onClick={vm.openCreateModal}
-              className="w-full sm:w-auto bg-primary text-nx-on-fill font-medium hover:bg-primary/90 gap-2"
+ className="w-full sm:w-auto font-medium gap-2"
             >
               <UserPlus className="h-4 w-4" />
               {t("recruitment.addCandidate")}

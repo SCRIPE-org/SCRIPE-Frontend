@@ -301,7 +301,7 @@ function DepartmentFormBody({
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="bg-primary text-nx-on-fill font-medium hover:bg-primary/90"
+ className="font-medium"
         >
           {isSubmitting
             ? t("departments.saving")

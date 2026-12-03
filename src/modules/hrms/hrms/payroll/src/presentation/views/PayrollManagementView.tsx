@@ -155,7 +155,7 @@ export function PayrollManagementView() {
             <Button
               size="sm"
               onClick={() => vm.setIsGenerateRunOpen(true)}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+ className="font-medium"
             >
               <RotateCw className="me-1.5 h-3.5 w-3.5" />
               {t("hrms.payroll.generateDraft")}
@@ -177,7 +177,7 @@ export function PayrollManagementView() {
             <Button
               size="sm"
               onClick={() => vm.setIsRecordPaymentOpen(true)}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+ className="font-medium"
             >
               <CreditCard className="me-1.5 h-3.5 w-3.5" />
               {t("hrms.payroll.addPaymentReference")}
@@ -567,7 +567,7 @@ export function PayrollManagementView() {
               {vm.periods.length === 0 ? (
                 <Button
                   onClick={() => vm.setIsCreatePeriodOpen(true)}
-                  className="bg-primary text-nx-on-fill hover:bg-primary/90 text-xs"
+ className="text-xs"
                 >
                   <Plus className="me-1.5 h-3.5 w-3.5" />
                   {t("hrms.payroll.createPeriod")}
@@ -575,7 +575,7 @@ export function PayrollManagementView() {
               ) : (
                 <Button
                   onClick={() => vm.setIsGenerateRunOpen(true)}
-                  className="bg-primary text-nx-on-fill hover:bg-primary/90 text-xs"
+ className="text-xs"
                 >
                   <RotateCw className="me-1.5 h-3.5 w-3.5" />
                   {t("hrms.payroll.generateDraft")}

@@ -124,7 +124,7 @@ export function LeaveDecisionModal({
               disabled={isLoading || !canSubmit}
               className={`text-xs font-semibold ${
                 isApprove
-                  ? "bg-primary text-nx-on-fill hover:bg-primary/90"
+                  ? "bg-nx-accent-fill text-nx-on-fill hover:brightness-95"
                   : "bg-destructive text-destructive-foreground hover:bg-destructive/90"
               }`}
             >

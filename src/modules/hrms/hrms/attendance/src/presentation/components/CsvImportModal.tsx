@@ -330,7 +330,7 @@ export function CsvImportModal({
                 type="button"
                 onClick={handleExecute}
                 disabled={!preview || preview.validRows === 0 || isImporting}
-                className="bg-primary text-nx-on-fill font-medium hover:opacity-90"
+ className="font-medium"
               >
                 {isImporting ? t("attendance.csvModal.importing") : t("attendance.csvModal.executeBtn")}
               </Button>

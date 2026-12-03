@@ -108,7 +108,7 @@ export function LeaveManagementView() {
             <Button
               size="sm"
               onClick={() => vm.setCarryoverModalOpen(true)}
-              className="bg-primary text-nx-on-fill text-xs font-semibold hover:bg-primary/90"
+ className="text-xs font-semibold"
             >
               {t("leaves.actions.executeCarryover")}
             </Button>
@@ -118,7 +118,7 @@ export function LeaveManagementView() {
             <Button
               size="sm"
               onClick={() => vm.setSubmitRequestModalOpen(true)}
-              className="bg-primary text-nx-on-fill text-xs font-semibold hover:bg-primary/90"
+ className="text-xs font-semibold"
             >
               + {t("leaves.actions.submitRequest")}
             </Button>
@@ -141,7 +141,7 @@ export function LeaveManagementView() {
                   vm.setEditingLeaveType(null);
                   vm.setLeaveTypeModalOpen(true);
                 }}
-                className="bg-primary text-nx-on-fill text-xs font-medium hover:bg-primary/90"
+ className="text-xs font-medium"
               >
                 + {t("leaves.actions.newLeaveType")}
               </Button>
@@ -155,7 +155,7 @@ export function LeaveManagementView() {
                 vm.setEditingHoliday(null);
                 vm.setHolidayModalOpen(true);
               }}
-              className="bg-primary text-nx-on-fill text-xs font-medium hover:bg-primary/90"
+ className="text-xs font-medium"
             >
               + {t("leaves.actions.newHoliday")}
             </Button>
@@ -561,7 +561,7 @@ export function LeaveManagementView() {
                         <Button
                           size="sm"
                           onClick={() => vm.openDecisionModal(item, "approve")}
-                          className="h-7 text-[11px] bg-primary text-nx-on-fill font-semibold hover:bg-primary/90 px-2.5"
+ className="h-7 text-[11px] font-semibold px-2.5"
                         >
                           {t("leaves.actions.approve")}
                         </Button>

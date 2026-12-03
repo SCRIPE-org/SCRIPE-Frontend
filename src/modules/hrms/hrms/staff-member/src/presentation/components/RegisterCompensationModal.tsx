@@ -265,7 +265,7 @@ export const RegisterCompensationModal: React.FC<RegisterCompensationModalProps>
             <Button
               type="submit"
               disabled={isLoading}
-              className="bg-primary text-nx-on-fill font-medium hover:bg-primary/90"
+ className="font-medium"
             >
               {isLoading
                 ? (t("common.saving") || "Saving...")

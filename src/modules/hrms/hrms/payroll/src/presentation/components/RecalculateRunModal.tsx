@@ -98,7 +98,6 @@ export function RecalculateRunModal({
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90"
             >
               {isSubmitting
                 ? t("hrms.payroll.recalculating")

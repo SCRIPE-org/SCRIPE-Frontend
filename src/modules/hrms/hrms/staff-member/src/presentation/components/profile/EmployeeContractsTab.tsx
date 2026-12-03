@@ -87,7 +87,7 @@ export function EmployeeContractsTab({ vm }: Props) {
             </div>
             <Button
               onClick={vm.openCreateContract}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium gap-2 shrink-0 self-start sm:self-auto"
+              className="font-medium gap-2 shrink-0 self-start sm:self-auto"
             >
               <Plus className="h-4 w-4" />
               {t("staffMember.contracts.newContract")}
@@ -158,7 +158,7 @@ export function EmployeeContractsTab({ vm }: Props) {
                       </p>
                       <Button
                         onClick={vm.openCreateContract}
-                        className="mt-4 bg-primary text-nx-on-fill hover:bg-primary/90 font-medium gap-2"
+                        className="mt-4 font-medium gap-2"
                       >
                         <Plus className="h-4 w-4" />
                         {t("staffMember.contracts.createInitial")}

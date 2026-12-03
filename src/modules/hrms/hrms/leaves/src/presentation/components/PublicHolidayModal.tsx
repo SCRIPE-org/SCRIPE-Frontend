@@ -151,7 +151,7 @@ export function PublicHolidayModal({
             <Button
               type="submit"
               disabled={isLoading || !nameEn.trim() || !date.trim()}
-              className="bg-primary text-nx-on-fill font-medium hover:bg-primary/90"
+ className="font-medium"
             >
               {isLoading ? t("common.saving") : t("leaves.actions.save")}
             </Button>

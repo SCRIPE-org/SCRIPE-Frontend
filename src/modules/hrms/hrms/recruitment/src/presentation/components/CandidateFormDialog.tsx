@@ -354,7 +354,7 @@ function CandidateFormInner({
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+ className="font-medium"
         >
           {isSubmitting
             ? t("recruitment.saving")

@@ -35,11 +35,18 @@ import {
 import { resolveIntlLocale } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
+import { useIsFieldRestricted } from "@core/hooks/use-restricted-fields";
+import { useCustomFieldColumns } from "@core/crud/customFieldsExtension";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import type { StaffMember } from "../../domain/entities/StaffMember";
 import { useEmployeeDirectoryViewModel } from "../viewmodels/useEmployeeDirectoryViewModel";
 import { QuickAddEmployeeModal } from "../components/QuickAddEmployeeModal";
+
+const EMPLOYEE_DIRECTORY_FLS_CONFIG = {
+  resource: "staff-members",
+  entityTypeKey: "hrms.staff-member",
+} as const;
 
 const EMPLOYEE_STATUS_TONES: Record<string, CellStatusDotTone> = {
   active: "success",
@@ -99,8 +106,17 @@ export function EmployeeDirectoryView() {
   const canCreate = usePermission(HRMS_PERMISSIONS.STAFF_MEMBER_CREATE);
   const canDelete = usePermission(HRMS_PERMISSIONS.STAFF_MEMBER_DELETE);
   const canViewDepartments = usePermission(HRMS_PERMISSIONS.DEPARTMENT_VIEW);
+  const isFieldRestricted = useIsFieldRestricted(EMPLOYEE_DIRECTORY_FLS_CONFIG.resource);
   const vm = useEmployeeDirectoryViewModel();
   const [inspectingEmployee, setInspectingEmployee] = useState<StaffMember | null>(null);
+  const ownerIds = useMemo(
+    () => vm.employees.map((e) => e.id).filter(Boolean),
+    [vm.employees]
+  );
+  const { columns: customFieldColumns } = useCustomFieldColumns(
+    EMPLOYEE_DIRECTORY_FLS_CONFIG.entityTypeKey,
+    ownerIds
+  );
 
   const hasActiveFilters = Boolean(
     vm.search || vm.homeBranchId || vm.primaryDepartmentId || vm.status
@@ -140,7 +156,7 @@ export function EmployeeDirectoryView() {
     [t, vm.totalCount, activeOnPage, vm.page, vm.totalPages]
   );
 
-  const columns: DataGridColumn<StaffMember>[] = useMemo(
+  const staticColumns: DataGridColumn<StaffMember>[] = useMemo(
     () => [
       {
         key: "fullName",
@@ -151,7 +167,7 @@ export function EmployeeDirectoryView() {
         render: (_value, emp) => (
           <CellAvatar
             name={emp.displayName}
-            subtitle={emp.email || undefined}
+            subtitle={isFieldRestricted("email") ? undefined : emp.email || undefined}
             initials={emp.initials}
           />
         ),
@@ -223,8 +239,16 @@ export function EmployeeDirectoryView() {
         ),
       },
     ],
-    [language, locale, t]
+    [isFieldRestricted, language, locale, t]
   );
+
+  const columns: DataGridColumn<StaffMember>[] = useMemo(() => {
+    const visibleStatic = staticColumns.filter((col) => !isFieldRestricted(col.key));
+    const visibleCustom = (customFieldColumns as unknown as DataGridColumn<StaffMember>[]).filter(
+      (col) => !isFieldRestricted(col.key)
+    );
+    return [...visibleStatic, ...visibleCustom];
+  }, [staticColumns, customFieldColumns, isFieldRestricted]);
 
   const toolbarFilters = (
     <div className="flex flex-wrap items-center gap-2">
@@ -321,7 +345,7 @@ export function EmployeeDirectoryView() {
           <div>
             <Button
               onClick={() => vm.setIsQuickAddOpen(true)}
-              className="w-full sm:w-auto bg-primary text-nx-on-fill font-medium hover:bg-primary/90 gap-2"
+ className="w-full sm:w-auto font-medium gap-2"
             >
               <UserPlus className="h-4 w-4" />
               {t("staffMember.directory.addEmployee")}
@@ -482,7 +506,7 @@ export function EmployeeDirectoryView() {
                 <CellDate value={inspectingEmployee.hireDate ?? undefined} format="medium" locale={locale} />
               </div>
             </div>
-            {inspectingEmployee.email && (
+            {inspectingEmployee.email && !isFieldRestricted("email") && (
               <div className="rounded-lg border border-nx-line p-3">
                 <span className="text-xs text-nx-ink-3 block">{t("staffMember.fields.email")}</span>
                 <span className="font-mono text-xs text-nx-ink" dir="ltr">

@@ -119,7 +119,7 @@ export function RecordPaymentModal({
             <Button
               type="submit"
               disabled={isLoading || !referenceNumber.trim()}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+ className="font-medium"
             >
               {isLoading ? "Saving..." : t("hrms.payroll.save")}
             </Button>

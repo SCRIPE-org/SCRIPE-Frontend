@@ -143,7 +143,7 @@ export function LeaveSettlementModal({
             <Button
               type="submit"
               disabled={isLoading || !isValid}
-              className="bg-primary text-nx-on-fill text-xs font-semibold hover:bg-primary/90"
+ className="text-xs font-semibold"
             >
               {isLoading ? t("common.loading") : t("leaves.actions.recordSettlement")}
             </Button>

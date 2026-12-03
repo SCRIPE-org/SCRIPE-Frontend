@@ -330,7 +330,7 @@ export function ShiftTemplateModal({
             <Button
               type="submit"
               disabled={isSaving}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+ className="font-medium"
             >
               {isSaving
                 ? t("shiftTemplates.saving")

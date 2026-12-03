@@ -191,7 +191,7 @@ export function CandidateDocumentsTab({
               <Button
                 type="submit"
                 disabled={isUploading}
-                className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium gap-2"
+ className="font-medium gap-2"
               >
                 <Upload className="h-4 w-4" />
                 {isUploading

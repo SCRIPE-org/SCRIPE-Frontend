@@ -268,14 +268,9 @@ export function AttendanceWorkspaceView() {
       {/* ── Page Header ────────────────────────────────────── */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-nx-ink">
-              {t("attendance.title")}
-            </h1>
-            <Badge className="border-primary/20 bg-primary/10 text-primary">
-              {t("attendance.phaseBadge")}
-            </Badge>
-          </div>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-nx-ink">
+            {t("attendance.title")}
+          </h1>
           <p className="mt-1 text-xs sm:text-sm text-nx-ink-2">
             {t("attendance.subtitle")}
           </p>
@@ -318,7 +313,7 @@ export function AttendanceWorkspaceView() {
           {canCreatePunch && (
             <Button
               onClick={vm.openCreatePunch}
-              className="bg-primary text-nx-on-fill font-medium hover:opacity-90"
+ className="font-medium"
             >
               <Plus className="me-1.5 h-4 w-4" />
               {t("attendance.recordPunch")}

@@ -326,7 +326,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
               <Button
                 type="submit"
                 disabled={vm.isSaving}
-                className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+ className="font-medium"
               >
                 {vm.isSaving
                   ? t("staffMember.profile.saving")
@@ -485,7 +485,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
               type="button"
               disabled={vm.isSubmittingAction || !vm.transferForm.newHomeBranchId}
               onClick={vm.handleExecuteTransfer}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+ className="font-medium"
             >
               {vm.isSubmittingAction
                 ? t("staffMember.profile.transferProcessing")
@@ -637,7 +637,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
               type="button"
               disabled={vm.isSubmittingAction}
               onClick={vm.handleExecuteJobChange}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+ className="font-medium"
             >
               {vm.isSubmittingAction ? "Processing..." : "Update Position"}
             </Button>
@@ -738,7 +738,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
               type="button"
               disabled={vm.isSubmittingAction}
               onClick={vm.handleExecuteManagerChange}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+ className="font-medium"
             >
               {vm.isSubmittingAction ? "Processing..." : "Assign Manager"}
             </Button>
@@ -826,7 +826,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
               type="button"
               disabled={vm.isSubmittingAction}
               onClick={vm.handleExecuteProbation}
-              className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
+ className="font-medium"
             >
               {vm.isSubmittingAction ? "Processing..." : "Save Evaluation"}
             </Button>
