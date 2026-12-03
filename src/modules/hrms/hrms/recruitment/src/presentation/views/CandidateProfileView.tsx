@@ -279,7 +279,7 @@ export function CandidateProfileView({ candidateId }: CandidateProfileViewProps)
           </div>
 
           <div className="flex flex-wrap items-center gap-3 border-t border-nx-line pt-4 lg:border-t-0 lg:pt-0">
-            <div className="rounded-lg border border-nx-line bg-nx-raised/40 px-3.5 py-2">
+            <div className="rounded-lg border border-nx-line bg-nx-raised px-3.5 py-2">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-nx-ink-3">
                 {t("recruitment.profile.intendedPlacement")}
               </span>
@@ -383,7 +383,7 @@ export function CandidateProfileView({ candidateId }: CandidateProfileViewProps)
                   </span>
                   <span className="font-medium text-nx-ink">
                     {candidate.source
-                      ? t(`recruitment.source.${candidate.source}`, candidate.source)
+                      ? t(`recruitment.source.${candidate.source}`)
                       : "—"}
                   </span>
                 </div>

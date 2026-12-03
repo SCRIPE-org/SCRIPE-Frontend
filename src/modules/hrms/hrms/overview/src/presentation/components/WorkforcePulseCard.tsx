@@ -52,7 +52,7 @@ export const WorkforcePulseCard: React.FC<WorkforcePulseCardProps> = ({ workforc
         {/* 1. Active Staff */}
         <Link
           href="/hrms/employees?status=active"
-          className="rounded-lg border border-nx-line bg-nx-raised/40 p-3 flex flex-col justify-between hover:border-nx-line-hi hover:bg-nx-raised/70 transition-all cursor-pointer group"
+          className="rounded-lg border border-nx-line bg-nx-raised p-3 flex flex-col justify-between hover:border-nx-line-hi hover:bg-nx-raised-2 transition-all cursor-pointer group"
           title="Filter directory: Active employees"
         >
           <div className="flex items-center justify-between text-xs text-nx-ink-3 font-medium">
@@ -77,7 +77,7 @@ export const WorkforcePulseCard: React.FC<WorkforcePulseCardProps> = ({ workforc
         {/* 2. Probation Period */}
         <Link
           href="/hrms/employees?status=probation"
-          className="rounded-lg border border-nx-line bg-nx-raised/40 p-3 flex flex-col justify-between hover:border-nx-line-hi hover:bg-nx-raised/70 transition-all cursor-pointer group"
+          className="rounded-lg border border-nx-line bg-nx-raised p-3 flex flex-col justify-between hover:border-nx-line-hi hover:bg-nx-raised-2 transition-all cursor-pointer group"
           title="Filter directory: Probation review"
         >
           <div className="flex items-center justify-between text-xs text-nx-ink-3 font-medium">
@@ -102,7 +102,7 @@ export const WorkforcePulseCard: React.FC<WorkforcePulseCardProps> = ({ workforc
         {/* 3. Pending Start / Future Starters */}
         <Link
           href="/hrms/employees?status=pendingstart"
-          className="rounded-lg border border-nx-line bg-nx-raised/40 p-3 flex flex-col justify-between hover:border-nx-line-hi hover:bg-nx-raised/70 transition-all cursor-pointer group"
+          className="rounded-lg border border-nx-line bg-nx-raised p-3 flex flex-col justify-between hover:border-nx-line-hi hover:bg-nx-raised-2 transition-all cursor-pointer group"
           title="Filter directory: Future starters"
         >
           <div className="flex items-center justify-between text-xs text-nx-ink-3 font-medium">
@@ -127,7 +127,7 @@ export const WorkforcePulseCard: React.FC<WorkforcePulseCardProps> = ({ workforc
         {/* 4. Ended / Historical */}
         <Link
           href="/hrms/employees?status=ended"
-          className="rounded-lg border border-nx-line bg-nx-raised/40 p-3 flex flex-col justify-between hover:border-nx-line-hi hover:bg-nx-raised/70 transition-all cursor-pointer group"
+          className="rounded-lg border border-nx-line bg-nx-raised p-3 flex flex-col justify-between hover:border-nx-line-hi hover:bg-nx-raised-2 transition-all cursor-pointer group"
           title="Filter directory: Former employees"
         >
           <div className="flex items-center justify-between text-xs text-nx-ink-3 font-medium">
@@ -170,7 +170,7 @@ export const WorkforcePulseCard: React.FC<WorkforcePulseCardProps> = ({ workforc
                 >
                   <Badge
                     variant="outline"
-                    className="border-nx-line bg-nx-raised/30 text-nx-ink text-xs py-1 px-2.5 flex items-center gap-1.5 hover:border-nx-line-hi hover:bg-nx-raised/70 transition-colors cursor-pointer"
+                    className="border-nx-line bg-nx-raised text-nx-ink text-xs py-1 px-2.5 flex items-center gap-1.5 hover:border-nx-line-hi hover:bg-nx-raised-2 transition-colors cursor-pointer"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                     <span className="font-medium">
@@ -207,7 +207,7 @@ export const WorkforcePulseCard: React.FC<WorkforcePulseCardProps> = ({ workforc
                 >
                   <Badge
                     variant="outline"
-                    className="border-nx-line bg-nx-raised/30 text-nx-ink text-xs py-1 px-2.5 flex items-center gap-1.5 hover:border-nx-line-hi hover:bg-nx-raised/70 transition-colors cursor-pointer"
+                    className="border-nx-line bg-nx-raised text-nx-ink text-xs py-1 px-2.5 flex items-center gap-1.5 hover:border-nx-line-hi hover:bg-nx-raised-2 transition-colors cursor-pointer"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-info" />
                     <span className="font-medium">

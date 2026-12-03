@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { hrmsContainer } from "../../../../di";
 import {
   HrmsOverview,
@@ -10,6 +11,7 @@ import {
 } from "../../domain/entities/HrmsOverview";
 
 export function useHrmsOverviewViewModel() {
+  const tenantId = useCurrentTenantId();
   const repo = hrmsContainer.hrmsOverviewRepository;
   const staffRepo = hrmsContainer.staffMemberRepository;
 
@@ -41,6 +43,17 @@ export function useHrmsOverviewViewModel() {
   const [contractsPage, setContractsPage] = useState(1);
   const [contractsDaysAhead, setContractsDaysAhead] = useState(60);
 
+  const prevTenantRef = useRef<string | null>(tenantId);
+  useEffect(() => {
+    if (prevTenantRef.current === tenantId) return;
+    prevTenantRef.current = tenantId;
+    setOverview(null);
+    setWorkforceCensus(null);
+    setExpiringContracts(null);
+    setBranches([]);
+    setSelectedBranchId("");
+  }, [tenantId]);
+
   // Load branch lookup options
   useEffect(() => {
     const loadBranches = async () => {
@@ -52,7 +65,7 @@ export function useHrmsOverviewViewModel() {
       }
     };
     loadBranches();
-  }, [staffRepo]);
+  }, [staffRepo, tenantId]);
 
   // Load Overview Data
   const loadOverview = useCallback(async () => {
@@ -67,7 +80,7 @@ export function useHrmsOverviewViewModel() {
     } finally {
       setIsLoading(false);
     }
-  }, [repo, asOfDate, selectedBranchId]);
+  }, [repo, asOfDate, selectedBranchId, tenantId]);
 
   useEffect(() => {
     loadOverview();

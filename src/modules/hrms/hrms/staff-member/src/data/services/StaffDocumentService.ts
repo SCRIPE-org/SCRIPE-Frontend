@@ -32,4 +32,8 @@ export class StaffDocumentService implements IStaffDocumentService {
       STAFF_DOCUMENT_ENDPOINTS.DOWNLOAD_SESSION(id)
     );
   }
+
+  async downloadBlob(downloadUrl: string): Promise<Blob> {
+    return this.api.getBlob(downloadUrl);
+  }
 }

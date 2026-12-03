@@ -106,7 +106,7 @@ export function ApproveOvertimeModal({
           )}
 
           {/* Overtime Metric Box */}
-          <div className="grid grid-cols-2 gap-2 p-3 rounded-lg border border-nx-line bg-nx-raised/40 text-xs">
+          <div className="grid grid-cols-2 gap-2 p-3 rounded-lg border border-nx-line bg-nx-raised text-xs">
             <div>
               <span className="text-nx-ink-3 block">{t("attendance.overtimeModal.totalWorked")}</span>
               <span className="font-mono font-medium text-nx-ink">{record.totalWorkedHours} {t("attendance.hrsShort")}</span>

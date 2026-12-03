@@ -94,7 +94,7 @@ function CandidateDecisionFormInner({
             <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
               {DECISION_STATUSES.map((s) => (
                 <SelectItem key={s} value={s}>
-                  {t(`recruitment.status.${s}`, s)}
+                  {t(`recruitment.status.${s}`)}
                 </SelectItem>
               ))}
             </SelectContent>

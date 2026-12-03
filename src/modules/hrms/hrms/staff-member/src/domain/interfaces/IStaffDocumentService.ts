@@ -9,4 +9,5 @@ export interface IStaffDocumentService {
   create(data: CreateStaffDocumentModel): Promise<StaffDocumentResponseDto>;
   delete(id: string): Promise<void>;
   createDownloadSession(id: string): Promise<StaffDocumentDownloadSessionDto>;
+  downloadBlob(downloadUrl: string): Promise<Blob>;
 }

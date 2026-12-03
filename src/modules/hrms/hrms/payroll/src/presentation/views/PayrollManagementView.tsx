@@ -1,12 +1,20 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { Card } from "@core/ui/card";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Badge } from "@core/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
+import {
+  CellStatusDot,
+  TanStackCrudTable,
+  type DataGridColumn,
+} from "@core/crud";
 import { useI18n } from "@core/providers/i18n-provider";
+import { usePermission } from "@core/hooks/use-permission";
+import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
+import type { PayrollEmployeeSummary } from "../../domain/entities/PayrollEntities";
 import { usePayrollViewModel } from "../viewmodels/usePayrollViewModel";
 import {
   CreatePeriodModal,
@@ -37,38 +45,47 @@ import {
 export function PayrollManagementView() {
   const { t } = useI18n();
   const vm = usePayrollViewModel();
+  const canCalculate = usePermission(HRMS_PERMISSIONS.PAYROLL_CALCULATE);
+  const canApprove = usePermission(HRMS_PERMISSIONS.PAYROLL_APPROVE);
+  const canViewSensitive = usePermission(HRMS_PERMISSIONS.PAYROLL_VIEW_SENSITIVE);
 
-  const localizeStatus = (status: string) => {
-    switch (status) {
-      case "Open":
-        return t("hrms.payroll.statusOpen");
-      case "Closed":
-        return t("hrms.payroll.statusClosed");
-      case "Draft":
-        return t("hrms.payroll.statusDraft");
-      case "NeedsReview":
-        return t("hrms.payroll.statusNeedsReview");
-      case "ReadyForApproval":
-        return t("hrms.payroll.statusReadyForApproval");
-      case "Finalized":
-        return t("hrms.payroll.statusFinalized");
-      default:
-        return status;
-    }
-  };
+  const localizeStatus = useCallback(
+    (status: string) => {
+      switch (status) {
+        case "Open":
+          return t("hrms.payroll.statusOpen");
+        case "Closed":
+          return t("hrms.payroll.statusClosed");
+        case "Draft":
+          return t("hrms.payroll.statusDraft");
+        case "NeedsReview":
+          return t("hrms.payroll.statusNeedsReview");
+        case "ReadyForApproval":
+          return t("hrms.payroll.statusReadyForApproval");
+        case "Finalized":
+          return t("hrms.payroll.statusFinalized");
+        default:
+          return status;
+      }
+    },
+    [t]
+  );
 
-  const localizeWageBasis = (basis: string) => {
-    switch (basis) {
-      case "Monthly":
-        return t("hrms.payroll.wageBasisMonthly");
-      case "Daily":
-        return t("hrms.payroll.wageBasisDaily");
-      case "Hourly":
-        return t("hrms.payroll.wageBasisHourly");
-      default:
-        return basis;
-    }
-  };
+  const localizeWageBasis = useCallback(
+    (basis: string) => {
+      switch (basis) {
+        case "Monthly":
+          return t("hrms.payroll.wageBasisMonthly");
+        case "Daily":
+          return t("hrms.payroll.wageBasisDaily");
+        case "Hourly":
+          return t("hrms.payroll.wageBasisHourly");
+        default:
+          return basis;
+      }
+    },
+    [t]
+  );
 
   const currentPeriod = useMemo(
     () => vm.periods.find((p) => p.id === vm.selectedPeriodId) || null,
@@ -107,7 +124,7 @@ export function PayrollManagementView() {
             </h1>
             {vm.selectedRun?.isFinalized ? (
               <Badge className="border-success/20 bg-success/10 text-success">
-                <CheckCircle2 className="mr-1 h-3 w-3 inline" />
+                <CheckCircle2 className="me-1 h-3 w-3 inline" />
                 {t("hrms.payroll.statusFinalized")}
               </Badge>
             ) : (
@@ -122,45 +139,47 @@ export function PayrollManagementView() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => vm.setIsCreatePeriodOpen(true)}
-            className="border-nx-line text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised/40"
-          >
-            <Plus className="mr-1.5 h-3.5 w-3.5" />
-            {t("hrms.payroll.createPeriod")}
-          </Button>
+          {canCalculate && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => vm.setIsCreatePeriodOpen(true)}
+              className="border-nx-line text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
+            >
+              <Plus className="me-1.5 h-3.5 w-3.5" />
+              {t("hrms.payroll.createPeriod")}
+            </Button>
+          )}
 
-          {currentPeriod && (
+          {canCalculate && currentPeriod && (
             <Button
               size="sm"
               onClick={() => vm.setIsGenerateRunOpen(true)}
               className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
             >
-              <RotateCw className="mr-1.5 h-3.5 w-3.5" />
+              <RotateCw className="me-1.5 h-3.5 w-3.5" />
               {t("hrms.payroll.generateDraft")}
             </Button>
           )}
 
-          {vm.selectedRun && vm.selectedRun.isDraft && (
+          {canApprove && vm.selectedRun && vm.selectedRun.isDraft && (
             <Button
               size="sm"
               onClick={() => vm.setIsFinalizeOpen(true)}
               className="bg-warning text-nx-on-fill hover:bg-warning/90 font-medium"
             >
-              <Lock className="mr-1.5 h-3.5 w-3.5" />
+              <Lock className="me-1.5 h-3.5 w-3.5" />
               {t("hrms.payroll.finalize")}
             </Button>
           )}
 
-          {vm.selectedRun && vm.selectedRun.isFinalized && (
+          {canApprove && vm.selectedRun && vm.selectedRun.isFinalized && (
             <Button
               size="sm"
               onClick={() => vm.setIsRecordPaymentOpen(true)}
               className="bg-primary text-nx-on-fill hover:bg-primary/90 font-medium"
             >
-              <CreditCard className="mr-1.5 h-3.5 w-3.5" />
+              <CreditCard className="me-1.5 h-3.5 w-3.5" />
               {t("hrms.payroll.addPaymentReference")}
             </Button>
           )}
@@ -361,9 +380,9 @@ export function PayrollManagementView() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-2">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative w-64">
-                <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-nx-ink-3" />
+                <Search className="absolute start-2.5 top-2.5 h-3.5 w-3.5 text-nx-ink-3" />
                 <Input
-                  className="pl-8 text-xs border-nx-line bg-nx-surface text-nx-ink"
+                  className="ps-8 text-xs border-nx-line bg-nx-surface text-nx-ink"
                   placeholder={t("hrms.payroll.searchPlaceholder")}
                   value={vm.searchQuery}
                   onChange={(e) => vm.setSearchQuery(e.target.value)}
@@ -380,115 +399,152 @@ export function PayrollManagementView() {
                     : "border-nx-line text-nx-ink hover:bg-nx-raised text-xs"
                 }
               >
-                <AlertTriangle className="mr-1.5 h-3.5 w-3.5" />
+                <AlertTriangle className="me-1.5 h-3.5 w-3.5" />
                 {t("hrms.payroll.filterReviewOnly")} ({vm.selectedRun.needsReviewCount})
               </Button>
             </div>
 
-            {vm.selectedRun.isDraft && (
+            {canCalculate && vm.selectedRun.isDraft && (
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => vm.setIsRecalculateOpen(true)}
-                className="border-nx-line text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised/40 text-xs"
+                className="border-nx-line text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised text-xs"
               >
-                <RotateCw className="mr-1.5 h-3.5 w-3.5" />
+                <RotateCw className="me-1.5 h-3.5 w-3.5" />
                 {t("hrms.payroll.recalculate")}
               </Button>
             )}
           </div>
 
-          {/* Employee Results Table */}
-          <Card className="overflow-hidden border-nx-line bg-nx-surface text-nx-ink">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-nx-line bg-nx-raised/60 text-nx-ink-3">
-                  <tr>
-                    <th className="py-3 px-4 font-medium">{t("hrms.payroll.employee")}</th>
-                    <th className="py-3 px-4 font-medium">{t("hrms.payroll.department")}</th>
-                    <th className="py-3 px-4 font-medium">{t("hrms.payroll.wageBasis")}</th>
-                    <th className="py-3 px-4 font-medium text-right">{t("hrms.payroll.payableUnits")}</th>
-                    <th className="py-3 px-4 font-medium text-right">{t("hrms.payroll.grossEarnings")}</th>
-                    <th className="py-3 px-4 font-medium text-right">{t("hrms.payroll.netPayable")}</th>
-                    <th className="py-3 px-4 font-medium text-center">{t("hrms.payroll.status")}</th>
-                    <th className="py-3 px-4 font-medium text-right">{t("hrms.payroll.actions")}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-nx-line">
-                  {filteredEmployees.length === 0 ? (
-                    <tr>
-                      <td colSpan={8} className="py-8 text-center text-nx-ink-3">
-                        {t("hrms.payroll.noEmployeesMatchFilters")}
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredEmployees.map((emp) => (
-                      <tr key={emp.id} className="hover:bg-nx-raised/30 transition-colors">
-                        <td className="py-3 px-4">
-                          <div className="font-medium text-nx-ink">{emp.staffName}</div>
-                          {emp.employeeCode && (
-                            <span className="font-mono text-[11px] text-nx-ink-3">{emp.employeeCode}</span>
-                          )}
-                        </td>
-                        <td className="py-3 px-4 text-nx-ink-2">
-                          {emp.departmentName || t("hrms.payroll.generalDepartment")}
-                        </td>
-                        <td className="py-3 px-4">
-                          <Badge variant="outline" className="border-nx-line bg-nx-surface">
-                            {localizeWageBasis(emp.wageBasis)}
-                          </Badge>
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono text-nx-ink-2">
-                          {emp.payableUnits.toLocaleString()}
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono font-medium text-nx-ink">
-                          EGP {emp.grossEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono font-bold text-nx-ink">
-                          EGP {emp.netPayable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </td>
-                        <td className="py-3 px-4 text-center">
-                          {emp.requiresReview ? (
-                            <Badge className="border-warning/30 bg-warning/10 text-warning text-[10px]">
-                              <AlertTriangle className="mr-1 h-3 w-3 inline" />
-                              {t("hrms.payroll.reviewRequired")}
-                            </Badge>
-                          ) : (
-                            <Badge className="border-success/20 bg-success/10 text-success text-[10px]">
-                              <CheckCircle2 className="mr-1 h-3 w-3 inline" />
-                              {t("hrms.payroll.statusReady")}
-                            </Badge>
-                          )}
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => vm.openPayslip(emp.id)}
-                              className="h-7 px-2 text-xs text-nx-ink-2 hover:text-nx-ink hover:bg-nx-raised"
-                            >
-                              <Printer className="mr-1 h-3.5 w-3.5" />
-                              {t("hrms.payroll.viewPayslip")}
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => vm.openEmployeeBreakdown(vm.selectedRun!.id, emp.id)}
-                              className="h-7 px-2 text-xs text-nx-ink-2 hover:text-nx-ink hover:bg-nx-raised"
-                            >
-                              <Eye className="mr-1 h-3.5 w-3.5" />
-                              {t("hrms.payroll.viewDetails")}
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </Card>
+          {/* Employee Results Table (Unified Data Workbench) */}
+          <TanStackCrudTable<PayrollEmployeeSummary>
+            tableId="hrms.payroll.employees"
+            data={filteredEmployees}
+            columns={[
+              {
+                key: "staffName",
+                label: t("hrms.payroll.employee"),
+                sortable: true,
+                render: (_v, emp) => (
+                  <div>
+                    <div className="font-medium text-nx-ink">{emp.staffName}</div>
+                    {emp.employeeCode && (
+                      <span className="font-mono text-[11px] text-nx-ink-3" dir="ltr">
+                        {emp.employeeCode}
+                      </span>
+                    )}
+                  </div>
+                ),
+              },
+              {
+                key: "departmentName",
+                label: t("hrms.payroll.department"),
+                hideOnMobile: true,
+                render: (_v, emp) => (
+                  <span className="text-nx-ink-2">
+                    {emp.departmentName || t("hrms.payroll.generalDepartment")}
+                  </span>
+                ),
+              },
+              {
+                key: "wageBasis",
+                label: t("hrms.payroll.wageBasis"),
+                render: (_v, emp) => (
+                  <Badge variant="outline" className="border-nx-line bg-nx-surface">
+                    {localizeWageBasis(emp.wageBasis)}
+                  </Badge>
+                ),
+              },
+              {
+                key: "payableUnits",
+                label: t("hrms.payroll.payableUnits"),
+                align: "end",
+                render: (_v, emp) => (
+                  <span className="font-mono text-nx-ink-2">
+                    {emp.payableUnits.toLocaleString()}
+                  </span>
+                ),
+              },
+              {
+                key: "grossEarnings",
+                label: t("hrms.payroll.grossEarnings"),
+                align: "end",
+                render: (_v, emp) => (
+                  <span className="font-mono font-medium text-nx-ink" dir="ltr">
+                    {canViewSensitive
+                      ? `EGP ${emp.grossEarnings.toLocaleString(undefined, {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}`
+                      : "••••••"}
+                  </span>
+                ),
+              },
+              {
+                key: "netPayable",
+                label: t("hrms.payroll.netPayable"),
+                align: "end",
+                render: (_v, emp) => (
+                  <span className="font-mono font-bold text-nx-ink" dir="ltr">
+                    {canViewSensitive
+                      ? `EGP ${emp.netPayable.toLocaleString(undefined, {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}`
+                      : "••••••"}
+                  </span>
+                ),
+              },
+              {
+                key: "requiresReview",
+                label: t("hrms.payroll.status"),
+                align: "center",
+                render: (_v, emp) => (
+                  <CellStatusDot
+                    label={
+                      emp.requiresReview
+                        ? t("hrms.payroll.reviewRequired")
+                        : t("hrms.payroll.statusReady")
+                    }
+                    tone={emp.requiresReview ? "warning" : "success"}
+                  />
+                ),
+              },
+            ] satisfies DataGridColumn<PayrollEmployeeSummary>[]}
+            loading={vm.isLoadingRunDetails}
+            hideToolbar
+            hidePagination
+            enableResponsiveColumns
+            stickyActions={canViewSensitive}
+            emptyMessage={t("hrms.payroll.noEmployeesMatchFilters")}
+            renderRowActionButtons={
+              canViewSensitive
+                ? (emp) => (
+                    <div className="flex items-center justify-end gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => vm.openPayslip(emp.id)}
+                        className="h-7 px-2 text-xs text-nx-ink-2 hover:text-nx-ink hover:bg-nx-raised"
+                      >
+                        <Printer className="me-1 h-3.5 w-3.5" />
+                        {t("hrms.payroll.viewPayslip")}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => vm.openEmployeeBreakdown(vm.selectedRun!.id, emp.id)}
+                        className="h-7 px-2 text-xs text-nx-ink-2 hover:text-nx-ink hover:bg-nx-raised"
+                      >
+                        <Eye className="me-1 h-3.5 w-3.5" />
+                        {t("hrms.payroll.viewDetails")}
+                      </Button>
+                    </div>
+                  )
+                : undefined
+            }
+          />
         </div>
       ) : (
         /* Empty Run State */
@@ -506,25 +562,27 @@ export function PayrollManagementView() {
               ? t("hrms.payroll.emptyPeriodsHint")
               : t("hrms.payroll.emptyRunsHint")}
           </p>
-          <div className="mt-6 flex justify-center gap-3">
-            {vm.periods.length === 0 ? (
-              <Button
-                onClick={() => vm.setIsCreatePeriodOpen(true)}
-                className="bg-primary text-nx-on-fill hover:bg-primary/90 text-xs"
-              >
-                <Plus className="mr-1.5 h-3.5 w-3.5" />
-                {t("hrms.payroll.createPeriod")}
-              </Button>
-            ) : (
-              <Button
-                onClick={() => vm.setIsGenerateRunOpen(true)}
-                className="bg-primary text-nx-on-fill hover:bg-primary/90 text-xs"
-              >
-                <RotateCw className="mr-1.5 h-3.5 w-3.5" />
-                {t("hrms.payroll.generateDraft")}
-              </Button>
-            )}
-          </div>
+          {canCalculate && (
+            <div className="mt-6 flex justify-center gap-3">
+              {vm.periods.length === 0 ? (
+                <Button
+                  onClick={() => vm.setIsCreatePeriodOpen(true)}
+                  className="bg-primary text-nx-on-fill hover:bg-primary/90 text-xs"
+                >
+                  <Plus className="me-1.5 h-3.5 w-3.5" />
+                  {t("hrms.payroll.createPeriod")}
+                </Button>
+              ) : (
+                <Button
+                  onClick={() => vm.setIsGenerateRunOpen(true)}
+                  className="bg-primary text-nx-on-fill hover:bg-primary/90 text-xs"
+                >
+                  <RotateCw className="me-1.5 h-3.5 w-3.5" />
+                  {t("hrms.payroll.generateDraft")}
+                </Button>
+              )}
+            </div>
+          )}
         </Card>
       )}
 

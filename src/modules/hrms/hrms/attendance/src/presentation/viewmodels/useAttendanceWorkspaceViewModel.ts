@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
+import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { useI18n } from "@core/providers/i18n-provider";
 import { hrmsContainer } from "../../../../di";
 import type {
   AttendanceRecord,
@@ -18,6 +21,9 @@ import type {
 } from "../../domain/interfaces/IAttendanceRepository";
 
 export function useAttendanceWorkspaceViewModel() {
+  const tenantId = useCurrentTenantId();
+  const { t } = useI18n();
+  const { success: toastSuccess, error: toastError } = useEnhancedToast();
   const repo = hrmsContainer.attendanceRepository;
 
   // Active Tab
@@ -82,6 +88,19 @@ export function useAttendanceWorkspaceViewModel() {
   const [isSubmittingAbsence, setIsSubmittingAbsence] = useState(false);
   const [absenceError, setAbsenceError] = useState<string | null>(null);
 
+  const prevTenantRef = useRef<string | null>(tenantId);
+  useEffect(() => {
+    if (prevTenantRef.current === tenantId) return;
+    prevTenantRef.current = tenantId;
+    setBranchId(undefined);
+    setStaffMemberId(undefined);
+    setRecords([]);
+    setPeriodReport(null);
+    setCorrectingRecord(null);
+    setCorrectionHistory([]);
+    setOvertimeRecord(null);
+  }, [tenantId]);
+
   const loadRecords = useCallback(async () => {
     setIsLoading(true);
     setError(null);
@@ -99,7 +118,7 @@ export function useAttendanceWorkspaceViewModel() {
     } finally {
       setIsLoading(false);
     }
-  }, [repo, startDate, endDate, branchId, staffMemberId]);
+  }, [repo, startDate, endDate, branchId, staffMemberId, tenantId]);
 
   const loadPeriodReport = useCallback(async () => {
     setIsLoadingPeriodReport(true);
@@ -118,7 +137,7 @@ export function useAttendanceWorkspaceViewModel() {
     } finally {
       setIsLoadingPeriodReport(false);
     }
-  }, [repo, startDate, endDate, branchId, staffMemberId]);
+  }, [repo, startDate, endDate, branchId, staffMemberId, tenantId]);
 
   useEffect(() => {
     if (activeTab === "daily") {
@@ -157,10 +176,15 @@ export function useAttendanceWorkspaceViewModel() {
         await repo.createManualPunch(data as CreateManualPunchDto);
       }
       closePunchModal();
+      toastSuccess({
+        title: t("common.success"),
+        description: t("attendance.recordPunch"),
+      });
       await loadRecords();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to save attendance punch";
       setPunchError(msg);
+      toastError(msg);
       throw err;
     } finally {
       setIsSavingPunch(false);
@@ -192,6 +216,7 @@ export function useAttendanceWorkspaceViewModel() {
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to preview CSV";
       setCsvError(msg);
+      toastError(msg);
       throw err;
     } finally {
       setIsPreviewingCsv(false);
@@ -208,11 +233,16 @@ export function useAttendanceWorkspaceViewModel() {
     try {
       const res = await repo.importCsv(content, timezone, overwrite);
       setCsvResult(res);
+      toastSuccess({
+        title: t("common.success"),
+        description: t("attendance.importCsv"),
+      });
       await loadRecords();
       return res;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to import attendance CSV";
       setCsvError(msg);
+      toastError(msg);
       throw err;
     } finally {
       setIsImportingCsv(false);
@@ -249,6 +279,10 @@ export function useAttendanceWorkspaceViewModel() {
     try {
       await repo.submitCorrection(correctingRecord.id, request);
       closeCorrectionModal();
+      toastSuccess({
+        title: t("common.success"),
+        description: t("attendance.auditCorrection"),
+      });
       await loadRecords();
       if (activeTab === "period") {
         await loadPeriodReport();
@@ -256,6 +290,7 @@ export function useAttendanceWorkspaceViewModel() {
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to submit attendance correction";
       setCorrectionError(msg);
+      toastError(msg);
       throw err;
     } finally {
       setIsSubmittingCorrection(false);
@@ -282,6 +317,10 @@ export function useAttendanceWorkspaceViewModel() {
     try {
       await repo.approveOvertime(overtimeRecord.id, request);
       closeOvertimeModal();
+      toastSuccess({
+        title: t("common.success"),
+        description: t("attendance.approveBtn"),
+      });
       await loadRecords();
       if (activeTab === "period") {
         await loadPeriodReport();
@@ -289,6 +328,7 @@ export function useAttendanceWorkspaceViewModel() {
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to approve overtime";
       setOvertimeError(msg);
+      toastError(msg);
       throw err;
     } finally {
       setIsSubmittingOvertime(false);
@@ -316,6 +356,10 @@ export function useAttendanceWorkspaceViewModel() {
     try {
       await repo.confirmAbsence(request);
       closeAbsenceModal();
+      toastSuccess({
+        title: t("common.success"),
+        description: t("attendance.confirmAbsence"),
+      });
       await loadRecords();
       if (activeTab === "period") {
         await loadPeriodReport();
@@ -323,6 +367,7 @@ export function useAttendanceWorkspaceViewModel() {
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to confirm absence";
       setAbsenceError(msg);
+      toastError(msg);
       throw err;
     } finally {
       setIsSubmittingAbsence(false);

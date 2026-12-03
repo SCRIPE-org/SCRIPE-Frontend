@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Card } from "@core/ui/card";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
@@ -14,9 +14,15 @@ import {
 } from "@core/ui/dialog";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
+import {
+  CellStatusDot,
+  TanStackCrudTable,
+  type DataGridColumn,
+} from "@core/crud";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
   StaffCompensationSummary,
+  CompensationRecord,
   type RegisterCompensationRequestDto,
 } from "../../domain/entities/CompensationRecord";
 import {
@@ -101,9 +107,9 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-44 w-full rounded-xl bg-nx-raised/40" />
-        <Skeleton className="h-32 w-full rounded-xl bg-nx-raised/40" />
-        <Skeleton className="h-64 w-full rounded-xl bg-nx-raised/40" />
+        <Skeleton className="h-44 w-full rounded-xl bg-nx-raised" />
+        <Skeleton className="h-32 w-full rounded-xl bg-nx-raised" />
+        <Skeleton className="h-64 w-full rounded-xl bg-nx-raised" />
       </div>
     );
   }
@@ -280,7 +286,7 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
         </div>
 
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-4">
+          <div className="rounded-lg border border-nx-line bg-nx-raised p-4">
             <span className="text-xs font-medium uppercase tracking-wider text-nx-ink-3">
               {t("staffMember.compensation.baseRateLabel") || "Base Rate"}
             </span>
@@ -313,7 +319,7 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
             </p>
           </div>
 
-          <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-4">
+          <div className="rounded-lg border border-nx-line bg-nx-raised p-4">
             <span className="text-xs font-medium uppercase tracking-wider text-nx-ink-3">
               {t("staffMember.compensation.effectiveInterval") || "Effective Interval"}
             </span>
@@ -334,7 +340,7 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
             </p>
           </div>
 
-          <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-4">
+          <div className="rounded-lg border border-nx-line bg-nx-raised p-4">
             <span className="text-xs font-medium uppercase tracking-wider text-nx-ink-3">
               {t("staffMember.compensation.reasonOrContract") || "Reason / Contract Reference"}
             </span>
@@ -469,155 +475,177 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
 
           {components.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-8 text-center text-nx-ink-3">
-              <Layers className="mb-2 h-8 w-8 text-nx-ink-3/50" />
+              <Layers className="mb-2 h-8 w-8 text-nx-ink-3" />
               <p className="text-sm font-medium">
                 {t("staffMember.components.emptyComponents") || "No allowances, bonuses, or deductions assigned."}
               </p>
-              <p className="mt-1 text-xs text-nx-ink-3/80">
+              <p className="mt-1 text-xs text-nx-ink-3">
                 {t("staffMember.components.emptyComponentsDesc") || "Click Add Component to register a recurring or one-time line item."}
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto mt-4">
-              <table className="w-full text-start text-xs">
-                <thead className="border-b border-nx-line bg-nx-raised/30 text-nx-ink-3">
-                  <tr>
-                    <th className="py-2.5 px-3 font-semibold">{t("staffMember.components.colTitle") || "Component"}</th>
-                    <th className="py-2.5 px-3 font-semibold">{t("staffMember.components.colCategory") || "Category"}</th>
-                    <th className="py-2.5 px-3 font-semibold">{t("staffMember.components.colFrequency") || "Recurrence"}</th>
-                    <th className="py-2.5 px-3 font-semibold">{t("staffMember.components.colAmount") || "Amount"}</th>
-                    <th className="py-2.5 px-3 font-semibold">{t("staffMember.components.colEffective") || "Effective Window"}</th>
-                    <th className="py-2.5 px-3 font-semibold">{t("staffMember.components.colStatus") || "Status"}</th>
-                    {canManageComponents && (
-                      <th className="py-2.5 px-3 font-semibold text-end">{t("staffMember.components.colActions") || "Actions"}</th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-nx-line">
-                  {components.map((comp) => {
-                    const isDeduction = comp.category === "Deduction";
-                    return (
-                      <tr key={comp.id} className="hover:bg-nx-raised/20">
-                        <td className="py-3 px-3 font-medium text-nx-ink">
-                          <div className="font-semibold">{comp.title}</div>
+            <div className="mt-4">
+              <TanStackCrudTable<CompensationComponent>
+                tableId="hrms.staff.components"
+                data={components}
+                columns={
+                  [
+                    {
+                      key: "title",
+                      label: t("staffMember.components.colTitle") || "Component",
+                      render: (_v, comp) => (
+                        <div>
+                          <div className="font-semibold text-nx-ink">{comp.title}</div>
                           {comp.code && (
-                            <span className="font-mono text-[10px] text-nx-ink-3">{comp.code}</span>
+                            <span className="font-mono text-[10px] text-nx-ink-3" dir="ltr">
+                              {comp.code}
+                            </span>
                           )}
-                        </td>
-                        <td className="py-3 px-3">
-                          <Badge
-                            className={
-                              comp.category === "Allowance"
-                                ? "border-success/20 bg-success/10 text-success text-[10px]"
-                                : comp.category === "Bonus"
-                                ? "border-primary/20 bg-primary/10 text-primary text-[10px]"
-                                : comp.category === "Commission"
-                                ? "border-info/20 bg-info/10 text-info text-[10px]"
-                                : "border-destructive/20 bg-destructive/10 text-destructive text-[10px]"
-                            }
-                          >
-                            {localizeComponentCategory(comp.category)}
-                          </Badge>
-                        </td>
-                        <td className="py-3 px-3 text-nx-ink-2">
+                        </div>
+                      ),
+                    },
+                    {
+                      key: "category",
+                      label: t("staffMember.components.colCategory") || "Category",
+                      render: (_v, comp) => (
+                        <Badge
+                          className={
+                            comp.category === "Allowance"
+                              ? "border-success/20 bg-success/10 text-success text-[10px]"
+                              : comp.category === "Bonus"
+                              ? "border-primary/20 bg-primary/10 text-primary text-[10px]"
+                              : comp.category === "Commission"
+                              ? "border-info/20 bg-info/10 text-info text-[10px]"
+                              : "border-destructive/20 bg-destructive/10 text-destructive text-[10px]"
+                          }
+                        >
+                          {localizeComponentCategory(comp.category)}
+                        </Badge>
+                      ),
+                    },
+                    {
+                      key: "isRecurring",
+                      label: t("staffMember.components.colFrequency") || "Recurrence",
+                      render: (_v, comp) => (
+                        <span className="text-nx-ink-2">
                           {comp.isRecurring
-                            ? (t("staffMember.components.freqRecurringShort") || "Monthly Recurring")
-                            : (t("staffMember.components.freqOneTimeShort") || "One-Time")}
-                        </td>
-                        <td className="py-3 px-3 font-mono font-bold">
-                          {canViewSalary ? (
-                            comp.amount != null ? (
-                              <span dir="ltr" className={`inline-block ${isDeduction ? "text-destructive" : "text-nx-ink"}`}>
-                                {isDeduction ? "-" : "+"}
-                                {comp.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })} {comp.currency}
-                              </span>
-                            ) : (
-                              "-"
-                            )
-                          ) : (
+                            ? t("staffMember.components.freqRecurringShort") || "Monthly Recurring"
+                            : t("staffMember.components.freqOneTimeShort") || "One-Time"}
+                        </span>
+                      ),
+                    },
+                    {
+                      key: "amount",
+                      label: t("staffMember.components.colAmount") || "Amount",
+                      render: (_v, comp) => {
+                        const isDeduction = comp.category === "Deduction";
+                        if (!canViewSalary) {
+                          return (
                             <span className="flex items-center gap-1 text-nx-ink-3">
                               <Lock className="h-3 w-3 text-warning" />
                               <span>{restrictedLabel}</span>
                             </span>
-                          )}
-                        </td>
-                        <td className="py-3 px-3 font-mono text-[11px] text-nx-ink-2">
-                          <span dir="ltr" className="inline-block">
-                            {comp.effectiveFrom} → {comp.effectiveTo || (t("staffMember.compensation.ongoing") || "Ongoing")}
+                          );
+                        }
+                        if (comp.amount == null) return "-";
+                        return (
+                          <span
+                            dir="ltr"
+                            className={`inline-block font-mono font-bold ${
+                              isDeduction ? "text-destructive" : "text-nx-ink"
+                            }`}
+                          >
+                            {isDeduction ? "-" : "+"}
+                            {comp.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}{" "}
+                            {comp.currency}
                           </span>
-                        </td>
-                        <td className="py-3 px-3">
-                          {comp.isActive ? (
-                            <Badge className="border-success/20 bg-success/10 text-success text-[10px]">
-                              <CheckCircle2 className="me-1 h-2.5 w-2.5" />
-                              {t("staffMember.components.statusActive") || "Active"}
-                            </Badge>
-                          ) : comp.isCancelled ? (
-                            <Badge className="border-destructive/20 bg-destructive/10 text-destructive text-[10px]" title={comp.cancellationReason || undefined}>
-                              <XCircle className="me-1 h-2.5 w-2.5" />
-                              {t("staffMember.components.statusCancelled") || "Cancelled"}
-                            </Badge>
-                          ) : (
-                            <Badge className="border-nx-line bg-nx-raised text-nx-ink-3 text-[10px]">
-                              {t("staffMember.components.statusInactive") || "Inactive"}
-                            </Badge>
-                          )}
-                        </td>
-                        {canManageComponents && (
-                          <td className="py-3 px-3 text-end">
-                            {comp.isActive && (
-                              <div className="flex items-center justify-end gap-1">
-                                {onUpdateComponent && (
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => {
-                                      setSelectedComponent(comp);
-                                      setComponentModalMode("edit");
-                                      setIsCreateComponentOpen(true);
-                                    }}
-                                    className="text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink h-7 px-2 text-xs"
-                                  >
-                                    <Edit3 className="me-1 h-3 w-3" />
-                                    {t("staffMember.components.actionEdit") || "Edit"}
-                                  </Button>
-                                )}
-                                {onReviseComponent && (
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => {
-                                      setSelectedComponent(comp);
-                                      setComponentModalMode("revise");
-                                      setIsCreateComponentOpen(true);
-                                    }}
-                                    className="text-primary hover:bg-primary/10 hover:text-primary h-7 px-2 text-xs"
-                                  >
-                                    <History className="me-1 h-3 w-3" />
-                                    {t("staffMember.components.actionRevise") || "Revise"}
-                                  </Button>
-                                )}
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => {
-                                    setCancellingComponent(comp);
-                                    setCancellationReason("");
-                                    setCancelError(null);
-                                  }}
-                                  className="text-destructive hover:bg-destructive/10 hover:text-destructive h-7 px-2 text-xs"
-                                >
-                                  {t("staffMember.components.actionCancel") || "Cancel"}
-                                </Button>
-                              </div>
+                        );
+                      },
+                    },
+                    {
+                      key: "effectiveFrom",
+                      label: t("staffMember.components.colEffective") || "Effective Window",
+                      render: (_v, comp) => (
+                        <span dir="ltr" className="inline-block font-mono text-[11px] text-nx-ink-2">
+                          {comp.effectiveFrom} →{" "}
+                          {comp.effectiveTo || t("staffMember.compensation.ongoing") || "Ongoing"}
+                        </span>
+                      ),
+                    },
+                    {
+                      key: "status",
+                      label: t("staffMember.components.colStatus") || "Status",
+                      render: (_v, comp) => (
+                        <CellStatusDot
+                          label={
+                            comp.isActive
+                              ? t("staffMember.components.statusActive") || "Active"
+                              : comp.isCancelled
+                              ? t("staffMember.components.statusCancelled") || "Cancelled"
+                              : t("staffMember.components.statusInactive") || "Inactive"
+                          }
+                          tone={comp.isActive ? "success" : comp.isCancelled ? "danger" : "neutral"}
+                        />
+                      ),
+                    },
+                  ] satisfies DataGridColumn<CompensationComponent>[]
+                }
+                hideToolbar
+                hidePagination
+                enableResponsiveColumns
+                stickyActions={canManageComponents}
+                renderRowActionButtons={
+                  canManageComponents
+                    ? (comp) =>
+                        comp.isActive ? (
+                          <div className="flex items-center justify-end gap-1">
+                            {onUpdateComponent && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  setSelectedComponent(comp);
+                                  setComponentModalMode("edit");
+                                  setIsCreateComponentOpen(true);
+                                }}
+                                className="text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink h-7 px-2 text-xs"
+                              >
+                                <Edit3 className="me-1 h-3 w-3" />
+                                {t("staffMember.components.actionEdit") || "Edit"}
+                              </Button>
                             )}
-                          </td>
-                        )}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                            {onReviseComponent && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  setSelectedComponent(comp);
+                                  setComponentModalMode("revise");
+                                  setIsCreateComponentOpen(true);
+                                }}
+                                className="text-primary hover:bg-primary/10 hover:text-primary h-7 px-2 text-xs"
+                              >
+                                <History className="me-1 h-3 w-3" />
+                                {t("staffMember.components.actionRevise") || "Revise"}
+                              </Button>
+                            )}
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setCancellingComponent(comp);
+                                setCancellationReason("");
+                                setCancelError(null);
+                              }}
+                              className="text-destructive hover:bg-destructive/10 hover:text-destructive h-7 px-2 text-xs"
+                            >
+                              {t("staffMember.components.actionCancel") || "Cancel"}
+                            </Button>
+                          </div>
+                        ) : null
+                    : undefined
+                }
+              />
             </div>
           )}
         </Card>
@@ -639,45 +667,50 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
 
         {history.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-8 text-center text-nx-ink-3">
-            <Banknote className="mb-2 h-8 w-8 text-nx-ink-3/50" />
+            <Banknote className="mb-2 h-8 w-8 text-nx-ink-3" />
             <p className="text-sm font-medium">
               {t("staffMember.compensation.emptyHistory") || "No recorded compensation adjustments on file."}
             </p>
-            <p className="mt-1 text-xs text-nx-ink-3/80">
+            <p className="mt-1 text-xs text-nx-ink-3">
               {source === "EmploymentContractBaseline"
                 ? (t("staffMember.compensation.emptyContractNotice") || "Currently operating under contractual baseline. Registering a compensation rate creates an immutable adjustment record.")
                 : (t("staffMember.compensation.emptyGenericNotice") || "Use the Register Rate action to record a remuneration change.")}
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto mt-4">
-            <table className="w-full text-start text-xs">
-              <thead className="border-b border-nx-line bg-nx-raised/30 text-nx-ink-3">
-                <tr>
-                  <th className="py-2.5 px-3 font-semibold">{t("staffMember.compensation.tableColEffective") || "Effective Window"}</th>
-                  <th className="py-2.5 px-3 font-semibold">{t("staffMember.compensation.tableColBasis") || "Basis"}</th>
-                  <th className="py-2.5 px-3 font-semibold">{t("staffMember.compensation.tableColRate") || "Base Rate"}</th>
-                  <th className="py-2.5 px-3 font-semibold">{t("staffMember.compensation.tableColContract") || "Contract"}</th>
-                  <th className="py-2.5 px-3 font-semibold">{t("staffMember.compensation.tableColReason") || "Change Reason"}</th>
-                  <th className="py-2.5 px-3 font-semibold text-end">{t("staffMember.compensation.tableColStatus") || "Status"}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-nx-line">
-                {history.map((record) => (
-                  <tr key={record.id} className="hover:bg-nx-raised/20">
-                    <td className="py-3 px-3 font-mono font-medium text-nx-ink">
-                      <span dir="ltr" className="inline-block">
-                        {record.effectiveFrom} → {record.effectiveTo || (t("staffMember.compensation.ongoing") || "Ongoing")}
+          <div className="mt-4">
+            <TanStackCrudTable<CompensationRecord>
+              tableId="hrms.staff.comp-history"
+              data={history}
+              columns={
+                [
+                  {
+                    key: "effectiveFrom",
+                    label: t("staffMember.compensation.tableColEffective") || "Effective Window",
+                    render: (_v, record) => (
+                      <span dir="ltr" className="inline-block font-mono font-medium text-nx-ink">
+                        {record.effectiveFrom} →{" "}
+                        {record.effectiveTo || t("staffMember.compensation.ongoing") || "Ongoing"}
                       </span>
-                    </td>
-                    <td className="py-3 px-3 text-nx-ink-2">
-                      {localizeWageBasis(record.wageBasis)}
-                    </td>
-                    <td className="py-3 px-3 font-mono font-bold text-nx-ink">
-                      {canViewSalary ? (
+                    ),
+                  },
+                  {
+                    key: "wageBasis",
+                    label: t("staffMember.compensation.tableColBasis") || "Basis",
+                    render: (_v, record) => (
+                      <span className="text-nx-ink-2">{localizeWageBasis(record.wageBasis)}</span>
+                    ),
+                  },
+                  {
+                    key: "baseRate",
+                    label: t("staffMember.compensation.tableColRate") || "Base Rate",
+                    render: (_v, record) =>
+                      canViewSalary ? (
                         record.baseRate != null ? (
-                          <span dir="ltr" className="inline-block">
-                            {`${record.baseRate.toLocaleString(undefined, { minimumFractionDigits: 2 })} ${record.currency}`}
+                          <span dir="ltr" className="inline-block font-mono font-bold text-nx-ink">
+                            {`${record.baseRate.toLocaleString(undefined, {
+                              minimumFractionDigits: 2,
+                            })} ${record.currency}`}
                           </span>
                         ) : (
                           "-"
@@ -687,30 +720,45 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
                           <Lock className="h-3 w-3 text-warning" />
                           <span>{restrictedLabel}</span>
                         </span>
-                      )}
-                    </td>
-                    <td className="py-3 px-3 text-nx-ink-2">
-                      {record.sourceContractNumber || "-"}
-                    </td>
-                    <td className="py-3 px-3 text-nx-ink-2">
-                      {record.changeReason || "-"}
-                    </td>
-                    <td className="py-3 px-3 text-end">
-                      {record.isActive ? (
-                        <Badge className="border-success/20 bg-success/10 text-success text-[10px]">
-                          <CheckCircle2 className="me-1 h-2.5 w-2.5" />
-                          {t("staffMember.compensation.activeStatus") || "Active"}
-                        </Badge>
-                      ) : (
-                        <Badge className="border-nx-line bg-nx-raised text-nx-ink-3 text-[10px]">
-                          {t("staffMember.compensation.historicStatus") || "Superseded"}
-                        </Badge>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      ),
+                  },
+                  {
+                    key: "sourceContractNumber",
+                    label: t("staffMember.compensation.tableColContract") || "Contract",
+                    hideOnMobile: true,
+                    render: (_v, record) => (
+                      <span className="text-nx-ink-2">{record.sourceContractNumber || "-"}</span>
+                    ),
+                  },
+                  {
+                    key: "changeReason",
+                    label: t("staffMember.compensation.tableColReason") || "Change Reason",
+                    hideOnMobile: true,
+                    render: (_v, record) => (
+                      <span className="text-nx-ink-2">{record.changeReason || "-"}</span>
+                    ),
+                  },
+                  {
+                    key: "isActive",
+                    label: t("staffMember.compensation.tableColStatus") || "Status",
+                    align: "end",
+                    render: (_v, record) => (
+                      <CellStatusDot
+                        label={
+                          record.isActive
+                            ? t("staffMember.compensation.activeStatus") || "Active"
+                            : t("staffMember.compensation.historicStatus") || "Superseded"
+                        }
+                        tone={record.isActive ? "success" : "neutral"}
+                      />
+                    ),
+                  },
+                ] satisfies DataGridColumn<CompensationRecord>[]
+              }
+              hideToolbar
+              hidePagination
+              enableResponsiveColumns
+            />
           </div>
         )}
       </Card>

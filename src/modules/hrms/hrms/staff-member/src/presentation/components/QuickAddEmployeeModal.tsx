@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import {
   Dialog,
   DialogContent,
@@ -24,6 +25,7 @@ import {
   SelectValue,
 } from "@core/ui/select";
 import { Switch } from "@core/ui/switch";
+import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { OptionItem } from "../../domain/interfaces/IStaffMemberService";
 import { validateHrmsPhone, getValidationErrorText } from "../../../../shared/validation/egyptValidation";
@@ -72,8 +74,9 @@ export function QuickAddEmployeeModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const tenantScope = useCurrentTenantId() ?? "platform";
   const branchDepartmentsQuery = useQuery<OptionItem[]>({
-    queryKey: ["hrms", "quick-add", "departments", homeBranchId],
+    queryKey: ["hrms", tenantScope, "quick-add", "departments", homeBranchId],
     queryFn: () =>
       onLoadDepartments
         ? onLoadDepartments(homeBranchId)
@@ -194,7 +197,7 @@ export function QuickAddEmployeeModal({
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t("staffMember.quickAdd.workEmailPlaceholder")}
                 dir="ltr"
-                className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi text-left"
+                className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi text-start"
               />
             </div>
 
@@ -211,84 +214,50 @@ export function QuickAddEmployeeModal({
               />
             </div>
 
-            {/* Home Branch */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-nx-ink-2">
-                {t("staffMember.quickAdd.homeBranch")}{" "}
-                <span className="text-destructive">*</span>
-              </Label>
-              <Select value={homeBranchId} onValueChange={handleBranchChange} required>
-                <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
-                  <SelectValue placeholder={t("staffMember.quickAdd.selectBranch")} />
-                </SelectTrigger>
-                <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                  {branchOptions.map((b) => (
-                    <SelectItem key={b.id} value={b.id}>
-                      {b.name} {b.code ? `(${b.code})` : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Primary Department */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-nx-ink-2">
-                {t("staffMember.quickAdd.primaryDepartment")}
-              </Label>
-              <Select
-                value={homeBranchId ? primaryDepartmentId || NONE_DEPARTMENT_VALUE : ""}
-                onValueChange={(val) =>
-                  setPrimaryDepartmentId(val === NONE_DEPARTMENT_VALUE ? "" : val)
-                }
-                disabled={!homeBranchId || isLoadingDepartments}
-              >
-                <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
-                  <SelectValue
-                    placeholder={
-                      !homeBranchId
-                        ? t("staffMember.quickAdd.selectBranchFirst")
-                        : isLoadingDepartments
-                        ? t("staffMember.quickAdd.loadingDepartments")
-                        : t("staffMember.quickAdd.selectDepartment")
-                    }
-                  />
-                </SelectTrigger>
-                <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                  <SelectItem value={NONE_DEPARTMENT_VALUE}>
-                    {t("staffMember.quickAdd.noneUnassigned")}
-                  </SelectItem>
-                  {branchDepartments.map((d) => (
-                    <SelectItem key={d.id} value={d.id}>
-                      {language === "ar"
-                        ? d.nameAr || d.nameEn || d.name
-                        : d.nameEn || d.name || d.nameAr}
-                      {d.code ? ` (${d.code})` : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {departmentLoadError && (
-                <p className="text-[11px] text-warning">{departmentLoadError}</p>
-              )}
-              {homeBranchId &&
-                !isLoadingDepartments &&
-                !departmentLoadError &&
-                branchDepartments.length === 0 && (
-                  <p className="text-[11px] text-nx-ink-3">
-                    {t("staffMember.quickAdd.noDepartmentsForBranch")}{" "}
-                    {canViewDepartments && (
-                      <Link
-                        href="/organization/departments"
-                        onClick={onClose}
-                        className="text-primary underline hover:opacity-80"
-                      >
-                        {t("staffMember.quickAdd.manageDepartmentsLink")}
-                      </Link>
+            {/* Home Branch & Primary Department */}
+            <BranchDepartmentSelector
+              branches={branchOptions}
+              departments={branchDepartments}
+              branchId={homeBranchId}
+              departmentId={primaryDepartmentId}
+              onBranchChange={handleBranchChange}
+              onDepartmentChange={setPrimaryDepartmentId}
+              language={language}
+              isLoadingDepartments={isLoadingDepartments}
+              branchLabel={t("staffMember.quickAdd.homeBranch")}
+              departmentLabel={t("staffMember.quickAdd.primaryDepartment")}
+              selectBranchPlaceholder={t("staffMember.quickAdd.selectBranch")}
+              selectBranchFirstPlaceholder={t("staffMember.quickAdd.selectBranchFirst")}
+              loadingDepartmentsPlaceholder={t("staffMember.quickAdd.loadingDepartments")}
+              selectDepartmentPlaceholder={t("staffMember.quickAdd.selectDepartment")}
+              noneDepartmentLabel={t("staffMember.quickAdd.noneUnassigned")}
+              branchRequired
+              noneValue={NONE_DEPARTMENT_VALUE}
+              departmentFooter={
+                <>
+                  {departmentLoadError && (
+                    <p className="text-[11px] text-warning">{departmentLoadError}</p>
+                  )}
+                  {homeBranchId &&
+                    !isLoadingDepartments &&
+                    !departmentLoadError &&
+                    branchDepartments.length === 0 && (
+                      <p className="text-[11px] text-nx-ink-3">
+                        {t("staffMember.quickAdd.noDepartmentsForBranch")}{" "}
+                        {canViewDepartments && (
+                          <Link
+                            href="/organization/departments"
+                            onClick={onClose}
+                            className="text-primary underline hover:opacity-80"
+                          >
+                            {t("staffMember.quickAdd.manageDepartmentsLink")}
+                          </Link>
+                        )}
+                      </p>
                     )}
-                  </p>
-                )}
-            </div>
+                </>
+              }
+            />
 
             {/* Job Position */}
             <div className="space-y-1.5">

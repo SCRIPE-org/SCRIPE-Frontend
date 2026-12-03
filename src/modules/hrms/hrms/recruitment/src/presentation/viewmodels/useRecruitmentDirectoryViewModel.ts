@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { hrmsContainer } from "../../../../di";
 import {
   computePipelineSummary,
@@ -13,6 +14,8 @@ import {
 
 export function useRecruitmentDirectoryViewModel() {
   const queryClient = useQueryClient();
+  const tenantId = useCurrentTenantId();
+  const tenantScope = tenantId ?? "platform";
   const searchParams = useSearchParams();
   const recruitmentRepo = hrmsContainer.recruitmentRepository;
   const staffRepo = hrmsContainer.staffMemberRepository;
@@ -36,9 +39,21 @@ export function useRecruitmentDirectoryViewModel() {
   const [editingCandidate, setEditingCandidate] = useState<Candidate | null>(null);
   const [deletingCandidate, setDeletingCandidate] = useState<Candidate | null>(null);
 
+  const prevTenantRef = useRef<string | null>(tenantId);
+  useEffect(() => {
+    if (prevTenantRef.current === tenantId) return;
+    prevTenantRef.current = tenantId;
+    setIntendedBranchId("");
+    setIntendedDepartmentId("");
+    setJobDefinitionId("");
+    setDeletingCandidate(null);
+    setPage(1);
+  }, [tenantId]);
+
   const candidatesQuery = useQuery({
     queryKey: [
       "candidates",
+      tenantScope,
       page,
       pageSize,
       search,
@@ -62,25 +77,25 @@ export function useRecruitmentDirectoryViewModel() {
   });
 
   const branchOptionsQuery = useQuery<OptionItem[]>({
-    queryKey: ["hrms", "options", "branches"],
+    queryKey: ["hrms", tenantScope, "options", "branches"],
     queryFn: () => staffRepo.getBranchOptions(),
     staleTime: 5 * 60 * 1000,
   });
 
   const departmentOptionsQuery = useQuery<OptionItem[]>({
-    queryKey: ["hrms", "options", "departments", intendedBranchId, "recruitment-filter"],
+    queryKey: ["hrms", tenantScope, "options", "departments", intendedBranchId, "recruitment-filter"],
     queryFn: () => staffRepo.getDepartmentOptions(intendedBranchId || undefined, false),
     staleTime: 5 * 60 * 1000,
   });
 
   const jobDefinitionOptionsQuery = useQuery<OptionItem[]>({
-    queryKey: ["hrms", "options", "job-definitions"],
+    queryKey: ["hrms", tenantScope, "options", "job-definitions"],
     queryFn: () => staffRepo.getJobDefinitionOptions(),
     staleTime: 5 * 60 * 1000,
   });
 
   const jobGradeOptionsQuery = useQuery<OptionItem[]>({
-    queryKey: ["hrms", "options", "job-grades"],
+    queryKey: ["hrms", tenantScope, "options", "job-grades"],
     queryFn: () => staffRepo.getJobGradeOptions(),
     staleTime: 5 * 60 * 1000,
   });
@@ -88,7 +103,7 @@ export function useRecruitmentDirectoryViewModel() {
   const createMutation = useMutation({
     mutationFn: (input: SaveCandidateInput) => recruitmentRepo.create(input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["candidates"] });
+      queryClient.invalidateQueries({ queryKey: ["candidates", tenantScope] });
     },
   });
 
@@ -96,16 +111,24 @@ export function useRecruitmentDirectoryViewModel() {
     mutationFn: ({ id, input }: { id: string; input: SaveCandidateInput }) =>
       recruitmentRepo.update(id, input),
     onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["candidates"] });
-      queryClient.invalidateQueries({ queryKey: ["candidate", variables.id] });
+      queryClient.invalidateQueries({ queryKey: ["candidates", tenantScope] });
+      queryClient.invalidateQueries({ queryKey: ["candidate", tenantScope, variables.id] });
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => recruitmentRepo.delete(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["candidates"] });
+      queryClient.invalidateQueries({ queryKey: ["candidates", tenantScope] });
       setDeletingCandidate(null);
+    },
+  });
+
+  const updateStatusMutation = useMutation({
+    mutationFn: ({ id, status: nextStatus }: { id: string; status: string }) =>
+      recruitmentRepo.updateStatus(id, { status: nextStatus as import("../../domain/entities/Candidate").CandidateStatus }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["candidates", tenantScope] });
     },
   });
 
@@ -218,6 +241,9 @@ export function useRecruitmentDirectoryViewModel() {
 
     deletingCandidate,
     setDeletingCandidate,
+    updateCandidateStatus: (id: string, nextStatus: string) =>
+      updateStatusMutation.mutateAsync({ id, status: nextStatus }),
+    isUpdatingStatus: updateStatusMutation.isPending,
     deleteCandidate: (id: string) => deleteMutation.mutateAsync(id),
     isDeleting: deleteMutation.isPending,
   };

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { hrmsContainer } from "../../../../di";
 import type {
   CandidateConversionResult,
@@ -23,6 +24,8 @@ export type CandidateProfileTab = "overview" | "interviews" | "documents" | "his
 export function useCandidateProfileViewModel(candidateId: string) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const tenantId = useCurrentTenantId();
+  const tenantScope = tenantId ?? "platform";
   const recruitmentRepo = hrmsContainer.recruitmentRepository;
   const staffRepo = hrmsContainer.staffMemberRepository;
 
@@ -45,40 +48,51 @@ export function useCandidateProfileViewModel(candidateId: string) {
   const [deletingDocId, setDeletingDocId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
+  const prevTenantRef = useRef<string | null>(tenantId);
+  useEffect(() => {
+    if (prevTenantRef.current === tenantId) return;
+    prevTenantRef.current = tenantId;
+    setReschedulingInterview(null);
+    setEvaluatingInterview(null);
+    setCancellingInterview(null);
+    setConversionSuccess(null);
+    setActionError(null);
+  }, [tenantId]);
+
   const candidateQuery = useQuery({
-    queryKey: ["candidate", candidateId],
+    queryKey: ["candidate", tenantScope, candidateId],
     queryFn: () => recruitmentRepo.getById(candidateId),
     enabled: Boolean(candidateId),
   });
 
   const branchOptionsQuery = useQuery<OptionItem[]>({
-    queryKey: ["hrms", "options", "branches"],
+    queryKey: ["hrms", tenantScope, "options", "branches"],
     queryFn: () => staffRepo.getBranchOptions(),
     staleTime: 5 * 60 * 1000,
   });
 
   const jobDefinitionOptionsQuery = useQuery<OptionItem[]>({
-    queryKey: ["hrms", "options", "job-definitions"],
+    queryKey: ["hrms", tenantScope, "options", "job-definitions"],
     queryFn: () => staffRepo.getJobDefinitionOptions(),
     staleTime: 5 * 60 * 1000,
   });
 
   const jobGradeOptionsQuery = useQuery<OptionItem[]>({
-    queryKey: ["hrms", "options", "job-grades"],
+    queryKey: ["hrms", tenantScope, "options", "job-grades"],
     queryFn: () => staffRepo.getJobGradeOptions(),
     staleTime: 5 * 60 * 1000,
   });
 
   const managerOptionsQuery = useQuery<OptionItem[]>({
-    queryKey: ["hrms", "options", "managers"],
+    queryKey: ["hrms", tenantScope, "options", "managers"],
     queryFn: () => staffRepo.getManagerOptions(),
     staleTime: 2 * 60 * 1000,
   });
 
   const invalidateCandidate = async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["candidate", candidateId] }),
-      queryClient.invalidateQueries({ queryKey: ["candidates"] }),
+      queryClient.invalidateQueries({ queryKey: ["candidate", tenantScope, candidateId] }),
+      queryClient.invalidateQueries({ queryKey: ["candidates", tenantScope] }),
     ]);
   };
 
@@ -90,7 +104,7 @@ export function useCandidateProfileViewModel(candidateId: string) {
   const deleteCandidateMutation = useMutation({
     mutationFn: () => recruitmentRepo.delete(candidateId),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["candidates"] });
+      await queryClient.invalidateQueries({ queryKey: ["candidates", tenantScope] });
       router.push("/hrms/recruitment");
     },
   });
@@ -165,10 +179,10 @@ export function useCandidateProfileViewModel(candidateId: string) {
     onSuccess: async (result) => {
       setConversionSuccess(result);
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["candidate", candidateId] }),
-        queryClient.invalidateQueries({ queryKey: ["candidates"] }),
-        queryClient.invalidateQueries({ queryKey: ["employees"] }),
-        queryClient.invalidateQueries({ queryKey: ["hrms-overview"] }),
+        queryClient.invalidateQueries({ queryKey: ["candidate", tenantScope, candidateId] }),
+        queryClient.invalidateQueries({ queryKey: ["candidates", tenantScope] }),
+        queryClient.invalidateQueries({ queryKey: ["employees", tenantScope] }),
+        queryClient.invalidateQueries({ queryKey: ["hrms-overview", tenantScope] }),
       ]);
     },
   });

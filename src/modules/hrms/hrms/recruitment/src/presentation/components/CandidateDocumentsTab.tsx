@@ -152,7 +152,7 @@ export function CandidateDocumentsTab({
                   <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
                     {CANDIDATE_DOCUMENT_TYPES.map((dt) => (
                       <SelectItem key={dt} value={dt}>
-                        {t(`recruitment.documentType.${dt}`, dt)}
+                        {t(`recruitment.documentType.${dt}`)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -233,10 +233,7 @@ export function CandidateDocumentsTab({
                         {doc.title}
                       </span>
                       <Badge className="border-nx-line bg-nx-raised text-nx-ink-2 text-[11px]">
-                        {t(
-                          `recruitment.documentType.${doc.documentType}`,
-                          doc.documentType
-                        )}
+                        {t(`recruitment.documentType.${doc.documentType}`)}
                       </Badge>
                     </div>
                     <p className="text-xs text-nx-ink-3 truncate" dir="ltr">

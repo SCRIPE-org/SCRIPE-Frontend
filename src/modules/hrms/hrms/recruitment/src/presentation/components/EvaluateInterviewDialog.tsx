@@ -119,7 +119,7 @@ function EvaluateInterviewFormInner({
               onChange={(e) => setScore(e.target.value)}
               required
               dir="ltr"
-              className="border-nx-line bg-nx-surface text-nx-ink font-mono text-left focus:border-nx-line-hi"
+              className="border-nx-line bg-nx-surface text-nx-ink font-mono text-start focus:border-nx-line-hi"
             />
           </div>
 
@@ -135,7 +135,7 @@ function EvaluateInterviewFormInner({
               <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
                 {INTERVIEW_RECOMMENDATIONS.map((rec) => (
                   <SelectItem key={rec} value={rec}>
-                    {t(`recruitment.recommendation.${rec}`, rec)}
+                    {t(`recruitment.recommendation.${rec}`)}
                   </SelectItem>
                 ))}
               </SelectContent>

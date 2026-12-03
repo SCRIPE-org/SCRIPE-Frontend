@@ -6,7 +6,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 
 export function CandidateStatusBadge({ status }: { status: string }) {
   const { t } = useI18n();
-  const label = t(`recruitment.status.${status}`, status);
+  const label = t(`recruitment.status.${status}`);
 
   switch (status) {
     case "New":
@@ -57,7 +57,7 @@ export function CandidateStatusBadge({ status }: { status: string }) {
 
 export function InterviewStatusBadge({ status }: { status: string }) {
   const { t } = useI18n();
-  const label = t(`recruitment.interviewStatus.${status}`, status);
+  const label = t(`recruitment.interviewStatus.${status}`);
 
   switch (status) {
     case "Scheduled":
@@ -94,7 +94,7 @@ export function InterviewRecommendationBadge({
   recommendation: string;
 }) {
   const { t } = useI18n();
-  const label = t(`recruitment.recommendation.${recommendation}`, recommendation);
+  const label = t(`recruitment.recommendation.${recommendation}`);
 
   switch (recommendation) {
     case "StrongHire":

@@ -93,7 +93,7 @@ export const AttendanceSnapshotCard: React.FC<AttendanceSnapshotCardProps> = ({ 
         {/* ── Metric Tiles Grid ── */}
         <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
           {/* 1. Present */}
-          <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-3">
+          <div className="rounded-lg border border-nx-line bg-nx-raised p-3">
             <div className="flex items-center justify-between text-xs text-nx-ink-3">
               <span>{t("hrms.overview.attPresent") || "Present"}</span>
               <CheckCircle2 className="h-4 w-4 text-success" />
@@ -105,7 +105,7 @@ export const AttendanceSnapshotCard: React.FC<AttendanceSnapshotCardProps> = ({ 
           </div>
 
           {/* 2. Late */}
-          <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-3">
+          <div className="rounded-lg border border-nx-line bg-nx-raised p-3">
             <div className="flex items-center justify-between text-xs text-nx-ink-3">
               <span>{t("hrms.overview.attLate") || "Late"}</span>
               <ClockAlert className="h-4 w-4 text-warning" />
@@ -117,7 +117,7 @@ export const AttendanceSnapshotCard: React.FC<AttendanceSnapshotCardProps> = ({ 
           </div>
 
           {/* 3. Approved Leave */}
-          <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-3">
+          <div className="rounded-lg border border-nx-line bg-nx-raised p-3">
             <div className="flex items-center justify-between text-xs text-nx-ink-3">
               <span>{t("hrms.overview.attApprovedLeave") || "Approved Leave"}</span>
               <CalendarOff className="h-4 w-4 text-info" />
@@ -129,7 +129,7 @@ export const AttendanceSnapshotCard: React.FC<AttendanceSnapshotCardProps> = ({ 
           </div>
 
           {/* 4. Confirmed Absent */}
-          <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-3">
+          <div className="rounded-lg border border-nx-line bg-nx-raised p-3">
             <div className="flex items-center justify-between text-xs text-nx-ink-3">
               <span>{t("hrms.overview.attConfirmedAbsent") || "Confirmed Absent"}</span>
               <AlertCircle className="h-4 w-4 text-destructive" />
@@ -141,7 +141,7 @@ export const AttendanceSnapshotCard: React.FC<AttendanceSnapshotCardProps> = ({ 
           </div>
 
           {/* 5. Incomplete Punches */}
-          <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-3">
+          <div className="rounded-lg border border-nx-line bg-nx-raised p-3">
             <div className="flex items-center justify-between text-xs text-nx-ink-3">
               <span>{t("hrms.overview.attIncomplete") || "Incomplete"}</span>
               <AlertCircle className="h-4 w-4 text-warning" />
@@ -153,7 +153,7 @@ export const AttendanceSnapshotCard: React.FC<AttendanceSnapshotCardProps> = ({ 
           </div>
 
           {/* 6. Scheduled Headcount */}
-          <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-3">
+          <div className="rounded-lg border border-nx-line bg-nx-raised p-3">
             <div className="flex items-center justify-between text-xs text-nx-ink-3">
               <span>{t("hrms.overview.attScheduled") || "Scheduled"}</span>
               <UserCheck className="h-4 w-4 text-nx-ink-3" />

@@ -25,6 +25,7 @@ import { PLUGINS_PERMISSIONS } from "@modules/plugins/permission-constants";
 import { MARKETPLACE_PERMISSIONS } from "@modules/marketplace/permission-constants";
 
 import { PARTY_KERNEL_PERMISSIONS } from "@modules/party-kernel/permission-constants";
+import { ORGANIZATION_CORE_PERMISSIONS } from "@modules/organization-core/permission-constants";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 import { WORK_MANAGEMENT_PERMISSIONS } from "@modules/work-management/permission-constants";
 import { CUSTOM_FIELDS_PERMISSIONS } from "@modules/custom-fields/permission-constants";
@@ -46,6 +47,7 @@ export {
   COMPLIANCE_PERMISSIONS,
   PLUGINS_PERMISSIONS,
   MARKETPLACE_PERMISSIONS,
+  ORGANIZATION_CORE_PERMISSIONS,
   PARTY_KERNEL_PERMISSIONS,
   HRMS_PERMISSIONS,
   WORK_MANAGEMENT_PERMISSIONS,
@@ -299,29 +301,6 @@ export const DATA_TRANSFER_PERMISSIONS = {
   MIGRATIONS_EXECUTE: "datatransfer.migrations.execute",
 } as const;
 
-export const ORGANIZATION_CORE_PERMISSIONS = {
-  LEGAL_ENTITY_VIEW: "legal-entities.view",
-  LEGAL_ENTITY_CREATE: "legal-entities.create",
-  LEGAL_ENTITY_UPDATE: "legal-entities.update",
-  LEGAL_ENTITY_DELETE: "legal-entities.delete",
-  BUSINESS_UNIT_VIEW: "business-units.view",
-  BUSINESS_UNIT_CREATE: "business-units.create",
-  BUSINESS_UNIT_UPDATE: "business-units.update",
-  BUSINESS_UNIT_DELETE: "business-units.delete",
-  BRANCH_VIEW: "branches.view",
-  BRANCH_CREATE: "branches.create",
-  BRANCH_UPDATE: "branches.update",
-  BRANCH_DELETE: "branches.delete",
-  DEPARTMENT_VIEW: "departments.view",
-  DEPARTMENT_CREATE: "departments.create",
-  DEPARTMENT_UPDATE: "departments.update",
-  DEPARTMENT_DELETE: "departments.delete",
-  TEAM_VIEW: "teams.view",
-  TEAM_CREATE: "teams.create",
-  TEAM_UPDATE: "teams.update",
-  TEAM_DELETE: "teams.delete",
-} as const;
-
 export const SPORTS_CORE_PERMISSIONS = {
   SPORTS_CORE_SPORTS_VIEW: "sports-core.sports.view",
 } as const;
@@ -534,9 +513,9 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   // MergeCandidate Feature
   "/party-kernel/merge-candidates": [SYSTEM_PERMISSIONS.MERGE_CANDIDATE_VIEW],
 
-  // Hrms Module (accepts any HRMS or WorkManagement view permission; HrmsPage redirects to effectiveHomeRoute)
+  // Hrms Module (accepts hrms-overview.view or any HRMS/WorkManagement leaf view permission)
   "/hrms": [
-    `${SYSTEM_PERMISSIONS.STAFF_MEMBER_VIEW}|${SYSTEM_PERMISSIONS.EMPLOYMENT_RECORD_VIEW}|${SYSTEM_PERMISSIONS.STAFF_ASSIGNMENT_VIEW}|${SYSTEM_PERMISSIONS.STAFF_COMPETENCY_VIEW}|${SYSTEM_PERMISSIONS.QUALIFICATION_VIEW}|${SYSTEM_PERMISSIONS.CERTIFICATION_VIEW}|${SYSTEM_PERMISSIONS.STAFF_AVAILABILITY_VIEW}|${SYSTEM_PERMISSIONS.WORK_ITEM_VIEW}`,
+    `${SYSTEM_PERMISSIONS.HRMS_OVERVIEW_VIEW}|${SYSTEM_PERMISSIONS.STAFF_MEMBER_VIEW}|${SYSTEM_PERMISSIONS.EMPLOYMENT_RECORD_VIEW}|${SYSTEM_PERMISSIONS.STAFF_ASSIGNMENT_VIEW}|${SYSTEM_PERMISSIONS.STAFF_COMPETENCY_VIEW}|${SYSTEM_PERMISSIONS.QUALIFICATION_VIEW}|${SYSTEM_PERMISSIONS.CERTIFICATION_VIEW}|${SYSTEM_PERMISSIONS.STAFF_AVAILABILITY_VIEW}|${SYSTEM_PERMISSIONS.ATTENDANCE_RECORD_VIEW}|${SYSTEM_PERMISSIONS.SHIFT_TEMPLATE_VIEW}|${SYSTEM_PERMISSIONS.WORK_SCHEDULE_VIEW}|${SYSTEM_PERMISSIONS.LEAVE_REQUEST_VIEW}|${SYSTEM_PERMISSIONS.PAYROLL_VIEW}|${SYSTEM_PERMISSIONS.CANDIDATE_VIEW}|${SYSTEM_PERMISSIONS.JOB_GRADE_VIEW}|${SYSTEM_PERMISSIONS.JOB_DEFINITION_VIEW}|${SYSTEM_PERMISSIONS.WORK_ITEM_VIEW}`,
   ],
 
   // StaffMember / Employees Feature

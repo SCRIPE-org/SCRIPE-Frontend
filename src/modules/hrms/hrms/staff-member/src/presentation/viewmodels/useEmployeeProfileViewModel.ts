@@ -1,9 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
+import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { sanitizeFilename } from "@core/common/sanitize";
 import { hrmsContainer } from "../../../../di";
 import type { StaffMember } from "../../domain/entities/StaffMember";
 import type { EmploymentLifecycleChange } from "../../domain/entities/EmploymentLifecycleChange";
@@ -47,7 +50,10 @@ export interface EditEmployeeFormData {
 export function useEmployeeProfileViewModel(id: string) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { language } = useI18n();
+  const tenantId = useCurrentTenantId();
+  const tenantScope = tenantId ?? "platform";
+  const { language, t } = useI18n();
+  const { error: toastError } = useEnhancedToast();
   const repo = hrmsContainer.staffMemberRepository;
   const contractRepo = hrmsContainer.employmentContractRepository;
   const personalRecordRepo = hrmsContainer.personalRecordRepository;
@@ -556,9 +562,9 @@ export function useEmployeeProfileViewModel(id: string) {
       );
 
       // 2. Invalidate all ["employees"] queries so background refetch confirms server persistence
-      await queryClient.invalidateQueries({ queryKey: ["employees"], refetchType: "all" });
-      await queryClient.invalidateQueries({ queryKey: ["hrms-overview"], refetchType: "all" });
-      await queryClient.invalidateQueries({ queryKey: ["hrms", "options", "managers"] });
+      await queryClient.invalidateQueries({ queryKey: ["employees", tenantScope], refetchType: "all" });
+      await queryClient.invalidateQueries({ queryKey: ["hrms-overview", tenantScope], refetchType: "all" });
+      await queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "options", "managers"] });
 
       setIsEditOpen(false);
       await loadEmployee();
@@ -591,8 +597,8 @@ export function useEmployeeProfileViewModel(id: string) {
         notes: transferForm.notes.trim() || null,
       });
       setIsTransferOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ["employees"], refetchType: "all" });
-      await queryClient.invalidateQueries({ queryKey: ["hrms-overview"], refetchType: "all" });
+      await queryClient.invalidateQueries({ queryKey: ["employees", tenantScope], refetchType: "all" });
+      await queryClient.invalidateQueries({ queryKey: ["hrms-overview", tenantScope], refetchType: "all" });
       await loadEmployee();
       if (activeTab === "history") await loadHistory();
     } catch (err: unknown) {
@@ -617,7 +623,7 @@ export function useEmployeeProfileViewModel(id: string) {
         notes: jobChangeForm.notes.trim() || null,
       });
       setIsJobChangeOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ["employees"], refetchType: "all" });
+      await queryClient.invalidateQueries({ queryKey: ["employees", tenantScope], refetchType: "all" });
       await loadEmployee();
       if (activeTab === "history") await loadHistory();
     } catch (err: unknown) {
@@ -639,8 +645,8 @@ export function useEmployeeProfileViewModel(id: string) {
         notes: managerChangeForm.notes.trim() || null,
       });
       setIsManagerChangeOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ["employees"], refetchType: "all" });
-      await queryClient.invalidateQueries({ queryKey: ["hrms", "options", "managers"] });
+      await queryClient.invalidateQueries({ queryKey: ["employees", tenantScope], refetchType: "all" });
+      await queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "options", "managers"] });
       await loadEmployee();
       if (activeTab === "history") await loadHistory();
     } catch (err: unknown) {
@@ -667,7 +673,7 @@ export function useEmployeeProfileViewModel(id: string) {
         notes: probationForm.notes.trim() || null,
       });
       setIsProbationOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ["employees"], refetchType: "all" });
+      await queryClient.invalidateQueries({ queryKey: ["employees", tenantScope], refetchType: "all" });
       await loadEmployee();
       if (activeTab === "history") await loadHistory();
     } catch (err: unknown) {
@@ -691,8 +697,8 @@ export function useEmployeeProfileViewModel(id: string) {
         terminationNotes: terminateForm.terminationNotes.trim() || null,
       });
       setIsTerminateOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ["employees"], refetchType: "all" });
-      await queryClient.invalidateQueries({ queryKey: ["hrms", "options", "managers"] });
+      await queryClient.invalidateQueries({ queryKey: ["employees", tenantScope], refetchType: "all" });
+      await queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "options", "managers"] });
       await loadEmployee();
       if (activeTab === "history") await loadHistory();
     } catch (err: unknown) {
@@ -1108,14 +1114,40 @@ export function useEmployeeProfileViewModel(id: string) {
 
   const handleDownloadDocument = async (doc: StaffDocument) => {
     try {
-      const url = await documentRepo.getDownloadUrl(doc.id, doc.documentMediaId);
-      if (url && typeof window !== "undefined") {
-        window.open(url, "_blank");
+      if (typeof window === "undefined") {
+        toastError(t("staffMember.documents.downloadFailed"));
+        return;
       }
-    } catch (err: unknown) {
-      console.error("Failed to download document:", err);
+
+      const blob = await documentRepo.downloadBlob(doc.id);
+      const objectUrl = URL.createObjectURL(blob);
+      try {
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = sanitizeFilename(doc.fileName || doc.title || "staff-document");
+        link.rel = "noopener noreferrer";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    } catch {
+      toastError(t("staffMember.documents.downloadFailed"));
     }
   };
+
+  // Clear cached employee profile sub-resources when active tenant changes
+  const previousTenantRef = useRef<string | null | undefined>(tenantId);
+  useEffect(() => {
+    if (previousTenantRef.current === tenantId) return;
+    previousTenantRef.current = tenantId;
+    setEmployee(null);
+    setHistory([]);
+    setLeaveBalance(null);
+    setLeaveRequests([]);
+    setLeaveTypes([]);
+  }, [tenantId]);
 
   // Leaves State & Handlers (Phase 04 Sprint 02)
   const [leaveBalance, setLeaveBalance] = useState<LeaveBalance | null>(null);

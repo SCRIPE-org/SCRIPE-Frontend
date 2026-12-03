@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import {
   Clock,
   Plus,
@@ -20,7 +20,16 @@ import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Input } from "@core/ui/input";
+import {
+  CellStatusDot,
+  TanStackCrudTable,
+  type CellStatusDotTone,
+  type DataGridColumn,
+} from "@core/crud";
 import { useI18n } from "@core/providers/i18n-provider";
+import { usePermission } from "@core/hooks/use-permission";
+import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
+import type { AttendanceRecord } from "../../domain/entities/AttendanceRecord";
 import { useAttendanceWorkspaceViewModel } from "../viewmodels/useAttendanceWorkspaceViewModel";
 import { ManualPunchModal } from "../components/ManualPunchModal";
 import { CsvImportModal } from "../components/CsvImportModal";
@@ -30,19 +39,229 @@ import { ApproveOvertimeModal } from "../components/ApproveOvertimeModal";
 import { ConfirmAbsenceModal } from "../components/ConfirmAbsenceModal";
 import { PeriodAttendanceReportView } from "../components/PeriodAttendanceReportView";
 
+function formatTime(isoString?: string | null): string {
+  if (!isoString) return "—";
+  try {
+    const d = new Date(isoString);
+    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+  } catch {
+    return "—";
+  }
+}
+
 export function AttendanceWorkspaceView() {
   const { t } = useI18n();
   const vm = useAttendanceWorkspaceViewModel();
+  const canCreatePunch = usePermission(HRMS_PERMISSIONS.ATTENDANCE_RECORD_CREATE);
+  const canUpdatePunch = usePermission(HRMS_PERMISSIONS.ATTENDANCE_RECORD_UPDATE);
+  const canImportCsv = usePermission(HRMS_PERMISSIONS.ATTENDANCE_RECORD_IMPORT);
+  const canCorrect = usePermission(HRMS_PERMISSIONS.ATTENDANCE_RECORD_CORRECT);
+  const canApproveOvertime = usePermission(
+    HRMS_PERMISSIONS.ATTENDANCE_RECORD_APPROVE_OVERTIME
+  );
+  const canConfirmAbsence = usePermission(
+    HRMS_PERMISSIONS.ATTENDANCE_RECORD_CONFIRM_ABSENCE
+  );
+  const canAssignSchedule = usePermission(HRMS_PERMISSIONS.SCHEDULE_ASSIGNMENT_CREATE);
 
-  function formatTime(isoString?: string | null): string {
-    if (!isoString) return "—";
-    try {
-      const d = new Date(isoString);
-      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
-    } catch {
-      return "—";
-    }
-  }
+  const columns = useMemo<DataGridColumn<AttendanceRecord>[]>(
+    () => [
+      {
+        key: "staffMemberName",
+        label: t("attendance.employee"),
+        sortable: true,
+        render: (_v, r) => (
+          <div>
+            <div className="font-medium text-nx-ink">{r.staffMemberName}</div>
+            <div className="font-mono text-[11px] text-nx-ink-3" dir="ltr">
+              {r.employeeCode}
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: "date",
+        label: t("attendance.date"),
+        sortable: true,
+        render: (_v, r) => <span className="font-mono text-nx-ink-2">{r.date}</span>,
+      },
+      {
+        key: "checkInTime",
+        label: t("attendance.checkIn"),
+        render: (_v, r) => (
+          <div className="flex items-center gap-1.5 font-mono text-nx-ink">
+            <span>{formatTime(r.checkInTime)}</span>
+            {r.lateMinutes > 0 && (
+              <Badge
+                className={
+                  r.isLateExceedingGrace
+                    ? "border-destructive/20 bg-destructive/10 text-destructive text-[10px]"
+                    : "border-warning/20 bg-warning/10 text-warning text-[10px]"
+                }
+                title={`Late by ${r.lateMinutes} minutes ${
+                  r.isLateWithinGrace ? "(Within grace)" : "(Exceeds grace)"
+                }`}
+              >
+                +{r.lateMinutes}m
+              </Badge>
+            )}
+          </div>
+        ),
+      },
+      {
+        key: "checkOutTime",
+        label: t("attendance.checkOut"),
+        render: (_v, r) => (
+          <div className="flex items-center gap-1.5 font-mono text-nx-ink">
+            <span>{formatTime(r.checkOutTime)}</span>
+            {r.earlyDepartureMinutes > 0 && (
+              <Badge
+                className={
+                  r.isEarlyDepartureExceedingGrace
+                    ? "border-destructive/20 bg-destructive/10 text-destructive text-[10px]"
+                    : "border-warning/20 bg-warning/10 text-warning text-[10px]"
+                }
+                title={`Early departure by ${r.earlyDepartureMinutes} minutes ${
+                  r.isEarlyDepartureWithinGrace ? "(Within grace)" : "(Exceeds grace)"
+                }`}
+              >
+                -{r.earlyDepartureMinutes}m
+              </Badge>
+            )}
+          </div>
+        ),
+      },
+      {
+        key: "totalWorkedHours",
+        label: t("attendance.worked"),
+        render: (_v, r) => (
+          <span className="font-mono font-medium text-nx-ink">{r.totalWorkedHours}h</span>
+        ),
+      },
+      {
+        key: "shiftOrScheduleName",
+        label: t("attendance.scheduleOrShift"),
+        hideOnMobile: true,
+        render: (_v, r) => <span className="text-nx-ink-2">{r.shiftOrScheduleName}</span>,
+      },
+      {
+        key: "policyDeviations",
+        label: t("attendance.policyDeviations"),
+        hideOnMobile: true,
+        render: (_v, r) => (
+          <div className="flex flex-wrap items-center gap-1">
+            {r.isLateExceedingGrace && (
+              <Badge className="border-destructive/20 bg-destructive/10 text-destructive text-[10px]">
+                {t("attendance.lateExceeds")}
+              </Badge>
+            )}
+            {r.isLateWithinGrace && (
+              <Badge className="border-warning/20 bg-warning/10 text-warning text-[10px]">
+                {t("attendance.lateGrace")}
+              </Badge>
+            )}
+            {r.isEarlyDepartureExceedingGrace && (
+              <Badge className="border-destructive/20 bg-destructive/10 text-destructive text-[10px]">
+                {t("attendance.earlyExceeds")}
+              </Badge>
+            )}
+            {r.isEarlyDepartureWithinGrace && (
+              <Badge className="border-warning/20 bg-warning/10 text-warning text-[10px]">
+                {t("attendance.earlyGrace")}
+              </Badge>
+            )}
+            {!r.isLateExceedingGrace &&
+              !r.isLateWithinGrace &&
+              !r.isEarlyDepartureExceedingGrace &&
+              !r.isEarlyDepartureWithinGrace && (
+                <span className="text-nx-ink-3 text-[11px]">—</span>
+              )}
+          </div>
+        ),
+      },
+      {
+        key: "status",
+        label: t("attendance.status"),
+        render: (_v, r) => {
+          let label = t("attendance.statusAbsent");
+          let tone: CellStatusDotTone = "danger";
+          if (r.isConfirmedAbsence) {
+            label = t("attendance.statusConfirmedAbsence");
+            tone = "danger";
+          } else if (r.status === "Present" || r.status === 0) {
+            label = t("attendance.statusPresent");
+            tone = "success";
+          } else if (r.status === "Incomplete" || r.status === 1) {
+            label = t("attendance.statusIncomplete");
+            tone = "warning";
+          } else if (r.status === "NeedsReview" || r.status === 2) {
+            label = t("attendance.statusNeedsReview");
+            tone = "info";
+          }
+          return <CellStatusDot label={label} tone={tone} />;
+        },
+      },
+      {
+        key: "recordedOvertimeMinutes",
+        label: t("attendance.overtime"),
+        hideOnMobile: true,
+        render: (_v, r) =>
+          r.recordedOvertimeMinutes > 0 ? (
+            <div className="flex items-center gap-1">
+              <Badge
+                variant="outline"
+                className="border-info/30 bg-info/10 text-info text-[10px] font-mono"
+                title={`Recorded: ${r.recordedOvertimeMinutes}m`}
+              >
+                {r.recordedOvertimeMinutes}m
+              </Badge>
+              {r.isOvertimeApproved ? (
+                <Badge
+                  className="border-primary/20 bg-primary/10 text-primary text-[10px] font-mono"
+                  title={`Approved: ${r.approvedOvertimeMinutes}m`}
+                >
+                  ✓ {r.approvedOvertimeMinutes}m
+                </Badge>
+              ) : (
+                canApproveOvertime && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => vm.openOvertimeModal(r)}
+                    className="h-5 px-1.5 text-[10px] text-primary hover:bg-primary/10"
+                  >
+                    {t("attendance.approveBtn")}
+                  </Button>
+                )
+              )}
+            </div>
+          ) : (
+            <span className="text-nx-ink-3 text-[11px]">—</span>
+          ),
+      },
+      {
+        key: "sourceLabel",
+        label: t("attendance.source"),
+        hideOnMobile: true,
+        render: (_v, r) => (
+          <div className="flex items-center gap-1">
+            <Badge variant="outline" className="border-nx-line text-[10px] text-nx-ink-3">
+              {r.sourceLabel}
+            </Badge>
+            {r.isManuallyCorrected && (
+              <span
+                title={t("attendance.auditCorrection")}
+                className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-info/10 text-info text-[10px]"
+              >
+                ✎
+              </span>
+            )}
+          </div>
+        ),
+      },
+    ],
+    [canApproveOvertime, t, vm]
+  );
 
   return (
     <div className="space-y-6 p-4 sm:p-6 bg-nx-ground min-h-screen text-nx-ink">
@@ -63,40 +282,48 @@ export function AttendanceWorkspaceView() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            onClick={vm.openAssignmentModal}
-            className="border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
-          >
-            <CalendarCheck className="me-1.5 h-4 w-4 text-nx-ink-2" />
-            {t("attendance.assignSchedule")}
-          </Button>
+          {canAssignSchedule && (
+            <Button
+              variant="outline"
+              onClick={vm.openAssignmentModal}
+              className="border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
+            >
+              <CalendarCheck className="me-1.5 h-4 w-4 text-nx-ink-2" />
+              {t("attendance.assignSchedule")}
+            </Button>
+          )}
 
-          <Button
-            variant="outline"
-            onClick={() => vm.openAbsenceModal()}
-            className="border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
-          >
-            <UserX className="me-1.5 h-4 w-4 text-destructive" />
-            {t("attendance.confirmAbsence")}
-          </Button>
+          {canConfirmAbsence && (
+            <Button
+              variant="outline"
+              onClick={() => vm.openAbsenceModal()}
+              className="border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
+            >
+              <UserX className="me-1.5 h-4 w-4 text-destructive" />
+              {t("attendance.confirmAbsence")}
+            </Button>
+          )}
 
-          <Button
-            variant="outline"
-            onClick={vm.openCsvModal}
-            className="border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
-          >
-            <FileSpreadsheet className="me-1.5 h-4 w-4 text-nx-ink-2" />
-            {t("attendance.importCsv")}
-          </Button>
+          {canImportCsv && (
+            <Button
+              variant="outline"
+              onClick={vm.openCsvModal}
+              className="border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
+            >
+              <FileSpreadsheet className="me-1.5 h-4 w-4 text-nx-ink-2" />
+              {t("attendance.importCsv")}
+            </Button>
+          )}
 
-          <Button
-            onClick={vm.openCreatePunch}
-            className="bg-primary text-nx-on-fill font-medium hover:opacity-90"
-          >
-            <Plus className="me-1.5 h-4 w-4" />
-            {t("attendance.recordPunch")}
-          </Button>
+          {canCreatePunch && (
+            <Button
+              onClick={vm.openCreatePunch}
+              className="bg-primary text-nx-on-fill font-medium hover:opacity-90"
+            >
+              <Plus className="me-1.5 h-4 w-4" />
+              {t("attendance.recordPunch")}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -272,7 +499,7 @@ export function AttendanceWorkspaceView() {
                 size="sm"
                 onClick={vm.refresh}
                 disabled={vm.isLoading}
-                className="border-nx-line bg-nx-raised/40 text-xs text-nx-ink hover:bg-nx-raised"
+                className="border-nx-line bg-nx-raised text-xs text-nx-ink hover:bg-nx-raised"
               >
                 <RotateCw className={`me-1.5 h-3.5 w-3.5 ${vm.isLoading ? "animate-spin" : ""}`} />
                 {t("attendance.refresh")}
@@ -280,221 +507,50 @@ export function AttendanceWorkspaceView() {
             </div>
           </Card>
 
-          {/* ── Attendance Log Table ────────────────────────────── */}
-          <Card className="border-nx-line bg-nx-surface text-nx-ink overflow-hidden">
-            {vm.isLoading && (
-              <div className="p-8 text-center text-xs text-nx-ink-3">
-                {t("attendance.loadingRecords")}
-              </div>
-            )}
-
-            {vm.error && (
-              <div className="p-4 border-b border-destructive/20 bg-destructive/10 text-xs text-destructive">
-                {vm.error}
-              </div>
-            )}
-
-            {!vm.isLoading && vm.records.length === 0 && (
-              <div className="p-12 text-center text-sm text-nx-ink-3">
-                {t("attendance.noRecords")}
-              </div>
-            )}
-
-            {!vm.isLoading && vm.records.length > 0 && (
-              <div className="overflow-x-auto">
-                <table className="w-full text-start text-xs">
-                  <thead className="border-b border-nx-line bg-nx-raised/40 text-nx-ink-3">
-                    <tr>
-                      <th className="py-2.5 px-3">{t("attendance.employee")}</th>
-                      <th className="py-2.5 px-3">{t("attendance.date")}</th>
-                      <th className="py-2.5 px-3">{t("attendance.checkIn")}</th>
-                      <th className="py-2.5 px-3">{t("attendance.checkOut")}</th>
-                      <th className="py-2.5 px-3">{t("attendance.worked")}</th>
-                      <th className="py-2.5 px-3">{t("attendance.scheduleOrShift")}</th>
-                      <th className="py-2.5 px-3">{t("attendance.policyDeviations")}</th>
-                      <th className="py-2.5 px-3">{t("attendance.status")}</th>
-                      <th className="py-2.5 px-3">{t("attendance.overtime")}</th>
-                      <th className="py-2.5 px-3">{t("attendance.source")}</th>
-                      <th className="py-2.5 px-3 text-end">{t("attendance.actions")}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-nx-line">
-                    {vm.records.map((r) => (
-                      <tr key={r.id} className="hover:bg-nx-raised/30 transition-colors">
-                        <td className="py-2.5 px-3">
-                          <div className="font-medium text-nx-ink">{r.staffMemberName}</div>
-                          <div className="font-mono text-[11px] text-nx-ink-3">{r.employeeCode}</div>
-                        </td>
-                        <td className="py-2.5 px-3 font-mono text-nx-ink-2">{r.date}</td>
-                        <td className="py-2.5 px-3 font-mono text-nx-ink">
-                          <div className="flex items-center gap-1.5">
-                            <span>{formatTime(r.checkInTime)}</span>
-                            {r.lateMinutes > 0 && (
-                              <Badge
-                                className={
-                                  r.isLateExceedingGrace
-                                    ? "border-destructive/20 bg-destructive/10 text-destructive text-[10px]"
-                                    : "border-warning/20 bg-warning/10 text-warning text-[10px]"
-                                }
-                                title={`Late by ${r.lateMinutes} minutes ${r.isLateWithinGrace ? "(Within grace)" : "(Exceeds grace)"}`}
-                              >
-                                +{r.lateMinutes}m
-                              </Badge>
-                            )}
-                          </div>
-                        </td>
-                        <td className="py-2.5 px-3 font-mono text-nx-ink">
-                          <div className="flex items-center gap-1.5">
-                            <span>{formatTime(r.checkOutTime)}</span>
-                            {r.earlyDepartureMinutes > 0 && (
-                              <Badge
-                                className={
-                                  r.isEarlyDepartureExceedingGrace
-                                    ? "border-destructive/20 bg-destructive/10 text-destructive text-[10px]"
-                                    : "border-warning/20 bg-warning/10 text-warning text-[10px]"
-                                }
-                                title={`Early departure by ${r.earlyDepartureMinutes} minutes ${r.isEarlyDepartureWithinGrace ? "(Within grace)" : "(Exceeds grace)"}`}
-                              >
-                                -{r.earlyDepartureMinutes}m
-                              </Badge>
-                            )}
-                          </div>
-                        </td>
-                        <td className="py-2.5 px-3 font-mono font-medium text-nx-ink">
-                          {r.totalWorkedHours}h
-                        </td>
-                        <td className="py-2.5 px-3 text-nx-ink-2">
-                          {r.shiftOrScheduleName}
-                        </td>
-                        <td className="py-2.5 px-3">
-                          <div className="flex flex-wrap items-center gap-1">
-                            {r.isLateExceedingGrace && (
-                              <Badge className="border-destructive/20 bg-destructive/10 text-destructive text-[10px]">
-                                {t("attendance.lateExceeds")}
-                              </Badge>
-                            )}
-                            {r.isLateWithinGrace && (
-                              <Badge className="border-warning/20 bg-warning/10 text-warning text-[10px]">
-                                {t("attendance.lateGrace")}
-                              </Badge>
-                            )}
-                            {r.isEarlyDepartureExceedingGrace && (
-                              <Badge className="border-destructive/20 bg-destructive/10 text-destructive text-[10px]">
-                                {t("attendance.earlyExceeds")}
-                              </Badge>
-                            )}
-                            {r.isEarlyDepartureWithinGrace && (
-                              <Badge className="border-warning/20 bg-warning/10 text-warning text-[10px]">
-                                {t("attendance.earlyGrace")}
-                              </Badge>
-                            )}
-                            {!r.isLateExceedingGrace &&
-                              !r.isLateWithinGrace &&
-                              !r.isEarlyDepartureExceedingGrace &&
-                              !r.isEarlyDepartureWithinGrace && (
-                                <span className="text-nx-ink-3 text-[11px]">—</span>
-                              )}
-                          </div>
-                        </td>
-                        <td className="py-2.5 px-3">
-                          {r.isConfirmedAbsence ? (
-                            <Badge className="border-destructive/20 bg-destructive/10 text-destructive text-[10px]">
-                              {t("attendance.statusConfirmedAbsence")}
-                            </Badge>
-                          ) : r.status === "Present" || r.status === 0 ? (
-                            <Badge className="border-success/20 bg-success/10 text-success text-[10px]">
-                              {t("attendance.statusPresent")}
-                            </Badge>
-                          ) : r.status === "Incomplete" || r.status === 1 ? (
-                            <Badge className="border-warning/20 bg-warning/10 text-warning text-[10px]">
-                              {t("attendance.statusIncomplete")}
-                            </Badge>
-                          ) : r.status === "NeedsReview" || r.status === 2 ? (
-                            <Badge className="border-info/20 bg-info/10 text-info text-[10px]">
-                              {t("attendance.statusNeedsReview")}
-                            </Badge>
-                          ) : (
-                            <Badge className="border-destructive/20 bg-destructive/10 text-destructive text-[10px]">
-                              {t("attendance.statusAbsent")}
-                            </Badge>
-                          )}
-                        </td>
-                        <td className="py-2.5 px-3">
-                          {r.recordedOvertimeMinutes > 0 ? (
-                            <div className="flex items-center gap-1">
-                              <Badge
-                                variant="outline"
-                                className="border-info/30 bg-info/10 text-info text-[10px] font-mono"
-                                title={`Recorded: ${r.recordedOvertimeMinutes}m`}
-                              >
-                                {r.recordedOvertimeMinutes}m
-                              </Badge>
-                              {r.isOvertimeApproved ? (
-                                <Badge
-                                  className="border-primary/20 bg-primary/10 text-primary text-[10px] font-mono"
-                                  title={`Approved: ${r.approvedOvertimeMinutes}m`}
-                                >
-                                  ✓ {r.approvedOvertimeMinutes}m
-                                </Badge>
-                              ) : (
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => vm.openOvertimeModal(r)}
-                                  className="h-5 px-1.5 text-[10px] text-primary hover:bg-primary/10"
-                                >
-                                  {t("attendance.approveBtn")}
-                                </Button>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-nx-ink-3 text-[11px]">—</span>
-                          )}
-                        </td>
-                        <td className="py-2.5 px-3">
-                          <div className="flex items-center gap-1">
-                            <Badge variant="outline" className="border-nx-line text-[10px] text-nx-ink-3">
-                              {r.sourceLabel}
-                            </Badge>
-                            {r.isManuallyCorrected && (
-                              <span
-                                title={t("attendance.auditCorrection")}
-                                className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-info/10 text-info text-[10px]"
-                              >
-                                ✎
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="py-2.5 px-3 text-end">
-                          <div className="flex items-center justify-end gap-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => vm.openCorrectionModal(r)}
-                              className="h-7 w-7 p-0 text-nx-ink-3 hover:text-warning"
-                              title="Audited Correction"
-                            >
-                              <History className="h-3.5 w-3.5" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => vm.openEditPunch(r)}
-                              className="h-7 w-7 p-0 text-nx-ink-3 hover:text-nx-ink"
-                              title="Direct Adjust Punch"
-                            >
-                              <Edit2 className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </Card>
+          {/* ── Attendance Log Table (Unified Data Workbench) ──────── */}
+          <TanStackCrudTable<AttendanceRecord>
+            tableId="hrms.attendance.records"
+            data={vm.records}
+            columns={columns}
+            loading={vm.isLoading}
+            error={vm.error}
+            onRetry={vm.refresh}
+            hideToolbar
+            hidePagination
+            enableResponsiveColumns
+            stickyActions={canCorrect || canUpdatePunch}
+            emptyMessage={t("attendance.noRecords")}
+            renderRowActionButtons={
+              canCorrect || canUpdatePunch
+                ? (r) => (
+                    <div className="flex items-center justify-end gap-1">
+                      {canCorrect && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => vm.openCorrectionModal(r)}
+                          className="h-7 w-7 p-0 text-nx-ink-3 hover:text-warning"
+                          title={t("attendance.auditCorrection")}
+                        >
+                          <History className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                      {canUpdatePunch && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => vm.openEditPunch(r)}
+                          className="h-7 w-7 p-0 text-nx-ink-3 hover:text-nx-ink"
+                          title={t("attendance.recordPunch")}
+                        >
+                          <Edit2 className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                  )
+                : undefined
+            }
+          />
         </div>
       )}
 
@@ -509,7 +565,11 @@ export function AttendanceWorkspaceView() {
           onStartDateChange={vm.setStartDate}
           onEndDateChange={vm.setEndDate}
           onRefresh={vm.loadPeriodReport}
-          onOpenConfirmAbsence={(staffId, staffName) => vm.openAbsenceModal(staffId, staffName)}
+          onOpenConfirmAbsence={
+            canConfirmAbsence
+              ? (staffId, staffName) => vm.openAbsenceModal(staffId, staffName)
+              : undefined
+          }
         />
       )}
 

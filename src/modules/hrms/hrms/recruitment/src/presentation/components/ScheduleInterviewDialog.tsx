@@ -171,7 +171,7 @@ function ScheduleInterviewFormInner({
               <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
                 {INTERVIEW_TYPES.map((type) => (
                   <SelectItem key={type} value={type}>
-                    {t(`recruitment.interviewType.${type}`, type)}
+                    {t(`recruitment.interviewType.${type}`)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -191,7 +191,7 @@ function ScheduleInterviewFormInner({
               onChange={(e) => setStartAt(e.target.value)}
               required
               dir="ltr"
-              className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi text-left"
+              className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi text-start"
             />
           </div>
 
@@ -204,7 +204,7 @@ function ScheduleInterviewFormInner({
               value={endAt}
               onChange={(e) => setEndAt(e.target.value)}
               dir="ltr"
-              className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi text-left"
+              className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi text-start"
             />
           </div>
         </div>

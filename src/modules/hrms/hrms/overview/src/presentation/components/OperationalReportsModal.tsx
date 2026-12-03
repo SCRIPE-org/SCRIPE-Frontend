@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import {
   Dialog,
   DialogContent,
@@ -10,15 +10,24 @@ import {
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Badge } from "@core/ui/badge";
-import { Skeleton } from "@core/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
+import {
+  CellStatusDot,
+  TanStackCrudTable,
+  type DataGridColumn,
+} from "@core/crud";
 import { FileText, Users, Search, ChevronLeft, ChevronRight, Download } from "lucide-react";
+import { sanitizeCsvCell } from "@core/common/sanitize-csv";
+import { sanitizeFilename } from "@core/common/sanitize";
 import {
   WorkforceCensusItem,
   ExpiringContractItem,
   type PagedResultDto,
 } from "../../domain/entities/HrmsOverview";
 import { useI18n } from "@core/providers/i18n-provider";
+
+type CensusRow = { id: string; item: WorkforceCensusItem };
+type ExpiringContractRow = { id: string; item: ExpiringContractItem };
 
 interface OperationalReportsModalProps {
   isOpen: boolean;
@@ -84,16 +93,151 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
     );
   };
 
+  const censusRows = useMemo<CensusRow[]>(
+    () => (censusData?.items ?? []).map((item) => ({ id: item.staffMemberId, item })),
+    [censusData?.items]
+  );
+
+  const contractRows = useMemo<ExpiringContractRow[]>(
+    () => (contractsData?.items ?? []).map((item) => ({ id: item.contractId, item })),
+    [contractsData?.items]
+  );
+
+  const censusColumns = useMemo<DataGridColumn<CensusRow>[]>(
+    () => [
+      {
+        key: "employeeCode",
+        label: "Code",
+        render: (_v, { item }) => (
+          <span className="font-mono text-primary font-semibold" dir="ltr">
+            {item.employeeCode}
+          </span>
+        ),
+      },
+      {
+        key: "fullName",
+        label: "Full Name",
+        render: (_v, { item }) => <span className="font-medium text-nx-ink">{item.fullName}</span>,
+      },
+      {
+        key: "jobTitle",
+        label: "Job Title",
+        hideOnMobile: true,
+        render: (_v, { item }) => <span className="text-nx-ink-2">{item.jobTitle || "—"}</span>,
+      },
+      {
+        key: "jobGradeName",
+        label: "Grade",
+        hideOnMobile: true,
+        render: (_v, { item }) => <span className="text-nx-ink-3">{item.jobGradeName || "—"}</span>,
+      },
+      {
+        key: "homeBranchName",
+        label: t("hrms.overview.censusBranch"),
+        hideOnMobile: true,
+        render: (_v, { item }) => <span className="text-nx-ink-2">{item.homeBranchName || "—"}</span>,
+      },
+      {
+        key: "department",
+        label: t("hrms.overview.censusDepartment"),
+        hideOnMobile: true,
+        render: (_v, { item }) => (
+          <span className="text-nx-ink-2">{resolveCensusDeptName(item) || "—"}</span>
+        ),
+      },
+      {
+        key: "hireDate",
+        label: "Hire Date",
+        hideOnMobile: true,
+        render: (_v, { item }) => (
+          <span className="font-mono text-nx-ink-3" dir="ltr">
+            {item.hireDate}
+          </span>
+        ),
+      },
+      {
+        key: "status",
+        label: "Status",
+        align: "end",
+        render: (_v, { item }) => (
+          <CellStatusDot
+            label={item.status}
+            tone={
+              item.status === "Active"
+                ? "success"
+                : item.status === "PendingStart"
+                ? "info"
+                : "neutral"
+            }
+          />
+        ),
+      },
+    ],
+    [language, t]
+  );
+
+  const contractColumns = useMemo<DataGridColumn<ExpiringContractRow>[]>(
+    () => [
+      {
+        key: "contractNumber",
+        label: "Contract No.",
+        render: (_v, { item }) => (
+          <span className="font-mono text-primary font-semibold" dir="ltr">
+            {item.contractNumber}
+          </span>
+        ),
+      },
+      {
+        key: "staffName",
+        label: "Staff Member",
+        render: (_v, { item }) => <span className="font-medium text-nx-ink">{item.staffName}</span>,
+      },
+      {
+        key: "contractType",
+        label: "Type",
+        render: (_v, { item }) => <span className="text-nx-ink-2">{item.contractType}</span>,
+      },
+      {
+        key: "endDate",
+        label: "Effective End",
+        render: (_v, { item }) => (
+          <span className="font-mono text-nx-ink" dir="ltr">
+            {item.endDate || "—"}
+          </span>
+        ),
+      },
+      {
+        key: "daysRemaining",
+        label: "Days Left",
+        render: (_v, { item }) => (
+          <span className="font-mono font-semibold text-warning">
+            {item.daysRemaining} days
+          </span>
+        ),
+      },
+      {
+        key: "status",
+        label: "Status",
+        align: "end",
+        render: (_v, { item }) => <CellStatusDot label={item.status} tone="warning" />,
+      },
+    ],
+    []
+  );
+
   const downloadCsv = (filename: string, content: string) => {
     const blob = new Blob(["\uFEFF" + content], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", filename);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    try {
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", sanitizeFilename(filename));
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
   };
 
   const handleExportCensus = () => {
@@ -107,16 +251,16 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
       "Department",
       "Hire Date",
       "Status",
-    ];
+    ].map(sanitizeCsvCell);
     const rows = censusData.items.map((i) => [
-      `"${i.employeeCode}"`,
-      `"${i.fullName.replace(/"/g, '""')}"`,
-      `"${(i.jobTitle || "").replace(/"/g, '""')}"`,
-      `"${(i.jobGradeName || "").replace(/"/g, '""')}"`,
-      `"${(i.homeBranchName || "").replace(/"/g, '""')}"`,
-      `"${resolveCensusDeptName(i).replace(/"/g, '""')}"`,
-      `"${i.hireDate || ""}"`,
-      `"${i.status}"`,
+      sanitizeCsvCell(i.employeeCode),
+      sanitizeCsvCell(i.fullName),
+      sanitizeCsvCell(i.jobTitle || ""),
+      sanitizeCsvCell(i.jobGradeName || ""),
+      sanitizeCsvCell(i.homeBranchName || ""),
+      sanitizeCsvCell(resolveCensusDeptName(i)),
+      sanitizeCsvCell(i.hireDate || ""),
+      sanitizeCsvCell(i.status),
     ]);
     const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
     downloadCsv(`workforce-census-${new Date().toISOString().split("T")[0]}.csv`, csv);
@@ -124,14 +268,21 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
 
   const handleExportContracts = () => {
     if (!contractsData || !contractsData.items.length) return;
-    const headers = ["Contract Number", "Staff Name", "Contract Type", "End Date", "Days Remaining", "Status"];
+    const headers = [
+      "Contract Number",
+      "Staff Name",
+      "Contract Type",
+      "End Date",
+      "Days Remaining",
+      "Status",
+    ].map(sanitizeCsvCell);
     const rows = contractsData.items.map((i) => [
-      `"${i.contractNumber}"`,
-      `"${i.staffName.replace(/"/g, '""')}"`,
-      `"${i.contractType}"`,
-      `"${i.endDate || ""}"`,
-      i.daysRemaining,
-      `"${i.status}"`,
+      sanitizeCsvCell(i.contractNumber),
+      sanitizeCsvCell(i.staffName),
+      sanitizeCsvCell(i.contractType),
+      sanitizeCsvCell(i.endDate || ""),
+      sanitizeCsvCell(i.daysRemaining),
+      sanitizeCsvCell(i.status),
     ]);
     const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
     downloadCsv(`expiring-contracts-${new Date().toISOString().split("T")[0]}.csv`, csv);
@@ -151,7 +302,7 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
               </DialogTitle>
             </div>
             {/* Tab switch buttons */}
-            <div className="flex items-center rounded-lg border border-nx-line bg-nx-raised/40 p-0.5">
+            <div className="flex items-center rounded-lg border border-nx-line bg-nx-raised p-0.5">
               <Button
                 variant={activeTab === "workforce" ? "default" : "ghost"}
                 size="sm"
@@ -189,7 +340,7 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
               <div className="relative flex-1 w-full">
                 <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-nx-ink-3" />
                 <Input
-                  className="ps-9 h-9 text-xs border-nx-line bg-nx-raised/30 text-nx-ink"
+                  className="ps-9 h-9 text-xs border-nx-line bg-nx-raised text-nx-ink"
                   placeholder={t("hrms.overview.searchPlaceholder") || "Search by employee code, name..."}
                   value={censusSearch}
                   onChange={(e) => onSearchChange(e.target.value)}
@@ -199,7 +350,7 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
                 value={censusStatus || "all"}
                 onValueChange={(val) => onStatusChange(val === "all" ? "" : val)}
               >
-                <SelectTrigger className="w-[140px] h-9 text-xs border-nx-line bg-nx-raised/30 text-nx-ink">
+                <SelectTrigger className="w-[140px] h-9 text-xs border-nx-line bg-nx-raised text-nx-ink">
                   <SelectValue placeholder={t("hrms.overview.filterStatus") || "Status..."} />
                 </SelectTrigger>
                 <SelectContent className="border-nx-line bg-nx-surface text-nx-ink text-xs">
@@ -212,7 +363,7 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
               <Button
                 variant="outline"
                 size="sm"
-                className="h-9 px-3 text-xs border-nx-line bg-nx-raised/30 hover:bg-nx-raised text-nx-ink shrink-0"
+                className="h-9 px-3 text-xs border-nx-line bg-nx-raised hover:bg-nx-raised text-nx-ink shrink-0"
                 onClick={handleExportCensus}
                 disabled={!censusData || !censusData.items.length}
               >
@@ -221,74 +372,16 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
               </Button>
             </div>
 
-            {isLoadingCensus ? (
-              <div className="space-y-2 py-4">
-                <Skeleton className="h-10 w-full bg-nx-raised" />
-                <Skeleton className="h-10 w-full bg-nx-raised" />
-                <Skeleton className="h-10 w-full bg-nx-raised" />
-              </div>
-            ) : censusData && censusData.items.length > 0 ? (
-              <div className="overflow-x-auto rounded-lg border border-nx-line">
-                <table className="w-full text-xs text-start">
-                  <thead className="bg-nx-raised/60 border-b border-nx-line text-nx-ink-3 font-semibold">
-                    <tr>
-                      <th className="py-2.5 px-3">Code</th>
-                      <th className="py-2.5 px-3">Full Name</th>
-                      <th className="py-2.5 px-3">Job Title</th>
-                      <th className="py-2.5 px-3">Grade</th>
-                      <th className="py-2.5 px-3">{t("hrms.overview.censusBranch", "Branch")}</th>
-                      <th className="py-2.5 px-3">{t("hrms.overview.censusDepartment", "Department")}</th>
-                      <th className="py-2.5 px-3">Hire Date</th>
-                      <th className="py-2.5 px-3 text-end">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-nx-line">
-                    {censusData.items.map((item) => (
-                      <tr key={item.staffMemberId} className="hover:bg-nx-raised/40 transition-colors">
-                        <td className="py-2.5 px-3 font-mono text-primary font-semibold">
-                          {item.employeeCode}
-                        </td>
-                        <td className="py-2.5 px-3 font-medium text-nx-ink">
-                          {item.fullName}
-                        </td>
-                        <td className="py-2.5 px-3 text-nx-ink-2">
-                          {item.jobTitle || "—"}
-                        </td>
-                        <td className="py-2.5 px-3 text-nx-ink-3">
-                          {item.jobGradeName || "—"}
-                        </td>
-                        <td className="py-2.5 px-3 text-nx-ink-2">
-                          {item.homeBranchName || "—"}
-                        </td>
-                        <td className="py-2.5 px-3 text-nx-ink-2">
-                          {resolveCensusDeptName(item) || "—"}
-                        </td>
-                        <td className="py-2.5 px-3 font-mono text-nx-ink-3">
-                          {item.hireDate}
-                        </td>
-                        <td className="py-2.5 px-3 text-end">
-                          <Badge
-                            className={`text-[10px] py-0 px-2 font-mono ${
-                              item.status === "Active"
-                                ? "border-success/30 bg-success/10 text-success"
-                                : item.status === "PendingStart"
-                                ? "border-info/30 bg-info/10 text-info"
-                                : "border-nx-line bg-nx-raised text-nx-ink-3"
-                            }`}
-                          >
-                            {item.status}
-                          </Badge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="py-8 text-center text-xs text-nx-ink-3 border border-dashed border-nx-line rounded-lg">
-                No workforce records found matching the filters.
-              </div>
-            )}
+            <TanStackCrudTable<CensusRow>
+              tableId="hrms.reports.census"
+              data={censusRows}
+              columns={censusColumns}
+              loading={isLoadingCensus}
+              hideToolbar
+              hidePagination
+              enableResponsiveColumns
+              emptyMessage="No workforce records found matching the filters."
+            />
 
             {/* Pagination Controls */}
             {censusData && censusData.totalCount > 15 && (
@@ -335,7 +428,7 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
                   value={contractsDaysAhead.toString()}
                   onValueChange={(val) => onDaysAheadChange(parseInt(val, 10))}
                 >
-                  <SelectTrigger className="w-[120px] h-8 text-xs border-nx-line bg-nx-raised/30 text-nx-ink">
+                  <SelectTrigger className="w-[120px] h-8 text-xs border-nx-line bg-nx-raised text-nx-ink">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="border-nx-line bg-nx-surface text-nx-ink text-xs">
@@ -347,7 +440,7 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 px-2.5 text-xs border-nx-line bg-nx-raised/30 hover:bg-nx-raised text-nx-ink"
+                  className="h-8 px-2.5 text-xs border-nx-line bg-nx-raised hover:bg-nx-raised text-nx-ink"
                   onClick={handleExportContracts}
                   disabled={!contractsData || !contractsData.items.length}
                 >
@@ -357,58 +450,16 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
               </div>
             </div>
 
-            {isLoadingContracts ? (
-              <div className="space-y-2 py-4">
-                <Skeleton className="h-10 w-full bg-nx-raised" />
-                <Skeleton className="h-10 w-full bg-nx-raised" />
-                <Skeleton className="h-10 w-full bg-nx-raised" />
-              </div>
-            ) : contractsData && contractsData.items.length > 0 ? (
-              <div className="overflow-x-auto rounded-lg border border-nx-line">
-                <table className="w-full text-xs text-start">
-                  <thead className="bg-nx-raised/60 border-b border-nx-line text-nx-ink-3 font-semibold">
-                    <tr>
-                      <th className="py-2.5 px-3">Contract No.</th>
-                      <th className="py-2.5 px-3">Staff Member</th>
-                      <th className="py-2.5 px-3">Type</th>
-                      <th className="py-2.5 px-3">Effective End</th>
-                      <th className="py-2.5 px-3">Days Left</th>
-                      <th className="py-2.5 px-3 text-end">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-nx-line">
-                    {contractsData.items.map((item) => (
-                      <tr key={item.contractId} className="hover:bg-nx-raised/40 transition-colors">
-                        <td className="py-2.5 px-3 font-mono text-primary font-semibold">
-                          {item.contractNumber}
-                        </td>
-                        <td className="py-2.5 px-3 font-medium text-nx-ink">
-                          {item.staffName}
-                        </td>
-                        <td className="py-2.5 px-3 text-nx-ink-2">
-                          {item.contractType}
-                        </td>
-                        <td className="py-2.5 px-3 font-mono text-nx-ink">
-                          {item.endDate || "—"}
-                        </td>
-                        <td className="py-2.5 px-3 font-mono font-semibold text-warning">
-                          {item.daysRemaining} days
-                        </td>
-                        <td className="py-2.5 px-3 text-end">
-                          <Badge className="border-warning/30 bg-warning/10 text-warning text-[10px] py-0 px-2 font-mono">
-                            {item.status}
-                          </Badge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="py-8 text-center text-xs text-nx-ink-3 border border-dashed border-nx-line rounded-lg">
-                No expiring contracts found in the selected horizon.
-              </div>
-            )}
+            <TanStackCrudTable<ExpiringContractRow>
+              tableId="hrms.reports.expiring-contracts"
+              data={contractRows}
+              columns={contractColumns}
+              loading={isLoadingContracts}
+              hideToolbar
+              hidePagination
+              enableResponsiveColumns
+              emptyMessage="No expiring contracts found in the selected horizon."
+            />
 
             {/* Pagination Controls */}
             {contractsData && contractsData.totalCount > 15 && (

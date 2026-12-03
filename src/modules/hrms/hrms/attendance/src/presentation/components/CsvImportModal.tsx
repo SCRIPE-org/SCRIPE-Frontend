@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { UploadCloud, CheckCircle2, FileSpreadsheet } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
@@ -15,11 +15,100 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@core/ui/dialog";
+import { TanStackCrudTable, type DataGridColumn } from "@core/crud";
 import { useI18n } from "@core/providers/i18n-provider";
 import type {
   CsvPreviewResult,
   CsvImportExecutionResult,
 } from "../../domain/interfaces/IAttendanceRepository";
+
+type CsvPreviewTableRow = CsvPreviewResult["rows"][number] & { id: string };
+
+function CsvPreviewWorkbench({ rows }: { rows: CsvPreviewResult["rows"] }) {
+  const { t } = useI18n();
+  const data = useMemo<CsvPreviewTableRow[]>(
+    () => rows.map((row) => ({ ...row, id: String(row.rowIndex) })),
+    [rows]
+  );
+  const columns = useMemo<DataGridColumn<CsvPreviewTableRow>[]>(
+    () => [
+      {
+        key: "rowIndex",
+        label: t("attendance.csvModal.colRow"),
+        render: (_v, row) => <span className="font-mono">{row.rowIndex}</span>,
+      },
+      {
+        key: "employeeCode",
+        label: t("attendance.csvModal.colCode"),
+        render: (_v, row) => (
+          <span className="font-mono font-medium" dir="ltr">
+            {row.employeeCode}
+          </span>
+        ),
+      },
+      {
+        key: "staffMemberName",
+        label: t("attendance.csvModal.colStaff"),
+        render: (_v, row) => <span>{row.staffMemberName || "—"}</span>,
+      },
+      {
+        key: "date",
+        label: t("attendance.csvModal.colDate"),
+        render: (_v, row) => (
+          <span className="font-mono" dir="ltr">
+            {row.date || "—"}
+          </span>
+        ),
+      },
+      {
+        key: "status",
+        label: t("attendance.csvModal.colStatus"),
+        render: (_v, row) =>
+          row.isValid ? (
+            <Badge className="border-success/20 bg-success/10 text-success text-[10px]">
+              {t("attendance.csvModal.valid")}
+            </Badge>
+          ) : row.isDuplicate ? (
+            <Badge className="border-warning/20 bg-warning/10 text-warning text-[10px]">
+              {t("attendance.csvModal.duplicate")}
+            </Badge>
+          ) : row.isConflict ? (
+            <Badge className="border-info/20 bg-info/10 text-info text-[10px]">
+              {t("attendance.csvModal.manualLock")}
+            </Badge>
+          ) : (
+            <Badge className="border-destructive/20 bg-destructive/10 text-destructive text-[10px]">
+              {t("attendance.csvModal.invalid")}
+            </Badge>
+          ),
+      },
+      {
+        key: "note",
+        label: t("attendance.csvModal.colNote"),
+        render: (_v, row) => (
+          <span className="text-[11px] text-nx-ink-3">
+            {row.errorMessage || `${row.totalWorkedHours}h`}
+          </span>
+        ),
+      },
+    ],
+    [t]
+  );
+
+  return (
+    <div className="max-h-60 overflow-y-auto rounded-lg border border-nx-line bg-nx-ground">
+      <TanStackCrudTable<CsvPreviewTableRow>
+        tableId="hrms.attendance.csv-preview"
+        data={data}
+        columns={columns}
+        hideToolbar
+        hidePagination
+        enableResponsiveColumns
+        emptyMessage={t("attendance.noRecords")}
+      />
+    </div>
+  );
+}
 
 interface CsvImportModalProps {
   open: boolean;
@@ -148,7 +237,7 @@ export function CsvImportModal({
                   onChange={(e) => setCsvContent(e.target.value)}
                   rows={6}
                   placeholder="EmployeeCode,Date,CheckInTime,CheckOutTime..."
-                  className="font-mono text-xs border-nx-line bg-nx-ground text-nx-ink text-left"
+                  className="font-mono text-xs border-nx-line bg-nx-ground text-nx-ink text-start"
                 />
               </div>
 
@@ -185,7 +274,7 @@ export function CsvImportModal({
                   variant="outline"
                   onClick={handlePreview}
                   disabled={isPreviewing}
-                  className="border-nx-line bg-nx-raised/40 text-nx-ink hover:bg-nx-raised"
+                  className="border-nx-line bg-nx-raised text-nx-ink hover:bg-nx-raised"
                 >
                   <UploadCloud className="me-1.5 h-3.5 w-3.5 text-primary" />
                   {isPreviewing ? t("attendance.csvModal.validating") : t("attendance.csvModal.previewBtn")}
@@ -195,7 +284,7 @@ export function CsvImportModal({
               {preview && (
                 <div className="space-y-3 pt-2">
                   <div className="grid grid-cols-4 gap-2">
-                    <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-2 text-center">
+                    <div className="rounded-lg border border-nx-line bg-nx-raised p-2 text-center">
                       <span className="text-[11px] text-nx-ink-3">{t("attendance.csvModal.total")}</span>
                       <p className="font-mono text-sm font-bold text-nx-ink">
                         {preview.totalRows}
@@ -221,52 +310,7 @@ export function CsvImportModal({
                     </div>
                   </div>
 
-                  <div className="max-h-48 overflow-y-auto rounded-lg border border-nx-line bg-nx-ground p-2">
-                    <table className="w-full text-start text-xs">
-                      <thead className="border-b border-nx-line text-nx-ink-3">
-                        <tr>
-                          <th className="py-1 px-2">{t("attendance.csvModal.colRow")}</th>
-                          <th className="py-1 px-2">{t("attendance.csvModal.colCode")}</th>
-                          <th className="py-1 px-2">{t("attendance.csvModal.colStaff")}</th>
-                          <th className="py-1 px-2">{t("attendance.csvModal.colDate")}</th>
-                          <th className="py-1 px-2">{t("attendance.csvModal.colStatus")}</th>
-                          <th className="py-1 px-2">{t("attendance.csvModal.colNote")}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-nx-line">
-                        {preview.rows.map((row) => (
-                          <tr key={row.rowIndex}>
-                            <td className="py-1 px-2 font-mono">{row.rowIndex}</td>
-                            <td className="py-1 px-2 font-mono font-medium">{row.employeeCode}</td>
-                            <td className="py-1 px-2">{row.staffMemberName || "—"}</td>
-                            <td className="py-1 px-2 font-mono">{row.date || "—"}</td>
-                            <td className="py-1 px-2">
-                              {row.isValid ? (
-                                <Badge className="border-success/20 bg-success/10 text-success text-[10px]">
-                                  {t("attendance.csvModal.valid")}
-                                </Badge>
-                              ) : row.isDuplicate ? (
-                                <Badge className="border-warning/20 bg-warning/10 text-warning text-[10px]">
-                                  {t("attendance.csvModal.duplicate")}
-                                </Badge>
-                              ) : row.isConflict ? (
-                                <Badge className="border-info/20 bg-info/10 text-info text-[10px]">
-                                  {t("attendance.csvModal.manualLock")}
-                                </Badge>
-                              ) : (
-                                <Badge className="border-destructive/20 bg-destructive/10 text-destructive text-[10px]">
-                                  {t("attendance.csvModal.invalid")}
-                                </Badge>
-                              )}
-                            </td>
-                            <td className="py-1 px-2 text-[11px] text-nx-ink-3">
-                              {row.errorMessage || `${row.totalWorkedHours}h`}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  <CsvPreviewWorkbench rows={preview.rows} />
                 </div>
               )}
             </>

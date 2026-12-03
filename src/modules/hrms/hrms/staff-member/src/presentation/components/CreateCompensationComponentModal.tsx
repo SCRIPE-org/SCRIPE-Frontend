@@ -419,7 +419,7 @@ export const CreateCompensationComponentModal: React.FC<CreateCompensationCompon
             />
           </div>
 
-          <div className="rounded-lg border border-nx-line bg-nx-raised/30 p-3 space-y-2">
+          <div className="rounded-lg border border-nx-line bg-nx-raised p-3 space-y-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-nx-ink-3">
               {t("staffMember.components.statutoryTags") || "Statutory Classification Tags (Informational)"}
             </span>

@@ -63,6 +63,9 @@ export interface RecordLeaveSettlementRequest {
   year: number;
   daysToSettle: number;
   notes?: string | null;
+  leaveYear?: number;
+  settledDays?: number;
+  reason?: string | null;
   idempotencyKey?: string | null;
 }
 

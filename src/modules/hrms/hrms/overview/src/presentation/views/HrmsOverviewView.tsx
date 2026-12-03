@@ -20,9 +20,12 @@ import { AttendanceSnapshotCard } from "../components/AttendanceSnapshotCard";
 import { CompensationOverviewCard } from "../components/CompensationOverviewCard";
 import { OperationalReportsModal } from "../components/OperationalReportsModal";
 import { useI18n } from "@core/providers/i18n-provider";
+import { usePermission } from "@core/hooks/use-permission";
+import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 
 export function HrmsOverviewView() {
   const { t } = useI18n();
+  const canViewReports = usePermission(HRMS_PERMISSIONS.HRMS_REPORT_VIEW);
   const vm = useHrmsOverviewViewModel();
 
   return (
@@ -95,14 +98,16 @@ export function HrmsOverviewView() {
           </Button>
 
           {/* Reports Modal Launcher */}
-          <Button
-            size="sm"
-            className="h-9 bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill/90 font-semibold text-xs px-3 shadow-none"
-            onClick={() => vm.setIsReportsModalOpen(true)}
-          >
-            <FileSpreadsheet className="h-3.5 w-3.5 me-1.5" />
-            <span>{t("hrms.overview.actionReports") || "Operational Reports"}</span>
-          </Button>
+          {canViewReports && (
+            <Button
+              size="sm"
+              className="h-9 bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill opacity-90 font-semibold text-xs px-3 shadow-none"
+              onClick={() => vm.setIsReportsModalOpen(true)}
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5 me-1.5" />
+              <span>{t("hrms.overview.actionReports") || "Operational Reports"}</span>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -144,10 +149,14 @@ export function HrmsOverviewView() {
           {/* Block 2: Operational Attention Pulse */}
           <AttentionPulseSection
             attention={vm.overview.attention}
-            onOpenContractsReport={() => {
-              vm.setActiveReportTab("contracts");
-              vm.setIsReportsModalOpen(true);
-            }}
+            onOpenContractsReport={
+              canViewReports
+                ? () => {
+                    vm.setActiveReportTab("contracts");
+                    vm.setIsReportsModalOpen(true);
+                  }
+                : undefined
+            }
           />
 
           {/* Block 3 & 4: Attendance Snapshot & Compensation Overview */}
@@ -159,29 +168,31 @@ export function HrmsOverviewView() {
       )}
 
       {/* Operational Reports Modal */}
-      <OperationalReportsModal
-        isOpen={vm.isReportsModalOpen}
-        onClose={() => vm.setIsReportsModalOpen(false)}
-        activeTab={vm.activeReportTab}
-        onTabChange={vm.setActiveReportTab}
-        censusData={vm.workforceCensus}
-        isLoadingCensus={vm.isLoadingCensus}
-        censusPage={vm.censusPage}
-        censusSearch={vm.censusSearch}
-        onSearchChange={vm.setCensusSearch}
-        censusStatus={vm.censusStatus}
-        onStatusChange={vm.setCensusStatus}
-        onCensusPageChange={(p) => vm.loadWorkforceCensus(p)}
-        contractsData={vm.expiringContracts}
-        isLoadingContracts={vm.isLoadingContracts}
-        contractsPage={vm.contractsPage}
-        contractsDaysAhead={vm.contractsDaysAhead}
-        onDaysAheadChange={(d) => {
-          vm.setContractsDaysAhead(d);
-          vm.loadExpiringContracts(1, d);
-        }}
-        onContractsPageChange={(p) => vm.loadExpiringContracts(p)}
-      />
+      {canViewReports && (
+        <OperationalReportsModal
+          isOpen={vm.isReportsModalOpen}
+          onClose={() => vm.setIsReportsModalOpen(false)}
+          activeTab={vm.activeReportTab}
+          onTabChange={vm.setActiveReportTab}
+          censusData={vm.workforceCensus}
+          isLoadingCensus={vm.isLoadingCensus}
+          censusPage={vm.censusPage}
+          censusSearch={vm.censusSearch}
+          onSearchChange={vm.setCensusSearch}
+          censusStatus={vm.censusStatus}
+          onStatusChange={vm.setCensusStatus}
+          onCensusPageChange={(p) => vm.loadWorkforceCensus(p)}
+          contractsData={vm.expiringContracts}
+          isLoadingContracts={vm.isLoadingContracts}
+          contractsPage={vm.contractsPage}
+          contractsDaysAhead={vm.contractsDaysAhead}
+          onDaysAheadChange={(d) => {
+            vm.setContractsDaysAhead(d);
+            vm.loadExpiringContracts(1, d);
+          }}
+          onContractsPageChange={(p) => vm.loadExpiringContracts(p)}
+        />
+      )}
     </div>
   );
 }

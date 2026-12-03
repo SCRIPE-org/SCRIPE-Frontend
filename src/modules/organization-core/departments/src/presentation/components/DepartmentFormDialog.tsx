@@ -169,7 +169,7 @@ function DepartmentFormBody({
               placeholder={t("departments.placeholders.code")}
               maxLength={50}
               dir="ltr"
-              className="border-nx-line bg-nx-surface text-nx-ink font-mono text-left"
+              className="border-nx-line bg-nx-surface text-nx-ink font-mono text-start"
             />
           </div>
 
@@ -185,7 +185,7 @@ function DepartmentFormBody({
               placeholder={t("departments.placeholders.nameEn")}
               maxLength={200}
               dir="ltr"
-              className="border-nx-line bg-nx-surface text-nx-ink text-left"
+              className="border-nx-line bg-nx-surface text-nx-ink text-start"
             />
           </div>
 
@@ -201,7 +201,7 @@ function DepartmentFormBody({
               placeholder={t("departments.placeholders.nameAr")}
               maxLength={200}
               dir="rtl"
-              className="border-nx-line bg-nx-surface text-nx-ink text-right"
+              className="border-nx-line bg-nx-surface text-nx-ink text-start"
             />
           </div>
 
@@ -270,7 +270,7 @@ function DepartmentFormBody({
           </div>
 
           {/* Active Switch */}
-          <div className="sm:col-span-2 flex items-center justify-between rounded-lg border border-nx-line bg-nx-raised/40 p-3">
+          <div className="sm:col-span-2 flex items-center justify-between rounded-lg border border-nx-line bg-nx-raised p-3">
             <div className="space-y-0.5 pe-3">
               <Label htmlFor="dept-active" className="text-sm font-medium text-nx-ink">
                 {t("departments.fields.isActive")}

@@ -61,7 +61,7 @@ export function LeaveDecisionModal({
         </DialogHeader>
 
         {/* Request Context Card */}
-        <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-3 space-y-2">
+        <div className="rounded-lg border border-nx-line bg-nx-raised p-3 space-y-2">
           <div className="flex items-center justify-between">
             <span className="font-mono text-xs font-bold text-primary">
               {request.employeeCode}

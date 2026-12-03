@@ -35,12 +35,17 @@ export function LeaveSettlementModal({
   const [daysToSettle, setDaysToSettle] = useState<string>(
     staffMember ? staffMember.remainingDays.toString() : "0"
   );
-  const [notes, setNotes] = useState<string>("");
+  const [reason, setReason] = useState<string>("");
 
   if (!staffMember) return null;
 
   const numDays = parseFloat(daysToSettle);
-  const isValid = !isNaN(numDays) && numDays > 0 && numDays <= staffMember.remainingDays;
+  const trimmedReason = reason.trim();
+  const isValid =
+    !isNaN(numDays) &&
+    numDays > 0 &&
+    numDays <= staffMember.remainingDays &&
+    trimmedReason.length > 0;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,7 +55,10 @@ export function LeaveSettlementModal({
       staffMemberId: staffMember.staffMemberId,
       year: staffMember.year,
       daysToSettle: numDays,
-      notes: notes.trim() || undefined,
+      notes: trimmedReason,
+      leaveYear: staffMember.year,
+      settledDays: numDays,
+      reason: trimmedReason,
     });
   };
 
@@ -73,7 +81,7 @@ export function LeaveSettlementModal({
 
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
           {/* Current balance card */}
-          <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-3 flex items-center justify-between">
+          <div className="rounded-lg border border-nx-line bg-nx-raised p-3 flex items-center justify-between">
             <span className="text-xs text-nx-ink-2">
               {t("leaves.balances.columns.remaining")}
             </span>
@@ -103,18 +111,19 @@ export function LeaveSettlementModal({
 
           <div className="space-y-1.5">
             <Label className="text-xs text-nx-ink-2">
-              {t("leaves.modals.settlement.notes")}
+              {t("leaves.modals.settlement.notes")} <span className="text-destructive">*</span>
             </Label>
             <Input
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
               placeholder={t("leaves.modals.settlement.notesPlaceholder")}
               className="border-nx-line bg-nx-surface text-nx-ink text-sm"
+              required
             />
           </div>
 
           {/* Strict Non-Monetary Invariant Callout */}
-          <div className="rounded-lg border border-nx-line bg-nx-raised/20 p-2.5 text-[11px] text-nx-ink-3">
+          <div className="rounded-lg border border-nx-line bg-nx-raised p-2.5 text-[11px] text-nx-ink-3">
             <span className="font-semibold text-nx-ink-2">
               {t("leaves.modals.settlement.invariantTitle")}:
             </span>{" "}

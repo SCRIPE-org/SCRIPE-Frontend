@@ -153,11 +153,11 @@ export function ManualPunchModal({
                 value={staffMemberId}
                 onChange={(e) => setStaffMemberId(e.target.value)}
                 placeholder="e.g. 00000000-0000-0000-0000-000000000000"
-                className="border-nx-line bg-nx-ground text-nx-ink font-mono text-left"
+                className="border-nx-line bg-nx-ground text-nx-ink font-mono text-start"
               />
             </div>
           ) : (
-            <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-3 text-xs text-nx-ink-2">
+            <div className="rounded-lg border border-nx-line bg-nx-raised p-3 text-xs text-nx-ink-2">
               <p>
                 <span className="font-semibold text-nx-ink">{t("attendance.employee")}:</span>{" "}
                 {editingItem?.staffMemberName} ({editingItem?.employeeCode})

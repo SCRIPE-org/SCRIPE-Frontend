@@ -185,7 +185,7 @@ export function ShiftTemplateModal({
               disabled={!!editingItem}
               placeholder="e.g. S-MORNING"
               required
-              className="mt-1 font-mono border-nx-line bg-nx-surface text-nx-ink text-left"
+              className="mt-1 font-mono border-nx-line bg-nx-surface text-nx-ink text-start"
             />
           </div>
 
@@ -235,7 +235,7 @@ export function ShiftTemplateModal({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4 rounded border border-nx-line bg-nx-raised/30 p-3">
+          <div className="grid grid-cols-2 gap-4 rounded border border-nx-line bg-nx-raised p-3">
             <div>
               <Label className="text-xs font-medium text-nx-ink-2">
                 {t("shiftTemplates.fields.graceLateMinutes")}

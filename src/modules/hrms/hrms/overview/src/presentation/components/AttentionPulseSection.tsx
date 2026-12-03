@@ -18,7 +18,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 
 interface AttentionPulseSectionProps {
   attention: AttentionPulse;
-  onOpenContractsReport: () => void;
+  onOpenContractsReport?: () => void;
 }
 
 export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
@@ -56,7 +56,7 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
 
       <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* 1. Expiring Contracts Block */}
-        <div className="rounded-lg border border-nx-line bg-nx-raised/30 p-4 flex flex-col justify-between">
+        <div className="rounded-lg border border-nx-line bg-nx-raised p-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-nx-ink">
@@ -91,15 +91,17 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
           </div>
 
           <div className="mt-4 pt-3 border-t border-nx-line flex items-center justify-between">
-            <Button
-              variant="outline"
-              size="sm"
-              className="text-xs h-7 border-nx-line hover:bg-nx-raised text-nx-ink"
-              onClick={onOpenContractsReport}
-            >
-              <span>{t("hrms.overview.viewReport") || "Full Report"}</span>
-              <ArrowRight className="h-3 w-3 ms-1" />
-            </Button>
+            {onOpenContractsReport && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-xs h-7 border-nx-line hover:bg-nx-raised text-nx-ink"
+                onClick={onOpenContractsReport}
+              >
+                <span>{t("hrms.overview.viewReport") || "Full Report"}</span>
+                <ArrowRight className="h-3 w-3 ms-1" />
+              </Button>
+            )}
             <Link
               href="/hrms/employees"
               className="text-xs text-nx-ink-3 hover:text-nx-ink inline-flex items-center gap-1"
@@ -111,7 +113,7 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
         </div>
 
         {/* 2. Pending Leave Requests */}
-        <div className="rounded-lg border border-nx-line bg-nx-raised/30 p-4 flex flex-col justify-between">
+        <div className="rounded-lg border border-nx-line bg-nx-raised p-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-nx-ink">
@@ -165,7 +167,7 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
         </div>
 
         {/* 3. Unassigned Compensation Alerts */}
-        <div className="rounded-lg border border-nx-line bg-nx-raised/30 p-4 flex flex-col justify-between">
+        <div className="rounded-lg border border-nx-line bg-nx-raised p-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-nx-ink">

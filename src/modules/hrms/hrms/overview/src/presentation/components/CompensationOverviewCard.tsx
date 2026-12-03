@@ -73,7 +73,7 @@ export const CompensationOverviewCard: React.FC<CompensationOverviewCardProps> =
         {/* Breakdown Grid */}
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           {/* Monthly Comparable Base Rate */}
-          <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-3">
+          <div className="rounded-lg border border-nx-line bg-nx-raised p-3">
             <div className="flex items-center justify-between text-xs text-nx-ink-3 font-medium">
               <span>{t("hrms.overview.monthlySalaried") || "Monthly Salaried"}</span>
               <Badge className="border-primary/20 bg-primary/10 text-primary text-[10px] py-0 px-1.5 font-mono">
@@ -90,7 +90,7 @@ export const CompensationOverviewCard: React.FC<CompensationOverviewCardProps> =
           </div>
 
           {/* Daily Wage Basis */}
-          <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-3">
+          <div className="rounded-lg border border-nx-line bg-nx-raised p-3">
             <div className="flex items-center justify-between text-xs text-nx-ink-3 font-medium">
               <span>{t("hrms.overview.dailyWages") || "Daily Wage Basis"}</span>
               <Layers className="h-4 w-4 text-nx-ink-3" />
@@ -105,7 +105,7 @@ export const CompensationOverviewCard: React.FC<CompensationOverviewCardProps> =
           </div>
 
           {/* Hourly Wage Basis */}
-          <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-3">
+          <div className="rounded-lg border border-nx-line bg-nx-raised p-3">
             <div className="flex items-center justify-between text-xs text-nx-ink-3 font-medium">
               <span>{t("hrms.overview.hourlyWages") || "Hourly Wage Basis"}</span>
               <Layers className="h-4 w-4 text-nx-ink-3" />
@@ -122,7 +122,7 @@ export const CompensationOverviewCard: React.FC<CompensationOverviewCardProps> =
           {/* Unassigned Headcount — Clickable Link */}
           <Link
             href="/hrms/employees"
-            className="rounded-lg border border-nx-line bg-nx-raised/40 p-3 hover:border-warning/40 hover:bg-nx-raised/70 transition-all cursor-pointer group"
+            className="rounded-lg border border-nx-line bg-nx-raised p-3 hover:border-warning/40 hover:bg-nx-raised-2 transition-all cursor-pointer group"
             title="Open Directory to register compensation rates"
           >
             <div className="flex items-center justify-between text-xs text-nx-ink-3 font-medium">

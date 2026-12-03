@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
+import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { useI18n } from "@core/providers/i18n-provider";
 import { hrmsContainer } from "@/modules/hrms/hrms/di";
 import type {
   PayrollPeriod,
@@ -67,6 +70,9 @@ export interface UsePayrollViewModelReturn {
 }
 
 export function usePayrollViewModel(): UsePayrollViewModelReturn {
+  const tenantId = useCurrentTenantId();
+  const { t } = useI18n();
+  const { success: toastSuccess, error: toastError } = useEnhancedToast();
   const { payrollRepository } = hrmsContainer;
 
   const [periods, setPeriods] = useState<PayrollPeriod[]>([]);
@@ -94,6 +100,18 @@ export function usePayrollViewModel(): UsePayrollViewModelReturn {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [filterReviewOnly, setFilterReviewOnly] = useState<boolean>(false);
 
+  const prevTenantRef = useRef<string | null>(tenantId);
+  useEffect(() => {
+    if (prevTenantRef.current === tenantId) return;
+    prevTenantRef.current = tenantId;
+    setPeriods([]);
+    setSelectedPeriodId("");
+    setRuns([]);
+    setSelectedRun(null);
+    setSelectedEmployeeDetail(null);
+    setSelectedPayslip(null);
+  }, [tenantId]);
+
   const loadPeriods = useCallback(async () => {
     setIsLoadingPeriods(true);
     try {
@@ -107,7 +125,7 @@ export function usePayrollViewModel(): UsePayrollViewModelReturn {
     } finally {
       setIsLoadingPeriods(false);
     }
-  }, [payrollRepository, selectedPeriodId]);
+  }, [payrollRepository, selectedPeriodId, tenantId]);
 
   const loadRuns = useCallback(
     async (periodId?: string) => {
@@ -127,7 +145,7 @@ export function usePayrollViewModel(): UsePayrollViewModelReturn {
         setIsLoadingRuns(false);
       }
     },
-    [payrollRepository]
+    [payrollRepository, tenantId]
   );
 
   useEffect(() => {
@@ -157,64 +175,109 @@ export function usePayrollViewModel(): UsePayrollViewModelReturn {
 
   const createPeriod = useCallback(
     async (request: CreatePayrollPeriodRequest): Promise<string> => {
-      const newId = await payrollRepository.createPeriod(request);
-      await loadPeriods();
-      setSelectedPeriodId(newId);
-      setIsCreatePeriodOpen(false);
-      return newId;
+      try {
+        const newId = await payrollRepository.createPeriod(request);
+        await loadPeriods();
+        setSelectedPeriodId(newId);
+        setIsCreatePeriodOpen(false);
+        toastSuccess({
+          title: t("common.success"),
+          description: t("hrms.payroll.createPeriod"),
+        });
+        return newId;
+      } catch (err: unknown) {
+        toastError(err instanceof Error ? err.message : t("common.unknownError"));
+        throw err;
+      }
     },
-    [payrollRepository, loadPeriods]
+    [payrollRepository, loadPeriods, toastSuccess, toastError, t]
   );
 
   const generateDraftRun = useCallback(
     async (request: GenerateDraftPayrollRunRequest): Promise<string> => {
-      const newId = await payrollRepository.generateDraftRun(request);
-      await loadRuns(selectedPeriodId);
-      await selectRun(newId);
-      setIsGenerateRunOpen(false);
-      return newId;
+      try {
+        const newId = await payrollRepository.generateDraftRun(request);
+        await loadRuns(selectedPeriodId);
+        await selectRun(newId);
+        setIsGenerateRunOpen(false);
+        toastSuccess({
+          title: t("common.success"),
+          description: t("hrms.payroll.generateDraft"),
+        });
+        return newId;
+      } catch (err: unknown) {
+        toastError(err instanceof Error ? err.message : t("common.unknownError"));
+        throw err;
+      }
     },
-    [payrollRepository, loadRuns, selectRun, selectedPeriodId]
+    [payrollRepository, loadRuns, selectRun, selectedPeriodId, toastSuccess, toastError, t]
   );
 
   const recalculateRun = useCallback(
     async (id: string, request: RecalculateDraftPayrollRunRequest): Promise<string> => {
-      const resultId = await payrollRepository.recalculateRun(id, request);
-      await loadRuns(selectedPeriodId);
-      await selectRun(id);
-      setIsRecalculateOpen(false);
-      return resultId;
+      try {
+        const resultId = await payrollRepository.recalculateRun(id, request);
+        await loadRuns(selectedPeriodId);
+        await selectRun(id);
+        setIsRecalculateOpen(false);
+        toastSuccess({
+          title: t("common.success"),
+          description: t("hrms.payroll.recalculate"),
+        });
+        return resultId;
+      } catch (err: unknown) {
+        toastError(err instanceof Error ? err.message : t("common.unknownError"));
+        throw err;
+      }
     },
-    [payrollRepository, loadRuns, selectRun, selectedPeriodId]
+    [payrollRepository, loadRuns, selectRun, selectedPeriodId, toastSuccess, toastError, t]
   );
 
   const finalizeRun = useCallback(
     async (notes?: string, forceOverride?: boolean): Promise<void> => {
       if (!selectedRun) return;
-      const updatedRun = await payrollRepository.finalizeRun(selectedRun.id, {
-        notes,
-        forceOverrideReviewAlerts: forceOverride,
-      });
-      setSelectedRun(updatedRun);
-      await loadRuns(selectedPeriodId);
-      setIsFinalizeOpen(false);
+      try {
+        const updatedRun = await payrollRepository.finalizeRun(selectedRun.id, {
+          notes,
+          forceOverrideReviewAlerts: forceOverride,
+        });
+        setSelectedRun(updatedRun);
+        await loadRuns(selectedPeriodId);
+        setIsFinalizeOpen(false);
+        toastSuccess({
+          title: t("common.success"),
+          description: t("hrms.payroll.finalize"),
+        });
+      } catch (err: unknown) {
+        toastError(err instanceof Error ? err.message : t("common.unknownError"));
+        throw err;
+      }
     },
-    [selectedRun, payrollRepository, loadRuns, selectedPeriodId]
+    [selectedRun, payrollRepository, loadRuns, selectedPeriodId, toastSuccess, toastError, t]
   );
 
   const recordPaymentReference = useCallback(
     async (referenceNumber: string, paymentMethod: string, notes?: string): Promise<void> => {
       if (!selectedRun) return;
-      const updatedRun = await payrollRepository.recordPaymentReference(selectedRun.id, {
-        referenceNumber,
-        paymentMethod,
-        notes,
-      });
-      setSelectedRun(updatedRun);
-      await loadRuns(selectedPeriodId);
-      setIsRecordPaymentOpen(false);
+      try {
+        const updatedRun = await payrollRepository.recordPaymentReference(selectedRun.id, {
+          referenceNumber,
+          paymentMethod,
+          notes,
+        });
+        setSelectedRun(updatedRun);
+        await loadRuns(selectedPeriodId);
+        setIsRecordPaymentOpen(false);
+        toastSuccess({
+          title: t("common.success"),
+          description: t("hrms.payroll.addPaymentReference"),
+        });
+      } catch (err: unknown) {
+        toastError(err instanceof Error ? err.message : t("common.unknownError"));
+        throw err;
+      }
     },
-    [selectedRun, payrollRepository, loadRuns, selectedPeriodId]
+    [selectedRun, payrollRepository, loadRuns, selectedPeriodId, toastSuccess, toastError, t]
   );
 
   const openEmployeeBreakdown = useCallback(

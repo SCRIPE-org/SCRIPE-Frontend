@@ -72,7 +72,7 @@ export function RecordPaymentModal({
               onChange={(e) => setReferenceNumber(e.target.value)}
               placeholder="e.g. MISR-ACH-20261028-001"
               required
-              className="border-nx-line bg-nx-raised/40 font-mono text-sm"
+              className="border-nx-line bg-nx-raised font-mono text-sm"
             />
           </div>
 
@@ -81,7 +81,7 @@ export function RecordPaymentModal({
               {t("hrms.payroll.paymentMethod")}
             </Label>
             <Select value={paymentMethod} onValueChange={setPaymentMethod}>
-              <SelectTrigger id="pay-method" className="border-nx-line bg-nx-raised/40 text-sm">
+              <SelectTrigger id="pay-method" className="border-nx-line bg-nx-raised text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
@@ -102,7 +102,7 @@ export function RecordPaymentModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={t("hrms.payroll.paymentNotesPlaceholder")}
-              className="border-nx-line bg-nx-raised/40 text-sm"
+              className="border-nx-line bg-nx-raised text-sm"
             />
           </div>
 
@@ -112,7 +112,7 @@ export function RecordPaymentModal({
               variant="outline"
               onClick={onClose}
               disabled={isLoading}
-              className="border-nx-line text-nx-ink hover:bg-nx-raised/40"
+              className="border-nx-line text-nx-ink hover:bg-nx-raised"
             >
               {t("hrms.payroll.cancel")}
             </Button>

@@ -59,7 +59,7 @@ export function DepartmentDetailDialog({
           </div>
         ) : department ? (
           <div className="space-y-4">
-            <div className="flex items-center justify-between rounded-lg border border-nx-line bg-nx-raised/40 p-3">
+            <div className="flex items-center justify-between rounded-lg border border-nx-line bg-nx-raised p-3">
               <div>
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-nx-ink-3">
                   {t("departments.fields.code")}

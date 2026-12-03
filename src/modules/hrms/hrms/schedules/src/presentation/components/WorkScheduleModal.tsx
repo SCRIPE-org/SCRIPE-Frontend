@@ -220,7 +220,7 @@ export function WorkScheduleModal({
                 disabled={!!editingItem}
                 placeholder="e.g. WS-STD-40"
                 required
-                className="mt-1 font-mono border-nx-line bg-nx-surface text-nx-ink text-left"
+                className="mt-1 font-mono border-nx-line bg-nx-surface text-nx-ink text-start"
               />
             </div>
           </div>
@@ -240,7 +240,7 @@ export function WorkScheduleModal({
           </div>
 
           {/* Grace Periods */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded border border-nx-line bg-nx-raised/30 p-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded border border-nx-line bg-nx-raised p-3">
             <div>
               <Label className="text-xs font-medium text-nx-ink-2">
                 {t("workSchedules.fields.graceLateMinutes")}
@@ -311,7 +311,7 @@ export function WorkScheduleModal({
                   <div
                     key={day.dayOfWeek}
                     className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 text-xs ${
-                      day.isWorkingDay ? "bg-nx-surface" : "bg-nx-raised/20 opacity-70"
+                      day.isWorkingDay ? "bg-nx-surface" : "bg-nx-raised opacity-70"
                     }`}
                   >
                     <div className="flex items-center gap-2.5 w-28 shrink-0">
@@ -322,7 +322,7 @@ export function WorkScheduleModal({
                         }
                       />
                       <span className="font-medium text-nx-ink">
-                        {t(`workSchedules.daysOfWeek.${day.dayOfWeek}`, DAY_NAMES[day.dayOfWeek])}
+                        {t(`workSchedules.daysOfWeek.${day.dayOfWeek}`)}
                       </span>
                     </div>
 

@@ -82,9 +82,12 @@ export const CertificationListView = React.memo(function CertificationListView()
     resource: "certifications",
     entityTypeKey: "hrms.certification",
     tableId: "hrms.certifications",
+    layoutPreset: "operational-split",
     defaultSummaryCollapsed: true,
     integratedToolbar: true,
     kpiStyle: "compact",
+    kpiCollapsible: true,
+    statusTabsVariant: "underline",
     enableDensityToggle: true,
     columns,
     createFields: [
@@ -192,8 +195,7 @@ export const CertificationListView = React.memo(function CertificationListView()
         requiredPermission: HRMS_PERMISSIONS.CERTIFICATION_DELETE,
       },
     ],
-    // F-85: opts this list into real server-side sort (see StaffMemberListView
-    // for the full rationale). Unset, a column click stays client-side-only.
+    // Opts this list into real server-side sort (see EmployeeDirectoryView).
     customTableProps: {
       sortColumn: vm.sortBy,
       sortDirection: vm.sortDirection,

@@ -1,11 +1,17 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
+import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { useI18n } from "@core/providers/i18n-provider";
 import { hrmsContainer } from "../../../../di";
 import type { WorkSchedule } from "../../domain/entities/WorkSchedule";
 import type { WorkScheduleFormData } from "../components/WorkScheduleModal";
 
 export function useWorkSchedulesViewModel() {
+  const tenantId = useCurrentTenantId();
+  const { t } = useI18n();
+  const { success: toastSuccess, error: toastError } = useEnhancedToast();
   const repo = hrmsContainer.workScheduleRepository;
 
   const [items, setItems] = useState<WorkSchedule[]>([]);
@@ -27,6 +33,17 @@ export function useWorkSchedulesViewModel() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const prevTenantRef = useRef<string | null>(tenantId);
+  useEffect(() => {
+    if (prevTenantRef.current === tenantId) return;
+    prevTenantRef.current = tenantId;
+    setItems([]);
+    setTotalCount(0);
+    setEditingItem(null);
+    setDeletingId(null);
+    setPage(1);
+  }, [tenantId]);
+
   const loadData = useCallback(async () => {
     setIsLoading(true);
     setError(null);
@@ -46,7 +63,7 @@ export function useWorkSchedulesViewModel() {
     } finally {
       setIsLoading(false);
     }
-  }, [repo, page, pageSize, search, isActiveFilter]);
+  }, [repo, page, pageSize, search, isActiveFilter, tenantId]);
 
   useEffect(() => {
     loadData();
@@ -97,11 +114,16 @@ export function useWorkSchedulesViewModel() {
       }
 
       setIsModalOpen(false);
+      toastSuccess({
+        title: t("common.success"),
+        description: editingItem ? t("workSchedules.updateSchedule") : t("workSchedules.createSchedule"),
+      });
       await loadData();
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : "Failed to save work schedule";
       setSaveError(message);
+      toastError(message);
     } finally {
       setIsSaving(false);
     }
@@ -113,11 +135,16 @@ export function useWorkSchedulesViewModel() {
     try {
       await repo.delete(deletingId);
       setDeletingId(null);
+      toastSuccess({
+        title: t("common.success"),
+        description: t("workSchedules.deleteScheduleBtn"),
+      });
       await loadData();
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : "Failed to delete work schedule";
       setError(message);
+      toastError(message);
     } finally {
       setIsDeleting(false);
     }

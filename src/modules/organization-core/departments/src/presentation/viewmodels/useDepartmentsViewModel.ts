@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { organizationCoreContainer } from "../../../../di";
 import type { Department } from "../../domain/entities/Department";
 import type {
@@ -24,6 +25,8 @@ function extractErrorMessage(err: unknown, fallback: string): string {
 
 export function useDepartmentsViewModel() {
   const queryClient = useQueryClient();
+  const tenantId = useCurrentTenantId();
+  const tenantScope = tenantId ?? "platform";
   const repo = organizationCoreContainer.departmentRepository;
 
   const [search, setSearch] = useState("");
@@ -45,8 +48,19 @@ export function useDepartmentsViewModel() {
   const isActiveParam =
     statusFilter === "active" ? true : statusFilter === "inactive" ? false : undefined;
 
+  const prevTenantRef = useRef<string | null>(tenantId);
+  useEffect(() => {
+    if (prevTenantRef.current === tenantId) return;
+    prevTenantRef.current = tenantId;
+    setBranchId("");
+    setDetailDepartment(null);
+    setIsDetailOpen(false);
+    setDeletingDepartment(null);
+    setPage(1);
+  }, [tenantId]);
+
   const departmentsQuery = useQuery<DepartmentPagedResult>({
-    queryKey: ["organization-departments", page, pageSize, search, branchId, statusFilter],
+    queryKey: ["organization-departments", tenantScope, page, pageSize, search, branchId, statusFilter],
     queryFn: () =>
       repo.getAll({
         page,
@@ -58,30 +72,30 @@ export function useDepartmentsViewModel() {
   });
 
   const branchesQuery = useQuery<DepartmentBranchOption[]>({
-    queryKey: ["organization-branches-options"],
+    queryKey: ["organization-branches-options", tenantScope],
     queryFn: () => repo.getBranches(),
     staleTime: 5 * 60 * 1000,
   });
 
   const parentOptionsQuery = useQuery<DepartmentPagedResult>({
-    queryKey: ["organization-departments-options"],
+    queryKey: ["organization-departments-options", tenantScope],
     queryFn: () => repo.getAll({ page: 1, pageSize: 100 }),
     staleTime: 2 * 60 * 1000,
   });
 
   const detailDepartmentId = detailDepartment ? detailDepartment.id : "";
   const detailQuery = useQuery<Department>({
-    queryKey: ["organization-department", detailDepartmentId],
+    queryKey: ["organization-department", tenantScope, detailDepartmentId],
     queryFn: () => repo.getById(detailDepartmentId),
     enabled: isDetailOpen && detailDepartmentId.length > 0,
   });
 
   const invalidateDepartments = async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["organization-departments"] }),
-      queryClient.invalidateQueries({ queryKey: ["organization-departments-options"] }),
-      queryClient.invalidateQueries({ queryKey: ["organization-department"] }),
-      queryClient.invalidateQueries({ queryKey: ["hrms", "options", "departments"] }),
+      queryClient.invalidateQueries({ queryKey: ["organization-departments", tenantScope] }),
+      queryClient.invalidateQueries({ queryKey: ["organization-departments-options", tenantScope] }),
+      queryClient.invalidateQueries({ queryKey: ["organization-department", tenantScope] }),
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "options", "departments"] }),
     ]);
   };
 

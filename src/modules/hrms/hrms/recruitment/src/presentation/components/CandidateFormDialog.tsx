@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import {
   Dialog,
   DialogContent,
@@ -22,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@core/ui/select";
+import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
   validateHrmsPhone,
@@ -94,8 +96,9 @@ function CandidateFormInner({
   const [notes, setNotes] = useState(candidate?.notes ?? "");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const tenantScope = useCurrentTenantId() ?? "platform";
   const branchDepartmentsQuery = useQuery<OptionItem[]>({
-    queryKey: ["hrms", "recruitment", "departments", intendedBranchId],
+    queryKey: ["hrms", tenantScope, "recruitment", "departments", intendedBranchId],
     queryFn: () => onLoadDepartments(intendedBranchId),
     enabled: Boolean(intendedBranchId),
     staleTime: 60 * 1000,
@@ -186,7 +189,7 @@ function CandidateFormInner({
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t("recruitment.form.emailPlaceholder")}
               dir="ltr"
-              className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi text-left"
+              className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi text-start"
             />
           </div>
 
@@ -273,79 +276,40 @@ function CandidateFormInner({
               <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
                 {CANDIDATE_SOURCES.map((src) => (
                   <SelectItem key={src} value={src}>
-                    {t(`recruitment.source.${src}`, src)}
+                    {t(`recruitment.source.${src}`)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
-          <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-nx-ink-2">
-              {t("recruitment.form.intendedBranch")}
-            </Label>
-            <Select
-              value={intendedBranchId || NONE_VALUE}
-              onValueChange={handleBranchChange}
-            >
-              <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
-                <SelectValue placeholder={t("recruitment.form.selectBranch")} />
-              </SelectTrigger>
-              <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                <SelectItem value={NONE_VALUE}>{t("recruitment.noneOption")}</SelectItem>
-                {branchOptions.map((b) => (
-                  <SelectItem key={b.id} value={b.id}>
-                    {b.name} {b.code ? `(${b.code})` : ""}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-nx-ink-2">
-              {t("recruitment.form.intendedDepartment")}
-            </Label>
-            <Select
-              value={intendedBranchId ? intendedDepartmentId || NONE_VALUE : ""}
-              onValueChange={(val) =>
-                setIntendedDepartmentId(val === NONE_VALUE ? "" : val)
-              }
-              disabled={!intendedBranchId || isLoadingDepartments}
-            >
-              <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
-                <SelectValue
-                  placeholder={
-                    !intendedBranchId
-                      ? t("recruitment.form.branchFirstPlaceholder")
-                      : isLoadingDepartments
-                        ? t("recruitment.form.loadingDepartments")
-                        : t("recruitment.form.selectDepartment")
-                  }
-                />
-              </SelectTrigger>
-              <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                <SelectItem value={NONE_VALUE}>{t("recruitment.noneOption")}</SelectItem>
-                {branchDepartments.length === 0 && !isLoadingDepartments && (
-                  <SelectItem value="__empty__" disabled>
-                    {t("recruitment.form.noDepartmentsFound")}
-                  </SelectItem>
-                )}
-                {branchDepartments.map((d) => (
-                  <SelectItem key={d.id} value={d.id}>
-                    {language === "ar"
-                      ? d.nameAr || d.nameEn || d.name
-                      : d.nameEn || d.name || d.nameAr}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {branchDepartmentsQuery.isError && (
-              <p className="text-xs text-destructive">
-                {t("recruitment.form.departmentLoadError")}
-              </p>
-            )}
-          </div>
+          <BranchDepartmentSelector
+            branches={branchOptions}
+            departments={branchDepartments}
+            branchId={intendedBranchId}
+            departmentId={intendedDepartmentId}
+            onBranchChange={handleBranchChange}
+            onDepartmentChange={setIntendedDepartmentId}
+            language={language}
+            isLoadingDepartments={isLoadingDepartments}
+            branchLabel={t("recruitment.form.intendedBranch")}
+            departmentLabel={t("recruitment.form.intendedDepartment")}
+            selectBranchPlaceholder={t("recruitment.form.selectBranch")}
+            selectBranchFirstPlaceholder={t("recruitment.form.branchFirstPlaceholder")}
+            loadingDepartmentsPlaceholder={t("recruitment.form.loadingDepartments")}
+            selectDepartmentPlaceholder={t("recruitment.form.selectDepartment")}
+            noneDepartmentLabel={t("recruitment.noneOption")}
+            noneBranchLabel={t("recruitment.noneOption")}
+            emptyDepartmentsLabel={t("recruitment.form.noDepartmentsFound")}
+            noneValue={NONE_VALUE}
+            departmentFooter={
+              branchDepartmentsQuery.isError ? (
+                <p className="text-xs text-destructive">
+                  {t("recruitment.form.departmentLoadError")}
+                </p>
+              ) : undefined
+            }
+          />
 
           <div className="space-y-1.5">
             <Label className="text-xs font-medium text-nx-ink-2">
@@ -358,7 +322,7 @@ function CandidateFormInner({
               onChange={(e) => setApplicationDate(e.target.value)}
               required
               dir="ltr"
-              className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi text-left"
+              className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi text-start"
             />
           </div>
 

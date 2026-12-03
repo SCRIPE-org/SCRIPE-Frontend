@@ -33,7 +33,7 @@ export function PayslipModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-h-[92vh] overflow-y-auto border-nx-line bg-nx-surface text-nx-ink sm:max-w-3xl print:p-0 print:border-none">
         <DialogHeader className="print:hidden">
-          <div className="flex items-center justify-between pr-4">
+          <div className="flex items-center justify-between pe-4">
             <DialogTitle className="text-lg font-semibold text-nx-ink">
               {t("hrms.payroll.viewPayslip")}
             </DialogTitle>
@@ -42,9 +42,9 @@ export function PayslipModal({
                 variant="outline"
                 size="sm"
                 onClick={handlePrint}
-                className="border-nx-line text-nx-ink hover:bg-nx-raised/40"
+                className="border-nx-line text-nx-ink hover:bg-nx-raised"
               >
-                <Printer className="mr-1.5 h-3.5 w-3.5" />
+                <Printer className="me-1.5 h-3.5 w-3.5" />
                 {t("hrms.payroll.printPayslip")}
               </Button>
             </div>
@@ -68,7 +68,7 @@ export function PayslipModal({
                   {payslip.employeeCode} {payslip.jobTitle ? `• ${payslip.jobTitle}` : ""}
                 </p>
               </div>
-              <div className="text-right sm:text-right">
+              <div className="text-end">
                 <span className="text-xs text-nx-ink-3">{t("hrms.payroll.runNumber")}</span>
                 <p className="font-mono text-sm font-bold text-nx-ink">{payslip.runNumber}</p>
                 <span className="text-xs text-nx-ink-3">{payslip.periodName} ({payslip.startDate} - {payslip.endDate})</span>
@@ -90,7 +90,7 @@ export function PayslipModal({
 
               {payslip.paymentReference && (
                 <Badge variant="outline" className="border-info/30 bg-info/10 text-info">
-                  <CheckCircle2 className="mr-1 h-3 w-3 inline" />
+                  <CheckCircle2 className="me-1 h-3 w-3 inline" />
                   {payslip.paymentMethod}: {payslip.paymentReference} ({t("hrms.payroll.unverifiedStatusLabel")})
                 </Badge>
               )}
@@ -195,7 +195,7 @@ export function PayslipModal({
                   {t("hrms.payroll.netPaySubtext")}
                 </p>
               </div>
-              <div className="text-right">
+              <div className="text-end">
                 <span className="font-mono text-2xl sm:text-3xl font-extrabold text-nx-ink">
                   EGP {payslip.netPayable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
@@ -203,7 +203,7 @@ export function PayslipModal({
             </div>
 
             {/* Employer Liability Note */}
-            <div className="rounded-xl border border-nx-line bg-nx-raised/30 p-4">
+            <div className="rounded-xl border border-nx-line bg-nx-raised p-4">
               <div className="flex items-start gap-3">
                 <Building2 className="h-5 w-5 text-nx-ink-3 mt-0.5 shrink-0" />
                 <div className="flex-1">

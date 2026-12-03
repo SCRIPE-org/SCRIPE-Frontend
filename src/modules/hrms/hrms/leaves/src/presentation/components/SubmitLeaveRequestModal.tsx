@@ -272,7 +272,7 @@ export function SubmitLeaveRequestModal({
           )}
 
           {scheduleCalc && (
-            <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-2.5 text-xs space-y-1.5">
+            <div className="rounded-lg border border-nx-line bg-nx-raised p-2.5 text-xs space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-nx-ink">
                   {t("leaves.scheduleAware.breakdownTitle")}
@@ -318,7 +318,7 @@ export function SubmitLeaveRequestModal({
           </div>
 
           {/* Attachment fields */}
-          <div className="space-y-2 rounded-lg border border-nx-line bg-nx-raised/30 p-3">
+          <div className="space-y-2 rounded-lg border border-nx-line bg-nx-raised p-3">
             <div className="flex items-center justify-between">
               <Label className="text-xs font-semibold text-nx-ink">
                 {t("leaves.modals.submitRequest.attachment")}

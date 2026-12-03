@@ -267,20 +267,109 @@ export class LeaveService implements ILeaveService {
   }
 
   async executeCarryover(payload: ExecuteCarryoverRequest): Promise<ExecuteCarryoverResponse> {
-    return this.api.post<ExecuteCarryoverResponse>(LEAVE_ENDPOINTS.CARRYOVER, payload);
+    const raw = await this.api.post<Record<string, any>>(LEAVE_ENDPOINTS.CARRYOVER, payload);
+    const staffList = Array.isArray(raw.staffCarriedOver) ? raw.staffCarriedOver : [];
+    return {
+      fromYear: raw.fromYear ?? payload.fromYear,
+      toYear: raw.toYear ?? payload.toYear,
+      processedCount: raw.processedCount ?? staffList.length ?? 0,
+      totalDaysCarriedOver: raw.totalDaysCarriedOver ?? 0,
+      totalDaysExpired: raw.totalDaysExpired ?? raw.totalOutstandingUncarriedDays ?? 0,
+      totalOutstandingUncarriedDays: raw.totalOutstandingUncarriedDays,
+      employeesRequiringReviewCount: raw.employeesRequiringReviewCount,
+      staffCarriedOver: staffList.map((item: Record<string, any>) => ({
+        staffMemberId: item.staffMemberId,
+        employeeCode: item.employeeCode ?? "",
+        fullName: item.fullName ?? item.staffFullName ?? "",
+        daysCarriedOver: item.daysCarriedOver ?? 0,
+        daysExpired: item.daysExpired ?? item.uncarriedDays ?? 0,
+      })),
+    };
   }
 
   async recordSettlement(payload: RecordLeaveSettlementRequest): Promise<RecordLeaveSettlementResponse> {
-    return this.api.post<RecordLeaveSettlementResponse>(LEAVE_ENDPOINTS.SETTLEMENT, payload);
+    const leaveYear = payload.leaveYear ?? payload.year;
+    const settledDays = payload.settledDays ?? payload.daysToSettle;
+    const reason = (payload.reason ?? payload.notes ?? "").trim() || "Annual leave settlement";
+    const raw = await this.api.post<Record<string, any>>(LEAVE_ENDPOINTS.SETTLEMENT, {
+      staffMemberId: payload.staffMemberId,
+      leaveYear,
+      settledDays,
+      reason,
+      idempotencyKey: payload.idempotencyKey,
+    });
+    return {
+      leaveBalanceId: raw.leaveBalanceId ?? "",
+      staffMemberId: raw.staffMemberId ?? payload.staffMemberId,
+      year: raw.year ?? raw.leaveYear ?? leaveYear,
+      daysSettled: raw.daysSettled ?? raw.settledDays ?? settledDays,
+      remainingDays: raw.remainingDays ?? raw.outstandingDaysAfter ?? 0,
+      outstandingDaysBefore: raw.outstandingDaysBefore,
+      outstandingDaysAfter: raw.outstandingDaysAfter,
+      notes: raw.notes ?? raw.reason ?? reason,
+      recordedAt: raw.recordedAt ?? new Date().toISOString(),
+    };
   }
 
   async getSummaryReport(year: number, branchId?: string): Promise<LeaveBalancesSummaryReportResponse> {
     const url = buildUrl(LEAVE_ENDPOINTS.REPORTS_SUMMARY, { year, branchId });
-    return this.api.get<LeaveBalancesSummaryReportResponse>(url);
+    const raw = await this.api.get<Record<string, any>>(url);
+    const rawItems = Array.isArray(raw.items) ? raw.items : [];
+    return {
+      year: raw.year ?? raw.leaveYear ?? year,
+      branchId: raw.branchId ?? branchId ?? null,
+      totalStaffCount: raw.totalStaffCount ?? raw.totalEmployees ?? rawItems.length ?? 0,
+      totalEntitledDays: raw.totalEntitledDays ?? 0,
+      totalUsedDays: raw.totalUsedDays ?? 0,
+      totalRemainingDays: raw.totalRemainingDays ?? 0,
+      averageUtilizationRate:
+        raw.averageUtilizationRate ?? raw.averageUtilizationPercentage ?? 0,
+      balancesRequiringReviewCount:
+        raw.balancesRequiringReviewCount ?? raw.needsReviewCount ?? 0,
+      staffWithLowBalanceCount:
+        raw.staffWithLowBalanceCount ?? raw.lowBalanceCount ?? 0,
+      items: rawItems.map((item: Record<string, any>) => ({
+        staffMemberId: item.staffMemberId,
+        employeeCode: item.employeeCode ?? "",
+        fullName: item.fullName ?? item.staffFullName ?? "",
+        departmentName: item.departmentName ?? null,
+        branchName: item.branchName ?? null,
+        entitledDays: item.entitledDays ?? 0,
+        carriedOverDays: item.carriedOverDays ?? 0,
+        usedDays: item.usedDays ?? 0,
+        remainingDays: item.remainingDays ?? 0,
+        utilizationRate: item.utilizationRate ?? item.utilizationPercentage ?? 0,
+        requiresReview: Boolean(item.requiresReview),
+      })),
+    };
   }
 
   async getUpcomingApprovedLeaves(daysAhead?: number, branchId?: string): Promise<UpcomingApprovedLeaveItem[]> {
-    const url = buildUrl(LEAVE_ENDPOINTS.REPORTS_UPCOMING, { daysAhead, branchId });
-    return this.api.get<UpcomingApprovedLeaveItem[]>(url);
+    const horizon = daysAhead && daysAhead > 0 ? daysAhead : 30;
+    const today = new Date();
+    const end = new Date(today.getTime() + horizon * 24 * 60 * 60 * 1000);
+    const fromDate = today.toISOString().split("T")[0];
+    const toDate = end.toISOString().split("T")[0];
+    const url = buildUrl(LEAVE_ENDPOINTS.REPORTS_UPCOMING, {
+      fromDate,
+      toDate,
+      branchId,
+    });
+    const raw = await this.api.get<Array<Record<string, any>>>(url);
+    const list = Array.isArray(raw) ? raw : [];
+    return list.map((item) => ({
+      leaveRequestId: item.leaveRequestId,
+      staffMemberId: item.staffMemberId,
+      employeeCode: item.employeeCode ?? "",
+      fullName: item.fullName ?? item.staffFullName ?? "",
+      departmentName: item.departmentName ?? null,
+      branchName: item.branchName ?? null,
+      leaveTypeNameEn: item.leaveTypeNameEn ?? item.leaveTypeName ?? "",
+      leaveTypeNameAr: item.leaveTypeNameAr ?? item.leaveTypeName ?? "",
+      startDate: item.startDate,
+      endDate: item.endDate,
+      totalDays: item.totalDays ?? 0,
+      reason: item.reason ?? "",
+    }));
   }
 }

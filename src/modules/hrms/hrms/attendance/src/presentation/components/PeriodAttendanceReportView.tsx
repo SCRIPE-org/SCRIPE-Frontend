@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import {
   Users,
   Clock,
@@ -16,8 +16,11 @@ import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Input } from "@core/ui/input";
+import { TanStackCrudTable, type DataGridColumn } from "@core/crud";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { PeriodAttendanceReport } from "../../domain/entities/AttendanceRecord";
+
+type PeriodSummaryRow = PeriodAttendanceReport["summaries"][number] & { id: string };
 
 interface PeriodAttendanceReportViewProps {
   report: PeriodAttendanceReport | null;
@@ -43,7 +46,163 @@ export function PeriodAttendanceReportView({
   onOpenConfirmAbsence,
 }: PeriodAttendanceReportViewProps) {
   const { t } = useI18n();
-  const staffSummaries = report?.summaries ?? [];
+  const staffSummaries = useMemo<PeriodSummaryRow[]>(
+    () =>
+      (report?.summaries ?? []).map((s) => ({
+        ...s,
+        id: s.staffMemberId,
+      })),
+    [report?.summaries]
+  );
+
+  const columns = useMemo<DataGridColumn<PeriodSummaryRow>[]>(
+    () => [
+      {
+        key: "staffMemberName",
+        label: t("attendance.employee"),
+        sortable: true,
+        render: (_v, s) => (
+          <div>
+            <div className="font-medium text-nx-ink">{s.staffMemberName}</div>
+            <div className="font-mono text-[11px] text-nx-ink-3" dir="ltr">
+              {s.employeeCode}
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: "homeBranchName",
+        label: t("attendance.branch"),
+        hideOnMobile: true,
+        render: (_v, s) => <span className="text-nx-ink-2">{s.homeBranchName ?? "—"}</span>,
+      },
+      {
+        key: "scheduledDaysCount",
+        label: t("attendance.scheduledDays"),
+        align: "center",
+        render: (_v, s) => (
+          <span className="font-mono text-nx-ink">{s.scheduledDaysCount}d</span>
+        ),
+      },
+      {
+        key: "presentDaysCount",
+        label: t("attendance.presentDays"),
+        align: "center",
+        render: (_v, s) => (
+          <span className="font-mono font-medium text-success">{s.presentDaysCount}d</span>
+        ),
+      },
+      {
+        key: "lateDaysCount",
+        label: t("attendance.lateDays"),
+        align: "center",
+        hideOnMobile: true,
+        render: (_v, s) =>
+          s.lateDaysCount > 0 ? (
+            <Badge className="border-warning/20 bg-warning/10 text-warning text-[10px] font-mono">
+              {s.lateDaysCount}
+            </Badge>
+          ) : (
+            <span className="text-nx-ink-3">0</span>
+          ),
+      },
+      {
+        key: "earlyDepartureDaysCount",
+        label: t("attendance.earlyDays"),
+        align: "center",
+        hideOnMobile: true,
+        render: (_v, s) =>
+          s.earlyDepartureDaysCount > 0 ? (
+            <Badge className="border-warning/20 bg-warning/10 text-warning text-[10px] font-mono">
+              {s.earlyDepartureDaysCount}
+            </Badge>
+          ) : (
+            <span className="text-nx-ink-3">0</span>
+          ),
+      },
+      {
+        key: "incompleteDaysCount",
+        label: t("attendance.incompleteDays"),
+        align: "center",
+        hideOnMobile: true,
+        render: (_v, s) =>
+          s.incompleteDaysCount > 0 ? (
+            <Badge className="border-destructive/20 bg-destructive/10 text-destructive text-[10px] font-mono">
+              {s.incompleteDaysCount}
+            </Badge>
+          ) : (
+            <span className="text-nx-ink-3">0</span>
+          ),
+      },
+      {
+        key: "confirmedAbsenceDaysCount",
+        label: t("attendance.absenceDays"),
+        align: "center",
+        render: (_v, s) =>
+          s.confirmedAbsenceDaysCount > 0 ? (
+            <Badge className="border-destructive/20 bg-destructive/10 text-destructive text-[10px] font-mono">
+              {s.confirmedAbsenceDaysCount}d
+            </Badge>
+          ) : (
+            <span className="text-nx-ink-3">0</span>
+          ),
+      },
+      {
+        key: "totalWorkedHours",
+        label: t("attendance.worked"),
+        render: (_v, s) => (
+          <span className="font-mono font-medium text-nx-ink">{s.totalWorkedHours}h</span>
+        ),
+      },
+      {
+        key: "expectedWorkHours",
+        label: t("attendance.expectedHours"),
+        hideOnMobile: true,
+        render: (_v, s) => (
+          <span className="font-mono text-nx-ink-2">{s.expectedWorkHours}h</span>
+        ),
+      },
+      {
+        key: "hoursVariance",
+        label: t("attendance.hoursVariance"),
+        render: (_v, s) => (
+          <span
+            className={`font-mono font-medium ${
+              s.hoursVariance >= 0 ? "text-success" : "text-destructive"
+            }`}
+          >
+            {s.hoursVariance >= 0 ? `+${s.hoursVariance}` : s.hoursVariance}h
+          </span>
+        ),
+      },
+      {
+        key: "recordedOvertimeMinutes",
+        label: t("attendance.overtimeRecAppr"),
+        hideOnMobile: true,
+        render: (_v, s) => (
+          <div className="flex items-center gap-1.5 font-mono text-[11px]">
+            <span className="text-info">{s.recordedOvertimeMinutes}m</span>
+            <span className="text-nx-ink-3">/</span>
+            <span className="font-semibold text-primary">{s.approvedOvertimeMinutes}m</span>
+          </div>
+        ),
+      },
+      {
+        key: "reviewRequiredCount",
+        label: t("attendance.reviewRequired"),
+        align: "center",
+        render: (_v, s) =>
+          s.reviewRequiredCount > 0 ? (
+            <Badge className="border-info/20 bg-info/10 text-info text-[10px] font-mono">
+              {s.reviewRequiredCount}
+            </Badge>
+          ) : (
+            <CheckCircle2 className="h-3.5 w-3.5 text-success inline-block" />
+          ),
+      },
+    ],
+    [t]
+  );
 
   return (
     <div className="space-y-6">
@@ -77,7 +236,7 @@ export function PeriodAttendanceReportView({
                 variant="outline"
                 size="sm"
                 onClick={() => onOpenConfirmAbsence()}
-                className="border-nx-line bg-nx-raised/40 text-xs text-nx-ink hover:bg-nx-raised"
+                className="border-nx-line bg-nx-raised text-xs text-nx-ink hover:bg-nx-raised"
               >
                 <UserX className="me-1.5 h-3.5 w-3.5 text-destructive" />
                 {t("attendance.confirmAbsence")}
@@ -89,7 +248,7 @@ export function PeriodAttendanceReportView({
               size="sm"
               onClick={onRefresh}
               disabled={isLoading}
-              className="border-nx-line bg-nx-raised/40 text-xs text-nx-ink hover:bg-nx-raised"
+              className="border-nx-line bg-nx-raised text-xs text-nx-ink hover:bg-nx-raised"
             >
               <RotateCw className={`me-1.5 h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`} />
               {t("attendance.refresh")}
@@ -144,7 +303,7 @@ export function PeriodAttendanceReportView({
               <span className="text-[11px] font-semibold uppercase tracking-wider text-nx-ink-3">
                 {t("attendance.expectedHours")}
               </span>
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-nx-line bg-nx-raised/40 text-nx-ink-2">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-nx-line bg-nx-raised text-nx-ink-2">
                 <Clock className="h-3.5 w-3.5" />
               </div>
             </div>
@@ -230,146 +389,35 @@ export function PeriodAttendanceReportView({
         </div>
       )}
 
-      {/* ── Summary Breakdown Table ─────────────────────────── */}
-      <Card className="border-nx-line bg-nx-surface text-nx-ink overflow-hidden">
-        {isLoading && (
-          <div className="p-8 text-center text-xs text-nx-ink-3">
-            {t("attendance.loadingPeriodReport")}
-          </div>
-        )}
-
-        {error && (
-          <div className="p-4 border-b border-destructive/20 bg-destructive/10 text-xs text-destructive">
-            {error}
-          </div>
-        )}
-
-        {!isLoading && staffSummaries.length === 0 && (
-          <div className="p-12 text-center text-sm text-nx-ink-3">
-            {t("attendance.noPeriodSummaries")}
-          </div>
-        )}
-
-        {!isLoading && staffSummaries.length > 0 && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-start text-xs">
-              <thead className="border-b border-nx-line bg-nx-raised/40 text-nx-ink-3">
-                <tr>
-                  <th className="py-2.5 px-3">{t("attendance.employee")}</th>
-                  <th className="py-2.5 px-3">{t("attendance.branch")}</th>
-                  <th className="py-2.5 px-3 text-center">{t("attendance.scheduledDays")}</th>
-                  <th className="py-2.5 px-3 text-center">{t("attendance.presentDays")}</th>
-                  <th className="py-2.5 px-3 text-center">{t("attendance.lateDays")}</th>
-                  <th className="py-2.5 px-3 text-center">{t("attendance.earlyDays")}</th>
-                  <th className="py-2.5 px-3 text-center">{t("attendance.incompleteDays")}</th>
-                  <th className="py-2.5 px-3 text-center">{t("attendance.absenceDays")}</th>
-                  <th className="py-2.5 px-3 font-mono">{t("attendance.worked")}</th>
-                  <th className="py-2.5 px-3 font-mono">{t("attendance.expectedHours")}</th>
-                  <th className="py-2.5 px-3 font-mono">{t("attendance.hoursVariance")}</th>
-                  <th className="py-2.5 px-3">{t("attendance.overtimeRecAppr")}</th>
-                  <th className="py-2.5 px-3 text-center">{t("attendance.reviewRequired")}</th>
-                  {onOpenConfirmAbsence && <th className="py-2.5 px-3 text-end">{t("attendance.actions")}</th>}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-nx-line">
-                {staffSummaries.map((s) => (
-                  <tr key={s.staffMemberId} className="hover:bg-nx-raised/30 transition-colors">
-                    <td className="py-2.5 px-3">
-                      <div className="font-medium text-nx-ink">{s.staffMemberName}</div>
-                      <div className="font-mono text-[11px] text-nx-ink-3">{s.employeeCode}</div>
-                    </td>
-                    <td className="py-2.5 px-3 text-nx-ink-2">
-                      {s.homeBranchName ?? "—"}
-                    </td>
-                    <td className="py-2.5 px-3 text-center font-mono text-nx-ink">
-                      {s.scheduledDaysCount}d
-                    </td>
-                    <td className="py-2.5 px-3 text-center font-mono">
-                      <span className="font-medium text-success">{s.presentDaysCount}d</span>
-                    </td>
-                    <td className="py-2.5 px-3 text-center">
-                      {s.lateDaysCount > 0 ? (
-                        <Badge className="border-warning/20 bg-warning/10 text-warning text-[10px] font-mono">
-                          {s.lateDaysCount}
-                        </Badge>
-                      ) : (
-                        <span className="text-nx-ink-3">0</span>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-3 text-center">
-                      {s.earlyDepartureDaysCount > 0 ? (
-                        <Badge className="border-warning/20 bg-warning/10 text-warning text-[10px] font-mono">
-                          {s.earlyDepartureDaysCount}
-                        </Badge>
-                      ) : (
-                        <span className="text-nx-ink-3">0</span>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-3 text-center">
-                      {s.incompleteDaysCount > 0 ? (
-                        <Badge className="border-destructive/20 bg-destructive/10 text-destructive text-[10px] font-mono">
-                          {s.incompleteDaysCount}
-                        </Badge>
-                      ) : (
-                        <span className="text-nx-ink-3">0</span>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-3 text-center">
-                      {s.confirmedAbsenceDaysCount > 0 ? (
-                        <Badge className="border-destructive/20 bg-destructive/10 text-destructive text-[10px] font-mono">
-                          {s.confirmedAbsenceDaysCount}d
-                        </Badge>
-                      ) : (
-                        <span className="text-nx-ink-3">0</span>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-3 font-mono font-medium text-nx-ink">
-                      {s.totalWorkedHours}h
-                    </td>
-                    <td className="py-2.5 px-3 font-mono text-nx-ink-2">
-                      {s.expectedWorkHours}h
-                    </td>
-                    <td className="py-2.5 px-3 font-mono font-medium">
-                      <span className={s.hoursVariance >= 0 ? "text-success" : "text-destructive"}>
-                        {s.hoursVariance >= 0 ? `+${s.hoursVariance}` : s.hoursVariance}h
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <div className="flex items-center gap-1.5 font-mono text-[11px]">
-                        <span className="text-info">{s.recordedOvertimeMinutes}m</span>
-                        <span className="text-nx-ink-3">/</span>
-                        <span className="font-semibold text-primary">{s.approvedOvertimeMinutes}m</span>
-                      </div>
-                    </td>
-                    <td className="py-2.5 px-3 text-center">
-                      {s.reviewRequiredCount > 0 ? (
-                        <Badge className="border-info/20 bg-info/10 text-info text-[10px] font-mono">
-                          {s.reviewRequiredCount}
-                        </Badge>
-                      ) : (
-                        <CheckCircle2 className="h-3.5 w-3.5 text-success inline-block" />
-                      )}
-                    </td>
-                    {onOpenConfirmAbsence && (
-                      <td className="py-2.5 px-3 text-end">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => onOpenConfirmAbsence(s.staffMemberId, s.staffMemberName)}
-                          className="h-7 px-2 text-xs text-nx-ink-3 hover:text-destructive"
-                          title="Record Confirmed Absence"
-                        >
-                          <UserX className="h-3.5 w-3.5" />
-                        </Button>
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
+      {/* ── Summary Breakdown Table (Unified Data Workbench) ── */}
+      <TanStackCrudTable<PeriodSummaryRow>
+        tableId="hrms.attendance.period-summary"
+        data={staffSummaries}
+        columns={columns}
+        loading={isLoading}
+        error={error}
+        onRetry={onRefresh}
+        hideToolbar
+        hidePagination
+        enableResponsiveColumns
+        stickyActions={Boolean(onOpenConfirmAbsence)}
+        emptyMessage={t("attendance.noPeriodSummaries")}
+        renderRowActionButtons={
+          onOpenConfirmAbsence
+            ? (s) => (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onOpenConfirmAbsence(s.staffMemberId, s.staffMemberName)}
+                  className="h-7 px-2 text-xs text-nx-ink-3 hover:text-destructive"
+                  title={t("attendance.confirmAbsence")}
+                >
+                  <UserX className="h-3.5 w-3.5" />
+                </Button>
+              )
+            : undefined
+        }
+      />
     </div>
   );
 }

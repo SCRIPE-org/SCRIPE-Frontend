@@ -8,6 +8,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { getHrmsContainer } from "../../../../di";
 import type { EmploymentRecord } from "../../domain/entities/EmploymentRecord";
 
@@ -15,10 +16,12 @@ import type { EmploymentRecord } from "../../domain/entities/EmploymentRecord";
  * Documentation for module export
  */
 export function useEmploymentRecordViewModel() {
+  const tenantId = useCurrentTenantId();
+  const tenantScope = tenantId ?? "platform";
   const { employmentRecordRepository, staffMemberRepository } = getHrmsContainer();
 
   const staffOptionsQuery = useQuery({
-    queryKey: ["hrms", "employmentRecord", "staffOptions"],
+    queryKey: ["hrms", tenantScope, "employmentRecord", "staffOptions"],
     queryFn: async () => {
       const res = await staffMemberRepository.getAll({
         page: 1,
@@ -35,7 +38,7 @@ export function useEmploymentRecordViewModel() {
   });
 
   const vm = useCrudViewModel(
-    ["employmentRecord"],
+    ["employmentRecord", tenantScope],
     {
       getAll: async (params) => {
         const res = await employmentRecordRepository.getAll({

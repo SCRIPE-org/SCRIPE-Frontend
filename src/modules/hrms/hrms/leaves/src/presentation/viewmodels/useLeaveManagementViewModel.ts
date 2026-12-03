@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
+import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { useI18n } from "@core/providers/i18n-provider";
 import { hrmsContainer } from "../../../../di";
 import type { LeaveType } from "../../domain/entities/LeaveType";
 import type { PublicHoliday } from "../../domain/entities/PublicHoliday";
@@ -22,6 +25,10 @@ import type {
 
 export function useLeaveManagementViewModel() {
   const queryClient = useQueryClient();
+  const tenantId = useCurrentTenantId();
+  const tenantScope = tenantId ?? "platform";
+  const { t } = useI18n();
+  const { success: toastSuccess, error: toastError } = useEnhancedToast();
   const repo = hrmsContainer.leaveRepository;
 
   const [activeTab, setActiveTab] = useState<"balances" | "requests" | "types" | "holidays" | "reports">("balances");
@@ -62,10 +69,26 @@ export function useLeaveManagementViewModel() {
   const [upcomingDaysFilter, setUpcomingDaysFilter] = useState<number>(30);
   const [reportBranchFilter, setReportBranchFilter] = useState<string>("");
 
+  const prevTenantRef = useRef<string | null>(tenantId);
+  useEffect(() => {
+    if (prevTenantRef.current === tenantId) return;
+    prevTenantRef.current = tenantId;
+    setRequestStaffFilter("");
+    setRequestLeaveTypeFilter("");
+    setReportBranchFilter("");
+    setAdjustModalStaff(null);
+    setOpeningModalStaff(null);
+    setEntitlementModalStaff(null);
+    setDecisionModalRequest(null);
+    setSettlementModalStaff(null);
+    setPage(1);
+    setRequestPage(1);
+  }, [tenantId]);
+
   // ── Queries ─────────────────────────────────────────────────────────────
 
   const balancesQuery = useQuery({
-    queryKey: ["hrms", "leave-balances", selectedYear, searchTerm, page],
+    queryKey: ["hrms", tenantScope, "leave-balances", selectedYear, searchTerm, page],
     queryFn: () =>
       repo.getLeaveBalances({
         year: selectedYear,
@@ -78,6 +101,7 @@ export function useLeaveManagementViewModel() {
   const requestsQuery = useQuery({
     queryKey: [
       "hrms",
+      tenantScope,
       "leave-requests",
       requestStatusFilter,
       requestStaffFilter,
@@ -95,23 +119,23 @@ export function useLeaveManagementViewModel() {
   });
 
   const typesQuery = useQuery({
-    queryKey: ["hrms", "leave-types"],
+    queryKey: ["hrms", tenantScope, "leave-types"],
     queryFn: () => repo.getLeaveTypes(true),
   });
 
   const holidaysQuery = useQuery({
-    queryKey: ["hrms", "public-holidays", selectedYear],
+    queryKey: ["hrms", tenantScope, "public-holidays", selectedYear],
     queryFn: () => repo.getPublicHolidays(selectedYear),
   });
 
   const summaryReportQuery = useQuery({
-    queryKey: ["hrms", "leave-reports-summary", selectedYear, reportBranchFilter],
+    queryKey: ["hrms", tenantScope, "leave-reports-summary", selectedYear, reportBranchFilter],
     queryFn: () => repo.getSummaryReport(selectedYear, reportBranchFilter || undefined),
     enabled: activeTab === "reports",
   });
 
   const upcomingLeavesQuery = useQuery({
-    queryKey: ["hrms", "leave-reports-upcoming", upcomingDaysFilter, reportBranchFilter],
+    queryKey: ["hrms", tenantScope, "leave-reports-upcoming", upcomingDaysFilter, reportBranchFilter],
     queryFn: () => repo.getUpcomingApprovedLeaves(upcomingDaysFilter, reportBranchFilter || undefined),
     enabled: activeTab === "reports",
   });
@@ -129,8 +153,15 @@ export function useLeaveManagementViewModel() {
       payload: AdjustBalancePayload;
     }) => repo.adjustBalance(staffMemberId, year, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", "leave-balances"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-balances"] });
       setAdjustModalStaff(null);
+      toastSuccess({
+        title: t("common.success"),
+        description: t("leaves.actions.adjustBalance"),
+      });
+    },
+    onError: (err: unknown) => {
+      toastError(err instanceof Error ? err.message : t("common.unknownError"));
     },
   });
 
@@ -145,8 +176,15 @@ export function useLeaveManagementViewModel() {
       payload: SetOpeningBalancePayload;
     }) => repo.setOpeningBalance(staffMemberId, year, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", "leave-balances"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-balances"] });
       setOpeningModalStaff(null);
+      toastSuccess({
+        title: t("common.success"),
+        description: t("leaves.actions.setOpening"),
+      });
+    },
+    onError: (err: unknown) => {
+      toastError(err instanceof Error ? err.message : t("common.unknownError"));
     },
   });
 
@@ -161,8 +199,15 @@ export function useLeaveManagementViewModel() {
       payload: CalculateEntitlementPayload;
     }) => repo.calculateEntitlement(staffMemberId, year, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", "leave-balances"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-balances"] });
       setEntitlementModalStaff(null);
+      toastSuccess({
+        title: t("common.success"),
+        description: t("leaves.actions.calculateEntitlement"),
+      });
+    },
+    onError: (err: unknown) => {
+      toastError(err instanceof Error ? err.message : t("common.unknownError"));
     },
   });
 
@@ -177,8 +222,15 @@ export function useLeaveManagementViewModel() {
   const createLeaveTypeMutation = useMutation({
     mutationFn: (data: Record<string, unknown>) => repo.createLeaveType(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", "leave-types"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-types"] });
       setLeaveTypeModalOpen(false);
+      toastSuccess({
+        title: t("common.success"),
+        description: t("leaves.actions.newLeaveType"),
+      });
+    },
+    onError: (err: unknown) => {
+      toastError(err instanceof Error ? err.message : t("common.unknownError"));
     },
   });
 
@@ -186,24 +238,42 @@ export function useLeaveManagementViewModel() {
     mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) =>
       repo.updateLeaveType(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", "leave-types"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-types"] });
       setLeaveTypeModalOpen(false);
       setEditingLeaveType(null);
+      toastSuccess(t("common.success"));
+    },
+    onError: (err: unknown) => {
+      toastError(err instanceof Error ? err.message : t("common.unknownError"));
     },
   });
 
   const seedDefaultTypesMutation = useMutation({
     mutationFn: () => repo.seedDefaultLeaveTypes(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", "leave-types"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-types"] });
+      toastSuccess({
+        title: t("common.success"),
+        description: t("leaves.actions.seedDefaults"),
+      });
+    },
+    onError: (err: unknown) => {
+      toastError(err instanceof Error ? err.message : t("common.unknownError"));
     },
   });
 
   const createHolidayMutation = useMutation({
     mutationFn: (data: Record<string, unknown>) => repo.createPublicHoliday(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", "public-holidays"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "public-holidays"] });
       setHolidayModalOpen(false);
+      toastSuccess({
+        title: t("common.success"),
+        description: t("leaves.actions.newHoliday"),
+      });
+    },
+    onError: (err: unknown) => {
+      toastError(err instanceof Error ? err.message : t("common.unknownError"));
     },
   });
 
@@ -211,16 +281,24 @@ export function useLeaveManagementViewModel() {
     mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) =>
       repo.updatePublicHoliday(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", "public-holidays"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "public-holidays"] });
       setHolidayModalOpen(false);
       setEditingHoliday(null);
+      toastSuccess(t("common.success"));
+    },
+    onError: (err: unknown) => {
+      toastError(err instanceof Error ? err.message : t("common.unknownError"));
     },
   });
 
   const deleteHolidayMutation = useMutation({
     mutationFn: (id: string) => repo.deletePublicHoliday(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", "public-holidays"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "public-holidays"] });
+      toastSuccess(t("common.success"));
+    },
+    onError: (err: unknown) => {
+      toastError(err instanceof Error ? err.message : t("common.unknownError"));
     },
   });
 
@@ -228,9 +306,16 @@ export function useLeaveManagementViewModel() {
   const submitRequestMutation = useMutation({
     mutationFn: (payload: CreateLeaveRequestPayload) => repo.submitLeaveRequest(payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", "leave-requests"] });
-      queryClient.invalidateQueries({ queryKey: ["hrms", "leave-balances"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-balances"] });
       setSubmitRequestModalOpen(false);
+      toastSuccess({
+        title: t("common.success"),
+        description: t("leaves.actions.submitRequest"),
+      });
+    },
+    onError: (err: unknown) => {
+      toastError(err instanceof Error ? err.message : t("common.unknownError"));
     },
   });
 
@@ -238,10 +323,17 @@ export function useLeaveManagementViewModel() {
     mutationFn: ({ id, payload }: { id: string; payload: ApproveLeaveRequestPayload }) =>
       repo.approveLeaveRequest(id, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", "leave-requests"] });
-      queryClient.invalidateQueries({ queryKey: ["hrms", "leave-balances"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-balances"] });
       setDecisionModalAction(null);
       setDecisionModalRequest(null);
+      toastSuccess({
+        title: t("common.success"),
+        description: t("leaves.actions.approve"),
+      });
+    },
+    onError: (err: unknown) => {
+      toastError(err instanceof Error ? err.message : t("common.unknownError"));
     },
   });
 
@@ -249,9 +341,16 @@ export function useLeaveManagementViewModel() {
     mutationFn: ({ id, payload }: { id: string; payload: RejectLeaveRequestPayload }) =>
       repo.rejectLeaveRequest(id, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", "leave-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-requests"] });
       setDecisionModalAction(null);
       setDecisionModalRequest(null);
+      toastSuccess({
+        title: t("common.success"),
+        description: t("leaves.actions.reject"),
+      });
+    },
+    onError: (err: unknown) => {
+      toastError(err instanceof Error ? err.message : t("common.unknownError"));
     },
   });
 
@@ -259,28 +358,49 @@ export function useLeaveManagementViewModel() {
     mutationFn: ({ id, payload }: { id: string; payload: CancelLeaveRequestPayload }) =>
       repo.cancelLeaveRequest(id, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", "leave-requests"] });
-      queryClient.invalidateQueries({ queryKey: ["hrms", "leave-balances"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-balances"] });
       setDecisionModalAction(null);
       setDecisionModalRequest(null);
+      toastSuccess({
+        title: t("common.success"),
+        description: t("leaves.actions.cancelRequest"),
+      });
+    },
+    onError: (err: unknown) => {
+      toastError(err instanceof Error ? err.message : t("common.unknownError"));
     },
   });
 
   const executeCarryoverMutation = useMutation({
     mutationFn: (payload: ExecuteCarryoverRequest) => repo.executeCarryover(payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", "leave-balances"] });
-      queryClient.invalidateQueries({ queryKey: ["hrms", "leave-reports-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-balances"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-reports-summary"] });
       setCarryoverModalOpen(false);
+      toastSuccess({
+        title: t("common.success"),
+        description: t("leaves.actions.executeCarryover"),
+      });
+    },
+    onError: (err: unknown) => {
+      toastError(err instanceof Error ? err.message : t("common.unknownError"));
     },
   });
 
   const recordSettlementMutation = useMutation({
     mutationFn: (payload: RecordLeaveSettlementRequest) => repo.recordSettlement(payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["hrms", "leave-balances"] });
-      queryClient.invalidateQueries({ queryKey: ["hrms", "leave-reports-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-balances"] });
+      queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "leave-reports-summary"] });
       setSettlementModalStaff(null);
+      toastSuccess({
+        title: t("common.success"),
+        description: t("leaves.actions.recordSettlement"),
+      });
+    },
+    onError: (err: unknown) => {
+      toastError(err instanceof Error ? err.message : t("common.unknownError"));
     },
   });
 

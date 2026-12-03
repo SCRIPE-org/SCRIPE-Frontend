@@ -68,7 +68,7 @@ export function formatCandidateActivityDescription(
   const docUploadedMatch = desc.match(/^Uploaded\s+([A-Za-z]+)\s+document\s+'(.+?)'\.$/i);
   if (docUploadedMatch) {
     return t("recruitment.profile.history.documentUploadedDesc", {
-      docType: t(`recruitment.documentType.${docUploadedMatch[1]}`, docUploadedMatch[1]),
+      docType: t(`recruitment.documentType.${docUploadedMatch[1]}`),
       title: docUploadedMatch[2],
     });
   }
@@ -76,7 +76,7 @@ export function formatCandidateActivityDescription(
   const docDeletedMatch = desc.match(/^Removed\s+([A-Za-z]+)\s+document\s+'(.+?)'\.$/i);
   if (docDeletedMatch) {
     return t("recruitment.profile.history.documentDeletedDesc", {
-      docType: t(`recruitment.documentType.${docDeletedMatch[1]}`, docDeletedMatch[1]),
+      docType: t(`recruitment.documentType.${docDeletedMatch[1]}`),
       title: docDeletedMatch[2],
     });
   }
@@ -85,8 +85,8 @@ export function formatCandidateActivityDescription(
   const statusChangedMatch = desc.match(/^Status changed from\s+([A-Za-z]+)\s+to\s+([A-Za-z]+)\.$/i);
   if (statusChangedMatch) {
     return t("recruitment.profile.history.statusChangedDesc", {
-      from: t(`recruitment.status.${statusChangedMatch[1]}`, statusChangedMatch[1]),
-      to: t(`recruitment.status.${statusChangedMatch[2]}`, statusChangedMatch[2]),
+      from: t(`recruitment.status.${statusChangedMatch[1]}`),
+      to: t(`recruitment.status.${statusChangedMatch[2]}`),
     });
   }
 
@@ -95,7 +95,7 @@ export function formatCandidateActivityDescription(
   if (scheduledMatch) {
     return t("recruitment.profile.history.interviewScheduledDesc", {
       round: scheduledMatch[1],
-      interviewType: t(`recruitment.interviewType.${scheduledMatch[2]}`, scheduledMatch[2]),
+      interviewType: t(`recruitment.interviewType.${scheduledMatch[2]}`),
       interviewer: scheduledMatch[3],
     });
   }
@@ -107,7 +107,7 @@ export function formatCandidateActivityDescription(
   if (rescheduledMatch) {
     return t("recruitment.profile.history.interviewRescheduledDesc", {
       round: rescheduledMatch[1],
-      interviewType: t(`recruitment.interviewType.${rescheduledMatch[2]}`, rescheduledMatch[2]),
+      interviewType: t(`recruitment.interviewType.${rescheduledMatch[2]}`),
       from: formatUtcTimestamp(rescheduledMatch[3], locale),
       to: formatUtcTimestamp(rescheduledMatch[4], locale),
     });
@@ -118,7 +118,7 @@ export function formatCandidateActivityDescription(
   if (cancelledMatch) {
     return t("recruitment.profile.history.interviewCancelledDesc", {
       round: cancelledMatch[1],
-      interviewType: t(`recruitment.interviewType.${cancelledMatch[2]}`, cancelledMatch[2]),
+      interviewType: t(`recruitment.interviewType.${cancelledMatch[2]}`),
     });
   }
 
@@ -129,8 +129,8 @@ export function formatCandidateActivityDescription(
   if (evaluatedMatch) {
     return t("recruitment.profile.history.interviewEvaluatedDesc", {
       round: evaluatedMatch[1],
-      interviewType: t(`recruitment.interviewType.${evaluatedMatch[2]}`, evaluatedMatch[2]),
-      recommendation: t(`recruitment.recommendation.${evaluatedMatch[3]}`, evaluatedMatch[3]),
+      interviewType: t(`recruitment.interviewType.${evaluatedMatch[2]}`),
+      recommendation: t(`recruitment.recommendation.${evaluatedMatch[3]}`),
       score: evaluatedMatch[4],
     });
   }
@@ -207,13 +207,13 @@ export function CandidateHistoryTab({ activities }: CandidateHistoryTabProps) {
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center flex-wrap gap-2">
                       <Badge className="border-nx-line bg-nx-raised text-nx-ink">
-                        {t(`recruitment.activityType.${act.activityType}`, act.activityType)}
+                        {t(`recruitment.activityType.${act.activityType}`)}
                       </Badge>
                       {hasRealStatusTransition && (
                         <span className="text-xs font-medium text-primary">
                           {t("recruitment.profile.history.statusTransition", {
-                            from: t(`recruitment.status.${act.previousStatus}`, act.previousStatus!),
-                            to: t(`recruitment.status.${act.newStatus}`, act.newStatus!),
+                            from: t(`recruitment.status.${act.previousStatus}`),
+                            to: t(`recruitment.status.${act.newStatus}`),
                           })}
                         </span>
                       )}
@@ -230,7 +230,7 @@ export function CandidateHistoryTab({ activities }: CandidateHistoryTabProps) {
                     )}
                   </div>
 
-                  <div className="text-xs text-nx-ink-3 shrink-0 sm:text-right rtl:sm:text-left">
+                  <div className="text-xs text-nx-ink-3 shrink-0 sm:text-end">
                     <div dir="ltr">{formatTimestamp(act.createdAt)}</div>
                     {act.actorName && (
                       <div className="mt-0.5">

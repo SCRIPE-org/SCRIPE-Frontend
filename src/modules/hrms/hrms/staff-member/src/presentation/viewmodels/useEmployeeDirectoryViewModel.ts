@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { hrmsContainer } from "../../../../di";
 import type { OptionItem } from "../../domain/interfaces/IStaffMemberService";
 
@@ -41,6 +42,8 @@ export interface EmployeeDirectoryFilters {
 
 export function useEmployeeDirectoryViewModel() {
   const queryClient = useQueryClient();
+  const tenantId = useCurrentTenantId();
+  const tenantScope = tenantId ?? "platform";
   const searchParams = useSearchParams();
   const repo = hrmsContainer.staffMemberRepository;
 
@@ -57,10 +60,21 @@ export function useEmployeeDirectoryViewModel() {
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
+  const prevTenantRef = useRef<string | null>(tenantId);
+  useEffect(() => {
+    if (prevTenantRef.current === tenantId) return;
+    prevTenantRef.current = tenantId;
+    setHomeBranchId("");
+    setPrimaryDepartmentId("");
+    setDeletingId(null);
+    setPage(1);
+  }, [tenantId]);
+
   // 1. Employees List Query
   const employeesQuery = useQuery({
     queryKey: [
       "employees",
+      tenantScope,
       page,
       pageSize,
       search,
@@ -85,35 +99,35 @@ export function useEmployeeDirectoryViewModel() {
 
   // 2. Branch Options Query
   const branchOptionsQuery = useQuery<OptionItem[]>({
-    queryKey: ["hrms", "options", "branches"],
+    queryKey: ["hrms", tenantScope, "options", "branches"],
     queryFn: () => repo.getBranchOptions(),
     staleTime: 5 * 60 * 1000,
   });
 
   // 3. Department Options Query (include inactive so directory filters retain historical assignments)
   const departmentOptionsQuery = useQuery<OptionItem[]>({
-    queryKey: ["hrms", "options", "departments", homeBranchId, "include-inactive"],
+    queryKey: ["hrms", tenantScope, "options", "departments", homeBranchId, "include-inactive"],
     queryFn: () => repo.getDepartmentOptions(homeBranchId || undefined, false),
     staleTime: 5 * 60 * 1000,
   });
 
   // 4. Job Definitions Options Query
   const jobDefinitionOptionsQuery = useQuery<OptionItem[]>({
-    queryKey: ["hrms", "options", "job-definitions"],
+    queryKey: ["hrms", tenantScope, "options", "job-definitions"],
     queryFn: () => repo.getJobDefinitionOptions(),
     staleTime: 5 * 60 * 1000,
   });
 
   // 5. Job Grades Options Query
   const jobGradeOptionsQuery = useQuery<OptionItem[]>({
-    queryKey: ["hrms", "options", "job-grades"],
+    queryKey: ["hrms", tenantScope, "options", "job-grades"],
     queryFn: () => repo.getJobGradeOptions(),
     staleTime: 5 * 60 * 1000,
   });
 
   // 6. Direct Manager Options Query
   const managerOptionsQuery = useQuery<OptionItem[]>({
-    queryKey: ["hrms", "options", "managers"],
+    queryKey: ["hrms", tenantScope, "options", "managers"],
     queryFn: () => repo.getManagerOptions(),
     staleTime: 2 * 60 * 1000,
   });
@@ -122,7 +136,7 @@ export function useEmployeeDirectoryViewModel() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => repo.delete(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["employees"] });
+      queryClient.invalidateQueries({ queryKey: ["employees", tenantScope] });
       setDeletingId(null);
     },
   });
@@ -218,8 +232,8 @@ export function useEmployeeDirectoryViewModel() {
     loadBranchDepartments: (branchId: string) => repo.getDepartmentOptions(branchId, true),
     createEmployee: async (payload: Record<string, unknown>) => {
       const newId = await repo.create(payload);
-      queryClient.invalidateQueries({ queryKey: ["employees"] });
-      queryClient.invalidateQueries({ queryKey: ["hrms-overview"] });
+      queryClient.invalidateQueries({ queryKey: ["employees", tenantScope] });
+      queryClient.invalidateQueries({ queryKey: ["hrms-overview", tenantScope] });
       return newId;
     },
     deleteEmployee: (id: string) => deleteMutation.mutateAsync(id),

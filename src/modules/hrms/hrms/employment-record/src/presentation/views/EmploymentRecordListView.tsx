@@ -105,9 +105,12 @@ export const EmploymentRecordListView = React.memo(function EmploymentRecordList
     resource: "employment-records",
     entityTypeKey: "hrms.employment-record",
     tableId: "hrms.employment-records",
+    layoutPreset: "operational-split",
     defaultSummaryCollapsed: true,
     integratedToolbar: true,
     kpiStyle: "compact",
+    kpiCollapsible: true,
+    statusTabsVariant: "underline",
     enableDensityToggle: true,
     columns,
     createFields: [

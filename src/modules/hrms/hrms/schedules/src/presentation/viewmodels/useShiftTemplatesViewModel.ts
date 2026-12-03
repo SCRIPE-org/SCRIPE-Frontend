@@ -1,11 +1,17 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
+import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { useI18n } from "@core/providers/i18n-provider";
 import { hrmsContainer } from "../../../../di";
 import type { ShiftTemplate } from "../../domain/entities/ShiftTemplate";
 import type { ShiftTemplateFormData } from "../components/ShiftTemplateModal";
 
 export function useShiftTemplatesViewModel() {
+  const tenantId = useCurrentTenantId();
+  const { t } = useI18n();
+  const { success: toastSuccess, error: toastError } = useEnhancedToast();
   const repo = hrmsContainer.shiftTemplateRepository;
 
   const [items, setItems] = useState<ShiftTemplate[]>([]);
@@ -27,6 +33,17 @@ export function useShiftTemplatesViewModel() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const prevTenantRef = useRef<string | null>(tenantId);
+  useEffect(() => {
+    if (prevTenantRef.current === tenantId) return;
+    prevTenantRef.current = tenantId;
+    setItems([]);
+    setTotalCount(0);
+    setEditingItem(null);
+    setDeletingId(null);
+    setPage(1);
+  }, [tenantId]);
+
   const loadData = useCallback(async () => {
     setIsLoading(true);
     setError(null);
@@ -46,7 +63,7 @@ export function useShiftTemplatesViewModel() {
     } finally {
       setIsLoading(false);
     }
-  }, [repo, page, pageSize, search, isActiveFilter]);
+  }, [repo, page, pageSize, search, isActiveFilter, tenantId]);
 
   useEffect(() => {
     loadData();
@@ -93,11 +110,16 @@ export function useShiftTemplatesViewModel() {
       }
 
       setIsModalOpen(false);
+      toastSuccess({
+        title: t("common.success"),
+        description: editingItem ? t("shiftTemplates.updateShift") : t("shiftTemplates.createShift"),
+      });
       await loadData();
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : "Failed to save shift template";
       setSaveError(message);
+      toastError(message);
     } finally {
       setIsSaving(false);
     }
@@ -109,11 +131,16 @@ export function useShiftTemplatesViewModel() {
     try {
       await repo.delete(deletingId);
       setDeletingId(null);
+      toastSuccess({
+        title: t("common.success"),
+        description: t("shiftTemplates.deleteShiftBtn"),
+      });
       await loadData();
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : "Failed to delete shift template";
       setError(message);
+      toastError(message);
     } finally {
       setIsDeleting(false);
     }

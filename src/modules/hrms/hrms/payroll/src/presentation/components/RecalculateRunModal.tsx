@@ -65,7 +65,7 @@ export function RecalculateRunModal({
             </div>
           )}
 
-          <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-3 text-xs text-nx-ink-2">
+          <div className="rounded-lg border border-nx-line bg-nx-raised p-3 text-xs text-nx-ink-2">
             <span className="font-semibold text-nx-ink">{t("hrms.payroll.runDetails")}: </span>
             {runTitle}
           </div>

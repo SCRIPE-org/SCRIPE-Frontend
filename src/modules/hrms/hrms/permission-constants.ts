@@ -66,7 +66,6 @@ export const HRMS_PERMISSIONS = {
   EMPLOYMENT_CONTRACT_VIEW: "employment-contracts.view",
   EMPLOYMENT_CONTRACT_CREATE: "employment-contracts.create",
   EMPLOYMENT_CONTRACT_UPDATE: "employment-contracts.update",
-  EMPLOYMENT_CONTRACT_DELETE: "employment-contracts.delete",
   EMPLOYMENT_CONTRACT_VIEW_SALARY: "employment-contracts.view-salary",
 
   // ── Personal Records (Phase 02 Sprint 03) ───────────────
@@ -118,17 +117,16 @@ export const HRMS_PERMISSIONS = {
 
   // ── Leaves, Holidays & Balances (Phase 04) ──────────────
   LEAVE_TYPE_VIEW: "leave-types.view",
-  LEAVE_TYPE_CREATE: "leave-types.create",
-  LEAVE_TYPE_UPDATE: "leave-types.update",
+  LEAVE_TYPE_MANAGE: "leave-types.manage",
   PUBLIC_HOLIDAY_VIEW: "public-holidays.view",
-  PUBLIC_HOLIDAY_CREATE: "public-holidays.create",
-  PUBLIC_HOLIDAY_UPDATE: "public-holidays.update",
-  PUBLIC_HOLIDAY_DELETE: "public-holidays.delete",
+  PUBLIC_HOLIDAY_MANAGE: "public-holidays.manage",
   LEAVE_BALANCE_VIEW: "leave-balances.view",
   LEAVE_BALANCE_ADJUST: "leave-balances.adjust",
   LEAVE_REQUEST_VIEW: "leave-requests.view",
   LEAVE_REQUEST_CREATE: "leave-requests.create",
   LEAVE_REQUEST_APPROVE: "leave-requests.approve",
+  LEAVE_REQUEST_REJECT: "leave-requests.reject",
+  LEAVE_REQUEST_CANCEL: "leave-requests.cancel",
   LEAVE_REPORT_VIEW: "leave-reports.view",
 
   // ── Compensation Baseline & Components (Phase 05) ──────
@@ -153,5 +151,8 @@ export const HRMS_PERMISSIONS = {
   CANDIDATE_CONVERT: "candidates.convert",
   INTERVIEW_VIEW: "interviews.view",
   INTERVIEW_MANAGE: "interviews.manage",
+
+  // ── Organization Core Cross-Module Lookup ─────────────────
+  DEPARTMENT_VIEW: "departments.view",
 } as const;
 

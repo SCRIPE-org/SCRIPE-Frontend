@@ -5,5 +5,6 @@ export interface IStaffDocumentRepository {
   getByStaffMemberId(staffMemberId: string): Promise<StaffDocument[]>;
   create(data: CreateStaffDocumentModel): Promise<StaffDocument>;
   delete(id: string): Promise<void>;
-  getDownloadUrl(documentId: string, documentMediaId?: string): Promise<string | null>;
+  getDownloadUrl(documentId: string): Promise<string>;
+  downloadBlob(documentId: string): Promise<Blob>;
 }

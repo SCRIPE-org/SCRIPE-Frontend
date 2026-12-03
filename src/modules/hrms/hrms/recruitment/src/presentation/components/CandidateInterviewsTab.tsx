@@ -108,10 +108,7 @@ export function CandidateInterviewsTab({
                         })}
                       </Badge>
                       <span className="font-semibold text-nx-ink">
-                        {t(
-                          `recruitment.interviewType.${interview.interviewType}`,
-                          interview.interviewType
-                        )}
+                        {t(`recruitment.interviewType.${interview.interviewType}`)}
                       </span>
                       <InterviewStatusBadge status={interview.status} />
                       {interview.recommendation && (
@@ -161,7 +158,7 @@ export function CandidateInterviewsTab({
                       interview.notes ||
                       interview.rescheduleReason ||
                       interview.cancellationReason) && (
-                      <div className="rounded-lg border border-nx-line bg-nx-raised/40 p-3 space-y-1.5 text-xs">
+                      <div className="rounded-lg border border-nx-line bg-nx-raised p-3 space-y-1.5 text-xs">
                         {interview.evaluationSummary && (
                           <p className="text-nx-ink">
                             <span className="font-semibold text-nx-ink-2">

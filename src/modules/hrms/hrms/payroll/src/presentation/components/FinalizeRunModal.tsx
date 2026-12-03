@@ -90,7 +90,7 @@ export function FinalizeRunModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={t("hrms.payroll.finalizeNotesPlaceholder")}
-              className="border-nx-line bg-nx-raised/40 text-sm"
+              className="border-nx-line bg-nx-raised text-sm"
             />
           </div>
 
@@ -100,7 +100,7 @@ export function FinalizeRunModal({
               variant="outline"
               onClick={onClose}
               disabled={isLoading}
-              className="border-nx-line text-nx-ink hover:bg-nx-raised/40"
+              className="border-nx-line text-nx-ink hover:bg-nx-raised"
             >
               {t("hrms.payroll.cancel")}
             </Button>

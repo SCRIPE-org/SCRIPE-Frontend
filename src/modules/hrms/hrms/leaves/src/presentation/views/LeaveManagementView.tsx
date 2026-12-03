@@ -1,6 +1,14 @@
 "use client";
 
+import { useMemo } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
+import { usePermission } from "@core/hooks/use-permission";
+import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
+import {
+  CellStatusDot,
+  TanStackCrudTable,
+  type DataGridColumn,
+} from "@core/crud";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Card } from "@core/ui/card";
@@ -16,6 +24,10 @@ import type { LeaveBalance } from "../../domain/entities/LeaveBalance";
 import type { LeaveType } from "../../domain/entities/LeaveType";
 import type { PublicHoliday } from "../../domain/entities/PublicHoliday";
 import type { LeaveRequest } from "../../domain/entities/LeaveRequest";
+import type {
+  LeaveBalanceSummaryItem,
+  UpcomingApprovedLeaveItem,
+} from "../../data/models/LeaveReportModels";
 import { useLeaveManagementViewModel } from "../viewmodels/useLeaveManagementViewModel";
 import { AdjustBalanceModal } from "../components/AdjustBalanceModal";
 import { OpeningBalanceModal } from "../components/OpeningBalanceModal";
@@ -27,9 +39,33 @@ import { LeaveDecisionModal } from "../components/LeaveDecisionModal";
 import { CarryoverModal } from "../components/CarryoverModal";
 import { LeaveSettlementModal } from "../components/LeaveSettlementModal";
 
+type UpcomingRow = UpcomingApprovedLeaveItem & { id: string };
+type BalanceSummaryAuditRow = LeaveBalanceSummaryItem & { id: string };
+
 export function LeaveManagementView() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const vm = useLeaveManagementViewModel();
+  const canAdjustBalance = usePermission(HRMS_PERMISSIONS.LEAVE_BALANCE_ADJUST);
+  const canSubmitRequest = usePermission(HRMS_PERMISSIONS.LEAVE_REQUEST_CREATE);
+  const canApproveRequest = usePermission(HRMS_PERMISSIONS.LEAVE_REQUEST_APPROVE);
+  const canRejectRequest = usePermission(HRMS_PERMISSIONS.LEAVE_REQUEST_REJECT);
+  const canCancelRequest = usePermission(HRMS_PERMISSIONS.LEAVE_REQUEST_CANCEL);
+  const canManageLeaveTypes = usePermission(HRMS_PERMISSIONS.LEAVE_TYPE_MANAGE);
+  const canManageHolidays = usePermission(HRMS_PERMISSIONS.PUBLIC_HOLIDAY_MANAGE);
+
+  const upcomingRows = useMemo<UpcomingRow[]>(
+    () => vm.upcomingLeaves.map((item) => ({ ...item, id: item.leaveRequestId })),
+    [vm.upcomingLeaves]
+  );
+
+  const summaryAuditRows = useMemo<BalanceSummaryAuditRow[]>(
+    () =>
+      (vm.summaryReport?.items ?? []).map((item) => ({
+        ...item,
+        id: item.staffMemberId,
+      })),
+    [vm.summaryReport?.items]
+  );
 
   return (
     <div className="space-y-6 p-4 sm:p-6 bg-nx-ground min-h-screen text-nx-ink">
@@ -68,7 +104,7 @@ export function LeaveManagementView() {
             </div>
           )}
 
-          {vm.activeTab === "reports" && (
+          {vm.activeTab === "reports" && canAdjustBalance && (
             <Button
               size="sm"
               onClick={() => vm.setCarryoverModalOpen(true)}
@@ -78,7 +114,7 @@ export function LeaveManagementView() {
             </Button>
           )}
 
-          {vm.activeTab === "requests" && (
+          {vm.activeTab === "requests" && canSubmitRequest && (
             <Button
               size="sm"
               onClick={() => vm.setSubmitRequestModalOpen(true)}
@@ -88,7 +124,7 @@ export function LeaveManagementView() {
             </Button>
           )}
 
-          {vm.activeTab === "types" && (
+          {vm.activeTab === "types" && canManageLeaveTypes && (
             <>
               <Button
                 variant="outline"
@@ -112,7 +148,7 @@ export function LeaveManagementView() {
             </>
           )}
 
-          {vm.activeTab === "holidays" && (
+          {vm.activeTab === "holidays" && canManageHolidays && (
             <Button
               size="sm"
               onClick={() => {
@@ -205,106 +241,157 @@ export function LeaveManagementView() {
             </div>
           </div>
 
-          <Card className="border-nx-line bg-nx-surface p-0 overflow-hidden shadow-none">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-nx-line bg-nx-raised/50 text-nx-ink-3">
-                    <th className="p-3 font-semibold">{t("leaves.balances.columns.employee")}</th>
-                    <th className="p-3 font-semibold">{t("leaves.balances.columns.department")}</th>
-                    <th className="p-3 font-semibold text-center">{t("leaves.balances.columns.entitled")}</th>
-                    <th className="p-3 font-semibold text-center">{t("leaves.balances.columns.opening")}</th>
-                    <th className="p-3 font-semibold text-center">{t("leaves.balances.columns.carriedOver")}</th>
-                    <th className="p-3 font-semibold text-center">{t("leaves.balances.columns.adjusted")}</th>
-                    <th className="p-3 font-semibold text-center">{t("leaves.balances.columns.used")}</th>
-                    <th className="p-3 font-semibold text-center">{t("leaves.balances.columns.remaining")}</th>
-                    <th className="p-3 font-semibold">{t("leaves.balances.columns.status")}</th>
-                    <th className="p-3 font-semibold text-right">{t("leaves.balances.columns.actions")}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-nx-line">
-                  {vm.isBalancesLoading ? (
-                    <tr>
-                      <td colSpan={10} className="p-8 text-center text-nx-ink-3">
-                        {t("common.loading")}
-                      </td>
-                    </tr>
-                  ) : vm.balances.length === 0 ? (
-                    <tr>
-                      <td colSpan={10} className="p-8 text-center text-nx-ink-3">
-                        {t("leaves.balances.empty")}
-                      </td>
-                    </tr>
-                  ) : (
-                    vm.balances.map((item: LeaveBalance) => (
-                      <tr key={item.id || item.staffMemberId} className="hover:bg-nx-raised/30 transition-colors">
-                        <td className="p-3">
-                          <div className="font-medium text-nx-ink">{item.staffFullName}</div>
-                          <div className="font-mono text-[11px] text-primary">{item.employeeCode}</div>
-                        </td>
-                        <td className="p-3 text-nx-ink-2">{item.departmentName || "—"}</td>
-                        <td className="p-3 text-center font-mono font-medium text-nx-ink">{item.entitledDays}</td>
-                        <td className="p-3 text-center font-mono text-nx-ink-2">{item.openingBalanceDays}</td>
-                        <td className="p-3 text-center font-mono text-nx-ink-2">{item.carriedOverDays}</td>
-                        <td className="p-3 text-center font-mono text-nx-ink-2">
-                          {item.adjustedDays !== 0 ? (
-                            <span className={item.adjustedDays > 0 ? "text-success" : "text-destructive"}>
-                              {item.adjustedDays > 0 ? `+${item.adjustedDays}` : item.adjustedDays}
-                            </span>
-                          ) : (
-                            "0"
-                          )}
-                        </td>
-                        <td className="p-3 text-center font-mono text-destructive">{item.usedDays}</td>
-                        <td className="p-3 text-center font-mono font-bold text-primary text-sm">
-                          {item.remainingDays}
-                        </td>
-                        <td className="p-3">
-                          {item.requiresReview ? (
-                            <Badge className="border-warning/20 bg-warning/10 text-warning text-[10px]">
-                              {t("leaves.balances.status.requiresReview")}
-                            </Badge>
-                          ) : (
-                            <Badge className="border-success/20 bg-success/10 text-success text-[10px]">
-                              {t("leaves.balances.status.standard")}
-                            </Badge>
-                          )}
-                        </td>
-                        <td className="p-3 text-right">
-                          <div className="flex items-center justify-end gap-1.5">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => vm.setEntitlementModalStaff(item)}
-                              className="h-7 text-[11px] border-nx-line text-nx-ink hover:bg-nx-raised px-2"
-                            >
-                              {t("leaves.actions.calculateEntitlement")}
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => vm.setAdjustModalStaff(item)}
-                              className="h-7 text-[11px] border-nx-line text-nx-ink hover:bg-nx-raised px-2"
-                            >
-                              {t("leaves.actions.adjustBalance")}
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => vm.setOpeningModalStaff(item)}
-                              className="h-7 text-[11px] border-nx-line text-nx-ink hover:bg-nx-raised px-2"
-                            >
-                              {t("leaves.actions.setOpening")}
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </Card>
+          <TanStackCrudTable<LeaveBalance>
+            tableId="hrms.leaves.balances"
+            data={vm.balances}
+            columns={
+              [
+                {
+                  key: "staffFullName",
+                  label: t("leaves.balances.columns.employee"),
+                  render: (_v, item) => (
+                    <div>
+                      <div className="font-medium text-nx-ink">{item.staffFullName}</div>
+                      <div className="font-mono text-[11px] text-primary" dir="ltr">
+                        {item.employeeCode}
+                      </div>
+                    </div>
+                  ),
+                },
+                {
+                  key: "departmentName",
+                  label: t("leaves.balances.columns.department"),
+                  hideOnMobile: true,
+                  render: (_v, item) => (
+                    <span className="text-nx-ink-2">{item.departmentName || "—"}</span>
+                  ),
+                },
+                {
+                  key: "entitledDays",
+                  label: t("leaves.balances.columns.entitled"),
+                  align: "center",
+                  render: (_v, item) => (
+                    <span className="font-mono font-medium text-nx-ink">
+                      {item.entitledDays}
+                    </span>
+                  ),
+                },
+                {
+                  key: "openingBalanceDays",
+                  label: t("leaves.balances.columns.opening"),
+                  align: "center",
+                  hideOnMobile: true,
+                  render: (_v, item) => (
+                    <span className="font-mono text-nx-ink-2">
+                      {item.openingBalanceDays}
+                    </span>
+                  ),
+                },
+                {
+                  key: "carriedOverDays",
+                  label: t("leaves.balances.columns.carriedOver"),
+                  align: "center",
+                  hideOnMobile: true,
+                  render: (_v, item) => (
+                    <span className="font-mono text-nx-ink-2">{item.carriedOverDays}</span>
+                  ),
+                },
+                {
+                  key: "adjustedDays",
+                  label: t("leaves.balances.columns.adjusted"),
+                  align: "center",
+                  hideOnMobile: true,
+                  render: (_v, item) =>
+                    item.adjustedDays !== 0 ? (
+                      <span
+                        className={`font-mono ${
+                          item.adjustedDays > 0 ? "text-success" : "text-destructive"
+                        }`}
+                      >
+                        {item.adjustedDays > 0
+                          ? `+${item.adjustedDays}`
+                          : item.adjustedDays}
+                      </span>
+                    ) : (
+                      <span className="font-mono text-nx-ink-2">0</span>
+                    ),
+                },
+                {
+                  key: "usedDays",
+                  label: t("leaves.balances.columns.used"),
+                  align: "center",
+                  render: (_v, item) => (
+                    <span className="font-mono text-destructive">{item.usedDays}</span>
+                  ),
+                },
+                {
+                  key: "remainingDays",
+                  label: t("leaves.balances.columns.remaining"),
+                  align: "center",
+                  render: (_v, item) => (
+                    <span className="font-mono font-bold text-primary text-sm">
+                      {item.remainingDays}
+                    </span>
+                  ),
+                },
+                {
+                  key: "requiresReview",
+                  label: t("leaves.balances.columns.status"),
+                  render: (_v, item) => (
+                    <CellStatusDot
+                      label={
+                        item.requiresReview
+                          ? t("leaves.balances.status.requiresReview")
+                          : t("leaves.balances.status.standard")
+                      }
+                      tone={item.requiresReview ? "warning" : "success"}
+                    />
+                  ),
+                },
+              ] satisfies DataGridColumn<LeaveBalance>[]
+            }
+            loading={vm.isBalancesLoading}
+            hideToolbar
+            page={vm.balancesPagination.page}
+            pageSize={vm.balancesPagination.pageSize}
+            totalCount={vm.balancesPagination.totalCount}
+            onPageChange={vm.setPage}
+            enableResponsiveColumns
+            stickyActions={canAdjustBalance}
+            emptyMessage={t("leaves.balances.empty")}
+            renderRowActionButtons={
+              canAdjustBalance
+                ? (item) => (
+                    <div className="flex items-center justify-end gap-1.5">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => vm.setEntitlementModalStaff(item)}
+                        className="h-7 text-[11px] border-nx-line text-nx-ink hover:bg-nx-raised px-2"
+                      >
+                        {t("leaves.actions.calculateEntitlement")}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => vm.setAdjustModalStaff(item)}
+                        className="h-7 text-[11px] border-nx-line text-nx-ink hover:bg-nx-raised px-2"
+                      >
+                        {t("leaves.actions.adjustBalance")}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => vm.setOpeningModalStaff(item)}
+                        className="h-7 text-[11px] border-nx-line text-nx-ink hover:bg-nx-raised px-2"
+                      >
+                        {t("leaves.actions.setOpening")}
+                      </Button>
+                    </div>
+                  )
+                : undefined
+            }
+          />
         </div>
       )}
 
@@ -334,324 +421,372 @@ export function LeaveManagementView() {
               onValueChange={(val) => vm.setRequestLeaveTypeFilter(val === "__all__" ? "" : val)}
             >
               <SelectTrigger className="h-8 w-52 border-nx-line bg-nx-surface text-xs text-nx-ink">
-                <SelectValue placeholder={t("leaves.actions.allLeaveTypes", "All Leave Types")} />
+                <SelectValue placeholder={t("leaves.actions.allLeaveTypes")} />
               </SelectTrigger>
               <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                <SelectItem value="__all__">{t("leaves.actions.allLeaveTypes", "All Leave Types")}</SelectItem>
+                <SelectItem value="__all__">{t("leaves.actions.allLeaveTypes")}</SelectItem>
                 {vm.leaveTypes.map((lt: LeaveType) => (
                   <SelectItem key={lt.id} value={lt.id}>
-                    {lt.nameEn} ({lt.code})
+                    {language === "ar" ? lt.nameAr || lt.nameEn : lt.nameEn} ({lt.code})
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
-          <Card className="border-nx-line bg-nx-surface p-0 overflow-hidden shadow-none">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-nx-line bg-nx-raised/50 text-nx-ink-3">
-                    <th className="p-3 font-semibold">{t("leaves.requests.columns.employee")}</th>
-                    <th className="p-3 font-semibold">{t("leaves.requests.columns.leaveType")}</th>
-                    <th className="p-3 font-semibold">{t("leaves.requests.columns.dates")}</th>
-                    <th className="p-3 font-semibold text-center">{t("leaves.requests.columns.duration")}</th>
-                    <th className="p-3 font-semibold">{t("leaves.requests.columns.status")}</th>
-                    <th className="p-3 font-semibold">{t("leaves.requests.columns.reason")}</th>
-                    <th className="p-3 font-semibold text-right">{t("leaves.requests.columns.actions")}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-nx-line">
-                  {vm.isRequestsLoading ? (
-                    <tr>
-                      <td colSpan={7} className="p-8 text-center text-nx-ink-3">
-                        {t("common.loading")}
-                      </td>
-                    </tr>
-                  ) : vm.requests.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="p-8 text-center text-nx-ink-3">
-                        {t("leaves.requests.empty")}
-                      </td>
-                    </tr>
-                  ) : (
-                    vm.requests.map((item: LeaveRequest) => (
-                      <tr key={item.id} className="hover:bg-nx-raised/30 transition-colors">
-                        <td className="p-3">
-                          <div className="font-medium text-nx-ink">{item.staffFullName}</div>
-                          <div className="font-mono text-[11px] text-primary">{item.employeeCode}</div>
-                        </td>
-                        <td className="p-3">
-                          <div className="font-medium text-nx-ink">{item.leaveTypeNameEn}</div>
-                          <div className="flex items-center gap-1.5 mt-0.5">
-                            {item.deductsFromAnnualBalance && (
-                              <Badge className="border-warning/20 bg-warning/10 text-[9px] text-warning">
-                                {t("leaves.types.charging.deductsAnnual")}
-                              </Badge>
-                            )}
-                            {item.hasAttachment && (
-                              <Badge className="border-info/20 bg-info/10 text-[9px] text-info">
-                                📎 {item.attachmentFileName || "Attachment"}
-                              </Badge>
-                            )}
-                          </div>
-                        </td>
-                        <td className="p-3 text-nx-ink-2 font-mono">
-                          {item.startDate} → {item.endDate}
-                        </td>
-                        <td className="p-3 text-center font-mono font-bold text-sm text-nx-ink">
-                          {item.totalDays} {t("leaves.common.days")}
-                        </td>
-                        <td className="p-3">
-                          {item.status === "Pending" && (
-                            <Badge className="border-warning/20 bg-warning/10 text-warning text-[10px]">
-                              {t("leaves.requests.status.pending")}
-                            </Badge>
-                          )}
-                          {item.status === "Approved" && (
-                            <Badge className="border-success/20 bg-success/10 text-success text-[10px]">
-                              {t("leaves.requests.status.approved")}
-                            </Badge>
-                          )}
-                          {item.status === "Rejected" && (
-                            <Badge className="border-destructive/20 bg-destructive/10 text-destructive text-[10px]">
-                              {t("leaves.requests.status.rejected")}
-                            </Badge>
-                          )}
-                          {item.status === "Cancelled" && (
-                            <Badge className="border-nx-line bg-nx-raised text-nx-ink-3 text-[10px]">
-                              {t("leaves.requests.status.cancelled")}
-                            </Badge>
-                          )}
-                        </td>
-                        <td className="p-3 text-nx-ink-2 max-w-xs">
-                          <p className="truncate text-xs">{item.reason}</p>
-                          {item.decisionReason && (
-                            <p className="text-[10px] text-nx-ink-3 italic mt-0.5">
-                              Decision: {item.decisionReason}
-                            </p>
-                          )}
-                        </td>
-                        <td className="p-3 text-right">
-                          <div className="flex items-center justify-end gap-1.5">
-                            {item.canApprove && (
-                              <Button
-                                size="sm"
-                                onClick={() => vm.openDecisionModal(item, "approve")}
-                                className="h-7 text-[11px] bg-primary text-nx-on-fill font-semibold hover:bg-primary/90 px-2.5"
-                              >
-                                {t("leaves.actions.approve")}
-                              </Button>
-                            )}
-                            {item.canReject && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => vm.openDecisionModal(item, "reject")}
-                                className="h-7 text-[11px] border-destructive/30 text-destructive hover:bg-destructive/10 px-2"
-                              >
-                                {t("leaves.actions.reject")}
-                              </Button>
-                            )}
-                            {item.canCancel && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => vm.openDecisionModal(item, "cancel")}
-                                className="h-7 text-[11px] border-nx-line text-nx-ink-3 hover:bg-nx-raised px-2"
-                              >
-                                {t("leaves.actions.cancelRequest")}
-                              </Button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </Card>
+          <TanStackCrudTable<LeaveRequest>
+            tableId="hrms.leaves.requests"
+            data={vm.requests}
+            columns={
+              [
+                {
+                  key: "staffFullName",
+                  label: t("leaves.requests.columns.employee"),
+                  render: (_v, item) => (
+                    <div>
+                      <div className="font-medium text-nx-ink">{item.staffFullName}</div>
+                      <div className="font-mono text-[11px] text-primary" dir="ltr">
+                        {item.employeeCode}
+                      </div>
+                    </div>
+                  ),
+                },
+                {
+                  key: "leaveType",
+                  label: t("leaves.requests.columns.leaveType"),
+                  render: (_v, item) => (
+                    <div>
+                      <div className="font-medium text-nx-ink">
+                        {language === "ar"
+                          ? item.leaveTypeNameAr || item.leaveTypeNameEn
+                          : item.leaveTypeNameEn}
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        {item.deductsFromAnnualBalance && (
+                          <Badge className="border-warning/20 bg-warning/10 text-[9px] text-warning">
+                            {t("leaves.types.charging.deductsAnnual")}
+                          </Badge>
+                        )}
+                        {item.hasAttachment && (
+                          <Badge className="border-info/20 bg-info/10 text-[9px] text-info">
+                            📎 {item.attachmentFileName || "Attachment"}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  ),
+                },
+                {
+                  key: "startDate",
+                  label: t("leaves.requests.columns.dates"),
+                  render: (_v, item) => (
+                    <span className="text-nx-ink-2 font-mono" dir="ltr">
+                      {item.startDate} → {item.endDate}
+                    </span>
+                  ),
+                },
+                {
+                  key: "totalDays",
+                  label: t("leaves.requests.columns.duration"),
+                  align: "center",
+                  render: (_v, item) => (
+                    <span className="font-mono font-bold text-sm text-nx-ink">
+                      {item.totalDays} {t("leaves.common.days")}
+                    </span>
+                  ),
+                },
+                {
+                  key: "status",
+                  label: t("leaves.requests.columns.status"),
+                  render: (_v, item) => {
+                    const statusMap: Record<
+                      string,
+                      { label: string; tone: "warning" | "success" | "danger" | "neutral" }
+                    > = {
+                      Pending: {
+                        label: t("leaves.requests.status.pending"),
+                        tone: "warning",
+                      },
+                      Approved: {
+                        label: t("leaves.requests.status.approved"),
+                        tone: "success",
+                      },
+                      Rejected: {
+                        label: t("leaves.requests.status.rejected"),
+                        tone: "danger",
+                      },
+                      Cancelled: {
+                        label: t("leaves.requests.status.cancelled"),
+                        tone: "neutral",
+                      },
+                    };
+                    const entry = statusMap[item.status] ?? {
+                      label: String(item.status),
+                      tone: "neutral" as const,
+                    };
+                    return <CellStatusDot label={entry.label} tone={entry.tone} />;
+                  },
+                },
+                {
+                  key: "reason",
+                  label: t("leaves.requests.columns.reason"),
+                  hideOnMobile: true,
+                  render: (_v, item) => (
+                    <div className="max-w-xs text-nx-ink-2">
+                      <p className="truncate text-xs">{item.reason}</p>
+                      {item.decisionReason && (
+                        <p className="text-[10px] text-nx-ink-3 italic mt-0.5">
+                          {item.decisionReason}
+                        </p>
+                      )}
+                    </div>
+                  ),
+                },
+              ] satisfies DataGridColumn<LeaveRequest>[]
+            }
+            loading={vm.isRequestsLoading}
+            hideToolbar
+            page={vm.requestsPagination.page}
+            pageSize={vm.requestsPagination.pageSize}
+            totalCount={vm.requestsPagination.totalCount}
+            onPageChange={vm.setRequestPage}
+            enableResponsiveColumns
+            stickyActions={canApproveRequest || canRejectRequest || canCancelRequest}
+            emptyMessage={t("leaves.requests.empty")}
+            renderRowActionButtons={
+              canApproveRequest || canRejectRequest || canCancelRequest
+                ? (item) => (
+                    <div className="flex items-center justify-end gap-1.5">
+                      {canApproveRequest && item.canApprove && (
+                        <Button
+                          size="sm"
+                          onClick={() => vm.openDecisionModal(item, "approve")}
+                          className="h-7 text-[11px] bg-primary text-nx-on-fill font-semibold hover:bg-primary/90 px-2.5"
+                        >
+                          {t("leaves.actions.approve")}
+                        </Button>
+                      )}
+                      {canRejectRequest && item.canReject && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => vm.openDecisionModal(item, "reject")}
+                          className="h-7 text-[11px] border-destructive/30 text-destructive hover:bg-destructive/10 px-2"
+                        >
+                          {t("leaves.actions.reject")}
+                        </Button>
+                      )}
+                      {canCancelRequest && item.canCancel && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => vm.openDecisionModal(item, "cancel")}
+                          className="h-7 text-[11px] border-nx-line text-nx-ink-3 hover:bg-nx-raised px-2"
+                        >
+                          {t("leaves.actions.cancelRequest")}
+                        </Button>
+                      )}
+                    </div>
+                  )
+                : undefined
+            }
+          />
         </div>
       )}
 
       {/* ── TAB 3: Leave Types ─────────────────────────────────────── */}
       {vm.activeTab === "types" && (
-        <Card className="border-nx-line bg-nx-surface p-0 overflow-hidden shadow-none">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="border-b border-nx-line bg-nx-raised/50 text-nx-ink-3">
-                  <th className="p-3 font-semibold">{t("leaves.types.columns.code")}</th>
-                  <th className="p-3 font-semibold">{t("leaves.types.columns.name")}</th>
-                  <th className="p-3 font-semibold">{t("leaves.types.columns.category")}</th>
-                  <th className="p-3 font-semibold">{t("leaves.types.columns.charging")}</th>
-                  <th className="p-3 font-semibold">{t("leaves.types.columns.limits")}</th>
-                  <th className="p-3 font-semibold">{t("leaves.types.columns.paid")}</th>
-                  <th className="p-3 font-semibold">{t("leaves.types.columns.status")}</th>
-                  <th className="p-3 font-semibold text-right">{t("leaves.types.columns.actions")}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-nx-line">
-                {vm.isLeaveTypesLoading ? (
-                  <tr>
-                    <td colSpan={8} className="p-8 text-center text-nx-ink-3">
-                      {t("common.loading")}
-                    </td>
-                  </tr>
-                ) : vm.leaveTypes.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} className="p-8 text-center text-nx-ink-3">
-                      {t("leaves.types.empty")}
-                    </td>
-                  </tr>
-                ) : (
-                  vm.leaveTypes.map((item: LeaveType) => (
-                    <tr key={item.id} className="hover:bg-nx-raised/30 transition-colors">
-                      <td className="p-3 font-mono font-bold text-primary">{item.code}</td>
-                      <td className="p-3">
-                        <div className="font-medium text-nx-ink">{item.nameEn}</div>
-                        <div className="text-[11px] text-nx-ink-3">{item.nameAr}</div>
-                      </td>
-                      <td className="p-3">
-                        <Badge className="border-nx-line bg-nx-raised text-[10px] text-nx-ink">
-                          {item.category}
-                        </Badge>
-                      </td>
-                      <td className="p-3">
-                        {item.deductsFromAnnualBalance ? (
-                          <Badge className="border-warning/20 bg-warning/10 text-warning text-[10px]">
-                            {t("leaves.types.charging.deductsAnnual")}
-                          </Badge>
-                        ) : (
-                          <Badge className="border-nx-line bg-nx-raised text-nx-ink-3 text-[10px]">
-                            {t("leaves.types.charging.separate")}
-                          </Badge>
-                        )}
-                      </td>
-                      <td className="p-3 text-nx-ink-2">
-                        {item.maxDaysPerYear > 0 ? `${item.maxDaysPerYear}d/yr` : "∞"} |{" "}
-                        {item.maxConsecutiveDays > 0 ? `max ${item.maxConsecutiveDays}d` : "∞"}
-                      </td>
-                      <td className="p-3">
-                        {item.isPaid ? (
-                          <span className="text-success font-medium">Paid</span>
-                        ) : (
-                          <span className="text-nx-ink-3 font-medium">Unpaid</span>
-                        )}
-                      </td>
-                      <td className="p-3">
-                        {item.isActive ? (
-                          <Badge className="border-success/20 bg-success/10 text-success text-[10px]">
-                            Active
-                          </Badge>
-                        ) : (
-                          <Badge className="border-nx-line bg-nx-raised text-nx-ink-3 text-[10px]">
-                            Inactive
-                          </Badge>
-                        )}
-                      </td>
-                      <td className="p-3 text-right">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            vm.setEditingLeaveType(item);
-                            vm.setLeaveTypeModalOpen(true);
-                          }}
-                          className="h-7 text-[11px] border-nx-line text-nx-ink hover:bg-nx-raised px-2"
-                        >
-                          Edit
-                        </Button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+        <TanStackCrudTable<LeaveType>
+          tableId="hrms.leaves.types"
+          data={vm.leaveTypes}
+          columns={
+            [
+              {
+                key: "code",
+                label: t("leaves.types.columns.code"),
+                render: (_v, item) => (
+                  <span className="font-mono font-bold text-primary" dir="ltr">
+                    {item.code}
+                  </span>
+                ),
+              },
+              {
+                key: "name",
+                label: t("leaves.types.columns.name"),
+                render: (_v, item) => (
+                  <div>
+                    <div className="font-medium text-nx-ink">{item.nameEn}</div>
+                    <div className="text-[11px] text-nx-ink-3">{item.nameAr}</div>
+                  </div>
+                ),
+              },
+              {
+                key: "category",
+                label: t("leaves.types.columns.category"),
+                render: (_v, item) => (
+                  <Badge className="border-nx-line bg-nx-raised text-[10px] text-nx-ink">
+                    {item.category}
+                  </Badge>
+                ),
+              },
+              {
+                key: "deductsFromAnnualBalance",
+                label: t("leaves.types.columns.charging"),
+                render: (_v, item) =>
+                  item.deductsFromAnnualBalance ? (
+                    <Badge className="border-warning/20 bg-warning/10 text-warning text-[10px]">
+                      {t("leaves.types.charging.deductsAnnual")}
+                    </Badge>
+                  ) : (
+                    <Badge className="border-nx-line bg-nx-raised text-nx-ink-3 text-[10px]">
+                      {t("leaves.types.charging.separate")}
+                    </Badge>
+                  ),
+              },
+              {
+                key: "limits",
+                label: t("leaves.types.columns.limits"),
+                hideOnMobile: true,
+                render: (_v, item) => (
+                  <span className="text-nx-ink-2" dir="ltr">
+                    {item.maxDaysPerYear > 0 ? `${item.maxDaysPerYear}d/yr` : "∞"} |{" "}
+                    {item.maxConsecutiveDays > 0
+                      ? `max ${item.maxConsecutiveDays}d`
+                      : "∞"}
+                  </span>
+                ),
+              },
+              {
+                key: "isPaid",
+                label: t("leaves.types.columns.paid"),
+                render: (_v, item) =>
+                  item.isPaid ? (
+                    <span className="text-success font-medium">Paid</span>
+                  ) : (
+                    <span className="text-nx-ink-3 font-medium">Unpaid</span>
+                  ),
+              },
+              {
+                key: "isActive",
+                label: t("leaves.types.columns.status"),
+                render: (_v, item) => (
+                  <CellStatusDot
+                    label={item.isActive ? t("common.active") : t("common.inactive")}
+                    tone={item.isActive ? "success" : "neutral"}
+                  />
+                ),
+              },
+            ] satisfies DataGridColumn<LeaveType>[]
+          }
+          loading={vm.isLeaveTypesLoading}
+          hideToolbar
+          hidePagination
+          enableResponsiveColumns
+          stickyActions={canManageLeaveTypes}
+          emptyMessage={t("leaves.types.empty")}
+          renderRowActionButtons={
+            canManageLeaveTypes
+              ? (item) => (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      vm.setEditingLeaveType(item);
+                      vm.setLeaveTypeModalOpen(true);
+                    }}
+                    className="h-7 text-[11px] border-nx-line text-nx-ink hover:bg-nx-raised px-2"
+                  >
+                    {t("common.edit")}
+                  </Button>
+                )
+              : undefined
+          }
+        />
       )}
 
       {/* ── TAB 4: Public Holidays ─────────────────────────────────── */}
       {vm.activeTab === "holidays" && (
-        <Card className="border-nx-line bg-nx-surface p-0 overflow-hidden shadow-none">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="border-b border-nx-line bg-nx-raised/50 text-nx-ink-3">
-                  <th className="p-3 font-semibold">{t("leaves.holidays.columns.date")}</th>
-                  <th className="p-3 font-semibold">{t("leaves.holidays.columns.name")}</th>
-                  <th className="p-3 font-semibold">{t("leaves.holidays.columns.scope")}</th>
-                  <th className="p-3 font-semibold">{t("leaves.holidays.columns.status")}</th>
-                  <th className="p-3 font-semibold text-right">{t("leaves.holidays.columns.actions")}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-nx-line">
-                {vm.isHolidaysLoading ? (
-                  <tr>
-                    <td colSpan={5} className="p-8 text-center text-nx-ink-3">
-                      {t("common.loading")}
-                    </td>
-                  </tr>
-                ) : vm.holidays.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="p-8 text-center text-nx-ink-3">
-                      {t("leaves.holidays.empty")}
-                    </td>
-                  </tr>
-                ) : (
-                  vm.holidays.map((item: PublicHoliday) => (
-                    <tr key={item.id} className="hover:bg-nx-raised/30 transition-colors">
-                      <td className="p-3 font-mono font-medium text-nx-ink">{item.date}</td>
-                      <td className="p-3">
-                        <div className="font-medium text-nx-ink">{item.nameEn}</div>
-                        <div className="text-[11px] text-nx-ink-3">{item.nameAr}</div>
-                      </td>
-                      <td className="p-3 text-nx-ink-2">
-                        {item.branchId ? `Branch: ${item.branchId}` : t("leaves.holidays.allBranches")}
-                      </td>
-                      <td className="p-3">
-                        {item.isActive ? (
-                          <Badge className="border-success/20 bg-success/10 text-success text-[10px]">
-                            Observed
-                          </Badge>
-                        ) : (
-                          <Badge className="border-nx-line bg-nx-raised text-nx-ink-3 text-[10px]">
-                            Optional
-                          </Badge>
-                        )}
-                      </td>
-                      <td className="p-3 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              vm.setEditingHoliday(item);
-                              vm.setHolidayModalOpen(true);
-                            }}
-                            className="h-7 text-[11px] border-nx-line text-nx-ink hover:bg-nx-raised px-2"
-                          >
-                            Edit
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => vm.deleteHoliday(item.id)}
-                            className="h-7 text-[11px] border-destructive/20 text-destructive hover:bg-destructive/10 px-2"
-                          >
-                            Delete
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+        <TanStackCrudTable<PublicHoliday>
+          tableId="hrms.leaves.holidays"
+          data={vm.holidays}
+          columns={
+            [
+              {
+                key: "date",
+                label: t("leaves.holidays.columns.date"),
+                render: (_v, item) => (
+                  <span className="font-mono font-medium text-nx-ink" dir="ltr">
+                    {item.date}
+                  </span>
+                ),
+              },
+              {
+                key: "name",
+                label: t("leaves.holidays.columns.name"),
+                render: (_v, item) => (
+                  <div>
+                    <div className="font-medium text-nx-ink">{item.nameEn}</div>
+                    <div className="text-[11px] text-nx-ink-3">{item.nameAr}</div>
+                  </div>
+                ),
+              },
+              {
+                key: "branchId",
+                label: t("leaves.holidays.columns.scope"),
+                render: (_v, item) => (
+                  <span className="text-nx-ink-2">
+                    {item.branchId
+                      ? `Branch: ${item.branchId}`
+                      : t("leaves.holidays.allBranches")}
+                  </span>
+                ),
+              },
+              {
+                key: "isActive",
+                label: t("leaves.holidays.columns.status"),
+                render: (_v, item) => (
+                  <CellStatusDot
+                    label={item.isActive ? t("common.active") : t("common.inactive")}
+                    tone={item.isActive ? "success" : "neutral"}
+                  />
+                ),
+              },
+            ] satisfies DataGridColumn<PublicHoliday>[]
+          }
+          loading={vm.isHolidaysLoading}
+          hideToolbar
+          hidePagination
+          enableResponsiveColumns
+          stickyActions={canManageHolidays}
+          emptyMessage={t("leaves.holidays.empty")}
+          renderRowActionButtons={
+            canManageHolidays
+              ? (item) => (
+                  <div className="flex items-center justify-end gap-1.5">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        vm.setEditingHoliday(item);
+                        vm.setHolidayModalOpen(true);
+                      }}
+                      className="h-7 text-[11px] border-nx-line text-nx-ink hover:bg-nx-raised px-2"
+                    >
+                      {t("common.edit")}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => vm.deleteHoliday(item.id)}
+                      className="h-7 text-[11px] border-destructive/20 text-destructive hover:bg-destructive/10 px-2"
+                    >
+                      {t("common.delete")}
+                    </Button>
+                  </div>
+                )
+              : undefined
+          }
+        />
       )}
 
       {/* ── TAB 5: Reports & Analytics ───────────────────────────── */}
@@ -760,41 +895,80 @@ export function LeaveManagementView() {
               </div>
             </div>
 
-            {vm.isLoadingUpcomingLeaves ? (
-              <p className="p-4 text-center text-xs text-nx-ink-3 animate-pulse">{t("common.loading")}</p>
-            ) : vm.upcomingLeaves.length === 0 ? (
-              <p className="p-4 text-center text-xs text-nx-ink-3">{t("leaves.reports.noUpcoming")}</p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-nx-line bg-nx-raised/50 text-nx-ink-3">
-                      <th className="p-2.5 font-semibold">{t("leaves.requests.columns.employee")}</th>
-                      <th className="p-2.5 font-semibold">{t("leaves.requests.columns.type")}</th>
-                      <th className="p-2.5 font-semibold">{t("leaves.requests.columns.startDate")}</th>
-                      <th className="p-2.5 font-semibold">{t("leaves.requests.columns.endDate")}</th>
-                      <th className="p-2.5 font-semibold text-center">{t("leaves.requests.columns.days")}</th>
-                      <th className="p-2.5 font-semibold">{t("leaves.requests.columns.reason")}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-nx-line">
-                    {vm.upcomingLeaves.map((l) => (
-                      <tr key={l.leaveRequestId} className="hover:bg-nx-raised/30 transition-colors">
-                        <td className="p-2.5">
-                          <span className="font-semibold text-nx-ink">{l.fullName}</span>
-                          <span className="block font-mono text-[10px] text-nx-ink-3">[{l.employeeCode}]</span>
-                        </td>
-                        <td className="p-2.5 text-nx-ink">{l.leaveTypeNameEn}</td>
-                        <td className="p-2.5 font-mono text-nx-ink-2">{l.startDate}</td>
-                        <td className="p-2.5 font-mono text-nx-ink-2">{l.endDate}</td>
-                        <td className="p-2.5 font-mono font-bold text-center text-nx-ink">{l.totalDays}</td>
-                        <td className="p-2.5 text-nx-ink-3 truncate max-w-xs">{l.reason}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+            <TanStackCrudTable<UpcomingRow>
+              tableId="hrms.leaves.upcoming"
+              data={upcomingRows}
+              columns={
+                [
+                  {
+                    key: "fullName",
+                    label: t("leaves.requests.columns.employee"),
+                    render: (_v, l) => (
+                      <div>
+                        <span className="font-semibold text-nx-ink">{l.fullName}</span>
+                        <span className="block font-mono text-[10px] text-nx-ink-3" dir="ltr">
+                          [{l.employeeCode}]
+                        </span>
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "leaveType",
+                    label: t("leaves.requests.columns.type"),
+                    render: (_v, l) => (
+                      <span className="text-nx-ink">
+                        {language === "ar"
+                          ? l.leaveTypeNameAr || l.leaveTypeNameEn
+                          : l.leaveTypeNameEn}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "startDate",
+                    label: t("leaves.requests.columns.startDate"),
+                    render: (_v, l) => (
+                      <span className="font-mono text-nx-ink-2" dir="ltr">
+                        {l.startDate}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "endDate",
+                    label: t("leaves.requests.columns.endDate"),
+                    render: (_v, l) => (
+                      <span className="font-mono text-nx-ink-2" dir="ltr">
+                        {l.endDate}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "totalDays",
+                    label: t("leaves.requests.columns.days"),
+                    align: "center",
+                    render: (_v, l) => (
+                      <span className="font-mono font-bold text-nx-ink">
+                        {l.totalDays}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "reason",
+                    label: t("leaves.requests.columns.reason"),
+                    hideOnMobile: true,
+                    render: (_v, l) => (
+                      <span className="text-nx-ink-3 truncate max-w-xs block">
+                        {l.reason}
+                      </span>
+                    ),
+                  },
+                ] satisfies DataGridColumn<UpcomingRow>[]
+              }
+              loading={vm.isLoadingUpcomingLeaves}
+              hideToolbar
+              hidePagination
+              enableResponsiveColumns
+              emptyMessage={t("leaves.reports.noUpcoming")}
+            />
           </Card>
 
           {/* Balance Utilization & Reconciliation Audit Table */}
@@ -808,76 +982,126 @@ export function LeaveManagementView() {
               </p>
             </div>
 
-            {vm.summaryReport?.items && vm.summaryReport.items.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-nx-line bg-nx-raised/50 text-nx-ink-3">
-                      <th className="p-2.5 font-semibold">{t("leaves.balances.columns.employee")}</th>
-                      <th className="p-2.5 font-semibold">{t("leaves.balances.columns.department")}</th>
-                      <th className="p-2.5 font-semibold text-center">{t("leaves.balances.columns.entitled")}</th>
-                      <th className="p-2.5 font-semibold text-center">{t("leaves.balances.columns.carriedOver")}</th>
-                      <th className="p-2.5 font-semibold text-center">{t("leaves.balances.columns.used")}</th>
-                      <th className="p-2.5 font-semibold text-center">{t("leaves.balances.columns.remaining")}</th>
-                      <th className="p-2.5 font-semibold text-center">{t("leaves.reports.metrics.utilization")}</th>
-                      <th className="p-2.5 font-semibold text-center">{t("leaves.reports.status")}</th>
-                      <th className="p-2.5 font-semibold text-right">{t("common.actions")}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-nx-line">
-                    {vm.summaryReport.items.map((item) => (
-                      <tr key={item.staffMemberId} className="hover:bg-nx-raised/30 transition-colors">
-                        <td className="p-2.5">
-                          <span className="font-semibold text-nx-ink">{item.fullName}</span>
-                          <span className="block font-mono text-[10px] text-nx-ink-3">[{item.employeeCode}]</span>
-                        </td>
-                        <td className="p-2.5 text-nx-ink-3">{item.departmentName || "—"}</td>
-                        <td className="p-2.5 font-mono text-center text-nx-ink">{item.entitledDays}</td>
-                        <td className="p-2.5 font-mono text-center text-nx-ink-2">{item.carriedOverDays}</td>
-                        <td className="p-2.5 font-mono text-center text-warning font-semibold">{item.usedDays}</td>
-                        <td className="p-2.5 font-mono text-center font-bold text-success">{item.remainingDays}</td>
-                        <td className="p-2.5 font-mono text-center text-nx-ink">
-                          <span className="rounded bg-nx-raised px-1.5 py-0.5 text-[10px]">
-                            {item.utilizationRate}%
-                          </span>
-                        </td>
-                        <td className="p-2.5 text-center">
-                          {item.requiresReview ? (
-                            <Badge className="border-warning/20 bg-warning/10 text-[10px] text-warning">
-                              {t("leaves.reports.flagReview")}
-                            </Badge>
-                          ) : (
-                            <Badge className="border-success/20 bg-success/10 text-[10px] text-success">
-                              {t("leaves.reports.flagOk")}
-                            </Badge>
-                          )}
-                        </td>
-                        <td className="p-2.5 text-right">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              vm.setSettlementModalStaff({
-                                staffMemberId: item.staffMemberId,
-                                employeeCode: item.employeeCode,
-                                fullName: item.fullName,
-                                remainingDays: item.remainingDays,
-                                year: vm.selectedYear,
-                              })
-                            }
-                            className="border-nx-line text-[11px] text-nx-ink hover:bg-nx-raised px-2 py-0.5 h-6"
-                          >
-                            {t("leaves.actions.settle")}
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="p-4 text-center text-xs text-nx-ink-3">{t("leaves.balances.noBalances")}</p>
-            )}
+            <TanStackCrudTable<BalanceSummaryAuditRow>
+              tableId="hrms.leaves.utilization"
+              data={summaryAuditRows}
+              columns={
+                [
+                  {
+                    key: "fullName",
+                    label: t("leaves.balances.columns.employee"),
+                    render: (_v, item) => (
+                      <div>
+                        <span className="font-semibold text-nx-ink">{item.fullName}</span>
+                        <span className="block font-mono text-[10px] text-nx-ink-3" dir="ltr">
+                          [{item.employeeCode}]
+                        </span>
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "departmentName",
+                    label: t("leaves.balances.columns.department"),
+                    hideOnMobile: true,
+                    render: (_v, item) => (
+                      <span className="text-nx-ink-3">{item.departmentName || "—"}</span>
+                    ),
+                  },
+                  {
+                    key: "entitledDays",
+                    label: t("leaves.balances.columns.entitled"),
+                    align: "center",
+                    render: (_v, item) => (
+                      <span className="font-mono text-nx-ink">{item.entitledDays}</span>
+                    ),
+                  },
+                  {
+                    key: "carriedOverDays",
+                    label: t("leaves.balances.columns.carriedOver"),
+                    align: "center",
+                    hideOnMobile: true,
+                    render: (_v, item) => (
+                      <span className="font-mono text-nx-ink-2">
+                        {item.carriedOverDays}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "usedDays",
+                    label: t("leaves.balances.columns.used"),
+                    align: "center",
+                    render: (_v, item) => (
+                      <span className="font-mono text-warning font-semibold">
+                        {item.usedDays}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "remainingDays",
+                    label: t("leaves.balances.columns.remaining"),
+                    align: "center",
+                    render: (_v, item) => (
+                      <span className="font-mono font-bold text-success">
+                        {item.remainingDays}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "utilizationRate",
+                    label: t("leaves.reports.metrics.utilization"),
+                    align: "center",
+                    render: (_v, item) => (
+                      <span className="rounded bg-nx-raised px-1.5 py-0.5 text-[10px] font-mono text-nx-ink">
+                        {item.utilizationRate}%
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "requiresReview",
+                    label: t("leaves.reports.status"),
+                    align: "center",
+                    render: (_v, item) => (
+                      <CellStatusDot
+                        label={
+                          item.requiresReview
+                            ? t("leaves.reports.flagReview")
+                            : t("leaves.reports.flagOk")
+                        }
+                        tone={item.requiresReview ? "warning" : "success"}
+                      />
+                    ),
+                  },
+                ] satisfies DataGridColumn<BalanceSummaryAuditRow>[]
+              }
+              loading={vm.isLoadingSummaryReport}
+              hideToolbar
+              hidePagination
+              enableResponsiveColumns
+              stickyActions={canAdjustBalance}
+              emptyMessage={t("leaves.balances.noBalances")}
+              renderRowActionButtons={
+                canAdjustBalance
+                  ? (item) => (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          vm.setSettlementModalStaff({
+                            staffMemberId: item.staffMemberId,
+                            employeeCode: item.employeeCode,
+                            fullName: item.fullName,
+                            remainingDays: item.remainingDays,
+                            year: vm.selectedYear,
+                          })
+                        }
+                        className="border-nx-line text-[11px] text-nx-ink hover:bg-nx-raised px-2 py-0.5 h-6"
+                      >
+                        {t("leaves.actions.settle")}
+                      </Button>
+                    )
+                  : undefined
+              }
+            />
           </Card>
         </div>
       )}

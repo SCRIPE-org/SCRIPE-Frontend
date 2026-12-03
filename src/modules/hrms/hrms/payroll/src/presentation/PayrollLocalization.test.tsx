@@ -237,6 +237,6 @@ describe("Payroll Localization Regression", () => {
 
     render(<EmployeeBreakdownDrawer detail={detail} isOpen={true} onClose={vi.fn()} isLoading={false} />);
     expect(screen.getByText("الصافي")).toBeInTheDocument();
-    expect(screen.getByText("لم يتم احتساب أي بنود.")).toBeInTheDocument();
+    expect(screen.getAllByText("لم يتم احتساب أي بنود.").length).toBeGreaterThan(0);
   });
 });

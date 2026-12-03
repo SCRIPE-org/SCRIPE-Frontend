@@ -128,7 +128,7 @@ export function ConfirmAbsenceModal({
                 onChange={(e) => setStaffMemberId(e.target.value)}
                 placeholder="UUID"
                 required
-                className="border-nx-line bg-nx-raised text-nx-ink text-xs font-mono text-left"
+                className="border-nx-line bg-nx-raised text-nx-ink text-xs font-mono text-start"
               />
             </div>
           )}

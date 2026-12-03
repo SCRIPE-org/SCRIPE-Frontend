@@ -229,7 +229,7 @@ export function ScheduleAssignmentModal({
                   onChange={(e) => setScheduleStaffIds(e.target.value)}
                   placeholder="UUID..."
                   rows={2}
-                  className="font-mono text-xs border-nx-line bg-nx-ground text-nx-ink resize-none text-left"
+                  className="font-mono text-xs border-nx-line bg-nx-ground text-nx-ink resize-none text-start"
                 />
               </div>
 
@@ -242,7 +242,7 @@ export function ScheduleAssignmentModal({
                   value={workScheduleId}
                   onChange={(e) => setWorkScheduleId(e.target.value)}
                   placeholder="e.g. 00000000-0000-0000-0000-000000000000"
-                  className="font-mono text-xs border-nx-line bg-nx-ground text-nx-ink text-left"
+                  className="font-mono text-xs border-nx-line bg-nx-ground text-nx-ink text-start"
                 />
               </div>
 
@@ -330,7 +330,7 @@ export function ScheduleAssignmentModal({
                   onChange={(e) => setShiftStaffIds(e.target.value)}
                   placeholder="UUID..."
                   rows={2}
-                  className="font-mono text-xs border-nx-line bg-nx-ground text-nx-ink resize-none text-left"
+                  className="font-mono text-xs border-nx-line bg-nx-ground text-nx-ink resize-none text-start"
                 />
               </div>
 
@@ -343,7 +343,7 @@ export function ScheduleAssignmentModal({
                   value={shiftTemplateId}
                   onChange={(e) => setShiftTemplateId(e.target.value)}
                   placeholder="e.g. 00000000-0000-0000-0000-000000000000"
-                  className="font-mono text-xs border-nx-line bg-nx-ground text-nx-ink text-left"
+                  className="font-mono text-xs border-nx-line bg-nx-ground text-nx-ink text-start"
                 />
               </div>
 

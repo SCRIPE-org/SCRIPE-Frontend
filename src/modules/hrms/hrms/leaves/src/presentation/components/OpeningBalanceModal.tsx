@@ -51,7 +51,7 @@ export function OpeningBalanceModal({
           <p className="text-xs text-nx-ink-3">
             {t("leaves.modals.opening.description")}
           </p>
-          <div className="mt-2 rounded-lg border border-nx-line bg-nx-raised/40 p-3">
+          <div className="mt-2 rounded-lg border border-nx-line bg-nx-raised p-3">
             <span className="font-mono text-xs text-primary font-bold">
               {staffBalance.employeeCode}
             </span>{" "}
