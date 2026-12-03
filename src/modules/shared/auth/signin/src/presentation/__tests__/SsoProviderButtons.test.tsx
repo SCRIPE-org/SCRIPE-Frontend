@@ -260,8 +260,8 @@ describe("SsoProviderButtons smart adaptive layout & resilience", () => {
     const btn = screen.getByRole("button", { name: "Sign in with Google" });
     fireEvent.mouseEnter(btn);
 
-    expect(btn.style.boxShadow).toContain("#aabbcc30");
-    expect(btn.style.boxShadow).toContain("#aabbcc18");
+    expect(btn.style.boxShadow).toMatch(/#aabbcc30|rgba\(170,\s*187,\s*204,\s*0\.1[89]\d*\)/);
+    expect(btn.style.boxShadow).toMatch(/#aabbcc18|rgba\(170,\s*187,\s*204,\s*0\.09\d*\)/);
     expect(btn.style.boxShadow).not.toContain("#abc30");
   });
 

@@ -241,7 +241,7 @@ function sanitizeDomWithPurify(
     RETURN_DOM: true,
   });
 
-  if (cleanedBody.nodeType !== 1) return "";
+  if (!cleanedBody || cleanedBody.nodeType !== 1) return "";
   hardenSanitizedDomTree(cleanedBody as Element, allowInlineIconSvg);
   return (cleanedBody as Element).innerHTML;
 }

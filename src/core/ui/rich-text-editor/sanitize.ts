@@ -176,7 +176,7 @@ export const sanitizeHTML = (html: string): string => {
     RETURN_DOM: true,
   });
 
-  if (!isDomElement(cleanedBody)) return "";
+  if (!cleanedBody || !isDomElement(cleanedBody)) return "";
 
   cleanedBody.querySelectorAll("a").forEach((anchor) => {
     enforceSafeUriAttribute(anchor, "href");

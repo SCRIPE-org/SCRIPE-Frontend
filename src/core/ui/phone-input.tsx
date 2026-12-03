@@ -451,7 +451,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
           className={cn(
             // The shared field surface: sunken ground behind a 3:1 line-hi
             // border, same hover lift, read-only separation, and inert slab as Input.
-            "flex items-center border border-nx-line-hi bg-nx-ground text-sm text-nx-ink transition-[border-color,background-color,box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
+            "PhoneInput flex items-center border border-nx-line-hi bg-nx-ground text-sm text-nx-ink transition-[border-color,background-color,box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
             "hover:border-nx-ink-3",
             "has-[input:read-only:enabled]:cursor-default has-[input:read-only:enabled]:border-nx-line has-[input:read-only:enabled]:bg-transparent has-[input:read-only:enabled]:hover:border-nx-line has-[input:read-only:enabled]:hover:bg-transparent",
             "has-[input:disabled]:cursor-not-allowed has-[input:disabled]:border-nx-line has-[input:disabled]:bg-nx-raised has-[input:disabled]:shadow-none",
