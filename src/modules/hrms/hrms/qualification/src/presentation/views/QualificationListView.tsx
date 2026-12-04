@@ -75,9 +75,12 @@ export const QualificationListView = React.memo(function QualificationListView()
     resource: "qualifications",
     entityTypeKey: "hrms.qualification",
     tableId: "hrms.qualifications",
+    layoutPreset: "operational-split",
     defaultSummaryCollapsed: true,
     integratedToolbar: true,
     kpiStyle: "compact",
+    kpiCollapsible: true,
+    statusTabsVariant: "underline",
     enableDensityToggle: true,
     columns,
     createFields: [
@@ -169,7 +172,7 @@ export const QualificationListView = React.memo(function QualificationListView()
         requiredPermission: HRMS_PERMISSIONS.QUALIFICATION_DELETE,
       },
     ],
-    // F-85: opts this list into real server-side sort (see StaffMemberListView
+    // Opts this list into real server-side sort (see EmployeeDirectoryView
     // for the full rationale). Unset, a column click stays client-side-only.
     customTableProps: {
       sortColumn: vm.sortBy,

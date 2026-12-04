@@ -2,6 +2,7 @@
 import {
   LayoutDashboard,
   Users,
+  UserPlus,
   BarChart3,
   Settings,
   User,
@@ -48,6 +49,7 @@ import {
   Paintbrush,
   // ── Phase 3-5 icons (Compliance, Ecosystem, Developer) ──
   Boxes,
+  Network,
   Clock,
   CalendarPlus,
   CalendarDays,
@@ -101,6 +103,7 @@ export const iconMap: Record<string, LucideIcon> = {
   LayoutDashboard: LayoutDashboard,
   LayoutList: LayoutList,
   Users: Users,
+  UserPlus: UserPlus,
   BarChart3: BarChart3,
   Settings: Settings,
   User: User,
@@ -139,6 +142,7 @@ export const iconMap: Record<string, LucideIcon> = {
   ShieldAlert: ShieldAlert,
   // ── Phase 4: Ecosystem ──
   Boxes: Boxes,
+  Network: Network,
   Plug: Plug,
   Link: Link,
   LayoutTemplate: LayoutTemplate,

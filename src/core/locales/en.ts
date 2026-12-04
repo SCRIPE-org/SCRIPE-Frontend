@@ -2273,6 +2273,32 @@ export const en = {
     correctErrorsTitle: "Please correct the following errors to continue:",
     requiredFieldNamed: 'Field "{name}" is required',
     patternMismatch: "Invalid format",
+    egyptPhone: {
+      whitespace: "Phone number cannot be empty whitespace.",
+      allowedChars: "Invalid phone number format. Only digits and phone symbols are allowed.",
+      invalidFormat: "Invalid phone number format.",
+      invalidInternational: "Invalid international phone number. Must contain 7 to 15 digits with country code.",
+      invalidInternationalGeneric: "Invalid international phone number.",
+      egyptMobileLength: "Egyptian mobile numbers must be exactly 11 digits starting with 010, 011, 012, or 015.",
+      egyptMobilePrefix: "Invalid Egyptian mobile prefix. Valid prefixes are 010, 011, 012, and 015.",
+      egyptStartZero: "Egyptian mobile numbers must be 11 digits starting with 010, 011, 012, or 015.",
+      invalidEgyptFormat: "Invalid Egyptian phone number format.",
+    },
+    egyptNationalId: {
+      whitespace: "National ID cannot be whitespace.",
+      maxLength: "National ID cannot exceed 50 characters.",
+      length14: "Egyptian National ID must be exactly 14 digits.",
+      centuryDigit: "Egyptian National ID must start with century digit 2 (1900s) or 3 (2000s).",
+      invalidMonth: "Egyptian National ID contains an invalid birth month.",
+      invalidDate: "Egyptian National ID contains an invalid calendar date of birth.",
+      futureDate: "Egyptian National ID date of birth cannot be in the future.",
+      invalidGovernorate: "Egyptian National ID contains an unrecognized governorate code.",
+    },
+    monetary: {
+      positive: "Amount must be greater than 0.",
+      maxDecimals: "Amount supports at most 2 decimal places.",
+      maxLimit: "Amount exceeds the maximum allowed limit.",
+    },
   },
   customField: {
     validation: {

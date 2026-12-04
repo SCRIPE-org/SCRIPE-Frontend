@@ -74,6 +74,7 @@ const KNOWN_ENTITY_SINGULAR_SEGMENTS = new Set([
   "facilities",
   "resources",
   "athletes",
+  "employees",
   "staff-members",
   "employment-records",
   "webhooks",

@@ -344,19 +344,24 @@ export function RailContent({
   const activeHref = React.useMemo(() => {
     let bestMatch = "";
     const cleanedPathname = cleanPath(pathname);
+    const normalizedPath = cleanedPathname.replace(/^\/hrms\/staff-members/, "/hrms/employees");
+
     const traverse = (items: MenuItem[]) => {
       for (const item of items) {
         if (item.href) {
           const itemHref = cleanPath(item.href);
-          if (cleanedPathname === itemHref) {
+          const normalizedItemHref = itemHref.replace(/^\/hrms\/staff-members/, "/hrms/employees");
+
+          if (normalizedPath === normalizedItemHref) {
             bestMatch = item.href;
             return; // exact match — stop immediately
           }
-          // Prefix match only for non-root paths (avoid "/" matching everything)
+          // Prefix match only for non-root paths (avoid "/" matching everything, and avoid root-level module homes matching child subpaths)
           if (
-            itemHref !== "/" &&
-            cleanedPathname.startsWith(itemHref + "/") &&
-            itemHref.length > cleanPath(bestMatch).length
+            normalizedItemHref !== "/" &&
+            normalizedItemHref !== "/hrms" &&
+            normalizedPath.startsWith(normalizedItemHref + "/") &&
+            normalizedItemHref.length > cleanPath(bestMatch).length
           ) {
             bestMatch = item.href;
           }
@@ -367,6 +372,12 @@ export function RailContent({
       }
     };
     traverse(menuItems);
+
+    if (!bestMatch && cleanedPathname === "/hrms") {
+      const overview = menuItems.find((m) => cleanPath(m.href) === "/hrms");
+      if (overview) bestMatch = overview.href!;
+    }
+
     return bestMatch;
   }, [menuItems, pathname]);
 

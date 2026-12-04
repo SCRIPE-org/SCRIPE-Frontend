@@ -1,0 +1,3 @@
+# Gitleaks ignore list for verified non-secret false positives in PR commits
+# Validation translation key string ("validation.egyptNationalId.length14") in src/core/common/egypt-validation.ts:245
+94c563c98d294f4d730b2fc9c1c741df2f91d9d3:src/core/common/egypt-validation.ts:generic-api-key:245

@@ -654,6 +654,16 @@ export function RouteGuard({ children }: RouteGuardProps) {
             handlePrincipalDivergence(scope);
           })
         : undefined;
+    const unsubLogout =
+      typeof authBroadcast.onLogout === "function"
+        ? authBroadcast.onLogout(() => {
+            appLogger.warn("[RouteGuard] Observed broadcast logout — evicting session and clearing query cache");
+            hasRedirected.current = true;
+            forceLogout();
+            latestDepsRef.current.queryClient.clear();
+            latestDepsRef.current.router.push("/login?reason=session_expired");
+          })
+        : undefined;
     const handleVisibilityOrFocus = () => {
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       handlePrincipalDivergence();
@@ -682,6 +692,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
     return () => {
       if (typeof unsubTokenRefresh === "function") unsubTokenRefresh();
       if (typeof unsubLoginSuccess === "function") unsubLoginSuccess();
+      if (typeof unsubLogout === "function") unsubLogout();
       if (typeof unsubTokenStore === "function") unsubTokenStore();
       if (typeof window !== "undefined") {
         window.removeEventListener("focus", handleVisibilityOrFocus);

@@ -7,6 +7,7 @@
 "use client";
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { getHrmsContainer } from "../../../../di";
 import type { StaffAssignment } from "../../domain/entities/StaffAssignment";
 
@@ -14,10 +15,11 @@ import type { StaffAssignment } from "../../domain/entities/StaffAssignment";
  * Documentation for module export
  */
 export function useStaffAssignmentViewModel() {
+  const tenantScope = useCurrentTenantId() ?? "platform";
   const { staffAssignmentRepository } = getHrmsContainer();
 
   const vm = useCrudViewModel(
-    ["staffAssignment"],
+    ["staffAssignment", tenantScope],
     {
       getAll: async (params) => {
         const res = await staffAssignmentRepository.getAll({

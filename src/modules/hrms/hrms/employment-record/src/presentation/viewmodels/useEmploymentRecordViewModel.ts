@@ -6,7 +6,9 @@
  */
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { getHrmsContainer } from "../../../../di";
 import type { EmploymentRecord } from "../../domain/entities/EmploymentRecord";
 
@@ -14,10 +16,29 @@ import type { EmploymentRecord } from "../../domain/entities/EmploymentRecord";
  * Documentation for module export
  */
 export function useEmploymentRecordViewModel() {
-  const { employmentRecordRepository } = getHrmsContainer();
+  const tenantId = useCurrentTenantId();
+  const tenantScope = tenantId ?? "platform";
+  const { employmentRecordRepository, staffMemberRepository } = getHrmsContainer();
+
+  const staffOptionsQuery = useQuery({
+    queryKey: ["hrms", tenantScope, "employmentRecord", "staffOptions"],
+    queryFn: async () => {
+      const res = await staffMemberRepository.getAll({
+        page: 1,
+        pageSize: 100,
+      });
+      return (res.items || []).map((staff) => ({
+        value: staff.id,
+        label: staff.employeeCode
+          ? `${staff.employeeCode} — ${staff.displayName}`
+          : staff.displayName,
+      }));
+    },
+    staleTime: 60 * 1000,
+  });
 
   const vm = useCrudViewModel(
-    ["employmentRecord"],
+    ["employmentRecord", tenantScope],
     {
       getAll: async (params) => {
         const res = await employmentRecordRepository.getAll({
@@ -52,5 +73,8 @@ export function useEmploymentRecordViewModel() {
     { deferSuccessEffects: true }
   );
 
-  return { vm };
+  return {
+    vm,
+    staffOptions: staffOptionsQuery.data ?? [],
+  };
 }

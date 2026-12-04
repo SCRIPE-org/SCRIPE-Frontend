@@ -80,9 +80,12 @@ export const StaffAssignmentListView = React.memo(function StaffAssignmentListVi
     resource: "staff-assignments",
     entityTypeKey: "hrms.staff-assignment",
     tableId: "hrms.staff-assignments",
+    layoutPreset: "operational-split",
     defaultSummaryCollapsed: true,
     integratedToolbar: true,
     kpiStyle: "compact",
+    kpiCollapsible: true,
+    statusTabsVariant: "underline",
     enableDensityToggle: true,
     columns,
     createFields: [
@@ -195,7 +198,7 @@ export const StaffAssignmentListView = React.memo(function StaffAssignmentListVi
         requiredPermission: HRMS_PERMISSIONS.STAFF_ASSIGNMENT_DELETE,
       },
     ],
-    // F-85: opts this list into real server-side sort (see StaffMemberListView
+    // Opts this list into real server-side sort (see EmployeeDirectoryView
     // for the full rationale). Unset, a column click stays client-side-only.
     customTableProps: {
       sortColumn: vm.sortBy,

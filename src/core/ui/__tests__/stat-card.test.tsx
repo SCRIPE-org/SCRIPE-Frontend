@@ -55,4 +55,17 @@ describe("StatCard and StatGrid", () => {
     expect(screen.getByText("Total")).toBeInTheDocument();
     expect(screen.getByText("Rate")).toBeInTheDocument();
   });
+
+  it("renders a sanitized interactive Link overlay for safe relative href and blocks unsafe schemes", () => {
+    render(
+      <div>
+        <StatCard label="Employees" value={42} href="/hrms/employees" />
+        <StatCard label="Blocked" value={0} href="javascript:alert(1)" />
+      </div>
+    );
+
+    const safeLink = screen.getByRole("link", { name: "Employees" });
+    expect(safeLink).toHaveAttribute("href", "/hrms/employees");
+    expect(screen.queryByRole("link", { name: "Blocked" })).not.toBeInTheDocument();
+  });
 });

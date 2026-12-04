@@ -57,6 +57,8 @@
       "@modules/media/*": ["./src/modules/media/media/*"],
       "@modules/monitoring": ["./src/modules/analytics/monitoring"],
       "@modules/monitoring/*": ["./src/modules/analytics/monitoring/*"],
+      "@modules/organization-core": ["./src/modules/organization-core"],
+      "@modules/organization-core/*": ["./src/modules/organization-core/*"],
       "@modules/party-kernel": ["./src/modules/party-kernel/party-kernel"],
       "@modules/party-kernel/*": ["./src/modules/party-kernel/party-kernel/*"],
       "@modules/plugins": ["./src/modules/plugins/plugins"],
@@ -65,7 +67,9 @@
       "@modules/profile/*": ["./src/modules/shared/profile/*"],
       "@modules/work-management": ["./src/modules/work-management/work-management"],
       "@modules/work-management/*": ["./src/modules/work-management/work-management/*"],
-      "@modules/*": ["./src/modules/*"]
+      "@modules/*": ["./src/modules/*"],
+      "vitest": ["./node_modules/vitest/dist/index.d.ts"],
+      "vitest/*": ["./node_modules/vitest/dist/*"]
     }
   },
   "include": [

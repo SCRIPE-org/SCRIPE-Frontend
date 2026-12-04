@@ -1,0 +1,139 @@
+"use client";
+
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
+import { Button } from "@core/ui/button";
+import { Input } from "@core/ui/input";
+import { Label } from "@core/ui/label";
+import { useI18n } from "@core/providers/i18n-provider";
+import type { LeaveBalance } from "../../domain/entities/LeaveBalance";
+import type { AdjustBalancePayload } from "../../domain/interfaces/ILeaveService";
+
+interface Props {
+  staffBalance: LeaveBalance | null;
+  isOpen: boolean;
+  onClose: () => void;
+  onSubmit: (payload: AdjustBalancePayload) => void;
+  isLoading: boolean;
+}
+
+export function AdjustBalanceModal({
+  staffBalance,
+  isOpen,
+  onClose,
+  onSubmit,
+  isLoading,
+}: Props) {
+  const { t } = useI18n();
+  const [amount, setAmount] = useState<string>("0");
+  const [reason, setReason] = useState<string>("");
+  const [idempotencyKey, setIdempotencyKey] = useState<string>(() => `ADJ-${Date.now()}`);
+
+  if (!staffBalance) return null;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsedAmount = parseFloat(amount);
+    if (isNaN(parsedAmount) || parsedAmount === 0 || !reason.trim()) return;
+
+    onSubmit({
+      amountDays: parsedAmount,
+      reason: reason.trim(),
+      idempotencyKey: idempotencyKey.trim() || undefined,
+    });
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="border-nx-line bg-nx-surface text-nx-ink sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="text-lg font-semibold text-nx-ink">
+            {t("leaves.modals.adjust.title")}
+          </DialogTitle>
+          <p className="text-xs text-nx-ink-3">
+            {t("leaves.modals.adjust.description")}
+          </p>
+          <div className="mt-2 rounded-lg border border-nx-line bg-nx-raised p-3">
+            <span className="font-mono text-xs text-primary font-bold">
+              {staffBalance.employeeCode}
+            </span>{" "}
+            <span className="text-sm font-medium text-nx-ink">
+              {staffBalance.staffFullName}
+            </span>
+            <div className="mt-1 flex items-center justify-between text-xs text-nx-ink-2">
+              <span>Current Remaining:</span>
+              <span className="font-mono font-semibold text-nx-ink">
+                {staffBalance.remainingDays} days
+              </span>
+            </div>
+          </div>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+          <div className="space-y-1">
+            <Label htmlFor="adj-amount" className="text-xs text-nx-ink-2">
+              {t("leaves.modals.adjust.amount")}
+            </Label>
+            <Input
+              id="adj-amount"
+              type="number"
+              step="0.5"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              required
+              className="border-nx-line bg-nx-raised text-nx-ink"
+            />
+            <p className="text-[11px] text-nx-ink-3">
+              {t("leaves.modals.adjust.amountHelp")}
+            </p>
+          </div>
+
+          <div className="space-y-1">
+            <Label htmlFor="adj-reason" className="text-xs text-nx-ink-2">
+              {t("leaves.modals.adjust.reason")}
+            </Label>
+            <Input
+              id="adj-reason"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="e.g. Compensatory credit for public holiday shift"
+              required
+              className="border-nx-line bg-nx-raised text-nx-ink"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <Label htmlFor="adj-key" className="text-xs text-nx-ink-2">
+              {t("leaves.modals.adjust.idempotencyKey")}
+            </Label>
+            <Input
+              id="adj-key"
+              value={idempotencyKey}
+              onChange={(e) => setIdempotencyKey(e.target.value)}
+              className="font-mono text-xs border-nx-line bg-nx-raised text-nx-ink"
+            />
+          </div>
+
+          <DialogFooter className="pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={isLoading}
+              className="border-nx-line text-nx-ink hover:bg-nx-raised"
+            >
+              {t("leaves.actions.cancel")}
+            </Button>
+            <Button
+              type="submit"
+              disabled={isLoading || !reason.trim() || parseFloat(amount) === 0}
+              className="font-medium"
+            >
+              {isLoading ? t("common.saving") : t("leaves.actions.apply")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

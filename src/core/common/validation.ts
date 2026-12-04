@@ -2093,3 +2093,12 @@ export function getFirstFormError(
   }
   return null;
 }
+
+export {
+  validateEgyptPhone,
+  validateEgyptNationalId,
+  validatePositiveMonetaryAmount,
+  isEgyptianNationality,
+  getValidationErrorText,
+  type ValidationCheckResult,
+} from "./egypt-validation";

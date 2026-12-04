@@ -20,7 +20,9 @@
  */
 
 import * as React from "react";
+import Link from "next/link";
 import { cn } from "@core/common/utils";
+import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { Card, CardContent } from "@core/ui/card";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
 import { ArrowDownRight, ArrowUpRight, Info, Minus, type LucideIcon } from "lucide-react";
@@ -66,6 +68,8 @@ export interface StatCardProps {
   tooltip?: string;
   /** Makes the whole card activatable. */
   onClick?: () => void;
+  /** Optional navigation URL (validated against unsafe schemes via sanitizeHttpUrl). */
+  href?: string;
   /** Highlights this card as the primary hero KPI using a flat-matte accent wash. */
   featured?: boolean;
   /** Marks this interactive KPI card as currently active/selected. */
@@ -129,6 +133,7 @@ export function StatCard({
   invertTrend = false,
   tooltip,
   onClick,
+  href,
   featured = false,
   active = false,
   isLoading = false,
@@ -155,7 +160,11 @@ export function StatCard({
     );
   }
 
-  const isInteractive = typeof onClick === "function";
+  const safeHref = !onClick && typeof href === "string"
+    ? sanitizeHttpUrl(href, { allowRelative: true })
+    : null;
+  const isButtonInteractive = typeof onClick === "function";
+  const isInteractive = isButtonInteractive || safeHref !== null;
 
   // Sign drives the glyph, invertTrend drives the tone, and a flat period is
   // neither good nor bad — it reads neutral instead of borrowing "success"
@@ -255,13 +264,21 @@ export function StatCard({
         className
       )}
     >
-      <button
-        type="button"
-        onClick={onClick}
-        aria-label={label}
-        aria-pressed={active || undefined}
-        className="absolute inset-0 z-0 cursor-pointer rounded-nx-lg focus-visible:shadow-nx-focus focus-visible:outline-none active:shadow-[inset_0_0_0_1px_var(--nx-accent)] transition-[box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none"
-      />
+      {isButtonInteractive ? (
+        <button
+          type="button"
+          onClick={onClick}
+          aria-label={label}
+          aria-pressed={active || undefined}
+          className="absolute inset-0 z-0 cursor-pointer rounded-nx-lg focus-visible:shadow-nx-focus focus-visible:outline-none active:shadow-[inset_0_0_0_1px_var(--nx-accent)] transition-[box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none"
+        />
+      ) : (
+        <Link
+          href={safeHref!}
+          aria-label={label}
+          className="absolute inset-0 z-0 cursor-pointer rounded-nx-lg focus-visible:shadow-nx-focus focus-visible:outline-none active:shadow-[inset_0_0_0_1px_var(--nx-accent)] transition-[box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none"
+        />
+      )}
       {body}
     </Card>
   );
