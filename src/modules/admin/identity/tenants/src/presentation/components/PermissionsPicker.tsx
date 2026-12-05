@@ -74,7 +74,7 @@ export function PermissionsPicker({
         acc[category].push(permission);
         return acc;
       },
-      {} as Record<string, Permission[]>
+      {} as Record<string, Permission[]>,
     );
   }, [permissions, search, language]);
 
@@ -117,7 +117,7 @@ export function PermissionsPicker({
       // If selecting a non-view action, auto-add the view permission
       if (selectedPermission.action !== "view") {
         const viewPermission = permissions?.find(
-          (p) => p.resource === selectedPermission.resource && p.action === "view"
+          (p) => p.resource === selectedPermission.resource && p.action === "view",
         );
         if (viewPermission && !value.includes(viewPermission.id)) {
           // Auto-grant: add both the selected permission AND view permission
@@ -128,7 +128,7 @@ export function PermissionsPicker({
 
       onChange([...value, id]);
     },
-    [value, onChange, permissions]
+    [value, onChange, permissions],
   );
 
   // Toggle all in category
@@ -142,7 +142,7 @@ export function PermissionsPicker({
         onChange(value.filter((v) => !categoryIds.includes(v)));
       }
     },
-    [groupedPermissions, value, onChange]
+    [groupedPermissions, value, onChange],
   );
 
   // Select all / Deselect all
@@ -162,7 +162,7 @@ export function PermissionsPicker({
       const categoryIds = groupedPermissions[category]?.map((p) => p.id) || [];
       return categoryIds.every((id) => value.includes(id));
     },
-    [groupedPermissions, value]
+    [groupedPermissions, value],
   );
 
   // Check if some in category are selected
@@ -172,7 +172,7 @@ export function PermissionsPicker({
       const selectedCount = categoryIds.filter((id) => value.includes(id)).length;
       return selectedCount > 0 && selectedCount < categoryIds.length;
     },
-    [groupedPermissions, value]
+    [groupedPermissions, value],
   );
 
   // Check if a view permission is auto-granted (required because other actions in same resource are selected)
@@ -183,12 +183,12 @@ export function PermissionsPicker({
 
       // Check if any non-view permission in the same resource is selected
       const hasOtherActionSelected = permissions?.some(
-        (p) => p.resource === permission.resource && p.action !== "view" && value.includes(p.id)
+        (p) => p.resource === permission.resource && p.action !== "view" && value.includes(p.id),
       );
 
       return hasOtherActionSelected && value.includes(permission.id);
     },
-    [permissions, value]
+    [permissions, value],
   );
 
   if (isLoading) {
@@ -308,7 +308,7 @@ export function PermissionsPicker({
                             className={cn(
                               "flex cursor-pointer items-center gap-2 rounded-nx-sm px-2 py-1.5",
                               "transition-colors duration-nx-micro ease-nx-enter hover:bg-nx-hover motion-reduce:transition-none",
-                              value.includes(permission.id) && "bg-nx-accent-wash"
+                              value.includes(permission.id) && "bg-nx-accent-wash",
                             )}
                           >
                             <Checkbox

@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const MessageTemplatesView = dynamic(() =>
   import("@modules/communication/templates").then((m) => ({
     default: m.MessageTemplatesView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

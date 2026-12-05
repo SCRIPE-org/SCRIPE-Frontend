@@ -11,9 +11,7 @@ test.describe("Enterprise Access Foundation: Real Browser Acceptance", () => {
     getDevAdminPassword();
   const ahlyAdminEmail = "ahly.booking@scripe-dev.local";
   const standardPassword =
-    process.env.SCRIPE_UAT_PASSWORD ||
-    process.env.UAT_PASSWORD ||
-    getDevAdminPassword();
+    process.env.SCRIPE_UAT_PASSWORD || process.env.UAT_PASSWORD || getDevAdminPassword();
   const superAdminEmail = "admin-seif@scripe.org";
 
   test.beforeEach(async ({ context, page }) => {

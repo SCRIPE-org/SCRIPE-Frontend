@@ -22,7 +22,7 @@ describe("bookingWorkspaceState", () => {
   it("represents the availability loading state without retaining an old error", () => {
     const result = reduceBookingWorkspace(
       { ...initialBookingWorkspaceState, stage: "error", errorMessage: "old error" },
-      { type: "searching" }
+      { type: "searching" },
     );
 
     expect(result.stage).toBe("searching");
@@ -62,7 +62,7 @@ describe("bookingWorkspaceState", () => {
   it("turns a Search-to-Hold race into a recoverable search state", () => {
     const result = reduceBookingWorkspace(
       { ...initialBookingWorkspaceState, selectedCandidate: candidate, stage: "holding" },
-      { type: "holdConflict" }
+      { type: "holdConflict" },
     );
 
     expect(result.stage).toBe("holdConflict");
@@ -77,11 +77,11 @@ describe("bookingWorkspaceState", () => {
         stage: "held",
         hold: { bookingHoldId: "hold-1", expiresAtUtc: "2026-09-10T07:15:00Z" },
       },
-      { type: "holdExpired" }
+      { type: "holdExpired" },
     );
     const confirmed = reduceBookingWorkspace(
       { ...expired, stage: "confirmed" },
-      { type: "confirming" }
+      { type: "confirming" },
     );
 
     expect(expired.stage).toBe("holdExpired");

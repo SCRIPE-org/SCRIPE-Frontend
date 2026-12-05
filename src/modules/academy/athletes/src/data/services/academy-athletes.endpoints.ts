@@ -9,7 +9,7 @@ export const ACADEMY_ATHLETES_ENDPOINTS = {
     sportId?: string,
     search?: string,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ) => {
     const params = new URLSearchParams();
     if (branchId) params.append("branchId", branchId);
@@ -36,6 +36,7 @@ export const ACADEMY_ATHLETES_ENDPOINTS = {
   REGISTER_CHILD: () => `${V1}/academy/athletes/child`,
   REGISTER_ADULT: () => `${V1}/academy/athletes/adult`,
   LINK_SIBLING: () => `${V1}/academy/athletes/sibling`,
-  ADD_PARTICIPATION: (id: string) => `${V1}/academy/athletes/${encodeURIComponent(id)}/participations`,
-  SPORTS: () => `${V1}/academy/sports`
+  ADD_PARTICIPATION: (id: string) =>
+    `${V1}/academy/athletes/${encodeURIComponent(id)}/participations`,
+  SPORTS: () => `${V1}/academy/sports`,
 } as const;

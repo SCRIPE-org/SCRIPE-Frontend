@@ -101,7 +101,7 @@ export class StaffMemberModel {
     public readonly fullName?: string | null,
     public readonly primaryDepartmentNameEn?: string | null,
     public readonly primaryDepartmentNameAr?: string | null,
-    public readonly rowVersion?: string | null
+    public readonly rowVersion?: string | null,
   ) {}
 
   /**
@@ -143,7 +143,7 @@ export class StaffMemberModel {
       json.fullName ?? null,
       json.primaryDepartmentNameEn ?? null,
       json.primaryDepartmentNameAr ?? null,
-      json.rowVersion ?? null
+      json.rowVersion ?? null,
     );
   }
 

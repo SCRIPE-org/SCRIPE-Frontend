@@ -31,7 +31,7 @@ export function AccountStatusBadge({ tierCode, className }: AccountStatusBadgePr
       className={cn(
         "px-2 py-0.5 text-[11px] rounded-nx-sm tracking-wide capitalize",
         variantClass,
-        className
+        className,
       )}
     >
       {t(`crmAccounts.tiers.${rawTier}`, { defaultValue: rawTier })}

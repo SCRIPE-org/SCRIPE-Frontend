@@ -138,7 +138,7 @@ export function useAdminsViewModel(options: AdminsViewModelOptions = {}) {
         }
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   const confirmCreateSuccess = useCallback(() => {
@@ -158,7 +158,7 @@ export function useAdminsViewModel(options: AdminsViewModelOptions = {}) {
       ...baseVm,
       confirmCreateSuccess,
     }),
-    [baseVm, confirmCreateSuccess]
+    [baseVm, confirmCreateSuccess],
   );
 
   // ============ Admin Operations & Custom Mutations ============
@@ -174,7 +174,7 @@ export function useAdminsViewModel(options: AdminsViewModelOptions = {}) {
   const fieldsConfig = useAdminFieldsConfig(
     t,
     operations.handleRoleSearch,
-    operations.handleGroupSearch
+    operations.handleGroupSearch,
   );
 
   // ============ Config Base ============
@@ -195,7 +195,7 @@ export function useAdminsViewModel(options: AdminsViewModelOptions = {}) {
         canDelete: SYSTEM_PERMISSIONS.ADMINS_DELETE,
       },
     }),
-    [fieldsConfig, adminRepository]
+    [fieldsConfig, adminRepository],
   );
 
   return {

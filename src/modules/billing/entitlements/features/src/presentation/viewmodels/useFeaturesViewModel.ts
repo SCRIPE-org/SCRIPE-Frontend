@@ -53,7 +53,7 @@ export function useFeatureCatalogViewModel(enabled: boolean) {
         await featureRepository.delete(id);
       },
     },
-    { enabled, initialPageSize: 100 }
+    { enabled, initialPageSize: 100 },
   );
 }
 

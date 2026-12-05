@@ -1,4 +1,16 @@
-import type { IAttendanceRepository, AttendanceFilterParams, CreateManualPunchDto, UpdateAttendancePunchDto, CsvPreviewResult, CsvImportExecutionResult, CreateScheduleAssignmentDto, UpdateScheduleAssignmentDto, BulkAssignScheduleDto, CreateShiftAssignmentDto, BulkAssignShiftDto } from "../../domain/interfaces/IAttendanceRepository";
+import type {
+  IAttendanceRepository,
+  AttendanceFilterParams,
+  CreateManualPunchDto,
+  UpdateAttendancePunchDto,
+  CsvPreviewResult,
+  CsvImportExecutionResult,
+  CreateScheduleAssignmentDto,
+  UpdateScheduleAssignmentDto,
+  BulkAssignScheduleDto,
+  CreateShiftAssignmentDto,
+  BulkAssignShiftDto,
+} from "../../domain/interfaces/IAttendanceRepository";
 import type { AttendanceRecord } from "../../domain/entities/AttendanceRecord";
 import type { StaffScheduleAssignment } from "../../domain/entities/StaffScheduleAssignment";
 import type { StaffShiftAssignment } from "../../domain/entities/StaffShiftAssignment";
@@ -55,7 +67,7 @@ export class AttendanceRepository implements IAttendanceRepository {
   async importCsv(
     csvContent: string,
     timezone: string = "UTC",
-    overwrite: boolean = false
+    overwrite: boolean = false,
   ): Promise<CsvImportResultDto> {
     return this.service.importCsv(csvContent, timezone, overwrite);
   }
@@ -84,7 +96,7 @@ export class AttendanceRepository implements IAttendanceRepository {
   async getShiftAssignments(
     staffMemberId: string,
     startDate: string,
-    endDate: string
+    endDate: string,
   ): Promise<StaffShiftAssignment[]> {
     const dtos = await this.service.getShiftAssignments(staffMemberId, startDate, endDate);
     return dtos.map(AttendanceMapper.toShiftAssignmentEntity);
@@ -104,25 +116,39 @@ export class AttendanceRepository implements IAttendanceRepository {
 
   // ── Sprint 3: Audited Corrections, Overtime & Reports ──
 
-  async submitCorrection(id: string, request: import("../../domain/entities/AttendanceRecord").SubmitAttendanceCorrectionRequest): Promise<void> {
+  async submitCorrection(
+    id: string,
+    request: import("../../domain/entities/AttendanceRecord").SubmitAttendanceCorrectionRequest,
+  ): Promise<void> {
     return this.service.submitCorrection(id, request);
   }
 
-  async getCorrections(id: string): Promise<import("../../domain/entities/AttendanceRecord").AttendanceCorrectionHistory[]> {
+  async getCorrections(
+    id: string,
+  ): Promise<import("../../domain/entities/AttendanceRecord").AttendanceCorrectionHistory[]> {
     return this.service.getCorrections(id);
   }
 
-  async approveOvertime(id: string, request: import("../../domain/entities/AttendanceRecord").ApproveOvertimeRequest): Promise<void> {
+  async approveOvertime(
+    id: string,
+    request: import("../../domain/entities/AttendanceRecord").ApproveOvertimeRequest,
+  ): Promise<void> {
     return this.service.approveOvertime(id, request);
   }
 
-  async confirmAbsence(request: import("../../domain/entities/AttendanceRecord").ConfirmAbsenceRequest): Promise<{ id: string }> {
+  async confirmAbsence(
+    request: import("../../domain/entities/AttendanceRecord").ConfirmAbsenceRequest,
+  ): Promise<{ id: string }> {
     return this.service.confirmAbsence(request);
   }
 
-  async getPeriodSummary(params: import("../../domain/entities/AttendanceRecord").PeriodSummaryParams): Promise<import("../../domain/entities/AttendanceRecord").PeriodAttendanceReport> {
+  async getPeriodSummary(
+    params: import("../../domain/entities/AttendanceRecord").PeriodSummaryParams,
+  ): Promise<import("../../domain/entities/AttendanceRecord").PeriodAttendanceReport> {
     const dto = await this.service.getPeriodSummary(params);
-    return AttendanceMapper.toPeriodReport(dto as unknown as import("../models/attendance.models").PeriodAttendanceReportDto);
+    return AttendanceMapper.toPeriodReport(
+      dto as unknown as import("../models/attendance.models").PeriodAttendanceReportDto,
+    );
   }
 }
 type CsvImportResultDto = CsvImportExecutionResult;

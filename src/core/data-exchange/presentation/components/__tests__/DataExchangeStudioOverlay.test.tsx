@@ -2,10 +2,7 @@ import React from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { DataExchangeStudioOverlay } from "../DataExchangeStudioOverlay";
-import {
-  buildCredentialsCsv,
-  formatCredentialsCsvCell,
-} from "../../utils/credentials-csv";
+import { buildCredentialsCsv, formatCredentialsCsvCell } from "../../utils/credentials-csv";
 import type {
   DataExchangeDescriptorResponseDto,
   DataExchangeInspectResponseDto,
@@ -213,9 +210,7 @@ describe("DataExchangeStudioOverlay", () => {
   });
 
   it("renders via @core/ui/dialog instead of native <dialog> and omits z-[900..960] classes", () => {
-    render(
-      <DataExchangeStudioOverlay open={true} onOpenChange={vi.fn()} entityKey="players" />
-    );
+    render(<DataExchangeStudioOverlay open={true} onOpenChange={vi.fn()} entityKey="players" />);
 
     const overlay = screen.getByTestId("data-exchange-studio-overlay");
     expect(overlay).toHaveAttribute("role", "dialog");
@@ -226,7 +221,7 @@ describe("DataExchangeStudioOverlay", () => {
   it("closes cleanly on Escape when no unsaved progress exists", () => {
     const onOpenChange = vi.fn();
     render(
-      <DataExchangeStudioOverlay open={true} onOpenChange={onOpenChange} entityKey="players" />
+      <DataExchangeStudioOverlay open={true} onOpenChange={onOpenChange} entityKey="players" />,
     );
 
     const overlay = screen.getByTestId("data-exchange-studio-overlay");
@@ -273,7 +268,7 @@ describe("DataExchangeStudioOverlay", () => {
     });
 
     render(
-      <DataExchangeStudioOverlay open={true} onOpenChange={onOpenChange} entityKey="players" />
+      <DataExchangeStudioOverlay open={true} onOpenChange={onOpenChange} entityKey="players" />,
     );
 
     const overlay = screen.getByTestId("data-exchange-studio-overlay");
@@ -333,7 +328,7 @@ describe("DataExchangeStudioOverlay", () => {
     });
 
     render(
-      <DataExchangeStudioOverlay open={true} onOpenChange={onOpenChange} entityKey="players" />
+      <DataExchangeStudioOverlay open={true} onOpenChange={onOpenChange} entityKey="players" />,
     );
 
     const dryRunBtn = screen.getByTestId("studio-dryrun-btn");
@@ -347,7 +342,7 @@ describe("DataExchangeStudioOverlay", () => {
     const overlay = screen.getByTestId("data-exchange-studio-overlay");
     expect(overlay.contains(listbox)).toBe(false);
     expect(listbox.closest("[data-radix-popper-content-wrapper]")?.innerHTML).not.toContain(
-      "z-[960]"
+      "z-[960]",
     );
 
     // Escape closes the open Select listbox without closing Studio or opening confirm-exit
@@ -432,36 +427,34 @@ describe("DataExchangeStudioOverlay", () => {
       ],
     });
 
-    render(
-      <DataExchangeStudioOverlay open={true} onOpenChange={vi.fn()} entityKey="players" />
-    );
+    render(<DataExchangeStudioOverlay open={true} onOpenChange={vi.fn()} entityKey="players" />);
 
     const overlay = screen.getByTestId("data-exchange-studio-overlay");
     expect(overlay.querySelector("main")).toBeNull();
     expect(document.getElementById("dx-file-upload-input")).toHaveAttribute(
       "aria-label",
-      "dataExchange.actions.chooseFile"
+      "dataExchange.actions.chooseFile",
     );
 
     // ControlsBar labeled selects
     expect(
-      screen.getByRole("combobox", { name: "dataExchange.mapping.importModeLabel" })
+      screen.getByRole("combobox", { name: "dataExchange.mapping.importModeLabel" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("combobox", { name: "dataExchange.mapping.onboardingModeLabel" })
+      screen.getByRole("combobox", { name: "dataExchange.mapping.onboardingModeLabel" }),
     ).toBeInTheDocument();
 
     // Preset bar combobox + textbox
     expect(
-      screen.getByRole("combobox", { name: "dataExchange.actions.loadPresets" })
+      screen.getByRole("combobox", { name: "dataExchange.actions.loadPresets" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("textbox", { name: "dataExchange.mapping.presetNamePlaceholder" })
+      screen.getByRole("textbox", { name: "dataExchange.mapping.presetNamePlaceholder" }),
     ).toBeInTheDocument();
 
     // Mapping rows (normal + issue TooltipTrigger directly on focusable SelectTrigger)
     expect(
-      screen.getByRole("combobox", { name: "dataExchange.mapping.targetField: Full Name" })
+      screen.getByRole("combobox", { name: "dataExchange.mapping.targetField: Full Name" }),
     ).toBeInTheDocument();
     const issueTrigger = screen.getByRole("combobox", {
       name: "dataExchange.mapping.targetField: Email",
@@ -502,7 +495,7 @@ describe("DataExchangeStudioOverlay", () => {
         "rowNumber,email,username,oneTimePassword",
         '1,"omar@scripe.org","\'=HYPERLINK(""https://evil.example"")","Pass""123"',
         '"\'-2","\'+admin@scripe.org","\'@admin","\'\tsecret"',
-      ].join("\n")
+      ].join("\n"),
     );
   });
 });

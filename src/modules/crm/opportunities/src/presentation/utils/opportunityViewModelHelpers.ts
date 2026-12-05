@@ -11,17 +11,22 @@ import type {
 /** Minimal account repository interface required for party option lookups. */
 export interface OpportunityPartyAccountLookupRepo {
   getAccounts?: (params: { page: number; pageSize: number; search?: string }) => Promise<{
-    items?: Array<{ id: string; partyId?: string | null; partyLegalNameEn?: string | null; commercialTierCode?: string | null }>;
+    items?: Array<{
+      id: string;
+      partyId?: string | null;
+      partyLegalNameEn?: string | null;
+      commercialTierCode?: string | null;
+    }>;
   }>;
-  lookupCandidateParties?: (search?: string) => Promise<
-    Array<{ partyId: string; legalNameEn?: string | null; partyKind?: string | null }>
-  >;
+  lookupCandidateParties?: (
+    search?: string,
+  ) => Promise<Array<{ partyId: string; legalNameEn?: string | null; partyKind?: string | null }>>;
 }
 
 /** Looks up CRM accounts and candidate parties for opportunity linkage selectors. */
 export async function lookupOpportunityPartyOptions(
   accountRepository: OpportunityPartyAccountLookupRepo | undefined,
-  searchQuery?: string
+  searchQuery?: string,
 ): Promise<
   Array<{
     partyId: string;
@@ -126,7 +131,8 @@ export function evaluateOptimisticDealStageMove(
     return {
       status: "blocked",
       errorReason:
-        evalResult.reason || "Transition between these stages is restricted in the active workflow.",
+        evalResult.reason ||
+        "Transition between these stages is restricted in the active workflow.",
     };
   }
 
@@ -165,7 +171,9 @@ export function buildOpportunitiesPagination(
 
 /** Persists a deal stakeholder role via injected repository. */
 export async function persistOpportunityContactRole(
-  repo: { addContactRole?: (input: AddDealContactRoleInput) => Promise<DealContactRole> } | undefined,
+  repo:
+    | { addContactRole?: (input: AddDealContactRoleInput) => Promise<DealContactRole> }
+    | undefined,
   opportunityId: string,
   input: {
     contactPartyId: string;

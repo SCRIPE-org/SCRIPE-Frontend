@@ -27,7 +27,7 @@ export interface ISubscriptionService {
   getAll(params?: SubscriptionListQueryParams): Promise<GlobalSubscriptionModel[]>;
   getByTenant(
     tenantId: string,
-    params?: SubscriptionListQueryParams
+    params?: SubscriptionListQueryParams,
   ): Promise<SubscriptionListModel[]>;
   getById(id: string): Promise<SubscriptionModel>;
   getCurrentTenantSubscription(): Promise<SubscriptionModel | null>;
@@ -44,7 +44,7 @@ export interface ISubscriptionService {
       promoCode?: string;
       promotionId?: string;
       skipPayment?: boolean;
-    }
+    },
   ): Promise<{ id: string }>;
   change(
     tenantId: string,
@@ -55,7 +55,7 @@ export interface ISubscriptionService {
       currency?: string;
       promoCode?: string;
       promotionId?: string;
-    }
+    },
   ): Promise<void>;
   renew(tenantId: string, type: string): Promise<void>;
   convertTrial(tenantId: string, type: string): Promise<void>;
@@ -64,7 +64,7 @@ export interface ISubscriptionService {
     reason: string,
     useFallback?: boolean,
     refundType?: string,
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ): Promise<void>;
   resume(tenantId: string, type?: string): Promise<void>;
   cancel(
@@ -72,7 +72,7 @@ export interface ISubscriptionService {
     reason?: string,
     useFallback?: boolean,
     refundType?: string,
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ): Promise<void>;
   resync(tenantId: string): Promise<void>;
   revoke(id: string): Promise<void>;
@@ -95,7 +95,7 @@ export interface ISubscriptionService {
   // ── Downgrade Impact ──
   getDowngradeImpact(
     tenantId: string,
-    targetEditionId: string
+    targetEditionId: string,
   ): Promise<{
     hasOverflow: boolean;
     overflows: {

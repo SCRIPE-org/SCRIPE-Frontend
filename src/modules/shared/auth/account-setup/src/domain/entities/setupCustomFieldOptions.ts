@@ -30,7 +30,7 @@ function splitRawOptionItems(raw: string): string[] {
 export function parseSetupCustomFieldOptions(
   options?: string | null,
   optionsAr?: string | null,
-  isRtl?: boolean
+  isRtl?: boolean,
 ): SetupFieldOption[] {
   if (!options) return [];
 

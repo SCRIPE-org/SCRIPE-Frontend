@@ -7,13 +7,7 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Badge } from "@core/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@core/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Textarea } from "@core/ui/textarea";
 import { Checkbox } from "@core/ui/checkbox";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
@@ -60,9 +54,7 @@ export function JobGradesView() {
         label: t("jobGrades.fields.description"),
         hideOnMobile: true,
         render: (_v, item) => (
-          <span className="text-nx-ink-2 max-w-xs truncate block">
-            {item.description || "—"}
-          </span>
+          <span className="text-nx-ink-2 max-w-xs truncate block">{item.description || "—"}</span>
         ),
       },
       {
@@ -76,7 +68,7 @@ export function JobGradesView() {
         ),
       },
     ],
-    [t]
+    [t],
   );
 
   return (
@@ -92,9 +84,7 @@ export function JobGradesView() {
               {t("jobGrades.tenantCatalog")}
             </Badge>
           </div>
-          <p className="mt-1 text-sm text-nx-ink-3">
-            {t("jobGrades.description")}
-          </p>
+          <p className="mt-1 text-sm text-nx-ink-3">{t("jobGrades.description")}</p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -108,10 +98,7 @@ export function JobGradesView() {
             </Button>
           </Link>
           {canCreate && (
-            <Button
-              onClick={vm.openCreateModal}
- className="font-medium gap-2"
-            >
+            <Button onClick={vm.openCreateModal} className="font-medium gap-2">
               <Plus className="h-4 w-4" />
               {t("jobGrades.addNew")}
             </Button>
@@ -200,7 +187,9 @@ export function JobGradesView() {
           <form onSubmit={vm.handleSave} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label className="text-xs font-medium text-nx-ink-2">{t("jobGrades.fields.code")} *</Label>
+                <Label className="text-xs font-medium text-nx-ink-2">
+                  {t("jobGrades.fields.code")} *
+                </Label>
                 <Input
                   dir="ltr"
                   value={vm.formData.code}
@@ -215,7 +204,9 @@ export function JobGradesView() {
               </div>
 
               <div>
-                <Label className="text-xs font-medium text-nx-ink-2">{t("jobGrades.fields.level")} *</Label>
+                <Label className="text-xs font-medium text-nx-ink-2">
+                  {t("jobGrades.fields.level")} *
+                </Label>
                 <Input
                   type="number"
                   min={1}
@@ -231,13 +222,13 @@ export function JobGradesView() {
             </div>
 
             <div>
-              <Label className="text-xs font-medium text-nx-ink-2">{t("jobGrades.fields.label")} *</Label>
+              <Label className="text-xs font-medium text-nx-ink-2">
+                {t("jobGrades.fields.label")} *
+              </Label>
               <Input
                 dir="auto"
                 value={vm.formData.label}
-                onChange={(e) =>
-                  vm.setFormData((prev) => ({ ...prev, label: e.target.value }))
-                }
+                onChange={(e) => vm.setFormData((prev) => ({ ...prev, label: e.target.value }))}
                 placeholder="e.g. Grade 1 - Executive / Lead"
                 required
                 className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
@@ -245,7 +236,9 @@ export function JobGradesView() {
             </div>
 
             <div>
-              <Label className="text-xs font-medium text-nx-ink-2">{t("jobGrades.fields.description")}</Label>
+              <Label className="text-xs font-medium text-nx-ink-2">
+                {t("jobGrades.fields.description")}
+              </Label>
               <Textarea
                 dir="auto"
                 value={vm.formData.description}
@@ -277,16 +270,12 @@ export function JobGradesView() {
               >
                 {t("jobGrades.cancel")}
               </Button>
-              <Button
-                type="submit"
-                disabled={vm.isSaving}
- className="font-medium"
-              >
+              <Button type="submit" disabled={vm.isSaving} className="font-medium">
                 {vm.isSaving
                   ? t("jobGrades.saving")
                   : vm.editingItem
-                  ? t("jobGrades.updateBtn")
-                  : t("jobGrades.createBtn")}
+                    ? t("jobGrades.updateBtn")
+                    : t("jobGrades.createBtn")}
               </Button>
             </DialogFooter>
           </form>

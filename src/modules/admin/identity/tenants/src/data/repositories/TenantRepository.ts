@@ -147,7 +147,7 @@ export class TenantRepository implements ITenantRepository {
   async getAvailablePermissions(
     tenantId: string,
     parentId?: string,
-    search?: string
+    search?: string,
   ): Promise<Permission[]> {
     appLogger.debug(
       "[Repo] getAvailablePermissions called with tenantId:",
@@ -155,7 +155,7 @@ export class TenantRepository implements ITenantRepository {
       "parentId:",
       parentId,
       "search:",
-      search
+      search,
     );
     // If tenant has a parent, get the parent's permissions
     // If tenant is a root tenant (no parent), get all available permissions from current admin's perspective
@@ -180,7 +180,7 @@ export class TenantRepository implements ITenantRepository {
 
   async getTenantPermissionsGrouped(
     tenantId: string,
-    search?: string
+    search?: string,
   ): Promise<PermissionModuleGroup[]> {
     const json = await this.service.getTenantPermissionsGrouped(tenantId, search);
     return PermissionMapper.toEntityGrouped(json);
@@ -193,7 +193,7 @@ export class TenantRepository implements ITenantRepository {
   async getAvailableEditions(
     page?: number,
     pageSize?: number,
-    search?: string
+    search?: string,
   ): Promise<PagedEditionResult> {
     return this.service.getAvailableEditions(page, pageSize, search);
   }
@@ -213,7 +213,7 @@ export class TenantRepository implements ITenantRepository {
     endDate?: string,
     currency?: string,
     promoCode?: string,
-    promotionId?: string
+    promotionId?: string,
   ): Promise<{ id: string }> {
     return this.service.assignEdition(
       tenantId,
@@ -222,7 +222,7 @@ export class TenantRepository implements ITenantRepository {
       endDate,
       currency,
       promoCode,
-      promotionId
+      promotionId,
     );
   }
 
@@ -232,7 +232,7 @@ export class TenantRepository implements ITenantRepository {
     type: string = "Lifetime",
     currency?: string,
     promoCode?: string,
-    promotionId?: string
+    promotionId?: string,
   ): Promise<void> {
     return this.service.changeEdition(tenantId, editionId, type, currency, promoCode, promotionId);
   }
@@ -250,14 +250,14 @@ export class TenantRepository implements ITenantRepository {
     reason: string,
     useFallback?: boolean,
     refundType?: string,
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ): Promise<string> {
     return this.service.suspendSubscription(
       tenantId,
       reason,
       useFallback,
       refundType,
-      customRefundAmount
+      customRefundAmount,
     );
   }
 
@@ -270,14 +270,14 @@ export class TenantRepository implements ITenantRepository {
     reason?: string,
     useFallback?: boolean,
     refundType?: string,
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ): Promise<string> {
     return this.service.cancelSubscription(
       tenantId,
       reason,
       useFallback,
       refundType,
-      customRefundAmount
+      customRefundAmount,
     );
   }
 
@@ -309,7 +309,7 @@ export class TenantRepository implements ITenantRepository {
 
   async getDowngradeImpact(
     tenantId: string,
-    targetEditionId: string
+    targetEditionId: string,
   ): Promise<DowngradeImpactReport> {
     return this.service.getDowngradeImpact(tenantId, targetEditionId);
   }
@@ -329,7 +329,7 @@ export class TenantRepository implements ITenantRepository {
     tenantId: string,
     domain: string,
     redirectTo?: string | null,
-    redirectStatusCode?: number | null
+    redirectStatusCode?: number | null,
   ): Promise<void> {
     await this.service.addDomain(tenantId, domain, redirectTo, redirectStatusCode);
   }
@@ -338,7 +338,7 @@ export class TenantRepository implements ITenantRepository {
     tenantId: string,
     domainId: string,
     redirectTo?: string | null,
-    redirectStatusCode?: number | null
+    redirectStatusCode?: number | null,
   ): Promise<void> {
     await this.service.updateDomain(tenantId, domainId, redirectTo, redirectStatusCode);
   }
@@ -360,7 +360,7 @@ export class TenantRepository implements ITenantRepository {
 
   async getIdentityProviders(
     tenantId: string,
-    params?: TenantIdentityProviderListParams
+    params?: TenantIdentityProviderListParams,
   ): Promise<PagedResult<TenantIdentityProviderListItem>> {
     const raw = await this.service.getIdentityProviders(tenantId, params);
     return {
@@ -376,7 +376,7 @@ export class TenantRepository implements ITenantRepository {
 
   async getIdentityProviderById(
     tenantId: string,
-    id: string
+    id: string,
   ): Promise<TenantIdentityProviderDetail> {
     const raw = await this.service.getIdentityProviderById(tenantId, id);
     return TenantIdentityProviderMapper.toDetail(raw);
@@ -384,7 +384,7 @@ export class TenantRepository implements ITenantRepository {
 
   async createIdentityProvider(
     tenantId: string,
-    payload: CreateTenantIdentityProviderPayload
+    payload: CreateTenantIdentityProviderPayload,
   ): Promise<{ id: string }> {
     const dto = TenantIdentityProviderMapper.toCreateDto(payload);
     return this.service.createIdentityProvider(tenantId, dto);
@@ -393,7 +393,7 @@ export class TenantRepository implements ITenantRepository {
   async updateIdentityProvider(
     tenantId: string,
     id: string,
-    payload: UpdateTenantIdentityProviderPayload
+    payload: UpdateTenantIdentityProviderPayload,
   ): Promise<void> {
     const dto = TenantIdentityProviderMapper.toUpdateDto(payload);
     await this.service.updateIdentityProvider(tenantId, id, dto);
@@ -405,7 +405,7 @@ export class TenantRepository implements ITenantRepository {
 
   async testIdentityProviderConnection(
     tenantId: string,
-    id: string
+    id: string,
   ): Promise<TenantIdpTestConnectionResult> {
     const raw = await this.service.testIdentityProviderConnection(tenantId, id);
     return TenantIdentityProviderMapper.toTestResult(raw);

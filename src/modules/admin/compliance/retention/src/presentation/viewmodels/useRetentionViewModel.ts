@@ -99,7 +99,7 @@ export function useRetentionViewModel() {
         type: "checkbox" as const,
       },
     ],
-    [t]
+    [t],
   );
 
   return {

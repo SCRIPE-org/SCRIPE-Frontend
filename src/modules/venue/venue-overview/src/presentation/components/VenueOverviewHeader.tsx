@@ -81,7 +81,8 @@ export function VenueOverviewHeader({
 
         <p className="text-xs text-nx-ink-2">
           {t("venueOverview.greetingSubtext", {
-            facility: facilityName || t("venueOverview.allFacilities", { defaultValue: "your venue" }),
+            facility:
+              facilityName || t("venueOverview.allFacilities", { defaultValue: "your venue" }),
             defaultValue: `Here's what's happening at ${facilityName || "your venue"} today.`,
           })}
         </p>

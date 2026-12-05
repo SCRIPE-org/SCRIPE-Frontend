@@ -68,10 +68,7 @@ function TierBadge({
   }
   if (pricingType === "StandaloneOnly") {
     return (
-      <Badge
-        variant="outline"
-        className="border-nx-accent text-xs font-semibold text-nx-accent"
-      >
+      <Badge variant="outline" className="border-nx-accent text-xs font-semibold text-nx-accent">
         <Crown className="me-0.5 h-3 w-3" aria-hidden="true" />
         {t(`${T}.tier.premium`)}
       </Badge>
@@ -84,10 +81,7 @@ function TierBadge({
     3: t(`${T}.tier.enterprise`),
   };
   return (
-    <Badge
-      variant="outline"
-      className="border-info/20 bg-info/10 text-xs font-semibold text-info"
-    >
+    <Badge variant="outline" className="border-info/20 bg-info/10 text-xs font-semibold text-info">
       <Crown className="me-0.5 h-3 w-3" aria-hidden="true" />
       {tierMap[minTierLevel] || t(`${T}.tier.tierN`, { n: minTierLevel })}
     </Badge>
@@ -343,7 +337,7 @@ export function ThemeManagementView() {
         },
       ],
     }),
-    [t, configBase, statistics, handleDuplicate, handleDeprecate, handleToggleFavorite, router]
+    [t, configBase, statistics, handleDuplicate, handleDeprecate, handleToggleFavorite, router],
   );
 
   return <GenericCrudView viewModel={vm} config={config} />;

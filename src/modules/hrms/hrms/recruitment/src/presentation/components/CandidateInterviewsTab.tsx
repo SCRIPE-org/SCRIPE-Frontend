@@ -1,24 +1,13 @@
 "use client";
 
 import React from "react";
-import {
-  CalendarClock,
-  CheckSquare,
-  MapPin,
-  Plus,
-  RefreshCw,
-  User,
-  XCircle,
-} from "lucide-react";
+import { CalendarClock, CheckSquare, MapPin, Plus, RefreshCw, User, XCircle } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { CandidateInterview } from "../../domain/entities/Candidate";
-import {
-  InterviewRecommendationBadge,
-  InterviewStatusBadge,
-} from "./CandidateStatusBadges";
+import { InterviewRecommendationBadge, InterviewStatusBadge } from "./CandidateStatusBadges";
 
 interface CandidateInterviewsTabProps {
   interviews: CandidateInterview[];
@@ -62,16 +51,11 @@ export function CandidateInterviewsTab({
           <h2 className="text-lg font-semibold text-nx-ink">
             {t("recruitment.profile.interviews.title")}
           </h2>
-          <p className="text-xs text-nx-ink-3">
-            {t("recruitment.profile.interviews.subtitle")}
-          </p>
+          <p className="text-xs text-nx-ink-3">{t("recruitment.profile.interviews.subtitle")}</p>
         </div>
 
         {canManageInterviews && canSchedule && (
-          <Button
-            onClick={onSchedule}
- className="font-medium gap-2 shrink-0"
-          >
+          <Button onClick={onSchedule} className="font-medium gap-2 shrink-0">
             <Plus className="h-4 w-4" />
             {t("recruitment.profile.interviews.scheduleButton")}
           </Button>
@@ -112,14 +96,11 @@ export function CandidateInterviewsTab({
                       </span>
                       <InterviewStatusBadge status={interview.status} />
                       {interview.recommendation && (
-                        <InterviewRecommendationBadge
-                          recommendation={interview.recommendation}
-                        />
+                        <InterviewRecommendationBadge recommendation={interview.recommendation} />
                       )}
                       {interview.score !== null && (
                         <Badge className="border-primary/20 bg-primary/10 text-primary font-mono">
-                          {t("recruitment.profile.interviews.scoreLabel")}:{" "}
-                          {interview.score}/100
+                          {t("recruitment.profile.interviews.scoreLabel")}: {interview.score}/100
                         </Badge>
                       )}
                     </div>
@@ -131,9 +112,11 @@ export function CandidateInterviewsTab({
                           <span dir="ltr">{formatDateTime(interview.scheduledStartAt)}</span>
                           {duration !== null && (
                             <span className="text-nx-ink-3 ms-1.5">
-                              ({t("recruitment.profile.interviews.duration", {
+                              (
+                              {t("recruitment.profile.interviews.duration", {
                                 minutes: String(duration),
-                              })})
+                              })}
+                              )
                             </span>
                           )}
                         </div>

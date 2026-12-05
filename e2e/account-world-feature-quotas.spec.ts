@@ -10,7 +10,7 @@ const SCREENSHOT_DIR = path.resolve(
   "..",
   "e2e-evidence",
   "account-world-uat",
-  "screenshots"
+  "screenshots",
 );
 
 fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
@@ -52,7 +52,7 @@ async function assertNoHorizontalOverflow(page: Page, contextLabel: string) {
   }));
   expect(
     metrics.scrollWidth,
-    `Horizontal overflow on ${contextLabel}: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`
+    `Horizontal overflow on ${contextLabel}: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`,
   ).toBeLessThanOrEqual(metrics.innerWidth + 4);
 }
 
@@ -86,7 +86,7 @@ async function setLanguageAndReload(page: Page, lang: "en" | "ar") {
 async function captureThemePair(
   page: Page,
   baseName: string,
-  options: { fullPage?: boolean; includeArabic?: boolean; label?: string } = {}
+  options: { fullPage?: boolean; includeArabic?: boolean; label?: string } = {},
 ) {
   const fullPage = options.fullPage ?? true;
   const label = options.label || baseName;
@@ -137,7 +137,7 @@ async function loginViaUi(page: Page, identifier: string, password: string) {
       .waitForResponse(
         (res) =>
           res.url().includes("/api/v1/auth/admin/login") && res.request().method() === "POST",
-        { timeout: 15_000 }
+        { timeout: 15_000 },
       )
       .catch(() => null);
 
@@ -170,7 +170,7 @@ async function loginViaApi(
   request: APIRequestContext,
   identifier: string,
   password: string,
-  isPlatformAdmin = false
+  isPlatformAdmin = false,
 ): Promise<{ accessToken: string }> {
   for (let attempt = 0; attempt < 3; attempt++) {
     const res = await request.post(`${API_URL}/api/v1/auth/admin/login`, {
@@ -190,7 +190,7 @@ async function loginViaApi(
 async function verifyPasswordSudoViaApi(
   request: APIRequestContext,
   accessToken: string,
-  password: string
+  password: string,
 ): Promise<string> {
   for (let attempt = 0; attempt < 3; attempt++) {
     const res = await request.post(`${API_URL}/api/v1/auth/sudo/verify`, {
@@ -317,7 +317,7 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
     expect(quotaMap.get("Venue.MaxBookableResources")?.limit).toBe(50);
     expect(
       planDto.capabilities.some((c) => c.capabilityCode.includes("Academy.EnrollmentEngine")),
-      "Unshipped Academy.EnrollmentEngine capability must not appear"
+      "Unshipped Academy.EnrollmentEngine capability must not appear",
     ).toBe(false);
 
     await clearBrowserSessionPreservingPage(page);
@@ -326,17 +326,19 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
     await page.goto("/account/integrations");
     await waitForAppSettled(page);
     if (rateLimitingEnabled) {
-      await expect(page.getByTestId("integrations-rate-limit-card")).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByTestId("integrations-rate-limit-card")).toBeVisible({
+        timeout: 10_000,
+      });
       const hrRem = (intDto.rateLimitTelemetry?.hourlyRemaining ?? 0).toLocaleString();
       const hrLim = (intDto.rateLimitTelemetry?.hourlyLimit ?? 0).toLocaleString();
       await expect(page.getByTestId("integrations-rate-limit-value")).toContainText(
-        `${hrRem} / ${hrLim}`
+        `${hrRem} / ${hrLim}`,
       );
     } else {
       await expect(page.getByTestId("integrations-rate-limit-card")).toHaveCount(0);
     }
     await expect(page.getByTestId("integrations-active-pats-value")).toContainText(
-      `${intDto.patQuota?.activeCount ?? 1} / 10`
+      `${intDto.patQuota?.activeCount ?? 1} / 10`,
     );
     const intBody = await page.locator("body").innerText();
     expect(intBody).not.toContain("99.6%");
@@ -386,9 +388,9 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
     expect(branchesQuota?.limit).toBe(3);
     expect(patQuotaRow?.isUnlimited).toBe(false);
     expect([5, 10]).toContain(patQuotaRow?.limit);
-    expect(planDto.capabilities.some((c) => c.capabilityCode.includes("Academy.EnrollmentEngine"))).toBe(
-      false
-    );
+    expect(
+      planDto.capabilities.some((c) => c.capabilityCode.includes("Academy.EnrollmentEngine")),
+    ).toBe(false);
 
     const govRes = await request.get(`${API_URL}/api/v1/account/governance`, {
       headers: { Authorization: `Bearer ${citySession.accessToken}` },
@@ -398,16 +400,23 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
     expect(govDto.isVacationDelegationEnabled).toBe(false);
 
     // Fail-closed API enforcement check WITH valid Sudo
-    const citySudo = await verifyPasswordSudoViaApi(request, citySession.accessToken, standardPassword);
-    const blockedDelegationRes = await request.post(`${API_URL}/api/v1/account/governance/actions`, {
-      headers: mutationHeaders(citySession.accessToken, { "X-Sudo-Token": citySudo }),
-      data: {
-        actionType: "DelegateAuthority",
-        targetDelegateEmailOrId: "city.assistant@scripe-dev.local",
-        permissions: ["users.view"],
-        justification: "QA Milestone 9 disabled feature check",
+    const citySudo = await verifyPasswordSudoViaApi(
+      request,
+      citySession.accessToken,
+      standardPassword,
+    );
+    const blockedDelegationRes = await request.post(
+      `${API_URL}/api/v1/account/governance/actions`,
+      {
+        headers: mutationHeaders(citySession.accessToken, { "X-Sudo-Token": citySudo }),
+        data: {
+          actionType: "DelegateAuthority",
+          targetDelegateEmailOrId: "city.assistant@scripe-dev.local",
+          permissions: ["users.view"],
+          justification: "QA Milestone 9 disabled feature check",
+        },
       },
-    });
+    );
     expect(blockedDelegationRes.status()).toBe(403);
     expect(await blockedDelegationRes.text()).toContain("Entitlements.FeatureDisabled");
 
@@ -463,7 +472,11 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
     expect(ctxDto.featureFlags?.vacationDelegationEnabled).toBe(false);
 
     // Fail-closed PAT creation check WITH valid Sudo
-    const commSudo = await verifyPasswordSudoViaApi(request, commSession.accessToken, standardPassword);
+    const commSudo = await verifyPasswordSudoViaApi(
+      request,
+      commSession.accessToken,
+      standardPassword,
+    );
     const blockedPatRes = await request.post(`${API_URL}/api/v1/account/integrations`, {
       headers: mutationHeaders(commSession.accessToken, { "X-Sudo-Token": commSudo }),
       data: {
@@ -482,7 +495,7 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
     });
     expect(blocked2faRes.status()).toBe(403);
     expect(await blocked2faRes.text()).toMatch(
-      /Entitlements\.FeatureDisabled|Error\.Forbidden|not available/i
+      /Entitlements\.FeatureDisabled|Error\.Forbidden|not available/i,
     );
 
     await clearBrowserSessionPreservingPage(page);
@@ -492,7 +505,9 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
     await waitForAppSettled(page);
     await expect(page.locator('a[href="/account/integrations"]')).toHaveCount(0);
     await expect(page.getByTestId("connected-enterprise-sso-card")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: /Two-Factor Authentication|المصادقة الثنائية/i })).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: /Two-Factor Authentication|المصادقة الثنائية/i }),
+    ).toHaveCount(0);
     await expect(page.locator("text=/^Two-Factor Authentication$/")).toHaveCount(0);
     await captureThemePair(page, "26_free_security_and_nav_community", {
       includeArabic: true,
@@ -532,20 +547,22 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
 
     const featRes = await request.get(
       `${API_URL}/api/v1/features?search=Integrations.ApiKeys.MaxPerTenant&pageSize=20`,
-      { headers: { Authorization: `Bearer ${platformSession.accessToken}` } }
+      { headers: { Authorization: `Bearer ${platformSession.accessToken}` } },
     );
     expect(featRes.ok()).toBeTruthy();
     const featBody = (await featRes.json()) as {
       items?: Array<{ id: string; name: string }>;
     };
-    const maxPatFeature = featBody.items?.find((f) => f.name === "Integrations.ApiKeys.MaxPerTenant");
+    const maxPatFeature = featBody.items?.find(
+      (f) => f.name === "Integrations.ApiKeys.MaxPerTenant",
+    );
     expect(maxPatFeature?.id).toBeTruthy();
     const featureId = maxPatFeature!.id;
 
     // Check pre-existing override & PAT count
     const preOverridesRes = await request.get(
       `${API_URL}/api/v1/tenants/${cityTenantId}/features/overrides`,
-      { headers: { Authorization: `Bearer ${platformSession.accessToken}` } }
+      { headers: { Authorization: `Bearer ${platformSession.accessToken}` } },
     );
     expect(preOverridesRes.ok()).toBeTruthy();
     const preOverrides = (await preOverridesRes.json()) as Array<{
@@ -555,7 +572,7 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
       reason?: string;
     }>;
     const prevOverride = preOverrides.find(
-      (o) => o.featureName === "Integrations.ApiKeys.MaxPerTenant" || o.featureId === featureId
+      (o) => o.featureName === "Integrations.ApiKeys.MaxPerTenant" || o.featureId === featureId,
     );
 
     const preIntRes = await request.get(`${API_URL}/api/v1/account/integrations`, {
@@ -582,11 +599,11 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
             value: String(tempLimit),
             reason: "QA Milestone 9 temporary PAT quota enforcement verification",
           },
-        }
+        },
       );
       expect(
         setOverrideRes.ok(),
-        `SetOverride failed: ${setOverrideRes.status()} ${await setOverrideRes.text()}`
+        `SetOverride failed: ${setOverrideRes.status()} ${await setOverrideRes.text()}`,
       ).toBeTruthy();
 
       await clearBrowserSessionPreservingPage(page);
@@ -596,7 +613,7 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
       await waitForAppSettled(page);
       await expect(page.getByTestId("integrations-active-pats-value")).toContainText(
         `${preActiveCount} / ${tempLimit}`,
-        { timeout: 15_000 }
+        { timeout: 15_000 },
       );
 
       // Mint 1 PAT via Dedicated Studio UI -> exhausts temporary quota
@@ -609,7 +626,12 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
       await page.getByTestId("confirm-create-pat-btn").click();
 
       const sudoModal = page.getByTestId("sudo-verification-modal");
-      if (await sudoModal.waitFor({ state: "visible", timeout: 8_000 }).then(() => true).catch(() => false)) {
+      if (
+        await sudoModal
+          .waitFor({ state: "visible", timeout: 8_000 })
+          .then(() => true)
+          .catch(() => false)
+      ) {
         const pwdTab = page.getByTestId("sudo-tab-password");
         if (await pwdTab.isVisible().catch(() => false)) {
           await pwdTab.click();
@@ -625,7 +647,10 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
       await page.getByTestId("dismiss-pat-secret-btn").click();
       await expect(page.getByTestId("one-time-pat-secret-value")).toHaveCount(0);
 
-      const mintedRow = page.locator('[data-testid^="pat-row-"]').filter({ hasText: patName }).first();
+      const mintedRow = page
+        .locator('[data-testid^="pat-row-"]')
+        .filter({ hasText: patName })
+        .first();
       await expect(mintedRow).toBeVisible({ timeout: 15_000 });
       const mintedTestId = (await mintedRow.getAttribute("data-testid")) || "";
       createdPatId = mintedTestId.replace("pat-row-", "");
@@ -633,7 +658,7 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
       // UI MUST now enforce exhausted quota state cleanly
       await expect(page.getByTestId("integrations-active-pats-value")).toContainText(
         `${tempLimit} / ${tempLimit}`,
-        { timeout: 15_000 }
+        { timeout: 15_000 },
       );
       await expect(page.getByTestId("pat-quota-reached-badge")).toBeVisible({ timeout: 10_000 });
       await expect(page.getByTestId("pat-quota-reached-hint")).toBeVisible({ timeout: 10_000 });
@@ -655,7 +680,7 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
       const citySudo = await verifyPasswordSudoViaApi(
         request,
         citySession.accessToken,
-        standardPassword
+        standardPassword,
       );
       const overQuotaRes = await request.post(`${API_URL}/api/v1/account/integrations`, {
         headers: mutationHeaders(citySession.accessToken, { "X-Sudo-Token": citySudo }),
@@ -674,12 +699,12 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
         const cleanupSudo = await verifyPasswordSudoViaApi(
           request,
           citySession.accessToken,
-          standardPassword
+          standardPassword,
         ).catch(() => "");
         if (cleanupSudo) {
           const patDelRes = await request.delete(
             `${API_URL}/api/v1/account/integrations/pat/${createdPatId}`,
-            { headers: mutationHeaders(citySession.accessToken, { "X-Sudo-Token": cleanupSudo }) }
+            { headers: mutationHeaders(citySession.accessToken, { "X-Sudo-Token": cleanupSudo }) },
           );
           if (!patDelRes.ok()) {
             restoreResStatus = patDelRes.status();
@@ -696,10 +721,9 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
               reason: prevOverride.reason || "Restore pre-test override",
             },
           })
-        : await request.delete(
-            `${API_URL}/api/v1/tenants/${cityTenantId}/features/${featureId}`,
-            { headers: mutationHeaders(platformSession.accessToken) }
-          );
+        : await request.delete(`${API_URL}/api/v1/tenants/${cityTenantId}/features/${featureId}`, {
+            headers: mutationHeaders(platformSession.accessToken),
+          });
       if (!ovrRestoreRes.ok()) {
         restoreResStatus = ovrRestoreRes.status();
         restoreResBody = await ovrRestoreRes.text().catch(() => "");
@@ -708,7 +732,7 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
 
     expect(
       restoreResStatus,
-      `Override/PAT restore failed: ${restoreResStatus} ${restoreResBody}`
+      `Override/PAT restore failed: ${restoreResStatus} ${restoreResBody}`,
     ).toBe(0);
 
     // Confirm full clean restoration
@@ -722,7 +746,7 @@ test.describe("SCRIPE Milestone 9 — Multi-Tier Feature Gates, Real Quotas & Ov
 
     expect(
       apiErrors,
-      `Observed HTTP >= 500 server error(s): ${JSON.stringify(apiErrors)}`
+      `Observed HTTP >= 500 server error(s): ${JSON.stringify(apiErrors)}`,
     ).toHaveLength(0);
   });
 });

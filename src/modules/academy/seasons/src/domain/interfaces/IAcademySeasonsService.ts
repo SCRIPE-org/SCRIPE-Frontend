@@ -1,4 +1,8 @@
-import type { AcademySeason, CreateSeasonPayload, UpdateSeasonPayload } from "../entities/AcademySeason";
+import type {
+  AcademySeason,
+  CreateSeasonPayload,
+  UpdateSeasonPayload,
+} from "../entities/AcademySeason";
 
 export interface IAcademySeasonsService {
   getSeasons(): Promise<AcademySeason[]>;

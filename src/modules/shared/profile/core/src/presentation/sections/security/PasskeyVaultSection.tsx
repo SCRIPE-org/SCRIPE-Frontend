@@ -105,7 +105,9 @@ export function PasskeyVaultSection({
                 >
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-bold text-nx-ink truncate">{pk.deviceName}</span>
+                      <span className="text-xs font-bold text-nx-ink truncate">
+                        {pk.deviceName}
+                      </span>
                       <Badge
                         variant="outline"
                         className="border-nx-line text-nx-ink-2 text-[10px] py-0 px-1.5"

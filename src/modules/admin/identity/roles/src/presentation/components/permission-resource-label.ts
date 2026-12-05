@@ -55,10 +55,7 @@ function translateIfPresent(t: (key: string) => string, key: string): string | n
  * backend `permission.resource` field and falling back to dotted/known-action
  * extraction from `permission.code`.
  */
-export function resolvePermissionResource(
-  code: string,
-  explicitResource?: string | null
-): string {
+export function resolvePermissionResource(code: string, explicitResource?: string | null): string {
   const trimmed = explicitResource?.trim();
   if (trimmed) return trimmed;
   return extractPermissionResource(code);
@@ -72,7 +69,7 @@ export function resolvePermissionResource(
 export function formatResourceLabel(
   resource: string,
   category: string,
-  t: (key: string) => string
+  t: (key: string) => string,
 ): string {
   const normalized = resource.trim();
   if (!normalized) return category;

@@ -9,7 +9,7 @@ import { Clock, Globe, Hash } from "lucide-react";
 function formatNumeralSample(system: "latn" | "arab"): string {
   try {
     return new Intl.NumberFormat(system === "arab" ? "ar-EG-u-nu-arab" : "en-US-u-nu-latn").format(
-      123456.78
+      123456.78,
     );
   } catch {
     return system === "arab" ? "١٢٣٬٤٥٦٫٧٨" : "123,456.78";

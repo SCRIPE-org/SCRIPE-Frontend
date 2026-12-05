@@ -12,7 +12,7 @@ import type {
 export function evaluateDealStageTransition(
   opp: CrmOpportunity,
   targetStageKey: string,
-  isRtl: boolean
+  isRtl: boolean,
 ) {
   const oppExtras = opp as unknown as {
     customFields?: Record<string, unknown>;
@@ -23,7 +23,12 @@ export function evaluateDealStageTransition(
   const hasQuoteFlag =
     typeof oppExtras.hasActiveQuote === "boolean"
       ? oppExtras.hasActiveQuote
-      : Boolean(oppExtras.quoteId || oppExtras.customFields?.quoteId || oppExtras.customFields?.hasActiveQuote === true || oppExtras.customFields?.hasActiveQuote === "true");
+      : Boolean(
+          oppExtras.quoteId ||
+          oppExtras.customFields?.quoteId ||
+          oppExtras.customFields?.hasActiveQuote === true ||
+          oppExtras.customFields?.hasActiveQuote === "true",
+        );
   return useCrmWorkflowsStore.getState().evaluateTransition("deal", opp.stageKey, targetStageKey, {
     hasVerifiedParty: Boolean(opp.partyId || opp.accountId),
     partyId: opp.partyId || opp.accountId || null,
@@ -39,7 +44,9 @@ export function evaluateDealStageTransition(
     primaryContactRole: roleVal,
     contactRoles: roleVal ? [roleVal] : undefined,
     hasActiveQuote: hasQuoteFlag,
-    quoteId: oppExtras.quoteId ?? (typeof oppExtras.customFields?.quoteId === "string" ? oppExtras.customFields.quoteId : null),
+    quoteId:
+      oppExtras.quoteId ??
+      (typeof oppExtras.customFields?.quoteId === "string" ? oppExtras.customFields.quoteId : null),
     fields: oppExtras.customFields,
     locale: isRtl ? "ar" : "en",
   });
@@ -49,7 +56,7 @@ export function evaluateDealStageTransition(
 export function mapDealTransitionPayload(
   opportunityId: string,
   payload: CrmWorkflowTransitionSubmitPayload,
-  fallbackRowVersion?: string
+  fallbackRowVersion?: string,
 ): MoveOpportunityStageInput {
   return {
     opportunityId,
@@ -81,7 +88,7 @@ export function mapDealTransitionPayload(
 export function buildOpportunityFilterOptions(
   pipelineStages: PipelineStageConfig[] | undefined,
   isRtl: boolean,
-  t: (key: string) => string
+  t: (key: string) => string,
 ): {
   stages: { key: string | undefined; label: string }[];
   statuses: { key: OpportunityStatus | undefined; label: string }[];
@@ -90,7 +97,10 @@ export function buildOpportunityFilterOptions(
     pipelineStages && pipelineStages.length >= 2
       ? [...pipelineStages]
           .sort((a, b) => a.sortOrder - b.sortOrder)
-          .map((stg) => ({ key: stg.stageKey, label: isRtl && stg.labelAr ? stg.labelAr : stg.labelEn }))
+          .map((stg) => ({
+            key: stg.stageKey,
+            label: isRtl && stg.labelAr ? stg.labelAr : stg.labelEn,
+          }))
       : [
           { key: "default.discovery", label: t("crmOpportunities.stages.discovery") },
           { key: "default.qualification", label: t("crmOpportunities.stages.qualification") },

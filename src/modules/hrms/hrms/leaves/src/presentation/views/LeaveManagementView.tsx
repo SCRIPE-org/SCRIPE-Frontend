@@ -4,22 +4,12 @@ import { useMemo } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
-import {
-  CellStatusDot,
-  TanStackCrudTable,
-  type DataGridColumn,
-} from "@core/crud";
+import { CellStatusDot, TanStackCrudTable, type DataGridColumn } from "@core/crud";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import type { LeaveBalance } from "../../domain/entities/LeaveBalance";
 import type { LeaveType } from "../../domain/entities/LeaveType";
 import type { PublicHoliday } from "../../domain/entities/PublicHoliday";
@@ -55,7 +45,7 @@ export function LeaveManagementView() {
 
   const upcomingRows = useMemo<UpcomingRow[]>(
     () => vm.upcomingLeaves.map((item) => ({ ...item, id: item.leaveRequestId })),
-    [vm.upcomingLeaves]
+    [vm.upcomingLeaves],
   );
 
   const summaryAuditRows = useMemo<BalanceSummaryAuditRow[]>(
@@ -64,7 +54,7 @@ export function LeaveManagementView() {
         ...item,
         id: item.staffMemberId,
       })),
-    [vm.summaryReport?.items]
+    [vm.summaryReport?.items],
   );
 
   return (
@@ -75,15 +65,15 @@ export function LeaveManagementView() {
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-nx-ink">
             {t("leaves.title")}
           </h1>
-          <p className="text-xs sm:text-sm text-nx-ink-3">
-            {t("leaves.subtitle")}
-          </p>
+          <p className="text-xs sm:text-sm text-nx-ink-3">{t("leaves.subtitle")}</p>
         </div>
 
         {/* Global Toolbar Controls */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Year Selector (for Balances, Holidays, and Reports) */}
-          {(vm.activeTab === "balances" || vm.activeTab === "holidays" || vm.activeTab === "reports") && (
+          {(vm.activeTab === "balances" ||
+            vm.activeTab === "holidays" ||
+            vm.activeTab === "reports") && (
             <div className="flex items-center gap-1.5 rounded-lg border border-nx-line bg-nx-surface px-2.5 py-1">
               <span className="text-xs text-nx-ink-3">{t("leaves.year")}:</span>
               <Select
@@ -108,7 +98,7 @@ export function LeaveManagementView() {
             <Button
               size="sm"
               onClick={() => vm.setCarryoverModalOpen(true)}
- className="text-xs font-semibold"
+              className="text-xs font-semibold"
             >
               {t("leaves.actions.executeCarryover")}
             </Button>
@@ -118,7 +108,7 @@ export function LeaveManagementView() {
             <Button
               size="sm"
               onClick={() => vm.setSubmitRequestModalOpen(true)}
- className="text-xs font-semibold"
+              className="text-xs font-semibold"
             >
               + {t("leaves.actions.submitRequest")}
             </Button>
@@ -141,7 +131,7 @@ export function LeaveManagementView() {
                   vm.setEditingLeaveType(null);
                   vm.setLeaveTypeModalOpen(true);
                 }}
- className="text-xs font-medium"
+                className="text-xs font-medium"
               >
                 + {t("leaves.actions.newLeaveType")}
               </Button>
@@ -155,7 +145,7 @@ export function LeaveManagementView() {
                 vm.setEditingHoliday(null);
                 vm.setHolidayModalOpen(true);
               }}
- className="text-xs font-medium"
+              className="text-xs font-medium"
             >
               + {t("leaves.actions.newHoliday")}
             </Button>
@@ -271,9 +261,7 @@ export function LeaveManagementView() {
                   label: t("leaves.balances.columns.entitled"),
                   align: "center",
                   render: (_v, item) => (
-                    <span className="font-mono font-medium text-nx-ink">
-                      {item.entitledDays}
-                    </span>
+                    <span className="font-mono font-medium text-nx-ink">{item.entitledDays}</span>
                   ),
                 },
                 {
@@ -282,9 +270,7 @@ export function LeaveManagementView() {
                   align: "center",
                   hideOnMobile: true,
                   render: (_v, item) => (
-                    <span className="font-mono text-nx-ink-2">
-                      {item.openingBalanceDays}
-                    </span>
+                    <span className="font-mono text-nx-ink-2">{item.openingBalanceDays}</span>
                   ),
                 },
                 {
@@ -308,9 +294,7 @@ export function LeaveManagementView() {
                           item.adjustedDays > 0 ? "text-success" : "text-destructive"
                         }`}
                       >
-                        {item.adjustedDays > 0
-                          ? `+${item.adjustedDays}`
-                          : item.adjustedDays}
+                        {item.adjustedDays > 0 ? `+${item.adjustedDays}` : item.adjustedDays}
                       </span>
                     ) : (
                       <span className="font-mono text-nx-ink-2">0</span>
@@ -561,7 +545,7 @@ export function LeaveManagementView() {
                         <Button
                           size="sm"
                           onClick={() => vm.openDecisionModal(item, "approve")}
- className="h-7 text-[11px] font-semibold px-2.5"
+                          className="h-7 text-[11px] font-semibold px-2.5"
                         >
                           {t("leaves.actions.approve")}
                         </Button>
@@ -650,9 +634,7 @@ export function LeaveManagementView() {
                 render: (_v, item) => (
                   <span className="text-nx-ink-2" dir="ltr">
                     {item.maxDaysPerYear > 0 ? `${item.maxDaysPerYear}d/yr` : "∞"} |{" "}
-                    {item.maxConsecutiveDays > 0
-                      ? `max ${item.maxConsecutiveDays}d`
-                      : "∞"}
+                    {item.maxConsecutiveDays > 0 ? `max ${item.maxConsecutiveDays}d` : "∞"}
                   </span>
                 ),
               },
@@ -735,9 +717,7 @@ export function LeaveManagementView() {
                 label: t("leaves.holidays.columns.scope"),
                 render: (_v, item) => (
                   <span className="text-nx-ink-2">
-                    {item.branchId
-                      ? `Branch: ${item.branchId}`
-                      : t("leaves.holidays.allBranches")}
+                    {item.branchId ? `Branch: ${item.branchId}` : t("leaves.holidays.allBranches")}
                   </span>
                 ),
               },
@@ -871,9 +851,7 @@ export function LeaveManagementView() {
                 <h3 className="text-sm font-bold text-nx-ink">
                   {t("leaves.reports.upcomingTitle")}
                 </h3>
-                <p className="text-xs text-nx-ink-3">
-                  {t("leaves.reports.upcomingSubtitle")}
-                </p>
+                <p className="text-xs text-nx-ink-3">{t("leaves.reports.upcomingSubtitle")}</p>
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-xs text-nx-ink-3">{t("leaves.reports.daysAhead")}:</span>
@@ -946,9 +924,7 @@ export function LeaveManagementView() {
                     label: t("leaves.requests.columns.days"),
                     align: "center",
                     render: (_v, l) => (
-                      <span className="font-mono font-bold text-nx-ink">
-                        {l.totalDays}
-                      </span>
+                      <span className="font-mono font-bold text-nx-ink">{l.totalDays}</span>
                     ),
                   },
                   {
@@ -956,9 +932,7 @@ export function LeaveManagementView() {
                     label: t("leaves.requests.columns.reason"),
                     hideOnMobile: true,
                     render: (_v, l) => (
-                      <span className="text-nx-ink-3 truncate max-w-xs block">
-                        {l.reason}
-                      </span>
+                      <span className="text-nx-ink-3 truncate max-w-xs block">{l.reason}</span>
                     ),
                   },
                 ] satisfies DataGridColumn<UpcomingRow>[]
@@ -1021,9 +995,7 @@ export function LeaveManagementView() {
                     align: "center",
                     hideOnMobile: true,
                     render: (_v, item) => (
-                      <span className="font-mono text-nx-ink-2">
-                        {item.carriedOverDays}
-                      </span>
+                      <span className="font-mono text-nx-ink-2">{item.carriedOverDays}</span>
                     ),
                   },
                   {
@@ -1031,9 +1003,7 @@ export function LeaveManagementView() {
                     label: t("leaves.balances.columns.used"),
                     align: "center",
                     render: (_v, item) => (
-                      <span className="font-mono text-warning font-semibold">
-                        {item.usedDays}
-                      </span>
+                      <span className="font-mono text-warning font-semibold">{item.usedDays}</span>
                     ),
                   },
                   {
@@ -1041,9 +1011,7 @@ export function LeaveManagementView() {
                     label: t("leaves.balances.columns.remaining"),
                     align: "center",
                     render: (_v, item) => (
-                      <span className="font-mono font-bold text-success">
-                        {item.remainingDays}
-                      </span>
+                      <span className="font-mono font-bold text-success">{item.remainingDays}</span>
                     ),
                   },
                   {

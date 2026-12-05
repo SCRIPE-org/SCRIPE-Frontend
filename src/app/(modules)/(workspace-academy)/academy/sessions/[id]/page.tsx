@@ -6,5 +6,9 @@ export const metadata: Metadata = { title: "Academy Session Details" };
 
 export default async function SessionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <ModuleErrorBoundary moduleName="academy.sessions.detail"><SessionDetailView id={id} /></ModuleErrorBoundary>;
+  return (
+    <ModuleErrorBoundary moduleName="academy.sessions.detail">
+      <SessionDetailView id={id} />
+    </ModuleErrorBoundary>
+  );
 }

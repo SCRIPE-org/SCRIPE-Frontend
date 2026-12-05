@@ -182,8 +182,8 @@ export function CreateActivityModal({
                   kind === "CallLog"
                     ? t("crmActivities.executionDesk.callSummaryPlaceholder")
                     : kind === "MeetingLog"
-                    ? t("crmActivities.executionDesk.meetingSummaryPlaceholder")
-                    : t("crmActivities.executionDesk.noteSummaryPlaceholder")
+                      ? t("crmActivities.executionDesk.meetingSummaryPlaceholder")
+                      : t("crmActivities.executionDesk.noteSummaryPlaceholder")
                 }
                 required
                 className="h-8 text-xs bg-nx-ground border-nx-line text-nx-ink"
@@ -241,9 +241,7 @@ export function CreateActivityModal({
               disabled={isSubmitting || !summary.trim()}
               className="h-8 text-xs font-bold"
             >
-              {isSubmitting
-                ? t("crmActivities.actions.saving")
-                : t("crmActivities.modal.saveBtn")}
+              {isSubmitting ? t("crmActivities.actions.saving") : t("crmActivities.modal.saveBtn")}
             </Button>
           </DialogFooter>
         </form>

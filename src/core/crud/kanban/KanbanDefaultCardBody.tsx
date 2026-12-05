@@ -42,7 +42,7 @@ export const KanbanDefaultCardBody = memo(function KanbanDefaultCardBody({
         isSelected
           ? "border-nx-accent-fill ring-1 ring-nx-accent"
           : "border-nx-line hover:border-[color:color-mix(in_srgb,var(--nx-accent)_45%,var(--nx-line-hi))] group-focus-visible:border-nx-accent",
-        densityClasses
+        densityClasses,
       )}
     >
       {gripIndicator}
@@ -63,7 +63,7 @@ export const KanbanDefaultCardBody = memo(function KanbanDefaultCardBody({
                   <span
                     className={cn(
                       "font-medium text-nx-ink-2 truncate",
-                      typeof rawVal === "number" && "tabular-nums"
+                      typeof rawVal === "number" && "tabular-nums",
                     )}
                   >
                     {col.render ? col.render(rawVal, item, index) : String(rawVal ?? "—")}

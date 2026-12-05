@@ -210,10 +210,10 @@ describe("useSecurityDashboardViewModel", () => {
 
     expect(result.current.authMethods.length).toBe(4);
     expect(result.current.authMethods.some((m) => m.id === "pwd" && m.status === "enforced")).toBe(
-      true
+      true,
     );
     expect(
-      result.current.authMethods.some((m) => m.id === "mfa" && m.adoptionPercentage === 50)
+      result.current.authMethods.some((m) => m.id === "mfa" && m.adoptionPercentage === 50),
     ).toBe(true);
 
     expect(result.current.securityPolicies.length).toBe(4);

@@ -29,9 +29,13 @@ describe("api-factory centralized auth handler wiring", () => {
     // Verify refreshHandler and logoutHandler fields are wired on all instances (same-URL or distinct microservice URLs)
     expect((baseService as unknown as { refreshHandler: unknown }).refreshHandler).toBe(onRefresh);
     expect((baseService as unknown as { logoutHandler: unknown }).logoutHandler).toBe(onLogout);
-    expect((identityService as unknown as { refreshHandler: unknown }).refreshHandler).toBe(onRefresh);
+    expect((identityService as unknown as { refreshHandler: unknown }).refreshHandler).toBe(
+      onRefresh,
+    );
     expect((identityService as unknown as { logoutHandler: unknown }).logoutHandler).toBe(onLogout);
-    expect((lazyCrmService as unknown as { refreshHandler: unknown }).refreshHandler).toBe(onRefresh);
+    expect((lazyCrmService as unknown as { refreshHandler: unknown }).refreshHandler).toBe(
+      onRefresh,
+    );
     expect((lazyCrmService as unknown as { logoutHandler: unknown }).logoutHandler).toBe(onLogout);
   });
 
@@ -68,7 +72,7 @@ describe("proxy pre-hydration auth-state UX hint routing", () => {
     expect(res.status).toBe(307);
     const location = res.headers.get("location");
     expect(location).toBe(
-      `http://localhost:3000/login?redirect=${encodeURIComponent("/account/security?tab=2fa")}`
+      `http://localhost:3000/login?redirect=${encodeURIComponent("/account/security?tab=2fa")}`,
     );
   });
 
@@ -98,7 +102,7 @@ describe("next.config.ts TypeScript & HTTP security header hardening", () => {
 
     const rules = await nextConfig.headers!();
     const globalRule = rules.find(
-      (r) => r.source === "/((?!studio-preview(?:/|$)|dashboard-preview(?:/|$)).*)"
+      (r) => r.source === "/((?!studio-preview(?:/|$)|dashboard-preview(?:/|$)).*)",
     );
     expect(globalRule).toBeDefined();
 
@@ -117,16 +121,16 @@ describe("next.config.ts TypeScript & HTTP security header hardening", () => {
 
     const dashboardRule = rules.find((r) => r.source === "/dashboard-preview");
     expect(dashboardRule?.headers.find((h) => h.key === "X-Frame-Options")?.value).toBe(
-      "SAMEORIGIN"
+      "SAMEORIGIN",
     );
 
     const apiRule = rules.find((r) => r.source === "/api/(.*)");
     expect(apiRule?.headers.find((h) => h.key === "Content-Security-Policy")?.value).toContain(
-      "default-src 'none'"
+      "default-src 'none'",
     );
-    expect(
-      apiRule?.headers.find((h) => h.key === "Cross-Origin-Resource-Policy")?.value
-    ).toBe("same-origin");
+    expect(apiRule?.headers.find((h) => h.key === "Cross-Origin-Resource-Policy")?.value).toBe(
+      "same-origin",
+    );
 
     const offlineRule = rules.find((r) => r.source === "/offline.html");
     const offlineCsp =

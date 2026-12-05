@@ -76,7 +76,7 @@ describe("useAccountSetupViewModel", () => {
     mockValidateToken.mockResolvedValue(sampleTokenData);
     mockGetCustomFields.mockResolvedValue(sampleCustomFields);
     mockActivateAccount.mockResolvedValue(
-      new AccountActivationResult({ success: true, adminUsername: "acme_admin" })
+      new AccountActivationResult({ success: true, adminUsername: "acme_admin" }),
     );
   });
 
@@ -232,7 +232,7 @@ describe("useAccountSetupViewModel", () => {
 
   it("handles activation failure and retry cleanly restores valid state", async () => {
     mockActivateAccount.mockResolvedValueOnce(
-      new AccountActivationResult({ success: false, errorMessage: "Activation server error" })
+      new AccountActivationResult({ success: false, errorMessage: "Activation server error" }),
     );
 
     const { result } = renderHook(() => useAccountSetupViewModel(defaultParams));

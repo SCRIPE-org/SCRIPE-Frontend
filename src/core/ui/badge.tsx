@@ -415,7 +415,7 @@ const badgeVariants = cva(
       variant: "default",
       badgeStyle: "default",
     },
-  }
+  },
 );
 
 // Stored settings can hold legacy values the variant map no longer knows;
@@ -455,7 +455,7 @@ function Badge({ className, variant, ...props }: BadgeProps) {
           variant,
           badgeStyle: resolveBadgeStyle(settings.badgeStyle),
           className,
-        })
+        }),
       )}
       {...props}
     />

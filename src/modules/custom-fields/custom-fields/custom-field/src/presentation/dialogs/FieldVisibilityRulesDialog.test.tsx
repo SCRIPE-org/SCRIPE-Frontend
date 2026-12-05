@@ -78,11 +78,11 @@ describe("FieldVisibilityRulesDialog", () => {
         isCreating={false}
         isUpdating={false}
         isDeleting={false}
-      />
+      />,
     );
 
     expect(
-      screen.getByText('customField.visibilityRules.title:{"field":"Commission Rate"}')
+      screen.getByText('customField.visibilityRules.title:{"field":"Commission Rate"}'),
     ).toBeInTheDocument();
     expect(screen.getByText("Department (department)")).toBeInTheDocument();
     expect(screen.getByText("equals")).toBeInTheDocument();
@@ -113,7 +113,7 @@ describe("FieldVisibilityRulesDialog", () => {
         isCreating={false}
         isUpdating={false}
         isDeleting={false}
-      />
+      />,
     );
 
     expect(screen.getByText("customField.visibilityRules.requiredFieldTitle")).toBeInTheDocument();
@@ -147,7 +147,7 @@ describe("FieldVisibilityRulesDialog", () => {
         isCreating={false}
         isUpdating={false}
         isDeleting={false}
-      />
+      />,
     );
 
     const addBtn = screen.getByText("customField.visibilityRules.addRule");
@@ -206,7 +206,7 @@ describe("FieldVisibilityRulesDialog", () => {
         isCreating={false}
         isUpdating={false}
         isDeleting={false}
-      />
+      />,
     );
 
     const deleteBtn = screen.getByLabelText("common.delete");

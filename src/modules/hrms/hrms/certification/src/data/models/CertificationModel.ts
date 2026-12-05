@@ -47,7 +47,7 @@ export class CertificationModel {
     public readonly issuedOn: Date,
     public readonly expiresOn: Date,
     public readonly createdAt: string,
-    public readonly modifiedAt?: string
+    public readonly modifiedAt?: string,
   ) {}
 
   /**
@@ -62,7 +62,7 @@ export class CertificationModel {
       json.issuedOn,
       json.expiresOn,
       json.createdAt,
-      json.modifiedAt
+      json.modifiedAt,
     );
   }
 

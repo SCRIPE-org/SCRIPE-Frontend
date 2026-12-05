@@ -33,7 +33,15 @@ export function FeesSummaryCards({ summaries, items, loading }: FeesSummaryCards
           invoicedCount: acc.invoicedCount + (s.invoicedCount || 0),
           paidCount: acc.paidCount + (s.paidCount || 0),
         }),
-        { invoiced: 0, paid: 0, outstanding: 0, overdue: 0, overdueCount: 0, invoicedCount: 0, paidCount: 0 },
+        {
+          invoiced: 0,
+          paid: 0,
+          outstanding: 0,
+          overdue: 0,
+          overdueCount: 0,
+          invoicedCount: 0,
+          paidCount: 0,
+        },
       );
     }
 
@@ -47,18 +55,29 @@ export function FeesSummaryCards({ summaries, items, loading }: FeesSummaryCards
         invoicedCount: acc.invoicedCount + (it.totalInvoicedAmount > 0 ? 1 : 0),
         paidCount: acc.paidCount + (it.paidAmount > 0 ? 1 : 0),
       }),
-      { invoiced: 0, paid: 0, outstanding: 0, overdue: 0, overdueCount: 0, invoicedCount: 0, paidCount: 0 },
+      {
+        invoiced: 0,
+        paid: 0,
+        outstanding: 0,
+        overdue: 0,
+        overdueCount: 0,
+        invoicedCount: 0,
+        paidCount: 0,
+      },
     );
   }, [items, summaries]);
 
   const renderAmount = (val: number) => (
     <span dir="ltr" className="inline-flex items-baseline gap-1 text-2xl">
-      <span>{val.toLocaleString(locale, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</span>
+      <span>
+        {val.toLocaleString(locale, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
+      </span>
       <span className="text-sm font-medium text-nx-ink-3">{primaryCurrency}</span>
     </span>
   );
 
-  const collectionRate = totals.invoiced > 0 ? Math.round((totals.paid / totals.invoiced) * 100) : 0;
+  const collectionRate =
+    totals.invoiced > 0 ? Math.round((totals.paid / totals.invoiced) * 100) : 0;
 
   const statItems: StatGridItem[] = [
     {

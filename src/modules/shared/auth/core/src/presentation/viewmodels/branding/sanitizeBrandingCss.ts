@@ -121,7 +121,7 @@ export function parseClampedNumber(
   fallback: number,
   min: number,
   max: number,
-  integer = false
+  integer = false,
 ): number {
   if (!raw || typeof raw !== "string") return fallback;
   const num = integer ? parseInt(raw, 10) : parseFloat(raw);

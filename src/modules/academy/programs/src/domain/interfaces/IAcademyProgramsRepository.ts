@@ -1,11 +1,15 @@
-import type { AcademyProgram, CreateProgramPayload, SportTaxonomyItem } from "../entities/AcademyProgram";
+import type {
+  AcademyProgram,
+  CreateProgramPayload,
+  SportTaxonomyItem,
+} from "../entities/AcademyProgram";
 
 export interface IAcademyProgramsRepository {
   fetchPrograms(
     sportId?: string,
     isPublishedOnly?: boolean,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ): Promise<AcademyProgram[]>;
   fetchProgramById(id: string): Promise<AcademyProgram>;
   createProgram(payload: CreateProgramPayload): Promise<AcademyProgram>;

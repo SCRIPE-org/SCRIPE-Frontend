@@ -60,7 +60,7 @@ export function getInitialCustomFieldScope(isPlatformContext: boolean): CustomFi
  * submit false; the backend remains the authorization boundary.
  */
 export function normalizeCustomFieldCreateScope(
-  data: Record<string, unknown>
+  data: Record<string, unknown>,
 ): Record<string, unknown> {
   const { [CUSTOM_FIELD_SCOPE_FIELD_NAME]: scope, isGlobal: rawIsGlobal, ...request } = data;
   let isGlobal = false;

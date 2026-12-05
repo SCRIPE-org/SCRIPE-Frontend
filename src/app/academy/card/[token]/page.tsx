@@ -22,7 +22,12 @@ import { preferredName } from "@modules/academy/shared";
 
 export default function PublicAthleteCardPage() {
   const params = useParams();
-  const token = typeof params?.token === "string" ? params.token : Array.isArray(params?.token) ? params.token[0] : "";
+  const token =
+    typeof params?.token === "string"
+      ? params.token
+      : Array.isArray(params?.token)
+        ? params.token[0]
+        : "";
   const { t, language } = useI18n();
   useModuleLocales(() => import("@modules/academy/athletes/locales"), "academyAthletes");
 
@@ -40,18 +45,14 @@ export default function PublicAthleteCardPage() {
           <h1 className="text-2xl font-bold tracking-tight text-nx-ink">
             {t("academyAthletes.cardTitle")}
           </h1>
-          <p className="text-sm text-nx-ink-2">
-            {t("academyAthletes.cardSubtitle")}
-          </p>
+          <p className="text-sm text-nx-ink-2">{t("academyAthletes.cardSubtitle")}</p>
         </div>
 
         {vm.loading && (
           <Card className="border-nx-line bg-nx-raised">
             <CardContent className="flex flex-col items-center justify-center py-20 space-y-4">
               <LoadingSpinner size="lg" />
-              <p className="text-sm text-nx-ink-2">
-                {t("academyAthletes.cardVerifying")}
-              </p>
+              <p className="text-sm text-nx-ink-2">{t("academyAthletes.cardVerifying")}</p>
             </CardContent>
           </Card>
         )}

@@ -19,7 +19,7 @@ export function formatCustomFieldValue(
   valueType: CustomFieldValueTypeName,
   value: unknown,
   language: string,
-  t: FormatTranslateFn
+  t: FormatTranslateFn,
 ): React.ReactNode {
   return (
     formatStandardValues(valueType, value, language, t) ??

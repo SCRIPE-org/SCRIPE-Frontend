@@ -35,7 +35,10 @@ export function AccountDetailProfileCard({
                   : account.partyLegalNameEn}
               </h1>
               <AccountStatusBadge tierCode={account.commercialTierCode} />
-              <Badge variant="outline" className="border-nx-line bg-nx-raised text-nx-ink-2 font-mono text-[11px]">
+              <Badge
+                variant="outline"
+                className="border-nx-line bg-nx-raised text-nx-ink-2 font-mono text-[11px]"
+              >
                 {account.preferredCurrencyCode || "SAR"}
               </Badge>
             </div>
@@ -50,7 +53,9 @@ export function AccountDetailProfileCard({
               {t("crmAccounts.table.contacts")}
             </span>
             <span className="text-base font-bold text-nx-ink font-mono">
-              {Number(account.contacts?.length ?? account.linkedContactsCount ?? 0).toLocaleString(isRtl ? "ar-SA" : "en-US")}
+              {Number(account.contacts?.length ?? account.linkedContactsCount ?? 0).toLocaleString(
+                isRtl ? "ar-SA" : "en-US",
+              )}
             </span>
           </div>
           <div className="rounded-nx-md border border-nx-line bg-nx-raised px-3 py-1.5 text-center">
@@ -58,7 +63,9 @@ export function AccountDetailProfileCard({
               {t("crmAccounts.table.opportunities")}
             </span>
             <span className="text-base font-bold text-nx-ink font-mono">
-              {Number(account.opportunities?.length ?? account.activeOpportunitiesCount ?? 0).toLocaleString(isRtl ? "ar-SA" : "en-US")}
+              {Number(
+                account.opportunities?.length ?? account.activeOpportunitiesCount ?? 0,
+              ).toLocaleString(isRtl ? "ar-SA" : "en-US")}
             </span>
           </div>
         </div>

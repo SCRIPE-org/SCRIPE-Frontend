@@ -50,7 +50,12 @@ export function resolveProviderBadgeColors(buttonColor: string | undefined | nul
   }
   const clean = buttonColor.slice(1);
   const full =
-    clean.length === 3 ? clean.split("").map((ch) => ch + ch).join("") : clean;
+    clean.length === 3
+      ? clean
+          .split("")
+          .map((ch) => ch + ch)
+          .join("")
+      : clean;
   const ch = (offset: number) => {
     const s = parseInt(full.slice(offset, offset + 2), 16) / 255;
     return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
@@ -65,7 +70,7 @@ export function resolveProviderBadgeColors(buttonColor: string | undefined | nul
 /** Formats an ISO timestamp string for UI display using the active locale. */
 export function formatLinkedTimestamp(
   isoUtc: string | Date | undefined | null,
-  language: string
+  language: string,
 ): string | null {
   if (!isoUtc) return null;
   const date = isoUtc instanceof Date ? isoUtc : new Date(isoUtc);
@@ -83,18 +88,16 @@ export function formatLinkedTimestamp(
  */
 export function findOrphanedExternalLogins(
   availableProviders: AvailableSsoProvider[],
-  externalLogins: ExternalLogin[]
+  externalLogins: ExternalLogin[],
 ): ExternalLogin[] {
   if (externalLogins.length === 0) return [];
   const activeLoginIds = new Set(
-    availableProviders
-      .map((p) => p.externalLoginId)
-      .filter((id): id is string => Boolean(id))
+    availableProviders.map((p) => p.externalLoginId).filter((id): id is string => Boolean(id)),
   );
   const linkedProviderSlugs = new Set(
     availableProviders
       .filter((p) => p.isLinked)
-      .flatMap((p) => [p.name.toLowerCase(), p.slug.toLowerCase()])
+      .flatMap((p) => [p.name.toLowerCase(), p.slug.toLowerCase()]),
   );
 
   return externalLogins.filter((login) => {
@@ -104,10 +107,7 @@ export function findOrphanedExternalLogins(
 }
 
 /** Maps a callback `?error=` code onto a localized translation key when recognized. */
-export function resolveSsoCallbackError(
-  errorCode: string,
-  t: (key: string) => string
-): string {
+export function resolveSsoCallbackError(errorCode: string, t: (key: string) => string): string {
   const normalized = errorCode.trim().toLowerCase();
   const knownKeys: Record<string, string> = {
     access_denied: "profile.security.ssoErrorAccessDenied",

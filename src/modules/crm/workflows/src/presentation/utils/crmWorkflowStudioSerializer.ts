@@ -1,7 +1,10 @@
 "use client";
 
 import { resolveDefaultStageColor, type CrmWorkflowDefinition } from "@modules/crm";
-import type { CrmWorkflowStageNode, CrmWorkflowTransition } from "../components/studio/CrmWorkflowCanvas2D";
+import type {
+  CrmWorkflowStageNode,
+  CrmWorkflowTransition,
+} from "../components/studio/CrmWorkflowCanvas2D";
 
 /** Serializes 2D Studio stage nodes and transitions back into a CrmWorkflowDefinition. */
 export function serializeStudioDraftToWorkflow(
@@ -17,16 +20,42 @@ export function serializeStudioDraftToWorkflow(
     properties: { ...(selectedWorkflow.properties ?? {}), customTerminalStages: "true" },
     stages: stages.map((s, idx) => {
       const prev = existingMap.get(s.stageKey);
-      const category = s.category ?? prev?.category ?? (s.isTerminalWon ? "done" : s.isTerminalLost ? "lost" : s.convertsToDeal ? "done" : s.order === 1 ? "todo" : "in_progress");
+      const category =
+        s.category ??
+        prev?.category ??
+        (s.isTerminalWon
+          ? "done"
+          : s.isTerminalLost
+            ? "lost"
+            : s.convertsToDeal
+              ? "done"
+              : s.order === 1
+                ? "todo"
+                : "in_progress");
       const color = resolveDefaultStageColor(s.stageKey, category, idx + 1, s.color ?? prev?.color);
-      const customColorHex = s.customColorHex ?? s.properties?.customColorHex ?? prev?.customColorHex ?? prev?.properties?.customColorHex;
+      const customColorHex =
+        s.customColorHex ??
+        s.properties?.customColorHex ??
+        prev?.customColorHex ??
+        prev?.properties?.customColorHex;
       const allowInboundFromAny = Boolean(
         s.allowInboundFromAny ||
-          transitions.some((tr) => (tr.fromStageKey === "*" || tr.fromStageKeys?.includes("*")) && tr.toStageKey === s.stageKey),
+        transitions.some(
+          (tr) =>
+            (tr.fromStageKey === "*" || tr.fromStageKeys?.includes("*")) &&
+            tr.toStageKey === s.stageKey,
+        ),
       );
       return {
-        stageKey: s.stageKey, labelEn: s.labelEn, labelAr: s.labelAr, sortOrder: idx + 1, category, color, customColorHex,
-        winProbabilityPercent: s.probability, slaDays: s.slaDays,
+        stageKey: s.stageKey,
+        labelEn: s.labelEn,
+        labelAr: s.labelAr,
+        sortOrder: idx + 1,
+        category,
+        color,
+        customColorHex,
+        winProbabilityPercent: s.probability,
+        slaDays: s.slaDays,
         properties: {
           ...(prev?.properties ?? {}),
           ...(s.properties ?? {}),
@@ -36,7 +65,8 @@ export function serializeStudioDraftToWorkflow(
         },
         requiredExitFields: s.requiredExitFields,
         requiresVerifiedParty: s.requiredExitFields.includes("partyId"),
-        triggerDealConversion: Boolean(s.convertsToDeal), triggersDealConversion: Boolean(s.convertsToDeal),
+        triggerDealConversion: Boolean(s.convertsToDeal),
+        triggersDealConversion: Boolean(s.convertsToDeal),
         allowInboundFromAny,
         position: { x: s.x, y: s.y },
       };
@@ -45,22 +75,32 @@ export function serializeStudioDraftToWorkflow(
       const fromOrder = orderMap.get(tr.fromStageKey) ?? 0;
       const toOrder = orderMap.get(tr.toStageKey) ?? 0;
       const isGlobal = tr.fromStageKey === "*" || tr.fromStageKeys?.includes("*");
-      const resolvedDirection = isGlobal ? "global" : toOrder < fromOrder ? "backward" : tr.direction ?? "forward";
+      const resolvedDirection = isGlobal
+        ? "global"
+        : toOrder < fromOrder
+          ? "backward"
+          : (tr.direction ?? "forward");
       const nextProps: Record<string, string> = { ...(tr.properties ?? {}) };
       if (tr.sourcePort) nextProps.sourcePort = tr.sourcePort;
       if (tr.targetPort) nextProps.targetPort = tr.targetPort;
-      const noteFieldKey = selectedWorkflow.entityType === "lead" ? "qualificationNotes" : "closeNotes";
+      const noteFieldKey =
+        selectedWorkflow.entityType === "lead" ? "qualificationNotes" : "closeNotes";
       const basePromptFields = [...(tr.promptFields ?? [])];
-      const hasNoteField = basePromptFields.some((f) => f === "qualificationNotes" || f === "closeNotes");
+      const hasNoteField = basePromptFields.some(
+        (f) => f === "qualificationNotes" || f === "closeNotes",
+      );
       const nextPromptFields = tr.requireNote
-        ? (hasNoteField ? basePromptFields : [...basePromptFields, noteFieldKey])
+        ? hasNoteField
+          ? basePromptFields
+          : [...basePromptFields, noteFieldKey]
         : basePromptFields.filter((f) => f !== "qualificationNotes" && f !== "closeNotes");
       return {
         id: tr.id,
         nameEn: tr.nameEn,
         nameAr: tr.nameAr,
         fromStageKey: tr.fromStageKey,
-        fromStageKeys: tr.fromStageKeys && tr.fromStageKeys.length > 0 ? tr.fromStageKeys : [tr.fromStageKey],
+        fromStageKeys:
+          tr.fromStageKeys && tr.fromStageKeys.length > 0 ? tr.fromStageKeys : [tr.fromStageKey],
         toStageKey: tr.toStageKey,
         direction: resolvedDirection,
         domainEventKey: tr.domainEventKey ?? "GenericEvent",
@@ -73,8 +113,12 @@ export function serializeStudioDraftToWorkflow(
           blockIfLinkedDealProgressed: Boolean(tr.blockIfLinkedDealProgressed),
           promptForComment: Boolean(tr.requireReason),
           promptFields: nextPromptFields,
-          requireVerifiedParty: Boolean(tr.requireVerifiedParty || tr.requiredFields.includes("partyId")),
-          requireEstimatedAmountPositive: Boolean(tr.requireEstimatedAmountPositive || tr.requiredFields.includes("estimatedAmount")),
+          requireVerifiedParty: Boolean(
+            tr.requireVerifiedParty || tr.requiredFields.includes("partyId"),
+          ),
+          requireEstimatedAmountPositive: Boolean(
+            tr.requireEstimatedAmountPositive || tr.requiredFields.includes("estimatedAmount"),
+          ),
           requireTargetCloseDate: tr.requiredFields.includes("targetCloseDate"),
           requiredFieldKeys: tr.requiredFields,
           triggerDealConversion: Boolean(tr.triggerDealConversion),

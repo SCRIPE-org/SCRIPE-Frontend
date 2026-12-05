@@ -1,22 +1,10 @@
 "use client";
 
 import React from "react";
-import {
-  Brain,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  Loader2,
-  Wrench,
-} from "lucide-react";
+import { Brain, CheckCircle2, ChevronDown, ChevronUp, Clock, Loader2, Wrench } from "lucide-react";
 import { Badge } from "@core/ui/badge";
 import { Card, CardContent } from "@core/ui/card";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@core/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@core/ui/collapsible";
 import { cn } from "@core/common/utils";
 import { useCopilotI18n } from "../localization/useCopilotI18n";
 import type { ThinkingPhase, ToolCallTraceItem } from "../types";
@@ -56,39 +44,26 @@ export function AiThinkingTraceCard({
           : tc("thinking.statusDone", { count: toolTrace.length });
 
   return (
-    <Card
-      data-testid="ai-thinking-trace"
-      className="border-nx-line bg-nx-raised"
-    >
+    <Card data-testid="ai-thinking-trace" className="border-nx-line bg-nx-raised">
       <Collapsible open={isExpanded} onOpenChange={onExpandedChange}>
         <CollapsibleTrigger asChild>
           <button
             type="button"
             data-testid="ai-thinking-toggle"
-            aria-label={
-              isExpanded ? tc("thinking.hideDetails") : tc("thinking.showDetails")
-            }
+            aria-label={isExpanded ? tc("thinking.hideDetails") : tc("thinking.showDetails")}
             className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2.5 text-start transition-colors duration-nx-micro hover:bg-nx-surface"
           >
             <div className="flex min-w-0 items-center gap-2">
               {isDone ? (
-                <CheckCircle2
-                  className="h-3.5 w-3.5 shrink-0 text-success"
-                  aria-hidden="true"
-                />
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
               ) : (
                 <Loader2
                   className="h-3.5 w-3.5 shrink-0 animate-spin text-nx-accent motion-reduce:animate-none"
                   aria-hidden="true"
                 />
               )}
-              <Brain
-                className="h-3.5 w-3.5 shrink-0 text-nx-ink-3"
-                aria-hidden="true"
-              />
-              <span className="truncate text-xs font-medium text-nx-ink">
-                {statusText}
-              </span>
+              <Brain className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+              <span className="truncate text-xs font-medium text-nx-ink">{statusText}</span>
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
@@ -139,7 +114,7 @@ export function AiThinkingTraceCard({
                         ? "border-primary/40 bg-nx-accent-wash"
                         : isDoneTool
                           ? "border-nx-line bg-nx-surface"
-                          : "border-nx-line bg-nx-ground opacity-70"
+                          : "border-nx-line bg-nx-ground opacity-70",
                     )}
                   >
                     <div className="flex min-w-0 items-center gap-2">

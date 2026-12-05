@@ -72,14 +72,14 @@ describe("AthleteCard", () => {
 
   it("hides sentinel intakeDate values (0001-01-01 and pre-1900 dates)", () => {
     const { rerender } = render(
-      <AthleteCard cardData={makeCardData({ intakeDate: "0001-01-01" })} showActions={false} />
+      <AthleteCard cardData={makeCardData({ intakeDate: "0001-01-01" })} showActions={false} />,
     );
 
     expect(screen.queryByText("0001-01-01")).toBeNull();
     expect(screen.queryByText("academyAthletes.intakeDateLabel")).toBeNull();
 
     rerender(
-      <AthleteCard cardData={makeCardData({ intakeDate: "1899-12-31" })} showActions={false} />
+      <AthleteCard cardData={makeCardData({ intakeDate: "1899-12-31" })} showActions={false} />,
     );
     expect(screen.queryByText("1899-12-31")).toBeNull();
     expect(screen.queryByText("academyAthletes.intakeDateLabel")).toBeNull();
@@ -96,7 +96,7 @@ describe("AthleteCard", () => {
           qrCodeDataUri: ALT_PNG_URI,
         }}
         showActions={false}
-      />
+      />,
     );
 
     expect(screen.getByAltText("Tariq Al-Mansour")).toHaveAttribute("src", ALT_PNG_URI);

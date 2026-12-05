@@ -57,7 +57,7 @@ export class AttendanceService implements IAttendanceService {
   async importCsv(
     csvContent: string,
     timezone: string = "UTC",
-    overwriteExistingNonCorrected: boolean = false
+    overwriteExistingNonCorrected: boolean = false,
   ): Promise<CsvImportResultDto> {
     return this.api.post<CsvImportResultDto>(ATTENDANCE_ENDPOINTS.CSV_IMPORT, {
       csvContent,
@@ -69,7 +69,7 @@ export class AttendanceService implements IAttendanceService {
   // Schedule Assignments
   async getScheduleAssignments(staffMemberId: string): Promise<StaffScheduleAssignmentDto[]> {
     return this.api.get<StaffScheduleAssignmentDto[]>(
-      ATTENDANCE_ENDPOINTS.SCHEDULE_ASSIGNMENTS_BY_STAFF(staffMemberId)
+      ATTENDANCE_ENDPOINTS.SCHEDULE_ASSIGNMENTS_BY_STAFF(staffMemberId),
     );
   }
 
@@ -86,14 +86,17 @@ export class AttendanceService implements IAttendanceService {
   }
 
   async bulkAssignSchedule(dto: BulkAssignScheduleDto): Promise<{ assignedCount: number }> {
-    return this.api.post<{ assignedCount: number }>(ATTENDANCE_ENDPOINTS.SCHEDULE_ASSIGNMENTS_BULK, dto);
+    return this.api.post<{ assignedCount: number }>(
+      ATTENDANCE_ENDPOINTS.SCHEDULE_ASSIGNMENTS_BULK,
+      dto,
+    );
   }
 
   // Shift Assignments
   async getShiftAssignments(
     staffMemberId: string,
     startDate: string,
-    endDate: string
+    endDate: string,
   ): Promise<StaffShiftAssignmentDto[]> {
     const url = buildUrl(ATTENDANCE_ENDPOINTS.SHIFT_ASSIGNMENTS_BY_STAFF(staffMemberId), {
       startDate,
@@ -111,28 +114,45 @@ export class AttendanceService implements IAttendanceService {
   }
 
   async bulkAssignShift(dto: BulkAssignShiftDto): Promise<{ assignedCount: number }> {
-    return this.api.post<{ assignedCount: number }>(ATTENDANCE_ENDPOINTS.SHIFT_ASSIGNMENTS_BULK, dto);
+    return this.api.post<{ assignedCount: number }>(
+      ATTENDANCE_ENDPOINTS.SHIFT_ASSIGNMENTS_BULK,
+      dto,
+    );
   }
 
   // ── Sprint 3: Audited Corrections, Overtime & Reports ──
 
-  async submitCorrection(id: string, request: import("../../domain/entities/AttendanceRecord").SubmitAttendanceCorrectionRequest): Promise<void> {
+  async submitCorrection(
+    id: string,
+    request: import("../../domain/entities/AttendanceRecord").SubmitAttendanceCorrectionRequest,
+  ): Promise<void> {
     await this.api.post(ATTENDANCE_ENDPOINTS.CORRECTIONS(id), request);
   }
 
-  async getCorrections(id: string): Promise<import("../../domain/entities/AttendanceRecord").AttendanceCorrectionHistory[]> {
-    return this.api.get<import("../../domain/entities/AttendanceRecord").AttendanceCorrectionHistory[]>(ATTENDANCE_ENDPOINTS.CORRECTIONS(id));
+  async getCorrections(
+    id: string,
+  ): Promise<import("../../domain/entities/AttendanceRecord").AttendanceCorrectionHistory[]> {
+    return this.api.get<
+      import("../../domain/entities/AttendanceRecord").AttendanceCorrectionHistory[]
+    >(ATTENDANCE_ENDPOINTS.CORRECTIONS(id));
   }
 
-  async approveOvertime(id: string, request: import("../../domain/entities/AttendanceRecord").ApproveOvertimeRequest): Promise<void> {
+  async approveOvertime(
+    id: string,
+    request: import("../../domain/entities/AttendanceRecord").ApproveOvertimeRequest,
+  ): Promise<void> {
     await this.api.post(ATTENDANCE_ENDPOINTS.OVERTIME_APPROVE(id), request);
   }
 
-  async confirmAbsence(request: import("../../domain/entities/AttendanceRecord").ConfirmAbsenceRequest): Promise<{ id: string }> {
+  async confirmAbsence(
+    request: import("../../domain/entities/AttendanceRecord").ConfirmAbsenceRequest,
+  ): Promise<{ id: string }> {
     return this.api.post<{ id: string }>(ATTENDANCE_ENDPOINTS.CONFIRM_ABSENCE, request);
   }
 
-  async getPeriodSummary(params: import("../../domain/entities/AttendanceRecord").PeriodSummaryParams): Promise<import("../../domain/entities/AttendanceRecord").PeriodAttendanceReport> {
+  async getPeriodSummary(
+    params: import("../../domain/entities/AttendanceRecord").PeriodSummaryParams,
+  ): Promise<import("../../domain/entities/AttendanceRecord").PeriodAttendanceReport> {
     const queryParams: Record<string, string> = {
       startDate: params.startDate,
       endDate: params.endDate,
@@ -141,6 +161,8 @@ export class AttendanceService implements IAttendanceService {
     if (params.staffMemberId) queryParams.staffMemberId = params.staffMemberId;
 
     const url = buildUrl(ATTENDANCE_ENDPOINTS.PERIOD_SUMMARY, queryParams);
-    return this.api.get<import("../../domain/entities/AttendanceRecord").PeriodAttendanceReport>(url);
+    return this.api.get<import("../../domain/entities/AttendanceRecord").PeriodAttendanceReport>(
+      url,
+    );
   }
 }

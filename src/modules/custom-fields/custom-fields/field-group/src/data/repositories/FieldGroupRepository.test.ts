@@ -38,7 +38,7 @@ describe("FieldGroupRepository", () => {
             "Contact",
             2,
             false,
-            "اتصال"
+            "اتصال",
           ),
         ]),
     });
@@ -65,7 +65,7 @@ describe("FieldGroupRepository", () => {
             "Contact",
             0,
             false,
-            null
+            null,
           ),
         ]),
     });

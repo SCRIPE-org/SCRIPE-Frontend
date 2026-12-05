@@ -2277,11 +2277,15 @@ export const en = {
       whitespace: "Phone number cannot be empty whitespace.",
       allowedChars: "Invalid phone number format. Only digits and phone symbols are allowed.",
       invalidFormat: "Invalid phone number format.",
-      invalidInternational: "Invalid international phone number. Must contain 7 to 15 digits with country code.",
+      invalidInternational:
+        "Invalid international phone number. Must contain 7 to 15 digits with country code.",
       invalidInternationalGeneric: "Invalid international phone number.",
-      egyptMobileLength: "Egyptian mobile numbers must be exactly 11 digits starting with 010, 011, 012, or 015.",
-      egyptMobilePrefix: "Invalid Egyptian mobile prefix. Valid prefixes are 010, 011, 012, and 015.",
-      egyptStartZero: "Egyptian mobile numbers must be 11 digits starting with 010, 011, 012, or 015.",
+      egyptMobileLength:
+        "Egyptian mobile numbers must be exactly 11 digits starting with 010, 011, 012, or 015.",
+      egyptMobilePrefix:
+        "Invalid Egyptian mobile prefix. Valid prefixes are 010, 011, 012, and 015.",
+      egyptStartZero:
+        "Egyptian mobile numbers must be 11 digits starting with 010, 011, 012, or 015.",
       invalidEgyptFormat: "Invalid Egyptian phone number format.",
     },
     egyptNationalId: {
@@ -2911,17 +2915,21 @@ export const en = {
     },
     confirmExit: {
       title: "Discard Unsaved Import Progress?",
-      description: "You have active spreadsheet inspect results and column mappings. Leaving now will discard your configuration.",
+      description:
+        "You have active spreadsheet inspect results and column mappings. Leaving now will discard your configuration.",
       keepEditing: "Keep Editing",
       discardAndExit: "Discard & Exit",
       replaceFileTitle: "Replace Spreadsheet File?",
-      replaceFileDesc: "Replacing the file will reset current column mappings and require re-inspection.",
+      replaceFileDesc:
+        "Replacing the file will reset current column mappings and require re-inspection.",
     },
     tooltips: {
       incompatibleHeader: "Type Mismatch",
       incompatibleSample: 'Raw value: "{sample}"',
-      incompatibleSuggestion: "Click Normalizers to strip formatting, choose a compatible target field, or select 'Do Not Import'.",
-      blockersSummary: "{issues} compatibility issue(s) and {missing} unmapped required field(s) prevent dry-run.",
+      incompatibleSuggestion:
+        "Click Normalizers to strip formatting, choose a compatible target field, or select 'Do Not Import'.",
+      blockersSummary:
+        "{issues} compatibility issue(s) and {missing} unmapped required field(s) prevent dry-run.",
       missingFieldsList: "Missing required fields: {fields}",
       jumpToField: "Jump to {field}",
       issueTypeMismatch: "Value '{sample}' is not compatible with target data type",
@@ -3019,7 +3027,8 @@ export const en = {
     },
     upload: {
       dropTitle: "Drop your spreadsheet or browse from disk",
-      dropHint: "Supports .xlsx, .csv, and .tsv up to 25 MB. Macros and embedded scripts are blocked.",
+      dropHint:
+        "Supports .xlsx, .csv, and .tsv up to 25 MB. Macros and embedded scripts are blocked.",
       needTemplateTitle: "Starting from scratch?",
       needTemplateDesc:
         "Download a Smart Template pre-configured with valid headers, data hints, sample rows, and dropdown values.",
@@ -3030,16 +3039,17 @@ export const en = {
       inspecting: "Scanning file structure, verifying signatures, and profiling sample values...",
       fileSummary: "{name} · {size} · {sheets} sheet(s)",
       sheetsCount: "{count} sheet(s)",
-      securityNote: "OWASP Protected: magic-byte verification, macro stripping, and zip-bomb bounds enforced.",
+      securityNote:
+        "OWASP Protected: magic-byte verification, macro stripping, and zip-bomb bounds enforced.",
       schemaDriftDetected: "Schema Drift Detected in Uploaded Workbook",
-      schemaWarningsDesc: "Detected structural changes or version differences between the workbook and the current entity schema.",
+      schemaWarningsDesc:
+        "Detected structural changes or version differences between the workbook and the current entity schema.",
     },
     schemaWarnings: {
       title: "Schema Drift & Preset Warnings",
       TEMPLATE_FINGERPRINT_DRIFT:
         "The uploaded template was generated from an older or modified schema for {entity}. Target columns may have changed.",
-      PRESET_INVALID_JSON:
-        "The saved preset '{preset}' contains unparseable mapping rules.",
+      PRESET_INVALID_JSON: "The saved preset '{preset}' contains unparseable mapping rules.",
       PRESET_STALE_TARGET_FIELDS:
         "The preset '{preset}' targets fields that no longer exist in the current schema:",
       PRESET_MISSING_HEADERS:
@@ -3047,7 +3057,8 @@ export const en = {
       UNKNOWN: "Schema warning detected for entity {entity}.",
     },
     mapping: {
-      schemaDriftDetected: "Schema Drift Warning: Detected changes between workbook columns and target entity schema.",
+      schemaDriftDetected:
+        "Schema Drift Warning: Detected changes between workbook columns and target entity schema.",
       sourceColumn: "Spreadsheet Column",
       samplePreview: "Live Sample Values",
       targetField: "SCRIPE Target Field",
@@ -3065,7 +3076,8 @@ export const en = {
       compatibilityBlocked: "Resolve {count} column compatibility error(s) before dry-run.",
       nonNumericValues:
         "Non-numeric sample '{sample}' cannot map to numeric column without failing conversion.",
-      invalidBoolValues: "Sample '{sample}' is not a recognized boolean value (true/false/yes/no/1/0).",
+      invalidBoolValues:
+        "Sample '{sample}' is not a recognized boolean value (true/false/yes/no/1/0).",
       invalidDateValues: "Sample '{sample}' does not parse cleanly as a valid date.",
       readOnlyTarget: "System-generated and audit fields cannot be mapped on import.",
       restrictedTarget: "You do not have Field-Level Security write permission for this column.",
@@ -3128,7 +3140,8 @@ export const en = {
     },
     results: {
       processingTitle: "Background Batch Running",
-      processingDesc: "Processing chunked transactions for large workbook. Live status updates automatically...",
+      processingDesc:
+        "Processing chunked transactions for large workbook. Live status updates automatically...",
       completedTitle: "Import Completed Successfully",
       completedWithErrorsTitle: "Partial Commit Completed with Rejected Rows",
       failedTitle: "Import Failed",
@@ -3194,7 +3207,8 @@ export const en = {
       statusFailed: "Failed",
       statusCancelled: "Cancelled",
       toastImportCompleted: "Import of '{entity}' completed ({count} row(s) committed).",
-      toastImportPartial: "Import of '{entity}' finished: {committed} committed, {rejected} rejected.",
+      toastImportPartial:
+        "Import of '{entity}' finished: {committed} committed, {rejected} rejected.",
       activeSummarySr: "{active} active task(s), {total} total in dock.",
       toastExportReady: "Export for '{entity}' is ready for download.",
       toastJobFailed: "Data transfer job for '{entity}' failed.",
@@ -3209,7 +3223,8 @@ export const en = {
     },
     hub: {
       title: "Data Exchange Studio",
-      subtitle: "Centralized tenant import/export history, quota telemetry, and saved mapping presets.",
+      subtitle:
+        "Centralized tenant import/export history, quota telemetry, and saved mapping presets.",
       tabEntities: "Permitted Entities & Quotas",
       tabJobs: "Execution History",
       tabPresets: "Saved Mapping Presets",
@@ -3263,7 +3278,8 @@ export const en = {
       invalidFileType: "Unsupported file format. Please choose a .xlsx, .csv, or .tsv file.",
       fileTooLarge: "File exceeds the 25 MB maximum upload limit.",
       presetsLoadFailed: "Failed to load saved mapping presets.",
-      clipboardUnavailable: "Clipboard access is unavailable. Please copy the credentials manually.",
+      clipboardUnavailable:
+        "Clipboard access is unavailable. Please copy the credentials manually.",
       pollingFailed: "Lost connection while monitoring job progress.",
     },
     status: {
@@ -3376,7 +3392,7 @@ export const en = {
       emptyTitle: "No switchable organizations available",
       emptyDescription:
         "Your account does not currently have active access grants or memberships for any tenant.",
-      noSearchResults: "No organizations match \"{query}\".",
+      noSearchResults: 'No organizations match "{query}".',
       loadError: "Unable to load switchable organizations right now.",
       switchError: "Could not switch into the selected organization. Please try again.",
       switchAction: "Switch Here",

@@ -1,10 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type React from "react";
-import type {
-  CrudAction,
-  CrudColumn,
-  BulkAction,
-} from "../components/generic-crud-view";
+import type { CrudAction, CrudColumn, BulkAction } from "../components/generic-crud-view";
 
 /** Responsive retention tier for columns when `enableResponsiveColumns` is true. */
 export type DataGridColumnPriority = "core" | "secondary" | "detail";

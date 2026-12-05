@@ -55,10 +55,10 @@ export function getCommunicationContainer(): CommunicationContainer {
     _container = {
       emailRepository: new EmailRepository(new EmailService(apiService)),
       notificationSenderRepository: new NotificationSenderRepository(
-        new NotificationSenderService(apiService)
+        new NotificationSenderService(apiService),
       ),
       messageTemplateRepository: new MessageTemplateRepository(
-        new MessageTemplateService(apiService)
+        new MessageTemplateService(apiService),
       ),
     };
   }

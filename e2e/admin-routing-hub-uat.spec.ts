@@ -1,10 +1,4 @@
-import {
-  test,
-  expect,
-  type Page,
-  type APIRequestContext,
-  type Response,
-} from "@playwright/test";
+import { test, expect, type Page, type APIRequestContext, type Response } from "@playwright/test";
 import { randomUUID } from "crypto";
 import * as fs from "fs";
 import * as path from "path";
@@ -20,9 +14,12 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
  * dedicated <NavigationErrorRecovery> 500/429 resilience test).
  */
 
-const API_URL = process.env.E2E_API_URL || process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/?$/, "") || "http://localhost:5035";
+const API_URL =
+  process.env.E2E_API_URL ||
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/api\/?$/, "") ||
+  "http://localhost:5035";
 const SCREENSHOT_DIR = path.resolve(
-  "d:/01_PROJECTS/SCRIPE/SCRIPE-CRM/EXECUTION_REPORTS/ADMIN-ROUTING-HUB-LAUNCHPAD/screenshots"
+  "d:/01_PROJECTS/SCRIPE/SCRIPE-CRM/EXECUTION_REPORTS/ADMIN-ROUTING-HUB-LAUNCHPAD/screenshots",
 );
 
 if (!fs.existsSync(SCREENSHOT_DIR)) {
@@ -243,7 +240,7 @@ async function loginViaApi(
   request: APIRequestContext,
   identifier: string,
   password: string,
-  options: { isPlatformAdmin?: boolean; tenantId?: string } = {}
+  options: { isPlatformAdmin?: boolean; tenantId?: string } = {},
 ): Promise<ApiLoginResult> {
   const res = await sendWithRateLimitRetry(() =>
     request.post(`${API_URL}/api/v1/auth/admin/login`, {
@@ -253,7 +250,7 @@ async function loginViaApi(
         isPlatformAdmin: options.isPlatformAdmin ?? false,
         ...(options.tenantId ? { tenantId: options.tenantId } : {}),
       },
-    })
+    }),
   );
   expect(res.ok(), `API login failed for ${identifier}: ${res.status()}`).toBeTruthy();
   return (await res.json()) as ApiLoginResult;
@@ -263,7 +260,7 @@ async function loginViaUi(
   page: Page,
   identifier: string,
   password: string,
-  loginUrl = "/login"
+  loginUrl = "/login",
 ): Promise<{ accessToken: string }> {
   await page.goto(loginUrl);
   await waitForAppSettled(page, { allowRoot: true });
@@ -280,7 +277,7 @@ async function loginViaUi(
       (res) =>
         res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
         res.request().method() === "POST",
-      { timeout: 25_000 }
+      { timeout: 25_000 },
     );
     await submitBtn.click();
     const loginRes = await loginResPromise;
@@ -310,7 +307,7 @@ async function assertSingleMainLandmark(page: Page, label: string) {
   await expect(mains, `Expected single <main> landmark on ${label}`).toHaveCount(1);
   await expect(mains.first(), `Expected <main id="nexus-content"> on ${label}`).toHaveAttribute(
     "id",
-    "nexus-content"
+    "nexus-content",
   );
 }
 
@@ -319,19 +316,19 @@ async function assertSingleHubLaunchpadLandmark(page: Page, label: string) {
   await expect(mains, `Expected single <main> landmark on ${label}`).toHaveCount(1);
   await expect(mains.first(), `Expected <main id="hub-content"> on ${label}`).toHaveAttribute(
     "id",
-    "hub-content"
+    "hub-content",
   );
   await expect(
     page.locator("main#nexus-content"),
-    `Zero <main id="nexus-content"> allowed on ${label}`
+    `Zero <main id="nexus-content"> allowed on ${label}`,
   ).toHaveCount(0);
   await expect(
     page.locator("[data-nexus-topbar]"),
-    `Zero [data-nexus-topbar] allowed on ${label}`
+    `Zero [data-nexus-topbar] allowed on ${label}`,
   ).toHaveCount(0);
   await expect(
     page.locator('nav[aria-label="Primary navigation"], nav[aria-label="التنقل الرئيسي"]'),
-    `Zero Nexus primary navigation rail allowed on ${label}`
+    `Zero Nexus primary navigation rail allowed on ${label}`,
   ).toHaveCount(0);
   await expect(page.getByTestId("hub-topbar"), `Expected HubTopbar on ${label}`).toHaveCount(1);
 }
@@ -343,11 +340,15 @@ async function assertNoHorizontalOverflow(page: Page, contextLabel: string) {
   }));
   expect(
     metrics.scrollWidth,
-    `Horizontal overflow on ${contextLabel}: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`
+    `Horizontal overflow on ${contextLabel}: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`,
   ).toBeLessThanOrEqual(metrics.innerWidth + 4);
 }
 
-async function openRowActionInCrudTable(page: Page, rowMatcher: string | RegExp, actionLabel: string | RegExp) {
+async function openRowActionInCrudTable(
+  page: Page,
+  rowMatcher: string | RegExp,
+  actionLabel: string | RegExp,
+) {
   const row = page.locator("tbody tr", { hasText: rowMatcher }).first();
   await expect(row).toBeVisible({ timeout: 15_000 });
   const actionsBtn = row.getByRole("button", { name: /Actions|إجراءات/i }).first();
@@ -367,7 +368,11 @@ function unwrapApiData<T>(json: unknown): T {
 function extractPagedItems<T>(json: unknown): T[] {
   const unwrapped = unwrapApiData<unknown>(json);
   if (Array.isArray(unwrapped)) return unwrapped as T[];
-  if (unwrapped && typeof unwrapped === "object" && "items" in (unwrapped as Record<string, unknown>)) {
+  if (
+    unwrapped &&
+    typeof unwrapped === "object" &&
+    "items" in (unwrapped as Record<string, unknown>)
+  ) {
     const items = (unwrapped as { items?: unknown }).items;
     if (Array.isArray(items)) return items as T[];
   }
@@ -408,7 +413,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
     });
     expect(tenantsRes.ok()).toBeTruthy();
     const tenants = extractPagedItems<{ id: string; code: string; name: string }>(
-      await tenantsRes.json()
+      await tenantsRes.json(),
     );
     const ahlyTenant = tenants.find((t) => t.code === "AHLY");
     ahlyTenantId = ahlyTenant?.id ?? "";
@@ -423,7 +428,8 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
     });
     expect(ahlyPrefRes.ok()).toBeTruthy();
     ahlyContextKey =
-      unwrapApiData<{ activeContextKey?: string | null }>(await ahlyPrefRes.json()).activeContextKey ?? "";
+      unwrapApiData<{ activeContextKey?: string | null }>(await ahlyPrefRes.json())
+        .activeContextKey ?? "";
     expect(ahlyContextKey, "AHLY activeContextKey GUID must resolve").toBeTruthy();
   });
 
@@ -435,7 +441,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await sendWithRateLimitRetry(() =>
         request.delete(`${API_URL}/api/v1/work-items/${workItemId}`, {
           headers: mutationHeaders(ahlyToken),
-        })
+        }),
       ).catch(() => {});
     }
 
@@ -444,7 +450,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await sendWithRateLimitRetry(() =>
         request.delete(`${API_URL}/api/v1/admins/${adminId}`, {
           headers: mutationHeaders(ahlyToken),
-        })
+        }),
       ).catch(() => {});
     }
 
@@ -463,14 +469,22 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         await sendWithRateLimitRetry(() =>
           request.put(`${API_URL}/api/v1/account/preferences`, {
             headers: mutationHeaders(platformToken),
-            data: { clearStartupTarget: true, startupTarget: null, rowVersion: pref.rowVersion ?? null },
-          })
+            data: {
+              clearStartupTarget: true,
+              startupTarget: null,
+              rowVersion: pref.rowVersion ?? null,
+            },
+          }),
         ).catch(() => {});
         await sendWithRateLimitRetry(() =>
           request.put(`${API_URL}/api/v1/account/preferences`, {
             headers: mutationHeaders(platformToken, { "X-Tenant-Context": ahlyTenantId }),
-            data: { clearStartupTarget: true, startupTarget: null, rowVersion: pref.rowVersion ?? null },
-          })
+            data: {
+              clearStartupTarget: true,
+              startupTarget: null,
+              rowVersion: pref.rowVersion ?? null,
+            },
+          }),
         ).catch(() => {});
       }
     }
@@ -514,7 +528,10 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       }),
     ]);
     expect(detailRes.ok(), `GET /roles/${roleId} failed: ${detailRes.status()}`).toBeTruthy();
-    expect(permsRes.ok(), `GET /roles/${roleId}/permissions failed: ${permsRes.status()}`).toBeTruthy();
+    expect(
+      permsRes.ok(),
+      `GET /roles/${roleId}/permissions failed: ${permsRes.status()}`,
+    ).toBeTruthy();
 
     const detail = unwrapApiData<{
       id: string;
@@ -574,14 +591,14 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
           isLandingEnforced: snap.isLandingEnforced,
           rowVersion: fresh?.rowVersion ?? null,
         },
-      })
+      }),
     ).catch(() => {});
 
     await sendWithRateLimitRetry(() =>
       request.post(`${API_URL}/api/v1/roles/${snap.roleId}/permissions`, {
         headers: mutationHeaders(ahlyToken),
         data: { permissions: snap.permissions },
-      })
+      }),
     ).catch(() => {});
   }
 
@@ -591,14 +608,14 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
     permissionSelector: (p: { id: string; resource: string; action: string }) => {
       match: boolean;
       scopeOverride?: string | null;
-    }
+    },
   ): Promise<void> {
     const permsRes = await request.get(`${API_URL}/api/v1/permissions`, {
       headers: { Authorization: `Bearer ${ahlyToken}` },
     });
     expect(permsRes.ok()).toBeTruthy();
     const allPerms = extractPagedItems<{ id: string; resource: string; action: string }>(
-      await permsRes.json()
+      await permsRes.json(),
     );
 
     const selected = allPerms
@@ -614,13 +631,15 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       })
       .filter((x): x is NonNullable<typeof x> => x !== null);
 
-    expect(selected.length, `No permissions matched selector for role ${roleId}`).toBeGreaterThan(0);
+    expect(selected.length, `No permissions matched selector for role ${roleId}`).toBeGreaterThan(
+      0,
+    );
 
     const assignRes = await sendWithRateLimitRetry(() =>
       request.post(`${API_URL}/api/v1/roles/${roleId}/permissions`, {
         headers: mutationHeaders(ahlyToken),
         data: { permissions: selected },
-      })
+      }),
     );
     expect(assignRes.ok(), `AssignPermissions failed: ${assignRes.status()}`).toBeTruthy();
   }
@@ -633,7 +652,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       firstName: string;
       lastName: string;
       roleIds: string[];
-    }
+    },
   ): Promise<string> {
     const createRes = await sendWithRateLimitRetry(() =>
       request.post(`${API_URL}/api/v1/admins/current-tenant`, {
@@ -651,9 +670,12 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
           sendSetupEmail: false,
           mustChangePassword: false,
         },
-      })
+      }),
     );
-    expect(createRes.ok(), `CreateAdmin failed for ${opts.email}: ${createRes.status()}`).toBeTruthy();
+    expect(
+      createRes.ok(),
+      `CreateAdmin failed for ${opts.email}: ${createRes.status()}`,
+    ).toBeTruthy();
     const created = unwrapApiData<{ id: string }>(await createRes.json());
     ephemeralAdminIds.push(created.id);
     return created.id;
@@ -679,7 +701,10 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await expect(page.getByText(/^Upgrade$/i)).toHaveCount(0);
 
       // Launch Administration workspace -> /overview, then logo navigates back to standalone /hub Launchpad
-      await page.getByRole("button", { name: /^Administration$/i }).first().click();
+      await page
+        .getByRole("button", { name: /^Administration$/i })
+        .first()
+        .click();
       await page.waitForURL(/\/overview(?:\?.*)?$/, { timeout: 15_000 });
       await waitForAppSettled(page);
       await assertSingleMainLandmark(page, "Platform SA /overview");
@@ -703,7 +728,10 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await assertSingleHubLaunchpadLandmark(page, "Tenant SA /hub");
 
       // Launch Administration -> /overview, return to /hub via logo, then Return-to-Workspace round-trip
-      await page.getByRole("button", { name: /^Administration$/i }).first().click();
+      await page
+        .getByRole("button", { name: /^Administration$/i })
+        .first()
+        .click();
       await page.waitForURL(/\/overview(?:\?.*)?$/, { timeout: 15_000 });
       await waitForAppSettled(page);
       await assertSingleMainLandmark(page, "Tenant SA /overview");
@@ -806,9 +834,10 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
       // Single bootstrap call & ZERO /audit/hub-summary & ZERO /menus/navigation/routes on startup
       expect(hubSummaryCalls, "Zero /api/v1/audit/hub-summary calls must be fired").toEqual([]);
-      expect(routesEndpointCalls, "Zero duplicate /menus/navigation/routes calls on startup").toEqual(
-        []
-      );
+      expect(
+        routesEndpointCalls,
+        "Zero duplicate /menus/navigation/routes calls on startup",
+      ).toEqual([]);
       expect(navBootstrapCalls.length).toBe(1);
 
       // Billing-only "Available to unlock" hidden for front-desk (lacks billing perms)
@@ -825,7 +854,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         page.waitForResponse(
           (r) =>
             r.url().includes("/api/v1/menus/navigation/workspaces/") && r.url().includes("/pin"),
-          { timeout: 15_000 }
+          { timeout: 15_000 },
         );
 
       const unpinAlreadyBtn = appsRegion.getByRole("button", { name: /^Unpin\s+Venue/i }).first();
@@ -834,11 +863,14 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         await unpinAlreadyBtn.click();
         expect((await preUnpinReq).ok()).toBeTruthy();
         await expect(appsRegion.getByRole("button", { name: /^Pin\s+Venue/i }).first()).toBeVisible(
-          { timeout: 10_000 }
+          { timeout: 10_000 },
         );
         await page.reload();
         await waitForAppSettled(page);
-        await assertSingleHubLaunchpadLandmark(page, "Reloaded /hub after initial unpin normalization");
+        await assertSingleHubLaunchpadLandmark(
+          page,
+          "Reloaded /hub after initial unpin normalization",
+        );
       }
 
       // 1) Pin Venue -> persists across reload cleanly without duplicating squircles
@@ -849,7 +881,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       expect((await pinReq1).ok()).toBeTruthy();
 
       await expect(appsRegion.getByRole("button", { name: /^Unpin\s+Venue/i }).first()).toBeVisible(
-        { timeout: 10_000 }
+        { timeout: 10_000 },
       );
       await expect(squircles).toHaveCount(2);
       await expect(squircles.first()).toContainText(/Venue/i);
@@ -858,33 +890,39 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await waitForAppSettled(page);
       await assertSingleHubLaunchpadLandmark(page, "Reloaded /hub after pin");
       await expect(appsRegion.getByRole("button", { name: /^Unpin\s+Venue/i }).first()).toBeVisible(
-        { timeout: 10_000 }
+        { timeout: 10_000 },
       );
       await expect(squircles).toHaveCount(2);
       await expect(squircles.first()).toContainText(/Venue/i);
 
       // 2) Unpin Venue -> persists unpinned across reload (zero zombie pins)
       const unpinReq1 = waitPinToggle();
-      await appsRegion.getByRole("button", { name: /^Unpin\s+Venue/i }).first().click();
+      await appsRegion
+        .getByRole("button", { name: /^Unpin\s+Venue/i })
+        .first()
+        .click();
       expect((await unpinReq1).ok()).toBeTruthy();
-      await expect(appsRegion.getByRole("button", { name: /^Pin\s+Venue/i }).first()).toBeVisible(
-        { timeout: 10_000 }
-      );
+      await expect(appsRegion.getByRole("button", { name: /^Pin\s+Venue/i }).first()).toBeVisible({
+        timeout: 10_000,
+      });
 
       await page.reload();
       await waitForAppSettled(page);
       await assertSingleHubLaunchpadLandmark(page, "Reloaded /hub after unpin");
-      await expect(appsRegion.getByRole("button", { name: /^Pin\s+Venue/i }).first()).toBeVisible(
-        { timeout: 10_000 }
-      );
+      await expect(appsRegion.getByRole("button", { name: /^Pin\s+Venue/i }).first()).toBeVisible({
+        timeout: 10_000,
+      });
       await expect(squircles).toHaveCount(2);
 
       // 3) Re-Pin Venue (soft-deleted reactivation) -> persists across reload -> final unpin cleanup
       const pinReq2 = waitPinToggle();
-      await appsRegion.getByRole("button", { name: /^Pin\s+Venue/i }).first().click();
+      await appsRegion
+        .getByRole("button", { name: /^Pin\s+Venue/i })
+        .first()
+        .click();
       expect((await pinReq2).ok()).toBeTruthy();
       await expect(appsRegion.getByRole("button", { name: /^Unpin\s+Venue/i }).first()).toBeVisible(
-        { timeout: 10_000 }
+        { timeout: 10_000 },
       );
       await expect(squircles).toHaveCount(2);
       await expect(squircles.first()).toContainText(/Venue/i);
@@ -893,17 +931,20 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await waitForAppSettled(page);
       await assertSingleHubLaunchpadLandmark(page, "Reloaded /hub after re-pin");
       await expect(appsRegion.getByRole("button", { name: /^Unpin\s+Venue/i }).first()).toBeVisible(
-        { timeout: 10_000 }
+        { timeout: 10_000 },
       );
       await expect(squircles).toHaveCount(2);
       await expect(squircles.first()).toContainText(/Venue/i);
 
       const unpinCleanupReq = waitPinToggle();
-      await appsRegion.getByRole("button", { name: /^Unpin\s+Venue/i }).first().click();
+      await appsRegion
+        .getByRole("button", { name: /^Unpin\s+Venue/i })
+        .first()
+        .click();
       expect((await unpinCleanupReq).ok()).toBeTruthy();
-      await expect(appsRegion.getByRole("button", { name: /^Pin\s+Venue/i }).first()).toBeVisible(
-        { timeout: 10_000 }
-      );
+      await expect(appsRegion.getByRole("button", { name: /^Pin\s+Venue/i }).first()).toBeVisible({
+        timeout: 10_000,
+      });
 
       // Front-desk Notifications Bell popover: All | Unread tabs + empty state
       await page.getByTestId("hub-notifications-trigger").click();
@@ -911,7 +952,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await expect(fdNotifPopover).toBeVisible({ timeout: 5_000 });
       await expect(fdNotifPopover.getByRole("tab", { name: /^All$/i })).toHaveAttribute(
         "aria-selected",
-        "true"
+        "true",
       );
       await expect(fdNotifPopover.getByRole("tab", { name: /^Unread$/i })).toBeVisible();
       await expect(fdNotifPopover.getByText(/no unread notifications/i)).toBeVisible({
@@ -924,16 +965,20 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await page.getByTestId("hub-activity-trigger").click();
       const fdActPopover = page.getByTestId("hub-activity-popover");
       await expect(fdActPopover).toBeVisible({ timeout: 5_000 });
-      await expect(fdActPopover.getByRole("heading", { name: /Account & Sign-In Activity/i })).toBeVisible();
-      await expect(fdActPopover.getByRole("link", { name: /View full activity log/i })).toHaveAttribute(
-        "href",
-        "/account/activity"
-      );
+      await expect(
+        fdActPopover.getByRole("heading", { name: /Account & Sign-In Activity/i }),
+      ).toBeVisible();
+      await expect(
+        fdActPopover.getByRole("link", { name: /View full activity log/i }),
+      ).toHaveAttribute("href", "/account/activity");
       await page.keyboard.press("Escape");
       await expect(fdActPopover).toBeHidden({ timeout: 5_000 });
 
       // Visit Venue AND Contacts so >=2 recents exist -> HubRecentStrip + Return-to-Workspace pill (click + Esc)
-      await appsRegion.getByRole("button", { name: /^Venue/i }).first().click();
+      await appsRegion
+        .getByRole("button", { name: /^Venue/i })
+        .first()
+        .click();
       await page.waitForURL(/\/venue(?:\/.*)?$/, { timeout: 20_000 });
       await waitForAppSettled(page);
       await assertSingleMainLandmark(page, "Front-desk /venue");
@@ -943,7 +988,10 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await waitForAppSettled(page);
       await assertSingleHubLaunchpadLandmark(page, "Returned to /hub from Venue");
 
-      await appsRegion.getByRole("button", { name: /^Contacts/i }).first().click();
+      await appsRegion
+        .getByRole("button", { name: /^Contacts/i })
+        .first()
+        .click();
       await page.waitForURL(/\/party-kernel(?:\/.*)?$/, { timeout: 20_000 });
       await waitForAppSettled(page);
       await assertSingleMainLandmark(page, "Front-desk /party-kernel");
@@ -993,7 +1041,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         recentNotifications?: Array<{ id: string }>;
       }>(await initialNotifRes.json());
       const knownNotifIds = new Set(
-        (initialNotifData.recentNotifications ?? []).map((item) => item.id)
+        (initialNotifData.recentNotifications ?? []).map((item) => item.id),
       );
       let currentUnread = Number(initialNotifData.unreadNotificationsCount ?? 0);
       while (currentUnread < 2) {
@@ -1001,11 +1049,11 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
           request.post(`${API_URL}/api/v1/account/notifications/test`, {
             headers: mutationHeaders(ahlyToken),
             data: { category: "Security" },
-          })
+          }),
         );
         expect(
           testNotifRes.ok(),
-          `POST /account/notifications/test failed: ${testNotifRes.status()}`
+          `POST /account/notifications/test failed: ${testNotifRes.status()}`,
         ).toBeTruthy();
         const updatedDto = unwrapApiData<{
           unreadNotificationsCount?: number;
@@ -1072,7 +1120,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
           r.url().includes("/read") &&
           !r.url().includes("/read-all") &&
           r.request().method() === "PATCH",
-        { timeout: 15_000 }
+        { timeout: 15_000 },
       );
       await saNotifPopover.locator("ul li button").first().click();
       const markOneRes = await markOnePromise;
@@ -1085,7 +1133,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       const updatedBadgeCount = Number(
         (await page.getByTestId("hub-notifications-trigger").locator("span").first().innerText())
           .trim()
-          .replace(/\D/g, "") || "0"
+          .replace(/\D/g, "") || "0",
       );
       expect(updatedBadgeCount).toBeLessThan(initialBadgeCount);
 
@@ -1095,7 +1143,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         (r) =>
           r.url().includes("/api/v1/account/notifications/read-all") &&
           r.request().method() === "PATCH",
-        { timeout: 15_000 }
+        { timeout: 15_000 },
       );
       await saNotifPopover.getByRole("button", { name: /^Mark all read$/i }).click();
       expect((await markAllPromise).ok()).toBeTruthy();
@@ -1171,7 +1219,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await expect(typeaheadInput).toBeVisible({ timeout: 5_000 });
       await typeaheadInput.fill("venue");
       await expect(
-        page.getByTestId("hub-quick-jump-list").locator("bdi[dir='ltr']").first()
+        page.getByTestId("hub-quick-jump-list").locator("bdi[dir='ltr']").first(),
       ).toBeVisible({ timeout: 5_000 });
       await page.keyboard.press("Escape");
       await expect(typeaheadInput).toHaveCount(0);
@@ -1190,7 +1238,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         .evaluate((el) => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
       expect(
         topbarOverflow.scrollWidth,
-        `HubTopbar horizontal overflow at 390px: ${JSON.stringify(topbarOverflow)}`
+        `HubTopbar horizontal overflow at 390px: ${JSON.stringify(topbarOverflow)}`,
       ).toBeLessThanOrEqual(topbarOverflow.clientWidth + 2);
 
       const mobilePinOpacity = await page
@@ -1230,7 +1278,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         await sendWithRateLimitRetry(() =>
           request.delete(`${API_URL}/api/v1/account/notifications/${notifId}`, {
             headers: mutationHeaders(ahlyToken),
-          })
+          }),
         ).catch(() => {});
       }
       monitor.detach();
@@ -1259,7 +1307,9 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
       await setRolePermissionsBySelector(request, borrowedRoleId, (p) => ({
         match:
-          ((p.resource === "venue-dashboard" || p.resource === "facilities" || p.resource === "parties") &&
+          ((p.resource === "venue-dashboard" ||
+            p.resource === "facilities" ||
+            p.resource === "parties") &&
             p.action === "view") ||
           p.resource === "workspaces.venue.access",
       }));
@@ -1288,7 +1338,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
           r.url().toLowerCase().includes("/api/v1/roles") &&
           r.url().toLowerCase().includes("search=") &&
           r.status() === 200,
-        { timeout: 15_000 }
+        { timeout: 15_000 },
       );
       await roleSearchInput.fill("T_AhLy_ReCePtIoN_pM");
       await mixedCaseSearchPromise;
@@ -1299,7 +1349,9 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await openRowActionInCrudTable(page, roleCode, /^Edit$/i);
       const modal = page.getByRole("dialog");
       await expect(modal).toBeVisible({ timeout: 10_000 });
-      await expect(modal.getByRole("heading", { name: /^Edit Role$/i })).toBeVisible({ timeout: 5_000 });
+      await expect(modal.getByRole("heading", { name: /^Edit Role$/i })).toBeVisible({
+        timeout: 5_000,
+      });
 
       const targetCombo = modal.getByRole("combobox", { name: /Default Landing Page/i });
       const enforceSwitch = modal.locator("#isLandingEnforced");
@@ -1307,14 +1359,19 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await expect(enforceSwitch).toBeDisabled();
 
       await targetCombo.click();
-      await page.getByRole("option", { name: /Workspace:\s*Contacts/i }).first().click();
+      await page
+        .getByRole("option", { name: /Workspace:\s*Contacts/i })
+        .first()
+        .click();
       await expect(enforceSwitch).toBeEnabled({ timeout: 5_000 });
       await enforceSwitch.click();
       await expect(enforceSwitch).toBeChecked();
 
       const updateRolePromise = page.waitForResponse(
-        (r) => r.url().toLowerCase().includes(`/api/v1/roles/${borrowedRoleId.toLowerCase()}`) && r.request().method() === "PUT",
-        { timeout: 15_000 }
+        (r) =>
+          r.url().toLowerCase().includes(`/api/v1/roles/${borrowedRoleId.toLowerCase()}`) &&
+          r.request().method() === "PUT",
+        { timeout: 15_000 },
       );
       await modal.getByRole("button", { name: /^Save$/i }).click();
       const updateRoleRes = await updateRolePromise;
@@ -1342,13 +1399,16 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await expect(page).toHaveURL(/\/party-kernel(?:\?.*)?$/, { timeout: 20_000 });
 
       // Super Admin immunity: assign enforced role as secondary role via POST /admins/{id}/roles (BUG-05) -> still lands on /hub (not enforced CRM Leads).
-      const ahlySaRes = await request.get(`${API_URL}/api/v1/admins/current-tenant?page=1&pageSize=50&search=ahly.admin`, {
-        headers: { Authorization: `Bearer ${ahlyToken}` },
-      });
-      expect(ahlySaRes.ok()).toBeTruthy();
-      const ahlySaItem = extractPagedItems<{ id: string; email: string }>(await ahlySaRes.json()).find(
-        (a) => a.email.toLowerCase() === AHLY_SUPER_ADMIN_EMAIL
+      const ahlySaRes = await request.get(
+        `${API_URL}/api/v1/admins/current-tenant?page=1&pageSize=50&search=ahly.admin`,
+        {
+          headers: { Authorization: `Bearer ${ahlyToken}` },
+        },
       );
+      expect(ahlySaRes.ok()).toBeTruthy();
+      const ahlySaItem = extractPagedItems<{ id: string; email: string }>(
+        await ahlySaRes.json(),
+      ).find((a) => a.email.toLowerCase() === AHLY_SUPER_ADMIN_EMAIL);
       expect(ahlySaItem).toBeTruthy();
 
       const assignRoleRes = await sendWithRateLimitRetry(() =>
@@ -1359,11 +1419,11 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
             tenantId: ahlyTenantId,
             inheritToChildren: false,
           },
-        })
+        }),
       );
       expect(
         assignRoleRes.ok(),
-        `POST /admins/{id}/roles failed: ${assignRoleRes.status()} ${await assignRoleRes.text().catch(() => "")}`
+        `POST /admins/{id}/roles failed: ${assignRoleRes.status()} ${await assignRoleRes.text().catch(() => "")}`,
       ).toBeTruthy();
       assignedToSa = true;
 
@@ -1380,9 +1440,9 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
           })
           .catch(() => null);
         if (ahlySaRes && ahlySaRes.ok()) {
-          const ahlySaItem = extractPagedItems<{ id: string; email: string }>(await ahlySaRes.json()).find(
-            (a) => a.email.toLowerCase() === AHLY_SUPER_ADMIN_EMAIL
-          );
+          const ahlySaItem = extractPagedItems<{ id: string; email: string }>(
+            await ahlySaRes.json(),
+          ).find((a) => a.email.toLowerCase() === AHLY_SUPER_ADMIN_EMAIL);
           if (ahlySaItem) {
             const curRes = await request
               .get(`${API_URL}/api/v1/admins/${ahlySaItem.id}/roles`, {
@@ -1404,7 +1464,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
                 request.post(`${API_URL}/api/v1/admins/${ahlySaItem.id}/roles/sync`, {
                   headers: mutationHeaders(platformToken, { "X-Tenant-Context": ahlyTenantId }),
                   data: { scopeTenantId: ahlyTenantId, assignments: restored },
-                })
+                }),
               ).catch(() => {});
             }
           }
@@ -1434,7 +1494,9 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
       await setRolePermissionsBySelector(request, prefRoleId, (p) => ({
         match:
-          ((p.resource === "venue-dashboard" || p.resource === "facilities" || p.resource === "parties") &&
+          ((p.resource === "venue-dashboard" ||
+            p.resource === "facilities" ||
+            p.resource === "parties") &&
             p.action === "view") ||
           p.resource === "workspaces.venue.access",
       }));
@@ -1465,17 +1527,22 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
       const putPrefPromise = page.waitForResponse(
         (r) => r.url().includes("/api/v1/account/preferences") && r.request().method() === "PUT",
-        { timeout: 15_000 }
+        { timeout: 15_000 },
       );
       await selectTrigger.click();
-      await page.getByRole("option", { name: /Workspace:\s*Contacts/i }).first().click();
+      await page
+        .getByRole("option", { name: /Workspace:\s*Contacts/i })
+        .first()
+        .click();
       const putPrefRes = await putPrefPromise;
       expect(putPrefRes.ok(), `PUT preferences failed: ${putPrefRes.status()}`).toBeTruthy();
 
       // Reload & confirm persisted
       await page.reload();
       await waitForAppSettled(page);
-      await expect(page.getByTestId("startup-target-select")).toContainText(/Contacts/i, { timeout: 10_000 });
+      await expect(page.getByTestId("startup-target-select")).toContainText(/Contacts/i, {
+        timeout: 10_000,
+      });
 
       // Re-login & confirm lands on personal preference (/party-kernel)
       await resetBrowserSession(page);
@@ -1493,10 +1560,13 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await expect(page.getByTestId("startup-active-context-badge")).toContainText(/platform/i);
       const platPut = page.waitForResponse(
         (r) => r.url().includes("/api/v1/account/preferences") && r.request().method() === "PUT",
-        { timeout: 15_000 }
+        { timeout: 15_000 },
       );
       await page.getByTestId("startup-target-select").click();
-      await page.getByRole("option", { name: /Overview/i }).first().click();
+      await page
+        .getByRole("option", { name: /Overview/i })
+        .first()
+        .click();
       expect((await platPut).ok()).toBeTruthy();
 
       // Switch context via Topbar Switcher UI (mounted in NexusLayout on /overview) to AHLY
@@ -1524,7 +1594,10 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await page.goto("/hub");
       await waitForAppSettled(page);
       await assertSingleHubLaunchpadLandmark(page, "Platform SA drilled-down /hub");
-      await page.getByRole("button", { name: /^Venue/i }).first().click();
+      await page
+        .getByRole("button", { name: /^Venue/i })
+        .first()
+        .click();
       await page.waitForURL(/\/venue(?:\?.*)?$/, { timeout: 20_000 });
       await waitForAppSettled(page);
 
@@ -1532,7 +1605,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       const adminNavPromise = page
         .waitForResponse(
           (r) => r.url().includes("/api/v1/menus/navigation?workspace=admin") && r.status() === 200,
-          { timeout: 10_000 }
+          { timeout: 10_000 },
         )
         .catch(() => null);
       const backToAdminBtn = page.getByRole("button", { name: "Back to Admin" }).first();
@@ -1548,18 +1621,28 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         ({ tid, ctxKey }) => {
           const raw = localStorage.getItem("scr_nav_v2");
           if (!raw) return null;
-          const parsed = JSON.parse(raw) as { state?: { recentWorkspaceKeysByContext?: Record<string, string[]> } };
+          const parsed = JSON.parse(raw) as {
+            state?: { recentWorkspaceKeysByContext?: Record<string, string[]> };
+          };
           const map = parsed.state?.recentWorkspaceKeysByContext ?? {};
-          const ahlyKeys = Object.keys(map).filter((k) => k.startsWith(`${tid}:`) || k.startsWith(`${ctxKey}:`));
+          const ahlyKeys = Object.keys(map).filter(
+            (k) => k.startsWith(`${tid}:`) || k.startsWith(`${ctxKey}:`),
+          );
           const platformKeys = Object.keys(map).filter((k) => k.startsWith("platform:"));
           return { ahlyKeys, platformKeys, map };
         },
-        { tid: ahlyTenantId, ctxKey: ahlyContextKey }
+        { tid: ahlyTenantId, ctxKey: ahlyContextKey },
       );
-      expect(recentsIsolation?.ahlyKeys.length, `Unexpected recents map: ${JSON.stringify(recentsIsolation?.map)}`).toBeGreaterThan(0);
+      expect(
+        recentsIsolation?.ahlyKeys.length,
+        `Unexpected recents map: ${JSON.stringify(recentsIsolation?.map)}`,
+      ).toBeGreaterThan(0);
 
       // Exit tenant context and reset platform startup target back to default
-      await page.getByRole("button", { name: /Exit Tenant Context/i }).first().click();
+      await page
+        .getByRole("button", { name: /Exit Tenant Context/i })
+        .first()
+        .click();
       await waitForAppSettled(page);
       await page.goto("/account/preferences");
       await waitForAppSettled(page);
@@ -1567,7 +1650,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       if (await resetBtn.isEnabled()) {
         const resetPut = page.waitForResponse(
           (r) => r.url().includes("/api/v1/account/preferences") && r.request().method() === "PUT",
-          { timeout: 15_000 }
+          { timeout: 15_000 },
         );
         await resetBtn.click();
         expect((await resetPut).ok()).toBeTruthy();
@@ -1592,7 +1675,10 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
     page.on("request", (req) => {
       const url = req.url().toLowerCase();
-      if (url.includes("/api/v1/account/notifications") || url.includes("/api/v1/account/activity")) {
+      if (
+        url.includes("/api/v1/account/notifications") ||
+        url.includes("/api/v1/account/activity")
+      ) {
         // Track only while scr_impersonating is active in browser
         personalFeedCallsDuringImpersonation.push(url);
       }
@@ -1612,17 +1698,18 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
       const targetRes = await request.get(
         `${API_URL}/api/v1/admins/current-tenant?page=1&pageSize=20&search=ahly.front_desk`,
-        { headers: { Authorization: `Bearer ${ahlyToken}` } }
+        { headers: { Authorization: `Bearer ${ahlyToken}` } },
       );
       expect(targetRes.ok()).toBeTruthy();
-      const targetAdmin = extractPagedItems<{ id: string; email: string }>(await targetRes.json()).find(
-        (a) => a.email.toLowerCase() === AHLY_MULTI_WORKSPACE_EMAIL
-      );
+      const targetAdmin = extractPagedItems<{ id: string; email: string }>(
+        await targetRes.json(),
+      ).find((a) => a.email.toLowerCase() === AHLY_MULTI_WORKSPACE_EMAIL);
       expect(targetAdmin, "ahly.front_desk target admin must exist").toBeTruthy();
 
       const impResPromise = page.waitForResponse(
-        (r) => r.url().includes("/api/v1/auth/admin/impersonate/") && r.request().method() === "POST",
-        { timeout: 20_000 }
+        (r) =>
+          r.url().includes("/api/v1/auth/admin/impersonate/") && r.request().method() === "POST",
+        { timeout: 20_000 },
       );
       await openRowActionInCrudTable(page, "ahly.front_desk", /^Impersonate$/i);
       const impRes = await impResPromise;
@@ -1671,7 +1758,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
       expect(
         personalFeedCallsDuringImpersonation,
-        "Zero personal notification/activity fetches allowed during impersonation"
+        "Zero personal notification/activity fetches allowed during impersonation",
       ).toEqual([]);
 
       // Check /account/preferences read-only guard AND TenantContextBanner ("Stop impersonating") directly on /account/*
@@ -1681,14 +1768,18 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await expect(page.getByRole("button", { name: /Stop impersonating/i })).toBeVisible({
         timeout: 10_000,
       });
-      await expect(page.getByTestId("startup-impersonation-alert")).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByTestId("startup-impersonation-alert")).toBeVisible({
+        timeout: 10_000,
+      });
       await expect(page.getByTestId("startup-target-select")).toBeDisabled();
       await expect(page.getByTestId("startup-reset-btn")).toBeDisabled();
 
       // Stop impersonation directly from /account/preferences restores original admin session cleanly
       const stopPromise = page.waitForResponse(
-        (r) => r.url().includes("/api/v1/auth/admin/stop-impersonation") && r.request().method() === "POST",
-        { timeout: 20_000 }
+        (r) =>
+          r.url().includes("/api/v1/auth/admin/stop-impersonation") &&
+          r.request().method() === "POST",
+        { timeout: 20_000 },
       );
       await page.getByRole("button", { name: /Stop impersonating/i }).click();
       expect((await stopPromise).ok()).toBeTruthy();
@@ -1700,7 +1791,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       const apiImpRes = await sendWithRateLimitRetry(() =>
         request.post(`${API_URL}/api/v1/auth/admin/impersonate/${targetAdmin!.id}`, {
           headers: mutationHeaders(ahlyToken),
-        })
+        }),
       );
       expect(apiImpRes.ok()).toBeTruthy();
       const apiImpBody = unwrapApiData<{ accessToken?: string }>(await apiImpRes.json());
@@ -1711,9 +1802,11 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         const pinWriteRes = await sendWithRateLimitRetry(() =>
           request.post(`${API_URL}/api/v1/menus/navigation/workspaces/venue/pin`, {
             headers: mutationHeaders(impersonatedToken),
-          })
+          }),
         );
-        expect(pinWriteRes.status(), "Server must reject impersonated pin write with 403").toBe(403);
+        expect(pinWriteRes.status(), "Server must reject impersonated pin write with 403").toBe(
+          403,
+        );
 
         const prefGetRes = await request.get(`${API_URL}/api/v1/account/preferences`, {
           headers: { Authorization: `Bearer ${impersonatedToken}` },
@@ -1725,14 +1818,17 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
           request.put(`${API_URL}/api/v1/account/preferences`, {
             headers: mutationHeaders(impersonatedToken),
             data: { startupTarget: "hub", rowVersion: prefJson.rowVersion ?? null },
-          })
+          }),
         );
-        expect(prefWriteRes.status(), "Server must reject impersonated preferences write with 403").toBe(403);
+        expect(
+          prefWriteRes.status(),
+          "Server must reject impersonated preferences write with 403",
+        ).toBe(403);
       } finally {
         await sendWithRateLimitRetry(() =>
           request.post(`${API_URL}/api/v1/auth/admin/stop-impersonation`, {
             headers: mutationHeaders(impersonatedToken),
-          })
+          }),
         ).catch(() => {});
       }
 
@@ -1765,7 +1861,9 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
       await setRolePermissionsBySelector(request, revRoleId, (p) => ({
         match:
-          ((p.resource === "venue-dashboard" || p.resource === "facilities" || p.resource === "parties") &&
+          ((p.resource === "venue-dashboard" ||
+            p.resource === "facilities" ||
+            p.resource === "parties") &&
             p.action === "view") ||
           ((p.resource === "crm.overview" || p.resource === "crm.leads") &&
             (p.action === "read" || p.action === "view")) ||
@@ -1792,17 +1890,19 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
         request.put(`${API_URL}/api/v1/account/preferences`, {
           headers: mutationHeaders(revAuthBefore.accessToken),
           data: { startupTarget: "workspace:crm", rowVersion: revPrefDto.rowVersion ?? null },
-        })
+        }),
       );
       expect(
         setCrmPref.ok(),
-        `setCrmPref failed: ${setCrmPref.status()} ${await setCrmPref.text().catch(() => "")}`
+        `setCrmPref failed: ${setCrmPref.status()} ${await setCrmPref.text().catch(() => "")}`,
       ).toBeTruthy();
 
       // Now revoke CRM permissions from the role (keep Venue + Parties only)
       await setRolePermissionsBySelector(request, revRoleId, (p) => ({
         match:
-          ((p.resource === "venue-dashboard" || p.resource === "facilities" || p.resource === "parties") &&
+          ((p.resource === "venue-dashboard" ||
+            p.resource === "facilities" ||
+            p.resource === "parties") &&
             p.action === "view") ||
           p.resource === "workspaces.venue.access",
       }));
@@ -1874,7 +1974,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
 
       const wmCrossActorRead = await request.get(
         `${API_URL}/api/v1/work-items/${otherAdminWorkItem.id}`,
-        { headers: { Authorization: `Bearer ${wmAuth.accessToken}` } }
+        { headers: { Authorization: `Bearer ${wmAuth.accessToken}` } },
       );
       expect([403, 404]).toContain(wmCrossActorRead.status());
 
@@ -1889,7 +1989,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
             status: 0,
             priority: 1,
           },
-        })
+        }),
       );
       expect(createOwnRes.ok(), `Create WorkItem failed: ${createOwnRes.status()}`).toBeTruthy();
       const createdOwnId = unwrapApiData<{ id: string }>(await createOwnRes.json()).id;
@@ -1901,7 +2001,9 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       });
       if (platWmRes.ok()) {
         const platItems = extractPagedItems<{ id: string }>(await platWmRes.json());
-        expect(platItems.some((item) => item.id === createdOwnId || item.id === otherAdminWorkItem.id)).toBe(false);
+        expect(
+          platItems.some((item) => item.id === createdOwnId || item.id === otherAdminWorkItem.id),
+        ).toBe(false);
         const platCrossRead = await request.get(`${API_URL}/api/v1/work-items/${createdOwnId}`, {
           headers: { Authorization: `Bearer ${platformToken}` },
         });
@@ -1947,7 +2049,9 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await expect(page).toHaveURL(/\/hub(?:\?.*)?$/);
 
       // Simulate HTTP 429 on navigation bootstrap (immediate fail-closed recovery without retry wait)
-      monitor.allowNextHttpStatus((url, status) => url.includes("/menus/navigation") && status >= 429);
+      monitor.allowNextHttpStatus(
+        (url, status) => url.includes("/menus/navigation") && status >= 429,
+      );
       monitor.allowNextConsoleError(/429|500|Failed to load navigation|status code/i);
 
       await page.route("**/api/v1/menus/navigation*", async (route) => {
@@ -1971,7 +2075,7 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       const recovery = page.getByTestId("navigation-error-recovery");
       await expect(recovery).toBeVisible({ timeout: 15_000 });
       await expect(
-        page.locator("text=/getting everything ready for you|نحن نقوم بتجهيز كل شيء من أجلك/i")
+        page.locator("text=/getting everything ready for you|نحن نقوم بتجهيز كل شيء من أجلك/i"),
       ).toHaveCount(0);
       expect(new URL(page.url()).pathname).toBe("/");
 
@@ -2015,7 +2119,10 @@ test.describe("Task 12 — Admin Routing, Personal Hub (/hub), Landing Policy & 
       await expect(page).toHaveURL(/\/hub(?:\?.*)?$/);
       await assertSingleHubLaunchpadLandmark(page, "BUG-01 /hub");
 
-      await page.getByRole("button", { name: /^Venue/i }).first().click();
+      await page
+        .getByRole("button", { name: /^Venue/i })
+        .first()
+        .click();
       await page.waitForURL(/\/venue(?:\/.*)?$/, { timeout: 10_000 });
       await waitForAppSettled(page);
       await assertSingleMainLandmark(page, "Front-desk /venue navigation");

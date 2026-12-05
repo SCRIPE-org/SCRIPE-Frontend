@@ -181,7 +181,7 @@ describe("entityScreenManifest matches the screens this repo actually wires", ()
 
   it("has no duplicate entries", () => {
     expect(new Set(ENTITY_TYPES_WITH_FRONTEND_SCREEN).size).toBe(
-      ENTITY_TYPES_WITH_FRONTEND_SCREEN.length
+      ENTITY_TYPES_WITH_FRONTEND_SCREEN.length,
     );
   });
 

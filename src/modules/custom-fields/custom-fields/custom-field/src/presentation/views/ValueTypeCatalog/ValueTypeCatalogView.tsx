@@ -100,15 +100,15 @@ export function ValueTypeCatalogView() {
           descriptionKey: `customField.valueTypeCatalog.descriptions.${leafKey}`,
         };
       }),
-    []
+    [],
   );
 
   const stats = useMemo(() => {
     const withOptions = ALL_VALUE_TYPES.filter(
-      (type) => VALUE_TYPE_CATALOG[type].hasOptions
+      (type) => VALUE_TYPE_CATALOG[type].hasOptions,
     ).length;
     const withValidator = ALL_VALUE_TYPES.filter(
-      (type) => type === VALIDATOR_ELIGIBLE_VALUE_TYPE
+      (type) => type === VALIDATOR_ELIGIBLE_VALUE_TYPE,
     ).length;
     return { total: ALL_VALUE_TYPES.length, withOptions, withValidator };
   }, []);
@@ -169,7 +169,7 @@ export function ValueTypeCatalogView() {
         },
       },
     ],
-    [t]
+    [t],
   );
 
   return (

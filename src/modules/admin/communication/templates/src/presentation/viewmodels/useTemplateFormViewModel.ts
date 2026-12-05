@@ -67,7 +67,7 @@ export function useTemplateFormViewModel() {
   } = useTemplateCustomFields(mode, templateId, t);
 
   const [form, setForm] = useState<TemplateFormValues>(() =>
-    buildInitialTemplateFormValues(mode, searchParams)
+    buildInitialTemplateFormValues(mode, searchParams),
   );
 
   // ─── Fetch template for edit mode ────────────────────────
@@ -118,7 +118,7 @@ export function useTemplateFormViewModel() {
     <K extends keyof TemplateFormValues>(field: K, value: TemplateFormValues[K]) => {
       setForm((prev) => ({ ...prev, [field]: value }));
     },
-    []
+    [],
   );
 
   const updatePlaceholderFields = useCallback((fields: PlaceholderField[]) => {
@@ -133,13 +133,19 @@ export function useTemplateFormViewModel() {
   const createMutation = useMutation({
     mutationFn: (data: CreateMessageTemplateRequest) => repo.create(data),
     onError: (err: Error) =>
-      toastError({ title: t("messaging.templates.createError"), description: err?.message || undefined }),
+      toastError({
+        title: t("messaging.templates.createError"),
+        description: err?.message || undefined,
+      }),
   });
 
   const updateMutation = useMutation({
     mutationFn: (data: UpdateMessageTemplateRequest) => repo.update(templateId!, data),
     onError: (err: Error) =>
-      toastError({ title: t("messaging.templates.updateError"), description: err?.message || undefined }),
+      toastError({
+        title: t("messaging.templates.updateError"),
+        description: err?.message || undefined,
+      }),
   });
 
   const resetDesignMutation = useMutation({
@@ -151,7 +157,10 @@ export function useTemplateFormViewModel() {
       success({ title: t("messaging.templates.resetDesignSuccess") });
     },
     onError: (err: Error) =>
-      toastError({ title: t("messaging.templates.resetDesignError"), description: err?.message || undefined }),
+      toastError({
+        title: t("messaging.templates.resetDesignError"),
+        description: err?.message || undefined,
+      }),
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -164,8 +173,8 @@ export function useTemplateFormViewModel() {
       mergeDesignForSave(
         form.designVariables,
         originalDesignRawRef.current,
-        initialParsedDesignRef.current
-      )
+        initialParsedDesignRef.current,
+      ),
     );
 
     setIsSubmitting(true);

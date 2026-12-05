@@ -2,20 +2,18 @@
 
 import React, { useState } from "react";
 import { History, AlertCircle, Clock, CheckCircle2 } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@core/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import { Badge } from "@core/ui/badge";
 import { useI18n } from "@core/providers/i18n-provider";
-import type { AttendanceRecord, AttendanceCorrectionHistory, SubmitAttendanceCorrectionRequest } from "../../domain/entities/AttendanceRecord";
+import type {
+  AttendanceRecord,
+  AttendanceCorrectionHistory,
+  SubmitAttendanceCorrectionRequest,
+} from "../../domain/entities/AttendanceRecord";
 
 interface AttendanceCorrectionModalProps {
   isOpen: boolean;
@@ -111,7 +109,9 @@ export function AttendanceCorrectionModal({
             </Badge>
           </div>
           <p className="text-xs text-nx-ink-2">
-            {t("attendance.employee")}: <span className="font-semibold text-nx-ink">{record.staffMemberName}</span> ({record.employeeCode}) • {t("attendance.date")}: {record.date}
+            {t("attendance.employee")}:{" "}
+            <span className="font-semibold text-nx-ink">{record.staffMemberName}</span> (
+            {record.employeeCode}) • {t("attendance.date")}: {record.date}
           </p>
         </DialogHeader>
 
@@ -126,23 +126,37 @@ export function AttendanceCorrectionModal({
           {/* Current Values Reference */}
           <div className="grid grid-cols-3 gap-2 p-3 rounded-lg border border-nx-line bg-nx-raised text-xs">
             <div>
-              <span className="text-nx-ink-3 block">{t("attendance.correctionModal.currentCheckIn")}</span>
-              <span className="font-mono font-medium text-nx-ink">{formatDisplayDate(record.checkInTime)}</span>
+              <span className="text-nx-ink-3 block">
+                {t("attendance.correctionModal.currentCheckIn")}
+              </span>
+              <span className="font-mono font-medium text-nx-ink">
+                {formatDisplayDate(record.checkInTime)}
+              </span>
             </div>
             <div>
-              <span className="text-nx-ink-3 block">{t("attendance.correctionModal.currentCheckOut")}</span>
-              <span className="font-mono font-medium text-nx-ink">{formatDisplayDate(record.checkOutTime)}</span>
+              <span className="text-nx-ink-3 block">
+                {t("attendance.correctionModal.currentCheckOut")}
+              </span>
+              <span className="font-mono font-medium text-nx-ink">
+                {formatDisplayDate(record.checkOutTime)}
+              </span>
             </div>
             <div>
-              <span className="text-nx-ink-3 block">{t("attendance.correctionModal.workedHours")}</span>
-              <span className="font-mono font-semibold text-primary">{record.totalWorkedHours} {t("attendance.hrsShort")}</span>
+              <span className="text-nx-ink-3 block">
+                {t("attendance.correctionModal.workedHours")}
+              </span>
+              <span className="font-mono font-semibold text-primary">
+                {record.totalWorkedHours} {t("attendance.hrsShort")}
+              </span>
             </div>
           </div>
 
           {/* New Timestamp Inputs */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs text-nx-ink-2">{t("attendance.correctionModal.newCheckIn")}</Label>
+              <Label className="text-xs text-nx-ink-2">
+                {t("attendance.correctionModal.newCheckIn")}
+              </Label>
               <Input
                 type="datetime-local"
                 value={newCheckInTime}
@@ -151,7 +165,9 @@ export function AttendanceCorrectionModal({
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-nx-ink-2">{t("attendance.correctionModal.newCheckOut")}</Label>
+              <Label className="text-xs text-nx-ink-2">
+                {t("attendance.correctionModal.newCheckOut")}
+              </Label>
               <Input
                 type="datetime-local"
                 value={newCheckOutTime}
@@ -164,7 +180,8 @@ export function AttendanceCorrectionModal({
           {/* Mandatory Reason */}
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-nx-ink">
-              {t("attendance.correctionModal.reasonLabel")} <span className="text-destructive">*</span>
+              {t("attendance.correctionModal.reasonLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Textarea
               dir="auto"
@@ -175,35 +192,63 @@ export function AttendanceCorrectionModal({
               required
               className="border-nx-line bg-nx-raised text-nx-ink text-xs resize-none"
             />
-            <p className="text-[11px] text-nx-ink-3">
-              {t("attendance.correctionModal.auditHint")}
-            </p>
+            <p className="text-[11px] text-nx-ink-3">{t("attendance.correctionModal.auditHint")}</p>
           </div>
 
           {/* Correction History Timeline */}
           <div className="border-t border-nx-line pt-3">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-nx-ink-2 mb-2">
               <History className="h-3.5 w-3.5 text-nx-ink-3" />
-              <span>{t("attendance.correctionModal.priorLogTitle").replace("{count}", String(history.length))}</span>
+              <span>
+                {t("attendance.correctionModal.priorLogTitle").replace(
+                  "{count}",
+                  String(history.length),
+                )}
+              </span>
             </div>
 
             {isLoadingHistory ? (
-              <p className="text-xs text-nx-ink-3 py-2">{t("attendance.correctionModal.loadingLog")}</p>
+              <p className="text-xs text-nx-ink-3 py-2">
+                {t("attendance.correctionModal.loadingLog")}
+              </p>
             ) : history.length === 0 ? (
-              <p className="text-xs text-nx-ink-3 py-1">{t("attendance.correctionModal.emptyLog")}</p>
+              <p className="text-xs text-nx-ink-3 py-1">
+                {t("attendance.correctionModal.emptyLog")}
+              </p>
             ) : (
               <div className="max-h-36 overflow-y-auto space-y-2 pe-1">
                 {history.map((item) => (
-                  <div key={item.id} className="p-2 rounded border border-nx-line bg-nx-surface text-[11px] space-y-1">
+                  <div
+                    key={item.id}
+                    className="p-2 rounded border border-nx-line bg-nx-surface text-[11px] space-y-1"
+                  >
                     <div className="flex items-center justify-between text-nx-ink-3">
-                      <span>{t("attendance.correctionModal.byLabel")} <span className="text-nx-ink font-medium">{item.correctedByUserName ?? "Operator"}</span></span>
+                      <span>
+                        {t("attendance.correctionModal.byLabel")}{" "}
+                        <span className="text-nx-ink font-medium">
+                          {item.correctedByUserName ?? "Operator"}
+                        </span>
+                      </span>
                       <span>{new Date(item.createdAt).toLocaleString()}</span>
                     </div>
-                    <p className="text-nx-ink"><span className="text-nx-ink-3">{t("attendance.correctionModal.reasonPrefix")}</span> {item.reason}</p>
+                    <p className="text-nx-ink">
+                      <span className="text-nx-ink-3">
+                        {t("attendance.correctionModal.reasonPrefix")}
+                      </span>{" "}
+                      {item.reason}
+                    </p>
                     <div className="flex items-center gap-3 text-nx-ink-2 font-mono">
-                      <span>In: {formatDisplayDate(item.previousCheckInTime)} → {formatDisplayDate(item.newCheckInTime)}</span>
-                      <span>Out: {formatDisplayDate(item.previousCheckOutTime)} → {formatDisplayDate(item.newCheckOutTime)}</span>
-                      <span className="text-primary">{item.previousWorkedHours}h → {item.newWorkedHours}h</span>
+                      <span>
+                        In: {formatDisplayDate(item.previousCheckInTime)} →{" "}
+                        {formatDisplayDate(item.newCheckInTime)}
+                      </span>
+                      <span>
+                        Out: {formatDisplayDate(item.previousCheckOutTime)} →{" "}
+                        {formatDisplayDate(item.newCheckOutTime)}
+                      </span>
+                      <span className="text-primary">
+                        {item.previousWorkedHours}h → {item.newWorkedHours}h
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -221,12 +266,10 @@ export function AttendanceCorrectionModal({
             >
               {t("attendance.cancel")}
             </Button>
-            <Button
-              type="submit"
-              disabled={isSubmitting || !reason.trim()}
- className="font-medium"
-            >
-              {isSubmitting ? t("attendance.correctionModal.submitting") : t("attendance.correctionModal.submit")}
+            <Button type="submit" disabled={isSubmitting || !reason.trim()} className="font-medium">
+              {isSubmitting
+                ? t("attendance.correctionModal.submitting")
+                : t("attendance.correctionModal.submit")}
             </Button>
           </DialogFooter>
         </form>

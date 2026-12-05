@@ -14,7 +14,7 @@ import type { ITrainingGroupsRepository } from "../../domain/interfaces/ITrainin
 import type {
   TrainingGroup,
   CreateTrainingGroupPayload,
-  UpdateTrainingGroupPayload
+  UpdateTrainingGroupPayload,
 } from "../../domain/entities/TrainingGroup";
 
 /**
@@ -62,7 +62,7 @@ export function useTrainingGroupsViewModel(repositoryOverride?: ITrainingGroupsR
       branchId?: string,
       status?: string,
       targetSortBy = sortBy,
-      targetSortDirection = sortDirection
+      targetSortDirection = sortDirection,
     ) => {
       if (!canView || !tenantId) {
         setGroups([]);
@@ -78,13 +78,9 @@ export function useTrainingGroupsViewModel(repositoryOverride?: ITrainingGroupsR
               branchId,
               status || undefined,
               targetSortBy,
-              targetSortDirection
+              targetSortDirection,
             )
-          : await repository.getGroups(
-              offeringId || undefined,
-              branchId,
-              status || undefined
-            );
+          : await repository.getGroups(offeringId || undefined, branchId, status || undefined);
         setGroups(data);
       } catch (err) {
         const msg = err instanceof Error ? err.message : t("academyGroups.loadError");
@@ -94,7 +90,7 @@ export function useTrainingGroupsViewModel(repositoryOverride?: ITrainingGroupsR
         setLoading(false);
       }
     },
-    [canView, tenantId, repository, t, sortBy, sortDirection]
+    [canView, tenantId, repository, t, sortBy, sortDirection],
   );
 
   const loadOfferings = useCallback(async () => {
@@ -126,7 +122,7 @@ export function useTrainingGroupsViewModel(repositoryOverride?: ITrainingGroupsR
         return [];
       }
     },
-    [canView, tenantId, repository, t]
+    [canView, tenantId, repository, t],
   );
 
   const createGroup = useCallback(
@@ -147,7 +143,7 @@ export function useTrainingGroupsViewModel(repositoryOverride?: ITrainingGroupsR
         setLoading(false);
       }
     },
-    [repository, t]
+    [repository, t],
   );
 
   const updateGroup = useCallback(
@@ -169,7 +165,7 @@ export function useTrainingGroupsViewModel(repositoryOverride?: ITrainingGroupsR
         setLoading(false);
       }
     },
-    [repository, selectedGroup, t]
+    [repository, selectedGroup, t],
   );
 
   const archiveGroup = useCallback(
@@ -189,7 +185,7 @@ export function useTrainingGroupsViewModel(repositoryOverride?: ITrainingGroupsR
         setLoading(false);
       }
     },
-    [repository, t]
+    [repository, t],
   );
 
   useEffect(() => {
@@ -228,6 +224,6 @@ export function useTrainingGroupsViewModel(repositoryOverride?: ITrainingGroupsR
     getGroupsForOffering,
     createGroup,
     updateGroup,
-    archiveGroup
+    archiveGroup,
   };
 }

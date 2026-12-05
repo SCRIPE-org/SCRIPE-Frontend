@@ -154,7 +154,7 @@ export function ApiKeyActivityLog({
         render: (_val, log) => <CellDate value={log.requestedAt} format="datetime" />,
       },
     ],
-    [t]
+    [t],
   );
 
   return (

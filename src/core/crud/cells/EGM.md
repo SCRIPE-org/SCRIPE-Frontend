@@ -1,9 +1,11 @@
 # @core/crud/cells
 
 ## Overview
+
 Domain-independent composable cell primitives (`CellIdentity`, `CellStatusDot`, `CellAvatar`, `CellNumeric`, `CellProgress`, `CellDate`) built over `@core/ui/*`, `@core/common/sanitize`, and `resolveIntlLocale` for `TanStackCrudTable` (`CrudColumn.render`) and specialized module tables across `SCRIPE-Frontend`.
 
 ## Interface & Security Contracts
+
 - **Barrel (`./index.ts`)**: re-exports all 6 cell components and their prop/tone/format types (`./cellConstants.ts` exports shared `EMPTY_CELL_FALLBACK = "—"`).
 - **6 Composable Primitives**:
   1. **`CellIdentity` (`./CellIdentity.tsx`)**: Two-line `primary` (`text-sm font-medium text-nx-ink`) + optional `secondary` (`text-xs text-nx-ink-3`) block with `leading` and `trailing` `React.ReactNode` slots. Validates `href` through `sanitizeHttpUrl(href, { allowRelative: true })` — unsafe schemes (`javascript:`, `vbscript:`, `data:`) and protocol-relative URLs (`//evil`, `/\evil`) fail closed to `null`, rendering `@core/ui/button` (`variant="link"`) when `onClick` is supplied or a plain `<span>` otherwise. Never pass raw encrypted IDs in `title`.
@@ -14,11 +16,13 @@ Domain-independent composable cell primitives (`CellIdentity`, `CellStatusDot`, 
   6. **`CellDate` (`./CellDate.tsx`)**: Timezone- (`timeZone`, e.g. `"Asia/Riyadh"`) and locale-aware (`resolveIntlLocale`) semantic `<time dateTime={iso}>` cell using `parseUtcDate`, `Intl.DateTimeFormat`, and `Intl.RelativeTimeFormat`. Supports `format`: `"short" | "medium" | "datetime" | "relative" | "time"`, sets `suppressHydrationWarning={format === "relative"}` with full datetime `title` tooltip on relative timestamps, and accepts `leadingIcon`, `muted`, and `fallback`.
 
 ## Unlimited Composition & Domain-Zero Invariants
+
 - **Arbitrary React Composition**: Consumers are never locked into rigid column templates. Any `CrudColumn.render(value, item, index)` can compose `Cell*` primitives with custom badges/chips/actions (`leading`, `trailing`, `secondary`, `prefix`, `suffix` all accept `React.ReactNode`) or return bespoke module JSX while keeping domain logic inside `src/modules/<module>/`.
 - **Zero Domain Leakage**: `@core/crud/cells` contains zero `@modules/*` imports and zero CRM, Venue, Academy, Finance, or Billing domain assumptions.
 - **Tailwind 3.4.17 & `FE-037` Clean**: Uses `--nx-*` and semantic HSL tokens (`success/15`, `warning/15`, `destructive/15`, `info/15`, `color-mix(in srgb, var(--nx-accent) 30%, transparent)`) with zero `nx-*/<alpha>` modifiers or native HTML interactive bypasses.
 
 ## Verification
+
 - Run: `pnpm --dir SCRIPE-Frontend exec vitest run src/core/crud/cells/`
 - Run: `node .agents/skills/design-taste-frontend/scripts/lint.mjs SCRIPE-Frontend/src/core/crud/cells --app`
 - Run: `scripe arch-check --target frontend --rules FE-037,FE-034`

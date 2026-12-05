@@ -131,7 +131,7 @@ export function NexusWorkspaceLoader({
         "transition-opacity motion-reduce:transition-none",
         isExiting
           ? "pointer-events-none opacity-0 duration-nx-standard ease-nx-exit"
-          : "opacity-100 duration-nx-standard ease-nx-enter"
+          : "opacity-100 duration-nx-standard ease-nx-enter",
       )}
     >
       <div

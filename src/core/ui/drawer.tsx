@@ -53,7 +53,7 @@ const DrawerContent = React.forwardRef<
       // duration should fight.
       className={cn(
         "fixed inset-x-0 bottom-0 z-modal mt-24 flex h-auto flex-col rounded-t-nx-lg border-t border-nx-line bg-nx-popover text-nx-ink shadow-nx-modal",
-        className
+        className,
       )}
       {...props}
     >

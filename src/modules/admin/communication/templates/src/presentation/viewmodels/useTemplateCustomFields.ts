@@ -29,11 +29,11 @@ import {
 export function useTemplateCustomFields(
   mode: TemplateFormMode,
   templateId: string | undefined,
-  t: (key: string) => string
+  t: (key: string) => string,
 ) {
   const customFieldsQuery = useCustomFieldsFormFields(
     MESSAGE_TEMPLATE_ENTITY_TYPE_KEY,
-    mode === "edit" ? templateId : undefined
+    mode === "edit" ? templateId : undefined,
   );
 
   const [customFieldValues, setCustomFieldValues] = useState<Record<string, unknown>>({});
@@ -58,10 +58,10 @@ export function useTemplateCustomFields(
       await getCustomFieldsExtension()?.saveValues(
         MESSAGE_TEMPLATE_ENTITY_TYPE_KEY,
         ownerId,
-        decoded
+        decoded,
       );
     },
-    [templateFieldConfigs, customFieldValues, t]
+    [templateFieldConfigs, customFieldValues, t],
   );
 
   return {

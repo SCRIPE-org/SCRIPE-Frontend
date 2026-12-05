@@ -10,7 +10,7 @@ import type {
   LinkSiblingAthletePayload,
   AddSportParticipationPayload,
   AthleteSportParticipation,
-  AthleteSportTaxonomyItem
+  AthleteSportTaxonomyItem,
 } from "../../domain/entities/AcademyAthlete";
 import { ACADEMY_ATHLETES_ENDPOINTS } from "./academy-athletes.endpoints";
 
@@ -29,7 +29,7 @@ export class AcademyAthletesService implements IAcademyAthletesService {
     sportId?: string,
     search?: string,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ): Promise<AcademyAthlete[]> {
     const url = ACADEMY_ATHLETES_ENDPOINTS.LIST(branchId, sportId, search, sortBy, sortDirection);
     return await this.api.get<AcademyAthlete[]>(url);
@@ -62,21 +62,30 @@ export class AcademyAthletesService implements IAcademyAthletesService {
     return await this.api.get<GuardianSummary[]>(url);
   }
 
-  async registerChild(payload: RegisterChildAthletePayload, idempotencyKey?: string): Promise<AcademyAthlete> {
+  async registerChild(
+    payload: RegisterChildAthletePayload,
+    idempotencyKey?: string,
+  ): Promise<AcademyAthlete> {
     const url = ACADEMY_ATHLETES_ENDPOINTS.REGISTER_CHILD();
     return await this.api.post<AcademyAthlete>(url, payload, undefined, {
       idempotencyKey: nextIdempotencyKey(idempotencyKey),
     });
   }
 
-  async registerAdult(payload: RegisterAdultAthletePayload, idempotencyKey?: string): Promise<AcademyAthlete> {
+  async registerAdult(
+    payload: RegisterAdultAthletePayload,
+    idempotencyKey?: string,
+  ): Promise<AcademyAthlete> {
     const url = ACADEMY_ATHLETES_ENDPOINTS.REGISTER_ADULT();
     return await this.api.post<AcademyAthlete>(url, payload, undefined, {
       idempotencyKey: nextIdempotencyKey(idempotencyKey),
     });
   }
 
-  async linkSibling(payload: LinkSiblingAthletePayload, idempotencyKey?: string): Promise<AcademyAthlete> {
+  async linkSibling(
+    payload: LinkSiblingAthletePayload,
+    idempotencyKey?: string,
+  ): Promise<AcademyAthlete> {
     const url = ACADEMY_ATHLETES_ENDPOINTS.LINK_SIBLING();
     return await this.api.post<AcademyAthlete>(url, payload, undefined, {
       idempotencyKey: nextIdempotencyKey(idempotencyKey),
@@ -86,7 +95,7 @@ export class AcademyAthletesService implements IAcademyAthletesService {
   async addSportParticipation(
     athleteId: string,
     payload: AddSportParticipationPayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<AthleteSportParticipation> {
     const url = ACADEMY_ATHLETES_ENDPOINTS.ADD_PARTICIPATION(athleteId);
     return await this.api.post<AthleteSportParticipation>(url, payload, undefined, {

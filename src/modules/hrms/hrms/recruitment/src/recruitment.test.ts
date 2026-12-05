@@ -3,10 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { IApiService } from "@core/interfaces/api.interface";
-import {
-  PAGE_PERMISSIONS,
-  SYSTEM_PERMISSIONS,
-} from "@core/common/types/permissions";
+import { PAGE_PERMISSIONS, SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { HRMS_PERMISSIONS } from "../../permission-constants";
 import { hrmsContainer } from "../../di";
 import {
@@ -31,7 +28,7 @@ vi.mock("next/navigation", () => ({
 function leafKeys(value: unknown, prefix = ""): string[] {
   if (typeof value !== "object" || value === null) return [prefix];
   return Object.entries(value).flatMap(([key, nested]) =>
-    leafKeys(nested, prefix ? `${prefix}.${key}` : key)
+    leafKeys(nested, prefix ? `${prefix}.${key}` : key),
   );
 }
 
@@ -43,11 +40,7 @@ function createWrapper() {
     },
   });
   return function Wrapper({ children }: { children: React.ReactNode }) {
-    return React.createElement(
-      QueryClientProvider,
-      { client: queryClient },
-      children
-    );
+    return React.createElement(QueryClientProvider, { client: queryClient }, children);
   };
 }
 
@@ -91,12 +84,8 @@ describe("HRMS Recruitment & Interviews", () => {
       expect(candidate.candidateCode).toBe("CAN-CAND-1");
       expect(candidate.initials).toBe("كا");
       expect(candidate.displayPosition).toBe("Senior U17 Coach");
-      expect(candidate.getLocalizedDepartmentName("en", "Unassigned")).toBe(
-        "Football Academy"
-      );
-      expect(candidate.getLocalizedDepartmentName("ar", "غير معين")).toBe(
-        "أكاديمية كرة القدم"
-      );
+      expect(candidate.getLocalizedDepartmentName("en", "Unassigned")).toBe("Football Academy");
+      expect(candidate.getLocalizedDepartmentName("ar", "غير معين")).toBe("أكاديمية كرة القدم");
       expect(candidate.canConvert).toBe(true);
       expect(candidate.canDelete).toBe(true);
       expect(candidate.canAdvanceToScreening).toBe(false);
@@ -253,7 +242,7 @@ describe("HRMS Recruitment & Interviews", () => {
             convertedStaffMemberId: "emp-4",
           }),
         ],
-        4
+        4,
       );
       expect(summary).toEqual({
         total: 4,
@@ -265,9 +254,7 @@ describe("HRMS Recruitment & Interviews", () => {
     });
 
     it("detects future hire dates for PendingStart notice", () => {
-      const future = new Date(Date.now() + 7 * 86400000)
-        .toISOString()
-        .split("T")[0];
+      const future = new Date(Date.now() + 7 * 86400000).toISOString().split("T")[0];
       const past = "2020-01-15";
       expect(isFutureHireDate(future)).toBe(true);
       expect(isFutureHireDate(past)).toBe(false);
@@ -364,8 +351,7 @@ describe("HRMS Recruitment & Interviews", () => {
       });
 
       expect(doc.title).toBe("My CV");
-      const [uploadUrl, uploadBody] = (api.post as ReturnType<typeof vi.fn>).mock
-        .calls[0];
+      const [uploadUrl, uploadBody] = (api.post as ReturnType<typeof vi.fn>).mock.calls[0];
       expect(uploadUrl).toBe("/v1/Candidates/cand-1/documents/upload");
       expect(uploadBody).toBeInstanceOf(FormData);
       expect((uploadBody as FormData).get("documentType")).toBe("CV");
@@ -382,60 +368,54 @@ describe("HRMS Recruitment & Interviews", () => {
     });
 
     it("loads candidates, cascades branch reset on department filter, and resets filters", async () => {
-      const getAllSpy = vi
-        .spyOn(hrmsContainer.recruitmentRepository, "getAll")
-        .mockResolvedValue({
-          items: [
-            new Candidate({
-              id: "cand-1",
-              candidateCode: "CAN-0001",
-              fullName: "Youssef Adel",
-              email: "youssef@example.com",
-              phone: null,
-              status: "Accepted",
-              source: "Direct",
-              applicationDate: "2026-11-20T00:00:00Z",
-              intendedBranchId: "b-1",
-              intendedBranchName: "Main Club",
-              intendedDepartmentId: "d-1",
-              intendedDepartmentName: "Academy",
-              intendedDepartmentNameEn: "Academy",
-              intendedDepartmentNameAr: "الأكاديمية",
-              jobDefinitionId: null,
-              jobDefinitionTitle: "Coach",
-              appliedJobTitle: null,
-              jobGradeId: null,
-              jobGradeLabel: null,
-              notes: null,
-              decisionReason: null,
-              decisionNotes: null,
-              interviewCount: 1,
-              convertedStaffMemberId: null,
-              convertedEmployeeCode: null,
-              convertedAt: null,
-              interviews: [],
-              documents: [],
-              activities: [],
-              createdAt: "2026-11-20T08:00:00Z",
-              updatedAt: null,
-            }),
-          ],
-          totalCount: 1,
-          page: 1,
-          pageSize: 20,
-          totalPages: 1,
-          hasNextPage: false,
-          hasPreviousPage: false,
-        });
+      const getAllSpy = vi.spyOn(hrmsContainer.recruitmentRepository, "getAll").mockResolvedValue({
+        items: [
+          new Candidate({
+            id: "cand-1",
+            candidateCode: "CAN-0001",
+            fullName: "Youssef Adel",
+            email: "youssef@example.com",
+            phone: null,
+            status: "Accepted",
+            source: "Direct",
+            applicationDate: "2026-11-20T00:00:00Z",
+            intendedBranchId: "b-1",
+            intendedBranchName: "Main Club",
+            intendedDepartmentId: "d-1",
+            intendedDepartmentName: "Academy",
+            intendedDepartmentNameEn: "Academy",
+            intendedDepartmentNameAr: "الأكاديمية",
+            jobDefinitionId: null,
+            jobDefinitionTitle: "Coach",
+            appliedJobTitle: null,
+            jobGradeId: null,
+            jobGradeLabel: null,
+            notes: null,
+            decisionReason: null,
+            decisionNotes: null,
+            interviewCount: 1,
+            convertedStaffMemberId: null,
+            convertedEmployeeCode: null,
+            convertedAt: null,
+            interviews: [],
+            documents: [],
+            activities: [],
+            createdAt: "2026-11-20T08:00:00Z",
+            updatedAt: null,
+          }),
+        ],
+        totalCount: 1,
+        page: 1,
+        pageSize: 20,
+        totalPages: 1,
+        hasNextPage: false,
+        hasPreviousPage: false,
+      });
 
-      vi.spyOn(
-        hrmsContainer.staffMemberRepository,
-        "getBranchOptions"
-      ).mockResolvedValue([{ id: "b-1", name: "Main Club" }]);
-      vi.spyOn(
-        hrmsContainer.staffMemberRepository,
-        "getDepartmentOptions"
-      ).mockResolvedValue([
+      vi.spyOn(hrmsContainer.staffMemberRepository, "getBranchOptions").mockResolvedValue([
+        { id: "b-1", name: "Main Club" },
+      ]);
+      vi.spyOn(hrmsContainer.staffMemberRepository, "getDepartmentOptions").mockResolvedValue([
         {
           id: "d-1",
           name: "Academy",
@@ -443,14 +423,10 @@ describe("HRMS Recruitment & Interviews", () => {
           nameAr: "الأكاديمية",
         },
       ]);
-      vi.spyOn(
-        hrmsContainer.staffMemberRepository,
-        "getJobDefinitionOptions"
-      ).mockResolvedValue([]);
-      vi.spyOn(
-        hrmsContainer.staffMemberRepository,
-        "getJobGradeOptions"
-      ).mockResolvedValue([]);
+      vi.spyOn(hrmsContainer.staffMemberRepository, "getJobDefinitionOptions").mockResolvedValue(
+        [],
+      );
+      vi.spyOn(hrmsContainer.staffMemberRepository, "getJobGradeOptions").mockResolvedValue([]);
 
       const { result } = renderHook(() => useRecruitmentDirectoryViewModel(), {
         wrapper: createWrapper(),
@@ -493,15 +469,11 @@ describe("HRMS Recruitment & Interviews", () => {
 
       expect(SYSTEM_PERMISSIONS.CANDIDATE_VIEW).toBe("candidates.view");
       expect(PAGE_PERMISSIONS["/hrms/recruitment"]).toEqual(["candidates.view"]);
-      expect(PAGE_PERMISSIONS["/hrms/recruitment/[id]"]).toEqual([
-        "candidates.view",
-      ]);
+      expect(PAGE_PERMISSIONS["/hrms/recruitment/[id]"]).toEqual(["candidates.view"]);
     });
 
     it("maintains exact EN/AR locale key parity with native UTF-8 Arabic", () => {
-      expect(leafKeys(recruitmentAr).sort()).toEqual(
-        leafKeys(recruitmentEn).sort()
-      );
+      expect(leafKeys(recruitmentAr).sort()).toEqual(leafKeys(recruitmentEn).sort());
       expect(recruitmentAr.recruitment.title).toBe("التوظيف والمقابلات");
       expect(JSON.stringify(recruitmentAr)).not.toMatch(/\\u[0-9a-fA-F]{4}/);
     });

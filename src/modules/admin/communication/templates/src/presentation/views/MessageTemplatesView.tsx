@@ -80,7 +80,7 @@ export function MessageTemplatesView() {
       URL.revokeObjectURL(url);
       success({ title: t("messaging.templates.exportSuccess") });
     },
-    [success, t]
+    [success, t],
   );
 
   const handleImportClick = useCallback(() => {
@@ -114,7 +114,7 @@ export function MessageTemplatesView() {
       // Reset so same file can be re-imported
       e.target.value = "";
     },
-    [router, toastError, t]
+    [router, toastError, t],
   );
 
   // Navigate to full-page form instead of opening modal
@@ -126,7 +126,7 @@ export function MessageTemplatesView() {
     (item: MessageTemplate) => {
       router.push(`/communication/templates/${item.id}/edit`);
     },
-    [router]
+    [router],
   );
 
   // Columns with JSX render functions defined in View (not ViewModel)
@@ -259,7 +259,7 @@ export function MessageTemplatesView() {
       handleEdit,
       handleCreateClick,
       handleExport,
-    ]
+    ],
   );
 
   return (

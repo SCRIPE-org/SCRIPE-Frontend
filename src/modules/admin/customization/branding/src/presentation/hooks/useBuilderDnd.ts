@@ -26,7 +26,7 @@ export function useBuilderDnd() {
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: { distance: 5 },
-    })
+    }),
   );
 
   const handleDragStart = useCallback((event: DragStartEvent) => {
@@ -122,7 +122,7 @@ export function useBuilderDnd() {
         }
       }
     },
-    [store]
+    [store],
   );
 
   // Find the component being dragged for the overlay

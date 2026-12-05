@@ -31,8 +31,14 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
   const { tenantId } = useCrmTenantScope();
   const filters = useActivitiesDeskFiltersState(isRtl);
   const {
-    urlCreateParam, accounts, selectedAccountId, isLoadingAccounts,
-    search, activityKindFilter, dueFilter, contactResolvedIds,
+    urlCreateParam,
+    accounts,
+    selectedAccountId,
+    isLoadingAccounts,
+    search,
+    activityKindFilter,
+    dueFilter,
+    contactResolvedIds,
   } = filters;
 
   const [page, setPage] = useState(1);
@@ -43,7 +49,8 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
   const [isCreateOpen, setIsCreateOpen] = useState(urlCreateParam);
   const didAutoOpenCreateRef = useRef(urlCreateParam);
   const [isFollowUpOpen, setIsFollowUpOpen] = useState(false);
-  const [selectedActivityForFollowUp, setSelectedActivityForFollowUp] = useState<CrmActivity | null>(null);
+  const [selectedActivityForFollowUp, setSelectedActivityForFollowUp] =
+    useState<CrmActivity | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
@@ -57,7 +64,12 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
   }, [urlCreateParam]);
 
   const activeKind = activityKindFilter !== "ALL" ? activityKindFilter : undefined;
-  const activitiesQuery = useQuery<{ items: CrmActivity[]; totalCount: number; page?: number; pageSize?: number }>(
+  const activitiesQuery = useQuery<{
+    items: CrmActivity[];
+    totalCount: number;
+    page?: number;
+    pageSize?: number;
+  }>(
     {
       queryKey: qk.crm.activities(tenantId, {
         desk: true,
@@ -73,13 +85,31 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
         const repo = getCrmContainer().activityRepository;
         if (!repo) throw new Error("Activities repository not configured");
         return selectedAccountId === "all"
-          ? fetchAggregatedActivities(repo, accounts, activeKind, search, page, pageSize, sortBy, sortDirection)
-          : fetchScopedAccountActivities(repo.getActivities.bind(repo), selectedAccountId, activeKind, search, page, pageSize, sortBy, sortDirection);
+          ? fetchAggregatedActivities(
+              repo,
+              accounts,
+              activeKind,
+              search,
+              page,
+              pageSize,
+              sortBy,
+              sortDirection,
+            )
+          : fetchScopedAccountActivities(
+              repo.getActivities.bind(repo),
+              selectedAccountId,
+              activeKind,
+              search,
+              page,
+              pageSize,
+              sortBy,
+              sortDirection,
+            );
       },
       enabled: !isLoadingAccounts,
       staleTime: 20_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const itemsRaw = activitiesQuery.data?.items ?? [];
@@ -88,7 +118,12 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
   const currentSize = activitiesQuery.data?.pageSize ?? pageSize;
   const errorMsg = activitiesQuery.error instanceof Error ? activitiesQuery.error.message : null;
   const activitiesState: ActivitiesState = {
-    stage: isLoadingAccounts || activitiesQuery.isLoading ? "loading" : activitiesQuery.isError ? "failed" : "success",
+    stage:
+      isLoadingAccounts || activitiesQuery.isLoading
+        ? "loading"
+        : activitiesQuery.isError
+          ? "failed"
+          : "success",
     items: itemsRaw,
     totalCount,
     page: currentPage,
@@ -98,18 +133,27 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
 
   const invalidateDesk = useCallback(
     () => safeQueryClient.invalidateQueries({ queryKey: qk.crm.activities(tenantId) }),
-    [safeQueryClient, tenantId]
+    [safeQueryClient, tenantId],
   );
 
   const handleCreateActivity = useCallback(
     async (data: {
-      activityKind: SalesActivityKind; summary: string; bodyText?: string;
-      containsPii?: boolean; occurredAtUtc?: string; accountId?: string;
+      activityKind: SalesActivityKind;
+      summary: string;
+      bodyText?: string;
+      containsPii?: boolean;
+      occurredAtUtc?: string;
+      accountId?: string;
     }): Promise<boolean> => {
       setIsSubmitting(true);
       setSubmitError(null);
       try {
-        await executeCreateDeskActivity(getCrmContainer().activityRepository, selectedAccountId, accounts, data);
+        await executeCreateDeskActivity(
+          getCrmContainer().activityRepository,
+          selectedAccountId,
+          accounts,
+          data,
+        );
         setIsCreateOpen(false);
         setPage(1);
         await invalidateDesk();
@@ -121,11 +165,14 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
         setIsSubmitting(false);
       }
     },
-    [selectedAccountId, accounts, invalidateDesk]
+    [selectedAccountId, accounts, invalidateDesk],
   );
 
   const handleCreateFollowUp = useCallback(
-    async (activityId: string, data: { title: string; description?: string; assigneeUserId: string; dueAtUtc?: string }): Promise<boolean> => {
+    async (
+      activityId: string,
+      data: { title: string; description?: string; assigneeUserId: string; dueAtUtc?: string },
+    ): Promise<boolean> => {
       setIsSubmitting(true);
       setSubmitError(null);
       try {
@@ -141,16 +188,23 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
         setIsSubmitting(false);
       }
     },
-    [invalidateDesk]
+    [invalidateDesk],
   );
 
-  const filteredItems = filterActivitiesByDueAndContact(itemsRaw, dueFilter, contactResolvedIds, completedActivityIds);
+  const filteredItems = filterActivitiesByDueAndContact(
+    itemsRaw,
+    dueFilter,
+    contactResolvedIds,
+    completedActivityIds,
+  );
 
   const handleCompleteActivity = useCallback(async (activity: CrmActivity) => {
     setCompletedActivityIds((prev) => ({ ...prev, [activity.activityId]: true }));
     if (!activity.workItemRefId) return;
     try {
-      await getCrmContainer().activityRepository?.completeFollowUpWorkItem?.(activity.workItemRefId);
+      await getCrmContainer().activityRepository?.completeFollowUpWorkItem?.(
+        activity.workItemRefId,
+      );
     } catch (err: unknown) {
       setSubmitError(err instanceof Error ? err.message : "Failed to complete follow-up");
     }
@@ -163,29 +217,65 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
   }, []);
 
   return {
-    accounts: filters.accounts, accountsMap: filters.accountsMap,
-    selectedAccountId: filters.selectedAccountId, selectedAccountName: filters.selectedAccountName,
-    isLoadingAccounts, selectAccountId: filters.setSelectedAccountId, activitiesState, search, activityKindFilter,
-    dueFilter, handleDueFilterChange: filters.setDueFilter,
-    contactFilterId: filters.contactFilterId, contactDisplayName: filters.contactDisplayName,
-    clearContactFilter: filters.clearContactFilter, completedActivityIds, handleCompleteActivity,
-    handleSearchChange: filters.setSearch, handleActivityKindFilterChange: filters.setActivityKindFilter,
-    isCreateOpen, setIsCreateOpen, isFollowUpOpen, setIsFollowUpOpen,
+    accounts: filters.accounts,
+    accountsMap: filters.accountsMap,
+    selectedAccountId: filters.selectedAccountId,
+    selectedAccountName: filters.selectedAccountName,
+    isLoadingAccounts,
+    selectAccountId: filters.setSelectedAccountId,
+    activitiesState,
+    search,
+    activityKindFilter,
+    dueFilter,
+    handleDueFilterChange: filters.setDueFilter,
+    contactFilterId: filters.contactFilterId,
+    contactDisplayName: filters.contactDisplayName,
+    clearContactFilter: filters.clearContactFilter,
+    completedActivityIds,
+    handleCompleteActivity,
+    handleSearchChange: filters.setSearch,
+    handleActivityKindFilterChange: filters.setActivityKindFilter,
+    isCreateOpen,
+    setIsCreateOpen,
+    isFollowUpOpen,
+    setIsFollowUpOpen,
     selectedActivityForFollowUp,
-    closeFollowUpModal: () => { setIsFollowUpOpen(false); setSelectedActivityForFollowUp(null); },
-    openFollowUpForActivity: (act: CrmActivity) => { setSelectedActivityForFollowUp(act); setIsFollowUpOpen(true); },
+    closeFollowUpModal: () => {
+      setIsFollowUpOpen(false);
+      setSelectedActivityForFollowUp(null);
+    },
+    openFollowUpForActivity: (act: CrmActivity) => {
+      setSelectedActivityForFollowUp(act);
+      setIsFollowUpOpen(true);
+    },
     openHeaderFollowUp: () => {
       setSelectedActivityForFollowUp(filteredItems[0] || itemsRaw[0] || null);
       setIsFollowUpOpen(true);
     },
-    isSubmitting, submitError, handleCreateActivity, handleCreateFollowUp,
+    isSubmitting,
+    submitError,
+    handleCreateActivity,
+    handleCreateFollowUp,
     refresh: () => activitiesQuery.refetch().then(() => undefined),
-    items: filteredItems, loading: activitiesState.stage === "loading",
+    items: filteredItems,
+    loading: activitiesState.stage === "loading",
     pagination: buildActivitiesPagination(
-      currentPage, currentSize, totalCount,
+      currentPage,
+      currentSize,
+      totalCount,
       (p) => setPage(p),
-      (s) => { setPageSize(s); setPage(1); }
+      (s) => {
+        setPageSize(s);
+        setPage(1);
+      },
     ),
-    searchValue: search, sortBy, sortDirection, handleSortChange, selectedItems, setSelectedItems, viewItem, setViewItem,
+    searchValue: search,
+    sortBy,
+    sortDirection,
+    handleSortChange,
+    selectedItems,
+    setSelectedItems,
+    viewItem,
+    setViewItem,
   };
 }

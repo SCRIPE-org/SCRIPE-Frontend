@@ -6,7 +6,7 @@ function flattenEntries(value: unknown, prefix = ""): Array<[string, string]> {
   if (typeof value === "string") return [[prefix, value]];
   if (!value || typeof value !== "object") return [];
   return Object.entries(value).flatMap(([key, child]) =>
-    flattenEntries(child, prefix ? `${prefix}.${key}` : key)
+    flattenEntries(child, prefix ? `${prefix}.${key}` : key),
   );
 }
 
@@ -31,7 +31,7 @@ describe("Money locales", () => {
       expect(enValue, `Leading '+ ' prohibited in ${key}`).not.toMatch(/^\+\s/);
       expect(arValue, `Leading '+ ' prohibited in ${key}`).not.toMatch(/^\+\s/);
       expect(extractPlaceholders(arValue), `Placeholder mismatch in ${key}`).toEqual(
-        extractPlaceholders(enValue)
+        extractPlaceholders(enValue),
       );
     }
   });

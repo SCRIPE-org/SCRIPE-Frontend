@@ -1,7 +1,4 @@
-export {
-  AiCopilotDemoHost,
-  isAiCopilotDemoEnabled,
-} from "./components/AiCopilotShellIntegration";
+export { AiCopilotDemoHost, isAiCopilotDemoEnabled } from "./components/AiCopilotShellIntegration";
 export { useAiCopilotDemo } from "./hooks/useAiCopilotDemo";
 export type {
   CopilotMode,

@@ -36,7 +36,7 @@ export interface HubAppSquircleProps {
 
 function deriveVesselTone(
   hue: number | null,
-  chroma: number | null
+  chroma: number | null,
 ): { vesselBg: string; vesselBorder: string; iconColor: string } {
   const safeHue = hue ?? 262;
   const safeChroma = Math.min(chroma ?? (hue !== null ? 0.16 : 0.05), 0.24);
@@ -91,7 +91,7 @@ export function HubAppSquircle({
         aria-describedby={isLocked && upgradeBadgeText ? descId : undefined}
         className={cn(
           "absolute inset-0 z-0 h-full w-full cursor-pointer rounded-nx-lg border-0 bg-transparent p-0 hover:bg-transparent focus-visible:outline-none focus-visible:shadow-nx-focus",
-          isLocked && "aria-disabled:pointer-events-auto"
+          isLocked && "aria-disabled:pointer-events-auto",
         )}
       />
 
@@ -112,7 +112,7 @@ export function HubAppSquircle({
             isPinned
               ? "opacity-100 text-nx-accent"
               : "text-nx-ink-3 opacity-100 hover:text-nx-ink sm:opacity-0 sm:focus-visible:opacity-100 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 [@media(pointer:coarse)]:opacity-100",
-            isPinDisabled && "cursor-not-allowed opacity-60"
+            isPinDisabled && "cursor-not-allowed opacity-60",
           )}
         >
           <Star
@@ -128,7 +128,7 @@ export function HubAppSquircle({
       <div
         className={cn(
           "pointer-events-none relative z-10 flex h-[72px] w-[72px] items-center justify-center rounded-[18px] border border-nx-line bg-nx-surface transition-[border-color,background-color,transform] duration-nx-micro ease-nx-enter group-hover:border-nx-line-hi group-hover:bg-nx-raised group-active:scale-[0.97] motion-reduce:transition-none motion-reduce:group-active:scale-100",
-          isLocked && "opacity-75"
+          isLocked && "opacity-75",
         )}
       >
         {/* 44x44px OKLCH-tinted geometric icon vessel */}

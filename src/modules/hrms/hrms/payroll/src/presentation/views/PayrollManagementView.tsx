@@ -6,11 +6,7 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Badge } from "@core/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import {
-  CellStatusDot,
-  TanStackCrudTable,
-  type DataGridColumn,
-} from "@core/crud";
+import { CellStatusDot, TanStackCrudTable, type DataGridColumn } from "@core/crud";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
@@ -68,7 +64,7 @@ export function PayrollManagementView() {
           return status;
       }
     },
-    [t]
+    [t],
   );
 
   const localizeWageBasis = useCallback(
@@ -84,12 +80,12 @@ export function PayrollManagementView() {
           return basis;
       }
     },
-    [t]
+    [t],
   );
 
   const currentPeriod = useMemo(
     () => vm.periods.find((p) => p.id === vm.selectedPeriodId) || null,
-    [vm.periods, vm.selectedPeriodId]
+    [vm.periods, vm.selectedPeriodId],
   );
 
   const filteredEmployees = useMemo(() => {
@@ -106,7 +102,7 @@ export function PayrollManagementView() {
         (e) =>
           e.staffName.toLowerCase().includes(q) ||
           (e.employeeCode && e.employeeCode.toLowerCase().includes(q)) ||
-          (e.departmentName && e.departmentName.toLowerCase().includes(q))
+          (e.departmentName && e.departmentName.toLowerCase().includes(q)),
       );
     }
 
@@ -133,9 +129,7 @@ export function PayrollManagementView() {
               </Badge>
             )}
           </div>
-          <p className="text-xs text-nx-ink-2 mt-1">
-            {t("hrms.payroll.subtitle")}
-          </p>
+          <p className="text-xs text-nx-ink-2 mt-1">{t("hrms.payroll.subtitle")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -152,11 +146,7 @@ export function PayrollManagementView() {
           )}
 
           {canCalculate && currentPeriod && (
-            <Button
-              size="sm"
-              onClick={() => vm.setIsGenerateRunOpen(true)}
- className="font-medium"
-            >
+            <Button size="sm" onClick={() => vm.setIsGenerateRunOpen(true)} className="font-medium">
               <RotateCw className="me-1.5 h-3.5 w-3.5" />
               {t("hrms.payroll.generateDraft")}
             </Button>
@@ -177,7 +167,7 @@ export function PayrollManagementView() {
             <Button
               size="sm"
               onClick={() => vm.setIsRecordPaymentOpen(true)}
- className="font-medium"
+              className="font-medium"
             >
               <CreditCard className="me-1.5 h-3.5 w-3.5" />
               {t("hrms.payroll.addPaymentReference")}
@@ -279,7 +269,8 @@ export function PayrollManagementView() {
               {vm.selectedRun.paymentReference && (
                 <div className="mt-2 flex items-center gap-2">
                   <Badge variant="outline" className="border-info/30 bg-info/10 text-info">
-                    {t("hrms.payroll.paymentReference")}: {vm.selectedRun.paymentMethod} - {vm.selectedRun.paymentReference}
+                    {t("hrms.payroll.paymentReference")}: {vm.selectedRun.paymentMethod} -{" "}
+                    {vm.selectedRun.paymentReference}
                   </Badge>
                   <span className="text-[11px] text-nx-ink-3">
                     ({t("hrms.payroll.unverifiedNotice")})
@@ -321,7 +312,11 @@ export function PayrollManagementView() {
               </div>
               <div className="mt-2">
                 <span className="font-mono text-xl font-bold text-nx-ink">
-                  EGP {vm.selectedRun.totalGrossEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  EGP{" "}
+                  {vm.selectedRun.totalGrossEarnings.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </span>
                 <p className="text-[11px] text-nx-ink-3 mt-0.5">
                   {t("hrms.payroll.acrossStaffCount", { count: vm.selectedRun.totalStaffCount })}
@@ -340,7 +335,11 @@ export function PayrollManagementView() {
               </div>
               <div className="mt-2">
                 <span className="font-mono text-xl font-bold text-nx-ink">
-                  EGP {vm.selectedRun.totalNetPay.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  EGP{" "}
+                  {vm.selectedRun.totalNetPay.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </span>
                 <p className="text-[11px] text-nx-ink-3 mt-0.5">
                   {t("hrms.payroll.netPayableAfterWithholdings")}
@@ -421,97 +420,99 @@ export function PayrollManagementView() {
           <TanStackCrudTable<PayrollEmployeeSummary>
             tableId="hrms.payroll.employees"
             data={filteredEmployees}
-            columns={[
-              {
-                key: "staffName",
-                label: t("hrms.payroll.employee"),
-                sortable: true,
-                render: (_v, emp) => (
-                  <div>
-                    <div className="font-medium text-nx-ink">{emp.staffName}</div>
-                    {emp.employeeCode && (
-                      <span className="font-mono text-[11px] text-nx-ink-3" dir="ltr">
-                        {emp.employeeCode}
-                      </span>
-                    )}
-                  </div>
-                ),
-              },
-              {
-                key: "departmentName",
-                label: t("hrms.payroll.department"),
-                hideOnMobile: true,
-                render: (_v, emp) => (
-                  <span className="text-nx-ink-2">
-                    {emp.departmentName || t("hrms.payroll.generalDepartment")}
-                  </span>
-                ),
-              },
-              {
-                key: "wageBasis",
-                label: t("hrms.payroll.wageBasis"),
-                render: (_v, emp) => (
-                  <Badge variant="outline" className="border-nx-line bg-nx-surface">
-                    {localizeWageBasis(emp.wageBasis)}
-                  </Badge>
-                ),
-              },
-              {
-                key: "payableUnits",
-                label: t("hrms.payroll.payableUnits"),
-                align: "end",
-                render: (_v, emp) => (
-                  <span className="font-mono text-nx-ink-2">
-                    {emp.payableUnits.toLocaleString()}
-                  </span>
-                ),
-              },
-              {
-                key: "grossEarnings",
-                label: t("hrms.payroll.grossEarnings"),
-                align: "end",
-                render: (_v, emp) => (
-                  <span className="font-mono font-medium text-nx-ink" dir="ltr">
-                    {canViewSensitive
-                      ? `EGP ${emp.grossEarnings.toLocaleString(undefined, {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        })}`
-                      : "••••••"}
-                  </span>
-                ),
-              },
-              {
-                key: "netPayable",
-                label: t("hrms.payroll.netPayable"),
-                align: "end",
-                render: (_v, emp) => (
-                  <span className="font-mono font-bold text-nx-ink" dir="ltr">
-                    {canViewSensitive
-                      ? `EGP ${emp.netPayable.toLocaleString(undefined, {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        })}`
-                      : "••••••"}
-                  </span>
-                ),
-              },
-              {
-                key: "requiresReview",
-                label: t("hrms.payroll.status"),
-                align: "center",
-                render: (_v, emp) => (
-                  <CellStatusDot
-                    label={
-                      emp.requiresReview
-                        ? t("hrms.payroll.reviewRequired")
-                        : t("hrms.payroll.statusReady")
-                    }
-                    tone={emp.requiresReview ? "warning" : "success"}
-                  />
-                ),
-              },
-            ] satisfies DataGridColumn<PayrollEmployeeSummary>[]}
+            columns={
+              [
+                {
+                  key: "staffName",
+                  label: t("hrms.payroll.employee"),
+                  sortable: true,
+                  render: (_v, emp) => (
+                    <div>
+                      <div className="font-medium text-nx-ink">{emp.staffName}</div>
+                      {emp.employeeCode && (
+                        <span className="font-mono text-[11px] text-nx-ink-3" dir="ltr">
+                          {emp.employeeCode}
+                        </span>
+                      )}
+                    </div>
+                  ),
+                },
+                {
+                  key: "departmentName",
+                  label: t("hrms.payroll.department"),
+                  hideOnMobile: true,
+                  render: (_v, emp) => (
+                    <span className="text-nx-ink-2">
+                      {emp.departmentName || t("hrms.payroll.generalDepartment")}
+                    </span>
+                  ),
+                },
+                {
+                  key: "wageBasis",
+                  label: t("hrms.payroll.wageBasis"),
+                  render: (_v, emp) => (
+                    <Badge variant="outline" className="border-nx-line bg-nx-surface">
+                      {localizeWageBasis(emp.wageBasis)}
+                    </Badge>
+                  ),
+                },
+                {
+                  key: "payableUnits",
+                  label: t("hrms.payroll.payableUnits"),
+                  align: "end",
+                  render: (_v, emp) => (
+                    <span className="font-mono text-nx-ink-2">
+                      {emp.payableUnits.toLocaleString()}
+                    </span>
+                  ),
+                },
+                {
+                  key: "grossEarnings",
+                  label: t("hrms.payroll.grossEarnings"),
+                  align: "end",
+                  render: (_v, emp) => (
+                    <span className="font-mono font-medium text-nx-ink" dir="ltr">
+                      {canViewSensitive
+                        ? `EGP ${emp.grossEarnings.toLocaleString(undefined, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}`
+                        : "••••••"}
+                    </span>
+                  ),
+                },
+                {
+                  key: "netPayable",
+                  label: t("hrms.payroll.netPayable"),
+                  align: "end",
+                  render: (_v, emp) => (
+                    <span className="font-mono font-bold text-nx-ink" dir="ltr">
+                      {canViewSensitive
+                        ? `EGP ${emp.netPayable.toLocaleString(undefined, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}`
+                        : "••••••"}
+                    </span>
+                  ),
+                },
+                {
+                  key: "requiresReview",
+                  label: t("hrms.payroll.status"),
+                  align: "center",
+                  render: (_v, emp) => (
+                    <CellStatusDot
+                      label={
+                        emp.requiresReview
+                          ? t("hrms.payroll.reviewRequired")
+                          : t("hrms.payroll.statusReady")
+                      }
+                      tone={emp.requiresReview ? "warning" : "success"}
+                    />
+                  ),
+                },
+              ] satisfies DataGridColumn<PayrollEmployeeSummary>[]
+            }
             loading={vm.isLoadingRunDetails}
             hideToolbar
             hidePagination
@@ -553,9 +554,7 @@ export function PayrollManagementView() {
             <FileSpreadsheet className="h-6 w-6" />
           </div>
           <h3 className="mt-4 text-base font-semibold text-nx-ink">
-            {vm.periods.length === 0
-              ? t("hrms.payroll.emptyPeriods")
-              : t("hrms.payroll.emptyRuns")}
+            {vm.periods.length === 0 ? t("hrms.payroll.emptyPeriods") : t("hrms.payroll.emptyRuns")}
           </h3>
           <p className="mt-1 text-xs text-nx-ink-3 max-w-sm mx-auto">
             {vm.periods.length === 0
@@ -565,18 +564,12 @@ export function PayrollManagementView() {
           {canCalculate && (
             <div className="mt-6 flex justify-center gap-3">
               {vm.periods.length === 0 ? (
-                <Button
-                  onClick={() => vm.setIsCreatePeriodOpen(true)}
- className="text-xs"
-                >
+                <Button onClick={() => vm.setIsCreatePeriodOpen(true)} className="text-xs">
                   <Plus className="me-1.5 h-3.5 w-3.5" />
                   {t("hrms.payroll.createPeriod")}
                 </Button>
               ) : (
-                <Button
-                  onClick={() => vm.setIsGenerateRunOpen(true)}
- className="text-xs"
-                >
+                <Button onClick={() => vm.setIsGenerateRunOpen(true)} className="text-xs">
                   <RotateCw className="me-1.5 h-3.5 w-3.5" />
                   {t("hrms.payroll.generateDraft")}
                 </Button>

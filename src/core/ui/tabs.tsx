@@ -63,7 +63,7 @@ const tabsTriggerVariants = cva(
     defaultVariants: {
       variant: "underline",
     },
-  }
+  },
 );
 
 const TabsList = React.forwardRef<
@@ -108,7 +108,7 @@ const TabsContent = React.forwardRef<
     ref={ref}
     className={cn(
       "mt-2 rounded-nx-sm focus-visible:shadow-nx-focus focus-visible:outline-none",
-      className
+      className,
     )}
     {...props}
   />

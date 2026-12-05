@@ -62,10 +62,26 @@ export interface ILeaveRepository {
   getLeaveBalances(params: LeaveBalanceListParams): Promise<PagedLeaveBalances>;
   getStaffLeaveBalance(staffMemberId: string, year?: number): Promise<LeaveBalance>;
   getLeaveMovements(staffMemberId: string, year?: number): Promise<LeaveBalanceMovement[]>;
-  adjustBalance(staffMemberId: string, year: number, payload: AdjustBalancePayload): Promise<LeaveBalanceMovement>;
-  setOpeningBalance(staffMemberId: string, year: number, payload: SetOpeningBalancePayload): Promise<LeaveBalance>;
-  calculateEntitlement(staffMemberId: string, year: number, payload: CalculateEntitlementPayload): Promise<LeaveBalance>;
-  previewEntitlement(staffMemberId: string, year: number, payload: CalculateEntitlementPayload): Promise<AnnualLeaveCalculationPreviewModel>;
+  adjustBalance(
+    staffMemberId: string,
+    year: number,
+    payload: AdjustBalancePayload,
+  ): Promise<LeaveBalanceMovement>;
+  setOpeningBalance(
+    staffMemberId: string,
+    year: number,
+    payload: SetOpeningBalancePayload,
+  ): Promise<LeaveBalance>;
+  calculateEntitlement(
+    staffMemberId: string,
+    year: number,
+    payload: CalculateEntitlementPayload,
+  ): Promise<LeaveBalance>;
+  previewEntitlement(
+    staffMemberId: string,
+    year: number,
+    payload: CalculateEntitlementPayload,
+  ): Promise<AnnualLeaveCalculationPreviewModel>;
 
   // Leave Requests
   getLeaveRequests(params: LeaveRequestListParams): Promise<PagedLeaveRequests>;
@@ -80,5 +96,8 @@ export interface ILeaveRepository {
   executeCarryover(payload: ExecuteCarryoverRequest): Promise<ExecuteCarryoverResponse>;
   recordSettlement(payload: RecordLeaveSettlementRequest): Promise<RecordLeaveSettlementResponse>;
   getSummaryReport(year: number, branchId?: string): Promise<LeaveBalancesSummaryReportResponse>;
-  getUpcomingApprovedLeaves(daysAhead?: number, branchId?: string): Promise<UpcomingApprovedLeaveItem[]>;
+  getUpcomingApprovedLeaves(
+    daysAhead?: number,
+    branchId?: string,
+  ): Promise<UpcomingApprovedLeaveItem[]>;
 }

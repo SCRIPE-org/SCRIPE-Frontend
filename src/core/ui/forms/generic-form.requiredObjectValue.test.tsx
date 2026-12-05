@@ -87,7 +87,7 @@ function renderWithValue(field: FieldConfig, value: unknown) {
       initialValues={value === undefined ? {} : { [field.name]: value }}
       onSubmit={onSubmit}
       onCancel={() => {}}
-    />
+    />,
   );
   return { onSubmit, submit: screen.getByRole("button", { name: "common.save" }) };
 }
@@ -208,7 +208,7 @@ describe("GenericForm required-validation treats objects as always-filled (Wave 
   it("ignores a non-required reference field entirely, blank or not", async () => {
     const { onSubmit, submit } = renderWithValue(
       { ...REFERENCE_FIELD, required: false },
-      { entityTypeKey: "hrms.staff-member", entityId: "" }
+      { entityTypeKey: "hrms.staff-member", entityId: "" },
     );
 
     fireEvent.click(submit);
@@ -351,7 +351,7 @@ describe("GenericForm required-validation for a Currency field (never ran before
   it("ignores a non-required currency field entirely, half-blank or not", async () => {
     const { onSubmit, submit } = renderWithValue(
       { ...CURRENCY_FIELD, required: false },
-      { amount: "150.75" }
+      { amount: "150.75" },
     );
 
     fireEvent.click(submit);
@@ -573,7 +573,7 @@ describe("GenericForm required-validation -- Wave 3.4's object-valued types", ()
         expect(screen.getByText("validation.required")).toBeInTheDocument();
       });
       expect(onSubmit).not.toHaveBeenCalled();
-    }
+    },
   );
 
   it.each([
@@ -607,7 +607,7 @@ describe("GenericForm required-validation -- Wave 3.4's object-valued types", ()
         expect(screen.getByText("validation.required")).toBeInTheDocument();
       });
       expect(onSubmit).not.toHaveBeenCalled();
-    }
+    },
   );
 
   it.each([
@@ -629,7 +629,7 @@ describe("GenericForm required-validation -- Wave 3.4's object-valued types", ()
       await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
       expect(onSubmit.mock.calls[0][0][field.name]).toEqual(stored);
       expect(screen.queryByText("validation.required")).not.toBeInTheDocument();
-    }
+    },
   );
 
   it("blocks submit for a required rich-text field whose html is blank", async () => {

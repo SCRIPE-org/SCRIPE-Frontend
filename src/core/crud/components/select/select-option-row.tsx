@@ -112,7 +112,7 @@ export function SelectOptionRow({
                 "h-3.5 w-3.5 transition-transform duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                 // The glyph points along the writing direction when closed and
                 // down when open, in both locales.
-                expanded ? "rotate-90" : "rtl:rotate-180"
+                expanded ? "rotate-90" : "rtl:rotate-180",
               )}
             />
           </button>

@@ -12,21 +12,27 @@
 
 import { computeExactAge } from "@core/utils/date";
 
-export function exactAge(dateOfBirth: string | Date | null | undefined, asOfDate: Date = new Date()): number | null {
+export function exactAge(
+  dateOfBirth: string | Date | null | undefined,
+  asOfDate: Date = new Date(),
+): number | null {
   return computeExactAge(dateOfBirth, asOfDate);
 }
 
 export function formatExactAge(
   dateOfBirth: string | Date | null | undefined,
   asOfDate: Date = new Date(),
-  lang: "en" | "ar" = "en"
+  lang: "en" | "ar" = "en",
 ): string {
   const age = exactAge(dateOfBirth, asOfDate);
   if (age === null) return "—";
   return lang === "ar" ? `${age} سنة` : `${age} years`;
 }
 
-export function competitionAge(dateOfBirth: string | Date | null | undefined, seasonReferenceYear: number): number | null {
+export function competitionAge(
+  dateOfBirth: string | Date | null | undefined,
+  seasonReferenceYear: number,
+): number | null {
   if (!dateOfBirth) return null;
   const dob = typeof dateOfBirth === "string" ? new Date(dateOfBirth) : dateOfBirth;
   if (isNaN(dob.getTime())) return null;
@@ -54,7 +60,7 @@ export function checkGroupAgeEligibility(
   dateOfBirth: string | Date | null | undefined,
   minAge: number | null | undefined,
   maxAge: number | null | undefined,
-  seasonReferenceYear: number | null | undefined
+  seasonReferenceYear: number | null | undefined,
 ): AgeEligibilityCheck {
   if (!dateOfBirth) {
     return {

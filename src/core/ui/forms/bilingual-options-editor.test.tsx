@@ -63,7 +63,7 @@ describe("parse/serialize round trip", () => {
       serializeBilingualOptions([
         { en: "Small", ar: "" },
         { en: "Large", ar: "" },
-      ])
+      ]),
     ).toEqual({
       en: "Small\nLarge",
       ar: "",
@@ -139,7 +139,7 @@ describe("BilingualOptionsEditor", () => {
         valueAr={"صغير\nمتوسط\nكبير"}
         onChange={onChange}
         {...props}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Remove option 2" }));
@@ -165,7 +165,7 @@ describe("BilingualOptionsEditor", () => {
 
   it("hides the add and remove affordances when read-only", () => {
     render(
-      <BilingualOptionsEditor value="Small" valueAr="" onChange={vi.fn()} readOnly {...props} />
+      <BilingualOptionsEditor value="Small" valueAr="" onChange={vi.fn()} readOnly {...props} />,
     );
 
     expect(screen.queryByRole("button", { name: "Add option" })).not.toBeInTheDocument();
@@ -206,7 +206,13 @@ describe("BilingualOptionsEditor", () => {
 
   it("keeps readOnly inputs focusable/readable without marking them disabled", () => {
     render(
-      <BilingualOptionsEditor value="Small" valueAr="صغير" onChange={vi.fn()} readOnly {...props} />
+      <BilingualOptionsEditor
+        value="Small"
+        valueAr="صغير"
+        onChange={vi.fn()}
+        readOnly
+        {...props}
+      />,
     );
 
     const enInput = screen.getByLabelText("English label 1");
@@ -220,7 +226,7 @@ describe("BilingualOptionsEditor", () => {
   it("uses Nexus tokens and localized copy for >5 options scroll container", () => {
     const many = ["One", "Two", "Three", "Four", "Five", "Six"].join("\n");
     const { container } = render(
-      <BilingualOptionsEditor value={many} valueAr="" onChange={vi.fn()} {...props} />
+      <BilingualOptionsEditor value={many} valueAr="" onChange={vi.fn()} {...props} />,
     );
 
     expect(screen.getByText("6 options")).toBeInTheDocument();

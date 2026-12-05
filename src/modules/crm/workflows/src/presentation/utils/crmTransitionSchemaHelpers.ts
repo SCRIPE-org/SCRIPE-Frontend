@@ -25,7 +25,7 @@ function toOptionalNumber(val: unknown): number | undefined {
 
 /** Builds Zod validation schema matching active stage transition gate requirements. */
 export function buildTransitionSchema(
-  params: BuildTransitionSchemaParams
+  params: BuildTransitionSchemaParams,
 ): z.ZodType<CrmWorkflowTransitionFormData> {
   const { flags, entityType, customFields = [], t } = params;
   const discountErr = t("crm.transitionDialog.discountPercentRangeError", {
@@ -50,13 +50,15 @@ export function buildTransitionSchema(
         : z.string().optional(),
       estimatedAmount: z.preprocess(
         toOptionalNumber,
-        flags.requiresFinance ? z.number().positive() : z.number().optional()
+        flags.requiresFinance ? z.number().positive() : z.number().optional(),
       ) as z.ZodType<number | undefined>,
-      actualAmount: z.preprocess(toOptionalNumber, z.number().optional()) as z.ZodType<number | undefined>,
+      actualAmount: z.preprocess(toOptionalNumber, z.number().optional()) as z.ZodType<
+        number | undefined
+      >,
       targetCloseDate: z.string().optional(),
       discountPercent: z.preprocess(
         toOptionalNumber,
-        flags.requireDiscountPercent ? discountBase : discountBase.optional()
+        flags.requireDiscountPercent ? discountBase : discountBase.optional(),
       ) as z.ZodType<number | undefined>,
       nextStepSummary: flags.requireNextStepSummary
         ? z.string().min(1, t("crm.transitionDialog.nextStepSummaryRequired"))
@@ -73,10 +75,15 @@ export function buildTransitionSchema(
       closeNotes: flags.requiresCloseNotes
         ? z.string().min(1, t("crm.transitionDialog.closeNotesLabel"))
         : z.string().optional(),
-      lossReasonCode: flags.requiresLossReason && entityType === "deal" ? z.string().min(1) : z.string().optional(),
+      lossReasonCode:
+        flags.requiresLossReason && entityType === "deal"
+          ? z.string().min(1)
+          : z.string().optional(),
       competitorName: z.string().optional(),
       disqualificationReasonCode:
-        flags.requiresLossReason && entityType === "lead" ? z.string().min(1) : z.string().optional(),
+        flags.requiresLossReason && entityType === "lead"
+          ? z.string().min(1)
+          : z.string().optional(),
       reopenReason: flags.requiresReopenReason
         ? z.string().min(1, t("crm.transitionDialog.reopenReasonLabel"))
         : z.string().optional(),
@@ -88,7 +95,9 @@ export function buildTransitionSchema(
         ? z.string().min(1, t("crm.transitionDialog.convertDealTitleLabel"))
         : z.string().optional(),
       solutionFitConfirmed: flags.requireSolutionFit
-        ? z.boolean().refine((v) => v === true, t("crm.transitionDialog.solutionFitConfirmedRequired"))
+        ? z
+            .boolean()
+            .refine((v) => v === true, t("crm.transitionDialog.solutionFitConfirmedRequired"))
         : z.boolean().optional(),
       primaryContactRole: flags.requirePrimaryContactRole
         ? z.string().min(1, t("crm.transitionDialog.primaryContactRoleRequired"))
@@ -136,7 +145,7 @@ export function buildTransitionSchema(
 /** Computes fresh form defaults from the target record so previous card values never bleed over. */
 export function getDefaultTransitionValues(
   record: TransitionRecordContext | null,
-  customFields: CrmWorkflowTransitionCustomFieldSpec[] = []
+  customFields: CrmWorkflowTransitionCustomFieldSpec[] = [],
 ): Partial<CrmWorkflowTransitionFormData> {
   const initialCustom: Record<string, string | number | boolean> = {};
   const sourceCustom = record?.customFields ?? {};
@@ -215,7 +224,10 @@ export function buildTransitionSubmitPayload(args: {
     auditNote: data.auditNote || undefined,
     convertDealTitle: data.convertDealTitle || undefined,
     solutionFitConfirmed: flags.needsSolutionFit ? Boolean(data.solutionFitConfirmed) : undefined,
-    primaryContactRole: flags.needsPrimaryContactRole && data.primaryContactRole ? data.primaryContactRole : undefined,
+    primaryContactRole:
+      flags.needsPrimaryContactRole && data.primaryContactRole
+        ? data.primaryContactRole
+        : undefined,
     qualificationNotes: data.qualificationNotes || undefined,
     customFields: hasCustomFields ? data.customFields : undefined,
   };

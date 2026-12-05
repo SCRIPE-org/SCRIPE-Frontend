@@ -63,7 +63,7 @@ describe("FieldGroupListView — entity-type picker accessibility", () => {
     render(<FieldGroupListView />, { wrapper });
 
     expect(
-      screen.getByRole("combobox", { name: "fieldGroup.fields.entityTypeKey" })
+      screen.getByRole("combobox", { name: "fieldGroup.fields.entityTypeKey" }),
     ).toBeInTheDocument();
   });
 

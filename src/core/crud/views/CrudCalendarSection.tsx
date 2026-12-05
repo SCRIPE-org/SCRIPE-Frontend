@@ -49,7 +49,7 @@ function formatDateKeyInZone(date: Date, timeZone?: string): string {
           day: "2-digit",
         })
           .formatToParts(date)
-          .map(({ type, value }) => [type, value])
+          .map(({ type, value }) => [type, value]),
       );
       if (parts.year && parts.month && parts.day) {
         return `${parts.year}-${parts.month}-${parts.day}`;
@@ -176,7 +176,7 @@ function DefaultCalendarItemCard<TItem>({
             <span
               className={cn(
                 "font-medium text-nx-ink",
-                typeof rawVal === "number" && "tabular-nums"
+                typeof rawVal === "number" && "tabular-nums",
               )}
             >
               {col.render ? col.render(rawVal, row, idx) : String(rawVal ?? "—")}
@@ -231,8 +231,8 @@ export const CrudCalendarSection = memo(function CrudCalendarSection<TItem = any
       const rawVal = (item as any)?.[dateKey];
       const dateLabel = calendarGroupFormatter
         ? calendarGroupFormatter(rawVal, item)
-        : resolveItemDateKey(rawVal, timeZone) ??
-          t("crud.calendar.unscheduled", { defaultValue: "Unscheduled" });
+        : (resolveItemDateKey(rawVal, timeZone) ??
+          t("crud.calendar.unscheduled", { defaultValue: "Unscheduled" }));
       const list = map.get(dateLabel) ?? [];
       list.push(item);
       map.set(dateLabel, list);
@@ -260,7 +260,7 @@ export const CrudCalendarSection = memo(function CrudCalendarSection<TItem = any
     });
     // 2026-01-04 is a Sunday in UTC
     return Array.from({ length: 7 }, (_, idx) =>
-      formatter.format(new Date(Date.UTC(2026, 0, 4 + idx)))
+      formatter.format(new Date(Date.UTC(2026, 0, 4 + idx))),
     );
   }, [intlLocale]);
 
@@ -273,13 +273,13 @@ export const CrudCalendarSection = memo(function CrudCalendarSection<TItem = any
     return localCalendarKey(
       todayAnchor.getFullYear(),
       todayAnchor.getMonth(),
-      todayAnchor.getDate()
+      todayAnchor.getDate(),
     );
   }, [timeZone, todayAnchor]);
 
   if (calendarLayout === "month-grid") {
     const activeMonthPrefix = `${activeMonth.getFullYear()}-${String(
-      activeMonth.getMonth() + 1
+      activeMonth.getMonth() + 1,
     ).padStart(2, "0")}-`;
     const monthTitle = new Intl.DateTimeFormat(intlLocale, {
       month: "long",
@@ -291,7 +291,7 @@ export const CrudCalendarSection = memo(function CrudCalendarSection<TItem = any
       (cell) =>
         cell.isCurrentMonth &&
         cell.dateKey.startsWith(activeMonthPrefix) &&
-        (itemsByIsoDay.get(cell.dateKey)?.length ?? 0) > 0
+        (itemsByIsoDay.get(cell.dateKey)?.length ?? 0) > 0,
     );
 
     return (
@@ -363,7 +363,7 @@ export const CrudCalendarSection = memo(function CrudCalendarSection<TItem = any
                     "flex min-h-[108px] flex-col justify-start gap-1.5 border-b border-e border-nx-line p-2 [&:nth-child(7n)]:border-e-0",
                     cell.isCurrentMonth ? "bg-nx-surface" : "bg-nx-raised text-nx-ink-3",
                     isToday &&
-                      "border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash"
+                      "border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash",
                   )}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -374,7 +374,7 @@ export const CrudCalendarSection = memo(function CrudCalendarSection<TItem = any
                           ? "bg-nx-accent-fill text-nx-on-fill"
                           : cell.isCurrentMonth
                             ? "text-nx-ink"
-                            : "text-nx-ink-3"
+                            : "text-nx-ink-3",
                       )}
                     >
                       {cell.dayNumber}
@@ -393,7 +393,9 @@ export const CrudCalendarSection = memo(function CrudCalendarSection<TItem = any
                         ? renderRowActionButtons(row)
                         : null;
                       if (renderCalendarItem) {
-                        return <div key={rowKey}>{renderCalendarItem(row, actionButtons, idx)}</div>;
+                        return (
+                          <div key={rowKey}>{renderCalendarItem(row, actionButtons, idx)}</div>
+                        );
                       }
                       const rawPrimary = primaryColumn ? row?.[primaryColumn.key] : undefined;
                       const chipLabel = primaryColumn?.render
@@ -489,7 +491,7 @@ export const CrudCalendarSection = memo(function CrudCalendarSection<TItem = any
                   className={cn(
                     "space-y-2.5 rounded-nx-lg border border-nx-line bg-nx-surface p-3.5",
                     isToday &&
-                      "border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash"
+                      "border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash",
                   )}
                 >
                   <div className="flex items-center justify-between border-b border-nx-line pb-2">
@@ -510,7 +512,9 @@ export const CrudCalendarSection = memo(function CrudCalendarSection<TItem = any
                         ? renderRowActionButtons(row)
                         : null;
                       if (renderCalendarItem) {
-                        return <div key={rowKey}>{renderCalendarItem(row, actionButtons, idx)}</div>;
+                        return (
+                          <div key={rowKey}>{renderCalendarItem(row, actionButtons, idx)}</div>
+                        );
                       }
                       return (
                         <DefaultCalendarItemCard

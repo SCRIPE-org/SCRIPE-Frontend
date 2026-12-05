@@ -105,16 +105,16 @@ export function AuditExportDialog({ open, onClose, filters }: AuditExportDialogP
   const activeFilters: string[] = [];
   if (filters.eventType)
     activeFilters.push(
-      `${t("audit.filters.eventType")}: ${t(`audit.eventTypes.${filters.eventType}`)}`
+      `${t("audit.filters.eventType")}: ${t(`audit.eventTypes.${filters.eventType}`)}`,
     );
   if (filters.username) activeFilters.push(`${t("audit.filters.username")}: ${filters.username}`);
   if (filters.entityType)
     activeFilters.push(
-      `${t("audit.filters.entityType")}: ${t(`audit.entityTypes.${filters.entityType}`)}`
+      `${t("audit.filters.entityType")}: ${t(`audit.entityTypes.${filters.entityType}`)}`,
     );
   if (filters.isSuccess !== undefined)
     activeFilters.push(
-      `${t("audit.filters.status")}: ${filters.isSuccess ? t("audit.filters.success") : t("audit.filters.failed")}`
+      `${t("audit.filters.status")}: ${filters.isSuccess ? t("audit.filters.success") : t("audit.filters.failed")}`,
     );
 
   return (
@@ -154,7 +154,7 @@ export function AuditExportDialog({ open, onClose, filters }: AuditExportDialogP
                 "disabled:cursor-not-allowed disabled:opacity-50",
                 selectedFormat === opt.value
                   ? opt.borderActive
-                  : "border-nx-line hover:border-nx-line-hi"
+                  : "border-nx-line hover:border-nx-line-hi",
               )}
             >
               <span className={opt.color}>{opt.icon}</span>

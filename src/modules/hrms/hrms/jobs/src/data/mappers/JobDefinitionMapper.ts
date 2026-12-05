@@ -23,7 +23,7 @@ export class JobDefinitionMapper {
       entity.description,
       entity.isActive,
       entity.createdAt,
-      entity.modifiedAt
+      entity.modifiedAt,
     );
   }
 

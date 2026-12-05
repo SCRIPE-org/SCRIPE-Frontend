@@ -6,7 +6,10 @@ import { useAcademyAthletesViewModel } from "./useAcademyAthletesViewModel";
 
 const scopeState = vi.hoisted(() => ({
   impersonatedTenantId: null as string | null,
-  user: { id: "user-1", tenantId: "tenant-direct-1" } as { id: string; tenantId?: string | null } | null,
+  user: { id: "user-1", tenantId: "tenant-direct-1" } as {
+    id: string;
+    tenantId?: string | null;
+  } | null,
 }));
 
 vi.mock("@core/providers/tenant-context-provider", async (importOriginal) => {
@@ -78,7 +81,13 @@ function buildRepository(): IAcademyAthletesRepository {
     getAthletes: vi.fn(),
     getAthleteById: vi.fn(),
     getSports: vi.fn().mockResolvedValue([
-      { id: "sport-1", code: "FOOTBALL", nameEn: "Football", nameAr: "كرة القدم", isActive: true },
+      {
+        id: "sport-1",
+        code: "FOOTBALL",
+        nameEn: "Football",
+        nameAr: "كرة القدم",
+        isActive: true,
+      },
     ]),
     searchGuardians: vi.fn().mockResolvedValue([]),
     registerChild: vi.fn(),

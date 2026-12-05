@@ -14,11 +14,7 @@ interface ReceivablesToolbarProps {
  * Single-row search toolbar for Receivables rendered inside GenericCrudView's
  * integrated `toolbarContent` slot alongside view-mode and column controls.
  */
-export function ReceivablesToolbar({
-  searchQuery,
-  onSearchChange,
-  t,
-}: ReceivablesToolbarProps) {
+export function ReceivablesToolbar({ searchQuery, onSearchChange, t }: ReceivablesToolbarProps) {
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2">
       <div className="relative w-full min-w-[220px] sm:max-w-sm">

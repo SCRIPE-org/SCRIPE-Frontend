@@ -82,7 +82,9 @@ export const ActiveSessionsTable = memo(function ActiveSessionsTable({
   };
 
   return (
-    <Card className={cn("flex h-full flex-col border-nx-line bg-nx-surface text-nx-ink", cardClasses)}>
+    <Card
+      className={cn("flex h-full flex-col border-nx-line bg-nx-surface text-nx-ink", cardClasses)}
+    >
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -100,7 +102,10 @@ export const ActiveSessionsTable = memo(function ActiveSessionsTable({
             </div>
           </div>
 
-          <Badge variant="outline" className="border-nx-line text-xs font-medium tabular-nums text-nx-ink-2">
+          <Badge
+            variant="outline"
+            className="border-nx-line text-xs font-medium tabular-nums text-nx-ink-2"
+          >
             {t("security.sessions.count", { count: sessions.length }) ||
               `${sessions.length} Active`}
           </Badge>
@@ -155,7 +160,12 @@ export const ActiveSessionsTable = memo(function ActiveSessionsTable({
                       </TableCell>
 
                       <TableCell className="py-2.5">
-                        <CellDate value={sess.createdAt} format="datetime" muted className="text-xs" />
+                        <CellDate
+                          value={sess.createdAt}
+                          format="datetime"
+                          muted
+                          className="text-xs"
+                        />
                       </TableCell>
 
                       <TableCell className="py-2.5 text-center">

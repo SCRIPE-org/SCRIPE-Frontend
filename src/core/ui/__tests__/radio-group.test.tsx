@@ -34,7 +34,7 @@ describe("RadioGroup and RadioGroupItem", () => {
             <label htmlFor="opt-optionSet">Shared Option Set</label>
           </div>
         </RadioGroup>
-      </form>
+      </form>,
     );
 
     const radios = screen.getAllByRole("radio");
@@ -57,7 +57,7 @@ describe("RadioGroup and RadioGroupItem", () => {
           <RadioGroupItem value="custom" id="opt-1" />
           <RadioGroupItem value="optionSet" id="opt-2" />
         </RadioGroup>
-      </form>
+      </form>,
     );
 
     const hiddenInputs = container.querySelectorAll('input[type="radio"][aria-hidden="true"]');
@@ -75,7 +75,7 @@ describe("RadioGroup and RadioGroupItem", () => {
         <RadioGroupItem value="a" aria-label="Option A" />
         <RadioGroupItem value="b" aria-label="Option B" />
         <RadioGroupItem value="c" disabled aria-label="Option C" />
-      </RadioGroup>
+      </RadioGroup>,
     );
 
     const radios = screen.getAllByRole("radio");

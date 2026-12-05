@@ -77,7 +77,7 @@ export interface IOptionSetService {
    */
   createVersion(
     optionSetId: string,
-    data: OptionSetVersionItemsRequestJson
+    data: OptionSetVersionItemsRequestJson,
   ): Promise<{ id: string }>;
 
   /**
@@ -106,7 +106,7 @@ export interface IOptionSetService {
    */
   bind(
     fieldVersionId: string,
-    data: BindOptionSetRequestJson
+    data: BindOptionSetRequestJson,
   ): Promise<OptionSetBindingResultModel>;
 
   /**
@@ -121,7 +121,7 @@ export interface IOptionSetService {
    */
   rebind(
     fieldVersionId: string,
-    data: BindOptionSetRequestJson
+    data: BindOptionSetRequestJson,
   ): Promise<OptionSetBindingResultModel>;
 
   /**

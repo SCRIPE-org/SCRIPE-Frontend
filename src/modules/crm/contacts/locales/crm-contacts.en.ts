@@ -3,11 +3,13 @@ export const en = {
     title: "Commercial Contacts & Context",
     header: {
       title: "Commercial Contacts & Context",
-      subtitle: "Unified directory of external decision makers, account stakeholders, and commercial relationships.",
+      subtitle:
+        "Unified directory of external decision makers, account stakeholders, and commercial relationships.",
       contactsBadge: "Contacts",
       companiesTab: "Companies & Organizations (Accounts)",
       peopleTab: "People & Stakeholders (Contacts)",
-      directoryHint: "Contacts represent Individual Decision-Makers & Stakeholders linked to B2B Company Accounts.",
+      directoryHint:
+        "Contacts represent Individual Decision-Makers & Stakeholders linked to B2B Company Accounts.",
     },
     actions: {
       newContact: "New Contact",

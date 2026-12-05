@@ -200,7 +200,7 @@ describe("ForceChangePasswordViewModel (Dynamic PasswordPolicy & Session Rotatio
       }),
       ["Identity.Users.Read", "Profile.Manage"],
       ["SuperAdmin"],
-      false
+      false,
     );
     expect(mocks.setMustChangePassword).toHaveBeenCalledWith(false);
     expect(mocks.clearRouteData).toHaveBeenCalledTimes(1);

@@ -18,13 +18,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
 } from "@core/ui/dropdown-menu";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@core/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@core/ui/sheet";
 import { cn } from "@core/common/utils";
 import { usePermissions } from "@core/hooks/use-permission";
 import { useCrudI18n } from "../hooks/useCrudI18n";
@@ -46,11 +40,7 @@ import {
   X,
 } from "lucide-react";
 import { DataGridColumnsPanel } from "./DataGridColumnsPanel";
-import type {
-  DataGridBulkAction,
-  DataGridColumn,
-  DataGridDensity,
-} from "./types";
+import type { DataGridBulkAction, DataGridColumn, DataGridDensity } from "./types";
 
 type MobileWorkbenchSheet =
   | "closed"
@@ -150,14 +140,14 @@ export function DataGridToolbar<TItem>({
 
   const selectedCount = selectedIds.length;
   const visibleBulkActions = (bulkActions ?? []).filter(
-    (action) => !action.requiredPermission || has(action.requiredPermission)
+    (action) => !action.requiredPermission || has(action.requiredPermission),
   );
   const showBulkBar =
     selectedCount > 0 && (visibleBulkActions.length > 0 || Boolean(onClearSelection));
 
   const hiddenCount = useMemo(
     () => orderedColumns.filter((col) => effectiveVisibility[col.key] === false).length,
-    [orderedColumns, effectiveVisibility]
+    [orderedColumns, effectiveVisibility],
   );
 
   const showGroupMenu = groupableColumns.length > 0 && Boolean(onGroupByChange);
@@ -182,11 +172,10 @@ export function DataGridToolbar<TItem>({
     <div className="space-y-1">
       {sortableColumns.map((col) => {
         const isColActive = Boolean(
-          activeSortColumn && activeSortColumn.toLowerCase() === col.key.toLowerCase()
+          activeSortColumn && activeSortColumn.toLowerCase() === col.key.toLowerCase(),
         );
-        const currentDir: "asc" | "desc" = isColActive ? activeSortDirection ?? "asc" : "asc";
-        const nextToggleDir: "asc" | "desc" =
-          isColActive && currentDir === "asc" ? "desc" : "asc";
+        const currentDir: "asc" | "desc" = isColActive ? (activeSortDirection ?? "asc") : "asc";
+        const nextToggleDir: "asc" | "desc" = isColActive && currentDir === "asc" ? "desc" : "asc";
 
         return (
           <div
@@ -194,7 +183,7 @@ export function DataGridToolbar<TItem>({
             data-active={isColActive ? "true" : undefined}
             className={cn(
               "flex items-center gap-1 rounded-nx-sm px-1.5 py-1 transition-colors duration-nx-micro",
-              isColActive ? "bg-nx-accent-wash text-nx-accent" : "hover:bg-nx-hover text-nx-ink"
+              isColActive ? "bg-nx-accent-wash text-nx-accent" : "hover:bg-nx-hover text-nx-ink",
             )}
           >
             <Button
@@ -209,7 +198,7 @@ export function DataGridToolbar<TItem>({
                 "h-7 flex-1 justify-start gap-2 px-1.5 text-xs font-medium",
                 isColActive
                   ? "text-nx-accent hover:bg-transparent hover:text-nx-accent"
-                  : "text-nx-ink hover:bg-transparent"
+                  : "text-nx-ink hover:bg-transparent",
               )}
             >
               <ArrowUpDown
@@ -236,7 +225,7 @@ export function DataGridToolbar<TItem>({
                 "h-6 w-6 p-0",
                 isColActive && currentDir === "asc"
                   ? "bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill"
-                  : "text-nx-ink-3 hover:text-nx-ink"
+                  : "text-nx-ink-3 hover:text-nx-ink",
               )}
             >
               <ArrowUp className="size-3" aria-hidden="true" />
@@ -256,7 +245,7 @@ export function DataGridToolbar<TItem>({
                 "h-6 w-6 p-0",
                 isColActive && currentDir === "desc"
                   ? "bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill"
-                  : "text-nx-ink-3 hover:text-nx-ink"
+                  : "text-nx-ink-3 hover:text-nx-ink",
               )}
             >
               <ArrowDown className="size-3" aria-hidden="true" />
@@ -347,9 +336,7 @@ export function DataGridToolbar<TItem>({
             <DropdownMenuSubTrigger className="text-xs">
               <Rows3 className="size-3.5 text-nx-ink-3" aria-hidden="true" />
               <span>{t("crud.table.tableDensity", { defaultValue: "Table density" })}</span>
-              <span className="ms-auto pe-1 text-[11px] text-nx-ink-3">
-                {densityDisplayLabel}
-              </span>
+              <span className="ms-auto pe-1 text-[11px] text-nx-ink-3">{densityDisplayLabel}</span>
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="w-40">
               <DropdownMenuRadioGroup
@@ -387,10 +374,7 @@ export function DataGridToolbar<TItem>({
   );
 
   return (
-    <div
-      data-testid={toolbarTestId}
-      className="border-b border-nx-line bg-nx-surface px-3 py-2"
-    >
+    <div data-testid={toolbarTestId} className="border-b border-nx-line bg-nx-surface px-3 py-2">
       {showBulkBar ? (
         <div
           data-testid="datagrid-bulk-bar"
@@ -432,9 +416,7 @@ export function DataGridToolbar<TItem>({
               );
             })}
 
-            {showMoreMenu && (
-              <div className="hidden md:block">{renderMoreDropdown()}</div>
-            )}
+            {showMoreMenu && <div className="hidden md:block">{renderMoreDropdown()}</div>}
 
             {onClearSelection && (
               <Button
@@ -506,7 +488,7 @@ export function DataGridToolbar<TItem>({
                   onClick={() => setMobileSheet("filters")}
                   className={cn(
                     "relative h-8 w-8 shrink-0 border-nx-line p-0 text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink md:hidden",
-                    activeFilterCount > 0 && "border-nx-accent text-nx-ink"
+                    activeFilterCount > 0 && "border-nx-accent text-nx-ink",
                   )}
                 >
                   <Filter className="size-3.5" aria-hidden="true" />
@@ -547,13 +529,13 @@ export function DataGridToolbar<TItem>({
                         data-testid="datagrid-sort-trigger"
                         className={cn(
                           "h-8 shrink-0 gap-1.5 border-nx-line text-xs text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink",
-                          activeSortColumn && "border-nx-accent text-nx-ink"
+                          activeSortColumn && "border-nx-accent text-nx-ink",
                         )}
                       >
                         <ArrowUpDown
                           className={cn(
                             "size-3.5",
-                            activeSortColumn ? "text-nx-accent" : "text-nx-ink-3"
+                            activeSortColumn ? "text-nx-accent" : "text-nx-ink-3",
                           )}
                           aria-hidden="true"
                         />
@@ -669,7 +651,10 @@ export function DataGridToolbar<TItem>({
                     <span className="flex-1 text-start">
                       {t("crud.table.sortBy", { defaultValue: "Sort by" })}
                     </span>
-                    <ChevronRight className="size-4 text-nx-ink-3 rtl:rotate-180" aria-hidden="true" />
+                    <ChevronRight
+                      className="size-4 text-nx-ink-3 rtl:rotate-180"
+                      aria-hidden="true"
+                    />
                   </Button>
                 )}
 
@@ -684,7 +669,10 @@ export function DataGridToolbar<TItem>({
                     <span className="flex-1 text-start">
                       {t("crud.table.groupBy", { defaultValue: "Group by" })}
                     </span>
-                    <ChevronRight className="size-4 text-nx-ink-3 rtl:rotate-180" aria-hidden="true" />
+                    <ChevronRight
+                      className="size-4 text-nx-ink-3 rtl:rotate-180"
+                      aria-hidden="true"
+                    />
                   </Button>
                 )}
 
@@ -702,7 +690,10 @@ export function DataGridToolbar<TItem>({
                     <span className="flex-1 text-start">
                       {t("crud.savedViews.title", { defaultValue: "Saved views" })}
                     </span>
-                    <ChevronRight className="size-4 text-nx-ink-3 rtl:rotate-180" aria-hidden="true" />
+                    <ChevronRight
+                      className="size-4 text-nx-ink-3 rtl:rotate-180"
+                      aria-hidden="true"
+                    />
                   </Button>
                 )}
 
@@ -717,7 +708,10 @@ export function DataGridToolbar<TItem>({
                     <span className="flex-1 text-start">
                       {t("crud.table.manageColumns", { defaultValue: "Manage columns" })}
                     </span>
-                    <ChevronRight className="size-4 text-nx-ink-3 rtl:rotate-180" aria-hidden="true" />
+                    <ChevronRight
+                      className="size-4 text-nx-ink-3 rtl:rotate-180"
+                      aria-hidden="true"
+                    />
                   </Button>
                 )}
 
@@ -733,7 +727,10 @@ export function DataGridToolbar<TItem>({
                       {t("crud.table.tableDensity", { defaultValue: "Table density" })}
                     </span>
                     <span className="text-xs text-nx-ink-3">{densityDisplayLabel}</span>
-                    <ChevronRight className="size-4 text-nx-ink-3 rtl:rotate-180" aria-hidden="true" />
+                    <ChevronRight
+                      className="size-4 text-nx-ink-3 rtl:rotate-180"
+                      aria-hidden="true"
+                    />
                   </Button>
                 )}
 
@@ -753,7 +750,10 @@ export function DataGridToolbar<TItem>({
                         <span className="flex-1 text-start">
                           {t("crud.table.exportResults", { defaultValue: "Export results" })}
                         </span>
-                        <ChevronRight className="size-4 text-nx-ink-3 rtl:rotate-180" aria-hidden="true" />
+                        <ChevronRight
+                          className="size-4 text-nx-ink-3 rtl:rotate-180"
+                          aria-hidden="true"
+                        />
                       </Button>
                     )}
 
@@ -834,7 +834,7 @@ export function DataGridToolbar<TItem>({
                   }}
                   className={cn(
                     "h-10 w-full justify-start px-2 text-sm",
-                    !groupBy && "bg-nx-accent-wash text-nx-accent"
+                    !groupBy && "bg-nx-accent-wash text-nx-accent",
                   )}
                 >
                   <span>{t("crud.table.noGroup", { defaultValue: "None" })}</span>
@@ -853,7 +853,7 @@ export function DataGridToolbar<TItem>({
                       }}
                       className={cn(
                         "h-10 w-full justify-start px-2 text-sm",
-                        isActive && "bg-nx-accent-wash text-nx-accent"
+                        isActive && "bg-nx-accent-wash text-nx-accent",
                       )}
                     >
                       <span>{col.label}</span>
@@ -893,7 +893,7 @@ export function DataGridToolbar<TItem>({
                       }}
                       className={cn(
                         "h-10 w-full justify-start px-2 text-sm",
-                        isActive && "bg-nx-accent-wash text-nx-accent"
+                        isActive && "bg-nx-accent-wash text-nx-accent",
                       )}
                     >
                       <span>{label}</span>

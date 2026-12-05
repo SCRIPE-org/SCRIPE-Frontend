@@ -38,23 +38,20 @@ export class CrmOverviewService implements ICrmOverviewService {
 
     const [pipelineRes, oppsRes, reportRes] = await Promise.allSettled([
       this.api.get<RawOverviewPipelineResponseDto | Envelope<RawOverviewPipelineResponseDto>>(
-        CRM_OVERVIEW_ENDPOINTS.PIPELINE_DEFAULT
+        CRM_OVERVIEW_ENDPOINTS.PIPELINE_DEFAULT,
       ),
-      this.api.get<RawOverviewOpportunitiesResponseDto | Envelope<RawOverviewOpportunitiesResponseDto>>(
-        oppUrl
-      ),
+      this.api.get<
+        RawOverviewOpportunitiesResponseDto | Envelope<RawOverviewOpportunitiesResponseDto>
+      >(oppUrl),
       this.api.get<RawOverviewPipelineReportDto | Envelope<RawOverviewPipelineReportDto>>(
-        CRM_OVERVIEW_ENDPOINTS.PIPELINE_REPORT
+        CRM_OVERVIEW_ENDPOINTS.PIPELINE_REPORT,
       ),
     ]);
 
     return {
-      pipelineData:
-        pipelineRes.status === "fulfilled" ? unwrapEnvelope(pipelineRes.value) : null,
-      opportunitiesData:
-        oppsRes.status === "fulfilled" ? unwrapEnvelope(oppsRes.value) : null,
-      reportData:
-        reportRes.status === "fulfilled" ? unwrapEnvelope(reportRes.value) : null,
+      pipelineData: pipelineRes.status === "fulfilled" ? unwrapEnvelope(pipelineRes.value) : null,
+      opportunitiesData: oppsRes.status === "fulfilled" ? unwrapEnvelope(oppsRes.value) : null,
+      reportData: reportRes.status === "fulfilled" ? unwrapEnvelope(reportRes.value) : null,
     };
   }
 }

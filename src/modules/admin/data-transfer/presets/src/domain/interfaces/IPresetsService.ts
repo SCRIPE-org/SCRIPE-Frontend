@@ -10,17 +10,14 @@ export interface IPresetsService {
   /**
    * Fetches saved presets from the API.
    */
-  fetchPresets(
-    entityKey?: string,
-    signal?: AbortSignal
-  ): Promise<DataExchangeSavedPresetDto[]>;
+  fetchPresets(entityKey?: string, signal?: AbortSignal): Promise<DataExchangeSavedPresetDto[]>;
 
   /**
    * Persists a preset to the backend.
    */
   persistPreset(
     request: SaveMappingPresetRequestDto,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeSavedPresetDto>;
 
   /**

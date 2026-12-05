@@ -7,13 +7,7 @@ import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Checkbox } from "@core/ui/checkbox";
 import { Textarea } from "@core/ui/textarea";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@core/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@core/ui/tabs";
 import { useI18n } from "@core/providers/i18n-provider";
 import type {
@@ -53,7 +47,7 @@ export function ScheduleAssignmentModal({
   const [scheduleStaffIds, setScheduleStaffIds] = useState("");
   const [workScheduleId, setWorkScheduleId] = useState("");
   const [scheduleStartDate, setScheduleStartDate] = useState(
-    () => new Date().toISOString().split("T")[0]
+    () => new Date().toISOString().split("T")[0],
   );
   const [scheduleEndDate, setScheduleEndDate] = useState("");
   const [isPrimarySchedule, setIsPrimarySchedule] = useState(true);
@@ -63,11 +57,9 @@ export function ScheduleAssignmentModal({
   const [shiftStaffIds, setShiftStaffIds] = useState("");
   const [shiftTemplateId, setShiftTemplateId] = useState("");
   const [shiftStartDate, setShiftStartDate] = useState(
-    () => new Date().toISOString().split("T")[0]
+    () => new Date().toISOString().split("T")[0],
   );
-  const [shiftEndDate, setShiftEndDate] = useState(
-    () => new Date().toISOString().split("T")[0]
-  );
+  const [shiftEndDate, setShiftEndDate] = useState(() => new Date().toISOString().split("T")[0]);
   const [shiftNotes, setShiftNotes] = useState("");
 
   const handleAssignSchedule = async (e: React.FormEvent) => {
@@ -307,12 +299,10 @@ export function ScheduleAssignmentModal({
                 >
                   {t("attendance.cancel")}
                 </Button>
-                <Button
-                  type="submit"
-                  disabled={isSubmitting}
- className="font-medium"
-                >
-                  {isSubmitting ? t("attendance.assignmentModal.assigning") : t("attendance.assignmentModal.assignScheduleBtn")}
+                <Button type="submit" disabled={isSubmitting} className="font-medium">
+                  {isSubmitting
+                    ? t("attendance.assignmentModal.assigning")
+                    : t("attendance.assignmentModal.assignScheduleBtn")}
                 </Button>
               </DialogFooter>
             </form>
@@ -394,12 +384,10 @@ export function ScheduleAssignmentModal({
                 >
                   {t("attendance.cancel")}
                 </Button>
-                <Button
-                  type="submit"
-                  disabled={isSubmitting}
- className="font-medium"
-                >
-                  {isSubmitting ? t("attendance.assignmentModal.assigning") : t("attendance.assignmentModal.assignShiftBtn")}
+                <Button type="submit" disabled={isSubmitting} className="font-medium">
+                  {isSubmitting
+                    ? t("attendance.assignmentModal.assigning")
+                    : t("attendance.assignmentModal.assignShiftBtn")}
                 </Button>
               </DialogFooter>
             </form>

@@ -11,9 +11,7 @@ import { ACADEMY_ANALYTICS_ENDPOINTS } from "./academy-analytics.endpoints";
 export class AcademyAnalyticsService implements IAcademyAnalyticsService {
   constructor(private readonly api: IApiService) {}
 
-  async getOperationalMetrics(
-    filters?: AnalyticsFilterParams
-  ): Promise<AcademyOperationalMetrics> {
+  async getOperationalMetrics(filters?: AnalyticsFilterParams): Promise<AcademyOperationalMetrics> {
     const url = ACADEMY_ANALYTICS_ENDPOINTS.OPERATIONAL_METRICS(filters);
     const response = await this.api.get<AcademyOperationalMetricsModel>(url);
     return AcademyAnalyticsMapper.toEntity(response);

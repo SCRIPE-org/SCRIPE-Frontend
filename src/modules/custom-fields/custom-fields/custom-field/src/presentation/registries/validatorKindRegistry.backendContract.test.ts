@@ -46,19 +46,19 @@ const BACKEND_ROOT = path.resolve(FRONTEND_ROOT, "../SCRIPE-Backend");
 
 const ENUM_FILE = path.join(
   BACKEND_ROOT,
-  "src/Modules/CustomFields/CustomFields.Domain/Enums/ValidatorKind.cs"
+  "src/Modules/CustomFields/CustomFields.Domain/Enums/ValidatorKind.cs",
 );
 const PRESETS_FILE = path.join(
   BACKEND_ROOT,
-  "src/Modules/CustomFields/CustomFields.Application/ValueTypes/ValidatorPresets.cs"
+  "src/Modules/CustomFields/CustomFields.Application/ValueTypes/ValidatorPresets.cs",
 );
 const POSTAL_CODES_FILE = path.join(
   BACKEND_ROOT,
-  "src/Modules/CustomFields/CustomFields.Application/ValueTypes/ValidatorPresets.PostalCodes.cs"
+  "src/Modules/CustomFields/CustomFields.Application/ValueTypes/ValidatorPresets.PostalCodes.cs",
 );
 const OWNERSHIP_FILE = path.join(
   BACKEND_ROOT,
-  "src/Modules/CustomFields/CustomFields.Application/ValueTypes/ValidatorKindOwnership.cs"
+  "src/Modules/CustomFields/CustomFields.Application/ValueTypes/ValidatorKindOwnership.cs",
 );
 
 const backendAvailable =
@@ -97,7 +97,7 @@ function parseParameterizedKinds(source: string): string[] {
   const close = source.indexOf("]", open);
   if (open < 0 || close < 0) return [];
   return [...source.slice(open + 1, close).matchAll(/ValidatorKind\.([A-Za-z][A-Za-z0-9]*)/g)].map(
-    (m) => m[1]
+    (m) => m[1],
   );
 }
 
@@ -133,14 +133,14 @@ suite("validatorKindRegistry pinned against the real SCRIPE-Backend source", () 
 
   it("the catalog's hasParam split matches ValidatorKindOwnership.ParameterizedKinds exactly", () => {
     const catalogParameterized = ALL_VALIDATOR_KINDS.filter(
-      (kind) => VALIDATOR_KIND_CATALOG[kind].hasParam
+      (kind) => VALIDATOR_KIND_CATALOG[kind].hasParam,
     );
     expect([...catalogParameterized].sort()).toEqual([...parameterizedKinds].sort());
   });
 
   it("PostalCode's offered countries match ValidatorPresets.SupportedPostalCodeCountries exactly, in order", () => {
     expect([...(VALIDATOR_KIND_CATALOG.PostalCode.supportedParamValues ?? [])]).toEqual(
-      supportedCountries
+      supportedCountries,
     );
   });
 

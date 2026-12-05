@@ -3,7 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
-import { Mail, Phone, Link as LinkIcon, ChevronLeft, ChevronRight, ArrowUpRight, UserCheck } from "lucide-react";
+import {
+  Mail,
+  Phone,
+  Link as LinkIcon,
+  ChevronLeft,
+  ChevronRight,
+  ArrowUpRight,
+  UserCheck,
+} from "lucide-react";
 import { cn } from "@core/common/utils";
 import type { CrmWorkflowDefinition } from "@modules/crm";
 import { LeadStatusBadge } from "./LeadStatusBadge";
@@ -95,11 +103,19 @@ export function LeadsKanbanCardItem({
           <span dir="ltr">
             {lead.currency || "SAR"} {lead.estimatedValue.toLocaleString()}
           </span>
-          {autoConvertToBase && (lead.currency || "SAR").toUpperCase() !== baseCurrency.toUpperCase() && showOriginalCurrencyBadge && (
-            <span dir="ltr" className="text-[11px] font-medium text-nx-ink-3 shrink-0 tabular-nums">
-              ≈ {baseCurrency} {Math.round(convertAmount(lead.estimatedValue, lead.currency || "SAR", baseCurrency)).toLocaleString()}
-            </span>
-          )}
+          {autoConvertToBase &&
+            (lead.currency || "SAR").toUpperCase() !== baseCurrency.toUpperCase() &&
+            showOriginalCurrencyBadge && (
+              <span
+                dir="ltr"
+                className="text-[11px] font-medium text-nx-ink-3 shrink-0 tabular-nums"
+              >
+                ≈ {baseCurrency}{" "}
+                {Math.round(
+                  convertAmount(lead.estimatedValue, lead.currency || "SAR", baseCurrency),
+                ).toLocaleString()}
+              </span>
+            )}
         </div>
       )}
       {(lead.email || lead.phone || lead.ownerDisplayName) && (
@@ -145,7 +161,10 @@ export function LeadsKanbanCardItem({
         className="pt-2 border-t border-nx-line flex items-center justify-between gap-1.5"
         onPointerDown={(e) => e.stopPropagation()}
       >
-        <div className="flex flex-wrap items-center gap-1" onPointerDown={(e) => e.stopPropagation()}>
+        <div
+          className="flex flex-wrap items-center gap-1"
+          onPointerDown={(e) => e.stopPropagation()}
+        >
           {onOpenAssignOwner && lead.status !== "Converted" && lead.status !== "Disqualified" && (
             <Button
               type="button"
@@ -200,15 +219,24 @@ export function LeadsKanbanCardItem({
             )}
         </div>
         {(prevStage || nextStage) && (
-          <div className="flex items-center gap-0.5 shrink-0 ms-auto" onPointerDown={(e) => e.stopPropagation()}>
+          <div
+            className="flex items-center gap-0.5 shrink-0 ms-auto"
+            onPointerDown={(e) => e.stopPropagation()}
+          >
             {prevStage && (
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 className="size-6 text-nx-ink-3 hover:text-nx-ink hover:bg-nx-surface"
-                aria-label={t("crmLeads.actions.moveBackTo", { stage: prevStage, defaultValue: `Move back to ${prevStage}` })}
-                title={t("crmLeads.actions.moveBackTo", { stage: prevStage, defaultValue: `Move back to ${prevStage}` })}
+                aria-label={t("crmLeads.actions.moveBackTo", {
+                  stage: prevStage,
+                  defaultValue: `Move back to ${prevStage}`,
+                })}
+                title={t("crmLeads.actions.moveBackTo", {
+                  stage: prevStage,
+                  defaultValue: `Move back to ${prevStage}`,
+                })}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -224,8 +252,14 @@ export function LeadsKanbanCardItem({
                 variant="ghost"
                 size="icon"
                 className="size-6 text-nx-ink-3 hover:text-nx-ink hover:bg-nx-surface"
-                aria-label={t("crmLeads.actions.advanceTo", { stage: nextStage, defaultValue: `Advance to ${nextStage}` })}
-                title={t("crmLeads.actions.advanceTo", { stage: nextStage, defaultValue: `Advance to ${nextStage}` })}
+                aria-label={t("crmLeads.actions.advanceTo", {
+                  stage: nextStage,
+                  defaultValue: `Advance to ${nextStage}`,
+                })}
+                title={t("crmLeads.actions.advanceTo", {
+                  stage: nextStage,
+                  defaultValue: `Advance to ${nextStage}`,
+                })}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();

@@ -43,7 +43,7 @@ export class PartyOrganizationModel {
     public readonly legalName: string,
     public readonly taxId: string,
     public readonly createdAt: string,
-    public readonly modifiedAt?: string
+    public readonly modifiedAt?: string,
   ) {}
 
   /**
@@ -56,7 +56,7 @@ export class PartyOrganizationModel {
       json.legalName,
       json.taxId,
       json.createdAt,
-      json.modifiedAt
+      json.modifiedAt,
     );
   }
 

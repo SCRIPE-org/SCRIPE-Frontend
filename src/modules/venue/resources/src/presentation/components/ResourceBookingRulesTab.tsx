@@ -27,7 +27,7 @@ export function ResourceBookingRulesTab({ vm }: Props) {
   const { t } = useI18n();
 
   const [slotDuration, setSlotDuration] = useState<number>(
-    vm.resource?.slotPolicy?.slotDurationMinutes ?? 60
+    vm.resource?.slotPolicy?.slotDurationMinutes ?? 60,
   );
   const [startIncrementOverride, setStartIncrementOverride] = useState<number | null>(() => {
     const configured = vm.resource?.slotPolicy?.startIncrementMinutes;
@@ -35,7 +35,7 @@ export function ResourceBookingRulesTab({ vm }: Props) {
   });
   const startIncrement = startIncrementOverride ?? slotDuration;
   const [allowMultiSlot, setAllowMultiSlot] = useState<boolean>(
-    vm.resource?.slotPolicy?.allowMultiSlot ?? false
+    vm.resource?.slotPolicy?.allowMultiSlot ?? false,
   );
 
   const handleDurationChange = (dur: number) => {

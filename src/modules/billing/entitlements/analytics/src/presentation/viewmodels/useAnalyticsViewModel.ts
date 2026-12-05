@@ -32,7 +32,13 @@ const QUERY_KEYS = {
  * Exported type defining parameters and fields for analytics tab configurations.
  */
 export type AnalyticsTab =
-  "overview" | "revenue" | "retention" | "ltv" | "forecast" | "health" | "reports";
+  | "overview"
+  | "revenue"
+  | "retention"
+  | "ltv"
+  | "forecast"
+  | "health"
+  | "reports";
 
 /**
  * React hook/ViewModel orchestrating state and data flows for analytics view model.
@@ -93,13 +99,18 @@ export function useAnalyticsViewModel() {
 
   // ── Health Scores ──
   const healthQuery = useQuery({
-    queryKey: QUERY_KEYS.healthScores(healthPage, healthPageSize, healthSortBy, healthSortDirection),
+    queryKey: QUERY_KEYS.healthScores(
+      healthPage,
+      healthPageSize,
+      healthSortBy,
+      healthSortDirection,
+    ),
     queryFn: () =>
       analyticsRepository.getHealthScores(
         healthPage,
         healthPageSize,
         healthSortBy,
-        healthSortBy ? healthSortDirection === "desc" : undefined
+        healthSortBy ? healthSortDirection === "desc" : undefined,
       ),
     enabled: activeTab === "health",
     staleTime: 5 * 60 * 1000,
@@ -133,7 +144,7 @@ export function useAnalyticsViewModel() {
     onSuccess: (blob, format) => {
       downloadBlob(
         blob,
-        `analytics-export.${format === "xlsx" ? "xlsx" : format === "pdf" ? "pdf" : "csv"}`
+        `analytics-export.${format === "xlsx" ? "xlsx" : format === "pdf" ? "pdf" : "csv"}`,
       );
     },
   });
@@ -172,7 +183,7 @@ export function useAnalyticsViewModel() {
     async (format: string) => {
       await exportMutation.mutateAsync(format);
     },
-    [exportMutation]
+    [exportMutation],
   );
 
   const handleGenerateReport = useCallback(async () => {

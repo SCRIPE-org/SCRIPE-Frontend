@@ -59,7 +59,7 @@ describe("i18n — signup namespace resolution", () => {
 
   it("still returns the bare key for a genuinely undefined key (graceful miss)", () => {
     expect(resolve(enDict, "signup.discovery.thisKeyDoesNotExist")).toBe(
-      "signup.discovery.thisKeyDoesNotExist"
+      "signup.discovery.thisKeyDoesNotExist",
     );
   });
 });

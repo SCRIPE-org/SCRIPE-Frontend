@@ -152,7 +152,7 @@ export class OAuthAppModel {
     public readonly refreshTokenLifetimeDays: number,
     public readonly isActive: boolean,
     public readonly createdAt: string,
-    public readonly modifiedAt: string | null
+    public readonly modifiedAt: string | null,
   ) {}
 
   static fromJson(json: OAuthAppJson): OAuthAppModel {
@@ -179,7 +179,7 @@ export class OAuthAppModel {
       json.refreshTokenLifetimeDays,
       json.isActive,
       json.createdAt,
-      json.modifiedAt
+      json.modifiedAt,
     );
   }
 }
@@ -200,7 +200,7 @@ export class OAuthAppListItemModel {
     public readonly requirePkce: boolean,
     public readonly logoUri: string | null,
     public readonly description: string | null,
-    public readonly createdAt: string
+    public readonly createdAt: string,
   ) {}
 
   static fromJson(json: OAuthAppListItemJson): OAuthAppListItemModel {
@@ -216,7 +216,7 @@ export class OAuthAppListItemModel {
       json.requirePkce,
       json.logoUri,
       json.description,
-      json.createdAt
+      json.createdAt,
     );
   }
 }

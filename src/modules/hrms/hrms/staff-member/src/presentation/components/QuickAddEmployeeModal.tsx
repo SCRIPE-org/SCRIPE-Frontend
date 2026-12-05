@@ -17,18 +17,15 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { PhoneInput } from "@core/ui/phone-input";
 import { Label } from "@core/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Switch } from "@core/ui/switch";
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { OptionItem } from "../../domain/interfaces/IStaffMemberService";
-import { validateHrmsPhone, getValidationErrorText } from "../../../../shared/validation/egyptValidation";
+import {
+  validateHrmsPhone,
+  getValidationErrorText,
+} from "../../../../shared/validation/egyptValidation";
 
 interface QuickAddEmployeeModalProps {
   isOpen: boolean;
@@ -169,181 +166,179 @@ export function QuickAddEmployeeModal({
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Full Legal Name */}
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label className="text-xs font-medium text-nx-ink-2">
-                {t("staffMember.quickAdd.fullName")}{" "}
-                <span className="text-destructive">*</span>
-              </Label>
-              <Input
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder={t("staffMember.quickAdd.fullNamePlaceholder")}
-                required
-                dir="auto"
-                maxLength={300}
-                className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi"
-              />
-            </div>
-
-            {/* Work Email */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-nx-ink-2">
-                {t("staffMember.quickAdd.workEmail")}
-              </Label>
-              <Input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={t("staffMember.quickAdd.workEmailPlaceholder")}
-                dir="ltr"
-                className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi text-start"
-              />
-            </div>
-
-            {/* Phone Number */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-nx-ink-2">
-                {t("staffMember.quickAdd.phone")}
-              </Label>
-              <PhoneInput
-                defaultCountry="EG"
-                value={phone}
-                onChange={(val) => setPhone(val)}
-                placeholder={t("staffMember.quickAdd.phonePlaceholder")}
-              />
-            </div>
-
-            {/* Home Branch & Primary Department */}
-            <BranchDepartmentSelector
-              branches={branchOptions}
-              departments={branchDepartments}
-              branchId={homeBranchId}
-              departmentId={primaryDepartmentId}
-              onBranchChange={handleBranchChange}
-              onDepartmentChange={setPrimaryDepartmentId}
-              language={language}
-              isLoadingDepartments={isLoadingDepartments}
-              branchLabel={t("staffMember.quickAdd.homeBranch")}
-              departmentLabel={t("staffMember.quickAdd.primaryDepartment")}
-              selectBranchPlaceholder={t("staffMember.quickAdd.selectBranch")}
-              selectBranchFirstPlaceholder={t("staffMember.quickAdd.selectBranchFirst")}
-              loadingDepartmentsPlaceholder={t("staffMember.quickAdd.loadingDepartments")}
-              selectDepartmentPlaceholder={t("staffMember.quickAdd.selectDepartment")}
-              noneDepartmentLabel={t("staffMember.quickAdd.noneUnassigned")}
-              branchRequired
-              noneValue={NONE_DEPARTMENT_VALUE}
-              departmentFooter={
-                <>
-                  {departmentLoadError && (
-                    <p className="text-[11px] text-warning">{departmentLoadError}</p>
-                  )}
-                  {homeBranchId &&
-                    !isLoadingDepartments &&
-                    !departmentLoadError &&
-                    branchDepartments.length === 0 && (
-                      <p className="text-[11px] text-nx-ink-3">
-                        {t("staffMember.quickAdd.noDepartmentsForBranch")}{" "}
-                        {canViewDepartments && (
-                          <Link
-                            href="/organization/departments"
-                            onClick={onClose}
-                            className="text-primary underline hover:opacity-80"
-                          >
-                            {t("staffMember.quickAdd.manageDepartmentsLink")}
-                          </Link>
-                        )}
-                      </p>
-                    )}
-                </>
-              }
-            />
-
-            {/* Job Position */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-nx-ink-2">
-                {t("staffMember.quickAdd.jobPosition")}
-              </Label>
-              <Select value={jobDefinitionId} onValueChange={setJobDefinitionId}>
-                <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
-                  <SelectValue placeholder={t("staffMember.quickAdd.selectPosition")} />
-                </SelectTrigger>
-                <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                  {jobDefinitionOptions.map((j) => (
-                    <SelectItem key={j.id} value={j.id}>
-                      {j.name} {j.code ? `(${j.code})` : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Job Grade */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-nx-ink-2">
-                {t("staffMember.quickAdd.jobGrade")}
-              </Label>
-              <Select value={jobGradeId} onValueChange={setJobGradeId}>
-                <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
-                  <SelectValue placeholder={t("staffMember.quickAdd.selectGrade")} />
-                </SelectTrigger>
-                <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                  {jobGradeOptions.map((g) => (
-                    <SelectItem key={g.id} value={g.id}>
-                      {g.name} {g.code ? `(${g.code})` : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Direct Manager */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-nx-ink-2">
-                {t("staffMember.quickAdd.directManager")}
-              </Label>
-              <Select value={directManagerId} onValueChange={setDirectManagerId}>
-                <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
-                  <SelectValue placeholder={t("staffMember.quickAdd.selectManager")} />
-                </SelectTrigger>
-                <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                  {managerOptions.map((m) => (
-                    <SelectItem key={m.id} value={m.id}>
-                      {m.name} {m.extra ? `— ${m.extra}` : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Hire Date */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-nx-ink-2">
-                {t("staffMember.quickAdd.hireDate")}{" "}
-                <span className="text-destructive">*</span>
-              </Label>
-              <Input
-                type="date"
-                value={hireDate}
-                onChange={(e) => setHireDate(e.target.value)}
-                required
-                className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi"
-              />
-            </div>
-
-            {/* Active Switch */}
-            <div className="sm:col-span-2 flex items-center justify-between rounded-lg border border-nx-line p-3">
-              <div>
-                <p className="text-sm font-medium text-nx-ink">
-                  {t("staffMember.quickAdd.activeStatus")}
-                </p>
-                <p className="text-xs text-nx-ink-3">
-                  {t("staffMember.quickAdd.activeStatusDesc")}
-                </p>
+              {/* Full Legal Name */}
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.quickAdd.fullName")} <span className="text-destructive">*</span>
+                </Label>
+                <Input
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder={t("staffMember.quickAdd.fullNamePlaceholder")}
+                  required
+                  dir="auto"
+                  maxLength={300}
+                  className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi"
+                />
               </div>
-              <Switch checked={isActive} onCheckedChange={setIsActive} />
+
+              {/* Work Email */}
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.quickAdd.workEmail")}
+                </Label>
+                <Input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={t("staffMember.quickAdd.workEmailPlaceholder")}
+                  dir="ltr"
+                  className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi text-start"
+                />
+              </div>
+
+              {/* Phone Number */}
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.quickAdd.phone")}
+                </Label>
+                <PhoneInput
+                  defaultCountry="EG"
+                  value={phone}
+                  onChange={(val) => setPhone(val)}
+                  placeholder={t("staffMember.quickAdd.phonePlaceholder")}
+                />
+              </div>
+
+              {/* Home Branch & Primary Department */}
+              <BranchDepartmentSelector
+                branches={branchOptions}
+                departments={branchDepartments}
+                branchId={homeBranchId}
+                departmentId={primaryDepartmentId}
+                onBranchChange={handleBranchChange}
+                onDepartmentChange={setPrimaryDepartmentId}
+                language={language}
+                isLoadingDepartments={isLoadingDepartments}
+                branchLabel={t("staffMember.quickAdd.homeBranch")}
+                departmentLabel={t("staffMember.quickAdd.primaryDepartment")}
+                selectBranchPlaceholder={t("staffMember.quickAdd.selectBranch")}
+                selectBranchFirstPlaceholder={t("staffMember.quickAdd.selectBranchFirst")}
+                loadingDepartmentsPlaceholder={t("staffMember.quickAdd.loadingDepartments")}
+                selectDepartmentPlaceholder={t("staffMember.quickAdd.selectDepartment")}
+                noneDepartmentLabel={t("staffMember.quickAdd.noneUnassigned")}
+                branchRequired
+                noneValue={NONE_DEPARTMENT_VALUE}
+                departmentFooter={
+                  <>
+                    {departmentLoadError && (
+                      <p className="text-[11px] text-warning">{departmentLoadError}</p>
+                    )}
+                    {homeBranchId &&
+                      !isLoadingDepartments &&
+                      !departmentLoadError &&
+                      branchDepartments.length === 0 && (
+                        <p className="text-[11px] text-nx-ink-3">
+                          {t("staffMember.quickAdd.noDepartmentsForBranch")}{" "}
+                          {canViewDepartments && (
+                            <Link
+                              href="/organization/departments"
+                              onClick={onClose}
+                              className="text-primary underline hover:opacity-80"
+                            >
+                              {t("staffMember.quickAdd.manageDepartmentsLink")}
+                            </Link>
+                          )}
+                        </p>
+                      )}
+                  </>
+                }
+              />
+
+              {/* Job Position */}
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.quickAdd.jobPosition")}
+                </Label>
+                <Select value={jobDefinitionId} onValueChange={setJobDefinitionId}>
+                  <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
+                    <SelectValue placeholder={t("staffMember.quickAdd.selectPosition")} />
+                  </SelectTrigger>
+                  <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
+                    {jobDefinitionOptions.map((j) => (
+                      <SelectItem key={j.id} value={j.id}>
+                        {j.name} {j.code ? `(${j.code})` : ""}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Job Grade */}
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.quickAdd.jobGrade")}
+                </Label>
+                <Select value={jobGradeId} onValueChange={setJobGradeId}>
+                  <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
+                    <SelectValue placeholder={t("staffMember.quickAdd.selectGrade")} />
+                  </SelectTrigger>
+                  <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
+                    {jobGradeOptions.map((g) => (
+                      <SelectItem key={g.id} value={g.id}>
+                        {g.name} {g.code ? `(${g.code})` : ""}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Direct Manager */}
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.quickAdd.directManager")}
+                </Label>
+                <Select value={directManagerId} onValueChange={setDirectManagerId}>
+                  <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
+                    <SelectValue placeholder={t("staffMember.quickAdd.selectManager")} />
+                  </SelectTrigger>
+                  <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
+                    {managerOptions.map((m) => (
+                      <SelectItem key={m.id} value={m.id}>
+                        {m.name} {m.extra ? `— ${m.extra}` : ""}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Hire Date */}
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.quickAdd.hireDate")} <span className="text-destructive">*</span>
+                </Label>
+                <Input
+                  type="date"
+                  value={hireDate}
+                  onChange={(e) => setHireDate(e.target.value)}
+                  required
+                  className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi"
+                />
+              </div>
+
+              {/* Active Switch */}
+              <div className="sm:col-span-2 flex items-center justify-between rounded-lg border border-nx-line p-3">
+                <div>
+                  <p className="text-sm font-medium text-nx-ink">
+                    {t("staffMember.quickAdd.activeStatus")}
+                  </p>
+                  <p className="text-xs text-nx-ink-3">
+                    {t("staffMember.quickAdd.activeStatusDesc")}
+                  </p>
+                </div>
+                <Switch checked={isActive} onCheckedChange={setIsActive} />
+              </div>
             </div>
-          </div>
           </div>
 
           <DialogFooter className="px-6 py-4 border-t border-nx-line bg-nx-surface shrink-0 flex items-center justify-end gap-2">
@@ -356,11 +351,7 @@ export function QuickAddEmployeeModal({
             >
               {t("staffMember.quickAdd.cancel")}
             </Button>
-            <Button
-              type="submit"
-              disabled={isSubmitting}
- className="font-medium"
-            >
+            <Button type="submit" disabled={isSubmitting} className="font-medium">
               {isSubmitting
                 ? t("staffMember.quickAdd.submitting")
                 : t("staffMember.quickAdd.submit")}

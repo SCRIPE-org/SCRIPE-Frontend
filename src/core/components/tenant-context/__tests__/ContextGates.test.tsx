@@ -77,7 +77,7 @@ vi.mock("@modules/admin/data-transfer/di", () => ({
 
 function renderWithProviders(
   ui: React.ReactElement,
-  options?: { language?: "en" | "ar"; queryClient?: QueryClient }
+  options?: { language?: "en" | "ar"; queryClient?: QueryClient },
 ) {
   const language = options?.language ?? "en";
   const queryClient =
@@ -93,7 +93,7 @@ function renderWithProviders(
           <TenantContextProvider>{ui}</TenantContextProvider>
         </PermissionProvider>
       </I18nProvider>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 }
 
@@ -163,8 +163,20 @@ describe("Tenant Context & Navigation Security Gates", () => {
         if (endpoint === TENANTS_ENDPOINTS.TENANTS.SWITCHABLE) {
           return {
             items: [
-              { id: "t-ahly", name: "Al Ahly SC", code: "AHLY", isActive: true, isSuspended: false },
-              { id: "t-zamalek", name: "Zamalek SC", code: "ZAM", isActive: true, isSuspended: false },
+              {
+                id: "t-ahly",
+                name: "Al Ahly SC",
+                code: "AHLY",
+                isActive: true,
+                isSuspended: false,
+              },
+              {
+                id: "t-zamalek",
+                name: "Zamalek SC",
+                code: "ZAM",
+                isActive: true,
+                isSuspended: false,
+              },
             ],
           };
         }
@@ -172,7 +184,7 @@ describe("Tenant Context & Navigation Security Gates", () => {
       });
 
       const { container } = renderWithProviders(
-        <TenantContextRequiredGate routePattern="/crm/leads" />
+        <TenantContextRequiredGate routePattern="/crm/leads" />,
       );
 
       await waitFor(() => {
@@ -209,7 +221,7 @@ describe("Tenant Context & Navigation Security Gates", () => {
       expect(screen.queryByTestId("tenant-switcher-list")).not.toBeInTheDocument();
       expect(container.querySelector('a[href="/tenants"]')).toBeNull();
       expect(
-        screen.getByRole("heading", { name: coreEn.contextGates.tenantRequired.noPermissionTitle })
+        screen.getByRole("heading", { name: coreEn.contextGates.tenantRequired.noPermissionTitle }),
       ).toBeInTheDocument();
 
       fireEvent.click(screen.getByTestId("gate-go-hub"));
@@ -232,10 +244,10 @@ describe("Tenant Context & Navigation Security Gates", () => {
       });
 
       expect(
-        screen.getByRole("heading", { name: coreEn.contextGates.tenantRequired.noPermissionTitle })
+        screen.getByRole("heading", { name: coreEn.contextGates.tenantRequired.noPermissionTitle }),
       ).toBeInTheDocument();
       expect(screen.getByTestId("tenant-required-safe-recovery")).toHaveTextContent(
-        coreEn.contextGates.switcher.emptyDescription
+        coreEn.contextGates.switcher.emptyDescription,
       );
       expect(container.querySelector('a[href="/tenants"]')).toBeNull();
     });
@@ -250,7 +262,7 @@ describe("Tenant Context & Navigation Security Gates", () => {
       const gate = screen.getByTestId("tenant-context-required-gate");
       expect(gate).toHaveAttribute("dir", "rtl");
       expect(
-        screen.getByRole("heading", { name: coreAr.contextGates.tenantRequired.noPermissionTitle })
+        screen.getByRole("heading", { name: coreAr.contextGates.tenantRequired.noPermissionTitle }),
       ).toBeInTheDocument();
       expect(screen.getByText(coreAr.contextGates.common.returnToHub)).toBeInTheDocument();
       expect(gate.textContent).not.toContain("contextGates.");
@@ -324,7 +336,7 @@ describe("Tenant Context & Navigation Security Gates", () => {
 
       sessionStorage.setItem(
         STORAGE_KEYS.tenant_context,
-        JSON.stringify({ id: "t-ahly", name: "Al Ahly SC", switchMode: "drill_down" })
+        JSON.stringify({ id: "t-ahly", name: "Al Ahly SC", switchMode: "drill_down" }),
       );
 
       useAppStore.setState({
@@ -347,7 +359,7 @@ describe("Tenant Context & Navigation Security Gates", () => {
     it("supports Arabic RTL rendering", () => {
       sessionStorage.setItem(
         STORAGE_KEYS.tenant_context,
-        JSON.stringify({ id: "t-ahly", name: "الأهلي", switchMode: "drill_down" })
+        JSON.stringify({ id: "t-ahly", name: "الأهلي", switchMode: "drill_down" }),
       );
       useAppStore.setState({ permissions: ["tenants.drill_down"] });
 
@@ -355,7 +367,9 @@ describe("Tenant Context & Navigation Security Gates", () => {
 
       const gate = screen.getByTestId("platform-context-required-gate");
       expect(gate).toHaveAttribute("dir", "rtl");
-      expect(screen.getByText(coreAr.contextGates.platformRequired.returnToPlatform)).toBeInTheDocument();
+      expect(
+        screen.getByText(coreAr.contextGates.platformRequired.returnToPlatform),
+      ).toBeInTheDocument();
       expect(gate.textContent).toContain("الأهلي");
     });
 
@@ -390,15 +404,15 @@ describe("Tenant Context & Navigation Security Gates", () => {
       });
       sessionStorage.setItem(
         STORAGE_KEYS.tenant_context,
-        JSON.stringify({ id: "t-1", name: "Club 1" })
+        JSON.stringify({ id: "t-1", name: "Club 1" }),
       );
 
       renderWithProviders(
-        <NavigationErrorRecovery error="503 Service Unavailable" onRetry={onRetry} />
+        <NavigationErrorRecovery error="503 Service Unavailable" onRetry={onRetry} />,
       );
 
       expect(screen.getByTestId("navigation-error-recovery")).toHaveTextContent(
-        "503 Service Unavailable"
+        "503 Service Unavailable",
       );
 
       fireEvent.click(screen.getByTestId("navigation-error-retry"));
@@ -434,7 +448,7 @@ describe("Tenant Context & Navigation Security Gates", () => {
           goToTenantsLabel="Switch Organization"
           retryLabel="Retry"
           onRetry={vi.fn()}
-        />
+        />,
       );
 
       expect(container.querySelector('a[href="/tenants"]')).toBeNull();
@@ -465,7 +479,7 @@ describe("Tenant Context & Navigation Security Gates", () => {
 
       sessionStorage.setItem(
         STORAGE_KEYS.tenant_context,
-        JSON.stringify({ id: "t-dt-active", name: "Active DT Org", switchMode: "drill_down" })
+        JSON.stringify({ id: "t-dt-active", name: "Active DT Org", switchMode: "drill_down" }),
       );
       useAppStore.setState({
         permissions: ["tenants.drill_down"],
@@ -487,20 +501,20 @@ describe("Tenant Context & Navigation Security Gates", () => {
           <FeatureUnavailableGate featureKey="crm.pipelines" />
           <TenantContextRequiredGate routePattern="/crm" />
           <PlatformContextRequiredGate routePattern="/tenants" />
-        </>
+        </>,
       );
 
       expect(screen.getByTestId("navigation-error-recovery").className).toContain(
-        "min-h-[calc(100vh-4rem)]"
+        "min-h-[calc(100vh-4rem)]",
       );
       expect(screen.getByTestId("feature-unavailable-gate").className).toContain(
-        "min-h-[calc(100vh-4rem)]"
+        "min-h-[calc(100vh-4rem)]",
       );
       expect(screen.getByTestId("tenant-context-required-gate").className).toContain(
-        "min-h-[calc(100vh-4rem)]"
+        "min-h-[calc(100vh-4rem)]",
       );
       expect(screen.getByTestId("platform-context-required-gate").className).toContain(
-        "min-h-[calc(100vh-4rem)]"
+        "min-h-[calc(100vh-4rem)]",
       );
 
       const featureCard = screen

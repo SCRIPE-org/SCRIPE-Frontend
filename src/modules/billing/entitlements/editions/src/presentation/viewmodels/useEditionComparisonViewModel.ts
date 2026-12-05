@@ -64,7 +64,7 @@ function formatFeatureValue(value: string, valueType: string): string {
 /** Build a human-readable highlight label with value for numeric features */
 function buildHighlightLabel(
   feature: EditionFeatureDto,
-  language: string = "en"
+  language: string = "en",
 ): PricingHighlight {
   // Prefer the per-edition display label (marketing copy) over the generic name
   // Language-aware: use Arabic labels when in Arabic mode
@@ -221,7 +221,7 @@ export function useEditionComparisonViewModel() {
         if (ai !== -1) return -1;
         if (bi !== -1) return 1;
         return a.localeCompare(b);
-      })
+      }),
     );
   }, [editions]);
 
@@ -293,7 +293,7 @@ export function useEditionComparisonViewModel() {
                 !addedFeatures.has(f.featureName) &&
                 f.value !== "false" &&
                 f.value !== "0" &&
-                f.value.trim() !== ""
+                f.value.trim() !== "",
             )
             .slice(0, 5 - highlights.length)
             .forEach((f) => {

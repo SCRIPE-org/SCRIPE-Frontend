@@ -4,7 +4,7 @@ import type { AuthorizedRouteDescriptor, NavigationStoreState, RouteSlice } from
 
 export const createRouteSlice: StateCreator<NavigationStoreState, [], [], RouteSlice> = (
   set,
-  get
+  get,
 ) => ({
   allRoutes: new Set<string>(),
   allRoutesSorted: [] as string[],
@@ -19,7 +19,9 @@ export const createRouteSlice: StateCreator<NavigationStoreState, [], [], RouteS
 
   setRouteData: ({ routes, workspaceRouteMap, routeDescriptors, contextKey }) => {
     const routeSet = new Set(
-      (routes ?? []).filter((r): r is string => typeof r === "string" && r.trim().length > 0).map(normalizeRoutePath)
+      (routes ?? [])
+        .filter((r): r is string => typeof r === "string" && r.trim().length > 0)
+        .map(normalizeRoutePath),
     );
     const descriptorMap = new Map<string, AuthorizedRouteDescriptor>();
     for (const descriptor of routeDescriptors ?? []) {

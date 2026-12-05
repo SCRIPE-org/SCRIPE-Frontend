@@ -112,7 +112,7 @@ export function HealthTab({
         totalUserCount: item.totalUserCount,
         engagementRate: item.engagementRate,
       })),
-    [healthData.items]
+    [healthData.items],
   );
 
   const columns = useMemo<DataGridColumn<TenantHealthRow>[]>(
@@ -135,11 +135,7 @@ export function HealthTab({
           <CellProgress
             value={item.healthScore}
             variant={
-              item.healthScore >= 70
-                ? "success"
-                : item.healthScore >= 40
-                  ? "warning"
-                  : "danger"
+              item.healthScore >= 70 ? "success" : item.healthScore >= 40 ? "warning" : "danger"
             }
           />
         ),
@@ -157,13 +153,7 @@ export function HealthTab({
             minimumFractionDigits={1}
             maximumFractionDigits={1}
             prefix={item.scoreChange > 0 ? "+" : undefined}
-            tone={
-              item.scoreChange > 0
-                ? "positive"
-                : item.scoreChange < 0
-                  ? "negative"
-                  : "muted"
-            }
+            tone={item.scoreChange > 0 ? "positive" : item.scoreChange < 0 ? "negative" : "muted"}
           />
         ),
       },
@@ -217,7 +207,7 @@ export function HealthTab({
         ),
       },
     ],
-    [t]
+    [t],
   );
 
   return (

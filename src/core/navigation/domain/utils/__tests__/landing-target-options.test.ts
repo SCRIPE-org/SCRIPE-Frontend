@@ -19,7 +19,7 @@ const baseLabels = {
 
 function makeUnhydratedWorkspace(
   key: string,
-  overrides: Partial<ConstructorParameters<typeof WorkspaceGroup>[0]> = {}
+  overrides: Partial<ConstructorParameters<typeof WorkspaceGroup>[0]> = {},
 ) {
   return new WorkspaceGroup({
     workspaceId: `ws-${key}`,
@@ -204,7 +204,7 @@ describe("landing-target-options — lazy catalog merging, scope filtering, and 
         language: "ar",
         workspaceGroups: [],
         labels: arLabels,
-      })
+      }),
     ).toBe("صفحة غير متاحة");
   });
 
@@ -383,7 +383,7 @@ describe("landing-target-options — lazy catalog merging, scope filtering, and 
         workspaceGroups: [],
         catalog,
         labels: baseLabels,
-      })
+      }),
     ).toBe("Page: CRM / CRM Operations / Leads");
   });
 

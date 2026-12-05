@@ -29,16 +29,16 @@ export interface IPartyService {
   }): Promise<PartyListResult>;
   getById(id: string): Promise<PartyModel>;
   getProfile?(
-    id: string
+    id: string,
   ): Promise<import("../../data/models/PartyModel").PartyProfileResponseJson | null>;
   create(data: Record<string, unknown>): Promise<{ id: string }>;
   createPerson?(
     data: import("../../data/models/PartyModel").CreatePersonRequestJson,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<{ id: string }>;
   createOrganization?(
     data: { legalName: string; displayName?: string; taxId?: string | null },
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<{ id: string }>;
   lookupPeople?(params: {
     page: number;
@@ -62,7 +62,7 @@ export interface IPartyService {
       dateOfBirth?: string | null;
       isMinor?: boolean | null;
       rowVersion?: string | null;
-    }
+    },
   ): Promise<void>;
   updateOrganization?(
     id: string,
@@ -71,7 +71,7 @@ export interface IPartyService {
       displayName?: string | null;
       taxId?: string | null;
       rowVersion?: string | null;
-    }
+    },
   ): Promise<void>;
   delete(id: string): Promise<void>;
 }

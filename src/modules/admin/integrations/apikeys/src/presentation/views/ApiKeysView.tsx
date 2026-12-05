@@ -166,7 +166,7 @@ export function ApiKeysView() {
       getActions: (
         _vmInstance: unknown,
         tFn: (key: string) => string,
-        handleDeleteFn?: (item: ApiKey) => void
+        handleDeleteFn?: (item: ApiKey) => void,
       ): CrudAction<ApiKey>[] => [
         {
           label: tFn("apikeys.viewDetails"),
@@ -188,7 +188,7 @@ export function ApiKeysView() {
         },
       ],
     }),
-    [t, configBase]
+    [t, configBase],
   );
 
   return (

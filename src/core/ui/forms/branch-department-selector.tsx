@@ -2,13 +2,7 @@
 
 import * as React from "react";
 import { Label } from "@core/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 
 export interface BranchOptionItem {
   id: string;
@@ -121,13 +115,11 @@ export function BranchDepartmentSelector({
           </SelectTrigger>
           <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
             <SelectItem value={noneValue}>{noneDepartmentLabel}</SelectItem>
-            {emptyDepartmentsLabel &&
-              departments.length === 0 &&
-              !isLoadingDepartments && (
-                <SelectItem value="__empty__" disabled>
-                  {emptyDepartmentsLabel}
-                </SelectItem>
-              )}
+            {emptyDepartmentsLabel && departments.length === 0 && !isLoadingDepartments && (
+              <SelectItem value="__empty__" disabled>
+                {emptyDepartmentsLabel}
+              </SelectItem>
+            )}
             {departments.map((d) => (
               <SelectItem key={d.id} value={d.id}>
                 {language === "ar"

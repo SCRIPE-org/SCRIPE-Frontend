@@ -300,9 +300,9 @@ function CodeEditorModal({
 
       if (e.key === "Tab" && dialogRef.current) {
         const focusable = Array.from(
-          dialogRef.current.querySelectorAll<HTMLElement>(MODAL_FOCUSABLE_SELECTOR)
+          dialogRef.current.querySelectorAll<HTMLElement>(MODAL_FOCUSABLE_SELECTOR),
         ).filter(
-          (el) => !el.hasAttribute("disabled") && el.getAttribute("aria-disabled") !== "true"
+          (el) => !el.hasAttribute("disabled") && el.getAttribute("aria-disabled") !== "true",
         );
 
         if (focusable.length === 0) {
@@ -345,7 +345,7 @@ function CodeEditorModal({
         snippetTimerRef.current = setTimeout(() => setCopiedSnippet(null), 1500);
       }
     },
-    [activeTab]
+    [activeTab],
   );
 
   const snippets = activeTab?.language === "css" ? CSS_SNIPPETS : HTML_SNIPPETS;
@@ -401,7 +401,7 @@ function CodeEditorModal({
                     chromeButton,
                     activeTabId === tab.id
                       ? "bg-nx-surface text-nx-ink shadow-[inset_0_-2px_0_0_var(--nx-accent)] hover:bg-nx-surface"
-                      : "text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink"
+                      : "text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink",
                   )}
                 >
                   {tab.label}
@@ -421,7 +421,7 @@ function CodeEditorModal({
                 chromeButton,
                 showSnippets
                   ? "bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash"
-                  : "text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink"
+                  : "text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink",
               )}
             >
               <Zap className="h-3.5 w-3.5" aria-hidden="true" />
@@ -438,7 +438,7 @@ function CodeEditorModal({
                   chromeButton,
                   showPreviewPane
                     ? "bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash"
-                    : "text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink"
+                    : "text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink",
                 )}
               >
                 {showPreviewPane ? (
@@ -458,7 +458,10 @@ function CodeEditorModal({
               variant="ghost"
               size="icon"
               onClick={onClose}
-              className={cn(chromeButton, "h-8 w-8 px-0 text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink")}
+              className={cn(
+                chromeButton,
+                "h-8 w-8 px-0 text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink",
+              )}
               aria-label={t("studio.builder.escToClose")}
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -536,7 +539,7 @@ function CodeEditorModal({
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }
 
@@ -590,7 +593,7 @@ export function CodeEditorField({
                 "h-8 min-h-8 flex-1 rounded-nx-sm px-2 py-1 text-xs font-medium",
                 activeTab === tab.id
                   ? "bg-nx-surface text-nx-ink shadow-nx-sm hover:bg-nx-surface"
-                  : "text-nx-ink-3 hover:bg-transparent hover:text-nx-ink"
+                  : "text-nx-ink-3 hover:bg-transparent hover:text-nx-ink",
               )}
             >
               {tab.label}

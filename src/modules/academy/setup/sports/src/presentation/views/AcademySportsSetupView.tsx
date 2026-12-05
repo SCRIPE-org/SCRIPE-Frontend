@@ -48,7 +48,9 @@ export function AcademySportsSetupView() {
     language === "ar" ? sport.nameAr || sport.nameEn : sport.nameEn || sport.nameAr;
 
   const localizeSportDescription = (sport: AcademySetupSport) =>
-    (language === "ar" ? sport.descriptionAr || sport.descriptionEn : sport.descriptionEn || sport.descriptionAr) ||
+    (language === "ar"
+      ? sport.descriptionAr || sport.descriptionEn
+      : sport.descriptionEn || sport.descriptionAr) ||
     t("academy.sportsSetup.config.defaultDescription");
 
   if (!vm.canView) {
@@ -58,9 +60,7 @@ export function AcademySportsSetupView() {
           <Alert variant="destructive">
             <ShieldAlert className="h-4 w-4" />
             <AlertTitle>{t("academy.sportsSetup.unauthorized.title")}</AlertTitle>
-            <AlertDescription>
-              {t("academy.sportsSetup.unauthorized.description")}
-            </AlertDescription>
+            <AlertDescription>{t("academy.sportsSetup.unauthorized.description")}</AlertDescription>
           </Alert>
         </div>
       </AcademyWorkspaceGate>
@@ -219,9 +219,7 @@ export function AcademySportsSetupView() {
                           </div>
                         </div>
 
-                        <Badge
-                          variant={sport.isEnabled ? "accent" : "neutral"}
-                        >
+                        <Badge variant={sport.isEnabled ? "accent" : "neutral"}>
                           {sport.isEnabled
                             ? t("academy.sportsSetup.status.enabled")
                             : t("academy.sportsSetup.status.disabled")}
@@ -273,9 +271,7 @@ export function AcademySportsSetupView() {
                         {localizeSportDescription(vm.selectedSport)}
                       </p>
                     </div>
-                    <Badge
-                      variant={vm.selectedSport.isEnabled ? "accent" : "neutral"}
-                    >
+                    <Badge variant={vm.selectedSport.isEnabled ? "accent" : "neutral"}>
                       {vm.selectedSport.isEnabled
                         ? t("academy.sportsSetup.status.enabled")
                         : t("academy.sportsSetup.status.disabled")}
@@ -443,7 +439,7 @@ function AddSportDialog({
         (s) =>
           s.code.toLowerCase().includes(q) ||
           s.nameEn.toLowerCase().includes(q) ||
-          s.nameAr.toLowerCase().includes(q)
+          s.nameAr.toLowerCase().includes(q),
       )
     : sports;
 
@@ -455,9 +451,7 @@ function AddSportDialog({
       <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle>{t("academy.sportsSetup.dialog.title")}</DialogTitle>
-          <DialogDescription>
-            {t("academy.sportsSetup.dialog.subtitle")}
-          </DialogDescription>
+          <DialogDescription>{t("academy.sportsSetup.dialog.subtitle")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">

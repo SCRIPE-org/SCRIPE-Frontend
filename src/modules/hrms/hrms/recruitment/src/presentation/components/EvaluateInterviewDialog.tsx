@@ -13,13 +13,7 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
   INTERVIEW_RECOMMENDATIONS,
@@ -30,10 +24,7 @@ import {
 interface EvaluateInterviewDialogProps {
   interview: CandidateInterview | null;
   onClose: () => void;
-  onEvaluate: (
-    interviewId: string,
-    input: EvaluateInterviewInput
-  ) => Promise<unknown>;
+  onEvaluate: (interviewId: string, input: EvaluateInterviewInput) => Promise<unknown>;
   isSubmitting?: boolean;
 }
 
@@ -45,23 +36,14 @@ function EvaluateInterviewFormInner({
 }: {
   interview: CandidateInterview;
   onClose: () => void;
-  onEvaluate: (
-    interviewId: string,
-    input: EvaluateInterviewInput
-  ) => Promise<unknown>;
+  onEvaluate: (interviewId: string, input: EvaluateInterviewInput) => Promise<unknown>;
   isSubmitting: boolean;
 }) {
   const { t } = useI18n();
 
-  const [score, setScore] = useState(
-    interview.score !== null ? String(interview.score) : "75"
-  );
-  const [recommendation, setRecommendation] = useState(
-    interview.recommendation ?? "Hire"
-  );
-  const [evaluationSummary, setEvaluationSummary] = useState(
-    interview.evaluationSummary ?? ""
-  );
+  const [score, setScore] = useState(interview.score !== null ? String(interview.score) : "75");
+  const [recommendation, setRecommendation] = useState(interview.recommendation ?? "Hire");
+  const [evaluationSummary, setEvaluationSummary] = useState(interview.evaluationSummary ?? "");
   const [notes, setNotes] = useState(interview.evaluationNotes ?? "");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -89,9 +71,7 @@ function EvaluateInterviewFormInner({
       });
       onClose();
     } catch (err: unknown) {
-      setErrorMessage(
-        err instanceof Error ? err.message : "Failed to submit evaluation."
-      );
+      setErrorMessage(err instanceof Error ? err.message : "Failed to submit evaluation.");
     }
   };
 
@@ -150,9 +130,7 @@ function EvaluateInterviewFormInner({
           <Textarea
             value={evaluationSummary}
             onChange={(e) => setEvaluationSummary(e.target.value)}
-            placeholder={t(
-              "recruitment.profile.interviews.evaluationSummaryPlaceholder"
-            )}
+            placeholder={t("recruitment.profile.interviews.evaluationSummaryPlaceholder")}
             rows={3}
             dir="auto"
             className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi"
@@ -182,11 +160,7 @@ function EvaluateInterviewFormInner({
         >
           {t("recruitment.cancelButton")}
         </Button>
-        <Button
-          type="submit"
-          disabled={isSubmitting}
- className="font-medium"
-        >
+        <Button type="submit" disabled={isSubmitting} className="font-medium">
           {isSubmitting
             ? t("recruitment.saving")
             : t("recruitment.profile.interviews.evaluationSubmit")}

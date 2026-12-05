@@ -41,7 +41,7 @@ describe("isTenantRequiredError", () => {
       isTenantRequiredError({
         status: 422,
         details: { detail: "An active tenant context is required in platform mode." },
-      })
+      }),
     ).toBe(true);
   });
 
@@ -55,13 +55,13 @@ describe("isTenantRequiredError", () => {
           errorCode: "Validation.Failed",
           detail: "File format is invalid.",
         },
-      })
+      }),
     ).toBe(false);
     expect(
       isTenantRequiredError({
         status: 500,
         message: "Internal server error",
-      })
+      }),
     ).toBe(false);
   });
 });

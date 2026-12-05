@@ -163,7 +163,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       window.dispatchEvent(
         new CustomEvent("settings-changed", {
           detail: { changedField: lastChangedField },
-        })
+        }),
       );
     }
   }, [settings, isHydrated, isAuthenticated, autoSave, lastChangedField]);
@@ -214,7 +214,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         let filtered = parsed;
         if (allowedPaths && allowedPaths.length > 0) {
           filtered = Object.fromEntries(
-            Object.entries(parsed).filter(([k]) => allowedPaths.includes(k))
+            Object.entries(parsed).filter(([k]) => allowedPaths.includes(k)),
           );
         }
         setSettings((prev) => ({ ...prev, ...defaultSettings, ...filtered }));
@@ -223,14 +223,14 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         return false;
       }
     },
-    [overrideControl]
+    [overrideControl],
   );
 
   // ── Context value (memoized) ────────────────────────────
 
   const compatSetters = useMemo(
     () => createCompatSetters((k, v) => updateSetting(k, v)),
-    [updateSetting]
+    [updateSetting],
   );
 
   const contextValue = useMemo<SettingsContextType>(
@@ -251,7 +251,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       importSettings,
       updateSetting,
       compatSetters,
-    ]
+    ],
   );
 
   // isHydrated is always true (synchronous init above) — block kept as safety guard

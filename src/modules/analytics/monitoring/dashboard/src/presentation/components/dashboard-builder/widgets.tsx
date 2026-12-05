@@ -117,7 +117,7 @@ export function WidgetStatsCard({ props }: { props: Record<string, unknown> }) {
                 "text-xs font-medium tabular-nums",
                 dir === "up" && "text-success",
                 dir === "down" && "text-destructive",
-                dir === "neutral" && "text-nx-ink-3"
+                dir === "neutral" && "text-nx-ink-3",
               )}
             >
               {trend}
@@ -154,7 +154,7 @@ export function WidgetChart({ props }: { props: Record<string, unknown> }) {
               key={i}
               className={cn(
                 "flex-1 rounded-t-nx-sm",
-                chartType === "line" ? ACCENT_60 : "bg-nx-accent-fill"
+                chartType === "line" ? ACCENT_60 : "bg-nx-accent-fill",
               )}
               style={{ height: `${h}%`, minHeight: 4 }}
             />
@@ -207,8 +207,12 @@ export function WidgetDataTable({ props }: { props: Record<string, unknown> }) {
         <Table className="text-xs">
           <TableHeader>
             <TableRow className="border-nx-line">
-              <TableHead className="h-auto px-0 pb-2 text-xs text-nx-ink-2">{t("common.name")}</TableHead>
-              <TableHead className="h-auto px-0 pb-2 text-xs text-nx-ink-2">{t("common.status")}</TableHead>
+              <TableHead className="h-auto px-0 pb-2 text-xs text-nx-ink-2">
+                {t("common.name")}
+              </TableHead>
+              <TableHead className="h-auto px-0 pb-2 text-xs text-nx-ink-2">
+                {t("common.status")}
+              </TableHead>
               <TableHead variant="numeric" className="h-auto px-0 pb-2 text-xs text-nx-ink-2">
                 {t("dashboard.builder.preview.columnDate")}
               </TableHead>
@@ -403,7 +407,7 @@ export function WidgetCalendar({ props }: { props: Record<string, unknown> }) {
                 "rounded-nx-sm py-0.5 text-[10px] tabular-nums",
                 d === today
                   ? "bg-nx-accent-fill font-bold text-nx-on-fill"
-                  : "text-nx-ink-2 hover:bg-nx-hover"
+                  : "text-nx-ink-2 hover:bg-nx-hover",
               )}
             >
               {d}
@@ -478,14 +482,14 @@ export function WidgetNotifications({ props }: { props: Record<string, unknown> 
             key={i}
             className={cn(
               "flex items-start gap-2 rounded-nx-control px-2 py-1.5 text-xs",
-              item.unread ? "bg-nx-accent-wash" : "hover:bg-nx-hover"
+              item.unread ? "bg-nx-accent-wash" : "hover:bg-nx-hover",
             )}
           >
             <Bell
               aria-hidden="true"
               className={cn(
                 "mt-0.5 h-3 w-3 flex-shrink-0",
-                item.unread ? "text-nx-accent" : "text-nx-ink-3"
+                item.unread ? "text-nx-accent" : "text-nx-ink-3",
               )}
             />
             <div className="min-w-0 flex-1">

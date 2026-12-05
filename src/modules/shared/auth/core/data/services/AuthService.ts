@@ -96,7 +96,7 @@ export class AuthService implements IAuthService {
   async discoverWorkspaces(email: string): Promise<DiscoverWorkspacesResponseDto> {
     return this.api.postPublic<DiscoverWorkspacesResponseDto>(
       AUTH_CORE_ENDPOINTS.DISCOVER_WORKSPACES,
-      { email: email.trim() }
+      { email: email.trim() },
     );
   }
 
@@ -122,7 +122,7 @@ export class AuthService implements IAuthService {
 
   buildOidcConsentForm(
     searchParams: URLSearchParams,
-    decision: "approve" | "deny" = "approve"
+    decision: "approve" | "deny" = "approve",
   ): { action: string; params: Record<string, string> } {
     return buildOidcConsentFormPayload(searchParams, decision);
   }
@@ -157,7 +157,7 @@ export class AuthService implements IAuthService {
     tenantId?: string,
     deviceInfo?: string,
     staySignedIn: boolean = false,
-    isPlatformAdmin: boolean = false
+    isPlatformAdmin: boolean = false,
   ): Promise<LoginResponseModel> {
     const payload = {
       token,
@@ -171,20 +171,23 @@ export class AuthService implements IAuthService {
           mode: "magic-link-verify",
           ...payload,
         })
-      : await this.api.postPublic<LoginResponseJson>(AUTH_CORE_ENDPOINTS.MAGIC_LINK.VERIFY, payload);
+      : await this.api.postPublic<LoginResponseJson>(
+          AUTH_CORE_ENDPOINTS.MAGIC_LINK.VERIFY,
+          payload,
+        );
     return LoginResponseModel.fromJson(json);
   }
 
   async beginPasskeyAuth(
     identifier?: string,
-    tenantId?: string | null
+    tenantId?: string | null,
   ): Promise<PasskeyAuthBeginOptions> {
     const raw = await this.api.postPublic<Record<string, unknown>>(
       AUTH_CORE_ENDPOINTS.PASSKEY.AUTH_BEGIN,
       {
         identifier: identifier?.trim() ? identifier.trim() : null,
         tenantId: tenantId ?? null,
-      }
+      },
     );
     return normalizePasskeyAuthBeginOptions(raw);
   }
@@ -199,17 +202,17 @@ export class AuthService implements IAuthService {
     }
     return this.api.postPublic<PasskeyAuthVerifyResult>(
       AUTH_CORE_ENDPOINTS.PASSKEY.AUTH_VERIFY,
-      backendRequest
+      backendRequest,
     );
   }
 
   async requestPhoneOtp(
     identifier: string,
-    tenantId?: string | null
+    tenantId?: string | null,
   ): Promise<{ sent: boolean; retryAfterSeconds: number }> {
     return this.api.postPublic<{ sent: boolean; retryAfterSeconds: number }>(
       AUTH_CORE_ENDPOINTS.PHONE_OTP.REQUEST,
-      { identifier: identifier.trim(), tenantId: tenantId ?? null }
+      { identifier: identifier.trim(), tenantId: tenantId ?? null },
     );
   }
 
@@ -218,7 +221,7 @@ export class AuthService implements IAuthService {
     code: string,
     tenantId?: string | null,
     staySignedIn: boolean = false,
-    isPlatformAdmin: boolean = false
+    isPlatformAdmin: boolean = false,
   ): Promise<PhoneOtpVerifyResponseDto> {
     const payload = {
       identifier: identifier.trim(),
@@ -229,14 +232,17 @@ export class AuthService implements IAuthService {
       isPlatformAdmin,
     };
     if (isExternalCustomDomain()) {
-      return postCustomDomainSessionRelay<PhoneOtpVerifyResponseDto>("/api/auth/session/establish", {
-        mode: "phone-otp-verify",
-        ...payload,
-      });
+      return postCustomDomainSessionRelay<PhoneOtpVerifyResponseDto>(
+        "/api/auth/session/establish",
+        {
+          mode: "phone-otp-verify",
+          ...payload,
+        },
+      );
     }
     return this.api.postPublic<PhoneOtpVerifyResponseDto>(
       AUTH_CORE_ENDPOINTS.PHONE_OTP.VERIFY,
-      payload
+      payload,
     );
   }
 
@@ -264,14 +270,17 @@ export class AuthService implements IAuthService {
 
   async checkQrSignIn(sessionId: string): Promise<QrSignInStatusResponseDto> {
     if (isExternalCustomDomain()) {
-      return postCustomDomainSessionRelay<QrSignInStatusResponseDto>("/api/auth/session/establish", {
-        mode: "qr-status",
-        sessionId,
-        id: sessionId,
-      });
+      return postCustomDomainSessionRelay<QrSignInStatusResponseDto>(
+        "/api/auth/session/establish",
+        {
+          mode: "qr-status",
+          sessionId,
+          id: sessionId,
+        },
+      );
     }
     return this.api.getPublic<QrSignInStatusResponseDto>(
-      AUTH_CORE_ENDPOINTS.QR_LOGIN.SESSION_STATUS(sessionId)
+      AUTH_CORE_ENDPOINTS.QR_LOGIN.SESSION_STATUS(sessionId),
     );
   }
 
@@ -293,8 +302,7 @@ export class AuthService implements IAuthService {
   async approveQrSignIn(sessionToken: string, deviceInfo?: string): Promise<void> {
     await this.api.post(AUTH_CORE_ENDPOINTS.QR_LOGIN.APPROVE, {
       sessionToken,
-      deviceInfo:
-        deviceInfo ?? (typeof window !== "undefined" ? window.navigator.userAgent : null),
+      deviceInfo: deviceInfo ?? (typeof window !== "undefined" ? window.navigator.userAgent : null),
     });
   }
 

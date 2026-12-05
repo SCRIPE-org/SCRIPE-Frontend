@@ -109,7 +109,7 @@ export function VenueOverviewDemandChart({ buckets, t }: Props) {
                           ? "bg-nx-raised-2"
                           : isPeak
                             ? "shadow-nx-xs bg-nx-accent"
-                            : "bg-primary/70 hover:bg-nx-accent"
+                            : "bg-primary/70 hover:bg-nx-accent",
                       )}
                       style={{ height: `${heightPercent}%` }}
                     />

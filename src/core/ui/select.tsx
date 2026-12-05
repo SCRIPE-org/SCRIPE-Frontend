@@ -44,7 +44,7 @@ const SelectTrigger = React.forwardRef<
         // lit edge instead of dropping back to a hairline behind the popover
         "data-[state=open]:border-nx-accent data-[state=open]:shadow-nx-focus",
         fieldVariants({ inputStyle: resolveFieldStyle(settings.inputStyle) }),
-        className
+        className,
       )}
       {...props}
     >
@@ -72,7 +72,7 @@ const SelectScrollUpButton = React.forwardRef<
     // bleed through it
     className={cn(
       "flex cursor-default items-center justify-center bg-nx-popover py-1 text-nx-ink-3",
-      className
+      className,
     )}
     {...props}
   >
@@ -89,7 +89,7 @@ const SelectScrollDownButton = React.forwardRef<
     ref={ref}
     className={cn(
       "flex cursor-default items-center justify-center bg-nx-popover py-1 text-nx-ink-3",
-      className
+      className,
     )}
     {...props}
   >
@@ -115,7 +115,7 @@ const SelectContent = React.forwardRef<
         "transition-none duration-nx-micro ease-nx-enter data-[state=open]:duration-nx-micro data-[state=closed]:duration-nx-micro data-[state=closed]:ease-nx-exit data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 motion-safe:data-[state=open]:zoom-in-95 motion-safe:data-[state=closed]:zoom-out-95",
         position === "popper" &&
           "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
-        className
+        className,
       )}
       position={position}
       {...props}
@@ -125,7 +125,7 @@ const SelectContent = React.forwardRef<
         className={cn(
           "p-1",
           position === "popper" &&
-            "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]"
+            "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]",
         )}
       >
         {children}
@@ -146,7 +146,7 @@ const SelectLabel = React.forwardRef<
     // on the same type step as the rows it introduces
     className={cn(
       "py-1.5 pe-2 ps-8 text-xs font-semibold uppercase tracking-wide text-nx-ink-3",
-      className
+      className,
     )}
     {...props}
   />
@@ -170,7 +170,7 @@ const SelectItem = React.forwardRef<
       // Checked wears the lit edge: a 2px inline-start accent bar, never a
       // filled row.
       "before:absolute before:inset-y-1 before:start-0 before:w-0.5 before:rounded-full data-[state=checked]:before:bg-nx-accent",
-      className
+      className,
     )}
     {...props}
   >

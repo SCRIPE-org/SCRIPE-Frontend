@@ -48,7 +48,7 @@ export function usePartyPersonViewModel() {
         await partyPersonRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   const lookupParties = useCallback(
@@ -63,7 +63,7 @@ export function usePartyPersonViewModel() {
         label: p.displayName || p.fullName || "—",
       }));
     },
-    [partyRepository]
+    [partyRepository],
   );
 
   return { vm, lookupParties };

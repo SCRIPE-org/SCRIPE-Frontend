@@ -70,7 +70,7 @@ export function useNexusReducedMotion(): boolean {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const read = () =>
       setReduced(
-        mq.matches || document.documentElement.getAttribute("data-reduced-motion") === "true"
+        mq.matches || document.documentElement.getAttribute("data-reduced-motion") === "true",
       );
     read();
     mq.addEventListener("change", read);
@@ -180,7 +180,7 @@ export function NexusTransitionOverlay() {
         // Ease-OUT in both directions. The exit curve (ease-nx-exit) is an
         // ease-IN: it holds the veil then drops it, which is the "flash" shape
         // we are removing. A symmetrical ease-out reads as a calm dip.
-        reducedMotion ? "duration-nx-micro ease-nx-enter" : "duration-nx-standard ease-nx-enter"
+        reducedMotion ? "duration-nx-micro ease-nx-enter" : "duration-nx-standard ease-nx-enter",
       )}
     />
   );

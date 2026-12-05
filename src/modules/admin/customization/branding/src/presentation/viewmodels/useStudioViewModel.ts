@@ -353,7 +353,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
           dashboardTheme || source.dashboardSettings || DEFAULT_DRAFT.dashboardSettings,
       };
     },
-    []
+    [],
   );
 
   // ─── Initialize draft from live settings (render-time state-based) ───
@@ -378,7 +378,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
       setDraft((prev) => ({ ...prev, [field]: value }));
       setIsDirty(true);
     },
-    []
+    [],
   );
 
   // ── Batch update (for color presets) ──
@@ -403,14 +403,14 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
       }
       return DEFAULT_PAGE_OVERRIDES[pageId];
     },
-    [draft]
+    [draft],
   );
 
   const setPageOverride = useCallback(
     (
       pageId: AuthPageId,
       field: keyof AuthPageOverride,
-      value: AuthPageOverride[keyof AuthPageOverride]
+      value: AuthPageOverride[keyof AuthPageOverride],
     ) => {
       setDraft((prev) => {
         const currentOverride =
@@ -440,7 +440,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
       });
       setIsDirty(true);
     },
-    []
+    [],
   );
 
   // ── Slot management ──
@@ -478,7 +478,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
       });
       setIsDirty(true);
     },
-    []
+    [],
   );
 
   const updateBlock = useCallback((slotId: LoginSlotId, index: number, block: ContentBlock) => {
@@ -860,7 +860,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
       if (Object.keys(decoded).length === 0) return;
       await getCustomFieldsExtension()?.saveValues(THEME_ENTITY_TYPE_KEY, ownerId, decoded);
     },
-    [themeFieldConfigs, themeCustomFieldValues, t]
+    [themeFieldConfigs, themeCustomFieldValues, t],
   );
 
   // ── Save Theme ──
@@ -945,7 +945,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
       });
       setThemeCustomFieldValues({});
     },
-    [saveThemeMutation, saveThemeCustomFieldValues, toastError, toastSuccess, t]
+    [saveThemeMutation, saveThemeCustomFieldValues, toastError, toastSuccess, t],
   );
 
   // ── Discard (with confirmation) ──
@@ -1051,7 +1051,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
           headingFont: tokens["font.heading"] || typography.headingFont || "",
           headingSize: tInt(
             "font.size.headline",
-            typography.headingSize || DEFAULT_DRAFT.headingSize
+            typography.headingSize || DEFAULT_DRAFT.headingSize,
           ),
           bodySize: tInt("font.size.subtitle", typography.bodySize || DEFAULT_DRAFT.bodySize),
           headingWeight: tInt("font.weight.heading", DEFAULT_DRAFT.headingWeight),
@@ -1065,7 +1065,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
           formWidth: tInt("spacing.formWidth", spacing.formWidth || DEFAULT_DRAFT.formWidth),
           cardPadding: tInt(
             "spacing.cardPadding",
-            spacing.cardPadding || DEFAULT_DRAFT.cardPadding
+            spacing.cardPadding || DEFAULT_DRAFT.cardPadding,
           ),
           elementGap: tInt("spacing.elementGap", DEFAULT_DRAFT.elementGap),
           inputHeight: tInt("spacing.inputHeight", DEFAULT_DRAFT.inputHeight),
@@ -1130,7 +1130,7 @@ export function useStudioViewModel(options?: StudioViewModelOptions) {
         /* invalid JSON */
       }
     },
-    [draft]
+    [draft],
   );
 
   const exitThemePreview = useCallback(() => {

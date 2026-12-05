@@ -97,9 +97,7 @@ export function EnterpriseSsoProviderTile({
 
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-bold text-nx-ink truncate">
-              {provider.name}
-            </span>
+            <span className="text-xs font-bold text-nx-ink truncate">{provider.name}</span>
             <Badge
               variant="outline"
               className="border-nx-line text-nx-ink-2 text-[10px] font-mono py-0"
@@ -123,10 +121,7 @@ export function EnterpriseSsoProviderTile({
                 <span>{t("profile.security.ssoConnectedBadge")}</span>
               </Badge>
             ) : (
-              <Badge
-                variant="outline"
-                className="border-nx-line text-nx-ink-3 text-[10px] py-0"
-              >
+              <Badge variant="outline" className="border-nx-line text-nx-ink-3 text-[10px] py-0">
                 {t("profile.security.ssoAvailableBadge")}
               </Badge>
             )}

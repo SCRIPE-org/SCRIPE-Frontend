@@ -25,7 +25,7 @@ export class JobGradeMapper {
       entity.description,
       entity.isActive,
       entity.createdAt,
-      entity.modifiedAt
+      entity.modifiedAt,
     );
   }
 

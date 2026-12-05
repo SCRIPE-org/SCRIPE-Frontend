@@ -59,7 +59,7 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 function registerFakeCustomFieldsExtension(
-  overrides: Partial<CustomFieldsExtensionApi> = {}
+  overrides: Partial<CustomFieldsExtensionApi> = {},
 ): CustomFieldsExtensionApi {
   const fake: CustomFieldsExtensionApi = {
     getFormFields: vi.fn().mockResolvedValue([]),
@@ -132,7 +132,7 @@ describe("useTenantPlanCreateViewModel + custom fields", () => {
       priority: "High",
     });
     expect(mockSuccessToast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "entitlements.tenantPlans.created" })
+      expect.objectContaining({ title: "entitlements.tenantPlans.created" }),
     );
   });
 
@@ -174,7 +174,7 @@ describe("useTenantPlanCreateViewModel + custom fields", () => {
     // generic "customFieldsSaveError" fallback every other save failure
     // gets here.
     expect(mockErrorToast).toHaveBeenCalledWith(
-      expect.objectContaining({ description: "customField.values.selectInvalidOption" })
+      expect.objectContaining({ description: "customField.values.selectInvalidOption" }),
     );
   });
 });

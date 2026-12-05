@@ -128,7 +128,9 @@ export function OpportunitiesFiltersSheet({
             className="h-8 gap-1.5 text-xs font-bold"
           >
             <Check className="size-3.5" aria-hidden="true" />
-            <span>{t("crmOpportunities.filters.applyFilters", { defaultValue: "Apply filters" })}</span>
+            <span>
+              {t("crmOpportunities.filters.applyFilters", { defaultValue: "Apply filters" })}
+            </span>
           </Button>
         </SheetFooter>
       </SheetContent>

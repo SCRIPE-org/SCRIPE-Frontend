@@ -380,7 +380,7 @@ export function EditionComparisonView() {
                 ? "max-w-2xl grid-cols-1 md:grid-cols-2"
                 : colCount === 3
                   ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-                  : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+                  : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
           )}
         >
           {editions.map((ed: Edition, idx: number) => (
@@ -448,7 +448,7 @@ export function EditionComparisonView() {
                       key={ed.id}
                       className={cn(
                         "text-center font-semibold tabular-nums",
-                        isHL && comparisonHighlightClasses
+                        isHL && comparisonHighlightClasses,
                       )}
                     >
                       {info?.isContactSales ? (
@@ -484,7 +484,7 @@ export function EditionComparisonView() {
                     key={ed.id}
                     className={cn(
                       "text-center",
-                      ed.id === recommendedEditionId && comparisonHighlightClasses
+                      ed.id === recommendedEditionId && comparisonHighlightClasses,
                     )}
                   >
                     <div className="flex justify-center">
@@ -493,14 +493,14 @@ export function EditionComparisonView() {
                           {ed.trialIsFree
                             ? formatComparisonMessage(
                                 t("entitlements.editions.comparison.trialDaysFree"),
-                                { days: ed.trialDurationDays }
+                                { days: ed.trialDurationDays },
                               )
                             : formatComparisonMessage(
                                 t("entitlements.editions.comparison.trialDaysDiscount"),
                                 {
                                   days: ed.trialDurationDays,
                                   discount: ed.trialDiscountPercent,
-                                }
+                                },
                               )}
                         </span>
                       ) : (
@@ -550,7 +550,7 @@ export function EditionComparisonView() {
                   ? t("entitlements.editions.comparison.hideFeatures")
                   : formatComparisonMessage(
                       t("entitlements.editions.comparison.showAllFeaturesCount"),
-                      { count: totalFeatureCount }
+                      { count: totalFeatureCount },
                     )}
                 {showAllFeatures ? (
                   <ChevronUp aria-hidden="true" className="h-4 w-4" />

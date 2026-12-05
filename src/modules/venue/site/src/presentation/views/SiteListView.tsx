@@ -39,35 +39,35 @@ export const SiteListView = React.memo(function SiteListView({
   });
 
   const columns: DataGridColumn<Site>[] = [
-      {
-        key: "name",
-        label: t("site.fields.name"),
-        sortable: true,
-        locked: true,
-        priority: "core",
-        render: (value: string, row: Site) => (
-          <CellIdentity primary={value} secondary={row.address} />
-        ),
-      },
-      {
-        key: "address",
-        label: t("site.fields.address"),
-        priority: "secondary",
-      },
-      {
-        key: "timeZone",
-        label: t("site.fields.timeZone"),
-        priority: "secondary",
-      },
-      {
-        key: "createdAt",
-        label: t("common.createdAt"),
-        priority: "detail",
-        render: (value: string) => (
-          <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
-        ),
-      },
-    ];
+    {
+      key: "name",
+      label: t("site.fields.name"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+      render: (value: string, row: Site) => (
+        <CellIdentity primary={value} secondary={row.address} />
+      ),
+    },
+    {
+      key: "address",
+      label: t("site.fields.address"),
+      priority: "secondary",
+    },
+    {
+      key: "timeZone",
+      label: t("site.fields.timeZone"),
+      priority: "secondary",
+    },
+    {
+      key: "createdAt",
+      label: t("common.createdAt"),
+      priority: "detail",
+      render: (value: string) => (
+        <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+      ),
+    },
+  ];
 
   const config: CrudConfig<Site> = {
     tableId: "venue.sites",

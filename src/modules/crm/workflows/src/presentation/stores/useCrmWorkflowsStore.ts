@@ -44,39 +44,99 @@ export interface CrmWorkflowsState {
   saveWorkflow: (workflow: CrmWorkflowDefinition) => CrmWorkflowDefinition;
   saveWorkflowAndSync: (workflow: CrmWorkflowDefinition) => Promise<CrmWorkflowDefinition>;
   createWorkflow: (input: {
-    entityType: CrmWorkflowEntityType; nameEn: string; nameAr?: string;
-    descriptionEn?: string; descriptionAr?: string; templateId?: string; cloneFromId?: string;
+    entityType: CrmWorkflowEntityType;
+    nameEn: string;
+    nameAr?: string;
+    descriptionEn?: string;
+    descriptionAr?: string;
+    templateId?: string;
+    cloneFromId?: string;
   }) => CrmWorkflowDefinition;
-  cloneWorkflow: (workflowId: string, customNameEn?: string, customNameAr?: string) => CrmWorkflowDefinition;
+  cloneWorkflow: (
+    workflowId: string,
+    customNameEn?: string,
+    customNameAr?: string,
+  ) => CrmWorkflowDefinition;
   deleteWorkflow: (workflowId: string) => boolean;
-  addStageToWorkflow: (workflowId: string, input: {
-    stageKey?: string; labelEn: string; labelAr?: string; winProbabilityPercent?: number;
-    requiresVerifiedParty?: boolean; triggerDealConversion?: boolean; triggersDealConversion?: boolean; requiredExitFields?: string[];
-  }) => CrmWorkflowStage;
-  updateStageInWorkflow: (workflowId: string, stageKey: string, patch: Partial<CrmWorkflowStage>) => void;
+  addStageToWorkflow: (
+    workflowId: string,
+    input: {
+      stageKey?: string;
+      labelEn: string;
+      labelAr?: string;
+      winProbabilityPercent?: number;
+      requiresVerifiedParty?: boolean;
+      triggerDealConversion?: boolean;
+      triggersDealConversion?: boolean;
+      requiredExitFields?: string[];
+    },
+  ) => CrmWorkflowStage;
+  updateStageInWorkflow: (
+    workflowId: string,
+    stageKey: string,
+    patch: Partial<CrmWorkflowStage>,
+  ) => void;
   deleteStageFromWorkflow: (workflowId: string, stageKey: string) => boolean;
-  replaceAndDeleteStageFromWorkflow: (workflowId: string, stageKeyToRemove: string, replacementStageKey: string) => boolean;
-  addTransition: (workflowId: string, input: {
-    fromStageKey: string; fromStageKeys?: string[]; toStageKey: string; nameEn: string; nameAr?: string; rules?: Partial<CrmWorkflowTransition["rules"]>;
-  }) => CrmWorkflowTransition;
+  replaceAndDeleteStageFromWorkflow: (
+    workflowId: string,
+    stageKeyToRemove: string,
+    replacementStageKey: string,
+  ) => boolean;
+  addTransition: (
+    workflowId: string,
+    input: {
+      fromStageKey: string;
+      fromStageKeys?: string[];
+      toStageKey: string;
+      nameEn: string;
+      nameAr?: string;
+      rules?: Partial<CrmWorkflowTransition["rules"]>;
+    },
+  ) => CrmWorkflowTransition;
   updateTransitionRules: (
-    workflowId: string, transitionId: string, patch: Partial<CrmWorkflowTransition["rules"]>,
+    workflowId: string,
+    transitionId: string,
+    patch: Partial<CrmWorkflowTransition["rules"]>,
     metaPatch?: {
-      nameEn?: string; nameAr?: string; fromStageKey?: string; fromStageKeys?: string[]; toStageKey?: string;
-      domainEventKey?: string; triggers?: string[]; properties?: Record<string, string>; catalogRules?: CrmWorkflowTransition["catalogRules"];
-    }
+      nameEn?: string;
+      nameAr?: string;
+      fromStageKey?: string;
+      fromStageKeys?: string[];
+      toStageKey?: string;
+      domainEventKey?: string;
+      triggers?: string[];
+      properties?: Record<string, string>;
+      catalogRules?: CrmWorkflowTransition["catalogRules"];
+    },
   ) => void;
   deleteTransition: (workflowId: string, transitionId: string) => void;
   syncBackendDealPipeline: (backendPipe: {
-    nameEn: string; nameAr?: string | null; version?: number; transitionsJson?: string | null;
-    stages: Array<{ stageKey: string; labelEn: string; labelAr?: string | null; sortOrder: number; winProbabilityPercent?: number | null; requiredExitFields?: string[]; triggerDealConversion?: boolean }>;
+    nameEn: string;
+    nameAr?: string | null;
+    version?: number;
+    transitionsJson?: string | null;
+    stages: Array<{
+      stageKey: string;
+      labelEn: string;
+      labelAr?: string | null;
+      sortOrder: number;
+      winProbabilityPercent?: number | null;
+      requiredExitFields?: string[];
+      triggerDealConversion?: boolean;
+    }>;
   }) => void;
   fetchPipelinesFromBackend: () => Promise<void>;
-  hydrateFromServerPayload: (payload: { workflows?: CrmWorkflowDefinition[]; activeDealWorkflowId?: string; activeLeadWorkflowId?: string }) => void;
+  hydrateFromServerPayload: (payload: {
+    workflows?: CrmWorkflowDefinition[];
+    activeDealWorkflowId?: string;
+    activeLeadWorkflowId?: string;
+  }) => void;
   hydrateFromBackendPipelines: (backendPipelines: PipelineDefinition[]) => void;
   evaluateTransition: (
-    entityType: CrmWorkflowEntityType, fromStageKey: string, toStageKey: string,
-    recordContext?: RecordTransitionContext
+    entityType: CrmWorkflowEntityType,
+    fromStageKey: string,
+    toStageKey: string,
+    recordContext?: RecordTransitionContext,
   ) => EvaluatedWorkflowTransition;
   resetDefaults: () => void;
   resetWorkflows: () => void;
@@ -101,7 +161,11 @@ export const useCrmWorkflowsStore = create<CrmWorkflowsState>()((set, get) => {
 
     getActiveWorkflow: (entityType) => {
       const all = get().workflows;
-      return all.find((w) => w.entityType === entityType && w.isActive) ?? all.find((w) => w.entityType === entityType) ?? INITIAL_CRM_WORKFLOWS[0];
+      return (
+        all.find((w) => w.entityType === entityType && w.isActive) ??
+        all.find((w) => w.entityType === entityType) ??
+        INITIAL_CRM_WORKFLOWS[0]
+      );
     },
 
     setActiveWorkflow: (idOrEntity, maybeWorkflowId) => {
@@ -110,37 +174,76 @@ export const useCrmWorkflowsStore = create<CrmWorkflowsState>()((set, get) => {
       if (!target) return;
       set((state) => ({
         syncError: null,
-        activeDealWorkflowId: target.entityType === "deal" ? workflowId : state.activeDealWorkflowId,
-        activeLeadWorkflowId: target.entityType === "lead" ? workflowId : state.activeLeadWorkflowId,
+        activeDealWorkflowId:
+          target.entityType === "deal" ? workflowId : state.activeDealWorkflowId,
+        activeLeadWorkflowId:
+          target.entityType === "lead" ? workflowId : state.activeLeadWorkflowId,
         workflows: state.workflows.map((w) =>
-          w.entityType === target.entityType ? { ...w, isActive: w.id === workflowId, updatedAtUtc: new Date().toISOString() } : w
+          w.entityType === target.entityType
+            ? { ...w, isActive: w.id === workflowId, updatedAtUtc: new Date().toISOString() }
+            : w,
         ),
       }));
-      runWorkflowRepoAction(() => getCrmContainer().workflowRepository?.activatePipeline?.(workflowId), "Failed to activate pipeline.", reportSyncError);
-      void syncWorkflowsToBackend(get(), { ...target, isActive: true }, reportSyncError, getCrmContainer().workflowRepository);
+      runWorkflowRepoAction(
+        () => getCrmContainer().workflowRepository?.activatePipeline?.(workflowId),
+        "Failed to activate pipeline.",
+        reportSyncError,
+      );
+      void syncWorkflowsToBackend(
+        get(),
+        { ...target, isActive: true },
+        reportSyncError,
+        getCrmContainer().workflowRepository,
+      );
     },
 
     saveWorkflow: (updated) => {
-      const normalizedStages = [...updated.stages].sort((a, b) => a.sortOrder - b.sortOrder).map((s, idx) => ({ ...s, sortOrder: idx + 1 }));
-      const saved: CrmWorkflowDefinition = { ...updated, stages: normalizedStages, updatedAtUtc: new Date().toISOString() };
+      const normalizedStages = [...updated.stages]
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+        .map((s, idx) => ({ ...s, sortOrder: idx + 1 }));
+      const saved: CrmWorkflowDefinition = {
+        ...updated,
+        stages: normalizedStages,
+        updatedAtUtc: new Date().toISOString(),
+      };
       set((state) => {
         const exists = state.workflows.some((w) => w.id === saved.id);
-        return { syncError: null, workflows: exists ? state.workflows.map((w) => (w.id === saved.id ? saved : w)) : [...state.workflows, saved] };
+        return {
+          syncError: null,
+          workflows: exists
+            ? state.workflows.map((w) => (w.id === saved.id ? saved : w))
+            : [...state.workflows, saved],
+        };
       });
-      void syncWorkflowsToBackend(get(), saved, reportSyncError, getCrmContainer().workflowRepository);
+      void syncWorkflowsToBackend(
+        get(),
+        saved,
+        reportSyncError,
+        getCrmContainer().workflowRepository,
+      );
       return saved;
     },
 
     saveWorkflowAndSync: async (updated) => {
       const saved = get().saveWorkflow(updated);
-      await syncWorkflowsToBackend(get(), saved, reportSyncError, getCrmContainer().workflowRepository);
+      await syncWorkflowsToBackend(
+        get(),
+        saved,
+        reportSyncError,
+        getCrmContainer().workflowRepository,
+      );
       return saved;
     },
 
     createWorkflow: (input) => {
       const created = buildNewWorkflowDef(get().workflows, input);
       set((state) => ({ syncError: null, workflows: [...state.workflows, created] }));
-      void syncWorkflowsToBackend(get(), created, reportSyncError, getCrmContainer().workflowRepository);
+      void syncWorkflowsToBackend(
+        get(),
+        created,
+        reportSyncError,
+        getCrmContainer().workflowRepository,
+      );
       return created;
     },
 
@@ -148,16 +251,33 @@ export const useCrmWorkflowsStore = create<CrmWorkflowsState>()((set, get) => {
       const src = get().workflows.find((w) => w.id === workflowId) ?? INITIAL_CRM_WORKFLOWS[0];
       const cloned = buildClonedWorkflowDef(src, customNameEn, customNameAr);
       set((state) => ({ syncError: null, workflows: [...state.workflows, cloned] }));
-      void syncWorkflowsToBackend(get(), cloned, reportSyncError, getCrmContainer().workflowRepository);
+      void syncWorkflowsToBackend(
+        get(),
+        cloned,
+        reportSyncError,
+        getCrmContainer().workflowRepository,
+      );
       return cloned;
     },
 
     deleteWorkflow: (workflowId) => {
       const target = get().workflows.find((w) => w.id === workflowId);
       if (!target || target.isActive) return false;
-      set((state) => ({ syncError: null, workflows: state.workflows.filter((w) => w.id !== workflowId) }));
-      runWorkflowRepoAction(() => getCrmContainer().workflowRepository?.deletePipeline?.(workflowId), "Failed to delete pipeline.", reportSyncError);
-      void syncWorkflowsToBackend(get(), undefined, reportSyncError, getCrmContainer().workflowRepository);
+      set((state) => ({
+        syncError: null,
+        workflows: state.workflows.filter((w) => w.id !== workflowId),
+      }));
+      runWorkflowRepoAction(
+        () => getCrmContainer().workflowRepository?.deletePipeline?.(workflowId),
+        "Failed to delete pipeline.",
+        reportSyncError,
+      );
+      void syncWorkflowsToBackend(
+        get(),
+        undefined,
+        reportSyncError,
+        getCrmContainer().workflowRepository,
+      );
       return true;
     },
 
@@ -170,22 +290,55 @@ export const useCrmWorkflowsStore = create<CrmWorkflowsState>()((set, get) => {
 
     updateStageInWorkflow: (workflowId, stageKey, patch) => {
       const wf = get().workflows.find((w) => w.id === workflowId);
-      if (wf) get().saveWorkflow({ ...wf, stages: wf.stages.map((s) => (s.stageKey === stageKey ? { ...s, ...patch } : s)) });
+      if (wf)
+        get().saveWorkflow({
+          ...wf,
+          stages: wf.stages.map((s) => (s.stageKey === stageKey ? { ...s, ...patch } : s)),
+        });
     },
 
     deleteStageFromWorkflow: (workflowId, stageKey) => {
       const wf = get().workflows.find((w) => w.id === workflowId);
       if (!wf || wf.stages.length <= 2) return false;
-      get().saveWorkflow({ ...wf, stages: wf.stages.filter((s) => s.stageKey !== stageKey), transitions: wf.transitions.filter((t) => t.fromStageKey !== stageKey && t.toStageKey !== stageKey) });
+      get().saveWorkflow({
+        ...wf,
+        stages: wf.stages.filter((s) => s.stageKey !== stageKey),
+        transitions: wf.transitions.filter(
+          (t) => t.fromStageKey !== stageKey && t.toStageKey !== stageKey,
+        ),
+      });
       return true;
     },
 
     replaceAndDeleteStageFromWorkflow: (workflowId, stageKeyToRemove, replacementStageKey) => {
       const wf = get().workflows.find((w) => w.id === workflowId);
-      if (!wf || wf.stages.length <= 2 || stageKeyToRemove === replacementStageKey || !wf.stages.some((s) => s.stageKey === replacementStageKey)) return false;
-      runWorkflowRepoAction(() => getCrmContainer().workflowRepository?.replacePipelineStage?.(workflowId, stageKeyToRemove, replacementStageKey), "Failed to replace pipeline stage.", reportSyncError);
-      const rewired = rewireTransitionsOnStageReplace(wf.transitions, stageKeyToRemove, replacementStageKey);
-      get().saveWorkflow({ ...wf, stages: wf.stages.filter((s) => s.stageKey !== stageKeyToRemove), transitions: rewired });
+      if (
+        !wf ||
+        wf.stages.length <= 2 ||
+        stageKeyToRemove === replacementStageKey ||
+        !wf.stages.some((s) => s.stageKey === replacementStageKey)
+      )
+        return false;
+      runWorkflowRepoAction(
+        () =>
+          getCrmContainer().workflowRepository?.replacePipelineStage?.(
+            workflowId,
+            stageKeyToRemove,
+            replacementStageKey,
+          ),
+        "Failed to replace pipeline stage.",
+        reportSyncError,
+      );
+      const rewired = rewireTransitionsOnStageReplace(
+        wf.transitions,
+        stageKeyToRemove,
+        replacementStageKey,
+      );
+      get().saveWorkflow({
+        ...wf,
+        stages: wf.stages.filter((s) => s.stageKey !== stageKeyToRemove),
+        transitions: rewired,
+      });
       return true;
     },
 
@@ -194,24 +347,44 @@ export const useCrmWorkflowsStore = create<CrmWorkflowsState>()((set, get) => {
       const fromOrd = wf.stages.find((s) => s.stageKey === input.fromStageKey)?.sortOrder ?? 0;
       const toOrd = wf.stages.find((s) => s.stageKey === input.toStageKey)?.sortOrder ?? 0;
       const dir = input.fromStageKey === "*" ? "global" : toOrd < fromOrd ? "backward" : "forward";
-      const tr = makeWorkflowTransition(`tr-${Date.now()}`, input.fromStageKey, input.toStageKey, dir, input.nameEn, input.nameAr || input.nameEn, { ...input.rules, fromStageKeys: input.fromStageKeys });
+      const tr = makeWorkflowTransition(
+        `tr-${Date.now()}`,
+        input.fromStageKey,
+        input.toStageKey,
+        dir,
+        input.nameEn,
+        input.nameAr || input.nameEn,
+        { ...input.rules, fromStageKeys: input.fromStageKeys },
+      );
       get().saveWorkflow({ ...wf, transitions: [...wf.transitions, tr] });
       return tr;
     },
 
     updateTransitionRules: (workflowId, transitionId, patch, metaPatch) => {
       const wf = get().workflows.find((w) => w.id === workflowId);
-      if (wf) get().saveWorkflow({ ...wf, transitions: wf.transitions.map((t) => (t.id === transitionId ? { ...t, ...metaPatch, rules: { ...t.rules, ...patch } } : t)) });
+      if (wf)
+        get().saveWorkflow({
+          ...wf,
+          transitions: wf.transitions.map((t) =>
+            t.id === transitionId ? { ...t, ...metaPatch, rules: { ...t.rules, ...patch } } : t,
+          ),
+        });
     },
 
     deleteTransition: (workflowId, transitionId) => {
       const wf = get().workflows.find((w) => w.id === workflowId);
-      if (wf) get().saveWorkflow({ ...wf, transitions: wf.transitions.filter((t) => t.id !== transitionId) });
+      if (wf)
+        get().saveWorkflow({
+          ...wf,
+          transitions: wf.transitions.filter((t) => t.id !== transitionId),
+        });
     },
 
     syncBackendDealPipeline: (backendPipe) => {
       if (!backendPipe.stages || backendPipe.stages.length < 2) return;
-      set((state) => ({ workflows: applyBackendDefaultDealPipelineSync(state.workflows, backendPipe) }));
+      set((state) => ({
+        workflows: applyBackendDefaultDealPipelineSync(state.workflows, backendPipe),
+      }));
     },
 
     fetchPipelinesFromBackend: async () => {
@@ -226,7 +399,9 @@ export const useCrmWorkflowsStore = create<CrmWorkflowsState>()((set, get) => {
           }
         }
       } catch (err: unknown) {
-        reportSyncError(err instanceof Error ? err.message : "Failed to load workflows from server.");
+        reportSyncError(
+          err instanceof Error ? err.message : "Failed to load workflows from server.",
+        );
       } finally {
         set({ isHydrating: false });
       }
@@ -247,9 +422,26 @@ export const useCrmWorkflowsStore = create<CrmWorkflowsState>()((set, get) => {
     },
 
     evaluateTransition: (entityType, fromStageKey, toStageKey, recordContext) =>
-      evaluateWorkflowTransition(get().getActiveWorkflow(entityType), fromStageKey, toStageKey, recordContext),
+      evaluateWorkflowTransition(
+        get().getActiveWorkflow(entityType),
+        fromStageKey,
+        toStageKey,
+        recordContext,
+      ),
 
-    resetDefaults: () => set({ workflows: INITIAL_CRM_WORKFLOWS, activeDealWorkflowId: "wf-deal-default", activeLeadWorkflowId: "wf-lead-default", syncError: null }),
-    resetWorkflows: () => set({ workflows: INITIAL_CRM_WORKFLOWS, activeDealWorkflowId: "wf-deal-default", activeLeadWorkflowId: "wf-lead-default", syncError: null }),
+    resetDefaults: () =>
+      set({
+        workflows: INITIAL_CRM_WORKFLOWS,
+        activeDealWorkflowId: "wf-deal-default",
+        activeLeadWorkflowId: "wf-lead-default",
+        syncError: null,
+      }),
+    resetWorkflows: () =>
+      set({
+        workflows: INITIAL_CRM_WORKFLOWS,
+        activeDealWorkflowId: "wf-deal-default",
+        activeLeadWorkflowId: "wf-lead-default",
+        syncError: null,
+      }),
   };
 });

@@ -138,7 +138,7 @@ export function EditionCategoriesView() {
         },
       ],
     }),
-    [t, vm, language]
+    [t, vm, language],
   );
 
   return <GenericCrudView<EditionCategory> viewModel={vm} config={config} />;

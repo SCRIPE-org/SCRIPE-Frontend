@@ -60,12 +60,8 @@ describe("Data Transfer UI tokens, RTL logical properties, Progress & Tooltips",
 
     const { container, rerender } = render(
       <TooltipProvider>
-        <JobExecutionCard
-          job={job}
-          onCancelJob={onCancel}
-          onDownloadArtifact={vi.fn()}
-        />
-      </TooltipProvider>
+        <JobExecutionCard job={job} onCancelJob={onCancel} onDownloadArtifact={vi.fn()} />
+      </TooltipProvider>,
     );
 
     const progress = screen.getByRole("progressbar");
@@ -96,7 +92,7 @@ describe("Data Transfer UI tokens, RTL logical properties, Progress & Tooltips",
           onCancelJob={onCancel}
           onDownloadArtifact={vi.fn()}
         />
-      </TooltipProvider>
+      </TooltipProvider>,
     );
     expect(screen.getByRole("progressbar").firstElementChild?.className).toContain("bg-nx-warning");
 
@@ -107,7 +103,7 @@ describe("Data Transfer UI tokens, RTL logical properties, Progress & Tooltips",
           onCancelJob={onCancel}
           onDownloadArtifact={vi.fn()}
         />
-      </TooltipProvider>
+      </TooltipProvider>,
     );
     expect(screen.getByRole("progressbar").firstElementChild?.className).toContain("bg-nx-danger");
 
@@ -118,7 +114,7 @@ describe("Data Transfer UI tokens, RTL logical properties, Progress & Tooltips",
           onCancelJob={onCancel}
           onDownloadArtifact={vi.fn()}
         />
-      </TooltipProvider>
+      </TooltipProvider>,
     );
     expect(screen.getByRole("progressbar").firstElementChild?.className).toContain("bg-nx-success");
     expect(container.innerHTML).toContain("hover:bg-success/10");
@@ -136,32 +132,28 @@ describe("Data Transfer UI tokens, RTL logical properties, Progress & Tooltips",
           onCancelJob={onCancel}
           onDownloadArtifact={vi.fn()}
         />
-      </TooltipProvider>
+      </TooltipProvider>,
     );
     expect(screen.queryByTestId("job-card-actions-trigger")).not.toBeInTheDocument();
   });
 
   it("KPI headers use tabular-nums across all KPI tiles and canonical text-nx-danger", () => {
     const { container: jobsC } = render(
-      <JobsKpiHeader
-        kpis={{ totalJobs: 10, activeJobs: 2, completedJobs: 7, failedJobs: 1 }}
-      />
+      <JobsKpiHeader kpis={{ totalJobs: 10, activeJobs: 2, completedJobs: 7, failedJobs: 1 }} />,
     );
     expect(jobsC.querySelectorAll(".tabular-nums").length).toBe(4);
     expect(jobsC.innerHTML).toContain("text-nx-danger");
     expect(jobsC.innerHTML).not.toContain("nx-destructive");
 
     const { container: entitiesC } = render(
-      <EntitiesKpiHeader
-        kpis={{ total: 5, importable: 4, exportable: 5, quotaConstrained: 2 }}
-      />
+      <EntitiesKpiHeader kpis={{ total: 5, importable: 4, exportable: 5, quotaConstrained: 2 }} />,
     );
     expect(entitiesC.querySelectorAll(".tabular-nums").length).toBe(4);
 
     const { container: presetsC } = render(
       <PresetsKpiHeader
         kpis={{ totalPresets: 3, defaultPresets: 1, entitiesCovered: 2, totalMappings: 18 }}
-      />
+      />,
     );
     expect(presetsC.querySelectorAll(".tabular-nums").length).toBe(4);
   });
@@ -191,7 +183,7 @@ describe("Data Transfer UI tokens, RTL logical properties, Progress & Tooltips",
           onConfirm={vi.fn()}
           isDeleting={false}
         />
-      </>
+      </>,
     );
 
     const cancelDialog = screen.getByTestId("cancel-job-dialog");
@@ -243,7 +235,7 @@ describe("Data Transfer UI tokens, RTL logical properties, Progress & Tooltips",
         isDownloadingTemplate={false}
         onLaunchStudio={vi.fn()}
         onQuickExport={vi.fn()}
-      />
+      />,
     );
     expect(entityContainer.innerHTML).toContain("me-1");
     expect(entityContainer.innerHTML).toContain("rounded-sm");
@@ -252,11 +244,7 @@ describe("Data Transfer UI tokens, RTL logical properties, Progress & Tooltips",
     expect(entityContainer.innerHTML).not.toContain("ltr:mr-1");
 
     const { container: presetContainer } = render(
-      <MappingPresetCard
-        preset={preset}
-        onDeletePreset={vi.fn()}
-        onUseInStudio={vi.fn()}
-      />
+      <MappingPresetCard preset={preset} onDeletePreset={vi.fn()} onUseInStudio={vi.fn()} />,
     );
     expect(presetContainer.innerHTML).toContain("me-1");
     expect(presetContainer.innerHTML).toContain("text-nx-danger");
@@ -285,7 +273,7 @@ describe("Data Transfer UI tokens, RTL logical properties, Progress & Tooltips",
         hasActiveFilters={false}
         onRetry={onRetry}
         onResetFilters={onReset}
-      />
+      />,
     );
     expect(screen.getByTestId("jobs-error-empty-state")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("jobs-empty-retry-btn"));
@@ -298,7 +286,7 @@ describe("Data Transfer UI tokens, RTL logical properties, Progress & Tooltips",
         hasActiveFilters
         onRetry={onRetry}
         onResetFilters={onReset}
-      />
+      />,
     );
     expect(screen.getByTestId("jobs-filtered-empty-state")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("jobs-empty-reset-btn"));
@@ -311,7 +299,7 @@ describe("Data Transfer UI tokens, RTL logical properties, Progress & Tooltips",
         hasActiveFilters={false}
         onRetry={onRetry}
         onResetFilters={onReset}
-      />
+      />,
     );
     expect(screen.getByTestId("jobs-unfiltered-empty-state")).toBeInTheDocument();
   });
@@ -365,7 +353,7 @@ describe("Data Transfer UI tokens, RTL logical properties, Progress & Tooltips",
           entityDisplayName="CRM Leads"
           actions={<button type="button">Use</button>}
         />
-      </TooltipProvider>
+      </TooltipProvider>,
     );
 
     expect(screen.getByTestId("jobs-split-detail")).toBeInTheDocument();
@@ -373,7 +361,7 @@ describe("Data Transfer UI tokens, RTL logical properties, Progress & Tooltips",
     expect(screen.getByText("Row 14 failed FK check")).toBeInTheDocument();
     expect(screen.getByText("adminDataTransferJobs.modes.Upsert")).toBeInTheDocument();
     expect(
-      screen.getByText("adminDataTransferJobs.onboardingModes.InviteByEmail")
+      screen.getByText("adminDataTransferJobs.onboardingModes.InviteByEmail"),
     ).toBeInTheDocument();
     expect(screen.getByTestId("entities-split-detail")).toBeInTheDocument();
     expect(screen.getByTestId("presets-split-detail")).toBeInTheDocument();

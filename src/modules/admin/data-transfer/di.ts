@@ -84,7 +84,7 @@ class DataTransferContainer implements IDataTransferContainer {
       const api = getModuleApiService();
       const service = new DataExchangeService(api);
       this._dataExchangeRepo = new DataExchangeRepository(service, () =>
-        resolveDataTransferContextKey(api)
+        resolveDataTransferContextKey(api),
       );
     }
     return this._dataExchangeRepo;

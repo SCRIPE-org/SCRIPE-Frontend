@@ -17,7 +17,11 @@ import { Alert, AlertDescription } from "@core/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { AlertCircle, CheckCircle2, XCircle } from "lucide-react";
 import { cn } from "@core/common/utils";
-import type { CrmLead, QualifyLeadInput, QualificationDecision } from "../../domain/entities/LeadEntity";
+import type {
+  CrmLead,
+  QualifyLeadInput,
+  QualificationDecision,
+} from "../../domain/entities/LeadEntity";
 
 interface QualifyLeadDialogProps {
   open: boolean;
@@ -74,7 +78,7 @@ export function QualifyLeadDialog({
       decision,
       disqualificationReasonCode: decision === "Disqualified" ? reasonCode : undefined,
       disqualificationReason: decision === "Disqualified" ? reason.trim() : undefined,
-      qualificationNotes: decision === "Qualified" ? (notes.trim() || undefined) : undefined,
+      qualificationNotes: decision === "Qualified" ? notes.trim() || undefined : undefined,
       expectedRowVersion: lead.rowVersion ?? "",
     });
 
@@ -85,7 +89,10 @@ export function QualifyLeadDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md bg-nx-surface border-nx-line" dir={isRtl ? "rtl" : "ltr"}>
+      <DialogContent
+        className="sm:max-w-md bg-nx-surface border-nx-line"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-nx-ink font-heading">
@@ -99,7 +106,9 @@ export function QualifyLeadDialog({
           {(submitError || validationError) && (
             <Alert variant="destructive" className="py-2 px-3">
               <AlertCircle className="size-4" />
-              <AlertDescription className="text-xs">{submitError || validationError}</AlertDescription>
+              <AlertDescription className="text-xs">
+                {submitError || validationError}
+              </AlertDescription>
             </Alert>
           )}
 
@@ -118,7 +127,7 @@ export function QualifyLeadDialog({
                   "h-9 gap-1.5 text-xs font-medium rounded-nx-md border",
                   decision === "Qualified"
                     ? "border-primary/40 bg-nx-accent-wash text-nx-accent font-semibold"
-                    : "border-nx-line bg-nx-surface text-nx-ink hover:bg-nx-raised"
+                    : "border-nx-line bg-nx-surface text-nx-ink hover:bg-nx-raised",
                 )}
               >
                 <CheckCircle2 className="size-4" />
@@ -134,7 +143,7 @@ export function QualifyLeadDialog({
                   "h-9 gap-1.5 text-xs font-medium rounded-nx-md border",
                   decision === "Disqualified"
                     ? "bg-destructive text-destructive-foreground border-transparent font-bold"
-                    : "border-nx-line bg-nx-surface text-nx-ink hover:bg-nx-raised"
+                    : "border-nx-line bg-nx-surface text-nx-ink hover:bg-nx-raised",
                 )}
               >
                 <XCircle className="size-4" />
@@ -164,16 +173,31 @@ export function QualifyLeadDialog({
                   {t("crmLeads.qualification.reasonCodeLabel")}
                 </Label>
                 <Select value={reasonCode} onValueChange={setReasonCode}>
-                  <SelectTrigger id="disqualify-code" className="h-8 text-xs border-nx-line bg-nx-ground text-nx-ink">
+                  <SelectTrigger
+                    id="disqualify-code"
+                    className="h-8 text-xs border-nx-line bg-nx-ground text-nx-ink"
+                  >
                     <SelectValue placeholder={t("crmLeads.qualification.reasonCodePlaceholder")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="BUDGET">{t("crmLeads.qualification.reasons.BUDGET")} (BUDGET)</SelectItem>
-                    <SelectItem value="TIMING">{t("crmLeads.qualification.reasons.TIMING")} (TIMING)</SelectItem>
-                    <SelectItem value="COMPETITOR">{t("crmLeads.qualification.reasons.COMPETITOR")} (COMPETITOR)</SelectItem>
-                    <SelectItem value="NO_NEED">{t("crmLeads.qualification.reasons.NO_NEED")} (NO_NEED)</SelectItem>
-                    <SelectItem value="UNRESPONSIVE">{t("crmLeads.qualification.reasons.UNRESPONSIVE")} (UNRESPONSIVE)</SelectItem>
-                    <SelectItem value="OTHER">{t("crmLeads.qualification.reasons.OTHER")} (OTHER)</SelectItem>
+                    <SelectItem value="BUDGET">
+                      {t("crmLeads.qualification.reasons.BUDGET")} (BUDGET)
+                    </SelectItem>
+                    <SelectItem value="TIMING">
+                      {t("crmLeads.qualification.reasons.TIMING")} (TIMING)
+                    </SelectItem>
+                    <SelectItem value="COMPETITOR">
+                      {t("crmLeads.qualification.reasons.COMPETITOR")} (COMPETITOR)
+                    </SelectItem>
+                    <SelectItem value="NO_NEED">
+                      {t("crmLeads.qualification.reasons.NO_NEED")} (NO_NEED)
+                    </SelectItem>
+                    <SelectItem value="UNRESPONSIVE">
+                      {t("crmLeads.qualification.reasons.UNRESPONSIVE")} (UNRESPONSIVE)
+                    </SelectItem>
+                    <SelectItem value="OTHER">
+                      {t("crmLeads.qualification.reasons.OTHER")} (OTHER)
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -213,9 +237,7 @@ export function QualifyLeadDialog({
               disabled={isSubmitting}
               className="h-8 text-xs font-bold"
             >
-              {isSubmitting
-                ? t("crmLeads.qualification.saving")
-                : t("crmLeads.qualification.save")}
+              {isSubmitting ? t("crmLeads.qualification.saving") : t("crmLeads.qualification.save")}
             </Button>
           </DialogFooter>
         </form>

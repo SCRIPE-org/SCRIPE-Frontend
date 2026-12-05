@@ -46,12 +46,12 @@ export interface UseDataExchangeExportReturn {
 }
 
 function getExportableColumnsForDescriptor(
-  descriptor: DataExchangeDescriptorResponseDto | null | undefined
+  descriptor: DataExchangeDescriptorResponseDto | null | undefined,
 ): DataExchangeColumnDescriptor[] {
   if (!descriptor) return [];
   const restrictedSet = new Set(descriptor.restrictedFieldKeys ?? []);
   return (descriptor.descriptor.columns ?? []).filter(
-    (col) => col.direction !== "ImportOnly" && !restrictedSet.has(col.key)
+    (col) => col.direction !== "ImportOnly" && !restrictedSet.has(col.key),
   );
 }
 
@@ -113,7 +113,7 @@ export function useDataExchangeExportViewModel({
     const currentFetchKey = activeFetchKey;
 
     Promise.resolve(
-      getCoreContainer().dataExchangeRepository.getEntityDescriptor(entityKey, controller.signal)
+      getCoreContainer().dataExchangeRepository.getEntityDescriptor(entityKey, controller.signal),
     )
       .then((res) => {
         if (!cancelled && res) {
@@ -128,7 +128,7 @@ export function useDataExchangeExportViewModel({
       .catch((err) => {
         if (!cancelled && !isAbortOrInterceptedError(err)) {
           setErrorMessage(
-            getStudioErrorMessage(err, tRef.current("dataExchange.errors.loadMetaFailed"))
+            getStudioErrorMessage(err, tRef.current("dataExchange.errors.loadMetaFailed")),
           );
         }
       })
@@ -163,7 +163,7 @@ export function useDataExchangeExportViewModel({
 
   const toggleColumn = useCallback((key: string, checked: boolean) => {
     setSelectedColumns((prev) =>
-      checked ? (prev.includes(key) ? prev : [...prev, key]) : prev.filter((k) => k !== key)
+      checked ? (prev.includes(key) ? prev : [...prev, key]) : prev.filter((k) => k !== key),
     );
   }, []);
 

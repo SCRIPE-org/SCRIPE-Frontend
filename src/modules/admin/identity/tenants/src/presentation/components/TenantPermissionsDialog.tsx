@@ -301,7 +301,7 @@ function PermissionModule({ moduleGroup, vm }: PermissionModuleProps) {
             "focus-visible:shadow-nx-focus focus-visible:outline-none",
             stats.allChecked && "border-nx-accent bg-nx-accent-fill text-nx-on-fill",
             stats.someChecked &&
-              "border-nx-accent bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_50%,transparent)] text-nx-on-fill"
+              "border-nx-accent bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_50%,transparent)] text-nx-on-fill",
           )}
           onClick={(e) => {
             e.stopPropagation();
@@ -327,7 +327,7 @@ function PermissionModule({ moduleGroup, vm }: PermissionModuleProps) {
         <ChevronRight
           className={cn(
             "h-4 w-4 shrink-0 text-nx-ink-2 transition-transform duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-            isExpanded && "rotate-90"
+            isExpanded && "rotate-90",
           )}
           aria-hidden="true"
         />
@@ -383,7 +383,7 @@ function PermissionCategory({ moduleKey, catGroup, vm }: PermissionCategoryProps
               "focus-visible:shadow-nx-focus focus-visible:outline-none",
               stats.allChecked && "border-nx-accent bg-nx-accent-fill text-nx-on-fill",
               stats.someChecked &&
-                "border-nx-accent bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_50%,transparent)] text-nx-on-fill"
+                "border-nx-accent bg-[color:color-mix(in_srgb,var(--nx-accent-fill)_50%,transparent)] text-nx-on-fill",
             )}
             onClick={(e) => {
               e.stopPropagation();
@@ -438,7 +438,7 @@ function PermissionItem({ permission, vm }: PermissionItemProps) {
         "transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
         isChecked
           ? "border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash"
-          : "border-transparent hover:bg-nx-hover"
+          : "border-transparent hover:bg-nx-hover",
       )}
     >
       <Checkbox checked={isChecked} onCheckedChange={() => vm.toggle(permission.code)} />

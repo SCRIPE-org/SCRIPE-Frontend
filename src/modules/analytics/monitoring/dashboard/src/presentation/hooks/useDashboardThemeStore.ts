@@ -14,14 +14,14 @@ interface DashboardThemeState {
   setIsStudioOpen: (open: boolean) => void;
   draft: DashboardThemeConfig;
   setDraft: (
-    draft: DashboardThemeConfig | ((prev: DashboardThemeConfig) => DashboardThemeConfig)
+    draft: DashboardThemeConfig | ((prev: DashboardThemeConfig) => DashboardThemeConfig),
   ) => void;
   persistedConfig: DashboardThemeConfig;
   setPersistedConfig: (config: DashboardThemeConfig) => void;
   initialize: () => void;
   updateDraft: <K extends keyof DashboardThemeConfig>(
     key: K,
-    value: DashboardThemeConfig[K]
+    value: DashboardThemeConfig[K],
   ) => void;
   updateNested: (section: keyof DashboardThemeConfig, field: string, value: unknown) => void;
   discardDraft: () => void;

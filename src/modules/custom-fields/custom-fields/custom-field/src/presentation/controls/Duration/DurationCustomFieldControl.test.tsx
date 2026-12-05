@@ -40,7 +40,7 @@ describe("DurationCustomFieldControl", () => {
         fc={{ name: "cf_setup_nolabel", type: "duration" }}
         value=""
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByRole("spinbutton", { name: "cf_setup_nolabel" })).toBeInTheDocument();
   });
@@ -70,7 +70,7 @@ describe("DurationCustomFieldControl", () => {
 
   it("disables the input when isViewMode is true", () => {
     render(
-      <DurationCustomFieldControl fc={SETUP_FIELD} value={90} onChange={vi.fn()} isViewMode />
+      <DurationCustomFieldControl fc={SETUP_FIELD} value={90} onChange={vi.fn()} isViewMode />,
     );
     expect(screen.getByRole("spinbutton", { name: "Setup Buffer" })).toBeDisabled();
   });
@@ -134,7 +134,7 @@ describe("DurationCustomFieldControl", () => {
     const input = screen.getByRole("spinbutton", { name: "Setup Buffer" });
     expect(input.getAttribute("aria-describedby")).toBe("cf_setup-unit");
     expect(document.getElementById("cf_setup-unit")).toHaveTextContent(
-      "customField.duration.unitLabel"
+      "customField.duration.unitLabel",
     );
     expect(input).toHaveAccessibleName("Setup Buffer");
     expect(input).toHaveAccessibleDescription("customField.duration.unitLabel");
@@ -149,31 +149,31 @@ describe("DurationCustomFieldControl", () => {
         value={90}
         onChange={vi.fn()}
         describedBy="cf_setup-error"
-      />
+      />,
     );
 
     expect(
       screen
         .getByRole("spinbutton", { name: "Setup Buffer" })
         .getAttribute("aria-describedby")
-        ?.split(" ")
+        ?.split(" "),
     ).toEqual(["cf_setup-error", "cf_setup-unit"]);
   });
 
   it("marks the input aria-invalid only when the host says so", () => {
     const { rerender } = render(
-      <DurationCustomFieldControl fc={SETUP_FIELD} value={90} onChange={vi.fn()} />
+      <DurationCustomFieldControl fc={SETUP_FIELD} value={90} onChange={vi.fn()} />,
     );
     // Absent rather than "false": the rest of this codebase's controls emit
     // `aria-invalid={invalid || undefined}` so a valid field carries no state at all.
     expect(screen.getByRole("spinbutton", { name: "Setup Buffer" })).not.toHaveAttribute(
-      "aria-invalid"
+      "aria-invalid",
     );
 
     rerender(<DurationCustomFieldControl fc={SETUP_FIELD} value={90} onChange={vi.fn()} invalid />);
     expect(screen.getByRole("spinbutton", { name: "Setup Buffer" })).toHaveAttribute(
       "aria-invalid",
-      "true"
+      "true",
     );
   });
 });

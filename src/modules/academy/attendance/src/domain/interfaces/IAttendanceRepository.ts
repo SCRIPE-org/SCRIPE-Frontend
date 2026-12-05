@@ -1,5 +1,11 @@
 import type { SessionListFilters, SessionPage } from "@modules/academy/shared";
-import type { AttendanceCorrection, AttendanceHistoryEntry, AttendanceRecord, AttendanceRegister, BulkAttendanceIntent } from "../entities/Attendance";
+import type {
+  AttendanceCorrection,
+  AttendanceHistoryEntry,
+  AttendanceRecord,
+  AttendanceRegister,
+  BulkAttendanceIntent,
+} from "../entities/Attendance";
 
 /**
  * Repository contract for Academy attendance operations.
@@ -12,7 +18,11 @@ export interface IAttendanceRepository {
     sessionId: string,
     athleteId: string,
     correction: AttendanceCorrection,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<AttendanceRecord>;
-  history(sessionId: string, athleteId: string, signal?: AbortSignal): Promise<AttendanceHistoryEntry[]>;
+  history(
+    sessionId: string,
+    athleteId: string,
+    signal?: AbortSignal,
+  ): Promise<AttendanceHistoryEntry[]>;
 }

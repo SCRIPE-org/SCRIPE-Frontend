@@ -100,7 +100,7 @@ export function OtpInputField({
                   ? "border-nx-danger bg-nx-ground text-nx-ink"
                   : ch
                     ? "border-[color:color-mix(in_srgb,var(--nx-accent)_65%,transparent)] bg-nx-accent-wash text-nx-ink"
-                    : "border-nx-line-hi bg-nx-ground text-nx-ink"
+                    : "border-nx-line-hi bg-nx-ground text-nx-ink",
               ),
               style: undefined,
               activeClass:
@@ -127,7 +127,7 @@ export function OtpInputField({
                     // a grouping mark, not a character: it sits one ink step
                     // back so the eye reads two triplets, not seven glyphs
                     "select-none self-center px-0.5 font-mono text-xl",
-                    variant === "nexus" && "text-nx-ink-3"
+                    variant === "nexus" && "text-nx-ink-3",
                   )}
                   style={
                     variant === "nexus"

@@ -194,7 +194,7 @@ export function OnboardingQuestionsCatalogView({
     }),
     // setOptionsTarget is stable — intentionally omitted from deps
 
-    [t, language, vm]
+    [t, language, vm],
   );
 
   return (

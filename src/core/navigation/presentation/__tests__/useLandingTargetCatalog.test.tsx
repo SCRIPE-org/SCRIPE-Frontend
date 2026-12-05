@@ -26,7 +26,13 @@ describe("useLandingTargetCatalog — lazy TanStack Query caching per contextKey
     );
 
     const { result, rerender } = renderHook(
-      ({ contextKey, scopeMode }: { contextKey: string; scopeMode: "current_context" | "tenant_role" }) =>
+      ({
+        contextKey,
+        scopeMode,
+      }: {
+        contextKey: string;
+        scopeMode: "current_context" | "tenant_role";
+      }) =>
         useLandingTargetCatalog({
           repository: { fetchLandingTargetCatalog },
           contextKey,
@@ -36,7 +42,7 @@ describe("useLandingTargetCatalog — lazy TanStack Query caching per contextKey
       {
         wrapper,
         initialProps: { contextKey: "tenant:a", scopeMode: "current_context" },
-      }
+      },
     );
 
     await waitFor(() => expect(result.current.catalog).not.toBeNull());
@@ -65,7 +71,7 @@ describe("useLandingTargetCatalog — lazy TanStack Query caching per contextKey
         contextKey: "platform",
         scopeMode: "current_context",
         enabled: true,
-      })
+      }),
     );
 
     expect(result.current.catalog).toBeNull();

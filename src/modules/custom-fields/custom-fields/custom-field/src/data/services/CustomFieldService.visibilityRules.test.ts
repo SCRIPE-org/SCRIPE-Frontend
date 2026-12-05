@@ -28,7 +28,7 @@ describe("CustomFieldService visibility rules API calls", () => {
     const result = await service.getVisibilityRules("field-123");
 
     expect(api.get).toHaveBeenCalledWith(
-      "/v1/custom-fields/visibility-rules?customFieldId=field-123"
+      "/v1/custom-fields/visibility-rules?customFieldId=field-123",
     );
     expect(result).toEqual(mockRules);
   });

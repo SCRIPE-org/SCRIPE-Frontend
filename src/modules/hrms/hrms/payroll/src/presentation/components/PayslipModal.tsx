@@ -15,12 +15,7 @@ interface Props {
   isLoading: boolean;
 }
 
-export function PayslipModal({
-  payslip,
-  isOpen,
-  onClose,
-  isLoading,
-}: Props) {
+export function PayslipModal({ payslip, isOpen, onClose, isLoading }: Props) {
   const { t } = useI18n();
 
   if (!isOpen) return null;
@@ -62,7 +57,9 @@ export function PayslipModal({
             {/* Header / Document Identity */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-nx-line pb-4 gap-2">
               <div>
-                <span className="text-xs uppercase tracking-wider text-nx-ink-3">{t("hrms.payroll.officialPayslip")}</span>
+                <span className="text-xs uppercase tracking-wider text-nx-ink-3">
+                  {t("hrms.payroll.officialPayslip")}
+                </span>
                 <h3 className="text-xl font-bold text-nx-ink">{payslip.employeeName}</h3>
                 <p className="text-xs text-nx-ink-2 font-mono">
                   {payslip.employeeCode} {payslip.jobTitle ? `• ${payslip.jobTitle}` : ""}
@@ -71,7 +68,9 @@ export function PayslipModal({
               <div className="text-end">
                 <span className="text-xs text-nx-ink-3">{t("hrms.payroll.runNumber")}</span>
                 <p className="font-mono text-sm font-bold text-nx-ink">{payslip.runNumber}</p>
-                <span className="text-xs text-nx-ink-3">{payslip.periodName} ({payslip.startDate} - {payslip.endDate})</span>
+                <span className="text-xs text-nx-ink-3">
+                  {payslip.periodName} ({payslip.startDate} - {payslip.endDate})
+                </span>
               </div>
             </div>
 
@@ -91,7 +90,8 @@ export function PayslipModal({
               {payslip.paymentReference && (
                 <Badge variant="outline" className="border-info/30 bg-info/10 text-info">
                   <CheckCircle2 className="me-1 h-3 w-3 inline" />
-                  {payslip.paymentMethod}: {payslip.paymentReference} ({t("hrms.payroll.unverifiedStatusLabel")})
+                  {payslip.paymentMethod}: {payslip.paymentReference} (
+                  {t("hrms.payroll.unverifiedStatusLabel")})
                 </Badge>
               )}
             </div>
@@ -105,22 +105,36 @@ export function PayslipModal({
                     {t("hrms.payroll.grossEarnings")}
                   </h4>
                   <span className="font-mono text-sm font-bold text-nx-ink">
-                    EGP {payslip.grossEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    EGP{" "}
+                    {payslip.grossEarnings.toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
                   </span>
                 </div>
 
                 <div className="space-y-1.5 text-xs">
                   <div className="flex justify-between py-1 text-nx-ink-2">
-                    <span>{t("hrms.payroll.baseEarningsLabel")} ({payslip.wageBasis})</span>
+                    <span>
+                      {t("hrms.payroll.baseEarningsLabel")} ({payslip.wageBasis})
+                    </span>
                     <span className="font-mono font-medium text-nx-ink">
-                      EGP {payslip.baseEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      EGP{" "}
+                      {payslip.baseEarnings.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
                     </span>
                   </div>
                   {payslip.recurringAllowances > 0 && (
                     <div className="flex justify-between py-1 text-nx-ink-2">
                       <span>{t("hrms.payroll.allowancesLabel")}</span>
                       <span className="font-mono font-medium text-nx-ink">
-                        EGP {payslip.recurringAllowances.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        EGP{" "}
+                        {payslip.recurringAllowances.toLocaleString(undefined, {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
                       </span>
                     </div>
                   )}
@@ -128,7 +142,11 @@ export function PayslipModal({
                     <div className="flex justify-between py-1 text-nx-ink-2">
                       <span>{t("hrms.payroll.approvedOvertimeLabel")}</span>
                       <span className="font-mono font-medium text-nx-ink">
-                        EGP {payslip.approvedOvertimeEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        EGP{" "}
+                        {payslip.approvedOvertimeEarnings.toLocaleString(undefined, {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
                       </span>
                     </div>
                   )}
@@ -136,7 +154,11 @@ export function PayslipModal({
                     <div className="flex justify-between py-1 text-nx-ink-2">
                       <span>{t("hrms.payroll.bonusesCommissionsLabel")}</span>
                       <span className="font-mono font-medium text-nx-ink">
-                        EGP {payslip.oneOffEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        EGP{" "}
+                        {payslip.oneOffEarnings.toLocaleString(undefined, {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
                       </span>
                     </div>
                   )}
@@ -150,7 +172,13 @@ export function PayslipModal({
                     {t("hrms.payroll.withholdingsDeductionsHeading")}
                   </h4>
                   <span className="font-mono text-sm font-bold text-destructive">
-                    - EGP {(payslip.totalEmployeeWithholdings + payslip.authorizedDeductions).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    - EGP{" "}
+                    {(
+                      payslip.totalEmployeeWithholdings + payslip.authorizedDeductions
+                    ).toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
                   </span>
                 </div>
 
@@ -158,26 +186,42 @@ export function PayslipModal({
                   <div className="flex justify-between py-1 text-nx-ink-2">
                     <span>{t("hrms.payroll.employeeSocialInsurance")}</span>
                     <span className="font-mono font-medium text-destructive">
-                      - EGP {payslip.employeeSocialInsurance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      - EGP{" "}
+                      {payslip.employeeSocialInsurance.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
                     </span>
                   </div>
                   <div className="flex justify-between py-1 text-nx-ink-2">
                     <span>{t("hrms.payroll.incomeTaxWithholding")}</span>
                     <span className="font-mono font-medium text-destructive">
-                      - EGP {payslip.incomeTaxWithholding.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      - EGP{" "}
+                      {payslip.incomeTaxWithholding.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
                     </span>
                   </div>
                   <div className="flex justify-between py-1 text-nx-ink-2">
                     <span>{t("hrms.payroll.martyrsFund")}</span>
                     <span className="font-mono font-medium text-destructive">
-                      - EGP {payslip.martyrsFund.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      - EGP{" "}
+                      {payslip.martyrsFund.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
                     </span>
                   </div>
                   {payslip.authorizedDeductions > 0 && (
                     <div className="flex justify-between py-1 text-nx-ink-2">
                       <span>{t("hrms.payroll.authorizedDeductions")}</span>
                       <span className="font-mono font-medium text-destructive">
-                        - EGP {payslip.authorizedDeductions.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        - EGP{" "}
+                        {payslip.authorizedDeductions.toLocaleString(undefined, {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
                       </span>
                     </div>
                   )}
@@ -191,13 +235,15 @@ export function PayslipModal({
                 <span className="text-xs uppercase tracking-wider text-primary font-bold">
                   {t("hrms.payroll.reconciledNetPay")}
                 </span>
-                <p className="text-xs text-nx-ink-2 mt-0.5">
-                  {t("hrms.payroll.netPaySubtext")}
-                </p>
+                <p className="text-xs text-nx-ink-2 mt-0.5">{t("hrms.payroll.netPaySubtext")}</p>
               </div>
               <div className="text-end">
                 <span className="font-mono text-2xl sm:text-3xl font-extrabold text-nx-ink">
-                  EGP {payslip.netPayable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  EGP{" "}
+                  {payslip.netPayable.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </span>
               </div>
             </div>
@@ -212,7 +258,11 @@ export function PayslipModal({
                       {t("hrms.payroll.employerSocialInsurance")}
                     </span>
                     <span className="font-mono text-xs font-bold text-nx-ink">
-                      EGP {payslip.employerSocialInsurance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      EGP{" "}
+                      {payslip.employerSocialInsurance.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
                     </span>
                   </div>
                   <p className="mt-1 text-[11px] text-nx-ink-3">
@@ -240,4 +290,3 @@ export function PayslipModal({
     </Dialog>
   );
 }
-

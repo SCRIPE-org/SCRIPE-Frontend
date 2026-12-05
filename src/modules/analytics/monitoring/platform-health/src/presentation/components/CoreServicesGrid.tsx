@@ -106,7 +106,7 @@ export function CoreServicesGrid({
 
             // Check if there is a matching health check duration
             const matchingCheck = checks.find((c) =>
-              c.name.toLowerCase().includes(mod.name.toLowerCase())
+              c.name.toLowerCase().includes(mod.name.toLowerCase()),
             );
             const latency = matchingCheck
               ? `${matchingCheck.durationMs} ms`

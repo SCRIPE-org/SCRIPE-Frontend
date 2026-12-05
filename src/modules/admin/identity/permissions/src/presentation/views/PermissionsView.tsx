@@ -108,9 +108,7 @@ export function PermissionsView() {
           icon={Key}
           title={t("permission.noPermissionsFound")}
           description={
-            hasFilters
-              ? t("permission.adjustFilters")
-              : t("permission.noPermissionsDescription")
+            hasFilters ? t("permission.adjustFilters") : t("permission.noPermissionsDescription")
           }
         />
       ) : (

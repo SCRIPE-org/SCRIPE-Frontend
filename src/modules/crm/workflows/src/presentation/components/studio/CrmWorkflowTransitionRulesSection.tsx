@@ -5,7 +5,11 @@ import { ChevronDown, ChevronRight, Plus, ShieldCheck, X } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Checkbox } from "@core/ui/checkbox";
 import { Label } from "@core/ui/label";
-import type { CrmCustomFieldDefinition, CrmWorkflowCatalogRule, CrmWorkflowRuleCategory } from "@modules/crm";
+import type {
+  CrmCustomFieldDefinition,
+  CrmWorkflowCatalogRule,
+  CrmWorkflowRuleCategory,
+} from "@modules/crm";
 import type { CrmWorkflowTransition } from "./CrmWorkflowCanvas2D";
 import { formatExitFieldLabel } from "./CrmWorkflowCanvasSubViews";
 import { CORE_EXIT_FIELD_KEYS } from "../../viewmodels/useTransitionInspectorViewModel";
@@ -36,9 +40,18 @@ const RULE_CATEGORY_CARDS = [
 
 /** Pure declarative 4-category Rule Accordion section for CrmWorkflowTransitionInspector. */
 export function CrmWorkflowTransitionRulesSection({
-  t, isAr, activeEntity = "deal", selectedTransition, crmCustomFields,
-  openSection, onSetOpenSection, onOpenCatalogForCategory, attachedCatalogRules,
-  onRemoveCatalogRule, onToggleField, onTransitionChange,
+  t,
+  isAr,
+  activeEntity = "deal",
+  selectedTransition,
+  crmCustomFields,
+  openSection,
+  onSetOpenSection,
+  onOpenCatalogForCategory,
+  attachedCatalogRules,
+  onRemoveCatalogRule,
+  onToggleField,
+  onTransitionChange,
 }: CrmWorkflowTransitionRulesSectionProps) {
   const baseExitKeys = activeEntity === "lead" ? LEAD_EXIT_FIELD_KEYS : CORE_EXIT_FIELD_KEYS;
   const exitFieldKeys = Array.from(
@@ -48,7 +61,7 @@ export function CrmWorkflowTransitionRulesSection({
       "accountId",
       "ownerUserId",
       ...(activeEntity === "lead" ? [] : ["discountPercent", "nextStepSummary"]),
-    ])
+    ]),
   );
   return (
     <div className="space-y-2">
@@ -56,8 +69,15 @@ export function CrmWorkflowTransitionRulesSection({
         <span className="text-[11px] font-mono uppercase tracking-wider text-nx-ink-2 font-semibold">
           {t("crmWorkflows.pipelinesPage.rulesFourCategoriesHeader")}
         </span>
-        <Button size="sm" variant="outline" className="h-6 px-2 text-[10px]" onClick={() => onOpenCatalogForCategory("all")} data-testid="inspector-open-rule-catalog-btn">
-          <Plus className="w-3 h-3 me-1 text-primary" />{t("crmWorkflows.pipelinesPage.ruleCatalogBtn")}
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-6 px-2 text-[10px]"
+          onClick={() => onOpenCatalogForCategory("all")}
+          data-testid="inspector-open-rule-catalog-btn"
+        >
+          <Plus className="w-3 h-3 me-1 text-primary" />
+          {t("crmWorkflows.pipelinesPage.ruleCatalogBtn")}
         </Button>
       </div>
 
@@ -74,7 +94,11 @@ export function CrmWorkflowTransitionRulesSection({
                 {cat.id === "validate" && <ShieldCheck className="w-3.5 h-3.5 text-info" />}
                 {t(cat.titleKey)}
               </span>
-              {openSection === cat.id ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+              {openSection === cat.id ? (
+                <ChevronDown className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronRight className="w-3.5 h-3.5" />
+              )}
             </Button>
             <Button
               type="button"
@@ -92,22 +116,46 @@ export function CrmWorkflowTransitionRulesSection({
             <div className="p-3 pt-1 space-y-2 border-t border-nx-line bg-nx-surface">
               {cat.id === "restrict" && (
                 <div className="flex items-center gap-2">
-                  <Checkbox id="tr-allow-rollback" checked={selectedTransition.allowRollback ?? true} onCheckedChange={(v) => onTransitionChange({ ...selectedTransition, allowRollback: Boolean(v) })} data-testid="transition-rule-allow-rollback" />
-                  <Label htmlFor="tr-allow-rollback" className="text-xs cursor-pointer">{t("crmWorkflows.pipelinesPage.rule1RestrictDesc")}</Label>
+                  <Checkbox
+                    id="tr-allow-rollback"
+                    checked={selectedTransition.allowRollback ?? true}
+                    onCheckedChange={(v) =>
+                      onTransitionChange({ ...selectedTransition, allowRollback: Boolean(v) })
+                    }
+                    data-testid="transition-rule-allow-rollback"
+                  />
+                  <Label htmlFor="tr-allow-rollback" className="text-xs cursor-pointer">
+                    {t("crmWorkflows.pipelinesPage.rule1RestrictDesc")}
+                  </Label>
                 </div>
               )}
               {cat.id === "input" && (
                 <div className="flex items-center gap-2">
-                  <Checkbox id="tr-require-reason" checked={Boolean(selectedTransition.requireReason)} onCheckedChange={(v) => onTransitionChange({ ...selectedTransition, requireReason: Boolean(v) })} data-testid="transition-rule-prompt-comment" />
-                  <Label htmlFor="tr-require-reason" className="text-xs cursor-pointer">{t("crmWorkflows.pipelinesPage.requireStructuredReasonToggle")}</Label>
+                  <Checkbox
+                    id="tr-require-reason"
+                    checked={Boolean(selectedTransition.requireReason)}
+                    onCheckedChange={(v) =>
+                      onTransitionChange({ ...selectedTransition, requireReason: Boolean(v) })
+                    }
+                    data-testid="transition-rule-prompt-comment"
+                  />
+                  <Label htmlFor="tr-require-reason" className="text-xs cursor-pointer">
+                    {t("crmWorkflows.pipelinesPage.requireStructuredReasonToggle")}
+                  </Label>
                 </div>
               )}
               {cat.id === "validate" && (
                 <>
                   {exitFieldKeys.map((fk) => (
                     <div key={fk} className="flex items-center gap-2">
-                      <Checkbox id={`tr-field-${fk}`} checked={selectedTransition.requiredFields.includes(fk)} onCheckedChange={(v) => onToggleField(fk, Boolean(v))} />
-                      <Label htmlFor={`tr-field-${fk}`} className="text-xs cursor-pointer">{formatExitFieldLabel(fk, t, isAr, crmCustomFields)}</Label>
+                      <Checkbox
+                        id={`tr-field-${fk}`}
+                        checked={selectedTransition.requiredFields.includes(fk)}
+                        onCheckedChange={(v) => onToggleField(fk, Boolean(v))}
+                      />
+                      <Label htmlFor={`tr-field-${fk}`} className="text-xs cursor-pointer">
+                        {formatExitFieldLabel(fk, t, isAr, crmCustomFields)}
+                      </Label>
                     </div>
                   ))}
                   {crmCustomFields.map((cf) => {
@@ -132,7 +180,12 @@ export function CrmWorkflowTransitionRulesSection({
                   <Checkbox
                     id="tr-convert-deal"
                     checked={Boolean(selectedTransition.triggerDealConversion)}
-                    onCheckedChange={(v) => onTransitionChange({ ...selectedTransition, triggerDealConversion: Boolean(v) })}
+                    onCheckedChange={(v) =>
+                      onTransitionChange({
+                        ...selectedTransition,
+                        triggerDealConversion: Boolean(v),
+                      })
+                    }
                     data-testid="transition-action-convert-deal"
                   />
                   <Label htmlFor="tr-convert-deal" className="text-xs cursor-pointer">
@@ -144,7 +197,13 @@ export function CrmWorkflowTransitionRulesSection({
                 .filter((r) => r.category === cat.id)
                 .map((r) => {
                   const cfgSummary = r.config
-                    ? r.config.approverRoles || r.config.allowedPrincipals || r.config.fieldKeys || r.config.fieldKey || r.config.committeeRoles || r.config.priorStageKeys || ""
+                    ? r.config.approverRoles ||
+                      r.config.allowedPrincipals ||
+                      r.config.fieldKeys ||
+                      r.config.fieldKey ||
+                      r.config.committeeRoles ||
+                      r.config.priorStageKeys ||
+                      ""
                     : "";
                   return (
                     <div

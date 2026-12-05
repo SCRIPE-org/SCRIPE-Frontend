@@ -25,10 +25,7 @@ export interface DataGridFooterProps {
  * `border-t border-nx-line`. Renders concise `X–Y of Z` summary, `Rows per page`
  * selector, and compact `< [1] 2 ... N >` pagination controls with lime active highlight.
  */
-export function DataGridFooter({
-  pagination,
-  fallbackItemCount,
-}: DataGridFooterProps) {
+export function DataGridFooter({ pagination, fallbackItemCount }: DataGridFooterProps) {
   const { t, direction, language } = useCrudI18n();
   const intlLocale = resolveIntlLocale(language);
 
@@ -38,9 +35,7 @@ export function DataGridFooter({
       ? Math.max(0, pagination.totalCount!)
       : fallbackItemCount;
   const activePageSize =
-    Number.isFinite(pagination.pageSize) && pagination.pageSize > 0
-      ? pagination.pageSize
-      : 10;
+    Number.isFinite(pagination.pageSize) && pagination.pageSize > 0 ? pagination.pageSize : 10;
   const activeCurrentPage =
     Number.isFinite(pagination.currentPage) && pagination.currentPage! > 0
       ? pagination.currentPage!
@@ -79,8 +74,7 @@ export function DataGridFooter({
   }
 
   const startResult = itemsCount === 0 ? 0 : (activeCurrentPage - 1) * activePageSize + 1;
-  const endResult =
-    itemsCount === 0 ? 0 : Math.min(activeCurrentPage * activePageSize, itemsCount);
+  const endResult = itemsCount === 0 ? 0 : Math.min(activeCurrentPage * activePageSize, itemsCount);
 
   return (
     <div
@@ -106,18 +100,15 @@ export function DataGridFooter({
             <GenericSelect
               type="single"
               aria-label={t("table.rowsPerPage", { defaultValue: "Rows per page" })}
-              options={resolvePageSizeOptions(
-                pagination.pageSizeOptions,
-                activePageSize
-              ).map((size) => ({
-                value: String(size),
-                label: String(size),
-              }))}
+              options={resolvePageSizeOptions(pagination.pageSizeOptions, activePageSize).map(
+                (size) => ({
+                  value: String(size),
+                  label: String(size),
+                }),
+              )}
               value={String(activePageSize)}
               onValueChange={(v: string | string[]) =>
-                pagination.onPageSizeChange?.(
-                  Number(typeof v === "string" ? v : v[0])
-                )
+                pagination.onPageSizeChange?.(Number(typeof v === "string" ? v : v[0]))
               }
               className="h-8 w-auto min-w-[64px] max-w-[96px] text-center text-xs font-medium tabular-nums"
               allowClear={false}

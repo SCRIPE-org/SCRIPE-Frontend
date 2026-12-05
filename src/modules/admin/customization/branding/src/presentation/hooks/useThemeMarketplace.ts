@@ -159,7 +159,7 @@ export function useThemeMarketplace(): UseThemeMarketplaceReturn {
         setIsDetailLoading(false);
       }
     },
-    [themeMarketplaceRepository, toast, t]
+    [themeMarketplaceRepository, toast, t],
   );
 
   const closeDetail = useCallback(() => {
@@ -204,7 +204,7 @@ export function useThemeMarketplace(): UseThemeMarketplaceReturn {
         setIsApplying(false);
       }
     },
-    [themeMarketplaceRepository, toast, loadThemes, t]
+    [themeMarketplaceRepository, toast, loadThemes, t],
   );
 
   // ── Toggle favorite ──
@@ -222,8 +222,8 @@ export function useThemeMarketplace(): UseThemeMarketplaceReturn {
                   isFavorited: !t.isFavorited,
                   likeCount: t.isFavorited ? t.likeCount - 1 : t.likeCount + 1,
                 })
-              : t
-          )
+              : t,
+          ),
         );
         setFeaturedThemes((prev) =>
           prev.map((t) =>
@@ -232,8 +232,8 @@ export function useThemeMarketplace(): UseThemeMarketplaceReturn {
                   isFavorited: !t.isFavorited,
                   likeCount: t.isFavorited ? t.likeCount - 1 : t.likeCount + 1,
                 })
-              : t
-          )
+              : t,
+          ),
         );
         if (selectedTheme?.slug === slug) {
           // Detail is a ThemeDetail (extends ThemeCard), reload from server for clean state
@@ -245,7 +245,7 @@ export function useThemeMarketplace(): UseThemeMarketplaceReturn {
         setIsTogglingFavorite(null);
       }
     },
-    [themeMarketplaceRepository, selectedTheme, toast, openDetail, t]
+    [themeMarketplaceRepository, selectedTheme, toast, openDetail, t],
   );
 
   // ── Auto-load on filter/page/tab change ──

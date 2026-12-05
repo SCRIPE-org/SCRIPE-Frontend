@@ -21,9 +21,16 @@ export class HrmsOverviewRepository implements IHrmsOverviewRepository {
     search?: string,
     branchId?: string,
     departmentId?: string,
-    status?: string
+    status?: string,
   ): Promise<PagedResultDto<WorkforceCensusItem>> {
-    const result = await this.service.getWorkforceCensus(page, pageSize, search, branchId, departmentId, status);
+    const result = await this.service.getWorkforceCensus(
+      page,
+      pageSize,
+      search,
+      branchId,
+      departmentId,
+      status,
+    );
     return {
       items: (result.items || []).map((i) => new WorkforceCensusItem(i)),
       totalCount: result.totalCount,
@@ -36,7 +43,7 @@ export class HrmsOverviewRepository implements IHrmsOverviewRepository {
     page = 1,
     pageSize = 20,
     daysAhead = 60,
-    branchId?: string
+    branchId?: string,
   ): Promise<PagedResultDto<ExpiringContractItem>> {
     const result = await this.service.getExpiringContracts(page, pageSize, daysAhead, branchId);
     return {
@@ -47,4 +54,3 @@ export class HrmsOverviewRepository implements IHrmsOverviewRepository {
     };
   }
 }
-

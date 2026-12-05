@@ -66,7 +66,7 @@ export function useDefinitionsViewModel() {
   // stored values) -- mirrors useWebhookFormViewModel's identical pattern.
   const customFieldsQuery = useCustomFieldsFormFields(
     DEFINITION_ENTITY_TYPE_KEY,
-    editingDefinition ? editingDefinition.id : undefined
+    editingDefinition ? editingDefinition.id : undefined,
   );
 
   const [customFieldValues, setCustomFieldValues] = useState<Record<string, unknown>>({});
@@ -122,8 +122,7 @@ export function useDefinitionsViewModel() {
     refetch,
   } = useQuery({
     queryKey: sortBy ? [...QUERY_KEY, sortBy, sortDirection] : QUERY_KEY,
-    queryFn: () =>
-      definitionsRepository.getAll(sortBy ? { sortBy, sortDirection } : undefined),
+    queryFn: () => definitionsRepository.getAll(sortBy ? { sortBy, sortDirection } : undefined),
     staleTime: 2 * 60_000,
   });
 
@@ -144,8 +143,7 @@ export function useDefinitionsViewModel() {
         }
         case "createdAt":
           return (
-            (new Date(a.createdAt ?? 0).getTime() - new Date(b.createdAt ?? 0).getTime()) *
-            factor
+            (new Date(a.createdAt ?? 0).getTime() - new Date(b.createdAt ?? 0).getTime()) * factor
           );
         default:
           return 0;

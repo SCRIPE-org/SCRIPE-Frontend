@@ -83,7 +83,7 @@ export function PasswordPolicyChecklist({
         className={cn(
           "rounded-nx-lg border border-nx-line bg-nx-raised px-3.5 py-2.5 text-xs text-nx-ink-2",
           surface === "vault" && "bg-nx-surface",
-          className
+          className,
         )}
       >
         {t("common.passwordPolicy.loadingPolicy")}
@@ -149,7 +149,7 @@ export function PasswordPolicyChecklist({
       className={cn(
         "rounded-nx-lg border border-nx-line bg-nx-raised p-3.5 space-y-2.5",
         surface === "vault" && "bg-nx-surface",
-        className
+        className,
       )}
     >
       {showStrengthBar && password.length > 0 && (
@@ -166,7 +166,7 @@ export function PasswordPolicyChecklist({
                   ? "text-success"
                   : evaluation.strengthTier === "fair"
                     ? "text-nx-warning-strong"
-                    : "text-destructive"
+                    : "text-destructive",
               )}
             >
               {tierLabel}
@@ -199,7 +199,7 @@ export function PasswordPolicyChecklist({
                   ? "text-destructive font-medium sm:col-span-2"
                   : rule.met
                     ? "text-success font-medium"
-                    : "text-nx-ink-3"
+                    : "text-nx-ink-3",
               )}
             >
               {isMaxLengthViolation ? (
@@ -234,9 +234,7 @@ export function PasswordPolicyChecklist({
           {policy.expiryDays !== null && policy.expiryDays > 0 && (
             <div className="flex items-center gap-1.5" data-testid="pwd-note-expiry">
               <Clock className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
-              <span>
-                {t("common.passwordPolicy.expiryNotice", { days: policy.expiryDays })}
-              </span>
+              <span>{t("common.passwordPolicy.expiryNotice", { days: policy.expiryDays })}</span>
             </div>
           )}
         </div>

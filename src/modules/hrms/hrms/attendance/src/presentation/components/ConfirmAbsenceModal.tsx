@@ -2,13 +2,7 @@
 
 import React, { useState } from "react";
 import { AlertTriangle, AlertCircle, UserX } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@core/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
@@ -96,7 +90,10 @@ export function ConfirmAbsenceModal({
           </div>
           <p className="text-xs text-nx-ink-2">
             {staffName ? (
-              <span>{t("attendance.absenceModal.targetEmployee")} <span className="font-semibold text-nx-ink">{staffName}</span></span>
+              <span>
+                {t("attendance.absenceModal.targetEmployee")}{" "}
+                <span className="font-semibold text-nx-ink">{staffName}</span>
+              </span>
             ) : (
               t("attendance.absenceModal.defaultSubtitle")
             )}
@@ -113,14 +110,14 @@ export function ConfirmAbsenceModal({
 
           <div className="flex items-start gap-2 p-3 rounded-lg border border-warning/20 bg-warning/10 text-xs text-warning">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-            <span>
-              {t("attendance.absenceModal.warning")}
-            </span>
+            <span>{t("attendance.absenceModal.warning")}</span>
           </div>
 
           {!defaultStaffMemberId && (
             <div className="space-y-1.5">
-              <Label className="text-xs text-nx-ink-2">{t("attendance.absenceModal.staffIdLabel")}</Label>
+              <Label className="text-xs text-nx-ink-2">
+                {t("attendance.absenceModal.staffIdLabel")}
+              </Label>
               <Input
                 dir="ltr"
                 type="text"
@@ -134,7 +131,9 @@ export function ConfirmAbsenceModal({
           )}
 
           <div className="space-y-1.5">
-            <Label className="text-xs text-nx-ink-2">{t("attendance.absenceModal.workdayDateLabel")}</Label>
+            <Label className="text-xs text-nx-ink-2">
+              {t("attendance.absenceModal.workdayDateLabel")}
+            </Label>
             <Input
               type="date"
               value={date}
@@ -175,7 +174,9 @@ export function ConfirmAbsenceModal({
               className="bg-destructive text-destructive-foreground font-medium hover:opacity-90"
             >
               <UserX className="me-1.5 h-4 w-4" />
-              {isSubmitting ? t("attendance.absenceModal.submitting") : t("attendance.absenceModal.submit")}
+              {isSubmitting
+                ? t("attendance.absenceModal.submitting")
+                : t("attendance.absenceModal.submit")}
             </Button>
           </DialogFooter>
         </form>

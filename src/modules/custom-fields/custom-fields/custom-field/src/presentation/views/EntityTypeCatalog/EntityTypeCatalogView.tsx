@@ -98,7 +98,7 @@ export function EntityTypeCatalogView() {
 
   const gridRows = useMemo<EntityTypeCatalogGridRow[]>(
     () => rows.map((row) => ({ ...row, id: row.entityType.key })),
-    [rows]
+    [rows],
   );
 
   const columns = useMemo<DataGridColumn<EntityTypeCatalogGridRow>[]>(
@@ -171,7 +171,7 @@ export function EntityTypeCatalogView() {
         },
       },
     ],
-    [language, t]
+    [language, t],
   );
 
   return (

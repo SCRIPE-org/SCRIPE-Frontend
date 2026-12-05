@@ -81,7 +81,7 @@ export function getSessionDownloadUrl(filePath: string | null | undefined): Prom
       const api = getModuleApiService("MEDIA");
       const response = await api.post<CreateSessionResponse>(
         SYSTEM_ENDPOINTS.DOWNLOADS.CREATE_SESSION,
-        { filePath, expirationHours: REQUESTED_EXPIRATION_HOURS }
+        { filePath, expirationHours: REQUESTED_EXPIRATION_HOURS },
       );
       const url = buildSessionUrl(response.sessionId);
       urlCache.set(filePath, { url, expiresAt: Date.now() + CACHE_TTL_MS });

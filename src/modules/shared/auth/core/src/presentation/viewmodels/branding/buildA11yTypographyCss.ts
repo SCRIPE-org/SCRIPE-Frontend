@@ -6,7 +6,7 @@ import { parseClampedNumber, sanitizeCssTextAlign, sanitizeCssValue } from "./sa
 
 export function buildA11yTypographyCss(
   tokens: Record<string, string | undefined>,
-  focusColor: string
+  focusColor: string,
 ): string[] {
   const safeFocusColor = sanitizeCssValue(focusColor) || "hsl(var(--primary))";
   const css: string[] = [];
@@ -75,7 +75,7 @@ export function buildA11yTypographyCss(
   if (contentScaling !== 100) {
     const scale = contentScaling / 100;
     css.push(
-      `.login-page .login-form-wrapper { transform: scale(${scale}) !important; transform-origin: top center !important; }`
+      `.login-page .login-form-wrapper { transform: scale(${scale}) !important; transform-origin: top center !important; }`,
     );
   }
 
@@ -109,7 +109,7 @@ export function buildA11yTypographyCss(
   const textAlign = sanitizeCssTextAlign(tokens["a11y.textAlign"]);
   if (textAlign !== "inherit") {
     css.push(
-      `.login-page p, .login-page label, .login-page span, .login-page .login-heading, .login-page .login-subtitle, .login-page .login-footer { text-align: ${textAlign} !important; }`
+      `.login-page p, .login-page label, .login-page span, .login-page .login-heading, .login-page .login-subtitle, .login-page .login-footer { text-align: ${textAlign} !important; }`,
     );
   }
 

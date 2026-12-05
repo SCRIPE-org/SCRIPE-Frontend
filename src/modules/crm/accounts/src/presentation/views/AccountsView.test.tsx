@@ -117,7 +117,9 @@ describe("AccountsView Component", () => {
       } as any,
       opportunityService: {} as any,
       opportunityRepository: {
-        getOpportunities: vi.fn().mockResolvedValue({ items: [], totalCount: 0, page: 1, pageSize: 20 }),
+        getOpportunities: vi
+          .fn()
+          .mockResolvedValue({ items: [], totalCount: 0, page: 1, pageSize: 20 }),
       } as any,
       accountService: {} as any,
       accountRepository: {

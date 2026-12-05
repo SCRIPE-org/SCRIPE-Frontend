@@ -33,8 +33,7 @@ import { ProfilePreview } from "./ProfilePreview";
 // Horizontal slide between questions; `dir` is pre-mirrored for RTL by the stage.
 function getSlideVariants(shouldReduce: boolean) {
   return {
-    enter: (dir: number) =>
-      shouldReduce ? { opacity: 0 } : { x: dir > 0 ? 48 : -48, opacity: 0 },
+    enter: (dir: number) => (shouldReduce ? { opacity: 0 } : { x: dir > 0 ? 48 : -48, opacity: 0 }),
     center: shouldReduce
       ? { opacity: 1 }
       : {

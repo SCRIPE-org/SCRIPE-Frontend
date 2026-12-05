@@ -105,7 +105,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 /** Wires the real service/repository over a mocked `api.getBlob`, and a fixed entity-type list. */
 function setup(response: Blob | Error, entityTypes: EntityTypeInfo[] = ENTITY_TYPES) {
   const getBlob = vi.fn(() =>
-    response instanceof Error ? Promise.reject(response) : Promise.resolve(response)
+    response instanceof Error ? Promise.reject(response) : Promise.resolve(response),
   );
   const api = { getBlob } as unknown as IApiService;
 
@@ -310,8 +310,8 @@ describe("useValueExportViewModel — FORBIDDEN", () => {
           message: "You do not have permission to view party.person records.",
           errors: null,
         },
-        403
-      )
+        403,
+      ),
     );
     useAppStore.setState({ permissions: ["*"] as never });
     const { result } = renderHook(() => useValueExportViewModel(), { wrapper });
@@ -327,7 +327,7 @@ describe("useValueExportViewModel — FORBIDDEN", () => {
     expect(createObjectURL).not.toHaveBeenCalled();
     expect(toastError).toHaveBeenCalledWith({ title: "valueExport.forbidden.title" });
     expect(toastError).not.toHaveBeenCalledWith(
-      expect.objectContaining({ title: "valueExport.toast.exportFailed" })
+      expect.objectContaining({ title: "valueExport.toast.exportFailed" }),
     );
   });
 });
@@ -340,7 +340,7 @@ describe("useValueExportViewModel — an unknown entity type", () => {
         errorCode: UNKNOWN_ENTITY_TYPE_ERROR_CODE,
         message: "'nope' is not a registered entity type",
         errors: null,
-      })
+      }),
     );
     useAppStore.setState({ permissions: ["*"] as never });
     const { result } = renderHook(() => useValueExportViewModel(), { wrapper });

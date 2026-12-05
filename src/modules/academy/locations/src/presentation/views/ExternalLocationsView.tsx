@@ -96,7 +96,7 @@ export function ExternalLocationsView() {
         label: preferredName(branch.nameEn, branch.nameAr, lang),
       })),
     ],
-    [lang, state.branches, t]
+    [lang, state.branches, t],
   );
 
   const resolveBranchLabel = useCallback(
@@ -104,7 +104,7 @@ export function ExternalLocationsView() {
       if (!id) return t("academyLocations.notSpecified");
       return branchOptions.find((opt) => opt.value === id)?.label || id;
     },
-    [branchOptions, t]
+    [branchOptions, t],
   );
 
   const kpiCards: StatGridItem[] = useMemo(() => {
@@ -198,12 +198,12 @@ export function ExternalLocationsView() {
         ),
       },
     ],
-    [lang, resolveBranchLabel, t]
+    [lang, resolveBranchLabel, t],
   );
 
   const selectedLocation = useMemo(
     () => state.locations.find((loc) => loc.id === detailSheet.selectedId) ?? null,
-    [detailSheet.selectedId, state.locations]
+    [detailSheet.selectedId, state.locations],
   );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -400,7 +400,10 @@ export function ExternalLocationsView() {
           />
 
           {state.stage === "error" && state.errorMessage && (
-            <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-3">
+            <Alert
+              variant="destructive"
+              className="flex flex-wrap items-center justify-between gap-3"
+            >
               <div className="flex items-start gap-2">
                 <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <div>
@@ -437,9 +440,7 @@ export function ExternalLocationsView() {
               <>
                 <DetailSheetHeader>
                   <div className="flex items-center justify-between gap-2">
-                    <Badge
-                      variant={selectedLocation.isActive ? "default" : "outline"}
-                    >
+                    <Badge variant={selectedLocation.isActive ? "default" : "outline"}>
                       {selectedLocation.isActive
                         ? t("academyLocations.statusActive")
                         : t("academyLocations.statusInactive")}
@@ -470,7 +471,10 @@ export function ExternalLocationsView() {
                       <span className="text-sm font-bold text-nx-ink">
                         {preferredName(selectedLocation.nameEn, selectedLocation.nameAr, lang)}
                       </span>
-                      <Badge variant="outline" className="border-primary/20 bg-nx-accent-wash text-nx-accent">
+                      <Badge
+                        variant="outline"
+                        className="border-primary/20 bg-nx-accent-wash text-nx-accent"
+                      >
                         {selectedLocation.isActive
                           ? t("academyLocations.statusActive")
                           : t("academyLocations.statusInactive")}
@@ -541,10 +545,10 @@ export function ExternalLocationsView() {
                       selectedLocation.address &&
                       window.open(
                         `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                          selectedLocation.address
+                          selectedLocation.address,
                         )}`,
                         "_blank",
-                        "noopener,noreferrer"
+                        "noopener,noreferrer",
                       )
                     }
                     className="me-auto gap-1.5"
@@ -625,9 +629,7 @@ export function ExternalLocationsView() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="location-phone">
-                    {t("academyLocations.dialog.phoneLabel")}
-                  </Label>
+                  <Label htmlFor="location-phone">{t("academyLocations.dialog.phoneLabel")}</Label>
                   <Input
                     id="location-phone"
                     value={contactPhone}
@@ -635,9 +637,7 @@ export function ExternalLocationsView() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="location-notes">
-                    {t("academyLocations.dialog.notesLabel")}
-                  </Label>
+                  <Label htmlFor="location-notes">{t("academyLocations.dialog.notesLabel")}</Label>
                   <Textarea
                     id="location-notes"
                     value={notes}

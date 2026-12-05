@@ -19,13 +19,10 @@ interface KanbanStageColumnHeaderProps<TItem = any> {
   evalResult: DropEvaluationResult | null;
   disabled?: boolean;
   onAddItemToStage?: (stageKey: string) => void;
-  renderStageActions?: (
-    stage: WorkflowKanbanStageConfig<TItem>,
-    items: TItem[]
-  ) => React.ReactNode;
+  renderStageActions?: (stage: WorkflowKanbanStageConfig<TItem>, items: TItem[]) => React.ReactNode;
   renderStageHeaderExtra?: (
     stage: WorkflowKanbanStageConfig<TItem>,
-    items: TItem[]
+    items: TItem[],
   ) => React.ReactNode;
 }
 
@@ -49,7 +46,7 @@ export function KanbanStageColumnHeader<TItem = any>({
     <div
       className={cn(
         "flex flex-col gap-1 border-b border-nx-line px-3 py-2.5 select-none",
-        stage.headerClass
+        stage.headerClass,
       )}
     >
       <div className="flex items-center justify-between gap-2">
@@ -70,7 +67,7 @@ export function KanbanStageColumnHeader<TItem = any>({
               variant={isOverWipLimit ? "destructive" : "secondary"}
               className={cn(
                 "rounded-full px-1.5 py-0 text-[11px] font-semibold tabular-nums shrink-0",
-                !isOverWipLimit && "border-nx-line bg-nx-raised text-nx-ink-2"
+                !isOverWipLimit && "border-nx-line bg-nx-raised text-nx-ink-2",
               )}
               title={
                 stage.wipLimit !== undefined

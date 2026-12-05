@@ -30,34 +30,32 @@ export const StaffCompetencyListView = React.memo(function StaffCompetencyListVi
   const locale = resolveIntlLocale(language);
 
   const columns: DataGridColumn<StaffCompetency>[] = [
-      {
-        key: "competencyName",
-        label: t("staffCompetency.fields.competencyName"),
-        sortable: true,
-        locked: true,
-        priority: "core",
-      },
-      {
-        key: "level",
-        label: t("staffCompetency.fields.level"),
-        sortable: true,
-        priority: "core",
-        render: (value: string) => <CellStatusDot label={value} tone="accent" />,
-      },
-      {
-        key: "staffMemberId",
-        label: t("staffCompetency.fields.staffMemberId"),
-        sortable: true,
-        priority: "secondary",
-      },
-      {
-        key: "createdAt",
-        label: t("common.createdAt"),
-        priority: "detail",
-        render: (value: string) => (
-          <CellDate value={value} format="medium" locale={locale} muted />
-        ),
-      },
+    {
+      key: "competencyName",
+      label: t("staffCompetency.fields.competencyName"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+    },
+    {
+      key: "level",
+      label: t("staffCompetency.fields.level"),
+      sortable: true,
+      priority: "core",
+      render: (value: string) => <CellStatusDot label={value} tone="accent" />,
+    },
+    {
+      key: "staffMemberId",
+      label: t("staffCompetency.fields.staffMemberId"),
+      sortable: true,
+      priority: "secondary",
+    },
+    {
+      key: "createdAt",
+      label: t("common.createdAt"),
+      priority: "detail",
+      render: (value: string) => <CellDate value={value} format="medium" locale={locale} muted />,
+    },
   ];
 
   const config: CrudConfig<StaffCompetency> = {

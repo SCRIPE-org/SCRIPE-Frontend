@@ -59,10 +59,18 @@ function CrmTransitionFlowEdgeComponent({
 
   // Dynamic orthogonal lane separation for parallel and bidirectional edges
   const baseOffset = data?.offset ?? (transition?.direction === "backward" ? 36 : 24);
-  const dynamicOffset = parallelCount > 1 ? baseOffset + (parallelIndex - (parallelCount - 1) / 2) * 28 : baseOffset;
+  const dynamicOffset =
+    parallelCount > 1 ? baseOffset + (parallelIndex - (parallelCount - 1) / 2) * 28 : baseOffset;
 
   const [edgePath, labelX, labelY] = getSmoothStepPath({
-    sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition, borderRadius: 12, offset: dynamicOffset,
+    sourceX,
+    sourceY,
+    sourcePosition,
+    targetX,
+    targetY,
+    targetPosition,
+    borderRadius: 12,
+    offset: dynamicOffset,
   });
 
   if (!transition) {
@@ -72,11 +80,11 @@ function CrmTransitionFlowEdgeComponent({
   const ruleCount = countTransitionRules(transition);
   const hasScreen = Boolean(
     transition.requireReason ||
-      transition.requireNote ||
-      (transition.promptFields && transition.promptFields.length > 0) ||
-      (transition.requiredFields && transition.requiredFields.length > 0) ||
-      transition.requireVerifiedParty ||
-      transition.requireEstimatedAmountPositive,
+    transition.requireNote ||
+    (transition.promptFields && transition.promptFields.length > 0) ||
+    (transition.requiredFields && transition.requiredFields.length > 0) ||
+    transition.requireVerifiedParty ||
+    transition.requireEstimatedAmountPositive,
   );
   const noRollback = transition.allowRollback === false;
 
@@ -160,19 +168,28 @@ function CrmTransitionFlowEdgeComponent({
               </span>
 
               {hasScreen && (
-                <span title={t("crmWorkflows.workflowStudio.transitionScreenRequired")} className="inline-flex shrink-0">
+                <span
+                  title={t("crmWorkflows.workflowStudio.transitionScreenRequired")}
+                  className="inline-flex shrink-0"
+                >
                   <FileText className="w-2.5 h-2.5 text-info" />
                 </span>
               )}
 
               {noRollback && (
-                <span title={t("crmWorkflows.workflowStudio.transitionNoRollback")} className="inline-flex shrink-0">
+                <span
+                  title={t("crmWorkflows.workflowStudio.transitionNoRollback")}
+                  className="inline-flex shrink-0"
+                >
                   <Lock className="w-2.5 h-2.5 text-nx-warning-strong" />
                 </span>
               )}
 
               {transition.triggerDealConversion && (
-                <span title={t("crmWorkflows.workflowStudio.autoConvertsToDeal")} className="inline-flex shrink-0">
+                <span
+                  title={t("crmWorkflows.workflowStudio.autoConvertsToDeal")}
+                  className="inline-flex shrink-0"
+                >
                   <Sparkles className="w-2.5 h-2.5 text-success" />
                 </span>
               )}

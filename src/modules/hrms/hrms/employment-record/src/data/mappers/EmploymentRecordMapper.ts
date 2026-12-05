@@ -45,7 +45,7 @@ export class EmploymentRecordMapper {
       entity.createdAt,
       entity.modifiedAt,
       entity.staffMemberCode,
-      entity.staffMemberName
+      entity.staffMemberName,
     );
   }
 

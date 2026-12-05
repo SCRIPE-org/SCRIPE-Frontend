@@ -49,7 +49,7 @@ export interface RowGroupBucket<TItem> {
  */
 export function resolvePageSizeOptions(
   configuredOptions?: number[],
-  activePageSize?: number
+  activePageSize?: number,
 ): number[] {
   const base =
     configuredOptions && configuredOptions.length > 0 ? configuredOptions : [10, 25, 50, 100];
@@ -76,7 +76,7 @@ export function formatCellValue(value: unknown): React.ReactNode {
  */
 export function isInteractiveEventTarget(
   target: EventTarget | null,
-  containerEl?: HTMLElement | null
+  containerEl?: HTMLElement | null,
 ): boolean {
   const el = target as HTMLElement | null;
   if (!el || typeof el.closest !== "function" || el === containerEl) return false;
@@ -89,7 +89,7 @@ export function isInteractiveEventTarget(
  */
 export function isNestedInteractiveTarget(
   target: EventTarget | null,
-  rowEl: HTMLElement | null
+  rowEl: HTMLElement | null,
 ): boolean {
   return isInteractiveEventTarget(target, rowEl);
 }
@@ -99,7 +99,7 @@ export function isNestedInteractiveTarget(
  * and `hideWhenSplit` flags as `"detail"` priority.
  */
 export function getEffectiveColumnPriority<TItem>(
-  col: DataGridColumn<TItem>
+  col: DataGridColumn<TItem>,
 ): DataGridColumnPriority {
   return col.priority ?? (col.hideOnMobile || col.hideWhenSplit ? "detail" : "core");
 }
@@ -110,7 +110,7 @@ export function getEffectiveColumnPriority<TItem>(
  */
 export function applyColumnOrder<TItem>(
   columns: DataGridColumn<TItem>[],
-  columnOrder?: string[]
+  columnOrder?: string[],
 ): DataGridColumn<TItem>[] {
   if (!columnOrder || columnOrder.length === 0) return columns;
   const byKey = new Map<string, DataGridColumn<TItem>>();
@@ -144,7 +144,7 @@ export function applyColumnOrder<TItem>(
  */
 export function resolveSortColumnKey<TItem>(
   columns: DataGridColumn<TItem>[],
-  rawSortColumn?: string
+  rawSortColumn?: string,
 ): string | undefined {
   if (!rawSortColumn) return undefined;
   const exact = columns.find((col) => col.key === rawSortColumn);
@@ -161,7 +161,7 @@ export function resolveSortColumnKey<TItem>(
 export function estimateResponsiveColumnWidthPx<TItem>(
   col: DataGridColumn<TItem>,
   isPrimaryOrLocked: boolean,
-  isNarrowContainer: boolean
+  isNarrowContainer: boolean,
 ): number {
   const explicitPx = parseCssWidthPx(col.width);
   const rawMin = col.minWidth ?? explicitPx ?? DEFAULT_RESPONSIVE_COL_MIN_PX;
@@ -172,7 +172,10 @@ export function estimateResponsiveColumnWidthPx<TItem>(
   const minWithPadding = clampedMin + (explicitPx ? 0 : CELL_HORIZONTAL_OVERHEAD_PX);
   const headerEstimate = Math.min(
     220,
-    Math.max(0, (col.label?.length ?? 0) * 7 + CELL_HORIZONTAL_OVERHEAD_PX + (col.sortable ? 16 : 0))
+    Math.max(
+      0,
+      (col.label?.length ?? 0) * 7 + CELL_HORIZONTAL_OVERHEAD_PX + (col.sortable ? 16 : 0),
+    ),
   );
   return Math.max(minWithPadding, explicitPx ?? headerEstimate);
 }
@@ -225,7 +228,8 @@ export function resolveEffectiveColumnVisibility<TItem>(params: {
       ? persistedVisibility[col.key]
       : undefined;
     const isUserVisible =
-      Boolean(col.locked) || (userPrefValue !== undefined ? userPrefValue !== false : !col.defaultHidden);
+      Boolean(col.locked) ||
+      (userPrefValue !== undefined ? userPrefValue !== false : !col.defaultHidden);
 
     if (!isUserVisible) {
       effective[col.key] = false;
@@ -265,7 +269,7 @@ export function resolveEffectiveColumnVisibility<TItem>(params: {
       const w = estimateResponsiveColumnWidthPx(
         col,
         Boolean(col.locked) || col.key === primaryKey,
-        isNarrowTier
+        isNarrowTier,
       );
       widthByKey.set(col.key, w);
       if (effective[col.key]) {
@@ -273,11 +277,14 @@ export function resolveEffectiveColumnVisibility<TItem>(params: {
       }
     }
 
-    const availableBudget = Math.max(240, containerWidth - reservedWidthPx - CONTAINER_BUDGET_BUFFER_PX);
+    const availableBudget = Math.max(
+      240,
+      containerWidth - reservedWidthPx - CONTAINER_BUDGET_BUFFER_PX,
+    );
 
     const trimTier = (
       tierFilter: (col: DataGridColumn<TItem>) => boolean,
-      minRetainedColumns: number
+      minRetainedColumns: number,
     ) => {
       if (totalVisibleWidth <= availableBudget) return;
       for (let i = orderedColumns.length - 1; i >= 0; i--) {
@@ -289,7 +296,7 @@ export function resolveEffectiveColumnVisibility<TItem>(params: {
 
         const currentlyVisibleCount = orderedColumns.reduce(
           (acc, item) => acc + (effective[item.key] ? 1 : 0),
-          0
+          0,
         );
         if (currentlyVisibleCount <= minRetainedColumns) break;
 
@@ -315,12 +322,12 @@ export function resolveEffectiveColumnVisibility<TItem>(params: {
 export function clampColumnWidth(
   width: number,
   minWidth = DEFAULT_MIN_COLUMN_WIDTH,
-  maxWidth = DEFAULT_MAX_COLUMN_WIDTH
+  maxWidth = DEFAULT_MAX_COLUMN_WIDTH,
 ): number {
   const safeMin = Number.isFinite(minWidth) && minWidth > 0 ? minWidth : DEFAULT_MIN_COLUMN_WIDTH;
   const safeMax = Math.max(
     safeMin,
-    Number.isFinite(maxWidth) && maxWidth > 0 ? maxWidth : DEFAULT_MAX_COLUMN_WIDTH
+    Number.isFinite(maxWidth) && maxWidth > 0 ? maxWidth : DEFAULT_MAX_COLUMN_WIDTH,
   );
   return Math.min(safeMax, Math.max(safeMin, Math.round(width)));
 }
@@ -440,15 +447,14 @@ export function resolvePinnedOffsets<TItem>(params: {
 export function buildRowGroups<TItem extends Record<string, unknown>>(
   rows: Row<TItem>[],
   groupByKey: string | null | undefined,
-  emptyGroupLabel: string
+  emptyGroupLabel: string,
 ): RowGroupBucket<TItem>[] {
   if (!groupByKey) return [];
   const buckets = new Map<string, RowGroupBucket<TItem>>();
 
   for (const row of rows) {
     const raw = row.original?.[groupByKey];
-    const normalized =
-      raw === null || raw === undefined || raw === "" ? "" : String(raw);
+    const normalized = raw === null || raw === undefined || raw === "" ? "" : String(raw);
     const key = normalized || "__ungrouped__";
     const label = normalized || emptyGroupLabel;
     const existing = buckets.get(key);

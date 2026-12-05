@@ -123,10 +123,7 @@ export function TenantPlansView() {
           priority: "core",
           groupable: true,
           render: (_val: unknown, plan: TenantPlan) => (
-            <CellStatusDot
-              tone={PLAN_STATUS_TONE[plan.status] ?? "neutral"}
-              label={plan.status}
-            />
+            <CellStatusDot tone={PLAN_STATUS_TONE[plan.status] ?? "neutral"} label={plan.status} />
           ),
         },
         {
@@ -215,7 +212,7 @@ export function TenantPlansView() {
       getActions: (
         vmInstance: ReturnType<typeof useTenantPlansViewModel>,
         tFn: (key: string) => string,
-        handleDeleteFn: ((item: TenantPlan) => void) | undefined
+        handleDeleteFn: ((item: TenantPlan) => void) | undefined,
       ): CrudAction<TenantPlan>[] => [
         {
           label: tFn("common.view"),
@@ -267,7 +264,7 @@ export function TenantPlansView() {
       ],
     }),
 
-    [t]
+    [t],
   );
 
   return (

@@ -14,7 +14,7 @@ const DEFAULT_PAGE_SIZE = 100;
 
 function matchesStatusFilter(
   invoice: MoneyInvoice,
-  statusFilter: ReceivablesStatusFilter
+  statusFilter: ReceivablesStatusFilter,
 ): boolean {
   if (statusFilter === "all") return true;
   if (statusFilter === "outstanding") return invoice.outstandingAmount > 0;
@@ -22,8 +22,7 @@ function matchesStatusFilter(
     return invoice.status === "Paid" || (invoice.outstandingAmount === 0 && invoice.paidAmount > 0);
   }
   return (
-    invoice.status === "PartiallyPaid" ||
-    (invoice.outstandingAmount > 0 && invoice.paidAmount > 0)
+    invoice.status === "PartiallyPaid" || (invoice.outstandingAmount > 0 && invoice.paidAmount > 0)
   );
 }
 
@@ -31,7 +30,7 @@ function filterInvoices(
   invoices: MoneyInvoice[],
   statusFilter: ReceivablesStatusFilter,
   searchQuery: string,
-  initialReservationId?: string | null
+  initialReservationId?: string | null,
 ): MoneyInvoice[] {
   let list = invoices;
 
@@ -49,7 +48,7 @@ function filterInvoices(
       (i) =>
         i.invoiceNumber?.toLowerCase().includes(trimmedSearch) ||
         (i.payerDisplayName && i.payerDisplayName.toLowerCase().includes(trimmedSearch)) ||
-        (i.reservationId && i.reservationId.toLowerCase().includes(trimmedSearch))
+        (i.reservationId && i.reservationId.toLowerCase().includes(trimmedSearch)),
     );
   }
 
@@ -63,7 +62,7 @@ function filterInvoices(
 export function useReceivablesViewModel(
   canView: boolean,
   fallbackError: string,
-  initialReservationId?: string | null
+  initialReservationId?: string | null,
 ) {
   const { moneyRepository } = getVenueContainer();
   const [rawItems, setRawItems] = useState<MoneyInvoice[] | null>(null);
@@ -83,7 +82,7 @@ export function useReceivablesViewModel(
       targetPage = page,
       targetPageSize = pageSize,
       targetSortBy = sortBy,
-      targetSortDirection = sortDirection
+      targetSortDirection = sortDirection,
     ) => {
       setError(null);
       setIsFetching(true);
@@ -106,7 +105,7 @@ export function useReceivablesViewModel(
         setIsFetching(false);
       }
     },
-    [fallbackError, initialReservationId, moneyRepository, page, pageSize, sortBy, sortDirection]
+    [fallbackError, initialReservationId, moneyRepository, page, pageSize, sortBy, sortDirection],
   );
 
   useEffect(() => {
@@ -126,7 +125,7 @@ export function useReceivablesViewModel(
     loadedItems,
     statusFilter,
     searchQuery,
-    initialReservationId
+    initialReservationId,
   );
   const statusCounts: Record<ReceivablesStatusFilter, number> = {
     all: scopedItems.length,
@@ -134,11 +133,13 @@ export function useReceivablesViewModel(
     partiallyPaid: scopedItems.filter((i) => matchesStatusFilter(i, "partiallyPaid")).length,
     paid: scopedItems.filter((i) => matchesStatusFilter(i, "paid")).length,
   };
-  const totalOutstandingCount = loadedItems.filter((i) => matchesStatusFilter(i, "outstanding")).length;
+  const totalOutstandingCount = loadedItems.filter((i) =>
+    matchesStatusFilter(i, "outstanding"),
+  ).length;
   const loadedCount = loadedItems.length;
   const pagesCount = Math.max(1, Math.ceil(totalCount / pageSize));
   const hasActiveFilters = Boolean(
-    searchQuery.trim() || statusFilter !== "all" || initialReservationId
+    searchQuery.trim() || statusFilter !== "all" || initialReservationId,
   );
 
   const handlePageChange = (nextPage: number) => {

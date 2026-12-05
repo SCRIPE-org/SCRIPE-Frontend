@@ -4,7 +4,7 @@
  */
 export function resolveModuleDisplayName(
   owningModule: string,
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: Record<string, string | number>) => string,
 ): string {
   if (!owningModule) return "";
   return t(`dataTransferEntities.modules.${owningModule}`, {

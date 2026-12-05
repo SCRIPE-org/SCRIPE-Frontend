@@ -136,7 +136,7 @@ export class CrmReportEntity implements CrmPipelineReport {
   get totalDealsCount(): number {
     return this.data.currencyBreakdowns.reduce(
       (sum, b) => sum + b.openDealsCount + b.wonDealsCount + b.lostDealsCount,
-      0
+      0,
     );
   }
 

@@ -25,9 +25,14 @@ export function canMarkAttendance(row: AttendanceRow) {
   return row.isEligible && !row.attendance;
 }
 
-export function changeAttendanceMark(draft: AttendanceDraft, id: string, status?: AttendanceStatus): AttendanceDraft {
+export function changeAttendanceMark(
+  draft: AttendanceDraft,
+  id: string,
+  status?: AttendanceStatus,
+): AttendanceDraft {
   const updated = { ...draft };
-  if (status) updated[id] = { status, reason: status === "Present" ? "" : draft[id]?.reason ?? "" };
+  if (status)
+    updated[id] = { status, reason: status === "Present" ? "" : (draft[id]?.reason ?? "") };
   else delete updated[id];
   return updated;
 }
@@ -35,7 +40,8 @@ export function changeAttendanceMark(draft: AttendanceDraft, id: string, status?
 export function markAllPresent(draft: AttendanceDraft, rows: AttendanceRow[]): AttendanceDraft {
   const updated = { ...draft };
   for (const row of rows) {
-    if (canMarkAttendance(row) && !updated[row.athleteId]) updated[row.athleteId] = { status: "Present", reason: "" };
+    if (canMarkAttendance(row) && !updated[row.athleteId])
+      updated[row.athleteId] = { status: "Present", reason: "" };
   }
   return updated;
 }

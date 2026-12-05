@@ -84,7 +84,7 @@ export function ReportExportDialog({
     () => () => {
       if (dismissTimer.current) clearTimeout(dismissTimer.current);
     },
-    []
+    [],
   );
 
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -125,7 +125,7 @@ export function ReportExportDialog({
       setSelectedFormat(FORMAT_OPTIONS[next].value);
       optionRefs.current[next]?.focus();
     },
-    [selectedFormat]
+    [selectedFormat],
   );
 
   const handleOptionKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -199,14 +199,14 @@ export function ReportExportDialog({
                     ? "border-nx-accent bg-nx-accent-wash"
                     : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover",
                   // Disabled is dedicated ink, not opacity math over a wash.
-                  isExporting ? "cursor-not-allowed text-nx-ink-3" : "cursor-pointer text-nx-ink"
+                  isExporting ? "cursor-not-allowed text-nx-ink-3" : "cursor-pointer text-nx-ink",
                 )}
               >
                 <Icon
                   aria-hidden="true"
                   className={cn(
                     "h-4 w-4 shrink-0",
-                    isActive && !isExporting ? "text-nx-accent" : "text-nx-ink-3"
+                    isActive && !isExporting ? "text-nx-accent" : "text-nx-ink-3",
                   )}
                 />
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -214,7 +214,7 @@ export function ReportExportDialog({
                   <span
                     className={cn(
                       "truncate text-xs leading-4",
-                      isExporting ? "text-nx-ink-3" : "text-nx-ink-2"
+                      isExporting ? "text-nx-ink-3" : "text-nx-ink-2",
                     )}
                   >
                     {t(`export.formats.${opt.value}`)}
@@ -225,7 +225,7 @@ export function ReportExportDialog({
                     aria-hidden="true"
                     className={cn(
                       "h-4 w-4 shrink-0",
-                      isExporting ? "text-nx-ink-3" : "text-nx-accent"
+                      isExporting ? "text-nx-ink-3" : "text-nx-accent",
                     )}
                   />
                 )}

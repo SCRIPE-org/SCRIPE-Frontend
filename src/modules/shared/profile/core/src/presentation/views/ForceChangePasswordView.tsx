@@ -18,9 +18,7 @@ export function ForceChangePasswordView() {
       <header className="flex w-full items-center justify-between border-b border-nx-line bg-nx-surface px-4 py-3 sm:px-6">
         <div className="flex items-center gap-2.5">
           <Logo size="md" showText={false} disableLink />
-          <span className="text-sm font-semibold tracking-tight text-nx-ink">
-            {BRAND.name}
-          </span>
+          <span className="text-sm font-semibold tracking-tight text-nx-ink">{BRAND.name}</span>
         </div>
         <div className="flex items-center gap-2">
           <NxThemeSwitcher variant="solid" />

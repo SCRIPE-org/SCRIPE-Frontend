@@ -90,15 +90,12 @@ export interface WorkflowKanbanConfig<TItem = any> {
   onMoveItem?: (
     item: TItem,
     targetStageKey: string,
-    evalResult?: DropEvaluationResult
+    evalResult?: DropEvaluationResult,
   ) => void | Promise<void>;
   /** Custom render function for card content */
   renderCard?: (item: TItem, actions: ReactNode, index: number) => ReactNode;
   /** Custom header summary or extra content in column header */
-  renderStageHeaderExtra?: (
-    stage: WorkflowKanbanStageConfig<TItem>,
-    items: TItem[]
-  ) => ReactNode;
+  renderStageHeaderExtra?: (stage: WorkflowKanbanStageConfig<TItem>, items: TItem[]) => ReactNode;
   /** Card threshold to activate column auto-virtualization (defaults to 25) */
   virtualizationThreshold?: number;
   /** Error message banner / notification */
@@ -122,10 +119,7 @@ export interface WorkflowKanbanConfig<TItem = any> {
    */
   addItemLabel?: ReactNode;
   /** Optional arbitrary action menu / icon buttons rendered in the stage header beside count */
-  renderStageActions?: (
-    stage: WorkflowKanbanStageConfig<TItem>,
-    items: TItem[]
-  ) => ReactNode;
+  renderStageActions?: (stage: WorkflowKanbanStageConfig<TItem>, items: TItem[]) => ReactNode;
   /** Controlled selected item IDs across Kanban cards (highlights border in `--nx-accent`) */
   selectedIds?: string[];
   /** Selection toggle handler for checkbox or Ctrl/Cmd+click card selection */

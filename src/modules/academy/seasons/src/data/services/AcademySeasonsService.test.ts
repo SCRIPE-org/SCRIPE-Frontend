@@ -26,15 +26,19 @@ describe("AcademySeasonsService", () => {
 
   it("fetches seasons list", async () => {
     const mockSeasons = [
-      { id: "s1", nameEn: "Season 2026/2027", startDate: "2026-09-01", endDate: "2027-06-30", status: "Draft" },
+      {
+        id: "s1",
+        nameEn: "Season 2026/2027",
+        startDate: "2026-09-01",
+        endDate: "2027-06-30",
+        status: "Draft",
+      },
     ];
     mockApi.get.mockResolvedValue(mockSeasons);
 
     const res = await service.getSeasons();
 
-    expect(mockApi.get).toHaveBeenCalledWith(
-      expect.stringContaining("/academy/seasons")
-    );
+    expect(mockApi.get).toHaveBeenCalledWith(expect.stringContaining("/academy/seasons"));
     expect(res).toEqual(mockSeasons);
   });
 
@@ -50,10 +54,7 @@ describe("AcademySeasonsService", () => {
 
     const res = await service.createSeason(payload);
 
-    expect(mockApi.post).toHaveBeenCalledWith(
-      expect.stringContaining("/academy/seasons"),
-      payload
-    );
+    expect(mockApi.post).toHaveBeenCalledWith(expect.stringContaining("/academy/seasons"), payload);
     expect(res).toEqual(created);
   });
 
@@ -72,7 +73,7 @@ describe("AcademySeasonsService", () => {
 
     expect(mockApi.put).toHaveBeenCalledWith(
       expect.stringContaining("/academy/seasons/s-1"),
-      payload
+      payload,
     );
     expect(res).toEqual(updated);
   });

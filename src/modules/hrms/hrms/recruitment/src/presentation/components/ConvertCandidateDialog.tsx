@@ -16,13 +16,7 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { PhoneInput } from "@core/ui/phone-input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
@@ -78,21 +72,15 @@ function ConvertCandidateFormInner({
   const [fullName, setFullName] = useState(candidate.fullName);
   const [email, setEmail] = useState(candidate.email);
   const [phone, setPhone] = useState(candidate.phone);
-  const [hireDate, setHireDate] = useState(() =>
-    new Date().toISOString().split("T")[0]
-  );
-  const [homeBranchId, setHomeBranchId] = useState(
-    candidate.intendedBranchId ?? ""
-  );
+  const [hireDate, setHireDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [homeBranchId, setHomeBranchId] = useState(candidate.intendedBranchId ?? "");
   const [primaryDepartmentId, setPrimaryDepartmentId] = useState(
-    candidate.intendedDepartmentId ?? ""
+    candidate.intendedDepartmentId ?? "",
   );
-  const [jobDefinitionId, setJobDefinitionId] = useState(
-    candidate.jobDefinitionId ?? ""
-  );
+  const [jobDefinitionId, setJobDefinitionId] = useState(candidate.jobDefinitionId ?? "");
   const [jobGradeId, setJobGradeId] = useState(candidate.jobGradeId ?? "");
   const [jobTitle, setJobTitle] = useState(
-    candidate.appliedJobTitle ?? candidate.jobDefinitionTitle ?? ""
+    candidate.appliedJobTitle ?? candidate.jobDefinitionTitle ?? "",
   );
   const [directManagerId, setDirectManagerId] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -144,9 +132,7 @@ function ConvertCandidateFormInner({
         jobTitle: jobTitle.trim() || null,
       });
     } catch (err: unknown) {
-      setErrorMessage(
-        err instanceof Error ? err.message : "Failed to convert candidate."
-      );
+      setErrorMessage(err instanceof Error ? err.message : "Failed to convert candidate.");
     }
   };
 
@@ -188,7 +174,7 @@ function ConvertCandidateFormInner({
           <Button
             type="button"
             onClick={() => onNavigateToEmployee(conversionSuccess.staffMemberId)}
- className="font-medium gap-2"
+            className="font-medium gap-2"
           >
             {t("recruitment.profile.convert.goToEmployee")}
             <ArrowRight className="h-4 w-4 rtl:rotate-180" />
@@ -251,11 +237,7 @@ function ConvertCandidateFormInner({
             <Label className="text-xs font-medium text-nx-ink-2">
               {t("recruitment.profile.convert.phone")}
             </Label>
-            <PhoneInput
-              defaultCountry="EG"
-              value={phone}
-              onChange={(val) => setPhone(val)}
-            />
+            <PhoneInput defaultCountry="EG" value={phone} onChange={(val) => setPhone(val)} />
           </div>
 
           <div className="space-y-1.5">
@@ -300,14 +282,10 @@ function ConvertCandidateFormInner({
             </Label>
             <Select
               value={directManagerId || NONE_VALUE}
-              onValueChange={(val) =>
-                setDirectManagerId(val === NONE_VALUE ? "" : val)
-              }
+              onValueChange={(val) => setDirectManagerId(val === NONE_VALUE ? "" : val)}
             >
               <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
-                <SelectValue
-                  placeholder={t("recruitment.profile.convert.selectManager")}
-                />
+                <SelectValue placeholder={t("recruitment.profile.convert.selectManager")} />
               </SelectTrigger>
               <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
                 <SelectItem value={NONE_VALUE}>{t("recruitment.noneOption")}</SelectItem>
@@ -326,14 +304,10 @@ function ConvertCandidateFormInner({
             </Label>
             <Select
               value={jobDefinitionId || NONE_VALUE}
-              onValueChange={(val) =>
-                setJobDefinitionId(val === NONE_VALUE ? "" : val)
-              }
+              onValueChange={(val) => setJobDefinitionId(val === NONE_VALUE ? "" : val)}
             >
               <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
-                <SelectValue
-                  placeholder={t("recruitment.profile.convert.selectPosition")}
-                />
+                <SelectValue placeholder={t("recruitment.profile.convert.selectPosition")} />
               </SelectTrigger>
               <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
                 <SelectItem value={NONE_VALUE}>{t("recruitment.noneOption")}</SelectItem>
@@ -352,14 +326,10 @@ function ConvertCandidateFormInner({
             </Label>
             <Select
               value={jobGradeId || NONE_VALUE}
-              onValueChange={(val) =>
-                setJobGradeId(val === NONE_VALUE ? "" : val)
-              }
+              onValueChange={(val) => setJobGradeId(val === NONE_VALUE ? "" : val)}
             >
               <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
-                <SelectValue
-                  placeholder={t("recruitment.profile.convert.selectGrade")}
-                />
+                <SelectValue placeholder={t("recruitment.profile.convert.selectGrade")} />
               </SelectTrigger>
               <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
                 <SelectItem value={NONE_VALUE}>{t("recruitment.noneOption")}</SelectItem>
@@ -397,11 +367,7 @@ function ConvertCandidateFormInner({
         >
           {t("recruitment.cancelButton")}
         </Button>
-        <Button
-          type="submit"
-          disabled={isSubmitting}
- className="font-medium"
-        >
+        <Button type="submit" disabled={isSubmitting} className="font-medium">
           {isSubmitting
             ? t("recruitment.profile.convert.converting")
             : t("recruitment.profile.convert.submit")}

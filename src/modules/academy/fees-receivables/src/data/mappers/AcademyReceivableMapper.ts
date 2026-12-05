@@ -2,13 +2,13 @@ import type {
   AcademyFeeReceivableItem,
   AcademyFeesSummaryByCurrency,
   AcademyFeesReceivablesResponse,
-  PaymentAllocationSummary
+  PaymentAllocationSummary,
 } from "../../domain/entities/AcademyReceivable";
 import type {
   AcademyFeeReceivableItemModel,
   AcademyFeesSummaryByCurrencyModel,
   AcademyFeesReceivablesResponseModel,
-  PaymentAllocationSummaryModel
+  PaymentAllocationSummaryModel,
 } from "../models/AcademyReceivableModel";
 
 /**
@@ -53,7 +53,7 @@ export class AcademyReceivableMapper {
       amount: model.amount,
       currencyCode: model.currencyCode,
       allocatedAtUtc: model.allocatedAtUtc,
-      receiptNumber: model.receiptNumber
+      receiptNumber: model.receiptNumber,
     };
   }
 
@@ -90,7 +90,7 @@ export class AcademyReceivableMapper {
       daysOverdue: model.daysOverdue,
       payerPartyId: model.payerPartyId,
       notes: model.notes,
-      allocations: (model.allocations || []).map(AcademyReceivableMapper.toAllocationEntity)
+      allocations: (model.allocations || []).map(AcademyReceivableMapper.toAllocationEntity),
     };
   }
 
@@ -106,11 +106,13 @@ export class AcademyReceivableMapper {
       outstandingCount: model.outstandingCount,
       overdueCount: model.overdueCount,
       waivedCount: model.waivedCount,
-      unbilledCount: model.unbilledCount
+      unbilledCount: model.unbilledCount,
     };
   }
 
-  static toResponseEntity(model: AcademyFeesReceivablesResponseModel): AcademyFeesReceivablesResponse {
+  static toResponseEntity(
+    model: AcademyFeesReceivablesResponseModel,
+  ): AcademyFeesReceivablesResponse {
     return {
       items: (model.items || []).map(AcademyReceivableMapper.toItemEntity),
       summaries: (model.summaries || []).map(AcademyReceivableMapper.toSummaryEntity),
@@ -118,7 +120,7 @@ export class AcademyReceivableMapper {
       page: model.page || 1,
       pageSize: model.pageSize || 50,
       asOfUtc: model.asOfUtc || new Date().toISOString(),
-      blockedCapabilities: model.blockedCapabilities || []
+      blockedCapabilities: model.blockedCapabilities || [],
     };
   }
 }

@@ -149,7 +149,7 @@ function ResolvedFeaturesCard({ vm, t }: { vm: VM; t: TFn }) {
         effectiveValue: item.effectiveValue,
         source: item.source,
       })),
-    [vm.paginatedResolved]
+    [vm.paginatedResolved],
   );
 
   const columns = useMemo<DataGridColumn<ResolvedFeatureRow>[]>(
@@ -204,7 +204,7 @@ function ResolvedFeaturesCard({ vm, t }: { vm: VM; t: TFn }) {
         ),
       },
     ],
-    [language, t]
+    [language, t],
   );
 
   const actions = useMemo<CrudAction<ResolvedFeatureRow>[]>(
@@ -215,7 +215,7 @@ function ResolvedFeaturesCard({ vm, t }: { vm: VM; t: TFn }) {
         onClick: (f) => vm.openSetOverride(f.featureId, f.key, f.valueType, f.effectiveValue),
       },
     ],
-    [t, vm]
+    [t, vm],
   );
 
   return (
@@ -294,9 +294,7 @@ function CurrentOverridesCard({ vm, t }: { vm: VM; t: TFn }) {
         label: t("entitlements.overrides.reason"),
         priority: "secondary",
         minWidth: 160,
-        render: (_value, o) => (
-          <span className="text-sm text-nx-ink-2">{o.reason || "—"}</span>
-        ),
+        render: (_value, o) => <span className="text-sm text-nx-ink-2">{o.reason || "—"}</span>,
       },
       {
         key: "createdAt",
@@ -336,7 +334,7 @@ function CurrentOverridesCard({ vm, t }: { vm: VM; t: TFn }) {
           ),
       },
     ],
-    [t]
+    [t],
   );
 
   const actions = useMemo<CrudAction<OverrideRow>[]>(
@@ -359,7 +357,7 @@ function CurrentOverridesCard({ vm, t }: { vm: VM; t: TFn }) {
         onClick: (o) => vm.removeOverride(o.featureId),
       },
     ],
-    [t, vm]
+    [t, vm],
   );
 
   return (
@@ -428,9 +426,7 @@ function SetOverrideDialog({ vm, t }: { vm: VM; t: TFn }) {
             <Label className="text-xs text-nx-ink-3">
               {t("entitlements.features.featureName")}
             </Label>
-            <p className="mt-1 text-sm font-medium text-nx-ink">
-              {vm.editingFeature?.featureName}
-            </p>
+            <p className="mt-1 text-sm font-medium text-nx-ink">{vm.editingFeature?.featureName}</p>
           </div>
 
           <div className="space-y-2">

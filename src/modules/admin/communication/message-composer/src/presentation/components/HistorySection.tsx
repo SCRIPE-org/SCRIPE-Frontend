@@ -114,13 +114,13 @@ function ExpandedEmailRow({
   const emailBody = email.body;
   const { lang: previewLang, dir: previewDir } = useMemo(
     () => detectDir(`${emailSubject} ${emailBody}`),
-    [emailSubject, emailBody]
+    [emailSubject, emailBody],
   );
   const sanitizedBody = useMemo(() => sanitizeEmailHtml(emailBody), [emailBody]);
   const previewSrcDoc = useMemo(
     () =>
       `<!DOCTYPE html><html dir="${previewDir}" lang="${previewLang}"><head><meta charset="utf-8"/><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:13px;line-height:1.5;color:${skin.text};padding:12px;background:${skin.surface}}img{max-width:100%;height:auto}a{color:${skin.link}}</style></head><body>${sanitizedBody}</body></html>`,
-    [previewDir, previewLang, skin, sanitizedBody]
+    [previewDir, previewLang, skin, sanitizedBody],
   );
   return (
     <TableRow>
@@ -209,7 +209,7 @@ function ExpandedEmailRow({
                     {urls.map((url, i) => {
                       const safeUrl = sanitizeHttpUrl(url, { allowRelative: true });
                       const fileName = decodeURIComponent(
-                        url.split("/").pop() || `attachment-${i + 1}`
+                        url.split("/").pop() || `attachment-${i + 1}`,
                       );
                       if (!safeUrl) {
                         return (
@@ -426,48 +426,48 @@ export function HistorySection(vm: HistorySectionProps) {
                           <CellDate value={email.sentAt} format="datetime" />
                         </TableCell>
 
-                      {/* Quick Actions */}
-                      <TableCell>
-                        <div className="flex items-center gap-1">
-                          {email.status === "Failed" && vm.onResend && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-7 w-7 text-info hover:bg-info/10 hover:text-info"
-                              onClick={() => vm.onResend!(email)}
-                              aria-label={t("messaging.email.retry")}
-                            >
-                              <RefreshCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                            </Button>
-                          )}
-                          {email.status === "Pending" && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-7 w-7 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                              onClick={() => vm.cancelEmail(email.id)}
-                              disabled={vm.isCancelling}
-                              aria-label={t("messaging.email.cancelEmail")}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            </Button>
-                          )}
-                        </div>
-                      </TableCell>
-                    </TableRow>
+                        {/* Quick Actions */}
+                        <TableCell>
+                          <div className="flex items-center gap-1">
+                            {email.status === "Failed" && vm.onResend && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7 text-info hover:bg-info/10 hover:text-info"
+                                onClick={() => vm.onResend!(email)}
+                                aria-label={t("messaging.email.retry")}
+                              >
+                                <RefreshCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                              </Button>
+                            )}
+                            {email.status === "Pending" && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                onClick={() => vm.cancelEmail(email.id)}
+                                disabled={vm.isCancelling}
+                                aria-label={t("messaging.email.cancelEmail")}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              </Button>
+                            )}
+                          </div>
+                        </TableCell>
+                      </TableRow>
 
-                    {/* Expanded Detail */}
-                    {isExpanded && (
-                      <ExpandedEmailRow
-                        email={email}
-                        onResend={vm.onResend}
-                        onUseAsTemplate={vm.onUseAsTemplate}
-                        canvasTheme={canvasTheme}
-                        onToggleCanvasTheme={() =>
-                          setCanvasTheme((prev) => (prev === "dark" ? "light" : "dark"))
-                        }
-                      />
-                    )}
+                      {/* Expanded Detail */}
+                      {isExpanded && (
+                        <ExpandedEmailRow
+                          email={email}
+                          onResend={vm.onResend}
+                          onUseAsTemplate={vm.onUseAsTemplate}
+                          canvasTheme={canvasTheme}
+                          onToggleCanvasTheme={() =>
+                            setCanvasTheme((prev) => (prev === "dark" ? "light" : "dark"))
+                          }
+                        />
+                      )}
                     </React.Fragment>
                   );
                 })}

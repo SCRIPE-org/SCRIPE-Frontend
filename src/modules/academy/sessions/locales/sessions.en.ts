@@ -46,7 +46,8 @@ export const sessionsEn = {
   locationChoose: "Choose an external location",
   locationEmpty: "No active external locations are available for this branch.",
   partnerReference: "Partner confirmation reference",
-  partnerHint: "Use a reference confirmed directly with the partner. Availability is not checked here.",
+  partnerHint:
+    "Use a reference confirmed directly with the partner. Availability is not checked here.",
   venueHint: "This session is linked to an internal Venue reservation.",
   objectives: "Training objectives",
   objectivesEn: "Objectives in English",
@@ -92,8 +93,10 @@ export const sessionsEn = {
   invalidOrder: "End time must be after the start time.",
   forbidden: "You do not have access to this session or action.",
   notFound: "This session is unavailable or no longer accessible.",
-  conflict: "This change conflicts with the current schedule. Load the latest session and check the time and coaches.",
-  createConflict: "This schedule conflicts with an existing session. Check the time and coach, then try again.",
+  conflict:
+    "This change conflicts with the current schedule. Load the latest session and check the time and coaches.",
+  createConflict:
+    "This schedule conflicts with an existing session. Check the time and coach, then try again.",
   invalid: "The schedule was rejected. Check the group, coach assignment, dates, and location.",
   invalidAction: "This action is not allowed for the session’s current status.",
   unavailable: "Sessions could not be loaded. Try again.",

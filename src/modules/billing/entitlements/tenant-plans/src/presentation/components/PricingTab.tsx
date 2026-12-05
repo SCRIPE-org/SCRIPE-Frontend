@@ -89,7 +89,7 @@ interface PricingTabProps {
   updateOverride: (
     currency: string,
     field: "monthly" | "yearly" | "lifetime",
-    amount: number
+    amount: number,
   ) => void;
   availableCurrencies: Array<{ code: string; symbol: string; flag: string; name: string }>;
   // ── Preview ──
@@ -466,7 +466,7 @@ export const PricingTab = memo(function PricingTab(props: PricingTabProps) {
                                   updateOverride(
                                     row.currency,
                                     "monthly",
-                                    parseFloat(e.target.value) || 0
+                                    parseFloat(e.target.value) || 0,
                                   )
                                 }
                                 className="h-8 ps-8 text-end text-sm tabular-nums"
@@ -500,7 +500,7 @@ export const PricingTab = memo(function PricingTab(props: PricingTabProps) {
                                   updateOverride(
                                     row.currency,
                                     "yearly",
-                                    parseFloat(e.target.value) || 0
+                                    parseFloat(e.target.value) || 0,
                                   )
                                 }
                                 className="h-8 ps-8 text-end text-sm tabular-nums"
@@ -534,7 +534,7 @@ export const PricingTab = memo(function PricingTab(props: PricingTabProps) {
                                   updateOverride(
                                     row.currency,
                                     "lifetime",
-                                    parseFloat(e.target.value) || 0
+                                    parseFloat(e.target.value) || 0,
                                   )
                                 }
                                 className="h-8 ps-8 text-end text-sm tabular-nums"
@@ -611,7 +611,7 @@ export const PricingTab = memo(function PricingTab(props: PricingTabProps) {
                           key={row.currency}
                           className={cn(
                             "border-b border-nx-line",
-                            row.source === "auto" && "bg-nx-raised"
+                            row.source === "auto" && "bg-nx-raised",
                           )}
                         >
                           <TableCell>

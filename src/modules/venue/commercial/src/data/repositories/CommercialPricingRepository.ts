@@ -22,7 +22,7 @@ export class CommercialPricingRepository implements ICommercialPricingRepository
   }
 
   configureResourcePrice(
-    input: ConfigureResourceRentalPriceInput
+    input: ConfigureResourceRentalPriceInput,
   ): Promise<ResourceRentalPriceConfiguration> {
     return this.service.configureResourcePrice(input);
   }

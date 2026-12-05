@@ -44,7 +44,7 @@ export function useActivityLogViewModel() {
       groups[dateKey].push(entry);
       return groups;
     },
-    {}
+    {},
   );
 
   return {

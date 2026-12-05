@@ -7,8 +7,19 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Badge } from "@core/ui/badge";
-import { AlertCircle, Loader2, Fingerprint, Sparkles, QrCode, KeyRound, ArrowRight } from "lucide-react";
-import type { AuthenticatorMode, ClientDeviceDetection } from "../../domain/entities/PasskeyCredential";
+import {
+  AlertCircle,
+  Loader2,
+  Fingerprint,
+  Sparkles,
+  QrCode,
+  KeyRound,
+  ArrowRight,
+} from "lucide-react";
+import type {
+  AuthenticatorMode,
+  ClientDeviceDetection,
+} from "../../domain/entities/PasskeyCredential";
 
 /** Option descriptor for a WebAuthn passkey authenticator tier. */
 export interface PasskeyOptionItem {
@@ -192,9 +203,14 @@ export function EnrollPasskeyNameStep({
             data-testid="passkey-enroll-error-banner"
             className="p-3 rounded-lg border border-destructive/40 bg-destructive/10 text-destructive text-xs flex items-start gap-2.5"
           >
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" style={{ minWidth: 16, minHeight: 16 }} />
+            <AlertCircle
+              className="h-4 w-4 shrink-0 mt-0.5"
+              style={{ minWidth: 16, minHeight: 16 }}
+            />
             <div className="space-y-1 flex-1">
-              <span className="font-semibold block">{t("profile.passkeys.enrollFailedNotice")}</span>
+              <span className="font-semibold block">
+                {t("profile.passkeys.enrollFailedNotice")}
+              </span>
               <span className="text-[11px] leading-relaxed block opacity-90">{enrollError}</span>
             </div>
           </div>
@@ -221,14 +237,21 @@ export function EnrollPasskeyNameStep({
             {selectedMode === "platform"
               ? t("profile.passkeys.touchPromptNotice")
               : selectedMode === "hybrid"
-              ? t("profile.passkeys.hybridPromptNotice")
-              : t("profile.passkeys.hardwareKeyPromptNotice")}
+                ? t("profile.passkeys.hybridPromptNotice")
+                : t("profile.passkeys.hardwareKeyPromptNotice")}
           </p>
         </div>
       </div>
 
       <DialogFooter className="gap-2 sm:gap-0">
-        <Button type="button" variant="outline" size="sm" onClick={onBack} disabled={isEnrolling} className="text-xs">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={onBack}
+          disabled={isEnrolling}
+          className="text-xs"
+        >
           {t("profile.common.back")}
         </Button>
         <Button

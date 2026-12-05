@@ -58,7 +58,8 @@ export function AuditHeader({
   onExport,
 }: AuditHeaderProps) {
   const { t } = useI18n();
-  const resolvedTenantName = activeTenantName || t("audit.badges.tenantFallback") || "this organization";
+  const resolvedTenantName =
+    activeTenantName || t("audit.badges.tenantFallback") || "this organization";
 
   const title = isPlatform
     ? t("audit.header.platformTitle") || "Platform Audit Console"

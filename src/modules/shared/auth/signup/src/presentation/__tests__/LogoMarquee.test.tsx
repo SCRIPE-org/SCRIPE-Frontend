@@ -28,7 +28,7 @@ describe("LogoMarquee", () => {
           { key: "empty-1", name: "Broken Club", assetUrl: "   " },
           { key: "valid-2", name: "Academy Two", assetUrl: "/brand/logo-2.svg" },
         ]}
-      />
+      />,
     );
 
     expect(screen.getByAltText("Valid Club")).toBeInTheDocument();

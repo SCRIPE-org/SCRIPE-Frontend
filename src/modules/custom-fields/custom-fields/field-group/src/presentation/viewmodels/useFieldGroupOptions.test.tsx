@@ -51,7 +51,7 @@ function group(
   id: string,
   labelEn: string,
   labelAr: string | null,
-  sortOrder: number
+  sortOrder: number,
 ): FieldGroupJson {
   // stableKey derived from the id so every fixture group has a distinct one (Wave 6 row 6.5).
   return {
@@ -77,7 +77,7 @@ function setup(groups: FieldGroupJson[]) {
   const api = { get, post: vi.fn(), put: vi.fn(), delete: vi.fn() };
   vi.mocked(getCustomFieldsContainer).mockReturnValue({
     fieldGroupRepository: new FieldGroupRepository(
-      new FieldGroupService(api as unknown as IApiService)
+      new FieldGroupService(api as unknown as IApiService),
     ),
   } as never);
   return { get };

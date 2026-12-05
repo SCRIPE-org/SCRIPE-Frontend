@@ -108,7 +108,7 @@ export function useTenantUserGroupsViewModel({
     (groupId: string) => {
       router.push(`/user-groups/${groupId}`);
     },
-    [router]
+    [router],
   );
 
   // ─────────────────────────────────────────────────────────────────
@@ -120,11 +120,11 @@ export function useTenantUserGroupsViewModel({
   const editFields = useMemo(() => configBase.editFields, [configBase]);
   const createInitialValues = useMemo(
     () => ({ ...configBase.createInitialValues, tenantId }),
-    [configBase, tenantId]
+    [configBase, tenantId],
   );
   const getEditInitialValues = useCallback(
     (item: UserGroupListItem) => configBase.editInitialValues(item),
-    [configBase]
+    [configBase],
   );
 
   // ─────────────────────────────────────────────────────────────────
@@ -158,7 +158,7 @@ export function useTenantUserGroupsViewModel({
         label: t("common.createdAt"),
       },
     ],
-    [t]
+    [t],
   );
 
   // ─────────────────────────────────────────────────────────────────

@@ -13,9 +13,9 @@ describe("Academy Enrollments KPI Deduplication (DEF-008)", () => {
     // Invariant under DEF-008:
     // Active enrollments count = 3 (e1, e2, e3)
     // Active Enrolled Athletes (Distinct) = 2 (ath-1, ath-2)
-    const activeEnrollments = enrollments.filter(e => e.status === "Active");
-    const activeEnrolledAthletesCount = new Set(activeEnrollments.map(e => e.athleteId)).size;
-    const totalDistinctAthletes = new Set(enrollments.map(e => e.athleteId)).size;
+    const activeEnrollments = enrollments.filter((e) => e.status === "Active");
+    const activeEnrolledAthletesCount = new Set(activeEnrollments.map((e) => e.athleteId)).size;
+    const totalDistinctAthletes = new Set(enrollments.map((e) => e.athleteId)).size;
 
     expect(activeEnrollments.length).toBe(3);
     expect(activeEnrolledAthletesCount).toBe(2);

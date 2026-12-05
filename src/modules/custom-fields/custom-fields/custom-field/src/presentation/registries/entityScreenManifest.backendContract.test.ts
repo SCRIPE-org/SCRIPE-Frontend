@@ -184,7 +184,7 @@ describe("entityScreenManifest cross-repo pin availability", () => {
       console.warn(
         `[entityScreenManifest] SKIPPING the cross-repo hasFrontendScreen drift check: ` +
           `no SCRIPE-Backend checkout at ${BACKEND_ROOT}. ` +
-          `hasFrontendScreen is UNVERIFIED in this run.`
+          `hasFrontendScreen is UNVERIFIED in this run.`,
       );
     }
     // Asserts nothing about which state we are in — either is legitimate.
@@ -208,7 +208,7 @@ suite(suiteName, () => {
     : new Set<string>();
   const catalogFiles = backendAvailable
     ? collectCatalogFiles(backendSource).filter((file) =>
-        registeredCatalogNames.has(path.basename(file, ".cs"))
+        registeredCatalogNames.has(path.basename(file, ".cs")),
       )
     : [];
   const { registrations, rawCallCount } = parseRegistrations(catalogFiles);

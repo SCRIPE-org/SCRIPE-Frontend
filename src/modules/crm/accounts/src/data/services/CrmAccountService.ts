@@ -32,7 +32,7 @@ export class CrmAccountService implements ICrmAccountService {
       search: cleanSearch || undefined,
       tierCode: cleanTier || undefined,
       sortBy: params?.sortBy || undefined,
-      sortDirection: params?.sortBy ? (params?.sortDirection || "asc") : undefined,
+      sortDirection: params?.sortBy ? params?.sortDirection || "asc" : undefined,
     });
 
     const response = await this.api.get<
@@ -47,9 +47,9 @@ export class CrmAccountService implements ICrmAccountService {
 
   /** Fetches a single CRM Account 360 profile by its identifier. */
   async getAccountById(id: string): Promise<CrmAccount360> {
-    const response = await this.api.get<
-      ApiSuccessResponse<CrmAccount360> | CrmAccount360
-    >(CRM_ACCOUNT_ENDPOINTS.ACCOUNT_BY_ID(id));
+    const response = await this.api.get<ApiSuccessResponse<CrmAccount360> | CrmAccount360>(
+      CRM_ACCOUNT_ENDPOINTS.ACCOUNT_BY_ID(id),
+    );
 
     if (response && typeof response === "object" && "data" in response && response.data) {
       return response.data;
@@ -58,7 +58,10 @@ export class CrmAccountService implements ICrmAccountService {
   }
 
   /** Searches candidate PartyKernel organizations or persons available for account creation. */
-  async lookupCandidateParties(search?: string, partyKind?: string): Promise<CrmCandidatePartyLookup[]> {
+  async lookupCandidateParties(
+    search?: string,
+    partyKind?: string,
+  ): Promise<CrmCandidatePartyLookup[]> {
     const cleanSearch = stripHtmlTags(search ?? "").trim();
     const cleanKind = stripHtmlTags(partyKind ?? "").trim();
     const url = buildUrl(CRM_ACCOUNT_ENDPOINTS.PARTIES, {
@@ -73,7 +76,12 @@ export class CrmAccountService implements ICrmAccountService {
     if (Array.isArray(response)) {
       return response;
     }
-    if (response && typeof response === "object" && "data" in response && Array.isArray(response.data)) {
+    if (
+      response &&
+      typeof response === "object" &&
+      "data" in response &&
+      Array.isArray(response.data)
+    ) {
       return response.data;
     }
     return [];
@@ -82,15 +90,18 @@ export class CrmAccountService implements ICrmAccountService {
   /** Submits an idempotent POST request to create a new CRM Account. */
   async createAccount(input: CreateAccountInput): Promise<CrmAccount> {
     const idempotencyKey = `crm-acc-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-    const response = await this.api.post<
-      ApiSuccessResponse<CrmAccount> | CrmAccount
-    >(CRM_ACCOUNT_ENDPOINTS.ACCOUNTS, input, undefined, {
-      idempotencyKey,
-      headers: {
-        "Idempotency-Key": idempotencyKey,
-        "X-Idempotency-Key": idempotencyKey,
+    const response = await this.api.post<ApiSuccessResponse<CrmAccount> | CrmAccount>(
+      CRM_ACCOUNT_ENDPOINTS.ACCOUNTS,
+      input,
+      undefined,
+      {
+        idempotencyKey,
+        headers: {
+          "Idempotency-Key": idempotencyKey,
+          "X-Idempotency-Key": idempotencyKey,
+        },
       },
-    });
+    );
 
     if (response && typeof response === "object" && "data" in response && response.data) {
       return response.data;
@@ -102,15 +113,18 @@ export class CrmAccountService implements ICrmAccountService {
   async updateAccount(input: UpdateAccountInput): Promise<CrmAccount> {
     const idempotencyKey = `crm-acc-upd-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     const { id, ...payload } = input;
-    const response = await this.api.put<
-      ApiSuccessResponse<CrmAccount> | CrmAccount
-    >(CRM_ACCOUNT_ENDPOINTS.ACCOUNT_BY_ID(id), payload, undefined, {
-      idempotencyKey,
-      headers: {
-        "Idempotency-Key": idempotencyKey,
-        "X-Idempotency-Key": idempotencyKey,
+    const response = await this.api.put<ApiSuccessResponse<CrmAccount> | CrmAccount>(
+      CRM_ACCOUNT_ENDPOINTS.ACCOUNT_BY_ID(id),
+      payload,
+      undefined,
+      {
+        idempotencyKey,
+        headers: {
+          "Idempotency-Key": idempotencyKey,
+          "X-Idempotency-Key": idempotencyKey,
+        },
       },
-    });
+    );
 
     if (response && typeof response === "object" && "data" in response && response.data) {
       return response.data;

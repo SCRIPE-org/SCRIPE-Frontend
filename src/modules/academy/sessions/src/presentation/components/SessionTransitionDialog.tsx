@@ -57,14 +57,14 @@ export function SessionTransitionDialog({
           action === "complete"
             ? copy("completeConfirmTitle")
             : action === "cancel"
-            ? copy("cancelConfirmTitle")
-            : copy(action),
+              ? copy("cancelConfirmTitle")
+              : copy(action),
         description:
           action === "complete"
             ? copy("completeConfirmDesc")
             : action === "cancel"
-            ? copy("cancelConfirmDesc")
-            : copy(intros[action]),
+              ? copy("cancelConfirmDesc")
+              : copy(intros[action]),
         variant: action === "cancel" ? "destructive" : "default",
         confirmButtonText: copy(action),
       },

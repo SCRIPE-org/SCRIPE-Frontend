@@ -1,13 +1,7 @@
 "use client";
 
 import React, { memo } from "react";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@core/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@core/ui/sheet";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { cn } from "@core/common/utils";
@@ -84,7 +78,7 @@ export const KanbanMobileStageHeader = memo(function KanbanMobileStageHeader({
             variant={isOverWipLimit ? "destructive" : "secondary"}
             className={cn(
               "rounded-full px-1.5 py-0 text-[11px] font-semibold tabular-nums shrink-0",
-              !isOverWipLimit && "border-nx-line bg-nx-raised text-nx-ink-2"
+              !isOverWipLimit && "border-nx-line bg-nx-raised text-nx-ink-2",
             )}
           >
             {activeItems.length}
@@ -156,8 +150,7 @@ export const KanbanStagePickerSheet = memo(function KanbanStagePickerSheet({
           {stages.map((stage) => {
             const stageItems = stageItemsMap.get(stage.stageKey) ?? [];
             const isActive = stage.stageKey === activeStageKey;
-            const isOverWip =
-              stage.wipLimit !== undefined && stageItems.length > stage.wipLimit;
+            const isOverWip = stage.wipLimit !== undefined && stageItems.length > stage.wipLimit;
 
             return (
               <li key={stage.stageKey}>
@@ -173,7 +166,7 @@ export const KanbanStagePickerSheet = memo(function KanbanStagePickerSheet({
                     "flex w-full items-center justify-between gap-3 rounded-nx-control border px-3.5 py-3 text-start transition-colors duration-nx-micro motion-reduce:transition-none focus-visible:outline-none focus-visible:shadow-nx-focus",
                     isActive
                       ? "bg-nx-accent-wash text-nx-accent [border-color:color-mix(in_srgb,var(--nx-accent)_35%,transparent)]"
-                      : "border-transparent text-nx-ink hover:bg-nx-hover active:bg-nx-raised"
+                      : "border-transparent text-nx-ink hover:bg-nx-hover active:bg-nx-raised",
                   )}
                 >
                   <div className="min-w-0 flex-1">
@@ -184,7 +177,7 @@ export const KanbanStagePickerSheet = memo(function KanbanStagePickerSheet({
                         variant={isOverWip ? "destructive" : "secondary"}
                         className={cn(
                           "rounded-full px-1.5 py-0 text-[11px] font-semibold tabular-nums shrink-0",
-                          !isOverWip && "border-nx-line bg-nx-raised text-nx-ink-2"
+                          !isOverWip && "border-nx-line bg-nx-raised text-nx-ink-2",
                         )}
                       >
                         {stageItems.length}
@@ -198,7 +191,9 @@ export const KanbanStagePickerSheet = memo(function KanbanStagePickerSheet({
                     )}
                   </div>
 
-                  {isActive && <Check className="size-4 shrink-0 text-nx-accent" aria-hidden="true" />}
+                  {isActive && (
+                    <Check className="size-4 shrink-0 text-nx-accent" aria-hidden="true" />
+                  )}
                 </button>
               </li>
             );

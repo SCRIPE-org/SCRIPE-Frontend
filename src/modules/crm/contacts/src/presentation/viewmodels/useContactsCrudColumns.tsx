@@ -10,7 +10,7 @@ import type { CrmContact } from "../../domain/entities/ContactEntity";
 /** Builds column definitions for the CRM Contacts `GenericCrudView` table. */
 export function useContactsCrudColumns(
   language: string,
-  t: (key: string) => string
+  t: (key: string) => string,
 ): DataGridColumn<CrmContact>[] {
   const router = useRouter();
 
@@ -35,7 +35,11 @@ export function useContactsCrudColumns(
           return (
             <CellIdentity
               leading={
-                <CellAvatar name={displayName} size="sm" className="w-auto [&>div:last-child]:hidden" />
+                <CellAvatar
+                  name={displayName}
+                  size="sm"
+                  className="w-auto [&>div:last-child]:hidden"
+                />
               }
               primary={
                 <span data-testid={`contact-row-link-${contact.id}`} className="block truncate">
@@ -63,15 +67,15 @@ export function useContactsCrudColumns(
 
           if (!contact.primaryAccountId || !accountName) {
             return (
-              <span className="text-nx-ink-3 text-xs">
-                {t("crmContacts.table.noAccount")}
-              </span>
+              <span className="text-nx-ink-3 text-xs">{t("crmContacts.table.noAccount")}</span>
             );
           }
 
           return (
             <CellIdentity
-              leading={<Building2 className="size-3.5 text-nx-accent shrink-0" aria-hidden="true" />}
+              leading={
+                <Building2 className="size-3.5 text-nx-accent shrink-0" aria-hidden="true" />
+              }
               primary={accountName}
               onClick={() => router.push(`/crm/accounts/${contact.primaryAccountId}`)}
             />
@@ -137,6 +141,6 @@ export function useContactsCrudColumns(
         ),
       },
     ],
-    [language, t, router]
+    [language, t, router],
   );
 }

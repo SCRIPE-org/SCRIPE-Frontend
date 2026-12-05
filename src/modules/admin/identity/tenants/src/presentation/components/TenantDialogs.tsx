@@ -369,7 +369,7 @@ export function CreateTenantDialog({
       onEditionChange,
       onSubscriptionTypeChange,
       setForm,
-    ]
+    ],
   );
 
   const handleSubmit = async (data: Record<string, any>) => {
@@ -473,7 +473,7 @@ export function EditTenantDialog({
           ]
         : []),
     ],
-    [t, isInternal]
+    [t, isInternal],
   );
 
   const handleSubmit = async (data: Record<string, any>) => {

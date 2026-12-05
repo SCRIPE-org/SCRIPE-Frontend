@@ -47,7 +47,7 @@ export class MergeCandidateModel {
     public readonly reason: string,
     public readonly createdAt: string,
     public readonly modifiedAt?: string,
-    public readonly matchScore?: number
+    public readonly matchScore?: number,
   ) {}
 
   /**
@@ -62,7 +62,7 @@ export class MergeCandidateModel {
       json.reason,
       json.createdAt,
       json.modifiedAt,
-      json.matchScore
+      json.matchScore,
     );
   }
 

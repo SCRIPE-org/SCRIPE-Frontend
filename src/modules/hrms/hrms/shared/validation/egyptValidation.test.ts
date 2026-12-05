@@ -113,12 +113,12 @@ describe("validateHrmsNationalId", () => {
     expect(validateHrmsNationalId("29902290101234", "Egyptian").isValid).toBe(false); // 1999 not leap
     expect(validateHrmsNationalId("39901010101234", "Egyptian").isValid).toBe(false); // future 2099
     expect(validateHrmsNationalId("29001019901234", "Egyptian").isValid).toBe(false); // invalid gov 99
-    expect(validateHrmsNationalId("2900101010123", "Egyptian").isValid).toBe(false);  // 13 digits
+    expect(validateHrmsNationalId("2900101010123", "Egyptian").isValid).toBe(false); // 13 digits
     expect(validateHrmsNationalId("2900101010123A", "Egyptian").isValid).toBe(false); // letter
 
     const arErr = getValidationErrorText(
       validateHrmsNationalId("29001019901234", "Egyptian"),
-      "ar"
+      "ar",
     );
     expect(arErr).toContain("محافظة");
   });

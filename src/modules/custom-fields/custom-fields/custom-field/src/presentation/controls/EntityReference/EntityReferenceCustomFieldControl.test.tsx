@@ -69,7 +69,7 @@ vi.mock(
   "../../../../../entity-lookup/src/presentation/hooks/useEntityLookupAvailableTypes",
   () => ({
     useEntityLookupAvailableTypes: () => (hooks.availableTypes as () => unknown)(),
-  })
+  }),
 );
 
 if (typeof (globalThis as any).ResizeObserver === "undefined") {
@@ -220,7 +220,7 @@ function renderControl(overrides: Partial<ControlProps> = {}) {
       value={null}
       onChange={onChange}
       {...overrides}
-    />
+    />,
   );
   return { ...utils, onChange };
 }
@@ -274,7 +274,7 @@ describe("EntityReferenceCustomFieldControl", () => {
 
       // And the note is an instruction about the two steps, not a dead end.
       expect(
-        screen.getByText("customField.entityReference.noTargetConfigured")
+        screen.getByText("customField.entityReference.noTargetConfigured"),
       ).toBeInTheDocument();
       // Nothing to search until a type exists.
       expect(searchArgs.every((a) => a.enabled === false)).toBe(true);
@@ -337,7 +337,7 @@ describe("EntityReferenceCustomFieldControl", () => {
       // reference fields on one form do not both announce as "Record type".
       // The short label is a substring of the long one (Label in Name).
       expect(
-        screen.getByText("customField.entityReference.typeLabel", { selector: "label" })
+        screen.getByText("customField.entityReference.typeLabel", { selector: "label" }),
       ).toHaveAttribute("for", "cf_owner__type");
       expect(typeField()).toHaveAttribute("id", "cf_owner__type");
       expect(TYPE_FIELD_NAME).toContain("customField.entityReference.typeLabel");
@@ -354,7 +354,7 @@ describe("EntityReferenceCustomFieldControl", () => {
 
       expect(screen.getByText("customField.entityReference.noTypesAvailable")).toBeInTheDocument();
       expect(
-        screen.getByText("customField.entityReference.noTypesAvailableHint")
+        screen.getByText("customField.entityReference.noTypesAvailableHint"),
       ).toBeInTheDocument();
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "common.retry" })).not.toBeInTheDocument();
@@ -369,10 +369,10 @@ describe("EntityReferenceCustomFieldControl", () => {
       openTypePanel();
 
       expect(screen.getByRole("alert")).toHaveTextContent(
-        "customField.entityReference.typesFailed"
+        "customField.entityReference.typesFailed",
       );
       expect(
-        screen.queryByText("customField.entityReference.noTypesAvailable")
+        screen.queryByText("customField.entityReference.noTypesAvailable"),
       ).not.toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "common.retry" }));
       expect(currentTypes.refetch).toHaveBeenCalledTimes(1);
@@ -384,7 +384,7 @@ describe("EntityReferenceCustomFieldControl", () => {
       openTypePanel();
 
       expect(
-        screen.queryByText("customField.entityReference.noTypesAvailable")
+        screen.queryByText("customField.entityReference.noTypesAvailable"),
       ).not.toBeInTheDocument();
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
       expect(screen.getByText("common.loading")).toBeInTheDocument();
@@ -434,7 +434,7 @@ describe("EntityReferenceCustomFieldControl", () => {
       expect(screen.getAllByRole("combobox")).toHaveLength(1);
       expect(screen.queryByRole("combobox", { name: TYPE_FIELD_NAME })).not.toBeInTheDocument();
       expect(
-        screen.queryByText("customField.entityReference.noTargetConfigured")
+        screen.queryByText("customField.entityReference.noTargetConfigured"),
       ).not.toBeInTheDocument();
       // And no available-types request either: a pinned field has no use for
       // that list at all.
@@ -484,7 +484,7 @@ describe("EntityReferenceCustomFieldControl", () => {
       expect(ids.length).toBe(2);
       const own = ids.find((candidate) => candidate !== "form-help") as string;
       expect(document.getElementById(own)).toHaveTextContent(
-        "customField.entityReference.noTargetConfigured"
+        "customField.entityReference.noTargetConfigured",
       );
     });
 
@@ -746,7 +746,7 @@ describe("EntityReferenceCustomFieldControl", () => {
       renderControl();
       openPanel();
       expect(
-        screen.queryByRole("button", { name: "customField.entityReference.loadMore" })
+        screen.queryByRole("button", { name: "customField.entityReference.loadMore" }),
       ).not.toBeInTheDocument();
     });
 
@@ -756,7 +756,7 @@ describe("EntityReferenceCustomFieldControl", () => {
       openPanel();
 
       expect(screen.getByRole("status")).toHaveTextContent(
-        "customField.entityReference.boundedResultsHint"
+        "customField.entityReference.boundedResultsHint",
       );
     });
 
@@ -779,7 +779,7 @@ describe("EntityReferenceCustomFieldControl", () => {
       // reference alone. The resolve-failure test below asserts the other string, so the
       // two cannot be quietly collapsed back into one.
       expect(screen.getByRole("alert")).toHaveTextContent(
-        "customField.entityReference.searchFailed"
+        "customField.entityReference.searchFailed",
       );
       expect(screen.queryByText("customField.entityReference.noResults")).not.toBeInTheDocument();
       // A transport failure is the one a retry genuinely fixes, so it has one.
@@ -802,12 +802,12 @@ describe("EntityReferenceCustomFieldControl", () => {
 
       expect(screen.getByText("customField.entityReference.searchForbidden")).toBeInTheDocument();
       expect(
-        screen.getByText("customField.entityReference.searchForbiddenHint")
+        screen.getByText("customField.entityReference.searchForbiddenHint"),
       ).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "common.retry" })).not.toBeInTheDocument();
       // Not the transport sentence, and not an alert: nothing broke.
       expect(
-        screen.queryByText("customField.entityReference.searchFailed")
+        screen.queryByText("customField.entityReference.searchFailed"),
       ).not.toBeInTheDocument();
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
@@ -824,7 +824,7 @@ describe("EntityReferenceCustomFieldControl", () => {
 
       expect(screen.getByText("customField.entityReference.searchUnavailable")).toBeInTheDocument();
       expect(
-        screen.getByText("customField.entityReference.searchUnavailableHint")
+        screen.getByText("customField.entityReference.searchUnavailableHint"),
       ).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "common.retry" })).not.toBeInTheDocument();
     });
@@ -858,10 +858,10 @@ describe("EntityReferenceCustomFieldControl", () => {
           targetEntityTypeKey={USER_TYPE}
           value={null}
           onChange={vi.fn()}
-        />
+        />,
       );
       expect(
-        screen.getByText(`components.select.optionsAvailable:${JSON.stringify({ count: 2 })}`)
+        screen.getByText(`components.select.optionsAvailable:${JSON.stringify({ count: 2 })}`),
       ).toBeInTheDocument();
     });
   });
@@ -935,7 +935,7 @@ describe("EntityReferenceCustomFieldControl", () => {
       expect(trigger).toHaveAttribute("aria-expanded", "false");
       // ...and it cannot be silently cleared either.
       expect(
-        screen.queryByRole("button", { name: "common.clearSelection" })
+        screen.queryByRole("button", { name: "common.clearSelection" }),
       ).not.toBeInTheDocument();
     });
 
@@ -982,7 +982,7 @@ describe("EntityReferenceCustomFieldControl", () => {
       renderControl({ value: { entityTypeKey: USER_TYPE, entityId: AHMED.id } });
 
       expect(screen.getByRole("combobox")).toHaveTextContent(
-        "customField.entityReference.resolveFailed"
+        "customField.entityReference.resolveFailed",
       );
       fireEvent.click(screen.getByRole("button", { name: "customField.entityReference.retry" }));
       expect(currentResolve.retry).toHaveBeenCalledTimes(1);
@@ -994,10 +994,10 @@ describe("EntityReferenceCustomFieldControl", () => {
       currentResolve = resolveStub("missing");
       renderControl({ value: null });
       expect(screen.getByRole("combobox")).toHaveTextContent(
-        "customField.entityReference.placeholder"
+        "customField.entityReference.placeholder",
       );
       expect(screen.getByRole("combobox")).not.toHaveTextContent(
-        "customField.entityReference.missing"
+        "customField.entityReference.missing",
       );
     });
   });
@@ -1023,7 +1023,7 @@ describe("EntityReferenceCustomFieldControl", () => {
       // Clearing a required field only trades a resolvable reference for a
       // validation error, so the control does not offer it.
       expect(
-        screen.queryByRole("button", { name: "common.clearSelection" })
+        screen.queryByRole("button", { name: "common.clearSelection" }),
       ).not.toBeInTheDocument();
       expect(screen.getByRole("combobox")).toHaveAttribute("aria-required", "true");
     });

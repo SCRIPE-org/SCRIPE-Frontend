@@ -121,12 +121,12 @@ describe("GitHub+ Bilingual PAT Studio & Mapper", () => {
         scopeCatalog={sampleCatalog}
         selectedScopes={["analytics-events.view"]}
         onChangeSelectedScopes={onChange}
-      />
+      />,
     );
 
     expect(screen.getByText("View Analytics Events")).toBeInTheDocument();
     expect(
-      screen.getByText("View recorded metric streams and daily operational projections.")
+      screen.getByText("View recorded metric streams and daily operational projections."),
     ).toBeInTheDocument();
     expect(screen.queryByText("analytics-events.view")).not.toBeInTheDocument();
 
@@ -140,12 +140,12 @@ describe("GitHub+ Bilingual PAT Studio & Mapper", () => {
         scopeCatalog={sampleCatalog}
         selectedScopes={["analytics-events.view"]}
         onChangeSelectedScopes={onChange}
-      />
+      />,
     );
 
     expect(screen.getByText("عرض أحداث التحليلات")).toBeInTheDocument();
     expect(
-      screen.getByText("عرض تدفق أحداث القياس المسجلة وإسقاطها التشغيلي اليومي.")
+      screen.getByText("عرض تدفق أحداث القياس المسجلة وإسقاطها التشغيلي اليومي."),
     ).toBeInTheDocument();
   });
 
@@ -164,11 +164,11 @@ describe("GitHub+ Bilingual PAT Studio & Mapper", () => {
           isRotated: false,
         }}
         onDismiss={onDismiss}
-      />
+      />,
     );
 
     expect(screen.getByTestId("one-time-pat-secret-value")).toHaveTextContent(
-      "scr_pat_live_1234567890abcdef"
+      "scr_pat_live_1234567890abcdef",
     );
     fireEvent.click(screen.getByTestId("dismiss-pat-secret-btn"));
     expect(onDismiss).toHaveBeenCalledTimes(1);
@@ -195,7 +195,7 @@ describe("GitHub+ Bilingual PAT Studio & Mapper", () => {
           showTechnicalKeys={false}
           onToggle={onToggle}
         />
-      </div>
+      </div>,
     );
 
     expect(container.querySelectorAll("button button")).toHaveLength(0);
@@ -207,7 +207,9 @@ describe("GitHub+ Bilingual PAT Studio & Mapper", () => {
     fireEvent.mouseEnter(card);
     fireEvent.mouseOver(card);
     fireEvent.mouseEnter(screen.getByText("View Analytics Events"));
-    expect(screen.queryByTestId("pat-scope-inspector-analytics-events.view")).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("pat-scope-inspector-analytics-events.view"),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText("analytics-events.view")).not.toBeInTheDocument();
     fireEvent.mouseLeave(card);
 
@@ -232,7 +234,9 @@ describe("GitHub+ Bilingual PAT Studio & Mapper", () => {
 
     fireEvent.mouseLeave(preview);
     await waitFor(() =>
-      expect(screen.queryByTestId("pat-scope-inspector-analytics-events.view")).not.toBeInTheDocument()
+      expect(
+        screen.queryByTestId("pat-scope-inspector-analytics-events.view"),
+      ).not.toBeInTheDocument(),
     );
 
     // Hovering then clicking (i) pins inspector open even after mouseleave + grace period; copy works without closing or toggling row
@@ -254,26 +258,32 @@ describe("GitHub+ Bilingual PAT Studio & Mapper", () => {
     const outside = screen.getByTestId("outside-surface");
     fireEvent.pointerDown(outside);
     fireEvent.click(outside);
-    expect(screen.queryByTestId("pat-scope-inspector-analytics-events.view")).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("pat-scope-inspector-analytics-events.view"),
+    ).not.toBeInTheDocument();
 
     // Re-pin via direct click, then verify Escape closes
     fireEvent.click(infoBtn);
     expect(screen.getByTestId("pat-scope-inspector-analytics-events.view")).toHaveAttribute(
       "data-pinned",
-      "true"
+      "true",
     );
     fireEvent.keyDown(document, { key: "Escape", code: "Escape" });
-    expect(screen.queryByTestId("pat-scope-inspector-analytics-events.view")).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("pat-scope-inspector-analytics-events.view"),
+    ).not.toBeInTheDocument();
 
     // Re-pin via click, then verify clicking (i) again closes immediately even while hovering
     fireEvent.mouseEnter(infoBtn);
     fireEvent.click(infoBtn);
     expect(screen.getByTestId("pat-scope-inspector-analytics-events.view")).toHaveAttribute(
       "data-pinned",
-      "true"
+      "true",
     );
     fireEvent.click(infoBtn);
-    expect(screen.queryByTestId("pat-scope-inspector-analytics-events.view")).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("pat-scope-inspector-analytics-events.view"),
+    ).not.toBeInTheDocument();
   });
 
   it("opens scope pill inspector in PatConsoleListSection only via (i) trigger without nested buttons", async () => {
@@ -302,14 +312,20 @@ describe("GitHub+ Bilingual PAT Studio & Mapper", () => {
           t={t}
           personalTokens={[token]}
           scopeCatalog={sampleCatalog}
-          patQuota={{ activeCount: 1, maxLimit: 10, isUnlimited: false, remaining: 9, isEnabled: true }}
+          patQuota={{
+            activeCount: 1,
+            maxLimit: 10,
+            isUnlimited: false,
+            remaining: 9,
+            isEnabled: true,
+          }}
           isRollingToken={false}
           isRevokingToken={false}
           onOpenCreate={vi.fn()}
           onRequestRoll={vi.fn()}
           onRequestRevoke={vi.fn()}
         />
-      </div>
+      </div>,
     );
 
     expect(container.querySelectorAll("button button")).toHaveLength(0);
@@ -321,7 +337,9 @@ describe("GitHub+ Bilingual PAT Studio & Mapper", () => {
     // Hovering pill itself does NOT open inspector
     fireEvent.mouseEnter(pill);
     fireEvent.mouseOver(pill);
-    expect(screen.queryByTestId("pat-scope-inspector-analytics-events.view")).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("pat-scope-inspector-analytics-events.view"),
+    ).not.toBeInTheDocument();
 
     // Hovering (i) inside pill opens preview and mouseleave closes after grace timer
     const pillInfoBtn = screen.getByTestId("pat-scope-pill-info-analytics-events.view");
@@ -329,7 +347,9 @@ describe("GitHub+ Bilingual PAT Studio & Mapper", () => {
     expect(screen.getByTestId("pat-scope-inspector-analytics-events.view")).toBeInTheDocument();
     fireEvent.mouseLeave(pillInfoBtn);
     await waitFor(() =>
-      expect(screen.queryByTestId("pat-scope-inspector-analytics-events.view")).not.toBeInTheDocument()
+      expect(
+        screen.queryByTestId("pat-scope-inspector-analytics-events.view"),
+      ).not.toBeInTheDocument(),
     );
 
     // Clicking (i) inside pill pins open across mouseleave and closes on outside click
@@ -338,11 +358,13 @@ describe("GitHub+ Bilingual PAT Studio & Mapper", () => {
     await new Promise((r) => setTimeout(r, 170));
     expect(screen.getByTestId("pat-scope-inspector-analytics-events.view")).toHaveAttribute(
       "data-pinned",
-      "true"
+      "true",
     );
 
     fireEvent.click(screen.getByTestId("list-outside-area"));
-    expect(screen.queryByTestId("pat-scope-inspector-analytics-events.view")).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("pat-scope-inspector-analytics-events.view"),
+    ).not.toBeInTheDocument();
   });
 
   it("renders PatScopeBadgeWithInspector and PatDetailReadonlyPanel with RTL Arabic inspector support and pin/dismiss UX", async () => {
@@ -368,13 +390,8 @@ describe("GitHub+ Bilingual PAT Studio & Mapper", () => {
       <div dir="rtl">
         <div data-testid="detail-outside-area">خارج</div>
         <PatScopeBadgeWithInspector scope={sampleCatalog[0]} language="ar" t={t} />
-        <PatDetailReadonlyPanel
-          t={t}
-          language="ar"
-          token={token}
-          fallbackCatalog={sampleCatalog}
-        />
-      </div>
+        <PatDetailReadonlyPanel t={t} language="ar" token={token} fallbackCatalog={sampleCatalog} />
+      </div>,
     );
 
     expect(container.querySelectorAll("button button")).toHaveLength(0);
@@ -382,7 +399,9 @@ describe("GitHub+ Bilingual PAT Studio & Mapper", () => {
     const detailRow = screen.getByTestId("pat-detail-scope-row-analytics-events.view");
     expect(detailRow.className).toContain("hover:border-nx-line-hi");
     fireEvent.mouseEnter(detailRow);
-    expect(screen.queryByTestId("pat-scope-inspector-analytics-events.view")).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("pat-scope-inspector-analytics-events.view"),
+    ).not.toBeInTheDocument();
 
     const detailInfoBtn = screen.getByTestId("pat-detail-scope-info-analytics-events.view");
     fireEvent.mouseEnter(detailInfoBtn);
@@ -395,10 +414,12 @@ describe("GitHub+ Bilingual PAT Studio & Mapper", () => {
     await new Promise((r) => setTimeout(r, 170));
     expect(screen.getByTestId("pat-scope-inspector-analytics-events.view")).toHaveAttribute(
       "data-pinned",
-      "true"
+      "true",
     );
 
     fireEvent.click(screen.getByTestId("detail-outside-area"));
-    expect(screen.queryByTestId("pat-scope-inspector-analytics-events.view")).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("pat-scope-inspector-analytics-events.view"),
+    ).not.toBeInTheDocument();
   });
 });

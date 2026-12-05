@@ -12,7 +12,7 @@ export interface IOverrideService {
   setOverride(
     tenantId: string,
     featureId: string,
-    data: { value: string; reason?: string }
+    data: { value: string; reason?: string },
   ): Promise<{ id: string }>;
   removeOverride(tenantId: string, featureId: string): Promise<void>;
   setOverrideCost(overrideId: string, amountUsd: number, reason?: string): Promise<void>;

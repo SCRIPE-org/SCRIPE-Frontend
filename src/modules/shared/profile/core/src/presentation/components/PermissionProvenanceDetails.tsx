@@ -9,13 +9,7 @@
 import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
-import {
-  CheckCircle2,
-  ChevronDown,
-  ChevronRight,
-  HelpCircle,
-  Shield,
-} from "lucide-react";
+import { CheckCircle2, ChevronDown, ChevronRight, HelpCircle, Shield } from "lucide-react";
 import {
   KNOWN_DOMAIN_KEYS,
   type MappedPermissionItem,
@@ -84,9 +78,15 @@ export function PermissionDomainAccordionList({
                   {t("profile.governance.activeAccessBadge")}
                 </Badge>
                 {isExpanded ? (
-                  <ChevronDown className="h-4 w-4 text-nx-ink-3" style={{ minWidth: 16, minHeight: 16 }} />
+                  <ChevronDown
+                    className="h-4 w-4 text-nx-ink-3"
+                    style={{ minWidth: 16, minHeight: 16 }}
+                  />
                 ) : (
-                  <ChevronRight className="h-4 w-4 text-nx-ink-3" style={{ minWidth: 16, minHeight: 16 }} />
+                  <ChevronRight
+                    className="h-4 w-4 text-nx-ink-3"
+                    style={{ minWidth: 16, minHeight: 16 }}
+                  />
                 )}
               </div>
             </Button>
@@ -190,11 +190,15 @@ export function PermissionProvenanceExplainerCard({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
         <div className="rounded-lg border border-nx-line bg-nx-surface p-2.5">
-          <span className="text-[10px] text-nx-ink-3 block">{t("profile.governance.nodeRole")}</span>
+          <span className="text-[10px] text-nx-ink-3 block">
+            {t("profile.governance.nodeRole")}
+          </span>
           <span className="font-semibold text-nx-ink">{inspectedCap.grantedViaRole}</span>
         </div>
         <div className="rounded-lg border border-nx-line bg-nx-surface p-2.5">
-          <span className="text-[10px] text-nx-ink-3 block">{t("profile.governance.nodeBranchScope")}</span>
+          <span className="text-[10px] text-nx-ink-3 block">
+            {t("profile.governance.nodeBranchScope")}
+          </span>
           <span className="font-semibold text-nx-ink">{inspectedCap.branchScope}</span>
         </div>
         <div className="rounded-lg border border-nx-line bg-nx-surface p-2.5">

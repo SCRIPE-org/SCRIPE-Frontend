@@ -6,8 +6,8 @@ const EditionComparisonView = dynamic(() =>
   import("@modules/entitlements/editions/src/presentation/views/EditionComparisonView").then(
     (m) => ({
       default: m.EditionComparisonView,
-    })
-  )
+    }),
+  ),
 );
 
 export const metadata: Metadata = {

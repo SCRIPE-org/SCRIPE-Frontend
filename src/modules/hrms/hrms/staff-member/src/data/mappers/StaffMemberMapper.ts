@@ -94,7 +94,7 @@ export class StaffMemberMapper {
       entity.fullName,
       entity.primaryDepartmentNameEn,
       entity.primaryDepartmentNameAr,
-      entity.rowVersion
+      entity.rowVersion,
     );
   }
 

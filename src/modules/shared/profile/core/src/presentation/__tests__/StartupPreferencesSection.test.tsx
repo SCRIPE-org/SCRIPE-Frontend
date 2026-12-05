@@ -81,7 +81,7 @@ describe("StartupPreferencesSection — startup selector, role lock, fallback no
         workspaceGroups={sampleWorkspaces}
         onStartupTargetChange={vi.fn()}
         onResetStartupTarget={onReset}
-      />
+      />,
     );
 
     expect(screen.getByTestId("startup-active-context-badge")).toHaveTextContent("tenant:ahly");
@@ -104,7 +104,7 @@ describe("StartupPreferencesSection — startup selector, role lock, fallback no
         workspaceGroups={sampleWorkspaces}
         onStartupTargetChange={vi.fn()}
         onResetStartupTarget={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByTestId("startup-impersonation-alert")).toBeInTheDocument();
@@ -127,7 +127,7 @@ describe("StartupPreferencesSection — startup selector, role lock, fallback no
         workspaceGroups={sampleWorkspaces}
         onStartupTargetChange={vi.fn()}
         onResetStartupTarget={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByTestId("startup-enforced-alert")).toHaveTextContent("Venue Operations Role");
@@ -150,7 +150,7 @@ describe("StartupPreferencesSection — startup selector, role lock, fallback no
         workspaceGroups={sampleWorkspaces}
         onStartupTargetChange={vi.fn()}
         onResetStartupTarget={vi.fn()}
-      />
+      />,
     );
 
     const badge = screen.getByTestId("startup-active-context-badge");
@@ -171,11 +171,11 @@ describe("StartupPreferencesSection — startup selector, role lock, fallback no
         workspaceGroups={sampleWorkspaces}
         onStartupTargetChange={vi.fn()}
         onResetStartupTarget={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByTestId("startup-active-context-badge")).toHaveTextContent(
-      "profile.preferences.startupContextTenant"
+      "profile.preferences.startupContextTenant",
     );
     expect(screen.getByTestId("startup-active-context-badge")).not.toHaveTextContent("944caec0");
 
@@ -192,11 +192,11 @@ describe("StartupPreferencesSection — startup selector, role lock, fallback no
         workspaceGroups={sampleWorkspaces}
         onStartupTargetChange={vi.fn()}
         onResetStartupTarget={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByTestId("startup-active-context-badge")).toHaveTextContent(
-      "profile.preferences.startupContextPlatform"
+      "profile.preferences.startupContextPlatform",
     );
   });
 
@@ -294,20 +294,20 @@ describe("StartupPreferencesSection — startup selector, role lock, fallback no
         landingTargetCatalog={catalog}
         onStartupTargetChange={onChange}
         onResetStartupTarget={vi.fn()}
-      />
+      />,
     );
 
     const trigger = screen.getByTestId("startup-target-select");
     // Trigger wraps workspace & breadcrumb segments in <bdi> for mixed RTL/LTR safety
     const triggerBdiTexts = Array.from(trigger.querySelectorAll("bdi")).map(
-      (node) => node.textContent
+      (node) => node.textContent,
     );
     expect(triggerBdiTexts).toEqual(["إدارة العملاء CRM", "عمليات CRM", "العملاء المحتملون"]);
 
     // ArrowDown opens the grouped searchable combobox
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
     const searchInput = screen.getByPlaceholderText(
-      "profile.preferences.startupTargetSearchPlaceholder"
+      "profile.preferences.startupTargetSearchPlaceholder",
     );
     expect(searchInput).toBeInTheDocument();
 
@@ -341,7 +341,7 @@ describe("StartupPreferencesSection — startup selector, role lock, fallback no
         landingTargetCatalog={catalog}
         onStartupTargetChange={onChange}
         onResetStartupTarget={vi.fn()}
-      />
+      />,
     );
 
     const unavailableTrigger = screen.getByTestId("startup-target-select");

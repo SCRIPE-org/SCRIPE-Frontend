@@ -154,7 +154,7 @@ export function VenueOverviewStatusDonut({ items, t }: Props) {
                     item.count > 0 ||
                     item.status === "Confirmed" ||
                     item.status === "CheckedIn" ||
-                    item.status === "Held"
+                    item.status === "Held",
                 )
                 .map((item) => {
                   const colors = STATUS_COLORS[item.status] || STATUS_COLORS.Confirmed;

@@ -43,7 +43,7 @@ export class PartyRelationshipModel {
     public readonly targetPartyId: string,
     public readonly relationshipType: string,
     public readonly createdAt: string,
-    public readonly modifiedAt?: string
+    public readonly modifiedAt?: string,
   ) {}
 
   /**
@@ -56,7 +56,7 @@ export class PartyRelationshipModel {
       json.targetPartyId,
       json.relationshipType,
       json.createdAt,
-      json.modifiedAt
+      json.modifiedAt,
     );
   }
 

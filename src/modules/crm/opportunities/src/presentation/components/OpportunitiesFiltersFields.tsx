@@ -147,7 +147,8 @@ export function OpportunitiesFiltersFields({
           onValueChange={(val) =>
             onFiltersChange({
               ...filters,
-              closeWindow: val === "any" ? undefined : (val as OpportunityDrawerFilters["closeWindow"]),
+              closeWindow:
+                val === "any" ? undefined : (val as OpportunityDrawerFilters["closeWindow"]),
             })
           }
         >
@@ -155,10 +156,18 @@ export function OpportunitiesFiltersFields({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="any">{t("crmOpportunities.filters.anyDate", { defaultValue: "Any date" })}</SelectItem>
-            <SelectItem value="this_month">{t("crmOpportunities.filters.thisMonth", { defaultValue: "This month" })}</SelectItem>
-            <SelectItem value="next_30">{t("crmOpportunities.filters.next30Days", { defaultValue: "Next 30 days" })}</SelectItem>
-            <SelectItem value="overdue">{t("crmOpportunities.filters.overdue", { defaultValue: "Overdue" })}</SelectItem>
+            <SelectItem value="any">
+              {t("crmOpportunities.filters.anyDate", { defaultValue: "Any date" })}
+            </SelectItem>
+            <SelectItem value="this_month">
+              {t("crmOpportunities.filters.thisMonth", { defaultValue: "This month" })}
+            </SelectItem>
+            <SelectItem value="next_30">
+              {t("crmOpportunities.filters.next30Days", { defaultValue: "Next 30 days" })}
+            </SelectItem>
+            <SelectItem value="overdue">
+              {t("crmOpportunities.filters.overdue", { defaultValue: "Overdue" })}
+            </SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -169,13 +178,17 @@ export function OpportunitiesFiltersFields({
         </Label>
         <Select
           value={filters.source ?? "all"}
-          onValueChange={(val) => onFiltersChange({ ...filters, source: val === "all" ? undefined : val })}
+          onValueChange={(val) =>
+            onFiltersChange({ ...filters, source: val === "all" ? undefined : val })
+          }
         >
           <SelectTrigger className="h-8 text-xs">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">{t("crmOpportunities.filters.allSources", { defaultValue: "All sources" })}</SelectItem>
+            <SelectItem value="all">
+              {t("crmOpportunities.filters.allSources", { defaultValue: "All sources" })}
+            </SelectItem>
             {availableSources.map((src) => (
               <SelectItem key={src} value={src}>
                 {src}

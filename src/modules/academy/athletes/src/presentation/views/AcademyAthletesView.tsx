@@ -62,9 +62,7 @@ const ALL_SPORTS = "all";
 const ALL_STATUS = "all";
 
 function uniqueParticipations(athlete: AcademyAthlete) {
-  return Array.from(
-    new Map((athlete.participations ?? []).map((p) => [p.sportId, p])).values(),
-  );
+  return Array.from(new Map((athlete.participations ?? []).map((p) => [p.sportId, p])).values());
 }
 
 export function AcademyAthletesView() {
@@ -141,7 +139,8 @@ export function AcademyAthletesView() {
   const filteredAthletes = useMemo(() => {
     if (selectedStatus === ALL_STATUS) return athletesList;
     return athletesList.filter((athlete) => {
-      if (selectedStatus === "cleared") return athlete.medicalClearanceSigned && !athlete.medicalNotes;
+      if (selectedStatus === "cleared")
+        return athlete.medicalClearanceSigned && !athlete.medicalNotes;
       if (selectedStatus === "alert") return Boolean(athlete.medicalNotes);
       if (selectedStatus === "pending") return !athlete.medicalClearanceSigned;
       return true;
@@ -150,11 +149,7 @@ export function AcademyAthletesView() {
 
   const calculatedAge = computeExactAge(dateOfBirth);
   const isAgeConsistent =
-    calculatedAge === null
-      ? true
-      : isAdult
-        ? calculatedAge >= 18
-        : calculatedAge < 18;
+    calculatedAge === null ? true : isAdult ? calculatedAge >= 18 : calculatedAge < 18;
 
   const kpiCards: StatGridItem[] = useMemo(() => {
     const total = athletesList.length;
@@ -172,9 +167,24 @@ export function AcademyAthletesView() {
   const statusTabs: CrudStatusTabItem[] = useMemo(() => {
     return [
       { key: ALL_STATUS, label: t("academyAthletes.tabAll"), count: athletesList.length },
-      { key: "cleared", label: t("academyAthletes.tabCleared"), count: athletesList.filter((a) => a.medicalClearanceSigned && !a.medicalNotes).length, tone: "success" },
-      { key: "alert", label: t("academyAthletes.tabAlert"), count: athletesList.filter((a) => Boolean(a.medicalNotes)).length, tone: "danger" },
-      { key: "pending", label: t("academyAthletes.tabPending"), count: athletesList.filter((a) => !a.medicalClearanceSigned).length, tone: "warning" },
+      {
+        key: "cleared",
+        label: t("academyAthletes.tabCleared"),
+        count: athletesList.filter((a) => a.medicalClearanceSigned && !a.medicalNotes).length,
+        tone: "success",
+      },
+      {
+        key: "alert",
+        label: t("academyAthletes.tabAlert"),
+        count: athletesList.filter((a) => Boolean(a.medicalNotes)).length,
+        tone: "danger",
+      },
+      {
+        key: "pending",
+        label: t("academyAthletes.tabPending"),
+        count: athletesList.filter((a) => !a.medicalClearanceSigned).length,
+        tone: "warning",
+      },
     ];
   }, [athletesList, t]);
 
@@ -359,7 +369,9 @@ export function AcademyAthletesView() {
           <DataExchangeToolbarActions
             entityKey="academy.athlete"
             activeSearch={vm.searchQuery}
-            onImportComplete={() => void vm.fetchAthletes(undefined, vm.selectedSportId, vm.searchQuery)}
+            onImportComplete={() =>
+              void vm.fetchAthletes(undefined, vm.selectedSportId, vm.searchQuery)
+            }
           />
         </div>
       ),
@@ -390,7 +402,9 @@ export function AcademyAthletesView() {
                     </Badge>
                   ))
                 ) : (
-                  <span className="text-xs text-nx-ink-3">{t("academyAthletes.noActiveSports")}</span>
+                  <span className="text-xs text-nx-ink-3">
+                    {t("academyAthletes.noActiveSports")}
+                  </span>
                 )}
               </div>
 
@@ -541,9 +555,7 @@ export function AcademyAthletesView() {
   }
 
   const hasActiveFilters =
-    selectedStatus !== ALL_STATUS ||
-    Boolean(vm.selectedSportId) ||
-    Boolean(vm.searchQuery.trim());
+    selectedStatus !== ALL_STATUS || Boolean(vm.selectedSportId) || Boolean(vm.searchQuery.trim());
 
   const handleResetFilters = () => {
     setSelectedStatus(ALL_STATUS);
@@ -670,7 +682,9 @@ export function AcademyAthletesView() {
                 <dl className="grid grid-cols-2 gap-3 text-xs">
                   <div className="rounded-lg border border-nx-line bg-nx-raised p-3">
                     <dt className="text-nx-ink-3">{t("academyAthletes.dateOfBirth")}</dt>
-                    <dd className="font-semibold text-nx-ink mt-0.5">{inspectedAthlete.dateOfBirth}</dd>
+                    <dd className="font-semibold text-nx-ink mt-0.5">
+                      {inspectedAthlete.dateOfBirth}
+                    </dd>
                   </div>
                   <div className="rounded-lg border border-nx-line bg-nx-raised p-3">
                     <dt className="text-nx-ink-3">{t("academyAthletes.gender")}</dt>
@@ -723,8 +737,19 @@ export function AcademyAthletesView() {
         </DetailSheet>
 
         {/* 4-Step Intake Wizard Dialog */}
-        <Dialog open={showIntakeWizard} onOpenChange={(open) => { if (!open) { setShowIntakeWizard(false); resetForm(); } }}>
-          <DialogContent dir={direction} className="max-w-2xl max-h-[90vh] overflow-y-auto bg-nx-surface border-nx-line">
+        <Dialog
+          open={showIntakeWizard}
+          onOpenChange={(open) => {
+            if (!open) {
+              setShowIntakeWizard(false);
+              resetForm();
+            }
+          }}
+        >
+          <DialogContent
+            dir={direction}
+            className="max-w-2xl max-h-[90vh] overflow-y-auto bg-nx-surface border-nx-line"
+          >
             <DialogHeader>
               <DialogTitle>{t("academyAthletes.wizardTitle")}</DialogTitle>
               <DialogDescription>{t("academyAthletes.wizardSubtitle")}</DialogDescription>
@@ -738,30 +763,45 @@ export function AcademyAthletesView() {
                     variant="outline"
                     onClick={() => setIsAdult(false)}
                     className={`h-auto flex-col items-start p-4 rounded-xl border text-start transition-colors ${
-                      !isAdult ? "border-nx-accent bg-nx-accent-wash" : "border-nx-line bg-nx-raised"
+                      !isAdult
+                        ? "border-nx-accent bg-nx-accent-wash"
+                        : "border-nx-line bg-nx-raised"
                     }`}
                   >
                     <Users className="h-5 w-5 text-nx-accent mb-2" aria-hidden="true" />
-                    <p className="font-bold text-sm text-nx-ink">{t("academyAthletes.minorPlayer")}</p>
-                    <p className="text-xs text-nx-ink-2 mt-1 whitespace-normal">{t("academyAthletes.minorCategoryDesc")}</p>
+                    <p className="font-bold text-sm text-nx-ink">
+                      {t("academyAthletes.minorPlayer")}
+                    </p>
+                    <p className="text-xs text-nx-ink-2 mt-1 whitespace-normal">
+                      {t("academyAthletes.minorCategoryDesc")}
+                    </p>
                   </Button>
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => { setIsAdult(true); setSelectedGuardianPartyId(null); }}
+                    onClick={() => {
+                      setIsAdult(true);
+                      setSelectedGuardianPartyId(null);
+                    }}
                     className={`h-auto flex-col items-start p-4 rounded-xl border text-start transition-colors ${
                       isAdult ? "border-nx-accent bg-nx-accent-wash" : "border-nx-line bg-nx-raised"
                     }`}
                   >
                     <UserCheck className="h-5 w-5 text-nx-accent mb-2" aria-hidden="true" />
-                    <p className="font-bold text-sm text-nx-ink">{t("academyAthletes.adultPlayer")}</p>
-                    <p className="text-xs text-nx-ink-2 mt-1 whitespace-normal">{t("academyAthletes.adultCategoryDesc")}</p>
+                    <p className="font-bold text-sm text-nx-ink">
+                      {t("academyAthletes.adultPlayer")}
+                    </p>
+                    <p className="text-xs text-nx-ink-2 mt-1 whitespace-normal">
+                      {t("academyAthletes.adultCategoryDesc")}
+                    </p>
                   </Button>
                 </div>
 
                 {!isAdult && (
                   <div className="space-y-2 rounded-xl border border-nx-line bg-nx-raised p-4">
-                    <Label htmlFor="guardian-search-input">{t("academyAthletes.guardianLookup")}</Label>
+                    <Label htmlFor="guardian-search-input">
+                      {t("academyAthletes.guardianLookup")}
+                    </Label>
                     <div className="flex gap-2">
                       <Input
                         id="guardian-search-input"
@@ -769,7 +809,11 @@ export function AcademyAthletesView() {
                         onChange={(e) => setGuardianSearchQuery(e.target.value)}
                         placeholder={t("academyAthletes.guardianLookupPlaceholder")}
                       />
-                      <Button type="button" variant="outline" onClick={() => void vm.searchGuardians(guardianSearchQuery)}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => void vm.searchGuardians(guardianSearchQuery)}
+                      >
                         {t("academyAthletes.search")}
                       </Button>
                     </div>
@@ -808,26 +852,52 @@ export function AcademyAthletesView() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <Label htmlFor="intake-fn-en">{t("academyAthletes.firstNameEn")}</Label>
-                    <Input id="intake-fn-en" value={firstNameEn} onChange={(e) => setFirstNameEn(e.target.value)} required />
+                    <Input
+                      id="intake-fn-en"
+                      value={firstNameEn}
+                      onChange={(e) => setFirstNameEn(e.target.value)}
+                      required
+                    />
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="intake-ln-en">{t("academyAthletes.lastNameEn")}</Label>
-                    <Input id="intake-ln-en" value={lastNameEn} onChange={(e) => setLastNameEn(e.target.value)} required />
+                    <Input
+                      id="intake-ln-en"
+                      value={lastNameEn}
+                      onChange={(e) => setLastNameEn(e.target.value)}
+                      required
+                    />
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="intake-fn-ar">{t("academyAthletes.firstNameAr")}</Label>
-                    <Input id="intake-fn-ar" value={firstNameAr} onChange={(e) => setFirstNameAr(e.target.value)} required />
+                    <Input
+                      id="intake-fn-ar"
+                      value={firstNameAr}
+                      onChange={(e) => setFirstNameAr(e.target.value)}
+                      required
+                    />
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="intake-ln-ar">{t("academyAthletes.lastNameAr")}</Label>
-                    <Input id="intake-ln-ar" value={lastNameAr} onChange={(e) => setLastNameAr(e.target.value)} required />
+                    <Input
+                      id="intake-ln-ar"
+                      value={lastNameAr}
+                      onChange={(e) => setLastNameAr(e.target.value)}
+                      required
+                    />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1.5">
                     <Label htmlFor="intake-dob">{t("academyAthletes.dateOfBirth")}</Label>
-                    <Input id="intake-dob" type="date" value={dateOfBirth} onChange={(e) => setDateOfBirth(e.target.value)} required />
+                    <Input
+                      id="intake-dob"
+                      type="date"
+                      value={dateOfBirth}
+                      onChange={(e) => setDateOfBirth(e.target.value)}
+                      required
+                    />
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="intake-gender">{t("academyAthletes.gender")}</Label>
@@ -843,7 +913,11 @@ export function AcademyAthletesView() {
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="intake-nid">{t("academyAthletes.nationalId")}</Label>
-                    <Input id="intake-nid" value={nationalId} onChange={(e) => setNationalId(e.target.value)} />
+                    <Input
+                      id="intake-nid"
+                      value={nationalId}
+                      onChange={(e) => setNationalId(e.target.value)}
+                    />
                   </div>
                 </div>
 
@@ -860,20 +934,43 @@ export function AcademyAthletesView() {
                 {isAdult ? (
                   <div className="space-y-1.5">
                     <Label htmlFor="intake-phone">{t("academyAthletes.phoneNumber")}</Label>
-                    <Input id="intake-phone" type="tel" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} required />
+                    <Input
+                      id="intake-phone"
+                      type="tel"
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      required
+                    />
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="space-y-1.5">
-                      <Label htmlFor="intake-guardian-name">{t("academyAthletes.guardianName")}</Label>
-                      <Input id="intake-guardian-name" value={guardianName} onChange={(e) => setGuardianName(e.target.value)} required />
+                      <Label htmlFor="intake-guardian-name">
+                        {t("academyAthletes.guardianName")}
+                      </Label>
+                      <Input
+                        id="intake-guardian-name"
+                        value={guardianName}
+                        onChange={(e) => setGuardianName(e.target.value)}
+                        required
+                      />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="intake-guardian-phone">{t("academyAthletes.guardianPhone")}</Label>
-                      <Input id="intake-guardian-phone" type="tel" value={guardianPhone} onChange={(e) => setGuardianPhone(e.target.value)} required />
+                      <Label htmlFor="intake-guardian-phone">
+                        {t("academyAthletes.guardianPhone")}
+                      </Label>
+                      <Input
+                        id="intake-guardian-phone"
+                        type="tel"
+                        value={guardianPhone}
+                        onChange={(e) => setGuardianPhone(e.target.value)}
+                        required
+                      />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="intake-guardian-rel">{t("academyAthletes.relationship")}</Label>
+                      <Label htmlFor="intake-guardian-rel">
+                        {t("academyAthletes.relationship")}
+                      </Label>
                       <Select value={guardianRelationship} onValueChange={setGuardianRelationship}>
                         <SelectTrigger id="intake-guardian-rel">
                           <SelectValue />
@@ -881,7 +978,9 @@ export function AcademyAthletesView() {
                         <SelectContent>
                           <SelectItem value="Father">{t("academyAthletes.relFather")}</SelectItem>
                           <SelectItem value="Mother">{t("academyAthletes.relMother")}</SelectItem>
-                          <SelectItem value="LegalGuardian">{t("academyAthletes.relLegalGuardian")}</SelectItem>
+                          <SelectItem value="LegalGuardian">
+                            {t("academyAthletes.relLegalGuardian")}
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -891,11 +990,20 @@ export function AcademyAthletesView() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <Label htmlFor="intake-em-name">{t("academyAthletes.emergencyContact")}</Label>
-                    <Input id="intake-em-name" value={emergencyContactName} onChange={(e) => setEmergencyContactName(e.target.value)} />
+                    <Input
+                      id="intake-em-name"
+                      value={emergencyContactName}
+                      onChange={(e) => setEmergencyContactName(e.target.value)}
+                    />
                   </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="intake-em-phone">{t("academyAthletes.phoneNumber")}</Label>
-                    <Input id="intake-em-phone" type="tel" value={emergencyContactPhone} onChange={(e) => setEmergencyContactPhone(e.target.value)} />
+                    <Input
+                      id="intake-em-phone"
+                      type="tel"
+                      value={emergencyContactPhone}
+                      onChange={(e) => setEmergencyContactPhone(e.target.value)}
+                    />
                   </div>
                 </div>
               </div>
@@ -926,9 +1034,15 @@ export function AcademyAthletesView() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Beginner">{t("academyAthletes.levelBeginner")}</SelectItem>
-                        <SelectItem value="Intermediate">{t("academyAthletes.levelIntermediate")}</SelectItem>
-                        <SelectItem value="Advanced">{t("academyAthletes.levelAdvanced")}</SelectItem>
+                        <SelectItem value="Beginner">
+                          {t("academyAthletes.levelBeginner")}
+                        </SelectItem>
+                        <SelectItem value="Intermediate">
+                          {t("academyAthletes.levelIntermediate")}
+                        </SelectItem>
+                        <SelectItem value="Advanced">
+                          {t("academyAthletes.levelAdvanced")}
+                        </SelectItem>
                         <SelectItem value="Elite">{t("academyAthletes.levelElite")}</SelectItem>
                       </SelectContent>
                     </Select>
@@ -941,7 +1055,9 @@ export function AcademyAthletesView() {
                     checked={medicalClearanceSigned}
                     onCheckedChange={(c) => setMedicalClearanceSigned(c === true)}
                   />
-                  <Label htmlFor="intake-medical-clearance">{t("academyAthletes.medicalClearanceLabel")}</Label>
+                  <Label htmlFor="intake-medical-clearance">
+                    {t("academyAthletes.medicalClearanceLabel")}
+                  </Label>
                 </div>
 
                 {!isAdult && (
@@ -951,13 +1067,20 @@ export function AcademyAthletesView() {
                       checked={guardianConsentSigned}
                       onCheckedChange={(c) => setGuardianConsentSigned(c === true)}
                     />
-                    <Label htmlFor="intake-guardian-consent">{t("academyAthletes.guardianConsentLabel")}</Label>
+                    <Label htmlFor="intake-guardian-consent">
+                      {t("academyAthletes.guardianConsentLabel")}
+                    </Label>
                   </div>
                 )}
 
                 <div className="space-y-1.5">
                   <Label htmlFor="intake-med-notes">{t("academyAthletes.medicalNotesLabel")}</Label>
-                  <Textarea id="intake-med-notes" value={medicalNotes} onChange={(e) => setMedicalNotes(e.target.value)} rows={2} />
+                  <Textarea
+                    id="intake-med-notes"
+                    value={medicalNotes}
+                    onChange={(e) => setMedicalNotes(e.target.value)}
+                    rows={2}
+                  />
                 </div>
               </div>
             )}
@@ -968,7 +1091,14 @@ export function AcademyAthletesView() {
                   {t("academyAthletes.back")}
                 </Button>
               ) : (
-                <Button type="button" variant="outline" onClick={() => { setShowIntakeWizard(false); resetForm(); }}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setShowIntakeWizard(false);
+                    resetForm();
+                  }}
+                >
                   {t("academyAthletes.cancel")}
                 </Button>
               )}
@@ -976,13 +1106,20 @@ export function AcademyAthletesView() {
               {wizardStep < 4 ? (
                 <Button
                   type="button"
-                  disabled={wizardStep === 2 && (!firstNameEn.trim() || !lastNameEn.trim() || !dateOfBirth || !isAgeConsistent)}
+                  disabled={
+                    wizardStep === 2 &&
+                    (!firstNameEn.trim() || !lastNameEn.trim() || !dateOfBirth || !isAgeConsistent)
+                  }
                   onClick={() => setWizardStep((s) => s + 1)}
                 >
                   {t("academyAthletes.next")}
                 </Button>
               ) : (
-                <Button type="button" loading={vm.loading} onClick={() => void handleIntakeSubmit()}>
+                <Button
+                  type="button"
+                  loading={vm.loading}
+                  onClick={() => void handleIntakeSubmit()}
+                >
                   {t("academyAthletes.saveAthlete")}
                 </Button>
               )}
@@ -991,7 +1128,12 @@ export function AcademyAthletesView() {
         </Dialog>
 
         {/* Registration Success Pass Dialog */}
-        <Dialog open={Boolean(registeredAthletePass)} onOpenChange={(open) => { if (!open) setRegisteredAthletePass(null); }}>
+        <Dialog
+          open={Boolean(registeredAthletePass)}
+          onOpenChange={(open) => {
+            if (!open) setRegisteredAthletePass(null);
+          }}
+        >
           <DialogContent dir={direction} className="max-w-xl bg-nx-surface border-nx-line">
             <DialogHeader>
               <DialogTitle>{t("academyAthletes.registrationSuccessTitle")}</DialogTitle>
@@ -1013,7 +1155,12 @@ export function AcademyAthletesView() {
         </Dialog>
 
         {/* Add Sport Participation Dialog */}
-        <Dialog open={showAddSportModal && Boolean(addSportTargetAthlete)} onOpenChange={(open) => { if (!open) setShowAddSportModal(false); }}>
+        <Dialog
+          open={showAddSportModal && Boolean(addSportTargetAthlete)}
+          onOpenChange={(open) => {
+            if (!open) setShowAddSportModal(false);
+          }}
+        >
           <DialogContent dir={direction} className="max-w-sm bg-nx-surface border-nx-line">
             <DialogHeader>
               <DialogTitle>{t("academyAthletes.addSportTitle")}</DialogTitle>
@@ -1043,7 +1190,9 @@ export function AcademyAthletesView() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Beginner">{t("academyAthletes.levelBeginner")}</SelectItem>
-                    <SelectItem value="Intermediate">{t("academyAthletes.levelIntermediate")}</SelectItem>
+                    <SelectItem value="Intermediate">
+                      {t("academyAthletes.levelIntermediate")}
+                    </SelectItem>
                     <SelectItem value="Advanced">{t("academyAthletes.levelAdvanced")}</SelectItem>
                     <SelectItem value="Elite">{t("academyAthletes.levelElite")}</SelectItem>
                   </SelectContent>

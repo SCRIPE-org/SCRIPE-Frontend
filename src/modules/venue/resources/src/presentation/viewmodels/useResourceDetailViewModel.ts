@@ -87,7 +87,11 @@ export function useResourceDetailViewModel(resourceId: string) {
       setResource(res);
       const initialPhotos = getDisplayCourtPhotos(res.photoMetadata, res.description);
       setCourtPhotos(initialPhotos);
-      setActivePhoto((prev) => (initialPhotos.includes(prev) ? prev : res.imageUrl || initialPhotos[0] || "/images/venue/padel-court-indoor.svg"));
+      setActivePhoto((prev) =>
+        initialPhotos.includes(prev)
+          ? prev
+          : res.imageUrl || initialPhotos[0] || "/images/venue/padel-court-indoor.svg",
+      );
 
       const [prof, cal, taxes, maint, black] = await Promise.all([
         facilityResourceProfileRepository.getById(res.facilityResourceProfileId).catch(() => null),
@@ -125,7 +129,7 @@ export function useResourceDetailViewModel(resourceId: string) {
           setAvailableParentResources(
             siblings.items
               .filter((item) => item.id !== resourceId)
-              .map((item) => ({ id: item.id, name: item.name }))
+              .map((item) => ({ id: item.id, name: item.name })),
           );
         }
       } catch {
@@ -158,7 +162,10 @@ export function useResourceDetailViewModel(resourceId: string) {
       setError(null);
       setFeedback(null);
       try {
-        const bioToSave = input.description !== undefined ? input.description.trim() : extractCourtBio(resource.description);
+        const bioToSave =
+          input.description !== undefined
+            ? input.description.trim()
+            : extractCourtBio(resource.description);
 
         await schedulableResourceRepository.update(resource.id, {
           name: input.name.trim(),
@@ -191,7 +198,7 @@ export function useResourceDetailViewModel(resourceId: string) {
         setSaving(false);
       }
     },
-    [loadData, resource, schedulableResourceRepository]
+    [loadData, resource, schedulableResourceRepository],
   );
 
   const uploadCourtPhoto = useCallback(
@@ -202,8 +209,14 @@ export function useResourceDetailViewModel(resourceId: string) {
       try {
         const uploadResult = await resourceMediaService.uploadImage(file, resource.id);
         const uploadedUrl = uploadResult.url;
-        const currentCustomPhotos = extractCourtPhotos(resource.photoMetadata, resource.description);
-        const newCustomPhotos = [uploadedUrl, ...currentCustomPhotos.filter((p: string) => p !== uploadedUrl)];
+        const currentCustomPhotos = extractCourtPhotos(
+          resource.photoMetadata,
+          resource.description,
+        );
+        const newCustomPhotos = [
+          uploadedUrl,
+          ...currentCustomPhotos.filter((p: string) => p !== uploadedUrl),
+        ];
         const currentBio = extractCourtBio(resource.description);
         const newPhotoMetadata = packCourtPhotoMetadata(newCustomPhotos);
 
@@ -241,7 +254,7 @@ export function useResourceDetailViewModel(resourceId: string) {
         setUploadingPhoto(false);
       }
     },
-    [loadData, resource, resourceMediaService, schedulableResourceRepository]
+    [loadData, resource, resourceMediaService, schedulableResourceRepository],
   );
 
   const updateWorkingHours = useCallback(
@@ -288,7 +301,7 @@ export function useResourceDetailViewModel(resourceId: string) {
         setSaving(false);
       }
     },
-    [availabilityRepository, calendar, loadData, profile, resource]
+    [availabilityRepository, calendar, loadData, profile, resource],
   );
 
   const updateBookingRules = useCallback(
@@ -330,7 +343,7 @@ export function useResourceDetailViewModel(resourceId: string) {
         setSaving(false);
       }
     },
-    [loadData, profile, resource, schedulableResourceRepository]
+    [loadData, profile, resource, schedulableResourceRepository],
   );
 
   const updatePricing = useCallback(
@@ -383,7 +396,7 @@ export function useResourceDetailViewModel(resourceId: string) {
         setSaving(false);
       }
     },
-    [commercialPricingRepository, loadData, resource]
+    [commercialPricingRepository, loadData, resource],
   );
 
   const addClosure = useCallback(
@@ -416,7 +429,7 @@ export function useResourceDetailViewModel(resourceId: string) {
         setSaving(false);
       }
     },
-    [availabilityRepository, loadData, profile, resource]
+    [availabilityRepository, loadData, profile, resource],
   );
 
   const deleteClosure = useCallback(
@@ -434,7 +447,7 @@ export function useResourceDetailViewModel(resourceId: string) {
         setSaving(false);
       }
     },
-    [availabilityRepository, loadData]
+    [availabilityRepository, loadData],
   );
 
   const publishCourt = useCallback(async () => {
@@ -523,7 +536,7 @@ export function useResourceDetailViewModel(resourceId: string) {
         setSaving(false);
       }
     },
-    [loadData, resource, schedulableResourceRepository]
+    [loadData, resource, schedulableResourceRepository],
   );
 
   const isCalendar247 = Boolean(
@@ -535,8 +548,8 @@ export function useResourceDetailViewModel(resourceId: string) {
         (w.endLocal === "23:59:59" ||
           w.endLocal === "24:00" ||
           w.endLocal === "23:59" ||
-          w.endLocal === "00:00")
-    )
+          w.endLocal === "00:00"),
+    ),
   );
 
   const deleteCourt = useCallback(async () => {

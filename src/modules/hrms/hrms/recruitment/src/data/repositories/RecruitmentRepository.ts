@@ -24,11 +24,7 @@ function resolveApiDownloadUrl(downloadUrl: string): string {
     return downloadUrl;
   }
 
-  const rawBase = (
-    process.env.NEXT_PUBLIC_HRMS_API_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    ""
-  )
+  const rawBase = (process.env.NEXT_PUBLIC_HRMS_API_URL || process.env.NEXT_PUBLIC_API_URL || "")
     .trim()
     .replace(/\/+$/, "");
 
@@ -98,7 +94,7 @@ export class RecruitmentRepository implements IRecruitmentRepository {
 
   async scheduleInterview(
     candidateId: string,
-    input: ScheduleInterviewInput
+    input: ScheduleInterviewInput,
   ): Promise<CandidateInterview> {
     const dto = await this.service.scheduleInterview(candidateId, input);
     return RecruitmentMapper.toInterviewEntity(dto);
@@ -107,7 +103,7 @@ export class RecruitmentRepository implements IRecruitmentRepository {
   async rescheduleInterview(
     candidateId: string,
     interviewId: string,
-    input: RescheduleInterviewInput
+    input: RescheduleInterviewInput,
   ): Promise<CandidateInterview> {
     const dto = await this.service.rescheduleInterview(candidateId, interviewId, input);
     return RecruitmentMapper.toInterviewEntity(dto);
@@ -116,7 +112,7 @@ export class RecruitmentRepository implements IRecruitmentRepository {
   async cancelInterview(
     candidateId: string,
     interviewId: string,
-    input: CancelInterviewInput
+    input: CancelInterviewInput,
   ): Promise<CandidateInterview> {
     const dto = await this.service.cancelInterview(candidateId, interviewId, input);
     return RecruitmentMapper.toInterviewEntity(dto);
@@ -125,7 +121,7 @@ export class RecruitmentRepository implements IRecruitmentRepository {
   async evaluateInterview(
     candidateId: string,
     interviewId: string,
-    input: EvaluateInterviewInput
+    input: EvaluateInterviewInput,
   ): Promise<CandidateInterview> {
     const dto = await this.service.evaluateInterview(candidateId, interviewId, input);
     return RecruitmentMapper.toInterviewEntity(dto);
@@ -133,16 +129,13 @@ export class RecruitmentRepository implements IRecruitmentRepository {
 
   async uploadDocument(
     candidateId: string,
-    input: UploadCandidateDocumentInput
+    input: UploadCandidateDocumentInput,
   ): Promise<CandidateDocument> {
     const dto = await this.service.uploadDocument(candidateId, input);
     return RecruitmentMapper.toDocumentEntity(dto);
   }
 
-  async getDocumentDownloadUrl(
-    candidateId: string,
-    documentId: string
-  ): Promise<string | null> {
+  async getDocumentDownloadUrl(candidateId: string, documentId: string): Promise<string | null> {
     const session = await this.service.createDownloadSession(candidateId, documentId);
     if (!session?.downloadUrl) return null;
     return resolveApiDownloadUrl(session.downloadUrl);
@@ -158,7 +151,7 @@ export class RecruitmentRepository implements IRecruitmentRepository {
 
   async convertToEmployee(
     candidateId: string,
-    input: ConvertCandidateInput
+    input: ConvertCandidateInput,
   ): Promise<CandidateConversionResult> {
     const dto = await this.service.convertToEmployee(candidateId, input);
     return RecruitmentMapper.toConversionResult(dto);

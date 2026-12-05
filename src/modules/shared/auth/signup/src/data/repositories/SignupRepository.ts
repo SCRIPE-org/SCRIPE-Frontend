@@ -72,7 +72,7 @@ export class SignupRepository implements ISignupRepository {
   async getEditions(
     categoryKey: string | null,
     currency: string | undefined,
-    lang: string
+    lang: string,
   ): Promise<PublicEdition[]> {
     const dtos = await this.service.getEditions(categoryKey, currency, lang);
     return dtos.map(SignupMapper.toEdition);
@@ -203,7 +203,7 @@ export class SignupRepository implements ISignupRepository {
   }
 
   async getAdaptiveRecommendation(
-    request: SignupRecommendationRequest
+    request: SignupRecommendationRequest,
   ): Promise<OnboardingRecommendation> {
     const dto = await this.service.getAdaptiveRecommendation(request);
     return SignupMapper.toOnboardingRecommendation(dto);
@@ -212,7 +212,7 @@ export class SignupRepository implements ISignupRepository {
   async getOnboardingRecommendation(
     categoryKey: string,
     answersJson: string,
-    lang: string
+    lang: string,
   ): Promise<OnboardingRecommendation> {
     const dto = await this.service.getOnboardingRecommendation({
       category: categoryKey,
@@ -225,7 +225,7 @@ export class SignupRepository implements ISignupRepository {
   async submitOnboardingAnswer(
     sessionRef: string,
     questionKey: string,
-    values: string[]
+    values: string[],
   ): Promise<void> {
     await this.service.submitOnboardingAnswer({ sessionRef, questionKey, values });
   }

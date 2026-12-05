@@ -95,7 +95,7 @@ export function ResourceWorkingHoursTab({ vm }: Props) {
           startLocal: dailyWindows[day].start,
           endLocal: dailyWindows[day].end === "00:00" ? "23:59:59" : dailyWindows[day].end,
           capacityOverride: null,
-        })
+        }),
       );
       await vm.updateWorkingHours({ isOpen247: false, windows });
     }
@@ -281,10 +281,12 @@ export function ResourceWorkingHoursTab({ vm }: Props) {
             </p>
           </div>
           <Button asChild variant="outline" size="sm" className="h-8 shrink-0 gap-1.5 text-xs">
-            <Link
-              href={`/venue/calendar?resourceId=${encodeURIComponent(vm.resource?.id ?? "")}`}
-            >
-              <span>{t("resources.workingHours.openCalendar", { defaultValue: "Open Operations Calendar" })}</span>
+            <Link href={`/venue/calendar?resourceId=${encodeURIComponent(vm.resource?.id ?? "")}`}>
+              <span>
+                {t("resources.workingHours.openCalendar", {
+                  defaultValue: "Open Operations Calendar",
+                })}
+              </span>
               <ExternalLink className="size-3.5 text-nx-ink-3" aria-hidden="true" />
             </Link>
           </Button>

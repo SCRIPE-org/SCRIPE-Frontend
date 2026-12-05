@@ -103,8 +103,7 @@ export function useTenantConnectViewModel() {
       switch (txnSortBy) {
         case "transactionDate":
           return (
-            (new Date(a.transactionDate).getTime() - new Date(b.transactionDate).getTime()) *
-            factor
+            (new Date(a.transactionDate).getTime() - new Date(b.transactionDate).getTime()) * factor
           );
         case "type":
           return a.type.localeCompare(b.type) * factor;

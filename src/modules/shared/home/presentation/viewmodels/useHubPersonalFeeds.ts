@@ -31,7 +31,7 @@ export function useHubPersonalFeeds() {
 
   // Defer personal feed calls while the post-login welcome curtain is still animating.
   const [isWelcomeSettled, setIsWelcomeSettled] = useState<boolean>(
-    () => !isWelcomeCurtainActive()
+    () => !isWelcomeCurtainActive(),
   );
 
   useEffect(() => {
@@ -77,8 +77,7 @@ export function useHubPersonalFeeds() {
   });
 
   const markReadMutation = useMutation({
-    mutationFn: (id: string) =>
-      homeContainer.hubPersonalFeedRepository.markNotificationAsRead(id),
+    mutationFn: (id: string) => homeContainer.hubPersonalFeedRepository.markNotificationAsRead(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: notificationsQueryKey });
       void queryClient.invalidateQueries({ queryKey: ["sovereign-account", "notifications"] });

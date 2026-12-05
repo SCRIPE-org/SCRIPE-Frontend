@@ -31,9 +31,7 @@ export function mapPreferencesSlice(raw: any): SovereignPreferencesSlice {
     density: raw.interfaceDensity ?? raw.density ?? "comfortable",
     defaultLandingRoute: raw.defaultLandingRoute ?? "/overview",
     sidebarCollapsedByDefault: Boolean(raw.sidebarCollapsedByDefault),
-    broadcastPrivacyBlurDefault: Boolean(
-      raw.privacyBlurEnabled ?? raw.broadcastPrivacyBlurDefault
-    ),
+    broadcastPrivacyBlurDefault: Boolean(raw.privacyBlurEnabled ?? raw.broadcastPrivacyBlurDefault),
     reducedMotionEnabled: Boolean(raw.reducedMotionEnabled),
     typographyScale: Number(raw.typographyScale ?? 100),
     languageCode: raw.languageCode ?? "en",
@@ -49,9 +47,7 @@ export function mapPreferencesSlice(raw: any): SovereignPreferencesSlice {
     savedFilterPresetsJson:
       raw.savedPresetsJson ??
       raw.savedFilterPresetsJson ??
-      (Array.isArray(raw.savedPresets)
-        ? JSON.stringify(raw.savedPresets)
-        : "[]"),
+      (Array.isArray(raw.savedPresets) ? JSON.stringify(raw.savedPresets) : "[]"),
     rowVersion: raw.rowVersion ?? undefined,
     startupTarget: raw.activeStartupTarget ?? raw.startupTarget ?? null,
     activeStartupTarget: raw.activeStartupTarget ?? null,
@@ -67,9 +63,7 @@ export function mapPreferencesSlice(raw: any): SovereignPreferencesSlice {
  * Maps `/v1/account/notifications` payload into `SovereignNotificationsSlice`.
  */
 export function mapNotificationsSlice(raw: any): SovereignNotificationsSlice {
-  const categoryRules: NotificationCategoryRuleItem[] = Array.isArray(
-    raw.categoryRules
-  )
+  const categoryRules: NotificationCategoryRuleItem[] = Array.isArray(raw.categoryRules)
     ? raw.categoryRules.map((r: any) => ({
         category: r.category ?? "General",
         displayName: r.displayName ?? r.category ?? "General",
@@ -78,9 +72,7 @@ export function mapNotificationsSlice(raw: any): SovereignNotificationsSlice {
         emailEnabled: Boolean(r.emailEnabled ?? true),
         smsEnabled: Boolean(r.smsEnabled ?? false),
         pushEnabled: Boolean(r.pushEnabled ?? false),
-        isCriticalLocked: Boolean(
-          r.isCriticalLocked ?? r.category === "Security"
-        ),
+        isCriticalLocked: Boolean(r.isCriticalLocked ?? r.category === "Security"),
       }))
     : [];
 
@@ -112,9 +104,7 @@ export function mapNotificationsSlice(raw: any): SovereignNotificationsSlice {
     quietHoursEnabled: Boolean(raw.quietHoursEnabled ?? true),
     quietHoursStartUtc: raw.quietHoursStart ?? raw.quietHoursStartUtc ?? "22:00",
     quietHoursEndUtc: raw.quietHoursEnd ?? raw.quietHoursEndUtc ?? "06:00",
-    securityAlertsBypassQuietHours: Boolean(
-      raw.securityAlertsBypassQuietHours ?? true
-    ),
+    securityAlertsBypassQuietHours: Boolean(raw.securityAlertsBypassQuietHours ?? true),
     unreadNotificationsCount: Number(raw.unreadNotificationsCount ?? 0),
     recentNotifications: (raw.recentNotifications ?? []).map((n: any) => ({
       id: String(n.id ?? ""),
@@ -139,30 +129,19 @@ export function mapPlanSlice(raw: any): SovereignPlanSlice {
     tierTagline: raw.tierTagline ?? "",
     subscriptionStatus: raw.contractStatus ?? raw.subscriptionStatus ?? "Active",
     billingCadence: raw.billingCadence ?? "Annual Enterprise Agreement",
-    contractStartedAtUtc:
-      raw.contractStartsAtUtc ?? raw.contractStartedAtUtc ?? "",
-    contractExpiresAtUtc:
-      raw.contractRenewsAtUtc ?? raw.contractExpiresAtUtc ?? "",
+    contractStartedAtUtc: raw.contractStartsAtUtc ?? raw.contractStartedAtUtc ?? "",
+    contractExpiresAtUtc: raw.contractRenewsAtUtc ?? raw.contractExpiresAtUtc ?? "",
     daysRemaining: Number(raw.daysRemainingInTerm ?? raw.daysRemaining ?? 365),
-    assignedSeatRole:
-      raw.assignedSeatType ?? raw.seatLicenseType ?? raw.assignedSeatRole ?? "",
+    assignedSeatRole: raw.assignedSeatType ?? raw.seatLicenseType ?? raw.assignedSeatRole ?? "",
     supportSlaTier: raw.slaTierLabel ?? raw.supportSlaTier ?? "",
-    rotatingSupportPin:
-      raw.supportVerificationPin ?? raw.rotatingSupportPin ?? "",
+    rotatingSupportPin: raw.supportVerificationPin ?? raw.rotatingSupportPin ?? "",
     supportPinSecondsRemaining: 900,
-    features: (
-      raw.capabilities ??
-      raw.featuresMatrix ??
-      raw.features ??
-      []
-    ).map((f: any) => ({
+    features: (raw.capabilities ?? raw.featuresMatrix ?? raw.features ?? []).map((f: any) => ({
       featureCode: f.capabilityCode ?? f.featureCode ?? "",
       featureName: f.displayName ?? f.featureName ?? "",
       category: f.moduleName ?? f.modulePillar ?? f.category ?? "",
       state:
-        f.accessState === "AllowedAndActive" ||
-        f.state === "AllowedActive" ||
-        f.state === "allowed"
+        f.accessState === "AllowedAndActive" || f.state === "AllowedActive" || f.state === "allowed"
           ? "allowed"
           : f.accessState === "OrgOwnsRequestRole" ||
               f.state === "ClubOwnsRequestRole" ||

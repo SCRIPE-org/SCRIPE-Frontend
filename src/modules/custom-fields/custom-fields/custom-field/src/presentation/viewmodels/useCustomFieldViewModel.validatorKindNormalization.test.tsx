@@ -129,7 +129,7 @@ describe("useCustomFieldViewModel — validatorKind/validatorParam '' -> null no
     });
 
     expect(createMock).toHaveBeenCalledWith(
-      expect.objectContaining({ validatorKind: "PostalCode", validatorParam: "EG" })
+      expect.objectContaining({ validatorKind: "PostalCode", validatorParam: "EG" }),
     );
   });
 

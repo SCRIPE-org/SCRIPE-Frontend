@@ -34,7 +34,7 @@ export class OnboardingQuestionService implements IOnboardingQuestionService {
 
   async getById(id: string): Promise<OnboardingQuestionDetailModel> {
     return this.api.get<OnboardingQuestionDetailModel>(
-      ONBOARDING_QUESTIONS_ENDPOINTS.QUESTIONS.BY_ID(id)
+      ONBOARDING_QUESTIONS_ENDPOINTS.QUESTIONS.BY_ID(id),
     );
   }
 
@@ -52,25 +52,25 @@ export class OnboardingQuestionService implements IOnboardingQuestionService {
 
   async listOptions(questionId: string): Promise<AnswerOptionModel[]> {
     return this.api.get<AnswerOptionModel[]>(
-      ONBOARDING_QUESTIONS_ENDPOINTS.OPTIONS.LIST(questionId)
+      ONBOARDING_QUESTIONS_ENDPOINTS.OPTIONS.LIST(questionId),
     );
   }
 
   async createOption(questionId: string, request: AnswerOptionRequest): Promise<{ id: string }> {
     return this.api.post<{ id: string }>(
       ONBOARDING_QUESTIONS_ENDPOINTS.OPTIONS.CREATE(questionId),
-      request
+      request,
     );
   }
 
   async updateOption(
     questionId: string,
     optionId: string,
-    request: AnswerOptionRequest
+    request: AnswerOptionRequest,
   ): Promise<void> {
     await this.api.put(
       ONBOARDING_QUESTIONS_ENDPOINTS.OPTIONS.UPDATE(questionId, optionId),
-      request
+      request,
     );
   }
 

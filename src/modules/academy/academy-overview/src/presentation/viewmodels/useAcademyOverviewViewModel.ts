@@ -32,15 +32,13 @@ const INITIAL_STATE: AcademyOverviewState = {
 function getTodayUtcRange() {
   const now = new Date();
   const start = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0)
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0),
   );
   const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
   return { fromUtc: start.toISOString(), toUtc: end.toISOString() };
 }
 
-export function useAcademyOverviewViewModel(
-  repositoryOverride?: IAcademyOverviewRepository
-) {
+export function useAcademyOverviewViewModel(repositoryOverride?: IAcademyOverviewRepository) {
   const locator = useAcademyServiceLocator();
   const repository = repositoryOverride ?? locator.overviewRepository;
   const analyticsRepository = repositoryOverride ? undefined : locator.analyticsRepository;
@@ -61,9 +59,7 @@ export function useAcademyOverviewViewModel(
       const { fromUtc, toUtc } = getTodayUtcRange();
       const [overviewResult, metricsResult, sessionsResult] = await Promise.allSettled([
         repository.getOverview(),
-        analyticsRepository
-          ? analyticsRepository.getOperationalMetrics()
-          : Promise.resolve(null),
+        analyticsRepository ? analyticsRepository.getOperationalMetrics() : Promise.resolve(null),
         sessionsRepository && canViewSessions
           ? sessionsRepository.list({ page: 1, pageSize: 10, fromUtc, toUtc })
           : Promise.resolve(null),
@@ -93,8 +89,7 @@ export function useAcademyOverviewViewModel(
         setTodaySessions([]);
       }
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Failed to load Academy overview";
+      const message = err instanceof Error ? err.message : "Failed to load Academy overview";
       setState({
         ...INITIAL_STATE,
         stage: "failed",
@@ -112,9 +107,7 @@ export function useAcademyOverviewViewModel(
     try {
       await fetchOverview();
     } catch (err: unknown) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to load Academy overview"
-      );
+      toast.error(err instanceof Error ? err.message : "Failed to load Academy overview");
     } finally {
       setRefreshing(false);
     }

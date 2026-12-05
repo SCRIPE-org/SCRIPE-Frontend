@@ -1,4 +1,10 @@
-import { test, expect, request as pwRequest, type Page, type BrowserContext } from "@playwright/test";
+import {
+  test,
+  expect,
+  request as pwRequest,
+  type Page,
+  type BrowserContext,
+} from "@playwright/test";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -9,12 +15,25 @@ const AHLY_TENANT_ID = "944caec0-f3fd-454c-878a-da833a3c7c6c";
 
 const SCREENSHOT_DIR =
   process.env.PLAYWRIGHT_SCREENSHOT_DIR ??
-  path.resolve(process.cwd(), "..", "SCRIPE-CRM", "EXECUTION_REPORTS", "HRMS_CONVERGENCE", "screenshots");
+  path.resolve(
+    process.cwd(),
+    "..",
+    "SCRIPE-CRM",
+    "EXECUTION_REPORTS",
+    "HRMS_CONVERGENCE",
+    "screenshots",
+  );
 
 function getSeedPassword(): string {
-  const pw = process.env.E2E_ADMIN_PASSWORD ?? process.env.E2E_AHLY_ADMIN_PASSWORD ?? process.env.ADMIN_PASSWORD ?? "";
+  const pw =
+    process.env.E2E_ADMIN_PASSWORD ??
+    process.env.E2E_AHLY_ADMIN_PASSWORD ??
+    process.env.ADMIN_PASSWORD ??
+    "";
   if (!pw.trim()) {
-    throw new Error("Missing E2E_ADMIN_PASSWORD / ADMIN_PASSWORD in test environment (fail-closed).");
+    throw new Error(
+      "Missing E2E_ADMIN_PASSWORD / ADMIN_PASSWORD in test environment (fail-closed).",
+    );
   }
   return pw.trim();
 }
@@ -109,7 +128,7 @@ async function waitForCardsOpaque(page: Page): Promise<void> {
         return cards.every((el) => Number.parseFloat(getComputedStyle(el).opacity || "1") >= 0.98);
       },
       undefined,
-      { timeout: 5_000 }
+      { timeout: 5_000 },
     )
     .catch(() => {});
   await page.waitForTimeout(150);
@@ -132,18 +151,22 @@ async function waitForPageSettled(page: Page): Promise<void> {
         return !splashPhrases.some((phrase) => bodyText.includes(phrase));
       },
       undefined,
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     )
     .catch(() => {});
   await page
     .locator(
-      "main h1, main h2, [data-testid='datagrid-toolbar'], [data-testid='datagrid-mobile-list'], [data-testid='feature-unavailable-gate'], main [role='heading'], [aria-label='Authorized workspaces'], #hub-content"
+      "main h1, main h2, [data-testid='datagrid-toolbar'], [data-testid='datagrid-mobile-list'], [data-testid='feature-unavailable-gate'], main [role='heading'], [aria-label='Authorized workspaces'], #hub-content",
     )
     .first()
     .waitFor({ state: "visible", timeout: 20_000 });
   await page.waitForLoadState("networkidle").catch(() => {});
   // Wait for any active loading skeletons inside main to clear
-  await page.locator("main .animate-pulse").first().waitFor({ state: "detached", timeout: 6_000 }).catch(() => {});
+  await page
+    .locator("main .animate-pulse")
+    .first()
+    .waitFor({ state: "detached", timeout: 6_000 })
+    .catch(() => {});
   await waitForCardsOpaque(page);
   await page.waitForTimeout(200);
 }
@@ -153,7 +176,7 @@ async function loginUi(
   email: string,
   password: string,
   lang: "en" | "ar" = "en",
-  theme: "light" | "dark" = "light"
+  theme: "light" | "dark" = "light",
 ) {
   await page.context().clearCookies();
   await page.goto(`${FRONTEND_URL}/login`, { waitUntil: "domcontentloaded" });
@@ -174,7 +197,7 @@ async function loginUi(
         document.documentElement.classList.remove("dark");
       }
     },
-    { targetLang: lang, targetTheme: theme }
+    { targetLang: lang, targetTheme: theme },
   );
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.locator("#identifier").fill(email);
@@ -200,7 +223,7 @@ async function setLocaleAndTheme(page: Page, lang: "en" | "ar", theme: "light" |
         document.documentElement.classList.remove("dark");
       }
     },
-    { targetLang: lang, targetTheme: theme }
+    { targetLang: lang, targetTheme: theme },
   );
   await page.reload({ waitUntil: "domcontentloaded" });
   await waitForPageSettled(page);
@@ -213,7 +236,7 @@ async function assertRouteClean(page: Page, routePath: string) {
     const docOverflow = document.documentElement.scrollWidth - window.innerWidth;
     const rawKeys =
       document.body.innerText.match(
-        /\b(hrms|organization|staffMember|attendance|leaves|recruitment|jobs|payroll|schedules)\.[a-zA-Z0-9_]+\.[a-zA-Z0-9_.]+\b/g
+        /\b(hrms|organization|staffMember|attendance|leaves|recruitment|jobs|payroll|schedules)\.[a-zA-Z0-9_]+\.[a-zA-Z0-9_.]+\b/g,
       ) ?? [];
     const tableCount = document.querySelectorAll("table").length;
     const bodyTextLen = document.body.innerText.trim().length;
@@ -221,7 +244,10 @@ async function assertRouteClean(page: Page, routePath: string) {
   });
   expect(layout.bodyTextLen, `Blank page on ${routePath}`).toBeGreaterThan(20);
   expect(layout.rawKeys, `Raw i18n keys on ${routePath}: ${layout.rawKeys.join(", ")}`).toEqual([]);
-  expect(layout.docOverflow, `Horizontal overflow ${layout.docOverflow}px on ${routePath}`).toBeLessThanOrEqual(2);
+  expect(
+    layout.docOverflow,
+    `Horizontal overflow ${layout.docOverflow}px on ${routePath}`,
+  ).toBeLessThanOrEqual(2);
 }
 
 async function shot(page: Page, filename: string) {
@@ -250,9 +276,12 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
 
     // Dynamically obtain valid encrypted staffMemberId and candidateId from live API
     const auth = await apiLogin(page, PERSONAS.P1_ADMIN, password);
-    const staffRes = await page.request.get(`${BACKEND_URL}/api/v1/staff-members?page=1&pageSize=5`, {
-      headers: authHeaders(auth.token),
-    });
+    const staffRes = await page.request.get(
+      `${BACKEND_URL}/api/v1/staff-members?page=1&pageSize=5`,
+      {
+        headers: authHeaders(auth.token),
+      },
+    );
     expect(staffRes.status()).toBe(200);
     const staffData = await staffRes.json();
     const firstStaff = (Array.isArray(staffData) ? staffData : staffData.items)[0];
@@ -270,10 +299,16 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
       { route: "/hrms", screenshot: "01_hrms_overview_en_light.png" },
       { route: "/organization/departments", screenshot: "02_org_departments_table_en_light.png" },
       { route: "/hrms/employees", screenshot: "03_hrms_employees_en_light.png" },
-      { route: `/hrms/employees/${encodeURIComponent(firstStaff.id)}`, screenshot: "04_hrms_employee_profile_en_light.png" },
+      {
+        route: `/hrms/employees/${encodeURIComponent(firstStaff.id)}`,
+        screenshot: "04_hrms_employee_profile_en_light.png",
+      },
       { route: "/hrms/staff-members" },
       { route: "/hrms/recruitment", screenshot: "05_hrms_recruitment_table_en_light.png" },
-      { route: `/hrms/recruitment/${encodeURIComponent(firstCand.id)}`, screenshot: "06_hrms_candidate_detail_en_light.png" },
+      {
+        route: `/hrms/recruitment/${encodeURIComponent(firstCand.id)}`,
+        screenshot: "06_hrms_candidate_detail_en_light.png",
+      },
       { route: "/hrms/attendance", screenshot: "07_hrms_attendance_en_light.png" },
       { route: "/hrms/leaves", screenshot: "08_hrms_leaves_en_light.png" },
       { route: "/hrms/payroll", screenshot: "09_hrms_payroll_en_light.png" },
@@ -317,27 +352,41 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
     await page.keyboard.press("Escape");
 
     const storedPrefsKey = await page.evaluate(() =>
-      Object.keys(localStorage).find((k) => k.startsWith("scripe:datagrid:v1:") && k.includes("hrms-employees"))
+      Object.keys(localStorage).find(
+        (k) => k.startsWith("scripe:datagrid:v1:") && k.includes("hrms-employees"),
+      ),
     );
     expect(storedPrefsKey).toBeTruthy();
 
     await page.reload({ waitUntil: "domcontentloaded" });
     await waitForPageSettled(page);
-    const persistedAfterReload = await page.evaluate((k) => (k ? localStorage.getItem(k) : null), storedPrefsKey);
+    const persistedAfterReload = await page.evaluate(
+      (k) => (k ? localStorage.getItem(k) : null),
+      storedPrefsKey,
+    );
     expect(persistedAfterReload).toBeTruthy();
     await expect(page.locator("thead th").filter({ hasText: /^Department$/i })).toHaveCount(0);
 
     await page.getByTestId("datagrid-columns-trigger").first().click();
-    await page.getByTestId("datagrid-columns-panel").getByRole("button", { name: /Restore default/i }).click();
+    await page
+      .getByTestId("datagrid-columns-panel")
+      .getByRole("button", { name: /Restore default/i })
+      .click();
     await page.keyboard.press("Escape");
     await expect(page.locator("thead th").filter({ hasText: /^Department$/i })).toHaveCount(1);
 
     // B. Live Server-Side Sort GET roundtrip on Employees
     const empSortReqPromise = page.waitForResponse(
-      (res) => res.url().includes("/api/v1/staff-members") && res.url().includes("sortBy=") && res.status() === 200,
-      { timeout: 15_000 }
+      (res) =>
+        res.url().includes("/api/v1/staff-members") &&
+        res.url().includes("sortBy=") &&
+        res.status() === 200,
+      { timeout: 15_000 },
     );
-    const empNameHeader = page.locator("thead th").filter({ hasText: /Employee|Name/i }).first();
+    const empNameHeader = page
+      .locator("thead th")
+      .filter({ hasText: /Employee|Name/i })
+      .first();
     await empNameHeader.click();
     const empSortRes = await empSortReqPromise;
     expect(empSortRes.url()).toContain("sortBy=");
@@ -360,7 +409,10 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
     await expect(page.getByTestId("crud-detail-drawer")).toHaveCount(0);
 
     // Switch to Hierarchy Tree view & verify live tree nodes render
-    await page.getByRole("button", { name: /Hierarchy|Tree/i }).first().click();
+    await page
+      .getByRole("button", { name: /Hierarchy|Tree/i })
+      .first()
+      .click();
     await expect(page.locator('[role="tree"]')).toBeVisible({ timeout: 10_000 });
     await expect(page.locator('[role="treeitem"]').first()).toBeVisible({ timeout: 10_000 });
     await waitForCardsOpaque(page);
@@ -371,12 +423,18 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
     await page.goto(`${FRONTEND_URL}/hrms/recruitment`, { waitUntil: "domcontentloaded" });
     await waitForPageSettled(page);
     const firstCandBeforeSort = await page.locator("tbody tr").first().innerText();
-    const candHeader = page.locator("thead th").filter({ hasText: /Candidate|Name/i }).first();
+    const candHeader = page
+      .locator("thead th")
+      .filter({ hasText: /Candidate|Name/i })
+      .first();
     await candHeader.click();
     await page.waitForTimeout(200);
     const firstCandAfterSort = await page.locator("tbody tr").first().innerText();
     expect(firstCandAfterSort).not.toBe(firstCandBeforeSort);
-    await page.getByRole("button", { name: /Kanban/i }).first().click();
+    await page
+      .getByRole("button", { name: /Kanban/i })
+      .first()
+      .click();
     await waitForCardsOpaque(page);
     await page.waitForTimeout(500);
     await shot(page, "16_recruitment_kanban_en_light.png");
@@ -384,7 +442,9 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
     // E. Work Schedules expanded weekly preview row
     await page.goto(`${FRONTEND_URL}/hrms/work-schedules`, { waitUntil: "domcontentloaded" });
     await waitForPageSettled(page);
-    const expandBtn = page.locator("tbody tr button[aria-expanded], tbody tr button[aria-label*='Expand']").first();
+    const expandBtn = page
+      .locator("tbody tr button[aria-expanded], tbody tr button[aria-label*='Expand']")
+      .first();
     if ((await expandBtn.count()) > 0) {
       await expandBtn.click();
       await page.waitForTimeout(300);
@@ -394,7 +454,10 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
     // F. Payroll CrudDetailDrawer breakdown
     await page.goto(`${FRONTEND_URL}/hrms/payroll`, { waitUntil: "domcontentloaded" });
     await waitForPageSettled(page);
-    const viewDetailsBtn = page.locator("tbody tr button").filter({ hasText: /Details|View Details/i }).first();
+    const viewDetailsBtn = page
+      .locator("tbody tr button")
+      .filter({ hasText: /Details|View Details/i })
+      .first();
     if ((await viewDetailsBtn.count()) > 0) {
       await viewDetailsBtn.click();
       await page.waitForTimeout(500);
@@ -410,12 +473,17 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
       }
     }
 
-    expect(telemetry.consoleErrors, `Console errors: ${telemetry.consoleErrors.join(" | ")}`).toEqual([]);
+    expect(
+      telemetry.consoleErrors,
+      `Console errors: ${telemetry.consoleErrors.join(" | ")}`,
+    ).toEqual([]);
     expect(telemetry.pageErrors, `Page errors: ${telemetry.pageErrors.join(" | ")}`).toEqual([]);
     expect(telemetry.server5xx, `5xx errors: ${telemetry.server5xx.join(" | ")}`).toEqual([]);
   });
 
-  test("02. Live Mutation Persistence & Sileo Toast Proof + Document Download & CSV Safety", async ({ page }) => {
+  test("02. Live Mutation Persistence & Sileo Toast Proof + Document Download & CSV Safety", async ({
+    page,
+  }) => {
     const password = getSeedPassword();
     const telemetry = attachTelemetry(page);
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -435,7 +503,10 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
       const gradeCode = `JG${Date.now().toString().slice(-4)}`;
       await page.goto(`${FRONTEND_URL}/hrms/job-grades`, { waitUntil: "domcontentloaded" });
       await waitForPageSettled(page);
-      await page.getByRole("button", { name: /New|Add|Create/i }).first().click();
+      await page
+        .getByRole("button", { name: /New|Add|Create/i })
+        .first()
+        .click();
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
       const inputs = dialog.locator("input");
@@ -451,9 +522,12 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
       await shot(page, "19_job_grades_created_persisted.png");
 
       // Verify encrypted IDs & fail-closed plaintext GUID rejection on wire
-      const badRes = await apiCtx.get(`${BACKEND_URL}/api/v1/staff-members/${crypto.randomUUID()}`, {
-        headers: authHeaders(auth.token),
-      });
+      const badRes = await apiCtx.get(
+        `${BACKEND_URL}/api/v1/staff-members/${crypto.randomUUID()}`,
+        {
+          headers: authHeaders(auth.token),
+        },
+      );
       expect([400, 404]).toContain(badRes.status());
     } finally {
       await apiCtx.dispose();
@@ -515,13 +589,20 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
     await page.goto(`${FRONTEND_URL}/hrms/recruitment`, { waitUntil: "domcontentloaded" });
     await waitForPageSettled(page);
     // Close any auto-opened mobile sidebar drawer on narrow viewport before testing Kanban
-    const openDialogClose = page.locator('[role="dialog"] button[aria-label*="Close"], [role="dialog"] button[aria-label*="إغلاق"]').first();
-    if ((await openDialogClose.isVisible().catch(() => false))) {
+    const openDialogClose = page
+      .locator(
+        '[role="dialog"] button[aria-label*="Close"], [role="dialog"] button[aria-label*="إغلاق"]',
+      )
+      .first();
+    if (await openDialogClose.isVisible().catch(() => false)) {
       await openDialogClose.click();
       await page.waitForTimeout(250);
     }
     await assertRouteClean(page, "390x844 Mobile AR Dark /hrms/recruitment");
-    await page.getByRole("button", { name: /Kanban|كانبان|لوحة/i }).first().click();
+    await page
+      .getByRole("button", { name: /Kanban|كانبان|لوحة/i })
+      .first()
+      .click();
     await waitForCardsOpaque(page);
     await page.waitForTimeout(500);
     await shot(page, "28_recruitment_kanban_mobile_390_ar_dark.png");
@@ -531,12 +612,17 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
     expect(telemetry.server5xx).toEqual([]);
   });
 
-  test("04. Multi-Persona Security & Edition Gates (P2-P6 + Cross-Tenant Isolation)", async ({ browser }) => {
+  test("04. Multi-Persona Security & Edition Gates (P2-P6 + Cross-Tenant Isolation)", async ({
+    browser,
+  }) => {
     const password = getSeedPassword();
     const apiCtx = await pwRequest.newContext();
 
     // Helper for isolated persona contexts
-    const withPersona = async (_email: string, fn: (page: Page, ctx: BrowserContext) => Promise<void>) => {
+    const withPersona = async (
+      _email: string,
+      fn: (page: Page, ctx: BrowserContext) => Promise<void>,
+    ) => {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
       try {
@@ -556,9 +642,12 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
         expect(telemetry.server5xx).toEqual([]);
 
         const p2Auth = await apiLogin(page, PERSONAS.P2_HR_MGR, password);
-        const approveRes = await apiCtx.post(`${BACKEND_URL}/api/v1/payroll/runs/invalid-id/finalize`, {
-          headers: authHeaders(p2Auth.token, p2Auth.csrfToken),
-        });
+        const approveRes = await apiCtx.post(
+          `${BACKEND_URL}/api/v1/payroll/runs/invalid-id/finalize`,
+          {
+            headers: authHeaders(p2Auth.token, p2Auth.csrfToken),
+          },
+        );
         expect([400, 403, 404]).toContain(approveRes.status());
       });
 
@@ -587,9 +676,12 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
 
         const falconAuth = await apiLogin(page, PERSONAS.FALCON_ADMIN, password);
         const p4Auth = await apiLogin(page, PERSONAS.P4_BRANCH_MGR, password);
-        const crossProbe = await apiCtx.get(`${BACKEND_URL}/api/v1/staff-members?page=1&pageSize=5`, {
-          headers: { ...authHeaders(p4Auth.token), "X-Tenant-Context": "FALCON" },
-        });
+        const crossProbe = await apiCtx.get(
+          `${BACKEND_URL}/api/v1/staff-members?page=1&pageSize=5`,
+          {
+            headers: { ...authHeaders(p4Auth.token), "X-Tenant-Context": "FALCON" },
+          },
+        );
         expect([400, 403]).toContain(crossProbe.status());
         expect(falconAuth.token).toBeTruthy();
       });
@@ -601,13 +693,21 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
         await assertRouteClean(page, "P5 /hrms/employees");
         await shot(page, "29_p5_hr_auditor_readonly_employees.png");
 
-        const createBtns = page.locator("button").filter({ hasText: /New Employee|Add Employee|Create/i });
+        const createBtns = page
+          .locator("button")
+          .filter({ hasText: /New Employee|Add Employee|Create/i });
         expect(await createBtns.count()).toBe(0);
 
         const p5Auth = await apiLogin(page, PERSONAS.P5_HR_AUDITOR, password);
         const postProbe = await apiCtx.post(`${BACKEND_URL}/api/v1/job-grades`, {
           headers: authHeaders(p5Auth.token, p5Auth.csrfToken),
-          data: { code: "AUD-DENY", nameEn: "Deny", nameAr: "مرفوض", minSalary: 1000, maxSalary: 2000 },
+          data: {
+            code: "AUD-DENY",
+            nameEn: "Deny",
+            nameAr: "مرفوض",
+            minSalary: 1000,
+            maxSalary: 2000,
+          },
         });
         expect(postProbe.status()).toBe(403);
       });
@@ -617,21 +717,31 @@ test.describe("SCRIPE HRMS & OrganizationCore Convergence Live Acceptance", () =
         await loginUi(page, PERSONAS.P6_COMMUNITY, password, "en", "light");
         await page.goto(`${FRONTEND_URL}/hrms`, { waitUntil: "domcontentloaded" });
         await waitForPageSettled(page);
-        const gateVisible = await page.getByTestId("feature-unavailable-gate").isVisible().catch(() => false);
+        const gateVisible = await page
+          .getByTestId("feature-unavailable-gate")
+          .isVisible()
+          .catch(() => false);
         if (!gateVisible) {
           // RouteGuard fail-closed redirects to /hub or /not-authorized when Hrms permissions are stripped by disabled edition
           expect(page.url()).not.toMatch(/\/hrms(\/|$)/);
-          await expect(page.locator("a, button").filter({ hasText: /^Staff Management$|^HR Management$/i })).toHaveCount(0);
+          await expect(
+            page.locator("a, button").filter({ hasText: /^Staff Management$|^HR Management$/i }),
+          ).toHaveCount(0);
         }
         await shot(page, "30_p6_community_feature_unavailable_gate.png");
 
-        await page.goto(`${FRONTEND_URL}/organization/departments`, { waitUntil: "domcontentloaded" });
+        await page.goto(`${FRONTEND_URL}/organization/departments`, {
+          waitUntil: "domcontentloaded",
+        });
         await assertRouteClean(page, "P6 /organization/departments");
 
         const p6Auth = await apiLogin(page, PERSONAS.P6_COMMUNITY, password);
-        const hrmsApiProbe = await apiCtx.get(`${BACKEND_URL}/api/v1/staff-members?page=1&pageSize=5`, {
-          headers: authHeaders(p6Auth.token),
-        });
+        const hrmsApiProbe = await apiCtx.get(
+          `${BACKEND_URL}/api/v1/staff-members?page=1&pageSize=5`,
+          {
+            headers: authHeaders(p6Auth.token),
+          },
+        );
         expect([403, 404]).toContain(hrmsApiProbe.status());
       });
     } finally {

@@ -77,7 +77,7 @@ export class PartyService implements IPartyService {
       dateOfBirth?: string | null;
       isMinor?: boolean;
     },
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<{ id: string }> {
     const headers: Record<string, string> = {};
     if (idempotencyKey) {
@@ -87,13 +87,13 @@ export class PartyService implements IPartyService {
       PARTY_ENDPOINTS.PEOPLE,
       data,
       undefined,
-      Object.keys(headers).length > 0 ? { headers } : undefined
+      Object.keys(headers).length > 0 ? { headers } : undefined,
     );
   }
 
   async createOrganization(
     data: { legalName: string; displayName?: string; taxId?: string | null },
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<{ id: string }> {
     const headers: Record<string, string> = {};
     if (idempotencyKey) {
@@ -103,7 +103,7 @@ export class PartyService implements IPartyService {
       PARTY_ENDPOINTS.ORGANIZATIONS,
       data,
       undefined,
-      Object.keys(headers).length > 0 ? { headers } : undefined
+      Object.keys(headers).length > 0 ? { headers } : undefined,
     );
   }
 
@@ -148,7 +148,7 @@ export class PartyService implements IPartyService {
       dateOfBirth?: string | null;
       isMinor?: boolean | null;
       rowVersion?: string | null;
-    }
+    },
   ): Promise<void> {
     await this.api.put(PARTY_ENDPOINTS.PERSON_UPDATE(id), data);
   }
@@ -160,7 +160,7 @@ export class PartyService implements IPartyService {
       displayName?: string | null;
       taxId?: string | null;
       rowVersion?: string | null;
-    }
+    },
   ): Promise<void> {
     await this.api.put(PARTY_ENDPOINTS.ORGANIZATION_UPDATE(id), data);
   }

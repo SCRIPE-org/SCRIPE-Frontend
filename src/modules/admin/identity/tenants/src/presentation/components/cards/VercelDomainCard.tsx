@@ -154,7 +154,7 @@ function VercelDomainCardComponent({
     <Card
       className={cn(
         "overflow-hidden border-nx-line bg-nx-surface transition-all duration-nx-micro hover:border-nx-line-hi",
-        currentDomain.isPrimary && "border-info/40 bg-info/[0.02]"
+        currentDomain.isPrimary && "border-info/40 bg-info/[0.02]",
       )}
     >
       {/* ── Main Domain Row (matching Vercel layout) ───────── */}
@@ -257,7 +257,7 @@ function VercelDomainCardComponent({
               disabled={isChecking}
               className={cn(
                 "h-8 gap-1.5 text-xs transition-colors",
-                currentDomain.isVerified ? "font-medium" : "font-semibold shadow-sm"
+                currentDomain.isVerified ? "font-medium" : "font-semibold shadow-sm",
               )}
             >
               <RefreshCw

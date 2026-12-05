@@ -28,7 +28,7 @@ describe("DetailSheet", () => {
         <DetailSheetHeader>Header</DetailSheetHeader>
         <DetailSheetBody>Body Content</DetailSheetBody>
         <DetailSheetFooter>Footer</DetailSheetFooter>
-      </DetailSheet>
+      </DetailSheet>,
     );
 
     const dialog = screen.getByRole("dialog");
@@ -44,7 +44,7 @@ describe("DetailSheet", () => {
         <DetailSheetHeader>Header</DetailSheetHeader>
         <DetailSheetBody>Body Content</DetailSheetBody>
         <DetailSheetFooter>Footer</DetailSheetFooter>
-      </DetailSheet>
+      </DetailSheet>,
     );
 
     const rtlDialog = screen.getByRole("dialog");

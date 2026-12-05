@@ -46,12 +46,12 @@ export class CrmLeadService implements ICrmLeadService {
       search: cleanSearch || undefined,
       status: params?.status || undefined,
       sortBy: params?.sortBy || undefined,
-      sortDirection: params?.sortBy ? (params?.sortDirection || "asc") : undefined,
+      sortDirection: params?.sortBy ? params?.sortDirection || "asc" : undefined,
     });
 
-    const response = await this.api.get<LeadApiSuccessResponse<PagedLeadsResult> | PagedLeadsResult>(
-      url
-    );
+    const response = await this.api.get<
+      LeadApiSuccessResponse<PagedLeadsResult> | PagedLeadsResult
+    >(url);
     const resData = this.unwrap(response);
     return { ...resData, items: (resData.items || []).map(normalizeCrmLeadDto) };
   }
@@ -59,7 +59,7 @@ export class CrmLeadService implements ICrmLeadService {
   /** Fetches a single CRM Lead record by ID. */
   async getLeadById(id: string): Promise<CrmLead> {
     const response = await this.api.get<LeadApiSuccessResponse<CrmLead> | CrmLead>(
-      CRM_LEAD_ENDPOINTS.LEAD_BY_ID(id)
+      CRM_LEAD_ENDPOINTS.LEAD_BY_ID(id),
     );
     return normalizeCrmLeadDto(this.unwrap(response));
   }
@@ -70,15 +70,21 @@ export class CrmLeadService implements ICrmLeadService {
     const payload = {
       ...rawPayload,
       title: rawPayload.title ? stripHtmlTags(rawPayload.title).trim() : rawPayload.title,
-      firstName: rawPayload.firstName ? stripHtmlTags(rawPayload.firstName).trim() : rawPayload.firstName,
-      lastName: rawPayload.lastName ? stripHtmlTags(rawPayload.lastName).trim() : rawPayload.lastName,
-      companyName: rawPayload.companyName ? stripHtmlTags(rawPayload.companyName).trim() : rawPayload.companyName,
+      firstName: rawPayload.firstName
+        ? stripHtmlTags(rawPayload.firstName).trim()
+        : rawPayload.firstName,
+      lastName: rawPayload.lastName
+        ? stripHtmlTags(rawPayload.lastName).trim()
+        : rawPayload.lastName,
+      companyName: rawPayload.companyName
+        ? stripHtmlTags(rawPayload.companyName).trim()
+        : rawPayload.companyName,
     };
     const response = await this.api.post<LeadApiSuccessResponse<CrmLead> | CrmLead>(
       CRM_LEAD_ENDPOINTS.LEADS,
       payload,
       undefined,
-      this.withIdempotency("crm-lead", idempotencyKey)
+      this.withIdempotency("crm-lead", idempotencyKey),
     );
     return normalizeCrmLeadDto(this.unwrap(response));
   }
@@ -90,7 +96,7 @@ export class CrmLeadService implements ICrmLeadService {
       CRM_LEAD_ENDPOINTS.LEAD_BY_ID(leadId),
       { ...payload, expectedRowVersion: input.expectedRowVersion ?? "" },
       undefined,
-      this.withIdempotency("crm-lead-upd", input.idempotencyKey)
+      this.withIdempotency("crm-lead-upd", input.idempotencyKey),
     );
     return normalizeCrmLeadDto(this.unwrap(response));
   }
@@ -108,7 +114,7 @@ export class CrmLeadService implements ICrmLeadService {
       CRM_LEAD_ENDPOINTS.QUALIFY(input.leadId),
       payload,
       undefined,
-      this.withIdempotency("crm-qualify", input.idempotencyKey)
+      this.withIdempotency("crm-qualify", input.idempotencyKey),
     );
     return normalizeCrmLeadDto(this.unwrap(response));
   }
@@ -126,7 +132,7 @@ export class CrmLeadService implements ICrmLeadService {
       CRM_LEAD_ENDPOINTS.LINK_PARTY(input.leadId),
       payload,
       undefined,
-      this.withIdempotency("crm-link", input.idempotencyKey)
+      this.withIdempotency("crm-link", input.idempotencyKey),
     );
     return normalizeCrmLeadDto(this.unwrap(response));
   }
@@ -143,11 +149,13 @@ export class CrmLeadService implements ICrmLeadService {
       directCreateRationale: input.directCreateRationale,
       expectedRowVersion: input.expectedRowVersion ?? "",
     };
-    const response = await this.api.post<LeadApiSuccessResponse<ConvertLeadResult> | ConvertLeadResult>(
+    const response = await this.api.post<
+      LeadApiSuccessResponse<ConvertLeadResult> | ConvertLeadResult
+    >(
       CRM_LEAD_ENDPOINTS.CONVERT(input.leadId),
       payload,
       undefined,
-      this.withIdempotency("crm-convert", input.idempotencyKey)
+      this.withIdempotency("crm-convert", input.idempotencyKey),
     );
     return this.unwrap(response);
   }
@@ -183,7 +191,7 @@ export class CrmLeadService implements ICrmLeadService {
       CRM_LEAD_ENDPOINTS.MOVE_STAGE(input.leadId),
       payload,
       undefined,
-      this.withIdempotency("crm-lead-stage", input.idempotencyKey)
+      this.withIdempotency("crm-lead-stage", input.idempotencyKey),
     );
     return normalizeCrmLeadDto(this.unwrap(response));
   }
@@ -200,7 +208,7 @@ export class CrmLeadService implements ICrmLeadService {
       CRM_LEAD_ENDPOINTS.ASSIGN_OWNER(input.leadId),
       payload,
       undefined,
-      this.withIdempotency("crm-lead-assign", input.idempotencyKey)
+      this.withIdempotency("crm-lead-assign", input.idempotencyKey),
     );
     return normalizeCrmLeadDto(this.unwrap(response));
   }

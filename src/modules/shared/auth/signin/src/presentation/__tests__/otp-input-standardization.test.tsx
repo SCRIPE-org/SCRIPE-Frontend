@@ -81,7 +81,7 @@ describe("OTP input standardization onto @core/ui/otp-input-field", () => {
         isRTL={false}
         handleVerify2FA={vi.fn()}
         goBackToCredentials={vi.fn()}
-      />
+      />,
     );
 
     const input = screen.getByTestId("otp-field-two-factor-code");

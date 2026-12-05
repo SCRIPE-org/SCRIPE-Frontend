@@ -21,7 +21,7 @@ describe("FirstTimeSetupWizard", () => {
         onOpenChange={onOpenChange}
         onSubmit={onSubmit}
         submitting={false}
-      />
+      />,
     );
 
     // Step 1: WHERE (Facility & Location)
@@ -68,7 +68,7 @@ describe("FirstTimeSetupWizard", () => {
           slotDurationMinutes: 90,
           pricePerSlot: 950,
           publishImmediately: true,
-        })
+        }),
       );
     });
 

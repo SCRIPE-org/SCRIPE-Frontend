@@ -110,7 +110,8 @@ export const ar = {
     selectOfferingPlaceholder: "اختر العرض التدريبي...",
     sessionDateLabel: "تاريخ الجلسة",
     startTimeLabel: "وقت البدء",
-    scheduleModalDesc: "إنشاء موعد تقييم تجربة أداء مرتبط بسجلات الرياضيين والعروض التدريبية الحقيقية.",
+    scheduleModalDesc:
+      "إنشاء موعد تقييم تجربة أداء مرتبط بسجلات الرياضيين والعروض التدريبية الحقيقية.",
     admissionDecisionLabel: "قرار القبول",
     decisionApproved: "مقبول",
     decisionWaitlisted: "قائمة الانتظار",

@@ -46,7 +46,7 @@ if (typeof Element.prototype.scrollIntoView !== "function") {
 }
 
 function registerFakeCustomFieldsExtension(
-  overrides: Partial<CustomFieldsExtensionApi> = {}
+  overrides: Partial<CustomFieldsExtensionApi> = {},
 ): CustomFieldsExtensionApi {
   const fake: CustomFieldsExtensionApi = {
     getFormFields: vi.fn().mockResolvedValue([]),
@@ -89,7 +89,7 @@ function renderModal(overrides: Partial<React.ComponentProps<typeof SaveAsThemeM
       onCustomFieldChange={vi.fn()}
       onCustomFieldsCreated={vi.fn()}
       {...overrides}
-    />
+    />,
   );
 }
 
@@ -173,7 +173,7 @@ describe("SaveAsThemeModal + custom fields", () => {
           onCustomFieldChange={vi.fn()}
           onCustomFieldsCreated={vi.fn()}
         />
-      </div>
+      </div>,
     );
 
     expect(screen.getByRole("dialog", { name: "studio.saveTheme.title" })).toBeInTheDocument();

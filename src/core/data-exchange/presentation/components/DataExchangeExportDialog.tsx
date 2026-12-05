@@ -15,21 +15,12 @@ import { Checkbox } from "@core/ui/checkbox";
 import { Label } from "@core/ui/label";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { ScrollArea } from "@core/ui/scroll-area";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Badge } from "@core/ui/badge";
 import { Skeleton } from "@core/ui/skeleton";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useDataExchangeExportViewModel } from "../viewmodels/useDataExchangeExportViewModel";
-import type {
-  DataExchangeDescriptorResponseDto,
-  DataExchangeFileFormat,
-} from "../../domain/types";
+import type { DataExchangeDescriptorResponseDto, DataExchangeFileFormat } from "../../domain/types";
 
 export interface DataExchangeExportDialogProps {
   open: boolean;

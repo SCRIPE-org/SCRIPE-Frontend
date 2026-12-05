@@ -18,7 +18,7 @@ function wallClockFormatter(timeZone: string) {
 
 function wallClock(formatter: Intl.DateTimeFormat, instant: number) {
   const parts = Object.fromEntries(
-    formatter.formatToParts(instant).map(({ type, value }) => [type, value])
+    formatter.formatToParts(instant).map(({ type, value }) => [type, value]),
   );
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}`;
 }
@@ -27,7 +27,8 @@ function wallClock(formatter: Intl.DateTimeFormat, instant: number) {
 export function addWallClockMinutes(local: string, minutes: number): string | null {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(local) || !Number.isFinite(minutes)) return null;
   const nominal = new Date(local + ":00Z");
-  if (!Number.isFinite(nominal.valueOf()) || nominal.toISOString().slice(0, 16) !== local) return null;
+  if (!Number.isFinite(nominal.valueOf()) || nominal.toISOString().slice(0, 16) !== local)
+    return null;
   return new Date(nominal.valueOf() + minutes * 60_000).toISOString().slice(0, 16);
 }
 
@@ -53,7 +54,7 @@ export function localSessionTimeToUtc(local: string, timeZone: string): TimeResu
     [-day, 0, day].map((distance) => {
       const probe = epoch + distance;
       return Date.parse(wallClock(formatter, probe) + "Z") - probe;
-    })
+    }),
   );
   const matches = [...offsets]
     .map((offset) => epoch - offset)
@@ -94,7 +95,7 @@ export function sessionDateKey(utc: string, timeZone: string): string {
         day: "2-digit",
       })
         .formatToParts(instant)
-        .map(({ type, value }) => [type, value])
+        .map(({ type, value }) => [type, value]),
     );
     return `${parts.year}-${parts.month}-${parts.day}`;
   } catch {

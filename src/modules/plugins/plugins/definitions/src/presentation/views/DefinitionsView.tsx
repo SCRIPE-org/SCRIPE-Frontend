@@ -43,7 +43,7 @@ import type { PluginDefinition } from "@modules/plugins/core";
 
 function resolveDefinitionStatus(
   def: PluginDefinition,
-  t: (key: string) => string
+  t: (key: string) => string,
 ): { tone: CellStatusDotTone; label: string } {
   if (def.isPublished) return { tone: "success", label: t("plugins.defStatusPublished") };
   if (def.isInReview) return { tone: "info", label: t("plugins.defStatusPending") };
@@ -142,7 +142,7 @@ export function DefinitionsView() {
                 <div
                   className={cn(
                     "flex h-8 w-8 shrink-0 items-center justify-center rounded-nx-sm border border-nx-line",
-                    hasBrandColor ? "text-nx-on-fill" : "bg-nx-raised text-nx-ink-3"
+                    hasBrandColor ? "text-nx-on-fill" : "bg-nx-raised text-nx-ink-3",
                   )}
                   style={
                     hasBrandColor
@@ -197,7 +197,7 @@ export function DefinitionsView() {
         ),
       },
     ],
-    [language, t]
+    [language, t],
   );
 
   if (isLoading) return <DefinitionsSkeleton />;

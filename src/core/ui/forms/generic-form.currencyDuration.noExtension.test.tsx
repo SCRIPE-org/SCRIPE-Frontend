@@ -88,7 +88,7 @@ describe("GenericForm currency/duration — no extension registered at all", () 
     // `<input type="currency">` / `<input type="duration">`, which is what the
     // operator typed over.
     const { container } = render(
-      <GenericForm fields={[field]} onSubmit={async () => {}} onCancel={() => {}} />
+      <GenericForm fields={[field]} onSubmit={async () => {}} onCancel={() => {}} />,
     );
 
     expect(container.querySelector(`input[type="${label}"]`)).toBeNull();
@@ -104,7 +104,7 @@ describe("GenericForm currency/duration — no extension registered at all", () 
         initialValues={{ [CURRENCY_FIELD.name]: STORED_CURRENCY }}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     // The discriminating half: an `<input value="...">` contributes nothing to
@@ -121,7 +121,7 @@ describe("GenericForm currency/duration — no extension registered at all", () 
     "says why the field is inoperable, in an inert region wired to its label (%s)",
     (_l, field) => {
       const { container } = render(
-        <GenericForm fields={[field]} onSubmit={async () => {}} onCancel={() => {}} />
+        <GenericForm fields={[field]} onSubmit={async () => {}} onCancel={() => {}} />,
       );
 
       const region = screen.getByRole("group", { name: field.label });
@@ -132,7 +132,7 @@ describe("GenericForm currency/duration — no extension registered at all", () 
       // owes one.
       expect(container.querySelectorAll(`label[for="${field.name}"]`)).toHaveLength(1);
       expect(region).toHaveAttribute("id", field.name);
-    }
+    },
   );
 
   it.each([
@@ -147,7 +147,7 @@ describe("GenericForm currency/duration — no extension registered at all", () 
           fields={[{ ...field, required: true }]}
           onSubmit={onSubmit}
           onCancel={() => {}}
-        />
+        />,
       );
 
       fireEvent.click(screen.getByRole("button", { name: "common.save" }));
@@ -155,16 +155,16 @@ describe("GenericForm currency/duration — no extension registered at all", () 
       await waitFor(() =>
         expect(screen.getByRole("group", { name: field.label })).toHaveAttribute(
           "aria-invalid",
-          "true"
-        )
+          "true",
+        ),
       );
       expect(onSubmit).not.toHaveBeenCalled();
       expect(screen.getByRole("group", { name: field.label })).toHaveAttribute(
         "aria-describedby",
-        `${field.name}-error`
+        `${field.name}-error`,
       );
       expect(document.getElementById(`${field.name}-error`)).toBeInTheDocument();
-    }
+    },
   );
 
   it("resubmits a stored currency untouched — the inert field cannot corrupt it", async () => {
@@ -180,7 +180,7 @@ describe("GenericForm currency/duration — no extension registered at all", () 
         initialValues={{ [CURRENCY_FIELD.name]: STORED_CURRENCY }}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     const stray = container.querySelector<HTMLInputElement>("input");
@@ -212,13 +212,13 @@ describe("GenericForm currency/duration — extension registered WITHOUT FieldCo
         fields={[CURRENCY_FIELD, DURATION_FIELD]}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(container.querySelector("input")).toBeNull();
     expect(screen.getByRole("group", { name: "Price" })).toHaveTextContent(UNAVAILABLE_KEY);
     expect(screen.getByRole("group", { name: "Session Length" })).toHaveTextContent(
-      UNAVAILABLE_KEY
+      UNAVAILABLE_KEY,
     );
   });
 });

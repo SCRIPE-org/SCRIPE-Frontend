@@ -37,10 +37,7 @@ export {
   buildCustomHexHarmonicStyles,
   type CrmCustomHexHarmonicStyles,
 } from "./src/utils/crmStageColorUtils";
-export {
-  useSafeQueryClient,
-  useCrmTenantScope,
-} from "./src/presentation/utils/useSafeQueryClient";
+export { useSafeQueryClient, useCrmTenantScope } from "./src/presentation/utils/useSafeQueryClient";
 export {
   useCrmClientPrefsStore,
   getCrmClientScopeKey,
@@ -57,13 +54,8 @@ export {
 } from "./src/presentation/viewmodels/useCrmEntitySearchViewModel";
 export { useCrmCurrency } from "./src/presentation/viewmodels/useCrmCurrency";
 export { useHiddenCustomFieldColumns } from "./src/presentation/utils/useHiddenCustomFieldColumns";
-export {
-  CrmShell,
-  type CrmShellProps,
-} from "./src/presentation/components/CrmShell";
-export {
-  CrmWorkspaceMenuButton,
-} from "./src/presentation/components/CrmWorkspaceMenuButton";
+export { CrmShell, type CrmShellProps } from "./src/presentation/components/CrmShell";
+export { CrmWorkspaceMenuButton } from "./src/presentation/components/CrmWorkspaceMenuButton";
 export {
   CrmShellTopToolbar,
   type CrmShellTopToolbarProps,

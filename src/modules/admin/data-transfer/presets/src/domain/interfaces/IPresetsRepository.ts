@@ -15,7 +15,7 @@ export interface IPresetsRepository {
    */
   savePreset(
     request: SaveMappingPresetRequestDto,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangePreset>;
 
   /**

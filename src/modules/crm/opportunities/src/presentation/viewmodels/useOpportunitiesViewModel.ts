@@ -6,7 +6,12 @@ import { qk } from "@core/common/query-keys";
 import { getCrmContainer } from "@modules/crm/di";
 import { useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
 import { useCrmWorkflowsStore } from "@modules/crm";
-import type { CrmOpportunity, OpportunityStatus, PagedOpportunitiesResult, PipelineStageConfig } from "../../domain/entities/OpportunityEntity";
+import type {
+  CrmOpportunity,
+  OpportunityStatus,
+  PagedOpportunitiesResult,
+  PipelineStageConfig,
+} from "../../domain/entities/OpportunityEntity";
 import {
   buildOpportunitiesPagination,
   lookupOpportunityPartyOptions,
@@ -65,7 +70,7 @@ export function useOpportunitiesViewModel(initialSearch?: string) {
       queryFn: () => getCrmContainer().opportunityRepository.getOpportunities(queryParams),
       staleTime: 30_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const pipelinesQuery = useQuery(
@@ -77,7 +82,7 @@ export function useOpportunitiesViewModel(initialSearch?: string) {
       },
       staleTime: 60_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const pipelinesData = pipelinesQuery.data;
@@ -95,25 +100,39 @@ export function useOpportunitiesViewModel(initialSearch?: string) {
     [oppQuery, page],
   );
 
-  const lifecycle = useOpportunityLifecycleActions(fetchOpportunities, page, setIsSubmitting, setSubmitError);
+  const lifecycle = useOpportunityLifecycleActions(
+    fetchOpportunities,
+    page,
+    setIsSubmitting,
+    setSubmitError,
+  );
 
   const handleSearchChange = useCallback((value: string) => {
     setSearch(value);
-    startTransition(() => { setPage(1); });
+    startTransition(() => {
+      setPage(1);
+    });
   }, []);
 
   const handleStageFilterChange = useCallback((stageKey: string | undefined) => {
     setStageFilter(stageKey);
-    startTransition(() => { setPage(1); });
+    startTransition(() => {
+      setPage(1);
+    });
   }, []);
 
   const handleStatusFilterChange = useCallback((status: OpportunityStatus | undefined) => {
     setStatusFilter(status);
-    startTransition(() => { setPage(1); });
+    startTransition(() => {
+      setPage(1);
+    });
   }, []);
 
   const handlePageChange = useCallback((newPage: number) => setPage(newPage), []);
-  const handlePageSizeChange = useCallback((newSize: number) => { setPageSize(newSize); setPage(1); }, []);
+  const handlePageSizeChange = useCallback((newSize: number) => {
+    setPageSize(newSize);
+    setPage(1);
+  }, []);
   const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
     setSortBy(column);
     setSortDirection(direction);
@@ -133,10 +152,10 @@ export function useOpportunitiesViewModel(initialSearch?: string) {
           ? {
               ...prev,
               items: prev.items.map((item) =>
-                item.id === oppId ? (fullItem ?? { ...item, stageKey: newStageKey }) : item
+                item.id === oppId ? (fullItem ?? { ...item, stageKey: newStageKey }) : item,
               ),
             }
-          : prev
+          : prev,
       );
     },
     [oppQueryKey, safeQueryClient],
@@ -203,7 +222,13 @@ export function useOpportunitiesViewModel(initialSearch?: string) {
     items,
     loading: oppQuery.isLoading,
     error: queryError,
-    pagination: buildOpportunitiesPagination(page, pageSize, totalCount, handlePageChange, handlePageSizeChange),
+    pagination: buildOpportunitiesPagination(
+      page,
+      pageSize,
+      totalCount,
+      handlePageChange,
+      handlePageSizeChange,
+    ),
     searchValue: search,
     selectedItems,
     setSelectedItems,
@@ -215,10 +240,22 @@ export function useOpportunitiesViewModel(initialSearch?: string) {
     setViewModalOpen,
     editingItem,
     viewItem,
-    openEditModal: (item: CrmOpportunity) => { setEditingItem(item); setIsEditModalOpen(true); },
-    closeEditModal: () => { setIsEditModalOpen(false); setEditingItem(null); },
-    openViewModal: (item: CrmOpportunity) => { setViewItem(item); setViewModalOpen(true); },
-    closeViewModal: () => { setViewModalOpen(false); setViewItem(null); },
+    openEditModal: (item: CrmOpportunity) => {
+      setEditingItem(item);
+      setIsEditModalOpen(true);
+    },
+    closeEditModal: () => {
+      setIsEditModalOpen(false);
+      setEditingItem(null);
+    },
+    openViewModal: (item: CrmOpportunity) => {
+      setViewItem(item);
+      setViewModalOpen(true);
+    },
+    closeViewModal: () => {
+      setViewModalOpen(false);
+      setViewItem(null);
+    },
     changePage: handlePageChange,
     changePageSize: handlePageSizeChange,
     refreshItems: refresh,

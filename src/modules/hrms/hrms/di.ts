@@ -283,7 +283,9 @@ export function getHrmsContainer(): HrmsContainer {
       compensationRepository: new CompensationRepository(compensationService),
       // Compensation Components (Phase 05 Sprint 02)
       compensationComponentService,
-      compensationComponentRepository: new CompensationComponentRepository(compensationComponentService),
+      compensationComponentRepository: new CompensationComponentRepository(
+        compensationComponentService,
+      ),
       // Overview & Reports (Phase 05 Sprint 03)
       hrmsOverviewService,
       hrmsOverviewRepository: new HrmsOverviewRepository(hrmsOverviewService),
@@ -387,4 +389,3 @@ export const hrmsContainer = {
     return getHrmsContainer().recruitmentRepository;
   },
 };
-

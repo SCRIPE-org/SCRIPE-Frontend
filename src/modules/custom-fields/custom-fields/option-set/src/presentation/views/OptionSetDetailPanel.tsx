@@ -103,7 +103,7 @@ export function OptionSetDetailPanel({
           return;
       }
     },
-    [editor]
+    [editor],
   );
 
   const isPlatformMaintained = set?.isPlatformMaintained === true;
@@ -111,7 +111,7 @@ export function OptionSetDetailPanel({
 
   const existingDraft = useMemo(
     () => versions.find((version) => version.isDraft) ?? null,
-    [versions]
+    [versions],
   );
 
   const canOfferNewDraft = createVersionRefusal === null && existingDraft === null;

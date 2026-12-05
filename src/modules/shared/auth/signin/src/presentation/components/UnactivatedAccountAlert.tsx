@@ -54,7 +54,10 @@ export function UnactivatedAccountAlert({
       <div className="flex items-center justify-between border-t border-info/20 pt-2.5 text-xs">
         <span className="font-mono text-[11px] text-nx-ink-2">
           {isCooldownActive
-            ? t("auth.accountSetup.resendAvailableIn").replace("{{seconds}}", String(cooldownSeconds))
+            ? t("auth.accountSetup.resendAvailableIn").replace(
+                "{{seconds}}",
+                String(cooldownSeconds),
+              )
             : t("auth.accountSetup.didNotReceiveEmail")}
         </span>
         <Button

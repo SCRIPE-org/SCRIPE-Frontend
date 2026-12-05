@@ -241,10 +241,26 @@ export const SUPPORTING_DOCUMENTS: SupportingDocumentItem[] = [
     status: "verified",
     previewSummaryKey: "financial.kpiRevenueSub",
     previewLines: [
-      { labelKey: "financial.unitFootball", valueEn: "EGP 1.58M settled", valueAr: "1.58 مليون ج.م مسدد" },
-      { labelKey: "financial.unitVenues", valueEn: "EGP 1.31M settled", valueAr: "1.31 مليون ج.م مسدد" },
-      { labelKey: "financial.unitOtherSports", valueEn: "EGP 940K settled", valueAr: "940 ألف ج.م مسدد" },
-      { labelKey: "financial.unitOtherRev", valueEn: "EGP 280K settled", valueAr: "280 ألف ج.م مسدد" },
+      {
+        labelKey: "financial.unitFootball",
+        valueEn: "EGP 1.58M settled",
+        valueAr: "1.58 مليون ج.م مسدد",
+      },
+      {
+        labelKey: "financial.unitVenues",
+        valueEn: "EGP 1.31M settled",
+        valueAr: "1.31 مليون ج.م مسدد",
+      },
+      {
+        labelKey: "financial.unitOtherSports",
+        valueEn: "EGP 940K settled",
+        valueAr: "940 ألف ج.م مسدد",
+      },
+      {
+        labelKey: "financial.unitOtherRev",
+        valueEn: "EGP 280K settled",
+        valueAr: "280 ألف ج.م مسدد",
+      },
     ],
   },
   {
@@ -279,10 +295,26 @@ export const SUPPORTING_DOCUMENTS: SupportingDocumentItem[] = [
     privacyMasked: true,
     previewSummaryKey: "financial.privacyBody",
     previewLines: [
-      { labelKey: "financial.unitFootball", valueEn: "EGP 780K (Agg)", valueAr: "780 ألف ج.م (إجمالي)" },
-      { labelKey: "financial.unitOtherSports", valueEn: "EGP 490K (Agg)", valueAr: "490 ألف ج.م (إجمالي)" },
-      { labelKey: "financial.unitVenues", valueEn: "EGP 360K (Agg)", valueAr: "360 ألف ج.م (إجمالي)" },
-      { labelKey: "financial.expOperations", valueEn: "EGP 220K (1 variance: 18.4K)", valueAr: "220 ألف ج.م (فرق: 18.4 ألف)" },
+      {
+        labelKey: "financial.unitFootball",
+        valueEn: "EGP 780K (Agg)",
+        valueAr: "780 ألف ج.م (إجمالي)",
+      },
+      {
+        labelKey: "financial.unitOtherSports",
+        valueEn: "EGP 490K (Agg)",
+        valueAr: "490 ألف ج.م (إجمالي)",
+      },
+      {
+        labelKey: "financial.unitVenues",
+        valueEn: "EGP 360K (Agg)",
+        valueAr: "360 ألف ج.م (إجمالي)",
+      },
+      {
+        labelKey: "financial.expOperations",
+        valueEn: "EGP 220K (1 variance: 18.4K)",
+        valueAr: "220 ألف ج.م (فرق: 18.4 ألف)",
+      },
     ],
   },
   {

@@ -6,6 +6,5 @@ export const ACADEMY_SPORTS_ENDPOINTS = {
     `${V1}/academy/setup/sports/${encodeURIComponent(sportId)}/enable`,
   DISABLE_SPORT: (sportId: string) =>
     `${V1}/academy/setup/sports/${encodeURIComponent(sportId)}/disable`,
-  DISCIPLINES: (sportId: string) =>
-    `${V1}/sports/${encodeURIComponent(sportId)}/disciplines`,
+  DISCIPLINES: (sportId: string) => `${V1}/sports/${encodeURIComponent(sportId)}/disciplines`,
 } as const;

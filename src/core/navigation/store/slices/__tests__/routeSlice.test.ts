@@ -172,7 +172,7 @@ describe("createRouteSlice (Option C unified fail-closed routing)", () => {
 
     // Child route inherits parent menu descriptor via manifest menuRouteKey
     expect(
-      store.getState().getRouteDescriptor("/entitlements/editions/ed-1/edit")?.accessState
+      store.getState().getRouteDescriptor("/entitlements/editions/ed-1/edit")?.accessState,
     ).toBe("platform_context_required");
 
     // Error clears cached routes and fails closed

@@ -3,10 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DataExchangeExportDialog } from "../DataExchangeExportDialog";
 import { DataExchangeFloatingDock } from "../DataExchangeFloatingDock";
 import { useDataExchangeJobsStore } from "../../store/useDataExchangeJobsStore";
-import type {
-  DataExchangeDescriptorResponseDto,
-  DataTransferJobDto,
-} from "../../../domain/types";
+import type { DataExchangeDescriptorResponseDto, DataTransferJobDto } from "../../../domain/types";
 
 const mockGetEntityDescriptor = vi.fn();
 const mockExportToFile = vi.fn();
@@ -170,7 +167,7 @@ describe("DataExchangeExportDialog & DataExchangeFloatingDock MVVM views", () =>
         onOpenChange={onOpenChange}
         entityKey="crm.lead"
         activeSearch="ahly"
-      />
+      />,
     );
 
     await waitFor(() => {
@@ -205,7 +202,7 @@ describe("DataExchangeExportDialog & DataExchangeFloatingDock MVVM views", () =>
         onOpenChange={onOpenChange}
         entityKey="crm.lead"
         descriptor={buildDescriptor()}
-      />
+      />,
     );
 
     await waitFor(() => {

@@ -40,7 +40,8 @@ export const AttendanceSnapshotCard: React.FC<AttendanceSnapshotCardProps> = ({ 
                 {t("hrms.overview.attendanceTitle") || "Daily Operational Presence"}
               </h3>
               <p className="text-xs text-nx-ink-3">
-                {t("hrms.overview.attendanceSubtitle") || "Truthful punch records; approved leave and missing punches separated from absence."}
+                {t("hrms.overview.attendanceSubtitle") ||
+                  "Truthful punch records; approved leave and missing punches separated from absence."}
               </p>
             </div>
           </div>
@@ -70,7 +71,9 @@ export const AttendanceSnapshotCard: React.FC<AttendanceSnapshotCardProps> = ({ 
                 {t("hrms.overview.restDayNotice") || "Rest Day / Non-Working Schedule"}:
               </span>{" "}
               <span>
-                {attendance.nonWorkingDayReason || (t("hrms.overview.restDayDefault") || "No standard operational shifts scheduled for this calendar date.")}
+                {attendance.nonWorkingDayReason ||
+                  t("hrms.overview.restDayDefault") ||
+                  "No standard operational shifts scheduled for this calendar date."}
               </span>
             </div>
           </div>
@@ -81,10 +84,12 @@ export const AttendanceSnapshotCard: React.FC<AttendanceSnapshotCardProps> = ({ 
             <Info className="h-4 w-4 shrink-0 text-warning" />
             <div>
               <span className="font-semibold">
-                {t("hrms.overview.noAttendanceDataTitle") || "No attendance records available for the selected date."}
+                {t("hrms.overview.noAttendanceDataTitle") ||
+                  "No attendance records available for the selected date."}
               </span>{" "}
               <span>
-                {t("hrms.overview.noAttendanceDataDesc") || "Clock-in punches have not been submitted or imported yet for this date. Check back after shift punch window."}
+                {t("hrms.overview.noAttendanceDataDesc") ||
+                  "Clock-in punches have not been submitted or imported yet for this date. Check back after shift punch window."}
               </span>
             </div>
           </div>

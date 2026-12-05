@@ -73,7 +73,7 @@ export class TenantPlanRepository implements ITenantPlanRepository {
 
   // ── Feature Definitions ──
   async getFeatureDefinitions(
-    params: PaginationParams & { category?: string }
+    params: PaginationParams & { category?: string },
   ): Promise<PagedResult<TenantFeatureDefinition>> {
     const result = await this.service.getFeatureDefinitions(params);
     return {
@@ -112,7 +112,7 @@ export class TenantPlanRepository implements ITenantPlanRepository {
 
   async updateFeatureDefinition(
     id: string,
-    request: UpdateFeatureDefinitionRequest
+    request: UpdateFeatureDefinitionRequest,
   ): Promise<void> {
     await this.service.updateFeatureDefinition(id, request);
   }
@@ -123,7 +123,7 @@ export class TenantPlanRepository implements ITenantPlanRepository {
 
   // ── Promotions ──
   async getPromotions(
-    params: PaginationParams & { planId?: string }
+    params: PaginationParams & { planId?: string },
   ): Promise<PagedResult<TenantPlanPromotion>> {
     const result = await this.service.getPromotions(params);
     return {
@@ -152,7 +152,7 @@ export class TenantPlanRepository implements ITenantPlanRepository {
 
   async validatePromoCode(
     code: string,
-    planId?: string
+    planId?: string,
   ): Promise<{ isValid: boolean; message?: string }> {
     return this.service.validatePromoCode(code, planId);
   }

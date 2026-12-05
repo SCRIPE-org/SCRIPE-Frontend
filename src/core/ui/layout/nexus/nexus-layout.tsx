@@ -47,7 +47,7 @@ const AI_COPILOT_DEMO_ENABLED = process.env.NEXT_PUBLIC_SCRIPE_AI_DEMO === "true
 const AiCopilotDemoHost = AI_COPILOT_DEMO_ENABLED
   ? dynamic(
       () => import("@/features/ai-copilot-demo").then((m) => ({ default: m.AiCopilotDemoHost })),
-      { ssr: false }
+      { ssr: false },
     )
   : null;
 
@@ -104,7 +104,7 @@ export function NexusLayout({ children }: NexusLayoutProps) {
   const hasSubmenu = hasSecondarySubmenu(
     activeWorkspace?.workspaceKey,
     activeRootItem,
-    rootMenuItems
+    rootMenuItems,
   );
   const effectivePanelCollapsed = (collapsibleSidebar && isPanelCollapsed) || !hasSubmenu;
 
@@ -261,7 +261,9 @@ export function NexusLayout({ children }: NexusLayoutProps) {
                     "opacity var(--nx-t-micro, 140ms) var(--nx-ease-enter, cubic-bezier(0.23, 1, 0.32, 1))",
                 }}
               >
-                <div className="w-full min-w-0 duration-nx-standard animate-in fade-in">{children}</div>
+                <div className="w-full min-w-0 duration-nx-standard animate-in fade-in">
+                  {children}
+                </div>
               </main>
               {showFooter && <NexusFooter />}
             </div>

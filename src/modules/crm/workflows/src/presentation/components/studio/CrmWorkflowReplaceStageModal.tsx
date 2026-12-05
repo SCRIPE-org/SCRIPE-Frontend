@@ -11,13 +11,7 @@ import {
   DialogTitle,
 } from "@core/ui/dialog";
 import { Label } from "@core/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import type { CrmWorkflowStageNode } from "./CrmWorkflowCanvas2D";
 
 /** Props for `CrmWorkflowReplaceStageModal`. */
@@ -51,12 +45,8 @@ export function CrmWorkflowReplaceStageModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md" data-testid="replace-status-migration-modal">
         <DialogHeader>
-          <DialogTitle>
-            {t("crmWorkflows.pipelinesPage.replaceModalTitle")}
-          </DialogTitle>
-          <DialogDescription>
-            {t("crmWorkflows.pipelinesPage.replaceModalDesc")}
-          </DialogDescription>
+          <DialogTitle>{t("crmWorkflows.pipelinesPage.replaceModalTitle")}</DialogTitle>
+          <DialogDescription>{t("crmWorkflows.pipelinesPage.replaceModalDesc")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3 py-2">
           <div className="rounded-md border border-nx-line bg-nx-raised p-2.5 text-xs">

@@ -53,7 +53,7 @@ export function FieldGroupListView() {
         value: item.key,
         label: `${language === "ar" ? item.displayNameAr : item.displayNameEn} (${item.key})`,
       })),
-    [entityTypes, language]
+    [entityTypes, language],
   );
 
   const editingGroup = vm.groups.find((group) => group.id === vm.editingId) ?? null;
@@ -67,7 +67,7 @@ export function FieldGroupListView() {
       global: t("fieldGroup.global"),
       sortOrder: t("fieldGroup.fields.sortOrder"),
     }),
-    [t]
+    [t],
   );
 
   const editingId = vm.editingId;
@@ -87,7 +87,7 @@ export function FieldGroupListView() {
       save: t("common.save"),
       cancel: t("common.cancel"),
     }),
-    [t, editingId, isPlatformContext]
+    [t, editingId, isPlatformContext],
   );
 
   const handleSubmit = useCallback(
@@ -117,7 +117,7 @@ export function FieldGroupListView() {
         // Errors are surfaced via mutation callbacks
       }
     },
-    [entityTypeKey, vm]
+    [entityTypeKey, vm],
   );
 
   const handleConfirmDelete = useCallback(async () => {
@@ -138,7 +138,7 @@ export function FieldGroupListView() {
       setDraggedId(null);
       setDropTargetId(null);
     },
-    [draggedId, vm]
+    [draggedId, vm],
   );
 
   const isEditorOpen = vm.isCreating || vm.editingId !== null;

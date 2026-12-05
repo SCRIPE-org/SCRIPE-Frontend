@@ -57,7 +57,7 @@ export function CreateTenantStep3({ vm, t }: CreateTenantStep3Props) {
       const results = await handleSearchEditions(query);
       return results.map((r) => ({ value: r.value, label: r.label }));
     },
-    [handleSearchEditions]
+    [handleSearchEditions],
   );
 
   // Derive recommended editions based on the chosen organization archetype
@@ -174,7 +174,7 @@ export function CreateTenantStep3({ vm, t }: CreateTenantStep3Props) {
                           "inline-flex h-auto items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all",
                           isSelected
                             ? "shadow-nx-xs border-nx-accent bg-nx-accent font-semibold text-nx-ground hover:bg-nx-accent"
-                            : "hover:border-primary/40 border-nx-line bg-nx-ground text-nx-ink hover:bg-nx-raised"
+                            : "hover:border-primary/40 border-nx-line bg-nx-ground text-nx-ink hover:bg-nx-raised",
                         )}
                       >
                         <span className="text-[11px]">⭐</span>

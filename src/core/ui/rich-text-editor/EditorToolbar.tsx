@@ -118,14 +118,14 @@ export function EditorToolbar({
     (variable: string) => {
       editor.chain().focus().insertContent(variable).run();
     },
-    [editor]
+    [editor],
   );
 
   const insertHtmlBlock = useCallback(
     (attrs: { html: string; label?: string; blockType?: string }) => {
       editor.chain().focus().insertEmailHtmlBlock(attrs).run();
     },
-    [editor]
+    [editor],
   );
 
   return (

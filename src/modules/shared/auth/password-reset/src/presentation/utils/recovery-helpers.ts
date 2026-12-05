@@ -47,7 +47,7 @@ export const buildRecoveryNavigationUrl = buildAuthContextUrl;
  * Normalizes a `PasswordPolicyDto` or `PasswordPolicyModel` into a canonical model.
  */
 export function normalizePolicyInput(
-  policy: PasswordPolicyDto | PasswordPolicyModel | null | undefined
+  policy: PasswordPolicyDto | PasswordPolicyModel | null | undefined,
 ): PasswordPolicyModel | null {
   if (!policy) return null;
   if ("requireUppercase" in policy && "minLength" in policy) {
@@ -61,7 +61,7 @@ export function normalizePolicyInput(
  * so multi-workspace resets satisfy every selected tenant simultaneously.
  */
 export function mergePasswordPolicies(
-  policies: Array<PasswordPolicyDto | PasswordPolicyModel | null | undefined>
+  policies: Array<PasswordPolicyDto | PasswordPolicyModel | null | undefined>,
 ): PasswordPolicyModel | null {
   const normalized = policies
     .map((p) => normalizePolicyInput(p))
@@ -74,7 +74,7 @@ export function mergePasswordPolicies(
       minLength: Math.max(acc.minLength, cur.minLength),
       maxLength: Math.min(
         acc.maxLength || DEFAULT_PASSWORD_MAX_LENGTH,
-        cur.maxLength || DEFAULT_PASSWORD_MAX_LENGTH
+        cur.maxLength || DEFAULT_PASSWORD_MAX_LENGTH,
       ),
       requireUppercase: acc.requireUppercase || cur.requireUppercase,
       requireLowercase: acc.requireLowercase || cur.requireLowercase,
@@ -85,9 +85,9 @@ export function mergePasswordPolicies(
       expiryDays:
         acc.expiryDays !== null && cur.expiryDays !== null
           ? Math.min(acc.expiryDays, cur.expiryDays)
-          : acc.expiryDays ?? cur.expiryDays,
+          : (acc.expiryDays ?? cur.expiryDays),
     }),
-    normalized[0]
+    normalized[0],
   );
 }
 
@@ -97,7 +97,7 @@ export function mergePasswordPolicies(
  */
 export function extractRecoveryUrlContext(
   href: string,
-  options?: { stripEmailFromQuery?: boolean }
+  options?: { stripEmailFromQuery?: boolean },
 ): RecoveryUrlContext {
   const url = new URL(href, "http://localhost");
   const hashStr = url.hash.startsWith("#") ? url.hash.slice(1) : url.hash;
@@ -258,7 +258,7 @@ export function extractRecoveryApiError(err: unknown): RecoveryApiErrorInfo {
 export function formatRecoveryApiError(
   err: unknown,
   fallbackMessage: string,
-  t: (key: string) => string
+  t: (key: string) => string,
 ): { message: string; isRateLimitOrNetwork: boolean; retryAfter?: number } {
   const info = extractRecoveryApiError(err);
   if (info.kind === "rate-limit") {

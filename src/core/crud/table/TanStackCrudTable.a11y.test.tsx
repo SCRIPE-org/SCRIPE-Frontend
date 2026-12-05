@@ -37,7 +37,7 @@ describe("TanStackCrudTable accessibility, sorting, pagination & mobile card par
         selectable
         selectedItems={["r-1"]}
         onSelectionChange={onSelectionChange}
-      />
+      />,
     );
 
     const thead = container.querySelector("thead");
@@ -84,7 +84,7 @@ describe("TanStackCrudTable accessibility, sorting, pagination & mobile card par
           pagesCount: 3,
           onPageChange,
         }}
-      />
+      />,
     );
 
     const currentPageLink = screen.getByRole("link", { name: "1" });
@@ -115,7 +115,7 @@ describe("TanStackCrudTable accessibility, sorting, pagination & mobile card par
           pagesCount: 3,
           onPageChange,
         }}
-      />
+      />,
     );
 
     const nextBtn = screen.getByRole("link", { name: /next page/i });
@@ -138,7 +138,7 @@ describe("TanStackCrudTable accessibility, sorting, pagination & mobile card par
             show: () => false,
           },
         ]}
-      />
+      />,
     );
 
     const mobileList = screen.getByTestId("datagrid-mobile-list");
@@ -148,7 +148,9 @@ describe("TanStackCrudTable accessibility, sorting, pagination & mobile card par
     expect(within(mobileList).getByText("240")).toBeInTheDocument();
 
     expect(
-      container.querySelectorAll('button[aria-label="table.actions"], button[aria-label="Actions"]')
+      container.querySelectorAll(
+        'button[aria-label="table.actions"], button[aria-label="Actions"]',
+      ),
     ).toHaveLength(0);
   });
 });

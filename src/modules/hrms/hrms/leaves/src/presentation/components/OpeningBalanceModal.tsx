@@ -17,13 +17,7 @@ interface Props {
   isLoading: boolean;
 }
 
-export function OpeningBalanceModal({
-  staffBalance,
-  isOpen,
-  onClose,
-  onSubmit,
-  isLoading,
-}: Props) {
+export function OpeningBalanceModal({ staffBalance, isOpen, onClose, onSubmit, isLoading }: Props) {
   const { t } = useI18n();
   const [days, setDays] = useState<string>("0");
   const [reason, setReason] = useState<string>("Imported baseline");
@@ -48,16 +42,12 @@ export function OpeningBalanceModal({
           <DialogTitle className="text-lg font-semibold text-nx-ink">
             {t("leaves.modals.opening.title")}
           </DialogTitle>
-          <p className="text-xs text-nx-ink-3">
-            {t("leaves.modals.opening.description")}
-          </p>
+          <p className="text-xs text-nx-ink-3">{t("leaves.modals.opening.description")}</p>
           <div className="mt-2 rounded-lg border border-nx-line bg-nx-raised p-3">
             <span className="font-mono text-xs text-primary font-bold">
               {staffBalance.employeeCode}
             </span>{" "}
-            <span className="text-sm font-medium text-nx-ink">
-              {staffBalance.staffFullName}
-            </span>
+            <span className="text-sm font-medium text-nx-ink">{staffBalance.staffFullName}</span>
           </div>
         </DialogHeader>
 
@@ -105,7 +95,7 @@ export function OpeningBalanceModal({
             <Button
               type="submit"
               disabled={isLoading || !reason.trim() || parseFloat(days) < 0}
- className="font-medium"
+              className="font-medium"
             >
               {isLoading ? t("common.saving") : t("leaves.actions.save")}
             </Button>

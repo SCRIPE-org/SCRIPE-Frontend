@@ -77,7 +77,7 @@ export function use2FAHandler(opts: Use2FAHandlerOptions) {
             trimmedCode,
             undefined,
             twoFactorPendingToken,
-            pendingStaySignedIn
+            pendingStaySignedIn,
           )
         : await authRepository.verify2FA(
             formIdentifier,
@@ -85,7 +85,7 @@ export function use2FAHandler(opts: Use2FAHandlerOptions) {
             trimmedCode,
             tenantId,
             null,
-            staySignedIn
+            staySignedIn,
           );
       const { user } = result;
 
@@ -166,7 +166,7 @@ export function use2FAHandler(opts: Use2FAHandlerOptions) {
       setTwoFactorCode("");
       setError("");
     },
-    [setLoginStep, setError, staySignedIn]
+    [setLoginStep, setError, staySignedIn],
   );
 
   return {

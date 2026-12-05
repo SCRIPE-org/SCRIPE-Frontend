@@ -46,10 +46,10 @@ describe("ApiService base URL resolution (F-03 regression)", () => {
 
   it("preserves an already-absolute http(s) base URL unchanged", () => {
     expect(resolvedBaseUrl(new ApiService("http://localhost:5000/api"))).toBe(
-      "http://localhost:5000/api"
+      "http://localhost:5000/api",
     );
     expect(resolvedBaseUrl(new ApiService("https://api.scripe.org/api"))).toBe(
-      "https://api.scripe.org/api"
+      "https://api.scripe.org/api",
     );
   });
 

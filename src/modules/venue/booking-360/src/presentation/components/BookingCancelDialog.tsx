@@ -158,7 +158,7 @@ export function BookingCancelDialog(props: Props) {
                 reasonTooLong
                   ? "booking360.cancel.reasonTooLong"
                   : "booking360.cancel.reasonRequired",
-                { max: CANCEL_REASON_MAX_LENGTH }
+                { max: CANCEL_REASON_MAX_LENGTH },
               )}
             </p>
           ) : (

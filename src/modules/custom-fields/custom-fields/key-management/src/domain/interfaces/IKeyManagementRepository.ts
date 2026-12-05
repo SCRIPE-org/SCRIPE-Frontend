@@ -21,6 +21,6 @@ export interface IKeyManagementRepository {
   getSessionProgress(sessionId: string): Promise<MigrationSession>;
   getAuditLogs(
     page?: number,
-    pageSize?: number
+    pageSize?: number,
   ): Promise<{ items: EncryptionAuditLog[]; totalCount: number }>;
 }

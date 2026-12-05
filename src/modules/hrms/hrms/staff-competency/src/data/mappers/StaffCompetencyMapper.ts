@@ -36,7 +36,7 @@ export class StaffCompetencyMapper {
       entity.competencyName,
       entity.level,
       entity.createdAt,
-      entity.modifiedAt
+      entity.modifiedAt,
     );
   }
 

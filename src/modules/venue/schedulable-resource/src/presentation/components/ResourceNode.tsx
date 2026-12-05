@@ -56,7 +56,7 @@ export function ResourceNode({
             {r.isComposite
               ? t("schedulableResource.compositeHint")
               : `${r.namedUnitLabel ?? t("schedulableResource.fields.unitCount")}: ${r.unitCount ?? 1} · ${t(
-                  "schedulableResource.fields.maxConcurrentUsage"
+                  "schedulableResource.fields.maxConcurrentUsage",
                 )}: ${r.capacity?.maxConcurrentUsage ?? "-"}`}
           </p>
         </div>

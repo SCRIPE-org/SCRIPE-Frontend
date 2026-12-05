@@ -90,7 +90,7 @@ export const AnalyticsEventStreamView = React.memo(function AnalyticsEventStream
         render: (_, ev) => <CellNumeric value={ev.value} />,
       },
     ],
-    [t]
+    [t],
   );
 
   return (

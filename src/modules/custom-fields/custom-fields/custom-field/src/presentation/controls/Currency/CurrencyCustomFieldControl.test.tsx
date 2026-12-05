@@ -71,7 +71,7 @@ describe("CurrencyCustomFieldControl", () => {
         fc={{ name: "cf_price_nolabel", type: "currency" }}
         value={null}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByRole("group", { name: "cf_price_nolabel" })).toBeInTheDocument();
   });
@@ -82,17 +82,17 @@ describe("CurrencyCustomFieldControl", () => {
         fc={PRICE_FIELD}
         value={{ amount: 150, currencyCode: "USD" } satisfies CustomFieldCurrencyValue}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(
       screen.getByRole("spinbutton", {
         name: `customField.currency.amountLabel:${JSON.stringify({ field: "Price" })}`,
-      })
+      }),
     ).toHaveValue(150);
     expect(
       screen.getByRole("combobox", {
         name: `customField.currency.codeLabel:${JSON.stringify({ field: "Price" })}`,
-      })
+      }),
     ).toHaveValue("USD");
   });
 
@@ -103,13 +103,13 @@ describe("CurrencyCustomFieldControl", () => {
         fc={PRICE_FIELD}
         value={{ amount: "50", currencyCode: "USD" }}
         onChange={onChange}
-      />
+      />,
     );
     fireEvent.change(
       screen.getByRole("spinbutton", {
         name: `customField.currency.amountLabel:${JSON.stringify({ field: "Price" })}`,
       }),
-      { target: { value: "100" } }
+      { target: { value: "100" } },
     );
     expect(onChange).toHaveBeenCalledWith({ amount: "100", currencyCode: "USD" });
   });
@@ -125,7 +125,7 @@ describe("CurrencyCustomFieldControl", () => {
       screen.getByRole("combobox", {
         name: `customField.currency.codeLabel:${JSON.stringify({ field: "Price" })}`,
       }),
-      { target: { value: "usd" } }
+      { target: { value: "usd" } },
     );
     expect(onChange).toHaveBeenCalledWith({ amount: "", currencyCode: "USD" });
   });
@@ -141,13 +141,13 @@ describe("CurrencyCustomFieldControl", () => {
         fc={PRICE_FIELD}
         value={{ amount: "5", currencyCode: "" }}
         onChange={onChange}
-      />
+      />,
     );
     fireEvent.change(
       screen.getByRole("combobox", {
         name: `customField.currency.codeLabel:${JSON.stringify({ field: "Price" })}`,
       }),
-      { target: { value: "u5d!" } }
+      { target: { value: "u5d!" } },
     );
     expect(onChange).toHaveBeenCalledWith({ amount: "5", currencyCode: "UD" });
   });
@@ -159,13 +159,13 @@ describe("CurrencyCustomFieldControl", () => {
         fc={PRICE_FIELD}
         value={{ amount: "5", currencyCode: "" }}
         onChange={onChange}
-      />
+      />,
     );
     fireEvent.change(
       screen.getByRole("combobox", {
         name: `customField.currency.codeLabel:${JSON.stringify({ field: "Price" })}`,
       }),
-      { target: { value: "usdollar" } }
+      { target: { value: "usdollar" } },
     );
     expect(onChange).toHaveBeenCalledWith({ amount: "5", currencyCode: "USD" });
   });
@@ -179,13 +179,13 @@ describe("CurrencyCustomFieldControl", () => {
         fc={PRICE_FIELD}
         value={{ amount: "50", currencyCode: "" }}
         onChange={onChange}
-      />
+      />,
     );
     fireEvent.change(
       screen.getByRole("spinbutton", {
         name: `customField.currency.amountLabel:${JSON.stringify({ field: "Price" })}`,
       }),
-      { target: { value: "" } }
+      { target: { value: "" } },
     );
     expect(onChange).toHaveBeenCalledWith(null);
   });
@@ -197,13 +197,13 @@ describe("CurrencyCustomFieldControl", () => {
         fc={PRICE_FIELD}
         value={{ amount: "50", currencyCode: "USD" }}
         onChange={onChange}
-      />
+      />,
     );
     fireEvent.change(
       screen.getByRole("spinbutton", {
         name: `customField.currency.amountLabel:${JSON.stringify({ field: "Price" })}`,
       }),
-      { target: { value: "" } }
+      { target: { value: "" } },
     );
     expect(onChange).toHaveBeenCalledWith({ amount: "", currencyCode: "USD" });
   });
@@ -220,17 +220,17 @@ describe("CurrencyCustomFieldControl", () => {
         value={{ amount: "50", currencyCode: "USD" }}
         onChange={vi.fn()}
         isViewMode
-      />
+      />,
     );
     expect(
       screen.getByRole("spinbutton", {
         name: `customField.currency.amountLabel:${JSON.stringify({ field: "Price" })}`,
-      })
+      }),
     ).toBeDisabled();
     expect(
       screen.getByRole("combobox", {
         name: `customField.currency.codeLabel:${JSON.stringify({ field: "Price" })}`,
-      })
+      }),
     ).toBeDisabled();
   });
 });
@@ -274,7 +274,7 @@ describe("CurrencyCustomFieldControl — native validity mirrors the backend han
         fc={PRICE_FIELD}
         value={{ amount: "19.99", currencyCode: "USD" }}
         onChange={vi.fn()}
-      />
+      />,
     );
     const amount = amountOf();
 
@@ -291,7 +291,7 @@ describe("CurrencyCustomFieldControl — native validity mirrors the backend han
         fc={PRICE_FIELD}
         value={{ amount: "-25.5", currencyCode: "EUR" }}
         onChange={vi.fn()}
-      />
+      />,
     );
     const amount = amountOf();
 
@@ -311,7 +311,7 @@ describe("CurrencyCustomFieldControl — native validity mirrors the backend han
         fc={PRICE_FIELD}
         value={{ amount: "10", currencyCode: "US" }}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(codeOf()).toHaveAttribute("pattern", "[A-Z]{3}");
     expect(codeOf().validity.patternMismatch).toBe(true);
@@ -321,7 +321,7 @@ describe("CurrencyCustomFieldControl — native validity mirrors the backend han
         fc={PRICE_FIELD}
         value={{ amount: "10", currencyCode: "USD" }}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(codeOf().validity.patternMismatch).toBe(false);
   });
@@ -335,7 +335,7 @@ describe("CurrencyCustomFieldControl — native validity mirrors the backend han
         fc={PRICE_FIELD}
         value={{ amount: "10", currencyCode: "ZZZ" }}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(codeOf().validity.patternMismatch).toBe(false);
     expect(codeOf().checkValidity()).toBe(true);
@@ -359,7 +359,7 @@ describe("CurrencyCustomFieldControl — native validity mirrors the backend han
         fc={PRICE_FIELD}
         value={{ amount: "10", currencyCode: "" }}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(codeOf()).toBeRequired();
     expect(amountOf()).not.toBeRequired();
@@ -369,7 +369,7 @@ describe("CurrencyCustomFieldControl — native validity mirrors the backend han
         fc={PRICE_FIELD}
         value={{ amount: "", currencyCode: "USD" }}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(amountOf()).toBeRequired();
     expect(codeOf()).not.toBeRequired();
@@ -383,7 +383,7 @@ describe("CurrencyCustomFieldControl — native validity mirrors the backend han
         fc={PRICE_FIELD}
         value={{ amount: 0, currencyCode: "" }}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(codeOf()).toBeRequired();
   });
@@ -394,7 +394,7 @@ describe("CurrencyCustomFieldControl — native validity mirrors the backend han
         fc={{ ...PRICE_FIELD, required: true }}
         value={null}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(amountOf()).toBeRequired();
     expect(codeOf()).toBeRequired();
@@ -409,7 +409,7 @@ describe("CurrencyCustomFieldControl — code suggestions and direction", () => 
 
   it("offers the product's supported currencies through a datalist the input points at", () => {
     const { container } = render(
-      <CurrencyCustomFieldControl fc={PRICE_FIELD} value={null} onChange={vi.fn()} />
+      <CurrencyCustomFieldControl fc={PRICE_FIELD} value={null} onChange={vi.fn()} />,
     );
 
     const listId = codeOf().getAttribute("list");
@@ -450,7 +450,7 @@ describe("CurrencyCustomFieldControl — code suggestions and direction", () => 
     expect(
       screen.getByRole("spinbutton", {
         name: `customField.currency.amountLabel:${JSON.stringify({ field: "Price" })}`,
-      })
+      }),
     ).not.toHaveAttribute("dir");
   });
 });
@@ -474,7 +474,7 @@ describe("CurrencyCustomFieldControl — host-owned a11y facts", () => {
       expect(input.getAttribute("aria-describedby")).toBe("cf_price-pair-hint");
     }
     expect(document.getElementById("cf_price-pair-hint")).toHaveTextContent(
-      "customField.currency.pairHint"
+      "customField.currency.pairHint",
     );
   });
 
@@ -485,7 +485,7 @@ describe("CurrencyCustomFieldControl — host-owned a11y facts", () => {
         value={null}
         onChange={vi.fn()}
         describedBy="cf_price-error"
-      />
+      />,
     );
 
     for (const input of bothInputs()) {
@@ -501,14 +501,14 @@ describe("CurrencyCustomFieldControl — host-owned a11y facts", () => {
     // `aria-[invalid=true]:border-nx-danger`, so a verdict on the group would paint
     // nothing — and either piece can be the reason the field was rejected.
     const { rerender } = render(
-      <CurrencyCustomFieldControl fc={PRICE_FIELD} value={null} onChange={vi.fn()} />
+      <CurrencyCustomFieldControl fc={PRICE_FIELD} value={null} onChange={vi.fn()} />,
     );
     for (const input of bothInputs()) {
       expect(input).not.toHaveAttribute("aria-invalid");
     }
 
     rerender(
-      <CurrencyCustomFieldControl fc={PRICE_FIELD} value={null} onChange={vi.fn()} invalid />
+      <CurrencyCustomFieldControl fc={PRICE_FIELD} value={null} onChange={vi.fn()} invalid />,
     );
     for (const input of bothInputs()) {
       expect(input).toHaveAttribute("aria-invalid", "true");

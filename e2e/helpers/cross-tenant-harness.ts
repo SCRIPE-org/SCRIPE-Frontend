@@ -110,7 +110,10 @@ export function buildReplaySafeHeaders(options: {
   return headers;
 }
 
-export function resolveForeignResourcePath(pathTemplate: string, foreignResourceId: string): string {
+export function resolveForeignResourcePath(
+  pathTemplate: string,
+  foreignResourceId: string,
+): string {
   const encoded = encodeURIComponent(foreignResourceId);
   if (pathTemplate.includes("{id}")) {
     return pathTemplate.replaceAll("{id}", encoded);
@@ -193,7 +196,9 @@ export async function authenticateCrossTenantPrincipal(options: {
 
   const accessToken = data?.accessToken ?? "";
   if (!accessToken) {
-    throw new Error(`Authentication succeeded for '${options.identifier}' but accessToken was missing.`);
+    throw new Error(
+      `Authentication succeeded for '${options.identifier}' but accessToken was missing.`,
+    );
   }
 
   const profile = data.user ?? data.userProfile;
@@ -214,7 +219,7 @@ function sanitizeSnippet(rawText: string): string {
 }
 
 export async function runCrossTenantIsolationMatrix(
-  config: CrossTenantMatrixConfig
+  config: CrossTenantMatrixConfig,
 ): Promise<CrossTenantMatrixReport> {
   const apiBaseUrl = resolveCrossTenantApiBaseUrl(config.apiBaseUrl);
   const results: CrossTenantScenarioResult[] = [];
@@ -223,7 +228,7 @@ export async function runCrossTenantIsolationMatrix(
     category: CrossTenantScenarioResult["category"],
     spec: CrossTenantEndpointSpec,
     accessToken: string | null,
-    defaultExpected: number[]
+    defaultExpected: number[],
   ): Promise<void> {
     const method: HttpMethod = spec.method ?? "GET";
     const expectedStatuses = spec.expectedStatuses ?? defaultExpected;
@@ -274,7 +279,7 @@ export async function runCrossTenantIsolationMatrix(
           },
         },
         config.callerToken,
-        [403]
+        [403],
       );
     }
   }
@@ -282,7 +287,7 @@ export async function runCrossTenantIsolationMatrix(
   for (const resourceCheck of config.foreignResourceChecks ?? []) {
     const resolvedPath = resolveForeignResourcePath(
       resourceCheck.pathTemplate,
-      resourceCheck.foreignResourceId
+      resourceCheck.foreignResourceId,
     );
     await executeCheck(
       "foreign-resource",
@@ -295,7 +300,7 @@ export async function runCrossTenantIsolationMatrix(
         expectedStatuses: resourceCheck.expectedStatuses ?? [404],
       },
       config.callerToken,
-      [404]
+      [404],
     );
   }
 

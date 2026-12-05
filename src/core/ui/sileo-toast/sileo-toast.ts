@@ -96,9 +96,7 @@ export function resolveSafeActionHref(rawHref: unknown): string | null {
 
 function getDocumentDirection(): "ltr" | "rtl" {
   if (typeof document === "undefined") return "ltr";
-  const dir =
-    document.documentElement.getAttribute("dir") ||
-    document.body.getAttribute("dir");
+  const dir = document.documentElement.getAttribute("dir") || document.body.getAttribute("dir");
   return dir === "rtl" ? "rtl" : "ltr";
 }
 
@@ -130,7 +128,7 @@ function registerActiveToast(
   id: string,
   input: ToastInput,
   variant?: SileoToastVariant,
-  duration?: number | null
+  duration?: number | null,
 ) {
   clearToastTimer(id);
 
@@ -186,7 +184,7 @@ function removeActiveToast(id?: string) {
  * Subscribes a React listener to active toast changes.
  */
 export function subscribeActiveToasts(
-  listener: (toasts: ActiveToastDescriptor[]) => void
+  listener: (toasts: ActiveToastDescriptor[]) => void,
 ): () => void {
   activeToastListeners.add(listener);
   listener([...activeToasts]);
@@ -224,10 +222,9 @@ function makeToastHandle(id: string): ToastResponse {
 function normalizeOptions(
   input: ToastInput,
   variant?: SileoToastVariant,
-  extraOptions?: Partial<SileoOptions>
+  extraOptions?: Partial<SileoOptions>,
 ): RawSileoOptions & { id: string } {
-  const base: Partial<SileoOptions> =
-    typeof input === "string" ? { title: input } : { ...input };
+  const base: Partial<SileoOptions> = typeof input === "string" ? { title: input } : { ...input };
 
   // Resolve button from native button or legacy action prop
   let button: SileoButton | undefined = undefined;
@@ -270,26 +267,26 @@ function normalizeOptions(
       NEXUS_SILEO_STYLES.title,
       toasterStyles?.title,
       base.styles?.title,
-      extraOptions?.styles?.title
+      extraOptions?.styles?.title,
     ),
     description: twMerge(
       NEXUS_SILEO_STYLES.description,
       toasterStyles?.description,
       base.styles?.description,
-      extraOptions?.styles?.description
+      extraOptions?.styles?.description,
     ),
     button: twMerge(
       NEXUS_SILEO_STYLES.button,
       toasterStyles?.button,
       base.styles?.button,
       extraOptions?.styles?.button,
-      button?.className
+      button?.className,
     ),
     badge: twMerge(
       NEXUS_SILEO_STYLES.badge,
       toasterStyles?.badge,
       base.styles?.badge,
-      extraOptions?.styles?.badge
+      extraOptions?.styles?.badge,
     ),
   };
 
@@ -416,15 +413,15 @@ function sticky(input: ToastInput, extraOptions?: Partial<SileoOptions>): ToastR
  */
 function update(
   target: string | ToastHandle | string,
-  options: ToastInput | Partial<SileoOptions>
+  options: ToastInput | Partial<SileoOptions>,
 ): ToastResponse {
   const id =
     typeof target === "object" && target !== null && "id" in target ? target.id : String(target);
   const existing = activeToasts.find((t) => t.id === id);
   const requestedVariant =
     typeof options === "object" && options !== null
-      ? ((options as any).variant as SileoToastVariant | undefined) ??
-        ((options as any).type as SileoToastVariant | undefined)
+      ? (((options as any).variant as SileoToastVariant | undefined) ??
+        ((options as any).type as SileoToastVariant | undefined))
       : undefined;
   const resolvedVariant = requestedVariant ?? existing?.variant;
   const opts = normalizeOptions(options, resolvedVariant, { id });
@@ -438,7 +435,7 @@ function update(
  */
 function promise<T>(
   p: Promise<T> | (() => Promise<T>),
-  options: SileoPromiseOptions<T>
+  options: SileoPromiseOptions<T>,
 ): Promise<T> {
   const loadingInput: ToastInput =
     typeof options.loading === "string" ? { title: options.loading } : options.loading;
@@ -574,7 +571,9 @@ function baseToastFn(input: ToastInput, extraOptions?: Partial<SileoOptions>): T
     case "action": {
       const normalizedOpts = normalizeOptions(input, "action", extraOptions);
       if (normalizedOpts.button) {
-        baseSileo.action(normalizedOpts as RawSileoOptions & { button: { title: string; onClick: () => void } });
+        baseSileo.action(
+          normalizedOpts as RawSileoOptions & { button: { title: string; onClick: () => void } },
+        );
       } else {
         baseSileo.show(normalizedOpts);
       }
@@ -593,14 +592,14 @@ function baseToastFn(input: ToastInput, extraOptions?: Partial<SileoOptions>): T
 function rich(options: SileoOptions): ToastResponse {
   const opts = normalizeOptions(
     options,
-    (options as any).variant || (options.button ? "action" : "info")
+    (options as any).variant || (options.button ? "action" : "info"),
   );
   baseSileo.show(opts);
   registerActiveToast(
     opts.id,
     options,
     (options as any).variant || (options.button ? "action" : "info"),
-    opts.duration
+    opts.duration,
   );
   return makeToastHandle(opts.id);
 }

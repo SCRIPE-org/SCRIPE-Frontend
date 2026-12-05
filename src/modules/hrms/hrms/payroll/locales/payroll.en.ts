@@ -2,7 +2,8 @@ export const en = {
   hrms: {
     payroll: {
       title: "Payroll Management",
-      subtitle: "Manage payroll periods, draft calculation runs, statutory deductions, and employee payslips",
+      subtitle:
+        "Manage payroll periods, draft calculation runs, statutory deductions, and employee payslips",
       periods: "Payroll Periods",
       runs: "Payroll Runs",
       createPeriod: "Create Period",
@@ -12,13 +13,18 @@ export const en = {
       confirmFinalize: "Confirm Finalization",
       finalizedSnapshotTitle: "FINALIZED & SEALED SNAPSHOT",
       finalizedSnapshotDesc: "Finalized by {by}. Calculations are locked and immutable.",
-      finalizeWarning: "Finalizing will seal this payroll run permanently as an immutable record. All calculations will be locked.",
+      finalizeWarning:
+        "Finalizing will seal this payroll run permanently as an immutable record. All calculations will be locked.",
       notYetStatutorilyFinal: "NOT YET STATUTORILY FINAL",
-      draftNotice: "Draft gross earnings and statutory deductions are calculated based on active compensation, attendance, and Egyptian tax/insurance law.",
-      emptyPeriods: "No payroll periods found. Create a payroll period to start calculating payroll.",
-      emptyPeriodsHint: "Create your first payroll period with start and end dates to enable draft calculation runs.",
+      draftNotice:
+        "Draft gross earnings and statutory deductions are calculated based on active compensation, attendance, and Egyptian tax/insurance law.",
+      emptyPeriods:
+        "No payroll periods found. Create a payroll period to start calculating payroll.",
+      emptyPeriodsHint:
+        "Create your first payroll period with start and end dates to enable draft calculation runs.",
       emptyRuns: "No payroll runs found for the selected period.",
-      emptyRunsHint: "Generate a draft payroll run to calculate gross earnings for all active staff in this period.",
+      emptyRunsHint:
+        "Generate a draft payroll run to calculate gross earnings for all active staff in this period.",
       periodName: "Period Name",
       startDate: "Start Date",
       endDate: "End Date",
@@ -71,7 +77,8 @@ export const en = {
       successGenerateRun: "Draft payroll run generated successfully",
       successRecalculateRun: "Draft payroll run recalculated successfully",
       successFinalizeRun: "Payroll run finalized and sealed successfully",
-      candidateDeductionsNotice: "Items classified as Deduction Candidate do not reduce gross earnings in draft runs. They will be resolved during net pay deduction stages.",
+      candidateDeductionsNotice:
+        "Items classified as Deduction Candidate do not reduce gross earnings in draft runs. They will be resolved during net pay deduction stages.",
       overtimeCalculated: "Overtime calculated at standard statutory overtime factor (1.5x)",
       hourlyBasisSummary: "Hourly wage based on total approved attendance minutes",
       dailyBasisSummary: "Daily wage based on approved attended working days",
@@ -85,13 +92,15 @@ export const en = {
       searchPlaceholder: "Search by employee name or code...",
       filterReviewOnly: "Show flagged items only",
       totalEmployees: "Total Employees",
-      reviewItemsWarning: "This draft run contains employees with review flags that must be resolved prior to final approval.",
+      reviewItemsWarning:
+        "This draft run contains employees with review flags that must be resolved prior to final approval.",
       statutoryWithholdings: "Statutory Withholdings",
       employeeSocialInsurance: "Social Insurance (11% Employee)",
       incomeTaxWithholding: "Income Tax Withholding",
       martyrsFund: "Martyrs Fund (0.05%)",
       employerSocialInsurance: "Social Insurance (18.75% Employer)",
-      employerContributionNotice: "Employer social insurance is an employer liability and is NEVER deducted from employee net pay.",
+      employerContributionNotice:
+        "Employer social insurance is an employer liability and is NEVER deducted from employee net pay.",
       insurableWage: "Insurable Wage",
       authorizedDeductions: "Authorized Deductions",
       reconciledNetPay: "Reconciled Net Pay",
@@ -110,7 +119,8 @@ export const en = {
       startDateAfterEndDateError: "Start date cannot be after end date",
       enterRunTitleError: "Please enter a title for this payroll run",
       enterRecalcReasonError: "Please state the reason for recalculating this run",
-      recalcWarning: "Recalculating replaces existing calculated employee lines with refreshed calculations from attendance and compensation records.",
+      recalcWarning:
+        "Recalculating replaces existing calculated employee lines with refreshed calculations from attendance and compensation records.",
       acrossStaffCount: "Across {count} staff",
       netPayableAfterWithholdings: "Net payable after withholdings",
       itemsRequireReviewAttention: "Items require supervisor attention",
@@ -138,7 +148,8 @@ export const en = {
       bonusesCommissionsLabel: "Bonuses & Commissions",
       withholdingsDeductionsHeading: "Withholdings & Deductions",
       netPaySubtext: "Gross Earnings minus Employee Statutory Withholdings & Deductions",
-      generatedSecurelyFooter: "Generated securely on {date} • SCRIPE Confidential Payroll Document",
+      generatedSecurelyFooter:
+        "Generated securely on {date} • SCRIPE Confidential Payroll Document",
       periodNotesPlaceholder: "Optional notes or instructions...",
       runNotesPlaceholder: "Calculation notes or execution batch ID...",
       paymentNotesPlaceholder: "Optional reconciliation or batch details...",

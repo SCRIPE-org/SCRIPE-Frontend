@@ -19,7 +19,7 @@ const Command = React.forwardRef<
       // Surface only — border and shadow belong to whatever floats this
       // (PopoverContent, DialogContent), or they would double up.
       "flex h-full w-full flex-col overflow-hidden rounded-nx-md bg-nx-popover text-nx-ink",
-      className
+      className,
     )}
     {...props}
   />
@@ -66,7 +66,7 @@ const CommandInput = React.forwardRef<
       ref={ref}
       className={cn(
         "flex h-11 w-full rounded-nx-sm bg-transparent py-3 text-sm text-nx-ink outline-none placeholder:text-nx-ink-3 disabled:cursor-not-allowed disabled:text-nx-ink-3 disabled:placeholder:text-nx-ink-3",
-        className
+        className,
       )}
       {...props}
     />
@@ -85,7 +85,7 @@ const CommandList = React.forwardRef<
       // overscroll-contain stops a flick at the end of the result list from
       // scrolling the page behind the palette.
       "custom-scrollbar max-h-[300px] overflow-y-auto overflow-x-hidden overscroll-contain p-1",
-      className
+      className,
     )}
     {...props}
   />
@@ -122,7 +122,7 @@ const CommandGroup = React.forwardRef<
       // weight and ink step — so a palette group and a dropdown group read as
       // the same idea.
       "overflow-hidden text-nx-ink [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-nx-ink-3",
-      className
+      className,
     )}
     {...props}
   />
@@ -162,7 +162,7 @@ const CommandItem = React.forwardRef<
       "before:absolute before:inset-y-1 before:start-0 before:w-0.5 before:rounded-full before:bg-transparent before:transition-colors before:duration-nx-micro data-[selected=true]:before:bg-nx-accent motion-reduce:before:transition-none",
       variant === "destructive" &&
         "text-nx-danger data-[selected=true]:bg-destructive/10 data-[disabled=true]:text-nx-ink-3 data-[selected=true]:text-nx-danger",
-      className
+      className,
     )}
     {...props}
   />

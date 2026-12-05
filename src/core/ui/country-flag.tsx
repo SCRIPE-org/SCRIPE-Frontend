@@ -40,7 +40,7 @@ export const CountryFlag = React.forwardRef<HTMLSpanElement, CountryFlagProps>(
           className={cn(
             "rounded-nx-xs inline-flex shrink-0 items-center justify-center overflow-hidden border border-nx-line bg-nx-raised font-mono text-[9px] font-bold tracking-wider text-nx-ink-2",
             sizeClasses[size],
-            className
+            className,
           )}
           title={countryName || code || "Unknown Country"}
           {...props}
@@ -56,7 +56,7 @@ export const CountryFlag = React.forwardRef<HTMLSpanElement, CountryFlagProps>(
         className={cn(
           "rounded-nx-xs border-nx-line shadow-nx-xs inline-flex shrink-0 items-center justify-center overflow-hidden border bg-nx-raised",
           sizeClasses[size],
-          className
+          className,
         )}
         title={countryName || code}
         {...props}
@@ -64,7 +64,7 @@ export const CountryFlag = React.forwardRef<HTMLSpanElement, CountryFlagProps>(
         <FlagComponent title={countryName || code} />
       </span>
     );
-  }
+  },
 );
 
 CountryFlag.displayName = "CountryFlag";

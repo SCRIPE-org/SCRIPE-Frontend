@@ -1,18 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { ATTENDANCE_REASON_LIMIT, type AttendanceCorrection, type AttendanceRecord } from "./entities/Attendance";
+import {
+  ATTENDANCE_REASON_LIMIT,
+  type AttendanceCorrection,
+  type AttendanceRecord,
+} from "./entities/Attendance";
 
-function validateAttendanceCorrection(correction: AttendanceCorrection): { valid: boolean; error?: string } {
+function validateAttendanceCorrection(correction: AttendanceCorrection): {
+  valid: boolean;
+  error?: string;
+} {
   if (!correction.correctionReason || correction.correctionReason.trim().length === 0) {
-    return { valid: false, error: "Correction reason is mandatory for audited attendance changes." };
+    return {
+      valid: false,
+      error: "Correction reason is mandatory for audited attendance changes.",
+    };
   }
   if (correction.correctionReason.trim().length > ATTENDANCE_REASON_LIMIT) {
-    return { valid: false, error: `Correction reason cannot exceed ${ATTENDANCE_REASON_LIMIT} characters.` };
+    return {
+      valid: false,
+      error: `Correction reason cannot exceed ${ATTENDANCE_REASON_LIMIT} characters.`,
+    };
   }
   if (!correction.expectedVersion || correction.expectedVersion.trim().length === 0) {
-    return { valid: false, error: "Expected record version is required for optimistic concurrency control." };
+    return {
+      valid: false,
+      error: "Expected record version is required for optimistic concurrency control.",
+    };
   }
   if (!correction.expectedSessionVersion || correction.expectedSessionVersion.trim().length === 0) {
-    return { valid: false, error: "Expected session version is required for optimistic concurrency control." };
+    return {
+      valid: false,
+      error: "Expected session version is required for optimistic concurrency control.",
+    };
   }
   return { valid: true };
 }

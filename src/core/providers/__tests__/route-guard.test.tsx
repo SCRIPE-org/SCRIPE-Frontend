@@ -61,13 +61,20 @@ const {
     (selector: (state: typeof mockAppState) => unknown) => selector(mockAppState),
     {
       getState: () => mockAppState,
-    }
+    },
   );
 
   const mockRouteDescriptors = new Map<string, AuthorizedRouteDescriptor>();
 
   const mockNavigationState = {
-    allRoutes: new Set(["/dashboard", "/activate-workspace", "/crm", "/venue", "/data-exchange", "/tenants"]),
+    allRoutes: new Set([
+      "/dashboard",
+      "/activate-workspace",
+      "/crm",
+      "/venue",
+      "/data-exchange",
+      "/tenants",
+    ]),
     routeDescriptors: mockRouteDescriptors,
     workspaceRouteMap: {} as Record<string, string[]>,
     routesLoaded: true,
@@ -77,7 +84,7 @@ const {
       (expectedKey?: string | null) =>
         mockNavigationState.routesLoaded &&
         !mockNavigationState.routesError &&
-        (!expectedKey || mockNavigationState.routesContextKey === expectedKey)
+        (!expectedKey || mockNavigationState.routesContextKey === expectedKey),
     ),
     getRouteDescriptor: vi.fn((p: string) => mockRouteDescriptors.get(p) ?? null),
     hasRouteAccess: vi.fn((_p: string) => true),
@@ -88,7 +95,7 @@ const {
     (selector: (state: typeof mockNavigationState) => unknown) => selector(mockNavigationState),
     {
       getState: () => mockNavigationState,
-    }
+    },
   );
 
   return {
@@ -206,13 +213,7 @@ vi.mock("@core/components/tenant-context", () => ({
   FeatureUnavailableGate: ({ featureKey }: { featureKey?: string | null }) => (
     <div data-testid="feature-unavailable-gate" data-feature={featureKey ?? ""} />
   ),
-  NavigationErrorRecovery: ({
-    error,
-    onRetry,
-  }: {
-    error?: string | null;
-    onRetry: () => void;
-  }) => (
+  NavigationErrorRecovery: ({ error, onRetry }: { error?: string | null; onRetry: () => void }) => (
     <div data-testid="nav-error-recovery" data-error={error ?? ""}>
       <button onClick={onRetry}>Retry Navigation</button>
     </div>
@@ -256,12 +257,14 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     navState.workspaceRouteMap = {};
     navState.hasRouteAccess.mockReset();
     navState.hasRouteAccess.mockReturnValue(true);
-    navState.getRouteDescriptor.mockImplementation((p: string) => mockRouteDescriptors.get(p) ?? null);
+    navState.getRouteDescriptor.mockImplementation(
+      (p: string) => mockRouteDescriptors.get(p) ?? null,
+    );
     navState.isNavSyncedForContext.mockImplementation(
       (expectedKey?: string | null) =>
         navState.routesLoaded &&
         !navState.routesError &&
-        (!expectedKey || navState.routesContextKey === expectedKey)
+        (!expectedKey || navState.routesContextKey === expectedKey),
     );
   });
 
@@ -275,7 +278,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="child-content">Dashboard Content</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(screen.getByTestId("child-content")).toBeInTheDocument();
@@ -289,7 +292,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="child-content">Dashboard Content</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(mockRouterReplace).toHaveBeenCalledWith("/activate-workspace");
@@ -303,7 +306,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="child-content">Activation Content</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(screen.getByTestId("child-content")).toBeInTheDocument();
@@ -314,12 +317,18 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     mockUseAppStore.getState().isAuthenticated = false;
     mockHasToken.mockReturnValue(false);
 
-    for (const pubPath of ["/bookings/guest", "/signup/finalize", "/authorize", "/terms", "/privacy"]) {
+    for (const pubPath of [
+      "/bookings/guest",
+      "/signup/finalize",
+      "/authorize",
+      "/terms",
+      "/privacy",
+    ]) {
       currentPathname = pubPath;
       const { unmount } = render(
         <RouteGuard>
           <div data-testid="public-content">{pubPath}</div>
-        </RouteGuard>
+        </RouteGuard>,
       );
       expect(screen.getByTestId("public-content")).toBeInTheDocument();
       expect(mockRouterPush).not.toHaveBeenCalled();
@@ -336,7 +345,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="not-found-content">404 Not Found</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(screen.getByTestId("not-found-content")).toBeInTheDocument();
@@ -353,12 +362,12 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="venue-content">Venue Content</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(screen.queryByTestId("venue-content")).not.toBeInTheDocument();
     expect(mockRouterPush).toHaveBeenCalledWith(
-      `/login?redirect=${encodeURIComponent("/venue?view=week")}`
+      `/login?redirect=${encodeURIComponent("/venue?view=week")}`,
     );
   });
 
@@ -370,11 +379,11 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     const { unmount } = render(
       <RouteGuard>
         <div data-testid="preview-content">Preview</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(screen.queryByTestId("preview-content")).not.toBeInTheDocument();
     expect(mockRouterPush).toHaveBeenCalledWith(
-      `/login?redirect=${encodeURIComponent("/dashboard-preview")}`
+      `/login?redirect=${encodeURIComponent("/dashboard-preview")}`,
     );
     unmount();
 
@@ -387,7 +396,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="sileo-content">Playground</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(screen.queryByTestId("sileo-content")).not.toBeInTheDocument();
     expect(mockRouterReplace).toHaveBeenCalledWith("/not-found");
@@ -400,7 +409,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     const { unmount } = render(
       <RouteGuard>
         <div data-testid="crm-content">CRM Overview</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(screen.queryByTestId("crm-content")).not.toBeInTheDocument();
     expect(mockRouterPush).toHaveBeenCalledWith("/not-authorized");
@@ -412,7 +421,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="settings-perm-content">Permissions</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(screen.queryByTestId("settings-perm-content")).not.toBeInTheDocument();
     expect(mockRouterPush).toHaveBeenCalledWith("/not-authorized");
@@ -425,7 +434,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       const { unmount } = render(
         <RouteGuard>
           <div data-testid="shell-content">{shellPath}</div>
-        </RouteGuard>
+        </RouteGuard>,
       );
       expect(screen.getByTestId("shell-content")).toBeInTheDocument();
       expect(mockRouterPush).not.toHaveBeenCalled();
@@ -439,7 +448,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     const { unmount: unmountPbac } = render(
       <RouteGuard>
         <div data-testid="overview-content">/overview</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(screen.queryByTestId("overview-content")).not.toBeInTheDocument();
     expect(mockRouterPush).toHaveBeenCalledWith("/not-authorized");
@@ -447,12 +456,14 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
 
     vi.clearAllMocks();
     mockCanAccessPage.mockReturnValue(true);
-    mockUseNavigationStore.getState().hasRouteAccess.mockImplementation((p: string) => p === "/crm");
+    mockUseNavigationStore
+      .getState()
+      .hasRouteAccess.mockImplementation((p: string) => p === "/crm");
     mockUseNavigationStore.getState().workspaceRouteMap = { crm: ["/crm"] };
     render(
       <RouteGuard>
         <div data-testid="overview-content">/overview</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(screen.queryByTestId("overview-content")).not.toBeInTheDocument();
     expect(mockRouterReplace).toHaveBeenCalledWith("/hub");
@@ -469,12 +480,12 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       const { unmount } = render(
         <RouteGuard>
           <div data-testid="tenant-shell-content">{tenantShellRoute}</div>
-        </RouteGuard>
+        </RouteGuard>,
       );
       expect(screen.queryByTestId("tenant-shell-content")).not.toBeInTheDocument();
       expect(screen.getByTestId("tenant-context-gate")).toHaveAttribute(
         "data-route",
-        tenantShellRoute
+        tenantShellRoute,
       );
       unmount();
     }
@@ -487,10 +498,10 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     const { unmount } = render(
       <RouteGuard>
         <div data-testid="login-screen">Login</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(mockRouterReplace).toHaveBeenCalledWith(
-      `/?redirect=${encodeURIComponent("/crm/leads")}`
+      `/?redirect=${encodeURIComponent("/crm/leads")}`,
     );
     unmount();
 
@@ -499,7 +510,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     const { unmount: unmountPending } = render(
       <RouteGuard>
         <div data-testid="login-screen">Login</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(mockRouterReplace).toHaveBeenCalledWith("/activate-workspace");
     unmountPending();
@@ -509,7 +520,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="login-screen">Login</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(mockRouterReplace).toHaveBeenCalledWith("/change-password");
   });
@@ -519,7 +530,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     const protectedHtml = renderToString(
       <RouteGuard>
         <div data-testid="protected-ssr">Secret CRM Data</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(protectedHtml).not.toContain("Secret CRM Data");
     expect(protectedHtml).toContain("loading-spinner");
@@ -530,7 +541,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     const publicHtml = renderToString(
       <RouteGuard>
         <div data-testid="public-ssr">Login Screen</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(publicHtml).toContain("Login Screen");
   });
@@ -546,7 +557,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     const { rerender } = render(
       <RouteGuard>
         <div data-testid="overview-child">Overview</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(screen.getByTestId("overview-child")).toBeInTheDocument();
 
@@ -555,7 +566,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     rerender(
       <RouteGuard>
         <DeniedChild />
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(deniedRenderCount).toBe(0);
@@ -571,7 +582,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     const { rerender } = render(
       <RouteGuard>
         <div data-testid="crm-content">CRM</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(screen.queryByTestId("crm-content")).not.toBeInTheDocument();
     expect(screen.getByTestId("loading-spinner")).toBeInTheDocument();
@@ -581,7 +592,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     rerender(
       <RouteGuard>
         <div data-testid="crm-content">CRM</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(screen.queryByTestId("crm-content")).not.toBeInTheDocument();
@@ -611,12 +622,15 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <SensitivePage />
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(childMounted).toBe(0);
     expect(screen.getByTestId("dashboard-layout")).toBeInTheDocument();
-    expect(screen.getByTestId("tenant-context-gate")).toHaveAttribute("data-route", "/data-exchange");
+    expect(screen.getByTestId("tenant-context-gate")).toHaveAttribute(
+      "data-route",
+      "/data-exchange",
+    );
     expect(mockRouterPush).not.toHaveBeenCalled();
   });
 
@@ -638,7 +652,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     const { rerender } = render(
       <RouteGuard>
         <GuardedPage />
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(childMounted).toBe(0);
@@ -655,11 +669,14 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     rerender(
       <RouteGuard>
         <GuardedPage />
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(childMounted).toBe(0);
-    expect(screen.getByTestId("feature-unavailable-gate")).toHaveAttribute("data-feature", "CRM.Core");
+    expect(screen.getByTestId("feature-unavailable-gate")).toHaveAttribute(
+      "data-feature",
+      "CRM.Core",
+    );
   });
 
   it("redirects cleanly to /hub instead of bouncing to an unrelated workspace when the denied route has no same-workspace fallback", () => {
@@ -672,7 +689,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="crm-content">CRM</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(screen.queryByTestId("crm-content")).not.toBeInTheDocument();
@@ -691,7 +708,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       requiresTenantContext: true,
     });
     navState.hasRouteAccess.mockImplementation(
-      (p: string) => p === "/overview" || p === "/crm/leads"
+      (p: string) => p === "/overview" || p === "/crm/leads",
     );
     navState.workspaceRouteMap = {
       admin: ["/overview"],
@@ -701,7 +718,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="crm-content">CRM</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(screen.queryByTestId("crm-content")).not.toBeInTheDocument();
@@ -713,10 +730,10 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     const navState = mockUseNavigationStore.getState();
     currentPathname = "/hrms";
     mockCanAccessPage.mockImplementation(
-      (p?: string) => p === "/hrms" || p === "/hrms/employment-records"
+      (p?: string) => p === "/hrms" || p === "/hrms/employment-records",
     );
     navState.hasRouteAccess.mockImplementation(
-      (p: string) => p === "/overview" || p === "/hrms/employment-records"
+      (p: string) => p === "/overview" || p === "/hrms/employment-records",
     );
     navState.workspaceRouteMap = {
       admin: ["/overview"],
@@ -726,7 +743,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="hrms-content">HRMS</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(screen.queryByTestId("hrms-content")).not.toBeInTheDocument();
@@ -746,7 +763,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="hrms-content">HRMS</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(screen.queryByTestId("hrms-content")).not.toBeInTheDocument();
@@ -756,7 +773,10 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
 
   it("performs complete forceLogout cleanup (including app-storage) and redirects cleanly when Case 4 returns null principal", async () => {
     const removeItemSpy = vi.spyOn(window.localStorage, "removeItem");
-    window.localStorage.setItem(STORAGE_KEYS.APP_STORE, JSON.stringify({ state: { isAuthenticated: true } }));
+    window.localStorage.setItem(
+      STORAGE_KEYS.APP_STORE,
+      JSON.stringify({ state: { isAuthenticated: true } }),
+    );
     mockUseAppStore.getState().isAuthenticated = false;
     mockHasToken.mockReturnValue(true);
     mockGetCurrentPrincipal.mockResolvedValue(null);
@@ -765,7 +785,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="venue-content">Venue</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     await waitFor(() => {
@@ -774,7 +794,9 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       expect(mockUseAppStore.getState().logout).toHaveBeenCalled();
       expect(mockQueryClear).toHaveBeenCalled();
       expect(removeItemSpy).toHaveBeenCalledWith(STORAGE_KEYS.APP_STORE);
-      expect(mockRouterPush).toHaveBeenCalledWith(`/login?redirect=${encodeURIComponent("/venue")}`);
+      expect(mockRouterPush).toHaveBeenCalledWith(
+        `/login?redirect=${encodeURIComponent("/venue")}`,
+      );
     });
   });
 
@@ -793,21 +815,24 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="hub-content">Hub</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     await waitFor(() => {
       expect(mockUseAppStore.getState().setAuth).toHaveBeenCalledWith(
         expect.objectContaining({ id: "user-2" }),
         [],
-        []
+        [],
       );
     });
   });
 
   it("preserves ?redirect= and cleans app-storage when Case 2 silent refresh fails", async () => {
     const removeItemSpy = vi.spyOn(window.localStorage, "removeItem");
-    window.localStorage.setItem(STORAGE_KEYS.APP_STORE, JSON.stringify({ state: { isAuthenticated: true } }));
+    window.localStorage.setItem(
+      STORAGE_KEYS.APP_STORE,
+      JSON.stringify({ state: { isAuthenticated: true } }),
+    );
     mockUseAppStore.getState().isAuthenticated = true;
     mockHasToken.mockReturnValue(false);
     mockRefreshToken.mockResolvedValue({ kind: "error", error: "expired" });
@@ -816,7 +841,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="crm-content">CRM</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     await waitFor(() => {
@@ -846,7 +871,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
         <PersistentAccountShell>
           <div data-testid="integrations-page">Integrations</div>
         </PersistentAccountShell>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(shellMountCount).toBe(1);
@@ -866,7 +891,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
           <PersistentAccountShell>
             <div data-testid="account-target-page">{nextRoute}</div>
           </PersistentAccountShell>
-        </RouteGuard>
+        </RouteGuard>,
       );
 
       expect(screen.getByTestId("persistent-account-shell")).toBeInTheDocument();
@@ -892,7 +917,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
         <PersistentWorkspaceShell>
           <div data-testid="workspace-page">/overview</div>
         </PersistentWorkspaceShell>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(shellMountCount).toBe(1);
@@ -904,7 +929,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
         <PersistentWorkspaceShell>
           <div data-testid="workspace-page">/crm</div>
         </PersistentWorkspaceShell>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(shellMountCount).toBe(1);
     expect(screen.getByTestId("workspace-page")).toHaveTextContent("/crm");
@@ -917,7 +942,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
         <PersistentWorkspaceShell>
           <div data-testid="workspace-page">/venue</div>
         </PersistentWorkspaceShell>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(shellMountCount).toBe(1);
     expect(screen.getByTestId("workspace-page")).toHaveTextContent("/venue");
@@ -935,7 +960,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     const { rerender } = render(
       <RouteGuard>
         <div data-testid="account-integrations">Integrations</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(screen.getByTestId("account-integrations")).toBeInTheDocument();
 
@@ -944,7 +969,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     rerender(
       <RouteGuard>
         <DeniedChild />
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(deniedRenderCount).toBe(0);
@@ -958,7 +983,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       () =>
         new Promise<{ default: React.ComponentType }>((res) => {
           resolveRoute = res;
-        })
+        }),
     );
 
     const ShellWithSuspense = ({ children }: { children: React.ReactNode }) => (
@@ -977,7 +1002,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
         <ShellWithSuspense>
           <div data-testid="integrations-view">Integrations</div>
         </ShellWithSuspense>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(screen.getByTestId("account-topbar")).toBeInTheDocument();
     expect(screen.getByTestId("integrations-view")).toBeInTheDocument();
@@ -988,7 +1013,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
         <ShellWithSuspense>
           <LazyCreatePat />
         </ShellWithSuspense>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(screen.getByTestId("account-topbar")).toBeInTheDocument();
@@ -1015,7 +1040,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="admins-content">Admins</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(screen.getByTestId("loading-spinner")).toBeInTheDocument();
@@ -1042,7 +1067,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="hub-content">Hub</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     await waitFor(() => {
@@ -1051,7 +1076,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     expect(mockUseAppStore.getState().setAuth).toHaveBeenCalledWith(
       expect.objectContaining({ username: "ahly.front_desk" }),
       ["venue-dashboard.view"],
-      []
+      [],
     );
     expect(mockRouterPush).not.toHaveBeenCalledWith(expect.stringContaining("/login"));
   });
@@ -1066,7 +1091,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
       const { unmount } = render(
         <RouteGuard>
           <div data-testid={`recovery-${recoveryPath}`}>Recovery Content</div>
-        </RouteGuard>
+        </RouteGuard>,
       );
 
       expect(screen.getByTestId(`recovery-${recoveryPath}`)).toBeInTheDocument();
@@ -1084,7 +1109,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     const { rerender } = render(
       <RouteGuard>
         <div data-testid="dashboard-content">Dashboard</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(mockRouterReplace).toHaveBeenCalledWith("/account/security?mfa_enroll=true");
@@ -1095,7 +1120,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     rerender(
       <RouteGuard>
         <div data-testid="security-content">Security</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(screen.getByTestId("security-content")).toBeInTheDocument();
@@ -1110,7 +1135,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     render(
       <RouteGuard>
         <div data-testid="dashboard-content">Dashboard</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(mockRouterReplace).toHaveBeenCalledWith("/change-password");
@@ -1125,7 +1150,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     const { rerender } = render(
       <RouteGuard>
         <div data-testid="logout-content">Signing out...</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
 
     expect(screen.getByTestId("logout-content")).toBeInTheDocument();
@@ -1138,7 +1163,7 @@ describe("RouteGuard - Hardened Phase 2 Option C Security & Context Gates", () =
     rerender(
       <RouteGuard>
         <div data-testid="logout-content">Signing out...</div>
-      </RouteGuard>
+      </RouteGuard>,
     );
     expect(screen.getByTestId("logout-content")).toBeInTheDocument();
     expect(mockRouterPush).not.toHaveBeenCalled();

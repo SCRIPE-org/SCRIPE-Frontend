@@ -2,11 +2,26 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, CheckCircle2, Compass, GitBranch, ShieldCheck, Sparkles, Users } from "lucide-react";
+import {
+  BookOpen,
+  CheckCircle2,
+  Compass,
+  GitBranch,
+  ShieldCheck,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@core/ui/dialog";
 
 /** Props for `CrmSmartGuideModal`. */
 export interface CrmSmartGuideModalProps {
@@ -75,13 +90,20 @@ export function CrmSmartGuideModal({ open, onOpenChange, isRtl = false }: CrmSma
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl" dir={isRtl ? "rtl" : "ltr"} data-testid="crm-smart-guide-modal">
+      <DialogContent
+        className="max-w-3xl"
+        dir={isRtl ? "rtl" : "ltr"}
+        data-testid="crm-smart-guide-modal"
+      >
         <DialogHeader>
           <div className="flex items-center justify-between gap-2">
             <Badge variant="default" className="text-[10px] font-mono gap-1">
-              <Sparkles className="w-3 h-3" />{t("crm.smartGuide.coachBadge")}
+              <Sparkles className="w-3 h-3" />
+              {t("crm.smartGuide.coachBadge")}
             </Badge>
-            <Badge variant="outline" className="text-[10px] font-mono">{t("crm.smartGuide.journeysCountBadge")}</Badge>
+            <Badge variant="outline" className="text-[10px] font-mono">
+              {t("crm.smartGuide.journeysCountBadge")}
+            </Badge>
           </div>
           <DialogTitle className="text-base font-bold text-nx-ink flex items-center gap-2 pt-1">
             <BookOpen className="w-4 h-4 text-nx-accent" />
@@ -112,20 +134,28 @@ export function CrmSmartGuideModal({ open, onOpenChange, isRtl = false }: CrmSma
                       {t(j.titleKey)}
                     </span>
                   </div>
-                  <Badge variant="outline" className="text-[9px] font-mono shrink-0">{t(j.badgeKey)}</Badge>
+                  <Badge variant="outline" className="text-[9px] font-mono shrink-0">
+                    {t(j.badgeKey)}
+                  </Badge>
                 </Button>
               );
             })}
           </div>
 
-          <div className="md:col-span-7 rounded-md border border-nx-line bg-nx-raised p-4 space-y-3" data-testid={`smart-guide-panel-${current.id}`}>
+          <div
+            className="md:col-span-7 rounded-md border border-nx-line bg-nx-raised p-4 space-y-3"
+            data-testid={`smart-guide-panel-${current.id}`}
+          >
             <div className="space-y-1">
               <h4 className="text-sm font-bold text-nx-ink">{t(current.titleKey)}</h4>
               <p className="text-xs text-nx-ink-2 leading-relaxed">{t(current.summaryKey)}</p>
             </div>
             <div className="space-y-1.5 pt-1">
               {current.stepKeys.map((stepKey) => (
-                <div key={stepKey} className="flex items-start gap-2 rounded border border-nx-line bg-nx-surface px-2.5 py-1.5 text-xs">
+                <div
+                  key={stepKey}
+                  className="flex items-start gap-2 rounded border border-nx-line bg-nx-surface px-2.5 py-1.5 text-xs"
+                >
                   <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0 mt-0.5" />
                   <span className="text-nx-ink">{t(stepKey)}</span>
                 </div>
@@ -150,7 +180,12 @@ export function CrmSmartGuideModal({ open, onOpenChange, isRtl = false }: CrmSma
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)} data-testid="close-smart-guide-btn">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            data-testid="close-smart-guide-btn"
+          >
             {t("crm.smartGuide.closeBtn")}
           </Button>
         </DialogFooter>

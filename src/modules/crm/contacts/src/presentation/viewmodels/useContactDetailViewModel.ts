@@ -32,7 +32,7 @@ export function useContactDetailViewModel(contactId: string) {
       enabled: Boolean(contactId),
       staleTime: 30_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const accountsQuery = useQuery<Array<{ id: string; displayName: string }>>(
@@ -49,7 +49,7 @@ export function useContactDetailViewModel(contactId: string) {
       },
       staleTime: 60_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const currentContact = detailQuery.data ?? null;
@@ -72,7 +72,9 @@ export function useContactDetailViewModel(contactId: string) {
           rowVersion: currentContact.rowVersion,
         });
         setIsEditOpen(false);
-        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.contactDetail(tenantId, contactId) });
+        await safeQueryClient.invalidateQueries({
+          queryKey: qk.crm.contactDetail(tenantId, contactId),
+        });
         await safeQueryClient.invalidateQueries({ queryKey: qk.crm.contacts(tenantId) });
         return true;
       } catch (err: unknown) {
@@ -82,7 +84,7 @@ export function useContactDetailViewModel(contactId: string) {
         setIsSubmitting(false);
       }
     },
-    [contactId, currentContact, safeQueryClient, tenantId]
+    [contactId, currentContact, safeQueryClient, tenantId],
   );
 
   return {

@@ -12,7 +12,7 @@ export interface IJobsService {
    */
   fetchJobs(
     params?: JobsQueryParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<PagedResult<DataTransferJobModel>>;
 
   /**
@@ -31,6 +31,6 @@ export interface IJobsService {
   fetchArtifactBlob(
     jobId: string,
     artifactKind: DataTransferArtifactKind,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<Blob>;
 }

@@ -36,7 +36,7 @@ export function convertCrmCurrencyAmount(
   amount: number,
   fromCurrency?: string | null,
   toCurrency?: string | null,
-  ratesTable: Record<string, number> = CRM_FALLBACK_USD_RATES
+  ratesTable: Record<string, number> = CRM_FALLBACK_USD_RATES,
 ): number {
   if (!Number.isFinite(amount) || amount === 0) return 0;
   const from = (fromCurrency || "SAR").toUpperCase();
@@ -44,9 +44,7 @@ export function convertCrmCurrencyAmount(
   if (from === to) return amount;
   const fromRate = ratesTable[from] ?? CRM_FALLBACK_USD_RATES[from] ?? 1;
   const toRate = ratesTable[to] ?? CRM_FALLBACK_USD_RATES[to] ?? 1;
-  return fromRate > 0 && toRate > 0
-    ? Math.round((amount / fromRate) * toRate * 100) / 100
-    : amount;
+  return fromRate > 0 && toRate > 0 ? Math.round((amount / fromRate) * toRate * 100) / 100 : amount;
 }
 
 /**
@@ -59,7 +57,7 @@ export function convertCrmCurrencyAmount(
 export function getCrossExchangeRate(
   fromCurrency: string,
   toCurrency: string,
-  ratesTable: Record<string, number> = CRM_FALLBACK_USD_RATES
+  ratesTable: Record<string, number> = CRM_FALLBACK_USD_RATES,
 ): number {
   const from = (fromCurrency || "SAR").toUpperCase();
   const to = (toCurrency || "SAR").toUpperCase();

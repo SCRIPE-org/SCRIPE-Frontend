@@ -46,7 +46,7 @@ describe("CrmOverviewView Component", () => {
               currency: "SAR",
             },
             recentDeals: [],
-          })
+          }),
         ),
       },
       reportsService: {} as never,

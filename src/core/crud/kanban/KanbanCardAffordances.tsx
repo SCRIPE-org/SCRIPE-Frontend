@@ -30,11 +30,7 @@ export const KanbanStageDot = memo(function KanbanStageDot({
       />
     );
   }
-  const dotClass = resolveKanbanStageDotClass(
-    stage.swatchClass,
-    stage.colorClass,
-    stage.category
-  );
+  const dotClass = resolveKanbanStageDotClass(stage.swatchClass, stage.colorClass, stage.category);
   return <span aria-hidden="true" className={cn("rounded-full shrink-0", sizeClass, dotClass)} />;
 });
 
@@ -90,7 +86,7 @@ export const KanbanCardGripIndicator = memo(function KanbanCardGripIndicator({
         "pointer-events-none absolute -start-1.5 top-1/2 -translate-y-1/2 z-raised flex items-center justify-center rounded-nx-sm border bg-nx-surface py-0.5 transition-opacity duration-nx-micro motion-reduce:transition-none",
         isSelected
           ? "opacity-100 border-nx-accent-fill text-nx-accent"
-          : "opacity-0 border-nx-line text-nx-ink-3 group-hover:opacity-100 group-focus-within:opacity-100"
+          : "opacity-0 border-nx-line text-nx-ink-3 group-hover:opacity-100 group-focus-within:opacity-100",
       )}
     >
       <GripVertical className="size-3.5" aria-hidden="true" />

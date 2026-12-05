@@ -35,7 +35,7 @@ describe("CrudCalendarSection", () => {
         calendarLayout="month-grid"
         calendarMonth={month}
         timeZone="UTC"
-      />
+      />,
     );
 
     expect(screen.getByText("July 2026")).toBeInTheDocument();
@@ -55,7 +55,7 @@ describe("CrudCalendarSection", () => {
         columns={columns}
         calendarDateField="startUtc"
         timeZone="Asia/Tokyo"
-      />
+      />,
     );
 
     expect(screen.getByText("2026-07-16")).toBeInTheDocument();

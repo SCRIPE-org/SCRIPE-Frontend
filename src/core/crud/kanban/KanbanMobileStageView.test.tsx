@@ -59,7 +59,8 @@ function installMatchMediaMock(initialMobile: boolean) {
     media: query,
     onchange: null,
     addEventListener: (_ev: string, fn: (e: MediaQueryListEvent) => void) => listeners.add(fn),
-    removeEventListener: (_ev: string, fn: (e: MediaQueryListEvent) => void) => listeners.delete(fn),
+    removeEventListener: (_ev: string, fn: (e: MediaQueryListEvent) => void) =>
+      listeners.delete(fn),
     addListener: (fn: (e: MediaQueryListEvent) => void) => listeners.add(fn),
     removeListener: (fn: (e: MediaQueryListEvent) => void) => listeners.delete(fn),
     dispatchEvent: vi.fn(),
@@ -99,7 +100,7 @@ describe("GenericWorkflowKanban Desktop Status Bar & Mobile Single-Stage Navigat
           itemLabel: { singular: "opportunity", plural: "opportunities" },
         }}
         items={items}
-      />
+      />,
     );
 
     expect(screen.getByTestId("kanban-desktop-board").className).toContain("items-stretch");
@@ -127,7 +128,7 @@ describe("GenericWorkflowKanban Desktop Status Bar & Mobile Single-Stage Navigat
           itemLabel: { singular: "opportunity", plural: "opportunities" },
         }}
         items={items}
-      />
+      />,
     );
 
     const mobileView = screen.getByTestId("kanban-mobile-stage-view");
@@ -145,9 +146,7 @@ describe("GenericWorkflowKanban Desktop Status Bar & Mobile Single-Stage Navigat
 
     fireEvent.click(screen.getByTestId("kanban-mobile-stage-next"));
     expect(mobileView).toHaveAttribute("data-active-stage", "proposal");
-    expect(screen.getByTestId("kanban-mobile-stage-header")).toHaveTextContent(
-      "SAR 2,050,000"
-    );
+    expect(screen.getByTestId("kanban-mobile-stage-header")).toHaveTextContent("SAR 2,050,000");
     expect(screen.getByTestId("kanban-mobile-stage-header")).toHaveTextContent("Stage 2 of 4");
     expect(screen.getByText("Venue Booking Platform")).toBeInTheDocument();
     expect(screen.getByText("Facility Management")).toBeInTheDocument();
@@ -165,7 +164,7 @@ describe("GenericWorkflowKanban Desktop Status Bar & Mobile Single-Stage Navigat
     await waitFor(() => {
       expect(screen.getByTestId("kanban-mobile-stage-view")).toHaveAttribute(
         "data-active-stage",
-        "won"
+        "won",
       );
     });
     expect(screen.getByText("Multi-Sport Academy")).toBeInTheDocument();
@@ -221,7 +220,7 @@ describe("GenericWorkflowKanban Desktop Status Bar & Mobile Single-Stage Navigat
             render: (val) => `SAR ${Number(val).toLocaleString()}`,
           },
         ]}
-      />
+      />,
     );
 
     const customWrap = screen.getByTestId("kanban-mobile-custom-card-wrap");
@@ -257,7 +256,10 @@ describe("GenericWorkflowKanban Desktop Status Bar & Mobile Single-Stage Navigat
     expect(onMoveItem).toHaveBeenCalledWith(
       items[0],
       "negotiation",
-      expect.objectContaining({ state: "allowed_screen_required", actionLabel: "\u24D8 Pricing Review" })
+      expect.objectContaining({
+        state: "allowed_screen_required",
+        actionLabel: "\u24D8 Pricing Review",
+      }),
     );
   });
 
@@ -274,7 +276,7 @@ describe("GenericWorkflowKanban Desktop Status Bar & Mobile Single-Stage Navigat
           onAddItemToStage: vi.fn(),
         }}
         items={items}
-      />
+      />,
     );
 
     expect(screen.getByTestId("kanban-desktop-board")).toBeInTheDocument();
@@ -297,7 +299,7 @@ describe("GenericWorkflowKanban Desktop Status Bar & Mobile Single-Stage Navigat
           onAddItemToStage: vi.fn(),
         }}
         items={items}
-      />
+      />,
     );
 
     expect(screen.queryByTestId("kanban-mobile-move-trigger-d1")).toBeNull();

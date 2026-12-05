@@ -45,9 +45,7 @@ export class AdminWorkspaceEntryPreference {
       : this.menuItemNameEn || this.menuItemNameAr || this.menuItemSlug;
   }
 
-  copyWith(
-    updates: Partial<AdminWorkspaceEntryPreferenceData>
-  ): AdminWorkspaceEntryPreference {
+  copyWith(updates: Partial<AdminWorkspaceEntryPreferenceData>): AdminWorkspaceEntryPreference {
     return new AdminWorkspaceEntryPreference({ ...this.toData(), ...updates });
   }
 

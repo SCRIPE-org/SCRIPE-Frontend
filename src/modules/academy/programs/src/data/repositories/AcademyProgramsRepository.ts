@@ -14,7 +14,7 @@ export class AcademyProgramsRepository implements IAcademyProgramsRepository {
     sportId?: string,
     isPublishedOnly?: boolean,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ): Promise<AcademyProgram[]> {
     const dtos = await this.service.getPrograms(sportId, isPublishedOnly, sortBy, sortDirection);
     return dtos.map(AcademyProgramMapper.toEntity);
@@ -26,9 +26,7 @@ export class AcademyProgramsRepository implements IAcademyProgramsRepository {
   }
 
   async createProgram(payload: CreateProgramPayload): Promise<AcademyProgram> {
-    const created = await this.service.createProgram(
-      AcademyProgramMapper.toCreateRequest(payload)
-    );
+    const created = await this.service.createProgram(AcademyProgramMapper.toCreateRequest(payload));
     return AcademyProgramMapper.toEntity(created);
   }
 

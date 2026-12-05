@@ -93,7 +93,7 @@ export function CustomizationSection({ settings }: CustomizationSectionProps) {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t]
+    [t],
   );
 
   return (

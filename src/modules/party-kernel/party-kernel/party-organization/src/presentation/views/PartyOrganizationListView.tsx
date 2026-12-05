@@ -35,40 +35,40 @@ export const PartyOrganizationListView = React.memo(function PartyOrganizationLi
   const { t, language } = useI18n();
 
   const columns: DataGridColumn<PartyOrganization>[] = [
-      {
-        key: "partyId",
-        label: t("partyOrganization.columns.partyId"),
-        sortable: true,
-        priority: "secondary",
-        render: (value: string) => (
-          <span className="font-mono text-xs" title={value}>
-            {shortId(value)}
-          </span>
-        ),
-      },
-      {
-        key: "legalName",
-        label: t("partyOrganization.columns.legalName"),
-        sortable: true,
-        locked: true,
-        priority: "core",
-        render: (value: string) => <CellIdentity primary={value} />,
-      },
-      {
-        key: "taxId",
-        label: t("partyOrganization.columns.taxId"),
-        sortable: true,
-        priority: "secondary",
-        render: (value: string) => value || "—",
-      },
-      {
-        key: "createdAt",
-        label: t("partyOrganization.columns.createdAt"),
-        priority: "detail",
-        render: (value: string) => (
-          <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
-        ),
-      },
+    {
+      key: "partyId",
+      label: t("partyOrganization.columns.partyId"),
+      sortable: true,
+      priority: "secondary",
+      render: (value: string) => (
+        <span className="font-mono text-xs" title={value}>
+          {shortId(value)}
+        </span>
+      ),
+    },
+    {
+      key: "legalName",
+      label: t("partyOrganization.columns.legalName"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+      render: (value: string) => <CellIdentity primary={value} />,
+    },
+    {
+      key: "taxId",
+      label: t("partyOrganization.columns.taxId"),
+      sortable: true,
+      priority: "secondary",
+      render: (value: string) => value || "—",
+    },
+    {
+      key: "createdAt",
+      label: t("partyOrganization.columns.createdAt"),
+      priority: "detail",
+      render: (value: string) => (
+        <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+      ),
+    },
   ];
 
   const config: CrudConfig<PartyOrganization> = {

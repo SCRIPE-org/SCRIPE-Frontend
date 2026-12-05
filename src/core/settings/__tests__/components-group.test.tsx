@@ -3,11 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { I18nProvider } from "@core/providers/i18n-provider";
-import {
-  SettingsContext,
-  createFallbackSettings,
-  type SettingsContextType,
-} from "@core/settings";
+import { SettingsContext, createFallbackSettings, type SettingsContextType } from "@core/settings";
 import { ComponentsGroup } from "../presentation/views/settings/groups/components-group";
 
 describe("ComponentsGroup settings", () => {
@@ -30,7 +26,7 @@ describe("ComponentsGroup settings", () => {
         <SettingsContext.Provider value={value}>
           <ComponentsGroup />
         </SettingsContext.Provider>
-      </I18nProvider>
+      </I18nProvider>,
     );
 
     return { ...result, setTableStyle, setButtonStyle };
@@ -51,7 +47,7 @@ describe("ComponentsGroup settings", () => {
     const compactOption = within(tableStyleGroup).getByRole("radio", { name: "Compact" });
     expect(compactOption).toBeInTheDocument();
     expect(
-      within(compactOption).getByText("Tighter row padding for dense operational tables")
+      within(compactOption).getByText("Tighter row padding for dense operational tables"),
     ).toBeInTheDocument();
     expect(compactOption.textContent).not.toContain("settings.tableStyle.options.compact");
 
@@ -79,7 +75,9 @@ describe("ComponentsGroup settings", () => {
       expect(within(inputStyleGroup).getByRole("radio", { name: label })).toBeInTheDocument();
       expect(within(inputStyleGroup).getByText(label)).toBeInTheDocument();
     }
-    expect(within(inputStyleGroup).getAllByPlaceholderText("Sample input field...")).toHaveLength(4);
+    expect(within(inputStyleGroup).getAllByPlaceholderText("Sample input field...")).toHaveLength(
+      4,
+    );
   });
 
   it("resolves Arabic compact TableStyle translations without missing keys", () => {

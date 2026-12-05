@@ -119,7 +119,7 @@ export const QuickActionsGrid = memo(function QuickActionsGrid() {
   // Filter actions the user is allowed to see
   const visibleActions = useMemo(
     () => ALL_ACTIONS.filter((action) => !action.permission || hasPermission(action.permission)),
-    [hasPermission]
+    [hasPermission],
   );
 
   if (visibleActions.length === 0) return null;

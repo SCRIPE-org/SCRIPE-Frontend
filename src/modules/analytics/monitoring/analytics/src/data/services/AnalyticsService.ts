@@ -46,7 +46,7 @@ export class AnalyticsService implements IAnalyticsService {
   async getTenants(
     search?: string,
     page: number = 1,
-    pageSize: number = 100
+    pageSize: number = 100,
   ): Promise<TenantListResponseDto> {
     const params: Record<string, any> = { page, pageSize };
     if (search && search.trim()) {

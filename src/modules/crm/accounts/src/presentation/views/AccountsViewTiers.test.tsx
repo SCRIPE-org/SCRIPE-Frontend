@@ -148,7 +148,7 @@ describe("AccountsView canonical commercial tier filter taxonomy", () => {
     });
     expect(allTiersButton).toBeInTheDocument();
     expect(allTiersButton.className).toContain(
-      "border-[color:color-mix(in_srgb,var(--nx-accent)_40%,transparent)]"
+      "border-[color:color-mix(in_srgb,var(--nx-accent)_40%,transparent)]",
     );
     expect(allTiersButton.className).not.toMatch(/nx-[a-z-]+\/\d+/);
     const tierButtonNames = [
@@ -160,46 +160,30 @@ describe("AccountsView canonical commercial tier filter taxonomy", () => {
       "crmAccounts.tiers.Standard",
     ];
     for (const label of tierButtonNames) {
-      expect(
-        screen.getByRole("button", { name: label }).className
-      ).not.toMatch(/nx-[a-z-]+\/\d+/);
+      expect(screen.getByRole("button", { name: label }).className).not.toMatch(/nx-[a-z-]+\/\d+/);
     }
     expect(
-      screen.getByRole("button", { name: "crmAccounts.tiers.Enterprise" })
+      screen.getByRole("button", { name: "crmAccounts.tiers.Enterprise" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "crmAccounts.tiers.Platinum" })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "crmAccounts.tiers.Gold" })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "crmAccounts.tiers.Silver" })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "crmAccounts.tiers.Standard" })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "crmAccounts.tiers.Platinum" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "crmAccounts.tiers.Gold" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "crmAccounts.tiers.Silver" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "crmAccounts.tiers.Standard" })).toBeInTheDocument();
 
     expect(
-      screen.queryByRole("button", { name: "crmAccounts.tiers.KeyAccount" })
+      screen.queryByRole("button", { name: "crmAccounts.tiers.KeyAccount" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "crmAccounts.tiers.Strategic" })
+      screen.queryByRole("button", { name: "crmAccounts.tiers.Strategic" }),
     ).not.toBeInTheDocument();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "crmAccounts.tiers.Platinum" })
-    );
+    fireEvent.click(screen.getByRole("button", { name: "crmAccounts.tiers.Platinum" }));
     expect(mockHandleTierFilterChange).toHaveBeenCalledWith("Platinum");
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "crmAccounts.tiers.Gold" })
-    );
+    fireEvent.click(screen.getByRole("button", { name: "crmAccounts.tiers.Gold" }));
     expect(mockHandleTierFilterChange).toHaveBeenCalledWith("Gold");
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "crmAccounts.tiers.Silver" })
-    );
+    fireEvent.click(screen.getByRole("button", { name: "crmAccounts.tiers.Silver" }));
     expect(mockHandleTierFilterChange).toHaveBeenCalledWith("Silver");
   });
 });

@@ -229,12 +229,18 @@ describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", ()
           dailyRequestsUsed: 12,
           remainingQuotaPercentage: null,
         }}
-        patQuota={{ activeCount: 5, maxLimit: 5, isUnlimited: false, remaining: 0, isEnabled: true }}
+        patQuota={{
+          activeCount: 5,
+          maxLimit: 5,
+          isUnlimited: false,
+          remaining: 0,
+          isEnabled: true,
+        }}
         activeTokensCount={5}
         cidrEnforcedCount={1}
         trustedCidrsCount={1}
         currentClientIp="197.38.14.88"
-      />
+      />,
     );
     expect(screen.queryByTestId("integrations-rate-limit-card")).not.toBeInTheDocument();
     expect(screen.getByTestId("integrations-active-pats-value")).toHaveTextContent("5 / 5");
@@ -252,12 +258,18 @@ describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", ()
           dailyRequestsUsed: 250,
           remainingQuotaPercentage: 90,
         }}
-        patQuota={{ activeCount: 1, maxLimit: 10, isUnlimited: false, remaining: 9, isEnabled: true }}
+        patQuota={{
+          activeCount: 1,
+          maxLimit: 10,
+          isUnlimited: false,
+          remaining: 9,
+          isEnabled: true,
+        }}
         activeTokensCount={1}
         cidrEnforcedCount={0}
         trustedCidrsCount={0}
         currentClientIp="197.38.14.88"
-      />
+      />,
     );
     expect(screen.getByTestId("integrations-rate-limit-card")).toBeInTheDocument();
 
@@ -265,13 +277,19 @@ describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", ()
       <PatConsoleListSection
         t={t}
         personalTokens={[]}
-        patQuota={{ activeCount: 5, maxLimit: 5, isUnlimited: false, remaining: 0, isEnabled: true }}
+        patQuota={{
+          activeCount: 5,
+          maxLimit: 5,
+          isUnlimited: false,
+          remaining: 0,
+          isEnabled: true,
+        }}
         isRollingToken={false}
         isRevokingToken={false}
         onOpenCreate={vi.fn()}
         onRequestRoll={vi.fn()}
         onRequestRevoke={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByTestId("open-create-pat-modal-btn")).toBeDisabled();
     expect(screen.getByTestId("pat-quota-reached-badge")).toBeInTheDocument();
@@ -399,9 +417,11 @@ describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", ()
         }}
       >
         <div>Body</div>
-      </ProfileRailLayout>
+      </ProfileRailLayout>,
     );
-    expect(screen.queryByRole("link", { name: /profile\.rail\.integrations/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /profile\.rail\.integrations/i }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /profile\.rail\.plan/i })).toBeInTheDocument();
   });
 
@@ -462,7 +482,7 @@ describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", ()
     });
     rerender(<AccountSecurityView />);
     expect(screen.getByTestId("account-slice-error")).toHaveTextContent(
-      "Security posture unavailable"
+      "Security posture unavailable",
     );
 
     // When loaded and begin2FaSetup rejects, catches rejection and renders two-fa-setup-error-alert
@@ -489,7 +509,7 @@ describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", ()
     fireEvent.click(screen.getByText("common.enable"));
     await waitFor(() => {
       expect(screen.getByTestId("two-fa-setup-error-alert")).toHaveTextContent(
-        "2FA provisioning service offline"
+        "2FA provisioning service offline",
       );
     });
   });
@@ -533,7 +553,7 @@ describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", ()
 
     await waitFor(() => {
       expect(screen.getByTestId("break-glass-error-alert")).toHaveTextContent(
-        "Break-Glass policy denied"
+        "Break-Glass policy denied",
       );
     });
 
@@ -594,9 +614,7 @@ describe("Milestone 9 Feature, Quota & Nav Rail Zero-Phantom-Feature Gating", ()
     });
 
     rerender(<PatDetailPageView tokenId="pat-42" />);
-    expect(
-      screen.queryByText("profile.integrations.tokenNotFoundTitle")
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText("profile.integrations.tokenNotFoundTitle")).not.toBeInTheDocument();
     expect(screen.getByTestId("pat-detail-skeleton")).toBeInTheDocument();
   });
 });

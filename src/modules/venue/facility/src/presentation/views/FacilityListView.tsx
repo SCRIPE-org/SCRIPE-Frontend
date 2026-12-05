@@ -45,40 +45,40 @@ export const FacilityListView = React.memo(function FacilityListView() {
   const [quickCreateVenueProfileOpen, setQuickCreateVenueProfileOpen] = React.useState(false);
 
   const columns: DataGridColumn<Facility>[] = [
-      {
-        key: "code",
-        label: t("facility.fields.code"),
-        sortable: true,
-        locked: true,
-        priority: "core",
-      },
-      {
-        key: "name",
-        label: t("facility.fields.name"),
-        sortable: true,
-        priority: "core",
-        render: (value: string, row: Facility) => (
-          <CellIdentity primary={value} secondary={row.description} />
-        ),
-      },
-      {
-        key: "venueProfileId",
-        label: t("facility.fields.venueProfileId"),
-        sortable: true,
-        priority: "secondary",
-        render: (_value: string, row: Facility) =>
-          row.venueProfileName || venueProfileNameById[row.venueProfileId] || "—",
-      },
-      {
-        key: "createdAt",
-        label: t("common.createdAt"),
-        sortable: true,
-        priority: "detail",
-        render: (value: string) => (
-          <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
-        ),
-      },
-    ];
+    {
+      key: "code",
+      label: t("facility.fields.code"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+    },
+    {
+      key: "name",
+      label: t("facility.fields.name"),
+      sortable: true,
+      priority: "core",
+      render: (value: string, row: Facility) => (
+        <CellIdentity primary={value} secondary={row.description} />
+      ),
+    },
+    {
+      key: "venueProfileId",
+      label: t("facility.fields.venueProfileId"),
+      sortable: true,
+      priority: "secondary",
+      render: (_value: string, row: Facility) =>
+        row.venueProfileName || venueProfileNameById[row.venueProfileId] || "—",
+    },
+    {
+      key: "createdAt",
+      label: t("common.createdAt"),
+      sortable: true,
+      priority: "detail",
+      render: (value: string) => (
+        <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+      ),
+    },
+  ];
 
   const config: CrudConfig<Facility> = {
     tableId: "venue.facilities",
@@ -234,15 +234,11 @@ export const FacilityListView = React.memo(function FacilityListView() {
         <TabsList className="flex h-auto w-full max-w-full justify-start overflow-x-auto border border-nx-line bg-nx-surface p-1 sm:inline-flex sm:w-fit">
           <TabsTrigger value="facilities" className="shrink-0 gap-1.5 text-xs font-semibold">
             <Building2 className="size-3.5" aria-hidden="true" />
-            <span>
-              {t("facility.tabs.facilities", { defaultValue: "Facilities & Complexes" })}
-            </span>
+            <span>{t("facility.tabs.facilities", { defaultValue: "Facilities & Complexes" })}</span>
           </TabsTrigger>
           <TabsTrigger value="sites" className="shrink-0 gap-1.5 text-xs font-semibold">
             <MapPin className="size-3.5" aria-hidden="true" />
-            <span>
-              {t("facility.tabs.sites", { defaultValue: "Campuses & Branches" })}
-            </span>
+            <span>{t("facility.tabs.sites", { defaultValue: "Campuses & Branches" })}</span>
           </TabsTrigger>
         </TabsList>
 

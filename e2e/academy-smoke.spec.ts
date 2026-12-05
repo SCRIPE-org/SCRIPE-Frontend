@@ -18,7 +18,7 @@ function resolveUatPassword(): string {
     "";
   if (!pwd) {
     throw new Error(
-      "UAT_PASSWORD, SCRIPE_UAT_PASSWORD, E2E_ADMIN_PASSWORD, ADMIN_PASSWORD, or DEV_SEED_PASSWORD must be configured."
+      "UAT_PASSWORD, SCRIPE_UAT_PASSWORD, E2E_ADMIN_PASSWORD, ADMIN_PASSWORD, or DEV_SEED_PASSWORD must be configured.",
     );
   }
   return pwd;
@@ -100,7 +100,9 @@ test.describe("SCRIPE Academy Real Browser Smoke Acceptance", () => {
 
     // 3b-2. Navigate to Hub and verify Academy workspace is accessible
     await page.goto("/hub", { waitUntil: "domcontentloaded" });
-    const academyHubTile = page.locator("button:has-text('Academy'), a:has-text('Academy')").first();
+    const academyHubTile = page
+      .locator("button:has-text('Academy'), a:has-text('Academy')")
+      .first();
     await expect(academyHubTile).toBeVisible({ timeout: 15_000 });
 
     // 3c. Navigate to Academy Overview — assessments remains reserved (0 links), while sessions & attendance are active
@@ -143,9 +145,13 @@ test.describe("SCRIPE Academy Real Browser Smoke Acceptance", () => {
     await waitForPageSettled(page);
     const minorBadges = page.locator(':text-is("Minor"), :text("Minor Child"), :text("قاصر")');
     await expect(minorBadges.first()).toBeVisible({ timeout: 10_000 });
-    expect(await page.locator(':text("Cleared"), :text("معتمد صحياً")').count()).toBeGreaterThanOrEqual(1);
     expect(
-      await page.locator(':text("Pending Clearance"), :text-is("Pending"), :text("بانتظار الفحص الطبي")').count()
+      await page.locator(':text("Cleared"), :text("معتمد صحياً")').count(),
+    ).toBeGreaterThanOrEqual(1);
+    expect(
+      await page
+        .locator(':text("Pending Clearance"), :text-is("Pending"), :text("بانتظار الفحص الطبي")')
+        .count(),
     ).toBeGreaterThanOrEqual(1);
 
     const addAthleteBtn = page
@@ -155,7 +161,10 @@ test.describe("SCRIPE Academy Real Browser Smoke Acceptance", () => {
       await addAthleteBtn.click();
       await page.waitForTimeout(300);
       // Advance Step 1 (Minor/Adult selection) to Step 2 where DOB resides
-      const nextBtn = page.getByRole("dialog").locator("button:has-text('Next'), button:has-text('التالي')").first();
+      const nextBtn = page
+        .getByRole("dialog")
+        .locator("button:has-text('Next'), button:has-text('التالي')")
+        .first();
       if (await nextBtn.isVisible().catch(() => false)) {
         await nextBtn.click();
         await page.waitForTimeout(300);
@@ -163,7 +172,9 @@ test.describe("SCRIPE Academy Real Browser Smoke Acceptance", () => {
       const dobInput = page.getByRole("dialog").locator("input[type='date']").first();
       await expect(dobInput).toBeVisible();
       expect(await dobInput.inputValue()).toBe("");
-      const closeBtn = page.locator("button[aria-label='Close dialog'], button[aria-label='Close']").first();
+      const closeBtn = page
+        .locator("button[aria-label='Close dialog'], button[aria-label='Close']")
+        .first();
       if (await closeBtn.isVisible()) {
         await closeBtn.click();
       } else {
@@ -174,30 +185,40 @@ test.describe("SCRIPE Academy Real Browser Smoke Acceptance", () => {
     // 3f. Verify Offerings has no raw GUID inputs
     await page.goto("/academy/offerings", { waitUntil: "domcontentloaded" });
     await waitForPageSettled(page);
-    const rawGuidInputs = page.locator("input[name='programId'], input[name='seasonId'], input[name='branchId']");
+    const rawGuidInputs = page.locator(
+      "input[name='programId'], input[name='seasonId'], input[name='branchId']",
+    );
     expect(await rawGuidInputs.count()).toBe(0);
 
     // 3g. Verify Enrollments live data + hard reload persistence
     await page.goto("/academy/enrollments", { waitUntil: "domcontentloaded" });
     await waitForPageSettled(page);
-    await expect(page.locator("main").locator(':text("Tariq"):visible, :text("طارق"):visible').first()).toBeVisible({
+    await expect(
+      page.locator("main").locator(':text("Tariq"):visible, :text("طارق"):visible').first(),
+    ).toBeVisible({
       timeout: 10_000,
     });
     await page.reload({ waitUntil: "domcontentloaded" });
     await waitForPageSettled(page);
-    await expect(page.locator("main").locator(':text("Tariq"):visible, :text("طارق"):visible').first()).toBeVisible({
+    await expect(
+      page.locator("main").locator(':text("Tariq"):visible, :text("طارق"):visible').first(),
+    ).toBeVisible({
       timeout: 10_000,
     });
 
     // 3h. Verify Groups live data + hard reload persistence
     await page.goto("/academy/groups", { waitUntil: "domcontentloaded" });
     await waitForPageSettled(page);
-    await expect(page.locator("main").locator(':text("Falcons"):visible, :text("صقور"):visible').first()).toBeVisible({
+    await expect(
+      page.locator("main").locator(':text("Falcons"):visible, :text("صقور"):visible').first(),
+    ).toBeVisible({
       timeout: 10_000,
     });
     await page.reload({ waitUntil: "domcontentloaded" });
     await waitForPageSettled(page);
-    await expect(page.locator("main").locator(':text("Falcons"):visible, :text("صقور"):visible').first()).toBeVisible({
+    await expect(
+      page.locator("main").locator(':text("Falcons"):visible, :text("صقور"):visible').first(),
+    ).toBeVisible({
       timeout: 10_000,
     });
 

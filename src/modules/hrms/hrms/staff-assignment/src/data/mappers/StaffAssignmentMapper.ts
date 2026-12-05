@@ -40,7 +40,7 @@ export class StaffAssignmentMapper {
       entity.validFrom,
       entity.validTo,
       entity.createdAt,
-      entity.modifiedAt
+      entity.modifiedAt,
     );
   }
 

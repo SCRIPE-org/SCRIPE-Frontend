@@ -19,7 +19,8 @@ export const en = {
     kpiActive: "Active Venues",
     kpiBranchLinked: "Branch Linked",
     emptyTitle: "No external locations found.",
-    emptyDesc: "Register off-site pitches, pools, or partner training halls for academy scheduling.",
+    emptyDesc:
+      "Register off-site pitches, pools, or partner training halls for academy scheduling.",
     noSearchResults: "No locations match your search.",
     searchPlaceholder: "Search by name, address, or contact...",
     viewDetails: "View Details",

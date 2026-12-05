@@ -49,7 +49,8 @@ export const en = {
       discountPercent: "Discount (%)",
       actions: "Actions",
       emptyTitle: "No opportunities found",
-      emptyDescription: "No commercial opportunities match your current filter. Create a new opportunity to advance your pipeline.",
+      emptyDescription:
+        "No commercial opportunities match your current filter. Create a new opportunity to advance your pipeline.",
     },
     kpi: {
       openPipeline: "Open pipeline",
@@ -96,7 +97,8 @@ export const en = {
       totalValue: "Total",
       stageMoveFailed: "Stage Transition Rejected",
       stageMoveSuccess: "Deal stage updated successfully",
-      unlinkedPartyAlert: "Cannot move deal to Proposal or later without a linked Account or Contact.",
+      unlinkedPartyAlert:
+        "Cannot move deal to Proposal or later without a linked Account or Contact.",
       cantMoveHere: "Can't move here",
       currentStage: "Current Stage",
       pillDirectMove: "Direct Transition",
@@ -104,9 +106,10 @@ export const en = {
       pillStageGatePrompt: "Stage Gate: Review Required",
       reasonNoUpdatePermission: "Opportunity update permission required to move deals.",
       reasonBackwardOverride: "Backward move requires stage override permission.",
-      reasonRollbackDisabled: "Rollback from \"{from}\" to \"{to}\" is restricted in active workflow.",
-      reasonNonAdjacent: "Non-adjacent stage skipping restricted. No transition defined between \"{from}\" and \"{to}\".",
-      reasonNoTransition: "No transition defined between \"{from}\" and \"{to}\".",
+      reasonRollbackDisabled: 'Rollback from "{from}" to "{to}" is restricted in active workflow.',
+      reasonNonAdjacent:
+        'Non-adjacent stage skipping restricted. No transition defined between "{from}" and "{to}".',
+      reasonNoTransition: 'No transition defined between "{from}" and "{to}".',
       boardRegionLabel: "Opportunities Pipeline Kanban Board",
       moveRejectedTitle: "Stage Transition Rejected — Card Returned to Original Column",
       dropWonHint: "Drop card here to mark Won",
@@ -145,14 +148,16 @@ export const en = {
     dialogs: {
       create: {
         title: "Create Opportunity",
-        description: "Create a new commercial deal and assign its initial pipeline stage and account.",
+        description:
+          "Create a new commercial deal and assign its initial pipeline stage and account.",
         titleLabel: "Deal Title",
         titlePlaceholder: "e.g., Al-Nassr FC Academy Pitch Contract",
         titleRequired: "Deal title is required",
         amountLabel: "Estimated Amount",
         amountPlaceholder: "150000",
         amountRequired: "Valid estimated amount is required (>= 0)",
-        partyRequiredError: "A linked Account or Contact is required when creating a deal in Proposal or Negotiation stage.",
+        partyRequiredError:
+          "A linked Account or Contact is required when creating a deal in Proposal or Negotiation stage.",
         currencyLabel: "Currency",
         dealKindLabel: "Deal Kind",
         stageLabel: "Initial Stage",
@@ -166,7 +171,8 @@ export const en = {
         partyIdPlaceholder: "Select an Account or Contact...",
         partySearchPlaceholder: "Filter Accounts or Contacts...",
         noAccountOption: "No linked Account / Contact yet (Link later)",
-        partyRequiredHint: "Advancing to Proposal or Negotiation requires a linked Account or Contact.",
+        partyRequiredHint:
+          "Advancing to Proposal or Negotiation requires a linked Account or Contact.",
         autoConvertedToBase: "Auto-Converted to CRM Base",
         submit: "Create Opportunity",
       },
@@ -176,11 +182,15 @@ export const en = {
         currentStage: "Current Stage",
         targetStageLabel: "Target Stage",
         reasonLabel: "Transition Comment / Reason",
-        reasonPlaceholder: "Required (minimum 5 characters) when skipping stages or moving backward...",
+        reasonPlaceholder:
+          "Required (minimum 5 characters) when skipping stages or moving backward...",
         transitionNoteLabel: "Stage Transition Comment / Note",
-        transitionNotePlaceholder: "Record key takeaways, stakeholder feedback, or stage exit notes...",
-        overrideNotice: "Moving backward or skipping stages requires a transition reason for the deal audit history.",
-        partyNotice: "Advancing to Proposal or Negotiation requires linking an Account or Contact below.",
+        transitionNotePlaceholder:
+          "Record key takeaways, stakeholder feedback, or stage exit notes...",
+        overrideNotice:
+          "Moving backward or skipping stages requires a transition reason for the deal audit history.",
+        partyNotice:
+          "Advancing to Proposal or Negotiation requires linking an Account or Contact below.",
         selectStakeholderRole: "Select stakeholder role...",
         submit: "Confirm Stage Move",
         accountContactRequired: "Account / Contact Required",
@@ -203,22 +213,29 @@ export const en = {
         discountGateLabel: "Discount (%)",
         nextStepGateLabel: "Next Step Summary",
         nextStepPlaceholder: "Outline confirmed next actions, owner, and date...",
-        errSameStage: "Opportunity is already in the selected stage. Choose a different target stage.",
-        errRestrictedTransition: "Transition between these stages is restricted in the active workflow.",
+        errSameStage:
+          "Opportunity is already in the selected stage. Choose a different target stage.",
+        errRestrictedTransition:
+          "Transition between these stages is restricted in the active workflow.",
         errNegativeAmount: "Estimated Deal Value cannot be negative.",
         errAmountRequired: "Estimated Deal Value (> 0) is required to exit the current stage.",
         errCloseDateRequired: "Target Close Date is required to exit the current stage.",
         errContactRoleRequired: "Primary Contact Role is required to exit the current stage.",
-        errSolutionFitRequired: "Solution Fit Confirmed check is required to exit the current stage.",
+        errSolutionFitRequired:
+          "Solution Fit Confirmed check is required to exit the current stage.",
         errContactRequired: "Primary Contact is required to exit the current stage.",
         errAccountRequired: "Commercial Account is required to exit the current stage.",
         errOwnerRequired: "Deal Owner is required to exit the current stage.",
         errDiscountRange: "Discount percentage must be between 0 and 100.",
         errNextStepRequired: "Next Step Summary is required to exit the current stage.",
-        errCustomBoolRequired: "Required stage gate custom field '{{field}}' must be confirmed before advancing.",
-        errCustomNumberRequired: "Required stage gate numeric field '{{field}}' must have a valid number before advancing.",
-        errCustomTextRequired: "Required stage gate custom field '{{field}}' must be completed before advancing.",
-        errReasonMinLength: "A stage transition comment/reason of at least 5 characters is required when moving backward or skipping stages.",
+        errCustomBoolRequired:
+          "Required stage gate custom field '{{field}}' must be confirmed before advancing.",
+        errCustomNumberRequired:
+          "Required stage gate numeric field '{{field}}' must have a valid number before advancing.",
+        errCustomTextRequired:
+          "Required stage gate custom field '{{field}}' must be completed before advancing.",
+        errReasonMinLength:
+          "A stage transition comment/reason of at least 5 characters is required when moving backward or skipping stages.",
       },
       close: {
         title: "Close Opportunity",
@@ -227,17 +244,21 @@ export const en = {
         outcomeWon: "Won",
         outcomeLost: "Lost",
         closeNotesLabel: "Close Notes (Required for Won)",
-        closeNotesPlaceholder: "Provide execution details, signed contract reference, or summary...",
+        closeNotesPlaceholder:
+          "Provide execution details, signed contract reference, or summary...",
         lossReasonLabel: "Loss Reason Code",
         lossReasonPlaceholder: "e.g., budget_cut, competitor, timing",
         competitorLabel: "Competitor Name",
         competitorPlaceholder: "Required if lost to competitor...",
-        partyRequiredNotice: "Closing as Won requires a linked Account or Contact on this opportunity.",
+        partyRequiredNotice:
+          "Closing as Won requires a linked Account or Contact on this opportunity.",
         partyRequiredAlertTitle: "Account / Contact Verification Required:",
-        partyRequiredAlertBody: "A verified Account or Contact must be linked before closing this opportunity as Won. Link an Account or Contact first, or close as Lost.",
+        partyRequiredAlertBody:
+          "A verified Account or Contact must be linked before closing this opportunity as Won. Link an Account or Contact first, or close as Lost.",
         closeNotesRequiredWon: "Close notes are required when closing an opportunity as Won.",
         lossReasonRequiredLost: "A loss reason code is required when closing as Lost.",
-        competitorRequiredError: "Competitor name is required when closing with loss reason 'competitor'.",
+        competitorRequiredError:
+          "Competitor name is required when closing with loss reason 'competitor'.",
         lostNotesLabel: "Close Notes (Optional)",
         lostNotesPlaceholder: "Additional context on why this deal was lost...",
         lossReasons: {
@@ -256,7 +277,8 @@ export const en = {
         description: "Reopen deal and restore last active pipeline stage deterministically.",
         dealLabel: "Deal:",
         restoredStageLabel: "Restored Stage:",
-        reasonMinCharsError: "An audited reason of at least 5 characters is required to reopen this opportunity.",
+        reasonMinCharsError:
+          "An audited reason of at least 5 characters is required to reopen this opportunity.",
         reasonLabel: "Reopen Reason (Required, min 5 chars)",
         reasonPlaceholder: "Explain reason for deal reopening...",
         submit: "Reopen Deal",
@@ -290,7 +312,8 @@ export const en = {
       },
       pipelineAdmin: {
         title: "Default Pipeline Administration",
-        description: "Configure stage names, ordering, win probabilities, and required stage gate fields for the commercial pipeline.",
+        description:
+          "Configure stage names, ordering, win probabilities, and required stage gate fields for the commercial pipeline.",
         stageKey: "Stage Key",
         labelEn: "Stage Name (English)",
         labelEnPlaceholder: "Stage label (EN)",
@@ -299,9 +322,11 @@ export const en = {
         sortOrder: "Stage Position (1..5)",
         winProbability: "Win Probability (%)",
         requiredExitFields: "Required Stage Gate Fields",
-        preProposalRuleWarning: "At least one pre-proposal stage (Discovery, Qualification, or Solution Fit) must precede Proposal.",
+        preProposalRuleWarning:
+          "At least one pre-proposal stage (Discovery, Qualification, or Solution Fit) must precede Proposal.",
         invalidOrderWarning: "Stages must have unique contiguous sort orders from 1 to 5.",
-        partyReorderWarning: "Cannot advance stage order while open unlinked deals reside on this stage without a verified Account or Contact. Link deals to an Account/Contact or move them backward before saving.",
+        partyReorderWarning:
+          "Cannot advance stage order while open unlinked deals reside on this stage without a verified Account or Contact. Link deals to an Account/Contact or move them backward before saving.",
         save: "Save Pipeline",
         saving: "Saving...",
         exitFields: {
@@ -367,7 +392,8 @@ export const en = {
       fulfillmentDispatched: "Fulfillment Dispatched",
       readyForProvisioning: "Ready for Provisioning",
       awaitingClosureHandoff: "Awaiting Deal Closure / Handoff",
-      hqHandoffDescription: "Coordinate commercial contract fulfillment, subscription licensing, and workspace provisioning with HQ Operations.",
+      hqHandoffDescription:
+        "Coordinate commercial contract fulfillment, subscription licensing, and workspace provisioning with HQ Operations.",
       handoffLoggedBtn: "Handoff Logged on Timeline",
       dispatchingBtn: "Dispatching...",
       requestHqHandoffBtn: "Request HQ Fulfillment Handoff",
@@ -392,7 +418,8 @@ export const en = {
     boardSettings: {
       buttonLabel: "Board Settings",
       title: "Board Settings — Columns, WIP Limits & Swimlanes",
-      description: "Configure per-column Work-In-Progress (Min / Max) thresholds, card density, and horizontal swimlane grouping.",
+      description:
+        "Configure per-column Work-In-Progress (Min / Max) thresholds, card density, and horizontal swimlane grouping.",
       swimlanesLabel: "Swimlanes Grouping",
       swimlaneNone: "None (Standard Columns)",
       swimlaneAssignee: "By Assignee",
@@ -448,7 +475,8 @@ export const en = {
       quorumPassed: "Quorum Passed",
       overrideLabel: "Override",
       daysAgo: "days ago",
-      selectContactRequiredError: "Please select or create a valid Contact stakeholder before adding.",
+      selectContactRequiredError:
+        "Please select or create a valid Contact stakeholder before adding.",
       influenceNotesPlaceholder: "Influence & stakeholder alignment notes (optional)...",
       qtyPlaceholder: "Qty",
       unitPricePlaceholder: "Unit Price",
@@ -515,4 +543,3 @@ export const en = {
     },
   },
 };
-

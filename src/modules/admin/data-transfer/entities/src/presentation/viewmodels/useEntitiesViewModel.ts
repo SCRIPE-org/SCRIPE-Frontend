@@ -129,9 +129,7 @@ export function useEntitiesViewModel() {
           return;
         }
         const displayName =
-          language === "ar" && entity.displayNameAr
-            ? entity.displayNameAr
-            : entity.displayNameEn;
+          language === "ar" && entity.displayNameAr ? entity.displayNameAr : entity.displayNameEn;
         const message =
           err instanceof Error && err.message.trim()
             ? err.message
@@ -147,7 +145,7 @@ export function useEntitiesViewModel() {
         setDownloadingTemplateEntity(null);
       }
     },
-    [language, repo, t]
+    [language, repo, t],
   );
 
   return {

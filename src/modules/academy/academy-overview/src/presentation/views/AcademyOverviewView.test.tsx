@@ -118,8 +118,10 @@ describe("AcademyOverviewView", () => {
     mockUsePermission.mockReturnValue(true);
     mockHasPermission.mockImplementation((perm: string) => {
       // User has groups and trials view, but denied programs and athletes view
-      return perm === ACADEMY_PERMISSIONS.ACADEMY_GROUPS_VIEW ||
-             perm === ACADEMY_PERMISSIONS.ACADEMY_TRIALS_VIEW;
+      return (
+        perm === ACADEMY_PERMISSIONS.ACADEMY_GROUPS_VIEW ||
+        perm === ACADEMY_PERMISSIONS.ACADEMY_TRIALS_VIEW
+      );
     });
 
     mockUseAcademyOverviewViewModel.mockReturnValue({

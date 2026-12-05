@@ -23,9 +23,7 @@ interface AiCopilotDemoHostProps {
 export function AiCopilotDemoHost({ children }: AiCopilotDemoHostProps) {
   const demo = useAiCopilotDemo();
 
-  const triggerNode = (
-    <AiCopilotTriggerButton isOpen={demo.isOpen} onClick={demo.toggleCopilot} />
-  );
+  const triggerNode = <AiCopilotTriggerButton isOpen={demo.isOpen} onClick={demo.toggleCopilot} />;
 
   const panelNode = <AiCopilotPanel demo={demo} />;
 

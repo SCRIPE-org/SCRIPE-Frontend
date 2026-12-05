@@ -39,7 +39,8 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
               {t("hrms.overview.attentionTitle") || "Operational Attention Pulse"}
             </h3>
             <p className="text-xs text-nx-ink-3">
-              {t("hrms.overview.attentionSubtitle") || "Upcoming expirations, pending decisions, and unassigned records."}
+              {t("hrms.overview.attentionSubtitle") ||
+                "Upcoming expirations, pending decisions, and unassigned records."}
             </p>
           </div>
         </div>
@@ -68,7 +69,9 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
               </Badge>
             </div>
             <p className="mt-2 text-xs text-nx-ink-3">
-              {attention.contractsExpiring60DaysCount} {t("hrms.overview.contractsWithin60") || "contracts approaching termination within 60 days."}
+              {attention.contractsExpiring60DaysCount}{" "}
+              {t("hrms.overview.contractsWithin60") ||
+                "contracts approaching termination within 60 days."}
             </p>
 
             {attention.expiringContracts.length > 0 ? (
@@ -78,14 +81,19 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                     key={c.contractId}
                     className="flex items-center justify-between text-xs py-1.5 px-2 rounded bg-nx-surface border border-nx-line"
                   >
-                    <span className="font-medium text-nx-ink truncate max-w-[140px]">{c.staffName}</span>
-                    <span className="font-mono text-warning text-[11px] font-semibold">{c.daysRemaining}d left</span>
+                    <span className="font-medium text-nx-ink truncate max-w-[140px]">
+                      {c.staffName}
+                    </span>
+                    <span className="font-mono text-warning text-[11px] font-semibold">
+                      {c.daysRemaining}d left
+                    </span>
                   </div>
                 ))}
               </div>
             ) : (
               <p className="mt-3 text-xs text-nx-ink-3 italic">
-                {t("hrms.overview.noExpiringContracts") || "No contracts expiring in the next 60 days."}
+                {t("hrms.overview.noExpiringContracts") ||
+                  "No contracts expiring in the next 60 days."}
               </p>
             )}
           </div>
@@ -125,7 +133,8 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
               </Badge>
             </div>
             <p className="mt-2 text-xs text-nx-ink-3">
-              {t("hrms.overview.leavesAwaitingReview") || "Employee requests submitted awaiting manager decision."}
+              {t("hrms.overview.leavesAwaitingReview") ||
+                "Employee requests submitted awaiting manager decision."}
             </p>
 
             {attention.pendingLeaveRequests.length > 0 ? (
@@ -136,10 +145,15 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                     className="flex items-center justify-between text-xs py-1.5 px-2 rounded bg-nx-surface border border-nx-line"
                   >
                     <div>
-                      <p className="font-medium text-nx-ink truncate max-w-[140px]">{l.staffName}</p>
+                      <p className="font-medium text-nx-ink truncate max-w-[140px]">
+                        {l.staffName}
+                      </p>
                       <p className="text-[10px] text-nx-ink-3">{l.leaveTypeName}</p>
                     </div>
-                    <Badge variant="outline" className="text-[10px] border-info/30 text-info font-mono">
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] border-info/30 text-info font-mono"
+                    >
                       {l.totalDays}d
                     </Badge>
                   </div>
@@ -147,7 +161,8 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
               </div>
             ) : (
               <p className="mt-3 text-xs text-nx-ink-3 italic">
-                {t("hrms.overview.noPendingLeaves") || "Zero pending leave requests requiring review."}
+                {t("hrms.overview.noPendingLeaves") ||
+                  "Zero pending leave requests requiring review."}
               </p>
             )}
           </div>
@@ -185,7 +200,8 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
               </Badge>
             </div>
             <p className="mt-2 text-xs text-nx-ink-3">
-              {t("hrms.overview.unassignedCompDesc") || "Active operational employees with no compensation rate or contract baseline."}
+              {t("hrms.overview.unassignedCompDesc") ||
+                "Active operational employees with no compensation rate or contract baseline."}
             </p>
 
             <div className="mt-3 rounded p-2.5 bg-nx-surface border border-nx-line text-xs">
@@ -193,12 +209,15 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
                 <div className="flex items-center gap-2 text-warning">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   <span className="text-[11px] leading-tight">
-                    {attention.unassignedCompensationCount} {t("hrms.overview.staffNeedRate") || "active employees need rate baseline registered."}
+                    {attention.unassignedCompensationCount}{" "}
+                    {t("hrms.overview.staffNeedRate") ||
+                      "active employees need rate baseline registered."}
                   </span>
                 </div>
               ) : (
                 <span className="text-success text-[11px]">
-                  {t("hrms.overview.allCovered") || "All active employees have an authoritative baseline or contract."}
+                  {t("hrms.overview.allCovered") ||
+                    "All active employees have an authoritative baseline or contract."}
                 </span>
               )}
             </div>
@@ -221,4 +240,3 @@ export const AttentionPulseSection: React.FC<AttentionPulseSectionProps> = ({
     </Card>
   );
 };
-

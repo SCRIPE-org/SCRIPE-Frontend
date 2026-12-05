@@ -182,7 +182,7 @@ export function DetailSheetBody({ className, ...props }: React.HTMLAttributes<HT
     <div
       className={cn(
         "custom-scrollbar flex-1 overflow-y-auto overflow-x-hidden overscroll-contain",
-        className
+        className,
       )}
       {...props}
     />
@@ -206,7 +206,7 @@ export function DetailSheetFooter({ className, ...props }: React.HTMLAttributes<
     <div
       className={cn(
         "flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-nx-line px-6 py-4",
-        className
+        className,
       )}
       {...props}
     />

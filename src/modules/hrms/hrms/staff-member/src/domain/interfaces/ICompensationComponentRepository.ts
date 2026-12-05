@@ -14,11 +14,14 @@ export interface ICompensationComponentRepository {
   getByStaffMemberId(
     staffMemberId: string,
     category?: CompensationComponentCategory,
-    activeOnly?: boolean
+    activeOnly?: boolean,
   ): Promise<CompensationComponent[]>;
 
   getSummary(staffMemberId: string, asOfDate?: string): Promise<CompensationComponentsSummary>;
-  getStaffComponentsSummary(staffMemberId: string, asOfDate?: string): Promise<CompensationComponentsSummary>;
+  getStaffComponentsSummary(
+    staffMemberId: string,
+    asOfDate?: string,
+  ): Promise<CompensationComponentsSummary>;
 
   create(data: CreateCompensationComponentRequestDto): Promise<CompensationComponent>;
 

@@ -38,8 +38,11 @@ export function ActivityTimelineItemList({
     <div className="relative space-y-4 ps-6 before:absolute before:top-2 before:bottom-2 before:start-2.5 before:w-px before:bg-nx-line">
       {items.map((activity) => {
         const isMasked = activity.maskedFieldKeys?.includes("bodyText");
-        const isComm = activity.activityKind === "CommunicationSent" || Boolean(activity.communicationRefId);
-        const isCompleted = Boolean(completedIds[activity.activityId]) || activity.workItemStatus?.toLowerCase() === "completed";
+        const isComm =
+          activity.activityKind === "CommunicationSent" || Boolean(activity.communicationRefId);
+        const isCompleted =
+          Boolean(completedIds[activity.activityId]) ||
+          activity.workItemStatus?.toLowerCase() === "completed";
 
         return (
           <div key={activity.activityId} className="relative group">
@@ -52,7 +55,9 @@ export function ActivityTimelineItemList({
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     {renderActivityKindBadge(activity.activityKind, t)}
-                    <h4 className="text-xs font-bold text-nx-ink leading-snug">{activity.summary}</h4>
+                    <h4 className="text-xs font-bold text-nx-ink leading-snug">
+                      {activity.summary}
+                    </h4>
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-[10px] text-nx-ink-3">
                     <span className="flex items-center gap-1 font-medium">
@@ -60,7 +65,9 @@ export function ActivityTimelineItemList({
                       {activity.actorDisplaySnapshot}
                     </span>
                     <span>•</span>
-                    <span className="font-mono">{formatActivityTimestamp(activity.occurredAtUtc, language)}</span>
+                    <span className="font-mono">
+                      {formatActivityTimestamp(activity.occurredAtUtc, language)}
+                    </span>
                   </div>
                 </div>
 
@@ -73,7 +80,8 @@ export function ActivityTimelineItemList({
                     >
                       <CheckCircle2 className="size-2.5" />
                       <span>
-                        {t("crmActivities.timeline.deliveryPrefix")}: {getActivityDeliveryStatusLabel(activity.communicationDeliveryStatus, t)}
+                        {t("crmActivities.timeline.deliveryPrefix")}:{" "}
+                        {getActivityDeliveryStatusLabel(activity.communicationDeliveryStatus, t)}
                       </span>
                     </Badge>
                   )}
@@ -85,27 +93,34 @@ export function ActivityTimelineItemList({
                     >
                       <ListTodo className="size-2.5" />
                       <span>
-                        {t("crmActivities.timeline.taskPrefix")}: {getActivityWorkItemStatusLabel(isCompleted ? "completed" : activity.workItemStatus, t)}
+                        {t("crmActivities.timeline.taskPrefix")}:{" "}
+                        {getActivityWorkItemStatusLabel(
+                          isCompleted ? "completed" : activity.workItemStatus,
+                          t,
+                        )}
                       </span>
                     </Badge>
                   )}
 
-                  {canFollowUp && !isCompleted && (activity.activityKind === "FollowUpLinked" || Boolean(activity.workItemRefId)) && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      data-testid="mark-activity-done-btn"
-                      onClick={() => {
-                        setCompletedIds((prev) => ({ ...prev, [activity.activityId]: true }));
-                        onSelectForFollowUp(activity);
-                      }}
-                      className="h-6 text-[10px] px-2 text-success border-success/30 hover:bg-success/10 gap-1"
-                    >
-                      <CheckCircle2 className="size-2.5 text-success" />
-                      <span>{t("crmActivities.timeline.markDone")}</span>
-                    </Button>
-                  )}
+                  {canFollowUp &&
+                    !isCompleted &&
+                    (activity.activityKind === "FollowUpLinked" ||
+                      Boolean(activity.workItemRefId)) && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        data-testid="mark-activity-done-btn"
+                        onClick={() => {
+                          setCompletedIds((prev) => ({ ...prev, [activity.activityId]: true }));
+                          onSelectForFollowUp(activity);
+                        }}
+                        className="h-6 text-[10px] px-2 text-success border-success/30 hover:bg-success/10 gap-1"
+                      >
+                        <CheckCircle2 className="size-2.5 text-success" />
+                        <span>{t("crmActivities.timeline.markDone")}</span>
+                      </Button>
+                    )}
 
                   {canFollowUp && activity.activityKind !== "FollowUpLinked" && (
                     <Button
@@ -129,7 +144,9 @@ export function ActivityTimelineItemList({
                   <span>{t("crmActivities.timeline.piiMasked")}</span>
                 </div>
               ) : activity.bodyText ? (
-                <p className="text-xs text-nx-ink-2 whitespace-pre-wrap leading-relaxed pt-1">{activity.bodyText}</p>
+                <p className="text-xs text-nx-ink-2 whitespace-pre-wrap leading-relaxed pt-1">
+                  {activity.bodyText}
+                </p>
               ) : null}
             </Card>
           </div>

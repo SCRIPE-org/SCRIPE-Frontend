@@ -31,37 +31,37 @@ export interface IRecruitmentService {
 
   scheduleInterview(
     candidateId: string,
-    payload: ScheduleInterviewInput
+    payload: ScheduleInterviewInput,
   ): Promise<CandidateInterviewDto>;
   rescheduleInterview(
     candidateId: string,
     interviewId: string,
-    payload: RescheduleInterviewInput
+    payload: RescheduleInterviewInput,
   ): Promise<CandidateInterviewDto>;
   cancelInterview(
     candidateId: string,
     interviewId: string,
-    payload: CancelInterviewInput
+    payload: CancelInterviewInput,
   ): Promise<CandidateInterviewDto>;
   evaluateInterview(
     candidateId: string,
     interviewId: string,
-    payload: EvaluateInterviewInput
+    payload: EvaluateInterviewInput,
   ): Promise<CandidateInterviewDto>;
 
   uploadDocument(
     candidateId: string,
-    payload: UploadCandidateDocumentInput
+    payload: UploadCandidateDocumentInput,
   ): Promise<CandidateDocumentDto>;
   createDownloadSession(
     candidateId: string,
-    documentId: string
+    documentId: string,
   ): Promise<CandidateDownloadSessionDto>;
   downloadDocumentBlob(candidateId: string, documentId: string): Promise<Blob>;
   deleteDocument(candidateId: string, documentId: string): Promise<void>;
 
   convertToEmployee(
     candidateId: string,
-    payload: ConvertCandidateInput
+    payload: ConvertCandidateInput,
   ): Promise<ConvertCandidateResultDto>;
 }

@@ -5,7 +5,7 @@ import type {
   ActivateEnrollmentPayload,
   CreateEnrollmentPayload,
   FinanceHandoffPayload,
-  WithdrawEnrollmentPayload
+  WithdrawEnrollmentPayload,
 } from "../../domain/entities/AcademyEnrollment";
 import { ACADEMY_ENROLLMENTS_ENDPOINTS } from "./academy-enrollments.endpoints";
 
@@ -26,7 +26,7 @@ export class AcademyEnrollmentsService implements IAcademyEnrollmentsService {
     billingStatus?: string,
     branchId?: string,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ): Promise<AcademyEnrollment[]> {
     const url = ACADEMY_ENROLLMENTS_ENDPOINTS.LIST(
       offeringId,
@@ -35,7 +35,7 @@ export class AcademyEnrollmentsService implements IAcademyEnrollmentsService {
       billingStatus,
       branchId,
       sortBy,
-      sortDirection
+      sortDirection,
     );
     return await this.api.get<AcademyEnrollment[]>(url);
   }
@@ -45,7 +45,10 @@ export class AcademyEnrollmentsService implements IAcademyEnrollmentsService {
     return await this.api.get<AcademyEnrollment>(url);
   }
 
-  async createEnrollment(payload: CreateEnrollmentPayload, idempotencyKey?: string): Promise<AcademyEnrollment> {
+  async createEnrollment(
+    payload: CreateEnrollmentPayload,
+    idempotencyKey?: string,
+  ): Promise<AcademyEnrollment> {
     const url = ACADEMY_ENROLLMENTS_ENDPOINTS.CREATE();
     return await this.api.post<AcademyEnrollment>(url, payload, undefined, {
       idempotencyKey: nextIdempotencyKey(idempotencyKey),
@@ -55,7 +58,7 @@ export class AcademyEnrollmentsService implements IAcademyEnrollmentsService {
   async handoffToFinance(
     enrollmentId: string,
     payload?: FinanceHandoffPayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<AcademyEnrollment> {
     const url = ACADEMY_ENROLLMENTS_ENDPOINTS.FINANCE_HANDOFF(enrollmentId);
     return await this.api.post<AcademyEnrollment>(url, payload || {}, undefined, {
@@ -66,7 +69,7 @@ export class AcademyEnrollmentsService implements IAcademyEnrollmentsService {
   async activateEnrollment(
     enrollmentId: string,
     payload?: ActivateEnrollmentPayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<AcademyEnrollment> {
     const url = ACADEMY_ENROLLMENTS_ENDPOINTS.ACTIVATE(enrollmentId);
     return await this.api.post<AcademyEnrollment>(url, payload || {}, undefined, {
@@ -77,7 +80,7 @@ export class AcademyEnrollmentsService implements IAcademyEnrollmentsService {
   async withdrawEnrollment(
     enrollmentId: string,
     payload?: WithdrawEnrollmentPayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<AcademyEnrollment> {
     const url = ACADEMY_ENROLLMENTS_ENDPOINTS.WITHDRAW(enrollmentId);
     return await this.api.post<AcademyEnrollment>(url, payload || {}, undefined, {

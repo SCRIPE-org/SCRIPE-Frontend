@@ -62,13 +62,7 @@ function getAthleteInitials(firstNameEn?: string | null, firstNameAr?: string | 
   return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "TR";
 }
 
-function TrialStatusBadge({
-  status,
-  t,
-}: {
-  status: string;
-  t: (key: string) => string;
-}) {
+function TrialStatusBadge({ status, t }: { status: string; t: (key: string) => string }) {
   switch (status) {
     case "Evaluated":
       return (
@@ -149,13 +143,19 @@ export function AcademyTrialsView() {
   const [scheduledDate, setScheduledDate] = useState(todayIso);
   const [scheduledTime, setScheduledTime] = useState("16:00");
 
-  const [decisionType, setDecisionType] = useState<"Approved" | "Waitlisted" | "Rejected">("Approved");
+  const [decisionType, setDecisionType] = useState<"Approved" | "Waitlisted" | "Rejected">(
+    "Approved",
+  );
   const [adminNotes, setAdminNotes] = useState("");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
-      if (params.get("view") === "intake" || params.get("intake") === "true" || params.get("view") === "schedule") {
+      if (
+        params.get("view") === "intake" ||
+        params.get("intake") === "true" ||
+        params.get("view") === "schedule"
+      ) {
         setShowScheduleModal(true);
       }
     }
@@ -234,22 +234,37 @@ export function AcademyTrialsView() {
 
   const shiftSelectedDate = (deltaDays: number) => {
     const parsed = parseUtcCalendarDate(selectedDate) ?? new Date();
-    const next = new Date(Date.UTC(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate() + deltaDays));
+    const next = new Date(
+      Date.UTC(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate() + deltaDays),
+    );
     setSelectedDate(next.toISOString().slice(0, 10));
   };
 
-  const pendingCount = useMemo(() => vm.trials.filter((tr) => tr.status === "Requested").length, [vm.trials]);
-  const scheduledCount = useMemo(() => vm.trials.filter((tr) => tr.status === "Scheduled").length, [vm.trials]);
+  const pendingCount = useMemo(
+    () => vm.trials.filter((tr) => tr.status === "Requested").length,
+    [vm.trials],
+  );
+  const scheduledCount = useMemo(
+    () => vm.trials.filter((tr) => tr.status === "Scheduled").length,
+    [vm.trials],
+  );
   const decisionPendingCount = useMemo(
     () => vm.trials.filter((tr) => tr.status === "Attended" || tr.status === "Evaluated").length,
     [vm.trials],
   );
   const decidedCount = useMemo(
-    () => vm.trials.filter((tr) => tr.status === "Accepted" || tr.status === "Rejected" || tr.status === "Waitlisted").length,
+    () =>
+      vm.trials.filter(
+        (tr) => tr.status === "Accepted" || tr.status === "Rejected" || tr.status === "Waitlisted",
+      ).length,
     [vm.trials],
   );
-  const acceptedCount = useMemo(() => vm.trials.filter((tr) => tr.status === "Accepted").length, [vm.trials]);
-  const conversionRate = decidedCount > 0 ? `${Math.round((acceptedCount / decidedCount) * 100)}%` : "0%";
+  const acceptedCount = useMemo(
+    () => vm.trials.filter((tr) => tr.status === "Accepted").length,
+    [vm.trials],
+  );
+  const conversionRate =
+    decidedCount > 0 ? `${Math.round((acceptedCount / decidedCount) * 100)}%` : "0%";
 
   const kpiItems: StatGridItem[] = useMemo(
     () => [
@@ -257,7 +272,8 @@ export function AcademyTrialsView() {
         label: t("academyTrials.kpiPending"),
         value: pendingCount,
         icon: Users,
-        subtitle: pendingCount > 0 ? t("academyTrials.inQueueBadge") : t("academyTrials.clearBadge"),
+        subtitle:
+          pendingCount > 0 ? t("academyTrials.inQueueBadge") : t("academyTrials.clearBadge"),
         featured: true,
       },
       {
@@ -270,7 +286,10 @@ export function AcademyTrialsView() {
         label: t("academyTrials.kpiDecisionPending"),
         value: decisionPendingCount,
         icon: Hourglass,
-        subtitle: decisionPendingCount > 0 ? t("academyTrials.actionRequiredBadge") : t("academyTrials.upToDateBadge"),
+        subtitle:
+          decisionPendingCount > 0
+            ? t("academyTrials.actionRequiredBadge")
+            : t("academyTrials.upToDateBadge"),
       },
       {
         label: t("academyTrials.kpiAcceptanceRate"),
@@ -279,21 +298,41 @@ export function AcademyTrialsView() {
         subtitle: decidedCount > 0 ? `${acceptedCount}/${decidedCount}` : "0",
       },
     ],
-    [acceptedCount, conversionRate, decidedCount, decisionPendingCount, pendingCount, scheduledCount, t],
+    [
+      acceptedCount,
+      conversionRate,
+      decidedCount,
+      decisionPendingCount,
+      pendingCount,
+      scheduledCount,
+      t,
+    ],
   );
 
   const totalTrialsCount = vm.trials.length;
   const completedTrialsCount = useMemo(
-    () => vm.trials.filter((tr) => tr.status === "Evaluated" || tr.status === "Attended" || tr.status === "Accepted").length,
+    () =>
+      vm.trials.filter(
+        (tr) => tr.status === "Evaluated" || tr.status === "Attended" || tr.status === "Accepted",
+      ).length,
     [vm.trials],
   );
-  const inProgressTrialsCount = useMemo(() => vm.trials.filter((tr) => tr.status === "Scheduled").length, [vm.trials]);
-  const pendingTrialsCount = useMemo(() => vm.trials.filter((tr) => tr.status === "Requested").length, [vm.trials]);
-  const progressPercent = totalTrialsCount > 0 ? Math.round((completedTrialsCount / totalTrialsCount) * 100) : 0;
+  const inProgressTrialsCount = useMemo(
+    () => vm.trials.filter((tr) => tr.status === "Scheduled").length,
+    [vm.trials],
+  );
+  const pendingTrialsCount = useMemo(
+    () => vm.trials.filter((tr) => tr.status === "Requested").length,
+    [vm.trials],
+  );
+  const progressPercent =
+    totalTrialsCount > 0 ? Math.round((completedTrialsCount / totalTrialsCount) * 100) : 0;
 
   const circumference = 251.3;
-  const completedDash = totalTrialsCount > 0 ? (completedTrialsCount / totalTrialsCount) * circumference : 0;
-  const inProgressDash = totalTrialsCount > 0 ? (inProgressTrialsCount / totalTrialsCount) * circumference : 0;
+  const completedDash =
+    totalTrialsCount > 0 ? (completedTrialsCount / totalTrialsCount) * circumference : 0;
+  const inProgressDash =
+    totalTrialsCount > 0 ? (inProgressTrialsCount / totalTrialsCount) * circumference : 0;
 
   const handleScheduleSubmit = async () => {
     if (!athleteId || !offeringId || !scheduledDate) return;
@@ -347,7 +386,10 @@ export function AcademyTrialsView() {
         ) : (
           <>
             <div className="flex items-center gap-2 text-xs font-medium text-nx-ink-2">
-              <Link href="/academy" className="hover:text-nx-ink transition-colors flex items-center gap-1">
+              <Link
+                href="/academy"
+                className="hover:text-nx-ink transition-colors flex items-center gap-1"
+              >
                 <ArrowLeft className="h-3 w-3 rtl:rotate-180" aria-hidden="true" />
                 <span>{t("academyTrials.breadcrumbOverview")}</span>
               </Link>
@@ -364,9 +406,7 @@ export function AcademyTrialsView() {
                   <h1 className="text-xl font-semibold tracking-tight text-nx-ink leading-tight">
                     {t("academyTrials.pageTitle")}
                   </h1>
-                  <p className="text-xs text-nx-ink-2 mt-0.5">
-                    {t("academyTrials.pageSubtitle")}
-                  </p>
+                  <p className="text-xs text-nx-ink-2 mt-0.5">{t("academyTrials.pageSubtitle")}</p>
                 </div>
               </div>
 
@@ -424,7 +464,9 @@ export function AcademyTrialsView() {
                     <SelectItem value="Attended">{t("academyTrials.statusAttended")}</SelectItem>
                     <SelectItem value="Evaluated">{t("academyTrials.statusEvaluated")}</SelectItem>
                     <SelectItem value="Accepted">{t("academyTrials.statusAccepted")}</SelectItem>
-                    <SelectItem value="Waitlisted">{t("academyTrials.statusWaitlisted")}</SelectItem>
+                    <SelectItem value="Waitlisted">
+                      {t("academyTrials.statusWaitlisted")}
+                    </SelectItem>
                     <SelectItem value="Rejected">{t("academyTrials.statusRejected")}</SelectItem>
                   </SelectContent>
                 </Select>
@@ -437,7 +479,10 @@ export function AcademyTrialsView() {
                 onClick={() => void vm.fetchTrials()}
                 aria-label={t("academyTrials.refresh")}
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${vm.loading ? "animate-spin" : ""}`} aria-hidden="true" />
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${vm.loading ? "animate-spin" : ""}`}
+                  aria-hidden="true"
+                />
               </Button>
             </div>
 
@@ -448,7 +493,9 @@ export function AcademyTrialsView() {
                   <div className="flex items-center justify-between pb-3 border-b border-nx-line">
                     <div className="flex items-center gap-2">
                       <Users className="h-4 w-4 text-nx-accent" aria-hidden="true" />
-                      <h2 className="text-sm font-bold text-nx-ink">{t("academyTrials.queueHeading")}</h2>
+                      <h2 className="text-sm font-bold text-nx-ink">
+                        {t("academyTrials.queueHeading")}
+                      </h2>
                     </div>
                     <Badge variant="outline">{filteredTrials.length}</Badge>
                   </div>
@@ -456,13 +503,19 @@ export function AcademyTrialsView() {
                   {vm.loading ? (
                     <div className="py-16 text-center">
                       <LoadingSpinner />
-                      <p className="text-xs text-nx-ink-2 mt-2">{t("academyTrials.loadingQueue")}</p>
+                      <p className="text-xs text-nx-ink-2 mt-2">
+                        {t("academyTrials.loadingQueue")}
+                      </p>
                     </div>
                   ) : filteredTrials.length === 0 ? (
                     <div className="py-16 text-center text-nx-ink-2 space-y-3">
                       <Users className="h-8 w-8 text-nx-ink-3 mx-auto" aria-hidden="true" />
-                      <p className="text-xs font-medium text-nx-ink">{t("academyTrials.queueEmptyTitle")}</p>
-                      <p className="text-xs text-nx-ink-2 max-w-xs mx-auto">{t("academyTrials.queueEmptyHint")}</p>
+                      <p className="text-xs font-medium text-nx-ink">
+                        {t("academyTrials.queueEmptyTitle")}
+                      </p>
+                      <p className="text-xs text-nx-ink-2 max-w-xs mx-auto">
+                        {t("academyTrials.queueEmptyHint")}
+                      </p>
                       {vm.canCreate && (
                         <Button
                           type="button"
@@ -484,8 +537,13 @@ export function AcademyTrialsView() {
                         const athleteName =
                           preferredName(trial.athleteNameEn, trial.athleteNameAr, language) ||
                           t("academyTrials.athleteFallback");
-                        const offeringName = preferredName(trial.offeringNameEn, trial.offeringNameAr, language) || "—";
-                        const initials = getAthleteInitials(trial.athleteNameEn, trial.athleteNameAr);
+                        const offeringName =
+                          preferredName(trial.offeringNameEn, trial.offeringNameAr, language) ||
+                          "—";
+                        const initials = getAthleteInitials(
+                          trial.athleteNameEn,
+                          trial.athleteNameAr,
+                        );
 
                         return (
                           <Button
@@ -504,8 +562,13 @@ export function AcademyTrialsView() {
                                 {initials}
                               </div>
                               <div className="min-w-0">
-                                <h3 className="text-xs font-bold text-nx-ink truncate"><bdi>{athleteName}</bdi></h3>
-                                <p dir="ltr" className="text-xs text-nx-ink-3 truncate font-mono tabular-nums">
+                                <h3 className="text-xs font-bold text-nx-ink truncate">
+                                  <bdi>{athleteName}</bdi>
+                                </h3>
+                                <p
+                                  dir="ltr"
+                                  className="text-xs text-nx-ink-3 truncate font-mono tabular-nums"
+                                >
                                   {[trial.scheduledDate, trial.scheduledTime, trial.sportCode]
                                     .filter(Boolean)
                                     .join(" · ") || "—"}
@@ -513,7 +576,9 @@ export function AcademyTrialsView() {
                               </div>
                             </div>
                             <div className="flex items-center justify-between text-xs mt-1 pt-1.5 border-t border-nx-line">
-                              <span className="text-nx-ink-2 truncate max-w-[130px]"><bdi>{offeringName}</bdi></span>
+                              <span className="text-nx-ink-2 truncate max-w-[130px]">
+                                <bdi>{offeringName}</bdi>
+                              </span>
                               <TrialStatusBadge status={trial.status} t={t} />
                             </div>
                           </Button>
@@ -524,7 +589,12 @@ export function AcademyTrialsView() {
                 </div>
 
                 <div className="flex items-center justify-between pt-3 border-t border-nx-line text-xs text-nx-ink-2 mt-2">
-                  <span>{t("academyTrials.showingCount", { shown: filteredTrials.length, total: vm.trials.length })}</span>
+                  <span>
+                    {t("academyTrials.showingCount", {
+                      shown: filteredTrials.length,
+                      total: vm.trials.length,
+                    })}
+                  </span>
                 </div>
               </Card>
 
@@ -535,7 +605,9 @@ export function AcademyTrialsView() {
                     <div className="flex items-center justify-between pb-3 border-b border-nx-line">
                       <div className="flex items-center gap-2">
                         <Calendar className="h-4 w-4 text-nx-accent" aria-hidden="true" />
-                        <h2 className="text-sm font-bold text-nx-ink">{t("academyTrials.evalScheduleHeading")}</h2>
+                        <h2 className="text-sm font-bold text-nx-ink">
+                          {t("academyTrials.evalScheduleHeading")}
+                        </h2>
                       </div>
                       {vm.canCreate && (
                         <Button
@@ -582,8 +654,12 @@ export function AcademyTrialsView() {
                     {sessionsOnDate.length === 0 ? (
                       <div className="py-8 px-4 text-center space-y-2 rounded-xl bg-nx-surface border border-nx-line my-2">
                         <Calendar className="h-6 w-6 text-nx-ink-3 mx-auto" aria-hidden="true" />
-                        <p className="text-xs text-nx-ink font-medium">{t("academyTrials.noSessionsDate")}</p>
-                        <p className="text-xs text-nx-ink-2 max-w-xs mx-auto">{t("academyTrials.noSessionsDateHint")}</p>
+                        <p className="text-xs text-nx-ink font-medium">
+                          {t("academyTrials.noSessionsDate")}
+                        </p>
+                        <p className="text-xs text-nx-ink-2 max-w-xs mx-auto">
+                          {t("academyTrials.noSessionsDateHint")}
+                        </p>
                         {vm.canCreate && (
                           <Button
                             type="button"
@@ -602,7 +678,12 @@ export function AcademyTrialsView() {
                       <div className="space-y-2 mt-2">
                         {sessionsOnDate.map((session) => {
                           const isSelected = selectedTrial?.id === session.id;
-                          const offeringName = preferredName(session.offeringNameEn, session.offeringNameAr, language) || "—";
+                          const offeringName =
+                            preferredName(
+                              session.offeringNameEn,
+                              session.offeringNameAr,
+                              language,
+                            ) || "—";
                           const athleteName =
                             preferredName(session.athleteNameEn, session.athleteNameAr, language) ||
                             t("academyTrials.athleteFallback");
@@ -625,8 +706,12 @@ export function AcademyTrialsView() {
                                 <TrialStatusBadge status={session.status} t={t} />
                               </div>
                               <div className="mt-2">
-                                <h3 className="text-xs font-bold text-nx-ink truncate"><bdi>{offeringName}</bdi></h3>
-                                <p className="text-xs text-nx-ink-2 mt-0.5 truncate"><bdi>{athleteName}</bdi></p>
+                                <h3 className="text-xs font-bold text-nx-ink truncate">
+                                  <bdi>{offeringName}</bdi>
+                                </h3>
+                                <p className="text-xs text-nx-ink-2 mt-0.5 truncate">
+                                  <bdi>{athleteName}</bdi>
+                                </p>
                               </div>
                             </Button>
                           );
@@ -644,15 +729,30 @@ export function AcademyTrialsView() {
                   <div className="flex items-center justify-between pb-3 border-b border-nx-line">
                     <div className="flex items-center gap-2">
                       <Activity className="h-4 w-4 text-nx-accent" aria-hidden="true" />
-                      <h2 className="text-sm font-bold text-nx-ink">{t("academyTrials.evalProgressHeading")}</h2>
+                      <h2 className="text-sm font-bold text-nx-ink">
+                        {t("academyTrials.evalProgressHeading")}
+                      </h2>
                     </div>
-                    <span className="text-xs text-nx-ink-2">{t("academyTrials.totalTrialsLabel", { count: totalTrialsCount })}</span>
+                    <span className="text-xs text-nx-ink-2">
+                      {t("academyTrials.totalTrialsLabel", { count: totalTrialsCount })}
+                    </span>
                   </div>
 
                   <div className="flex items-center justify-between gap-4 mt-3">
                     <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
-                      <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
-                        <circle cx="50" cy="50" r="40" stroke="var(--nx-line)" strokeWidth="12" fill="none" />
+                      <svg
+                        className="w-full h-full transform -rotate-90"
+                        viewBox="0 0 100 100"
+                        aria-hidden="true"
+                      >
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="40"
+                          stroke="var(--nx-line)"
+                          strokeWidth="12"
+                          fill="none"
+                        />
                         {inProgressDash > 0 && (
                           <circle
                             cx="50"
@@ -679,23 +779,33 @@ export function AcademyTrialsView() {
                         )}
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                        <span className="text-lg font-semibold tabular-nums text-nx-ink leading-none">{progressPercent}%</span>
-                        <span className="text-xs text-nx-ink-2 mt-0.5">{t("academyTrials.completedPctLabel")}</span>
+                        <span className="text-lg font-semibold tabular-nums text-nx-ink leading-none">
+                          {progressPercent}%
+                        </span>
+                        <span className="text-xs text-nx-ink-2 mt-0.5">
+                          {t("academyTrials.completedPctLabel")}
+                        </span>
                       </div>
                     </div>
 
                     <div className="flex-1 space-y-2 text-xs">
                       <div className="flex items-center justify-between">
                         <span className="text-nx-ink-2">{t("academyTrials.legendCompleted")}</span>
-                        <span className="font-semibold tabular-nums text-nx-ink">{completedTrialsCount}</span>
+                        <span className="font-semibold tabular-nums text-nx-ink">
+                          {completedTrialsCount}
+                        </span>
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-nx-ink-2">{t("academyTrials.legendScheduled")}</span>
-                        <span className="font-semibold tabular-nums text-nx-ink">{inProgressTrialsCount}</span>
+                        <span className="font-semibold tabular-nums text-nx-ink">
+                          {inProgressTrialsCount}
+                        </span>
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-nx-ink-2">{t("academyTrials.legendPending")}</span>
-                        <span className="font-semibold tabular-nums text-nx-ink">{pendingTrialsCount}</span>
+                        <span className="font-semibold tabular-nums text-nx-ink">
+                          {pendingTrialsCount}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -706,8 +816,13 @@ export function AcademyTrialsView() {
               <Card className="lg:col-span-5 border-nx-line bg-nx-raised p-4 flex flex-col justify-between min-h-[600px]">
                 {!selectedTrial ? (
                   <div className="my-auto text-center text-nx-ink-2 space-y-3 py-16">
-                    <ClipboardCheck className="h-10 w-10 text-nx-ink-3 mx-auto" aria-hidden="true" />
-                    <h2 className="text-sm font-bold text-nx-ink">{t("academyTrials.noTrialSelected")}</h2>
+                    <ClipboardCheck
+                      className="h-10 w-10 text-nx-ink-3 mx-auto"
+                      aria-hidden="true"
+                    />
+                    <h2 className="text-sm font-bold text-nx-ink">
+                      {t("academyTrials.noTrialSelected")}
+                    </h2>
                     <p className="text-xs max-w-xs mx-auto">{t("academyTrials.selectTrialHint")}</p>
                   </div>
                 ) : (
@@ -715,39 +830,54 @@ export function AcademyTrialsView() {
                     <div className="flex items-center justify-between pb-3 border-b border-nx-line gap-2">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="h-11 w-11 rounded-xl flex items-center justify-center text-sm font-bold border border-nx-accent bg-nx-accent-wash text-nx-accent shrink-0">
-                          {getAthleteInitials(selectedTrial.athleteNameEn, selectedTrial.athleteNameAr)}
+                          {getAthleteInitials(
+                            selectedTrial.athleteNameEn,
+                            selectedTrial.athleteNameAr,
+                          )}
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
                             <h2 className="text-sm font-bold text-nx-ink truncate">
                               <bdi>
-                                {preferredName(selectedTrial.athleteNameEn, selectedTrial.athleteNameAr, language) ||
-                                  t("academyTrials.athleteFallback")}
+                                {preferredName(
+                                  selectedTrial.athleteNameEn,
+                                  selectedTrial.athleteNameAr,
+                                  language,
+                                ) || t("academyTrials.athleteFallback")}
                               </bdi>
                             </h2>
                             <TrialStatusBadge status={selectedTrial.status} t={t} />
                           </div>
                           <p className="text-xs text-nx-ink-2 truncate mt-0.5">
-                            <bdi>{preferredName(selectedTrial.offeringNameEn, selectedTrial.offeringNameAr, language) || "—"}</bdi> · {selectedTrial.scheduledDate}
+                            <bdi>
+                              {preferredName(
+                                selectedTrial.offeringNameEn,
+                                selectedTrial.offeringNameAr,
+                                language,
+                              ) || "—"}
+                            </bdi>{" "}
+                            · {selectedTrial.scheduledDate}
                           </p>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
-                        {(selectedTrial.status === "Evaluated" || selectedTrial.status === "Attended") && vm.canDecide && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            onClick={() => {
-                              setActiveTrial(selectedTrial);
-                              setShowDecideModal(true);
-                            }}
-                            className="gap-1"
-                          >
-                            <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>{t("academyTrials.recordDecision")}</span>
-                          </Button>
-                        )}
+                        {(selectedTrial.status === "Evaluated" ||
+                          selectedTrial.status === "Attended") &&
+                          vm.canDecide && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => {
+                                setActiveTrial(selectedTrial);
+                                setShowDecideModal(true);
+                              }}
+                              className="gap-1"
+                            >
+                              <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>{t("academyTrials.recordDecision")}</span>
+                            </Button>
+                          )}
                       </div>
                     </div>
 
@@ -757,8 +887,8 @@ export function AcademyTrialsView() {
                           tabKey === "evaluation"
                             ? "academyTrials.tabEvaluation"
                             : tabKey === "history"
-                            ? "academyTrials.tabHistory"
-                            : "academyTrials.tabProfile";
+                              ? "academyTrials.tabHistory"
+                              : "academyTrials.tabProfile";
                         return (
                           <Button
                             key={tabKey}
@@ -807,7 +937,8 @@ export function AcademyTrialsView() {
                           <div className="size-2 rounded-full bg-nx-accent-fill mt-1.5" />
                           <div>
                             <p className="font-semibold text-nx-ink">
-                              {selectedTrial.status === "Evaluated" || selectedTrial.status === "Accepted"
+                              {selectedTrial.status === "Evaluated" ||
+                              selectedTrial.status === "Accepted"
                                 ? t("academyTrials.evalCompletedHistory")
                                 : t("academyTrials.sessionScheduledHistory")}
                             </p>
@@ -819,8 +950,12 @@ export function AcademyTrialsView() {
                         <div className="flex items-start gap-3">
                           <div className="size-2 rounded-full bg-nx-ink-3 mt-1.5" />
                           <div>
-                            <p className="font-semibold text-nx-ink">{t("academyTrials.trialIntakeRegistered")}</p>
-                            <p className="text-xs text-nx-ink-2 mt-0.5">{selectedTrial.scheduledDate}</p>
+                            <p className="font-semibold text-nx-ink">
+                              {t("academyTrials.trialIntakeRegistered")}
+                            </p>
+                            <p className="text-xs text-nx-ink-2 mt-0.5">
+                              {selectedTrial.scheduledDate}
+                            </p>
                           </div>
                         </div>
                       </div>
@@ -837,15 +972,23 @@ export function AcademyTrialsView() {
                           <span className="font-mono text-nx-ink">{selectedTrial.athleteId}</span>
                         </div>
                         <div className="flex justify-between border-b border-nx-line pb-1.5">
-                          <span className="text-nx-ink-2">{t("academyTrials.dateOfBirthLabel")}</span>
-                          <span className="text-nx-ink">{selectedTrial.athleteDateOfBirth || "—"}</span>
+                          <span className="text-nx-ink-2">
+                            {t("academyTrials.dateOfBirthLabel")}
+                          </span>
+                          <span className="text-nx-ink">
+                            {selectedTrial.athleteDateOfBirth || "—"}
+                          </span>
                         </div>
                         <div className="flex justify-between border-b border-nx-line pb-1.5">
                           <span className="text-nx-ink-2">{t("academyTrials.ageLabel")}</span>
                           <span className="text-nx-ink font-semibold">
                             {(() => {
-                              const age = selectedTrial.athleteCalculatedAge ?? computeExactAge(selectedTrial.athleteDateOfBirth);
-                              return age !== null ? `${age} ${t("academyTrials.yearsSuffix")}` : "—";
+                              const age =
+                                selectedTrial.athleteCalculatedAge ??
+                                computeExactAge(selectedTrial.athleteDateOfBirth);
+                              return age !== null
+                                ? `${age} ${t("academyTrials.yearsSuffix")}`
+                                : "—";
                             })()}
                           </span>
                         </div>
@@ -854,10 +997,14 @@ export function AcademyTrialsView() {
                           <span className="text-nx-ink">{selectedTrial.athleteGender || "—"}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-nx-ink-2">{t("academyTrials.scheduleDateLabel")}</span>
+                          <span className="text-nx-ink-2">
+                            {t("academyTrials.scheduleDateLabel")}
+                          </span>
                           <span className="text-nx-ink">
                             {selectedTrial.evaluatedAt
-                              ? new Date(selectedTrial.evaluatedAt).toLocaleDateString(language === "ar" ? "ar-EG" : "en-US")
+                              ? new Date(selectedTrial.evaluatedAt).toLocaleDateString(
+                                  language === "ar" ? "ar-EG" : "en-US",
+                                )
                               : selectedTrial.scheduledDate}
                           </span>
                         </div>
@@ -940,7 +1087,12 @@ export function AcademyTrialsView() {
         </Dialog>
 
         {/* Admission Decision Dialog */}
-        <Dialog open={showDecideModal && Boolean(activeTrial)} onOpenChange={(open) => { if (!open) setShowDecideModal(false); }}>
+        <Dialog
+          open={showDecideModal && Boolean(activeTrial)}
+          onOpenChange={(open) => {
+            if (!open) setShowDecideModal(false);
+          }}
+        >
           <DialogContent dir={direction} className="max-w-lg bg-nx-surface border-nx-line">
             <DialogHeader>
               <DialogTitle>{t("academyTrials.recordDecision")}</DialogTitle>
@@ -975,7 +1127,9 @@ export function AcademyTrialsView() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="trial-decision-notes">{t("academyTrials.decisionNotesLabel")}</Label>
+                <Label htmlFor="trial-decision-notes">
+                  {t("academyTrials.decisionNotesLabel")}
+                </Label>
                 <Textarea
                   id="trial-decision-notes"
                   value={adminNotes}

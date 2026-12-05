@@ -5,7 +5,7 @@ import type {
   ActivateEnrollmentPayload,
   CreateEnrollmentPayload,
   FinanceHandoffPayload,
-  WithdrawEnrollmentPayload
+  WithdrawEnrollmentPayload,
 } from "../../domain/entities/AcademyEnrollment";
 
 /**
@@ -21,7 +21,7 @@ export class AcademyEnrollmentsRepository implements IAcademyEnrollmentsReposito
     billingStatus?: string,
     branchId?: string,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ): Promise<AcademyEnrollment[]> {
     return await this.service.getEnrollments(
       offeringId,
@@ -30,7 +30,7 @@ export class AcademyEnrollmentsRepository implements IAcademyEnrollmentsReposito
       billingStatus,
       branchId,
       sortBy,
-      sortDirection
+      sortDirection,
     );
   }
 
@@ -38,14 +38,17 @@ export class AcademyEnrollmentsRepository implements IAcademyEnrollmentsReposito
     return await this.service.getEnrollmentById(id);
   }
 
-  async createEnrollment(payload: CreateEnrollmentPayload, idempotencyKey?: string): Promise<AcademyEnrollment> {
+  async createEnrollment(
+    payload: CreateEnrollmentPayload,
+    idempotencyKey?: string,
+  ): Promise<AcademyEnrollment> {
     return await this.service.createEnrollment(payload, idempotencyKey);
   }
 
   async handoffToFinance(
     enrollmentId: string,
     payload?: FinanceHandoffPayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<AcademyEnrollment> {
     return await this.service.handoffToFinance(enrollmentId, payload, idempotencyKey);
   }
@@ -53,7 +56,7 @@ export class AcademyEnrollmentsRepository implements IAcademyEnrollmentsReposito
   async activateEnrollment(
     enrollmentId: string,
     payload?: ActivateEnrollmentPayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<AcademyEnrollment> {
     return await this.service.activateEnrollment(enrollmentId, payload, idempotencyKey);
   }
@@ -61,7 +64,7 @@ export class AcademyEnrollmentsRepository implements IAcademyEnrollmentsReposito
   async withdrawEnrollment(
     enrollmentId: string,
     payload?: WithdrawEnrollmentPayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<AcademyEnrollment> {
     return await this.service.withdrawEnrollment(enrollmentId, payload, idempotencyKey);
   }

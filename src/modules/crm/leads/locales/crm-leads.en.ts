@@ -39,7 +39,8 @@ export const en = {
       date: "Created",
       actions: "Actions",
       emptyTitle: "No leads found",
-      emptyDescription: "No commercial leads match your current criteria. Create a new lead to start your sales pipeline.",
+      emptyDescription:
+        "No commercial leads match your current criteria. Create a new lead to start your sales pipeline.",
     },
     kpi: {
       totalLeads: "Total leads",
@@ -47,7 +48,14 @@ export const en = {
       qualifiedLeads: "Qualified",
       pipelineValue: "Estimated value",
     },
-    status: { new: "New", working: "Working", contacted: "Working", qualified: "Qualified", converted: "Converted", disqualified: "Disqualified" },
+    status: {
+      new: "New",
+      working: "Working",
+      contacted: "Working",
+      qualified: "Qualified",
+      converted: "Converted",
+      disqualified: "Disqualified",
+    },
     sources: {
       inbound: "Inbound",
       inboundWeb: "Inbound Web",
@@ -89,7 +97,8 @@ export const en = {
       estimatedValuePlaceholder: "150000",
       currencyLabel: "Currency",
       notesLabel: "Intake Notes & Context",
-      notesPlaceholder: "Brief notes on customer needs, facility requirements, or booking timeline...",
+      notesPlaceholder:
+        "Brief notes on customer needs, facility requirements, or booking timeline...",
     },
     qualification: {
       dialogTitle: "Qualify Commercial Lead",
@@ -116,13 +125,16 @@ export const en = {
     },
     partyLink: {
       dialogTitle: "Link Organization & Contact",
-      dialogDescription: "Connect this lead to an existing Organization or Contact, or automatically create new records from the lead details.",
+      dialogDescription:
+        "Connect this lead to an existing Organization or Contact, or automatically create new records from the lead details.",
       organizationPartyIdLabel: "Organization",
       organizationPartyIdPlaceholder: "Select an organization...",
-      organizationPartyIdHint: "Choose an existing organization or leave set to Auto-Create from the company name.",
+      organizationPartyIdHint:
+        "Choose an existing organization or leave set to Auto-Create from the company name.",
       personPartyIdLabel: "Contact Person",
       personPartyIdPlaceholder: "Select a contact person...",
-      personPartyIdHint: "Choose an existing person or leave set to Auto-Create from the contact name.",
+      personPartyIdHint:
+        "Choose an existing person or leave set to Auto-Create from the contact name.",
       autoCreateOption: "Auto-create new record from lead details",
       autoCreateMissing: "Automatically create missing Organization / Contact records",
       noCompany: "No company specified",
@@ -132,11 +144,12 @@ export const en = {
       save: "Link Organization & Contact",
       saving: "Linking...",
       partyLinked: "Contact Linked",
-      autoCreateMatchLabel: "Auto-create or match \"{{name}}\"",
+      autoCreateMatchLabel: 'Auto-create or match "{{name}}"',
     },
     assign: {
       title: "Assign Lead Owner",
-      description: "Assign a commercial representative and optional team responsible for qualifying this lead.",
+      description:
+        "Assign a commercial representative and optional team responsible for qualifying this lead.",
       ownerLabel: "Commercial Representative",
       ownerPlaceholder: "Search sales representative...",
       teamLabel: "Commercial Team (Optional)",
@@ -151,10 +164,13 @@ export const en = {
     },
     conversion: {
       dialogTitle: "Convert Lead to Opportunity",
-      dialogDescription: "Converts this lead into a tracked commercial Opportunity in the Deals pipeline.",
+      dialogDescription:
+        "Converts this lead into a tracked commercial Opportunity in the Deals pipeline.",
       notQualifiedTitle: "Lead Cannot Be Converted",
-      notQualifiedDescription: "Disqualified or already converted leads cannot be converted to an opportunity.",
-      autoQualifyNotice: "Converting this lead will automatically mark it as Qualified and create a new Opportunity in your Deals pipeline.",
+      notQualifiedDescription:
+        "Disqualified or already converted leads cannot be converted to an opportunity.",
+      autoQualifyNotice:
+        "Converting this lead will automatically mark it as Qualified and create a new Opportunity in your Deals pipeline.",
       accountVerificationLabel: "Account / Contact Verification:",
       verifiedAccountLinked: "Verified Account / Contact Linked",
       autoProvisionIntake: "Auto-Provision from Lead Intake",
@@ -165,7 +181,8 @@ export const en = {
       amountLabel: "Estimated Commercial Value",
       amountPlaceholder: "10000",
       amountRequired: "Commercial value must be greater than zero",
-      partyRequiredForStage: "A verified Account or Contact (or company/contact name on the lead) is required before converting directly into this stage.",
+      partyRequiredForStage:
+        "A verified Account or Contact (or company/contact name on the lead) is required before converting directly into this stage.",
       closeDateLabel: "Target Close Date",
       initialStageLabel: "Initial Pipeline Stage",
       partyRequiredSuffix: "Account/Contact Required",
@@ -245,11 +262,13 @@ export const en = {
       convertedActiveOppDesc: "This lead has been converted into a commercial pipeline deal.",
       openDealBtn: "Open Deal",
       readyForConversionTitle: "Ready for Commercial Conversion",
-      readyForConversionDesc: "Convert this lead into a tracked commercial deal in the 5-stage pipeline.",
+      readyForConversionDesc:
+        "Convert this lead into a tracked commercial deal in the 5-stage pipeline.",
       convertNowBtn: "Convert Now",
       editDialog: {
         title: "Edit Lead Details",
-        description: "Update commercial lead contact details, estimated deal value, and custom fields.",
+        description:
+          "Update commercial lead contact details, estimated deal value, and custom fields.",
         leadTitleLabel: "Lead Title",
         saveChanges: "Save Changes",
         saving: "Saving...",

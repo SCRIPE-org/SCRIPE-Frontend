@@ -81,7 +81,7 @@ export function SudoVerificationModal() {
   const allowedFactors = computeAllowedFactors(
     mandatoryFactorPolicy,
     availableMethods,
-    allowsPasswordFallback
+    allowsPasswordFallback,
   );
 
   const effectiveFactor = allowedFactors.includes(selectedFactor)
@@ -92,8 +92,8 @@ export function SudoVerificationModal() {
     mandatoryFactorPolicy === "PasskeyRequired"
       ? t("profile.sudo.policyPasskeyRequired")
       : mandatoryFactorPolicy === "TwoFactorRequired"
-      ? t("profile.sudo.policyTwoFactorRequired")
-      : t("profile.sudo.policyStandard");
+        ? t("profile.sudo.policyTwoFactorRequired")
+        : t("profile.sudo.policyStandard");
 
   const handleVerify = async (action: () => Promise<unknown>, onSuccessReset?: () => void) => {
     setError(null);
@@ -123,10 +123,16 @@ export function SudoVerificationModal() {
     if (effectiveFactor === "totp") {
       const cleaned = totpCode.trim();
       if (!cleaned) return;
-      return void handleVerify(() => verifyWithTotp(cleaned), () => setTotpCode(""));
+      return void handleVerify(
+        () => verifyWithTotp(cleaned),
+        () => setTotpCode(""),
+      );
     }
     if (!password) return;
-    return void handleVerify(() => verifyWithPassword(password), () => setPassword(""));
+    return void handleVerify(
+      () => verifyWithPassword(password),
+      () => setPassword(""),
+    );
   };
 
   return (
@@ -182,7 +188,7 @@ export function SudoVerificationModal() {
               {t(
                 mandatoryFactorPolicy === "TwoFactorRequired"
                   ? "profile.sudo.noTwoFactorEnrolledHint"
-                  : "profile.sudo.noPasskeyEnrolledHint"
+                  : "profile.sudo.noPasskeyEnrolledHint",
               )}
             </AlertDescription>
           </Alert>

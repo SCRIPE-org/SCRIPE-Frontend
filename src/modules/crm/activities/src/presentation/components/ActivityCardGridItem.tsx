@@ -61,8 +61,8 @@ export function ActivityCardGridItem({
       ? account.nameAr
       : account.nameEn
     : activity.accountId
-    ? t("crmActivities.table.accountRef")
-    : t("crmActivities.table.noAccount");
+      ? t("crmActivities.table.accountRef")
+      : t("crmActivities.table.noAccount");
 
   const dateStr = activity.occurredAtUtc;
   const formattedDate = dateStr
@@ -111,9 +111,7 @@ export function ActivityCardGridItem({
         )}
 
         {activity.bodyText && (
-          <p className="text-xs text-nx-ink-3 line-clamp-2 leading-relaxed">
-            {activity.bodyText}
-          </p>
+          <p className="text-xs text-nx-ink-3 line-clamp-2 leading-relaxed">{activity.bodyText}</p>
         )}
 
         {activity.workItemStatus ? (

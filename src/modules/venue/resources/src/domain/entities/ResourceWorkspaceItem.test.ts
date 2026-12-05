@@ -74,7 +74,7 @@ describe("evaluateCourtReadiness", () => {
 
     expect(result.state).toBe("Setup Required");
     expect(result.missingActions).toContainEqual(
-      expect.objectContaining({ id: "pricing", tab: "pricing" })
+      expect.objectContaining({ id: "pricing", tab: "pricing" }),
     );
   });
 
@@ -89,7 +89,7 @@ describe("evaluateCourtReadiness", () => {
 
     expect(result.state).toBe("Setup Required");
     expect(result.missingActions).toContainEqual(
-      expect.objectContaining({ id: "publish", tab: "general" })
+      expect.objectContaining({ id: "publish", tab: "general" }),
     );
   });
 
@@ -104,7 +104,7 @@ describe("evaluateCourtReadiness", () => {
 
     expect(result.state).toBe("Setup Required");
     expect(result.missingActions).toContainEqual(
-      expect.objectContaining({ id: "slotPolicy", tab: "bookingRules" })
+      expect.objectContaining({ id: "slotPolicy", tab: "bookingRules" }),
     );
   });
 
@@ -119,7 +119,7 @@ describe("evaluateCourtReadiness", () => {
 
     expect(result.state).toBe("Setup Required");
     expect(result.missingActions).toContainEqual(
-      expect.objectContaining({ id: "calendar", tab: "workingHours" })
+      expect.objectContaining({ id: "calendar", tab: "workingHours" }),
     );
   });
 });

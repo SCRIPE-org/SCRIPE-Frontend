@@ -169,7 +169,7 @@ export function useLoginViewModel() {
         setErrorWithShake(outcome.message);
       }
     },
-    [formData, loginMutation, redirect, setErrorWithShake, t, tenantId, twoFA, workspaceSelector]
+    [formData, loginMutation, redirect, setErrorWithShake, t, tenantId, twoFA, workspaceSelector],
   );
 
   const updateField = useCallback(
@@ -180,7 +180,7 @@ export function useLoginViewModel() {
         setIsAccountNotActivated(false);
       }
     },
-    [error, isAccountNotActivated]
+    [error, isAccountNotActivated],
   );
 
   const togglePasswordVisibility = useCallback(() => {
@@ -225,7 +225,7 @@ export function useLoginViewModel() {
         tenantCode: resolvedTenantQuery,
         redirect: queryRedirect,
       }),
-    [identifier, resolvedTenantQuery, queryRedirect]
+    [identifier, resolvedTenantQuery, queryRedirect],
   );
 
   return {

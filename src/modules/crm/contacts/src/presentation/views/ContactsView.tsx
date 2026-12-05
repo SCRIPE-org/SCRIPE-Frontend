@@ -7,9 +7,20 @@ import { usePermission } from "@core/hooks/use-permission";
 import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { AlertCircle, Plus, Eye, Users, Building2, Mail, Phone } from "lucide-react";
-import { CRM_PERMISSIONS, CrmShell, CrmSectionHeader, CRM_TAB_ROUTES, useHiddenCustomFieldColumns } from "@modules/crm";
+import {
+  CRM_PERMISSIONS,
+  CrmShell,
+  CrmSectionHeader,
+  CRM_TAB_ROUTES,
+  useHiddenCustomFieldColumns,
+} from "@modules/crm";
 import type { CrmTabId } from "@modules/crm";
-import { GenericCrudView, type CrudConfig, type CrudAction, type StatGridItem } from "@core/crud/components/generic-crud-view";
+import {
+  GenericCrudView,
+  type CrudConfig,
+  type CrudAction,
+  type StatGridItem,
+} from "@core/crud/components/generic-crud-view";
 import { DataExchangeToolbarActions } from "@core/data-exchange";
 import { CreateContactDialog } from "../components/CreateContactDialog";
 import { ContactCardGridItem } from "../components/ContactCardGridItem";
@@ -29,7 +40,19 @@ export function ContactsView() {
   const isRtl = language === "ar";
   const canCreateContact = usePermission(CRM_PERMISSIONS.CONTACTS_CREATE);
   const viewModel = useContactsViewModel();
-  const { state, search, accountId, accountsList, isCreateOpen, isSubmitting, submitError, setIsCreateOpen, handleAccountFilterChange, handleCreateContact, refresh } = viewModel;
+  const {
+    state,
+    search,
+    accountId,
+    accountsList,
+    isCreateOpen,
+    isSubmitting,
+    submitError,
+    setIsCreateOpen,
+    handleAccountFilterChange,
+    handleCreateContact,
+    refresh,
+  } = viewModel;
   const [autoOpenedCreate, setAutoOpenedCreate] = useState(false);
 
   useEffect(() => {
@@ -48,14 +71,36 @@ export function ContactsView() {
   const items = state.items;
   const totalCount = state.totalCount;
   const customFieldColumns = useHiddenCustomFieldColumns("crm.contact", items);
-  const columns = useMemo(() => [...baseColumns, ...customFieldColumns], [baseColumns, customFieldColumns]);
+  const columns = useMemo(
+    () => [...baseColumns, ...customFieldColumns],
+    [baseColumns, customFieldColumns],
+  );
 
-  const kpiCards = useMemo<StatGridItem[]>(() => [
-    { label: t("crmContacts.kpi.totalContacts", { defaultValue: "Total contacts" }), value: totalCount || items.length, icon: Users },
-    { label: t("crmContacts.kpi.linkedAccounts", { defaultValue: "Linked to account" }), value: items.filter((c) => Boolean(c.primaryAccountId)).length, icon: Building2 },
-    { label: t("crmContacts.kpi.withEmail", { defaultValue: "With email" }), value: items.filter((c) => Boolean(c.email)).length, icon: Mail },
-    { label: t("crmContacts.kpi.withPhone", { defaultValue: "With phone" }), value: items.filter((c) => Boolean(c.phone)).length, icon: Phone },
-  ], [items, totalCount, t]);
+  const kpiCards = useMemo<StatGridItem[]>(
+    () => [
+      {
+        label: t("crmContacts.kpi.totalContacts", { defaultValue: "Total contacts" }),
+        value: totalCount || items.length,
+        icon: Users,
+      },
+      {
+        label: t("crmContacts.kpi.linkedAccounts", { defaultValue: "Linked to account" }),
+        value: items.filter((c) => Boolean(c.primaryAccountId)).length,
+        icon: Building2,
+      },
+      {
+        label: t("crmContacts.kpi.withEmail", { defaultValue: "With email" }),
+        value: items.filter((c) => Boolean(c.email)).length,
+        icon: Mail,
+      },
+      {
+        label: t("crmContacts.kpi.withPhone", { defaultValue: "With phone" }),
+        value: items.filter((c) => Boolean(c.phone)).length,
+        icon: Phone,
+      },
+    ],
+    [items, totalCount, t],
+  );
 
   const crudConfig: CrudConfig<CrmContact> = {
     titleKey: "crmContacts.header.title",
@@ -78,20 +123,48 @@ export function ContactsView() {
     viewModes: ["Table", "CardGrid", "SplitPane"],
     defaultView: "Table",
     getRowHref: (contact) => `/crm/contacts/${encodeURIComponent(contact.id)}`,
-    permissions: { canView: CRM_PERMISSIONS.CONTACTS_READ, canCreate: CRM_PERMISSIONS.CONTACTS_CREATE, canUpdate: CRM_PERMISSIONS.CONTACTS_UPDATE, canDelete: false },
+    permissions: {
+      canView: CRM_PERMISSIONS.CONTACTS_READ,
+      canCreate: CRM_PERMISSIONS.CONTACTS_CREATE,
+      canUpdate: CRM_PERMISSIONS.CONTACTS_UPDATE,
+      canDelete: false,
+    },
     toolbarContent: (
-      <ContactsToolbarContent t={t} isRtl={isRtl} accountId={accountId} onAccountFilterChange={handleAccountFilterChange} accountsList={accountsList} />
+      <ContactsToolbarContent
+        t={t}
+        isRtl={isRtl}
+        accountId={accountId}
+        onAccountFilterChange={handleAccountFilterChange}
+        accountsList={accountsList}
+      />
     ),
     columns,
     customTableProps: { toolbarActiveFilterCount: accountId ? 1 : 0, onRefresh: refresh },
     getActions: (_vm, tFn): CrudAction<CrmContact>[] => [
-      { label: tFn("crmContacts.actions.viewContext") || "View Context", icon: <Eye className="size-3.5" />, onClick: (c: CrmContact) => router.push(`/crm/contacts/${encodeURIComponent(c.id)}`) },
+      {
+        label: tFn("crmContacts.actions.viewContext") || "View Context",
+        icon: <Eye className="size-3.5" />,
+        onClick: (c: CrmContact) => router.push(`/crm/contacts/${encodeURIComponent(c.id)}`),
+      },
     ],
     renderCardGridItem: (contact: CrmContact, actions: React.ReactNode) => (
-      <ContactCardGridItem contact={contact} actions={actions} language={language} onViewDetail={(id) => router.push(`/crm/contacts/${encodeURIComponent(id)}`)} t={t} />
+      <ContactCardGridItem
+        contact={contact}
+        actions={actions}
+        language={language}
+        onViewDetail={(id) => router.push(`/crm/contacts/${encodeURIComponent(id)}`)}
+        t={t}
+      />
     ),
     renderSplitDetail: (contact: CrmContact, actions: React.ReactNode) => (
-      <ContactSplitDetail contact={contact} actions={actions} language={language} onViewDetail={(id) => router.push(`/crm/contacts/${encodeURIComponent(id)}`)} onSelectAccount={(accId) => router.push(`/crm/accounts/${encodeURIComponent(accId)}`)} t={t} />
+      <ContactSplitDetail
+        contact={contact}
+        actions={actions}
+        language={language}
+        onViewDetail={(id) => router.push(`/crm/contacts/${encodeURIComponent(id)}`)}
+        onSelectAccount={(accId) => router.push(`/crm/accounts/${encodeURIComponent(accId)}`)}
+        t={t}
+      />
     ),
   };
 
@@ -103,11 +176,23 @@ export function ContactsView() {
           subtitle={t("crmContacts.header.subtitle")}
           actions={
             <div className="flex flex-wrap items-center gap-1.5 max-w-full">
-              <DataExchangeToolbarActions entityKey="crm.contact" activeSearch={search} onImportComplete={refresh} />
+              <DataExchangeToolbarActions
+                entityKey="crm.contact"
+                activeSearch={search}
+                onImportComplete={refresh}
+              />
               {canCreateContact && (
-                <Button type="button" variant="default" size="sm" onClick={() => setIsCreateOpen(true)} className="h-8 px-3 text-xs font-semibold gap-1.5 shrink-0">
+                <Button
+                  type="button"
+                  variant="default"
+                  size="sm"
+                  onClick={() => setIsCreateOpen(true)}
+                  className="h-8 px-3 text-xs font-semibold gap-1.5 shrink-0"
+                >
                   <Plus className="size-3.5" />
-                  <span className="sm:hidden">{t("crm.actions.newShort", { defaultValue: "New" })}</span>
+                  <span className="sm:hidden">
+                    {t("crm.actions.newShort", { defaultValue: "New" })}
+                  </span>
                   <span className="hidden sm:inline">{t("crmContacts.actions.create")}</span>
                 </Button>
               )}
@@ -117,10 +202,23 @@ export function ContactsView() {
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-nx-line pb-2">
           <div className="flex items-center gap-2">
-            <Button type="button" size="sm" variant="ghost" data-testid="customer-dir-companies-tab" onClick={() => router.push("/crm/accounts")} className="h-7 px-3 rounded-md text-xs font-semibold text-nx-ink-2 hover:text-nx-ink">
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              data-testid="customer-dir-companies-tab"
+              onClick={() => router.push("/crm/accounts")}
+              className="h-7 px-3 rounded-md text-xs font-semibold text-nx-ink-2 hover:text-nx-ink"
+            >
               {t("crmContacts.header.companiesTab")}
             </Button>
-            <Button type="button" size="sm" variant="ghost" data-testid="customer-dir-people-tab" className="h-7 px-3 rounded-md text-xs font-bold bg-nx-surface text-nx-ink border border-nx-line-hi">
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              data-testid="customer-dir-people-tab"
+              className="h-7 px-3 rounded-md text-xs font-bold bg-nx-surface text-nx-ink border border-nx-line-hi"
+            >
               {t("crmContacts.header.peopleTab")}
             </Button>
           </div>
@@ -134,10 +232,24 @@ export function ContactsView() {
             <AlertDescription className="text-xs">{state.error}</AlertDescription>
           </Alert>
         ) : (
-          <GenericCrudView<CrmContact> config={crudConfig} columns={columns} viewModel={viewModel} pagination={viewModel.pagination} />
+          <GenericCrudView<CrmContact>
+            config={crudConfig}
+            columns={columns}
+            viewModel={viewModel}
+            pagination={viewModel.pagination}
+          />
         )}
 
-        <CreateContactDialog open={isCreateOpen} isSubmitting={isSubmitting} error={submitError} onOpenChange={setIsCreateOpen} onSubmit={handleCreateContact} onLookupPeople={viewModel.lookupCandidatePeople} onLookupAccounts={viewModel.lookupAccounts} defaultAccountId={queryAccountId} />
+        <CreateContactDialog
+          open={isCreateOpen}
+          isSubmitting={isSubmitting}
+          error={submitError}
+          onOpenChange={setIsCreateOpen}
+          onSubmit={handleCreateContact}
+          onLookupPeople={viewModel.lookupCandidatePeople}
+          onLookupAccounts={viewModel.lookupAccounts}
+          defaultAccountId={queryAccountId}
+        />
       </div>
     </CrmShell>
   );

@@ -46,21 +46,27 @@ export function EntitiesKpiHeader({ kpis }: EntitiesKpiHeaderProps): React.React
             <Upload className="h-3.5 w-3.5 text-nx-info" aria-hidden="true" />
             <span>{t("dataTransferEntities.kpi.importable")}</span>
           </div>
-          <span className="text-xl font-bold text-nx-ink font-mono tabular-nums">{kpis.importable}</span>
+          <span className="text-xl font-bold text-nx-ink font-mono tabular-nums">
+            {kpis.importable}
+          </span>
         </Card>
         <Card className="p-3.5">
           <div className="flex items-center gap-2 text-nx-ink-3 text-xs mb-1">
             <Download className="h-3.5 w-3.5 text-nx-success" aria-hidden="true" />
             <span>{t("dataTransferEntities.kpi.exportable")}</span>
           </div>
-          <span className="text-xl font-bold text-nx-ink font-mono tabular-nums">{kpis.exportable}</span>
+          <span className="text-xl font-bold text-nx-ink font-mono tabular-nums">
+            {kpis.exportable}
+          </span>
         </Card>
         <Card className="p-3.5">
           <div className="flex items-center gap-2 text-nx-ink-3 text-xs mb-1">
             <ShieldCheck className="h-3.5 w-3.5 text-nx-warning" aria-hidden="true" />
             <span>{t("dataTransferEntities.kpi.quotaConstrained")}</span>
           </div>
-          <span className="text-xl font-bold text-nx-ink font-mono tabular-nums">{kpis.quotaConstrained}</span>
+          <span className="text-xl font-bold text-nx-ink font-mono tabular-nums">
+            {kpis.quotaConstrained}
+          </span>
         </Card>
       </div>
     </div>

@@ -7,13 +7,7 @@ import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Checkbox } from "@core/ui/checkbox";
 import { Badge } from "@core/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@core/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { ShiftTemplate } from "../../domain/entities/ShiftTemplate";
 
@@ -47,7 +41,11 @@ const PRESET_COLORS = [
   "#06b6d4", // Cyan
 ];
 
-function calculateDuration(start: string, end: string, breakMins: number): {
+function calculateDuration(
+  start: string,
+  end: string,
+  breakMins: number,
+): {
   duration: number;
   isOvernight: boolean;
 } {
@@ -121,7 +119,7 @@ export function ShiftTemplateModal({
   const { duration, isOvernight } = calculateDuration(
     formData.startTime,
     formData.endTime,
-    formData.breakMinutes
+    formData.breakMinutes,
   );
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -158,13 +156,13 @@ export function ShiftTemplateModal({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <Label className="text-xs font-medium text-nx-ink-2">{t("shiftTemplates.fields.name")} *</Label>
+            <Label className="text-xs font-medium text-nx-ink-2">
+              {t("shiftTemplates.fields.name")} *
+            </Label>
             <Input
               dir="auto"
               value={formData.name}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, name: e.target.value }))
-              }
+              onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
               placeholder="e.g. Morning Shift"
               required
               className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
@@ -172,7 +170,9 @@ export function ShiftTemplateModal({
           </div>
 
           <div>
-            <Label className="text-xs font-medium text-nx-ink-2">{t("shiftTemplates.fields.code")} *</Label>
+            <Label className="text-xs font-medium text-nx-ink-2">
+              {t("shiftTemplates.fields.code")} *
+            </Label>
             <Input
               dir="ltr"
               value={formData.code}
@@ -191,25 +191,25 @@ export function ShiftTemplateModal({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label className="text-xs font-medium text-nx-ink-2">{t("shiftTemplates.fields.startTime")} *</Label>
+              <Label className="text-xs font-medium text-nx-ink-2">
+                {t("shiftTemplates.fields.startTime")} *
+              </Label>
               <Input
                 type="time"
                 value={formData.startTime}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, startTime: e.target.value }))
-                }
+                onChange={(e) => setFormData((prev) => ({ ...prev, startTime: e.target.value }))}
                 required
                 className="mt-1 font-mono border-nx-line bg-nx-surface text-nx-ink"
               />
             </div>
             <div>
-              <Label className="text-xs font-medium text-nx-ink-2">{t("shiftTemplates.fields.endTime")} *</Label>
+              <Label className="text-xs font-medium text-nx-ink-2">
+                {t("shiftTemplates.fields.endTime")} *
+              </Label>
               <Input
                 type="time"
                 value={formData.endTime}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, endTime: e.target.value }))
-                }
+                onChange={(e) => setFormData((prev) => ({ ...prev, endTime: e.target.value }))}
                 required
                 className="mt-1 font-mono border-nx-line bg-nx-surface text-nx-ink"
               />
@@ -266,10 +266,7 @@ export function ShiftTemplateModal({
                 onChange={(e) =>
                   setFormData((prev) => ({
                     ...prev,
-                    graceEarlyDepartureMinutes: Math.max(
-                      0,
-                      parseInt(e.target.value, 10) || 0
-                    ),
+                    graceEarlyDepartureMinutes: Math.max(0, parseInt(e.target.value, 10) || 0),
                   }))
                 }
                 className="mt-1 border-nx-line bg-nx-surface text-nx-ink font-mono"
@@ -278,7 +275,9 @@ export function ShiftTemplateModal({
           </div>
 
           <div>
-            <Label className="text-xs font-medium text-nx-ink-2">{t("shiftTemplates.fields.colorHex")}</Label>
+            <Label className="text-xs font-medium text-nx-ink-2">
+              {t("shiftTemplates.fields.colorHex")}
+            </Label>
             <div className="mt-1 flex items-center gap-2">
               {PRESET_COLORS.map((color) => (
                 <Button
@@ -299,9 +298,7 @@ export function ShiftTemplateModal({
               <Input
                 dir="ltr"
                 value={formData.colorHex || ""}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, colorHex: e.target.value }))
-                }
+                onChange={(e) => setFormData((prev) => ({ ...prev, colorHex: e.target.value }))}
                 placeholder="#hex"
                 className="h-8 w-24 font-mono text-xs border-nx-line bg-nx-surface text-nx-ink"
               />
@@ -315,7 +312,9 @@ export function ShiftTemplateModal({
                 setFormData((prev) => ({ ...prev, isActive: !!checked }))
               }
             />
-            <span className="text-xs font-medium text-nx-ink">{t("shiftTemplates.fields.isActive")}</span>
+            <span className="text-xs font-medium text-nx-ink">
+              {t("shiftTemplates.fields.isActive")}
+            </span>
           </div>
 
           <DialogFooter className="mt-6 flex justify-end gap-2">
@@ -327,16 +326,12 @@ export function ShiftTemplateModal({
             >
               {t("shiftTemplates.cancel")}
             </Button>
-            <Button
-              type="submit"
-              disabled={isSaving}
- className="font-medium"
-            >
+            <Button type="submit" disabled={isSaving} className="font-medium">
               {isSaving
                 ? t("shiftTemplates.saving")
                 : editingItem
-                ? t("shiftTemplates.updateShift")
-                : t("shiftTemplates.createShift")}
+                  ? t("shiftTemplates.updateShift")
+                  : t("shiftTemplates.createShift")}
             </Button>
           </DialogFooter>
         </form>

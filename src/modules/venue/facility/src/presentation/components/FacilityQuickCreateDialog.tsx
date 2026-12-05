@@ -55,7 +55,7 @@ export function FacilityQuickCreateDialog({
   const [venueProfileQuickCreateOpen, setVenueProfileQuickCreateOpen] = useState(false);
 
   const [errors, setErrors] = useState<{ venueProfileId?: string; code?: string; name?: string }>(
-    {}
+    {},
   );
 
   const loadVenueProfiles = useCallback(async () => {

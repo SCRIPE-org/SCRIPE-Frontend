@@ -7,13 +7,7 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Badge } from "@core/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@core/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Textarea } from "@core/ui/textarea";
 import { Checkbox } from "@core/ui/checkbox";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
@@ -54,9 +48,7 @@ export function JobPositionsView() {
         label: t("jobPositions.fields.description"),
         hideOnMobile: true,
         render: (_v, item) => (
-          <span className="text-nx-ink-2 max-w-xs truncate block">
-            {item.description || "—"}
-          </span>
+          <span className="text-nx-ink-2 max-w-xs truncate block">{item.description || "—"}</span>
         ),
       },
       {
@@ -65,16 +57,14 @@ export function JobPositionsView() {
         render: (_v, item) => (
           <CellStatusDot
             label={
-              item.isActive
-                ? t("jobPositions.activeStatus")
-                : t("jobPositions.inactiveStatus")
+              item.isActive ? t("jobPositions.activeStatus") : t("jobPositions.inactiveStatus")
             }
             tone={item.isActive ? "success" : "neutral"}
           />
         ),
       },
     ],
-    [t]
+    [t],
   );
 
   return (
@@ -90,9 +80,7 @@ export function JobPositionsView() {
               {t("jobPositions.tenantCatalog")}
             </Badge>
           </div>
-          <p className="mt-1 text-sm text-nx-ink-3">
-            {t("jobPositions.description")}
-          </p>
+          <p className="mt-1 text-sm text-nx-ink-3">{t("jobPositions.description")}</p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -106,10 +94,7 @@ export function JobPositionsView() {
             </Button>
           </Link>
           {canCreate && (
-            <Button
-              onClick={vm.openCreateModal}
- className="font-medium gap-2"
-            >
+            <Button onClick={vm.openCreateModal} className="font-medium gap-2">
               <Plus className="h-4 w-4" />
               {t("jobPositions.addNew")}
             </Button>
@@ -146,9 +131,7 @@ export function JobPositionsView() {
         }}
         enableResponsiveColumns
         stickyActions={canUpdate || canDelete}
-        emptyMessage={
-          vm.search ? t("jobPositions.emptyFiltered") : t("jobPositions.emptyInitial")
-        }
+        emptyMessage={vm.search ? t("jobPositions.emptyFiltered") : t("jobPositions.emptyInitial")}
         renderRowActionButtons={
           canUpdate || canDelete
             ? (item) => (
@@ -199,7 +182,9 @@ export function JobPositionsView() {
 
           <form onSubmit={vm.handleSave} className="space-y-4">
             <div>
-              <Label className="text-xs font-medium text-nx-ink-2">{t("jobPositions.fields.code")} *</Label>
+              <Label className="text-xs font-medium text-nx-ink-2">
+                {t("jobPositions.fields.code")} *
+              </Label>
               <Input
                 dir="ltr"
                 value={vm.formData.code}
@@ -214,13 +199,13 @@ export function JobPositionsView() {
             </div>
 
             <div>
-              <Label className="text-xs font-medium text-nx-ink-2">{t("jobPositions.fields.title")} *</Label>
+              <Label className="text-xs font-medium text-nx-ink-2">
+                {t("jobPositions.fields.title")} *
+              </Label>
               <Input
                 dir="auto"
                 value={vm.formData.title}
-                onChange={(e) =>
-                  vm.setFormData((prev) => ({ ...prev, title: e.target.value }))
-                }
+                onChange={(e) => vm.setFormData((prev) => ({ ...prev, title: e.target.value }))}
                 placeholder="e.g. Senior Software Engineer"
                 required
                 className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
@@ -228,7 +213,9 @@ export function JobPositionsView() {
             </div>
 
             <div>
-              <Label className="text-xs font-medium text-nx-ink-2">{t("jobPositions.fields.description")}</Label>
+              <Label className="text-xs font-medium text-nx-ink-2">
+                {t("jobPositions.fields.description")}
+              </Label>
               <Textarea
                 dir="auto"
                 value={vm.formData.description}
@@ -248,7 +235,9 @@ export function JobPositionsView() {
                   vm.setFormData((prev) => ({ ...prev, isActive: !!checked }))
                 }
               />
-              <span className="text-xs font-medium text-nx-ink">{t("jobPositions.activeLabel")}</span>
+              <span className="text-xs font-medium text-nx-ink">
+                {t("jobPositions.activeLabel")}
+              </span>
             </div>
 
             <DialogFooter className="mt-6 flex justify-end gap-2">
@@ -260,16 +249,12 @@ export function JobPositionsView() {
               >
                 {t("jobPositions.cancel")}
               </Button>
-              <Button
-                type="submit"
-                disabled={vm.isSaving}
- className="font-medium"
-              >
+              <Button type="submit" disabled={vm.isSaving} className="font-medium">
                 {vm.isSaving
                   ? t("jobPositions.saving")
                   : vm.editingItem
-                  ? t("jobPositions.updateBtn")
-                  : t("jobPositions.createBtn")}
+                    ? t("jobPositions.updateBtn")
+                    : t("jobPositions.createBtn")}
               </Button>
             </DialogFooter>
           </form>

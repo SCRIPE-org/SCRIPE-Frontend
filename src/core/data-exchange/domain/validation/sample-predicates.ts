@@ -13,12 +13,7 @@ const ARABIC_INDIC_MAP: Record<string, string> = {
   "،": ",",
 };
 
-const MASKED_SENTINEL_TOKENS = new Set([
-  "REDACTED",
-  "[REDACTED]",
-  "MASKED",
-  "[MASKED]",
-]);
+const MASKED_SENTINEL_TOKENS = new Set(["REDACTED", "[REDACTED]", "MASKED", "[MASKED]"]);
 
 /**
  * Detects redacted UI/export sentinel tokens ("••••••", "***", "[REDACTED]", "[MASKED]")

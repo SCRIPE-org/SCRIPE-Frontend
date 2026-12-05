@@ -102,7 +102,9 @@ describe("Deal Kanban dynamic stage execution & error rollback", () => {
     });
 
     const missingInputs = { ...baseOpp, solutionFitConfirmed: false, primaryContactRole: null };
-    expect(evaluateOptimisticDealStageMove(missingInputs, "default.proposal", []).status).toBe("needs_modal");
+    expect(evaluateOptimisticDealStageMove(missingInputs, "default.proposal", []).status).toBe(
+      "needs_modal",
+    );
     expect(evaluateOptimisticDealStageMove(baseOpp, "default.proposal", []).status).toBe("allowed");
   });
 
@@ -137,7 +139,15 @@ describe("Deal Kanban dynamic stage execution & error rollback", () => {
       ...wf,
       transitions: wf.transitions.map((tr) =>
         tr.fromStageKey === "default.discovery" && tr.toStageKey === "default.qualification"
-          ? { ...tr, rules: { ...tr.rules, promptForComment: false, promptFields: [], requiredFieldKeys: [] } }
+          ? {
+              ...tr,
+              rules: {
+                ...tr.rules,
+                promptForComment: false,
+                promptFields: [],
+                requiredFieldKeys: [],
+              },
+            }
           : tr,
       ),
     });
@@ -169,8 +179,16 @@ describe("Deal Kanban dynamic stage execution & error rollback", () => {
     });
 
     expect(ok).toBe(false);
-    expect(updateItemStageOptimistic).toHaveBeenNthCalledWith(1, discoveryOpp.id, "default.qualification");
-    expect(updateItemStageOptimistic).toHaveBeenNthCalledWith(2, discoveryOpp.id, "default.discovery");
+    expect(updateItemStageOptimistic).toHaveBeenNthCalledWith(
+      1,
+      discoveryOpp.id,
+      "default.qualification",
+    );
+    expect(updateItemStageOptimistic).toHaveBeenNthCalledWith(
+      2,
+      discoveryOpp.id,
+      "default.discovery",
+    );
     expect(openMoveStageDialog).not.toHaveBeenCalled();
     expect(openCloseDialog).not.toHaveBeenCalled();
     expect(setSubmitError).toHaveBeenCalledWith("Backend rejected stage transition");

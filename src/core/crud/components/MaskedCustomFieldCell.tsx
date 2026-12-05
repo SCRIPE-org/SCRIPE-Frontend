@@ -49,7 +49,7 @@ export function MaskedCustomFieldCell({
   const isSuperAdmin = isPlatformSuperAdminUser(user, permissions, roles);
 
   const isAuthorized = Boolean(
-    isSuperAdmin || hasPermission(permissions, CUSTOM_FIELDS_PERMISSIONS.VIEW_SENSITIVE)
+    isSuperAdmin || hasPermission(permissions, CUSTOM_FIELDS_PERMISSIONS.VIEW_SENSITIVE),
   );
 
   const handleToggle = async (e: React.MouseEvent) => {
@@ -90,7 +90,7 @@ export function MaskedCustomFieldCell({
           valueType,
           revealedValue,
           language,
-          t
+          t,
         ) ?? String(revealedValue))
       : initialMaskedValue;
 
@@ -107,9 +107,7 @@ export function MaskedCustomFieldCell({
     <div className="inline-flex items-center gap-1.5 font-mono text-xs text-nx-ink-3">
       <span
         className={
-          isRevealed
-            ? "font-sans text-sm text-nx-ink tabular-nums"
-            : "select-none tracking-widest"
+          isRevealed ? "font-sans text-sm text-nx-ink tabular-nums" : "select-none tracking-widest"
         }
       >
         {formatted}

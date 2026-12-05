@@ -215,7 +215,7 @@ export function StripeTransactionsLog({
           ),
       },
     ],
-    [t]
+    [t],
   );
 
   const activeFilterCount = (status ? 1 : 0) + (type ? 1 : 0);

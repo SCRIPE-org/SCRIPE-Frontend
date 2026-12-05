@@ -116,7 +116,7 @@ export function useEntityTypeCatalogViewModel() {
                 : "frontendScreenOnly",
         };
       }),
-    [entityTypes]
+    [entityTypes],
   );
 
   const rows = useMemo<EntityTypeCatalogRow[]>(() => {
@@ -151,7 +151,7 @@ export function useEntityTypeCatalogViewModel() {
       withScreen: rows.filter((row) => row.backendClaimsScreen).length,
       drift: rows.filter((row) => row.agreement !== "aligned").length,
     }),
-    [rows]
+    [rows],
   );
 
   return {

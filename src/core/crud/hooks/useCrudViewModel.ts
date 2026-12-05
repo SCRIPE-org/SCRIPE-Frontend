@@ -38,7 +38,7 @@ export function useCrudViewModel<T extends BaseEntity, TCreate = any, TUpdate = 
     update?: (id: string, data: TUpdate) => Promise<T>;
     delete?: (id: string) => Promise<void>;
   },
-  options: CrudViewModelOptions = {}
+  options: CrudViewModelOptions = {},
 ) {
   // Store Hydration Guard: ensure queries don't fire before auth/permission state is rehydrated
   const hasHydrated = useAppStore((state) => state._hasHydrated);
@@ -56,9 +56,7 @@ export function useCrudViewModel<T extends BaseEntity, TCreate = any, TUpdate = 
   // so existing callers keep byte-identical query params.
   const [sortBy, setSortBy] = useState<string | undefined>(options.initialSortBy);
   const [sortDirection, setSortDirection] = useState<SortDirection | undefined>(
-    options.initialSortBy
-      ? (options.initialSortDirection ?? "asc")
-      : options.initialSortDirection
+    options.initialSortBy ? (options.initialSortDirection ?? "asc") : options.initialSortDirection,
   );
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -77,7 +75,7 @@ export function useCrudViewModel<T extends BaseEntity, TCreate = any, TUpdate = 
       sortBy
         ? { page, pageSize, search: searchValue, sortBy, sortDirection }
         : { page, pageSize, search: searchValue },
-    [page, pageSize, searchValue, sortBy, sortDirection]
+    [page, pageSize, searchValue, sortBy, sortDirection],
   );
 
   // 1. Data Fetching

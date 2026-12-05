@@ -5,19 +5,30 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePermission } from "@core/hooks/use-permission";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useAcademyServiceLocator } from "@modules/academy/di";
+import { ACADEMY_PERMISSIONS, useAcademyScope, type SessionStatus } from "@modules/academy/shared";
 import {
-  ACADEMY_PERMISSIONS,
-  useAcademyScope,
-  type SessionStatus,
-} from "@modules/academy/shared";
-import { buildBulkAttendance, canMarkAttendance, changeAttendanceMark, markAllPresent, reconcileDraft, type AttendanceDraft } from "../../domain/attendance-draft";
-import { ATTENDANCE_BULK_LIMIT, AttendanceRequestError, type AttendanceCorrection, type AttendanceRegister, type AttendanceStatus, type BulkAttendanceIntent } from "../../domain/entities/Attendance";
+  buildBulkAttendance,
+  canMarkAttendance,
+  changeAttendanceMark,
+  markAllPresent,
+  reconcileDraft,
+  type AttendanceDraft,
+} from "../../domain/attendance-draft";
+import {
+  ATTENDANCE_BULK_LIMIT,
+  AttendanceRequestError,
+  type AttendanceCorrection,
+  type AttendanceRegister,
+  type AttendanceStatus,
+  type BulkAttendanceIntent,
+} from "../../domain/entities/Attendance";
 import { useAttendanceCopy, type AttendanceCopyKey } from "./useAttendanceCopy";
 
 const PAGE_SIZE = 25;
 type AttendanceScope = ReturnType<typeof useAcademyScope>;
 const attendanceKey = (scope: AttendanceScope) => ["academy-attendance", ...scope] as const;
-const historyKey = (scope: AttendanceScope, id: string, athleteId: string) => [...attendanceKey(scope), "history", id, athleteId] as const;
+const historyKey = (scope: AttendanceScope, id: string, athleteId: string) =>
+  [...attendanceKey(scope), "history", id, athleteId] as const;
 
 export function attendanceFailure(error: unknown) {
   return error instanceof AttendanceRequestError ? error.kind : "unavailable";
@@ -38,7 +49,8 @@ export function useAttendanceQueue() {
     queryKey: [...attendanceKey(scope), "queue", page, pageSize, status],
     enabled: Boolean(canView && tenantId),
     retry: false,
-    queryFn: ({ signal }) => attendanceRepository.list({ page, pageSize, status: status || undefined }, signal),
+    queryFn: ({ signal }) =>
+      attendanceRepository.list({ page, pageSize, status: status || undefined }, signal),
   });
 
   function filterStatus(next: SessionStatus | "") {
@@ -58,11 +70,12 @@ export function useAttendanceQueue() {
       setPageSize(Math.min(100, Math.max(1, next)));
     },
     status,
-    filterStatus
+    filterStatus,
   };
 }
 
-type WriteOperation = { kind: "bulk"; intent: BulkAttendanceIntent }
+type WriteOperation =
+  | { kind: "bulk"; intent: BulkAttendanceIntent }
   | { kind: "correct"; athleteId: string; correction: AttendanceCorrection };
 
 export function useAttendanceRegister(id: string, scope: AttendanceScope) {
@@ -101,9 +114,10 @@ export function useAttendanceRegister(id: string, scope: AttendanceScope) {
   const draftCount = entries.length + invalidAthletes.length;
 
   const write = useMutation({
-    mutationFn: async (operation: WriteOperation) => operation.kind === "bulk"
-      ? attendanceRepository.record(id, operation.intent)
-      : [await attendanceRepository.correct(id, operation.athleteId, operation.correction)],
+    mutationFn: async (operation: WriteOperation) =>
+      operation.kind === "bulk"
+        ? attendanceRepository.record(id, operation.intent)
+        : [await attendanceRepository.correct(id, operation.athleteId, operation.correction)],
     retry: false,
   });
 
@@ -130,15 +144,21 @@ export function useAttendanceRegister(id: string, scope: AttendanceScope) {
     try {
       const records = await write.mutateAsync(operation);
       const byId = new Map(records.map((record) => [record.athleteId, record]));
-      queryClient.setQueryData<AttendanceRegister>(key, (current) => current && ({
-        ...current,
-        rows: current.rows.map((row) => {
-          const attendance = byId.get(row.athleteId);
-          return attendance ? { ...row, attendance } : row;
-        }),
-      }));
+      queryClient.setQueryData<AttendanceRegister>(
+        key,
+        (current) =>
+          current && {
+            ...current,
+            rows: current.rows.map((row) => {
+              const attendance = byId.get(row.athleteId);
+              return attendance ? { ...row, attendance } : row;
+            }),
+          },
+      );
       if (operation.kind === "correct") {
-        void queryClient.invalidateQueries({ queryKey: historyKey(scope, id, operation.athleteId) });
+        void queryClient.invalidateQueries({
+          queryKey: historyKey(scope, id, operation.athleteId),
+        });
       }
       setRetryIntent(undefined);
       const noticeKey = operation.kind === "bulk" ? "saved" : "corrected";
@@ -148,10 +168,21 @@ export function useAttendanceRegister(id: string, scope: AttendanceScope) {
       return null;
     } catch (error) {
       const kind = attendanceFailure(error);
-      const reload = kind === "conflict" || kind === "unavailable" || kind === "forbidden" || kind === "notFound";
-      const message = kind === "unavailable" ? (operation.kind === "bulk" ? "saveUnavailable" : "correctionUnavailable") : kind;
+      const reload =
+        kind === "conflict" ||
+        kind === "unavailable" ||
+        kind === "forbidden" ||
+        kind === "notFound";
+      const message =
+        kind === "unavailable"
+          ? operation.kind === "bulk"
+            ? "saveUnavailable"
+            : "correctionUnavailable"
+          : kind;
       setNeedsReload(reload);
-      setRetryIntent(kind === "unavailable" && operation.kind === "bulk" ? operation.intent : undefined);
+      setRetryIntent(
+        kind === "unavailable" && operation.kind === "bulk" ? operation.intent : undefined,
+      );
       if (operation.kind === "bulk" || reload) setFailure(message);
       toast.error(copy(message));
       return message;
@@ -182,27 +213,49 @@ export function useAttendanceRegister(id: string, scope: AttendanceScope) {
     if (!canRecord || locked || !register) return;
     setValidate(true);
     if (invalidAthletes.length || !entries.length) return;
-    void perform({ kind: "bulk", intent: {
-      idempotencyKey: crypto.randomUUID(),
-      expectedSessionVersion: register.session.version,
-      entries: entries.slice(0, ATTENDANCE_BULK_LIMIT),
-    } });
+    void perform({
+      kind: "bulk",
+      intent: {
+        idempotencyKey: crypto.randomUUID(),
+        expectedSessionVersion: register.session.version,
+        entries: entries.slice(0, ATTENDANCE_BULK_LIMIT),
+      },
+    });
   }
 
   function retry() {
-    if (canRecord && retryIntent && !busy && !query.isFetching) void perform({ kind: "bulk", intent: retryIntent });
+    if (canRecord && retryIntent && !busy && !query.isFetching)
+      void perform({ kind: "bulk", intent: retryIntent });
   }
 
   function correct(athleteId: string, correction: AttendanceCorrection) {
     return canCorrect && !locked && !inFlight.current
-      ? perform({ kind: "correct", athleteId, correction }) : Promise.resolve("conflict" as const);
+      ? perform({ kind: "correct", athleteId, correction })
+      : Promise.resolve("conflict" as const);
   }
 
   return {
-    canView, canRecord, canCorrect, query, draft, notice, failure, busy, locked, needsReload,
-    canRetry: canRecord && !!retryIntent, draftCount, markableCount,
+    canView,
+    canRecord,
+    canCorrect,
+    query,
+    draft,
+    notice,
+    failure,
+    busy,
+    locked,
+    needsReload,
+    canRetry: canRecord && !!retryIntent,
+    draftCount,
+    markableCount,
     invalidAthletes: validate ? invalidAthletes : [],
-    mark, changeReason, fillPresent, save, retry, correct, refresh,
+    mark,
+    changeReason,
+    fillPresent,
+    save,
+    retry,
+    correct,
+    refresh,
   };
 }
 
@@ -212,7 +265,9 @@ export function useAttendanceHistory(id: string, athleteId: string) {
   const canView = usePermission(ACADEMY_PERMISSIONS.ACADEMY_ATTENDANCE_VIEW);
   return useQuery({
     queryKey: historyKey(scope, id, athleteId),
-    enabled: Boolean(canView && scope[0] && id && id.trim().length > 0 && athleteId && athleteId.trim().length > 0),
+    enabled: Boolean(
+      canView && scope[0] && id && id.trim().length > 0 && athleteId && athleteId.trim().length > 0,
+    ),
     retry: false,
     queryFn: ({ signal }) => attendanceRepository.history(id, athleteId, signal),
   });

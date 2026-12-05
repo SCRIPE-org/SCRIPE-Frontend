@@ -42,10 +42,7 @@ export function getBillingStatusVariant(status: string): BadgeVariant {
  * Translates recognized billing statuses and preserves unknown raw statuses verbatim
  * rather than misleadingly defaulting to "Unbilled".
  */
-export function resolveBillingStatusLabel(
-  status: string,
-  t: (key: string) => string,
-): string {
+export function resolveBillingStatusLabel(status: string, t: (key: string) => string): string {
   const key = BILLING_STATUS_KEYS[status];
   return key ? t(key) : status || "—";
 }

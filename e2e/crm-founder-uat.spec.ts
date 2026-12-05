@@ -2,9 +2,14 @@ import { test, expect, Page } from "@playwright/test";
 import * as path from "path";
 import * as fs from "fs";
 import * as crypto from "crypto";
-import { getDevAdminPassword, getDevCrmRepPassword, getDevCrmManagerPassword } from "./helpers/auth-credentials";
+import {
+  getDevAdminPassword,
+  getDevCrmRepPassword,
+  getDevCrmManagerPassword,
+} from "./helpers/auth-credentials";
 
-const SCREENSHOT_DIR = "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-CRM\\EXECUTION_REPORTS\\UAT_ENABLEMENT\\screenshots";
+const SCREENSHOT_DIR =
+  "D:\\01_PROJECTS\\SCRIPE\\SCRIPE-CRM\\EXECUTION_REPORTS\\UAT_ENABLEMENT\\screenshots";
 
 if (!fs.existsSync(SCREENSHOT_DIR)) {
   fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
@@ -104,7 +109,10 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
       timeout: 20_000,
     });
     await expect(page.locator("tbody tr").first()).toBeVisible({ timeout: 20_000 });
-    await page.locator(".animate-spin").waitFor({ state: "detached", timeout: 15_000 }).catch(() => {});
+    await page
+      .locator(".animate-spin")
+      .waitFor({ state: "detached", timeout: 15_000 })
+      .catch(() => {});
 
     // Capture 01: CRM Overview (Light & Dark)
     await setThemeAndCapture(page, "01_crm_overview_admin");
@@ -117,7 +125,7 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
         res.url().includes("/crm/leads") &&
         res.request().method() === "GET" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await page.goto("/crm/leads");
     await leadsInitialResponse;
@@ -226,14 +234,14 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
         res.url().includes("/crm/leads") &&
         res.request().method() === "POST" &&
         (res.status() === 201 || res.status() === 200),
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     const leadsRefreshPromise = page.waitForResponse(
       (res) =>
         res.url().includes("/crm/leads") &&
         res.request().method() === "GET" &&
         res.status() === 200,
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     const submitLeadDialogBtn = leadDialog.getByRole("button", { name: /create lead/i });
     await submitLeadDialogBtn.click();
@@ -256,10 +264,7 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
       await cardGridBtn.click();
       await page.waitForTimeout(500);
     }
-    const leadCard = page
-      .locator("main")
-      .locator(".rounded-nx-lg", { hasText: leadTitle })
-      .first();
+    const leadCard = page.locator("main").locator(".rounded-nx-lg", { hasText: leadTitle }).first();
     await expect(leadCard).toBeVisible({ timeout: 10_000 });
 
     // Capture CardGrid View (Light & Dark)
@@ -280,10 +285,8 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
 
     const qualifyResponsePromise = page.waitForResponse(
       (res) =>
-        res.url().includes("/qualify") &&
-        res.request().method() === "POST" &&
-        res.status() === 200,
-      { timeout: 15_000 }
+        res.url().includes("/qualify") && res.request().method() === "POST" && res.status() === 200,
+      { timeout: 15_000 },
     );
     const saveDecisionBtn = qualifyDialog.getByRole("button", { name: /save decision/i });
     await saveDecisionBtn.click();
@@ -307,7 +310,7 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
         res.url().includes("/link-party") &&
         res.request().method() === "POST" &&
         res.status() === 200,
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     const saveLinkBtn = linkDialog.getByRole("button", { name: /link parties/i });
     await saveLinkBtn.click();
@@ -325,10 +328,8 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
 
     const convertResponsePromise = page.waitForResponse(
       (res) =>
-        res.url().includes("/convert") &&
-        res.request().method() === "POST" &&
-        res.status() === 201,
-      { timeout: 15_000 }
+        res.url().includes("/convert") && res.request().method() === "POST" && res.status() === 201,
+      { timeout: 15_000 },
     );
     const submitConvertBtn = convertDialog.getByRole("button", {
       name: /convert to deal/i,
@@ -348,7 +349,7 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
         res.url().includes("/crm/opportunities") &&
         res.request().method() === "GET" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await page.goto("/crm/opportunities");
     await oppsResponse;
@@ -363,7 +364,10 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
     // Verify single search bar on /crm/opportunities and no "+ +"
     const oppSearchCount = await page.locator("main input[placeholder*='Search' i]").count();
     expect(oppSearchCount).toBe(1);
-    const newOppBtn = page.locator("main").getByRole("button", { name: /new opportunity|new deal/i }).first();
+    const newOppBtn = page
+      .locator("main")
+      .getByRole("button", { name: /new opportunity|new deal/i })
+      .first();
     await expect(newOppBtn).toBeVisible({ timeout: 10_000 });
     const newOppText = await newOppBtn.innerText();
     expect(newOppText).not.toContain("+ +");
@@ -397,11 +401,13 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
             res.url().includes("/stage") &&
             res.request().method() === "POST" &&
             res.status() === 200,
-          { timeout: 15_000 }
+          { timeout: 15_000 },
         );
         await stageDialog.locator("button[type='submit']").click();
         await stageResponsePromise.catch(() => {});
-        await expect(stageDialog).not.toBeVisible({ timeout: 10_000 }).catch(() => {});
+        await expect(stageDialog)
+          .not.toBeVisible({ timeout: 10_000 })
+          .catch(() => {});
       }
       await page.waitForTimeout(500);
     }
@@ -490,7 +496,7 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
         res.url().includes("/crm/opportunities") &&
         res.request().method() === "GET" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await page.goto("/crm/opportunities");
     await salesRepOppsPromise;
@@ -508,7 +514,10 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
 
     const maskedAmounts = repOppRow.getByText("••••••");
     await expect(maskedAmounts.first()).toBeVisible({ timeout: 20_000 });
-    await page.locator(".animate-spin").waitFor({ state: "detached", timeout: 15_000 }).catch(() => {});
+    await page
+      .locator(".animate-spin")
+      .waitFor({ state: "detached", timeout: 15_000 })
+      .catch(() => {});
 
     // Capture 11: Sales Rep FLS Masking in Table (Light & Dark)
     await setThemeAndCapture(page, "11_crm_sales_rep_fls_masked");
@@ -554,19 +563,22 @@ test.describe("SCRIPE CRM Founder UAT & Live Capability Verification (Dark + Lig
 
     const nowIso = new Date().toISOString();
     const nonce = crypto.randomUUID();
-    const repPipelineMutateRes = await request.put("http://127.0.0.1:5035/api/v1/crm/pipelines/default", {
-      headers: {
-        Authorization: `Bearer ${repToken}`,
-        "X-Request-Timestamp": nowIso,
-        "X-Request-Nonce": nonce,
+    const repPipelineMutateRes = await request.put(
+      "http://127.0.0.1:5035/api/v1/crm/pipelines/default",
+      {
+        headers: {
+          Authorization: `Bearer ${repToken}`,
+          "X-Request-Timestamp": nowIso,
+          "X-Request-Nonce": nonce,
+        },
+        data: {
+          nameEn: "Unauthorized Pipeline",
+          nameAr: "مسار غير مصرح به",
+          descriptionEn: "Hacked",
+          stages: [],
+        },
       },
-      data: {
-        nameEn: "Unauthorized Pipeline",
-        nameAr: "مسار غير مصرح به",
-        descriptionEn: "Hacked",
-        stages: [],
-      },
-    });
+    );
     expect(repPipelineMutateRes.status()).toBe(403);
 
     const mgrLoginRes = await request.post("http://127.0.0.1:5035/api/v1/auth/admin/login", {

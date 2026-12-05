@@ -41,7 +41,7 @@ interface LayoutPanelProps {
   pageOverride?: AuthPageOverride;
   onUpdatePageField?: (
     field: keyof AuthPageOverride,
-    value: AuthPageOverride[keyof AuthPageOverride]
+    value: AuthPageOverride[keyof AuthPageOverride],
   ) => void;
   // Builder mode toggle
   canvasMode?: "layout" | "builder";
@@ -316,7 +316,7 @@ const LAYOUT_THUMBNAILS: Record<LoginLayout, React.ReactNode> = {
         {["opacity-30", "opacity-50", "opacity-40", "opacity-60", "opacity-30", "opacity-50"].map(
           (o, i) => (
             <div key={i} className={cn("rounded-none bg-nx-accent-fill", o)} />
-          )
+          ),
         )}
       </div>
       <div className="relative flex flex-col items-center gap-0.5 rounded-nx-md border border-nx-line bg-nx-popover p-1.5 shadow-nx-sm">
@@ -401,7 +401,7 @@ export function LayoutPanel({
               "flex h-auto flex-1 items-center justify-center gap-1.5 rounded-nx-sm px-3 py-2 text-xs font-medium transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
               canvasMode === "layout" || !canvasMode
                 ? "bg-nx-surface text-nx-ink hover:bg-nx-surface"
-                : "text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
+                : "text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink",
             )}
           >
             <Layout className="h-3.5 w-3.5" aria-hidden="true" />
@@ -415,7 +415,7 @@ export function LayoutPanel({
               "flex h-auto flex-1 items-center justify-center gap-1.5 rounded-nx-sm px-3 py-2 text-xs font-medium transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
               canvasMode === "builder"
                 ? "bg-nx-surface text-nx-ink hover:bg-nx-surface"
-                : "text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
+                : "text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink",
             )}
           >
             <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
@@ -498,7 +498,7 @@ export function LayoutPanel({
                         "h-7 flex-1 rounded-nx-control border p-0 text-[10px] font-medium transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
                         (pageOverride.bgType || "solid") === type
                           ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                          : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-hover"
+                          : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-hover",
                       )}
                     >
                       {t(`studio.bg.${type}`)}
@@ -591,7 +591,7 @@ export function LayoutPanel({
                         onValueChange={(v) =>
                           onUpdatePageField(
                             "bgImageFit",
-                            v as "cover" | "contain" | "fill" | "none"
+                            v as "cover" | "contain" | "fill" | "none",
                           )
                         }
                       >
@@ -694,14 +694,14 @@ export function LayoutPanel({
                 "group relative flex h-auto flex-col items-stretch justify-start gap-1.5 whitespace-normal rounded-nx-md border p-2 text-start font-normal transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
                 isSelected
                   ? "border-nx-accent bg-nx-accent-wash hover:bg-nx-accent-wash"
-                  : "border-nx-line hover:border-nx-line-hi hover:bg-nx-hover"
+                  : "border-nx-line hover:border-nx-line-hi hover:bg-nx-hover",
               )}
             >
               {/* Thumbnail */}
               <div
                 className={cn(
                   "h-16 w-full overflow-hidden rounded-nx-sm border",
-                  isSelected ? "border-nx-accent" : "border-nx-line"
+                  isSelected ? "border-nx-accent" : "border-nx-line",
                 )}
               >
                 {LAYOUT_THUMBNAILS[layout.id]}

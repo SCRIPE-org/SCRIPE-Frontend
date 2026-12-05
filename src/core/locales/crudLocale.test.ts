@@ -2,10 +2,7 @@ import { describe, it, expect } from "vitest";
 import { en } from "./en";
 import { ar } from "./ar";
 
-function flattenLeafEntries(
-  obj: Record<string, unknown>,
-  prefix = ""
-): Array<[string, string]> {
+function flattenLeafEntries(obj: Record<string, unknown>, prefix = ""): Array<[string, string]> {
   const entries: Array<[string, string]> = [];
   for (const [key, value] of Object.entries(obj)) {
     const fullKey = prefix ? `${prefix}.${key}` : key;
@@ -44,7 +41,7 @@ describe("core crud locale parity", () => {
       expect(enValue.trim().length, `en.crud.${key}`).toBeGreaterThan(0);
       expect(arValue?.trim().length ?? 0, `ar.crud.${key}`).toBeGreaterThan(0);
       expect(extractPlaceholders(arValue ?? ""), `placeholders:${key}`).toEqual(
-        extractPlaceholders(enValue)
+        extractPlaceholders(enValue),
       );
       expect(enValue.startsWith("+ "), `double-plus en.crud.${key}`).toBe(false);
       expect(arValue?.startsWith("+ "), `double-plus ar.crud.${key}`).toBe(false);

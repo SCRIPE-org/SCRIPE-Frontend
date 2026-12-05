@@ -38,7 +38,9 @@ export function QuotasSection({ settings, updateField, readOnly = false }: Quota
           {readOnly && <Badge variant="secondary">{t("tenantSettings.platformManaged")}</Badge>}
         </div>
         <CardDescription>
-          {readOnly ? t("tenantSettings.quotasReadOnlyNotice") : t("tenantSettings.quotasDescription")}
+          {readOnly
+            ? t("tenantSettings.quotasReadOnlyNotice")
+            : t("tenantSettings.quotasDescription")}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-6 md:grid-cols-3">

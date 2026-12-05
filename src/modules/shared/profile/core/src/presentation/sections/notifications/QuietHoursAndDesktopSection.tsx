@@ -19,7 +19,7 @@ function formatUtcHmInTimezone(hm: string, timezone: string): string | null {
   const mins = totalMinutes % 60;
   const now = new Date();
   const utcDate = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hours, mins, 0)
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hours, mins, 0),
   );
   try {
     return new Intl.DateTimeFormat("en-GB", {

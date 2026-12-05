@@ -45,7 +45,8 @@ export const en = {
         "Could not complete action because branch profile configuration is incomplete.",
       forbidden: "You do not have permission to perform this action.",
       notFound: "The requested item was not found or has been removed.",
-      networkError: "Could not connect to the server. Please check your network connection and retry.",
+      networkError:
+        "Could not connect to the server. Please check your network connection and retry.",
     },
   },
 };

@@ -15,7 +15,7 @@ import type { UpdateUserRequest } from "./IUsersRepository";
 export interface IUsersService {
   /** GET /api/v1/Users — paginated list */
   getAll(
-    params?: Record<string, unknown>
+    params?: Record<string, unknown>,
   ): Promise<{ items: UsersListModel[]; totalCount: number }>;
 
   /** GET /api/v1/Users/{id} — full detail */

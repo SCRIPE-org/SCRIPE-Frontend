@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  DEFAULT_NEW_WORKFLOW_META,
-  type CrmWorkflowEntityType,
-} from "@modules/crm/shared";
+import { DEFAULT_NEW_WORKFLOW_META, type CrmWorkflowEntityType } from "@modules/crm/shared";
 import {
   makeWorkflowTransition,
   type CrmWorkflowDefinition,
@@ -22,7 +19,7 @@ export function buildNewWorkflowDef(
     descriptionAr?: string;
     templateId?: string;
     cloneFromId?: string;
-  }
+  },
 ): CrmWorkflowDefinition {
   const resolvedTemplateId = input.templateId || input.cloneFromId;
   const template = resolvedTemplateId
@@ -33,22 +30,76 @@ export function buildNewWorkflowDef(
     ? template.stages.map((s) => ({ ...s, requiredExitFields: [...s.requiredExitFields] }))
     : input.entityType === "lead"
       ? [
-          { stageKey: "lead.new", labelEn: DEFAULT_NEW_WORKFLOW_META.leadNewEn, labelAr: DEFAULT_NEW_WORKFLOW_META.leadNewAr, sortOrder: 1, category: "todo", winProbabilityPercent: 20, requiredExitFields: [] },
-          { stageKey: "lead.converted", labelEn: DEFAULT_NEW_WORKFLOW_META.leadConvertedEn, labelAr: DEFAULT_NEW_WORKFLOW_META.leadConvertedAr, sortOrder: 2, category: "done", winProbabilityPercent: 100, requiredExitFields: [], triggerDealConversion: true, triggersDealConversion: true },
+          {
+            stageKey: "lead.new",
+            labelEn: DEFAULT_NEW_WORKFLOW_META.leadNewEn,
+            labelAr: DEFAULT_NEW_WORKFLOW_META.leadNewAr,
+            sortOrder: 1,
+            category: "todo",
+            winProbabilityPercent: 20,
+            requiredExitFields: [],
+          },
+          {
+            stageKey: "lead.converted",
+            labelEn: DEFAULT_NEW_WORKFLOW_META.leadConvertedEn,
+            labelAr: DEFAULT_NEW_WORKFLOW_META.leadConvertedAr,
+            sortOrder: 2,
+            category: "done",
+            winProbabilityPercent: 100,
+            requiredExitFields: [],
+            triggerDealConversion: true,
+            triggersDealConversion: true,
+          },
         ]
       : [
-          { stageKey: "default.discovery", labelEn: DEFAULT_NEW_WORKFLOW_META.dealDiscoveryEn, labelAr: DEFAULT_NEW_WORKFLOW_META.dealDiscoveryAr, sortOrder: 1, category: "todo", winProbabilityPercent: 25, requiredExitFields: [] },
-          { stageKey: "default.proposal", labelEn: DEFAULT_NEW_WORKFLOW_META.dealProposalClosingEn, labelAr: DEFAULT_NEW_WORKFLOW_META.dealProposalClosingAr, sortOrder: 2, category: "in_progress", winProbabilityPercent: 80, requiredExitFields: ["partyId"], requiresVerifiedParty: true },
+          {
+            stageKey: "default.discovery",
+            labelEn: DEFAULT_NEW_WORKFLOW_META.dealDiscoveryEn,
+            labelAr: DEFAULT_NEW_WORKFLOW_META.dealDiscoveryAr,
+            sortOrder: 1,
+            category: "todo",
+            winProbabilityPercent: 25,
+            requiredExitFields: [],
+          },
+          {
+            stageKey: "default.proposal",
+            labelEn: DEFAULT_NEW_WORKFLOW_META.dealProposalClosingEn,
+            labelAr: DEFAULT_NEW_WORKFLOW_META.dealProposalClosingAr,
+            sortOrder: 2,
+            category: "in_progress",
+            winProbabilityPercent: 80,
+            requiredExitFields: ["partyId"],
+            requiresVerifiedParty: true,
+          },
         ];
 
   const defaultTransitions: CrmWorkflowTransition[] = template
-    ? template.transitions.map((t, idx) => ({ ...t, id: `tr-${Date.now()}-${idx}`, rules: { ...t.rules } }))
+    ? template.transitions.map((t, idx) => ({
+        ...t,
+        id: `tr-${Date.now()}-${idx}`,
+        rules: { ...t.rules },
+      }))
     : [
-        makeWorkflowTransition(`tr-${Date.now()}-1`, defaultStages[0].stageKey, defaultStages[1].stageKey, "forward", `${DEFAULT_NEW_WORKFLOW_META.advanceToPrefixEn} ${defaultStages[1].labelEn}`, `${DEFAULT_NEW_WORKFLOW_META.advanceToPrefixAr} ${defaultStages[1].labelAr}`, {
-          triggerDealConversion: Boolean(defaultStages[1].triggerDealConversion),
-          requireVerifiedParty: Boolean(defaultStages[1].requiresVerifiedParty),
-        }),
-        makeWorkflowTransition(`tr-${Date.now()}-2`, defaultStages[1].stageKey, defaultStages[0].stageKey, "backward", `${DEFAULT_NEW_WORKFLOW_META.returnToPrefixEn} ${defaultStages[0].labelEn}`, `${DEFAULT_NEW_WORKFLOW_META.returnToPrefixAr} ${defaultStages[0].labelAr}`),
+        makeWorkflowTransition(
+          `tr-${Date.now()}-1`,
+          defaultStages[0].stageKey,
+          defaultStages[1].stageKey,
+          "forward",
+          `${DEFAULT_NEW_WORKFLOW_META.advanceToPrefixEn} ${defaultStages[1].labelEn}`,
+          `${DEFAULT_NEW_WORKFLOW_META.advanceToPrefixAr} ${defaultStages[1].labelAr}`,
+          {
+            triggerDealConversion: Boolean(defaultStages[1].triggerDealConversion),
+            requireVerifiedParty: Boolean(defaultStages[1].requiresVerifiedParty),
+          },
+        ),
+        makeWorkflowTransition(
+          `tr-${Date.now()}-2`,
+          defaultStages[1].stageKey,
+          defaultStages[0].stageKey,
+          "backward",
+          `${DEFAULT_NEW_WORKFLOW_META.returnToPrefixEn} ${defaultStages[0].labelEn}`,
+          `${DEFAULT_NEW_WORKFLOW_META.returnToPrefixAr} ${defaultStages[0].labelAr}`,
+        ),
       ];
 
   return {
@@ -72,7 +123,7 @@ export function buildNewWorkflowDef(
 export function buildClonedWorkflowDef(
   sourceWf: CrmWorkflowDefinition,
   customNameEn?: string,
-  customNameAr?: string
+  customNameAr?: string,
 ): CrmWorkflowDefinition {
   return {
     ...sourceWf,
@@ -84,7 +135,11 @@ export function buildClonedWorkflowDef(
     isTemplate: false,
     version: 1,
     stages: sourceWf.stages.map((s) => ({ ...s, requiredExitFields: [...s.requiredExitFields] })),
-    transitions: sourceWf.transitions.map((t, i) => ({ ...t, id: `tr-clone-${Date.now()}-${i}`, rules: { ...t.rules } })),
+    transitions: sourceWf.transitions.map((t, i) => ({
+      ...t,
+      id: `tr-clone-${Date.now()}-${i}`,
+      rules: { ...t.rules },
+    })),
     updatedAtUtc: new Date().toISOString(),
   };
 }
@@ -93,12 +148,23 @@ export function buildClonedWorkflowDef(
 export function buildNewStageForWorkflow(
   wf: CrmWorkflowDefinition,
   input: {
-    stageKey?: string; labelEn: string; labelAr?: string; winProbabilityPercent?: number;
-    requiresVerifiedParty?: boolean; triggerDealConversion?: boolean; triggersDealConversion?: boolean; requiredExitFields?: string[];
-  }
+    stageKey?: string;
+    labelEn: string;
+    labelAr?: string;
+    winProbabilityPercent?: number;
+    requiresVerifiedParty?: boolean;
+    triggerDealConversion?: boolean;
+    triggersDealConversion?: boolean;
+    requiredExitFields?: string[];
+  },
 ): CrmWorkflowStage {
   const prefix = wf.entityType === "lead" ? "lead" : "default";
-  const slug = input.labelEn.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || `stage_${Date.now()}`;
+  const slug =
+    input.labelEn
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "") || `stage_${Date.now()}`;
   return {
     stageKey: input.stageKey || `${prefix}.${slug}`,
     labelEn: input.labelEn.trim(),
@@ -106,7 +172,8 @@ export function buildNewStageForWorkflow(
     sortOrder: wf.stages.length + 1,
     category: "in_progress",
     winProbabilityPercent: input.winProbabilityPercent ?? 50,
-    requiredExitFields: input.requiredExitFields ?? (input.requiresVerifiedParty ? ["partyId"] : []),
+    requiredExitFields:
+      input.requiredExitFields ?? (input.requiresVerifiedParty ? ["partyId"] : []),
     requiresVerifiedParty: Boolean(input.requiresVerifiedParty),
     triggerDealConversion: Boolean(input.triggerDealConversion || input.triggersDealConversion),
     triggersDealConversion: Boolean(input.triggerDealConversion || input.triggersDealConversion),
@@ -117,14 +184,18 @@ export function buildNewStageForWorkflow(
 export function rewireTransitionsOnStageReplace(
   transitions: CrmWorkflowTransition[],
   stageKeyToRemove: string,
-  replacementStageKey: string
+  replacementStageKey: string,
 ): CrmWorkflowTransition[] {
   return transitions
     .map((t) => ({
       ...t,
       fromStageKey: t.fromStageKey === stageKeyToRemove ? replacementStageKey : t.fromStageKey,
       toStageKey: t.toStageKey === stageKeyToRemove ? replacementStageKey : t.toStageKey,
-      fromStageKeys: t.fromStageKeys ? Array.from(new Set(t.fromStageKeys.map((k) => (k === stageKeyToRemove ? replacementStageKey : k)))) : undefined,
+      fromStageKeys: t.fromStageKeys
+        ? Array.from(
+            new Set(t.fromStageKeys.map((k) => (k === stageKeyToRemove ? replacementStageKey : k))),
+          )
+        : undefined,
     }))
     .filter((t) => t.fromStageKey !== t.toStageKey);
 }

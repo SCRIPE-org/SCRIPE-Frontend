@@ -60,7 +60,13 @@ function createStubStudioVm(overrides: Record<string, unknown> = {}) {
         supportedModes: ["Upsert"],
         columns: MAPPABLE_TARGETS,
       },
-      quota: { allowed: true, planCode: "PRO", remainingRecords: 100, usedRecords: 0, maxRecords: 100 },
+      quota: {
+        allowed: true,
+        planCode: "PRO",
+        remainingRecords: 100,
+        usedRecords: 0,
+        maxRecords: 100,
+      },
       canImport: true,
       canExport: true,
       isImportFeatureEnabled: true,
@@ -76,7 +82,13 @@ function createStubStudioVm(overrides: Record<string, unknown> = {}) {
         supportedModes: ["Upsert"],
         columns: MAPPABLE_TARGETS,
       },
-      quota: { allowed: true, planCode: "PRO", remainingRecords: 100, usedRecords: 0, maxRecords: 100 },
+      quota: {
+        allowed: true,
+        planCode: "PRO",
+        remainingRecords: 100,
+        usedRecords: 0,
+        maxRecords: 100,
+      },
       canImport: true,
       canExport: true,
       isImportFeatureEnabled: true,
@@ -206,7 +218,7 @@ describe("Studio workflow step components", () => {
           mappableTargets={MAPPABLE_TARGETS}
           onPromptReplaceFile={vi.fn()}
         />
-      </TooltipProvider>
+      </TooltipProvider>,
     );
 
     // Non-empty sample from rows 3-4 appears even though rows 1-2 were empty/whitespace
@@ -215,7 +227,7 @@ describe("Studio workflow step components", () => {
 
     // Tooltip trigger on incompatible row is decoupled from SelectTrigger
     expect(
-      screen.getByRole("button", { name: "dataExchange.tooltips.incompatibleHeader: Age Header" })
+      screen.getByRole("button", { name: "dataExchange.tooltips.incompatibleHeader: Age Header" }),
     ).toBeTruthy();
 
     // Clicking missing required chip focuses Full Name row's SelectTrigger
@@ -245,7 +257,7 @@ describe("Studio workflow step components", () => {
           onPromptReplaceFile={vi.fn()}
           onCloseStudio={vi.fn()}
         />
-      </TooltipProvider>
+      </TooltipProvider>,
     );
 
     const dryRunBtn = screen.getByTestId("studio-dryrun-btn");
@@ -278,7 +290,7 @@ describe("Studio workflow step components", () => {
           onPromptReplaceFile={vi.fn()}
           onCloseStudio={vi.fn()}
         />
-      </TooltipProvider>
+      </TooltipProvider>,
     );
 
     const commitBtn = screen.getByTestId("studio-commit-btn");
@@ -352,7 +364,7 @@ describe("Studio workflow step components", () => {
           onCopyCredentials={vi.fn()}
           onDismissCredentials={vi.fn()}
         />
-      </div>
+      </div>,
     );
 
     expect(container.innerHTML).not.toMatch(/\b[a-z-]+-nx-[a-z0-9-]+\/\d+\b/);

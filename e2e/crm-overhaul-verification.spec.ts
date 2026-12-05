@@ -5,7 +5,7 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
 
 const SCREENSHOT_DIR = path.resolve(
   __dirname,
-  "../../SCRIPE-CRM/EXECUTION_REPORTS/CRM-OVERHAUL/screenshots"
+  "../../SCRIPE-CRM/EXECUTION_REPORTS/CRM-OVERHAUL/screenshots",
 );
 
 if (!fs.existsSync(SCREENSHOT_DIR)) {
@@ -167,7 +167,9 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
 
     // Open Active Deal Workflow in Full-Screen Studio
     await page.getByTestId("workflow-edit-studio-wf-deal-default").click();
-    await expect(page.getByTestId("crm-workflow-fullscreen-studio")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("crm-workflow-fullscreen-studio")).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByTestId("crm-workflow-canvas-card")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId("workflow-inspector-panel")).toBeVisible({ timeout: 10_000 });
 
@@ -189,9 +191,7 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
     const validateWorkflowBtn = page.getByTestId("canvas-validate-rules");
     await expect(validateWorkflowBtn).toBeVisible();
     await validateWorkflowBtn.click();
-    await expect(
-      page.getByText(/Workflow verified:/i).first()
-    ).toBeVisible({ timeout: 5_000 });
+    await expect(page.getByText(/Workflow verified:/i).first()).toBeVisible({ timeout: 5_000 });
 
     await scrollAllToTop(page);
     await setThemeAndCapture(page, "02b_crm_pipelines_workflow_canvas_inspector");
@@ -225,7 +225,9 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
     // Select Qualification node and verify Opportunity Custom Fields + primaryContactRole exit gate
     await page.getByTestId("canvas-node-default.qualification").click();
     await expect(
-      page.getByTestId("inspector-default.qualification-exit-field-custom:procurement_reference_code")
+      page.getByTestId(
+        "inspector-default.qualification-exit-field-custom:procurement_reference_code",
+      ),
     ).toBeVisible({ timeout: 10_000 });
 
     const qualContactRoleCheckbox = page
@@ -257,7 +259,7 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
         (res.url().includes("/crm/pipelines/") || res.url().includes("/crm/settings/tenant")) &&
         res.request().method() === "PUT" &&
         res.status() === 200,
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await savePipelineBtn.click();
     await putPipelinePromise;
@@ -265,7 +267,6 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
     // Close Full-Screen Studio back to Directory List
     await page.getByTestId("studio-back-to-list-btn").click();
     await expect(page.getByTestId("crm-pipelines-list-page")).toBeVisible();
-
 
     // ═══════════════════════════════════════════════════════════════════════
     // 3. /crm/accounts: Single Modal + Inline Organization + PhoneInput + CustomFields
@@ -315,14 +316,14 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
         res.url().includes("/crm/accounts") &&
         res.request().method() === "POST" &&
         (res.status() === 200 || res.status() === 201),
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     const saveAccountCfPut = page.waitForResponse(
       (res) =>
         res.url().includes("/custom-fields/values/") &&
         res.request().method() === "PUT" &&
         (res.status() === 200 || res.status() === 204),
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await accountDialog.locator("button[type='submit']").click();
     await createAccountPost;
@@ -397,7 +398,7 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
         res.url().includes("/crm/contacts") &&
         res.request().method() === "POST" &&
         (res.status() === 200 || res.status() === 201),
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await contactDialog.locator("button[type='submit']").click();
     await createContactPost;
@@ -454,14 +455,14 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
         res.url().includes("/crm/leads") &&
         res.request().method() === "POST" &&
         (res.status() === 200 || res.status() === 201),
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     const saveLeadCfPut = page.waitForResponse(
       (res) =>
         res.url().includes("/custom-fields/values/") &&
         res.request().method() === "PUT" &&
         (res.status() === 200 || res.status() === 204),
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await leadDialog.getByRole("button", { name: /create lead/i }).click();
     await createLeadPost;
@@ -496,7 +497,7 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
         res.url().includes("/link-party") &&
         res.request().method() === "POST" &&
         res.status() === 200,
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await linkDialog.locator("button[type='submit']").click();
     await linkPartyPost;
@@ -552,10 +553,8 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
     await expect(qualifyDialog).toBeVisible({ timeout: 5_000 });
     const qualifyPost = page.waitForResponse(
       (res) =>
-        res.url().includes("/qualify") &&
-        res.request().method() === "POST" &&
-        res.status() === 200,
-      { timeout: 20_000 }
+        res.url().includes("/qualify") && res.request().method() === "POST" && res.status() === 200,
+      { timeout: 20_000 },
     );
     await qualifyDialog.locator("button[type='submit']").click();
     await qualifyPost;
@@ -587,9 +586,7 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
     if (await sendCommBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
       await sendCommBtn.click();
       await expect(page.getByTestId("send-communication-dialog")).toBeVisible({ timeout: 5_000 });
-      await page
-        .getByTestId("comm-recipient-input")
-        .fill(`faisal.${uniqueSuffix}@qiddiya.sa`);
+      await page.getByTestId("comm-recipient-input").fill(`faisal.${uniqueSuffix}@qiddiya.sa`);
       await page
         .getByTestId("comm-subject-input")
         .fill("Qiddiya VIP Hospitality Commercial Proposal");
@@ -619,7 +616,7 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
         res.url().includes("/convert") &&
         res.request().method() === "POST" &&
         (res.status() === 200 || res.status() === 201),
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await convertDialog.locator("button[type='submit']").click();
     await convertPost;
@@ -657,10 +654,8 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
 
     const moveDiscoveryPost = page.waitForResponse(
       (res) =>
-        res.url().includes("/stage") &&
-        res.request().method() === "POST" &&
-        res.status() === 200,
-      { timeout: 20_000 }
+        res.url().includes("/stage") && res.request().method() === "POST" && res.status() === 200,
+      { timeout: 20_000 },
     );
     const advanceStageBtn = targetKanbanCard
       .getByRole("button", { name: /move forward|تقديم/i })
@@ -684,7 +679,10 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
     const contactRoleTrigger = qualMoveDialog.locator("#stage-gate-contact-role");
     await expect(contactRoleTrigger).toBeVisible({ timeout: 5_000 });
     await contactRoleTrigger.click();
-    await page.getByRole("option", { name: /Executive Sponsor/i }).first().click();
+    await page
+      .getByRole("option", { name: /Executive Sponsor/i })
+      .first()
+      .click();
 
     // Verify CustomFieldsSection is also rendered inside MoveStageDialog and fill Contract Term (Months)
     await expect(qualMoveDialog.getByText(/Contract Term \(Months\)/i).first()).toBeVisible({
@@ -698,17 +696,15 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
     const stageReasonInput = qualMoveDialog.locator("#stage-reason");
     await expect(stageReasonInput).toBeVisible();
     await stageReasonInput.fill(
-      "Verified Primary Contact Role and executive sponsor alignment with Qiddiya executive committee."
+      "Verified Primary Contact Role and executive sponsor alignment with Qiddiya executive committee.",
     );
 
     await setThemeAndCapture(page, "06c_crm_move_stage_dialog");
 
     const moveQualStagePost = page.waitForResponse(
       (res) =>
-        res.url().includes("/stage") &&
-        res.request().method() === "POST" &&
-        res.status() === 200,
-      { timeout: 20_000 }
+        res.url().includes("/stage") && res.request().method() === "POST" && res.status() === 200,
+      { timeout: 20_000 },
     );
     await qualMoveDialog.locator("button[type='submit']").click();
     await moveQualStagePost;
@@ -740,7 +736,7 @@ test.describe("CRM Overhaul Complete Button-by-Button E2E Verification", () => {
     });
     // Assert that the ActivityTimeline on Deal Cockpit 360 immediately refreshes and shows the HQ Fulfillment Handoff entry
     await expect(
-      page.getByText(/HQ Commercial Fulfillment Handoff Requested/i).first()
+      page.getByText(/HQ Commercial Fulfillment Handoff Requested/i).first(),
     ).toBeVisible({ timeout: 25_000 });
 
     await scrollAllToTop(page);

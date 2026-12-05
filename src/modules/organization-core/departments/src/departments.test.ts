@@ -15,7 +15,7 @@ import { ar as deptAr } from "../locales/departments.ar";
 function leafKeys(value: unknown, prefix = ""): string[] {
   if (typeof value !== "object" || value === null) return [prefix];
   return Object.entries(value).flatMap(([key, nested]) =>
-    leafKeys(nested, prefix ? `${prefix}.${key}` : key)
+    leafKeys(nested, prefix ? `${prefix}.${key}` : key),
   );
 }
 
@@ -152,7 +152,7 @@ describe("OrganizationCore Departments Module", () => {
       });
 
       expect(api.get).toHaveBeenCalledWith(
-        "/v1/Departments?page=1&pageSize=20&search=HR&branchId=br-1&isActive=true"
+        "/v1/Departments?page=1&pageSize=20&search=HR&branchId=br-1&isActive=true",
       );
       expect(result.items).toHaveLength(1);
       expect(result.items[0]).toBeInstanceOf(Department);
@@ -201,7 +201,10 @@ describe("OrganizationCore Departments Module", () => {
         description: "Updated",
         isActive: true,
       });
-      expect(api.put).toHaveBeenCalledWith("/v1/Departments/d-new", expect.objectContaining({ nameEn: "Finance Ops" }));
+      expect(api.put).toHaveBeenCalledWith(
+        "/v1/Departments/d-new",
+        expect.objectContaining({ nameEn: "Finance Ops" }),
+      );
 
       await repository.setStatus("d-new", false);
       expect(api.patch).toHaveBeenCalledWith("/v1/Departments/d-new/status", { isActive: false });
@@ -239,7 +242,14 @@ describe("OrganizationCore Departments Module", () => {
         hasPreviousPage: false,
       });
       const getBranchesSpy = vi.spyOn(repo, "getBranches").mockResolvedValue([
-        { id: "br-1", name: "Cairo HQ", nameEn: "Cairo HQ", nameAr: null, code: "CAI", isActive: true },
+        {
+          id: "br-1",
+          name: "Cairo HQ",
+          nameEn: "Cairo HQ",
+          nameAr: null,
+          code: "CAI",
+          isActive: true,
+        },
       ]);
       const createSpy = vi
         .spyOn(repo, "create")
@@ -282,7 +292,7 @@ describe("OrganizationCore Departments Module", () => {
             branchId: "br-1",
             isActive: true,
           });
-        })
+        }),
       ).rejects.toThrow("Department code already exists");
 
       await waitFor(() => {

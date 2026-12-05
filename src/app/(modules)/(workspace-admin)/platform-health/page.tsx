@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const PlatformHealthView = dynamic(() =>
-  import("@modules/monitoring/platform-health").then((m) => ({ default: m.PlatformHealthView }))
+  import("@modules/monitoring/platform-health").then((m) => ({ default: m.PlatformHealthView })),
 );
 
 export const metadata: Metadata = {

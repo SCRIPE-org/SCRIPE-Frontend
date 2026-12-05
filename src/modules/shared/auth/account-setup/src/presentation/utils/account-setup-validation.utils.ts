@@ -64,7 +64,7 @@ function toPolicyModel(policy: AccountSetupPasswordPolicy): PasswordPolicyModel 
 export function evaluateAccountSetupPasswordChecks(
   password: string,
   confirmPassword: string,
-  policy: AccountSetupPasswordPolicy
+  policy: AccountSetupPasswordPolicy,
 ): AccountSetupPasswordChecks {
   const evaluation = evaluatePasswordPolicy(password, toPolicyModel(policy));
   const byKey = new Map(evaluation.rules.map((r) => [r.key, r.met]));
@@ -85,7 +85,7 @@ export function evaluateAccountSetupPasswordChecks(
  */
 export function computeAccountSetupPasswordScore(
   checks: AccountSetupPasswordChecks,
-  policy: AccountSetupPasswordPolicy
+  policy: AccountSetupPasswordPolicy,
 ): number {
   let passed = 0;
   let total = 1; // minLength is always active
@@ -135,7 +135,7 @@ export function collectPasswordValidationErrors(
   checks: AccountSetupPasswordChecks,
   minLength: number,
   messages: AccountSetupPasswordMessages,
-  maxLength = DEFAULT_PASSWORD_MAX_LENGTH
+  maxLength = DEFAULT_PASSWORD_MAX_LENGTH,
 ): string[] {
   const errors: string[] = [];
   if (!checks.minLength) {
@@ -158,7 +158,7 @@ export function collectPasswordValidationErrors(
 export function validateAccountSetupCustomFields(
   customFields: SetupCustomField[],
   customFieldValues: Record<string, unknown>,
-  requiredMessage = "This field is required"
+  requiredMessage = "This field is required",
 ): Record<string, string> {
   const errors: Record<string, string> = {};
   for (const field of customFields) {
@@ -182,8 +182,7 @@ export function validateAccountSetupCustomFields(
  * Extracts a displayable error message from an unknown API error shape.
  */
 export function extractAccountSetupApiError(err: unknown, fallback: string): string {
-  const details = (
-    err as { details?: { error?: string; message?: string; errorMessage?: string } }
-  )?.details;
+  const details = (err as { details?: { error?: string; message?: string; errorMessage?: string } })
+    ?.details;
   return details?.error || details?.errorMessage || details?.message || fallback;
 }

@@ -13,13 +13,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@core/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { AlertCircle } from "lucide-react";
 import { CRM_CURRENCY_OPTIONS } from "@modules/crm";
 
@@ -78,7 +72,10 @@ export function AccountEditDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md bg-nx-surface border-nx-line text-nx-ink" dir={isRtl ? "rtl" : "ltr"}>
+      <DialogContent
+        className="sm:max-w-md bg-nx-surface border-nx-line text-nx-ink"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-nx-ink font-heading">
@@ -90,7 +87,10 @@ export function AccountEditDialog({
           </DialogHeader>
 
           {submitError && (
-            <Alert variant="destructive" className="my-3 border-destructive/20 bg-destructive/10 text-destructive text-xs py-2">
+            <Alert
+              variant="destructive"
+              className="my-3 border-destructive/20 bg-destructive/10 text-destructive text-xs py-2"
+            >
               <AlertCircle className="size-3.5" />
               <AlertDescription>{submitError}</AlertDescription>
             </Alert>
@@ -103,7 +103,10 @@ export function AccountEditDialog({
                   {t("crmAccounts.create.tier")}
                 </Label>
                 <Select value={tier || "Standard"} onValueChange={setTier}>
-                  <SelectTrigger id="edit-account-tier" className="h-8 text-xs bg-nx-ground border-nx-line text-nx-ink">
+                  <SelectTrigger
+                    id="edit-account-tier"
+                    className="h-8 text-xs bg-nx-ground border-nx-line text-nx-ink"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -120,7 +123,10 @@ export function AccountEditDialog({
                   {t("crmAccounts.create.currency")}
                 </Label>
                 <Select value={currency || baseCurrency || "SAR"} onValueChange={setCurrency}>
-                  <SelectTrigger id="edit-account-currency" className="h-8 text-xs bg-nx-ground border-nx-line text-nx-ink font-mono">
+                  <SelectTrigger
+                    id="edit-account-currency"
+                    className="h-8 text-xs bg-nx-ground border-nx-line text-nx-ink font-mono"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -158,8 +164,15 @@ export function AccountEditDialog({
             >
               {t("crmAccounts.actions.cancel")}
             </Button>
-            <Button type="submit" size="sm" disabled={isSubmitting} className="h-8 text-xs font-bold">
-              {isSubmitting ? t("crmAccounts.actions.saving") : t("crmAccounts.actions.saveChanges")}
+            <Button
+              type="submit"
+              size="sm"
+              disabled={isSubmitting}
+              className="h-8 text-xs font-bold"
+            >
+              {isSubmitting
+                ? t("crmAccounts.actions.saving")
+                : t("crmAccounts.actions.saveChanges")}
             </Button>
           </DialogFooter>
         </form>

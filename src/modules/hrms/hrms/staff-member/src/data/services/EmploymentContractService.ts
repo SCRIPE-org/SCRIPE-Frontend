@@ -14,47 +14,39 @@ export class EmploymentContractService implements IEmploymentContractService {
 
   async getByStaffMemberId(staffMemberId: string): Promise<EmploymentContractResponseDto[]> {
     return this.api.get<EmploymentContractResponseDto[]>(
-      EMPLOYMENT_CONTRACT_ENDPOINTS.STAFF_CONTRACTS(staffMemberId)
+      EMPLOYMENT_CONTRACT_ENDPOINTS.STAFF_CONTRACTS(staffMemberId),
     );
   }
 
   async getById(id: string): Promise<EmploymentContractResponseDto> {
-    return this.api.get<EmploymentContractResponseDto>(
-      EMPLOYMENT_CONTRACT_ENDPOINTS.BY_ID(id)
-    );
+    return this.api.get<EmploymentContractResponseDto>(EMPLOYMENT_CONTRACT_ENDPOINTS.BY_ID(id));
   }
 
   async getExpiring(withinDays?: number): Promise<EmploymentContractResponseDto[]> {
     return this.api.get<EmploymentContractResponseDto[]>(
-      EMPLOYMENT_CONTRACT_ENDPOINTS.EXPIRING(withinDays)
+      EMPLOYMENT_CONTRACT_ENDPOINTS.EXPIRING(withinDays),
     );
   }
 
   async create(data: CreateEmploymentContractRequestDto): Promise<EmploymentContractResponseDto> {
-    return this.api.post<EmploymentContractResponseDto>(
-      EMPLOYMENT_CONTRACT_ENDPOINTS.CREATE,
-      data
-    );
+    return this.api.post<EmploymentContractResponseDto>(EMPLOYMENT_CONTRACT_ENDPOINTS.CREATE, data);
   }
 
   async renew(data: RenewEmploymentContractRequestDto): Promise<EmploymentContractResponseDto> {
-    return this.api.post<EmploymentContractResponseDto>(
-      EMPLOYMENT_CONTRACT_ENDPOINTS.RENEW,
-      data
-    );
+    return this.api.post<EmploymentContractResponseDto>(EMPLOYMENT_CONTRACT_ENDPOINTS.RENEW, data);
   }
 
-  async update(id: string, data: UpdateEmploymentContractDraftRequestDto): Promise<EmploymentContractResponseDto> {
+  async update(
+    id: string,
+    data: UpdateEmploymentContractDraftRequestDto,
+  ): Promise<EmploymentContractResponseDto> {
     return this.api.put<EmploymentContractResponseDto>(
       EMPLOYMENT_CONTRACT_ENDPOINTS.UPDATE(id),
-      data
+      data,
     );
   }
 
   async terminate(id: string, data: TerminateEmploymentContractRequestDto): Promise<void> {
-    return this.api.post<void>(
-      EMPLOYMENT_CONTRACT_ENDPOINTS.TERMINATE(id),
-      data
-    );
+    return this.api.post<void>(EMPLOYMENT_CONTRACT_ENDPOINTS.TERMINATE(id), data);
   }
 }

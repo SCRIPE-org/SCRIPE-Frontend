@@ -115,13 +115,13 @@ export function DashboardPreviewShell() {
   // Merge defaults with whatever the studio has sent via postMessage
   const mergedSettings = useMemo<Settings>(
     () => ({ ...defaultSettings, ...previewOverrides }),
-    [previewOverrides]
+    [previewOverrides],
   );
 
   // Build a context value with no-op setters (preview is read-only from layout's perspective)
   const noopUpdate = useCallback(
     <K extends keyof Settings>(_key: K, _value: Settings[K]) => {},
-    []
+    [],
   );
   const compatSetters = useMemo(() => createCompatSetters(noopUpdate), [noopUpdate]);
   const previewContextValue = useMemo<SettingsContextType>(
@@ -138,7 +138,7 @@ export function DashboardPreviewShell() {
         isSettingLocked: () => false,
       },
     }),
-    [mergedSettings, noopUpdate, compatSetters]
+    [mergedSettings, noopUpdate, compatSetters],
   );
 
   // Apply data-attributes and CSS vars to iframe document root

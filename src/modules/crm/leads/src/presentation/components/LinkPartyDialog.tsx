@@ -35,7 +35,7 @@ interface LinkPartyDialogProps {
   onSubmit: (input: LinkPartyToLeadInput) => Promise<boolean>;
   onLookupParties?: (
     search?: string,
-    partyKind?: "Organization" | "Person"
+    partyKind?: "Organization" | "Person",
   ) => Promise<LeadCandidatePartyOption[]>;
   isSubmitting?: boolean;
   submitError?: string | null;
@@ -90,7 +90,10 @@ export function LinkPartyDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md bg-nx-surface border-nx-line" dir={isRtl ? "rtl" : "ltr"}>
+      <DialogContent
+        className="sm:max-w-md bg-nx-surface border-nx-line"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-nx-ink font-heading">
@@ -134,7 +137,12 @@ export function LinkPartyDialog({
                 entityKind="account"
                 valueMode="partyId"
                 value={organizationPartyId}
-                initialLabel={lead?.organizationDisplayName || lead?.accountDisplayName || lead?.companyName || undefined}
+                initialLabel={
+                  lead?.organizationDisplayName ||
+                  lead?.accountDisplayName ||
+                  lead?.companyName ||
+                  undefined
+                }
                 onChange={(val: string, item?: CrmEntitySearchItem) => {
                   setOrganizationPartyId(val);
                   setSelectedAccountId(item?.accountId || "");

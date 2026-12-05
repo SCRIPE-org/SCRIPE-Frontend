@@ -56,38 +56,38 @@ export const PartyRoleListView = React.memo(function PartyRoleListView() {
   ];
 
   const columns: DataGridColumn<PartyRole>[] = [
-      {
-        key: "partyId",
-        label: t("partyRole.columns.partyId"),
-        sortable: true,
-        locked: true,
-        priority: "core",
-        render: (value: string) => (
-          <span className="font-mono text-xs" title={value}>
-            {shortId(value)}
-          </span>
-        ),
-      },
-      {
-        key: "roleType",
-        label: t("partyRole.columns.roleType"),
-        sortable: true,
-        priority: "core",
-        render: (value: string) => (
-          <CellStatusDot
-            label={t(`partyRole.types.${value}`) || value}
-            tone={TYPE_STATUS_TONE[value] ?? "neutral"}
-          />
-        ),
-      },
-      {
-        key: "createdAt",
-        label: t("partyRole.columns.createdAt"),
-        priority: "detail",
-        render: (value: string) => (
-          <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
-        ),
-      },
+    {
+      key: "partyId",
+      label: t("partyRole.columns.partyId"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+      render: (value: string) => (
+        <span className="font-mono text-xs" title={value}>
+          {shortId(value)}
+        </span>
+      ),
+    },
+    {
+      key: "roleType",
+      label: t("partyRole.columns.roleType"),
+      sortable: true,
+      priority: "core",
+      render: (value: string) => (
+        <CellStatusDot
+          label={t(`partyRole.types.${value}`) || value}
+          tone={TYPE_STATUS_TONE[value] ?? "neutral"}
+        />
+      ),
+    },
+    {
+      key: "createdAt",
+      label: t("partyRole.columns.createdAt"),
+      priority: "detail",
+      render: (value: string) => (
+        <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+      ),
+    },
   ];
 
   const config: CrudConfig<PartyRole> = {

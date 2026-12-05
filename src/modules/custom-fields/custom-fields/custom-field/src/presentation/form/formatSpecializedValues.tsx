@@ -18,7 +18,7 @@ export function formatSpecializedValues(
   valueType: CustomFieldValueTypeName,
   value: unknown,
   language: string,
-  t: FormatTranslateFn
+  t: FormatTranslateFn,
 ): React.ReactNode | null {
   switch (valueType) {
     case "Email": {
@@ -107,7 +107,7 @@ export function formatSpecializedValues(
       if (hours > 23 || minutes > 59 || seconds > 59) return <EmptyCustomFieldCell />;
       const date = new Date(2000, 0, 1, hours, minutes, seconds);
       return new Intl.DateTimeFormat(resolveIntlLocale(language), { timeStyle: "medium" }).format(
-        date
+        date,
       );
     }
     case "Color": {

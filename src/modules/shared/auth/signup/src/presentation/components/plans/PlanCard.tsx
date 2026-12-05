@@ -109,7 +109,7 @@ export function PlanCard({
         days: trialDays ?? 14,
         price: priceText ?? "",
       }),
-    [checkoutMode, trialDays, priceText, t]
+    [checkoutMode, trialDays, priceText, t],
   );
 
   const badgeLabel = badge ? t(`signup.plans.badge.${badge}`) : null;

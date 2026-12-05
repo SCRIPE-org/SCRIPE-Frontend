@@ -64,7 +64,7 @@ function formatNumericValue(
   format: CellNumericFormat,
   currency?: string,
   minimumFractionDigits?: number,
-  maximumFractionDigits?: number
+  maximumFractionDigits?: number,
 ): string {
   const safeCurrency = currency?.trim().toUpperCase();
   try {
@@ -99,9 +99,7 @@ function formatNumericValue(
     }).format(num);
   } catch {
     const fixed =
-      typeof maximumFractionDigits === "number"
-        ? num.toFixed(maximumFractionDigits)
-        : String(num);
+      typeof maximumFractionDigits === "number" ? num.toFixed(maximumFractionDigits) : String(num);
     if (format === "currency" && safeCurrency) {
       return `${safeCurrency} ${fixed}`;
     }
@@ -134,8 +132,7 @@ export function CellNumeric({
   const resolvedLocale = locale ?? resolveIntlLocale(language);
   const parsed = parseNumericInput(value);
 
-  const alignClasses =
-    align === "start" ? "justify-start text-start" : "justify-end text-end";
+  const alignClasses = align === "start" ? "justify-start text-start" : "justify-end text-end";
 
   if (parsed === null) {
     return (
@@ -143,7 +140,7 @@ export function CellNumeric({
         className={cn(
           "flex w-full items-baseline gap-1 text-sm text-nx-ink-3 tabular-nums",
           alignClasses,
-          className
+          className,
         )}
       >
         {fallback}
@@ -157,7 +154,7 @@ export function CellNumeric({
     format,
     currency,
     minimumFractionDigits,
-    maximumFractionDigits
+    maximumFractionDigits,
   );
 
   return (
@@ -167,7 +164,7 @@ export function CellNumeric({
         alignClasses,
         emphasize ? "font-semibold" : "font-medium",
         TONE_CLASSES[tone],
-        className
+        className,
       )}
     >
       {prefix && <span className="shrink-0 text-nx-ink-3">{prefix}</span>}

@@ -84,7 +84,7 @@ function renderPicker(props: Partial<React.ComponentProps<typeof OptionSetPicker
       selectedSetId={null}
       onSelect={onSelect}
       {...props}
-    />
+    />,
   );
   return { onSelect, onRetry };
 }
@@ -142,7 +142,7 @@ describe("OptionSetPicker", () => {
 
     expect(screen.getByText("customField.optionSetBinding.noSetsAvailable")).toBeInTheDocument();
     expect(
-      screen.getByText("customField.optionSetBinding.noSetsAvailableHint")
+      screen.getByText("customField.optionSetBinding.noSetsAvailableHint"),
     ).toBeInTheDocument();
   });
 
@@ -152,7 +152,7 @@ describe("OptionSetPicker", () => {
 
     expect(screen.getByText("customField.optionSetBinding.loadSetsFailed")).toBeInTheDocument();
     expect(
-      screen.queryByText("customField.optionSetBinding.noSetsAvailable")
+      screen.queryByText("customField.optionSetBinding.noSetsAvailable"),
     ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "common.retry" }));

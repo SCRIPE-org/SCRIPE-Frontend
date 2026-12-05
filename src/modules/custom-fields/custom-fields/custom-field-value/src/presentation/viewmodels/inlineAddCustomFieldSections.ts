@@ -18,7 +18,7 @@ import {
  * Documentation for buildInlineIdentityFields
  */
 export function buildInlineIdentityFields(
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: Record<string, string | number>) => string,
 ): FieldConfig[] {
   return [
     {
@@ -58,7 +58,7 @@ export function buildInlineIdentityFields(
  * Documentation for buildInlineValidatorParamFields
  */
 export function buildInlineValidatorParamFields(
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: Record<string, string | number>) => string,
 ): FieldConfig[] {
   return ALL_VALIDATOR_KINDS.filter((kind) => VALIDATOR_KIND_CATALOG[kind].hasParam).map((kind) => {
     const entry = VALIDATOR_KIND_CATALOG[kind];
@@ -83,7 +83,7 @@ export function buildInlineValidatorParamFields(
  * Documentation for buildInlineClassificationFields
  */
 export function buildInlineClassificationFields(
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: Record<string, string | number>) => string,
 ): FieldConfig[] {
   return [
     {

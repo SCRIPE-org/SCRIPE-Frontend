@@ -12,15 +12,12 @@ export class StaffDocumentService implements IStaffDocumentService {
 
   async getByStaffMemberId(staffMemberId: string): Promise<StaffDocumentResponseDto[]> {
     return this.api.get<StaffDocumentResponseDto[]>(
-      STAFF_DOCUMENT_ENDPOINTS.BY_STAFF_ID(staffMemberId)
+      STAFF_DOCUMENT_ENDPOINTS.BY_STAFF_ID(staffMemberId),
     );
   }
 
   async create(data: CreateStaffDocumentModel): Promise<StaffDocumentResponseDto> {
-    return this.api.post<StaffDocumentResponseDto>(
-      STAFF_DOCUMENT_ENDPOINTS.CREATE,
-      data
-    );
+    return this.api.post<StaffDocumentResponseDto>(STAFF_DOCUMENT_ENDPOINTS.CREATE, data);
   }
 
   async delete(id: string): Promise<void> {
@@ -29,7 +26,7 @@ export class StaffDocumentService implements IStaffDocumentService {
 
   async createDownloadSession(id: string): Promise<StaffDocumentDownloadSessionDto> {
     return this.api.post<StaffDocumentDownloadSessionDto>(
-      STAFF_DOCUMENT_ENDPOINTS.DOWNLOAD_SESSION(id)
+      STAFF_DOCUMENT_ENDPOINTS.DOWNLOAD_SESSION(id),
     );
   }
 

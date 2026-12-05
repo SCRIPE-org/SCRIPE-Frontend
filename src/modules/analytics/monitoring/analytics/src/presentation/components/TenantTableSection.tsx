@@ -72,9 +72,7 @@ export function TenantTableSection({
         priority: "core",
         locked: true,
         minWidth: 200,
-        render: (_, tenant) => (
-          <CellAvatar name={tenant.name} subtitle={tenant.code} size="sm" />
-        ),
+        render: (_, tenant) => <CellAvatar name={tenant.name} subtitle={tenant.code} size="sm" />,
       },
       {
         key: "primaryDomain",
@@ -158,7 +156,7 @@ export function TenantTableSection({
         render: (_, tenant) => <CellDate value={tenant.createdAt} format="medium" muted />,
       },
     ],
-    [t]
+    [t],
   );
 
   return (

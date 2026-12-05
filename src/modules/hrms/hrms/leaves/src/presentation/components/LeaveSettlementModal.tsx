@@ -23,17 +23,11 @@ interface Props {
   } | null;
 }
 
-export function LeaveSettlementModal({
-  isOpen,
-  onClose,
-  onRecord,
-  isLoading,
-  staffMember,
-}: Props) {
+export function LeaveSettlementModal({ isOpen, onClose, onRecord, isLoading, staffMember }: Props) {
   const { t } = useI18n();
 
   const [daysToSettle, setDaysToSettle] = useState<string>(
-    staffMember ? staffMember.remainingDays.toString() : "0"
+    staffMember ? staffMember.remainingDays.toString() : "0",
   );
   const [reason, setReason] = useState<string>("");
 
@@ -82,9 +76,7 @@ export function LeaveSettlementModal({
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
           {/* Current balance card */}
           <div className="rounded-lg border border-nx-line bg-nx-raised p-3 flex items-center justify-between">
-            <span className="text-xs text-nx-ink-2">
-              {t("leaves.balances.columns.remaining")}
-            </span>
+            <span className="text-xs text-nx-ink-2">{t("leaves.balances.columns.remaining")}</span>
             <span className="font-mono text-base font-bold text-nx-ink">
               {staffMember.remainingDays} {t("leaves.balances.days")}
             </span>
@@ -143,7 +135,7 @@ export function LeaveSettlementModal({
             <Button
               type="submit"
               disabled={isLoading || !isValid}
- className="text-xs font-semibold"
+              className="text-xs font-semibold"
             >
               {isLoading ? t("common.loading") : t("leaves.actions.recordSettlement")}
             </Button>

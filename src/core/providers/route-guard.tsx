@@ -143,7 +143,9 @@ function forceLogout() {
       // Ignore storage access errors in restricted browsing contexts
     }
   }
-  appLogger.debug("[RouteGuard] Forced logout — cleared tokens, nav store, sudo/pat stores, and app-storage");
+  appLogger.debug(
+    "[RouteGuard] Forced logout — cleared tokens, nav store, sudo/pat stores, and app-storage",
+  );
 }
 
 function buildLoginRedirectUrl(normalizedPath: string): string {
@@ -173,7 +175,7 @@ const getServerMountedSnapshot = () => false;
 
 function findRoutesForWorkspace(
   workspaceRouteMap: Record<string, string[]>,
-  workspaceKey: string
+  workspaceKey: string,
 ): string[] {
   if (Object.prototype.hasOwnProperty.call(workspaceRouteMap, workspaceKey)) {
     return workspaceRouteMap[workspaceKey] ?? [];
@@ -192,7 +194,7 @@ function resolveOwningWorkspaceKey(
   currentMenuKey: string | undefined,
   routeDescriptors: Map<string, AuthorizedRouteDescriptor>,
   workspaceRouteMap: Record<string, string[]>,
-  workspaceGroups: WorkspaceGroup[]
+  workspaceGroups: WorkspaceGroup[],
 ): string | null {
   // 1. Authoritative routeDescriptor ownership (exact path or manifest menuRouteKey)
   const exactDescriptor = routeDescriptors.get(currentPath);
@@ -236,9 +238,7 @@ function resolveOwningWorkspaceKey(
   // 4. Segment/prefix ownership against known workspaces, routeMap, or descriptors
   const firstSeg = (normalizedMenuKey ?? currentPath).split("/").filter(Boolean)[0]?.toLowerCase();
   if (firstSeg) {
-    const matchingGroup = workspaceGroups.find(
-      (ws) => ws.workspaceKey.toLowerCase() === firstSeg
-    );
+    const matchingGroup = workspaceGroups.find((ws) => ws.workspaceKey.toLowerCase() === firstSeg);
     if (matchingGroup) {
       return matchingGroup.workspaceKey;
     }
@@ -272,7 +272,7 @@ function findAlternativeWorkspaceRoute(
   currentMenuKey: string | undefined,
   canAccessPage: (path: string) => boolean,
   hasRouteAccess: (path: string) => boolean,
-  requireNavAccess = true
+  requireNavAccess = true,
 ): string | null {
   const navState = useNavigationStore.getState();
   const workspaceRouteMap = navState.workspaceRouteMap || {};
@@ -295,12 +295,12 @@ function findAlternativeWorkspaceRoute(
     currentMenuKey,
     routeDescriptors,
     workspaceRouteMap,
-    workspaceGroups
+    workspaceGroups,
   );
 
   if (owningWorkspaceKey) {
     const owningGroup = workspaceGroups.find(
-      (ws) => ws.workspaceKey.toLowerCase() === owningWorkspaceKey.toLowerCase()
+      (ws) => ws.workspaceKey.toLowerCase() === owningWorkspaceKey.toLowerCase(),
     );
     if (owningGroup?.effectiveHomeRoute && isValidFallback(owningGroup.effectiveHomeRoute)) {
       return normalizeRoutePath(owningGroup.effectiveHomeRoute);
@@ -535,22 +535,22 @@ export function RouteGuard({ children }: RouteGuardProps) {
   const isNavSyncedForContext = useCallback(
     (expectedKey?: string | null) =>
       useNavigationStore.getState().isNavSyncedForContext(expectedKey),
-    []
+    [],
   );
   const getRouteDescriptor = useCallback(
     (p: string) => useNavigationStore.getState().getRouteDescriptor(p),
-    []
+    [],
   );
   const hasRouteAccess = useCallback(
     (p: string) => useNavigationStore.getState().hasRouteAccess(p),
-    []
+    [],
   );
 
   const authLoading = !hasHydrated;
   const normalizedPath = normalizeRoutePath(pathname);
   const manifestEntry = matchAppRoute(normalizedPath);
   const isDevBlockedInProd = Boolean(
-    manifestEntry?.devOnly && process.env.NODE_ENV === "production"
+    manifestEntry?.devOnly && process.env.NODE_ENV === "production",
   );
   const isPublicRoute = !isDevBlockedInProd && isManifestPublicRoute(normalizedPath);
   const isUnknownRoute = manifestEntry === null;
@@ -560,7 +560,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
   const isMounted = useSyncExternalStore(
     emptySubscribe,
     getClientMountedSnapshot,
-    getServerMountedSnapshot
+    getServerMountedSnapshot,
   );
   const [checkTrigger, setCheckTrigger] = useState(0);
   const [failedAuthPageRefreshKey, setFailedAuthPageRefreshKey] = useState<string | null>(null);
@@ -657,7 +657,9 @@ export function RouteGuard({ children }: RouteGuardProps) {
     const unsubLogout =
       typeof authBroadcast.onLogout === "function"
         ? authBroadcast.onLogout(() => {
-            appLogger.warn("[RouteGuard] Observed broadcast logout — evicting session and clearing query cache");
+            appLogger.warn(
+              "[RouteGuard] Observed broadcast logout — evicting session and clearing query cache",
+            );
             hasRedirected.current = true;
             forceLogout();
             latestDepsRef.current.queryClient.clear();
@@ -710,7 +712,8 @@ export function RouteGuard({ children }: RouteGuardProps) {
     typeof secureTokenService.isTokenExpired === "function" &&
     secureTokenService.isTokenExpired();
 
-  const hasToken = isMounted && !authLoading && !tokenExpired ? secureTokenService.hasToken() : false;
+  const hasToken =
+    isMounted && !authLoading && !tokenExpired ? secureTokenService.hasToken() : false;
 
   const resolution: RouteResolution =
     isMounted && !authLoading
@@ -739,8 +742,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
 
   const resolutionKind = resolution.kind;
   const redirectReason = resolution.kind === "redirect" ? resolution.reason : null;
-  const asyncIsAuthPage =
-    resolution.kind === "async_refresh_token" ? resolution.isAuthPage : false;
+  const asyncIsAuthPage = resolution.kind === "async_refresh_token" ? resolution.isAuthPage : false;
   const menuRouteKey = manifestEntry?.menuRouteKey;
 
   useEffect(() => {
@@ -819,14 +821,14 @@ export function RouteGuard({ children }: RouteGuardProps) {
             appLogger.debug(
               redirectReason === "menu_pbac_denied"
                 ? "[RouteGuard] Access denied by fail-closed PBAC"
-                : "[RouteGuard] Access denied by navigation store"
+                : "[RouteGuard] Access denied by navigation store",
             );
             const fallback = findAlternativeWorkspaceRoute(
               normalizedPath,
               menuRouteKey,
               checkPagePermission,
               checkNavRoute,
-              true
+              true,
             );
             if (fallback) {
               navRouter.replace(fallback);
@@ -851,7 +853,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
             commitSubInfo(
               refreshData.subscriptionStatus ?? null,
               refreshData.gracePhase ?? null,
-              refreshData.editionName ?? null
+              refreshData.editionName ?? null,
             );
             const appStoreState = useAppStore.getState();
             appStoreState.setMustChangePassword(refreshData.mustChangePassword ?? false);
@@ -882,7 +884,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
 
         if (secureTokenService.hasToken() && useAppStore.getState().isAuthenticated) {
           appLogger.debug(
-            "[RouteGuard] Own refresh failed but cross-tab refresh succeeded — recovering"
+            "[RouteGuard] Own refresh failed but cross-tab refresh succeeded — recovering",
           );
           isRefreshing.current = false;
           if (!cancelled) {
@@ -985,10 +987,7 @@ export function RouteGuard({ children }: RouteGuardProps) {
 
     case "nav_error":
       return (
-        <NavigationErrorRecovery
-          error={effectiveOutcome.error}
-          onRetry={handleRetryNavigation}
-        />
+        <NavigationErrorRecovery error={effectiveOutcome.error} onRetry={handleRetryNavigation} />
       );
 
     case "tenant_context_required":

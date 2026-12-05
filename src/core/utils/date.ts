@@ -48,7 +48,7 @@ export function parseUtcCalendarDate(input: string | Date | null | undefined): D
  */
 export function computeExactAge(
   dateOfBirth: string | Date | null | undefined,
-  asOfDate: Date = new Date()
+  asOfDate: Date = new Date(),
 ): number | null {
   const dob = parseUtcCalendarDate(dateOfBirth);
   if (!dob || !Number.isFinite(asOfDate.getTime())) {
@@ -71,7 +71,7 @@ export function computeExactAge(
 export function isMinorAge(
   dateOfBirth: string | Date | null | undefined,
   adultAge: number = 18,
-  asOfDate: Date = new Date()
+  asOfDate: Date = new Date(),
 ): boolean | null {
   const age = computeExactAge(dateOfBirth, asOfDate);
   if (age === null) {

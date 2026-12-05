@@ -100,7 +100,10 @@ export function ConvertLeadFormFields({
         </Label>
         <div className="flex items-center gap-1.5">
           <Select value={currency} onValueChange={onCurrencyChange}>
-            <SelectTrigger aria-label="Currency" className="h-9 w-24 text-xs border-nx-line bg-nx-ground text-nx-ink shrink-0 font-mono">
+            <SelectTrigger
+              aria-label="Currency"
+              className="h-9 w-24 text-xs border-nx-line bg-nx-ground text-nx-ink shrink-0 font-mono"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -128,7 +131,8 @@ export function ConvertLeadFormFields({
             data-testid="convert-lead-conversion-preview"
             className="text-[11px] font-mono tabular-nums text-nx-accent bg-nx-accent-wash border border-primary/30 rounded-nx-sm px-2 py-1"
           >
-            ≈ {conversionPreview.formattedConverted} ({t("crmLeads.conversion.baseCurrencyLabel")} {baseCurrency})
+            ≈ {conversionPreview.formattedConverted} ({t("crmLeads.conversion.baseCurrencyLabel")}{" "}
+            {baseCurrency})
           </div>
         )}
       </div>
@@ -151,7 +155,10 @@ export function ConvertLeadFormFields({
           {t("crmLeads.conversion.initialStageLabel")}
         </Label>
         <Select value={targetStageKey} onValueChange={onTargetStageKeyChange}>
-          <SelectTrigger id="opp-target-stage" className="h-9 text-xs border-nx-line bg-nx-ground text-nx-ink">
+          <SelectTrigger
+            id="opp-target-stage"
+            className="h-9 text-xs border-nx-line bg-nx-ground text-nx-ink"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -165,7 +172,9 @@ export function ConvertLeadFormFields({
       </div>
 
       <div className="sm:col-span-2 space-y-1.5">
-        <Label className="text-xs font-semibold text-nx-ink">{t("crmLeads.conversion.dealKindLabel")}</Label>
+        <Label className="text-xs font-semibold text-nx-ink">
+          {t("crmLeads.conversion.dealKindLabel")}
+        </Label>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
           {dealKinds.map((dk) => {
             const isSelected = dealKind === dk.key;
@@ -191,7 +200,9 @@ export function ConvertLeadFormFields({
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-xs font-semibold text-nx-ink">{t("crmLeads.conversion.existingAccountLabel")}</Label>
+        <Label className="text-xs font-semibold text-nx-ink">
+          {t("crmLeads.conversion.existingAccountLabel")}
+        </Label>
         <CrmEntitySearchSelect
           data-testid="convert-lead-account-select"
           entityKind="account"
@@ -208,7 +219,9 @@ export function ConvertLeadFormFields({
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-xs font-semibold text-nx-ink">{t("crmLeads.conversion.existingContactLabel")}</Label>
+        <Label className="text-xs font-semibold text-nx-ink">
+          {t("crmLeads.conversion.existingContactLabel")}
+        </Label>
         <CrmEntitySearchSelect
           data-testid="convert-lead-contact-select"
           entityKind="contact"

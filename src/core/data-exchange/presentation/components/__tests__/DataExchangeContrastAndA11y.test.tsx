@@ -116,7 +116,7 @@ describe("Data Exchange contrast, semantic tokens, and a11y", () => {
         onFileChosen={onFileChosen}
         onDownloadTemplate={vi.fn()}
         isDownloading={false}
-      />
+      />,
     );
 
     expect(container.querySelector('div[role="button"]')).toBeNull();
@@ -152,7 +152,7 @@ describe("Data Exchange contrast, semantic tokens, and a11y", () => {
         switchHint="Open Tenants"
         goToTenantsLabel="Go to Tenants"
         retryLabel="Retry"
-      />
+      />,
     );
 
     const goBtn = screen.getByTestId("tenant-required-go-tenants");
@@ -163,7 +163,7 @@ describe("Data Exchange contrast, semantic tokens, and a11y", () => {
     expect(container.innerHTML).not.toMatch(/\b[a-z-]+-nx-[a-z0-9-]+\/\d+\b/);
     expect(container.innerHTML).toContain("text-nx-warning-strong");
     expect(container.querySelector("svg.lucide-arrow-right")?.getAttribute("class")).toContain(
-      "rtl:rotate-180"
+      "rtl:rotate-180",
     );
   });
 
@@ -235,7 +235,7 @@ describe("Data Exchange contrast, semantic tokens, and a11y", () => {
         onDismissCredentials={vi.fn()}
         onCancelJob={vi.fn()}
         onMinimizeToBackground={vi.fn()}
-      />
+      />,
     );
 
     expect(resultsView.container.innerHTML).toContain("border-warning-strong/40");
@@ -254,7 +254,7 @@ describe("Data Exchange contrast, semantic tokens, and a11y", () => {
         credentials={executeResult.ephemeralCredentials!}
         onCopyCredentials={vi.fn()}
         onDismissCredentials={vi.fn()}
-      />
+      />,
     );
     expect(credsView.container.innerHTML).toContain("border-destructive/35");
     expect(credsView.container.innerHTML).toContain("bg-destructive/10");
@@ -304,25 +304,21 @@ describe("Data Exchange contrast, semantic tokens, and a11y", () => {
           onDismissInfo={vi.fn()}
         />
         <DataExchangeFloatingDock />
-      </>
+      </>,
     );
 
-    expect(
-      screen.getByRole("button", { name: "dataExchange.actions.dismissError" })
-    ).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: "dataExchange.actions.dismissNotice" })
-    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "dataExchange.actions.dismissError" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "dataExchange.actions.dismissNotice" })).toBeTruthy();
 
     const dockRegion = screen.getByRole("complementary", { name: "dataExchange.dock.title" });
     expect(dockRegion.innerHTML).not.toContain("shadow-nx-dropdown");
     expect(dockRegion.innerHTML).toContain("tabular-nums");
     expect(
-      screen.getByRole("button", { name: "dataExchange.dock.downloadRejected" }).className
+      screen.getByRole("button", { name: "dataExchange.dock.downloadRejected" }).className,
     ).toContain("text-nx-danger");
     expect(screen.getByRole("button", { name: "dataExchange.dock.collapse" })).toHaveAttribute(
       "aria-expanded",
-      "true"
+      "true",
     );
   });
 });

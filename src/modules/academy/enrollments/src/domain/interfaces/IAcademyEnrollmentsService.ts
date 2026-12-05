@@ -3,7 +3,7 @@ import type {
   ActivateEnrollmentPayload,
   CreateEnrollmentPayload,
   FinanceHandoffPayload,
-  WithdrawEnrollmentPayload
+  WithdrawEnrollmentPayload,
 } from "../entities/AcademyEnrollment";
 
 /**
@@ -17,23 +17,26 @@ export interface IAcademyEnrollmentsService {
     billingStatus?: string,
     branchId?: string,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ): Promise<AcademyEnrollment[]>;
   getEnrollmentById(id: string): Promise<AcademyEnrollment>;
-  createEnrollment(payload: CreateEnrollmentPayload, idempotencyKey?: string): Promise<AcademyEnrollment>;
+  createEnrollment(
+    payload: CreateEnrollmentPayload,
+    idempotencyKey?: string,
+  ): Promise<AcademyEnrollment>;
   handoffToFinance(
     enrollmentId: string,
     payload?: FinanceHandoffPayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<AcademyEnrollment>;
   activateEnrollment(
     enrollmentId: string,
     payload?: ActivateEnrollmentPayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<AcademyEnrollment>;
   withdrawEnrollment(
     enrollmentId: string,
     payload?: WithdrawEnrollmentPayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<AcademyEnrollment>;
 }

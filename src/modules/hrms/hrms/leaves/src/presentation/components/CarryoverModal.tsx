@@ -16,13 +16,7 @@ interface Props {
   currentYear: number;
 }
 
-export function CarryoverModal({
-  isOpen,
-  onClose,
-  onExecute,
-  isLoading,
-  currentYear,
-}: Props) {
+export function CarryoverModal({ isOpen, onClose, onExecute, isLoading, currentYear }: Props) {
   const { t } = useI18n();
 
   const [fromYear, setFromYear] = useState<number>(currentYear - 1);
@@ -47,9 +41,7 @@ export function CarryoverModal({
           <DialogTitle className="text-lg font-semibold text-nx-ink">
             {t("leaves.modals.carryover.title")}
           </DialogTitle>
-          <p className="text-xs text-nx-ink-3">
-            {t("leaves.modals.carryover.description")}
-          </p>
+          <p className="text-xs text-nx-ink-3">{t("leaves.modals.carryover.description")}</p>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
@@ -67,9 +59,7 @@ export function CarryoverModal({
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-nx-ink-2">
-                {t("leaves.modals.carryover.toYear")}
-              </Label>
+              <Label className="text-xs text-nx-ink-2">{t("leaves.modals.carryover.toYear")}</Label>
               <Input
                 type="number"
                 value={toYear}
@@ -81,9 +71,7 @@ export function CarryoverModal({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs text-nx-ink-2">
-              {t("leaves.modals.carryover.maxCap")}
-            </Label>
+            <Label className="text-xs text-nx-ink-2">{t("leaves.modals.carryover.maxCap")}</Label>
             <Input
               type="number"
               step="0.5"
@@ -93,16 +81,12 @@ export function CarryoverModal({
               placeholder="15"
               className="border-nx-line bg-nx-surface text-nx-ink text-sm font-mono"
             />
-            <p className="text-[11px] text-nx-ink-3">
-              {t("leaves.modals.carryover.capHint")}
-            </p>
+            <p className="text-[11px] text-nx-ink-3">{t("leaves.modals.carryover.capHint")}</p>
           </div>
 
           <div className="rounded-lg border border-warning/20 bg-warning/5 p-3 text-xs text-warning space-y-1">
             <p className="font-semibold">{t("leaves.modals.carryover.warningTitle")}</p>
-            <p className="text-[11px] text-nx-ink-2">
-              {t("leaves.modals.carryover.warningBody")}
-            </p>
+            <p className="text-[11px] text-nx-ink-2">{t("leaves.modals.carryover.warningBody")}</p>
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0 pt-2 border-t border-nx-line">
@@ -118,7 +102,7 @@ export function CarryoverModal({
             <Button
               type="submit"
               disabled={isLoading || fromYear >= toYear}
- className="text-xs font-semibold"
+              className="text-xs font-semibold"
             >
               {isLoading ? t("common.loading") : t("leaves.actions.executeCarryover")}
             </Button>

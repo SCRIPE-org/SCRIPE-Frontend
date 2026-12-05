@@ -48,7 +48,7 @@ export function WorkspacePicker({
         router.push(workspace.loginUrl);
       }
     },
-    [router, onWorkspaceSelected]
+    [router, onWorkspaceSelected],
   );
 
   const handleDiscover = useCallback(async () => {
@@ -61,7 +61,7 @@ export function WorkspacePicker({
     (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.key === "Enter") handleDiscover();
     },
-    [handleDiscover]
+    [handleDiscover],
   );
 
   return (
@@ -97,7 +97,11 @@ export function WorkspacePicker({
             className="h-9 shrink-0 gap-1.5"
           >
             {isLoading ? (
-              <Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-label="Searching…" />
+              <Loader2
+                size={14}
+                className="animate-spin motion-reduce:animate-none"
+                aria-label="Searching…"
+              />
             ) : (
               <ArrowRight size={14} className="rtl:rotate-180" aria-hidden />
             )}
@@ -122,7 +126,7 @@ export function WorkspacePicker({
               <p className="text-xs text-nx-ink-2">
                 {t("auth.workspacePicker.selectWorkspace") || "Select a workspace to continue:"}
               </p>
-              <ul className="flex flex-col gap-1.5" >
+              <ul className="flex flex-col gap-1.5">
                 {workspaces.map((ws) => (
                   <li key={ws.tenantCode}>
                     <Button

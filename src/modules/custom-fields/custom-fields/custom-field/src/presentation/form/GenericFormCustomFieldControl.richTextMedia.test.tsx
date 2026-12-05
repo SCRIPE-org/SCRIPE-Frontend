@@ -108,7 +108,7 @@ describe("GenericForm draws the REAL media control", () => {
     // rather than any labelled region -- and it is a `customField.*` key, which
     // only this module registers.
     const { container } = render(
-      <GenericForm fields={[MEDIA_FILE]} onSubmit={async () => {}} onCancel={() => {}} />
+      <GenericForm fields={[MEDIA_FILE]} onSubmit={async () => {}} onCancel={() => {}} />,
     );
 
     expect(screen.getByRole("group", { name: "Waiver" })).toBeInTheDocument();
@@ -126,7 +126,7 @@ describe("GenericForm draws the REAL media control", () => {
         fields={[MEDIA_FILE, MEDIA_IMAGE]}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(screen.getByText("customField.mediaReference.noFile")).toBeInTheDocument();
@@ -142,7 +142,7 @@ describe("GenericForm draws the REAL media control", () => {
         initialValues={{ [MEDIA_FILE.name]: STORED_MEDIA }}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(screen.getByText("customField.mediaReference.fileAttached")).toBeInTheDocument();
@@ -161,7 +161,7 @@ describe("GenericForm draws the REAL media control", () => {
         initialValues={{ [MEDIA_FILE.name]: STORED_MEDIA }}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
@@ -181,7 +181,7 @@ describe("GenericForm draws the REAL media control", () => {
         initialValues={{ [MEDIA_FILE.name]: STORED_MEDIA }}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "customField.mediaReference.clear" }));
@@ -204,7 +204,7 @@ describe("GenericForm draws the REAL media control", () => {
         fields={[{ ...MEDIA_FILE, required: true }]}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
@@ -219,7 +219,7 @@ describe("GenericForm draws the REAL media control", () => {
         fields={[MEDIA_FILE, MEDIA_IMAGE]}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
     expect(container.querySelectorAll(`label[for="${MEDIA_FILE.name}"]`)).toHaveLength(1);
     expect(container.querySelectorAll(`label[for="${MEDIA_IMAGE.name}"]`)).toHaveLength(1);
@@ -247,7 +247,7 @@ describe("GenericForm draws the REAL rich-text control", () => {
         initialValues={{ [RICH_TEXT.name]: STORED_RICH }}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     const editable = screen.getByRole("textbox", { name: "Notes" });
@@ -268,7 +268,7 @@ describe("GenericForm draws the REAL rich-text control", () => {
         initialValues={{ [RICH_TEXT.name]: STORED_RICH }}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
@@ -284,7 +284,7 @@ describe("GenericForm draws the REAL rich-text control", () => {
         fields={[{ ...RICH_TEXT, required: true }]}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
@@ -300,7 +300,7 @@ describe("GenericForm draws the REAL rich-text control", () => {
     // server's allowlist then strips with no explanation. Asserted through the DOM
     // rather than through a prop, because that is what the operator meets.
     const { container } = render(
-      <GenericForm fields={[RICH_TEXT]} onSubmit={async () => {}} onCancel={() => {}} />
+      <GenericForm fields={[RICH_TEXT]} onSubmit={async () => {}} onCancel={() => {}} />,
     );
 
     expect(container.querySelectorAll(`label[for="${RICH_TEXT.name}"]`)).toHaveLength(1);
@@ -309,7 +309,7 @@ describe("GenericForm draws the REAL rich-text control", () => {
 
   it("goes read-only with the form, hiding the toolbar with it", () => {
     render(
-      <GenericForm fields={[RICH_TEXT]} onSubmit={async () => {}} onCancel={() => {}} readOnly />
+      <GenericForm fields={[RICH_TEXT]} onSubmit={async () => {}} onCancel={() => {}} readOnly />,
     );
 
     const editable = screen.getByRole("textbox", { name: "Notes" });

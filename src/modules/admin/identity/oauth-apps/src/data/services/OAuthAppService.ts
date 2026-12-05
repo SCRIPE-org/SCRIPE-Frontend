@@ -31,7 +31,7 @@ export class OAuthAppService implements IOAuthAppService {
   async getAll(params: ServiceOAuthAppListParams): Promise<OAuthAppListResponseJson> {
     const url = buildUrl(
       OAUTH_APPS_ENDPOINTS.LIST,
-      params as unknown as Record<string, string | number | boolean | null | undefined>
+      params as unknown as Record<string, string | number | boolean | null | undefined>,
     );
     return this.api.get(url);
   }

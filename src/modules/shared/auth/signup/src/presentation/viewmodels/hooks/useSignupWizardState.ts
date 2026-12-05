@@ -93,7 +93,7 @@ export function useSignupWizardState({ language }: UseSignupWizardStateOptions) 
       setWizardData((prev) => ({ ...prev, [field]: value }));
       if (error) setError("");
     },
-    [error]
+    [error],
   );
 
   // ── Currency (user-overridable; prevents geo-detection re-applying) ──────
@@ -112,7 +112,7 @@ export function useSignupWizardState({ language }: UseSignupWizardStateOptions) 
         detectedCountry || CURRENCY_TO_COUNTRY[recommendedCurrency.toUpperCase()] || null;
       setWizardData((prev) => ({ ...prev, currency: recommendedCurrency, region }));
     },
-    []
+    [],
   );
 
   // ── Discovery (Q1/Q2/Q3) ────────────────────────────────────────────────
@@ -138,7 +138,7 @@ export function useSignupWizardState({ language }: UseSignupWizardStateOptions) 
       // Go directly to plans step after discovery (highly optimal UI/UX)
       setStep("plan");
     },
-    []
+    [],
   );
 
   /**

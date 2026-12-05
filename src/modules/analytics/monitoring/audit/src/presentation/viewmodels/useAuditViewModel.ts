@@ -41,7 +41,7 @@ function getDateRangeFromPreset(preset: DatePreset): { dateFrom: string; dateTo:
   switch (preset) {
     case "today": {
       const startOfDay = new Date(
-        Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0)
+        Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0),
       );
       return { dateFrom: startOfDay.toISOString(), dateTo: "" };
     }
@@ -131,7 +131,7 @@ export function useAuditFilterViewModel() {
         return next;
       });
     },
-    []
+    [],
   );
 
   const setDatePreset = useCallback((preset: DatePreset) => {
@@ -194,7 +194,7 @@ export function useAuditFilterViewModel() {
       filters.isSuccess,
       filters.sortBy,
       filters.sortDirection,
-    ]
+    ],
   );
 
   const activeFilterCount = useMemo(() => {
@@ -285,7 +285,7 @@ export function useAuditViewModel() {
       filterVM.updateFilter("username", username);
       closeDetail();
     },
-    [filterVM, closeDetail]
+    [filterVM, closeDetail],
   );
 
   const quickFilterByCorrelationId = useCallback(
@@ -293,7 +293,7 @@ export function useAuditViewModel() {
       filterVM.updateFilter("correlationId", correlationId);
       closeDetail();
     },
-    [filterVM, closeDetail]
+    [filterVM, closeDetail],
   );
 
   // Derived KPI metrics

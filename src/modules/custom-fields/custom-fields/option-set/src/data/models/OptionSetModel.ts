@@ -139,7 +139,7 @@ export class OptionSetDetailModel {
     return new OptionSetDetailModel({
       set: OptionSetModel.fromJson(json.set),
       versions: (json.versions ?? []).map((version) =>
-        OptionSetVersionSummaryModel.fromJson(version)
+        OptionSetVersionSummaryModel.fromJson(version),
       ),
     });
   }

@@ -21,10 +21,17 @@ export class HrmsOverviewService implements IHrmsOverviewService {
     search?: string,
     branchId?: string,
     departmentId?: string,
-    status?: string
+    status?: string,
   ): Promise<PagedResultDto<WorkforceCensusItemDto>> {
     return this.api.get<PagedResultDto<WorkforceCensusItemDto>>(
-      HRMS_OVERVIEW_ENDPOINTS.WORKFORCE_CENSUS(page, pageSize, search, branchId, departmentId, status)
+      HRMS_OVERVIEW_ENDPOINTS.WORKFORCE_CENSUS(
+        page,
+        pageSize,
+        search,
+        branchId,
+        departmentId,
+        status,
+      ),
     );
   }
 
@@ -32,11 +39,10 @@ export class HrmsOverviewService implements IHrmsOverviewService {
     page = 1,
     pageSize = 20,
     daysAhead = 60,
-    branchId?: string
+    branchId?: string,
   ): Promise<PagedResultDto<ExpiringContractItemDto>> {
     return this.api.get<PagedResultDto<ExpiringContractItemDto>>(
-      HRMS_OVERVIEW_ENDPOINTS.EXPIRING_CONTRACTS(page, pageSize, daysAhead, branchId)
+      HRMS_OVERVIEW_ENDPOINTS.EXPIRING_CONTRACTS(page, pageSize, daysAhead, branchId),
     );
   }
 }
-

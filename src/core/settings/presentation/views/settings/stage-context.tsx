@@ -86,7 +86,7 @@ export function StageHost({ defaultSubject, children }: StageHostProps) {
       peek,
       release,
     }),
-    [transient, defaultSubject, aimAt, peek, release]
+    [transient, defaultSubject, aimAt, peek, release],
   );
 
   return <StageContext.Provider value={value}>{children}</StageContext.Provider>;

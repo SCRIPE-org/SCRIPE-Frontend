@@ -45,7 +45,7 @@ export function placeBlocksOnTracks(blocks: OperationsCalendarBlock[]): TrackedC
       (left, right) =>
         Date.parse(left.startUtc) - Date.parse(right.startUtc) ||
         Date.parse(left.endUtc) - Date.parse(right.endUtc) ||
-        left.reservationId.localeCompare(right.reservationId)
+        left.reservationId.localeCompare(right.reservationId),
     )
     .map((block) => {
       const start = Date.parse(block.startUtc);

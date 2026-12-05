@@ -225,11 +225,11 @@ export function TenantPlanComparisonView() {
 
       const cheapestMonthly = monthly.reduce(
         (min, p) => (p.amount < min.amount ? p : min),
-        monthly[0]
+        monthly[0],
       );
       const cheapestYearly = yearly.reduce(
         (min, p) => (p.amount < min.amount ? p : min),
-        yearly[0]
+        yearly[0],
       );
       const annualizedMonthly = cheapestMonthly.amount * 12;
       if (annualizedMonthly <= 0) return;
@@ -326,7 +326,7 @@ export function TenantPlanComparisonView() {
                 ? "max-w-2xl grid-cols-1 md:grid-cols-2"
                 : colCount === 3
                   ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-                  : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+                  : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
           )}
         >
           {plans.map((plan: TenantPlan, idx: number) => {
@@ -335,7 +335,7 @@ export function TenantPlanComparisonView() {
                 ? resolveBilingualLabel(
                     plans[idx - 1].displayNameEn ?? "",
                     plans[idx - 1].displayNameAr ?? "",
-                    language
+                    language,
                   ) || plans[idx - 1].name
                 : undefined;
 
@@ -382,7 +382,7 @@ export function TenantPlanComparisonView() {
                       resolveBilingualLabel(
                         plan.displayNameEn ?? "",
                         plan.displayNameAr ?? "",
-                        language
+                        language,
                       ) || plan.name
                     }
                     tierLevel={plan.tierLevel}
@@ -419,7 +419,7 @@ export function TenantPlanComparisonView() {
                     if (cyclePrices.length > 0) {
                       const cheapest = cyclePrices.reduce(
                         (min, p) => (p.amount < min.amount ? p : min),
-                        cyclePrices[0]
+                        cyclePrices[0],
                       );
                       priceAmount = new Intl.NumberFormat(resolveIntlLocale(language), {
                         style: "currency",
@@ -443,7 +443,7 @@ export function TenantPlanComparisonView() {
                       key={plan.id}
                       className={cn(
                         "text-center font-bold tabular-nums",
-                        isHL && comparisonHighlightClasses
+                        isHL && comparisonHighlightClasses,
                       )}
                     >
                       {priceAmount === "—" ? (
@@ -472,7 +472,7 @@ export function TenantPlanComparisonView() {
                     key={plan.id}
                     className={cn(
                       "text-center",
-                      plan.id === recommendedPlanId && comparisonHighlightClasses
+                      plan.id === recommendedPlanId && comparisonHighlightClasses,
                     )}
                   >
                     <div className="flex justify-center">
@@ -499,7 +499,7 @@ export function TenantPlanComparisonView() {
                     key={plan.id}
                     className={cn(
                       "text-center",
-                      plan.id === recommendedPlanId && comparisonHighlightClasses
+                      plan.id === recommendedPlanId && comparisonHighlightClasses,
                     )}
                   >
                     <div className="flex justify-center">
@@ -517,7 +517,7 @@ export function TenantPlanComparisonView() {
                     key={plan.id}
                     className={cn(
                       "text-center",
-                      plan.id === recommendedPlanId && comparisonHighlightClasses
+                      plan.id === recommendedPlanId && comparisonHighlightClasses,
                     )}
                   >
                     <div className="flex justify-center">
@@ -535,7 +535,7 @@ export function TenantPlanComparisonView() {
                     key={plan.id}
                     className={cn(
                       "text-center",
-                      plan.id === recommendedPlanId && comparisonHighlightClasses
+                      plan.id === recommendedPlanId && comparisonHighlightClasses,
                     )}
                   >
                     <div className="flex justify-center">

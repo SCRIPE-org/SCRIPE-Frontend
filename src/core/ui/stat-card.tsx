@@ -160,9 +160,8 @@ export function StatCard({
     );
   }
 
-  const safeHref = !onClick && typeof href === "string"
-    ? sanitizeHttpUrl(href, { allowRelative: true })
-    : null;
+  const safeHref =
+    !onClick && typeof href === "string" ? sanitizeHttpUrl(href, { allowRelative: true }) : null;
   const isButtonInteractive = typeof onClick === "function";
   const isInteractive = isButtonInteractive || safeHref !== null;
 
@@ -181,7 +180,12 @@ export function StatCard({
   const trendSign = direction > 0 ? "+" : direction < 0 ? "−" : "";
 
   const body = (
-    <CardContent className={cn("flex items-start gap-4 p-4", isInteractive && "pointer-events-none relative z-10")}>
+    <CardContent
+      className={cn(
+        "flex items-start gap-4 p-4",
+        isInteractive && "pointer-events-none relative z-10",
+      )}
+    >
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1">
           <p className="min-w-0 truncate text-xs font-medium text-nx-ink-2">{label}</p>
@@ -217,7 +221,7 @@ export function StatCard({
               <span
                 className={cn(
                   "inline-flex items-center gap-1 rounded-nx-sm border px-1.5 py-0.5 font-semibold tabular-nums leading-none",
-                  trendClass
+                  trendClass,
                 )}
               >
                 <TrendIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -236,7 +240,7 @@ export function StatCard({
         <div
           className={cn(
             "grid h-10 w-10 shrink-0 place-items-center rounded-nx-md border",
-            TONE_ICON[tone]
+            TONE_ICON[tone],
           )}
           aria-hidden="true"
         >
@@ -249,7 +253,7 @@ export function StatCard({
   const surfaceTreatment = cn(
     TONE_CARD[tone],
     featured && "border-nx-line-hi bg-nx-accent-wash",
-    active && "border-nx-accent bg-nx-accent-wash"
+    active && "border-nx-accent bg-nx-accent-wash",
   );
 
   if (!isInteractive) {
@@ -257,13 +261,7 @@ export function StatCard({
   }
 
   return (
-    <Card
-      className={cn(
-        "relative focus-within:border-nx-line-hi",
-        surfaceTreatment,
-        className
-      )}
-    >
+    <Card className={cn("relative focus-within:border-nx-line-hi", surfaceTreatment, className)}>
       {isButtonInteractive ? (
         <button
           type="button"

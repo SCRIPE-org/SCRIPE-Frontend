@@ -4,13 +4,7 @@ import React from "react";
 import { AlertCircle } from "lucide-react";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { TableCell, TableRow } from "@core/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@core/ui/tooltip";
 import { cn } from "@core/common/utils";
@@ -29,7 +23,7 @@ const UNMAPPED_SENTINEL = "__UNMAPPED__";
  */
 export function getIssueMessage(
   issue: MappingCompatibilityIssue,
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: Record<string, string | number>) => string,
 ): string {
   switch (issue.reasonCode) {
     case "TYPE_MISMATCH":
@@ -88,8 +82,7 @@ export function StudioMappingRow({
   const isAr = language === "ar";
   const rowId = `dx-mapping-row-${header.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
   const isCustomField =
-    targetCol &&
-    (targetCol.key.startsWith("cf:") || targetCol.dataType === "CustomField");
+    targetCol && (targetCol.key.startsWith("cf:") || targetCol.dataType === "CustomField");
 
   const issueText = issue ? getIssueMessage(issue, t) : null;
 
@@ -99,7 +92,7 @@ export function StudioMappingRow({
       className={cn(
         issue
           ? "border-nx-line bg-destructive/5 hover:bg-destructive/10 ltr:[&>td:first-child]:shadow-[inset_2px_0_0_var(--nx-danger)] rtl:[&>td:first-child]:shadow-[inset_-2px_0_0_var(--nx-danger)]"
-          : undefined
+          : undefined,
       )}
     >
       <TableCell className="font-medium text-nx-ink">
@@ -134,9 +127,7 @@ export function StudioMappingRow({
       </TableCell>
       <TableCell className="min-w-[240px]">
         {isDiag ? (
-          <span className="text-xs text-nx-ink-3">
-            {t("dataExchange.actions.ignoreColumn")}
-          </span>
+          <span className="text-xs text-nx-ink-3">{t("dataExchange.actions.ignoreColumn")}</span>
         ) : (
           <div className="space-y-1">
             <div className="flex items-center gap-1.5">
@@ -152,9 +143,7 @@ export function StudioMappingRow({
                   aria-label={`${t("dataExchange.mapping.targetField")}: ${header}`}
                   className={cn(
                     "h-8 text-xs",
-                    issue
-                      ? "border-destructive text-nx-danger font-medium"
-                      : "border-nx-line"
+                    issue ? "border-destructive text-nx-danger font-medium" : "border-nx-line",
                   )}
                   aria-invalid={issue ? "true" : undefined}
                 >

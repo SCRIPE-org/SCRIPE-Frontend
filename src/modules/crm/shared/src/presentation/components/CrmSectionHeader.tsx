@@ -31,7 +31,7 @@ export function CrmSectionHeader({
     <div
       className={cn(
         "flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between pb-0.5",
-        className
+        className,
       )}
     >
       <div className="space-y-0.5 min-w-0 lg:min-w-[180px] lg:flex-1">
@@ -49,9 +49,7 @@ export function CrmSectionHeader({
           )}
         </div>
         {subtitle && (
-          <p className="text-xs text-nx-ink-2 max-w-2xl leading-snug truncate">
-            {subtitle}
-          </p>
+          <p className="text-xs text-nx-ink-2 max-w-2xl leading-snug truncate">{subtitle}</p>
         )}
       </div>
       {(actions || !hideWorkspaceMenu) && (

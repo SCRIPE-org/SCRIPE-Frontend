@@ -10,6 +10,6 @@ export interface ILogsService {
     page: number,
     pageSize: number,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ): Promise<PagedResult<PluginExecutionLogModel>>;
 }

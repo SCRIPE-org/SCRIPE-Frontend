@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const AnalyticsView = dynamic(() =>
   import("@modules/entitlements/analytics").then((m) => ({
     default: m.AnalyticsView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

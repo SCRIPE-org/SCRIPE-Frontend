@@ -33,11 +33,7 @@ function resolveLeadStatusTone(status: LeadStatus): { tone: CellStatusDotTone; k
  * Right-side inspector drawer body for CRM Leads matching the Workbench
  * details pattern (KPI cards, overview rows, qualification notes, and full-page link).
  */
-export function LeadDetailDrawerBody({
-  lead,
-  t,
-  onNavigateFullPage,
-}: LeadDetailDrawerBodyProps) {
+export function LeadDetailDrawerBody({ lead, t, onNavigateFullPage }: LeadDetailDrawerBodyProps) {
   const statusMeta = resolveLeadStatusTone(lead.status);
   const contactName =
     lead.fullName || `${lead.firstName || ""} ${lead.lastName || ""}`.trim() || "—";
@@ -87,33 +83,45 @@ export function LeadDetailDrawerBody({
         </h4>
         <dl className="divide-y divide-nx-line text-xs">
           <div className="flex items-center justify-between gap-4 py-2.5">
-            <dt className="text-nx-ink-3">{t("crmLeads.drawer.contact", { defaultValue: "Contact" })}</dt>
+            <dt className="text-nx-ink-3">
+              {t("crmLeads.drawer.contact", { defaultValue: "Contact" })}
+            </dt>
             <dd className="font-medium text-nx-ink text-end truncate">{contactName}</dd>
           </div>
           <div className="flex items-center justify-between gap-4 py-2.5">
-            <dt className="text-nx-ink-3">{t("crmLeads.drawer.company", { defaultValue: "Company" })}</dt>
+            <dt className="text-nx-ink-3">
+              {t("crmLeads.drawer.company", { defaultValue: "Company" })}
+            </dt>
             <dd className="font-medium text-nx-ink text-end truncate">{lead.companyName || "—"}</dd>
           </div>
           <div className="flex items-center justify-between gap-4 py-2.5">
-            <dt className="text-nx-ink-3">{t("crmLeads.drawer.email", { defaultValue: "Email" })}</dt>
+            <dt className="text-nx-ink-3">
+              {t("crmLeads.drawer.email", { defaultValue: "Email" })}
+            </dt>
             <dd dir="ltr" className="font-medium text-nx-ink text-end truncate">
               {lead.email || "—"}
             </dd>
           </div>
           <div className="flex items-center justify-between gap-4 py-2.5">
-            <dt className="text-nx-ink-3">{t("crmLeads.drawer.phone", { defaultValue: "Phone" })}</dt>
+            <dt className="text-nx-ink-3">
+              {t("crmLeads.drawer.phone", { defaultValue: "Phone" })}
+            </dt>
             <dd dir="ltr" className="font-medium text-nx-ink text-end tabular-nums">
               {lead.phone || "—"}
             </dd>
           </div>
           <div className="flex items-center justify-between gap-4 py-2.5">
-            <dt className="text-nx-ink-3">{t("crmLeads.drawer.owner", { defaultValue: "Owner" })}</dt>
+            <dt className="text-nx-ink-3">
+              {t("crmLeads.drawer.owner", { defaultValue: "Owner" })}
+            </dt>
             <dd className="font-medium text-nx-ink text-end truncate">
               {lead.ownerDisplayName || "—"}
             </dd>
           </div>
           <div className="flex items-center justify-between gap-4 py-2.5">
-            <dt className="text-nx-ink-3">{t("crmLeads.drawer.source", { defaultValue: "Source" })}</dt>
+            <dt className="text-nx-ink-3">
+              {t("crmLeads.drawer.source", { defaultValue: "Source" })}
+            </dt>
             <dd className="font-medium text-nx-ink text-end">
               {formatLeadSourceLabel(lead.source, t)}
             </dd>

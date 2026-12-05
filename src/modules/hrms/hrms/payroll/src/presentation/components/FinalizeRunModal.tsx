@@ -65,7 +65,10 @@ export function FinalizeRunModal({
           {needsReviewCount > 0 && (
             <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive space-y-2">
               <p className="font-semibold">
-                {t("hrms.payroll.reviewFlagsCountWarning").replace("{count}", String(needsReviewCount))}
+                {t("hrms.payroll.reviewFlagsCountWarning").replace(
+                  "{count}",
+                  String(needsReviewCount),
+                )}
               </p>
               <div className="flex items-center gap-2 font-medium">
                 <Checkbox
@@ -73,7 +76,10 @@ export function FinalizeRunModal({
                   checked={forceOverride}
                   onCheckedChange={(checked) => setForceOverride(Boolean(checked))}
                 />
-                <Label htmlFor="finalize-force-override" className="cursor-pointer text-xs text-destructive font-medium">
+                <Label
+                  htmlFor="finalize-force-override"
+                  className="cursor-pointer text-xs text-destructive font-medium"
+                >
                   {t("hrms.payroll.overrideReviewAlertsLabel")}
                 </Label>
               </div>
@@ -107,7 +113,7 @@ export function FinalizeRunModal({
             <Button
               type="submit"
               disabled={isLoading || (needsReviewCount > 0 && !forceOverride)}
- className="font-medium"
+              className="font-medium"
             >
               {isLoading ? t("hrms.payroll.finalizing") : t("hrms.payroll.finalize")}
             </Button>
@@ -117,4 +123,3 @@ export function FinalizeRunModal({
     </Dialog>
   );
 }
-

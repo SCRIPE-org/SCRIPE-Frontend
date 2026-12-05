@@ -2,11 +2,7 @@ import React from "react";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  isSudoCancelledError,
-  SudoCancelledError,
-  useSudoStore,
-} from "@core/store/useSudoStore";
+import { isSudoCancelledError, SudoCancelledError, useSudoStore } from "@core/store/useSudoStore";
 import { useGenericMutations } from "../useGenericMutations";
 
 const { mockOperationSuccess, mockOperationError } = vi.hoisted(() => ({
@@ -47,7 +43,7 @@ describe("useSudoStore cancellation contract & useGenericMutations rollback", ()
         err instanceof SudoCancelledError &&
         err.code === "SUDO_CANCELLED" &&
         err.message === "Sudo verification was cancelled." &&
-        isSudoCancelledError(err)
+        isSudoCancelledError(err),
     );
 
     const lockWaiter = useSudoStore.getState().requestElevation();
@@ -57,7 +53,7 @@ describe("useSudoStore cancellation contract & useGenericMutations rollback", ()
         err instanceof SudoCancelledError &&
         err.code === "SUDO_CANCELLED" &&
         err.message === "Sudo session locked." &&
-        isSudoCancelledError(err)
+        isSudoCancelledError(err),
     );
 
     const resetWaiter = useSudoStore.getState().requestElevation();
@@ -67,7 +63,7 @@ describe("useSudoStore cancellation contract & useGenericMutations rollback", ()
         err instanceof SudoCancelledError &&
         err.code === "SUDO_CANCELLED" &&
         err.message === "Sudo session reset." &&
-        isSudoCancelledError(err)
+        isSudoCancelledError(err),
     );
 
     expect(isSudoCancelledError({ code: "SUDO_CANCELLED" })).toBe(true);
@@ -105,9 +101,9 @@ describe("useSudoStore cancellation contract & useGenericMutations rollback", ()
             update: vi.fn().mockRejectedValue(cancelledErr),
             delete: vi.fn().mockRejectedValue(cancelledErr),
           },
-          { optimisticDelete: true, onError: onErrorCallback }
+          { optimisticDelete: true, onError: onErrorCallback },
         ),
-      { wrapper }
+      { wrapper },
     );
 
     await act(async () => {
@@ -129,9 +125,9 @@ describe("useSudoStore cancellation contract & useGenericMutations rollback", ()
         useGenericMutations<SampleItem>(
           baseKey,
           { delete: vi.fn().mockRejectedValue(networkErr) },
-          { optimisticDelete: true }
+          { optimisticDelete: true },
         ),
-      { wrapper }
+      { wrapper },
     );
 
     await act(async () => {

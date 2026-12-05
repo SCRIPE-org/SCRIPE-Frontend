@@ -33,7 +33,11 @@ export interface UsePayrollViewModelReturn {
   generateDraftRun: (request: GenerateDraftPayrollRunRequest) => Promise<string>;
   recalculateRun: (id: string, request: RecalculateDraftPayrollRunRequest) => Promise<string>;
   finalizeRun: (notes?: string, forceOverride?: boolean) => Promise<void>;
-  recordPaymentReference: (referenceNumber: string, paymentMethod: string, notes?: string) => Promise<void>;
+  recordPaymentReference: (
+    referenceNumber: string,
+    paymentMethod: string,
+    notes?: string,
+  ) => Promise<void>;
   selectRun: (runId: string) => Promise<void>;
 
   // Employee Breakdown
@@ -145,7 +149,7 @@ export function usePayrollViewModel(): UsePayrollViewModelReturn {
         setIsLoadingRuns(false);
       }
     },
-    [payrollRepository, tenantId]
+    [payrollRepository, tenantId],
   );
 
   useEffect(() => {
@@ -170,7 +174,7 @@ export function usePayrollViewModel(): UsePayrollViewModelReturn {
         setIsLoadingRunDetails(false);
       }
     },
-    [payrollRepository]
+    [payrollRepository],
   );
 
   const createPeriod = useCallback(
@@ -190,7 +194,7 @@ export function usePayrollViewModel(): UsePayrollViewModelReturn {
         throw err;
       }
     },
-    [payrollRepository, loadPeriods, toastSuccess, toastError, t]
+    [payrollRepository, loadPeriods, toastSuccess, toastError, t],
   );
 
   const generateDraftRun = useCallback(
@@ -210,7 +214,7 @@ export function usePayrollViewModel(): UsePayrollViewModelReturn {
         throw err;
       }
     },
-    [payrollRepository, loadRuns, selectRun, selectedPeriodId, toastSuccess, toastError, t]
+    [payrollRepository, loadRuns, selectRun, selectedPeriodId, toastSuccess, toastError, t],
   );
 
   const recalculateRun = useCallback(
@@ -230,7 +234,7 @@ export function usePayrollViewModel(): UsePayrollViewModelReturn {
         throw err;
       }
     },
-    [payrollRepository, loadRuns, selectRun, selectedPeriodId, toastSuccess, toastError, t]
+    [payrollRepository, loadRuns, selectRun, selectedPeriodId, toastSuccess, toastError, t],
   );
 
   const finalizeRun = useCallback(
@@ -253,7 +257,7 @@ export function usePayrollViewModel(): UsePayrollViewModelReturn {
         throw err;
       }
     },
-    [selectedRun, payrollRepository, loadRuns, selectedPeriodId, toastSuccess, toastError, t]
+    [selectedRun, payrollRepository, loadRuns, selectedPeriodId, toastSuccess, toastError, t],
   );
 
   const recordPaymentReference = useCallback(
@@ -277,7 +281,7 @@ export function usePayrollViewModel(): UsePayrollViewModelReturn {
         throw err;
       }
     },
-    [selectedRun, payrollRepository, loadRuns, selectedPeriodId, toastSuccess, toastError, t]
+    [selectedRun, payrollRepository, loadRuns, selectedPeriodId, toastSuccess, toastError, t],
   );
 
   const openEmployeeBreakdown = useCallback(
@@ -292,7 +296,7 @@ export function usePayrollViewModel(): UsePayrollViewModelReturn {
         setIsLoadingEmployeeDetail(false);
       }
     },
-    [payrollRepository]
+    [payrollRepository],
   );
 
   const closeEmployeeBreakdown = useCallback(() => {
@@ -313,7 +317,7 @@ export function usePayrollViewModel(): UsePayrollViewModelReturn {
         setIsLoadingPayslip(false);
       }
     },
-    [payrollRepository, selectedRun]
+    [payrollRepository, selectedRun],
   );
 
   const closePayslip = useCallback(() => {

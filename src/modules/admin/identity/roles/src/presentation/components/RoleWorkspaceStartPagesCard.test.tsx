@@ -113,7 +113,7 @@ describe("RoleWorkspaceStartPagesCard — sparse policy editor UX & live warning
         onUpdateRuleTarget={vi.fn()}
         onToggleRuleEnforced={vi.fn()}
         onRemoveRule={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByText("roleDetail.workspaceEntriesEmpty")).toBeInTheDocument();
@@ -148,7 +148,7 @@ describe("RoleWorkspaceStartPagesCard — sparse policy editor UX & live warning
         onUpdateRuleTarget={vi.fn()}
         onToggleRuleEnforced={onToggleRuleEnforced}
         onRemoveRule={vi.fn()}
-      />
+      />,
     );
 
     // No warning while crm.leads.read is granted
@@ -179,12 +179,12 @@ describe("RoleWorkspaceStartPagesCard — sparse policy editor UX & live warning
         onUpdateRuleTarget={vi.fn()}
         onToggleRuleEnforced={onToggleRuleEnforced}
         onRemoveRule={vi.fn()}
-      />
+      />,
     );
 
     const warningBanner = screen.getByTestId("role-workspace-warning-crm");
     expect(warningBanner).toHaveTextContent(
-      "roleDetail.workspaceEntriesPermissionWarning:crm.leads.read"
+      "roleDetail.workspaceEntriesPermissionWarning:crm.leads.read",
     );
   });
 
@@ -204,7 +204,7 @@ describe("RoleWorkspaceStartPagesCard — sparse policy editor UX & live warning
         onUpdateRuleTarget={vi.fn()}
         onToggleRuleEnforced={vi.fn()}
         onRemoveRule={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByTestId("role-workspace-system-lock-alert")).toBeInTheDocument();

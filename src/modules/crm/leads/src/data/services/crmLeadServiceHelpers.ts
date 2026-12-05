@@ -20,7 +20,7 @@ export function normalizeCrmLeadDto(lead: CrmLead): CrmLead {
   const stageKey =
     lead.stageKey && lead.stageKey.trim() !== ""
       ? lead.stageKey
-      : STATUS_TO_STAGE_KEY[lead.status] ?? "lead.new";
+      : (STATUS_TO_STAGE_KEY[lead.status] ?? "lead.new");
   const organizationDisplayName =
     lead.organizationDisplayName || lead.accountDisplayName || lead.partyDisplayName || undefined;
   const personDisplayName = lead.personDisplayName || lead.primaryContactName || undefined;

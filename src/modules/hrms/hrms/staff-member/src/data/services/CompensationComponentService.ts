@@ -17,45 +17,53 @@ export class CompensationComponentService implements ICompensationComponentServi
   async getByStaffMemberId(
     staffMemberId: string,
     category?: CompensationComponentCategory,
-    activeOnly?: boolean
+    activeOnly?: boolean,
   ): Promise<CompensationComponentDto[]> {
     return this.api.get<CompensationComponentDto[]>(
-      COMPENSATION_COMPONENT_ENDPOINTS.LIST(staffMemberId, category, activeOnly)
+      COMPENSATION_COMPONENT_ENDPOINTS.LIST(staffMemberId, category, activeOnly),
     );
   }
 
-  async getSummary(staffMemberId: string, asOfDate?: string): Promise<CompensationComponentsSummaryDto> {
+  async getSummary(
+    staffMemberId: string,
+    asOfDate?: string,
+  ): Promise<CompensationComponentsSummaryDto> {
     return this.api.get<CompensationComponentsSummaryDto>(
-      COMPENSATION_COMPONENT_ENDPOINTS.SUMMARY(staffMemberId, asOfDate)
+      COMPENSATION_COMPONENT_ENDPOINTS.SUMMARY(staffMemberId, asOfDate),
     );
   }
 
   async create(data: CreateCompensationComponentRequestDto): Promise<CompensationComponentDto> {
-    return this.api.post<CompensationComponentDto>(
-      COMPENSATION_COMPONENT_ENDPOINTS.CREATE,
-      data
-    );
+    return this.api.post<CompensationComponentDto>(COMPENSATION_COMPONENT_ENDPOINTS.CREATE, data);
   }
 
-  async update(id: string, data: UpdateCompensationComponentRequestDto): Promise<CompensationComponentDto> {
+  async update(
+    id: string,
+    data: UpdateCompensationComponentRequestDto,
+  ): Promise<CompensationComponentDto> {
     return this.api.put<CompensationComponentDto>(
       COMPENSATION_COMPONENT_ENDPOINTS.UPDATE(id),
-      data
+      data,
     );
   }
 
-  async revise(id: string, data: ReviseCompensationComponentRequestDto): Promise<CompensationComponentDto> {
+  async revise(
+    id: string,
+    data: ReviseCompensationComponentRequestDto,
+  ): Promise<CompensationComponentDto> {
     return this.api.post<CompensationComponentDto>(
       COMPENSATION_COMPONENT_ENDPOINTS.REVISE(id),
-      data
+      data,
     );
   }
 
-  async cancel(id: string, data: CancelCompensationComponentRequestDto): Promise<CompensationComponentDto> {
+  async cancel(
+    id: string,
+    data: CancelCompensationComponentRequestDto,
+  ): Promise<CompensationComponentDto> {
     return this.api.post<CompensationComponentDto>(
       COMPENSATION_COMPONENT_ENDPOINTS.CANCEL(id),
-      data
+      data,
     );
   }
 }
-

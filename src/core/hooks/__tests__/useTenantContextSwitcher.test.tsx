@@ -322,7 +322,7 @@ describe("useTenantContextSwitcher", () => {
 
     sessionStorage.setItem(
       STORAGE_KEYS.tenant_context,
-      JSON.stringify({ id: "enc-t-1", name: "Al Ahly SC", switchMode: "drill_down" })
+      JSON.stringify({ id: "enc-t-1", name: "Al Ahly SC", switchMode: "drill_down" }),
     );
     mockApiService.get.mockResolvedValue({ items: [] });
 

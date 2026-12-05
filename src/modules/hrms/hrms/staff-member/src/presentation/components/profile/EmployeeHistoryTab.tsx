@@ -3,10 +3,7 @@
 import React, { useMemo } from "react";
 import { History } from "lucide-react";
 import { Card } from "@core/ui/card";
-import {
-  LifecycleTimeline,
-  type LifecycleTimelineItem,
-} from "@core/ui/lifecycle-timeline";
+import { LifecycleTimeline, type LifecycleTimelineItem } from "@core/ui/lifecycle-timeline";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
   localizeLifecycleNotes,
@@ -40,7 +37,7 @@ export function EmployeeHistoryTab({ vm, dateLocale }: EmployeeHistoryTabProps) 
           newSummary: localizeLifecycleSummary(item, "new", language, t),
         };
       }),
-    [dateLocale, language, t, vm.history]
+    [dateLocale, language, t, vm.history],
   );
 
   return (
@@ -57,9 +54,7 @@ export function EmployeeHistoryTab({ vm, dateLocale }: EmployeeHistoryTabProps) 
             <h2 className="text-base font-semibold text-nx-ink">
               {t("staffMember.profile.historyTitle")}
             </h2>
-            <p className="text-xs text-nx-ink-3">
-              {t("staffMember.profile.historySubtitle")}
-            </p>
+            <p className="text-xs text-nx-ink-3">{t("staffMember.profile.historySubtitle")}</p>
           </div>
         </div>
       </div>

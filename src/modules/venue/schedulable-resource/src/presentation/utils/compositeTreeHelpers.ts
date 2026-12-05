@@ -5,7 +5,7 @@ import type { SchedulableResourceTreeNode } from "./resourceTree";
  */
 export function collectSubtreeIds(
   nodes: SchedulableResourceTreeNode[],
-  rootId: string
+  rootId: string,
 ): Set<string> {
   const ids = new Set<string>();
   const collectAll = (list: SchedulableResourceTreeNode[]) => {
@@ -33,7 +33,7 @@ export function collectSubtreeIds(
  */
 export function flattenComposites(
   nodes: SchedulableResourceTreeNode[],
-  excludeId?: string
+  excludeId?: string,
 ): { value: string; label: string }[] {
   const excludeIds = excludeId ? collectSubtreeIds(nodes, excludeId) : new Set<string>();
   const out: { value: string; label: string }[] = [];

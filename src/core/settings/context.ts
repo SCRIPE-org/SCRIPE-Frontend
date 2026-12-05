@@ -43,7 +43,7 @@ export interface SettingsContextType extends Settings, IndividualSetters {
  * Eliminates the need to manually list 61 setters in 4 separate places.
  */
 export function createCompatSetters(
-  updateSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void
+  updateSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void,
 ): IndividualSetters {
   const setters: Record<string, (value: unknown) => void> = {};
   for (const key of SETTINGS_KEYS) {

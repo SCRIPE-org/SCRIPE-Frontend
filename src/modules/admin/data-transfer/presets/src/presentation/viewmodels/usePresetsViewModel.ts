@@ -110,16 +110,13 @@ export function usePresetsViewModel(): UsePresetsViewModelReturn {
     catalog.catalogEntities,
     observedEntityKeys,
     catalog.resolveEntityName,
-    language
+    language,
   );
 
   const trimmedSearch = search.trim().toLowerCase();
   const normalizedEntityFilter = entityFilter.toLowerCase();
   const filteredPresets = rawPresets.filter((p: DataExchangePreset) => {
-    if (
-      normalizedEntityFilter !== "all" &&
-      p.entityKey.toLowerCase() !== normalizedEntityFilter
-    ) {
+    if (normalizedEntityFilter !== "all" && p.entityKey.toLowerCase() !== normalizedEntityFilter) {
       return false;
     }
     if (!trimmedSearch) return true;
@@ -174,7 +171,7 @@ export function usePresetsViewModel(): UsePresetsViewModelReturn {
     async (preset: DataExchangePreset) => {
       await setDefaultMutateAsync(preset);
     },
-    [setDefaultMutateAsync]
+    [setDefaultMutateAsync],
   );
 
   const deleteMutation = useMutation({

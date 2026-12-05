@@ -12,5 +12,6 @@ export const CRM_OPPORTUNITY_ENDPOINTS = {
   CLOSE: (id: string) => `${V1}/crm/opportunities/${id}/close`,
   REOPEN: (id: string) => `${V1}/crm/opportunities/${id}/reopen`,
   CONTACT_ROLES: (id: string) => `${V1}/crm/opportunities/${id}/contact-roles`,
-  CONTACT_ROLE_BY_ID: (id: string, roleId: string) => `${V1}/crm/opportunities/${id}/contact-roles/${roleId}`,
+  CONTACT_ROLE_BY_ID: (id: string, roleId: string) =>
+    `${V1}/crm/opportunities/${id}/contact-roles/${roleId}`,
 } as const;

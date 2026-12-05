@@ -57,4 +57,3 @@ export interface AdminProfile {
   customFields?: AdminCustomFieldItem[];
   rowVersion?: string;
 }
-

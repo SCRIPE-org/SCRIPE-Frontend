@@ -81,5 +81,10 @@
     "**/*.mts",
     ".storybook/**/*.ts"
   ],
-  "exclude": ["node_modules", "vitest.config.ts", "vitest.setup.ts", "src/core/ui/legacy-toast-backup"]
+  "exclude": [
+    "node_modules",
+    "vitest.config.ts",
+    "vitest.setup.ts",
+    "src/core/ui/legacy-toast-backup"
+  ]
 }

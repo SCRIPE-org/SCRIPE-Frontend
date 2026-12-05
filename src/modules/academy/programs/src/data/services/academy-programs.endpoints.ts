@@ -5,12 +5,11 @@ export const ACADEMY_PROGRAMS_ENDPOINTS = {
     sportId?: string,
     isPublishedOnly?: boolean,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ) => {
     const params = new URLSearchParams();
     if (sportId) params.append("sportId", sportId);
-    if (isPublishedOnly !== undefined)
-      params.append("isPublishedOnly", String(isPublishedOnly));
+    if (isPublishedOnly !== undefined) params.append("isPublishedOnly", String(isPublishedOnly));
     if (sortBy) {
       params.append("sortBy", sortBy);
       if (sortDirection) params.append("sortDirection", sortDirection);

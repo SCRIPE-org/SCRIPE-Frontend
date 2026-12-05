@@ -247,7 +247,7 @@ export function ClaimMappingEditor({ value, onChange }: Props) {
                                 key={opt.value}
                                 value={opt.value}
                                 disabled={visualMappings.some(
-                                  (m, i) => m.internalKey === opt.value && i !== idx
+                                  (m, i) => m.internalKey === opt.value && i !== idx,
                                 )}
                                 className="text-xs"
                               >

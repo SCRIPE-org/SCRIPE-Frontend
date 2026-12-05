@@ -1,12 +1,7 @@
 "use client";
 
 import React from "react";
-import {
-  Ban,
-  Download,
-  Loader2,
-  X,
-} from "lucide-react";
+import { Ban, Download, Loader2, X } from "lucide-react";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Progress } from "@core/ui/progress";
@@ -77,9 +72,7 @@ export function FloatingDockJobItem({
     <div className="rounded-nx-md border border-nx-line bg-nx-raised p-2.5 space-y-2 text-xs">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium text-nx-ink">
-            {entityDisplayName}
-          </p>
+          <p className="truncate font-medium text-nx-ink">{entityDisplayName}</p>
           <p className="text-[11px] text-nx-ink-3 truncate">
             <span>{t(`dataExchange.hub.kinds.${job.kind}`, { defaultValue: job.kind })}</span>
             {" • "}

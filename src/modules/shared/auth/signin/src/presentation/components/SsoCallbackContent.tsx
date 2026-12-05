@@ -61,16 +61,11 @@ export function SsoCallbackContent({
   const isRTL = direction === "rtl";
 
   return (
-    <div
-      className="flex min-h-[100dvh] w-full flex-col bg-nx-ground text-nx-ink"
-      dir={direction}
-    >
+    <div className="flex min-h-[100dvh] w-full flex-col bg-nx-ground text-nx-ink" dir={direction}>
       <header className="flex w-full items-center justify-between border-b border-nx-line bg-nx-surface px-4 py-3 sm:px-6">
         <div className="flex items-center gap-2.5">
           <Logo size="md" showText={false} disableLink />
-          <span className="text-sm font-semibold tracking-tight text-nx-ink">
-            {BRAND.name}
-          </span>
+          <span className="text-sm font-semibold tracking-tight text-nx-ink">{BRAND.name}</span>
         </div>
         <div className="flex items-center gap-2">
           <NxThemeSwitcher variant="solid" />
@@ -116,15 +111,17 @@ export function SsoCallbackContent({
 
           {state === "no_linked_account" && (
             <Card className="border-nx-line bg-nx-surface p-6 shadow-sm sm:p-8">
-              <div role="alert" aria-live="polite" className="flex flex-col items-center gap-6 text-center">
+              <div
+                role="alert"
+                aria-live="polite"
+                className="flex flex-col items-center gap-6 text-center"
+              >
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-warning/10">
                   <UserX className="h-9 w-9 text-nx-warning-strong" />
                 </div>
                 <div>
                   <h1 className="text-xl font-semibold text-nx-ink">{errorInfo?.title}</h1>
-                  <p className="mt-2 text-sm leading-relaxed text-nx-ink-2">
-                    {errorInfo?.message}
-                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-nx-ink-2">{errorInfo?.message}</p>
                   {errorCode && (
                     <code
                       dir="ltr"
@@ -146,15 +143,17 @@ export function SsoCallbackContent({
 
           {state === "error" && (
             <Card className="border-nx-line bg-nx-surface p-6 shadow-sm sm:p-8">
-              <div role="alert" aria-live="assertive" className="flex flex-col items-center gap-6 text-center">
+              <div
+                role="alert"
+                aria-live="assertive"
+                className="flex flex-col items-center gap-6 text-center"
+              >
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-destructive/10">
                   <ShieldAlert className="h-9 w-9 text-nx-danger" />
                 </div>
                 <div>
                   <h1 className="text-xl font-semibold text-nx-ink">{errorInfo?.title}</h1>
-                  <p className="mt-2 text-sm leading-relaxed text-nx-ink-2">
-                    {errorInfo?.message}
-                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-nx-ink-2">{errorInfo?.message}</p>
                   {errorCode && (
                     <code
                       dir="ltr"

@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
     if (upstreamResponse.ok) {
       const { refreshToken, principalType, maxAgeSeconds } = extractRelaySessionTokens(
         upstreamResponse,
-        rawJson
+        rawJson,
       );
       if (refreshToken) {
         setRelayCookie(response, {

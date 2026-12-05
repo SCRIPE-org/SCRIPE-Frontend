@@ -3,12 +3,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { cn } from "@core/common/utils";
 import { Button } from "@core/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@core/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
 import {
   isClosureBlock,
   type CalendarResource,
@@ -122,8 +117,12 @@ export function ResourceTimeline(props: ResourceTimelineProps) {
                   className="sticky left-0 z-30 w-56 shrink-0 border-r border-nx-line bg-nx-surface px-4 py-3"
                   dir={props.direction}
                 >
-                  <p dir="auto" className="line-clamp-2 text-sm font-semibold text-nx-ink">{resource.name}</p>
-                  <p dir="auto" className="line-clamp-2 text-xs text-nx-ink-3">{resource.profileName}</p>
+                  <p dir="auto" className="line-clamp-2 text-sm font-semibold text-nx-ink">
+                    {resource.name}
+                  </p>
+                  <p dir="auto" className="line-clamp-2 text-xs text-nx-ink-3">
+                    {resource.profileName}
+                  </p>
                 </div>
 
                 <div className="relative flex" style={{ width: timelineWidth, height: laneHeight }}>

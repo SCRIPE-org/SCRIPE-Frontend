@@ -52,7 +52,7 @@ export function PeriodAttendanceReportView({
         ...s,
         id: s.staffMemberId,
       })),
-    [report?.summaries]
+    [report?.summaries],
   );
 
   const columns = useMemo<DataGridColumn<PeriodSummaryRow>[]>(
@@ -80,9 +80,7 @@ export function PeriodAttendanceReportView({
         key: "scheduledDaysCount",
         label: t("attendance.scheduledDays"),
         align: "center",
-        render: (_v, s) => (
-          <span className="font-mono text-nx-ink">{s.scheduledDaysCount}d</span>
-        ),
+        render: (_v, s) => <span className="font-mono text-nx-ink">{s.scheduledDaysCount}d</span>,
       },
       {
         key: "presentDaysCount",
@@ -158,9 +156,7 @@ export function PeriodAttendanceReportView({
         key: "expectedWorkHours",
         label: t("attendance.expectedHours"),
         hideOnMobile: true,
-        render: (_v, s) => (
-          <span className="font-mono text-nx-ink-2">{s.expectedWorkHours}h</span>
-        ),
+        render: (_v, s) => <span className="font-mono text-nx-ink-2">{s.expectedWorkHours}h</span>,
       },
       {
         key: "hoursVariance",
@@ -201,7 +197,7 @@ export function PeriodAttendanceReportView({
           ),
       },
     ],
-    [t]
+    [t],
   );
 
   return (
@@ -342,7 +338,9 @@ export function PeriodAttendanceReportView({
                   report.totalHoursVariance >= 0 ? "text-success" : "text-warning"
                 }`}
               >
-                {report.totalHoursVariance >= 0 ? `+${report.totalHoursVariance}` : report.totalHoursVariance}
+                {report.totalHoursVariance >= 0
+                  ? `+${report.totalHoursVariance}`
+                  : report.totalHoursVariance}
               </span>
               <span className="text-xs text-nx-ink-3">{t("attendance.hrsShort")}</span>
             </div>
@@ -365,7 +363,9 @@ export function PeriodAttendanceReportView({
               </span>
               <span className="text-xs text-nx-ink-3">{t("attendance.hrsShort")}</span>
             </div>
-            <p className="mt-1 text-[11px] text-nx-ink-3">{report.totalOvertimeMinutesRecorded} {t("attendance.minsRecorded")}</p>
+            <p className="mt-1 text-[11px] text-nx-ink-3">
+              {report.totalOvertimeMinutesRecorded} {t("attendance.minsRecorded")}
+            </p>
           </Card>
 
           {/* Approved Overtime */}
@@ -384,7 +384,9 @@ export function PeriodAttendanceReportView({
               </span>
               <span className="text-xs text-nx-ink-3">{t("attendance.hrsShort")}</span>
             </div>
-            <p className="mt-1 text-[11px] text-nx-ink-3">{report.totalOvertimeMinutesApproved} {t("attendance.minsAuthorized")}</p>
+            <p className="mt-1 text-[11px] text-nx-ink-3">
+              {report.totalOvertimeMinutesApproved} {t("attendance.minsAuthorized")}
+            </p>
           </Card>
         </div>
       )}

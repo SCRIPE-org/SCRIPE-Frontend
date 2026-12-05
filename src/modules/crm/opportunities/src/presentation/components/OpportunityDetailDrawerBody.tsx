@@ -68,7 +68,9 @@ export function OpportunityDetailDrawerBody({
           data-testid={`opportunity-drawer-fullpage-link-${opp.id}`}
           className="inline-flex items-center gap-1 text-xs font-medium text-nx-accent hover:underline"
         >
-          <span>{t("crmOpportunities.drawer.openFullPage", { defaultValue: "Open full deal page" })}</span>
+          <span>
+            {t("crmOpportunities.drawer.openFullPage", { defaultValue: "Open full deal page" })}
+          </span>
           <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </Link>
       </div>
@@ -124,7 +126,9 @@ export function OpportunityDetailDrawerBody({
             </dd>
           </div>
           <div className="flex items-center justify-between gap-4 py-2.5">
-            <dt className="text-nx-ink-3">{t("crmOpportunities.table.source", { defaultValue: "Source" })}</dt>
+            <dt className="text-nx-ink-3">
+              {t("crmOpportunities.table.source", { defaultValue: "Source" })}
+            </dt>
             <dd className="font-medium text-nx-ink text-end">{opp.directCreateSource || "—"}</dd>
           </div>
           <div className="flex items-center justify-between gap-4 py-2.5">
@@ -160,7 +164,9 @@ export function OpportunityDetailDrawerBody({
         <div className="rounded-nx-lg border border-nx-line bg-nx-raised p-3.5 text-xs space-y-1">
           <p className="font-semibold text-nx-ink">
             {opp.nextStepSummary ||
-              t("crmOpportunities.drawer.noNextAction", { defaultValue: "No next action scheduled yet." })}
+              t("crmOpportunities.drawer.noNextAction", {
+                defaultValue: "No next action scheduled yet.",
+              })}
           </p>
           {validCloseDate && (
             <div className="text-nx-ink-3">

@@ -95,7 +95,7 @@ export function LoadingSpinner({
   // static broken ring rather than vanishing.
   const track = cn(
     "absolute inset-0 rounded-full border-2",
-    inline ? "border-current opacity-20" : "border-nx-line"
+    inline ? "border-current opacity-20" : "border-nx-line",
   );
 
   const loader = (() => {
@@ -112,7 +112,7 @@ export function LoadingSpinner({
                 className={cn(
                   "rounded-full motion-safe:animate-nx-dot",
                   DOT[size],
-                  inline ? "bg-current" : "bg-nx-accent"
+                  inline ? "bg-current" : "bg-nx-accent",
                 )}
                 style={{ animationDelay: `${delay}ms` }}
               />
@@ -127,7 +127,7 @@ export function LoadingSpinner({
             <span
               className={cn(
                 "absolute inset-0 rounded-full border-2 border-transparent motion-safe:animate-spin",
-                inline ? "border-y-current" : "border-y-nx-accent"
+                inline ? "border-y-current" : "border-y-nx-accent",
               )}
             />
           </span>
@@ -139,7 +139,7 @@ export function LoadingSpinner({
             <span
               className={cn(
                 "absolute inset-0 rounded-full border-2 border-transparent motion-safe:animate-spin",
-                inline ? "border-t-current" : "border-t-nx-accent"
+                inline ? "border-t-current" : "border-t-nx-accent",
               )}
             />
           </span>
@@ -159,7 +159,7 @@ export function LoadingSpinner({
       className={cn(
         "flex items-center justify-center py-6",
         fullHeight && "min-h-[60vh]",
-        className
+        className,
       )}
     >
       <div className="flex flex-col items-center gap-3">

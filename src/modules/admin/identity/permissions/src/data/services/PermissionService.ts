@@ -71,7 +71,7 @@ export class PermissionService implements IPermissionService {
 
   async getGroupedForTenant(
     tenantId: string,
-    search?: string
+    search?: string,
   ): Promise<PermissionModuleGroupJson[]> {
     const url = buildUrl(PERMISSIONS_ENDPOINTS.TENANTS.PERMISSIONS_GROUPED(tenantId), { search });
     return this.api.get<PermissionModuleGroupJson[]>(url);

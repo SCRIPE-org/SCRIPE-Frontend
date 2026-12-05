@@ -35,7 +35,7 @@ export function useCrmWorkflowGovernanceQuery() {
       enabled: canQueryServer,
       staleTime: 60_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const [governanceSyncError, setGovernanceSyncError] = useState<string | null>(null);
@@ -51,23 +51,28 @@ export function useCrmWorkflowGovernanceQuery() {
       customFields: DEFAULT_CRM_CUSTOM_FIELDS,
       crmRoles: DEFAULT_SETTINGS_SCOPED_ROLES,
       buyingCommitteeRoles: DEFAULT_SETTINGS_BUYING_COMMITTEE_ROLES,
-    }
+    },
   );
 
   const crmCustomFields = [
     ...parsed.customFields.filter(
       (f: CrmCustomFieldDefinition) =>
-        !localAdditions.customFields.some((a) => a.entityTypeKey === f.entityTypeKey && a.key === f.key)
+        !localAdditions.customFields.some(
+          (a) => a.entityTypeKey === f.entityTypeKey && a.key === f.key,
+        ),
     ),
     ...localAdditions.customFields,
   ];
   const crmRoles = [
-    ...parsed.crmRoles.filter((r: CrmScopedRoleDefinition) => !localAdditions.crmRoles.some((a) => a.key === r.key)),
+    ...parsed.crmRoles.filter(
+      (r: CrmScopedRoleDefinition) => !localAdditions.crmRoles.some((a) => a.key === r.key),
+    ),
     ...localAdditions.crmRoles,
   ];
   const buyingCommitteeRoles = [
     ...parsed.buyingCommitteeRoles.filter(
-      (r: CrmBuyingCommitteeRoleOption) => !localAdditions.buyingCommitteeRoles.some((a) => a.key === r.key)
+      (r: CrmBuyingCommitteeRoleOption) =>
+        !localAdditions.buyingCommitteeRoles.some((a) => a.key === r.key),
     ),
     ...localAdditions.buyingCommitteeRoles,
   ];
@@ -119,14 +124,16 @@ export function useCrmWorkflowGovernanceQuery() {
         });
       },
       onError: (err: unknown) => {
-        setGovernanceSyncError(err instanceof Error ? err.message : "Failed to persist governance dictionary changes.");
+        setGovernanceSyncError(
+          err instanceof Error ? err.message : "Failed to persist governance dictionary changes.",
+        );
       },
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const addCrmCustomField = (
-    input: Omit<CrmCustomFieldDefinition, "id" | "createdAtIso">
+    input: Omit<CrmCustomFieldDefinition, "id" | "createdAtIso">,
   ): CrmCustomFieldDefinition => {
     const cleanKey = input.key
       .trim()
@@ -140,7 +147,9 @@ export function useCrmWorkflowGovernanceQuery() {
       createdAtIso: new Date().toISOString(),
     };
     const nextFields = [
-      ...crmCustomFields.filter((f) => !(f.entityTypeKey === created.entityTypeKey && f.key === created.key)),
+      ...crmCustomFields.filter(
+        (f) => !(f.entityTypeKey === created.entityTypeKey && f.key === created.key),
+      ),
       created,
     ];
     setLocalAdditions((prev) => ({
@@ -149,13 +158,17 @@ export function useCrmWorkflowGovernanceQuery() {
     }));
     if (canQueryServer) {
       setGovernanceSyncError(null);
-      void persistGovernanceMutation.mutateAsync({
-        customFields: nextFields,
-        crmRoles,
-        buyingCommitteeRoles,
-      }).catch((err: unknown) => {
-        setGovernanceSyncError(err instanceof Error ? err.message : "Failed to persist custom field.");
-      });
+      void persistGovernanceMutation
+        .mutateAsync({
+          customFields: nextFields,
+          crmRoles,
+          buyingCommitteeRoles,
+        })
+        .catch((err: unknown) => {
+          setGovernanceSyncError(
+            err instanceof Error ? err.message : "Failed to persist custom field.",
+          );
+        });
     }
     return created;
   };
@@ -195,13 +208,17 @@ export function useCrmWorkflowGovernanceQuery() {
     }));
     if (canQueryServer) {
       setGovernanceSyncError(null);
-      void persistGovernanceMutation.mutateAsync({
-        customFields: crmCustomFields,
-        crmRoles: nextRoles,
-        buyingCommitteeRoles,
-      }).catch((err: unknown) => {
-        setGovernanceSyncError(err instanceof Error ? err.message : "Failed to persist scoped role.");
-      });
+      void persistGovernanceMutation
+        .mutateAsync({
+          customFields: crmCustomFields,
+          crmRoles: nextRoles,
+          buyingCommitteeRoles,
+        })
+        .catch((err: unknown) => {
+          setGovernanceSyncError(
+            err instanceof Error ? err.message : "Failed to persist scoped role.",
+          );
+        });
     }
     return created;
   };
@@ -224,17 +241,24 @@ export function useCrmWorkflowGovernanceQuery() {
     const nextBc = [...buyingCommitteeRoles.filter((r) => r.key !== created.key), created];
     setLocalAdditions((prev) => ({
       ...prev,
-      buyingCommitteeRoles: [...prev.buyingCommitteeRoles.filter((r) => r.key !== created.key), created],
+      buyingCommitteeRoles: [
+        ...prev.buyingCommitteeRoles.filter((r) => r.key !== created.key),
+        created,
+      ],
     }));
     if (canQueryServer) {
       setGovernanceSyncError(null);
-      void persistGovernanceMutation.mutateAsync({
-        customFields: crmCustomFields,
-        crmRoles,
-        buyingCommitteeRoles: nextBc,
-      }).catch((err: unknown) => {
-        setGovernanceSyncError(err instanceof Error ? err.message : "Failed to persist buying committee role.");
-      });
+      void persistGovernanceMutation
+        .mutateAsync({
+          customFields: crmCustomFields,
+          crmRoles,
+          buyingCommitteeRoles: nextBc,
+        })
+        .catch((err: unknown) => {
+          setGovernanceSyncError(
+            err instanceof Error ? err.message : "Failed to persist buying committee role.",
+          );
+        });
     }
     return created;
   };

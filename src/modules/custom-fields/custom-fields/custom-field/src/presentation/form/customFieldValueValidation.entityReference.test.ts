@@ -54,8 +54,8 @@ describe("validateEntityReferenceCustomFieldValue", () => {
       validateEntityReferenceCustomFieldValue(
         { name: "cf_note", label: "Note", type: "text" },
         { entityTypeKey: "hrms.staff-member" },
-        t
-      )
+        t,
+      ),
     ).toBeNull();
   });
 
@@ -83,7 +83,7 @@ describe("validateEntityReferenceCustomFieldValue", () => {
       // identical condition, so one defect reads the same words whichever path
       // the operator came in by.
       expect(validateEntityReferenceCustomFieldValue(REQUIRED_REF, value, t)).toBe(
-        "validation.required"
+        "validation.required",
       );
     });
   });
@@ -103,13 +103,13 @@ describe("validateEntityReferenceCustomFieldValue", () => {
 
     it.each(halves)("refuses an OPTIONAL field for %s", (_name, value) => {
       expect(validateEntityReferenceCustomFieldValue(OPTIONAL_REF, value, t)).toBe(
-        "customField.entityReference.invalid"
+        "customField.entityReference.invalid",
       );
     });
 
     it.each(halves)("refuses a REQUIRED field for %s", (_name, value) => {
       expect(validateEntityReferenceCustomFieldValue(REQUIRED_REF, value, t)).toBe(
-        "customField.entityReference.invalid"
+        "customField.entityReference.invalid",
       );
     });
   });
@@ -131,14 +131,14 @@ describe("assertSelectCustomFieldValuesValid covers entity-reference", () => {
       assertSelectCustomFieldValuesValid(
         fieldConfigs,
         { cf_priority: "Low", cf_assignee: COMPLETE },
-        t
-      )
+        t,
+      ),
     ).not.toThrow();
   });
 
   it("throws for a required reference the caller never filled, before saveValues would 422", () => {
     expect(() =>
-      assertSelectCustomFieldValuesValid(fieldConfigs, { cf_priority: "Low" }, t)
+      assertSelectCustomFieldValuesValid(fieldConfigs, { cf_priority: "Low" }, t),
     ).toThrow(CustomFieldValidationError);
   });
 
@@ -147,8 +147,8 @@ describe("assertSelectCustomFieldValuesValid covers entity-reference", () => {
       assertSelectCustomFieldValuesValid(
         [OPTIONAL_REF],
         { cf_assignee: { entityTypeKey: "hrms.staff-member", entityId: "" } },
-        t
-      )
+        t,
+      ),
     ).toThrow(CustomFieldValidationError);
   });
 
@@ -157,7 +157,7 @@ describe("assertSelectCustomFieldValuesValid covers entity-reference", () => {
     // existing catch shows `error.message` instead of its generic save-failed
     // toast.
     expect(() => assertSelectCustomFieldValuesValid([REQUIRED_REF], {}, t)).toThrow(
-      "validation.required"
+      "validation.required",
     );
   });
 
@@ -173,8 +173,8 @@ describe("assertSelectCustomFieldValuesValid covers entity-reference", () => {
       assertSelectCustomFieldValuesValid(
         [{ ...OPTIONAL_REF, defaultValue: { entityTypeKey: "hrms.staff-member", entityId: "" } }],
         {},
-        t
-      )
+        t,
+      ),
     ).toThrow(CustomFieldValidationError);
   });
 
@@ -184,8 +184,8 @@ describe("assertSelectCustomFieldValuesValid covers entity-reference", () => {
       assertSelectCustomFieldValuesValid(
         fieldConfigs,
         { cf_priority: "Urgent", cf_assignee: COMPLETE },
-        t
-      )
+        t,
+      ),
     ).toThrow(CustomFieldValidationError);
   });
 });

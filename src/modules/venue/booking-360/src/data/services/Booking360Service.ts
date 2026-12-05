@@ -24,18 +24,18 @@ export class Booking360Service implements IBooking360Service {
 
   generateGuestAccess(
     reservationId: string,
-    durationMinutes?: number
+    durationMinutes?: number,
   ): Promise<GenerateGuestAccessResult> {
     return this.api.post<GenerateGuestAccessResult>(
       BOOKING_360_ENDPOINTS.GUEST_ACCESS(reservationId),
-      durationMinutes ? { durationMinutes } : undefined
+      durationMinutes ? { durationMinutes } : undefined,
     );
   }
 
   sendGuestLink(reservationId: string, recipient?: string): Promise<SendGuestLinkResult> {
     return this.api.post<SendGuestLinkResult>(
       BOOKING_360_ENDPOINTS.GUEST_ACCESS_SEND(reservationId),
-      recipient ? { recipient } : {}
+      recipient ? { recipient } : {},
     );
   }
 

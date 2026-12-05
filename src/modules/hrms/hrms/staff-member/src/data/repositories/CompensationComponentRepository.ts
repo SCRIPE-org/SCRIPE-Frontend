@@ -18,18 +18,24 @@ export class CompensationComponentRepository implements ICompensationComponentRe
   async getByStaffMemberId(
     staffMemberId: string,
     category?: CompensationComponentCategory,
-    activeOnly?: boolean
+    activeOnly?: boolean,
   ): Promise<CompensationComponent[]> {
     const dtos = await this.service.getByStaffMemberId(staffMemberId, category, activeOnly);
     return dtos.map((d) => new CompensationComponent(d));
   }
 
-  async getSummary(staffMemberId: string, asOfDate?: string): Promise<CompensationComponentsSummary> {
+  async getSummary(
+    staffMemberId: string,
+    asOfDate?: string,
+  ): Promise<CompensationComponentsSummary> {
     const dto = await this.service.getSummary(staffMemberId, asOfDate);
     return new CompensationComponentsSummary(dto);
   }
 
-  async getStaffComponentsSummary(staffMemberId: string, asOfDate?: string): Promise<CompensationComponentsSummary> {
+  async getStaffComponentsSummary(
+    staffMemberId: string,
+    asOfDate?: string,
+  ): Promise<CompensationComponentsSummary> {
     return this.getSummary(staffMemberId, asOfDate);
   }
 
@@ -38,17 +44,26 @@ export class CompensationComponentRepository implements ICompensationComponentRe
     return new CompensationComponent(dto);
   }
 
-  async update(id: string, data: UpdateCompensationComponentRequestDto): Promise<CompensationComponent> {
+  async update(
+    id: string,
+    data: UpdateCompensationComponentRequestDto,
+  ): Promise<CompensationComponent> {
     const dto = await this.service.update(id, data);
     return new CompensationComponent(dto);
   }
 
-  async revise(id: string, data: ReviseCompensationComponentRequestDto): Promise<CompensationComponent> {
+  async revise(
+    id: string,
+    data: ReviseCompensationComponentRequestDto,
+  ): Promise<CompensationComponent> {
     const dto = await this.service.revise(id, data);
     return new CompensationComponent(dto);
   }
 
-  async cancel(id: string, data: CancelCompensationComponentRequestDto): Promise<CompensationComponent> {
+  async cancel(
+    id: string,
+    data: CancelCompensationComponentRequestDto,
+  ): Promise<CompensationComponent> {
     const dto = await this.service.cancel(id, data);
     return new CompensationComponent(dto);
   }

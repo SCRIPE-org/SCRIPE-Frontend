@@ -90,7 +90,7 @@ export function useAdminContext(): AdminContextState {
     : null;
   const isPlatform = !isTenant;
   const isImpersonating = Boolean(
-    isInTenantWorld && currentTenant && (!user?.tenantId || currentTenant.id !== user.tenantId)
+    isInTenantWorld && currentTenant && (!user?.tenantId || currentTenant.id !== user.tenantId),
   );
   const contextType: AdminContextType = isPlatform ? "platform" : "tenant";
 

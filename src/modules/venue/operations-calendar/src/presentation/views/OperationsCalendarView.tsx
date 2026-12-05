@@ -20,10 +20,7 @@ import { BlockTimeModal } from "../components/BlockTimeModal";
 import { FindAvailableSlotsModal } from "../components/FindAvailableSlotsModal";
 import { MaintenanceClosureDrawer } from "../components/MaintenanceClosureDrawer";
 import { CalendarEmptyResourcesState } from "../components/CalendarEmptyResourcesState";
-import {
-  cleanModalActionParams,
-  useCalendarDeepLinks,
-} from "../viewmodels/useCalendarDeepLinks";
+import { cleanModalActionParams, useCalendarDeepLinks } from "../viewmodels/useCalendarDeepLinks";
 import { useOperationsCalendarViewModel } from "../viewmodels/useOperationsCalendarViewModel";
 import {
   computeCalendarStatusCounts,
@@ -82,7 +79,10 @@ export const OperationsCalendarView = React.memo(function OperationsCalendarView
 
   const handleEmptySlot = React.useCallback(
     (resource: CalendarResource, instantUtc: string, durationMinutes?: number) => {
-      if (resource.priceEffectiveFromUtc && Date.parse(resource.priceEffectiveFromUtc) > Date.now()) {
+      if (
+        resource.priceEffectiveFromUtc &&
+        Date.parse(resource.priceEffectiveFromUtc) > Date.now()
+      ) {
         setCourtNotReadyNotice(t("operationsCalendar.readiness.courtActivating"));
         return;
       }

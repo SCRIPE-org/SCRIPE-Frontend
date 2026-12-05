@@ -60,7 +60,7 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
         label: `${c.name} (${c.code})`,
         icon: <CountryFlag countryCode={c.code} countryName={c.name} size="sm" />,
       })),
-    []
+    [],
   );
 
   // Administrative subdivisions (Governorates, Provinces, Emirates, States)
@@ -70,7 +70,7 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
         value: s.code,
         label: t("site.location.stateOption", { name: s.name, nameAr: s.nameAr }),
       })),
-    [states, t]
+    [states, t],
   );
 
   // Available cities / districts for the selected administrative division
@@ -90,7 +90,7 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
     ct: string,
     dst: string,
     pc: string,
-    str: string
+    str: string,
   ): string => {
     const countryObj = COUNTRIES.find((c) => c.code === cCode);
     const terr = getGeoTerritory(cCode);
@@ -142,7 +142,7 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
       nextCity,
       district,
       postalCode,
-      street
+      street,
     );
     onChange({
       ...location,
@@ -158,7 +158,7 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
       city,
       nextDistrict,
       postalCode,
-      street
+      street,
     );
     onChange({
       ...location,
@@ -183,7 +183,7 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
       city,
       district,
       postalCode,
-      nextStreet
+      nextStreet,
     );
     onChange({
       ...location,

@@ -47,10 +47,10 @@ describe("validateMediaReferenceCustomFieldValue", () => {
     // Both, not one: the two field types are separate arms of the type filter, and
     // testing only one would leave the other free to reject everything.
     expect(
-      validateMediaReferenceCustomFieldValue({ ...FILE_FIELD, required: true }, COMPLETE, t)
+      validateMediaReferenceCustomFieldValue({ ...FILE_FIELD, required: true }, COMPLETE, t),
     ).toBeNull();
     expect(
-      validateMediaReferenceCustomFieldValue({ ...IMAGE_FIELD, required: true }, COMPLETE, t)
+      validateMediaReferenceCustomFieldValue({ ...IMAGE_FIELD, required: true }, COMPLETE, t),
     ).toBeNull();
   });
 
@@ -65,8 +65,8 @@ describe("validateMediaReferenceCustomFieldValue", () => {
       validateMediaReferenceCustomFieldValue(
         IMAGE_FIELD,
         { entityTypeKey: "media.file", entityId: "ENC-a-pdf-for-all-we-know" },
-        t
-      )
+        t,
+      ),
     ).toBeNull();
   });
 
@@ -78,8 +78,8 @@ describe("validateMediaReferenceCustomFieldValue", () => {
       validateMediaReferenceCustomFieldValue(
         { name: "cf_assignee", label: "Assignee", type: "entity-reference" },
         { entityTypeKey: "identity.user" },
-        t
-      )
+        t,
+      ),
     ).toBeNull();
     // And not FieldConfig's pre-existing `"file"`/`"image"` members, whose values
     // are a browser File and a base64 string -- shapes this rule would refuse.
@@ -87,15 +87,15 @@ describe("validateMediaReferenceCustomFieldValue", () => {
       validateMediaReferenceCustomFieldValue(
         { name: "cf_upload", label: "Upload", type: "file" },
         null,
-        t
-      )
+        t,
+      ),
     ).toBeNull();
     expect(
       validateMediaReferenceCustomFieldValue(
         { name: "cf_avatar", label: "Avatar", type: "image" },
         "data:image/png;base64,AAAA",
-        t
-      )
+        t,
+      ),
     ).toBeNull();
   });
 
@@ -112,14 +112,14 @@ describe("validateMediaReferenceCustomFieldValue", () => {
       // `isRequiredFieldEmpty` covers the GenericForm path and nothing covers this
       // one.
       expect(
-        validateMediaReferenceCustomFieldValue({ ...FILE_FIELD, required: true }, null, t)
+        validateMediaReferenceCustomFieldValue({ ...FILE_FIELD, required: true }, null, t),
       ).toBe("validation.required");
       expect(
         validateMediaReferenceCustomFieldValue(
           { ...FILE_FIELD, required: true },
           { entityTypeKey: "", entityId: "  " },
-          t
-        )
+          t,
+        ),
       ).toBe("validation.required");
     });
   });
@@ -130,13 +130,13 @@ describe("validateMediaReferenceCustomFieldValue", () => {
       // `validation.required` here -- non-null, and wrong -- fails. The two are
       // different facts: this value is not missing, it is unusable.
       expect(validateMediaReferenceCustomFieldValue(FILE_FIELD, { entityId: "ENC-1" }, t)).toBe(
-        'customField.values.mediaReferenceIncomplete:{"field":"Waiver"}'
+        'customField.values.mediaReferenceIncomplete:{"field":"Waiver"}',
       );
     });
 
     it("refuses a value with a target key but no id", () => {
       expect(
-        validateMediaReferenceCustomFieldValue(FILE_FIELD, { entityTypeKey: "media.file" }, t)
+        validateMediaReferenceCustomFieldValue(FILE_FIELD, { entityTypeKey: "media.file" }, t),
       ).toBe('customField.values.mediaReferenceIncomplete:{"field":"Waiver"}');
       // Whitespace is not a value either -- the same trim the backend's own
       // blank check applies.
@@ -144,8 +144,8 @@ describe("validateMediaReferenceCustomFieldValue", () => {
         validateMediaReferenceCustomFieldValue(
           FILE_FIELD,
           { entityTypeKey: "media.file", entityId: "   " },
-          t
-        )
+          t,
+        ),
       ).toBe('customField.values.mediaReferenceIncomplete:{"field":"Waiver"}');
     });
 
@@ -154,7 +154,7 @@ describe("validateMediaReferenceCustomFieldValue", () => {
       // so a half-blank value reaches `Validate` and is refused there. Treating it
       // as empty client-side would let it through to a round-trip 422.
       expect(
-        validateMediaReferenceCustomFieldValue(FILE_FIELD, { entityTypeKey: "media.file" }, t)
+        validateMediaReferenceCustomFieldValue(FILE_FIELD, { entityTypeKey: "media.file" }, t),
       ).toBe('customField.values.mediaReferenceIncomplete:{"field":"Waiver"}');
     });
 
@@ -166,7 +166,7 @@ describe("validateMediaReferenceCustomFieldValue", () => {
       const message = validateMediaReferenceCustomFieldValue(
         FILE_FIELD,
         { entityTypeKey: "media.file" },
-        t
+        t,
       );
       expect(message).toContain("customField.values.mediaReferenceIncomplete");
       expect(message).not.toContain("customField.entityReference.invalid");
@@ -177,8 +177,8 @@ describe("validateMediaReferenceCustomFieldValue", () => {
         validateMediaReferenceCustomFieldValue(
           { name: "__cf__waiver", type: "media-file" },
           { entityId: "ENC-1" },
-          t
-        )
+          t,
+        ),
       ).toBe('customField.values.mediaReferenceIncomplete:{"field":"__cf__waiver"}');
     });
   });
@@ -187,7 +187,7 @@ describe("validateMediaReferenceCustomFieldValue", () => {
 describe("assertSelectCustomFieldValuesValid -- the media arms", () => {
   it("throws CustomFieldValidationError for a half-blank media value", () => {
     expect(() =>
-      assertSelectCustomFieldValuesValid([FILE_FIELD], { cf_waiver: { entityId: "ENC-1" } }, t)
+      assertSelectCustomFieldValuesValid([FILE_FIELD], { cf_waiver: { entityId: "ENC-1" } }, t),
     ).toThrow(CustomFieldValidationError);
   });
 
@@ -196,13 +196,13 @@ describe("assertSelectCustomFieldValuesValid -- the media arms", () => {
     // `"media-file"` would leave `"media-image"` silently skipped -- exactly the
     // gap Wave 3.1 found when MultiSelect fell through Select's guard.
     expect(() =>
-      assertSelectCustomFieldValuesValid([IMAGE_FIELD], { cf_photo: { entityId: "ENC-1" } }, t)
+      assertSelectCustomFieldValuesValid([IMAGE_FIELD], { cf_photo: { entityId: "ENC-1" } }, t),
     ).toThrow(CustomFieldValidationError);
   });
 
   it("throws for a REQUIRED media field with nothing attached", () => {
     expect(() =>
-      assertSelectCustomFieldValuesValid([{ ...FILE_FIELD, required: true }], {}, t)
+      assertSelectCustomFieldValuesValid([{ ...FILE_FIELD, required: true }], {}, t),
     ).toThrow(CustomFieldValidationError);
   });
 
@@ -243,7 +243,7 @@ describe("assertSelectCustomFieldValuesValid -- the media arms", () => {
     // test, not this one.
     it("treats null and the empty string identically on an OPTIONAL media field", () => {
       expect(validateMediaReferenceCustomFieldValue(FILE_FIELD, null, t)).toBe(
-        validateMediaReferenceCustomFieldValue(FILE_FIELD, "", t)
+        validateMediaReferenceCustomFieldValue(FILE_FIELD, "", t),
       );
       expect(validateMediaReferenceCustomFieldValue(FILE_FIELD, null, t)).toBeNull();
     });
@@ -251,7 +251,7 @@ describe("assertSelectCustomFieldValuesValid -- the media arms", () => {
     it("treats null and the empty string identically on a REQUIRED media field too", () => {
       const required = { ...FILE_FIELD, required: true };
       expect(validateMediaReferenceCustomFieldValue(required, null, t)).toBe(
-        validateMediaReferenceCustomFieldValue(required, "", t)
+        validateMediaReferenceCustomFieldValue(required, "", t),
       );
       expect(validateMediaReferenceCustomFieldValue(required, null, t)).toBe("validation.required");
     });
@@ -280,8 +280,8 @@ describe("assertSelectCustomFieldValuesValid -- the media arms", () => {
           cf_note: "text",
           cf_avatar: "data:image/png;base64,AAAA",
         },
-        t
-      )
+        t,
+      ),
     ).not.toThrow();
   });
 });

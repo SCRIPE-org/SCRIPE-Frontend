@@ -85,7 +85,7 @@ const ContextMenuSubTrigger = React.forwardRef<
         menuItemClasses,
         "data-[state=open]:bg-nx-hover data-[state=open]:text-nx-ink",
         inset && "ps-8",
-        className
+        className,
       )}
       {...props}
     >
@@ -107,7 +107,7 @@ const ContextMenuSubContent = React.forwardRef<
       floatingSurfaceClasses,
       floatingScrollClasses,
       menuMotionClasses,
-      className
+      className,
     )}
     {...props}
   />
@@ -131,7 +131,7 @@ const ContextMenuContent = React.forwardRef<
         floatingSurfaceClasses,
         floatingScrollClasses,
         menuMotionClasses,
-        className
+        className,
       )}
       {...props}
     />
@@ -154,7 +154,7 @@ const ContextMenuItem = React.forwardRef<
       menuItemClasses,
       variant === "destructive" && menuItemDestructiveClasses,
       inset && "ps-8",
-      className
+      className,
     )}
     {...props}
   />

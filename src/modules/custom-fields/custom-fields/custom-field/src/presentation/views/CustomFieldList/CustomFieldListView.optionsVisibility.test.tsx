@@ -25,7 +25,7 @@ describe("CustomFieldListView edit-form Options visibility", () => {
     "hides Options when valueType is %s",
     (valueType) => {
       expect(isOptionsVisible({ valueType })).toBe(false);
-    }
+    },
   );
 });
 
@@ -83,7 +83,7 @@ describe("CustomFieldListView edit-form Options visibility (real source)", () =>
     const optionsFieldSource = afterOptions.slice(0, blockEnd);
 
     expect(optionsFieldSource).toMatch(
-      /isVisible:[\s\S]{0,200}?VALUE_TYPE_CATALOG\[[\s\S]{0,100}?\]\?\.hasOptions/
+      /isVisible:[\s\S]{0,200}?VALUE_TYPE_CATALOG\[[\s\S]{0,100}?\]\?\.hasOptions/,
     );
   });
 });

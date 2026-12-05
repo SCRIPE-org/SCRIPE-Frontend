@@ -51,7 +51,7 @@ export class FeatureService implements IFeatureService {
 
   async getTenantResolvedFeatures(tenantId: string): Promise<TenantEffectiveFeatureModel[]> {
     return this.api.get<TenantEffectiveFeatureModel[]>(
-      FEATURES_ENDPOINTS.TENANT_RESOLVED(tenantId)
+      FEATURES_ENDPOINTS.TENANT_RESOLVED(tenantId),
     );
   }
 

@@ -22,10 +22,12 @@ export function ContactCardGridItem({
   t,
 }: ContactCardGridItemProps) {
   const isAr = language === "ar";
-  const name = isAr && contact.personLegalNameAr ? contact.personLegalNameAr : contact.personLegalNameEn;
-  const accountName = isAr && contact.primaryAccountNameAr
-    ? contact.primaryAccountNameAr
-    : contact.primaryAccountNameEn || t("crmContacts.table.noAccount");
+  const name =
+    isAr && contact.personLegalNameAr ? contact.personLegalNameAr : contact.personLegalNameEn;
+  const accountName =
+    isAr && contact.primaryAccountNameAr
+      ? contact.primaryAccountNameAr
+      : contact.primaryAccountNameEn || t("crmContacts.table.noAccount");
 
   return (
     <Card className="flex flex-col justify-between gap-3 rounded-nx-lg border border-nx-line bg-nx-surface p-4 hover:border-nx-line-hi transition-all">
@@ -68,9 +70,7 @@ export function ContactCardGridItem({
         )}
       </div>
       <div className="border-t border-nx-line pt-3 flex items-center justify-between">
-        <span className="text-xs text-nx-ink-2 truncate max-w-[150px]">
-          {accountName}
-        </span>
+        <span className="text-xs text-nx-ink-2 truncate max-w-[150px]">{accountName}</span>
         {actions}
       </div>
     </Card>

@@ -2,7 +2,7 @@ import type { IAcademyFinanceRepository } from "../../domain/interfaces/IAcademy
 import type { IAcademyFinanceService } from "../../domain/interfaces/IAcademyFinanceService";
 import type {
   AcademyFeesReceivablesResponse,
-  FeesReceivablesFilters
+  FeesReceivablesFilters,
 } from "../../domain/entities/AcademyReceivable";
 
 /**
@@ -11,7 +11,9 @@ import type {
 export class AcademyFinanceRepository implements IAcademyFinanceRepository {
   constructor(private readonly service: IAcademyFinanceService) {}
 
-  async getFeesReceivables(filters?: FeesReceivablesFilters): Promise<AcademyFeesReceivablesResponse> {
+  async getFeesReceivables(
+    filters?: FeesReceivablesFilters,
+  ): Promise<AcademyFeesReceivablesResponse> {
     return await this.service.getFeesReceivables(filters);
   }
 

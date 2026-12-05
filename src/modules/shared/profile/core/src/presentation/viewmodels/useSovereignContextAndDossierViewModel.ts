@@ -49,7 +49,7 @@ export function useSovereignDossierSlice() {
               ...(trimmedCode ? { sudoCode: trimmedCode } : {}),
               ...(sudoToken ? { sudoToken } : {}),
             }
-          : undefined
+          : undefined,
       );
     },
     onSuccess: () => {

@@ -91,12 +91,7 @@ export function PlatformKpiCards({
               strokeWidth="1.6"
               points="2,28 22,26 42,20 62,18 82,12 96,8"
             />
-            <circle
-              cx="96"
-              cy="8"
-              r="3"
-              fill="currentColor"
-            />
+            <circle cx="96" cy="8" r="3" fill="currentColor" />
           </svg>
         </div>
       </Card>
@@ -196,12 +191,7 @@ export function PlatformKpiCards({
               strokeWidth="1.6"
               points="2,30 32,24 62,16 96,10"
             />
-            <circle
-              cx="96"
-              cy="10"
-              r="3"
-              fill="currentColor"
-            />
+            <circle cx="96" cy="10" r="3" fill="currentColor" />
           </svg>
         </div>
       </Card>

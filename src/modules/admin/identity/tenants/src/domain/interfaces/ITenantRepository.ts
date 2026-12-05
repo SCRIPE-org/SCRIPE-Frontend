@@ -149,7 +149,7 @@ export interface ITenantRepository {
   getAvailablePermissions(
     tenantId: string,
     parentId?: string,
-    search?: string
+    search?: string,
   ): Promise<Permission[]>;
 
   /**
@@ -178,7 +178,7 @@ export interface ITenantRepository {
   getAvailableEditions(
     page?: number,
     pageSize?: number,
-    search?: string
+    search?: string,
   ): Promise<PagedEditionResult>;
 
   /**
@@ -208,7 +208,7 @@ export interface ITenantRepository {
    */
   validatePromoCode(
     editionId: string,
-    promoCode: string
+    promoCode: string,
   ): Promise<{
     isValid: boolean;
     errorCode?: string;
@@ -228,7 +228,7 @@ export interface ITenantRepository {
     endDate?: string,
     currency?: string,
     promoCode?: string,
-    promotionId?: string
+    promotionId?: string,
   ): Promise<{ id: string }>;
 
   /**
@@ -240,7 +240,7 @@ export interface ITenantRepository {
     type?: string,
     currency?: string,
     promoCode?: string,
-    promotionId?: string
+    promotionId?: string,
   ): Promise<void>;
 
   /** Renew (extend) the current subscription period */
@@ -255,7 +255,7 @@ export interface ITenantRepository {
     reason: string,
     useFallback?: boolean,
     refundType?: string,
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ): Promise<string>;
 
   /** Resume a previously suspended subscription */
@@ -267,7 +267,7 @@ export interface ITenantRepository {
     reason?: string,
     useFallback?: boolean,
     refundType?: string,
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ): Promise<string>;
 
   /** Re-sync tenant permissions from current edition (data backfill) */
@@ -315,7 +315,7 @@ export interface ITenantRepository {
     tenantId: string,
     domain: string,
     redirectTo?: string | null,
-    redirectStatusCode?: number | null
+    redirectStatusCode?: number | null,
   ): Promise<void>;
 
   /** Update custom domain redirect settings */
@@ -323,7 +323,7 @@ export interface ITenantRepository {
     tenantId: string,
     domainId: string,
     redirectTo?: string | null,
-    redirectStatusCode?: number | null
+    redirectStatusCode?: number | null,
   ): Promise<void>;
 
   /** Verify DNS for a custom domain */
@@ -340,7 +340,7 @@ export interface ITenantRepository {
   /** List identity providers owned by a specific tenant */
   getIdentityProviders(
     tenantId: string,
-    params?: TenantIdentityProviderListParams
+    params?: TenantIdentityProviderListParams,
   ): Promise<PagedResult<TenantIdentityProviderListItem>>;
 
   /** Get full detail of a tenant identity provider (includes rowVersion) */
@@ -349,14 +349,14 @@ export interface ITenantRepository {
   /** Create a tenant-scoped identity provider */
   createIdentityProvider(
     tenantId: string,
-    payload: CreateTenantIdentityProviderPayload
+    payload: CreateTenantIdentityProviderPayload,
   ): Promise<{ id: string }>;
 
   /** Update a tenant-scoped identity provider */
   updateIdentityProvider(
     tenantId: string,
     id: string,
-    payload: UpdateTenantIdentityProviderPayload
+    payload: UpdateTenantIdentityProviderPayload,
   ): Promise<void>;
 
   /** Delete a tenant-scoped identity provider */
@@ -365,7 +365,7 @@ export interface ITenantRepository {
   /** Test connection for a tenant-scoped identity provider */
   testIdentityProviderConnection(
     tenantId: string,
-    id: string
+    id: string,
   ): Promise<TenantIdpTestConnectionResult>;
 
   /** Toggle tenant active status */

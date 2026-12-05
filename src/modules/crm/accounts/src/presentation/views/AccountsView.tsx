@@ -9,9 +9,20 @@ import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
 import { AlertCircle, Plus, Building2, Eye, Award, Users, Briefcase } from "lucide-react";
 import { cn } from "@core/common/utils";
-import { CRM_PERMISSIONS, CrmShell, CrmSectionHeader, CRM_TAB_ROUTES, useHiddenCustomFieldColumns } from "@modules/crm";
+import {
+  CRM_PERMISSIONS,
+  CrmShell,
+  CrmSectionHeader,
+  CRM_TAB_ROUTES,
+  useHiddenCustomFieldColumns,
+} from "@modules/crm";
 import type { CrmTabId } from "@modules/crm";
-import { GenericCrudView, type CrudConfig, type CrudAction, type StatGridItem } from "@core/crud/components/generic-crud-view";
+import {
+  GenericCrudView,
+  type CrudConfig,
+  type CrudAction,
+  type StatGridItem,
+} from "@core/crud/components/generic-crud-view";
 import { DataExchangeToolbarActions } from "@core/data-exchange";
 import { CreateAccountDialog } from "../components/CreateAccountDialog";
 import { AccountCardGridItem } from "../components/AccountCardGridItem";
@@ -28,7 +39,18 @@ export function AccountsView() {
   const isRtl = language === "ar";
   const canCreateAccount = usePermission(CRM_PERMISSIONS.ACCOUNTS_CREATE);
   const viewModel = useAccountsViewModel();
-  const { state, search, tierFilter, isCreateOpen, isSubmitting, submitError, setIsCreateOpen, handleTierFilterChange, handleCreateAccount, refresh } = viewModel;
+  const {
+    state,
+    search,
+    tierFilter,
+    isCreateOpen,
+    isSubmitting,
+    submitError,
+    setIsCreateOpen,
+    handleTierFilterChange,
+    handleCreateAccount,
+    refresh,
+  } = viewModel;
 
   useEffect(() => {
     if (searchParams?.get("create") === "1" && canCreateAccount) setIsCreateOpen(true);
@@ -43,14 +65,38 @@ export function AccountsView() {
   const items = state.items;
   const totalCount = state.totalCount;
   const customFieldColumns = useHiddenCustomFieldColumns("crm.account", items);
-  const columns = useMemo(() => [...baseColumns, ...customFieldColumns], [baseColumns, customFieldColumns]);
+  const columns = useMemo(
+    () => [...baseColumns, ...customFieldColumns],
+    [baseColumns, customFieldColumns],
+  );
 
-  const kpiCards = useMemo<StatGridItem[]>(() => [
-    { label: t("crmAccounts.kpi.totalAccounts", { defaultValue: "Total accounts" }), value: totalCount || items.length, icon: Building2 },
-    { label: t("crmAccounts.kpi.enterpriseTier", { defaultValue: "Enterprise & Platinum" }), value: items.filter((a) => a.commercialTierCode === "Enterprise" || a.commercialTierCode === "Platinum").length, icon: Award },
-    { label: t("crmAccounts.kpi.linkedContacts", { defaultValue: "Linked contacts" }), value: items.reduce((s, a) => s + (a.linkedContactsCount || 0), 0), icon: Users },
-    { label: t("crmAccounts.kpi.activeDeals", { defaultValue: "Active deals" }), value: items.reduce((s, a) => s + (a.activeOpportunitiesCount || 0), 0), icon: Briefcase },
-  ], [items, totalCount, t]);
+  const kpiCards = useMemo<StatGridItem[]>(
+    () => [
+      {
+        label: t("crmAccounts.kpi.totalAccounts", { defaultValue: "Total accounts" }),
+        value: totalCount || items.length,
+        icon: Building2,
+      },
+      {
+        label: t("crmAccounts.kpi.enterpriseTier", { defaultValue: "Enterprise & Platinum" }),
+        value: items.filter(
+          (a) => a.commercialTierCode === "Enterprise" || a.commercialTierCode === "Platinum",
+        ).length,
+        icon: Award,
+      },
+      {
+        label: t("crmAccounts.kpi.linkedContacts", { defaultValue: "Linked contacts" }),
+        value: items.reduce((s, a) => s + (a.linkedContactsCount || 0), 0),
+        icon: Users,
+      },
+      {
+        label: t("crmAccounts.kpi.activeDeals", { defaultValue: "Active deals" }),
+        value: items.reduce((s, a) => s + (a.activeOpportunitiesCount || 0), 0),
+        icon: Briefcase,
+      },
+    ],
+    [items, totalCount, t],
+  );
 
   const tiers = [
     { key: undefined, label: t("crmAccounts.filters.allTiers") },
@@ -82,13 +128,33 @@ export function AccountsView() {
     viewModes: ["Table", "CardGrid", "SplitPane"],
     defaultView: "Table",
     getRowHref: (account) => `/crm/accounts/${encodeURIComponent(account.id)}`,
-    permissions: { canView: CRM_PERMISSIONS.ACCOUNTS_READ, canCreate: CRM_PERMISSIONS.ACCOUNTS_CREATE, canUpdate: CRM_PERMISSIONS.ACCOUNTS_UPDATE, canDelete: false },
+    permissions: {
+      canView: CRM_PERMISSIONS.ACCOUNTS_READ,
+      canCreate: CRM_PERMISSIONS.ACCOUNTS_CREATE,
+      canUpdate: CRM_PERMISSIONS.ACCOUNTS_UPDATE,
+      canDelete: false,
+    },
     toolbarContent: (
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" dir={isRtl ? "rtl" : "ltr"}>
+      <div
+        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         {tiers.map((tier) => {
           const isSelected = tierFilter === tier.key;
           return (
-            <Button key={tier.label} type="button" variant="outline" size="sm" onClick={() => handleTierFilterChange(tier.key)} className={cn("h-7 px-2.5 text-xs rounded-nx-md shrink-0 transition-colors", isSelected ? "border-[color:color-mix(in_srgb,var(--nx-accent)_40%,transparent)] bg-nx-accent-wash text-nx-accent font-semibold" : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink")}>
+            <Button
+              key={tier.label}
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => handleTierFilterChange(tier.key)}
+              className={cn(
+                "h-7 px-2.5 text-xs rounded-nx-md shrink-0 transition-colors",
+                isSelected
+                  ? "border-[color:color-mix(in_srgb,var(--nx-accent)_40%,transparent)] bg-nx-accent-wash text-nx-accent font-semibold"
+                  : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink",
+              )}
+            >
               {tier.label}
             </Button>
           );
@@ -98,10 +164,20 @@ export function AccountsView() {
     columns,
     customTableProps: { toolbarActiveFilterCount: tierFilter ? 1 : 0, onRefresh: refresh },
     getActions: (_vm, tFn): CrudAction<CrmAccount>[] => [
-      { label: tFn("crmAccounts.actions.view360") || "View 360", icon: <Eye className="size-3.5" />, onClick: (a: CrmAccount) => router.push(`/crm/accounts/${encodeURIComponent(a.id)}`) },
+      {
+        label: tFn("crmAccounts.actions.view360") || "View 360",
+        icon: <Eye className="size-3.5" />,
+        onClick: (a: CrmAccount) => router.push(`/crm/accounts/${encodeURIComponent(a.id)}`),
+      },
     ],
     renderCardGridItem: (account: CrmAccount, actions: React.ReactNode) => (
-      <AccountCardGridItem account={account} actions={actions} language={language} onViewDetail={(id) => router.push(`/crm/accounts/${encodeURIComponent(id)}`)} t={t} />
+      <AccountCardGridItem
+        account={account}
+        actions={actions}
+        language={language}
+        onViewDetail={(id) => router.push(`/crm/accounts/${encodeURIComponent(id)}`)}
+        t={t}
+      />
     ),
     renderSplitDetail: (account: CrmAccount, actions: React.ReactNode) => (
       <AccountSplitDetail account={account} actions={actions} language={language} t={t} />
@@ -116,11 +192,23 @@ export function AccountsView() {
           subtitle={t("crmAccounts.header.subtitle")}
           actions={
             <div className="flex flex-wrap items-center gap-1.5 max-w-full">
-              <DataExchangeToolbarActions entityKey="crm.account" activeSearch={search} onImportComplete={refresh} />
+              <DataExchangeToolbarActions
+                entityKey="crm.account"
+                activeSearch={search}
+                onImportComplete={refresh}
+              />
               {canCreateAccount && (
-                <Button type="button" variant="default" size="sm" onClick={() => setIsCreateOpen(true)} className="h-8 px-3 text-xs font-semibold gap-1.5 shrink-0">
+                <Button
+                  type="button"
+                  variant="default"
+                  size="sm"
+                  onClick={() => setIsCreateOpen(true)}
+                  className="h-8 px-3 text-xs font-semibold gap-1.5 shrink-0"
+                >
                   <Plus className="size-3.5" />
-                  <span className="sm:hidden">{t("crm.actions.newShort", { defaultValue: "New" })}</span>
+                  <span className="sm:hidden">
+                    {t("crm.actions.newShort", { defaultValue: "New" })}
+                  </span>
                   <span className="hidden sm:inline">{t("crmAccounts.actions.create")}</span>
                 </Button>
               )}
@@ -148,7 +236,13 @@ export function AccountsView() {
               description={t("crmAccounts.empty.description")}
               action={
                 canCreateAccount ? (
-                  <Button type="button" variant="default" size="sm" onClick={() => setIsCreateOpen(true)} className="h-8 px-3 text-xs font-semibold gap-1.5">
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="sm"
+                    onClick={() => setIsCreateOpen(true)}
+                    className="h-8 px-3 text-xs font-semibold gap-1.5"
+                  >
                     <Plus className="size-3.5" />
                     <span>{t("crmAccounts.actions.create")}</span>
                   </Button>
@@ -158,7 +252,14 @@ export function AccountsView() {
           }
         />
 
-        <CreateAccountDialog open={isCreateOpen} isSubmitting={isSubmitting} error={submitError} onOpenChange={setIsCreateOpen} onSubmit={handleCreateAccount} onLookupOrganizations={viewModel.lookupCandidateOrganizations} />
+        <CreateAccountDialog
+          open={isCreateOpen}
+          isSubmitting={isSubmitting}
+          error={submitError}
+          onOpenChange={setIsCreateOpen}
+          onSubmit={handleCreateAccount}
+          onLookupOrganizations={viewModel.lookupCandidateOrganizations}
+        />
       </div>
     </CrmShell>
   );

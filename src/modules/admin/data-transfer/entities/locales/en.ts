@@ -2,8 +2,10 @@
 export const en = {
   dataTransferEntities: {
     title: "Data Exchange Entities",
-    subtitle: "Read-only tenant catalog discovered dynamically from module providers, custom fields, and active edition quotas — launch Import Studio, Multi-Sheet Migrations, Templates, or Exports.",
-    catalogInfo: "Entities and quotas are auto-discovered from registered backend providers, tenant Custom Fields, and Edition entitlements.",
+    subtitle:
+      "Read-only tenant catalog discovered dynamically from module providers, custom fields, and active edition quotas — launch Import Studio, Multi-Sheet Migrations, Templates, or Exports.",
+    catalogInfo:
+      "Entities and quotas are auto-discovered from registered backend providers, tenant Custom Fields, and Edition entitlements.",
     searchPlaceholder: "Search entities by key, name, or module...",
     filterModule: "All Modules",
     filters: {
@@ -69,8 +71,10 @@ export const en = {
     },
     tenantRequired: {
       title: "Tenant Workspace Required",
-      description: "Data Exchange entity descriptors, quotas, and templates are scoped to an active tenant workspace. Select a tenant before running imports or exports.",
-      switchHint: "Use the Tenant Workspace switcher in the top header bar or click Select Tenant Workspace to enter a tenant context in place.",
+      description:
+        "Data Exchange entity descriptors, quotas, and templates are scoped to an active tenant workspace. Select a tenant before running imports or exports.",
+      switchHint:
+        "Use the Tenant Workspace switcher in the top header bar or click Select Tenant Workspace to enter a tenant context in place.",
       goToTenants: "Select Tenant Workspace",
       retry: "Check Context Again",
     },

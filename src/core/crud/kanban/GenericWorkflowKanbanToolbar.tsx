@@ -97,7 +97,7 @@ export function GenericWorkflowKanbanToolbar({
                 aria-pressed={currentDensity === d}
                 className={cn(
                   "h-8 px-2.5 text-[11px] capitalize",
-                  currentDensity === d && "font-semibold text-nx-ink border border-nx-line"
+                  currentDensity === d && "font-semibold text-nx-ink border border-nx-line",
                 )}
                 onClick={() => onDensityChange(d)}
               >

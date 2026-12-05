@@ -64,7 +64,8 @@ export function TenantSettingsTab({ tenantId }: TenantSettingsTabProps) {
   if (!settings) return null;
 
   const isCustomIdpMode = settings.identityProviderMode === "custom";
-  const isSsoOnlyMode = normalizeTenantAuthenticationMode(settings.authenticationMode) === "SsoOnly";
+  const isSsoOnlyMode =
+    normalizeTenantAuthenticationMode(settings.authenticationMode) === "SsoOnly";
   const allowBreakGlass = settings.allowOwnerBreakGlassLocalLogin !== false;
 
   return (
@@ -157,7 +158,7 @@ export function TenantSettingsTab({ tenantId }: TenantSettingsTabProps) {
               "shrink-0",
               isCustomIdpMode
                 ? "border-info/30 bg-info/10 text-info"
-                : "border-primary/40 bg-nx-accent-wash text-nx-accent"
+                : "border-primary/40 bg-nx-accent-wash text-nx-accent",
             )}
           >
             {isCustomIdpMode
@@ -177,9 +178,7 @@ export function TenantSettingsTab({ tenantId }: TenantSettingsTabProps) {
             </p>
             {isSsoOnlyMode && (
               <p className="mt-1 text-xs font-medium text-nx-ink-2">
-                {allowBreakGlass
-                  ? t("tenant.breakGlassEnabled")
-                  : t("tenant.breakGlassDisabled")}
+                {allowBreakGlass ? t("tenant.breakGlassEnabled") : t("tenant.breakGlassDisabled")}
               </p>
             )}
           </div>
@@ -189,7 +188,7 @@ export function TenantSettingsTab({ tenantId }: TenantSettingsTabProps) {
               "shrink-0",
               isSsoOnlyMode
                 ? "border-warning-strong/40 bg-warning/15 text-nx-warning-strong"
-                : "border-primary/40 bg-nx-accent-wash text-nx-accent"
+                : "border-primary/40 bg-nx-accent-wash text-nx-accent",
             )}
           >
             {isSsoOnlyMode
@@ -267,7 +266,7 @@ export function TenantSettingsTab({ tenantId }: TenantSettingsTabProps) {
               "gap-1",
               settings.auditEnabled
                 ? "border-success/30 bg-success/10 text-success"
-                : "border-nx-line bg-nx-surface text-nx-ink-3"
+                : "border-nx-line bg-nx-surface text-nx-ink-3",
             )}
           >
             {settings.auditEnabled ? (
@@ -304,7 +303,7 @@ function RequirementBadge({ satisfied, label }: { satisfied: boolean; label: str
       variant="outline"
       className={cn(
         "gap-1 text-xs",
-        satisfied ? "border-success/30 bg-success/10 text-success" : "text-nx-ink-3"
+        satisfied ? "border-success/30 bg-success/10 text-success" : "text-nx-ink-3",
       )}
     >
       {satisfied ? (

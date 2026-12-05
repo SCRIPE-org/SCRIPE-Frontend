@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const FeatureDefinitionFormView = dynamic(() =>
   import("@modules/entitlements/tenant-plans").then((m) => ({
     default: m.FeatureDefinitionFormView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

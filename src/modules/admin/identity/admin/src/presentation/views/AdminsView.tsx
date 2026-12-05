@@ -129,7 +129,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
       if (!selectedAdminForAction) return;
       await handleResetPassword(selectedAdminForAction.id, reason);
     },
-    [handleResetPassword, selectedAdminForAction]
+    [handleResetPassword, selectedAdminForAction],
   );
 
   const onResetMfaSubmit = useCallback(
@@ -137,7 +137,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
       if (!selectedAdminForAction) return;
       await handleResetMfa(selectedAdminForAction.id, request);
     },
-    [handleResetMfa, selectedAdminForAction]
+    [handleResetMfa, selectedAdminForAction],
   );
 
   // Configuration for the generic view
@@ -149,7 +149,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
   const onTransferSubmit = useCallback(
     async (
       adminId: string,
-      request: import("../../domain/entities/AdminRequests").TransferAdminRequest
+      request: import("../../domain/entities/AdminRequests").TransferAdminRequest,
     ) => {
       try {
         await handleTransfer(adminId, request);
@@ -158,7 +158,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
         // Toast / Sudo cancellation handled by transferMutation.onError
       }
     },
-    [handleTransfer]
+    [handleTransfer],
   );
 
   // Configuration for the generic view
@@ -498,7 +498,7 @@ export function AdminsView({ tenantId }: AdminsViewProps = {}) {
       handleBulkActivate,
       handleBulkDeactivate,
       handleBulkDelete,
-    ]
+    ],
   );
 
   return (

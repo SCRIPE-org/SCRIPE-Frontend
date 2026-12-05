@@ -55,7 +55,7 @@ describe("ModulesLayout Suspense & ModulesLoadingSkeleton", () => {
     render(
       <ModulesLayout>
         <SuspendingModulePage />
-      </ModulesLayout>
+      </ModulesLayout>,
     );
 
     // Persistent DashboardLayout shell stays mounted while child suspends
@@ -82,7 +82,10 @@ describe("ModulesLayout Suspense & ModulesLoadingSkeleton", () => {
 
   it("renders accessible Nexus skeletons across ModulesLoading and CRM route loading segments", () => {
     const { unmount } = render(<ModulesLoading />);
-    expect(screen.getByTestId("modules-loading-skeleton")).toHaveAttribute("data-variant", "default");
+    expect(screen.getByTestId("modules-loading-skeleton")).toHaveAttribute(
+      "data-variant",
+      "default",
+    );
     unmount();
 
     const { unmount: unmountCrm } = render(<CrmLeadsLoading />);
@@ -90,13 +93,16 @@ describe("ModulesLayout Suspense & ModulesLoadingSkeleton", () => {
     unmountCrm();
 
     const { unmount: unmountDetail } = render(<CrmOpportunityDetailLoading />);
-    expect(screen.getByTestId("modules-loading-skeleton")).toHaveAttribute("data-variant", "detail");
+    expect(screen.getByTestId("modules-loading-skeleton")).toHaveAttribute(
+      "data-variant",
+      "detail",
+    );
     unmountDetail();
 
     const { unmount: unmountCards } = render(
       <Suspense fallback={null}>
         <ModulesLoadingSkeleton variant="cards" />
-      </Suspense>
+      </Suspense>,
     );
     expect(screen.getByTestId("modules-loading-skeleton")).toHaveAttribute("data-variant", "cards");
     unmountCards();

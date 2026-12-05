@@ -126,7 +126,7 @@ export function I18nProvider({
       deepMerge(registryRef.current.ar, arTranslations);
       forceUpdate((n) => n + 1);
     },
-    []
+    [],
   );
 
   // ─── MODULE TRACKING ──────────────────────────────────────
@@ -172,7 +172,7 @@ export function I18nProvider({
       }
       return key;
     },
-    [language]
+    [language],
   );
 
   // ─── LANGUAGE SWITCH ──────────────────────────────────────
@@ -268,7 +268,7 @@ export function I18nProvider({
       registerBothLanguages,
       markModuleLoaded,
       isModuleLoaded,
-    ]
+    ],
   );
 
   return <I18nContext.Provider value={contextValue}>{children}</I18nContext.Provider>;

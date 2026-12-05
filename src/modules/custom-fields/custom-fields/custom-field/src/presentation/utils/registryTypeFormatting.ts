@@ -34,7 +34,7 @@ export function readWireString(value: unknown): string | undefined {
  */
 export function resolveRegistryTypeName(
   type: RegistryNamedType,
-  language: string
+  language: string,
 ): string | undefined {
   const active = language === "ar" ? type?.displayNameAr : type?.displayNameEn;
   const other = language === "ar" ? type?.displayNameEn : type?.displayNameAr;
@@ -57,7 +57,7 @@ export function formatRegistryTypeOptionLabel(type: RegistryNamedType, language:
 export function compareRegistryTypes(
   a: RegistryNamedType,
   b: RegistryNamedType,
-  language: string
+  language: string,
 ): number {
   const moduleOf = (type: RegistryNamedType) => readWireString(type?.owningModule) ?? "";
   const keyOf = (type: RegistryNamedType) => readWireString(type?.key) ?? "";

@@ -160,7 +160,7 @@ async function gotoLoginWithDiscovery(page: Page, url: string) {
             res.url().includes("/branding") ||
             res.url().includes("/tenants/resolve")) &&
           res.request().method() === "GET",
-        { timeout: 10_000 }
+        { timeout: 10_000 },
       )
       .catch(() => null);
 
@@ -203,7 +203,7 @@ async function assertSsoGridLayout(
     mode: "2-global" | "1-org-hero+2-global" | "1-org-fullwidth";
     orgLabelRegex?: RegExp;
     maxViewportWidth?: number;
-  }
+  },
 ) {
   const grid = page.getByTestId("sso-provider-buttons-grid");
   await expect(grid).toBeVisible({ timeout: 20_000 });
@@ -227,7 +227,8 @@ async function assertSsoGridLayout(
         const cls = el.className?.toString() || "";
         const style = window.getComputedStyle(el);
         const rect = el.getBoundingClientRect();
-        const isCircleDotClass = /\brounded-full\b/.test(cls) && rect.width <= 16 && rect.height <= 16;
+        const isCircleDotClass =
+          /\brounded-full\b/.test(cls) && rect.width <= 16 && rect.height <= 16;
         const isSmallColoredCircle =
           rect.width > 0 &&
           rect.width <= 14 &&
@@ -238,7 +239,7 @@ async function assertSsoGridLayout(
           style.backgroundColor !== "transparent";
         if (isCircleDotClass || isSmallColoredCircle) {
           violations.push(
-            `Found colored circle dot in button "${btn.textContent?.trim()}": class="${cls}", bg="${style.backgroundColor}"`
+            `Found colored circle dot in button "${btn.textContent?.trim()}": class="${cls}", bg="${style.backgroundColor}"`,
           );
         }
       }
@@ -255,7 +256,7 @@ async function assertSsoGridLayout(
       const labelSpan = btn.querySelector("span.truncate");
       if (labelSpan && labelSpan.scrollWidth > labelSpan.clientWidth + 2) {
         violations.push(
-          `Clipped SSO button label "${labelSpan.textContent?.trim()}": scrollWidth=${labelSpan.scrollWidth} > clientWidth=${labelSpan.clientWidth}`
+          `Clipped SSO button label "${labelSpan.textContent?.trim()}": scrollWidth=${labelSpan.scrollWidth} > clientWidth=${labelSpan.clientWidth}`,
         );
       }
     }
@@ -321,7 +322,7 @@ async function assertSsoGridLayout(
 async function assertBrandingColorApplied(
   page: Page,
   expectedHex: string,
-  brandingPayload: Record<string, unknown> | null
+  brandingPayload: Record<string, unknown> | null,
 ) {
   const normalizedExpected = expectedHex.toLowerCase();
   const payloadHex = String(brandingPayload?.primaryColor ?? "").toLowerCase();
@@ -349,7 +350,7 @@ async function assertBrandingColorApplied(
 
   expect(
     payloadHex === normalizedExpected || domContainsColor,
-    `Expected tenant branding primaryColor ${expectedHex} (payload="${payloadHex}", domMatch=${domContainsColor})`
+    `Expected tenant branding primaryColor ${expectedHex} (payload="${payloadHex}", domMatch=${domContainsColor})`,
   ).toBeTruthy();
 }
 
@@ -357,7 +358,7 @@ async function loginViaUi(
   page: Page,
   identifier: string,
   password: string,
-  loginUrl = "/login"
+  loginUrl = "/login",
 ): Promise<string> {
   await page.goto(loginUrl);
   await waitForAppSettled(page);
@@ -371,7 +372,7 @@ async function loginViaUi(
     await expect(submitBtn).toBeEnabled({ timeout: 5_000 });
 
     const loginResPromise = page.waitForResponse(
-      (res) => res.url().includes("/api/v1/auth/admin/login") && res.request().method() === "POST"
+      (res) => res.url().includes("/api/v1/auth/admin/login") && res.request().method() === "POST",
     );
     await submitBtn.click();
     const loginRes = await loginResPromise;
@@ -449,7 +450,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
   const superadminStoragePath = path.resolve(
     process.cwd(),
     "test-results",
-    ".v2-superadmin-state.json"
+    ".v2-superadmin-state.json",
   );
   const ahlyStoragePath = path.resolve(process.cwd(), "test-results", ".v2-ahly-state.json");
 
@@ -479,7 +480,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       // 02. AHLY (?tenant=AHLY, ahly-okta [Org] hero col-span-2 + 2-col Global underneath, #C4122F)
       const ahlyDiscovery = await gotoLoginWithDiscovery(
         page,
-        "http://localhost:3000/login?_tenant=AHLY"
+        "http://localhost:3000/login?_tenant=AHLY",
       );
       await setTheme(page, "dark");
       await expect(page.locator("body")).toContainText(/Al[-\s]Ahly/i, { timeout: 20_000 });
@@ -491,7 +492,10 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       await safeScreenshot(page, "02-login-ahly-dark.png", true);
 
       // Subdomain resolution verification: http://ahly.localhost:3000/login
-      const ahlySubDiscovery = await gotoLoginWithDiscovery(page, "http://ahly.localhost:3000/login");
+      const ahlySubDiscovery = await gotoLoginWithDiscovery(
+        page,
+        "http://ahly.localhost:3000/login",
+      );
       await expect(page.locator("body")).toContainText(/Al[-\s]Ahly/i, { timeout: 20_000 });
       await assertBrandingColorApplied(page, "#C4122F", ahlySubDiscovery.brandingPayload);
       await assertSsoGridLayout(page, {
@@ -502,7 +506,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       // 03. CITY (2 global side-by-side, #6CABDD)
       const cityDiscovery = await gotoLoginWithDiscovery(
         page,
-        "http://localhost:3000/login?_tenant=CITY"
+        "http://localhost:3000/login?_tenant=CITY",
       );
       await setTheme(page, "dark");
       await expect(page.locator("body")).toContainText(/City Football/i, { timeout: 20_000 });
@@ -513,7 +517,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       // 04. FALCON (custom mode, 1 org OIDC provider falcon-entra full-width, #E5A93C)
       const falconDiscovery = await gotoLoginWithDiscovery(
         page,
-        "http://localhost:3000/login?_tenant=FALCON"
+        "http://localhost:3000/login?_tenant=FALCON",
       );
       await setTheme(page, "dark");
       await expect(page.locator("body")).toContainText(/Desert Falcons/i, { timeout: 20_000 });
@@ -527,7 +531,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       // 05. APEX (2 global side-by-side, #0D9488)
       const apexDiscovery = await gotoLoginWithDiscovery(
         page,
-        "http://localhost:3000/login?_tenant=APEX"
+        "http://localhost:3000/login?_tenant=APEX",
       );
       await setTheme(page, "dark");
       await expect(page.locator("body")).toContainText(/Apex Aquatics/i, { timeout: 20_000 });
@@ -538,7 +542,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       // 06. COMMUNITY (2 global side-by-side, #16A34A)
       const communityDiscovery = await gotoLoginWithDiscovery(
         page,
-        "http://localhost:3000/login?_tenant=COMMUNITY"
+        "http://localhost:3000/login?_tenant=COMMUNITY",
       );
       await setTheme(page, "dark");
       await expect(page.locator("body")).toContainText(/Community Youth|Alexandria Youth/i, {
@@ -551,7 +555,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       // 07. ACFC (acfc-saml [Org] SAML 2.0 hero col-span-2 + 2-col Global underneath, #FACC15)
       const acfcDiscovery = await gotoLoginWithDiscovery(
         page,
-        "http://localhost:3000/login?_tenant=ACFC"
+        "http://localhost:3000/login?_tenant=ACFC",
       );
       await setTheme(page, "dark");
       await expect(page.locator("body")).toContainText(/Arab Contractors|المقاولون/i, {
@@ -574,9 +578,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       await expect(page.getByTestId("sso-provider-buttons-grid")).toHaveCount(0);
       await expect(page.getByRole("button", { name: /Google/i })).toHaveCount(0);
       await expect(page.getByRole("button", { name: /Microsoft/i })).toHaveCount(0);
-      await expect(
-        page.getByRole("button", { name: /Ahly|Falcons|ACFC/i })
-      ).toHaveCount(0);
+      await expect(page.getByRole("button", { name: /Ahly|Falcons|ACFC/i })).toHaveCount(0);
       await safeScreenshot(page, "08-login-unknown-failclosed.png", true);
 
       monitor.assertClean("Group A (All 6 Tenants + Platform Root + Fail-Closed)");
@@ -770,17 +772,17 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       const tenantsRes = await sendSkippingRateLimit(() =>
         request.get(`${API_URL}/api/v1/tenants?pageSize=50`, {
           headers: { Authorization: `Bearer ${platformAccessToken}` },
-        })
+        }),
       );
       expect(tenantsRes.ok(), `Listing tenants failed: ${tenantsRes.status()}`).toBeTruthy();
       const tenantsJson = await tenantsRes.json();
       const tenantsList: Array<{ id: string; code?: string; name?: string }> = Array.isArray(
-        tenantsJson
+        tenantsJson,
       )
         ? tenantsJson
         : (tenantsJson?.items ?? tenantsJson?.data ?? []);
       const ahlyTenant = tenantsList.find(
-        (t) => t.code?.toUpperCase() === "AHLY" || /ahly/i.test(t.name ?? "")
+        (t) => t.code?.toUpperCase() === "AHLY" || /ahly/i.test(t.name ?? ""),
       );
       expect(ahlyTenant?.id, "Al-Ahly tenant not found").toBeTruthy();
 
@@ -814,7 +816,9 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       await waitForAppSettled(page);
       const editSecurityBtn = page
         .getByRole("tabpanel", { name: /Settings/i })
-        .locator("xpath=//div[contains(., 'Security')]/following-sibling::button[@aria-label='Edit']");
+        .locator(
+          "xpath=//div[contains(., 'Security')]/following-sibling::button[@aria-label='Edit']",
+        );
       await expect(editSecurityBtn).toBeVisible({ timeout: 15_000 });
       await editSecurityBtn.click();
       await expect(page.locator("#dialog-idp-mode")).toBeVisible({ timeout: 10_000 });
@@ -883,7 +887,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
         timeout: 20_000,
       });
       await expect(page.getByTestId("connected-enterprise-sso-card")).toContainText(
-        /[\u0600-\u06FF]/
+        /[\u0600-\u06FF]/,
       );
       await safeScreenshot(page, "18-ahly-admin-account-security-ar-rtl.png", true);
 
@@ -962,7 +966,12 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       const pwdInput = page
         .getByTestId("sudo-password-input")
         .or(page.getByPlaceholder(/Enter account password/i));
-      if (await pwdInput.first().isVisible().catch(() => false)) {
+      if (
+        await pwdInput
+          .first()
+          .isVisible()
+          .catch(() => false)
+      ) {
         await pwdInput.first().fill(password);
       } else {
         const pwdTab = page.getByTestId("sudo-tab-password");
@@ -981,7 +990,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
             (res) =>
               (res.url().includes("/sudo/verify") || res.url().includes("/sudo-verify")) &&
               res.request().method() === "POST",
-            { timeout: 15_000 }
+            { timeout: 15_000 },
           )
           .catch(() => null);
         await verifyBtn.first().click();
@@ -1036,7 +1045,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       await setTheme(page, "dark");
       await expect(page.getByTestId(`passkey-row-${enrolledPasskeyId}`)).toContainText(
         passkeyLabel,
-        { timeout: 15_000 }
+        { timeout: 15_000 },
       );
 
       // Click Sign Out in Account Console ((account)/layout.tsx) & assert real POST .../logout succeeds
@@ -1049,30 +1058,34 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
 
       const logoutResponsePromise = page.waitForResponse(
         (res) => res.url().includes("/logout") && res.request().method() === "POST",
-        { timeout: 15_000 }
+        { timeout: 15_000 },
       );
       await signOutItem.click();
       const logoutRes = await logoutResponsePromise;
       expect(
         logoutRes.ok(),
-        `Real backend POST .../logout failed: ${logoutRes.status()}`
+        `Real backend POST .../logout failed: ${logoutRes.status()}`,
       ).toBeTruthy();
 
       // Step 4.4: Verify POST /api/v1/auth/admin/logout expires/clears scripe_sudo_token cookie
       const logoutAllHeaders = await logoutRes.headersArray();
       const sudoSetCookieHeaders = logoutAllHeaders
-        .filter((h) => h.name.toLowerCase() === "set-cookie" && h.value.includes("scripe_sudo_token"))
+        .filter(
+          (h) => h.name.toLowerCase() === "set-cookie" && h.value.includes("scripe_sudo_token"),
+        )
         .map((h) => h.value);
       const cookiesAfterLogout = await context.cookies();
       const activeSudoCookie = cookiesAfterLogout.find(
-        (c) => c.name === "scripe_sudo_token" && c.value.length > 0
+        (c) => c.name === "scripe_sudo_token" && c.value.length > 0,
       );
       expect(
         activeSudoCookie,
-        `scripe_sudo_token cookie must be cleared after logout (Set-Cookie: ${JSON.stringify(sudoSetCookieHeaders)})`
+        `scripe_sudo_token cookie must be cleared after logout (Set-Cookie: ${JSON.stringify(sudoSetCookieHeaders)})`,
       ).toBeUndefined();
       if (sudoSetCookieHeaders.length > 0) {
-        expect(sudoSetCookieHeaders.join("; ")).toMatch(/expires=Thu, 01 Jan 1970|max-age=0|scripe_sudo_token=;/i);
+        expect(sudoSetCookieHeaders.join("; ")).toMatch(
+          /expires=Thu, 01 Jan 1970|max-age=0|scripe_sudo_token=;/i,
+        );
       }
 
       await page.waitForURL((url) => url.pathname.includes("/login"), { timeout: 20_000 });
@@ -1116,7 +1129,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       await setTheme(page, "dark");
       await expect(page.getByTestId(`passkey-row-${enrolledPasskeyId}`)).toContainText(
         passkeyLabel,
-        { timeout: 15_000 }
+        { timeout: 15_000 },
       );
       await safeScreenshot(page, "21-post-passkey-login.png", true);
 
@@ -1151,7 +1164,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       }
       expect(
         sudoMismatch403s,
-        "Passkey revocation after logout+re-login must have 0 Identity.SudoSessionMismatch 403s"
+        "Passkey revocation after logout+re-login must have 0 Identity.SudoSessionMismatch 403s",
       ).toEqual([]);
 
       monitor.assertClean("Group C3 (Passkey + Real Backend Logout + Passkey Login + Sudo Revoke)");
@@ -1174,7 +1187,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       const res = await sendSkippingRateLimit(() =>
         request.post(`${API_URL}/api/v1/auth/admin/login`, {
           data: { identifier, password, isPlatformAdmin },
-        })
+        }),
       );
       expect(res.ok(), `API login failed for ${identifier}: ${res.status()}`).toBeTruthy();
       const body = (await res.json()) as { accessToken?: string; data?: { accessToken?: string } };
@@ -1202,7 +1215,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
 
     const falconIdpsRes = await request.get(
       `${API_URL}/api/v1/tenants/${falconTenant!.id}/identity-providers`,
-      { headers: { Authorization: `Bearer ${platTok}` } }
+      { headers: { Authorization: `Bearer ${platTok}` } },
     );
     expect(falconIdpsRes.ok()).toBeTruthy();
     const falconIdpsBody = await falconIdpsRes.json();
@@ -1226,7 +1239,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
     // 2) Assert Tenant Admin CANNOT query foreign tenant IdPs on governance surface (403/404)
     const foreignGovGet = await request.get(
       `${API_URL}/api/v1/tenants/${falconTenant!.id}/identity-providers`,
-      { headers: { Authorization: `Bearer ${tenantTok}` } }
+      { headers: { Authorization: `Bearer ${tenantTok}` } },
     );
     expect([403, 404]).toContain(foreignGovGet.status());
 
@@ -1242,25 +1255,31 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
           authority: "https://evil.example.com",
           clientId: "evil-client",
         },
-      }
+      },
     );
     expect([403, 404]).toContain(foreignGovPost.status());
 
     // 4) Assert Tenant Admin CANNOT read/mutate/delete a foreign tenant's IdP via /api/v1/identity-providers/{id}
-    const foreignIdpGet = await request.get(`${API_URL}/api/v1/identity-providers/${falconIdp!.id}`, {
-      headers: { Authorization: `Bearer ${tenantTok}` },
-    });
+    const foreignIdpGet = await request.get(
+      `${API_URL}/api/v1/identity-providers/${falconIdp!.id}`,
+      {
+        headers: { Authorization: `Bearer ${tenantTok}` },
+      },
+    );
     expect([403, 404]).toContain(foreignIdpGet.status());
 
-    const foreignIdpPut = await request.put(`${API_URL}/api/v1/identity-providers/${falconIdp!.id}`, {
-      headers: mutationHeaders(tenantTok),
-      data: { name: "PBAC Tampered Falcon" },
-    });
+    const foreignIdpPut = await request.put(
+      `${API_URL}/api/v1/identity-providers/${falconIdp!.id}`,
+      {
+        headers: mutationHeaders(tenantTok),
+        data: { name: "PBAC Tampered Falcon" },
+      },
+    );
     expect([403, 404]).toContain(foreignIdpPut.status());
 
     const foreignIdpDel = await request.delete(
       `${API_URL}/api/v1/identity-providers/${falconIdp!.id}`,
-      { headers: mutationHeaders(tenantTok) }
+      { headers: mutationHeaders(tenantTok) },
     );
     expect([403, 404]).toContain(foreignIdpDel.status());
 
@@ -1270,13 +1289,13 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO V2 — All-Tenants Live Verifi
       {
         headers: mutationHeaders(tenantTok),
         data: { name: "PBAC Tampered Global Google", isActive: false },
-      }
+      },
     );
     expect([403, 404]).toContain(globalIdpPut.status());
 
     const globalIdpDel = await request.delete(
       `${API_URL}/api/v1/identity-providers/${googleGlobalIdp!.id}`,
-      { headers: mutationHeaders(tenantTok) }
+      { headers: mutationHeaders(tenantTok) },
     );
     expect([403, 404]).toContain(globalIdpDel.status());
 

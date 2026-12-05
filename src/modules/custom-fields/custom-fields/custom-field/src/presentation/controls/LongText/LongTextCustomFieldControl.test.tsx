@@ -65,7 +65,7 @@ describe("LongTextCustomFieldControl", () => {
         fc={BIO_FIELD}
         value={"x".repeat(LONG_TEXT_MAX_CHARACTERS + 500)}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByRole("textbox", { name: "Bio" })).not.toHaveAttribute("maxlength");
   });
@@ -84,15 +84,15 @@ describe("LongTextCustomFieldControl", () => {
   describe("the visible counter", () => {
     it("shows the plain count below the cap", () => {
       render(
-        <LongTextCustomFieldControl fc={BIO_FIELD} value={"a".repeat(50)} onChange={vi.fn()} />
+        <LongTextCustomFieldControl fc={BIO_FIELD} value={"a".repeat(50)} onChange={vi.fn()} />,
       );
       expect(
         screen.getByText(
           `customField.longText.characterCount:${JSON.stringify({
             count: 50,
             max: LONG_TEXT_MAX_CHARACTERS,
-          })}`
-        )
+          })}`,
+        ),
       ).toBeInTheDocument();
     });
 
@@ -103,7 +103,7 @@ describe("LongTextCustomFieldControl", () => {
           fc={BIO_FIELD}
           value={"a".repeat(LONG_TEXT_MAX_CHARACTERS + overBy)}
           onChange={vi.fn()}
-        />
+        />,
       );
       // Matches TWO elements at the cap-crossing instant, by design: the
       // always-visible counter AND the throttled sr-only announcement both
@@ -116,8 +116,8 @@ describe("LongTextCustomFieldControl", () => {
           `customField.longText.charactersOverLimit:${JSON.stringify({
             overBy,
             max: LONG_TEXT_MAX_CHARACTERS,
-          })}`
-        ).length
+          })}`,
+        ).length,
       ).toBeGreaterThanOrEqual(1);
       // The plain in-range message must NOT also be showing.
       expect(
@@ -125,14 +125,14 @@ describe("LongTextCustomFieldControl", () => {
           `customField.longText.characterCount:${JSON.stringify({
             count: LONG_TEXT_MAX_CHARACTERS + overBy,
             max: LONG_TEXT_MAX_CHARACTERS,
-          })}`
-        )
+          })}`,
+        ),
       ).not.toBeInTheDocument();
     });
 
     it("marks the textarea aria-invalid once over the cap, and not before", () => {
       const { rerender } = render(
-        <LongTextCustomFieldControl fc={BIO_FIELD} value={"a".repeat(50)} onChange={vi.fn()} />
+        <LongTextCustomFieldControl fc={BIO_FIELD} value={"a".repeat(50)} onChange={vi.fn()} />,
       );
       expect(screen.getByRole("textbox", { name: "Bio" })).not.toHaveAttribute("aria-invalid");
 
@@ -141,14 +141,14 @@ describe("LongTextCustomFieldControl", () => {
           fc={BIO_FIELD}
           value={"a".repeat(LONG_TEXT_MAX_CHARACTERS + 1)}
           onChange={vi.fn()}
-        />
+        />,
       );
       expect(screen.getByRole("textbox", { name: "Bio" })).toHaveAttribute("aria-invalid", "true");
     });
 
     it("associates the counter with the textarea via aria-describedby", () => {
       render(
-        <LongTextCustomFieldControl fc={BIO_FIELD} value={"a".repeat(50)} onChange={vi.fn()} />
+        <LongTextCustomFieldControl fc={BIO_FIELD} value={"a".repeat(50)} onChange={vi.fn()} />,
       );
       const textarea = screen.getByRole("textbox", { name: "Bio" });
       const describedBy = (textarea.getAttribute("aria-describedby") ?? "")
@@ -172,7 +172,7 @@ describe("LongTextCustomFieldControl", () => {
 
     it("stays silent while safely under the near-limit threshold", () => {
       render(
-        <LongTextCustomFieldControl fc={BIO_FIELD} value={"a".repeat(50)} onChange={vi.fn()} />
+        <LongTextCustomFieldControl fc={BIO_FIELD} value={"a".repeat(50)} onChange={vi.fn()} />,
       );
       expect(getLiveRegion()).toHaveTextContent("");
     });
@@ -184,7 +184,7 @@ describe("LongTextCustomFieldControl", () => {
           fc={BIO_FIELD}
           value={"a".repeat(nearLimitLength)}
           onChange={vi.fn()}
-        />
+        />,
       );
       expect(getLiveRegion()).toHaveTextContent("customField.longText.characterCount");
     });
@@ -195,7 +195,7 @@ describe("LongTextCustomFieldControl", () => {
           fc={BIO_FIELD}
           value={"a".repeat(LONG_TEXT_MAX_CHARACTERS + 5)}
           onChange={vi.fn()}
-        />
+        />,
       );
       expect(getLiveRegion()).toHaveTextContent("customField.longText.charactersOverLimit");
     });

@@ -189,7 +189,7 @@ export function InvoiceListView() {
         );
       },
     }),
-    [t, vm]
+    [t, vm],
   );
 
   return <GenericCrudView viewModel={vm} config={config} />;

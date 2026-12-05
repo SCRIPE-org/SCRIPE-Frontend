@@ -74,7 +74,9 @@ export function CommissionHistoryCard({
         sortable: true,
         locked: true,
         minWidth: 120,
-        render: (_value, c) => <CellDate value={c.collectedAt ?? c.createdAt} format="medium" muted />,
+        render: (_value, c) => (
+          <CellDate value={c.collectedAt ?? c.createdAt} format="medium" muted />
+        ),
       },
       {
         key: "grossAmount",
@@ -180,7 +182,7 @@ export function CommissionHistoryCard({
         ),
       },
     ],
-    [t]
+    [t],
   );
 
   const toolbarFilters = (
@@ -197,12 +199,8 @@ export function CommissionHistoryCard({
           <SelectItem value="Collected">
             {t("entitlements.stripeConnect.statusCollected")}
           </SelectItem>
-          <SelectItem value="Pending">
-            {t("entitlements.stripeConnect.statusPending")}
-          </SelectItem>
-          <SelectItem value="Refunded">
-            {t("entitlements.stripeConnect.statusRefunded")}
-          </SelectItem>
+          <SelectItem value="Pending">{t("entitlements.stripeConnect.statusPending")}</SelectItem>
+          <SelectItem value="Refunded">{t("entitlements.stripeConnect.statusRefunded")}</SelectItem>
         </SelectContent>
       </Select>
     </div>

@@ -56,7 +56,9 @@ export function FeesFilterBar({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL_VALUE}>{t("academy.feesReceivables.filters.allBranches")}</SelectItem>
+          <SelectItem value={ALL_VALUE}>
+            {t("academy.feesReceivables.filters.allBranches")}
+          </SelectItem>
           {branches.map((branchId, idx) => (
             <SelectItem key={branchId} value={branchId}>
               {`${t("academy.feesReceivables.filters.branch")} ${idx + 1}`}
@@ -73,7 +75,9 @@ export function FeesFilterBar({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL_VALUE}>{t("academy.feesReceivables.filters.allPrograms")}</SelectItem>
+          <SelectItem value={ALL_VALUE}>
+            {t("academy.feesReceivables.filters.allPrograms")}
+          </SelectItem>
           {programs.map(([id, name]) => (
             <SelectItem key={id} value={id}>
               {name}
@@ -90,7 +94,9 @@ export function FeesFilterBar({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL_VALUE}>{t("academy.feesReceivables.filters.allCurrencies")}</SelectItem>
+          <SelectItem value={ALL_VALUE}>
+            {t("academy.feesReceivables.filters.allCurrencies")}
+          </SelectItem>
           {currencies.map((curr) => (
             <SelectItem key={curr} value={curr}>
               {curr}

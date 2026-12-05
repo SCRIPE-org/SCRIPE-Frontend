@@ -172,12 +172,12 @@ describe("Role picker priority sorting and tenant scoping", () => {
         admin={{ id: "adm-1", displayName: "John", tenantId: "tenant-1" } as never}
         tenantId="tenant-1"
       />,
-      { wrapper }
+      { wrapper },
     );
 
     await waitFor(() => {
       expect(
-        screen.getByRole("combobox", { name: /admin\.role\.selectRoles/i })
+        screen.getByRole("combobox", { name: /admin\.role\.selectRoles/i }),
       ).toBeInTheDocument();
     });
 
@@ -191,9 +191,7 @@ describe("Role picker priority sorting and tenant scoping", () => {
       expect(screen.getByText("Tenant Super Admin")).toBeInTheDocument();
     });
 
-    const optionTexts = screen
-      .getAllByRole("option")
-      .map((el) => el.textContent?.trim() ?? "");
+    const optionTexts = screen.getAllByRole("option").map((el) => el.textContent?.trim() ?? "");
     const saIndex = optionTexts.findIndex((t) => t.includes("Tenant Super Admin"));
     const mgrIndex = optionTexts.findIndex((t) => t.includes("Sales Manager"));
     const repIndex = optionTexts.findIndex((t) => t.includes("Sales Rep"));
@@ -208,7 +206,7 @@ describe("Role picker priority sorting and tenant scoping", () => {
 
     const { result: manageVm } = renderHook(
       () => useManageRolesViewModel({ adminId: "adm-1", scopeTenantId: "tenant-1", open: true }),
-      { wrapper }
+      { wrapper },
     );
 
     await waitFor(() => {
@@ -229,7 +227,7 @@ describe("Role picker priority sorting and tenant scoping", () => {
           queryKey: ["admins"],
           refreshItems: vi.fn().mockResolvedValue(undefined),
         }),
-      { wrapper }
+      { wrapper },
     );
 
     const opsRoles = await opsVm.current.handleRoleSearch("Sales");

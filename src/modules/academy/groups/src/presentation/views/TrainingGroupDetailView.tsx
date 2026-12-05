@@ -103,13 +103,17 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
 
   const [showAssignAthleteModal, setShowAssignAthleteModal] = useState(false);
   const [enrollmentIdInput, setEnrollmentIdInput] = useState("");
-  const [assignStartDate, setAssignStartDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [assignStartDate, setAssignStartDate] = useState(
+    () => new Date().toISOString().split("T")[0],
+  );
   const [assignAgeOverrideJustification, setAssignAgeOverrideJustification] = useState("");
 
   const [transferTargetItem, setTransferTargetItem] = useState<GroupRosterItem | null>(null);
   const [targetGroupIdInput, setTargetGroupIdInput] = useState("");
   const [transferReasonInput, setTransferReasonInput] = useState("");
-  const [transferEffectiveDate, setTransferEffectiveDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [transferEffectiveDate, setTransferEffectiveDate] = useState(
+    () => new Date().toISOString().split("T")[0],
+  );
   const [transferAgeOverrideJustification, setTransferAgeOverrideJustification] = useState("");
 
   const [removeTargetItem, setRemoveTargetItem] = useState<GroupRosterItem | null>(null);
@@ -118,7 +122,9 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
   const [showAssignCoachModal, setShowAssignCoachModal] = useState(false);
   const [staffMemberIdInput, setStaffMemberIdInput] = useState("");
   const [coachRoleInput, setCoachRoleInput] = useState<GroupCoachRole>("HeadCoach");
-  const [coachAssignedDate, setCoachAssignedDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [coachAssignedDate, setCoachAssignedDate] = useState(
+    () => new Date().toISOString().split("T")[0],
+  );
 
   useEffect(() => {
     void loadGroupDetails(groupId);
@@ -175,8 +181,8 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
         const ageTag = ageCheck.isOverAge
           ? ` · ${t("academyGroups.overAgeProhibited")}`
           : ageCheck.isUnderAge
-          ? ` · ${t("academyGroups.underAgeOverride")}`
-          : "";
+            ? ` · ${t("academyGroups.underAgeOverride")}`
+            : "";
         return {
           value: e.id,
           label: preferredName(e.athleteNameEn, e.athleteNameAr, language) || e.athleteId,
@@ -184,7 +190,15 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
           description: `${e.status} · ${e.billingStatus}${ageTag}`,
         };
       }),
-    [availableEnrollments, canOverrideAge, group?.maxAge, group?.minAge, group?.seasonReferenceYear, language, t],
+    [
+      availableEnrollments,
+      canOverrideAge,
+      group?.maxAge,
+      group?.minAge,
+      group?.seasonReferenceYear,
+      language,
+      t,
+    ],
   );
 
   const groupOptions: GenericSelectOption[] = useMemo(
@@ -200,8 +214,8 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
         const ageTag = ageCheck.isOverAge
           ? ` · ${t("academyGroups.overAgeProhibited")}`
           : ageCheck.isUnderAge
-          ? ` · ${t("academyGroups.underAgeOverride")}`
-          : "";
+            ? ` · ${t("academyGroups.underAgeOverride")}`
+            : "";
         return {
           value: g.id,
           label: preferredName(g.nameEn, g.nameAr, language),
@@ -237,7 +251,9 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
         priority: "core",
         render: (_, item) => (
           <CellIdentity
-            primary={<bdi>{preferredName(item.athleteNameEn, item.athleteNameAr, language) || "—"}</bdi>}
+            primary={
+              <bdi>{preferredName(item.athleteNameEn, item.athleteNameAr, language) || "—"}</bdi>
+            }
           />
         ),
       },
@@ -268,7 +284,12 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
         label: t("academyGroups.joinedDate"),
         priority: "secondary",
         render: (_, item) => (
-          <CellDate value={item.startDate} format="medium" locale={resolveIntlLocale(language)} muted />
+          <CellDate
+            value={item.startDate}
+            format="medium"
+            locale={resolveIntlLocale(language)}
+            muted
+          />
         ),
       },
       {
@@ -319,12 +340,15 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
     e.preventDefault();
     if (!enrollmentIdInput) return;
     if (assignAgeCheck.isOverAge) return;
-    if (assignAgeCheck.isUnderAge && (!canOverrideAge || !assignAgeOverrideJustification.trim())) return;
+    if (assignAgeCheck.isUnderAge && (!canOverrideAge || !assignAgeOverrideJustification.trim()))
+      return;
 
     await assignAthlete(groupId, {
       enrollmentId: enrollmentIdInput.trim(),
       startDate: assignStartDate,
-      ageOverrideJustification: assignAgeCheck.isUnderAge ? assignAgeOverrideJustification.trim() : null,
+      ageOverrideJustification: assignAgeCheck.isUnderAge
+        ? assignAgeOverrideJustification.trim()
+        : null,
     });
     setShowAssignAthleteModal(false);
     setEnrollmentIdInput("");
@@ -335,13 +359,19 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
     e.preventDefault();
     if (!transferTargetItem || !targetGroupIdInput || !transferReasonInput.trim()) return;
     if (transferAgeCheck.isOverAge) return;
-    if (transferAgeCheck.isUnderAge && (!canOverrideAge || !transferAgeOverrideJustification.trim())) return;
+    if (
+      transferAgeCheck.isUnderAge &&
+      (!canOverrideAge || !transferAgeOverrideJustification.trim())
+    )
+      return;
 
     await transferAthlete(groupId, transferTargetItem.membershipId, {
       targetGroupId: targetGroupIdInput.trim(),
       reason: transferReasonInput.trim(),
       effectiveDate: transferEffectiveDate,
-      ageOverrideJustification: transferAgeCheck.isUnderAge ? transferAgeOverrideJustification.trim() : null,
+      ageOverrideJustification: transferAgeCheck.isUnderAge
+        ? transferAgeOverrideJustification.trim()
+        : null,
     });
     setTransferTargetItem(null);
     setTargetGroupIdInput("");
@@ -436,14 +466,23 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
 
   const capacity = evaluateGroupCapacity(group.activeMemberCount, group.maxCapacity);
   const isFull = capacity.isFull;
-  const capacityVariant = capacity.isFull ? "destructive" : capacity.isNearFull ? "warning" : "success";
+  const capacityVariant = capacity.isFull
+    ? "destructive"
+    : capacity.isNearFull
+      ? "warning"
+      : "success";
 
   return (
     <AcademyWorkspaceGate>
       <div className="mx-auto max-w-[1400px] space-y-6 p-6" dir={direction}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-nx-line pb-4">
           <div className="flex items-start gap-3">
-            <Button variant="outline" size="sm" onClick={handleBack} aria-label={t("academyGroups.backToGroups")}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleBack}
+              aria-label={t("academyGroups.backToGroups")}
+            >
               <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
             </Button>
             <div>
@@ -451,8 +490,14 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
                 <h1 className="text-2xl font-bold tracking-tight text-nx-ink">
                   <bdi>{preferredName(group.nameEn, group.nameAr, language)}</bdi>
                 </h1>
-                {group.code && <Badge variant="outline" className="font-mono">{group.code}</Badge>}
-                <Badge variant={group.status === "Active" ? "success" : "secondary"}>{group.status}</Badge>
+                {group.code && (
+                  <Badge variant="outline" className="font-mono">
+                    {group.code}
+                  </Badge>
+                )}
+                <Badge variant={group.status === "Active" ? "success" : "secondary"}>
+                  {group.status}
+                </Badge>
                 {(capacity.isFull ||
                   capacity.isNearFull ||
                   capacity.badgeLabelEn.toLowerCase() !== group.status.toLowerCase()) && (
@@ -467,7 +512,13 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
               {(group.scheduleDescriptionEn || group.scheduleDescriptionAr) && (
                 <div className="flex items-center gap-1.5 text-xs text-nx-ink-2 mt-1">
                   <Calendar className="size-3.5 text-nx-accent" aria-hidden="true" />
-                  <span>{preferredName(group.scheduleDescriptionEn, group.scheduleDescriptionAr, language)}</span>
+                  <span>
+                    {preferredName(
+                      group.scheduleDescriptionEn,
+                      group.scheduleDescriptionAr,
+                      language,
+                    )}
+                  </span>
                 </div>
               )}
             </div>
@@ -475,7 +526,12 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
 
           <div className="flex flex-wrap items-center gap-3">
             {canManage && group.status !== "Archived" && (
-              <Button variant="outline" size="sm" onClick={() => setShowEditModal(true)} className="gap-1.5">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowEditModal(true)}
+                className="gap-1.5"
+              >
                 <Pencil className="size-3.5" aria-hidden="true" />
                 <span>{t("academyGroups.editGroup")}</span>
               </Button>
@@ -536,7 +592,12 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
             <div className="flex items-center justify-between">
               <p className="text-xs text-nx-ink-2">{t("academyGroups.activeRoster")}</p>
               {canManage && (
-                <Button size="sm" disabled={isFull} onClick={() => setShowAssignAthleteModal(true)} className="gap-2">
+                <Button
+                  size="sm"
+                  disabled={isFull}
+                  onClick={() => setShowAssignAthleteModal(true)}
+                  className="gap-2"
+                >
                   <UserPlus className="size-4" aria-hidden="true" />
                   <span>{t("academyGroups.assignAthlete")}</span>
                 </Button>
@@ -586,7 +647,11 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
                   <Award className="mx-auto size-10 text-nx-ink-3" aria-hidden="true" />
                   <p className="text-sm text-nx-ink-2">{t("academyGroups.noCoachesAssigned")}</p>
                   {canManage && (
-                    <Button size="sm" onClick={() => setShowAssignCoachModal(true)} className="gap-2">
+                    <Button
+                      size="sm"
+                      onClick={() => setShowAssignCoachModal(true)}
+                      className="gap-2"
+                    >
                       <UserCheck className="size-4" aria-hidden="true" />
                       <span>{t("academyGroups.assignHeadCoach")}</span>
                     </Button>
@@ -596,16 +661,27 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {coaches.map((coach) => (
-                  <Card key={coach.id} className="border-nx-line bg-nx-raised p-4 flex items-center justify-between">
+                  <Card
+                    key={coach.id}
+                    className="border-nx-line bg-nx-raised p-4 flex items-center justify-between"
+                  >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-nx-ink"><bdi>{coach.staffFullName}</bdi></span>
-                        <Badge variant={coach.role === "HeadCoach" ? "info" : "outline"}>{coach.role}</Badge>
+                        <span className="font-bold text-nx-ink">
+                          <bdi>{coach.staffFullName}</bdi>
+                        </span>
+                        <Badge variant={coach.role === "HeadCoach" ? "info" : "outline"}>
+                          {coach.role}
+                        </Badge>
                       </div>
-                      {coach.staffEmail && <p className="text-xs text-nx-ink-2">{coach.staffEmail}</p>}
+                      {coach.staffEmail && (
+                        <p className="text-xs text-nx-ink-2">{coach.staffEmail}</p>
+                      )}
                       <p className="text-xs text-nx-ink-2 flex items-center gap-1 pt-1">
                         <Calendar className="size-3" aria-hidden="true" />
-                        <span>{t("academyGroups.assignedDate")}: {coach.assignedDate}</span>
+                        <span>
+                          {t("academyGroups.assignedDate")}: {coach.assignedDate}
+                        </span>
                       </p>
                     </div>
                     {canManage && (
@@ -652,7 +728,9 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
 
               {enrollmentIdInput && assignAgeCheck.isOverAge && (
                 <Alert variant="destructive">
-                  <AlertDescription>{preferredName(assignAgeCheck.reasonEn, assignAgeCheck.reasonAr, language)}</AlertDescription>
+                  <AlertDescription>
+                    {preferredName(assignAgeCheck.reasonEn, assignAgeCheck.reasonAr, language)}
+                  </AlertDescription>
                 </Alert>
               )}
 
@@ -667,7 +745,9 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
                   </Alert>
                   {canOverrideAge && (
                     <div className="space-y-1.5">
-                      <Label htmlFor="detail-assign-override">{t("academyGroups.playingUpLabel")}</Label>
+                      <Label htmlFor="detail-assign-override">
+                        {t("academyGroups.playingUpLabel")}
+                      </Label>
                       <Textarea
                         id="detail-assign-override"
                         required
@@ -682,7 +762,11 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
               )}
 
               <DialogFooter>
-                <Button type="button" variant="outline" onClick={() => setShowAssignAthleteModal(false)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setShowAssignAthleteModal(false)}
+                >
                   {t("academyGroups.cancel")}
                 </Button>
                 <Button
@@ -692,7 +776,8 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
                     loading ||
                     !enrollmentIdInput ||
                     assignAgeCheck.isOverAge ||
-                    (assignAgeCheck.isUnderAge && (!canOverrideAge || !assignAgeOverrideJustification.trim()))
+                    (assignAgeCheck.isUnderAge &&
+                      (!canOverrideAge || !assignAgeOverrideJustification.trim()))
                   }
                 >
                   {t("academyGroups.assignAthlete")}
@@ -703,7 +788,12 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
         </Dialog>
 
         {/* Transfer Athlete Dialog */}
-        <Dialog open={Boolean(transferTargetItem)} onOpenChange={(open) => { if (!open) setTransferTargetItem(null); }}>
+        <Dialog
+          open={Boolean(transferTargetItem)}
+          onOpenChange={(open) => {
+            if (!open) setTransferTargetItem(null);
+          }}
+        >
           <DialogContent dir={direction} className="max-w-lg bg-nx-surface border-nx-line">
             <DialogHeader>
               <DialogTitle>{t("academyGroups.modalTransferTitle")}</DialogTitle>
@@ -746,7 +836,9 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
 
               {targetGroupIdInput && transferAgeCheck.isOverAge && (
                 <Alert variant="destructive">
-                  <AlertDescription>{preferredName(transferAgeCheck.reasonEn, transferAgeCheck.reasonAr, language)}</AlertDescription>
+                  <AlertDescription>
+                    {preferredName(transferAgeCheck.reasonEn, transferAgeCheck.reasonAr, language)}
+                  </AlertDescription>
                 </Alert>
               )}
 
@@ -755,13 +847,19 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
                   <Alert>
                     <AlertDescription>
                       {canOverrideAge
-                        ? preferredName(transferAgeCheck.reasonEn, transferAgeCheck.reasonAr, language)
+                        ? preferredName(
+                            transferAgeCheck.reasonEn,
+                            transferAgeCheck.reasonAr,
+                            language,
+                          )
                         : t("academyGroups.underAgeNoPermission")}
                     </AlertDescription>
                   </Alert>
                   {canOverrideAge && (
                     <div className="space-y-1.5">
-                      <Label htmlFor="detail-transfer-override">{t("academyGroups.playingUpLabel")}</Label>
+                      <Label htmlFor="detail-transfer-override">
+                        {t("academyGroups.playingUpLabel")}
+                      </Label>
                       <Textarea
                         id="detail-transfer-override"
                         required
@@ -787,7 +885,8 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
                     !targetGroupIdInput ||
                     !transferReasonInput.trim() ||
                     transferAgeCheck.isOverAge ||
-                    (transferAgeCheck.isUnderAge && (!canOverrideAge || !transferAgeOverrideJustification.trim()))
+                    (transferAgeCheck.isUnderAge &&
+                      (!canOverrideAge || !transferAgeOverrideJustification.trim()))
                   }
                 >
                   {t("academyGroups.transfer")}
@@ -798,7 +897,12 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
         </Dialog>
 
         {/* Remove Athlete Dialog */}
-        <Dialog open={Boolean(removeTargetItem)} onOpenChange={(open) => { if (!open) setRemoveTargetItem(null); }}>
+        <Dialog
+          open={Boolean(removeTargetItem)}
+          onOpenChange={(open) => {
+            if (!open) setRemoveTargetItem(null);
+          }}
+        >
           <DialogContent dir={direction} className="max-w-md bg-nx-surface border-nx-line">
             <DialogHeader>
               <DialogTitle>{t("academyGroups.removeAthleteConfirmTitle")}</DialogTitle>
@@ -845,13 +949,18 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
 
               <div className="space-y-1.5">
                 <Label htmlFor="detail-coach-role">{t("academyGroups.role")}</Label>
-                <Select value={coachRoleInput} onValueChange={(v) => setCoachRoleInput(v as GroupCoachRole)}>
+                <Select
+                  value={coachRoleInput}
+                  onValueChange={(v) => setCoachRoleInput(v as GroupCoachRole)}
+                >
                   <SelectTrigger id="detail-coach-role">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="HeadCoach">{t("academyGroups.headCoach")}</SelectItem>
-                    <SelectItem value="AssistantCoach">{t("academyGroups.assistantCoach")}</SelectItem>
+                    <SelectItem value="AssistantCoach">
+                      {t("academyGroups.assistantCoach")}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -867,7 +976,11 @@ export function TrainingGroupDetailView({ groupId }: TrainingGroupDetailViewProp
               </div>
 
               <DialogFooter>
-                <Button type="button" variant="outline" onClick={() => setShowAssignCoachModal(false)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setShowAssignCoachModal(false)}
+                >
                   {t("academyGroups.cancel")}
                 </Button>
                 <Button type="submit" loading={loading} disabled={loading || !staffMemberIdInput}>

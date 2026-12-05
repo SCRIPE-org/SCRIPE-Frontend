@@ -35,7 +35,11 @@ import { SubscriptionsDataTable } from "./SubscriptionsDataTable";
 describe("SubscriptionsDataTable row rendering", () => {
   it("renders non-empty subscription rows with formatted identity, status, currency, and dates", () => {
     const originalInnerWidth = window.innerWidth;
-    Object.defineProperty(window, "innerWidth", { value: 1440, writable: true, configurable: true });
+    Object.defineProperty(window, "innerWidth", {
+      value: 1440,
+      writable: true,
+      configurable: true,
+    });
     try {
       render(
         <SubscriptionsDataTable
@@ -67,13 +71,13 @@ describe("SubscriptionsDataTable row rendering", () => {
           totalMrr={499}
           formatDisplay={(amount, cur) => `${cur} ${amount}`}
           t={(key) => key}
-        />
+        />,
       );
 
       const table = screen.getByRole("table");
       expect(within(table).getByRole("link", { name: "Al-Ahly Sports Club" })).toHaveAttribute(
         "href",
-        "/tenants/tenant-1"
+        "/tenants/tenant-1",
       );
       expect(within(table).getByText("Sports Enterprise")).toBeInTheDocument();
       expect(within(table).getByText("tenant.statusLabel.active")).toBeInTheDocument();

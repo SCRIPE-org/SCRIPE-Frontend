@@ -5,5 +5,9 @@ import { SessionsListView } from "@modules/academy/sessions";
 export const metadata: Metadata = { title: "Academy Training Sessions" };
 
 export default function SessionsPage() {
-  return <ModuleErrorBoundary moduleName="academy.sessions"><SessionsListView /></ModuleErrorBoundary>;
+  return (
+    <ModuleErrorBoundary moduleName="academy.sessions">
+      <SessionsListView />
+    </ModuleErrorBoundary>
+  );
 }

@@ -52,7 +52,7 @@ export class PayrollRepository implements IPayrollRepository {
 
   async recordPaymentReference(
     id: string,
-    request: RecordPayrollPaymentReferenceRequest
+    request: RecordPayrollPaymentReferenceRequest,
   ): Promise<PayrollRun> {
     const model = await this.service.recordPaymentReference(id, request);
     return PayrollMapper.toRunEntity(model);
@@ -60,16 +60,13 @@ export class PayrollRepository implements IPayrollRepository {
 
   async getEmployeeBreakdown(
     runId: string,
-    employeeResultId: string
+    employeeResultId: string,
   ): Promise<PayrollEmployeeDetail> {
     const model = await this.service.getEmployeeBreakdown(runId, employeeResultId);
     return PayrollMapper.toEmployeeDetailEntity(model);
   }
 
-  async getPayslip(
-    runId: string,
-    employeeResultId: string
-  ): Promise<EmployeePayslip> {
+  async getPayslip(runId: string, employeeResultId: string): Promise<EmployeePayslip> {
     const model = await this.service.getPayslip(runId, employeeResultId);
     return PayrollMapper.toPayslipEntity(model);
   }

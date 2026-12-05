@@ -52,7 +52,7 @@ export class SecurityRepository implements ISecurityRepository {
 
   constructor(
     private readonly api: IApiService,
-    profileService?: IProfileService
+    profileService?: IProfileService,
   ) {
     this.profileService = profileService ?? new ProfileService(api);
   }
@@ -65,7 +65,7 @@ export class SecurityRepository implements ISecurityRepository {
   async beginPasskeyRegistration(
     deviceName?: string,
     mode?: PasskeyRegistrationMode,
-    sudoToken?: string
+    sudoToken?: string,
   ): Promise<PasskeyRegistrationBeginResponse> {
     const body = {
       deviceName,
@@ -76,18 +76,18 @@ export class SecurityRepository implements ISecurityRepository {
         PROFILE_ENDPOINTS.PASSKEYS.REGISTER_BEGIN,
         body,
         undefined,
-        { headers: { "X-Sudo-Token": sudoToken } }
+        { headers: { "X-Sudo-Token": sudoToken } },
       );
     }
     return this.api.post<PasskeyRegistrationBeginResponse>(
       PROFILE_ENDPOINTS.PASSKEYS.REGISTER_BEGIN,
-      body
+      body,
     );
   }
 
   async beginPasskeyAuth(
     identifier?: string,
-    tenantId?: string
+    tenantId?: string,
   ): Promise<{
     challenge: string;
     rpId: string;
@@ -101,26 +101,29 @@ export class SecurityRepository implements ISecurityRepository {
     });
   }
 
-  async completePasskeyRegistration(data: {
-    attestationObjectBase64: string;
-    clientDataJsonBase64: string;
-    deviceName: string;
-    transports?: string[] | null;
-    clientExtensionResults?: Record<string, unknown>;
-    challengeToken?: string;
-    attestationMode?: string;
-    credentialIdBase64?: string;
-  }, sudoToken?: string): Promise<{ id: string; deviceName: string; createdAt: Date }> {
+  async completePasskeyRegistration(
+    data: {
+      attestationObjectBase64: string;
+      clientDataJsonBase64: string;
+      deviceName: string;
+      transports?: string[] | null;
+      clientExtensionResults?: Record<string, unknown>;
+      challengeToken?: string;
+      attestationMode?: string;
+      credentialIdBase64?: string;
+    },
+    sudoToken?: string,
+  ): Promise<{ id: string; deviceName: string; createdAt: Date }> {
     const res = sudoToken
       ? await this.api.post<{ id: string; deviceName: string; createdAt: string }>(
           PROFILE_ENDPOINTS.PASSKEYS.REGISTER_COMPLETE,
           data,
           undefined,
-          { headers: { "X-Sudo-Token": sudoToken } }
+          { headers: { "X-Sudo-Token": sudoToken } },
         )
       : await this.api.post<{ id: string; deviceName: string; createdAt: string }>(
           PROFILE_ENDPOINTS.PASSKEYS.REGISTER_COMPLETE,
-          data
+          data,
         );
     return {
       id: res.id,
@@ -152,7 +155,7 @@ export class SecurityRepository implements ISecurityRepository {
   async beginSudoPasskey(): Promise<SudoPasskeyBeginResponse> {
     const raw = await this.api.post<Record<string, unknown>>(
       PROFILE_ENDPOINTS.SUDO.PASSKEY_BEGIN,
-      {}
+      {},
     );
     return mapSudoPasskeyBegin(raw);
   }
@@ -209,7 +212,7 @@ export class SecurityRepository implements ISecurityRepository {
         {
           mode: "revoke-other-sessions",
         },
-        { includeAuth: true, sudoToken }
+        { includeAuth: true, sudoToken },
       );
     }
     if (sudoToken) {
@@ -217,7 +220,7 @@ export class SecurityRepository implements ISecurityRepository {
         PROFILE_ENDPOINTS.REVOKE_ALL_SESSIONS,
         {},
         undefined,
-        { headers: { "X-Sudo-Token": sudoToken } }
+        { headers: { "X-Sudo-Token": sudoToken } },
       );
     }
     return this.api.post<{ revokedCount: number }>(PROFILE_ENDPOINTS.REVOKE_ALL_SESSIONS, {});
@@ -245,7 +248,7 @@ export class SecurityRepository implements ISecurityRepository {
   async regenerateBackupCodes(twoFactorCode: string): Promise<string[]> {
     const res = await this.api.post<{ backupCodes: string[] }>(
       PROFILE_ENDPOINTS.BACKUP_CODES_REGENERATE,
-      { code: twoFactorCode }
+      { code: twoFactorCode },
     );
     return res.backupCodes;
   }
@@ -257,7 +260,7 @@ export class SecurityRepository implements ISecurityRepository {
 
   async changePassword(
     data: ChangePasswordRequest,
-    sudoToken?: string
+    sudoToken?: string,
   ): Promise<ChangePasswordSessionResult | void> {
     return this.profileService.changePassword(
       {
@@ -265,7 +268,7 @@ export class SecurityRepository implements ISecurityRepository {
         newPassword: data.newPassword,
         twoFactorCode: data.twoFactorCode,
       },
-      sudoToken
+      sudoToken,
     );
   }
 

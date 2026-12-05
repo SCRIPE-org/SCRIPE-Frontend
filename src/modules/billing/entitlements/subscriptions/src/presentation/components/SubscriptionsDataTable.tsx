@@ -256,18 +256,13 @@ export function SubscriptionsDataTable({
         className: "whitespace-nowrap",
         render: (_value, sub) =>
           sub.endDate ? (
-            <CellDate
-              value={sub.endDate}
-              format="medium"
-              muted
-              className="whitespace-nowrap"
-            />
+            <CellDate value={sub.endDate} format="medium" muted className="whitespace-nowrap" />
           ) : (
             <span className="text-sm text-nx-ink-3 tabular-nums">∞</span>
           ),
       },
     ],
-    [convertAmount, getDisplayCurrency, t]
+    [convertAmount, getDisplayCurrency, t],
   );
 
   const actions = useMemo<CrudAction<SubscriptionItem>[]>(
@@ -279,7 +274,7 @@ export function SubscriptionsDataTable({
           router.push(`/entitlements/subscriptions/${encodeURIComponent(sub.tenantId)}`),
       },
     ],
-    [router, t]
+    [router, t],
   );
 
   const activeFilterCount = (statusFilter !== "all" ? 1 : 0) + (typeFilter !== "all" ? 1 : 0);
@@ -287,10 +282,7 @@ export function SubscriptionsDataTable({
   const toolbarFilters = (
     <div className="flex flex-wrap items-center gap-2">
       <Select value={statusFilter} onValueChange={setStatusFilter}>
-        <SelectTrigger
-          className="h-8 w-auto min-w-[130px] text-xs"
-          aria-label={t("common.status")}
-        >
+        <SelectTrigger className="h-8 w-auto min-w-[130px] text-xs" aria-label={t("common.status")}>
           <SelectValue placeholder={t("entSubscriptions.allStatuses")} />
         </SelectTrigger>
         <SelectContent>

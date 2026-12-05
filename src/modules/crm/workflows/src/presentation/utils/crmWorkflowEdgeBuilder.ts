@@ -1,7 +1,10 @@
 "use client";
 
 import { MarkerType } from "@xyflow/react";
-import type { CrmWorkflowStageNode, CrmWorkflowTransition } from "../components/studio/CrmWorkflowCanvas2D";
+import type {
+  CrmWorkflowStageNode,
+  CrmWorkflowTransition,
+} from "../components/studio/CrmWorkflowCanvas2D";
 import type { TransitionFlowEdge } from "../components/studio/CrmTransitionFlowEdge";
 import type { StagePortId } from "../components/studio/CrmWorkflowCanvasSubViews";
 
@@ -23,15 +26,29 @@ export interface BuildWorkflowEdgesParams {
 /** Builds React Flow TransitionFlowEdge array with smart multi-port routing and obstacle avoidance. */
 export function buildWorkflowCanvasEdges(params: BuildWorkflowEdgesParams): TransitionFlowEdge[] {
   const {
-    stages, transitions, directTransitions, wildcardTransitions, firstStage,
-    selectedTransitionId, isAr, showGlobalWires, showTransitionLabels,
-    onSelectTransition, onSelectStage,
+    stages,
+    transitions,
+    directTransitions,
+    wildcardTransitions,
+    firstStage,
+    selectedTransitionId,
+    isAr,
+    showGlobalWires,
+    showTransitionLabels,
+    onSelectTransition,
+    onSelectStage,
   } = params;
 
   const resultEdges: TransitionFlowEdge[] = [];
   const stageBoxes = stages.map((s) => {
-    const hasGlobalSatellite = s.allowInboundFromAny || wildcardTransitions.some((w) => w.toStageKey === s.stageKey);
-    return { x: s.x, y: hasGlobalSatellite ? s.y - 40 : s.y, w: 248, h: hasGlobalSatellite ? 180 : 140 };
+    const hasGlobalSatellite =
+      s.allowInboundFromAny || wildcardTransitions.some((w) => w.toStageKey === s.stageKey);
+    return {
+      x: s.x,
+      y: hasGlobalSatellite ? s.y - 40 : s.y,
+      w: 248,
+      h: hasGlobalSatellite ? 180 : 140,
+    };
   });
   const stageMap = new Map(stages.map((s) => [s.stageKey, s]));
 
@@ -64,7 +81,11 @@ export function buildWorkflowCanvasEdges(params: BuildWorkflowEdgesParams): Tran
 
   activeTransitions.forEach((tr) => {
     const isWildcard = tr.fromStageKey === "*" || tr.fromStageKeys?.includes("*");
-    const src = isWildcard ? (showGlobalWires ? "__global_all__" : firstStage?.stageKey ?? "") : tr.fromStageKey;
+    const src = isWildcard
+      ? showGlobalWires
+        ? "__global_all__"
+        : (firstStage?.stageKey ?? "")
+      : tr.fromStageKey;
     const key = `${src}->${tr.toStageKey}`;
     pairCounts.set(key, (pairCounts.get(key) ?? 0) + 1);
   });
@@ -75,13 +96,16 @@ export function buildWorkflowCanvasEdges(params: BuildWorkflowEdgesParams): Tran
   activeTransitions.forEach((tr) => {
     const isWildcard = tr.fromStageKey === "*" || tr.fromStageKeys?.includes("*");
     const resolvedSource = isWildcard
-      ? (showGlobalWires ? "__global_all__" : firstStage?.stageKey ?? stages[0]?.stageKey ?? "")
+      ? showGlobalWires
+        ? "__global_all__"
+        : (firstStage?.stageKey ?? stages[0]?.stageKey ?? "")
       : tr.fromStageKey;
     const fromNode = stageMap.get(resolvedSource);
     const toNode = stageMap.get(tr.toStageKey);
     const fromOrd = fromNode?.order ?? 0;
     const toOrd = toNode?.order ?? 0;
-    const isBackward = !isWildcard && (tr.direction === "backward" || (fromOrd > 0 && toOrd > 0 && toOrd < fromOrd));
+    const isBackward =
+      !isWildcard && (tr.direction === "backward" || (fromOrd > 0 && toOrd > 0 && toOrd < fromOrd));
     const isCrossRow = Math.abs((fromNode?.y ?? 0) - (toNode?.y ?? 0)) > 60;
 
     let edgeOffset = 24;
@@ -115,7 +139,13 @@ export function buildWorkflowCanvasEdges(params: BuildWorkflowEdgesParams): Tran
     } else if (isWildcard) {
       sourceHandle = tr.sourcePort ?? "bottom-3";
       targetHandle = tr.targetPort ?? "top-1";
-    } else if (!tr.sourcePort && !tr.targetPort && fromNode && toNode && Math.abs(fromNode.x - toNode.x) > 40) {
+    } else if (
+      !tr.sourcePort &&
+      !tr.targetPort &&
+      fromNode &&
+      toNode &&
+      Math.abs(fromNode.x - toNode.x) > 40
+    ) {
       sourceHandle = fromNode.x < toNode.x ? "right-2" : "left-2";
       targetHandle = fromNode.x < toNode.x ? "left-2" : "right-2";
     } else {
@@ -128,7 +158,11 @@ export function buildWorkflowCanvasEdges(params: BuildWorkflowEdgesParams): Tran
     pairIndices.set(key, parallelIndex + 1);
     const parallelCount = pairCounts.get(key) ?? 1;
     const isSelected = selectedTransitionId === tr.id;
-    const edgeColor = isSelected ? "var(--nx-accent)" : isWildcard ? "var(--nx-ink-3)" : "var(--nx-line-hi)";
+    const edgeColor = isSelected
+      ? "var(--nx-accent)"
+      : isWildcard
+        ? "var(--nx-ink-3)"
+        : "var(--nx-line-hi)";
 
     resultEdges.push({
       id: tr.id,
@@ -140,9 +174,21 @@ export function buildWorkflowCanvasEdges(params: BuildWorkflowEdgesParams): Tran
       selected: isSelected,
       markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: edgeColor },
       data: {
-        transition: tr, isAr, isSelected, showLabels: showTransitionLabels, isGlobalWildcard: isWildcard,
-        parallelIndex, parallelCount, offset: edgeOffset, labelStaggerX, labelStaggerY, stageBoxes,
-        onSelectTransition: (id: string) => { onSelectTransition(id); onSelectStage(null); },
+        transition: tr,
+        isAr,
+        isSelected,
+        showLabels: showTransitionLabels,
+        isGlobalWildcard: isWildcard,
+        parallelIndex,
+        parallelCount,
+        offset: edgeOffset,
+        labelStaggerX,
+        labelStaggerY,
+        stageBoxes,
+        onSelectTransition: (id: string) => {
+          onSelectTransition(id);
+          onSelectStage(null);
+        },
       },
     });
   });

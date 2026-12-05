@@ -31,7 +31,7 @@ export interface GroupCapacityEvaluation {
 
 export function evaluateGroupCapacity(
   activeMemberCount: number,
-  maxCapacity: number
+  maxCapacity: number,
 ): GroupCapacityEvaluation {
   const active = Math.max(0, activeMemberCount || 0);
   const max = Math.max(0, maxCapacity || 0);

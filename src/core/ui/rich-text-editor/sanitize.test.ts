@@ -25,7 +25,8 @@ describe("rich-text-editor/sanitize", () => {
     const templateScript = "<template><script>alert(1)</script></template>";
     expect(sanitizeHTML(templateScript)).toBe("");
 
-    const templateImg = '<template><img src="https://cdn.scripe.org/a.png" onerror="alert(1)"></template>';
+    const templateImg =
+      '<template><img src="https://cdn.scripe.org/a.png" onerror="alert(1)"></template>';
     expect(sanitizeHTML(templateImg)).not.toContain("alert(1)");
     expect(sanitizeHTML(templateImg)).not.toContain("<template");
   });
@@ -82,7 +83,7 @@ describe("rich-text-editor/sanitize", () => {
     expect(links[0]?.getAttribute("rel")).toContain("noopener");
     expect(links[0]?.getAttribute("rel")).toContain("noreferrer");
     expect(container.querySelector("img")?.getAttribute("src")).toBe(
-      "https://cdn.scripe.org/pitch.png"
+      "https://cdn.scripe.org/pitch.png",
     );
   });
 

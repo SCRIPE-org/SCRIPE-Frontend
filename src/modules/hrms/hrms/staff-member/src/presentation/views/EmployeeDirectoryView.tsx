@@ -2,23 +2,9 @@
 
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Briefcase,
-  Building2,
-  Eye,
-  ExternalLink,
-  RotateCcw,
-  Trash2,
-  UserPlus,
-} from "lucide-react";
+import { Briefcase, Building2, Eye, ExternalLink, RotateCcw, Trash2, UserPlus } from "lucide-react";
 import { Button } from "@core/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import {
   CellAvatar,
@@ -60,7 +46,7 @@ const EMPLOYEE_STATUS_TONES: Record<string, CellStatusDotTone> = {
 
 function resolveStatusLabel(
   status: string,
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: Record<string, string | number>) => string,
 ): string {
   switch (status?.toLowerCase()) {
     case "active":
@@ -109,23 +95,25 @@ export function EmployeeDirectoryView() {
   const isFieldRestricted = useIsFieldRestricted(EMPLOYEE_DIRECTORY_FLS_CONFIG.resource);
   const vm = useEmployeeDirectoryViewModel();
   const [inspectingEmployee, setInspectingEmployee] = useState<StaffMember | null>(null);
-  const ownerIds = useMemo(
-    () => vm.employees.map((e) => e.id).filter(Boolean),
-    [vm.employees]
-  );
+  const ownerIds = useMemo(() => vm.employees.map((e) => e.id).filter(Boolean), [vm.employees]);
   const { columns: customFieldColumns } = useCustomFieldColumns(
     EMPLOYEE_DIRECTORY_FLS_CONFIG.entityTypeKey,
-    ownerIds
+    ownerIds,
   );
 
   const hasActiveFilters = Boolean(
-    vm.search || vm.homeBranchId || vm.primaryDepartmentId || vm.status
+    vm.search || vm.homeBranchId || vm.primaryDepartmentId || vm.status,
   );
 
   const activeTabKey = vm.status || "all";
   const statusTabs: CrudStatusTabItem[] = useMemo(
     () => [
-      { key: "all", label: t("staffMember.directory.allStatuses"), count: vm.totalCount, tone: "neutral" },
+      {
+        key: "all",
+        label: t("staffMember.directory.allStatuses"),
+        count: vm.totalCount,
+        tone: "neutral",
+      },
       { key: "Active", label: t("staffMember.status.active"), tone: "success" },
       { key: "PendingStart", label: t("staffMember.status.pendingStart"), tone: "info" },
       { key: "Probation", label: t("hrms.overview.statusProbation"), tone: "warning" },
@@ -134,7 +122,7 @@ export function EmployeeDirectoryView() {
       { key: "Ended", label: t("staffMember.status.ended"), tone: "danger" },
       { key: "Terminated", label: t("staffMember.status.terminated"), tone: "danger" },
     ],
-    [t, vm.totalCount]
+    [t, vm.totalCount],
   );
 
   const activeOnPage = vm.employees.filter((e) => e.status?.toLowerCase() === "active").length;
@@ -153,7 +141,7 @@ export function EmployeeDirectoryView() {
         value: `${vm.page}/${vm.totalPages}`,
       },
     ],
-    [t, vm.totalCount, activeOnPage, vm.page, vm.totalPages]
+    [t, vm.totalCount, activeOnPage, vm.page, vm.totalPages],
   );
 
   const staticColumns: DataGridColumn<StaffMember>[] = useMemo(
@@ -203,10 +191,7 @@ export function EmployeeDirectoryView() {
           <span className="text-sm text-nx-ink-2">
             {emp.primaryDepartmentId ||
             (emp.primaryDepartmentName && emp.primaryDepartmentName !== "—")
-              ? emp.getPrimaryDepartmentDisplayName(
-                  language,
-                  t("staffMember.profile.unassigned")
-                )
+              ? emp.getPrimaryDepartmentDisplayName(language, t("staffMember.profile.unassigned"))
               : t("staffMember.profile.unassigned")}
           </span>
         ),
@@ -239,13 +224,13 @@ export function EmployeeDirectoryView() {
         ),
       },
     ],
-    [isFieldRestricted, language, locale, t]
+    [isFieldRestricted, language, locale, t],
   );
 
   const columns: DataGridColumn<StaffMember>[] = useMemo(() => {
     const visibleStatic = staticColumns.filter((col) => !isFieldRestricted(col.key));
     const visibleCustom = (customFieldColumns as unknown as DataGridColumn<StaffMember>[]).filter(
-      (col) => !isFieldRestricted(col.key)
+      (col) => !isFieldRestricted(col.key),
     );
     return [...visibleStatic, ...visibleCustom];
   }, [staticColumns, customFieldColumns, isFieldRestricted]);
@@ -286,9 +271,7 @@ export function EmployeeDirectoryView() {
           <SelectItem value="all">{t("staffMember.directory.allDepartments")}</SelectItem>
           {vm.departmentOptions.map((d) => (
             <SelectItem key={d.id} value={d.id}>
-              {language === "ar"
-                ? d.nameAr || d.nameEn || d.name
-                : d.nameEn || d.name || d.nameAr}
+              {language === "ar" ? d.nameAr || d.nameEn || d.name : d.nameEn || d.name || d.nameAr}
             </SelectItem>
           ))}
         </SelectContent>
@@ -337,15 +320,13 @@ export function EmployeeDirectoryView() {
           <h1 className="text-2xl font-bold tracking-tight text-nx-ink sm:text-3xl">
             {t("staffMember.directory.title")}
           </h1>
-          <p className="mt-1 text-sm text-nx-ink-3">
-            {t("staffMember.directory.description")}
-          </p>
+          <p className="mt-1 text-sm text-nx-ink-3">{t("staffMember.directory.description")}</p>
         </div>
         {canCreate && (
           <div>
             <Button
               onClick={() => vm.setIsQuickAddOpen(true)}
- className="w-full sm:w-auto font-medium gap-2"
+              className="w-full sm:w-auto font-medium gap-2"
             >
               <UserPlus className="h-4 w-4" />
               {t("staffMember.directory.addEmployee")}
@@ -374,9 +355,7 @@ export function EmployeeDirectoryView() {
         onSearch={vm.setSearch}
         searchPlaceholder={t("staffMember.directory.searchPlaceholder")}
         toolbarFilters={toolbarFilters}
-        toolbarActiveFilterCount={
-          (vm.homeBranchId ? 1 : 0) + (vm.primaryDepartmentId ? 1 : 0)
-        }
+        toolbarActiveFilterCount={(vm.homeBranchId ? 1 : 0) + (vm.primaryDepartmentId ? 1 : 0)}
         hasActiveFilters={hasActiveFilters}
         onClearFilters={vm.handleResetFilters}
         sortColumn={vm.sortBy}
@@ -472,38 +451,57 @@ export function EmployeeDirectoryView() {
           <div className="space-y-4 text-sm">
             <div className="grid grid-cols-2 gap-3 rounded-lg border border-nx-line bg-nx-raised p-4">
               <div>
-                <span className="text-xs text-nx-ink-3 block">{t("staffMember.directory.colCode")}</span>
+                <span className="text-xs text-nx-ink-3 block">
+                  {t("staffMember.directory.colCode")}
+                </span>
                 <span className="font-mono font-semibold text-nx-ink" dir="ltr">
                   {inspectingEmployee.employeeCode}
                 </span>
               </div>
               <div>
-                <span className="text-xs text-nx-ink-3 block">{t("staffMember.directory.colStatus")}</span>
+                <span className="text-xs text-nx-ink-3 block">
+                  {t("staffMember.directory.colStatus")}
+                </span>
                 <CellStatusDot
                   label={resolveStatusLabel(inspectingEmployee.status, t)}
-                  tone={EMPLOYEE_STATUS_TONES[inspectingEmployee.status?.toLowerCase() ?? ""] ?? "neutral"}
+                  tone={
+                    EMPLOYEE_STATUS_TONES[inspectingEmployee.status?.toLowerCase() ?? ""] ??
+                    "neutral"
+                  }
                 />
               </div>
               <div>
-                <span className="text-xs text-nx-ink-3 block">{t("staffMember.directory.colPosition")}</span>
+                <span className="text-xs text-nx-ink-3 block">
+                  {t("staffMember.directory.colPosition")}
+                </span>
                 <span className="text-nx-ink">{inspectingEmployee.jobTitle || "—"}</span>
               </div>
               <div>
-                <span className="text-xs text-nx-ink-3 block">{t("staffMember.directory.colBranch")}</span>
+                <span className="text-xs text-nx-ink-3 block">
+                  {t("staffMember.directory.colBranch")}
+                </span>
                 <span className="text-nx-ink">{inspectingEmployee.homeBranchName}</span>
               </div>
               <div>
-                <span className="text-xs text-nx-ink-3 block">{t("staffMember.directory.colDepartment")}</span>
+                <span className="text-xs text-nx-ink-3 block">
+                  {t("staffMember.directory.colDepartment")}
+                </span>
                 <span className="text-nx-ink">
                   {inspectingEmployee.getPrimaryDepartmentDisplayName(
                     language,
-                    t("staffMember.profile.unassigned")
+                    t("staffMember.profile.unassigned"),
                   )}
                 </span>
               </div>
               <div>
-                <span className="text-xs text-nx-ink-3 block">{t("staffMember.fields.hireDate")}</span>
-                <CellDate value={inspectingEmployee.hireDate ?? undefined} format="medium" locale={locale} />
+                <span className="text-xs text-nx-ink-3 block">
+                  {t("staffMember.fields.hireDate")}
+                </span>
+                <CellDate
+                  value={inspectingEmployee.hireDate ?? undefined}
+                  format="medium"
+                  locale={locale}
+                />
               </div>
             </div>
             {inspectingEmployee.email && !isFieldRestricted("email") && (

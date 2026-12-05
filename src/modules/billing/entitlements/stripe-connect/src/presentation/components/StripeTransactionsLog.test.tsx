@@ -2,7 +2,10 @@ import React from "react";
 import { render, screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { describe, expect, it, vi } from "vitest";
-import { TenantFinancialSummary, TenantTransactionItem } from "../../domain/entities/ConnectAccount";
+import {
+  TenantFinancialSummary,
+  TenantTransactionItem,
+} from "../../domain/entities/ConnectAccount";
 import { StripeTransactionsLog } from "./StripeTransactionsLog";
 
 vi.mock("@core/providers/i18n-provider", () => ({
@@ -58,12 +61,16 @@ describe("StripeTransactionsLog row rendering", () => {
         setPage={vi.fn()}
         setStatus={vi.fn()}
         setType={vi.fn()}
-      />
+      />,
     );
 
     const table = screen.getByRole("table");
-    expect(within(table).getByText("entitlements.tenantConnect.txn.typePayment")).toBeInTheDocument();
-    expect(within(table).getByText("entitlements.stripeConnect.statusCollected")).toBeInTheDocument();
+    expect(
+      within(table).getByText("entitlements.tenantConnect.txn.typePayment"),
+    ).toBeInTheDocument();
+    expect(
+      within(table).getByText("entitlements.stripeConnect.statusCollected"),
+    ).toBeInTheDocument();
     expect(within(table).getByText("$1,000.00")).toBeInTheDocument();
     expect(within(table).getByText("-$50.00")).toBeInTheDocument();
     expect(within(table).getByText("$950.00")).toBeInTheDocument();

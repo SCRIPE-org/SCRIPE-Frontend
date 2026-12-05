@@ -41,7 +41,7 @@ export function FeatureRow({
   const displayName = resolveBilingualLabel(
     definition.displayNameEn,
     definition.displayNameAr,
-    language
+    language,
   );
   const labelId = `feature-row-${definition.id}`;
 

@@ -29,7 +29,7 @@ export class OverrideRepository implements IOverrideRepository {
   async setOverride(
     tenantId: string,
     featureId: string,
-    data: { value: string; reason?: string }
+    data: { value: string; reason?: string },
   ): Promise<string> {
     const result = await this.service.setOverride(tenantId, featureId, data);
     return result.id;

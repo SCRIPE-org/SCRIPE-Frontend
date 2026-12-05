@@ -24,7 +24,7 @@ export class UserSubscriptionRepository implements IUserSubscriptionRepository {
   constructor(private readonly service: IUserSubscriptionService) {}
 
   async getAll(
-    params: PaginationParams & { planId?: string; status?: string }
+    params: PaginationParams & { planId?: string; status?: string },
   ): Promise<PagedResult<UserSubscription>> {
     const result = await this.service.getAll(params);
     return {
@@ -67,7 +67,7 @@ export class UserSubscriptionRepository implements IUserSubscriptionRepository {
 
   async changePlan(
     id: string,
-    data: { newTenantPlanId: string; billingCycle: string; reason?: string }
+    data: { newTenantPlanId: string; billingCycle: string; reason?: string },
   ): Promise<string> {
     const response = await this.service.changePlan(id, data);
     return response.id;

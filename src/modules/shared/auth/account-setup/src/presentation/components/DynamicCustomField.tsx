@@ -47,7 +47,7 @@ export function DynamicCustomField({
         <div
           className={cn(
             "flex items-center justify-between rounded-lg border border-nx-line bg-nx-surface p-3",
-            invalid && "border-destructive/60"
+            invalid && "border-destructive/60",
           )}
         >
           <span className="text-sm font-medium text-nx-ink">{label}</span>

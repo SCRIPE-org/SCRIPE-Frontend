@@ -79,7 +79,7 @@ describe("AcademyAnalyticsService", () => {
     const res = await service.getOperationalMetrics({ branchId: "branch-1" });
 
     expect(mockApi.get).toHaveBeenCalledWith(
-      "/v1/academy/analytics/operational-metrics?branchId=branch-1"
+      "/v1/academy/analytics/operational-metrics?branchId=branch-1",
     );
     expect(res.totalRegisteredAthletes).toBe(60);
     expect(res.uniqueAthletesWithEnrollments).toBe(45);
@@ -98,7 +98,7 @@ describe("AcademyAnalyticsService", () => {
     const result = await service.downloadExport("athletes", { branchId: "branch-1" });
 
     expect(mockApi.getBlob).toHaveBeenCalledWith(
-      "/v1/academy/analytics/operational-export?dataset=athletes&branchId=branch-1"
+      "/v1/academy/analytics/operational-export?dataset=athletes&branchId=branch-1",
     );
     expect(result).toBe(blob);
   });

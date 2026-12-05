@@ -19,6 +19,6 @@ export const usePresentationMode = create<PresentationModeState>()(
     }),
     {
       name: "scripe-presentation-mode",
-    }
-  )
+    },
+  ),
 );

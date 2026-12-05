@@ -70,7 +70,7 @@ export function useEmploymentRecordViewModel() {
         await employmentRecordRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   return {

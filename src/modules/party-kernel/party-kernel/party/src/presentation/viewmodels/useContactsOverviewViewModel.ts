@@ -99,7 +99,7 @@ export function useContactsOverviewViewModel() {
       setIsCreatePersonOpen(false);
       return id;
     },
-    [partyRepository, invalidateAll]
+    [partyRepository, invalidateAll],
   );
 
   const handleCreateOrganization = useCallback(
@@ -109,7 +109,7 @@ export function useContactsOverviewViewModel() {
       setIsCreateOrgOpen(false);
       return id;
     },
-    [partyRepository, invalidateAll]
+    [partyRepository, invalidateAll],
   );
 
   const data = overviewQuery.data;

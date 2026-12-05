@@ -32,7 +32,7 @@ export function WeeklySchedulePreview({
 }: WeeklySchedulePreviewProps) {
   const sortedDays = React.useMemo(
     () => [...(days || [])].sort((a, b) => a.dayOfWeek - b.dayOfWeek),
-    [days]
+    [days],
   );
 
   return (
@@ -48,7 +48,7 @@ export function WeeklySchedulePreview({
               "flex flex-col items-center justify-between rounded border p-1.5 text-center transition-colors",
               isWorking
                 ? "border-nx-line-hi bg-nx-surface"
-                : "border-nx-line bg-nx-raised opacity-60"
+                : "border-nx-line bg-nx-raised opacity-60",
             )}
           >
             <span className="text-[10px] font-semibold uppercase text-nx-ink-3">
@@ -64,10 +64,7 @@ export function WeeklySchedulePreview({
                 <span className="font-mono text-[11px] font-medium text-nx-ink" dir="ltr">
                   {day.endTime ? day.endTime.slice(0, 5) : "--:--"}
                 </span>
-                <Badge
-                  variant="accent"
-                  className="mt-1 px-1 py-0 font-mono text-[9px]"
-                >
+                <Badge variant="accent" className="mt-1 px-1 py-0 font-mono text-[9px]">
                   {day.expectedHours.toFixed(1)}h
                 </Badge>
               </div>

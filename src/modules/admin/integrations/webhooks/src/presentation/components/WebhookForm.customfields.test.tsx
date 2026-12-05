@@ -67,7 +67,7 @@ function renderWithQueryClient(ui: ReactNode) {
 }
 
 function registerFakeCustomFieldsExtension(
-  overrides: Partial<CustomFieldsExtensionApi> = {}
+  overrides: Partial<CustomFieldsExtensionApi> = {},
 ): CustomFieldsExtensionApi {
   const fake: CustomFieldsExtensionApi = {
     getFormFields: vi.fn().mockResolvedValue([]),
@@ -118,7 +118,7 @@ describe("WebhookForm + custom fields", () => {
     });
 
     renderWithQueryClient(
-      <WebhookForm mode="create" open onOpenChange={vi.fn()} onSuccess={vi.fn()} />
+      <WebhookForm mode="create" open onOpenChange={vi.fn()} onSuccess={vi.fn()} />,
     );
 
     const input = await screen.findByLabelText("Priority");
@@ -138,7 +138,7 @@ describe("WebhookForm + custom fields", () => {
     });
 
     renderWithQueryClient(
-      <WebhookForm mode="create" open onOpenChange={vi.fn()} onSuccess={vi.fn()} />
+      <WebhookForm mode="create" open onOpenChange={vi.fn()} onSuccess={vi.fn()} />,
     );
 
     fireEvent.change(await screen.findByLabelText("Nickname"), { target: { value: "Mo" } });
@@ -171,7 +171,7 @@ describe("WebhookForm + custom fields", () => {
     registerFakeCustomFieldsExtension({ getFormFields: vi.fn().mockResolvedValue([]) });
 
     renderWithQueryClient(
-      <WebhookForm mode="create" open onOpenChange={vi.fn()} onSuccess={vi.fn()} />
+      <WebhookForm mode="create" open onOpenChange={vi.fn()} onSuccess={vi.fn()} />,
     );
 
     await waitFor(() => expect(screen.getByText("webhooks.noCustomFields")).toBeInTheDocument());
@@ -192,7 +192,7 @@ describe("WebhookForm + custom fields", () => {
       <div>
         <button type="button">host-page-sentinel</button>
         <WebhookForm mode="create" open onOpenChange={vi.fn()} onSuccess={vi.fn()} />
-      </div>
+      </div>,
     );
 
     expect(await screen.findByRole("dialog", { name: "webhooks.create" })).toBeInTheDocument();
@@ -211,7 +211,7 @@ describe("WebhookForm + custom fields", () => {
     });
 
     renderWithQueryClient(
-      <WebhookForm mode="create" open onOpenChange={vi.fn()} onSuccess={vi.fn()} />
+      <WebhookForm mode="create" open onOpenChange={vi.fn()} onSuccess={vi.fn()} />,
     );
 
     await screen.findByText("inline-add");

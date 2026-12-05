@@ -37,7 +37,7 @@ export function KeyManagementTab() {
   const handleRevoke = () => {
     if (!status) return;
     const confirmed = window.confirm(
-      `WARNING: Revoking tenant key will permanently disable decryption of confidential records for ${status.tenantCode}. Are you sure?`
+      `WARNING: Revoking tenant key will permanently disable decryption of confidential records for ${status.tenantCode}. Are you sure?`,
     );
     if (confirmed) {
       revokeKey({ reason: "Admin manual revocation", confirmationCode: status.tenantCode });

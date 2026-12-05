@@ -3,7 +3,14 @@
 import React from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import { Button } from "@core/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@core/ui/dialog";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 
@@ -39,7 +46,10 @@ export function CrmWorkflowPropertiesSection({
   testIdPrefix,
 }: CrmWorkflowPropertiesSectionProps) {
   const entries = Object.entries(properties);
-  const modalTitle = testIdPrefix === "transition" ? t("crmWorkflows.pipelinesPage.transitionPropertiesModalTitle") : t("crmWorkflows.pipelinesPage.statusPropertiesModalTitle");
+  const modalTitle =
+    testIdPrefix === "transition"
+      ? t("crmWorkflows.pipelinesPage.transitionPropertiesModalTitle")
+      : t("crmWorkflows.pipelinesPage.statusPropertiesModalTitle");
 
   return (
     <div className="space-y-1.5">
@@ -64,8 +74,17 @@ export function CrmWorkflowPropertiesSection({
           className="flex items-center justify-between rounded border border-nx-line bg-nx-surface px-2 py-1 text-[10px] font-mono"
           data-testid={`${testIdPrefix}-prop-row-${pk}`}
         >
-          <span className="truncate">{pk}: {pv}</span>
-          <Button type="button" size="icon" variant="ghost" className="h-4 w-4 text-destructive" onClick={() => onRemoveProperty(pk)} aria-label={`${t("crmWorkflows.pipelinesPage.removePropertyLabel")}: ${pk}`}>
+          <span className="truncate">
+            {pk}: {pv}
+          </span>
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            className="h-4 w-4 text-destructive"
+            onClick={() => onRemoveProperty(pk)}
+            aria-label={`${t("crmWorkflows.pipelinesPage.removePropertyLabel")}: ${pk}`}
+          >
             <X className="w-2.5 h-2.5" />
           </Button>
         </div>
@@ -84,10 +103,20 @@ export function CrmWorkflowPropertiesSection({
             {entries.length > 0 && (
               <div className="space-y-1.5">
                 {entries.map(([pk, pv]) => (
-                  <div key={pk} className="grid grid-cols-12 items-center gap-2 rounded border border-nx-line bg-nx-raised px-2.5 py-1.5 text-xs font-mono">
+                  <div
+                    key={pk}
+                    className="grid grid-cols-12 items-center gap-2 rounded border border-nx-line bg-nx-raised px-2.5 py-1.5 text-xs font-mono"
+                  >
                     <span className="col-span-5 truncate font-semibold text-nx-ink">{pk}</span>
                     <span className="col-span-6 truncate text-nx-ink-2">{pv}</span>
-                    <Button type="button" size="icon" variant="ghost" className="col-span-1 h-6 w-6 text-destructive" onClick={() => onRemoveProperty(pk)} aria-label={`${t("crmWorkflows.pipelinesPage.removePropertyLabel")}: ${pk}`}>
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="ghost"
+                      className="col-span-1 h-6 w-6 text-destructive"
+                      onClick={() => onRemoveProperty(pk)}
+                      aria-label={`${t("crmWorkflows.pipelinesPage.removePropertyLabel")}: ${pk}`}
+                    >
                       <Trash2 className="w-3 h-3" />
                     </Button>
                   </div>
@@ -96,34 +125,42 @@ export function CrmWorkflowPropertiesSection({
             )}
 
             <div className="space-y-2 pt-1">
-              <h4 className="text-xs font-semibold text-nx-ink">{t("crmWorkflows.pipelinesPage.addNewProperty")}</h4>
+              <h4 className="text-xs font-semibold text-nx-ink">
+                {t("crmWorkflows.pipelinesPage.addNewProperty")}
+              </h4>
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
-                  <Label className="text-[11px] font-semibold">{t("crmWorkflows.pipelinesPage.propertyKeyLabel")}</Label>
-                <Input
-                  value={propKey}
-                  onChange={(e) => onPropKeyChange(e.target.value)}
-                  placeholder={t("crmWorkflows.pipelinesPage.propertyKeyPlaceholder")}
-                  className="h-8 text-xs font-mono"
-                  data-testid={`${testIdPrefix}-prop-key-input`}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label className="text-[11px] font-semibold">{t("crmWorkflows.pipelinesPage.propertyValLabel")}</Label>
-                <Input
-                  value={propVal}
-                  onChange={(e) => onPropValChange(e.target.value)}
-                  placeholder={t("crmWorkflows.pipelinesPage.propertyValuePlaceholder")}
-                  className="h-8 text-xs font-mono"
-                  data-testid={`${testIdPrefix}-prop-val-input`}
-                />
-              </div>
+                  <Label className="text-[11px] font-semibold">
+                    {t("crmWorkflows.pipelinesPage.propertyKeyLabel")}
+                  </Label>
+                  <Input
+                    value={propKey}
+                    onChange={(e) => onPropKeyChange(e.target.value)}
+                    placeholder={t("crmWorkflows.pipelinesPage.propertyKeyPlaceholder")}
+                    className="h-8 text-xs font-mono"
+                    data-testid={`${testIdPrefix}-prop-key-input`}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[11px] font-semibold">
+                    {t("crmWorkflows.pipelinesPage.propertyValLabel")}
+                  </Label>
+                  <Input
+                    value={propVal}
+                    onChange={(e) => onPropValChange(e.target.value)}
+                    placeholder={t("crmWorkflows.pipelinesPage.propertyValuePlaceholder")}
+                    className="h-8 text-xs font-mono"
+                    data-testid={`${testIdPrefix}-prop-val-input`}
+                  />
+                </div>
               </div>
             </div>
           </div>
 
           <DialogFooter className="gap-2">
-            <Button size="sm" variant="outline" onClick={onToggleForm}>{t("crmWorkflows.pipelinesPage.discardBtn")}</Button>
+            <Button size="sm" variant="outline" onClick={onToggleForm}>
+              {t("crmWorkflows.pipelinesPage.discardBtn")}
+            </Button>
             <Button
               size="sm"
               data-testid={`${testIdPrefix}-prop-save-btn`}
@@ -137,4 +174,3 @@ export function CrmWorkflowPropertiesSection({
     </div>
   );
 }
-

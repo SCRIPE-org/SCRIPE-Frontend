@@ -46,13 +46,13 @@ describe("proxy.ts per-request nonce CSP and browser security headers", () => {
     expect(csp).toContain("upgrade-insecure-requests");
 
     expect(res1.headers.get("Content-Security-Policy-Report-Only")).toContain(
-      "require-trusted-types-for 'script'"
+      "require-trusted-types-for 'script'",
     );
     expect(res1.headers.get("X-Frame-Options")).toBe("DENY");
     expect(res1.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(res1.headers.get("Cross-Origin-Opener-Policy")).toBe("same-origin-allow-popups");
     expect(res1.headers.get("Strict-Transport-Security")).toBe(
-      "max-age=31536000; includeSubDomains"
+      "max-age=31536000; includeSubDomains",
     );
     expect(res1.headers.get("Cache-Control")).toContain("no-store");
   });

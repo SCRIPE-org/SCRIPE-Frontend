@@ -11,7 +11,7 @@ export const ACADEMY_ENROLLMENTS_ENDPOINTS = {
     billingStatus?: string,
     branchId?: string,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ) => {
     const params = new URLSearchParams();
     if (offeringId) params.append("offeringId", offeringId);
@@ -28,7 +28,8 @@ export const ACADEMY_ENROLLMENTS_ENDPOINTS = {
   },
   GET_BY_ID: (id: string) => `${V1}/academy/enrollments/${encodeURIComponent(id)}`,
   CREATE: () => `${V1}/academy/enrollments`,
-  FINANCE_HANDOFF: (id: string) => `${V1}/academy/enrollments/${encodeURIComponent(id)}/finance-handoff`,
+  FINANCE_HANDOFF: (id: string) =>
+    `${V1}/academy/enrollments/${encodeURIComponent(id)}/finance-handoff`,
   ACTIVATE: (id: string) => `${V1}/academy/enrollments/${encodeURIComponent(id)}/activate`,
   WITHDRAW: (id: string) => `${V1}/academy/enrollments/${encodeURIComponent(id)}/withdraw`,
 } as const;

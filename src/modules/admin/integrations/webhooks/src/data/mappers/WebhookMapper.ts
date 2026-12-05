@@ -101,7 +101,7 @@ export class WebhookMapper {
     const validated = safeParseApiResponse(
       WebhookSubscriptionModelSchema,
       model,
-      "WebhookSubscription"
+      "WebhookSubscription",
     );
     const data: WebhookSubscriptionData = {
       id: validated.id,
@@ -212,7 +212,7 @@ export class WebhookMapper {
       json.statusCode,
       json.latencyMs,
       json.responsePreview,
-      json.errorMessage
+      json.errorMessage,
     );
   }
 
@@ -225,7 +225,7 @@ export class WebhookMapper {
       json.successfulDeliveries,
       json.failedDeliveries,
       json.successRate,
-      json.averageLatencyMs
+      json.averageLatencyMs,
     );
   }
 
@@ -274,7 +274,7 @@ export class WebhookMapper {
       request.description,
       request.scope,
       request.maxRetries,
-      request.maxConsecutiveFailures
+      request.maxConsecutiveFailures,
     );
   }
 
@@ -288,7 +288,7 @@ export class WebhookMapper {
       request.events,
       request.scope,
       request.maxRetries,
-      request.maxConsecutiveFailures
+      request.maxConsecutiveFailures,
     );
   }
 }

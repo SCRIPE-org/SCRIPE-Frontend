@@ -58,7 +58,7 @@ export function WorkspaceStep({ wizard }: WorkspaceStepProps) {
         .slice(0, 63);
       if (auto) wizard.checkSubdomain(auto);
     },
-    [updateField, wizard]
+    [updateField, wizard],
   );
 
   const status: SubdomainStatus = isCheckingSubdomain

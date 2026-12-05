@@ -32,7 +32,7 @@ export function AiCopilotTriggerButton({ isOpen, onClick }: AiCopilotTriggerButt
               "h-9 gap-1.5 rounded-nx-control px-2.5 text-xs font-semibold cursor-pointer",
               isOpen
                 ? "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill"
-                : "border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised"
+                : "border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi hover:bg-nx-raised",
             )}
           >
             <span
@@ -41,7 +41,7 @@ export function AiCopilotTriggerButton({ isOpen, onClick }: AiCopilotTriggerButt
                 "inline-flex h-5 w-5 items-center justify-center rounded-nx-sm",
                 isOpen
                   ? "[background-color:color-mix(in_srgb,var(--nx-on-fill)_15%,transparent)] text-nx-on-fill"
-                  : "bg-nx-accent-fill text-nx-on-fill"
+                  : "bg-nx-accent-fill text-nx-on-fill",
               )}
             >
               <Sparkles className="h-3 w-3" />
@@ -52,7 +52,7 @@ export function AiCopilotTriggerButton({ isOpen, onClick }: AiCopilotTriggerButt
               className={cn(
                 "hidden md:inline-flex px-1.5 py-0 text-[10px] leading-4",
                 isOpen &&
-                  "[border-color:color-mix(in_srgb,var(--nx-on-fill)_30%,transparent)] [background-color:color-mix(in_srgb,var(--nx-on-fill)_10%,transparent)] text-nx-on-fill"
+                  "[border-color:color-mix(in_srgb,var(--nx-on-fill)_30%,transparent)] [background-color:color-mix(in_srgb,var(--nx-on-fill)_10%,transparent)] text-nx-on-fill",
               )}
             >
               {tc("trigger.demoTag")}

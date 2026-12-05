@@ -193,7 +193,7 @@ export function VenueOverviewLiveFeed({
                   <div
                     className={cn(
                       "absolute -start-6 top-0.5 flex size-5 items-center justify-center rounded-full border bg-nx-surface text-[10px]",
-                      iconStyle
+                      iconStyle,
                     )}
                     aria-hidden="true"
                   >

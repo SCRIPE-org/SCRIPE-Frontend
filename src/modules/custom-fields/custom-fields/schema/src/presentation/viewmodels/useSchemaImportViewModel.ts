@@ -74,7 +74,7 @@ export function useSchemaImportViewModel() {
           created: result.createdCount,
           skipped: result.skippedCount,
           failed: result.failedCount,
-        })
+        }),
       );
     },
     onError: (error: Error) => {
@@ -137,7 +137,7 @@ export function useSchemaImportViewModel() {
         setIsReadingFile(false);
       }
     },
-    [resetMutation, t]
+    [resetMutation, t],
   );
 
   /** Clears the picked file entirely, for the "choose a different file" control. */
@@ -169,7 +169,7 @@ export function useSchemaImportViewModel() {
 
   const isRefused = useMemo(
     () => error instanceof SchemaImportError && error.isTooManyRows,
-    [error]
+    [error],
   );
 
   const errorMessage = useMemo(() => (error instanceof Error ? error.message : null), [error]);

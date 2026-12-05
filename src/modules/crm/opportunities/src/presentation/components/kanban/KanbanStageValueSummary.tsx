@@ -50,8 +50,7 @@ export function KanbanStageValueSummary({
       onDrop={(e) => {
         e.preventDefault();
         const oppId =
-          e.dataTransfer.getData("text/plain") ||
-          e.dataTransfer.getData("application/json");
+          e.dataTransfer.getData("text/plain") || e.dataTransfer.getData("application/json");
         const opp = allItems.find((item) => item.id === oppId);
         if (opp) {
           onDropStage(opp, stageKey);

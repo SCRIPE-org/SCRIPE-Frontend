@@ -20,8 +20,18 @@ const rubric: TrialRubric = {
   sportId: "11111111-1111-1111-1111-111111111111",
   sportCode: "FOOTBALL",
   criteria: [
-    { key: "ball_control", labelEn: "Ball Control & Agility", labelAr: "التحكم بالكرة", weightPercent: 60 },
-    { key: "tactical_awareness", labelEn: "Tactical Awareness", labelAr: "الوعي التكتيكي", weightPercent: 40 },
+    {
+      key: "ball_control",
+      labelEn: "Ball Control & Agility",
+      labelAr: "التحكم بالكرة",
+      weightPercent: 60,
+    },
+    {
+      key: "tactical_awareness",
+      labelEn: "Tactical Awareness",
+      labelAr: "الوعي التكتيكي",
+      weightPercent: 40,
+    },
   ],
 };
 

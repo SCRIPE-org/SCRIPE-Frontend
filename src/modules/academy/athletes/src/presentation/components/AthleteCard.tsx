@@ -26,10 +26,7 @@ export function resolveAthleteCardStatusVariant(status: string): StatusBadgeVari
   return "warning";
 }
 
-export function localizeAthleteCardStatus(
-  status: string,
-  t: (key: string) => string,
-): string {
+export function localizeAthleteCardStatus(status: string, t: (key: string) => string): string {
   switch (status.toLowerCase()) {
     case "active":
       return t("academyAthletes.statusActive");
@@ -113,7 +110,8 @@ export function AthleteCard({
       : rawIssuedDate;
   const cardToken = cardData?.cardToken || activeQr?.cardToken || "";
   const publicPath = cardToken ? `/academy/card/${encodeURIComponent(cardToken)}` : null;
-  const shareUrl = activeQr?.cardUrl || (publicPath && origin ? `${origin}${publicPath}` : publicPath || "");
+  const shareUrl =
+    activeQr?.cardUrl || (publicPath && origin ? `${origin}${publicPath}` : publicPath || "");
 
   const cardSports = cardData?.sports;
   const participations = athlete?.participations;
@@ -123,7 +121,11 @@ export function AthleteCard({
     if (cardSports?.length) {
       for (const sport of cardSports) {
         const sportName = preferredName(sport.sportNameEn, sport.sportNameAr, language);
-        const disciplineName = preferredName(sport.disciplineNameEn, sport.disciplineNameAr, language);
+        const disciplineName = preferredName(
+          sport.disciplineNameEn,
+          sport.disciplineNameAr,
+          language,
+        );
         const combined = disciplineName ? `${sportName} · ${disciplineName}` : sportName;
         if (combined) labels.push(combined);
       }
@@ -131,7 +133,11 @@ export function AthleteCard({
       for (const part of participations) {
         if (!part.isActive) continue;
         const sportName = preferredName(part.sportNameEn, part.sportNameAr, language);
-        const disciplineName = preferredName(part.disciplineNameEn, part.disciplineNameAr, language);
+        const disciplineName = preferredName(
+          part.disciplineNameEn,
+          part.disciplineNameAr,
+          language,
+        );
         const combined = disciplineName ? `${sportName} · ${disciplineName}` : sportName;
         if (combined) labels.push(combined);
       }
@@ -143,8 +149,8 @@ export function AthleteCard({
   const isMinorAthlete = isMinorAge(athlete?.dateOfBirth) ?? athlete?.isMinor ?? true;
   const whatsappPhone = athlete
     ? isMinorAthlete
-      ? athlete.guardianPhone ?? null
-      : athlete.phoneNumber ?? null
+      ? (athlete.guardianPhone ?? null)
+      : (athlete.phoneNumber ?? null)
     : null;
 
   const whatsappMessage = t("academyAthletes.whatsappShareMessage", {

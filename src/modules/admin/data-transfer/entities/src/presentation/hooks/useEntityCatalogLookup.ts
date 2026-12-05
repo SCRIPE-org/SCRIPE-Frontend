@@ -26,7 +26,7 @@ export function buildEntityFilterOptions(
   catalogEntities: DataExchangeEntitySummaryView[],
   observedKeys: string[],
   resolveName: (entityKey: string) => string,
-  locale: string
+  locale: string,
 ): EntityFilterOption[] {
   const byLower = new Map<string, string>();
   for (const entity of catalogEntities) {
@@ -88,7 +88,7 @@ export function useEntityCatalogLookup() {
 
   const importableEntities = useMemo(
     () => catalogEntities.filter((e) => e.canImport && e.isImportFeatureEnabled),
-    [catalogEntities]
+    [catalogEntities],
   );
 
   const getCatalogEntry = useCallback(
@@ -96,14 +96,14 @@ export function useEntityCatalogLookup() {
       if (!entityKey) return undefined;
       return catalogMap.get(entityKey.toLowerCase());
     },
-    [catalogMap]
+    [catalogMap],
   );
 
   const resolveEntityName = useCallback(
     (entityKey: string): string => {
       return getEntityDisplayName(entityKey, t, isAr, getCatalogEntry(entityKey));
     },
-    [getCatalogEntry, isAr, t]
+    [getCatalogEntry, isAr, t],
   );
 
   return {

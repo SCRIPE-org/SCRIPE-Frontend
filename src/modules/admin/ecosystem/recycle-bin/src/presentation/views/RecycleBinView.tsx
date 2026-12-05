@@ -155,7 +155,7 @@ export function RecycleBinView() {
         canDelete: false,
       },
     }),
-    [t, canRestore, isRestoring, handleRestore, handleBulkRestore]
+    [t, canRestore, isRestoring, handleRestore, handleBulkRestore],
   );
 
   // Selection state
@@ -202,7 +202,7 @@ export function RecycleBinView() {
       isUpdating: false,
       isDeleting: false,
     }),
-    [vm, selectedItems]
+    [vm, selectedItems],
   );
 
   return (

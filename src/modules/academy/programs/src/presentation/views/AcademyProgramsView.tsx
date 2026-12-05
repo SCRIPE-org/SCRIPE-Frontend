@@ -61,11 +61,7 @@ import {
   DetailSheetBody,
   DetailSheetFooter,
 } from "@core/ui/detail-sheet";
-import {
-  AcademyWorkspaceGate,
-  downloadSanitizedCsv,
-  preferredName,
-} from "@modules/academy/shared";
+import { AcademyWorkspaceGate, downloadSanitizedCsv, preferredName } from "@modules/academy/shared";
 import type {
   AcademyProgram,
   ProgramLevel,
@@ -77,12 +73,9 @@ import { useAcademyProgramsViewModel } from "../viewmodels/useAcademyProgramsVie
 export function getProgramImage(
   sportCode?: string,
   sportName?: string,
-  programName?: string
+  programName?: string,
 ): string | null {
-  const terms = [sportCode, sportName, programName]
-    .filter(Boolean)
-    .join(" ")
-    .toUpperCase();
+  const terms = [sportCode, sportName, programName].filter(Boolean).join(" ").toUpperCase();
 
   if (
     terms.includes("ELITE") ||
@@ -135,9 +128,7 @@ export function getProgramImage(
   return null;
 }
 
-function programStatusVariant(
-  status: ProgramStatus
-): "default" | "secondary" | "outline" {
+function programStatusVariant(status: ProgramStatus): "default" | "secondary" | "outline" {
   switch (status) {
     case "Published":
       return "default";
@@ -234,7 +225,7 @@ export function AcademyProgramsView() {
         p.maxAge,
         p.status,
       ]),
-      `academy_programs_${new Date().toISOString().slice(0, 10)}.csv`
+      `academy_programs_${new Date().toISOString().slice(0, 10)}.csv`,
     );
     toast.success({ title: t("academyPrograms.exportSuccess") });
   };
@@ -252,19 +243,19 @@ export function AcademyProgramsView() {
   const totalProgramsCount = state.programs.length;
   const publishedCount = useMemo(
     () => state.programs.filter((p) => p.status === "Published").length,
-    [state.programs]
+    [state.programs],
   );
   const draftCount = useMemo(
     () => state.programs.filter((p) => p.status === "Draft").length,
-    [state.programs]
+    [state.programs],
   );
   const activeSportsCount = useMemo(
     () => state.sports.filter((s) => s.isActive).length,
-    [state.sports]
+    [state.sports],
   );
   const totalProgramGroupsCount = useMemo(
     () => state.programs.reduce((acc, p) => acc + (p.groupsCount ?? 0), 0),
-    [state.programs]
+    [state.programs],
   );
 
   const sportTabs = useMemo(
@@ -275,7 +266,7 @@ export function AcademyProgramsView() {
         label: preferredName(s.nameEn, s.nameAr, lang),
       })),
     ],
-    [lang, state.sports, t]
+    [lang, state.sports, t],
   );
 
   const sportOptions: GenericSelectOption[] = useMemo(
@@ -284,7 +275,7 @@ export function AcademyProgramsView() {
         value: s.id,
         label: preferredName(s.nameEn, s.nameAr, lang),
       })),
-    [lang, state.sports]
+    [lang, state.sports],
   );
 
   const statusFilterOptions: GenericSelectOption[] = useMemo(
@@ -294,7 +285,7 @@ export function AcademyProgramsView() {
       { value: "Draft", label: t("academyPrograms.draft") },
       { value: "Archived", label: t("academyPrograms.archived") },
     ],
-    [t]
+    [t],
   );
 
   const levelOptions: GenericSelectOption[] = useMemo(
@@ -304,7 +295,7 @@ export function AcademyProgramsView() {
       { value: "Advanced", label: t("academyPrograms.levelAdvanced") },
       { value: "Elite", label: t("academyPrograms.levelElite") },
     ],
-    [t]
+    [t],
   );
 
   const genderOptions: GenericSelectOption[] = useMemo(
@@ -313,19 +304,17 @@ export function AcademyProgramsView() {
       { value: "BoysOnly", label: t("academyPrograms.genderBoysOnly") },
       { value: "GirlsOnly", label: t("academyPrograms.genderGirlsOnly") },
     ],
-    [t]
+    [t],
   );
 
   const levelLabel = useCallback(
-    (value: ProgramLevel) =>
-      t(`academyPrograms.level${value}`, { defaultValue: value }),
-    [t]
+    (value: ProgramLevel) => t(`academyPrograms.level${value}`, { defaultValue: value }),
+    [t],
   );
 
   const genderLabel = useCallback(
-    (value: GenderCriteria) =>
-      t(`academyPrograms.gender${value}`, { defaultValue: value }),
-    [t]
+    (value: GenderCriteria) => t(`academyPrograms.gender${value}`, { defaultValue: value }),
+    [t],
   );
 
   const statusLabel = useCallback(
@@ -334,7 +323,7 @@ export function AcademyProgramsView() {
       if (value === "Draft") return t("academyPrograms.draft");
       return t("academyPrograms.archived");
     },
-    [t]
+    [t],
   );
 
   const kpiCards: StatGridItem[] = [
@@ -422,9 +411,7 @@ export function AcademyProgramsView() {
         priority: "secondary",
         numeric: true,
         align: "end",
-        render: (_val, program) => (
-          <CellNumeric value={program.groupsCount ?? 0} emphasize />
-        ),
+        render: (_val, program) => <CellNumeric value={program.groupsCount ?? 0} emphasize />,
       },
       {
         key: "status",
@@ -439,7 +426,7 @@ export function AcademyProgramsView() {
         ),
       },
     ],
-    [genderLabel, lang, levelLabel, state.sports, statusLabel, t]
+    [genderLabel, lang, levelLabel, state.sports, statusLabel, t],
   );
 
   const crudConfig: CrudConfig<AcademyProgram> = {
@@ -522,11 +509,7 @@ export function AcademyProgramsView() {
       const sportName = sport
         ? preferredName(sport.nameEn, sport.nameAr, lang)
         : t("academyPrograms.multiSportFallback");
-      const bgImage = getProgramImage(
-        sport?.code,
-        sport?.nameEn,
-        program.nameEn || program.code
-      );
+      const bgImage = getProgramImage(sport?.code, sport?.nameEn, program.nameEn || program.code);
 
       return (
         <div
@@ -553,9 +536,7 @@ export function AcademyProgramsView() {
                 />
                 <div className="relative z-10 flex flex-col items-center space-y-1 text-center">
                   <Activity className="size-7 text-nx-accent" aria-hidden="true" />
-                  <span className="text-xs font-medium text-nx-ink">
-                    {sportName}
-                  </span>
+                  <span className="text-xs font-medium text-nx-ink">{sportName}</span>
                 </div>
               </div>
             )}
@@ -605,9 +586,7 @@ export function AcademyProgramsView() {
               <span aria-hidden="true">•</span>
               <span className="flex items-center gap-1">
                 <Award className="size-3.5 text-nx-ink-3" aria-hidden="true" />
-                <span className="font-semibold text-nx-ink">
-                  {levelLabel(program.level)}
-                </span>
+                <span className="font-semibold text-nx-ink">{levelLabel(program.level)}</span>
               </span>
               <span aria-hidden="true">•</span>
               <span className="flex items-center gap-1">
@@ -656,7 +635,7 @@ export function AcademyProgramsView() {
                   aria-label={`${t("academyPrograms.manage")} ${preferredName(
                     program.nameEn,
                     program.nameAr,
-                    lang
+                    lang,
                   )}`}
                 >
                   <span>{t("academyPrograms.manage")}</span>
@@ -807,9 +786,7 @@ export function AcademyProgramsView() {
                   <Plus className="size-5 text-nx-accent" aria-hidden="true" />
                   {t("academyPrograms.createTitle")}
                 </DialogTitle>
-                <DialogDescription>
-                  {t("academyPrograms.createDescription")}
-                </DialogDescription>
+                <DialogDescription>{t("academyPrograms.createDescription")}</DialogDescription>
               </DialogHeader>
 
               <form onSubmit={handleSubmit} className="space-y-3 text-xs">
@@ -868,9 +845,7 @@ export function AcademyProgramsView() {
                     <GenericSelect
                       options={levelOptions}
                       value={level}
-                      onValueChange={(val: string | string[]) =>
-                        setLevel(val as ProgramLevel)
-                      }
+                      onValueChange={(val: string | string[]) => setLevel(val as ProgramLevel)}
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -944,9 +919,7 @@ export function AcademyProgramsView() {
                     {t("academyPrograms.cancel")}
                   </Button>
                   <Button type="submit" disabled={!isFormValid || state.submitting}>
-                    {state.submitting
-                      ? t("academyPrograms.saving")
-                      : t("academyPrograms.save")}
+                    {state.submitting ? t("academyPrograms.saving") : t("academyPrograms.save")}
                   </Button>
                 </DialogFooter>
               </form>
@@ -971,9 +944,7 @@ export function AcademyProgramsView() {
                     <Badge variant="outline" className="font-mono text-[11px] text-nx-accent">
                       {selectedProgram.code}
                     </Badge>
-                    <Badge
-                      variant={programStatusVariant(selectedProgram.status)}
-                    >
+                    <Badge variant={programStatusVariant(selectedProgram.status)}>
                       {statusLabel(selectedProgram.status)}
                     </Badge>
                     <span className="font-mono text-[10px] text-nx-ink-2">
@@ -987,13 +958,11 @@ export function AcademyProgramsView() {
 
                 <DetailSheetBody className="space-y-5 p-5 text-xs">
                   {(() => {
-                    const selSport = state.sports.find(
-                      (s) => s.id === selectedProgram.sportId
-                    );
+                    const selSport = state.sports.find((s) => s.id === selectedProgram.sportId);
                     const drawerImage = getProgramImage(
                       selSport?.code,
                       selSport?.nameEn,
-                      selectedProgram.nameEn || selectedProgram.code
+                      selectedProgram.nameEn || selectedProgram.code,
                     );
                     return (
                       <div className="flex items-center gap-4 rounded-xl border border-nx-line bg-nx-raised p-4">
@@ -1008,10 +977,7 @@ export function AcademyProgramsView() {
                             />
                           ) : (
                             <div className="relative flex size-full flex-col items-center justify-center bg-nx-surface p-2">
-                              <Activity
-                                className="size-6 text-nx-accent"
-                                aria-hidden="true"
-                              />
+                              <Activity className="size-6 text-nx-accent" aria-hidden="true" />
                             </div>
                           )}
                         </div>
@@ -1033,7 +999,7 @@ export function AcademyProgramsView() {
                             {preferredName(
                               selectedProgram.descriptionEn,
                               selectedProgram.descriptionAr,
-                              lang
+                              lang,
                             ) || t("academyPrograms.defaultTrackDescription")}
                           </p>
                         </div>
@@ -1092,7 +1058,7 @@ export function AcademyProgramsView() {
                       </h4>
                       <Link
                         href={`/academy/offerings?programId=${encodeURIComponent(
-                          selectedProgram.id
+                          selectedProgram.id,
                         )}`}
                         className="flex items-center gap-1 text-[11px] font-semibold text-nx-accent hover:underline"
                       >
@@ -1110,10 +1076,7 @@ export function AcademyProgramsView() {
                       </div>
                     ) : selectedProgramOfferings.length === 0 ? (
                       <div className="space-y-2 rounded-xl border border-dashed border-nx-line bg-nx-surface p-6 text-center">
-                        <CalendarDays
-                          className="mx-auto size-8 text-nx-ink-3"
-                          aria-hidden="true"
-                        />
+                        <CalendarDays className="mx-auto size-8 text-nx-ink-3" aria-hidden="true" />
                         <h5 className="text-xs font-semibold text-nx-ink">
                           {t("academyPrograms.drawer.noOfferingsTitle")}
                         </h5>
@@ -1128,8 +1091,8 @@ export function AcademyProgramsView() {
                               onClick={() =>
                                 router.push(
                                   `/academy/offerings?programId=${encodeURIComponent(
-                                    selectedProgram.id
-                                  )}&create=true`
+                                    selectedProgram.id,
+                                  )}&create=true`,
                                 )
                               }
                               className="h-7 gap-1 px-3 text-[11px]"
@@ -1152,9 +1115,7 @@ export function AcademyProgramsView() {
                                 <h5 className="truncate text-xs font-bold text-nx-ink">
                                   {preferredName(offering.nameEn, offering.nameAr, lang)}
                                 </h5>
-                                <Badge variant="outline">
-                                  {offering.status}
-                                </Badge>
+                                <Badge variant="outline">{offering.status}</Badge>
                               </div>
                               <div className="flex flex-wrap items-center gap-3 text-[11px] text-nx-ink-2">
                                 {offering.startDate && offering.endDate && (
@@ -1180,8 +1141,8 @@ export function AcademyProgramsView() {
                               onClick={() =>
                                 router.push(
                                   `/academy/offerings?programId=${encodeURIComponent(
-                                    selectedProgram.id
-                                  )}`
+                                    selectedProgram.id,
+                                  )}`,
                                 )
                               }
                               className="h-7 shrink-0 gap-1 px-2.5 text-[10px]"
@@ -1248,9 +1209,7 @@ export function AcademyProgramsView() {
                     type="button"
                     onClick={() =>
                       router.push(
-                        `/academy/offerings?programId=${encodeURIComponent(
-                          selectedProgram.id
-                        )}`
+                        `/academy/offerings?programId=${encodeURIComponent(selectedProgram.id)}`,
                       )
                     }
                     className="gap-1.5"

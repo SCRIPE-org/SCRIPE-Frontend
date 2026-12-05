@@ -75,8 +75,7 @@ export const VALIDATION_PATTERNS = {
   DECIMAL: /^\d+(\.\d+)?$/,
 
   // Strong password (at least 8 chars, uppercase, lowercase, number, special char)
-  STRONG_PASSWORD:
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/,
+  STRONG_PASSWORD: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/,
 
   // Credit card patterns
   CREDIT_CARD: /^\d{4}\s?\d{4}\s?\d{4}\s?\d{4}$/,
@@ -337,7 +336,7 @@ export function phone(message: string = "Please enter a valid phone number"): Va
  * Username validation
  */
 export function username(
-  message: string = "Username must be 3-30 characters long and contain only letters, numbers, underscores, and hyphens"
+  message: string = "Username must be 3-30 characters long and contain only letters, numbers, underscores, and hyphens",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.USERNAME, message, VALIDATION_ERROR_CODES.INVALID_USERNAME);
 }
@@ -347,7 +346,7 @@ export function username(
  * Used for login forms where the identifier can be a username or email.
  */
 export function emailOrUsername(
-  message: string = "Please enter a valid username or email address"
+  message: string = "Please enter a valid username or email address",
 ): ValidationRule {
   return (value: any): ValidationResult => {
     if (value === null || value === undefined || value === "") {
@@ -379,7 +378,7 @@ export function url(message: string = "Please enter a valid URL"): ValidationRul
  * Name validation (for first name, last name, etc.)
  */
 export function name(
-  message: string = "Name can only contain letters, spaces, hyphens, and apostrophes"
+  message: string = "Name can only contain letters, spaces, hyphens, and apostrophes",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.NAME, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -445,7 +444,7 @@ export function passwordStrength(
     requireNumber?: boolean;
     requireSpecial?: boolean;
     customMessage?: string;
-  } = {}
+  } = {},
 ): ValidationRule {
   const {
     minLength: minLen = 6,
@@ -519,7 +518,7 @@ export function passwordStrength(
  */
 export function passwordConfirmation(
   password: string,
-  message: string = "Passwords do not match"
+  message: string = "Passwords do not match",
 ): ValidationRule {
   return (value: any): ValidationResult => {
     if (typeof value === "string" && value !== password) {
@@ -539,7 +538,7 @@ export function passwordConfirmation(
 export function custom(
   validator: (value: any) => boolean,
   message: string,
-  errorCode?: string
+  errorCode?: string,
 ): ValidationRule {
   return (value: any): ValidationResult => {
     if (!validator(value)) {
@@ -557,7 +556,7 @@ export function custom(
  * Credit card validation
  */
 export function creditCard(
-  message: string = "Please enter a valid credit card number"
+  message: string = "Please enter a valid credit card number",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.CREDIT_CARD, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -573,7 +572,7 @@ export function cvv(message: string = "Please enter a valid CVV"): ValidationRul
  * Expiry date validation
  */
 export function expiryDate(
-  message: string = "Please enter a valid expiry date (MM/YY)"
+  message: string = "Please enter a valid expiry date (MM/YY)",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.EXPIRY_DATE, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -589,7 +588,7 @@ export function zipCodeUS(message: string = "Please enter a valid US ZIP code"):
  * ZIP code validation (Canadian format)
  */
 export function zipCodeCA(
-  message: string = "Please enter a valid Canadian postal code"
+  message: string = "Please enter a valid Canadian postal code",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.ZIP_CODE_CA, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -598,7 +597,7 @@ export function zipCodeCA(
  * SKU validation
  */
 export function sku(
-  message: string = "SKU must contain only uppercase letters, numbers, and hyphens"
+  message: string = "SKU must contain only uppercase letters, numbers, and hyphens",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.SKU, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -628,12 +627,12 @@ export function ean(message: string = "Please enter a valid EAN code"): Validati
  * Twitter handle validation
  */
 export function twitterHandle(
-  message: string = "Please enter a valid Twitter handle"
+  message: string = "Please enter a valid Twitter handle",
 ): ValidationRule {
   return pattern(
     VALIDATION_PATTERNS.TWITTER_HANDLE,
     message,
-    VALIDATION_ERROR_CODES.INVALID_FORMAT
+    VALIDATION_ERROR_CODES.INVALID_FORMAT,
   );
 }
 
@@ -641,12 +640,12 @@ export function twitterHandle(
  * Instagram handle validation
  */
 export function instagramHandle(
-  message: string = "Please enter a valid Instagram handle"
+  message: string = "Please enter a valid Instagram handle",
 ): ValidationRule {
   return pattern(
     VALIDATION_PATTERNS.INSTAGRAM_HANDLE,
     message,
-    VALIDATION_ERROR_CODES.INVALID_FORMAT
+    VALIDATION_ERROR_CODES.INVALID_FORMAT,
   );
 }
 
@@ -654,7 +653,7 @@ export function instagramHandle(
  * LinkedIn URL validation
  */
 export function linkedinUrl(
-  message: string = "Please enter a valid LinkedIn profile URL"
+  message: string = "Please enter a valid LinkedIn profile URL",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.LINKEDIN_URL, message, VALIDATION_ERROR_CODES.INVALID_URL);
 }
@@ -698,7 +697,7 @@ export function macAddress(message: string = "Please enter a valid MAC address")
  * Port number validation
  */
 export function portNumber(
-  message: string = "Please enter a valid port number (1-65535)"
+  message: string = "Please enter a valid port number (1-65535)",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.PORT_NUMBER, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -721,7 +720,7 @@ export function currencyEUR(message: string = "Please enter a valid EUR amount")
  * Time validation (12-hour format)
  */
 export function time12H(
-  message: string = "Please enter a valid time in 12-hour format (HH:MM AM/PM)"
+  message: string = "Please enter a valid time in 12-hour format (HH:MM AM/PM)",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.TIME_12H, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -730,7 +729,7 @@ export function time12H(
  * Time validation (24-hour format)
  */
 export function time24H(
-  message: string = "Please enter a valid time in 24-hour format (HH:MM)"
+  message: string = "Please enter a valid time in 24-hour format (HH:MM)",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.TIME_24H, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -739,7 +738,7 @@ export function time24H(
  * Latitude validation
  */
 export function latitude(
-  message: string = "Please enter a valid latitude (-90 to 90)"
+  message: string = "Please enter a valid latitude (-90 to 90)",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.LATITUDE, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -748,7 +747,7 @@ export function latitude(
  * Longitude validation
  */
 export function longitude(
-  message: string = "Please enter a valid longitude (-180 to 180)"
+  message: string = "Please enter a valid longitude (-180 to 180)",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.LONGITUDE, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -757,12 +756,12 @@ export function longitude(
  * Semantic version validation
  */
 export function semanticVersion(
-  message: string = "Please enter a valid semantic version (e.g., 1.0.0)"
+  message: string = "Please enter a valid semantic version (e.g., 1.0.0)",
 ): ValidationRule {
   return pattern(
     VALIDATION_PATTERNS.SEMANTIC_VERSION,
     message,
-    VALIDATION_ERROR_CODES.INVALID_FORMAT
+    VALIDATION_ERROR_CODES.INVALID_FORMAT,
   );
 }
 
@@ -817,7 +816,7 @@ export function imageFile(message: string = "Please select an image file"): Vali
       "image/webp",
       "image/svg+xml",
     ],
-    message
+    message,
   );
 }
 
@@ -833,7 +832,7 @@ export function documentFile(message: string = "Please select a document file"):
       "text/plain",
       "application/rtf",
     ],
-    message
+    message,
   );
 }
 
@@ -923,22 +922,22 @@ export function age(minAge: number, maxAge: number = 120, message?: string): Val
  * Financial Validations
  */
 export function accountNumber(
-  message: string = "Please enter a valid account number"
+  message: string = "Please enter a valid account number",
 ): ValidationRule {
   return pattern(
     VALIDATION_PATTERNS.ACCOUNT_NUMBER,
     message,
-    VALIDATION_ERROR_CODES.INVALID_FORMAT
+    VALIDATION_ERROR_CODES.INVALID_FORMAT,
   );
 }
 
 export function routingNumber(
-  message: string = "Please enter a valid routing number"
+  message: string = "Please enter a valid routing number",
 ): ValidationRule {
   return pattern(
     VALIDATION_PATTERNS.ROUTING_NUMBER,
     message,
-    VALIDATION_ERROR_CODES.INVALID_FORMAT
+    VALIDATION_ERROR_CODES.INVALID_FORMAT,
   );
 }
 
@@ -959,13 +958,13 @@ export function vatNumber(message: string = "Please enter a valid VAT number"): 
 }
 
 export function currencyCode(
-  message: string = "Please enter a valid currency code (e.g., USD, EUR)"
+  message: string = "Please enter a valid currency code (e.g., USD, EUR)",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.CURRENCY_CODE, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
 
 export function bankAccount(
-  message: string = "Please enter a valid bank account number"
+  message: string = "Please enter a valid bank account number",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.BANK_ACCOUNT, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -978,7 +977,7 @@ export function partNumber(message: string = "Please enter a valid part number")
 }
 
 export function serialNumber(
-  message: string = "Please enter a valid serial number"
+  message: string = "Please enter a valid serial number",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.SERIAL_NUMBER, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -992,17 +991,17 @@ export function batchNumber(message: string = "Please enter a valid batch number
 }
 
 export function warehouseCode(
-  message: string = "Please enter a valid warehouse code"
+  message: string = "Please enter a valid warehouse code",
 ): ValidationRule {
   return pattern(
     VALIDATION_PATTERNS.WAREHOUSE_CODE,
     message,
-    VALIDATION_ERROR_CODES.INVALID_FORMAT
+    VALIDATION_ERROR_CODES.INVALID_FORMAT,
   );
 }
 
 export function locationCode(
-  message: string = "Please enter a valid location code"
+  message: string = "Please enter a valid location code",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.LOCATION_CODE, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -1019,17 +1018,17 @@ export function employeeId(message: string = "Please enter a valid employee ID")
 }
 
 export function departmentCode(
-  message: string = "Please enter a valid department code"
+  message: string = "Please enter a valid department code",
 ): ValidationRule {
   return pattern(
     VALIDATION_PATTERNS.DEPARTMENT_CODE,
     message,
-    VALIDATION_ERROR_CODES.INVALID_FORMAT
+    VALIDATION_ERROR_CODES.INVALID_FORMAT,
   );
 }
 
 export function positionCode(
-  message: string = "Please enter a valid position code"
+  message: string = "Please enter a valid position code",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.POSITION_CODE, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -1039,7 +1038,7 @@ export function payrollId(message: string = "Please enter a valid payroll ID"): 
 }
 
 export function ssnUS(
-  message: string = "Please enter a valid US Social Security Number"
+  message: string = "Please enter a valid US Social Security Number",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.SSN_US, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -1060,12 +1059,12 @@ export function leadId(message: string = "Please enter a valid lead ID"): Valida
 }
 
 export function opportunityId(
-  message: string = "Please enter a valid opportunity ID"
+  message: string = "Please enter a valid opportunity ID",
 ): ValidationRule {
   return pattern(
     VALIDATION_PATTERNS.OPPORTUNITY_ID,
     message,
-    VALIDATION_ERROR_CODES.INVALID_FORMAT
+    VALIDATION_ERROR_CODES.INVALID_FORMAT,
   );
 }
 
@@ -1074,7 +1073,7 @@ export function caseNumber(message: string = "Please enter a valid case number")
 }
 
 export function ticketNumber(
-  message: string = "Please enter a valid ticket number"
+  message: string = "Please enter a valid ticket number",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.TICKET_NUMBER, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -1091,12 +1090,12 @@ export function taskId(message: string = "Please enter a valid task ID"): Valida
 }
 
 export function milestoneCode(
-  message: string = "Please enter a valid milestone code"
+  message: string = "Please enter a valid milestone code",
 ): ValidationRule {
   return pattern(
     VALIDATION_PATTERNS.MILESTONE_CODE,
     message,
-    VALIDATION_ERROR_CODES.INVALID_FORMAT
+    VALIDATION_ERROR_CODES.INVALID_FORMAT,
   );
 }
 
@@ -1112,12 +1111,12 @@ export function workOrder(message: string = "Please enter a valid work order"): 
 }
 
 export function productionLine(
-  message: string = "Please enter a valid production line"
+  message: string = "Please enter a valid production line",
 ): ValidationRule {
   return pattern(
     VALIDATION_PATTERNS.PRODUCTION_LINE,
     message,
-    VALIDATION_ERROR_CODES.INVALID_FORMAT
+    VALIDATION_ERROR_CODES.INVALID_FORMAT,
   );
 }
 
@@ -1133,28 +1132,28 @@ export function qualityLot(message: string = "Please enter a valid quality lot")
  * Compliance Validations
  */
 export function licenseNumber(
-  message: string = "Please enter a valid license number"
+  message: string = "Please enter a valid license number",
 ): ValidationRule {
   return pattern(
     VALIDATION_PATTERNS.LICENSE_NUMBER,
     message,
-    VALIDATION_ERROR_CODES.INVALID_FORMAT
+    VALIDATION_ERROR_CODES.INVALID_FORMAT,
   );
 }
 
 export function permitNumber(
-  message: string = "Please enter a valid permit number"
+  message: string = "Please enter a valid permit number",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.PERMIT_NUMBER, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
 
 export function certificateNumber(
-  message: string = "Please enter a valid certificate number"
+  message: string = "Please enter a valid certificate number",
 ): ValidationRule {
   return pattern(
     VALIDATION_PATTERNS.CERTIFICATE_NUMBER,
     message,
-    VALIDATION_ERROR_CODES.INVALID_FORMAT
+    VALIDATION_ERROR_CODES.INVALID_FORMAT,
   );
 }
 
@@ -1200,19 +1199,19 @@ export function indexName(message: string = "Please enter a valid index name"): 
  * Configuration Validations
  */
 export function environment(
-  message: string = "Please enter a valid environment (development, staging, production, test)"
+  message: string = "Please enter a valid environment (development, staging, production, test)",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.ENVIRONMENT, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
 
 export function featureFlag(
-  message: string = "Please enter a valid feature flag name"
+  message: string = "Please enter a valid feature flag name",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.FEATURE_FLAG, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
 
 export function configKey(
-  message: string = "Please enter a valid configuration key"
+  message: string = "Please enter a valid configuration key",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.CONFIG_KEY, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -1221,7 +1220,7 @@ export function configKey(
  * Security Validations
  */
 export function passwordHash(
-  message: string = "Please enter a valid password hash"
+  message: string = "Please enter a valid password hash",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.PASSWORD_HASH, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -1238,19 +1237,19 @@ export function uuid(message: string = "Please enter a valid UUID"): ValidationR
  * Performance Validations
  */
 export function memorySize(
-  message: string = "Please enter a valid memory size (e.g., 512MB, 2GB)"
+  message: string = "Please enter a valid memory size (e.g., 512MB, 2GB)",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.MEMORY_SIZE, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
 
 export function cpuCores(
-  message: string = "Please enter a valid number of CPU cores"
+  message: string = "Please enter a valid number of CPU cores",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.CPU_CORES, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
 
 export function diskSize(
-  message: string = "Please enter a valid disk size (e.g., 100GB, 1TB)"
+  message: string = "Please enter a valid disk size (e.g., 100GB, 1TB)",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.DISK_SIZE, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -1267,7 +1266,7 @@ export function alertName(message: string = "Please enter a valid alert name"): 
 }
 
 export function logLevel(
-  message: string = "Please enter a valid log level (DEBUG, INFO, WARN, ERROR, FATAL)"
+  message: string = "Please enter a valid log level (DEBUG, INFO, WARN, ERROR, FATAL)",
 ): ValidationRule {
   return pattern(VALIDATION_PATTERNS.LOG_LEVEL, message, VALIDATION_ERROR_CODES.INVALID_FORMAT);
 }
@@ -1278,7 +1277,7 @@ export function logLevel(
 export function businessRule(
   rule: (value: any, context?: any) => boolean,
   message: string,
-  errorCode?: string
+  errorCode?: string,
 ): ValidationRule {
   return (value: any): ValidationResult => {
     if (!rule(value)) {
@@ -1295,7 +1294,7 @@ export function businessRule(
 export function inventoryLevel(
   minLevel: number,
   maxLevel: number,
-  message?: string
+  message?: string,
 ): ValidationRule {
   return (value: any): ValidationResult => {
     const numValue = Number(value);
@@ -1325,7 +1324,7 @@ export function priceRange(minPrice: number, maxPrice: number, message?: string)
 }
 
 export function percentage(
-  message: string = "Please enter a valid percentage (0-100)"
+  message: string = "Please enter a valid percentage (0-100)",
 ): ValidationRule {
   return (value: any): ValidationResult => {
     const numValue = Number(value);
@@ -1341,19 +1340,19 @@ export function percentage(
 }
 
 export function discountRate(
-  message: string = "Please enter a valid discount rate (0-100%)"
+  message: string = "Please enter a valid discount rate (0-100%)",
 ): ValidationRule {
   return percentage(message);
 }
 
 export function taxRate(
-  message: string = "Please enter a valid tax rate (0-100%)"
+  message: string = "Please enter a valid tax rate (0-100%)",
 ): ValidationRule {
   return percentage(message);
 }
 
 export function commissionRate(
-  message: string = "Please enter a valid commission rate (0-100%)"
+  message: string = "Please enter a valid commission rate (0-100%)",
 ): ValidationRule {
   return percentage(message);
 }
@@ -1448,7 +1447,7 @@ export function notExistsInList(list: any[], message?: string): ValidationRule {
  */
 export function conditional(
   condition: (value: any) => boolean,
-  rule: ValidationRule
+  rule: ValidationRule,
 ): ValidationRule {
   return (value: any): ValidationResult => {
     if (condition(value)) {
@@ -1463,7 +1462,7 @@ export function conditional(
  */
 export function arrayOf(
   rules: ValidationRule[],
-  message: string = "One or more items in the array are invalid"
+  message: string = "One or more items in the array are invalid",
 ): ValidationRule {
   return (value: any): ValidationResult => {
     if (Array.isArray(value)) {
@@ -1487,7 +1486,7 @@ export function arrayOf(
  */
 export function objectOf(
   validators: Record<string, ValidationRule[]>,
-  message: string = "One or more object properties are invalid"
+  message: string = "One or more object properties are invalid",
 ): ValidationRule {
   return (value: any): ValidationResult => {
     if (typeof value === "object" && value !== null) {
@@ -1663,7 +1662,7 @@ export const VALIDATION_SETS = {
     required(),
     custom(
       (value: File) => value.type.includes("pdf") || value.type.includes("document"),
-      "Please select a document file"
+      "Please select a document file",
     ),
   ],
   ANY_FILE: [required(), custom((value: File) => value instanceof File, "Please select a file")],
@@ -1674,7 +1673,7 @@ export const VALIDATION_SETS = {
     required(),
     custom(
       (value: any[]) => Array.isArray(value) && value.length > 0,
-      "Please select at least one option"
+      "Please select at least one option",
     ),
   ],
 
@@ -2045,7 +2044,7 @@ export const VALIDATION_SETS = {
  */
 export function validateForm(
   formData: Record<string, any>,
-  validationSet: Record<string, ValidationRule[]>
+  validationSet: Record<string, ValidationRule[]>,
 ): Record<string, ValidationResult> {
   const results: Record<string, ValidationResult> = {};
 
@@ -2067,7 +2066,7 @@ export function isFormValid(validationResults: Record<string, ValidationResult>)
  * Get all validation errors from a form
  */
 export function getFormErrors(
-  validationResults: Record<string, ValidationResult>
+  validationResults: Record<string, ValidationResult>,
 ): Record<string, string> {
   const errors: Record<string, string> = {};
 
@@ -2084,7 +2083,7 @@ export function getFormErrors(
  * Get the first validation error from a form
  */
 export function getFirstFormError(
-  validationResults: Record<string, ValidationResult>
+  validationResults: Record<string, ValidationResult>,
 ): string | null {
   for (const result of Object.values(validationResults)) {
     if (!result.isValid && result.message) {

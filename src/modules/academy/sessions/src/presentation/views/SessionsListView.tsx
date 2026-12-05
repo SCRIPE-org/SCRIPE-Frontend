@@ -88,9 +88,10 @@ export function SessionsListView() {
   const resultPageSize = result?.pageSize;
   const resultTotalCount = result?.totalCount;
 
-  const { selectedId: selectedSessionId, setSelectedId: setSelectedSessionId } = useDetailSheetUrlState({
-    paramName: "sessionId",
-  });
+  const { selectedId: selectedSessionId, setSelectedId: setSelectedSessionId } =
+    useDetailSheetUrlState({
+      paramName: "sessionId",
+    });
   const [calendarMonth, setCalendarMonth] = useState<Date>(() => new Date());
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
@@ -108,7 +109,8 @@ export function SessionsListView() {
       try {
         const s = new Date(startUtc);
         const e = new Date(endUtc);
-        if (!Number.isFinite(s.valueOf()) || !Number.isFinite(e.valueOf())) return copy("invalidTime");
+        if (!Number.isFinite(s.valueOf()) || !Number.isFinite(e.valueOf()))
+          return copy("invalidTime");
         const formatter = new Intl.DateTimeFormat(language, {
           timeZone: timeZoneId,
           hour: "2-digit",
@@ -132,7 +134,8 @@ export function SessionsListView() {
       timeZoneId: s.data.timeZoneId,
       groupName: s.groupName(language) || copy("noValue"),
       offeringName: s.offeringName(language) || copy("noValue"),
-      locationName: s.locationName(language) || s.data.partnerReservationReference || copy(s.data.locationMode),
+      locationName:
+        s.locationName(language) || s.data.partnerReservationReference || copy(s.data.locationMode),
       session: s,
     }));
 
@@ -378,12 +381,17 @@ export function SessionsListView() {
           className="w-full h-auto flex-col items-stretch text-start p-2 rounded-lg border-nx-line bg-nx-surface hover:border-nx-line-hi text-xs space-y-1 transition-colors"
         >
           <div className="flex items-center justify-between gap-1">
-            <span dir="ltr" className="font-mono tabular-nums whitespace-nowrap text-nx-accent truncate">
+            <span
+              dir="ltr"
+              className="font-mono tabular-nums whitespace-nowrap text-nx-accent truncate"
+            >
               {formatSessionTimeRange(row.startUtc, row.endUtc, row.timeZoneId)}
             </span>
             <SessionStatusBadge status={row.status} copy={copy} />
           </div>
-          <p className="font-semibold text-nx-ink truncate"><bdi>{row.groupName}</bdi></p>
+          <p className="font-semibold text-nx-ink truncate">
+            <bdi>{row.groupName}</bdi>
+          </p>
         </Button>
       ),
       renderSplitDetail: (row) => {
@@ -392,19 +400,26 @@ export function SessionsListView() {
           <div className="space-y-4">
             <div className="space-y-1.5 border-b border-nx-line pb-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-bold text-nx-ink truncate"><bdi>{row.groupName}</bdi></h3>
+                <h3 className="text-base font-bold text-nx-ink truncate">
+                  <bdi>{row.groupName}</bdi>
+                </h3>
                 <SessionStatusBadge status={row.status} copy={copy} />
               </div>
-              <p className="text-xs text-nx-ink-2"><bdi>{row.offeringName}</bdi></p>
+              <p className="text-xs text-nx-ink-2">
+                <bdi>{row.offeringName}</bdi>
+              </p>
               <p className="text-xs font-mono text-nx-ink-2">
-                {formatSessionTimeRange(row.startUtc, row.endUtc, row.timeZoneId)} · {row.timeZoneId}
+                {formatSessionTimeRange(row.startUtc, row.endUtc, row.timeZoneId)} ·{" "}
+                {row.timeZoneId}
               </p>
             </div>
 
             <div className="space-y-2 text-xs">
               <div className="flex items-center gap-2 text-nx-ink-2">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
-                <span><bdi>{row.locationName}</bdi></span>
+                <span>
+                  <bdi>{row.locationName}</bdi>
+                </span>
               </div>
               <div className="flex items-start gap-2 text-nx-ink-2">
                 <Users className="h-3.5 w-3.5 shrink-0 text-nx-ink-3 mt-0.5" aria-hidden="true" />
@@ -414,7 +429,9 @@ export function SessionsListView() {
                       <div key={c.staffMemberId}>
                         <bdi>{c.fullName || copy("noCoachName")}</bdi>
                         {c.isSubstitute && (
-                          <Badge variant="outline" className="ms-1.5">{copy("substituteTag")}</Badge>
+                          <Badge variant="outline" className="ms-1.5">
+                            {copy("substituteTag")}
+                          </Badge>
                         )}
                       </div>
                     ))
@@ -426,11 +443,7 @@ export function SessionsListView() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-nx-line">
-              <Button
-                asChild
-                size="sm"
-                variant={canUpdate && s.canStart ? "secondary" : "default"}
-              >
+              <Button asChild size="sm" variant={canUpdate && s.canStart ? "secondary" : "default"}>
                 <Link href={`/academy/attendance/${encodeURIComponent(s.id)}`} className="gap-1.5">
                   <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{copy("markAttendance")}</span>
@@ -531,7 +544,9 @@ export function SessionsListView() {
                 <strong className="text-nx-accent font-bold">
                   {(() => {
                     const grp = (sessionGroupsList ?? []).find((g) => g.id === vmInput.group);
-                    return grp ? sharedPreferredName(grp.nameEn, grp.nameAr, language) : vmInput.group;
+                    return grp
+                      ? sharedPreferredName(grp.nameEn, grp.nameAr, language)
+                      : vmInput.group;
                   })()}
                 </strong>
               </span>

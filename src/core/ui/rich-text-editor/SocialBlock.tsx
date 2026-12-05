@@ -308,7 +308,7 @@ export function SocialBlock({ onInsert }: SocialBlockProps) {
                       // Off is a hairline on the panel surface, not the whole
                       // card dimmed: an opacity wash took the brand swatch and
                       // its label below the measured contrast floor with it.
-                      entry.enabled ? "border-nx-accent bg-nx-accent-wash" : "border-nx-line"
+                      entry.enabled ? "border-nx-accent bg-nx-accent-wash" : "border-nx-line",
                     )}
                   >
                     <FormField
@@ -381,7 +381,7 @@ export function SocialBlock({ onInsert }: SocialBlockProps) {
                       key={entry.platformId}
                       className={cn(
                         "mx-0.5 inline-flex h-9 w-9 items-center justify-center",
-                        shape === "circle" ? "rounded-full" : "rounded-nx-sm"
+                        shape === "circle" ? "rounded-full" : "rounded-nx-sm",
                       )}
                       style={{ backgroundColor: circleColor(platform) }}
                     >

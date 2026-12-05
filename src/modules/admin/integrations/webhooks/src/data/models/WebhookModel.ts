@@ -224,7 +224,7 @@ export class WebhookSubscriptionModel {
     public readonly failedDeliveries: number,
     public readonly successRate: number,
     public readonly createdAt: string,
-    public readonly modifiedAt: string | null
+    public readonly modifiedAt: string | null,
   ) {}
 
   static fromJson(json: WebhookSubscriptionJson): WebhookSubscriptionModel {
@@ -250,7 +250,7 @@ export class WebhookSubscriptionModel {
       json.failedDeliveries,
       json.successRate,
       json.createdAt,
-      json.modifiedAt
+      json.modifiedAt,
     );
   }
 
@@ -299,7 +299,7 @@ export class WebhookListItemModel {
     public readonly successRate: number,
     public readonly totalDeliveries: number,
     public readonly successfulDeliveries: number,
-    public readonly failedDeliveries: number
+    public readonly failedDeliveries: number,
   ) {}
 
   static fromJson(json: WebhookListItemJson): WebhookListItemModel {
@@ -316,7 +316,7 @@ export class WebhookListItemModel {
       json.successRate,
       json.totalDeliveries,
       json.successfulDeliveries,
-      json.failedDeliveries
+      json.failedDeliveries,
     );
   }
 }
@@ -331,7 +331,7 @@ export class CreateWebhookModel {
     public readonly description?: string,
     public readonly scope?: string,
     public readonly maxRetries?: number,
-    public readonly maxConsecutiveFailures?: number
+    public readonly maxConsecutiveFailures?: number,
   ) {}
 
   toJson(): CreateWebhookJson {
@@ -356,7 +356,7 @@ export class UpdateWebhookModel {
     public readonly events?: string[],
     public readonly scope?: string,
     public readonly maxRetries?: number,
-    public readonly maxConsecutiveFailures?: number
+    public readonly maxConsecutiveFailures?: number,
   ) {}
 
   toJson(): UpdateWebhookJson {

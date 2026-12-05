@@ -1,9 +1,11 @@
 # @core/crud/components
 
 ## Overview
+
 Core CRUD workspace shell and presentation components (`GenericCrudView`, `CrudDetailDrawer`, `KpiCompactStrip`, `CrudStatusTabs`, `GenericModal`, `GenericSelect`, `GenericTreeView`, `MaskedCustomFieldCell`) orchestrating unified compact headers, collapsible KPI/Summary strips, status/saved-view tabs, responsive single-row toolbars, right-side detail inspection drawers, multi-view switching, forms, and dialogs.
 
 ## Interface & Frozen Shell Contracts
+
 - **`./generic-crud-view.tsx`**:
   - Exports `GenericCrudView`, `resolveCrudTableId`, `KpiCompactStrip`, `CrudColumn`, `CrudConfig`, `CrudAction`, `BulkAction`, `CustomAction`, and re-exports `TanStackCrudTable`, `GenericWorkflowKanban`, `CrudStatusTabs`, `CrudDetailDrawer`, and view sections.
   - **`PageHeader` Compact Mode**: passes `compact={Boolean(config?.integratedToolbar)}` to `@core/ui/page-header` (`PageHeader` also supports `metaCollapsible` / `defaultMetaCollapsed` on ruled `meta` strips).
@@ -31,10 +33,12 @@ Core CRUD workspace shell and presentation components (`GenericCrudView`, `CrudD
   - `./generic-chart.tsx`, `./MaskedCustomFieldCell.tsx`.
 
 ## Invariants
+
 - **100% `@core/ui/*` & `FE-037` Compliance**: All buttons, inputs, badges, sheets, and menus compose `@core/ui/*` primitives (zero raw HTML `<button>`, `<input>`, `<select>`), using flat-matte `--nx-*` tokens with WCAG AA contrast across Light and Dark themes.
 - **PBAC, FLS & Formula Safety**: Enforces `usePermission` / `usePermissions` on actions, filters both static `columns` and dynamic `useCustomFieldColumns` via `useIsFieldRestricted(config?.resource)`, guards global keyboard shortcuts (`Ctrl/Cmd+K`, `Alt+N`, `Alt+R`) when typing or when any dialog/drawer (`activeDetailDrawerItem` or `[role="dialog"][data-state="open"]`) is open (and ignores `AltGr`), and neutralizes CSV cells via `sanitizeCsvCell`.
 
 ## Verification
+
 - Run: `pnpm --dir SCRIPE-Frontend exec vitest run src/core/crud/`
 - Run: `node .agents/skills/design-taste-frontend/scripts/lint.mjs SCRIPE-Frontend/src/core/crud/components --app`
 - Run: `scripe arch-check --target frontend --rules FE-037,FE-034`

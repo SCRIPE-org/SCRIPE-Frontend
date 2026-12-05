@@ -13,11 +13,7 @@ import {
 import { Button } from "@core/ui/button";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { AlertCircle } from "lucide-react";
-import {
-  useCrmCurrency,
-  useCrmWorkflowsStore,
-  type CrmEntitySearchItem,
-} from "@modules/crm";
+import { useCrmCurrency, useCrmWorkflowsStore, type CrmEntitySearchItem } from "@modules/crm";
 import type { CreateOpportunityInput } from "../../domain/entities/OpportunityEntity";
 import {
   CreateOpportunityPartyStageFields,
@@ -114,14 +110,18 @@ export function CreateOpportunityDialog({
   const selectedStage = stageOptions.find((s) => s.stageKey === formData.targetStageKey);
   const isStagePartyRequired = Boolean(
     selectedStage?.requiresParty ||
-      formData.targetStageKey === "default.proposal" ||
-      formData.targetStageKey === "default.negotiation"
+    formData.targetStageKey === "default.proposal" ||
+    formData.targetStageKey === "default.negotiation",
   );
 
   const validate = (): boolean => {
     const errs: Record<string, string> = {};
     if (!formData.title?.trim()) errs.title = t("crmOpportunities.dialogs.create.titleRequired");
-    if (formData.estimatedAmount == null || isNaN(formData.estimatedAmount) || formData.estimatedAmount < 0) {
+    if (
+      formData.estimatedAmount == null ||
+      isNaN(formData.estimatedAmount) ||
+      formData.estimatedAmount < 0
+    ) {
       errs.estimatedAmount = t("crmOpportunities.dialogs.create.amountRequired");
     }
     if (isStagePartyRequired && !formData.partyId?.trim() && !formData.accountId?.trim()) {
@@ -152,9 +152,12 @@ export function CreateOpportunityDialog({
     const payload: CreateOpportunityInput = {
       title: formData.title.trim(),
       estimatedAmount: Number(formData.estimatedAmount),
-      currencyCode: formData.currencyCode?.trim().toUpperCase() || defaultDealCurrency || baseCurrency || "SAR",
+      currencyCode:
+        formData.currencyCode?.trim().toUpperCase() || defaultDealCurrency || baseCurrency || "SAR",
       targetStageKey: formData.targetStageKey || defaultStageKey,
-      targetCloseDate: formData.targetCloseDate ? new Date(formData.targetCloseDate).toISOString() : undefined,
+      targetCloseDate: formData.targetCloseDate
+        ? new Date(formData.targetCloseDate).toISOString()
+        : undefined,
       dealKind: formData.dealKind || "NewBusiness",
       directCreateRationale: formData.directCreateRationale?.trim() || undefined,
       partyId: formData.partyId?.trim() || undefined,
@@ -229,16 +232,25 @@ export function CreateOpportunityDialog({
             isProposalOrLater={isProposalOrLater}
             errors={errors}
             customFieldValues={customFieldValues}
-            onCustomFieldChange={(key, val) => setCustomFieldValues((prev) => ({ ...prev, [key]: val }))}
+            onCustomFieldChange={(key, val) =>
+              setCustomFieldValues((prev) => ({ ...prev, [key]: val }))
+            }
             isSubmitting={isSubmitting}
           />
 
           <DialogFooter className="pt-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              disabled={isSubmitting}
+            >
               {t("crmOpportunities.actions.cancel")}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? t("crmOpportunities.actions.saving") : t("crmOpportunities.dialogs.create.submit")}
+              {isSubmitting
+                ? t("crmOpportunities.actions.saving")
+                : t("crmOpportunities.dialogs.create.submit")}
             </Button>
           </DialogFooter>
         </form>

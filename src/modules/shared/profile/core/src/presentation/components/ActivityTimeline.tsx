@@ -85,7 +85,7 @@ export function ActivityTimeline({ groupedEntries }: ActivityTimelineProps) {
                     <div
                       className={cn(
                         "relative z-raised flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-nx-line bg-nx-surface",
-                        config.color
+                        config.color,
                       )}
                     >
                       <Icon className="h-4 w-4" aria-hidden="true" />

@@ -28,13 +28,7 @@ const CATEGORIES: LeaveCategory[] = [
   "Special",
 ];
 
-export function LeaveTypeModal({
-  leaveType,
-  isOpen,
-  onClose,
-  onSubmit,
-  isLoading,
-}: Props) {
+export function LeaveTypeModal({ leaveType, isOpen, onClose, onSubmit, isLoading }: Props) {
   const { t } = useI18n();
 
   const [nameEn, setNameEn] = useState<string>("");
@@ -160,8 +154,14 @@ export function LeaveTypeModal({
               <Label htmlFor="lt-cat" className="text-xs text-nx-ink-2">
                 {t("leaves.modals.leaveType.category")}
               </Label>
-              <Select value={category} onValueChange={(v) => handleCategoryChange(v as LeaveCategory)}>
-                <SelectTrigger id="lt-cat" className="border-nx-line bg-nx-raised text-nx-ink text-xs">
+              <Select
+                value={category}
+                onValueChange={(v) => handleCategoryChange(v as LeaveCategory)}
+              >
+                <SelectTrigger
+                  id="lt-cat"
+                  className="border-nx-line bg-nx-raised text-nx-ink text-xs"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
@@ -228,11 +228,7 @@ export function LeaveTypeModal({
             </div>
 
             <div className="flex items-center gap-2">
-              <Checkbox
-                id="lt-paid"
-                checked={isPaid}
-                onCheckedChange={(c) => setIsPaid(!!c)}
-              />
+              <Checkbox id="lt-paid" checked={isPaid} onCheckedChange={(c) => setIsPaid(!!c)} />
               <Label htmlFor="lt-paid" className="text-xs text-nx-ink font-normal cursor-pointer">
                 {t("leaves.modals.leaveType.isPaid")}
               </Label>
@@ -264,7 +260,7 @@ export function LeaveTypeModal({
             <Button
               type="submit"
               disabled={isLoading || !nameEn.trim() || !code.trim()}
- className="font-medium"
+              className="font-medium"
             >
               {isLoading ? t("common.saving") : t("leaves.actions.save")}
             </Button>

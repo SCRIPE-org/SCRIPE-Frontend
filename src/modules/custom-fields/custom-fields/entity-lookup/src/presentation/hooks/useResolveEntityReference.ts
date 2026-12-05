@@ -60,7 +60,13 @@ import {
  * - `error` — everything else: offline, a 500, or a type this deployment does not have composed.
  */
 export type EntityReferenceResolveStatus =
-  "idle" | "loading" | "resolved" | "forbidden" | "missing" | "invalid" | "error";
+  | "idle"
+  | "loading"
+  | "resolved"
+  | "forbidden"
+  | "missing"
+  | "invalid"
+  | "error";
 
 /** The statuses a finished request can land on — everything but the two the request key derives. */
 type SettledResolveStatus = Exclude<EntityReferenceResolveStatus, "idle" | "loading">;
@@ -127,7 +133,7 @@ interface ResolveOutcome {
  * @param reference The stored reference, or null when the field is empty (`status: "idle"`).
  */
 export function useResolveEntityReference(
-  reference: EntityLookupReference | null
+  reference: EntityLookupReference | null,
 ): UseResolveEntityReferenceResult {
   const entityTypeKey = reference?.entityTypeKey ?? null;
   const entityId = reference?.entityId ?? null;

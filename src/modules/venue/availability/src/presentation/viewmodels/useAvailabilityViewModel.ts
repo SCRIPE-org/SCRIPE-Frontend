@@ -40,7 +40,7 @@ export function useAvailabilityViewModel() {
         setLoading(false);
       }
     },
-    [availabilityRepository]
+    [availabilityRepository],
   );
 
   const fetchBlocks = useCallback(
@@ -56,7 +56,7 @@ export function useAvailabilityViewModel() {
         setLoading(false);
       }
     },
-    [availabilityRepository]
+    [availabilityRepository],
   );
 
   const searchAvailability = useCallback(
@@ -72,7 +72,7 @@ export function useAvailabilityViewModel() {
         setLoading(false);
       }
     },
-    [availabilityRepository]
+    [availabilityRepository],
   );
 
   return {

@@ -92,9 +92,7 @@ export function MoneyKpiGrid({ summary, currency }: MoneyKpiGridProps) {
               </div>
             </div>
             <div className="mt-2">
-              <p className={cn("font-mono text-xl font-bold", item.valueClassName)}>
-                {item.value}
-              </p>
+              <p className={cn("font-mono text-xl font-bold", item.valueClassName)}>{item.value}</p>
               <p className="mt-0.5 text-[10px] text-nx-ink-3">{item.subtitle}</p>
             </div>
           </Card>

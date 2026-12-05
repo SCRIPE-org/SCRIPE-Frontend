@@ -30,43 +30,41 @@ export const QualificationListView = React.memo(function QualificationListView()
   const locale = resolveIntlLocale(language);
 
   const columns: DataGridColumn<Qualification>[] = [
-      {
-        key: "title",
-        label: t("qualification.fields.title"),
-        sortable: true,
-        locked: true,
-        priority: "core",
-        render: (value: string, row: Qualification) => (
-          <CellIdentity primary={value} secondary={row.institution} />
-        ),
-      },
-      {
-        key: "institution",
-        label: t("qualification.fields.institution"),
-        sortable: true,
-        priority: "secondary",
-      },
-      {
-        key: "staffMemberId",
-        label: t("qualification.fields.staffMemberId"),
-        sortable: true,
-        priority: "secondary",
-      },
-      {
-        key: "awardedOn",
-        label: t("qualification.fields.awardedOn"),
-        priority: "core",
-        render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
-        sortable: true,
-      },
-      {
-        key: "createdAt",
-        label: t("common.createdAt"),
-        priority: "detail",
-        render: (value: string) => (
-          <CellDate value={value} format="medium" locale={locale} muted />
-        ),
-      },
+    {
+      key: "title",
+      label: t("qualification.fields.title"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+      render: (value: string, row: Qualification) => (
+        <CellIdentity primary={value} secondary={row.institution} />
+      ),
+    },
+    {
+      key: "institution",
+      label: t("qualification.fields.institution"),
+      sortable: true,
+      priority: "secondary",
+    },
+    {
+      key: "staffMemberId",
+      label: t("qualification.fields.staffMemberId"),
+      sortable: true,
+      priority: "secondary",
+    },
+    {
+      key: "awardedOn",
+      label: t("qualification.fields.awardedOn"),
+      priority: "core",
+      render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
+      sortable: true,
+    },
+    {
+      key: "createdAt",
+      label: t("common.createdAt"),
+      priority: "detail",
+      render: (value: string) => <CellDate value={value} format="medium" locale={locale} muted />,
+    },
   ];
 
   const config: CrudConfig<Qualification> = {

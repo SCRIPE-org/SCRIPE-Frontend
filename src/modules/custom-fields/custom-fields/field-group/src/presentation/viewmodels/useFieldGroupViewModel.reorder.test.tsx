@@ -93,7 +93,7 @@ function setup(groups: FieldGroupJson[]) {
 /** The `items` array of the last reorder PUT. */
 function lastReorderItems(put: ReturnType<typeof vi.fn>) {
   const reorderCalls = put.mock.calls.filter(
-    ([url]) => typeof url === "string" && url.endsWith("/field-groups/reorder")
+    ([url]) => typeof url === "string" && url.endsWith("/field-groups/reorder"),
   );
   return (reorderCalls.at(-1)?.[1] as { items: { id: string; sortOrder: number }[] }).items;
 }
@@ -264,13 +264,13 @@ describe("useFieldGroupViewModel — reorder", () => {
     // a guard on the buttons alone would leave drag able to fire the doomed
     // request.
     const OVER_CAP = Array.from({ length: 101 }, (_, i) =>
-      group(`g${i}`, `Group ${String(i).padStart(3, "0")}`, i)
+      group(`g${i}`, `Group ${String(i).padStart(3, "0")}`, i),
     );
 
     /** Reorder PUTs only — the helper above assumes at least one exists. */
     function reorderCallCount(put: ReturnType<typeof vi.fn>) {
       return put.mock.calls.filter(
-        ([url]) => typeof url === "string" && url.endsWith("/field-groups/reorder")
+        ([url]) => typeof url === "string" && url.endsWith("/field-groups/reorder"),
       ).length;
     }
 
@@ -312,7 +312,7 @@ describe("useFieldGroupViewModel — reorder", () => {
     // The entity-types query may still run; what must NOT happen is a
     // field-groups read with no entityTypeKey to scope it.
     const fieldGroupReads = get.mock.calls.filter(
-      ([url]) => typeof url === "string" && url.includes("/field-groups")
+      ([url]) => typeof url === "string" && url.includes("/field-groups"),
     );
     expect(fieldGroupReads).toHaveLength(0);
   });

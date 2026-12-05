@@ -101,7 +101,7 @@ describe("EntityLookupService", () => {
       expect(api.get).toHaveBeenCalledWith(
         "/v1/entity-lookup/hrms.staff-member",
         { search: "ali", page: 2, pageSize: 20 },
-        signal
+        signal,
       );
     });
 
@@ -132,7 +132,7 @@ describe("EntityLookupService", () => {
       expect(api.get).toHaveBeenCalledWith(
         "/v1/entity-lookup/party.person",
         { search: "مريم", page: 1, pageSize: 20 },
-        undefined
+        undefined,
       );
       expect(result.items).toEqual([item]);
     });
@@ -148,7 +148,7 @@ describe("EntityLookupService", () => {
       expect(api.get).toHaveBeenCalledWith(
         "/v1/entity-lookup/identity.user",
         { search: undefined, page: 1, pageSize: 20 },
-        undefined
+        undefined,
       );
     });
 
@@ -168,7 +168,7 @@ describe("EntityLookupService", () => {
           totalPages: 1,
           hasNextPage: false,
           hasPreviousPage: false,
-        })
+        }),
       );
 
       const result = await service.search("hrms.staff-member", {
@@ -188,11 +188,11 @@ describe("EntityLookupService", () => {
 
     it("classifies a search failure rather than leaking the raw transport error", async () => {
       const service = new EntityLookupService(
-        mockFailingApiService(apiErrorWithBody(403, "AUTH_FORBIDDEN"))
+        mockFailingApiService(apiErrorWithBody(403, "AUTH_FORBIDDEN")),
       );
 
       await expect(
-        service.search("hrms.staff-member", { search: null, page: 1, pageSize: 20 })
+        service.search("hrms.staff-member", { search: null, page: 1, pageSize: 20 }),
       ).rejects.toBeInstanceOf(EntityLookupError);
     });
   });
@@ -214,7 +214,7 @@ describe("EntityLookupService", () => {
       expect(api.get).toHaveBeenCalledWith(
         "/v1/entity-lookup/hrms.staff-member/AbC-dEf_123",
         undefined,
-        undefined
+        undefined,
       );
     });
 
@@ -225,7 +225,7 @@ describe("EntityLookupService", () => {
           displayName: "Departed Coach",
           secondary: null,
           isActive: false,
-        })
+        }),
       );
 
       const result = await service.resolve("hrms.staff-member", "AbC-dEf_123");
@@ -238,7 +238,7 @@ describe("EntityLookupService", () => {
 
     it("classifies 403 as forbidden — a fact about the caller's role, not the data", async () => {
       const service = new EntityLookupService(
-        mockFailingApiService(apiErrorWithBody(403, "AUTH_FORBIDDEN"))
+        mockFailingApiService(apiErrorWithBody(403, "AUTH_FORBIDDEN")),
       );
 
       await expect(service.resolve("hrms.staff-member", "id")).rejects.toMatchObject({
@@ -248,7 +248,7 @@ describe("EntityLookupService", () => {
 
     it("classifies 404 as missing — a fact about the data, not the caller", async () => {
       const service = new EntityLookupService(
-        mockFailingApiService(apiErrorWithBody(404, "ENTITY_NOT_FOUND"))
+        mockFailingApiService(apiErrorWithBody(404, "ENTITY_NOT_FOUND")),
       );
 
       await expect(service.resolve("hrms.staff-member", "id")).rejects.toMatchObject({
@@ -261,7 +261,7 @@ describe("EntityLookupService", () => {
       // [ProducesResponseType] attribute advertises 400. Keying on the errorCode is what makes this
       // work either way.
       const service = new EntityLookupService(
-        mockFailingApiService(apiErrorWithBody(422, "ENTITY_INVALID_ID"))
+        mockFailingApiService(apiErrorWithBody(422, "ENTITY_INVALID_ID")),
       );
 
       await expect(service.resolve("hrms.staff-member", "tampered")).rejects.toMatchObject({
@@ -281,7 +281,7 @@ describe("EntityLookupService", () => {
             .resolve("hrms.staff-member", "id")
             .then(() => "resolved")
             .catch((caught: EntityLookupError) => caught.kind);
-        })
+        }),
       );
 
       // The single assertion this whole taxonomy exists for: three inputs, three answers. Merging
@@ -292,7 +292,7 @@ describe("EntityLookupService", () => {
 
     it("separates an unregistered entity type from a deleted record, though both arrive as 404", async () => {
       const service = new EntityLookupService(
-        mockFailingApiService(apiErrorWithBody(404, "ENTITY_UNKNOWN_TYPE"))
+        mockFailingApiService(apiErrorWithBody(404, "ENTITY_UNKNOWN_TYPE")),
       );
 
       // A key this deployment does not have is a configuration fault, not a deleted record. Telling

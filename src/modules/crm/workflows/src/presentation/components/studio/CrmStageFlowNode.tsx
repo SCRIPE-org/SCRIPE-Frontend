@@ -2,12 +2,26 @@
 
 import React, { memo } from "react";
 import type { Node, NodeProps } from "@xyflow/react";
-import { CheckCircle2, Clock, GripVertical, Lock, Palette, Sparkles, XCircle, Zap } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  GripVertical,
+  Lock,
+  Palette,
+  Sparkles,
+  XCircle,
+  Zap,
+} from "lucide-react";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { useI18n } from "@core/providers/i18n-provider";
-import { STAGE_COLOR_PALETTE, buildCustomHexHarmonicStyles, resolveDefaultStageColor, type CrmCustomFieldDefinition } from "@modules/crm";
+import {
+  STAGE_COLOR_PALETTE,
+  buildCustomHexHarmonicStyles,
+  resolveDefaultStageColor,
+  type CrmCustomFieldDefinition,
+} from "@modules/crm";
 import type { CrmWorkflowStageNode, CrmWorkflowTransition } from "./CrmWorkflowCanvas2D";
 import { formatExitFieldLabel } from "./CrmWorkflowCanvasSubViews";
 import { CrmStageFlowHandles, type StagePortId } from "./CrmStageFlowHandles";
@@ -34,23 +48,55 @@ export type StageFlowNode = Node<StageNodeData, "stageNode">;
 
 function CrmStageFlowNodeComponent({ data, selected }: NodeProps<StageFlowNode>) {
   const { t } = useI18n();
-  const { stage, isAr, crmCustomFields, globalIncoming, onSelectStage, onSelectGlobalTransition, selectedTransitionId, onStartWireDraft, onFinishWireDraft, onAddTransition } = data;
+  const {
+    stage,
+    isAr,
+    crmCustomFields,
+    globalIncoming,
+    onSelectStage,
+    onSelectGlobalTransition,
+    selectedTransitionId,
+    onStartWireDraft,
+    onFinishWireDraft,
+    onAddTransition,
+  } = data;
   const isSelected = selected || data.isSelected;
-  const colorToken = resolveDefaultStageColor(stage.stageKey, stage.category, stage.order, stage.color || stage.properties?.color);
+  const colorToken = resolveDefaultStageColor(
+    stage.stageKey,
+    stage.category,
+    stage.order,
+    stage.color || stage.properties?.color,
+  );
   const palette = STAGE_COLOR_PALETTE[colorToken] ?? STAGE_COLOR_PALETTE.blue;
-  const customHex = buildCustomHexHarmonicStyles(stage.customColorHex || stage.properties?.customColorHex);
-  const hasGlobalIncoming = Boolean(stage.allowInboundFromAny || (globalIncoming && globalIncoming.length > 0));
+  const customHex = buildCustomHexHarmonicStyles(
+    stage.customColorHex || stage.properties?.customColorHex,
+  );
+  const hasGlobalIncoming = Boolean(
+    stage.allowInboundFromAny || (globalIncoming && globalIncoming.length > 0),
+  );
   const matchedGlobalTransition = globalIncoming?.[0];
-  const globalLabel = data.globalTransitionLabel || (isAr ? matchedGlobalTransition?.nameAr : matchedGlobalTransition?.nameEn) || t("crmWorkflows.workflowStudio.globalAnyPillLabel");
+  const globalLabel =
+    data.globalTransitionLabel ||
+    (isAr ? matchedGlobalTransition?.nameAr : matchedGlobalTransition?.nameEn) ||
+    t("crmWorkflows.workflowStudio.globalAnyPillLabel");
 
   return (
     <Card
       data-testid={`canvas-node-${stage.stageKey}`}
       data-stage-node-key={stage.stageKey}
       data-stage-color={customHex.isValidHex ? customHex.normalizedHex : colorToken}
-      onClick={(e) => { e.stopPropagation(); onSelectStage?.(stage.stageKey); }}
-      onPointerUp={() => { onFinishWireDraft?.(stage.stageKey); }}
-      style={{ width: 248, minHeight: 140, ...(customHex.isValidHex && !isSelected ? customHex.nodeCardStyle : {}) }}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelectStage?.(stage.stageKey);
+      }}
+      onPointerUp={() => {
+        onFinishWireDraft?.(stage.stageKey);
+      }}
+      style={{
+        width: 248,
+        minHeight: 140,
+        ...(customHex.isValidHex && !isSelected ? customHex.nodeCardStyle : {}),
+      }}
       className={`group relative rounded-md border p-2.5 flex flex-col justify-between transition-colors shadow-none cursor-pointer ${
         isSelected
           ? `border-nx-accent ring-2 ring-primary/60 bg-nx-surface ${palette.headerBorderClass}`
@@ -78,24 +124,35 @@ function CrmStageFlowNodeComponent({ data, selected }: NodeProps<StageFlowNode>)
             }}
             title={t("crmWorkflows.workflowStudio.globalInboundTooltip")}
             className={`h-6 px-2 text-[10px] font-semibold tracking-wide border shadow-none bg-nx-raised text-nx-ink hover:border-nx-accent transition-colors flex items-center gap-1 ${
-              matchedGlobalTransition && selectedTransitionId === matchedGlobalTransition.id ? "border-nx-accent ring-1 ring-primary/50 text-nx-accent" : "border-info/50 hover:border-info"
+              matchedGlobalTransition && selectedTransitionId === matchedGlobalTransition.id
+                ? "border-nx-accent ring-1 ring-primary/50 text-nx-accent"
+                : "border-info/50 hover:border-info"
             }`}
           >
             <Zap className="size-3 text-nx-warning-strong shrink-0" aria-hidden="true" />
             <span>{t("crmWorkflows.workflowStudio.globalAllBadge")}</span>
-            {globalLabel && <span className="text-nx-ink-2 truncate max-w-[84px]">· {globalLabel}</span>}
+            {globalLabel && (
+              <span className="text-nx-ink-2 truncate max-w-[84px]">· {globalLabel}</span>
+            )}
           </Button>
         </div>
       )}
 
       {/* 12 Magnetic Perimeter ReactFlow Connection Handles */}
-      <CrmStageFlowHandles stageKey={stage.stageKey} onStartWireDraft={onStartWireDraft} onFinishWireDraft={onFinishWireDraft} />
+      <CrmStageFlowHandles
+        stageKey={stage.stageKey}
+        onStartWireDraft={onStartWireDraft}
+        onFinishWireDraft={onFinishWireDraft}
+      />
 
       {/* Card Header: Step/Category Indicator + Win Probability Badge */}
       <div className="flex items-center justify-between gap-1">
         <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase text-nx-ink-2">
           <GripVertical className="w-3 h-3 text-nx-ink-3" />
-          <span style={customHex.isValidHex ? customHex.dotStyle : undefined} className={`w-2.5 h-2.5 rounded-full shrink-0 ${palette.dotClass}`} />
+          <span
+            style={customHex.isValidHex ? customHex.dotStyle : undefined}
+            className={`w-2.5 h-2.5 rounded-full shrink-0 ${palette.dotClass}`}
+          />
           {stage.isTerminalWon ? (
             <span className="inline-flex items-center gap-1 text-success">
               <CheckCircle2 className="w-3 h-3" />
@@ -115,7 +172,11 @@ function CrmStageFlowNodeComponent({ data, selected }: NodeProps<StageFlowNode>)
             `${t("crmWorkflows.workflowStudio.stepPrefix")} ${stage.order}`
           )}
         </span>
-        <Badge variant="outline" style={customHex.isValidHex ? customHex.badgeStyle : undefined} className={`text-[10px] font-mono px-1.5 py-0 ${palette.badgeClass}`}>
+        <Badge
+          variant="outline"
+          style={customHex.isValidHex ? customHex.badgeStyle : undefined}
+          className={`text-[10px] font-mono px-1.5 py-0 ${palette.badgeClass}`}
+        >
           {stage.probability}%
         </Badge>
       </div>
@@ -135,12 +196,16 @@ function CrmStageFlowNodeComponent({ data, selected }: NodeProps<StageFlowNode>)
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1">
             <Clock className="w-2.5 h-2.5" />
-            {stage.slaDays > 0 ? `${stage.slaDays}${t("crmWorkflows.workflowStudio.daysShort")}` : "—"}
+            {stage.slaDays > 0
+              ? `${stage.slaDays}${t("crmWorkflows.workflowStudio.daysShort")}`
+              : "—"}
           </span>
           {stage.requiredExitFields && stage.requiredExitFields.length > 0 ? (
             <span
               className="inline-flex items-center gap-1 text-nx-ink font-semibold"
-              title={stage.requiredExitFields.map((f) => formatExitFieldLabel(f, t, isAr, crmCustomFields || [])).join(", ")}
+              title={stage.requiredExitFields
+                .map((f) => formatExitFieldLabel(f, t, isAr, crmCustomFields || []))
+                .join(", ")}
             >
               <Lock className="w-2.5 h-2.5 text-nx-warning-strong" />
               {stage.requiredExitFields.length} {t("crmWorkflows.workflowStudio.guardsCount")}

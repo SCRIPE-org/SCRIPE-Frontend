@@ -32,11 +32,13 @@ vi.mock("@core/providers/i18n-provider", () => ({
     t: (key: string, params?: Record<string, string | number>) => {
       const dict = (mockLanguage === "ar" ? coreAr : coreEn) as unknown as Record<string, unknown>;
       const resolved = lookupKey(dict, key);
-      const template = resolved ?? (typeof params?.defaultValue === "string" ? params.defaultValue : key);
+      const template =
+        resolved ?? (typeof params?.defaultValue === "string" ? params.defaultValue : key);
       if (!params) return template;
       return template.replace(/\{\{(\w+)\}\}|\{(\w+)\}/g, (match, doubleKey, singleKey) => {
         const paramKey = doubleKey ?? singleKey;
-        return Object.prototype.hasOwnProperty.call(params, paramKey) && params[paramKey] !== undefined
+        return Object.prototype.hasOwnProperty.call(params, paramKey) &&
+          params[paramKey] !== undefined
           ? String(params[paramKey])
           : match;
       });
@@ -190,7 +192,7 @@ describe("KpiCompactStrip & GenericCrudView compact shell", () => {
         collapsible
         defaultCollapsed={false}
         onCollapsedChange={onCollapsedChange}
-      />
+      />,
     );
 
     const collapseBtn = screen.getByRole("button", { name: "Collapse key figures" });
@@ -265,7 +267,7 @@ describe("KpiCompactStrip & GenericCrudView compact shell", () => {
             </Button>
           ),
         }}
-      />
+      />,
     );
 
     // Unified integrated toolbar renders search, custom filter, View options menu, and view switcher
@@ -344,7 +346,7 @@ describe("KpiCompactStrip & GenericCrudView compact shell", () => {
           onCreateSavedView,
           integratedToolbar: true,
         }}
-      />
+      />,
     );
 
     const tablist = screen.getByRole("tablist");
@@ -402,7 +404,7 @@ describe("KpiCompactStrip & GenericCrudView compact shell", () => {
           }) as any
         }
         config={config}
-      />
+      />,
     );
 
     const bulkBar = screen.getByTestId("datagrid-bulk-bar");
@@ -425,7 +427,7 @@ describe("KpiCompactStrip & GenericCrudView compact shell", () => {
           }) as any
         }
         config={config}
-      />
+      />,
     );
 
     const deleteBulkButtons = screen.getAllByRole("button", { name: "Delete (1)" });
@@ -491,7 +493,7 @@ describe("KpiCompactStrip & GenericCrudView compact shell", () => {
           viewModel={makeViewModel({ selectedItems: [] }) as any}
           config={compactConfig}
         />
-      </SettingsContext.Provider>
+      </SettingsContext.Provider>,
     );
 
     // Interactive KPI tile uses @core/ui/button cleanly
@@ -519,7 +521,7 @@ describe("KpiCompactStrip & GenericCrudView compact shell", () => {
           viewModel={makeViewModel({ selectedItems: ["1"] }) as any}
           config={compactConfig}
         />
-      </SettingsContext.Provider>
+      </SettingsContext.Provider>,
     );
     expect(screen.queryByTestId("datagrid-bulk-bar")).not.toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Archive (1)" })).toHaveLength(1);

@@ -150,7 +150,7 @@ export function DepartmentDetailDialog({
                 onOpenChange(false);
                 onEdit(department);
               }}
- className="font-medium gap-1.5"
+              className="font-medium gap-1.5"
             >
               <Edit3 className="h-4 w-4" />
               {t("departments.edit")}

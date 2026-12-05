@@ -23,7 +23,7 @@ function translateKey(key: string, params?: Record<string, unknown>): string {
   if (!params) return raw;
   return Object.entries(params).reduce(
     (acc, [paramKey, paramValue]) => acc.replace(`{${paramKey}}`, String(paramValue)),
-    raw
+    raw,
   );
 }
 
@@ -73,7 +73,7 @@ function buildMockRun(needsReviewCount: number, status: string) {
       paymentReference: "CLOSURE-BANK-2026-11",
       paymentMethod: "BankTransfer",
     },
-    employees
+    employees,
   );
 }
 
@@ -235,7 +235,9 @@ describe("Payroll Localization Regression", () => {
     expect(screen.queryByText("Print Payslip")).not.toBeInTheDocument();
     expect(screen.queryByText("Official Payslip")).not.toBeInTheDocument();
 
-    render(<EmployeeBreakdownDrawer detail={detail} isOpen={true} onClose={vi.fn()} isLoading={false} />);
+    render(
+      <EmployeeBreakdownDrawer detail={detail} isOpen={true} onClose={vi.fn()} isLoading={false} />,
+    );
     expect(screen.getByText("الصافي")).toBeInTheDocument();
     expect(screen.getAllByText("لم يتم احتساب أي بنود.").length).toBeGreaterThan(0);
   });

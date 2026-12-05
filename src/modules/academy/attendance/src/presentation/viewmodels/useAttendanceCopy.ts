@@ -14,14 +14,17 @@ type PluralKey = "sessionCount" | "rosterCount";
 export function useAttendanceCopy() {
   const { language, direction } = useI18n();
   useModuleLocales(() => import("../../../locales"), "academy.attendanceUi");
-  const dictionary: Record<string, string> = language === "ar"
-    ? ar.academy.attendanceUi
-    : en.academy.attendanceUi;
+  const dictionary: Record<string, string> =
+    language === "ar" ? ar.academy.attendanceUi : en.academy.attendanceUi;
   const copy = (key: AttendanceCopyKey | PluralKey, params?: Record<string, string | number>) => {
-    const resolvedKey = key === "sessionCount" || key === "rosterCount"
-      ? `${key}_${params?.count === 1 ? "one" : "other"}`
-      : key;
-    let text = dictionary[resolvedKey] ?? en.academy.attendanceUi[resolvedKey as AttendanceCopyKey] ?? resolvedKey;
+    const resolvedKey =
+      key === "sessionCount" || key === "rosterCount"
+        ? `${key}_${params?.count === 1 ? "one" : "other"}`
+        : key;
+    let text =
+      dictionary[resolvedKey] ??
+      en.academy.attendanceUi[resolvedKey as AttendanceCopyKey] ??
+      resolvedKey;
     if (params) {
       for (const [paramKey, paramValue] of Object.entries(params)) {
         text = text.replace(`{{${paramKey}}}`, String(paramValue));

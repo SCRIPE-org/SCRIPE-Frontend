@@ -8,7 +8,10 @@ import {
   type CrmWorkflowStageCategory,
 } from "@modules/crm/shared";
 import type { ICrmWorkflowRepository } from "../../domain/interfaces/ICrmWorkflowRepository";
-import type { PipelineDefinition, PipelineStageConfig } from "../../domain/models/crm-workflow.types";
+import type {
+  PipelineDefinition,
+  PipelineStageConfig,
+} from "../../domain/models/crm-workflow.types";
 import {
   getCanonicalPipelineNameAr,
   getCanonicalStageArFallback,
@@ -41,7 +44,7 @@ export const CANONICAL_DEFAULT_STAGE_META: Record<string, { prob: number; sla: n
 export function runWorkflowRepoAction(
   op: () => Promise<unknown> | undefined,
   fallbackMsg: string,
-  onSyncError?: (msg: string) => void
+  onSyncError?: (msg: string) => void,
 ): void {
   try {
     void op()?.catch?.((err: unknown) => {
@@ -54,32 +57,57 @@ export function runWorkflowRepoAction(
 
 /** Synchronizes the current workflows state into relational /api/v1/crm/pipelines on PostgreSQL. */
 export async function syncWorkflowsToBackend(
-  wfState: { workflows: CrmWorkflowDefinition[]; activeDealWorkflowId: string; activeLeadWorkflowId: string },
+  wfState: {
+    workflows: CrmWorkflowDefinition[];
+    activeDealWorkflowId: string;
+    activeLeadWorkflowId: string;
+  },
   targetWf?: CrmWorkflowDefinition,
-  onSyncError?: (message: string) => void, repo?: Partial<ICrmWorkflowRepository>
+  onSyncError?: (message: string) => void,
+  repo?: Partial<ICrmWorkflowRepository>,
 ): Promise<void> {
   try {
     if (!repo) return;
-    const dealWf = wfState.workflows.find((w) => w.id === wfState.activeDealWorkflowId || w.id === "wf-deal-default");
+    const dealWf = wfState.workflows.find(
+      (w) => w.id === wfState.activeDealWorkflowId || w.id === "wf-deal-default",
+    );
     if (!targetWf && dealWf && dealWf.stages.length >= 2 && repo.updateDefaultPipeline) {
       await repo.updateDefaultPipeline({
-        nameEn: dealWf.nameEn, nameAr: dealWf.nameAr, transitionsJson: JSON.stringify(dealWf.transitions),
-        expectedRowVersion: "auto", allowDynamicStages: true,
+        nameEn: dealWf.nameEn,
+        nameAr: dealWf.nameAr,
+        transitionsJson: JSON.stringify(dealWf.transitions),
+        expectedRowVersion: "auto",
+        allowDynamicStages: true,
         stages: dealWf.stages.map((s, idx) => ({
-          stageKey: s.stageKey as never, sortOrder: idx + 1, labelEn: s.labelEn, labelAr: s.labelAr,
-          winProbabilityPercent: s.winProbabilityPercent, slaTargetDays: s.slaDays ?? null, requiredExitFields: s.requiredExitFields,
+          stageKey: s.stageKey as never,
+          sortOrder: idx + 1,
+          labelEn: s.labelEn,
+          labelAr: s.labelAr,
+          winProbabilityPercent: s.winProbabilityPercent,
+          slaTargetDays: s.slaDays ?? null,
+          requiredExitFields: s.requiredExitFields,
           triggerDealConversion: Boolean(s.triggerDealConversion || s.triggersDealConversion),
         })),
       });
     }
     if (targetWf && targetWf.stages.length >= 2 && repo.savePipeline) {
       await repo.savePipeline(targetWf.id, {
-        nameEn: targetWf.nameEn, nameAr: targetWf.nameAr, entityType: targetWf.entityType, isActive: targetWf.isActive,
-        transitionsJson: JSON.stringify(targetWf.transitions), expectedRowVersion: "auto", allowDynamicStages: true,
+        nameEn: targetWf.nameEn,
+        nameAr: targetWf.nameAr,
+        entityType: targetWf.entityType,
+        isActive: targetWf.isActive,
+        transitionsJson: JSON.stringify(targetWf.transitions),
+        expectedRowVersion: "auto",
+        allowDynamicStages: true,
         stages: targetWf.stages.map((s, idx) => ({
-          stageKey: s.stageKey as never, sortOrder: idx + 1, labelEn: s.labelEn, labelAr: s.labelAr,
+          stageKey: s.stageKey as never,
+          sortOrder: idx + 1,
+          labelEn: s.labelEn,
+          labelAr: s.labelAr,
           statusCategory: s.category,
-          winProbabilityPercent: s.winProbabilityPercent, slaTargetDays: s.slaDays ?? null, requiredExitFields: s.requiredExitFields,
+          winProbabilityPercent: s.winProbabilityPercent,
+          slaTargetDays: s.slaDays ?? null,
+          requiredExitFields: s.requiredExitFields,
           triggerDealConversion: Boolean(s.triggerDealConversion || s.triggersDealConversion),
           propertiesJson: JSON.stringify({
             ...(s.properties ?? {}),
@@ -92,15 +120,20 @@ export async function syncWorkflowsToBackend(
       });
     }
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "Failed to synchronize pipeline changes with backend.";
+    const msg =
+      err instanceof Error ? err.message : "Failed to synchronize pipeline changes with backend.";
     onSyncError?.(msg);
   }
 }
 
 /** Maps relational backend pipelines into the store's workflow definitions. */
 export function mergeBackendPipelinesIntoState(
-  state: { workflows: CrmWorkflowDefinition[]; activeDealWorkflowId: string; activeLeadWorkflowId: string },
-  backendPipelines: PipelineDefinition[]
+  state: {
+    workflows: CrmWorkflowDefinition[];
+    activeDealWorkflowId: string;
+    activeLeadWorkflowId: string;
+  },
+  backendPipelines: PipelineDefinition[],
 ) {
   const codeToId: Record<string, string> = {
     default: "wf-deal-default",
@@ -123,75 +156,93 @@ export function mergeBackendPipelinesIntoState(
     if (!wfId) continue;
     const entityType: CrmWorkflowEntityType =
       bp.entityType === "lead" || wfId.includes("lead") ? "lead" : "deal";
-    const existingIdx = nextWorkflows.findIndex((w) => w.id === wfId || w.code === (bp.code || bp.key));
+    const existingIdx = nextWorkflows.findIndex(
+      (w) => w.id === wfId || w.code === (bp.code || bp.key),
+    );
     const curWf = existingIdx >= 0 ? nextWorkflows[existingIdx] : undefined;
     const allUniform50OrNull =
       wfId === "wf-deal-default" &&
       bp.stages.length >= 3 &&
       bp.stages.every(
-        (st: PipelineStageConfig) => (st.winProbabilityPercent ?? st.probabilityPercent ?? 50) === 50
+        (st: PipelineStageConfig) =>
+          (st.winProbabilityPercent ?? st.probabilityPercent ?? 50) === 50,
       );
     const mappedStages: CrmWorkflowStage[] = bp.stages
       .slice()
       .sort((a: PipelineStageConfig, b: PipelineStageConfig) => a.sortOrder - b.sortOrder)
-      .map((s: PipelineStageConfig & { customColorHex?: string; slaDays?: number | null }, idx: number) => {
-        let parsedProps: Record<string, string> = {};
-        if (s.propertiesJson && typeof s.propertiesJson === "string") {
-          try {
-            const p = JSON.parse(s.propertiesJson);
-            if (p && typeof p === "object") parsedProps = p;
-          } catch { /* ignore */ }
-        }
-        const prevStage = curWf?.stages.find((ps) => ps.stageKey === s.stageKey);
-        const canonicalMeta = CANONICAL_DEFAULT_STAGE_META[s.stageKey];
-        const category = (s.statusCategory || prevStage?.category || (idx === 0 ? "todo" : "in_progress")) as CrmWorkflowStageCategory;
-        const color: CrmStageColorToken = resolveDefaultStageColor(
-          s.stageKey,
-          category,
-          s.sortOrder || idx + 1,
-          parsedProps.color || s.color || prevStage?.color
-        );
-        const customColorHex = parsedProps.customColorHex || s.customColorHex || prevStage?.customColorHex;
-        const rawProb = s.winProbabilityPercent ?? s.probabilityPercent;
-        const resolvedProb =
-          rawProb == null || allUniform50OrNull
-            ? Number(canonicalMeta?.prob ?? prevStage?.winProbabilityPercent ?? 50)
-            : Number(rawProb);
-        const resolvedSla =
-          s.slaDays ?? s.slaTargetDays ?? prevStage?.slaDays ?? canonicalMeta?.sla ?? undefined;
-        const rawLabelAr = s.labelAr?.trim();
-        const rawLabelEn = s.labelEn?.trim();
-        const resolvedLabelAr = rawLabelAr && rawLabelAr !== rawLabelEn
-          ? rawLabelAr
-          : prevStage?.labelAr && prevStage.labelAr !== rawLabelEn
-            ? prevStage.labelAr
-            : getCanonicalStageArFallback(s.stageKey, rawLabelEn);
+      .map(
+        (
+          s: PipelineStageConfig & { customColorHex?: string; slaDays?: number | null },
+          idx: number,
+        ) => {
+          let parsedProps: Record<string, string> = {};
+          if (s.propertiesJson && typeof s.propertiesJson === "string") {
+            try {
+              const p = JSON.parse(s.propertiesJson);
+              if (p && typeof p === "object") parsedProps = p;
+            } catch {
+              /* ignore */
+            }
+          }
+          const prevStage = curWf?.stages.find((ps) => ps.stageKey === s.stageKey);
+          const canonicalMeta = CANONICAL_DEFAULT_STAGE_META[s.stageKey];
+          const category = (s.statusCategory ||
+            prevStage?.category ||
+            (idx === 0 ? "todo" : "in_progress")) as CrmWorkflowStageCategory;
+          const color: CrmStageColorToken = resolveDefaultStageColor(
+            s.stageKey,
+            category,
+            s.sortOrder || idx + 1,
+            parsedProps.color || s.color || prevStage?.color,
+          );
+          const customColorHex =
+            parsedProps.customColorHex || s.customColorHex || prevStage?.customColorHex;
+          const rawProb = s.winProbabilityPercent ?? s.probabilityPercent;
+          const resolvedProb =
+            rawProb == null || allUniform50OrNull
+              ? Number(canonicalMeta?.prob ?? prevStage?.winProbabilityPercent ?? 50)
+              : Number(rawProb);
+          const resolvedSla =
+            s.slaDays ?? s.slaTargetDays ?? prevStage?.slaDays ?? canonicalMeta?.sla ?? undefined;
+          const rawLabelAr = s.labelAr?.trim();
+          const rawLabelEn = s.labelEn?.trim();
+          const resolvedLabelAr =
+            rawLabelAr && rawLabelAr !== rawLabelEn
+              ? rawLabelAr
+              : prevStage?.labelAr && prevStage.labelAr !== rawLabelEn
+                ? prevStage.labelAr
+                : getCanonicalStageArFallback(s.stageKey, rawLabelEn);
 
-        return {
-          stageKey: s.stageKey,
-          labelEn: s.labelEn,
-          labelAr: resolvedLabelAr,
-          sortOrder: s.sortOrder || idx + 1,
-          category,
-          color,
-          customColorHex,
-          winProbabilityPercent: resolvedProb,
-          slaDays: resolvedSla,
-          requiredExitFields: s.requiredExitFields ? [...s.requiredExitFields] : [],
-          requiresVerifiedParty:
-            category !== "lost" &&
-            s.stageKey !== "terminal-lost" &&
-            Boolean(s.requiresVerifiedParty || s.requiredExitFields?.includes("partyId")),
-          triggerDealConversion: Boolean(s.triggerDealConversion),
-          triggersDealConversion: Boolean(s.triggerDealConversion),
-          allowInboundFromAny: Boolean(parsedProps.allowInboundFromAny === "true" || (s as { allowInboundFromAny?: boolean }).allowInboundFromAny || prevStage?.allowInboundFromAny),
-          properties: Object.keys(parsedProps).length > 0 ? parsedProps : prevStage?.properties,
-          position:
-            typeof s.canvasX === "number" && typeof s.canvasY === "number"
-              ? { x: s.canvasX, y: s.canvasY }
-              : prevStage?.position,
-        };
-      });
+          return {
+            stageKey: s.stageKey,
+            labelEn: s.labelEn,
+            labelAr: resolvedLabelAr,
+            sortOrder: s.sortOrder || idx + 1,
+            category,
+            color,
+            customColorHex,
+            winProbabilityPercent: resolvedProb,
+            slaDays: resolvedSla,
+            requiredExitFields: s.requiredExitFields ? [...s.requiredExitFields] : [],
+            requiresVerifiedParty:
+              category !== "lost" &&
+              s.stageKey !== "terminal-lost" &&
+              Boolean(s.requiresVerifiedParty || s.requiredExitFields?.includes("partyId")),
+            triggerDealConversion: Boolean(s.triggerDealConversion),
+            triggersDealConversion: Boolean(s.triggerDealConversion),
+            allowInboundFromAny: Boolean(
+              parsedProps.allowInboundFromAny === "true" ||
+              (s as { allowInboundFromAny?: boolean }).allowInboundFromAny ||
+              prevStage?.allowInboundFromAny,
+            ),
+            properties: Object.keys(parsedProps).length > 0 ? parsedProps : prevStage?.properties,
+            position:
+              typeof s.canvasX === "number" && typeof s.canvasY === "number"
+                ? { x: s.canvasX, y: s.canvasY }
+                : prevStage?.position,
+          };
+        },
+      );
     let mappedTransitions: CrmWorkflowTransition[] = [];
     let hasParsedTransitionsArray = false;
     if (bp.transitionsJson) {
@@ -200,14 +251,20 @@ export function mergeBackendPipelinesIntoState(
         if (Array.isArray(parsed)) {
           hasParsedTransitionsArray = true;
           mappedTransitions = parsed.map((tr: CrmWorkflowTransition) => {
-            const curTr = existingIdx >= 0 ? nextWorkflows[existingIdx]?.transitions?.find((t) => t.id === tr.id) : undefined;
-            const resolvedTransNameAr = tr.nameAr && tr.nameAr !== tr.nameEn
-              ? tr.nameAr
-              : curTr?.nameAr || tr.nameAr || tr.nameEn;
+            const curTr =
+              existingIdx >= 0
+                ? nextWorkflows[existingIdx]?.transitions?.find((t) => t.id === tr.id)
+                : undefined;
+            const resolvedTransNameAr =
+              tr.nameAr && tr.nameAr !== tr.nameEn
+                ? tr.nameAr
+                : curTr?.nameAr || tr.nameAr || tr.nameEn;
             return { ...tr, nameAr: resolvedTransNameAr };
           });
         }
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     }
     if (bp.isDefault) {
       if (entityType === "lead") nextActiveLeadId = wfId;
@@ -215,9 +272,12 @@ export function mergeBackendPipelinesIntoState(
     }
     if (existingIdx >= 0) {
       const cur = nextWorkflows[existingIdx];
-      const resolvedPipelineNameAr = bp.nameAr && bp.nameAr !== bp.nameEn
-        ? bp.nameAr
-        : cur?.nameAr || bp.nameAr || getCanonicalPipelineNameAr(bp.code || bp.key, bp.nameEn || cur?.nameEn);
+      const resolvedPipelineNameAr =
+        bp.nameAr && bp.nameAr !== bp.nameEn
+          ? bp.nameAr
+          : cur?.nameAr ||
+            bp.nameAr ||
+            getCanonicalPipelineNameAr(bp.code || bp.key, bp.nameEn || cur?.nameEn);
       nextWorkflows[existingIdx] = {
         ...cur,
         nameEn: bp.nameEn || bp.name || cur.nameEn,
@@ -228,9 +288,10 @@ export function mergeBackendPipelinesIntoState(
         transitions: hasParsedTransitionsArray ? mappedTransitions : cur.transitions,
       };
     } else {
-      const resolvedNewPipelineNameAr = bp.nameAr && bp.nameAr !== bp.nameEn
-        ? bp.nameAr
-        : getCanonicalPipelineNameAr(bp.code || bp.key, bp.nameEn) || wfId;
+      const resolvedNewPipelineNameAr =
+        bp.nameAr && bp.nameAr !== bp.nameEn
+          ? bp.nameAr
+          : getCanonicalPipelineNameAr(bp.code || bp.key, bp.nameEn) || wfId;
       nextWorkflows.push({
         id: wfId,
         code: bp.code || bp.key || wfId,

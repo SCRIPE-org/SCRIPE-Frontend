@@ -42,15 +42,23 @@ import { useRecoveryPolicyAndSession } from "./useRecoveryPolicyAndSession";
 import { useRecoveryStepActions } from "./useRecoveryStepActions";
 
 export {
-  buildRecoveryNavigationUrl, extractRecoveryApiError, extractRecoveryUrlContext, mergePasswordPolicies,
-  type RecoveryApiErrorInfo, type RecoveryUrlContext, type ResetMethod, type PasswordRecoveryMode,
-  type PasswordRecoveryStep, type WorkspaceOption, type UsePasswordRecoveryOptions,
+  buildRecoveryNavigationUrl,
+  extractRecoveryApiError,
+  extractRecoveryUrlContext,
+  mergePasswordPolicies,
+  type RecoveryApiErrorInfo,
+  type RecoveryUrlContext,
+  type ResetMethod,
+  type PasswordRecoveryMode,
+  type PasswordRecoveryStep,
+  type WorkspaceOption,
+  type UsePasswordRecoveryOptions,
   type UsePasswordRecoveryViewModelReturn,
 };
 
 /** Consolidated ViewModel powering `/forgot-password` and `/reset-password`. */
 export function usePasswordRecoveryViewModel(
-  options: UsePasswordRecoveryOptions
+  options: UsePasswordRecoveryOptions,
 ): UsePasswordRecoveryViewModelReturn {
   const {
     mode,
@@ -86,12 +94,12 @@ export function usePasswordRecoveryViewModel(
     initialMethod ?? (queryMethodRaw === "magic-link" ? "magic-link" : "otp");
 
   const [step, setStep] = useState<PasswordRecoveryStep>(
-    mode === "reset" ? "verifying-link" : "request"
+    mode === "reset" ? "verifying-link" : "request",
   );
   const [email, setEmail] = useState(queryEmail);
   const [method, setMethod] = useState<ResetMethod>(queryMethod);
   const [successReason, setSuccessReason] = useState<"magic-link-sent" | "password-reset">(
-    "password-reset"
+    "password-reset",
   );
   const [otp, setOtp] = useState(queryOtp);
   const [resetGrantToken, setResetGrantToken] = useState<string | null>(null);
@@ -105,11 +113,11 @@ export function usePasswordRecoveryViewModel(
 
   const rawQueryTenant = searchParams?.get("_tenant")?.trim();
   const [urlTenantCode, setUrlTenantCode] = useState<string | undefined>(
-    rawQueryTenant ? rawQueryTenant.toUpperCase() : undefined
+    rawQueryTenant ? rawQueryTenant.toUpperCase() : undefined,
   );
   const rawQueryRedirect = searchParams?.get("redirect")?.trim() || null;
   const [safeRedirectState, setSafeRedirectState] = useState<string | null>(
-    rawQueryRedirect && isSafeRedirectTarget(rawQueryRedirect) ? rawQueryRedirect : null
+    rawQueryRedirect && isSafeRedirectTarget(rawQueryRedirect) ? rawQueryRedirect : null,
   );
 
   const effectiveTenantCode =
@@ -170,7 +178,7 @@ export function usePasswordRecoveryViewModel(
     setSelectedWorkspaces((prev) =>
       prev.some((s) => s.tenantId === w.tenantId)
         ? prev.filter((s) => s.tenantId !== w.tenantId)
-        : [...prev, w]
+        : [...prev, w],
     );
   }, []);
 
@@ -195,11 +203,11 @@ export function usePasswordRecoveryViewModel(
     : null;
   const canSubmitNewPassword = Boolean(
     effectivePolicy &&
-      policyEvaluation?.allMet &&
-      newPassword.length <= (effectivePolicy.maxLength || DEFAULT_PASSWORD_MAX_LENGTH) &&
-      passwordsMatch &&
-      !isLoading &&
-      !isPolicyLoading
+    policyEvaluation?.allMet &&
+    newPassword.length <= (effectivePolicy.maxLength || DEFAULT_PASSWORD_MAX_LENGTH) &&
+    passwordsMatch &&
+    !isLoading &&
+    !isPolicyLoading,
   );
 
   const { submitEmail, chooseMethod, submitOtp, submitNewPassword, resendCode } =
@@ -279,16 +287,51 @@ export function usePasswordRecoveryViewModel(
   }, [clearCooldown, setPolicyError]);
 
   return {
-    mode, step, successReason, email, method, otp, resetGrantToken, newPassword, confirmPassword,
-    isLoading, error, cooldown, workspaces, selectedWorkspaces,
+    mode,
+    step,
+    successReason,
+    email,
+    method,
+    otp,
+    resetGrantToken,
+    newPassword,
+    confirmPassword,
+    isLoading,
+    error,
+    cooldown,
+    workspaces,
+    selectedWorkspaces,
     selectedWorkspace: selectedWorkspaces[0] ?? null,
     allSelected: workspaceCount > 0 && selectedWorkspacesCount === workspaceCount,
-    effectivePolicy, isPolicyLoading, policyError, retryPolicy,
-    tenantCode: effectiveTenantCode, safeRedirect: safeRedirectState, loginHref, forgotPasswordHref,
-    hasActiveSession, activeSessionEmail, isSigningOutSession, signOutActiveSession,
-    returnToDashboard, goToLogin, setEmail, setOtp, setNewPassword, setConfirmPassword,
-    submitEmail, chooseMethod, submitOtp, toggleWorkspace, selectAllWorkspaces,
-    deselectAllWorkspaces, confirmWorkspaceSelection, submitNewPassword, resendCode, goBack, restart,
+    effectivePolicy,
+    isPolicyLoading,
+    policyError,
+    retryPolicy,
+    tenantCode: effectiveTenantCode,
+    safeRedirect: safeRedirectState,
+    loginHref,
+    forgotPasswordHref,
+    hasActiveSession,
+    activeSessionEmail,
+    isSigningOutSession,
+    signOutActiveSession,
+    returnToDashboard,
+    goToLogin,
+    setEmail,
+    setOtp,
+    setNewPassword,
+    setConfirmPassword,
+    submitEmail,
+    chooseMethod,
+    submitOtp,
+    toggleWorkspace,
+    selectAllWorkspaces,
+    deselectAllWorkspaces,
+    confirmWorkspaceSelection,
+    submitNewPassword,
+    resendCode,
+    goBack,
+    restart,
     canSubmitEmail: email.trim().length > 3 && email.includes("@"),
     canSubmitOtp: otp.length === 6,
     canSubmitNewPassword,

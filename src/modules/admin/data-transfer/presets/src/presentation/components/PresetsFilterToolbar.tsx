@@ -3,13 +3,7 @@
 import React from "react";
 import { Filter, RotateCcw } from "lucide-react";
 import { Button } from "@core/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { PresetEntityFilterOption } from "../hooks/usePresetsEntityCatalog";
 
@@ -46,9 +40,7 @@ export function PresetsFilterToolbar({
           <SelectValue placeholder={t("adminDataTransferPresets.filters.placeholder")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">
-            {t("adminDataTransferPresets.filters.allEntities")}
-          </SelectItem>
+          <SelectItem value="all">{t("adminDataTransferPresets.filters.allEntities")}</SelectItem>
           {options.map((option) => (
             <SelectItem key={option.entityKey} value={option.entityKey}>
               <span className="flex items-center gap-2">

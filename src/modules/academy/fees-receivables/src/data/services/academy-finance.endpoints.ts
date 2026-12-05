@@ -12,13 +12,16 @@ export const ACADEMY_FINANCE_ENDPOINTS = {
     if (filters?.offeringId) params.append("offeringId", filters.offeringId);
     if (filters?.payerPartyId) params.append("payerPartyId", filters.payerPartyId);
     if (filters?.billingStatus) params.append("billingStatus", filters.billingStatus);
-    if (filters?.overdueOnly !== undefined) params.append("overdueOnly", String(filters.overdueOnly));
+    if (filters?.overdueOnly !== undefined)
+      params.append("overdueOnly", String(filters.overdueOnly));
     if (filters?.currencyCode) params.append("currencyCode", filters.currencyCode);
     if (filters?.page) params.append("page", String(filters.page));
     if (filters?.pageSize) params.append("pageSize", String(filters.pageSize));
 
     const qs = params.toString();
-    return qs ? `${V1}/academy/finance/fees-receivables?${qs}` : `${V1}/academy/finance/fees-receivables`;
+    return qs
+      ? `${V1}/academy/finance/fees-receivables?${qs}`
+      : `${V1}/academy/finance/fees-receivables`;
   },
 
   EXPORT_CSV: (filters?: FeesReceivablesFilters) => {
@@ -28,10 +31,13 @@ export const ACADEMY_FINANCE_ENDPOINTS = {
     if (filters?.offeringId) params.append("offeringId", filters.offeringId);
     if (filters?.payerPartyId) params.append("payerPartyId", filters.payerPartyId);
     if (filters?.billingStatus) params.append("billingStatus", filters.billingStatus);
-    if (filters?.overdueOnly !== undefined) params.append("overdueOnly", String(filters.overdueOnly));
+    if (filters?.overdueOnly !== undefined)
+      params.append("overdueOnly", String(filters.overdueOnly));
     if (filters?.currencyCode) params.append("currencyCode", filters.currencyCode);
 
     const qs = params.toString();
-    return qs ? `${V1}/academy/finance/fees-receivables/export?${qs}` : `${V1}/academy/finance/fees-receivables/export`;
-  }
+    return qs
+      ? `${V1}/academy/finance/fees-receivables/export?${qs}`
+      : `${V1}/academy/finance/fees-receivables/export`;
+  },
 } as const;

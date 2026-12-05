@@ -14,9 +14,16 @@ import {
 } from "@xyflow/react";
 import { toPng } from "html-to-image";
 import type { CrmCustomFieldDefinition } from "@modules/crm";
-import type { CrmWorkflowStageNode, CrmWorkflowTransition } from "../components/studio/CrmWorkflowCanvas2D";
+import type {
+  CrmWorkflowStageNode,
+  CrmWorkflowTransition,
+} from "../components/studio/CrmWorkflowCanvas2D";
 import type { TransitionFlowEdge } from "../components/studio/CrmTransitionFlowEdge";
-import { chooseBestTargetPort, normalizePortId, type StagePortId } from "../utils/crmWorkflowEdgeRouting";
+import {
+  chooseBestTargetPort,
+  normalizePortId,
+  type StagePortId,
+} from "../utils/crmWorkflowEdgeRouting";
 import { calculateWorkflowAutoLayout, type LayoutAlgorithm } from "../utils/crmFlowLayoutEngine";
 import {
   normalizeConnectNodeId,
@@ -52,9 +59,19 @@ export interface UseCrmWorkflowCanvasGraphParams {
 /** ReactFlow state management and layout hook for 2D Workflow Canvas (<220 lines). */
 export function useCrmWorkflowCanvasGraph(params: UseCrmWorkflowCanvasGraphParams) {
   const {
-    stages, transitions, selectedStageKey, selectedTransitionId, isAr, crmCustomFields = [],
-    onSelectStage, onSelectTransition, onNodeMove, onAutoLayout, onApplyLayoutPositions,
-    onTransitionChange, onOpenAddTransition,
+    stages,
+    transitions,
+    selectedStageKey,
+    selectedTransitionId,
+    isAr,
+    crmCustomFields = [],
+    onSelectStage,
+    onSelectTransition,
+    onNodeMove,
+    onAutoLayout,
+    onApplyLayoutPositions,
+    onTransitionChange,
+    onOpenAddTransition,
   } = params;
 
   const { fitView, screenToFlowPosition } = useReactFlow();
@@ -86,21 +103,26 @@ export function useCrmWorkflowCanvasGraph(params: UseCrmWorkflowCanvasGraphParam
     reactFlowConnectingRef.current = false;
   }, []);
 
-  const onFinishWireDraft = useCallback((targetStageKey: string, targetPortId?: StagePortId) => {
-    // Active React Flow drags resolve via onConnect / onConnectEnd right after pointerup
-    if (reactFlowConnectingRef.current) return;
-    const origin = connectOriginRef.current;
-    connectOriginRef.current = null;
-    didConnectInGestureRef.current = false;
-    if (!origin || targetStageKey === "__start__" || origin.nodeId === targetStageKey) return;
+  const onFinishWireDraft = useCallback(
+    (targetStageKey: string, targetPortId?: StagePortId) => {
+      // Active React Flow drags resolve via onConnect / onConnectEnd right after pointerup
+      if (reactFlowConnectingRef.current) return;
+      const origin = connectOriginRef.current;
+      connectOriginRef.current = null;
+      didConnectInGestureRef.current = false;
+      if (!origin || targetStageKey === "__start__" || origin.nodeId === targetStageKey) return;
 
-    const fromNode = stages.find((s) => s.stageKey === origin.nodeId);
-    const toNode = stages.find((s) => s.stageKey === targetStageKey);
-    const resolvedTargetPort: StagePortId | undefined =
-      targetPortId ??
-      (fromNode && toNode ? chooseBestTargetPort(fromNode, toNode, null, origin.handleId) : undefined);
-    onOpenAddTransition(origin.nodeId, targetStageKey, origin.handleId, resolvedTargetPort);
-  }, [stages, onOpenAddTransition]);
+      const fromNode = stages.find((s) => s.stageKey === origin.nodeId);
+      const toNode = stages.find((s) => s.stageKey === targetStageKey);
+      const resolvedTargetPort: StagePortId | undefined =
+        targetPortId ??
+        (fromNode && toNode
+          ? chooseBestTargetPort(fromNode, toNode, null, origin.handleId)
+          : undefined);
+      onOpenAddTransition(origin.nodeId, targetStageKey, origin.handleId, resolvedTargetPort);
+    },
+    [stages, onOpenAddTransition],
+  );
 
   const clearIdleWireDraft = useCallback(() => {
     if (!reactFlowConnectingRef.current) {
@@ -141,95 +163,157 @@ export function useCrmWorkflowCanvasGraph(params: UseCrmWorkflowCanvasGraphParam
     ],
   );
 
-  const initialEdges: TransitionFlowEdge[] = useMemo(() => buildWorkflowCanvasEdges({
-    stages, transitions, directTransitions, wildcardTransitions, firstStage,
-    selectedTransitionId, isAr, showGlobalWires, showTransitionLabels, onSelectTransition, onSelectStage,
-  }), [
-    stages, transitions, directTransitions, wildcardTransitions, firstStage,
-    selectedTransitionId, isAr, showGlobalWires, showTransitionLabels, onSelectTransition, onSelectStage,
-  ]);
+  const initialEdges: TransitionFlowEdge[] = useMemo(
+    () =>
+      buildWorkflowCanvasEdges({
+        stages,
+        transitions,
+        directTransitions,
+        wildcardTransitions,
+        firstStage,
+        selectedTransitionId,
+        isAr,
+        showGlobalWires,
+        showTransitionLabels,
+        onSelectTransition,
+        onSelectStage,
+      }),
+    [
+      stages,
+      transitions,
+      directTransitions,
+      wildcardTransitions,
+      firstStage,
+      selectedTransitionId,
+      isAr,
+      showGlobalWires,
+      showTransitionLabels,
+      onSelectTransition,
+      onSelectStage,
+    ],
+  );
 
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
 
-  useEffect(() => { setNodes(initialNodes); }, [initialNodes, setNodes]);
-  useEffect(() => { setEdges(initialEdges); }, [initialEdges, setEdges]);
+  useEffect(() => {
+    setNodes(initialNodes);
+  }, [initialNodes, setNodes]);
+  useEffect(() => {
+    setEdges(initialEdges);
+  }, [initialEdges, setEdges]);
 
-  const onNodeDragStop = useCallback((_: MouseEvent | TouchEvent, node: Node) => {
-    if (node.id === "__start__" || node.id === "__global_all__") return;
-    onNodeMove(node.id, Math.round(node.position.x), Math.round(node.position.y));
-  }, [onNodeMove]);
+  const onNodeDragStop = useCallback(
+    (_: MouseEvent | TouchEvent, node: Node) => {
+      if (node.id === "__start__" || node.id === "__global_all__") return;
+      onNodeMove(node.id, Math.round(node.position.x), Math.round(node.position.y));
+    },
+    [onNodeMove],
+  );
 
   const onConnectStart: OnConnectStart = useCallback((_, { nodeId, handleId }) => {
     reactFlowConnectingRef.current = true;
     didConnectInGestureRef.current = false;
     const normalized = normalizeConnectNodeId(nodeId);
     if (!normalized) return;
-    connectOriginRef.current = { nodeId: normalized, handleId: normalizePortId(handleId) ?? undefined };
+    connectOriginRef.current = {
+      nodeId: normalized,
+      handleId: normalizePortId(handleId) ?? undefined,
+    };
   }, []);
 
-  const onConnect: OnConnect = useCallback((connection: Connection) => {
-    didConnectInGestureRef.current = true;
-    const resolved = resolveDirectedConnection(connection, connectOriginRef.current);
-    connectOriginRef.current = null;
-    reactFlowConnectingRef.current = false;
-    if (resolved) {
-      onOpenAddTransition(resolved.fromStageKey, resolved.toStageKey, resolved.sourcePort, resolved.targetPort);
-    }
-  }, [onOpenAddTransition]);
+  const onConnect: OnConnect = useCallback(
+    (connection: Connection) => {
+      didConnectInGestureRef.current = true;
+      const resolved = resolveDirectedConnection(connection, connectOriginRef.current);
+      connectOriginRef.current = null;
+      reactFlowConnectingRef.current = false;
+      if (resolved) {
+        onOpenAddTransition(
+          resolved.fromStageKey,
+          resolved.toStageKey,
+          resolved.sourcePort,
+          resolved.targetPort,
+        );
+      }
+    },
+    [onOpenAddTransition],
+  );
 
-  const onConnectEnd: OnConnectEnd = useCallback((event, connectionState) => {
-    const origin = connectOriginRef.current;
-    const alreadyConnected = didConnectInGestureRef.current;
-    connectOriginRef.current = null;
-    didConnectInGestureRef.current = false;
-    reactFlowConnectingRef.current = false;
-    if (alreadyConnected || !origin) return;
+  const onConnectEnd: OnConnectEnd = useCallback(
+    (event, connectionState) => {
+      const origin = connectOriginRef.current;
+      const alreadyConnected = didConnectInGestureRef.current;
+      connectOriginRef.current = null;
+      didConnectInGestureRef.current = false;
+      reactFlowConnectingRef.current = false;
+      if (alreadyConnected || !origin) return;
 
-    const resolved = resolveConnectEndTarget(
-      event,
-      connectionState,
-      origin,
-      stages,
-      screenToFlowPosition ?? ((pt) => pt),
-    );
-    if (resolved) {
-      onOpenAddTransition(resolved.fromStageKey, resolved.toStageKey, resolved.sourcePort, resolved.targetPort);
-    }
-  }, [stages, screenToFlowPosition, onOpenAddTransition]);
+      const resolved = resolveConnectEndTarget(
+        event,
+        connectionState,
+        origin,
+        stages,
+        screenToFlowPosition ?? ((pt) => pt),
+      );
+      if (resolved) {
+        onOpenAddTransition(
+          resolved.fromStageKey,
+          resolved.toStageKey,
+          resolved.sourcePort,
+          resolved.targetPort,
+        );
+      }
+    },
+    [stages, screenToFlowPosition, onOpenAddTransition],
+  );
 
-  const onReconnect: OnReconnect = useCallback((oldEdge, newConnection) => {
-    const existing = transitions.find((t) => t.id === oldEdge.id);
-    if (existing && newConnection.source && newConnection.target) {
-      const fromOrd = stages.find((s) => s.stageKey === newConnection.source)?.order ?? 0;
-      const toOrd = stages.find((s) => s.stageKey === newConnection.target)?.order ?? 0;
-      const dir = newConnection.source === "*" ? "global" : toOrd < fromOrd ? "backward" : "forward";
-      const updated: CrmWorkflowTransition = {
-        ...existing,
-        fromStageKey: newConnection.source, fromStageKeys: [newConnection.source], toStageKey: newConnection.target,
-        direction: dir,
-        sourcePort: (newConnection.sourceHandle as StagePortId) ?? undefined,
-        targetPort: (newConnection.targetHandle as StagePortId) ?? undefined,
-      };
-      onTransitionChange?.(updated);
-    }
-  }, [transitions, stages, onTransitionChange]);
+  const onReconnect: OnReconnect = useCallback(
+    (oldEdge, newConnection) => {
+      const existing = transitions.find((t) => t.id === oldEdge.id);
+      if (existing && newConnection.source && newConnection.target) {
+        const fromOrd = stages.find((s) => s.stageKey === newConnection.source)?.order ?? 0;
+        const toOrd = stages.find((s) => s.stageKey === newConnection.target)?.order ?? 0;
+        const dir =
+          newConnection.source === "*" ? "global" : toOrd < fromOrd ? "backward" : "forward";
+        const updated: CrmWorkflowTransition = {
+          ...existing,
+          fromStageKey: newConnection.source,
+          fromStageKeys: [newConnection.source],
+          toStageKey: newConnection.target,
+          direction: dir,
+          sourcePort: (newConnection.sourceHandle as StagePortId) ?? undefined,
+          targetPort: (newConnection.targetHandle as StagePortId) ?? undefined,
+        };
+        onTransitionChange?.(updated);
+      }
+    },
+    [transitions, stages, onTransitionChange],
+  );
 
-  const handleExecuteAutoLayout = useCallback(async (algo: LayoutAlgorithm = "elk") => {
-    onAutoLayout?.(algo);
-    const positionMap = await calculateWorkflowAutoLayout(stages, transitions, algo, { isAr });
-    if (onApplyLayoutPositions) onApplyLayoutPositions(positionMap);
-    else positionMap.forEach((pos, key) => onNodeMove(key, pos.x, pos.y));
-    setTimeout(() => void fitView({ padding: 0.16, duration: 300 }), 50);
-  }, [onAutoLayout, stages, transitions, isAr, onApplyLayoutPositions, onNodeMove, fitView]);
+  const handleExecuteAutoLayout = useCallback(
+    async (algo: LayoutAlgorithm = "elk") => {
+      onAutoLayout?.(algo);
+      const positionMap = await calculateWorkflowAutoLayout(stages, transitions, algo, { isAr });
+      if (onApplyLayoutPositions) onApplyLayoutPositions(positionMap);
+      else positionMap.forEach((pos, key) => onNodeMove(key, pos.x, pos.y));
+      setTimeout(() => void fitView({ padding: 0.16, duration: 300 }), 50);
+    },
+    [onAutoLayout, stages, transitions, isAr, onApplyLayoutPositions, onNodeMove, fitView],
+  );
 
   const handleExportPng = useCallback(async () => {
-    const viewportEl = flowContainerRef.current?.querySelector(".react-flow__viewport") as HTMLElement | null;
+    const viewportEl = flowContainerRef.current?.querySelector(
+      ".react-flow__viewport",
+    ) as HTMLElement | null;
     if (!viewportEl) return;
     try {
       setIsExportingPng(true);
       const dataUrl = await toPng(viewportEl, {
-        backgroundColor: (typeof document !== "undefined" ? getComputedStyle(document.documentElement).getPropertyValue("--nx-ground").trim() : "") || "transparent",
+        backgroundColor:
+          (typeof document !== "undefined"
+            ? getComputedStyle(document.documentElement).getPropertyValue("--nx-ground").trim()
+            : "") || "transparent",
         filter: (node) => !(node as HTMLElement).classList?.contains("react-flow__panel"),
       });
       const link = document.createElement("a");
@@ -242,10 +326,28 @@ export function useCrmWorkflowCanvasGraph(params: UseCrmWorkflowCanvasGraphParam
   }, []);
 
   return {
-    flowContainerRef, firstStage, nodes, edges, onNodesChange, onEdgesChange,
-    onNodeDragStop, onConnectStart, onConnect, onConnectEnd, onReconnect, clearIdleWireDraft,
-    showTransitionLabels, setShowTransitionLabels, showGlobalWires, setShowGlobalWires,
-    showMiniMap, setShowMiniMap, isExportingPng, simModeOpen, setSimModeOpen,
-    handleExecuteAutoLayout, handleExportPng,
+    flowContainerRef,
+    firstStage,
+    nodes,
+    edges,
+    onNodesChange,
+    onEdgesChange,
+    onNodeDragStop,
+    onConnectStart,
+    onConnect,
+    onConnectEnd,
+    onReconnect,
+    clearIdleWireDraft,
+    showTransitionLabels,
+    setShowTransitionLabels,
+    showGlobalWires,
+    setShowGlobalWires,
+    showMiniMap,
+    setShowMiniMap,
+    isExportingPng,
+    simModeOpen,
+    setSimModeOpen,
+    handleExecuteAutoLayout,
+    handleExportPng,
   };
 }

@@ -33,19 +33,23 @@ describe("ValueTypeCatalogView", () => {
   it("exposes all 5 column headers via getByRole, not getByLabelText", () => {
     render(<ValueTypeCatalogView />);
     expect(
-      screen.getByRole("columnheader", { name: "customField.valueTypeCatalog.columns.valueType" })
+      screen.getByRole("columnheader", { name: "customField.valueTypeCatalog.columns.valueType" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("columnheader", { name: "customField.valueTypeCatalog.columns.description" })
+      screen.getByRole("columnheader", {
+        name: "customField.valueTypeCatalog.columns.description",
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("columnheader", { name: "customField.valueTypeCatalog.columns.placeholder" })
+      screen.getByRole("columnheader", {
+        name: "customField.valueTypeCatalog.columns.placeholder",
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("columnheader", { name: "customField.valueTypeCatalog.columns.options" })
+      screen.getByRole("columnheader", { name: "customField.valueTypeCatalog.columns.options" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("columnheader", { name: "customField.valueTypeCatalog.columns.validator" })
+      screen.getByRole("columnheader", { name: "customField.valueTypeCatalog.columns.validator" }),
     ).toBeInTheDocument();
   });
 
@@ -83,7 +87,7 @@ describe("ValueTypeCatalogView", () => {
       const cells = row.querySelectorAll("td");
       const optionsCell = cells[3];
       expect(optionsCell.textContent).toBe(
-        VALUE_TYPE_CATALOG[type].hasOptions ? "common.yes" : "common.no"
+        VALUE_TYPE_CATALOG[type].hasOptions ? "common.yes" : "common.no",
       );
     });
   });
@@ -97,7 +101,7 @@ describe("ValueTypeCatalogView", () => {
       const cells = row.querySelectorAll("td");
       const placeholderCell = cells[2];
       expect(placeholderCell.textContent).toBe(
-        VALUE_TYPE_CATALOG[type].hasPlaceholder ? "common.yes" : "common.no"
+        VALUE_TYPE_CATALOG[type].hasPlaceholder ? "common.yes" : "common.no",
       );
     });
   });
@@ -118,7 +122,7 @@ describe("ValueTypeCatalogView", () => {
     const { container } = render(<ValueTypeCatalogView />);
     const values = Array.from(container.querySelectorAll("dd")).map((el) => el.textContent);
     const expectedWithOptions = ALL_VALUE_TYPES.filter(
-      (type) => VALUE_TYPE_CATALOG[type].hasOptions
+      (type) => VALUE_TYPE_CATALOG[type].hasOptions,
     ).length;
     expect(values).toEqual([String(ALL_VALUE_TYPES.length), String(expectedWithOptions), "1"]);
   });

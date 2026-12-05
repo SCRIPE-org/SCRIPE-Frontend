@@ -89,7 +89,7 @@ export class BillingRepository implements IBillingRepository {
       sendToEmail?: string;
       tenantName?: string;
       gatewayOverride?: string;
-    }
+    },
   ): Promise<CheckoutSession> {
     const result = await this.service.createCheckoutSession(tenantId, data);
     return BillingMapper.toCheckoutSession(result);
@@ -113,7 +113,7 @@ export class BillingRepository implements IBillingRepository {
 
   async createPaymentLink(
     tenantId: string,
-    data: { editionId: string; subscriptionType: string; currency?: string }
+    data: { editionId: string; subscriptionType: string; currency?: string },
   ): Promise<PaymentLink> {
     const result = await this.service.createPaymentLink(tenantId, data);
     return BillingMapper.toPaymentLink(result);
@@ -143,7 +143,7 @@ export class BillingRepository implements IBillingRepository {
 
   async toggleGatewayStatus(
     gateway: string,
-    enabled: boolean
+    enabled: boolean,
   ): Promise<{ success: boolean; message: string; enabled: boolean }> {
     return this.service.toggleGatewayStatus(gateway, enabled);
   }

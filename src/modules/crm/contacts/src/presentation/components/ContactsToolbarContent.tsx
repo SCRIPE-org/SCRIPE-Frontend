@@ -40,7 +40,7 @@ export function ContactsToolbarContent({
           "h-7 px-2.5 text-xs rounded-nx-md shrink-0 transition-all",
           !accountId
             ? "border-primary/40 bg-nx-accent-wash text-nx-accent font-semibold"
-            : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink"
+            : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink",
         )}
       >
         {t("crmContacts.filters.allAccounts")}
@@ -59,7 +59,7 @@ export function ContactsToolbarContent({
               "h-7 px-2.5 text-xs rounded-nx-md shrink-0 transition-all",
               isSelected
                 ? "border-primary/40 bg-nx-accent-wash text-nx-accent font-semibold"
-                : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink"
+                : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink",
             )}
           >
             {name}
@@ -87,11 +87,19 @@ export function ContactsToolbarContent({
       <div className="2xl:hidden shrink-0">
         <Popover>
           <PopoverTrigger asChild>
-            <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 px-2.5 text-xs border-nx-line">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8 gap-1.5 px-2.5 text-xs border-nx-line"
+            >
               <Filter className="size-3.5" aria-hidden="true" />
               <span>{t("crm.actions.filters")}</span>
               {accountId && (
-                <Badge variant="neutral" className="h-4 min-w-4 px-1 text-[10px] font-bold tabular-nums">
+                <Badge
+                  variant="neutral"
+                  className="h-4 min-w-4 px-1 text-[10px] font-bold tabular-nums"
+                >
                   1
                 </Badge>
               )}

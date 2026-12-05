@@ -36,8 +36,15 @@ import {
 
 /** Settings navigation tab keys. */
 export type CrmSettingsTabKey =
-  | "all" | "pipeline-roles" | "sla-escalation" | "field-locking"
-  | "custom-fields" | "dictionaries" | "currency-fx" | "quotes-approvals" | "numbering-handoffs";
+  | "all"
+  | "pipeline-roles"
+  | "sla-escalation"
+  | "field-locking"
+  | "custom-fields"
+  | "dictionaries"
+  | "currency-fx"
+  | "quotes-approvals"
+  | "numbering-handoffs";
 
 /** Stage option metadata passed to `CrmCustomFieldsStudioCard`. */
 export interface CrmCustomFieldWorkflowSummary {
@@ -61,11 +68,27 @@ export interface CrmSettingsCardModel extends CrmSettingsDraftState {
   setSlaLeadResponseHours: (hours: number) => void;
   setStalledDealThresholdDays: (days: number) => void;
   resetCustomRateOverrides: () => void;
-  addCrmCustomField: (field: Omit<CrmCustomFieldDefinition, "id" | "createdAtIso">) => CrmCustomFieldDefinition;
+  addCrmCustomField: (
+    field: Omit<CrmCustomFieldDefinition, "id" | "createdAtIso">,
+  ) => CrmCustomFieldDefinition;
   removeCrmCustomField: (id: string) => void;
-  addCrmScopedRole: (input: { nameEn: string; nameAr?: string; descriptionEn?: string; descriptionAr?: string; permissions?: string[]; memberNames?: string[]; maxApprovalThresholdAmount?: number | null; backupRoleKey?: string | null }) => CrmScopedRoleDefinition;
+  addCrmScopedRole: (input: {
+    nameEn: string;
+    nameAr?: string;
+    descriptionEn?: string;
+    descriptionAr?: string;
+    permissions?: string[];
+    memberNames?: string[];
+    maxApprovalThresholdAmount?: number | null;
+    backupRoleKey?: string | null;
+  }) => CrmScopedRoleDefinition;
   removeCrmScopedRole: (keyOrId: string) => void;
-  addBuyingCommitteeRole: (input: { labelEn: string; labelAr?: string; key?: string; isSystem?: boolean }) => CrmBuyingCommitteeRoleOption;
+  addBuyingCommitteeRole: (input: {
+    labelEn: string;
+    labelAr?: string;
+    key?: string;
+    isSystem?: boolean;
+  }) => CrmBuyingCommitteeRoleOption;
   updateSettings: (partial: Partial<CrmSettingsDraftState>) => void;
 }
 
@@ -78,10 +101,18 @@ export function useCrmSettingsViewModel() {
   const canManageSettings = usePermission(CRM_PERMISSIONS.SETTINGS_MANAGE);
   const currencyHook = useCrmCurrency();
 
-  const setDisplayCurrencyPrefs = useCrmClientPrefsStore((s: CrmClientPrefsState) => s.setDisplayCurrencyPrefs);
-  const setDefaultDealViewModePref = useCrmClientPrefsStore((s: CrmClientPrefsState) => s.setDefaultDealViewMode);
-  const resetCustomRateOverridesPref = useCrmClientPrefsStore((s: CrmClientPrefsState) => s.resetCustomRateOverrides);
-  const customRateOverridesPref = useCrmClientPrefsStore((s: CrmClientPrefsState) => s.customRateOverrides);
+  const setDisplayCurrencyPrefs = useCrmClientPrefsStore(
+    (s: CrmClientPrefsState) => s.setDisplayCurrencyPrefs,
+  );
+  const setDefaultDealViewModePref = useCrmClientPrefsStore(
+    (s: CrmClientPrefsState) => s.setDefaultDealViewMode,
+  );
+  const resetCustomRateOverridesPref = useCrmClientPrefsStore(
+    (s: CrmClientPrefsState) => s.resetCustomRateOverrides,
+  );
+  const customRateOverridesPref = useCrmClientPrefsStore(
+    (s: CrmClientPrefsState) => s.customRateOverrides,
+  );
 
   const [selectedSection, setSelectedSection] = useState<CrmSettingsTabKey>("all");
   const [navSearch, setNavSearch] = useState("");
@@ -92,7 +123,9 @@ export function useCrmSettingsViewModel() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const syncFromUrl = () => {
-      const tab = new URLSearchParams(window.location.search).get("tab") as CrmSettingsTabKey | null;
+      const tab = new URLSearchParams(window.location.search).get(
+        "tab",
+      ) as CrmSettingsTabKey | null;
       if (tab) setSelectedSection(tab);
     };
     syncFromUrl();
@@ -103,14 +136,20 @@ export function useCrmSettingsViewModel() {
   const handleSelectSection = useCallback(
     (tab: CrmSettingsTabKey) => {
       setSelectedSection(tab);
-      router.replace(tab === "all" ? "/crm/settings" : `/crm/settings?tab=${tab}`, { scroll: false });
+      router.replace(tab === "all" ? "/crm/settings" : `/crm/settings?tab=${tab}`, {
+        scroll: false,
+      });
     },
-    [router]
+    [router],
   );
 
   const settingsQuery = useQuery(
-    { queryKey: qk.crm.settings(tenantId, userId), queryFn: () => getCrmContainer().settingsRepository.getSettings(), enabled: canManageSettings },
-    safeQueryClient
+    {
+      queryKey: qk.crm.settings(tenantId, userId),
+      queryFn: () => getCrmContainer().settingsRepository.getSettings(),
+      enabled: canManageSettings,
+    },
+    safeQueryClient,
   );
 
   const catalogQuery = useQuery(
@@ -119,13 +158,18 @@ export function useCrmSettingsViewModel() {
       queryFn: async () => {
         const repo = getCrmContainer().settingsRepository;
         if (typeof repo?.getGovernanceCatalog !== "function") {
-          return { defaultScopedRoles: DEFAULT_CRM_SETTINGS_DRAFT.crmRoles, defaultBuyingCommitteeRoles: DEFAULT_CRM_SETTINGS_DRAFT.buyingCommitteeRoles, recordPrincipals: DEFAULT_RECORD_PRINCIPALS, scopedPermissions: [] };
+          return {
+            defaultScopedRoles: DEFAULT_CRM_SETTINGS_DRAFT.crmRoles,
+            defaultBuyingCommitteeRoles: DEFAULT_CRM_SETTINGS_DRAFT.buyingCommitteeRoles,
+            recordPrincipals: DEFAULT_RECORD_PRINCIPALS,
+            scopedPermissions: [],
+          };
         }
         return repo.getGovernanceCatalog();
       },
       enabled: canManageSettings,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const pipelinesQuery = useQuery(
@@ -133,11 +177,13 @@ export function useCrmSettingsViewModel() {
       queryKey: qk.crm.pipelines(tenantId),
       queryFn: async () => {
         const container = getCrmContainer();
-        return typeof container.workflowRepository?.getPipelines === "function" ? container.workflowRepository.getPipelines() : [];
+        return typeof container.workflowRepository?.getPipelines === "function"
+          ? container.workflowRepository.getPipelines()
+          : [];
       },
       enabled: canManageSettings,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const serverDraft: CrmSettingsDraftState = settingsQuery.data
@@ -147,14 +193,22 @@ export function useCrmSettingsViewModel() {
       })
     : DEFAULT_CRM_SETTINGS_DRAFT;
 
-  const draft: CrmSettingsDraftState = { ...serverDraft, ...localOverrides, customRateOverrides: customRateOverridesPref };
+  const draft: CrmSettingsDraftState = {
+    ...serverDraft,
+    ...localOverrides,
+    customRateOverrides: customRateOverridesPref,
+  };
 
   const persistMutation = useMutation(
     {
       mutationFn: async (input: { nextDraft: CrmSettingsDraftState; bannerText?: string }) => {
         const repo = getCrmContainer().settingsRepository;
-        const tenantRes = await repo.updateTenantSettings(buildTenantSettingsUpdatePayload(input.nextDraft));
-        const userRes = await repo.updateUserPreferences(buildUserPreferencesUpdatePayload(input.nextDraft));
+        const tenantRes = await repo.updateTenantSettings(
+          buildTenantSettingsUpdatePayload(input.nextDraft),
+        );
+        const userRes = await repo.updateUserPreferences(
+          buildUserPreferencesUpdatePayload(input.nextDraft),
+        );
         return { bannerText: input.bannerText, updated: userRes ?? tenantRes };
       },
       onSuccess: ({ bannerText, updated }) => {
@@ -170,23 +224,41 @@ export function useCrmSettingsViewModel() {
         setSaveBanner(null);
         const rawMsg = err instanceof Error ? err.message : "";
         const isConflict = rawMsg.includes("409") || rawMsg.toLowerCase().includes("conflict");
-        setErrorBanner(isConflict ? t("crm.settings.saveConflictMessage") : rawMsg || t("crm.settings.saveFailedTitle"));
+        setErrorBanner(
+          isConflict
+            ? t("crm.settings.saveConflictMessage")
+            : rawMsg || t("crm.settings.saveFailedTitle"),
+        );
       },
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
-  const patchDraft = useCallback((partial: Partial<CrmSettingsDraftState>) => setLocalOverrides((prev) => ({ ...prev, ...partial })), []);
+  const patchDraft = useCallback(
+    (partial: Partial<CrmSettingsDraftState>) =>
+      setLocalOverrides((prev) => ({ ...prev, ...partial })),
+    [],
+  );
 
   const updateSettings = useCallback(
     (partial: Partial<CrmSettingsDraftState>) => {
       patchDraft(partial);
       if (partial.defaultDealViewMode) setDefaultDealViewModePref(partial.defaultDealViewMode);
-      if (partial.baseCurrency !== undefined || partial.defaultDealCurrency !== undefined || partial.autoConvertToBase !== undefined || partial.showOriginalCurrencyOnConverted !== undefined) {
-        setDisplayCurrencyPrefs({ baseCurrency: partial.baseCurrency, defaultDealCurrency: partial.defaultDealCurrency, autoConvertToBase: partial.autoConvertToBase, showOriginalCurrencyOnConverted: partial.showOriginalCurrencyOnConverted });
+      if (
+        partial.baseCurrency !== undefined ||
+        partial.defaultDealCurrency !== undefined ||
+        partial.autoConvertToBase !== undefined ||
+        partial.showOriginalCurrencyOnConverted !== undefined
+      ) {
+        setDisplayCurrencyPrefs({
+          baseCurrency: partial.baseCurrency,
+          defaultDealCurrency: partial.defaultDealCurrency,
+          autoConvertToBase: partial.autoConvertToBase,
+          showOriginalCurrencyOnConverted: partial.showOriginalCurrencyOnConverted,
+        });
       }
     },
-    [patchDraft, setDefaultDealViewModePref, setDisplayCurrencyPrefs]
+    [patchDraft, setDefaultDealViewModePref, setDisplayCurrencyPrefs],
   );
 
   const persistTenantAndUserSettings = useCallback(
@@ -194,50 +266,137 @@ export function useCrmSettingsViewModel() {
       setErrorBanner(null);
       await persistMutation.mutateAsync({ nextDraft: draft, bannerText }).catch(() => undefined);
     },
-    [draft, persistMutation]
+    [draft, persistMutation],
   );
 
   const { tenantRowVersion, userRowVersion, crmCustomFields } = draft;
   const resetAndPersistDefaults = useCallback(async () => {
-    const resetDraft: CrmSettingsDraftState = { ...DEFAULT_CRM_SETTINGS_DRAFT, tenantRowVersion, userRowVersion };
+    const resetDraft: CrmSettingsDraftState = {
+      ...DEFAULT_CRM_SETTINGS_DRAFT,
+      tenantRowVersion,
+      userRowVersion,
+    };
     setLocalOverrides(resetDraft);
     resetCustomRateOverridesPref();
-    setDisplayCurrencyPrefs({ baseCurrency: resetDraft.baseCurrency, defaultDealCurrency: resetDraft.defaultDealCurrency, userOverrideCurrency: null, autoConvertToBase: resetDraft.autoConvertToBase, showOriginalCurrencyOnConverted: resetDraft.showOriginalCurrencyOnConverted });
-    await persistMutation.mutateAsync({ nextDraft: resetDraft, bannerText: t("crm.settings.resetToast") }).catch(() => undefined);
-  }, [tenantRowVersion, userRowVersion, persistMutation, resetCustomRateOverridesPref, setDisplayCurrencyPrefs, t]);
+    setDisplayCurrencyPrefs({
+      baseCurrency: resetDraft.baseCurrency,
+      defaultDealCurrency: resetDraft.defaultDealCurrency,
+      userOverrideCurrency: null,
+      autoConvertToBase: resetDraft.autoConvertToBase,
+      showOriginalCurrencyOnConverted: resetDraft.showOriginalCurrencyOnConverted,
+    });
+    await persistMutation
+      .mutateAsync({ nextDraft: resetDraft, bannerText: t("crm.settings.resetToast") })
+      .catch(() => undefined);
+  }, [
+    tenantRowVersion,
+    userRowVersion,
+    persistMutation,
+    resetCustomRateOverridesPref,
+    setDisplayCurrencyPrefs,
+    t,
+  ]);
 
   const addCrmCustomField = useCallback(
-    (fieldInput: Omit<CrmCustomFieldDefinition, "id" | "createdAtIso">): CrmCustomFieldDefinition => {
+    (
+      fieldInput: Omit<CrmCustomFieldDefinition, "id" | "createdAtIso">,
+    ): CrmCustomFieldDefinition => {
       const created = buildCustomFieldDefinition(fieldInput);
-      patchDraft({ crmCustomFields: [...crmCustomFields.filter((f) => !(f.entityTypeKey === created.entityTypeKey && f.key.toLowerCase() === created.key.toLowerCase())), created] });
+      patchDraft({
+        crmCustomFields: [
+          ...crmCustomFields.filter(
+            (f) =>
+              !(
+                f.entityTypeKey === created.entityTypeKey &&
+                f.key.toLowerCase() === created.key.toLowerCase()
+              ),
+          ),
+          created,
+        ],
+      });
       return created;
     },
-    [crmCustomFields, patchDraft]
+    [crmCustomFields, patchDraft],
   );
 
   const createCustomField = useCallback(
-    async (input: { entityTypeKey: CrmEntityTypeKey; key: string; labelEn: string; labelAr?: string; valueType: "Text" | "Number" | "Currency" | "Date" | "Select" | "Boolean"; isRequired: boolean; optionsCsv?: string; defaultStageGateKey?: string }) => {
-      const options = input.valueType === "Select" && input.optionsCsv ? input.optionsCsv.split(",").map((s) => stripHtmlTags(s).trim()).filter(Boolean) : undefined;
+    async (input: {
+      entityTypeKey: CrmEntityTypeKey;
+      key: string;
+      labelEn: string;
+      labelAr?: string;
+      valueType: "Text" | "Number" | "Currency" | "Date" | "Select" | "Boolean";
+      isRequired: boolean;
+      optionsCsv?: string;
+      defaultStageGateKey?: string;
+    }) => {
+      const options =
+        input.valueType === "Select" && input.optionsCsv
+          ? input.optionsCsv
+              .split(",")
+              .map((s) => stripHtmlTags(s).trim())
+              .filter(Boolean)
+          : undefined;
       const created = addCrmCustomField({
-        entityTypeKey: input.entityTypeKey, key: input.key, labelEn: input.labelEn.trim(), labelAr: (input.labelAr || input.labelEn).trim(),
-        valueType: input.valueType, isRequired: input.isRequired, options,
-        defaultStageGateKey: (input.entityTypeKey === "crm.opportunity" || input.entityTypeKey === "crm.lead") && input.defaultStageGateKey && input.defaultStageGateKey !== "none" ? input.defaultStageGateKey : undefined,
+        entityTypeKey: input.entityTypeKey,
+        key: input.key,
+        labelEn: input.labelEn.trim(),
+        labelAr: (input.labelAr || input.labelEn).trim(),
+        valueType: input.valueType,
+        isRequired: input.isRequired,
+        options,
+        defaultStageGateKey:
+          (input.entityTypeKey === "crm.opportunity" || input.entityTypeKey === "crm.lead") &&
+          input.defaultStageGateKey &&
+          input.defaultStageGateKey !== "none"
+            ? input.defaultStageGateKey
+            : undefined,
       });
-      const nextDraft: CrmSettingsDraftState = { ...draft, crmCustomFields: [...draft.crmCustomFields.filter((f) => !(f.entityTypeKey === created.entityTypeKey && f.key.toLowerCase() === created.key.toLowerCase())), created] };
+      const nextDraft: CrmSettingsDraftState = {
+        ...draft,
+        crmCustomFields: [
+          ...draft.crmCustomFields.filter(
+            (f) =>
+              !(
+                f.entityTypeKey === created.entityTypeKey &&
+                f.key.toLowerCase() === created.key.toLowerCase()
+              ),
+          ),
+          created,
+        ],
+      };
       await persistMutation.mutateAsync({ nextDraft }).catch(() => undefined);
       return created;
     },
-    [addCrmCustomField, draft, persistMutation]
+    [addCrmCustomField, draft, persistMutation],
   );
 
   const settingsModel = buildSettingsCardModel({
-    draft, isHydrating: settingsQuery.isLoading, updateSettings, patchDraft, resetCustomRateOverrides: resetCustomRateOverridesPref, addCrmCustomField,
+    draft,
+    isHydrating: settingsQuery.isLoading,
+    updateSettings,
+    patchDraft,
+    resetCustomRateOverrides: resetCustomRateOverridesPref,
+    addCrmCustomField,
   });
 
   return {
-    canManageSettings, settings: settingsModel, recordPrincipals: catalogQuery.data?.recordPrincipals ?? DEFAULT_RECORD_PRINCIPALS,
-    workflows: (pipelinesQuery.data ?? []) as CrmCustomFieldWorkflowSummary[], currencyHook, selectedSection, handleSelectSection,
-    navSearch, setNavSearch, isSaving: persistMutation.isPending, saveBanner, errorBanner, setSaveBanner, setErrorBanner,
-    persistTenantAndUserSettings, resetAndPersistDefaults, createCustomField,
+    canManageSettings,
+    settings: settingsModel,
+    recordPrincipals: catalogQuery.data?.recordPrincipals ?? DEFAULT_RECORD_PRINCIPALS,
+    workflows: (pipelinesQuery.data ?? []) as CrmCustomFieldWorkflowSummary[],
+    currencyHook,
+    selectedSection,
+    handleSelectSection,
+    navSearch,
+    setNavSearch,
+    isSaving: persistMutation.isPending,
+    saveBanner,
+    errorBanner,
+    setSaveBanner,
+    setErrorBanner,
+    persistTenantAndUserSettings,
+    resetAndPersistDefaults,
+    createCustomField,
   };
 }

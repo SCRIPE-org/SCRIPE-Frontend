@@ -104,7 +104,7 @@ function translate(language: "en" | "ar") {
       .split(".")
       .reduce<unknown>(
         (node, segment) => (node as Record<string, unknown> | undefined)?.[segment],
-        dictionary
+        dictionary,
       );
     if (typeof value !== "string") throw new Error(`missing locale key: ${key} (${language})`);
     return value;
@@ -113,7 +113,7 @@ function translate(language: "en" | "ar") {
 
 function build(
   overrides: Partial<Parameters<typeof buildReferenceTargetField>[0]> = {},
-  language: "en" | "ar" = "en"
+  language: "en" | "ar" = "en",
 ) {
   return buildReferenceTargetField({
     t: translate(language),
@@ -140,7 +140,7 @@ describe("reference target picker visibility", () => {
     // Driven off the live catalog rather than a hand-copied list, so a future 20th value type is
     // covered without anyone remembering to extend this.
     const shown = ALL_VALUE_TYPES.filter((valueType) =>
-      isReferenceTargetPickerVisible({ valueType })
+      isReferenceTargetPickerVisible({ valueType }),
     );
     expect(shown).toEqual(["EntityReference"]);
   });
@@ -178,10 +178,10 @@ describe("reference target picker field config", () => {
   it("labels the target type distinctly from the definition's own entity type", () => {
     // Both fields live on the same form. If they read the same, neither is answerable.
     expect(en.customField.fields.referenceTargetEntityTypeKey).not.toBe(
-      en.customField.fields.entityTypeKey
+      en.customField.fields.entityTypeKey,
     );
     expect(ar.customField.fields.referenceTargetEntityTypeKey).not.toBe(
-      ar.customField.fields.entityTypeKey
+      ar.customField.fields.entityTypeKey,
     );
   });
 
@@ -262,7 +262,7 @@ describe("reference target picker field config", () => {
     expect(failed).not.toBe(empty);
     // Both exist in Arabic too, and differ there as well.
     expect(ar.customField.referenceTarget.loadFailed).not.toBe(
-      ar.customField.referenceTarget.noneAvailable
+      ar.customField.referenceTarget.noneAvailable,
     );
   });
 
@@ -270,7 +270,7 @@ describe("reference target picker field config", () => {
     // react-query can report isError while an earlier empty answer is still in `data`. Describing
     // that as "you may not reference anything" would send an admin to ask for permissions they hold.
     expect(build({ types: [], isError: true, isEmpty: true }).description).toBe(
-      en.customField.referenceTarget.loadFailed
+      en.customField.referenceTarget.loadFailed,
     );
   });
 
@@ -301,7 +301,7 @@ describe("reference target picker through the real GenericForm", () => {
 
   function renderField(
     initialValues: Record<string, unknown>,
-    onSubmit: (data: Record<string, unknown>) => Promise<void> = async () => {}
+    onSubmit: (data: Record<string, unknown>) => Promise<void> = async () => {},
   ) {
     // Real `t` here, not the identity stub: the accessible name is the resolved English label, which
     // is also what makes the "distinct from Entity Type" assertion above meaningful at render time.
@@ -311,7 +311,7 @@ describe("reference target picker through the real GenericForm", () => {
         initialValues={initialValues}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
   }
 
@@ -320,7 +320,7 @@ describe("reference target picker through the real GenericForm", () => {
 
     expect(screen.getByRole("combobox", { name: PICKER_NAME })).toHaveAttribute(
       "id",
-      REFERENCE_TARGET_FIELD_NAME
+      REFERENCE_TARGET_FIELD_NAME,
     );
   });
 
@@ -343,7 +343,7 @@ describe("reference target picker through the real GenericForm", () => {
     // this definition's label would unpin it.
     const { container } = renderField(
       { valueType: "UserReference", referenceTargetEntityTypeKey: "identity.user" },
-      onSubmit
+      onSubmit,
     );
 
     // Submitting the form element directly: the point of the case is the payload, and the form is the
@@ -362,7 +362,7 @@ describe("reference target picker through the real GenericForm", () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     const { container } = renderField(
       { valueType: "Text", referenceTargetEntityTypeKey: UNPINNED_REFERENCE_TARGET },
-      onSubmit
+      onSubmit,
     );
 
     fireEvent.submit(container.querySelector("form") as HTMLFormElement);
@@ -460,11 +460,11 @@ describe("reference target picker with incomplete wire data", () => {
         initialValues={{ valueType: "EntityReference", referenceTargetEntityTypeKey: "" }}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(
-      screen.getByRole("combobox", { name: ar.customField.fields.referenceTargetEntityTypeKey })
+      screen.getByRole("combobox", { name: ar.customField.fields.referenceTargetEntityTypeKey }),
     ).toBeInTheDocument();
   });
 
@@ -604,32 +604,32 @@ describe("registry-name wire guards", () => {
     expect(resolveRegistryTypeName(WELL_FORMED, "en")).toBe("Staff Member");
     expect(resolveRegistryTypeName(WELL_FORMED, "ar")).toBe("عضو الفريق");
     expect(resolveRegistryTypeName({ ...WELL_FORMED, displayNameAr: "" }, "ar")).toBe(
-      "Staff Member"
+      "Staff Member",
     );
     expect(resolveRegistryTypeName({ ...WELL_FORMED, displayNameEn: "" }, "en")).toBe("عضو الفريق");
   });
 
   it("reports no name at all rather than inventing one", () => {
     expect(
-      resolveRegistryTypeName({ ...WELL_FORMED, displayNameEn: "", displayNameAr: "" }, "en")
+      resolveRegistryTypeName({ ...WELL_FORMED, displayNameEn: "", displayNameAr: "" }, "en"),
     ).toBeUndefined();
     // A missing record, not just a missing property: the list is spread from a response body.
     expect(
-      resolveRegistryTypeName(undefined as unknown as typeof WELL_FORMED, "en")
+      resolveRegistryTypeName(undefined as unknown as typeof WELL_FORMED, "en"),
     ).toBeUndefined();
   });
 
   it("labels `Name (key)` normally and the bare key when no name arrived", () => {
     expect(formatRegistryTypeOptionLabel(WELL_FORMED, "en")).toBe(
-      "Staff Member (hrms.staff-member)"
+      "Staff Member (hrms.staff-member)",
     );
     expect(
-      formatRegistryTypeOptionLabel({ ...WELL_FORMED, displayNameEn: "", displayNameAr: "" }, "en")
+      formatRegistryTypeOptionLabel({ ...WELL_FORMED, displayNameEn: "", displayNameAr: "" }, "en"),
     ).toBe("hrms.staff-member");
     // Not `hrms.staff-member (hrms.staff-member)`, which reads as a rendering bug -- the one thing
     // this row is not.
     expect(
-      formatRegistryTypeOptionLabel({ ...WELL_FORMED, displayNameEn: "", displayNameAr: "" }, "en")
+      formatRegistryTypeOptionLabel({ ...WELL_FORMED, displayNameEn: "", displayNameAr: "" }, "en"),
     ).not.toContain("(");
   });
 
@@ -641,7 +641,7 @@ describe("registry-name wire guards", () => {
     expect(formatRegistryTypeOptionLabel(keyless, "en")).toBe("Staff Member");
     // Both gone is the only empty answer, and both call sites drop such a row before labelling it.
     expect(
-      formatRegistryTypeOptionLabel({ ...nameless, key: undefined as unknown as string }, "en")
+      formatRegistryTypeOptionLabel({ ...nameless, key: undefined as unknown as string }, "en"),
     ).toBe("");
   });
 });
@@ -674,10 +674,10 @@ describe("CustomFieldListView wiring (real source)", () => {
   it("seeds the key in createInitialValues, without which it could never reach the payload", () => {
     const createInitialSource = source.slice(
       createInitialIdx,
-      source.indexOf("editInitialValues:")
+      source.indexOf("editInitialValues:"),
     );
     expect(createInitialSource).toContain(
-      "[REFERENCE_TARGET_FIELD_NAME]: UNPINNED_REFERENCE_TARGET"
+      "[REFERENCE_TARGET_FIELD_NAME]: UNPINNED_REFERENCE_TARGET",
     );
   });
 

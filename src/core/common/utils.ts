@@ -157,7 +157,7 @@ export function fromDateInputValue(dateValue: string): string {
 
 export function debounce<T extends (...args: any[]) => any>(
   func: T,
-  wait: number
+  wait: number,
 ): (...args: Parameters<T>) => void {
   let timeout: NodeJS.Timeout;
   return (...args: Parameters<T>) => {
@@ -215,7 +215,7 @@ export function unresolveFileUrl(value: string | null | undefined): string {
  */
 export function getHoverEffectClasses(
   effectType: HoverEffectType,
-  intensity: HoverEffectIntensity
+  intensity: HoverEffectIntensity,
 ): string {
   if (effectType === "none" || intensity === "none") {
     return "";
@@ -247,7 +247,7 @@ export function getHoverEffectClasses(
  */
 export function getTableHoverEffectClasses(
   effectType: HoverEffectType,
-  intensity: HoverEffectIntensity
+  intensity: HoverEffectIntensity,
 ): string {
   if (effectType === "none" || intensity === "none") {
     return "";
@@ -318,10 +318,7 @@ export function formatTimeUtc(date: string | Date | null | undefined): string {
 /**
  * Formats a date in UTC as "MMM d" (e.g., "Jul 9") in the requested locale.
  */
-export function formatDateUtc(
-  date: string | Date | null | undefined,
-  locale = "en"
-): string {
+export function formatDateUtc(date: string | Date | null | undefined, locale = "en"): string {
   const parsed = parseUtcDate(date);
   if (!parsed) return "";
 

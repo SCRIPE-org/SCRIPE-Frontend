@@ -60,7 +60,7 @@ export class SecurityRepository implements ISecurityRepository {
   }
 
   async getAdmins(
-    pageSize?: number
+    pageSize?: number,
   ): Promise<{ items: Array<{ id: string; isTwoFactorEnabled?: boolean }>; totalCount: number }> {
     return this.service.getAdmins(pageSize);
   }

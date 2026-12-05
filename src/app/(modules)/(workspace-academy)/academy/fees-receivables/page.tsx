@@ -4,7 +4,8 @@ import { AcademyFeesReceivablesView } from "@modules/academy/fees-receivables/sr
 
 export const metadata: Metadata = {
   title: "Academy Fees & Receivables",
-  description: "Inspect authoritative finance-owned invoices, receipts, and receivables reconciliation.",
+  description:
+    "Inspect authoritative finance-owned invoices, receipts, and receivables reconciliation.",
 };
 
 export default function FeesReceivablesPage() {

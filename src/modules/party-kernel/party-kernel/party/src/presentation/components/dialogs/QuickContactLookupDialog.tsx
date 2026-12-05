@@ -101,7 +101,7 @@ export function QuickContactLookupDialog({
       onOpenChange(false);
       onSelectContact(partyId);
     },
-    [onOpenChange, onSelectContact]
+    [onOpenChange, onSelectContact],
   );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -165,9 +165,7 @@ export function QuickContactLookupDialog({
                 setHighlightedIndex(-1);
               }}
               onKeyDown={handleKeyDown}
-              placeholder={
-                t("party.picker.searchPlaceholder") || "Search contacts by name..."
-              }
+              placeholder={t("party.picker.searchPlaceholder") || "Search contacts by name..."}
               aria-label={t("party.picker.searchPlaceholder") || "Search contacts by name..."}
               className="border-nx-line bg-nx-raised h-10 pe-9 ps-9 text-sm text-nx-ink placeholder:text-nx-ink-3 focus-visible:ring-1 focus-visible:ring-nx-accent"
               role="combobox"
@@ -293,7 +291,7 @@ export function QuickContactLookupDialog({
                     "group flex h-auto w-full items-center justify-between whitespace-normal rounded-xl p-2.5 text-start font-normal transition-colors",
                     isHighlighted
                       ? "border border-nx-accent bg-nx-accent-wash hover:bg-nx-accent-wash"
-                      : "hover:bg-nx-raised border border-transparent"
+                      : "hover:bg-nx-raised border border-transparent",
                   )}
                 >
                   <div className="flex min-w-0 items-center gap-3">

@@ -14,29 +14,29 @@ describe("AcademyGroupsView Capacity Policy & Thresholds (DEF-006)", () => {
   it("calculates groupsNearCapacityCount KPI accurately matching badges", () => {
     const mockGroups = [
       { id: "g1", nameEn: "U10 Alpha", activeMemberCount: 10, maxCapacity: 20 }, // 50% -> Active
-      { id: "g2", nameEn: "U12 Beta", activeMemberCount: 17, maxCapacity: 20 },  // 85% -> Active (<90%)
+      { id: "g2", nameEn: "U12 Beta", activeMemberCount: 17, maxCapacity: 20 }, // 85% -> Active (<90%)
       { id: "g3", nameEn: "U14 Falcons", activeMemberCount: 18, maxCapacity: 20 }, // 90% -> Near Full (>=90%)
-      { id: "g4", nameEn: "U16 Lions", activeMemberCount: 19, maxCapacity: 20 },  // 95% -> Near Full
+      { id: "g4", nameEn: "U16 Lions", activeMemberCount: 19, maxCapacity: 20 }, // 95% -> Near Full
       { id: "g5", nameEn: "U18 Wolves", activeMemberCount: 20, maxCapacity: 20 }, // 100% -> Full
       { id: "g6", nameEn: "U14 Eagles", activeMemberCount: 22, maxCapacity: 24 }, // 91.67% -> Near Full
-      { id: "g7", nameEn: "U16 Hawks", activeMemberCount: 24, maxCapacity: 24 },  // 100% -> Full
+      { id: "g7", nameEn: "U16 Hawks", activeMemberCount: 24, maxCapacity: 24 }, // 100% -> Full
     ];
 
-    const evaluations = mockGroups.map(g => ({
+    const evaluations = mockGroups.map((g) => ({
       group: g,
       cap: evaluateGroupCapacity(g.activeMemberCount, g.maxCapacity),
     }));
 
     // Near Capacity KPI count (>= 90% and < 100%)
-    const nearCapacityCount = evaluations.filter(e => e.cap.isNearFull).length;
+    const nearCapacityCount = evaluations.filter((e) => e.cap.isNearFull).length;
     expect(nearCapacityCount).toBe(3); // g3, g4, g6
 
     // Full count (>= 100%)
-    const fullCount = evaluations.filter(e => e.cap.isFull).length;
+    const fullCount = evaluations.filter((e) => e.cap.isFull).length;
     expect(fullCount).toBe(2); // g5, g7
 
     // Active count (< 90%)
-    const activeCount = evaluations.filter(e => e.cap.isActive).length;
+    const activeCount = evaluations.filter((e) => e.cap.isActive).length;
     expect(activeCount).toBe(2); // g1, g2
   });
 

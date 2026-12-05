@@ -14,12 +14,9 @@ export interface IEntitiesRepository {
   /** Retrieves detailed descriptor metadata for a specific entity. */
   getDescriptor(
     entityKey: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeDescriptorResponseDto>;
 
   /** Downloads a generated 3-tab spreadsheet template workbook. */
-  downloadTemplate(
-    params: DownloadTemplateParams,
-    signal?: AbortSignal
-  ): Promise<Blob>;
+  downloadTemplate(params: DownloadTemplateParams, signal?: AbortSignal): Promise<Blob>;
 }

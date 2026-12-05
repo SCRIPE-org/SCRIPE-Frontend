@@ -39,19 +39,22 @@ vi.mock("@core/providers/permission-provider", () => ({
   usePermissions: () => ({ hasPermission: () => true }),
 }));
 
-vi.mock("../../../modules/shared/profile/core/src/presentation/viewmodels/useSovereignAccountSlicesViewModel", () => ({
-  useSudoViewModel: () => ({
-    refreshStatus: vi.fn().mockResolvedValue({
-      isElevated: false,
-      mandatoryFactorPolicy: "StandardPasswordOrMfa",
-      allowsPasswordFallback: true,
-      availableMethods: ["password"],
+vi.mock(
+  "../../../modules/shared/profile/core/src/presentation/viewmodels/useSovereignAccountSlicesViewModel",
+  () => ({
+    useSudoViewModel: () => ({
+      refreshStatus: vi.fn().mockResolvedValue({
+        isElevated: false,
+        mandatoryFactorPolicy: "StandardPasswordOrMfa",
+        allowsPasswordFallback: true,
+        availableMethods: ["password"],
+      }),
+      verifyWithPasskey: vi.fn(),
+      verifyWithTotp: vi.fn(),
+      verifyWithPassword: vi.fn(),
     }),
-    verifyWithPasskey: vi.fn(),
-    verifyWithTotp: vi.fn(),
-    verifyWithPassword: vi.fn(),
   }),
-}));
+);
 
 globalThis.ResizeObserver ??= class {
   observe() {}
@@ -91,9 +94,10 @@ describe("Sudo modal z-layering & nested dialog state preservation", () => {
     expect(dialog.className).toContain("z-sudo-modal");
     expect(dialog.className).not.toMatch(/\bz-modal\b/);
 
-    const scrim = document.querySelector("[data-radix-dialog-overlay], .z-sudo-overlay") ??
+    const scrim =
+      document.querySelector("[data-radix-dialog-overlay], .z-sudo-overlay") ??
       Array.from(document.querySelectorAll("div")).find((el) =>
-        el.className.includes("z-sudo-overlay")
+        el.className.includes("z-sudo-overlay"),
       );
     expect(scrim).toBeTruthy();
     expect(scrim?.className).toContain("z-sudo-overlay");
@@ -105,12 +109,14 @@ describe("Sudo modal z-layering & nested dialog state preservation", () => {
         i18nPrefix="profile.infoPopover.biometricSudo"
         contentClassName="z-sudo-popover"
         testId="sudo-info-trigger"
-      />
+      />,
     );
     fireEvent.click(screen.getByTestId("sudo-info-trigger"));
 
     const popoverEl = await screen.findByText("profile.infoPopover.biometricSudo.title");
-    const popoverContainer = popoverEl.closest("[role='dialog'], [data-radix-popper-content-wrapper] > div");
+    const popoverContainer = popoverEl.closest(
+      "[role='dialog'], [data-radix-popper-content-wrapper] > div",
+    );
     expect(popoverContainer?.className).toContain("z-sudo-popover");
     expect(popoverContainer?.className).not.toMatch(/\bz-popover\b/);
 
@@ -121,7 +127,7 @@ describe("Sudo modal z-layering & nested dialog state preservation", () => {
         <PopoverContent className="z-sudo-popover" data-testid="custom-popover">
           body
         </PopoverContent>
-      </Popover>
+      </Popover>,
     );
     expect(screen.getByTestId("custom-popover").className).not.toMatch(/\bz-popover\b/);
 
@@ -130,7 +136,7 @@ describe("Sudo modal z-layering & nested dialog state preservation", () => {
         <DialogContent className="z-sudo-modal" data-testid="custom-dialog">
           content
         </DialogContent>
-      </Dialog>
+      </Dialog>,
     );
     expect(screen.getByTestId("custom-dialog").className).not.toMatch(/\bz-modal\b/);
   });
@@ -150,7 +156,7 @@ describe("Sudo modal z-layering & nested dialog state preservation", () => {
           }}
           onCancel={vi.fn()}
         />
-      </GenericModal>
+      </GenericModal>,
     );
 
     const dialogPanel = screen.getByRole("dialog", { name: /Create Role/i });
@@ -188,7 +194,7 @@ describe("Sudo modal z-layering & nested dialog state preservation", () => {
         title="Confirm Delete"
         onConfirm={vi.fn()}
         data-testid="guarded-confirm-dialog"
-      />
+      />,
     );
     fireEvent.keyDown(screen.getByTestId("guarded-confirm-dialog"), { key: "Escape" });
     expect(onConfirmOpenChange).not.toHaveBeenCalledWith(false);
@@ -203,7 +209,7 @@ describe("Sudo modal z-layering & nested dialog state preservation", () => {
         () =>
           new Promise<void>((_resolve, reject) => {
             rejectFirst = reject;
-          })
+          }),
       )
       .mockImplementationOnce(async () => {
         onOpenChange(false);
@@ -222,7 +228,7 @@ describe("Sudo modal z-layering & nested dialog state preservation", () => {
         preventAutoClose={true}
         confirmButtonProps={{ "data-testid": "async-confirm-btn" }}
         cancelButtonProps={{ "data-testid": "async-cancel-btn" }}
-      />
+      />,
     );
 
     const confirmBtn = screen.getByTestId("async-confirm-btn");

@@ -144,7 +144,7 @@ function fixForegroundColor(fgHex: string, bgHex: string, targetRatio: number): 
   for (let i = 0; i < 30; i++) {
     const ratio = contrastRatio(
       `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${b.toString(16).padStart(2, "0")}`,
-      bgHex
+      bgHex,
     );
     if (ratio && ratio >= targetRatio) break;
 
@@ -172,7 +172,7 @@ function contrastCheck(
   requiredRatio: number,
   /** Draft key for the foreground color (used by autoFix) */
   fgDraftKey: keyof StudioDraft | undefined,
-  t: (key: string) => string
+  t: (key: string) => string,
 ): AccessibilityCheck {
   const ratio = contrastRatio(colorA, colorB);
 
@@ -245,8 +245,8 @@ export function useAccessibilityChecker(draft: StudioDraft): AccessibilityResult
         draft.bgColor,
         4.5,
         "textColor",
-        t
-      )
+        t,
+      ),
     );
     checks.push(
       contrastCheck(
@@ -256,8 +256,8 @@ export function useAccessibilityChecker(draft: StudioDraft): AccessibilityResult
         draft.surfaceColor,
         4.5,
         "textColor",
-        t
-      )
+        t,
+      ),
     );
     checks.push(
       contrastCheck(
@@ -267,8 +267,8 @@ export function useAccessibilityChecker(draft: StudioDraft): AccessibilityResult
         draft.bgColor,
         3.0,
         "primaryColor",
-        t
-      )
+        t,
+      ),
     );
     checks.push(
       contrastCheck(
@@ -278,8 +278,8 @@ export function useAccessibilityChecker(draft: StudioDraft): AccessibilityResult
         draft.surfaceColor,
         3.0,
         "primaryColor",
-        t
-      )
+        t,
+      ),
     );
     checks.push(
       contrastCheck(
@@ -289,8 +289,8 @@ export function useAccessibilityChecker(draft: StudioDraft): AccessibilityResult
         draft.surfaceColor,
         4.5,
         "errorColor",
-        t
-      )
+        t,
+      ),
     );
 
     // ── 2. Contrast Checks (Dark Mode) ────────────────
@@ -304,8 +304,8 @@ export function useAccessibilityChecker(draft: StudioDraft): AccessibilityResult
           draft.darkBgColor,
           4.5,
           "darkTextColor",
-          t
-        )
+          t,
+        ),
       );
       checks.push(
         contrastCheck(
@@ -315,8 +315,8 @@ export function useAccessibilityChecker(draft: StudioDraft): AccessibilityResult
           draft.darkSurfaceColor,
           4.5,
           "darkTextColor",
-          t
-        )
+          t,
+        ),
       );
       checks.push(
         contrastCheck(
@@ -326,8 +326,8 @@ export function useAccessibilityChecker(draft: StudioDraft): AccessibilityResult
           draft.darkSurfaceColor,
           3.0,
           "darkPrimaryColor",
-          t
-        )
+          t,
+        ),
       );
     }
 

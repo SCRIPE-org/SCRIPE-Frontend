@@ -166,7 +166,7 @@ export function ChartPoint({
               "focus-visible:shadow-nx-focus focus-visible:outline-none",
               selectable ? "cursor-pointer" : "cursor-default",
               disabled && "cursor-not-allowed",
-              className
+              className,
             )}
             style={style}
             onPointerEnter={(e) => {

@@ -86,7 +86,7 @@ function calculateCalendarPosition(params: PositionCalcParams): PositionResult {
   }
   const preferredWidth = Math.max(
     naturalWidth,
-    triggerRect.width >= MIN_CALENDAR_WIDTH ? triggerRect.width : MIN_CALENDAR_WIDTH
+    triggerRect.width >= MIN_CALENDAR_WIDTH ? triggerRect.width : MIN_CALENDAR_WIDTH,
   );
 
   // Use actual rendered height if available, otherwise estimate
@@ -195,7 +195,7 @@ export function DatePicker({
         onChange?.(newValue);
       }
     },
-    [onChange]
+    [onChange],
   );
 
   const handleCalendarChange = useCallback(
@@ -207,7 +207,7 @@ export function DatePicker({
         triggerRef.current?.focus();
       }
     },
-    [type, onChange]
+    [type, onChange],
   );
 
   const handleIconClick = useCallback(() => {
@@ -255,7 +255,7 @@ export function DatePicker({
         setShowCalendar(false);
       }
     },
-    [disabled, showCalendar, handleIconClick]
+    [disabled, showCalendar, handleIconClick],
   );
 
   // Format display value with locale awareness
@@ -285,7 +285,7 @@ export function DatePicker({
         return t("common.invalidDate");
       }
     },
-    [language, type, t]
+    [language, type, t],
   );
 
   const calendarId = `calendar-${id || "datepicker"}`;
@@ -299,7 +299,7 @@ export function DatePicker({
       const triggerRect = containerRef.current!.getBoundingClientRect();
       const calendarRect = calendarRef.current!.getBoundingClientRect();
       const calendarContent = calendarRef.current!.querySelector(
-        "[data-calendar-content]"
+        "[data-calendar-content]",
       ) as HTMLElement;
 
       const position = calculateCalendarPosition({
@@ -362,7 +362,7 @@ export function DatePicker({
           const triggerRect = containerRef.current.getBoundingClientRect();
           const calendarRect = calendarRef.current.getBoundingClientRect();
           const calendarContent = calendarRef.current.querySelector(
-            "[data-calendar-content]"
+            "[data-calendar-content]",
           ) as HTMLElement;
 
           const position = calculateCalendarPosition({
@@ -391,9 +391,9 @@ export function DatePicker({
 
       if (event.key === "Tab" && calendarRef.current) {
         const focusable = Array.from(
-          calendarRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_DIALOG_SELECTOR)
+          calendarRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_DIALOG_SELECTOR),
         ).filter(
-          (el) => !el.hasAttribute("disabled") && el.getAttribute("aria-disabled") !== "true"
+          (el) => !el.hasAttribute("disabled") && el.getAttribute("aria-disabled") !== "true",
         );
 
         if (focusable.length === 0) {
@@ -463,13 +463,13 @@ export function DatePicker({
       "border border-nx-line-hi bg-nx-ground",
       "transition-[color,border-color,background-color,box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
       "focus-visible:outline-none focus-visible:border-nx-accent focus-visible:shadow-nx-focus",
-      borderRadiusClass
+      borderRadiusClass,
     );
 
     if (isInvalid && !disabled) {
       return cn(
         base,
-        "border-nx-danger hover:border-nx-danger focus-visible:border-nx-danger focus-visible:shadow-[inset_0_0_0_1px_var(--nx-danger),0_0_0_3px_color-mix(in_srgb,var(--nx-danger)_18%,transparent)]"
+        "border-nx-danger hover:border-nx-danger focus-visible:border-nx-danger focus-visible:shadow-[inset_0_0_0_1px_var(--nx-danger),0_0_0_3px_color-mix(in_srgb,var(--nx-danger)_18%,transparent)]",
       );
     }
 
@@ -477,14 +477,14 @@ export function DatePicker({
       return cn(
         base,
         "hover:border-nx-accent",
-        showCalendar ? "border-nx-accent bg-nx-accent-wash" : ""
+        showCalendar ? "border-nx-accent bg-nx-accent-wash" : "",
       );
     }
 
     return cn(
       base,
       "hover:border-nx-ink-3",
-      showCalendar ? "border-nx-accent shadow-nx-focus" : ""
+      showCalendar ? "border-nx-accent shadow-nx-focus" : "",
     );
   }, [variant, borderRadiusClass, showCalendar, isInvalid, disabled]);
 
@@ -524,7 +524,7 @@ export function DatePicker({
           triggerStyles,
           disabled
             ? "cursor-not-allowed border-nx-line bg-nx-raised text-nx-ink-3 shadow-none hover:border-nx-line"
-            : "cursor-pointer"
+            : "cursor-pointer",
         )}
         onClick={handleIconClick}
         onKeyDown={handleTriggerKeyDown}
@@ -548,7 +548,7 @@ export function DatePicker({
           className={cn(
             "flex-1 select-none truncate text-start",
             value ? "tabular-nums text-nx-ink" : "text-nx-ink-3",
-            disabled && "text-nx-ink-3"
+            disabled && "text-nx-ink-3",
           )}
         >
           {displayValue}
@@ -557,7 +557,7 @@ export function DatePicker({
           className={cn(
             "h-4 w-4 flex-shrink-0",
             "transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-            showCalendar ? "text-nx-accent" : "text-nx-ink-3"
+            showCalendar ? "text-nx-accent" : "text-nx-ink-3",
           )}
           aria-hidden="true"
         />
@@ -571,7 +571,7 @@ export function DatePicker({
           className={cn(
             "pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-nx-accent",
             "transition-opacity duration-nx-standard ease-nx-enter motion-reduce:transition-none",
-            showCalendar ? "opacity-100" : "opacity-0 group-focus-within:opacity-60"
+            showCalendar ? "opacity-100" : "opacity-0 group-focus-within:opacity-60",
           )}
         />
       )}
@@ -608,8 +608,8 @@ export function DatePicker({
                     "scale-[0.98] opacity-0",
                     calendarPosition.placement === "top-start"
                       ? "translate-y-1.5"
-                      : "-translate-y-1.5"
-                  )
+                      : "-translate-y-1.5",
+                  ),
             )}
             style={{
               top: `${calendarPosition.top}px`,
@@ -643,7 +643,7 @@ export function DatePicker({
               isDateDisabled={isDateDisabled}
             />
           </div>,
-          document.body
+          document.body,
         )}
 
       {showCalendar && (
@@ -653,7 +653,7 @@ export function DatePicker({
 
             // Temporarily remove constraints to measure natural size
             const calendarContent = calendarRef.current.querySelector(
-              "[data-calendar-content]"
+              "[data-calendar-content]",
             ) as HTMLElement;
             const originalWidth = calendarRef.current.style.width;
             const originalMinWidth = calendarRef.current.style.minWidth;
@@ -687,7 +687,7 @@ export function DatePicker({
               const borderRight = parseFloat(wrapperStyle.borderRightWidth) || 0;
               naturalWidth = Math.max(
                 measuredContentWidth + paddingLeft + paddingRight + borderLeft + borderRight,
-                MIN_CALENDAR_WIDTH
+                MIN_CALENDAR_WIDTH,
               );
             }
 
@@ -706,7 +706,7 @@ export function DatePicker({
             // Override width with natural width calculation
             position.width = Math.max(
               naturalWidth,
-              triggerRect.width >= MIN_CALENDAR_WIDTH ? triggerRect.width : MIN_CALENDAR_WIDTH
+              triggerRect.width >= MIN_CALENDAR_WIDTH ? triggerRect.width : MIN_CALENDAR_WIDTH,
             );
 
             shouldShowAboveRef.current = position.shouldShowAbove;

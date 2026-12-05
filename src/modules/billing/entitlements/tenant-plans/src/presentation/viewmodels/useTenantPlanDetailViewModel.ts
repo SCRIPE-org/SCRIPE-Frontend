@@ -193,7 +193,7 @@ export function useTenantPlanDetailViewModel(planId: string) {
   const usedCurrencyCodes = useMemo(() => new Set(overrides.map((o) => o.currency)), [overrides]);
   const availableCurrencies = useMemo(
     () => SUPPORTED_CURRENCIES.filter((c) => c.code !== "USD" && !usedCurrencyCodes.has(c.code)),
-    [usedCurrencyCodes]
+    [usedCurrencyCodes],
   );
 
   // ─── Initialize features from server data (once per plan load) ───
@@ -278,7 +278,7 @@ export function useTenantPlanDetailViewModel(planId: string) {
         return next;
       });
     },
-    [exchangeRates, usdMonthly, usdYearly, usdLifetime]
+    [exchangeRates, usdMonthly, usdYearly, usdLifetime],
   );
 
   const removeOverride = useCallback((currencyCode: string) => {
@@ -329,7 +329,7 @@ export function useTenantPlanDetailViewModel(planId: string) {
         });
       }
     },
-    [addedOverrides, serverPricingOthers]
+    [addedOverrides, serverPricingOthers],
   );
 
   const applyDiscountToYearly = useCallback(() => {
@@ -397,7 +397,7 @@ export function useTenantPlanDetailViewModel(planId: string) {
       const monthlyEquiv = monthly * 12;
       return Math.round(((monthlyEquiv - yearly) / monthlyEquiv) * 100);
     },
-    [usdMonthly, usdYearly, overrides, preview]
+    [usdMonthly, usdYearly, overrides, preview],
   );
 
   // ── Dirty tracking (pricing) ──
@@ -457,7 +457,7 @@ export function useTenantPlanDetailViewModel(planId: string) {
         ...overridesPayload,
       };
     },
-    [plan]
+    [plan],
   );
 
   // ── Build flat price array from Hybrid Model ──
@@ -604,7 +604,7 @@ export function useTenantPlanDetailViewModel(planId: string) {
             .map((def) => {
               const data = localFeatures.get(def.id)!;
               const originalFeature = (plan?.features ?? []).find(
-                (f) => f.featureDefinitionId === def.id
+                (f) => f.featureDefinitionId === def.id,
               );
               return {
                 definition: def,
@@ -625,7 +625,7 @@ export function useTenantPlanDetailViewModel(planId: string) {
         .map((group) => ({
           category: group.category,
           definitions: group.definitions.filter(
-            (def) => def.isActive && !localFeatures.has(def.id)
+            (def) => def.isActive && !localFeatures.has(def.id),
           ),
         }))
         .filter((g) => g.definitions.length > 0);

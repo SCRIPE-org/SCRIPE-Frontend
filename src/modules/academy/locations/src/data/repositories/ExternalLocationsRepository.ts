@@ -16,7 +16,7 @@ export class ExternalLocationsRepository implements IExternalLocationsRepository
 
   async createLocation(payload: CreateLocationPayload): Promise<ExternalLocation> {
     const created = await this.service.createLocation(
-      ExternalLocationMapper.toCreateRequest(payload)
+      ExternalLocationMapper.toCreateRequest(payload),
     );
     return ExternalLocationMapper.toEntity(created);
   }

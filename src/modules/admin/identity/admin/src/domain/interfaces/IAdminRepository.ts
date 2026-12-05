@@ -99,7 +99,7 @@ export interface IAdminRepository {
   syncRoles(
     adminId: string,
     assignments: SyncRoleAssignment[],
-    scopeTenantId?: string
+    scopeTenantId?: string,
   ): Promise<void>;
 
   /**

@@ -10,11 +10,11 @@ export type ComparisonTranslator = (key: string) => string;
  */
 export function formatComparisonMessage(
   template: string,
-  values: Record<string, string | number>
+  values: Record<string, string | number>,
 ): string {
   return Object.entries(values).reduce(
     (message, [key, value]) => message.replaceAll(`{${key}}`, String(value)),
-    template
+    template,
   );
 }
 

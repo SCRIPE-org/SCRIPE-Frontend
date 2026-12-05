@@ -124,7 +124,11 @@ export function IdentityProviderCard({
   const handleCardClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!detailHref) return;
     const target = e.target as HTMLElement | null;
-    if (target?.closest('button,a,input,select,textarea,[role="button"],[role="switch"],[role="menuitem"],[role="menu"]')) {
+    if (
+      target?.closest(
+        'button,a,input,select,textarea,[role="button"],[role="switch"],[role="menuitem"],[role="menu"]',
+      )
+    ) {
       return;
     }
     router.push(detailHref);
@@ -137,7 +141,7 @@ export function IdentityProviderCard({
         onClick={handleCardClick}
         className={cn(
           "group relative flex flex-col justify-between rounded-nx-lg border border-nx-line bg-nx-surface p-5 transition-[border-color] duration-nx-micro hover:border-nx-line-hi motion-reduce:transition-none",
-          detailHref && "cursor-pointer"
+          detailHref && "cursor-pointer",
         )}
       >
         {/* Top Header Row */}
@@ -148,7 +152,7 @@ export function IdentityProviderCard({
               className={cn(
                 "flex h-11 w-11 shrink-0 items-center justify-center rounded-nx-md p-1.5",
                 !brandColor &&
-                  "border border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash"
+                  "border border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash",
               )}
               style={
                 brandColor
@@ -180,7 +184,10 @@ export function IdentityProviderCard({
             <div className="min-w-0">
               <h4 className="line-clamp-1 text-sm font-semibold tracking-tight text-nx-ink">
                 {detailHref ? (
-                  <Link href={detailHref} className="hover:underline focus-visible:outline-none focus-visible:underline">
+                  <Link
+                    href={detailHref}
+                    className="hover:underline focus-visible:outline-none focus-visible:underline"
+                  >
                     {item.name}
                   </Link>
                 ) : (

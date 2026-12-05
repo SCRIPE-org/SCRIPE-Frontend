@@ -116,7 +116,7 @@ export function usePromotionsViewModel(editionId: string): PromotionsViewModelRe
     <K extends keyof PromotionFormState>(key: K, value: PromotionFormState[K]) => {
       setForm((prev) => ({ ...prev, [key]: value }));
     },
-    []
+    [],
   );
 
   const openCreate = useCallback(() => {
@@ -231,7 +231,7 @@ export function usePromotionsViewModel(editionId: string): PromotionsViewModelRe
       queryClient.setQueryData(queryKey, (old: unknown) => {
         if (!Array.isArray(old)) return old;
         return (old as EditionPromotionData[]).map((p) =>
-          p.id === id ? { ...p, isActive: active } : p
+          p.id === id ? { ...p, isActive: active } : p,
         );
       });
       return { previous };

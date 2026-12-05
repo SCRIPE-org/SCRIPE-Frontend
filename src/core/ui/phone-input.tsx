@@ -149,10 +149,7 @@ function toEgyptE164(localDigits: string): string {
   return withoutTrunkZero ? `+20${withoutTrunkZero}` : "+20";
 }
 
-function formatExternalValueForInput(
-  value: string,
-  country?: RPNInput.Country
-): string {
+function formatExternalValueForInput(value: string, country?: RPNInput.Country): string {
   if (!value) return "";
   if (country === "EG" || value.startsWith("+20")) {
     return extractEgyptLocalDigits(value);
@@ -178,11 +175,7 @@ function formatExternalValueForInput(
   return value;
 }
 
-function getEnteredLength(
-  value: string,
-  displayText: string,
-  country?: RPNInput.Country
-): number {
+function getEnteredLength(value: string, displayText: string, country?: RPNInput.Country): number {
   if (country === "EG") {
     const localDigits = displayText.replace(/\D/g, "");
     if (localDigits) {
@@ -243,10 +236,10 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
     }, [detectedDefaultCountry, value]);
 
     const [activeCountry, setActiveCountry] = React.useState<RPNInput.Country | undefined>(
-      initialCountry
+      initialCountry,
     );
     const [displayText, setDisplayText] = React.useState<string>(() =>
-      formatExternalValueForInput(value, initialCountry)
+      formatExternalValueForInput(value, initialCountry),
     );
 
     const countryOptions = React.useMemo<CountrySelectOption[]>(
@@ -255,7 +248,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
           value: c,
           label: labels[c] || c,
         })).sort((a, b) => a.label.localeCompare(b.label)),
-      [labels]
+      [labels],
     );
 
     // Sync when defaultCountry changes externally
@@ -320,13 +313,11 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
           const callingCode = RPNInput.getCountryCallingCode(newCountry);
           const trimmedNational = rawDigits.replace(/^0+/, "");
           const e164 = trimmedNational ? `+${callingCode}${trimmedNational}` : "";
-          setDisplayText(
-            e164 ? formatIncompletePhoneNumber(e164, newCountry) : ""
-          );
+          setDisplayText(e164 ? formatIncompletePhoneNumber(e164, newCountry) : "");
           onChange?.(e164);
         }
       },
-      [displayText, onChange]
+      [displayText, onChange],
     );
 
     const handleInputChange = React.useCallback(
@@ -395,7 +386,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
         setDisplayText(sanitized);
         onChange?.(sanitized);
       },
-      [activeCountry, onChange]
+      [activeCountry, onChange],
     );
 
     const inputStyle = settings.inputStyle;
@@ -462,7 +453,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
             error &&
               !disabled &&
               "border-nx-danger focus-within:border-nx-danger focus-within:shadow-[inset_0_0_0_1px_var(--nx-danger),0_0_0_3px_color-mix(in_srgb,var(--nx-danger)_18%,transparent)] hover:border-nx-danger",
-            className
+            className,
           )}
           style={{
             background: customStyle?.background,
@@ -499,7 +490,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
             aria-label={ariaLabel}
             aria-describedby={ariaDescribedBy}
             className={cn(
-              "h-full w-full flex-1 bg-transparent px-3 py-2 text-left text-base tabular-nums [unicode-bidi:plaintext] placeholder:text-nx-ink-3 focus:outline-none disabled:cursor-not-allowed disabled:text-nx-ink-3 md:text-sm"
+              "h-full w-full flex-1 bg-transparent px-3 py-2 text-left text-base tabular-nums [unicode-bidi:plaintext] placeholder:text-nx-ink-3 focus:outline-none disabled:cursor-not-allowed disabled:text-nx-ink-3 md:text-sm",
             )}
           />
         </div>
@@ -514,7 +505,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
             <span
               className={cn(
                 "shrink-0 font-mono tabular-nums transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                enteredLength === expectedLength && "font-semibold text-nx-success"
+                enteredLength === expectedLength && "font-semibold text-nx-success",
               )}
             >
               <span dir="ltr">
@@ -526,7 +517,7 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
         )}
       </div>
     );
-  }
+  },
 );
 PhoneInput.displayName = "PhoneInput";
 
@@ -561,7 +552,7 @@ const CountrySelect = ({
       onChange(country);
       setOpen(false);
     },
-    [onChange]
+    [onChange],
   );
 
   const triggerOption = options.find((option) => option.value === value);
@@ -576,7 +567,7 @@ const CountrySelect = ({
           className={cn(
             "flex h-full shrink-0 items-center gap-2 rounded-none border-0 bg-transparent px-3 text-nx-ink hover:bg-nx-hover focus-visible:z-raised disabled:text-nx-ink-3",
             roundedClass,
-            "border-r border-nx-line"
+            "border-r border-nx-line",
           )}
           disabled={disabled}
           aria-label={countryName || t("components.phoneInput.searchPlaceholder")}
@@ -626,7 +617,7 @@ const CountrySelect = ({
                       <Check
                         className={cn(
                           "h-4 w-4 shrink-0 text-nx-accent",
-                          option.value === value && hasExplicitCountry ? "visible" : "invisible"
+                          option.value === value && hasExplicitCountry ? "visible" : "invisible",
                         )}
                         aria-hidden="true"
                       />

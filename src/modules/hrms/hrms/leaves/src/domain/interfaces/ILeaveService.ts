@@ -112,10 +112,26 @@ export interface ILeaveService {
   getLeaveBalances(params: LeaveBalanceListParams): Promise<LeaveBalanceListResult>;
   getStaffLeaveBalance(staffMemberId: string, year?: number): Promise<LeaveBalanceModel>;
   getLeaveMovements(staffMemberId: string, year?: number): Promise<LeaveBalanceMovementModel[]>;
-  adjustBalance(staffMemberId: string, year: number, payload: AdjustBalancePayload): Promise<LeaveBalanceMovementModel>;
-  setOpeningBalance(staffMemberId: string, year: number, payload: SetOpeningBalancePayload): Promise<LeaveBalanceModel>;
-  calculateEntitlement(staffMemberId: string, year: number, payload: CalculateEntitlementPayload): Promise<LeaveBalanceModel>;
-  previewEntitlement(staffMemberId: string, year: number, payload: CalculateEntitlementPayload): Promise<AnnualLeaveCalculationPreviewModel>;
+  adjustBalance(
+    staffMemberId: string,
+    year: number,
+    payload: AdjustBalancePayload,
+  ): Promise<LeaveBalanceMovementModel>;
+  setOpeningBalance(
+    staffMemberId: string,
+    year: number,
+    payload: SetOpeningBalancePayload,
+  ): Promise<LeaveBalanceModel>;
+  calculateEntitlement(
+    staffMemberId: string,
+    year: number,
+    payload: CalculateEntitlementPayload,
+  ): Promise<LeaveBalanceModel>;
+  previewEntitlement(
+    staffMemberId: string,
+    year: number,
+    payload: CalculateEntitlementPayload,
+  ): Promise<AnnualLeaveCalculationPreviewModel>;
 
   // Leave Requests
   getLeaveRequests(params: LeaveRequestListParams): Promise<LeaveRequestListResult>;
@@ -130,5 +146,8 @@ export interface ILeaveService {
   executeCarryover(payload: ExecuteCarryoverRequest): Promise<ExecuteCarryoverResponse>;
   recordSettlement(payload: RecordLeaveSettlementRequest): Promise<RecordLeaveSettlementResponse>;
   getSummaryReport(year: number, branchId?: string): Promise<LeaveBalancesSummaryReportResponse>;
-  getUpcomingApprovedLeaves(daysAhead?: number, branchId?: string): Promise<UpcomingApprovedLeaveItem[]>;
+  getUpcomingApprovedLeaves(
+    daysAhead?: number,
+    branchId?: string,
+  ): Promise<UpcomingApprovedLeaveItem[]>;
 }

@@ -32,7 +32,7 @@ export function useAdminTransferViewModel() {
     query: string,
     targetTenantId: string,
     isSystemTenantSelected: boolean,
-    hasTenantSelected: boolean
+    hasTenantSelected: boolean,
   ): Promise<GenericSelectOption[]> => {
     try {
       if (!hasTenantSelected) return [];

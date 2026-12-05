@@ -6,10 +6,7 @@ import { GenericCrudView } from "@core/crud";
 import { TooltipProvider } from "@core/ui/tooltip";
 import { Sparkles } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
-import {
-  DataExchangeStudioOverlay,
-  DataExchangeTenantRequiredCard,
-} from "@core/data-exchange";
+import { DataExchangeStudioOverlay, DataExchangeTenantRequiredCard } from "@core/data-exchange";
 import type { DataTransferJob } from "../../domain/entities/DataTransferJob";
 import { useJobsViewModel } from "../viewmodels/useJobsViewModel";
 import { JobsKpiHeader } from "../components/JobsKpiHeader";

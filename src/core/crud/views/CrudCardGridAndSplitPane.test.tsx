@@ -23,7 +23,7 @@ describe("CrudCardGridSection & CrudSplitPaneSection visual consistency", () => 
           { key: "revenue", label: "Revenue", numeric: true, align: "end" },
           { key: "capacity", label: "Capacity" },
         ]}
-      />
+      />,
     );
 
     const revenueNode = screen.getByText("12,400");
@@ -48,7 +48,7 @@ describe("CrudCardGridSection & CrudSplitPaneSection visual consistency", () => 
         ]}
         selectedId="1"
         onSelectId={onSelectId}
-      />
+      />,
     );
 
     const firstRowButton = screen.getByRole("button", { name: "Record One" });

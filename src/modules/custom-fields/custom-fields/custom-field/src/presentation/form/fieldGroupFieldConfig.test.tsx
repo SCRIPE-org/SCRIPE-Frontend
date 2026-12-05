@@ -65,7 +65,7 @@ function buildField(overrides: Partial<Parameters<typeof buildFieldGroupField>[0
 function renderField(
   field: FieldConfig,
   initialValues: Record<string, unknown> = {},
-  onSubmit: (data: Record<string, unknown>) => Promise<void> = async () => {}
+  onSubmit: (data: Record<string, unknown>) => Promise<void> = async () => {},
 ) {
   return render(
     <GenericForm
@@ -73,7 +73,7 @@ function renderField(
       initialValues={initialValues}
       onSubmit={onSubmit as (data: Record<string, unknown>) => Promise<void>}
       onCancel={() => {}}
-    />
+    />,
   );
 }
 
@@ -131,7 +131,7 @@ describe("isFieldGroupPickerVisible (create-form guard)", () => {
     const { unmount } = renderField(field, { entityTypeKey: "" });
 
     expect(
-      screen.queryByRole("combobox", { name: "customField.fields.fieldGroup" })
+      screen.queryByRole("combobox", { name: "customField.fields.fieldGroup" }),
     ).not.toBeInTheDocument();
     unmount();
   });
@@ -141,7 +141,7 @@ describe("isFieldGroupPickerVisible (create-form guard)", () => {
     renderField(field, { entityTypeKey: "party.person" });
 
     expect(
-      screen.getByRole("combobox", { name: "customField.fields.fieldGroup" })
+      screen.getByRole("combobox", { name: "customField.fields.fieldGroup" }),
     ).toBeInTheDocument();
   });
 });
@@ -190,7 +190,7 @@ describe("makeFieldGroupPickerVisibility (permission gate)", () => {
     renderField(field, { fieldGroupId: "enc-group-1" });
 
     expect(
-      screen.queryByRole("combobox", { name: "customField.fields.fieldGroup" })
+      screen.queryByRole("combobox", { name: "customField.fields.fieldGroup" }),
     ).not.toBeInTheDocument();
   });
 

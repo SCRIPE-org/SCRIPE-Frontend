@@ -8,7 +8,14 @@ export const HRMS_OVERVIEW_ENDPOINTS = {
     const query = params.toString();
     return `${V1}/hrms-overview${query ? `?${query}` : ""}`;
   },
-  WORKFORCE_CENSUS: (page = 1, pageSize = 20, search?: string, branchId?: string, departmentId?: string, status?: string) => {
+  WORKFORCE_CENSUS: (
+    page = 1,
+    pageSize = 20,
+    search?: string,
+    branchId?: string,
+    departmentId?: string,
+    status?: string,
+  ) => {
     const params = new URLSearchParams({
       page: page.toString(),
       pageSize: pageSize.toString(),
@@ -29,4 +36,3 @@ export const HRMS_OVERVIEW_ENDPOINTS = {
     return `${V1}/hrms-reports/expiring-contracts?${params.toString()}`;
   },
 } as const;
-

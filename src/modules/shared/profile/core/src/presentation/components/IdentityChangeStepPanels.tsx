@@ -37,7 +37,10 @@ export function IdentityChangeStepProgress({ step }: { step: 1 | 2 | 3 }) {
             }`}
           >
             {completed ? (
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" style={{ minWidth: 14, minHeight: 14 }} />
+              <CheckCircle2
+                className="h-3.5 w-3.5 shrink-0"
+                style={{ minWidth: 14, minHeight: 14 }}
+              />
             ) : (
               <span className="font-mono text-[10px]">{item.num}.</span>
             )}
@@ -84,7 +87,9 @@ export function IdentityChangeStep1({
     <div className="space-y-4 py-1" data-testid="identity-step-1">
       <div className="rounded-lg border border-nx-line bg-nx-ground p-3 flex items-center justify-between">
         <div>
-          <p className="text-[11px] text-nx-ink-3">{t("profile.identityModal.currentIdentifier")}</p>
+          <p className="text-[11px] text-nx-ink-3">
+            {t("profile.identityModal.currentIdentifier")}
+          </p>
           <p className="text-xs font-mono font-semibold text-nx-ink">{currentValue}</p>
         </div>
         <Badge variant="outline" className="border-success/40 text-success text-[10px]">
@@ -208,7 +213,10 @@ export function IdentityChangeStep2({
 
       <div className="rounded-lg border border-nx-line bg-nx-ground p-3 space-y-1">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-nx-ink">
-          <ShieldCheck className="h-3.5 w-3.5 text-nx-accent" style={{ minWidth: 14, minHeight: 14 }} />
+          <ShieldCheck
+            className="h-3.5 w-3.5 text-nx-accent"
+            style={{ minWidth: 14, minHeight: 14 }}
+          />
           <span>{t("profile.identityModal.otpDispatchTitle")}</span>
         </div>
         <p className="text-[11px] text-nx-ink-3 leading-relaxed">
@@ -250,7 +258,10 @@ export function IdentityChangeStep3({
           htmlFor="identity-otp-input"
           className="text-xs font-semibold text-nx-ink flex items-center gap-1.5"
         >
-          <KeyRound className="h-3.5 w-3.5 text-nx-accent" style={{ minWidth: 14, minHeight: 14 }} />
+          <KeyRound
+            className="h-3.5 w-3.5 text-nx-accent"
+            style={{ minWidth: 14, minHeight: 14 }}
+          />
           <span>{t("profile.identityModal.otpCodeLabel")}</span>
         </Label>
         <Input
@@ -265,9 +276,7 @@ export function IdentityChangeStep3({
           placeholder="000000"
           className="font-mono text-sm tracking-widest text-center font-bold"
         />
-        <p className="text-[11px] text-nx-ink-3">
-          {t("profile.identityModal.otpExpiryNotice")}
-        </p>
+        <p className="text-[11px] text-nx-ink-3">{t("profile.identityModal.otpExpiryNotice")}</p>
       </div>
     </div>
   );

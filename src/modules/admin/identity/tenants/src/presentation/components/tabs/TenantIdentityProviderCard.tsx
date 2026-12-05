@@ -68,16 +68,13 @@ export function TenantIdentityProviderCard({
                 "text-[11px]",
                 provider.isActive
                   ? "border-success/30 bg-success/10 text-success"
-                  : "border-nx-line bg-nx-raised text-nx-ink-3"
+                  : "border-nx-line bg-nx-raised text-nx-ink-3",
               )}
             >
               {provider.isActive ? t("tenant.active") : t("tenant.inactive")}
             </Badge>
             {provider.trustIdpMfa && (
-              <Badge
-                variant="outline"
-                className="border-info/30 bg-info/10 text-[11px] text-info"
-              >
+              <Badge variant="outline" className="border-info/30 bg-info/10 text-[11px] text-info">
                 {t("tenant.idpMfaTrustedBadge")}
               </Badge>
             )}
@@ -147,7 +144,7 @@ export function TenantIdentityProviderCard({
             "mt-3 flex items-start gap-2 rounded-nx-md border px-3 py-2 text-xs",
             testResult.isSuccess
               ? "border-success/20 bg-success/10 text-success"
-              : "border-destructive/20 bg-destructive/10 text-destructive"
+              : "border-destructive/20 bg-destructive/10 text-destructive",
           )}
         >
           {testResult.isSuccess ? (

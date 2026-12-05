@@ -17,13 +17,7 @@ interface Props {
   isLoading: boolean;
 }
 
-export function AdjustBalanceModal({
-  staffBalance,
-  isOpen,
-  onClose,
-  onSubmit,
-  isLoading,
-}: Props) {
+export function AdjustBalanceModal({ staffBalance, isOpen, onClose, onSubmit, isLoading }: Props) {
   const { t } = useI18n();
   const [amount, setAmount] = useState<string>("0");
   const [reason, setReason] = useState<string>("");
@@ -50,16 +44,12 @@ export function AdjustBalanceModal({
           <DialogTitle className="text-lg font-semibold text-nx-ink">
             {t("leaves.modals.adjust.title")}
           </DialogTitle>
-          <p className="text-xs text-nx-ink-3">
-            {t("leaves.modals.adjust.description")}
-          </p>
+          <p className="text-xs text-nx-ink-3">{t("leaves.modals.adjust.description")}</p>
           <div className="mt-2 rounded-lg border border-nx-line bg-nx-raised p-3">
             <span className="font-mono text-xs text-primary font-bold">
               {staffBalance.employeeCode}
             </span>{" "}
-            <span className="text-sm font-medium text-nx-ink">
-              {staffBalance.staffFullName}
-            </span>
+            <span className="text-sm font-medium text-nx-ink">{staffBalance.staffFullName}</span>
             <div className="mt-1 flex items-center justify-between text-xs text-nx-ink-2">
               <span>Current Remaining:</span>
               <span className="font-mono font-semibold text-nx-ink">
@@ -83,9 +73,7 @@ export function AdjustBalanceModal({
               required
               className="border-nx-line bg-nx-raised text-nx-ink"
             />
-            <p className="text-[11px] text-nx-ink-3">
-              {t("leaves.modals.adjust.amountHelp")}
-            </p>
+            <p className="text-[11px] text-nx-ink-3">{t("leaves.modals.adjust.amountHelp")}</p>
           </div>
 
           <div className="space-y-1">

@@ -79,7 +79,7 @@ export function useAppListingsViewModel() {
         staleTime: 5 * 60_000,
       });
     },
-    [queryClient, appListingsRepository]
+    [queryClient, appListingsRepository],
   );
 
   // ── Mutations ────────────────────────────────────────────────────────────
@@ -140,7 +140,7 @@ export function useAppListingsViewModel() {
       featured: featuredListings.length,
       drafts: listings.filter((l: AppListing) => !l.isPublished).length,
     }),
-    [listings, totalCount, featuredListings]
+    [listings, totalCount, featuredListings],
   );
 
   return {

@@ -60,7 +60,11 @@ export function OpportunitiesBulkAssignDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             <UserCheck className="size-4 text-nx-accent" aria-hidden="true" />
-            <span>{t("crmOpportunities.bulk.assignTitle", { defaultValue: "Assign Owner to Selected Opportunities" })}</span>
+            <span>
+              {t("crmOpportunities.bulk.assignTitle", {
+                defaultValue: "Assign Owner to Selected Opportunities",
+              })}
+            </span>
           </DialogTitle>
           <DialogDescription className="text-xs">
             {t("crmOpportunities.bulk.assignDescription", {

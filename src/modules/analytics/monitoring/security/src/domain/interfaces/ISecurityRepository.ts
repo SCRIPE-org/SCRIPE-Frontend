@@ -27,6 +27,6 @@ export interface ISecurityRepository {
   getSessions(): Promise<ActiveSession[]>;
   revokeSession(tokenId: string): Promise<void>;
   getAdmins(
-    pageSize?: number
+    pageSize?: number,
   ): Promise<{ items: Array<{ id: string; isTwoFactorEnabled?: boolean }>; totalCount: number }>;
 }

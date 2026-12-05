@@ -57,7 +57,7 @@ vi.mock("../viewmodels/useBookingWorkspaceViewModel", () => ({
 describe("BookingWorkspaceView", () => {
   beforeEach(() => {
     vi.mocked(usePermission).mockImplementation(
-      (permission) => permission !== "reservations.confirm"
+      (permission) => permission !== "reservations.confirm",
     );
   });
 
@@ -70,7 +70,7 @@ describe("BookingWorkspaceView", () => {
 
   it("fails closed when a core search-and-hold permission is missing", () => {
     vi.mocked(usePermission).mockImplementation(
-      (permission) => permission !== "booking-holds.create"
+      (permission) => permission !== "booking-holds.create",
     );
     render(<BookingWorkspaceView />);
 

@@ -2,8 +2,7 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 import { getDevAdminPassword } from "./helpers/auth-credentials";
 
 const BASE_URL = process.env.E2E_BASE_URL || "http://localhost:3000";
-const PLATFORM_ADMIN_EMAIL =
-  process.env.E2E_PLATFORM_ADMIN_EMAIL || "admin-seif@scripe.org";
+const PLATFORM_ADMIN_EMAIL = process.env.E2E_PLATFORM_ADMIN_EMAIL || "admin-seif@scripe.org";
 
 async function mockAuthenticatedSession(page: Page) {
   await page.route("**/api/v1/auth/admin/me**", async (route: Route) => {
@@ -173,9 +172,7 @@ test.describe("Identity Security Remediation E2E Coverage", () => {
     expect(typeof devPass).toBe("string");
   });
 
-  test("Admin MFA reset route uses explicit POST /reset-mfa contract", async ({
-    page,
-  }) => {
+  test("Admin MFA reset route uses explicit POST /reset-mfa contract", async ({ page }) => {
     await mockAuthenticatedSession(page);
     await page.route("**/api/v1/admins/*/reset-mfa", async (route: Route) => {
       await route.fulfill({

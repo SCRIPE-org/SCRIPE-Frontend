@@ -105,12 +105,12 @@ export function BookingChangeResourceDialog(props: Props) {
             endLocal,
             quantity,
           })
-          .catch(() => null)
+          .catch(() => null),
       );
 
       const searchResults = await Promise.all(searchPromises);
       const available = searchResults.filter(
-        (c): c is AvailabilitySearchResult => c !== null && c.isAvailable
+        (c): c is AvailabilitySearchResult => c !== null && c.isAvailable,
       );
       setCandidates(available);
     } catch {

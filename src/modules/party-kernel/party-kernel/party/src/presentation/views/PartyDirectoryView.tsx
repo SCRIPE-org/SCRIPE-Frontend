@@ -32,14 +32,14 @@ export const PartyDirectoryView = memo(function PartyDirectoryView() {
   const [isQuickLookupOpen, setIsQuickLookupOpen] = useState(false);
 
   useBreadcrumbOverride(
-    t("party.directory.breadcrumb") || t("party.directory.title") || "Contacts"
+    t("party.directory.breadcrumb") || t("party.directory.title") || "Contacts",
   );
 
   const handleNavigateToProfile = useCallback(
     (partyId: string) => {
       router.push(`/party-kernel/parties/${partyId}`);
     },
-    [router]
+    [router],
   );
 
   const formatDate = useCallback(
@@ -55,7 +55,7 @@ export const PartyDirectoryView = memo(function PartyDirectoryView() {
         return isoString;
       }
     },
-    [intlLocale]
+    [intlLocale],
   );
 
   return (
@@ -95,11 +95,7 @@ export const PartyDirectoryView = memo(function PartyDirectoryView() {
           </Button>
 
           <DataExchangeToolbarActions
-            entityKey={
-              vm.selectedType === "Organization"
-                ? "party.organization"
-                : "party.person"
-            }
+            entityKey={vm.selectedType === "Organization" ? "party.organization" : "party.person"}
             enableMultiSheetMigration
             onImportComplete={() => vm.refetch()}
           />

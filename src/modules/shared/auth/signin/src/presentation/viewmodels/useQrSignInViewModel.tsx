@@ -62,7 +62,7 @@ export interface UseQrSignInViewModelReturn {
  */
 export function useQrSignInViewModel(
   onSuccess: (result: TokenLoginPayload) => void,
-  tenantId?: string | null
+  tenantId?: string | null,
 ): UseQrSignInViewModelReturn {
   const { t } = useI18n();
   const { authRepository } = authContainer;

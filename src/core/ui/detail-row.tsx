@@ -72,7 +72,7 @@ export function DetailRow({
     () => () => {
       if (resetTimer.current) clearTimeout(resetTimer.current);
     },
-    []
+    [],
   );
 
   const handleCopy = () => {
@@ -110,7 +110,7 @@ export function DetailRow({
               stacked ? "text-start" : "text-end",
               wrap ? "text-pretty break-words" : "truncate",
               mono && "font-mono",
-              valueClassName
+              valueClassName,
             )}
           >
             {value}

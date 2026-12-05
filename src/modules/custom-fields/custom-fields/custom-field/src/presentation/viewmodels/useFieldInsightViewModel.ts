@@ -116,7 +116,7 @@ export function useFieldInsightViewModel() {
         throw error;
       }
     },
-    [customFieldRepository]
+    [customFieldRepository],
   );
 
   /** Confirms a delete the user has now seen the impact of. */
@@ -126,7 +126,7 @@ export function useFieldInsightViewModel() {
       setUsageFieldId(null);
       setIsConfirmingDelete(false);
     },
-    [customFieldRepository]
+    [customFieldRepository],
   );
 
   return {

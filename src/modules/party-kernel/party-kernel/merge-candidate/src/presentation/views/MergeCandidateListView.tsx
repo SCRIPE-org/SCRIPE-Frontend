@@ -51,77 +51,77 @@ export const MergeCandidateListView = React.memo(function MergeCandidateListView
   ];
 
   const columns: DataGridColumn<MergeCandidate>[] = [
-      {
-        key: "primaryPartyId",
-        label: t("mergeCandidate.columns.primaryPartyId"),
-        sortable: true,
-        locked: true,
-        priority: "core",
-        render: (value: string) => (
-          <span className="font-mono text-xs" title={value}>
-            {shortId(value)}
-          </span>
-        ),
-      },
-      {
-        key: "duplicatePartyId",
-        label: t("mergeCandidate.columns.duplicatePartyId"),
-        sortable: true,
-        priority: "core",
-        render: (value: string) => (
-          <span className="font-mono text-xs" title={value}>
-            {shortId(value)}
-          </span>
-        ),
-      },
-      {
-        key: "matchScore",
-        label: t("mergeCandidate.columns.matchScore"),
-        sortable: true,
-        priority: "core",
-        numeric: true,
-        align: "end",
-        render: (value: number | undefined) =>
-          value === undefined ? (
-            "—"
-          ) : (
-            <CellNumeric
-              value={Math.round(value * 100)}
-              format="percent"
-              maximumFractionDigits={0}
-              tone={value >= 0.9 ? "positive" : "default"}
-              emphasize={value >= 0.9}
-              locale={resolveIntlLocale(language)}
-            />
-          ),
-      },
-      {
-        key: "status",
-        label: t("mergeCandidate.columns.status"),
-        sortable: true,
-        priority: "core",
-        render: (value: string) => (
-          <CellStatusDot
-            label={t(`mergeCandidate.statuses.${value}`) || value}
-            tone={STATUS_TONE[value] ?? "neutral"}
+    {
+      key: "primaryPartyId",
+      label: t("mergeCandidate.columns.primaryPartyId"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+      render: (value: string) => (
+        <span className="font-mono text-xs" title={value}>
+          {shortId(value)}
+        </span>
+      ),
+    },
+    {
+      key: "duplicatePartyId",
+      label: t("mergeCandidate.columns.duplicatePartyId"),
+      sortable: true,
+      priority: "core",
+      render: (value: string) => (
+        <span className="font-mono text-xs" title={value}>
+          {shortId(value)}
+        </span>
+      ),
+    },
+    {
+      key: "matchScore",
+      label: t("mergeCandidate.columns.matchScore"),
+      sortable: true,
+      priority: "core",
+      numeric: true,
+      align: "end",
+      render: (value: number | undefined) =>
+        value === undefined ? (
+          "—"
+        ) : (
+          <CellNumeric
+            value={Math.round(value * 100)}
+            format="percent"
+            maximumFractionDigits={0}
+            tone={value >= 0.9 ? "positive" : "default"}
+            emphasize={value >= 0.9}
+            locale={resolveIntlLocale(language)}
           />
         ),
-      },
-      {
-        key: "reason",
-        label: t("mergeCandidate.columns.reason"),
-        sortable: true,
-        priority: "secondary",
-        render: (value: string) => value || "—",
-      },
-      {
-        key: "createdAt",
-        label: t("mergeCandidate.columns.createdAt"),
-        priority: "detail",
-        render: (value: string) => (
-          <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
-        ),
-      },
+    },
+    {
+      key: "status",
+      label: t("mergeCandidate.columns.status"),
+      sortable: true,
+      priority: "core",
+      render: (value: string) => (
+        <CellStatusDot
+          label={t(`mergeCandidate.statuses.${value}`) || value}
+          tone={STATUS_TONE[value] ?? "neutral"}
+        />
+      ),
+    },
+    {
+      key: "reason",
+      label: t("mergeCandidate.columns.reason"),
+      sortable: true,
+      priority: "secondary",
+      render: (value: string) => value || "—",
+    },
+    {
+      key: "createdAt",
+      label: t("mergeCandidate.columns.createdAt"),
+      priority: "detail",
+      render: (value: string) => (
+        <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+      ),
+    },
   ];
 
   const config: CrudConfig<MergeCandidate> = {

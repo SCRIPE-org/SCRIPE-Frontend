@@ -42,7 +42,8 @@ export function PaymentRecentListCard({ model, canRecord, canRefund }: PaymentRe
             data-testid={`payment-filter-${filter}`}
           >
             {t(`money.payments.filters.${filter}`, {
-              defaultValue: filter === "all" ? "All Payments" : filter === "today" ? "Today" : "7 Days",
+              defaultValue:
+                filter === "all" ? "All Payments" : filter === "today" ? "Today" : "7 Days",
             })}
           </Button>
         ))}
@@ -78,7 +79,9 @@ export function PaymentRecentListCard({ model, canRecord, canRefund }: PaymentRe
                       className="inline-flex items-center gap-1 text-xs font-medium text-nx-accent hover:underline ms-1"
                       data-testid={`payment-booking-link-${payment.id}`}
                     >
-                      <span>{t("money.payments.viewBooking", { defaultValue: "Booking 360" })}</span>
+                      <span>
+                        {t("money.payments.viewBooking", { defaultValue: "Booking 360" })}
+                      </span>
                       <ExternalLink className="size-3" aria-hidden="true" />
                     </Link>
                   )}

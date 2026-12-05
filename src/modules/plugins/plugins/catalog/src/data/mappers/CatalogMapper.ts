@@ -28,7 +28,7 @@ export class CatalogMapper {
     const validated = safeParseApiResponse(
       PluginCatalogItemModelSchema,
       model,
-      "PluginCatalogItem"
+      "PluginCatalogItem",
     );
     return new PluginCatalogItem({
       id: validated.id,

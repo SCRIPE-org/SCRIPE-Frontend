@@ -72,7 +72,7 @@ export function TemplateLivePreview({
 
   const { lang: previewLang, dir: previewDir } = useMemo(
     () => resolvePreviewLangDir(language, `${subject ?? ""} ${debouncedBody}`),
-    [language, subject, debouncedBody]
+    [language, subject, debouncedBody],
   );
 
   const skin = EMAIL_CANVAS_SKIN[canvasTheme];
@@ -87,7 +87,7 @@ export function TemplateLivePreview({
         skin,
         designVariables,
       }),
-    [debouncedBody, previewDir, previewLang, skin, designVariables]
+    [debouncedBody, previewDir, previewLang, skin, designVariables],
   );
 
   // Automatically adjust iframe height based on content size

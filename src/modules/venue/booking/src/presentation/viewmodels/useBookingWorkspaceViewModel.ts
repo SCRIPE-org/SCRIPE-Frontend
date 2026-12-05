@@ -94,7 +94,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
 
   const [state, dispatch] = useReducer(reduceBookingWorkspace, initialBookingWorkspaceState);
   const [criteria, setCriteriaState] = useState<BookingRequestCriteria>(() =>
-    criteriaFromPrefill(prefill)
+    criteriaFromPrefill(prefill),
   );
   const [customer, setCustomerState] = useState<CustomerSummary | null>(null);
   const [customerResults, setCustomerResults] = useState<CustomerSummary[]>([]);
@@ -174,7 +174,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
       setPriceQuoteError(null);
       dispatch({ type: "criteriaChanged" });
     },
-    [bookingRepository]
+    [bookingRepository],
   );
 
   const searchCustomers = useCallback(
@@ -188,7 +188,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
         setCustomerSearching(false);
       }
     },
-    [customerRepository]
+    [customerRepository],
   );
 
   const selectCustomer = useCallback(
@@ -207,7 +207,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
       dispatch({ type: "customerChanged" });
       return hydrated;
     },
-    [bookingRepository, customerRepository]
+    [bookingRepository, customerRepository],
   );
 
   const createCustomer = useCallback(
@@ -245,7 +245,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
         setCustomerSearching(false);
       }
     },
-    [bookingRepository, customerRepository]
+    [bookingRepository, customerRepository],
   );
 
   const clearCustomer = useCallback(() => {
@@ -269,9 +269,9 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
         (profile) =>
           (!facilityId || profile.facilityId === facilityId) &&
           (!resourceKindCode || profile.resourceKindCode === resourceKindCode) &&
-          (!usageTypeCode || profile.usageTypes.some((usage) => usage.code === usageTypeCode))
+          (!usageTypeCode || profile.usageTypes.some((usage) => usage.code === usageTypeCode)),
       ),
-    [facilityId, resourceKindCode, usageTypeCode, profiles]
+    [facilityId, resourceKindCode, usageTypeCode, profiles],
   );
 
   const resourceKindOptions = useMemo(
@@ -280,22 +280,22 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
         new Set(
           profiles
             .filter((profile) => !facilityId || profile.facilityId === facilityId)
-            .map((profile) => profile.resourceKindCode)
-        )
+            .map((profile) => profile.resourceKindCode),
+        ),
       ).sort(),
-    [facilityId, profiles]
+    [facilityId, profiles],
   );
 
   const usageTypeOptions = useMemo(() => {
     const relevant = profiles.filter(
       (profile) =>
         (!facilityId || profile.facilityId === facilityId) &&
-        (!resourceKindCode || profile.resourceKindCode === resourceKindCode)
+        (!resourceKindCode || profile.resourceKindCode === resourceKindCode),
     );
     return Array.from(
       new Map(
-        relevant.flatMap((profile) => profile.usageTypes).map((usage) => [usage.code, usage])
-      ).values()
+        relevant.flatMap((profile) => profile.usageTypes).map((usage) => [usage.code, usage]),
+      ).values(),
     );
   }, [facilityId, resourceKindCode, profiles]);
 
@@ -314,7 +314,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
         resource.isPublished &&
         !resource.isComposite &&
         (!criteria.resourceId || resource.id === criteria.resourceId) &&
-        profileById.has(resource.facilityResourceProfileId)
+        profileById.has(resource.facilityResourceProfileId),
     );
     const startLocal = `${criteria.date}T${criteria.startTime}`;
 
@@ -351,26 +351,26 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
           reason: result.reason,
         };
         return candidate;
-      })
+      }),
     );
 
     const candidates = settled
       .filter(
         (entry): entry is PromiseFulfilledResult<AvailabilityCandidate> =>
-          entry.status === "fulfilled"
+          entry.status === "fulfilled",
       )
       .map((entry) => entry.value)
       .sort(
         (left, right) =>
           Number(right.isAvailable) - Number(left.isAvailable) ||
-          left.resourceName.localeCompare(right.resourceName)
+          left.resourceName.localeCompare(right.resourceName),
       );
     const failures = settled.filter((entry) => entry.status === "rejected");
 
     if (matchingResources.length > 0 && candidates.length === 0 && failures.length > 0) {
       if (
         failures.some(
-          (failure) => failure.status === "rejected" && isFeatureUnavailable(failure.reason)
+          (failure) => failure.status === "rejected" && isFeatureUnavailable(failure.reason),
         )
       ) {
         dispatch({ type: "featureUnavailable" });
@@ -380,7 +380,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
         type: "searchFailed",
         message: errorMessage(
           (failures[0] as PromiseRejectedResult).reason,
-          "booking-search-failed"
+          "booking-search-failed",
         ),
       });
       return [];
@@ -404,7 +404,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
       setPriceQuoteLoading(true);
       try {
         const configuration = await commercialPricingRepository.getResourceConfiguration(
-          candidate.resourceId
+          candidate.resourceId,
         );
         const quoteFingerprint = JSON.stringify([
           customer.id,
@@ -449,7 +449,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
         if (generation === quoteGenerationRef.current) setPriceQuoteLoading(false);
       }
     },
-    [commercialPricingRepository, customer]
+    [commercialPricingRepository, customer],
   );
 
   const applyPriceOverride = useCallback(
@@ -478,7 +478,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
         setPriceQuote((current) =>
           current && current.id === priceQuote.id
             ? { ...current, grandTotal: applied.overriddenGrandTotal }
-            : current
+            : current,
         );
         if (quoteOverrideIntentKeyRef.current?.key === overrideIntent.key) {
           quoteOverrideIntentKeyRef.current = null;
@@ -491,7 +491,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
         setPriceOverrideLoading(false);
       }
     },
-    [commercialPricingRepository, priceQuote]
+    [commercialPricingRepository, priceQuote],
   );
 
   const createHold = useCallback(async () => {
@@ -509,7 +509,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
       const fingerprint = candidateFingerprint(state.selectedCandidate, customer.id);
       const businessIntent = await bookingRepository.getOrCreateBusinessIntent(
         fingerprint,
-        priceQuote.id
+        priceQuote.id,
       );
       let reservationId =
         draftRef.current?.fingerprint === fingerprint ? draftRef.current.reservationId : null;
@@ -595,7 +595,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
       const fingerprint = candidateFingerprint(state.selectedCandidate, customer.id);
       const businessIntent = await bookingRepository.getOrCreateBusinessIntent(
         fingerprint,
-        priceQuote.id
+        priceQuote.id,
       );
       const key = confirmKeyRef.current ?? businessIntent.confirmIdempotencyKey;
       confirmKeyRef.current = key;
@@ -657,7 +657,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
       (resource) =>
         resource.isPublished &&
         !resource.isComposite &&
-        profileIds.has(resource.facilityResourceProfileId)
+        profileIds.has(resource.facilityResourceProfileId),
     );
   }, [applicableProfiles, resources]);
 

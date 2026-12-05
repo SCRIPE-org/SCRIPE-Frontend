@@ -85,8 +85,7 @@ export function HubNotificationsPopover({
 
   const allItems = notifications?.items ?? [];
   const unreadCount = isImpersonating ? 0 : (notifications?.unreadCount ?? 0);
-  const visibleItems =
-    activeTab === "unread" ? allItems.filter((item) => !item.isRead) : allItems;
+  const visibleItems = activeTab === "unread" ? allItems.filter((item) => !item.isRead) : allItems;
 
   const triggerLabel =
     unreadCount > 0
@@ -191,7 +190,7 @@ export function HubNotificationsPopover({
                       "h-7 rounded-nx-sm border px-2.5 text-xs transition-colors",
                       isSelected
                         ? "border-nx-line-hi bg-nx-raised font-semibold text-nx-ink hover:bg-nx-raised"
-                        : "border-transparent bg-transparent font-medium text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink"
+                        : "border-transparent bg-transparent font-medium text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink",
                     )}
                   >
                     {t(`workspaceHub.notifications.tabs.${tabKey}`)}
@@ -247,7 +246,9 @@ export function HubNotificationsPopover({
                           <span
                             className={cn(
                               "line-clamp-1 text-xs",
-                              item.isRead ? "font-medium text-nx-ink-2" : "font-semibold text-nx-ink"
+                              item.isRead
+                                ? "font-medium text-nx-ink-2"
+                                : "font-semibold text-nx-ink",
                             )}
                           >
                             <bdi>{item.title || item.category}</bdi>

@@ -120,7 +120,7 @@ export function FeatureCatalogPicker({
                             {resolveBilingualLabel(
                               feature.displayNameEn,
                               feature.displayNameAr,
-                              language
+                              language,
                             )}
                           </span>
                           <Badge variant="outline" className="text-[10px]">

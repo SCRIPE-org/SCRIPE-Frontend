@@ -25,7 +25,7 @@ const makeMockItem = (
   id: string,
   nameEn: string,
   href: string,
-  children: MenuItem[] = []
+  children: MenuItem[] = [],
 ): MenuItem =>
   new MenuItem({
     id,
@@ -111,11 +111,26 @@ describe("NexusSecondaryRail — Generic Multi-Group Workspace Secondary Rail", 
   it("2. Displays children of active group with proper links", () => {
     render(<NexusSecondaryRail />);
 
-    expect(screen.getByRole("link", { name: /courts & spaces/i })).toHaveAttribute("href", "/venue/resources");
-    expect(screen.getByRole("link", { name: /facilities & complexes/i })).toHaveAttribute("href", "/venue/facilities");
-    expect(screen.getByRole("link", { name: /operating hours & schedules/i })).toHaveAttribute("href", "/venue/availability");
-    expect(screen.getByRole("link", { name: /resource profiles/i })).toHaveAttribute("href", "/venue/resource-profiles");
-    expect(screen.getByRole("link", { name: /resource builder/i })).toHaveAttribute("href", "/venue/resource-builder");
+    expect(screen.getByRole("link", { name: /courts & spaces/i })).toHaveAttribute(
+      "href",
+      "/venue/resources",
+    );
+    expect(screen.getByRole("link", { name: /facilities & complexes/i })).toHaveAttribute(
+      "href",
+      "/venue/facilities",
+    );
+    expect(screen.getByRole("link", { name: /operating hours & schedules/i })).toHaveAttribute(
+      "href",
+      "/venue/availability",
+    );
+    expect(screen.getByRole("link", { name: /resource profiles/i })).toHaveAttribute(
+      "href",
+      "/venue/resource-profiles",
+    );
+    expect(screen.getByRole("link", { name: /resource builder/i })).toHaveAttribute(
+      "href",
+      "/venue/resource-builder",
+    );
   });
 
   it("3. Displays Operations & Bookings children when active root item switches", () => {
@@ -123,19 +138,24 @@ describe("NexusSecondaryRail — Generic Multi-Group Workspace Secondary Rail", 
     render(<NexusSecondaryRail />);
 
     expect(screen.getByText("Operations & Bookings")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /operations dashboard/i })).toHaveAttribute("href", "/venue");
-    expect(screen.getByRole("link", { name: /calendar grid/i })).toHaveAttribute("href", "/venue/calendar");
-    expect(screen.getByRole("link", { name: /new booking/i })).toHaveAttribute("href", "/venue/bookings/new");
+    expect(screen.getByRole("link", { name: /operations dashboard/i })).toHaveAttribute(
+      "href",
+      "/venue",
+    );
+    expect(screen.getByRole("link", { name: /calendar grid/i })).toHaveAttribute(
+      "href",
+      "/venue/calendar",
+    );
+    expect(screen.getByRole("link", { name: /new booking/i })).toHaveAttribute(
+      "href",
+      "/venue/bookings/new",
+    );
   });
 
   it("4. Opens mobile drawer cleanly when mobileOpen is true even when desktop isCollapsed is true", () => {
     const onMobileClose = vi.fn();
     render(
-      <NexusSecondaryRail
-        mobileOpen={true}
-        isCollapsed={true}
-        onMobileClose={onMobileClose}
-      />
+      <NexusSecondaryRail mobileOpen={true} isCollapsed={true} onMobileClose={onMobileClose} />,
     );
 
     const dialog = screen.getByRole("dialog", { name: /courts & facilities/i });
@@ -159,7 +179,7 @@ describe("NexusSecondaryRail — Generic Multi-Group Workspace Secondary Rail", 
         isCollapsed={true}
         onMobileClose={onMobileClose}
         returnFocusRef={returnFocusRef}
-      />
+      />,
     );
 
     const dialog = screen.getByRole("dialog");
@@ -174,8 +194,8 @@ describe("NexusSecondaryRail — Generic Multi-Group Workspace Secondary Rail", 
     // Tabbing from last focusable wraps back to first focusable inside drawer
     const focusable = Array.from(
       dialog.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      )
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
     );
     expect(focusable.length).toBeGreaterThan(1);
     const first = focusable[0];
@@ -205,7 +225,7 @@ describe("NexusSecondaryRail — Generic Multi-Group Workspace Secondary Rail", 
         isCollapsed={true}
         onMobileClose={onMobileClose}
         returnFocusRef={returnFocusRef}
-      />
+      />,
     );
     expect(document.activeElement).toBe(openerBtn);
     openerBtn.remove();
@@ -251,7 +271,7 @@ describe("NexusSecondaryRail — Generic Multi-Group Workspace Secondary Rail", 
         onMobileClose={onMobileClose}
         onOpenAppLauncher={onOpenAppLauncher}
         mobileFooter={<div data-testid="mobile-drawer-footer">Account</div>}
-      />
+      />,
     );
 
     const dialog = screen.getByRole("dialog");

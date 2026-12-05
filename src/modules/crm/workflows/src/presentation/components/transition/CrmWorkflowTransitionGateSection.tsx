@@ -70,7 +70,9 @@ export function CrmWorkflowTransitionGateSection({
                   </SelectTrigger>
                   <SelectContent>
                     {partyOptions.map((p) => (
-                      <SelectItem key={p.id} value={p.id} className="text-xs">{p.name}</SelectItem>
+                      <SelectItem key={p.id} value={p.id} className="text-xs">
+                        {p.name}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -90,7 +92,9 @@ export function CrmWorkflowTransitionGateSection({
               )
             }
           />
-          {errors.partyId && <p className="text-[11px] text-destructive">{errors.partyId.message}</p>}
+          {errors.partyId && (
+            <p className="text-[11px] text-destructive">{errors.partyId.message}</p>
+          )}
         </div>
       )}
 
@@ -101,32 +105,51 @@ export function CrmWorkflowTransitionGateSection({
               <span>{t("crm.transitionDialog.estimatedAmountLabel")}</span>
               <span className="text-[10px] font-mono text-nx-ink-3">{recordCurrency}</span>
             </Label>
-            <Input type="number" step="any" {...register("estimatedAmount")} className="h-8 text-xs border-nx-line bg-nx-surface" />
+            <Input
+              type="number"
+              step="any"
+              {...register("estimatedAmount")}
+              className="h-8 text-xs border-nx-line bg-nx-surface"
+            />
             {showConvertedPreview && (
               <p className="text-[10px] text-nx-ink-3 font-mono">
                 {t("crm.transitionDialog.convertedPreviewLabel")} ~ {baseCurrency}{" "}
                 {Math.round(convertedEstimateAmount).toLocaleString()}
               </p>
             )}
-            {errors.estimatedAmount && <p className="text-[11px] text-destructive">{errors.estimatedAmount.message}</p>}
+            {errors.estimatedAmount && (
+              <p className="text-[11px] text-destructive">{errors.estimatedAmount.message}</p>
+            )}
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-nx-ink">{t("crm.transitionDialog.targetCloseDateLabel")}</Label>
-            <Input type="date" {...register("targetCloseDate")} className="h-8 text-xs border-nx-line bg-nx-surface" />
-            {errors.targetCloseDate && <p className="text-[11px] text-destructive">{errors.targetCloseDate.message}</p>}
+            <Label className="text-xs font-semibold text-nx-ink">
+              {t("crm.transitionDialog.targetCloseDateLabel")}
+            </Label>
+            <Input
+              type="date"
+              {...register("targetCloseDate")}
+              className="h-8 text-xs border-nx-line bg-nx-surface"
+            />
+            {errors.targetCloseDate && (
+              <p className="text-[11px] text-destructive">{errors.targetCloseDate.message}</p>
+            )}
           </div>
         </div>
       )}
 
       {flags.isLeadConvert && (
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-nx-ink">{t("crm.transitionDialog.convertDealTitleLabel")}</Label>
+          <Label className="text-xs font-semibold text-nx-ink">
+            {t("crm.transitionDialog.convertDealTitleLabel")}
+          </Label>
           <Input
             {...register("convertDealTitle")}
             placeholder={t("crm.transitionDialog.convertDealTitlePlaceholder")}
             className="h-8 text-xs border-nx-line bg-nx-surface"
           />
-          {errors.convertDealTitle && <p className="text-[11px] text-destructive">{errors.convertDealTitle.message}</p>}
+          {errors.convertDealTitle && (
+            <p className="text-[11px] text-destructive">{errors.convertDealTitle.message}</p>
+          )}
         </div>
       )}
 

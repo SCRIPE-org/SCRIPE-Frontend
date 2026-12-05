@@ -16,7 +16,7 @@ interface WorkspaceContextType {
   setActiveWorkspace: (
     workspaceKey: string,
     navigateTo?: boolean,
-    options?: SetActiveWorkspaceOptions
+    options?: SetActiveWorkspaceOptions,
   ) => void;
   rootMenuItems: MenuItem[];
   activeRootItem: MenuItem | null;
@@ -56,7 +56,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       [...workspaceGroups]
         .filter((ws) => ws.workspaceKey !== "organization-core")
         .sort((a, b) => a.workspaceSortOrder - b.workspaceSortOrder),
-    [workspaceGroups]
+    [workspaceGroups],
   );
 
   // ── Active workspace entity ──
@@ -87,11 +87,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   // ── Legacy splits ──
   const adminWorkspaces = useMemo(
     () => sortedGroups.filter((ws) => ws.isAdminWorkspace),
-    [sortedGroups]
+    [sortedGroups],
   );
   const moduleWorkspaces = useMemo(
     () => sortedGroups.filter((ws) => ws.isModuleWorkspace),
-    [sortedGroups]
+    [sortedGroups],
   );
 
   // ── Accent color ──
@@ -157,7 +157,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   // ── isModuleMode ──
   const isModuleMode = useMemo(
     () => activeWorkspace?.isModuleWorkspace ?? false,
-    [activeWorkspace]
+    [activeWorkspace],
   );
 
   // ── Actions ──
@@ -185,7 +185,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     (key: string, options?: SetActiveWorkspaceOptions) => {
       setActiveWorkspace(key, true, options);
     },
-    [setActiveWorkspace]
+    [setActiveWorkspace],
   );
 
   const switchToModuleWorkspace = useCallback(() => {
@@ -234,7 +234,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       togglePin,
       adminWorkspaces,
       moduleWorkspaces,
-    ]
+    ],
   );
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;

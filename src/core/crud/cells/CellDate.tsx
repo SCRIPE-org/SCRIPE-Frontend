@@ -61,7 +61,7 @@ function formatDateDisplay(
   date: Date,
   format: CellDateFormat,
   locale: string,
-  timeZone?: string
+  timeZone?: string,
 ): string {
   if (format === "relative") {
     return formatRelativeTime(date, locale);
@@ -108,7 +108,7 @@ export function CellDate({
       <span
         className={cn(
           "inline-flex items-center gap-1.5 text-sm text-nx-ink-3 tabular-nums",
-          className
+          className,
         )}
       >
         {fallback}
@@ -130,7 +130,7 @@ export function CellDate({
       className={cn(
         "inline-flex items-center gap-1.5 whitespace-nowrap text-sm tabular-nums",
         muted ? "text-nx-ink-3" : "text-nx-ink-2",
-        className
+        className,
       )}
     >
       {leadingIcon && (

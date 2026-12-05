@@ -27,11 +27,11 @@ function runPsql(sql: string): string {
   if (!process.env.PGPASSWORD || process.env.E2E_DB_HARD_CLEANUP !== "1") {
     return "";
   }
-  return execFileSync(
-    PSQL_PATH,
-    ["-h", PG_HOST, "-U", PG_USER, "-d", PG_DATABASE, "-t", "-A"],
-    { env: process.env, encoding: "utf8", input: sql }
-  ).trim();
+  return execFileSync(PSQL_PATH, ["-h", PG_HOST, "-U", PG_USER, "-d", PG_DATABASE, "-t", "-A"], {
+    env: process.env,
+    encoding: "utf8",
+    input: sql,
+  }).trim();
 }
 
 function cleanupReleaseReadinessData(): void {
@@ -174,7 +174,7 @@ async function loginUi(
   email: string,
   password: string,
   lang: "en" | "ar" = "en",
-  theme: "light" | "dark" = "light"
+  theme: "light" | "dark" = "light",
 ) {
   await page.context().clearCookies();
   await page.goto(`${FRONTEND_URL}/login`);
@@ -189,7 +189,7 @@ async function loginUi(
       localStorage.setItem("scr_theme", targetTheme);
       document.cookie = `scr_lang=${targetLang}; path=/; max-age=31536000; samesite=lax`;
     },
-    { targetLang: lang, targetTheme: theme }
+    { targetLang: lang, targetTheme: theme },
   );
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.locator("#identifier").fill(email);
@@ -200,8 +200,13 @@ async function loginUi(
 }
 
 function assertNoRawTranslationKeys(bodyText: string, route: string) {
-  const suspicious = bodyText.match(/\b(hrms|organization|staffMember|attendance|leaves|recruitment)\.[a-zA-Z0-9_]+\.[a-zA-Z0-9_.]+\b/g);
-  expect(suspicious ?? [], `Raw translation keys found on ${route}: ${(suspicious ?? []).join(", ")}`).toHaveLength(0);
+  const suspicious = bodyText.match(
+    /\b(hrms|organization|staffMember|attendance|leaves|recruitment)\.[a-zA-Z0-9_]+\.[a-zA-Z0-9_.]+\b/g,
+  );
+  expect(
+    suspicious ?? [],
+    `Raw translation keys found on ${route}: ${(suspicious ?? []).join(", ")}`,
+  ).toHaveLength(0);
 }
 
 test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security & 4-Mode Visual Audit", () => {
@@ -249,12 +254,15 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
 
     // 3. Setup Scenario C + D test fixtures via authenticated Al-Ahly API
     const auth = await apiLogin(page, "ahly.admin@scripe-dev.local", "P@ssw0rd");
-    const branchesRes = await page.request.get(`${BACKEND_URL}/api/v1/Branches?page=1&pageSize=50`, {
-      headers: authHeaders(auth.token),
-    });
+    const branchesRes = await page.request.get(
+      `${BACKEND_URL}/api/v1/Branches?page=1&pageSize=50`,
+      {
+        headers: authHeaders(auth.token),
+      },
+    );
     const branchesJson = await branchesRes.json();
-    const branch = (Array.isArray(branchesJson) ? branchesJson : branchesJson.items).find((b: { name?: string }) =>
-      (b.name ?? "").includes(BRANCH_NAME)
+    const branch = (Array.isArray(branchesJson) ? branchesJson : branchesJson.items).find(
+      (b: { name?: string }) => (b.name ?? "").includes(BRANCH_NAME),
     );
     expect(branch).toBeTruthy();
 
@@ -352,13 +360,40 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
 
     // Recurring allowance + One-time incentive + Deduction
     for (const c of [
-      { category: "Allowance", frequency: "MonthlyRecurring", title: "Transport Allowance", amount: 1000, isTaxable: true, isSubjectToSocialInsurance: true },
-      { category: "Bonus", frequency: "OneTime", title: "Spot Award", amount: 2000, isTaxable: true, isSubjectToSocialInsurance: false },
-      { category: "Deduction", frequency: "OneTime", title: "Loan Installment", amount: 500, isTaxable: false, isSubjectToSocialInsurance: false },
+      {
+        category: "Allowance",
+        frequency: "MonthlyRecurring",
+        title: "Transport Allowance",
+        amount: 1000,
+        isTaxable: true,
+        isSubjectToSocialInsurance: true,
+      },
+      {
+        category: "Bonus",
+        frequency: "OneTime",
+        title: "Spot Award",
+        amount: 2000,
+        isTaxable: true,
+        isSubjectToSocialInsurance: false,
+      },
+      {
+        category: "Deduction",
+        frequency: "OneTime",
+        title: "Loan Installment",
+        amount: 500,
+        isTaxable: false,
+        isSubjectToSocialInsurance: false,
+      },
     ]) {
       const cr = await page.request.post(`${BACKEND_URL}/api/v1/compensation-components`, {
         headers: authHeaders(auth.token, auth.csrfToken),
-        data: { staffMemberId: empId, currency: "EGP", effectiveFrom: "2027-02-01", effectiveTo: "2027-02-28", ...c },
+        data: {
+          staffMemberId: empId,
+          currency: "EGP",
+          effectiveFrom: "2027-02-01",
+          effectiveTo: "2027-02-28",
+          ...c,
+        },
       });
       expect([200, 201]).toContain(cr.status());
     }
@@ -383,8 +418,9 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
     });
     expect([200, 201]).toContain(wsRes.status());
     const wsGuid =
-      runPsql(`SELECT id::text FROM hrms.work_schedules WHERE tenant_id = '${TENANT_ID}' AND code = '${RR_SCHED_CODE}' LIMIT 1;`) ||
-      "c3333b17-61de-44e6-8ef9-b126e282d220";
+      runPsql(
+        `SELECT id::text FROM hrms.work_schedules WHERE tenant_id = '${TENANT_ID}' AND code = '${RR_SCHED_CODE}' LIMIT 1;`,
+      ) || "c3333b17-61de-44e6-8ef9-b126e282d220";
 
     // Import 1 Complete Attendance Punch + 1 Incomplete Attendance Punch (CheckIn only, missing CheckOut)
     const impRes = await page.request.post(`${BACKEND_URL}/api/v1/attendance-records/import`, {
@@ -405,11 +441,14 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
 
     const attListRes = await page.request.get(
       `${BACKEND_URL}/api/v1/attendance-records?startDate=2027-02-01&endDate=2027-02-02`,
-      { headers: authHeaders(auth.token) }
+      { headers: authHeaders(auth.token) },
     );
     expect(attListRes.status()).toBe(200);
     const attRows = await attListRes.json();
-    const incompleteRow = attRows.find((r: { employeeCode?: string; date?: string }) => r.employeeCode === empCode && r.date === "2027-02-02");
+    const incompleteRow = attRows.find(
+      (r: { employeeCode?: string; date?: string }) =>
+        r.employeeCode === empCode && r.date === "2027-02-02",
+    );
     expect(incompleteRow).toBeTruthy();
     expect(incompleteRow.status).toBe("Incomplete");
     const staffGuid: string = incompleteRow.staffMemberId;
@@ -428,10 +467,13 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
     expect([200, 201]).toContain(assignRes.status());
 
     // Submit Leave spanning Thu Feb 11 -> Sun Feb 14 (Thu + Sun = 2 chargeable days; Fri + Sat = 2 rest days)
-    const calcRes = await page.request.post(`${BACKEND_URL}/api/v1/leave-requests/calculate-working-days`, {
-      headers: authHeaders(auth.token, auth.csrfToken),
-      data: { staffMemberId: empId, startDate: "2027-02-11", endDate: "2027-02-14" },
-    });
+    const calcRes = await page.request.post(
+      `${BACKEND_URL}/api/v1/leave-requests/calculate-working-days`,
+      {
+        headers: authHeaders(auth.token, auth.csrfToken),
+        data: { staffMemberId: empId, startDate: "2027-02-11", endDate: "2027-02-14" },
+      },
+    );
     expect(calcRes.status()).toBe(200);
     const calcJson = await calcRes.json();
     expect(calcJson.hasScheduleAssigned).toBe(true);
@@ -440,15 +482,26 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
     expect(calcJson.workingDaysCount).toBe(2);
 
     // Opening Balance 21 + Annual Leave Approval -> Attendance reconciled to OnLeave
-    const ltRes = await page.request.get(`${BACKEND_URL}/api/v1/leave-types`, { headers: authHeaders(auth.token) });
-    const leaveTypeId: string = (await ltRes.json())[0].id;
-    await page.request.post(`${BACKEND_URL}/api/v1/leave-balances/staff/${empId}/opening?year=2027`, {
-      headers: authHeaders(auth.token, auth.csrfToken),
-      data: { openingBalanceDays: 21, reason: "RR 2027 Balance" },
+    const ltRes = await page.request.get(`${BACKEND_URL}/api/v1/leave-types`, {
+      headers: authHeaders(auth.token),
     });
+    const leaveTypeId: string = (await ltRes.json())[0].id;
+    await page.request.post(
+      `${BACKEND_URL}/api/v1/leave-balances/staff/${empId}/opening?year=2027`,
+      {
+        headers: authHeaders(auth.token, auth.csrfToken),
+        data: { openingBalanceDays: 21, reason: "RR 2027 Balance" },
+      },
+    );
     const lrRes = await page.request.post(`${BACKEND_URL}/api/v1/leave-requests`, {
       headers: authHeaders(auth.token, auth.csrfToken),
-      data: { staffMemberId: empId, leaveTypeId, startDate: "2027-02-11", endDate: "2027-02-14", reason: "RR Scheduled Leave" },
+      data: {
+        staffMemberId: empId,
+        leaveTypeId,
+        startDate: "2027-02-11",
+        endDate: "2027-02-14",
+        reason: "RR Scheduled Leave",
+      },
     });
     expect([200, 201]).toContain(lrRes.status());
     const lrId: string = (await lrRes.json()).id;
@@ -461,15 +514,23 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
     // Check Attendance reconciliation created OnLeave rows for Feb 11-14
     const recAttRes = await page.request.get(
       `${BACKEND_URL}/api/v1/attendance-records?startDate=2027-02-11&endDate=2027-02-14`,
-      { headers: authHeaders(auth.token) }
+      { headers: authHeaders(auth.token) },
     );
-    const recAtt = (await recAttRes.json()).filter((r: { employeeCode?: string }) => r.employeeCode === empCode);
+    const recAtt = (await recAttRes.json()).filter(
+      (r: { employeeCode?: string }) => r.employeeCode === empCode,
+    );
     expect(recAtt.some((r: { status?: string }) => r.status === "OnLeave")).toBe(true);
 
     // Payroll Run -> Finalize -> Payment Ref -> RELOAD /hrms/payroll and verify real FinalizedAtUtc (NOT 1/1/1970!) + PaymentRef!
     const pRes = await page.request.post(`${BACKEND_URL}/api/v1/payroll-periods`, {
       headers: authHeaders(auth.token, auth.csrfToken),
-      data: { year: 2027, month: 2, name: RR_PERIOD_NAME, startDate: "2027-02-01", endDate: "2027-02-28" },
+      data: {
+        year: 2027,
+        month: 2,
+        name: RR_PERIOD_NAME,
+        startDate: "2027-02-01",
+        endDate: "2027-02-28",
+      },
     });
     expect([200, 201]).toContain(pRes.status());
     const pJson = await pRes.json();
@@ -489,10 +550,17 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
     });
     expect(finRes.status()).toBe(200);
 
-    const payRes = await page.request.post(`${BACKEND_URL}/api/v1/payroll-runs/${rId}/payment-reference`, {
-      headers: authHeaders(auth.token, auth.csrfToken),
-      data: { referenceNumber: "RR-BANK-2027-02", paymentMethod: "BankTransfer", notes: "NBE batch" },
-    });
+    const payRes = await page.request.post(
+      `${BACKEND_URL}/api/v1/payroll-runs/${rId}/payment-reference`,
+      {
+        headers: authHeaders(auth.token, auth.csrfToken),
+        data: {
+          referenceNumber: "RR-BANK-2027-02",
+          paymentMethod: "BankTransfer",
+          notes: "NBE batch",
+        },
+      },
+    );
     expect(payRes.status()).toBe(200);
 
     // Reload GetPayrollRunById API directly & verify FinalizedAtUtc is non-null real year (>= 2026)
@@ -511,7 +579,10 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
     const payrollText = await page.locator("body").innerText();
     expect(payrollText).not.toContain("1/1/1970");
     await expect(page.locator("body")).toContainText("RR-BANK-2027-02");
-    await page.screenshot({ path: path.join(RR_SCREENSHOT_DIR, "01-payroll-finalized-fixed-en-light.png"), fullPage: true });
+    await page.screenshot({
+      path: path.join(RR_SCREENSHOT_DIR, "01-payroll-finalized-fixed-en-light.png"),
+      fullPage: true,
+    });
   });
 
   test("RR-2: Comprehensive 4-Mode (EN/AR x Light/Dark) & 8-Viewport Responsive + Mobile Nav + Visual Screenshot Matrix across All HRMS Screens", async ({
@@ -547,12 +618,15 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
       await page.waitForFunction(
         () => {
           const text = document.body.innerText || "";
-          const loading = text.includes("نحن نقوم بتجهيز كل شيء") || text.includes("getting everything ready");
+          const loading =
+            text.includes("نحن نقوم بتجهيز كل شيء") || text.includes("getting everything ready");
           const main = document.querySelector("#nexus-content");
-          return !loading && Boolean(main && main.textContent && main.textContent.trim().length > 20);
+          return (
+            !loading && Boolean(main && main.textContent && main.textContent.trim().length > 20)
+          );
         },
         null,
-        { timeout: 25_000 }
+        { timeout: 25_000 },
       );
       await page.waitForTimeout(300);
     };
@@ -578,7 +652,10 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
     await page.setViewportSize({ width: 1280, height: 800 });
     await gotoSettled("/hrms/employees");
     assertNoRawTranslationKeys(await page.locator("body").innerText(), "/hrms/employees (EN Dark)");
-    await page.screenshot({ path: path.join(RR_SCREENSHOT_DIR, "05-employees-en-dark-1280.png"), fullPage: true });
+    await page.screenshot({
+      path: path.join(RR_SCREENSHOT_DIR, "05-employees-en-dark-1280.png"),
+      fullPage: true,
+    });
 
     // 3. AR + Light desktop + mobile 360px & RTL verification
     await page.evaluate(() => {
@@ -591,15 +668,26 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoSettled("/organization/departments");
     await expect.poll(() => page.evaluate(() => document.documentElement.dir)).toBe("rtl");
-    assertNoRawTranslationKeys(await page.locator("body").innerText(), "/organization/departments (AR Light)");
-    await page.screenshot({ path: path.join(RR_SCREENSHOT_DIR, "06-departments-ar-light-1440.png"), fullPage: true });
+    assertNoRawTranslationKeys(
+      await page.locator("body").innerText(),
+      "/organization/departments (AR Light)",
+    );
+    await page.screenshot({
+      path: path.join(RR_SCREENSHOT_DIR, "06-departments-ar-light-1440.png"),
+      fullPage: true,
+    });
 
     await gotoSettled("/hrms/payroll");
     const payrollArBody = await page.locator("body").innerText();
     assertNoRawTranslationKeys(payrollArBody, "/hrms/payroll (AR Light)");
-    expect(payrollArBody).not.toContain("Create your first payroll period with start and end dates");
+    expect(payrollArBody).not.toContain(
+      "Create your first payroll period with start and end dates",
+    );
     expect(payrollArBody).not.toContain("Generate a draft payroll run to calculate gross earnings");
-    await page.screenshot({ path: path.join(RR_SCREENSHOT_DIR, "07-payroll-ar-light-1440.png"), fullPage: true });
+    await page.screenshot({
+      path: path.join(RR_SCREENSHOT_DIR, "07-payroll-ar-light-1440.png"),
+      fullPage: true,
+    });
 
     // 4. AR + Dark Mobile 360px & 320px + All 8 viewports overflow check across core HRMS routes
     await page.evaluate(() => {
@@ -610,16 +698,26 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
     // Check mobile viewport screenshot (360x740 AR Dark)
     await page.setViewportSize({ width: 360, height: 740 });
     await gotoSettled("/hrms/employees");
-    const mainWidth360 = await page.evaluate(() => document.querySelector("#nexus-content")?.getBoundingClientRect().width ?? 0);
-    expect(mainWidth360, "Main content at 360px must not be squished by desktop secondary rail").toBeGreaterThan(240);
-    await page.screenshot({ path: path.join(RR_SCREENSHOT_DIR, "08-employees-ar-dark-360-mobile.png"), fullPage: true });
+    const mainWidth360 = await page.evaluate(
+      () => document.querySelector("#nexus-content")?.getBoundingClientRect().width ?? 0,
+    );
+    expect(
+      mainWidth360,
+      "Main content at 360px must not be squished by desktop secondary rail",
+    ).toBeGreaterThan(240);
+    await page.screenshot({
+      path: path.join(RR_SCREENSHOT_DIR, "08-employees-ar-dark-360-mobile.png"),
+      fullPage: true,
+    });
 
     // Check 8 viewports without excessive API churn
     for (const vp of viewports) {
       await page.setViewportSize(vp);
       const route = screens[viewports.indexOf(vp) % screens.length];
       await gotoSettled(route);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 2,
+      );
       expect(overflow, `Overflow at ${vp.width}px on ${route} (AR Dark)`).toBe(false);
     }
 
@@ -631,7 +729,9 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
       await page.setViewportSize(vp);
       for (const route of ["/hrms/attendance", "/hrms/leaves", "/hrms/recruitment"]) {
         await gotoSettled(route);
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth + 2,
+        );
         expect(overflow, `Overflow at ${vp.width}px on ${route}`).toBe(false);
       }
     }
@@ -639,6 +739,9 @@ test.describe("SCRIPE HRMS — Final Release-Readiness Reconciliation, Security 
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoSettled("/hrms/leaves");
     assertNoRawTranslationKeys(await page.locator("body").innerText(), "/hrms/leaves (AR Dark)");
-    await page.screenshot({ path: path.join(RR_SCREENSHOT_DIR, "09-leaves-ar-dark-1440.png"), fullPage: true });
+    await page.screenshot({
+      path: path.join(RR_SCREENSHOT_DIR, "09-leaves-ar-dark-1440.png"),
+      fullPage: true,
+    });
   });
 });

@@ -65,7 +65,7 @@ export interface UsePhoneOtpViewModelReturn {
  */
 export function usePhoneOtpViewModel(
   onSuccess: (result: TokenLoginPayload) => void | Promise<void>,
-  options?: UsePhoneOtpOptions
+  options?: UsePhoneOtpOptions,
 ): UsePhoneOtpViewModelReturn {
   const { t } = useI18n();
   const { authRepository } = authContainer;
@@ -150,10 +150,10 @@ export function usePhoneOtpViewModel(
           gracePhase: result.gracePhase,
           editionName: result.editionName,
           defaultRedirectPath: result.defaultRedirectPath,
-        })
+        }),
       );
     },
-    [onSuccess, onTwoFactorRequired, onWorkspaceSelection]
+    [onSuccess, onTwoFactorRequired, onWorkspaceSelection],
   );
 
   // ── Request OTP ──
@@ -221,7 +221,7 @@ export function usePhoneOtpViewModel(
           code,
           chosenTenantId,
           false,
-          workspace.isPlatformAdmin
+          workspace.isPlatformAdmin,
         );
         await handleVerifyOutcome(result);
       } catch (err) {
@@ -232,7 +232,7 @@ export function usePhoneOtpViewModel(
         if (isMountedRef.current) setIsLoading(false);
       }
     },
-    [phone, code, authRepository, handleVerifyOutcome, t, setErrorWithShake]
+    [phone, code, authRepository, handleVerifyOutcome, t, setErrorWithShake],
   );
 
   // ── Resend ──

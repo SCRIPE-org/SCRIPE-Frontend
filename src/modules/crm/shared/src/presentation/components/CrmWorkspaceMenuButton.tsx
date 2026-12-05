@@ -7,13 +7,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { Button } from "@core/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { CRM_PERMISSIONS } from "../../constants/permission-constants";
 import { CRM_CURRENCY_OPTIONS } from "../../constants/crmCurrencyConstants";
 import { useCrmCurrency } from "../viewmodels/useCrmCurrency";
@@ -41,7 +35,9 @@ export function CrmWorkspaceMenuButton() {
             variant="outline"
             size="sm"
             data-testid="crm-workspace-menu-trigger"
-            aria-label={t("crm.toolbar.workspacePreferences", { defaultValue: "Workspace preferences" })}
+            aria-label={t("crm.toolbar.workspacePreferences", {
+              defaultValue: "Workspace preferences",
+            })}
             title={t("crm.toolbar.currencyTooltip")}
             className="h-8 gap-1.5 border-nx-line bg-nx-surface px-2.5 text-xs font-medium text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink shrink-0"
           >
@@ -57,7 +53,11 @@ export function CrmWorkspaceMenuButton() {
             <span className="text-[11px] font-semibold uppercase tracking-wider text-nx-ink-3">
               {t("crm.toolbar.currencyLabel")}
             </span>
-            <Select dir={isRtl ? "rtl" : "ltr"} value={baseCurrency} onValueChange={setBaseCurrency}>
+            <Select
+              dir={isRtl ? "rtl" : "ltr"}
+              value={baseCurrency}
+              onValueChange={setBaseCurrency}
+            >
               <SelectTrigger
                 data-testid="crm-global-currency-select"
                 aria-label={t("crm.toolbar.currencyTooltip")}
@@ -91,18 +91,37 @@ export function CrmWorkspaceMenuButton() {
                   router.push(`/crm/settings?tab=${tabKey}`);
                 }}
               >
-                <SelectTrigger data-testid="crm-header-settings-quickjump" className="h-8 text-xs bg-nx-surface border-nx-line">
+                <SelectTrigger
+                  data-testid="crm-header-settings-quickjump"
+                  className="h-8 text-xs bg-nx-surface border-nx-line"
+                >
                   <SelectValue placeholder={t("crm.toolbar.quickSettingsPlaceholder")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="pipeline-roles" className="text-xs">1. {t("crm.toolbar.quickJump.pipelineRoles")}</SelectItem>
-                  <SelectItem value="sla-escalation" className="text-xs">2. {t("crm.toolbar.quickJump.slaEscalation")}</SelectItem>
-                  <SelectItem value="field-locking" className="text-xs">3. {t("crm.toolbar.quickJump.fieldLocking")}</SelectItem>
-                  <SelectItem value="custom-fields" className="text-xs">4. {t("crm.toolbar.quickJump.customFields")}</SelectItem>
-                  <SelectItem value="dictionaries" className="text-xs">5. {t("crm.toolbar.quickJump.dictionaries")}</SelectItem>
-                  <SelectItem value="currency-fx" className="text-xs">6. {t("crm.toolbar.quickJump.currencyFx")}</SelectItem>
-                  <SelectItem value="quotes-approvals" className="text-xs">7. {t("crm.toolbar.quickJump.quotesApprovals")}</SelectItem>
-                  <SelectItem value="numbering-handoffs" className="text-xs">8. {t("crm.toolbar.quickJump.numberingHandoffs")}</SelectItem>
+                  <SelectItem value="pipeline-roles" className="text-xs">
+                    1. {t("crm.toolbar.quickJump.pipelineRoles")}
+                  </SelectItem>
+                  <SelectItem value="sla-escalation" className="text-xs">
+                    2. {t("crm.toolbar.quickJump.slaEscalation")}
+                  </SelectItem>
+                  <SelectItem value="field-locking" className="text-xs">
+                    3. {t("crm.toolbar.quickJump.fieldLocking")}
+                  </SelectItem>
+                  <SelectItem value="custom-fields" className="text-xs">
+                    4. {t("crm.toolbar.quickJump.customFields")}
+                  </SelectItem>
+                  <SelectItem value="dictionaries" className="text-xs">
+                    5. {t("crm.toolbar.quickJump.dictionaries")}
+                  </SelectItem>
+                  <SelectItem value="currency-fx" className="text-xs">
+                    6. {t("crm.toolbar.quickJump.currencyFx")}
+                  </SelectItem>
+                  <SelectItem value="quotes-approvals" className="text-xs">
+                    7. {t("crm.toolbar.quickJump.quotesApprovals")}
+                  </SelectItem>
+                  <SelectItem value="numbering-handoffs" className="text-xs">
+                    8. {t("crm.toolbar.quickJump.numberingHandoffs")}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>

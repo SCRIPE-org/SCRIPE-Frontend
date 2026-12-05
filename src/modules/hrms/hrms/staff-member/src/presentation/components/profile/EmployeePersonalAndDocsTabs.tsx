@@ -40,20 +40,8 @@ import { Badge } from "@core/ui/badge";
 import { Card } from "@core/ui/card";
 import { Skeleton } from "@core/ui/skeleton";
 import { Checkbox } from "@core/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@core/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { isEgyptianNationality } from "@core/common/egypt-validation";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -81,14 +69,9 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                 <User className="h-5 w-5 text-primary" />
                 {t("staffMember.profile.personalTitle")}
               </h2>
-              <p className="text-xs text-nx-ink-3">
-                {t("staffMember.profile.personalSubtitle")}
-              </p>
+              <p className="text-xs text-nx-ink-3">{t("staffMember.profile.personalSubtitle")}</p>
             </div>
-            <Button
-              onClick={vm.openEditPersonal}
- className="font-medium gap-2 shrink-0"
-            >
+            <Button onClick={vm.openEditPersonal} className="font-medium gap-2 shrink-0">
               <Edit3 className="h-4 w-4" />
               {t("staffMember.profile.editPersonalButton")}
             </Button>
@@ -120,7 +103,9 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                   <div className="flex justify-between py-1.5 border-b border-nx-line">
                     <span className="text-nx-ink-3">{t("staffMember.profile.dateOfBirth")}</span>
                     <span className="font-medium text-nx-ink">
-                      {vm.personalRecord?.dateOfBirth ? new Date(vm.personalRecord.dateOfBirth).toLocaleDateString() : "—"}
+                      {vm.personalRecord?.dateOfBirth
+                        ? new Date(vm.personalRecord.dateOfBirth).toLocaleDateString()
+                        : "—"}
                     </span>
                   </div>
                   <div className="flex justify-between py-1.5 border-b border-nx-line">
@@ -133,7 +118,9 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                   </div>
                   <div className="flex justify-between py-1.5 border-b border-nx-line">
                     <span className="text-nx-ink-3">{t("staffMember.profile.nationality")}</span>
-                    <span className="font-medium text-nx-ink">{vm.personalRecord?.nationality || "—"}</span>
+                    <span className="font-medium text-nx-ink">
+                      {vm.personalRecord?.nationality || "—"}
+                    </span>
                   </div>
                   <div className="flex justify-between py-1.5 border-b border-nx-line">
                     <span className="text-nx-ink-3">{t("staffMember.profile.maritalStatus")}</span>
@@ -176,7 +163,9 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                     </span>
                   </div>
                   <div className="flex justify-between py-1.5 border-b border-nx-line">
-                    <span className="text-nx-ink-3">{t("staffMember.profile.socialInsuranceNumber")}</span>
+                    <span className="text-nx-ink-3">
+                      {t("staffMember.profile.socialInsuranceNumber")}
+                    </span>
                     <span className="font-mono font-medium text-nx-ink">
                       {vm.personalRecord?.socialInsuranceNumber || "—"}
                     </span>
@@ -201,7 +190,9 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                 <div className="space-y-3 text-xs">
                   <div className="flex justify-between py-1.5 border-b border-nx-line">
                     <span className="text-nx-ink-3">{t("staffMember.profile.bankName")}</span>
-                    <span className="font-medium text-nx-ink">{vm.personalRecord?.bankName || "—"}</span>
+                    <span className="font-medium text-nx-ink">
+                      {vm.personalRecord?.bankName || "—"}
+                    </span>
                   </div>
                   <div className="flex justify-between py-1.5 border-b border-nx-line">
                     <span className="text-nx-ink-3">{t("staffMember.profile.accountNumber")}</span>
@@ -211,11 +202,15 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                   </div>
                   <div className="flex justify-between py-1.5 border-b border-nx-line">
                     <span className="text-nx-ink-3">{t("staffMember.profile.iban")}</span>
-                    <span className="font-mono font-medium text-nx-ink">{vm.personalRecord?.iban || "—"}</span>
+                    <span className="font-mono font-medium text-nx-ink">
+                      {vm.personalRecord?.iban || "—"}
+                    </span>
                   </div>
                   <div className="flex justify-between py-1.5">
                     <span className="text-nx-ink-3">{t("staffMember.profile.swift")}</span>
-                    <span className="font-mono text-nx-ink">{vm.personalRecord?.swiftCode || "—"}</span>
+                    <span className="font-mono text-nx-ink">
+                      {vm.personalRecord?.swiftCode || "—"}
+                    </span>
                   </div>
                 </div>
               </Card>
@@ -231,19 +226,29 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                 <div className="space-y-3 text-xs">
                   <div className="flex justify-between py-1.5 border-b border-nx-line">
                     <span className="text-nx-ink-3">{t("staffMember.profile.contactName")}</span>
-                    <span className="font-medium text-nx-ink">{vm.personalRecord?.emergencyContactName || "—"}</span>
+                    <span className="font-medium text-nx-ink">
+                      {vm.personalRecord?.emergencyContactName || "—"}
+                    </span>
                   </div>
                   <div className="flex justify-between py-1.5 border-b border-nx-line">
                     <span className="text-nx-ink-3">{t("staffMember.profile.relationship")}</span>
-                    <span className="font-medium text-nx-ink">{vm.personalRecord?.emergencyContactRelationship || "—"}</span>
+                    <span className="font-medium text-nx-ink">
+                      {vm.personalRecord?.emergencyContactRelationship || "—"}
+                    </span>
                   </div>
                   <div className="flex justify-between py-1.5 border-b border-nx-line">
                     <span className="text-nx-ink-3">{t("staffMember.profile.contactPhone")}</span>
-                    <span className="font-mono text-nx-ink">{vm.personalRecord?.emergencyContactPhone || "—"}</span>
+                    <span className="font-mono text-nx-ink">
+                      {vm.personalRecord?.emergencyContactPhone || "—"}
+                    </span>
                   </div>
                   <div className="flex justify-between py-1.5">
-                    <span className="text-nx-ink-3">{t("staffMember.profile.dependentsCount")}</span>
-                    <span className="font-bold text-nx-ink">{vm.personalRecord?.dependentsCount ?? 0}</span>
+                    <span className="text-nx-ink-3">
+                      {t("staffMember.profile.dependentsCount")}
+                    </span>
+                    <span className="font-bold text-nx-ink">
+                      {vm.personalRecord?.dependentsCount ?? 0}
+                    </span>
                   </div>
                 </div>
               </Card>
@@ -264,15 +269,35 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                     const status = vm.personalRecord?.medicalFitnessStatus;
                     switch (status) {
                       case "Fit":
-                        return <Badge className="border-success/20 bg-success/10 text-success">{t("staffMember.profile.fitnessStatusOptions.Fit")}</Badge>;
+                        return (
+                          <Badge className="border-success/20 bg-success/10 text-success">
+                            {t("staffMember.profile.fitnessStatusOptions.Fit")}
+                          </Badge>
+                        );
                       case "FitWithRestrictions":
-                        return <Badge className="border-warning/20 bg-warning/10 text-warning">{t("staffMember.profile.fitnessStatusOptions.FitWithRestrictions")}</Badge>;
+                        return (
+                          <Badge className="border-warning/20 bg-warning/10 text-warning">
+                            {t("staffMember.profile.fitnessStatusOptions.FitWithRestrictions")}
+                          </Badge>
+                        );
                       case "Unfit":
-                        return <Badge className="border-destructive/20 bg-destructive/10 text-destructive">{t("staffMember.profile.fitnessStatusOptions.Unfit")}</Badge>;
+                        return (
+                          <Badge className="border-destructive/20 bg-destructive/10 text-destructive">
+                            {t("staffMember.profile.fitnessStatusOptions.Unfit")}
+                          </Badge>
+                        );
                       case "UnderReview":
-                        return <Badge className="border-info/20 bg-info/10 text-info">{t("staffMember.profile.fitnessStatusOptions.UnderReview")}</Badge>;
+                        return (
+                          <Badge className="border-info/20 bg-info/10 text-info">
+                            {t("staffMember.profile.fitnessStatusOptions.UnderReview")}
+                          </Badge>
+                        );
                       default:
-                        return <Badge className="border-nx-line bg-nx-raised text-nx-ink-3">{t("staffMember.profile.fitnessStatusOptions.NotSpecified")}</Badge>;
+                        return (
+                          <Badge className="border-nx-line bg-nx-raised text-nx-ink-3">
+                            {t("staffMember.profile.fitnessStatusOptions.NotSpecified")}
+                          </Badge>
+                        );
                     }
                   })()}
                 </div>
@@ -283,7 +308,9 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                     </span>
                     <span className="font-medium text-nx-ink">
                       {vm.personalRecord?.medicalCertificateExpiryDate
-                        ? new Date(vm.personalRecord.medicalCertificateExpiryDate).toLocaleDateString()
+                        ? new Date(
+                            vm.personalRecord.medicalCertificateExpiryDate,
+                          ).toLocaleDateString()
                         : t("staffMember.profile.noCertRecorded")}
                     </span>
                   </div>
@@ -292,7 +319,8 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                       {t("staffMember.profile.occupationalRestrictions")}
                     </span>
                     <span className="font-medium text-nx-ink">
-                      {vm.personalRecord?.medicalRestrictions || t("staffMember.profile.noneRecorded")}
+                      {vm.personalRecord?.medicalRestrictions ||
+                        t("staffMember.profile.noneRecorded")}
                     </span>
                   </div>
                 </div>
@@ -317,14 +345,9 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                 <FolderArchive className="h-5 w-5 text-primary" />
                 {t("staffMember.documentsSection.title")}
               </h2>
-              <p className="text-xs text-nx-ink-3">
-                {t("staffMember.documentsSection.subtitle")}
-              </p>
+              <p className="text-xs text-nx-ink-3">{t("staffMember.documentsSection.subtitle")}</p>
             </div>
-            <Button
-              onClick={vm.openUploadDoc}
- className="font-medium gap-2 shrink-0"
-            >
+            <Button onClick={vm.openUploadDoc} className="font-medium gap-2 shrink-0">
               <Upload className="h-4 w-4" />
               {t("staffMember.documentsSection.uploadDocument")}
             </Button>
@@ -353,10 +376,7 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
               <p className="mt-1 text-xs text-nx-ink-3 max-w-sm mx-auto">
                 {t("staffMember.documentsSection.noDocumentsDesc")}
               </p>
-              <Button
-                onClick={vm.openUploadDoc}
- className="mt-4 font-medium gap-2"
-              >
+              <Button onClick={vm.openUploadDoc} className="mt-4 font-medium gap-2">
                 <Upload className="h-4 w-4" />
                 {t("staffMember.documentsSection.uploadFirst")}
               </Button>
@@ -365,7 +385,10 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
             <Card className="border-nx-line bg-nx-surface p-5 text-nx-ink">
               <div className="divide-y divide-nx-line text-xs">
                 {vm.documents.map((doc) => (
-                  <div key={doc.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div
+                    key={doc.id}
+                    className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-nx-ink">{doc.title}</span>
@@ -374,7 +397,8 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                         </Badge>
                         {doc.isConfidential && (
                           <Badge className="border-nx-line bg-nx-raised text-nx-ink-3 text-[10px] flex items-center gap-1">
-                            <Lock className="h-2.5 w-2.5" /> {t("staffMember.documentsSection.confidential")}
+                            <Lock className="h-2.5 w-2.5" />{" "}
+                            {t("staffMember.documentsSection.confidential")}
                           </Badge>
                         )}
                         {doc.isExpired && (
@@ -389,10 +413,22 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
                         )}
                       </div>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-nx-ink-3 text-[11px]">
-                        <span>{t("staffMember.documentsSection.fileLabel")}: {doc.fileName}</span>
+                        <span>
+                          {t("staffMember.documentsSection.fileLabel")}: {doc.fileName}
+                        </span>
                         {doc.fileSize && <span>• {(doc.fileSize / 1024).toFixed(0)} KB</span>}
-                        {doc.issueDate && <span>• {t("staffMember.documentsSection.issuedLabel")}: {new Date(doc.issueDate).toLocaleDateString()}</span>}
-                        {doc.expiryDate && <span>• {t("staffMember.documentsSection.expiresLabel")}: {new Date(doc.expiryDate).toLocaleDateString()}</span>}
+                        {doc.issueDate && (
+                          <span>
+                            • {t("staffMember.documentsSection.issuedLabel")}:{" "}
+                            {new Date(doc.issueDate).toLocaleDateString()}
+                          </span>
+                        )}
+                        {doc.expiryDate && (
+                          <span>
+                            • {t("staffMember.documentsSection.expiresLabel")}:{" "}
+                            {new Date(doc.expiryDate).toLocaleDateString()}
+                          </span>
+                        )}
                       </div>
                     </div>
 
@@ -424,7 +460,6 @@ export function EmployeePersonalAndDocsTabs({ vm }: Props) {
           )}
         </div>
       )}
-
     </>
   );
 }

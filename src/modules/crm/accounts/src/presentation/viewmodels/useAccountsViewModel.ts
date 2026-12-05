@@ -5,7 +5,11 @@ import { useQuery } from "@tanstack/react-query";
 import { qk } from "@core/common/query-keys";
 import { getCrmContainer } from "@modules/crm/di";
 import { useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
-import type { CrmAccount, CreateAccountInput, PagedAccountsResult } from "../../domain/entities/AccountEntity";
+import type {
+  CrmAccount,
+  CreateAccountInput,
+  PagedAccountsResult,
+} from "../../domain/entities/AccountEntity";
 
 /** State snapshot for CRM accounts list and pagination. */
 export interface AccountsState {
@@ -55,7 +59,7 @@ export function useAccountsViewModel(initialSearch?: string) {
       queryFn: () => getCrmContainer().accountRepository.getAccounts(queryParams),
       staleTime: 30_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const handleSetIsCreateOpen = useCallback((open: boolean) => {
@@ -65,12 +69,16 @@ export function useAccountsViewModel(initialSearch?: string) {
 
   const handleSearchChange = useCallback((query: string) => {
     setSearch(query);
-    startTransition(() => { setPage(1); });
+    startTransition(() => {
+      setPage(1);
+    });
   }, []);
 
   const handleTierFilterChange = useCallback((tier: string | undefined) => {
     setTierFilter(tier);
-    startTransition(() => { setPage(1); });
+    startTransition(() => {
+      setPage(1);
+    });
   }, []);
 
   const handlePageChange = useCallback((newPage: number) => {
@@ -89,20 +97,26 @@ export function useAccountsViewModel(initialSearch?: string) {
   }, []);
 
   const handleCreateAccount = useCallback(
-    async (input: CreateAccountInput, customFieldValues?: Record<string, unknown>): Promise<boolean> => {
+    async (
+      input: CreateAccountInput,
+      customFieldValues?: Record<string, unknown>,
+    ): Promise<boolean> => {
       setIsSubmitting(true);
       setSubmitError(null);
       try {
         const created = await getCrmContainer().accountRepository.createAccount(input);
         if (created?.id && customFieldValues && Object.keys(customFieldValues).length > 0) {
           try {
-            const { getCustomFieldsExtension, normalizeCustomFieldValuesForSave } = await import("@core/crud/customFieldsExtension");
+            const { getCustomFieldsExtension, normalizeCustomFieldValuesForSave } =
+              await import("@core/crud/customFieldsExtension");
             const ext = getCustomFieldsExtension();
             const normalized = normalizeCustomFieldValuesForSave(customFieldValues);
             if (ext?.saveValues && Object.keys(normalized).length > 0) {
               await ext.saveValues("crm.account", created.id, normalized);
             }
-          } catch { /* non-blocking custom fields persistence */ }
+          } catch {
+            /* non-blocking custom fields persistence */
+          }
         }
         setIsCreateOpen(false);
         setPage(1);
@@ -115,7 +129,7 @@ export function useAccountsViewModel(initialSearch?: string) {
         setIsSubmitting(false);
       }
     },
-    [safeQueryClient, tenantId]
+    [safeQueryClient, tenantId],
   );
 
   const refresh = useCallback(() => accountsQuery.refetch().then(() => undefined), [accountsQuery]);
@@ -183,10 +197,22 @@ export function useAccountsViewModel(initialSearch?: string) {
     setViewModalOpen,
     editingItem,
     viewItem,
-    openEditModal: (item: CrmAccount) => { setEditingItem(item); setIsEditModalOpen(true); },
-    closeEditModal: () => { setIsEditModalOpen(false); setEditingItem(null); },
-    openViewModal: (item: CrmAccount) => { setViewItem(item); setViewModalOpen(true); },
-    closeViewModal: () => { setViewModalOpen(false); setViewItem(null); },
+    openEditModal: (item: CrmAccount) => {
+      setEditingItem(item);
+      setIsEditModalOpen(true);
+    },
+    closeEditModal: () => {
+      setIsEditModalOpen(false);
+      setEditingItem(null);
+    },
+    openViewModal: (item: CrmAccount) => {
+      setViewItem(item);
+      setViewModalOpen(true);
+    },
+    closeViewModal: () => {
+      setViewModalOpen(false);
+      setViewItem(null);
+    },
     changePage: handlePageChange,
     changePageSize: handlePageSizeChange,
     refreshItems: refresh,

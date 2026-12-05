@@ -2,15 +2,7 @@
 
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
-import {
-  FileText,
-  Phone,
-  Users,
-  CheckCircle2,
-  Mail,
-  Building2,
-  Calendar,
-} from "lucide-react";
+import { FileText, Phone, Users, CheckCircle2, Mail, Building2, Calendar } from "lucide-react";
 import { CellAvatar, CellDate, CellIdentity, CellStatusDot } from "@core/crud/cells";
 import type { DataGridColumn } from "@core/crud/table/types";
 import type { CrmActivity, SalesActivityKind } from "../../domain/entities/CrmActivityEntity";
@@ -37,7 +29,7 @@ function getActivityKindIcon(kind: SalesActivityKind) {
 export function useActivitiesCrudColumns(
   language: string,
   t: (key: string) => string,
-  accountsMap: Map<string, ExecutionDeskAccountSummary>
+  accountsMap: Map<string, ExecutionDeskAccountSummary>,
 ): DataGridColumn<CrmActivity>[] {
   const router = useRouter();
   const isAr = language === "ar";
@@ -88,7 +80,9 @@ export function useActivitiesCrudColumns(
 
           return (
             <CellIdentity
-              leading={<Building2 className="size-3.5 text-nx-accent shrink-0" aria-hidden="true" />}
+              leading={
+                <Building2 className="size-3.5 text-nx-accent shrink-0" aria-hidden="true" />
+              }
               primary={accountName}
               onClick={() => router.push(`/crm/accounts/${activity.accountId}`)}
             />
@@ -141,7 +135,11 @@ export function useActivitiesCrudColumns(
         groupable: true,
         minWidth: 120,
         render: (_val, activity: CrmActivity) => (
-          <CellStatusDot variant="pill" tone="neutral" label={t(`crmActivities.kinds.${activity.activityKind}`)} />
+          <CellStatusDot
+            variant="pill"
+            tone="neutral"
+            label={t(`crmActivities.kinds.${activity.activityKind}`)}
+          />
         ),
       },
       {
@@ -160,6 +158,6 @@ export function useActivitiesCrudColumns(
         ),
       },
     ],
-    [t, accountsMap, router, isAr]
+    [t, accountsMap, router, isAr],
   );
 }

@@ -1,7 +1,8 @@
 export const en = {
   recruitment: {
     title: "Recruitment & Interviews",
-    subtitle: "Manage candidate pipelines, interview rounds, evaluations, CV documents, and official employee conversion.",
+    subtitle:
+      "Manage candidate pipelines, interview rounds, evaluations, CV documents, and official employee conversion.",
     addCandidate: "Add Candidate",
     editCandidate: "Edit Candidate",
     deleteCandidate: "Delete Candidate",
@@ -203,7 +204,8 @@ export const en = {
       },
       interviews: {
         title: "Interview Rounds & Evaluations",
-        subtitle: "Complete chronological record of all scheduled, rescheduled, evaluated, and cancelled rounds.",
+        subtitle:
+          "Complete chronological record of all scheduled, rescheduled, evaluated, and cancelled rounds.",
         scheduleButton: "Schedule Interview",
         emptyTitle: "No Interviews Scheduled",
         emptyDesc: "Schedule the first interview round to begin evaluating this candidate.",
@@ -220,13 +222,15 @@ export const en = {
         cancel: "Cancel Round",
         evaluate: "Evaluate & Score",
         cancelConfirmTitle: "Cancel Interview Round",
-        cancelConfirmDesc: "Are you sure you want to cancel Round #{round}? The round will remain visible in history.",
+        cancelConfirmDesc:
+          "Are you sure you want to cancel Round #{round}? The round will remain visible in history.",
         cancelReasonLabel: "Cancellation Reason (Optional)",
         cancelReasonPlaceholder: "Provide reason for cancelling this interview...",
         confirmCancel: "Cancel Interview",
         scheduleDialogTitle: "Schedule Interview Round",
         rescheduleDialogTitle: "Reschedule Interview Round #{round}",
-        scheduleDialogDesc: "Set the interview type, schedule window, assigned interviewer, and location or meeting link.",
+        scheduleDialogDesc:
+          "Set the interview type, schedule window, assigned interviewer, and location or meeting link.",
         interviewTypeLabel: "Interview Type",
         startDateTime: "Start Date & Time",
         endDateTime: "End Date & Time",
@@ -243,7 +247,8 @@ export const en = {
         scheduleSubmit: "Schedule Interview",
         rescheduleSubmit: "Confirm Reschedule",
         evaluateDialogTitle: "Evaluate Interview Round #{round}",
-        evaluateDialogDesc: "Record a 0-100 assessment score, hiring recommendation, and structured evaluation summary.",
+        evaluateDialogDesc:
+          "Record a 0-100 assessment score, hiring recommendation, and structured evaluation summary.",
         scoreInputLabel: "Assessment Score (0 - 100)",
         recommendationInputLabel: "Hiring Recommendation",
         evaluationSummaryLabel: "Evaluation Summary",
@@ -268,7 +273,7 @@ export const en = {
         download: "Secure Download",
         delete: "Delete",
         deleteConfirmTitle: "Delete Document",
-        deleteConfirmDesc: "Are you sure you want to delete \"{title}\"?",
+        deleteConfirmDesc: 'Are you sure you want to delete "{title}"?',
         emptyTitle: "No Documents Attached",
         emptyDesc: "Upload the candidate's CV, cover letter, or supporting certificates above.",
         fileRequired: "Please select a file to upload.",
@@ -276,7 +281,8 @@ export const en = {
       },
       history: {
         title: "Recruitment Activity Timeline",
-        subtitle: "Immutable audit trail of status transitions, interview actions, documents, and employee conversion.",
+        subtitle:
+          "Immutable audit trail of status transitions, interview actions, documents, and employee conversion.",
         emptyTitle: "No Activity Recorded",
         emptyDesc: "Actions performed on this candidate will appear chronologically here.",
         byActor: "By {actor}",
@@ -286,10 +292,13 @@ export const en = {
         documentUploadedDesc: "Uploaded {docType} document '{title}'.",
         documentDeletedDesc: "Removed {docType} document '{title}'.",
         statusChangedDesc: "Status changed from {from} to {to}.",
-        interviewScheduledDesc: "Round #{round} ({interviewType}) interview scheduled with {interviewer}.",
-        interviewRescheduledDesc: "Round #{round} ({interviewType}) rescheduled from {from} to {to}.",
+        interviewScheduledDesc:
+          "Round #{round} ({interviewType}) interview scheduled with {interviewer}.",
+        interviewRescheduledDesc:
+          "Round #{round} ({interviewType}) rescheduled from {from} to {to}.",
         interviewCancelledDesc: "Round #{round} ({interviewType}) interview cancelled.",
-        interviewEvaluatedDesc: "Round #{round} ({interviewType}) evaluated: {recommendation} (Score: {score}/100).",
+        interviewEvaluatedDesc:
+          "Round #{round} ({interviewType}) evaluated: {recommendation} (Score: {score}/100).",
         convertedDesc: "Converted to employee {code} (Hire Date: {hireDate}, Status: {status}).",
       },
       decision: {
@@ -306,8 +315,10 @@ export const en = {
       },
       convert: {
         title: "Convert Candidate to Official Employee",
-        description: "Create a linked Staff Member profile in HRMS and mark this candidate as converted.",
-        pendingStartNotice: "Future Hire Date Selected: The new employee will be created with Pending Start status until {date}.",
+        description:
+          "Create a linked Staff Member profile in HRMS and mark this candidate as converted.",
+        pendingStartNotice:
+          "Future Hire Date Selected: The new employee will be created with Pending Start status until {date}.",
         fullName: "Full Legal Name",
         email: "Work / Personal Email",
         phone: "Phone Number",

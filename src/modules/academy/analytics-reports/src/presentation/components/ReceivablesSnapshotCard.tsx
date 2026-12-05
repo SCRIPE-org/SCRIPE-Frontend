@@ -13,10 +13,7 @@ interface ReceivablesSnapshotCardProps {
   t: (key: string, options?: Record<string, string | number>) => string;
 }
 
-export function ReceivablesSnapshotCard({
-  financialReceivables,
-  t,
-}: ReceivablesSnapshotCardProps) {
+export function ReceivablesSnapshotCard({ financialReceivables, t }: ReceivablesSnapshotCardProps) {
   const summaries = financialReceivables?.currencySummaries ?? [];
 
   return (
@@ -86,7 +83,10 @@ export function ReceivablesSnapshotCard({
                       <span className="block text-xs text-nx-ink-3">
                         {t("academy.reports.finance.outstanding")}
                       </span>
-                      <span dir="ltr" className="font-mono font-semibold text-nx-accent tabular-nums">
+                      <span
+                        dir="ltr"
+                        className="font-mono font-semibold text-nx-accent tabular-nums"
+                      >
                         {s.totalOutstanding.toLocaleString(undefined, {
                           minimumFractionDigits: 2,
                         })}

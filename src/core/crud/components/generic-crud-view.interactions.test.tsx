@@ -69,7 +69,7 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
         title="Facilities"
         viewModel={makeViewModel({ error: "Background sync failed", refresh }) as any}
         columns={[{ key: "name", label: "Name" }]}
-      />
+      />,
     );
 
     expect(screen.getAllByText("Pitch A").length).toBeGreaterThan(0);
@@ -94,7 +94,7 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
           viewModes: ["Table", "CardGrid", "SplitPane"],
         }}
         emptyState={<div data-testid="custom-crud-empty">Nothing matches filter</div>}
-      />
+      />,
     );
 
     const tableToggle = screen.getByTestId("toggle-table-view");
@@ -127,14 +127,18 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
         viewModel={makeViewModel() as any}
         columns={[{ key: "name", label: "Name" }]}
         config={baseConfig}
-      />
+      />,
     );
 
     const headerSwitchers = screen.getAllByRole("group", { name: /view mode switcher/i });
     expect(headerSwitchers).toHaveLength(1);
     const toolbarSlotWrapper = screen.getByTestId("custom-toolbar-slot").parentElement!;
     expect(toolbarSlotWrapper).toHaveClass("basis-full", "sm:basis-auto", "sm:flex-1", "min-w-0");
-    expect(within(toolbarSlotWrapper.parentElement!).queryByRole("group", { name: /view mode switcher/i })).toBeNull();
+    expect(
+      within(toolbarSlotWrapper.parentElement!).queryByRole("group", {
+        name: /view mode switcher/i,
+      }),
+    ).toBeNull();
 
     rerender(
       <GenericCrudView<FacilityRow>
@@ -142,7 +146,7 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
         viewModel={makeViewModel() as any}
         columns={[{ key: "name", label: "Name" }]}
         config={{ ...baseConfig, viewSwitchPosition: "toolbar" }}
-      />
+      />,
     );
 
     const toolbarSwitchers = screen.getAllByRole("group", { name: /view mode switcher/i });
@@ -150,8 +154,8 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
     expect(
       within(screen.getByTestId("custom-toolbar-slot").parentElement!.parentElement!).getByRole(
         "group",
-        { name: /view mode switcher/i }
-      )
+        { name: /view mode switcher/i },
+      ),
     ).toBeInTheDocument();
 
     rerender(
@@ -160,7 +164,7 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
         viewModel={makeViewModel() as any}
         columns={[{ key: "name", label: "Name" }]}
         config={{ ...baseConfig, viewSwitchPosition: "both" }}
-      />
+      />,
     );
     expect(screen.getAllByRole("group", { name: /view mode switcher/i })).toHaveLength(2);
   });
@@ -182,7 +186,7 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
             </button>
           </div>
         )}
-      />
+      />,
     );
 
     const selectBtn = screen.getByRole("button", { name: "Court 1" });
@@ -211,7 +215,7 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
           columns: [{ key: "name", label: "Name" }],
           bulkOptions: { enableCsvImport: true },
         }}
-      />
+      />,
     );
 
     const csvInput = screen.getByLabelText("Import CSV") as HTMLInputElement;
@@ -268,15 +272,13 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
               },
             ],
           }}
-        />
+        />,
       );
 
       fireEvent.click(screen.getByRole("button", { name: /resend setup email/i }));
 
       expect(
-        await screen.findByText(
-          "Resend account setup email to Remon Ezzat (rezoezzat@gmail.com)?"
-        )
+        await screen.findByText("Resend account setup email to Remon Ezzat (rezoezzat@gmail.com)?"),
       ).toBeInTheDocument();
 
       fireEvent.click(screen.getByRole("button", { name: /^send$/i }));
@@ -328,7 +330,7 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
               },
             ],
           }}
-        />
+        />,
       );
 
       fireEvent.click(screen.getByRole("button", { name: /^delete$/i }));
@@ -386,7 +388,7 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
           activeStatusTab: "all",
           onStatusTabChange,
         }}
-      />
+      />,
     );
 
     expect(screen.getByText("Total Sessions")).toBeInTheDocument();
@@ -439,7 +441,7 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
               <div data-testid="split-inspector-panel">Inspecting {item.name}</div>
             ),
           }}
-        />
+        />,
       );
 
       const table = screen.getByRole("table");
@@ -479,7 +481,7 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
               <div data-testid="sheet-inspector-panel">Sheet {item.name}</div>
             ),
           }}
-        />
+        />,
       );
 
       // Should NOT auto-open DetailSheet before explicit row activation
@@ -488,7 +490,9 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
       const mobileTable = screen.getByRole("table");
       fireEvent.click(within(mobileTable).getByText("Pitch B").closest("tr")!);
       const dialog = await screen.findByRole("dialog");
-      expect(within(dialog).getByTestId("sheet-inspector-panel")).toHaveTextContent("Sheet Pitch B");
+      expect(within(dialog).getByTestId("sheet-inspector-panel")).toHaveTextContent(
+        "Sheet Pitch B",
+      );
 
       // Default operational-split inspector: loading skeleton on desktop & non-duplicate header in DetailSheet
       cleanup();
@@ -514,7 +518,7 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
             columns: [{ key: "name", label: "Name" }],
             layoutPreset: "operational-split",
           }}
-        />
+        />,
       );
       expect(screen.queryByText("Select a record to inspect")).not.toBeInTheDocument();
       unmountLoading();
@@ -547,7 +551,7 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
             ],
             layoutPreset: "operational-split",
           }}
-        />
+        />,
       );
       fireEvent.click(within(screen.getByRole("table")).getByText("Pitch B").closest("tr")!);
       const defaultDialog = await screen.findByRole("dialog");
@@ -576,7 +580,7 @@ describe("GenericCrudView & CrudSplitPaneSection error recovery, view modes & CS
             onSortChange,
           },
         }}
-      />
+      />,
     );
 
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();

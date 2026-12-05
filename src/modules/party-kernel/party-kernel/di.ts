@@ -106,7 +106,7 @@ export function getPartyKernelContainer(): PartyKernelContainer {
       contactPointRepository,
       partyRoleRepository,
       partyRelationshipRepository,
-      mergeCandidateRepository
+      mergeCandidateRepository,
     );
 
     _container = {

@@ -35,48 +35,48 @@ export const VenueProfileListView = React.memo(function VenueProfileListView({
   const [quickCreateSiteOpen, setQuickCreateSiteOpen] = useState(false);
 
   const columns: DataGridColumn<VenueProfile>[] = [
-      {
-        key: "code",
-        label: t("venueProfile.fields.code"),
-        sortable: true,
-        locked: true,
-        priority: "core",
-      },
-      {
-        key: "name",
-        label: t("venueProfile.fields.name"),
-        sortable: true,
-        priority: "core",
-        render: (value: string, row: VenueProfile) => (
-          <CellIdentity primary={value} secondary={row.description} />
-        ),
-      },
-      {
-        key: "siteId",
-        label: t("venueProfile.fields.siteId"),
-        priority: "secondary",
-        render: (_value: string, row: VenueProfile) =>
-          row.siteName || siteNameById[row.siteId] || "—",
-      },
-      {
-        key: "isActive",
-        label: t("venueProfile.fields.isActive"),
-        priority: "core",
-        render: (value: boolean) => (
-          <CellStatusDot
-            label={value ? t("common.active") : t("common.inactive")}
-            tone={value ? "success" : "neutral"}
-          />
-        ),
-      },
-      {
-        key: "createdAt",
-        label: t("common.createdAt"),
-        priority: "detail",
-        render: (value: string) => (
-          <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
-        ),
-      },
+    {
+      key: "code",
+      label: t("venueProfile.fields.code"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+    },
+    {
+      key: "name",
+      label: t("venueProfile.fields.name"),
+      sortable: true,
+      priority: "core",
+      render: (value: string, row: VenueProfile) => (
+        <CellIdentity primary={value} secondary={row.description} />
+      ),
+    },
+    {
+      key: "siteId",
+      label: t("venueProfile.fields.siteId"),
+      priority: "secondary",
+      render: (_value: string, row: VenueProfile) =>
+        row.siteName || siteNameById[row.siteId] || "—",
+    },
+    {
+      key: "isActive",
+      label: t("venueProfile.fields.isActive"),
+      priority: "core",
+      render: (value: boolean) => (
+        <CellStatusDot
+          label={value ? t("common.active") : t("common.inactive")}
+          tone={value ? "success" : "neutral"}
+        />
+      ),
+    },
+    {
+      key: "createdAt",
+      label: t("common.createdAt"),
+      priority: "detail",
+      render: (value: string) => (
+        <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+      ),
+    },
   ];
 
   const config: CrudConfig<VenueProfile> = {

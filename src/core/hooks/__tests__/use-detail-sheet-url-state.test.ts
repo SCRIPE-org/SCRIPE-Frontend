@@ -35,7 +35,7 @@ describe("useDetailSheetUrlState", () => {
 
     expect(pushMock).toHaveBeenCalledWith(
       "/academy/enrollments?status=Active&page=2&selected=enc-123",
-      { scroll: false }
+      { scroll: false },
     );
 
     // Simulate Next.js router navigation + browser back
@@ -63,7 +63,7 @@ describe("useDetailSheetUrlState", () => {
   it("supports custom paramName and reflects browser-back clearing", () => {
     currentQuery = "invoiceId=inv-42";
     const { result, rerender } = renderHook(() =>
-      useDetailSheetUrlState({ paramName: "invoiceId" })
+      useDetailSheetUrlState({ paramName: "invoiceId" }),
     );
 
     expect(result.current.selectedId).toBe("inv-42");
@@ -78,7 +78,7 @@ describe("useDetailSheetUrlState", () => {
 
   it("allows closing when defaultSelectedId is set and does not snap back after URL param clears", () => {
     const { result, rerender } = renderHook(() =>
-      useDetailSheetUrlState({ defaultSelectedId: "default-1" })
+      useDetailSheetUrlState({ defaultSelectedId: "default-1" }),
     );
 
     expect(result.current.selectedId).toBe("default-1");

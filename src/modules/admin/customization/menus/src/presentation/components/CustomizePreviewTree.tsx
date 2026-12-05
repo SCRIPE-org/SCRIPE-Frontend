@@ -170,7 +170,7 @@ function PreviewTreeNode({
         children: [],
       } as MenuTreeNode);
     },
-    [node, onDragStart, nodeId]
+    [node, onDragStart, nodeId],
   );
 
   const handleDragOverEvent = useCallback(
@@ -195,7 +195,7 @@ function PreviewTreeNode({
 
       onDragOver(nodeId, position);
     },
-    [nodeId, isDragging, onDragOver]
+    [nodeId, isDragging, onDragOver],
   );
 
   const handleDragLeaveEvent = useCallback(
@@ -205,7 +205,7 @@ function PreviewTreeNode({
         onDragLeave();
       }
     },
-    [onDragLeave]
+    [onDragLeave],
   );
 
   const handleDropEvent = useCallback(
@@ -215,7 +215,7 @@ function PreviewTreeNode({
       if (!dropPosition) return;
       onDrop(nodeId, dropPosition);
     },
-    [nodeId, dropPosition, onDrop]
+    [nodeId, dropPosition, onDrop],
   );
 
   const handleClick = useCallback(
@@ -223,7 +223,7 @@ function PreviewTreeNode({
       e.stopPropagation();
       onSelectItem(nodeId);
     },
-    [nodeId, onSelectItem]
+    [nodeId, onSelectItem],
   );
 
   const handleKeyDown = useCallback(
@@ -233,7 +233,7 @@ function PreviewTreeNode({
         onSelectItem(nodeId);
       }
     },
-    [nodeId, onSelectItem]
+    [nodeId, onSelectItem],
   );
 
   const handleExpandClick = useCallback(
@@ -241,7 +241,7 @@ function PreviewTreeNode({
       e.stopPropagation();
       onToggleExpand(nodeId);
     },
-    [nodeId, onToggleExpand]
+    [nodeId, onToggleExpand],
   );
 
   return (
@@ -283,7 +283,7 @@ function PreviewTreeNode({
           // Drop target: "inside" — dashed ring
           isDropTarget &&
             dropPosition === "inside" &&
-            "ring-dashed bg-nx-accent-wash ring-2 ring-nx-accent"
+            "ring-dashed bg-nx-accent-wash ring-2 ring-nx-accent",
         )}
         style={{ marginInlineStart: depth * 18 }}
       >

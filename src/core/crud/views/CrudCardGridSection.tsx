@@ -62,10 +62,7 @@ export const CrudCardGridSection = memo(function CrudCardGridSection<TItem = any
   return (
     <div
       dir={direction}
-      className={cn(
-        "grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3",
-        cardGridClassName
-      )}
+      className={cn("grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3", cardGridClassName)}
     >
       {loading ? (
         Array.from({ length: 6 }).map((_, idx) => (
@@ -90,11 +87,7 @@ export const CrudCardGridSection = memo(function CrudCardGridSection<TItem = any
           const rowKey = String(row?.id ?? idx);
           const actionButtons = renderRowActionButtons ? renderRowActionButtons(row) : null;
           if (renderCardGridItem) {
-            return (
-              <div key={rowKey}>
-                {renderCardGridItem(row, actionButtons, idx)}
-              </div>
-            );
+            return <div key={rowKey}>{renderCardGridItem(row, actionButtons, idx)}</div>;
           }
 
           // Crisp executive fallback card with header and hairline grid
@@ -113,7 +106,7 @@ export const CrudCardGridSection = memo(function CrudCardGridSection<TItem = any
               key={rowKey}
               className={cn(
                 "flex flex-col justify-between gap-3.5 rounded-nx-lg border border-nx-line bg-nx-surface p-5 transition-colors duration-nx-micro ease-nx-enter hover:border-nx-line-hi motion-reduce:transition-none",
-                getCardClassName?.(row)
+                getCardClassName?.(row),
               )}
             >
               <div className="flex items-start justify-between gap-3 pb-3 border-b border-nx-line">
@@ -121,7 +114,7 @@ export const CrudCardGridSection = memo(function CrudCardGridSection<TItem = any
                   <div
                     className={cn(
                       "font-semibold text-nx-ink text-sm sm:text-base truncate",
-                      (headerColumn?.numeric || typeof headerRaw === "number") && "tabular-nums"
+                      (headerColumn?.numeric || typeof headerRaw === "number") && "tabular-nums",
                     )}
                   >
                     {headerValue}
@@ -152,12 +145,10 @@ export const CrudCardGridSection = memo(function CrudCardGridSection<TItem = any
                             "text-nx-ink font-medium text-xs break-words",
                             (col.numeric || typeof rawVal === "number") && "tabular-nums",
                             col.align === "end" && "text-end",
-                            col.align === "center" && "text-center"
+                            col.align === "center" && "text-center",
                           )}
                         >
-                          {col.render
-                            ? col.render(rawVal, row, idx)
-                            : String(rawVal ?? "—")}
+                          {col.render ? col.render(rawVal, row, idx) : String(rawVal ?? "—")}
                         </div>
                       </div>
                     );

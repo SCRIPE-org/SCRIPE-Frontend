@@ -23,15 +23,11 @@ export interface UseDataGridPreferencesResult {
   storageKey: string | null;
   preferences: DataGridPreferences;
   setColumnVisibility: (
-    updater:
-      | Record<string, boolean>
-      | ((prev: Record<string, boolean>) => Record<string, boolean>)
+    updater: Record<string, boolean> | ((prev: Record<string, boolean>) => Record<string, boolean>),
   ) => void;
   setColumnOrder: (updater: string[] | ((prev: string[]) => string[])) => void;
   setColumnSizing: (
-    updater:
-      | Record<string, number>
-      | ((prev: Record<string, number>) => Record<string, number>)
+    updater: Record<string, number> | ((prev: Record<string, number>) => Record<string, number>),
   ) => void;
   setDensity: (density: DataGridDensity) => void;
   setViewMode: (viewMode: string | undefined) => void;
@@ -78,7 +74,7 @@ export function buildDefaultDataGridPreferences<TItem>(
     defaultDensity?: DataGridDensity;
     defaultViewMode?: string;
     defaultSummaryExpanded?: boolean;
-  } = {}
+  } = {},
 ): DataGridPreferences {
   const { columnVisibility, columnOrder } = buildDefaultColumnState(columns);
   return {
@@ -104,7 +100,7 @@ export function reconcileDataGridPreferences<TItem>(
     defaultDensity?: DataGridDensity;
     defaultViewMode?: string;
     defaultSummaryExpanded?: boolean;
-  } = {}
+  } = {},
 ): DataGridPreferences {
   const base = buildDefaultDataGridPreferences(columns, defaults);
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
@@ -140,11 +136,7 @@ export function reconcileDataGridPreferences<TItem>(
   const seenOrder = new Set<string>();
   if (Array.isArray(source.columnOrder)) {
     for (const candidate of source.columnOrder) {
-      if (
-        typeof candidate === "string" &&
-        liveByKey.has(candidate) &&
-        !seenOrder.has(candidate)
-      ) {
+      if (typeof candidate === "string" && liveByKey.has(candidate) && !seenOrder.has(candidate)) {
         columnOrder.push(candidate);
         seenOrder.add(candidate);
       }
@@ -175,7 +167,7 @@ export function reconcileDataGridPreferences<TItem>(
         columnSizing[col.key] = clampColumnWidth(
           rawSizing[col.key] as number,
           col.minWidth,
-          col.maxWidth
+          col.maxWidth,
         );
       }
     }
@@ -192,9 +184,7 @@ export function reconcileDataGridPreferences<TItem>(
       : base.viewMode;
 
   const summaryExpanded =
-    typeof source.summaryExpanded === "boolean"
-      ? source.summaryExpanded
-      : base.summaryExpanded;
+    typeof source.summaryExpanded === "boolean" ? source.summaryExpanded : base.summaryExpanded;
 
   return {
     columnVisibility,
@@ -262,7 +252,7 @@ export function useDataGridPreferences<TItem = unknown>({
         tableId,
         persistPreferences,
       }),
-    [resolvedTenantId, resolvedUserId, tableId, persistPreferences]
+    [resolvedTenantId, resolvedUserId, tableId, persistPreferences],
   );
 
   const columnsSignature = useMemo(
@@ -270,12 +260,12 @@ export function useDataGridPreferences<TItem = unknown>({
       columns
         .map((c) => `${c.key}:${c.defaultHidden ? "1" : "0"}:${c.locked ? "1" : "0"}`)
         .join("|"),
-    [columns]
+    [columns],
   );
 
   const defaults = useMemo(
     () => ({ defaultDensity, defaultViewMode, defaultSummaryExpanded }),
-    [defaultDensity, defaultViewMode, defaultSummaryExpanded]
+    [defaultDensity, defaultViewMode, defaultSummaryExpanded],
   );
 
   const [preferences, setPreferences] = useState<DataGridPreferences>(() => {
@@ -287,7 +277,7 @@ export function useDataGridPreferences<TItem = unknown>({
   const [prevColumnsSignature, setPrevColumnsSignature] = useState(columnsSignature);
   const [prevDefaultDensity, setPrevDefaultDensity] = useState(defaultDensity);
   const [hasStoredOverride, setHasStoredOverride] = useState<boolean>(
-    () => readPreferencesFromStorage(storageKey) !== null
+    () => readPreferencesFromStorage(storageKey) !== null,
   );
   const [persistRequest, setPersistRequest] = useState<{
     action: "idle" | "write" | "remove";
@@ -325,8 +315,8 @@ export function useDataGridPreferences<TItem = unknown>({
               : prev.density,
         },
         columns,
-        nextDefaults
-      )
+        nextDefaults,
+      ),
     );
   }
 
@@ -344,7 +334,7 @@ export function useDataGridPreferences<TItem = unknown>({
     (
       updater:
         | Record<string, boolean>
-        | ((prev: Record<string, boolean>) => Record<string, boolean>)
+        | ((prev: Record<string, boolean>) => Record<string, boolean>),
     ) => {
       setHasStoredOverride(true);
       setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
@@ -363,7 +353,7 @@ export function useDataGridPreferences<TItem = unknown>({
         return { ...prev, columnVisibility: normalized };
       });
     },
-    [columns]
+    [columns],
   );
 
   const setColumnOrder = useCallback(
@@ -375,19 +365,17 @@ export function useDataGridPreferences<TItem = unknown>({
         const reconciled = reconcileDataGridPreferences(
           { ...prev, columnOrder: rawNext },
           columns,
-          defaults
+          defaults,
         );
         return { ...prev, columnOrder: reconciled.columnOrder };
       });
     },
-    [columns, defaults]
+    [columns, defaults],
   );
 
   const setColumnSizing = useCallback(
     (
-      updater:
-        | Record<string, number>
-        | ((prev: Record<string, number>) => Record<string, number>)
+      updater: Record<string, number> | ((prev: Record<string, number>) => Record<string, number>),
     ) => {
       setHasStoredOverride(true);
       setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
@@ -396,12 +384,12 @@ export function useDataGridPreferences<TItem = unknown>({
         const reconciled = reconcileDataGridPreferences(
           { ...prev, columnSizing: rawNext },
           columns,
-          defaults
+          defaults,
         );
         return { ...prev, columnSizing: reconciled.columnSizing };
       });
     },
-    [columns, defaults]
+    [columns, defaults],
   );
 
   const setDensity = useCallback((density: DataGridDensity) => {
@@ -420,7 +408,7 @@ export function useDataGridPreferences<TItem = unknown>({
     setHasStoredOverride(true);
     setPersistRequest((prev) => ({ action: "write", seq: prev.seq + 1 }));
     setPreferences((prev) =>
-      prev.summaryExpanded === summaryExpanded ? prev : { ...prev, summaryExpanded }
+      prev.summaryExpanded === summaryExpanded ? prev : { ...prev, summaryExpanded },
     );
   }, []);
 

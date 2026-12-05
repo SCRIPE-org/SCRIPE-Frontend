@@ -19,11 +19,7 @@ vi.mock("@vercel/speed-insights/next", () => ({
   },
 }));
 
-import {
-  TelemetryGate,
-  isVercelTelemetryEnabled,
-  sanitizeTelemetryUrl,
-} from "../TelemetryGate";
+import { TelemetryGate, isVercelTelemetryEnabled, sanitizeTelemetryUrl } from "../TelemetryGate";
 import { ErrorHandler, MAX_ERROR_LOG_ENTRIES } from "../../common/error-handler";
 
 describe("TelemetryGate & Client Error Hygiene", () => {
@@ -44,24 +40,36 @@ describe("TelemetryGate & Client Error Hygiene", () => {
   });
 
   it("drops sensitive auth, recovery, setup, and SSO callback routes from telemetry", () => {
-    expect(sanitizeTelemetryUrl("https://ahly.admin.scripe.org/reset-password?token=sec_123&email=a@b.com")).toBeNull();
+    expect(
+      sanitizeTelemetryUrl(
+        "https://ahly.admin.scripe.org/reset-password?token=sec_123&email=a@b.com",
+      ),
+    ).toBeNull();
     expect(sanitizeTelemetryUrl("https://admin.scripe.org/forgot-password?_rsc=abc")).toBeNull();
     expect(sanitizeTelemetryUrl("https://admin.scripe.org/verify-email?token=tok_99")).toBeNull();
-    expect(sanitizeTelemetryUrl("https://admin.scripe.org/setup-account?token=setup_99")).toBeNull();
-    expect(sanitizeTelemetryUrl("https://admin.scripe.org/sso/callback?code=c1&state=s1")).toBeNull();
-    expect(sanitizeTelemetryUrl("https://admin.scripe.org/sso/saml/callback?error=locked")).toBeNull();
+    expect(
+      sanitizeTelemetryUrl("https://admin.scripe.org/setup-account?token=setup_99"),
+    ).toBeNull();
+    expect(
+      sanitizeTelemetryUrl("https://admin.scripe.org/sso/callback?code=c1&state=s1"),
+    ).toBeNull();
+    expect(
+      sanitizeTelemetryUrl("https://admin.scripe.org/sso/saml/callback?error=locked"),
+    ).toBeNull();
     expect(sanitizeTelemetryUrl("https://auth.scripe.org/oidc/login?returnUrl=/hub")).toBeNull();
-    expect(sanitizeTelemetryUrl("https://auth.scripe.org/connect/authorize?client_id=x")).toBeNull();
+    expect(
+      sanitizeTelemetryUrl("https://auth.scripe.org/connect/authorize?client_id=x"),
+    ).toBeNull();
   });
 
   it("strips query strings, fragments, and encrypted or UUID path segments on allowed routes", () => {
     const cleanedEncrypted = sanitizeTelemetryUrl(
-      "https://ahly.admin.scripe.org/crm/leads/S6qH0UNp2siBpuG_ks3TnNELyZSl5wK_aplf7mMnOvK?tab=notes&token=leak#frag"
+      "https://ahly.admin.scripe.org/crm/leads/S6qH0UNp2siBpuG_ks3TnNELyZSl5wK_aplf7mMnOvK?tab=notes&token=leak#frag",
     );
     expect(cleanedEncrypted).toBe("https://ahly.admin.scripe.org/crm/leads/[id]");
 
     const cleanedUuid = sanitizeTelemetryUrl(
-      "https://admin.scripe.org/invoices/550e8400-e29b-41d4-a716-446655440000?download=1#secret"
+      "https://admin.scripe.org/invoices/550e8400-e29b-41d4-a716-446655440000?download=1#secret",
     );
     expect(cleanedUuid).toBe("https://admin.scripe.org/invoices/[id]");
   });
@@ -73,20 +81,21 @@ describe("TelemetryGate & Client Error Hygiene", () => {
     expect(capturedAnalyticsProps[0].debug).toBe(false);
     expect(capturedSpeedInsightsProps[0].debug).toBe(false);
 
-    const analyticsBeforeSend = capturedAnalyticsProps[0].beforeSend as (
-      e: { type: "pageview"; url: string }
-    ) => { type: "pageview"; url: string } | null;
+    const analyticsBeforeSend = capturedAnalyticsProps[0].beforeSend as (e: {
+      type: "pageview";
+      url: string;
+    }) => { type: "pageview"; url: string } | null;
     expect(
       analyticsBeforeSend({
         type: "pageview",
         url: "https://admin.scripe.org/reset-password?token=secret",
-      })
+      }),
     ).toBeNull();
     expect(
       analyticsBeforeSend({
         type: "pageview",
         url: "https://admin.scripe.org/overview?handoff_token=abc#hash",
-      })
+      }),
     ).toEqual({
       type: "pageview",
       url: "https://admin.scripe.org/overview",
@@ -101,7 +110,9 @@ describe("TelemetryGate & Client Error Hygiene", () => {
 
     for (let i = 0; i < MAX_ERROR_LOG_ENTRIES + 15; i++) {
       handler.handleError(
-        new Error(`Request failed https://api.scripe.org/x?token=tok_${i}&email=u@d.com with Bearer eyJ.sec.${i}`)
+        new Error(
+          `Request failed https://api.scripe.org/x?token=tok_${i}&email=u@d.com with Bearer eyJ.sec.${i}`,
+        ),
       );
     }
 

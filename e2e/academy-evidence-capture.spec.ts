@@ -7,7 +7,11 @@ const EVIDENCE_DIR =
   process.env.EVIDENCE_DIR ||
   "C:/Users/DELL/.gemini/antigravity/brain/1b6fac78-8e5d-49d1-9eff-f1896f2e6de6/evidence_screens";
 
-async function loginUser(page: any, email: string, pass: string = process.env.UAT_PASSWORD || process.env.SCRIPE_UAT_PASSWORD || "") {
+async function loginUser(
+  page: any,
+  email: string,
+  pass: string = process.env.UAT_PASSWORD || process.env.SCRIPE_UAT_PASSWORD || "",
+) {
   if (!pass) {
     throw new Error("UAT_PASSWORD or SCRIPE_UAT_PASSWORD environment variable is required.");
   }
@@ -31,21 +35,31 @@ async function waitForAcademyDataReady(page: any) {
   const spinners = page.locator(".animate-spin, [role='status']");
   const count = await spinners.count();
   for (let i = 0; i < count; i++) {
-    await spinners.nth(i).waitFor({ state: "detached", timeout: 20_000 }).catch(() => {});
+    await spinners
+      .nth(i)
+      .waitFor({ state: "detached", timeout: 20_000 })
+      .catch(() => {});
   }
 
   // Ensure main content container is visible
-  await page.locator("main, #nexus-content, [role='main']").first().waitFor({ state: "visible", timeout: 15_000 });
+  await page
+    .locator("main, #nexus-content, [role='main']")
+    .first()
+    .waitFor({ state: "visible", timeout: 15_000 });
 
   // Guarantee no active loading spinners remain visible
-  await expect(page.locator("main .animate-spin")).toHaveCount(0, { timeout: 10_000 }).catch(() => {});
+  await expect(page.locator("main .animate-spin"))
+    .toHaveCount(0, { timeout: 10_000 })
+    .catch(() => {});
   await page.waitForTimeout(600);
 }
 
 test.describe("SCRIPE Academy Full Evidence Capture & Persona Verification", () => {
   test.describe.configure({ timeout: 360_000 });
 
-  test("1. Comprehensive Evidence Capture: Viewports, Themes, Locales, Modals", async ({ page }) => {
+  test("1. Comprehensive Evidence Capture: Viewports, Themes, Locales, Modals", async ({
+    page,
+  }) => {
     test.setTimeout(360_000);
 
     // Set Desktop viewport 1440x900
@@ -57,7 +71,10 @@ test.describe("SCRIPE Academy Full Evidence Capture & Persona Verification", () 
     // ── 1A. Hub Desktop English
     await page.goto("/hub");
     await page.waitForLoadState("domcontentloaded");
-    await page.locator("button:has-text('Academy')").first().waitFor({ state: "visible", timeout: 15_000 });
+    await page
+      .locator("button:has-text('Academy')")
+      .first()
+      .waitFor({ state: "visible", timeout: 15_000 });
     await waitForAcademyDataReady(page);
     await page.screenshot({ path: path.join(EVIDENCE_DIR, "01_hub_desktop_en.png") });
 
@@ -91,13 +108,17 @@ test.describe("SCRIPE Academy Full Evidence Capture & Persona Verification", () 
     await page.screenshot({ path: path.join(EVIDENCE_DIR, "04_academy_programs_en.png") });
 
     // Open Program Create Modal
-    const createProgramBtn = page.locator("button:has-text('Create Program'), button:has-text('إنشاء برنامج')").first();
+    const createProgramBtn = page
+      .locator("button:has-text('Create Program'), button:has-text('إنشاء برنامج')")
+      .first();
     if (await createProgramBtn.isVisible()) {
       await createProgramBtn.click();
       await page.waitForTimeout(500);
       await page.screenshot({ path: path.join(EVIDENCE_DIR, "05_academy_programs_modal_en.png") });
       // Close modal
-      const closeBtn = page.locator("button[aria-label='Close'], button:has-text('Cancel'), button:has-text('إلغاء')").first();
+      const closeBtn = page
+        .locator("button[aria-label='Close'], button:has-text('Cancel'), button:has-text('إلغاء')")
+        .first();
       if (await closeBtn.isVisible()) await closeBtn.click();
       await page.waitForTimeout(300);
     }
@@ -110,7 +131,9 @@ test.describe("SCRIPE Academy Full Evidence Capture & Persona Verification", () 
     await page.screenshot({ path: path.join(EVIDENCE_DIR, "06_academy_athletes_en.png") });
 
     // Open Athlete Wizard
-    const addAthleteBtn = page.locator("button:has-text('New Athlete'), button:has-text('تسجيل رياضي جديد')").first();
+    const addAthleteBtn = page
+      .locator("button:has-text('New Athlete'), button:has-text('تسجيل رياضي جديد')")
+      .first();
     if (await addAthleteBtn.isVisible()) {
       await addAthleteBtn.click();
       await page.waitForTimeout(500);
@@ -124,7 +147,7 @@ test.describe("SCRIPE Academy Full Evidence Capture & Persona Verification", () 
       await page.waitForTimeout(300);
 
       const nextBtn1 = page.locator("button:has-text('Next:'), button:has-text('التالي:')").first();
-      if (await nextBtn1.isVisible() && await nextBtn1.isEnabled()) {
+      if ((await nextBtn1.isVisible()) && (await nextBtn1.isEnabled())) {
         await nextBtn1.click();
         await page.waitForTimeout(500);
 
@@ -132,20 +155,28 @@ test.describe("SCRIPE Academy Full Evidence Capture & Persona Verification", () 
         await page.screenshot({ path: path.join(EVIDENCE_DIR, "08_athlete_wizard_step2_en.png") });
 
         // Fill guardian fields and proceed to Step 3
-        const guardianName = page.locator("input[placeholder*='Guardian'], input[placeholder*='ولي الأمر']").first();
+        const guardianName = page
+          .locator("input[placeholder*='Guardian'], input[placeholder*='ولي الأمر']")
+          .first();
         if (await guardianName.isVisible()) await guardianName.fill("Fahad Al-Mansour");
         const guardianPhone = page.locator("input[placeholder*='+966']").first();
         if (await guardianPhone.isVisible()) await guardianPhone.fill("+966500000001");
-        const guardianRel = page.locator("input[placeholder*='Father'], input[placeholder*='الأب']").first();
+        const guardianRel = page
+          .locator("input[placeholder*='Father'], input[placeholder*='الأب']")
+          .first();
         if (await guardianRel.isVisible()) await guardianRel.fill("Father");
 
         await page.waitForTimeout(300);
-        const nextBtn2 = page.locator("button:has-text('Next:'), button:has-text('التالي:')").first();
-        if (await nextBtn2.isVisible() && await nextBtn2.isEnabled()) {
+        const nextBtn2 = page
+          .locator("button:has-text('Next:'), button:has-text('التالي:')")
+          .first();
+        if ((await nextBtn2.isVisible()) && (await nextBtn2.isEnabled())) {
           await nextBtn2.click();
           await page.waitForTimeout(500);
           // Step 3 Demographics screenshot showing inline validation
-          await page.screenshot({ path: path.join(EVIDENCE_DIR, "09_athlete_wizard_step3_en.png") });
+          await page.screenshot({
+            path: path.join(EVIDENCE_DIR, "09_athlete_wizard_step3_en.png"),
+          });
         }
       }
 
@@ -194,7 +225,10 @@ test.describe("SCRIPE Academy Full Evidence Capture & Persona Verification", () 
 
     await page.goto("/hub");
     await page.waitForLoadState("domcontentloaded");
-    await page.locator("button:has-text('الأكاديمية')").first().waitFor({ state: "visible", timeout: 15_000 });
+    await page
+      .locator("button:has-text('الأكاديمية')")
+      .first()
+      .waitFor({ state: "visible", timeout: 15_000 });
     await waitForAcademyDataReady(page);
     await page.screenshot({ path: path.join(EVIDENCE_DIR, "14_hub_desktop_ar.png") });
 
@@ -223,7 +257,10 @@ test.describe("SCRIPE Academy Full Evidence Capture & Persona Verification", () 
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto("/hub");
     await page.waitForLoadState("domcontentloaded");
-    await page.locator("button:has-text('Academy')").first().waitFor({ state: "visible", timeout: 15_000 });
+    await page
+      .locator("button:has-text('Academy')")
+      .first()
+      .waitFor({ state: "visible", timeout: 15_000 });
     await waitForAcademyDataReady(page);
     await page.screenshot({ path: path.join(EVIDENCE_DIR, "17_hub_tablet.png") });
 
@@ -237,7 +274,10 @@ test.describe("SCRIPE Academy Full Evidence Capture & Persona Verification", () 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/hub");
     await page.waitForLoadState("domcontentloaded");
-    await page.locator("button:has-text('Academy')").first().waitFor({ state: "visible", timeout: 15_000 });
+    await page
+      .locator("button:has-text('Academy')")
+      .first()
+      .waitFor({ state: "visible", timeout: 15_000 });
     await waitForAcademyDataReady(page);
     await page.screenshot({ path: path.join(EVIDENCE_DIR, "19_hub_mobile.png") });
 
@@ -249,7 +289,11 @@ test.describe("SCRIPE Academy Full Evidence Capture & Persona Verification", () 
     await page.screenshot({ path: path.join(EVIDENCE_DIR, "20_academy_overview_mobile.png") });
 
     // Open mobile navigation drawer via hamburger button and capture with scrim
-    const hamburgerBtn = page.locator("button[aria-label*='Panel'], button[aria-label*='Toggle'], button[aria-label*='menu'], button[aria-label*='لوحة'], button[aria-label*='navigation']").first();
+    const hamburgerBtn = page
+      .locator(
+        "button[aria-label*='Panel'], button[aria-label*='Toggle'], button[aria-label*='menu'], button[aria-label*='لوحة'], button[aria-label*='navigation']",
+      )
+      .first();
     if (await hamburgerBtn.isVisible()) {
       await hamburgerBtn.click();
       await page.waitForTimeout(400);
@@ -257,7 +301,9 @@ test.describe("SCRIPE Academy Full Evidence Capture & Persona Verification", () 
     }
   });
 
-  test("2. Persona Access Verification: AcademyDirector, Coach, FrontDesk, Auditor", async ({ browser }) => {
+  test("2. Persona Access Verification: AcademyDirector, Coach, FrontDesk, Auditor", async ({
+    browser,
+  }) => {
     test.setTimeout(180_000);
 
     const personas = [

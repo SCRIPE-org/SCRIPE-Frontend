@@ -51,7 +51,7 @@ export function useQualificationViewModel() {
         await qualificationRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   return { vm };

@@ -2,8 +2,25 @@ import type { CrmStageColorToken } from "../types/crmSharedTypes";
 
 /** Ordered catalog of all 19 semantic stage color tokens. */
 export const CRM_STAGE_COLOR_TOKENS: CrmStageColorToken[] = [
-  "slate", "zinc", "blue", "sky", "cyan", "teal", "emerald", "green", "lime", "amber",
-  "orange", "coral", "rose", "crimson", "pink", "fuchsia", "purple", "violet", "indigo",
+  "slate",
+  "zinc",
+  "blue",
+  "sky",
+  "cyan",
+  "teal",
+  "emerald",
+  "green",
+  "lime",
+  "amber",
+  "orange",
+  "coral",
+  "rose",
+  "crimson",
+  "pink",
+  "fuchsia",
+  "purple",
+  "violet",
+  "indigo",
 ];
 
 /**
@@ -18,7 +35,7 @@ export function resolveDefaultStageColor(
   stageKey?: string | null,
   category?: string | null,
   sortOrder?: number | null,
-  explicitColor?: string | null
+  explicitColor?: string | null,
 ): CrmStageColorToken {
   if (explicitColor && (CRM_STAGE_COLOR_TOKENS as string[]).includes(explicitColor)) {
     return explicitColor as CrmStageColorToken;
@@ -34,7 +51,15 @@ export function resolveDefaultStageColor(
   if (category === "done") return "emerald";
   if (category === "lost") return "rose";
   if (category === "todo") return "blue";
-  const cycle: CrmStageColorToken[] = ["blue", "cyan", "indigo", "violet", "amber", "teal", "purple"];
+  const cycle: CrmStageColorToken[] = [
+    "blue",
+    "cyan",
+    "indigo",
+    "violet",
+    "amber",
+    "teal",
+    "purple",
+  ];
   const idx = Math.max(0, (sortOrder ?? 1) - 1) % cycle.length;
   return cycle[idx];
 }

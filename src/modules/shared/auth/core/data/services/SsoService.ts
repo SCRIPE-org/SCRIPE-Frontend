@@ -31,7 +31,8 @@ async function resolveConsumedSsoBrowserNonce(options?: {
     });
     if (!res.ok) return null;
     const json = (await res.json()) as { browserBindingNonce?: unknown };
-    return typeof json?.browserBindingNonce === "string" && json.browserBindingNonce.trim().length > 0
+    return typeof json?.browserBindingNonce === "string" &&
+      json.browserBindingNonce.trim().length > 0
       ? json.browserBindingNonce.trim()
       : null;
   } catch {
@@ -57,14 +58,14 @@ export class SsoService implements ISsoService {
   initiateOidcChallenge(params: OidcChallengeParams): Promise<SsoChallengeDto> {
     return this.api.post<SsoCallbackResultDto & SsoChallengeDto>(
       AUTH_CORE_ENDPOINTS.OIDC.CHALLENGE,
-      params
+      params,
     );
   }
 
   buildOidcStartUrl(params: OidcChallengeParams): string {
     const backendUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5035/api").replace(
       /\/+$/,
-      ""
+      "",
     );
     const url = buildUrl(AUTH_CORE_ENDPOINTS.OIDC.START, {
       providerId: params.providerId,
@@ -102,7 +103,7 @@ export class SsoService implements ISsoService {
         ...(browserBindingNonce ? { browserBindingNonce } : {}),
       });
       const isPendingContinuation = Boolean(
-        result?.requires2FA || result?.requiresWorkspaceSelection
+        result?.requires2FA || result?.requiresWorkspaceSelection,
       );
       if (usedDynamicNonce && browserBindingNonce && !isPendingContinuation) {
         await resolveConsumedSsoBrowserNonce({ clear: true });
@@ -138,14 +139,14 @@ export class SsoService implements ISsoService {
     }
     return this.api.post<SsoCallbackResultDto>(
       AUTH_CORE_ENDPOINTS.OIDC.COMPLETE_WORKSPACE_SELECTION,
-      params
+      params,
     );
   }
 
   buildSamlLoginUrl(params: SamlLoginUrlParams): string {
     const backendUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5035/api").replace(
       /\/+$/,
-      ""
+      "",
     );
     const url = buildUrl(AUTH_CORE_ENDPOINTS.SAML.LOGIN, {
       providerId: params.providerId,

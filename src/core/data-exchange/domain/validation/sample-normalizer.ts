@@ -24,7 +24,7 @@ const PREFIX_SUFFIX_CURRENCY_PATTERNS = [
 function normalizeNumericPreviewValue(
   rawVal: string,
   rule?: DataExchangeTransformRule | null,
-  dataType?: string
+  dataType?: string,
 ): string {
   const isNumericType = dataType === "Int" || dataType === "Decimal" || dataType === "Currency";
   if (!isNumericType && !rule?.stripCurrencyAndGrouping && !rule?.convertAccountingNegatives) {
@@ -85,7 +85,7 @@ function normalizeNumericPreviewValue(
 function normalizePhonePreviewValue(
   val: string,
   rule?: DataExchangeTransformRule | null,
-  dataType?: string
+  dataType?: string,
 ): string {
   if (!rule?.defaultCountryDialCode && dataType !== "Phone") return val;
 
@@ -93,11 +93,7 @@ function normalizePhonePreviewValue(
   if (!rawDigits) return val;
 
   const defaultDial = rule?.defaultCountryDialCode || "";
-  const dialCode = defaultDial.startsWith("+")
-    ? defaultDial
-    : defaultDial
-      ? `+${defaultDial}`
-      : "";
+  const dialCode = defaultDial.startsWith("+") ? defaultDial : defaultDial ? `+${defaultDial}` : "";
 
   if (rawDigits.startsWith("00")) {
     return `+${rawDigits.slice(2)}`;
@@ -106,7 +102,9 @@ function normalizePhonePreviewValue(
     return rawDigits;
   }
   if (dialCode) {
-    return rawDigits.startsWith("0") ? `${dialCode}${rawDigits.slice(1)}` : `${dialCode}${rawDigits}`;
+    return rawDigits.startsWith("0")
+      ? `${dialCode}${rawDigits.slice(1)}`
+      : `${dialCode}${rawDigits}`;
   }
   return val;
 }
@@ -114,7 +112,7 @@ function normalizePhonePreviewValue(
 function normalizeEmailPreviewValue(
   val: string,
   rule?: DataExchangeTransformRule | null,
-  dataType?: string
+  dataType?: string,
 ): string {
   if (!rule?.normalizeEmailAddress && dataType !== "Email") return val;
 
@@ -140,7 +138,7 @@ function normalizeEmailPreviewValue(
 export function previewNormalizedSample(
   rawSample: string,
   rule?: DataExchangeTransformRule | null,
-  dataType?: string
+  dataType?: string,
 ): string {
   if (rawSample == null || rawSample === "") {
     return rule?.defaultValue ?? "";

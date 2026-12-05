@@ -116,16 +116,12 @@ export function EmptyState({
         "nx-empty-state-entrance flex flex-col items-center justify-center px-6 text-center",
         s.wrap,
         !bare && v.container,
-        className
+        className,
       )}
     >
       {hasGlyph && (
         <div
-          className={cn(
-            "grid place-items-center rounded-nx-md",
-            v.glyph,
-            s.glyph
-          )}
+          className={cn("grid place-items-center rounded-nx-md", v.glyph, s.glyph)}
           aria-hidden="true"
         >
           {ResolvedIcon ? <ResolvedIcon className={s.icon} /> : iconNode}
@@ -136,7 +132,7 @@ export function EmptyState({
         className={cn(
           "text-balance font-semibold leading-tight tracking-tight text-nx-ink",
           hasGlyph && s.gap,
-          s.title
+          s.title,
         )}
       >
         {title}

@@ -83,7 +83,7 @@ function renderWithQueryClient(ui: ReactNode) {
 }
 
 function registerFakeCustomFieldsExtension(
-  overrides: Partial<CustomFieldsExtensionApi> = {}
+  overrides: Partial<CustomFieldsExtensionApi> = {},
 ): CustomFieldsExtensionApi {
   const fake: CustomFieldsExtensionApi = {
     getFormFields: vi.fn().mockResolvedValue([]),
@@ -140,7 +140,7 @@ describe("TemplateFormView + custom fields", () => {
     // onValueChange from onMouseDown/onKeyDown/onFocus and has no onClick
     // handler at all. fireEvent.click alone never synthesizes a mousedown.
     fireEvent.mouseDown(
-      await screen.findByRole("tab", { name: "messaging.templates.customFieldsTitle" })
+      await screen.findByRole("tab", { name: "messaging.templates.customFieldsTitle" }),
     );
 
     const input = await screen.findByLabelText("Nationality");
@@ -162,7 +162,7 @@ describe("TemplateFormView + custom fields", () => {
     renderWithQueryClient(<TemplateFormView />);
 
     fireEvent.mouseDown(
-      await screen.findByRole("tab", { name: "messaging.templates.customFieldsTitle" })
+      await screen.findByRole("tab", { name: "messaging.templates.customFieldsTitle" }),
     );
     await screen.findByText("inline-add");
 
@@ -195,8 +195,8 @@ describe("TemplateFormView + custom fields", () => {
       expect(extension.saveValues).toHaveBeenCalledWith(
         "communication.message-template",
         "new-template-id",
-        { nationality: "Egyptian" }
-      )
+        { nationality: "Egyptian" },
+      ),
     );
   });
 
@@ -240,8 +240,8 @@ describe("TemplateFormView + custom fields", () => {
       expect(extension.saveValues).toHaveBeenCalledWith(
         "communication.message-template",
         "new-template-id",
-        { priority: "Medium" }
-      )
+        { priority: "Medium" },
+      ),
     );
   });
 });

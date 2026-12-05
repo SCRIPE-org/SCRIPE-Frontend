@@ -71,9 +71,7 @@ export function WorkSchedulesView() {
               onClick={(e) => {
                 e.stopPropagation();
                 setExpandedIds((prev) =>
-                  prev.includes(item.id)
-                    ? prev.filter((id) => id !== item.id)
-                    : [...prev, item.id]
+                  prev.includes(item.id) ? prev.filter((id) => id !== item.id) : [...prev, item.id],
                 );
               }}
               className="h-7 px-2 text-xs text-nx-ink-2 hover:text-nx-ink hover:bg-nx-raised gap-1"
@@ -111,16 +109,14 @@ export function WorkSchedulesView() {
         render: (_v, item) => (
           <CellStatusDot
             label={
-              item.isActive
-                ? t("workSchedules.activeStatus")
-                : t("workSchedules.inactiveStatus")
+              item.isActive ? t("workSchedules.activeStatus") : t("workSchedules.inactiveStatus")
             }
             tone={item.isActive ? "success" : "neutral"}
           />
         ),
       },
     ],
-    [expandedIds, t]
+    [expandedIds, t],
   );
 
   return (
@@ -136,9 +132,7 @@ export function WorkSchedulesView() {
               {t("workSchedules.badge")}
             </Badge>
           </div>
-          <p className="mt-1 text-sm text-nx-ink-3">
-            {t("workSchedules.description")}
-          </p>
+          <p className="mt-1 text-sm text-nx-ink-3">{t("workSchedules.description")}</p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -152,10 +146,7 @@ export function WorkSchedulesView() {
             </Button>
           </Link>
           {canCreate && (
-            <Button
-              onClick={vm.openCreateModal}
- className="font-medium gap-2"
-            >
+            <Button onClick={vm.openCreateModal} className="font-medium gap-2">
               <Plus className="h-4 w-4" />
               {t("workSchedules.addNew")}
             </Button>

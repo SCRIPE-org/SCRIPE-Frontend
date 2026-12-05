@@ -58,7 +58,10 @@ export function LifecycleTimeline({
         <div key={item.id} className="relative">
           <div className="absolute -start-[27px] top-1.5 h-3 w-3 rounded-full border-2 border-nx-surface bg-primary" />
           <div className="mb-1 flex flex-wrap items-center gap-2">
-            <StatusBadge status={item.badgeLabel} toneMap={{ [item.badgeLabel]: item.badgeTone ?? "neutral" }} />
+            <StatusBadge
+              status={item.badgeLabel}
+              toneMap={{ [item.badgeLabel]: item.badgeTone ?? "neutral" }}
+            />
             {item.effectiveDateLabel && (
               <span className="text-xs font-semibold text-nx-ink-3" dir="ltr">
                 {effectivePrefix ? `${effectivePrefix}: ` : ""}
@@ -73,9 +76,7 @@ export function LifecycleTimeline({
             )}
           </div>
 
-          {item.reason && (
-            <p className="mt-1 text-sm font-medium text-nx-ink">{item.reason}</p>
-          )}
+          {item.reason && <p className="mt-1 text-sm font-medium text-nx-ink">{item.reason}</p>}
           {item.notes && <p className="mt-0.5 text-xs text-nx-ink-2">{item.notes}</p>}
 
           {(item.previousSummary || item.newSummary) && (

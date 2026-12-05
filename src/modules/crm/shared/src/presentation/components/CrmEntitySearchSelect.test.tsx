@@ -49,15 +49,13 @@ describe("CrmEntitySearchSelect & ICrmEntityLookupProvider", () => {
         initialLabel="Al-Hilal Club"
         onChange={vi.fn()}
         data-testid="party-combo"
-      />
+      />,
     );
 
     expect(await screen.findByText("Al-Hilal Club")).toBeInTheDocument();
     expect(screen.queryByText("enc_party_alhilal")).not.toBeInTheDocument();
     await waitFor(() => {
-      expect(mockSearchEntities).toHaveBeenCalledWith(
-        expect.objectContaining({ kind: "party" })
-      );
+      expect(mockSearchEntities).toHaveBeenCalledWith(expect.objectContaining({ kind: "party" }));
     });
   });
 
@@ -80,7 +78,7 @@ describe("CrmEntitySearchSelect & ICrmEntityLookupProvider", () => {
         onChange={onChange}
         enableQuickCreate
         data-testid="party-combo"
-      />
+      />,
     );
 
     fireEvent.click(screen.getByTestId("party-combo-quick-create-btn"));
@@ -95,11 +93,11 @@ describe("CrmEntitySearchSelect & ICrmEntityLookupProvider", () => {
           kind: "party",
           entitySubKind: "contact",
           nameEn: "Sara Mansour",
-        })
+        }),
       );
       expect(onChange).toHaveBeenCalledWith(
         "enc_party_new",
-        expect.objectContaining({ label: "Sara Mansour", partyId: "enc_party_new" })
+        expect.objectContaining({ label: "Sara Mansour", partyId: "enc_party_new" }),
       );
     });
   });
@@ -119,17 +117,17 @@ describe("CrmEntitySearchSelect & ICrmEntityLookupProvider", () => {
           phone: "+966500000001",
         }}
         data-testid="party-prefill-combo"
-      />
+      />,
     );
 
     fireEvent.click(screen.getByTestId("party-prefill-combo-quick-create-btn"));
     const nameInput = screen.getByTestId("crm-quick-create-name-en") as HTMLInputElement;
     expect(nameInput.value).toBe("Sami Al-Jaber");
     expect((screen.getByDisplayValue("sami@alnassr.example") as HTMLInputElement).value).toBe(
-      "sami@alnassr.example"
+      "sami@alnassr.example",
     );
     expect((screen.getByDisplayValue("+966500000001") as HTMLInputElement).value).toBe(
-      "+966500000001"
+      "+966500000001",
     );
   });
 });

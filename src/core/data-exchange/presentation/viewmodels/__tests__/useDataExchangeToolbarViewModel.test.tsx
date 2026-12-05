@@ -93,7 +93,7 @@ describe("useDataExchangeToolbarViewModel", () => {
 
     const { result, rerender } = renderHook(
       ({ key }) => useDataExchangeToolbarViewModel({ entityKey: key }),
-      { initialProps: { key: "CRM.LEAD" } }
+      { initialProps: { key: "CRM.LEAD" } },
     );
 
     await waitFor(() => {
@@ -109,7 +109,7 @@ describe("useDataExchangeToolbarViewModel", () => {
       () =>
         new Promise((resolve) => {
           resolveTenantB = resolve;
-        })
+        }),
     );
 
     rerender({ key: "CRM.LEAD" });
@@ -130,9 +130,7 @@ describe("useDataExchangeToolbarViewModel", () => {
     listEntitiesMock.mockResolvedValue([{ entityKey: "crm.lead" }]);
     getEntityDescriptorMock.mockResolvedValue(makeDescriptor("crm.lead"));
 
-    const { result } = renderHook(() =>
-      useDataExchangeToolbarViewModel({ entityKey: "crm.lead" })
-    );
+    const { result } = renderHook(() => useDataExchangeToolbarViewModel({ entityKey: "crm.lead" }));
     await waitFor(() => expect(result.current.isVisible).toBe(true));
 
     downloadTemplateFileMock.mockRejectedValueOnce({
@@ -148,7 +146,7 @@ describe("useDataExchangeToolbarViewModel", () => {
       expect.objectContaining({
         title: "dataExchange.errors.templateDownloadFailed",
         description: "Template limit exceeded",
-      })
+      }),
     );
 
     toastErrorMock.mockClear();

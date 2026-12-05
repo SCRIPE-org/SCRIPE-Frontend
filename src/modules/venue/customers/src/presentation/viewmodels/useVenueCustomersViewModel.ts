@@ -78,7 +78,7 @@ export function useVenueCustomersViewModel() {
         setCustomerBookingsLoading(false);
       }
     },
-    [bookingRepository, language]
+    [bookingRepository, language],
   );
 
   const fetchCustomers = useCallback(
@@ -139,7 +139,7 @@ export function useVenueCustomersViewModel() {
         setLoading(false);
       }
     },
-    [customerRepository, pageSize, partyIdParam, selectedCustomer, fetchCustomerBookings, language]
+    [customerRepository, pageSize, partyIdParam, selectedCustomer, fetchCustomerBookings, language],
   );
 
   // Trigger search whenever debouncedQuery changes (resets to page 1)
@@ -158,7 +158,7 @@ export function useVenueCustomersViewModel() {
       if (newPage < 1 || (totalPages > 0 && newPage > totalPages)) return;
       void fetchCustomers(debouncedQuery, newPage);
     },
-    [debouncedQuery, fetchCustomers, totalPages]
+    [debouncedQuery, fetchCustomers, totalPages],
   );
 
   const handleNextPage = useCallback(() => {
@@ -184,7 +184,7 @@ export function useVenueCustomersViewModel() {
         setCustomerBookings([]);
       }
     },
-    [fetchCustomerBookings]
+    [fetchCustomerBookings],
   );
 
   const handleSearch = (e: React.FormEvent) => {

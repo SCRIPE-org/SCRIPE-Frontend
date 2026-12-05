@@ -63,7 +63,7 @@ function renderSelect(extra: Record<string, unknown> = {}) {
       value=""
       onValueChange={onValueChange}
       {...extra}
-    />
+    />,
   );
   return { ...utils, onValueChange };
 }
@@ -86,7 +86,7 @@ describe("SelectTrigger keyboard operability", () => {
       expect(trigger).toHaveAttribute("aria-expanded", "true");
       // The real payoff: the options are reachable, not just an attribute flip.
       expect(screen.getByRole("option", { name: "High" })).toBeInTheDocument();
-    }
+    },
   );
 
   it("lets a keyboard-only user actually SET a value end to end", () => {
@@ -194,7 +194,7 @@ describe("SelectTrigger keyboard operability", () => {
         options={OPTIONS}
         value={["low"]}
         onValueChange={onValueChange}
-      />
+      />,
     );
 
     const trigger = screen.getByRole("combobox", { name: "Tags" });

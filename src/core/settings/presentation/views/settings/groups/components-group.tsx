@@ -123,13 +123,7 @@ const INPUT_STYLES: InputStyle[] = ["default", "rounded", "underlined", "filled"
 // backing in globals.css [data-table-style="compact"]: it tightens row and
 // header density for high-signal operational grids. It is a distinct density
 // skin, not a substitute for the spacingSize axis — they compose.
-const TABLE_STYLES: TableStyle[] = [
-  "default",
-  "striped",
-  "bordered",
-  "minimal",
-  "compact",
-];
+const TABLE_STYLES: TableStyle[] = ["default", "striped", "bordered", "minimal", "compact"];
 
 const BADGE_STYLES: BadgeStyle[] = [
   "default",
@@ -214,7 +208,7 @@ export function ComponentsGroup() {
           </Preview>
         ),
       })),
-    [t]
+    [t],
   );
 
   const inputOptions = useMemo<ChoiceOption<InputStyle>[]>(
@@ -228,7 +222,7 @@ export function ComponentsGroup() {
           </Preview>
         ),
       })),
-    [t]
+    [t],
   );
 
   const tableOptions = useMemo<ChoiceOption<TableStyle>[]>(
@@ -239,7 +233,7 @@ export function ComponentsGroup() {
         description: t(`settings.tableStyle.options.${value}.description`),
         sample: <MiniTable style={value} t={t} />,
       })),
-    [t]
+    [t],
   );
 
   const badgeOptions = useMemo<ChoiceOption<BadgeStyle>[]>(
@@ -255,7 +249,7 @@ export function ComponentsGroup() {
           </Preview>
         ),
       })),
-    [t]
+    [t],
   );
 
   const avatarOptions = useMemo<ChoiceOption<AvatarStyle>[]>(
@@ -271,7 +265,7 @@ export function ComponentsGroup() {
           </Preview>
         ),
       })),
-    [t]
+    [t],
   );
 
   const formOptions = useMemo<ChoiceOption<FormStyle>[]>(
@@ -281,7 +275,7 @@ export function ComponentsGroup() {
         label: t(`settings.formStyle.options.${value}.name`),
         description: t(`settings.formStyle.options.${value}.description`),
       })),
-    [t]
+    [t],
   );
 
   const tooltipOptions = useMemo<ChoiceOption<TooltipStyle>[]>(
@@ -291,7 +285,7 @@ export function ComponentsGroup() {
         label: t(`settings.tooltipStyle.options.${value}.name`),
         description: t(`settings.tooltipStyle.options.${value}.description`),
       })),
-    [t]
+    [t],
   );
 
   const modalOptions = useMemo<ChoiceOption<ModalStyle>[]>(
@@ -301,7 +295,7 @@ export function ComponentsGroup() {
         label: t(`settings.modalStyle.options.${value}.name`),
         description: t(`settings.modalStyle.options.${value}.description`),
       })),
-    [t]
+    [t],
   );
 
   const treeOptions = useMemo<ChoiceOption<TreeStyle>[]>(
@@ -311,7 +305,7 @@ export function ComponentsGroup() {
         label: t(`settings.treeStyle.options.${value}.name`),
         description: t(`settings.treeStyle.options.${value}.description`),
       })),
-    [t]
+    [t],
   );
 
   const datePickerOptions = useMemo<ChoiceOption<DatePickerStyle>[]>(
@@ -326,7 +320,7 @@ export function ComponentsGroup() {
           </Preview>
         ),
       })),
-    [t]
+    [t],
   );
 
   const calendarOptions = useMemo<ChoiceOption<CalendarStyle>[]>(
@@ -336,7 +330,7 @@ export function ComponentsGroup() {
         label: t(`settings.calendarStyle.options.${value}.name`),
         description: t(`settings.calendarStyle.options.${value}.description`),
       })),
-    [t]
+    [t],
   );
 
   const loadingOptions = useMemo<ChoiceOption<LoadingStyle>[]>(
@@ -351,7 +345,7 @@ export function ComponentsGroup() {
           </Preview>
         ),
       })),
-    [t]
+    [t],
   );
 
   const checkboxOptions = useMemo<ChoiceOption<CheckboxStyle>[]>(
@@ -367,7 +361,7 @@ export function ComponentsGroup() {
           </Preview>
         ),
       })),
-    [t]
+    [t],
   );
 
   const radioOptions = useMemo<ChoiceOption<RadioStyle>[]>(
@@ -385,7 +379,7 @@ export function ComponentsGroup() {
           </Preview>
         ),
       })),
-    [t]
+    [t],
   );
 
   const switchOptions = useMemo<ChoiceOption<SwitchStyle>[]>(
@@ -404,7 +398,7 @@ export function ComponentsGroup() {
           </Preview>
         ),
       })),
-    [t]
+    [t],
   );
 
   const toastOptions = useMemo<ChoiceOption<ToastStyle>[]>(
@@ -428,7 +422,7 @@ export function ComponentsGroup() {
           </Preview>
         ),
       })),
-    [t]
+    [t],
   );
 
   return (

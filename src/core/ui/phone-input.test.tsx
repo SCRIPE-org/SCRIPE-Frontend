@@ -32,7 +32,9 @@ vi.mock("@core/ui/command", () => ({
   CommandEmpty: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   CommandGroup: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   CommandItem: ({ children, onSelect }: { children: React.ReactNode; onSelect?: () => void }) => (
-    <button type="button" onClick={onSelect}>{children}</button>
+    <button type="button" onClick={onSelect}>
+      {children}
+    </button>
   ),
 }));
 
@@ -75,14 +77,21 @@ describe("PhoneInput (UAT-001 Egyptian trunk zero & RTL LTR parity)", () => {
   it("handles pasting +201098765432 and 00201098765432 without losing leading zero", () => {
     const onChange = vi.fn();
     const { rerender } = render(
-      <PhoneInput value="" defaultCountry="EG" aria-label="phone" onChange={onChange} />
+      <PhoneInput value="" defaultCountry="EG" aria-label="phone" onChange={onChange} />,
     );
 
     const input = screen.getByLabelText("phone") as HTMLInputElement;
     fireEvent.change(input, { target: { value: "+201098765432" } });
     expect(onChange).toHaveBeenLastCalledWith("+201098765432");
 
-    rerender(<PhoneInput value="+201098765432" defaultCountry="EG" aria-label="phone" onChange={onChange} />);
+    rerender(
+      <PhoneInput
+        value="+201098765432"
+        defaultCountry="EG"
+        aria-label="phone"
+        onChange={onChange}
+      />,
+    );
     expect(input.value.replace(/\D/g, "")).toBe("01098765432");
     expect(screen.getByText("11/11")).toBeTruthy();
 

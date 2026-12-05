@@ -1,13 +1,7 @@
 "use client";
 
 import React, { memo } from "react";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@core/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@core/ui/sheet";
 import { cn } from "@core/common/utils";
 import { AlertCircle, ArrowRight, Lock } from "lucide-react";
 import { useCrudI18n } from "../hooks/useCrudI18n";
@@ -76,8 +70,7 @@ export const KanbanMoveStageSheet = memo(function KanbanMoveStageSheet({
                   ? evaluateDropTarget(item, stage.stageKey)
                   : { state: "allowed_instant" };
               const isBlocked = !isCurrent && evalResult.state === "blocked";
-              const isScreenRequired =
-                !isCurrent && evalResult.state === "allowed_screen_required";
+              const isScreenRequired = !isCurrent && evalResult.state === "allowed_screen_required";
 
               return (
                 <li key={stage.stageKey}>
@@ -101,7 +94,7 @@ export const KanbanMoveStageSheet = memo(function KanbanMoveStageSheet({
                         ? "bg-nx-accent-wash font-semibold text-nx-accent [border-color:color-mix(in_srgb,var(--nx-accent)_35%,transparent)]"
                         : isBlocked
                           ? "cursor-not-allowed border-transparent font-medium text-nx-ink-3 opacity-60"
-                          : "border-transparent font-medium text-nx-ink hover:bg-nx-hover active:bg-nx-raised"
+                          : "border-transparent font-medium text-nx-ink hover:bg-nx-hover active:bg-nx-raised",
                     )}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">

@@ -37,8 +37,7 @@ export function useSudoViewModel() {
     const options = await container.securityRepository.beginSudoPasskey();
     const assertion = await assertPasskey({
       challenge: options.challenge,
-      rpId:
-        options.rpId || (typeof window !== "undefined" ? window.location.hostname : undefined),
+      rpId: options.rpId || (typeof window !== "undefined" ? window.location.hostname : undefined),
       allowCredentials: options.allowCredentials,
       userVerification: "required",
     });
@@ -67,7 +66,7 @@ export function useSudoViewModel() {
       markVerified(verified);
       return verified;
     },
-    [markVerified]
+    [markVerified],
   );
 
   const verifyWithPassword = useCallback(
@@ -79,7 +78,7 @@ export function useSudoViewModel() {
       markVerified(verified);
       return verified;
     },
-    [markVerified]
+    [markVerified],
   );
 
   const lockSudo = useCallback(async () => {
@@ -111,7 +110,7 @@ export function useSovereignSecuritySlice() {
   });
   const updateMutation = useMutation({
     mutationFn: (
-      data: Parameters<typeof container.sovereignAccountRepository.updateSecurityPosture>[0]
+      data: Parameters<typeof container.sovereignAccountRepository.updateSecurityPosture>[0],
     ) => container.sovereignAccountRepository.updateSecurityPosture(data),
     onSuccess: () => qc.invalidateQueries({ queryKey: sovereignAccountKeys.security() }),
     onError: (err) => {
@@ -170,8 +169,7 @@ export function useSovereignSessionsSlice() {
     enabled: !requireMfaEnrollment,
   });
   const pingMutation = useMutation({
-    mutationFn: (sessionId: string) =>
-      container.sovereignAccountRepository.pingSession(sessionId),
+    mutationFn: (sessionId: string) => container.sovereignAccountRepository.pingSession(sessionId),
   });
   return { ...query, pingMutation };
 }

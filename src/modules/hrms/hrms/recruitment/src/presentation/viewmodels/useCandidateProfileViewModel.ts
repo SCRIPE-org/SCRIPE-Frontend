@@ -34,16 +34,16 @@ export function useCandidateProfileViewModel(candidateId: string) {
   const [isDecisionOpen, setIsDecisionOpen] = useState(false);
   const [decisionInitialStatus, setDecisionInitialStatus] = useState<string>("Accepted");
   const [isScheduleOpen, setIsScheduleOpen] = useState(false);
-  const [reschedulingInterview, setReschedulingInterview] =
-    useState<CandidateInterview | null>(null);
-  const [evaluatingInterview, setEvaluatingInterview] =
-    useState<CandidateInterview | null>(null);
-  const [cancellingInterview, setCancellingInterview] =
-    useState<CandidateInterview | null>(null);
+  const [reschedulingInterview, setReschedulingInterview] = useState<CandidateInterview | null>(
+    null,
+  );
+  const [evaluatingInterview, setEvaluatingInterview] = useState<CandidateInterview | null>(null);
+  const [cancellingInterview, setCancellingInterview] = useState<CandidateInterview | null>(null);
   const [cancelReason, setCancelReason] = useState("");
   const [isConvertOpen, setIsConvertOpen] = useState(false);
-  const [conversionSuccess, setConversionSuccess] =
-    useState<CandidateConversionResult | null>(null);
+  const [conversionSuccess, setConversionSuccess] = useState<CandidateConversionResult | null>(
+    null,
+  );
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [deletingDocId, setDeletingDocId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -133,13 +133,8 @@ export function useCandidateProfileViewModel(candidateId: string) {
   });
 
   const cancelInterviewMutation = useMutation({
-    mutationFn: ({
-      interviewId,
-      input,
-    }: {
-      interviewId: string;
-      input: CancelInterviewInput;
-    }) => recruitmentRepo.cancelInterview(candidateId, interviewId, input),
+    mutationFn: ({ interviewId, input }: { interviewId: string; input: CancelInterviewInput }) =>
+      recruitmentRepo.cancelInterview(candidateId, interviewId, input),
     onSuccess: async () => {
       setCancellingInterview(null);
       setCancelReason("");
@@ -148,13 +143,8 @@ export function useCandidateProfileViewModel(candidateId: string) {
   });
 
   const evaluateInterviewMutation = useMutation({
-    mutationFn: ({
-      interviewId,
-      input,
-    }: {
-      interviewId: string;
-      input: EvaluateInterviewInput;
-    }) => recruitmentRepo.evaluateInterview(candidateId, interviewId, input),
+    mutationFn: ({ interviewId, input }: { interviewId: string; input: EvaluateInterviewInput }) =>
+      recruitmentRepo.evaluateInterview(candidateId, interviewId, input),
     onSuccess: invalidateCandidate,
   });
 
@@ -165,8 +155,7 @@ export function useCandidateProfileViewModel(candidateId: string) {
   });
 
   const deleteDocMutation = useMutation({
-    mutationFn: (documentId: string) =>
-      recruitmentRepo.deleteDocument(candidateId, documentId),
+    mutationFn: (documentId: string) => recruitmentRepo.deleteDocument(candidateId, documentId),
     onSuccess: async () => {
       setDeletingDocId(null);
       await invalidateCandidate();
@@ -203,9 +192,7 @@ export function useCandidateProfileViewModel(candidateId: string) {
         URL.revokeObjectURL(blobUrl);
       }
     } catch (err: unknown) {
-      setActionError(
-        err instanceof Error ? err.message : "Failed to download document."
-      );
+      setActionError(err instanceof Error ? err.message : "Failed to download document.");
     }
   };
 
@@ -223,18 +210,15 @@ export function useCandidateProfileViewModel(candidateId: string) {
     jobDefinitionOptions: jobDefinitionOptionsQuery.data ?? [],
     jobGradeOptions: jobGradeOptionsQuery.data ?? [],
     managerOptions: managerOptionsQuery.data ?? [],
-    loadBranchDepartments: (branchId: string) =>
-      staffRepo.getDepartmentOptions(branchId, true),
+    loadBranchDepartments: (branchId: string) => staffRepo.getDepartmentOptions(branchId, true),
 
     backToDirectory: () => router.push("/hrms/recruitment"),
-    navigateToEmployee: (staffMemberId: string) =>
-      router.push(`/hrms/employees/${staffMemberId}`),
+    navigateToEmployee: (staffMemberId: string) => router.push(`/hrms/employees/${staffMemberId}`),
 
     // Edit Candidate
     isEditOpen,
     setIsEditOpen,
-    saveCandidate: (input: SaveCandidateInput) =>
-      updateCandidateMutation.mutateAsync(input),
+    saveCandidate: (input: SaveCandidateInput) => updateCandidateMutation.mutateAsync(input),
     isSavingCandidate: updateCandidateMutation.isPending,
 
     // Delete Candidate
@@ -251,8 +235,7 @@ export function useCandidateProfileViewModel(candidateId: string) {
       setDecisionInitialStatus(initialStatus);
       setIsDecisionOpen(true);
     },
-    updateStatus: (input: UpdateCandidateStatusInput) =>
-      statusMutation.mutateAsync(input),
+    updateStatus: (input: UpdateCandidateStatusInput) => statusMutation.mutateAsync(input),
     isUpdatingStatus: statusMutation.isPending,
 
     // Interviews
@@ -274,8 +257,7 @@ export function useCandidateProfileViewModel(candidateId: string) {
       scheduleInterviewMutation.mutateAsync(input),
     rescheduleInterview: (interviewId: string, input: RescheduleInterviewInput) =>
       rescheduleInterviewMutation.mutateAsync({ interviewId, input }),
-    isSavingInterview:
-      scheduleInterviewMutation.isPending || rescheduleInterviewMutation.isPending,
+    isSavingInterview: scheduleInterviewMutation.isPending || rescheduleInterviewMutation.isPending,
 
     evaluatingInterview,
     setEvaluatingInterview,
@@ -297,8 +279,7 @@ export function useCandidateProfileViewModel(candidateId: string) {
     isCancellingInterview: cancelInterviewMutation.isPending,
 
     // Documents
-    uploadDocument: (input: UploadCandidateDocumentInput) =>
-      uploadDocMutation.mutateAsync(input),
+    uploadDocument: (input: UploadCandidateDocumentInput) => uploadDocMutation.mutateAsync(input),
     isUploadingDocument: uploadDocMutation.isPending,
     deletingDocId,
     setDeletingDocId,
@@ -320,8 +301,7 @@ export function useCandidateProfileViewModel(candidateId: string) {
       setConversionSuccess(null);
     },
     conversionSuccess,
-    convertToEmployee: (input: ConvertCandidateInput) =>
-      convertMutation.mutateAsync(input),
+    convertToEmployee: (input: ConvertCandidateInput) => convertMutation.mutateAsync(input),
     isConverting: convertMutation.isPending,
   };
 }

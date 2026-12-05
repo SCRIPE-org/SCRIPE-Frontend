@@ -145,7 +145,7 @@ export function PermissionModuleMatrix({
   const totalInModule = allPerms.length;
   const selectedInModule = allPerms.reduce(
     (n, p) => n + (selectedPermissionCodes.has(p.code) ? 1 : 0),
-    0
+    0,
   );
 
   return (
@@ -161,13 +161,13 @@ export function PermissionModuleMatrix({
           "transition-colors duration-nx-micro ease-nx-enter hover:bg-nx-hover motion-reduce:transition-none",
           "focus-visible:shadow-nx-focus focus-visible:outline-none",
           "before:absolute before:inset-y-0 before:start-0 before:w-0.5",
-          selectedInModule > 0 && "before:bg-nx-accent"
+          selectedInModule > 0 && "before:bg-nx-accent",
         )}
       >
         <ChevronRight
           className={cn(
             "h-4 w-4 shrink-0 text-nx-ink-3 transition-transform duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-            isExpanded ? "rotate-90" : "rtl:rotate-180"
+            isExpanded ? "rotate-90" : "rtl:rotate-180",
           )}
           aria-hidden="true"
         />

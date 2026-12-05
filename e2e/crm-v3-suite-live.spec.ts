@@ -4,8 +4,12 @@ import fs from "fs";
 
 const TARGET_DIRS = [
   path.resolve(__dirname, "../../SCRIPE-CRM/EXECUTION_REPORTS/CRM_V3_SUITE/screenshots"),
-  path.resolve("C:/Users/seifmoustafa/.gemini/antigravity/brain/94ae6831-5da8-41cc-9282-dbdbc5756217/screenshots"),
-  path.resolve("C:/Users/seifmoustafa/.gemini/antigravity/brain/d7bed1eb-e60d-481e-a701-3b5b8e6a1972/screenshots"),
+  path.resolve(
+    "C:/Users/seifmoustafa/.gemini/antigravity/brain/94ae6831-5da8-41cc-9282-dbdbc5756217/screenshots",
+  ),
+  path.resolve(
+    "C:/Users/seifmoustafa/.gemini/antigravity/brain/d7bed1eb-e60d-481e-a701-3b5b8e6a1972/screenshots",
+  ),
 ];
 
 function ensureDirs() {
@@ -70,7 +74,7 @@ async function assertNoDoublePlusButtons(page: Page, contextName: string) {
     const trimmed = text.trim();
     if (trimmed.includes("+ +") || /\+\s*\+/.test(trimmed)) {
       throw new Error(
-        `[Invariant Violation] Double-plus button detected in ${contextName}: "${trimmed}"`
+        `[Invariant Violation] Double-plus button detected in ${contextName}: "${trimmed}"`,
       );
     }
   }
@@ -83,12 +87,16 @@ async function assertNoRawLocaleKeys(page: Page, routeName: string) {
   const matches = bodyText.match(rawKeyPattern);
   if (matches && matches.length > 0) {
     const uniqueMatches = Array.from(new Set(matches)).filter(
-      (m) => !m.endsWith(".png") && !m.endsWith(".ts") && !m.endsWith(".tsx") && !m.includes("localhost")
+      (m) =>
+        !m.endsWith(".png") &&
+        !m.endsWith(".ts") &&
+        !m.endsWith(".tsx") &&
+        !m.includes("localhost"),
     );
     if (uniqueMatches.length > 0) {
       console.error(`[Raw Locale Key Violation on ${routeName}]:`, uniqueMatches);
       throw new Error(
-        `[Raw Locale Key Violation on ${routeName}] Found ${uniqueMatches.length} raw unlocalized keys: ${uniqueMatches.join(", ")}`
+        `[Raw Locale Key Violation on ${routeName}] Found ${uniqueMatches.length} raw unlocalized keys: ${uniqueMatches.join(", ")}`,
       );
     }
   }
@@ -118,7 +126,9 @@ async function loginAsAdmin(page: Page) {
         await page.waitForLoadState("networkidle");
       }
       if (!page.url().includes("/login")) {
-        console.log("[E2E QA v3.0] Restored active admin session & permissions from storage state without hitting /login!");
+        console.log(
+          "[E2E QA v3.0] Restored active admin session & permissions from storage state without hitting /login!",
+        );
         return;
       }
     } catch {
@@ -164,7 +174,9 @@ async function loginAsAdmin(page: Page) {
 }
 
 test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio v3.0 Verification", () => {
-  test("All 13 CRM Routes, Shell Navigation, 360 Progression, and Activities Desk", async ({ page }) => {
+  test("All 13 CRM Routes, Shell Navigation, 360 Progression, and Activities Desk", async ({
+    page,
+  }) => {
     test.setTimeout(600_000);
     await page.setViewportSize({ width: 1440, height: 900 });
 
@@ -187,7 +199,9 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
     await page.goto("/crm");
     await page.waitForLoadState("networkidle");
 
-    await expect(page.locator("h1, h2, [data-testid='crm-shell']").first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("h1, h2, [data-testid='crm-shell']").first()).toBeVisible({
+      timeout: 15_000,
+    });
     const pipelineSwitcher = page.locator("[data-testid='overview-pipeline-switcher']");
     await expect(pipelineSwitcher).toBeVisible({ timeout: 10_000 });
 
@@ -207,11 +221,15 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
     await assertNoDoublePlusButtons(page, "/crm/leads");
 
     // Verify view toggle buttons
-    const kanbanToggle = page.locator("button:has-text('Kanban'), [data-testid='toggle-kanban-view']").first();
+    const kanbanToggle = page
+      .locator("button:has-text('Kanban'), [data-testid='toggle-kanban-view']")
+      .first();
     await expect(kanbanToggle).toBeVisible({ timeout: 15_000 });
 
     // Switch to Table view
-    const tableToggle = page.locator("button:has-text('Table'), [data-testid='toggle-table-view']").first();
+    const tableToggle = page
+      .locator("button:has-text('Table'), [data-testid='toggle-table-view']")
+      .first();
     if (await tableToggle.isVisible()) {
       await tableToggle.click();
       await page.waitForTimeout(300);
@@ -248,7 +266,9 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
     await page.waitForTimeout(500);
 
     // Verify LeadStageProgressionCard
-    const progressionBar = page.locator("[data-testid='lead-progression-bar'], [data-testid='lead-stage-progression']").first();
+    const progressionBar = page
+      .locator("[data-testid='lead-progression-bar'], [data-testid='lead-stage-progression']")
+      .first();
     await expect(progressionBar).toBeVisible({ timeout: 15_000 });
 
     // Verify stage steps exist
@@ -270,7 +290,9 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
 
     await assertNoDoublePlusButtons(page, "/crm/opportunities");
     await assertNoRawLocaleKeys(page, "/crm/opportunities");
-    const dealsKanbanToggle = page.locator("button:has-text('Kanban'), [data-testid='toggle-kanban-view']").first();
+    const dealsKanbanToggle = page
+      .locator("button:has-text('Kanban'), [data-testid='toggle-kanban-view']")
+      .first();
     await expect(dealsKanbanToggle).toBeVisible({ timeout: 15_000 });
 
     await safeScreenshot(page, "24_crm_deals_kanban_v3.png");
@@ -279,7 +301,9 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
     // ROUTE 5: /crm/opportunities/[id] (Deal 360 Dynamic Progression)
     // ─────────────────────────────────────────────────────────────
     console.log(">>> [ROUTE 5/13] /crm/opportunities/[id] Deal 360 View");
-    const dealsTableToggle = page.locator("button:has-text('Table'), [data-testid='toggle-table-view']").first();
+    const dealsTableToggle = page
+      .locator("button:has-text('Table'), [data-testid='toggle-table-view']")
+      .first();
     if (await dealsTableToggle.isVisible()) {
       await dealsTableToggle.click({ force: true });
       await page.waitForTimeout(400);
@@ -315,16 +339,27 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
     await page.goto("/crm/accounts");
     await page.waitForLoadState("networkidle");
 
-    await expect(page.locator("table, [data-testid='generic-crud-view']").first()).toBeVisible({ timeout: 15_000 });
-    const newAccBtn = page.locator("button:has-text('New Account'), button:has-text('حساب جديد')").first();
+    await expect(page.locator("table, [data-testid='generic-crud-view']").first()).toBeVisible({
+      timeout: 15_000,
+    });
+    const newAccBtn = page
+      .locator("button:has-text('New Account'), button:has-text('حساب جديد')")
+      .first();
     await expect(newAccBtn).toBeVisible({ timeout: 10_000 });
     console.log("[E2E QA v3.0] Verified + New Account header button is visible!");
     await assertNoDoublePlusButtons(page, "/crm/accounts");
     await assertNoRawLocaleKeys(page, "/crm/accounts");
 
     // Verify tier filter pills
-    const tierPills = page.locator("button:has-text('VIP'), button:has-text('Enterprise'), button:has-text('All')");
-    if (await tierPills.first().isVisible().catch(() => false)) {
+    const tierPills = page.locator(
+      "button:has-text('VIP'), button:has-text('Enterprise'), button:has-text('All')",
+    );
+    if (
+      await tierPills
+        .first()
+        .isVisible()
+        .catch(() => false)
+    ) {
       console.log("[E2E QA v3.0] Verified Accounts tier filter pills");
     }
 
@@ -347,7 +382,9 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(500);
 
-    const accBackBtn = page.locator("button:has-text('Back to Accounts'), button:has-text('العودة للحسابات')").first();
+    const accBackBtn = page
+      .locator("button:has-text('Back to Accounts'), button:has-text('العودة للحسابات')")
+      .first();
     await expect(accBackBtn).toBeVisible({ timeout: 15_000 });
 
     await assertNoDoublePlusButtons(page, "/crm/accounts/[id]");
@@ -361,8 +398,12 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
     await page.goto("/crm/contacts");
     await page.waitForLoadState("networkidle");
 
-    await expect(page.locator("table, [data-testid='generic-crud-view']").first()).toBeVisible({ timeout: 15_000 });
-    const newContactBtn = page.locator("button:has-text('New Contact'), button:has-text('جهة اتصال جديدة')").first();
+    await expect(page.locator("table, [data-testid='generic-crud-view']").first()).toBeVisible({
+      timeout: 15_000,
+    });
+    const newContactBtn = page
+      .locator("button:has-text('New Contact'), button:has-text('جهة اتصال جديدة')")
+      .first();
     await expect(newContactBtn).toBeVisible({ timeout: 10_000 });
     console.log("[E2E QA v3.0] Verified + New Contact header button is visible!");
     await assertNoDoublePlusButtons(page, "/crm/contacts");
@@ -387,7 +428,9 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(500);
 
-    const contactBackBtn = page.locator("button:has-text('Back to Contacts'), button:has-text('العودة لجهات الاتصال')").first();
+    const contactBackBtn = page
+      .locator("button:has-text('Back to Contacts'), button:has-text('العودة لجهات الاتصال')")
+      .first();
     await expect(contactBackBtn).toBeVisible({ timeout: 15_000 });
 
     await assertNoDoublePlusButtons(page, "/crm/contacts/[id]");
@@ -401,21 +444,29 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
     await page.goto("/crm/activities");
     await page.waitForLoadState("networkidle");
 
-    await expect(page.locator("table, [data-testid='generic-crud-view']").first()).toBeVisible({ timeout: 15_000 });
-    const logActivityHeaderBtn = page.locator("button:has-text('Log Activity'), button:has-text('تسجيل نشاط')").first();
+    await expect(page.locator("table, [data-testid='generic-crud-view']").first()).toBeVisible({
+      timeout: 15_000,
+    });
+    const logActivityHeaderBtn = page
+      .locator("button:has-text('Log Activity'), button:has-text('تسجيل نشاط')")
+      .first();
     await expect(logActivityHeaderBtn).toBeVisible({ timeout: 10_000 });
     console.log("[E2E QA v3.0] Verified + Log Activity header button is visible!");
     await assertNoDoublePlusButtons(page, "/crm/activities");
     await assertNoRawLocaleKeys(page, "/crm/activities");
 
     // Verify Activity Kind filter buttons
-    const allKindsBtn = page.locator("button:has-text('All Kinds'), button:has-text('جميع الأنواع')").first();
+    const allKindsBtn = page
+      .locator("button:has-text('All Kinds'), button:has-text('جميع الأنواع')")
+      .first();
     if (await allKindsBtn.isVisible().catch(() => false)) {
       console.log("[E2E QA v3.0] Verified Activities Kind filter buttons");
     }
 
     // Verify "+ Log Activity" button
-    const logActivityBtn = page.locator("button:has-text('Log Activity'), button:has-text('تسجيل نشاط')").first();
+    const logActivityBtn = page
+      .locator("button:has-text('Log Activity'), button:has-text('تسجيل نشاط')")
+      .first();
     if (await logActivityBtn.isVisible().catch(() => false)) {
       await logActivityBtn.click();
       await page.waitForTimeout(400);
@@ -423,7 +474,11 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
       await expect(modal).toBeVisible({ timeout: 5_000 });
 
       // Close modal
-      const closeBtn = page.locator("[role='dialog'] button:has-text('Cancel'), [role='dialog'] button:has-text('إلغاء')").first();
+      const closeBtn = page
+        .locator(
+          "[role='dialog'] button:has-text('Cancel'), [role='dialog'] button:has-text('إلغاء')",
+        )
+        .first();
       if (await closeBtn.isVisible().catch(() => false)) {
         await closeBtn.click();
       } else {
@@ -448,7 +503,11 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
     await safeScreenshot(page, "31_crm_pipelines_directory_in_shell.png");
 
     // Open Studio for first workflow
-    const openStudioBtn = page.locator("button:has-text('Studio'), button:has-text('استوديو'), [data-testid^='open-studio-']").first();
+    const openStudioBtn = page
+      .locator(
+        "button:has-text('Studio'), button:has-text('استوديو'), [data-testid^='open-studio-']",
+      )
+      .first();
     await expect(openStudioBtn).toBeVisible({ timeout: 15_000 });
     await openStudioBtn.click();
     await page.waitForTimeout(600);
@@ -458,7 +517,9 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
     await expect(reactFlowCanvas).toBeVisible({ timeout: 15_000 });
 
     // Verify connected START origin node
-    const startNode = page.locator(".react-flow__node-startNode, [data-testid='canvas-node-__start__']").first();
+    const startNode = page
+      .locator(".react-flow__node-startNode, [data-testid='canvas-node-__start__']")
+      .first();
     await expect(startNode).toBeVisible({ timeout: 10_000 });
 
     // Verify single-row toolbar dimensions and zero-overflow
@@ -474,24 +535,30 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
     // Verify zero clipping on toolbar: scrollWidth <= clientWidth
     const scrollWidth = await toolbar.evaluate((el) => el.scrollWidth);
     const clientWidth = await toolbar.evaluate((el) => el.clientWidth);
-    console.log(`[E2E QA v3.0] Toolbar scrollWidth: ${scrollWidth}px, clientWidth: ${clientWidth}px`);
+    console.log(
+      `[E2E QA v3.0] Toolbar scrollWidth: ${scrollWidth}px, clientWidth: ${clientWidth}px`,
+    );
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
 
     // Verify Zoom & Reset Controls within Viewport
     const resetZoomBtn = page.locator("[data-testid='canvas-reset-zoom-btn']").first();
     const inspector = page.locator("[data-testid='crm-workflow-inspector-panel']").first();
-    if (await resetZoomBtn.isVisible() && await inspector.isVisible()) {
+    if ((await resetZoomBtn.isVisible()) && (await inspector.isVisible())) {
       const resetBox = await resetZoomBtn.boundingBox();
       const inspBox = await inspector.boundingBox();
       if (resetBox && inspBox) {
-        console.log(`[E2E QA v3.0] ResetBtn right: ${resetBox.x + resetBox.width}, Inspector left: ${inspBox.x}`);
+        console.log(
+          `[E2E QA v3.0] ResetBtn right: ${resetBox.x + resetBox.width}, Inspector left: ${inspBox.x}`,
+        );
         expect(resetBox.x + resetBox.width).toBeLessThanOrEqual(inspBox.x - 2);
       }
     }
 
     // Verify bounding box collisions on 2D canvas: collisions === 0
     const allStageNodes = page.locator("[data-testid^='canvas-node-']");
-    const allEdgeLabels = page.locator("[data-testid^='edge-label-'], [data-testid^='canvas-edge-label-']");
+    const allEdgeLabels = page.locator(
+      "[data-testid^='edge-label-'], [data-testid^='canvas-edge-label-']",
+    );
     const nodeCount = await allStageNodes.count();
     const labelCount = await allEdgeLabels.count();
     let collisionCount = 0;
@@ -536,7 +603,9 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
         }
       }
     }
-    console.log(`[E2E QA v3.0] Programmatic edge-pill vs edge-pill collisions: ${pillCollisionCount}`);
+    console.log(
+      `[E2E QA v3.0] Programmatic edge-pill vs edge-pill collisions: ${pillCollisionCount}`,
+    );
 
     // Test Selecting a Stage Node & Picking a Color Swatch in Inspector
     const firstStageNodeCard = page.locator("[data-stage-node-key]").first();
@@ -545,7 +614,11 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
       await page.waitForTimeout(300);
 
       // Look for swatch button in inspector
-      const purpleSwatch = page.locator("[data-testid='status-color-swatch-purple'], button[title*='purple'], button[data-color='purple']").first();
+      const purpleSwatch = page
+        .locator(
+          "[data-testid='status-color-swatch-purple'], button[title*='purple'], button[data-color='purple']",
+        )
+        .first();
       if (await purpleSwatch.isVisible({ timeout: 4_000 }).catch(() => false)) {
         await purpleSwatch.click({ force: true, timeout: 4_000 }).catch(() => {});
         await page.waitForTimeout(300);
@@ -586,7 +659,11 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
     await safeScreenshot(page, "32_crm_workflow_studio_undo_redo.png");
 
     // Back to pipelines list
-    const backBtn = page.locator("button:has-text('Back to List'), button:has-text('العودة للقائمة'), [data-testid='studio-back-btn']").first();
+    const backBtn = page
+      .locator(
+        "button:has-text('Back to List'), button:has-text('العودة للقائمة'), [data-testid='studio-back-btn']",
+      )
+      .first();
     if (await backBtn.isVisible({ timeout: 4_000 }).catch(() => false)) {
       await backBtn.click({ force: true, timeout: 4_000 }).catch(() => {});
       await page.waitForTimeout(400);
@@ -603,7 +680,9 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
     await assertNoDoublePlusButtons(page, "/crm/reports");
 
     // Verify CSV export button exists
-    const exportCsvBtn = page.locator("button:has-text('Export CSV'), button:has-text('تصدير CSV')").first();
+    const exportCsvBtn = page
+      .locator("button:has-text('Export CSV'), button:has-text('تصدير CSV')")
+      .first();
     if (await exportCsvBtn.isVisible().catch(() => false)) {
       console.log("[E2E QA v3.0] Verified Reports CSV export CTA");
     }
@@ -621,7 +700,9 @@ test.describe("SCRIPE CRM v3.0 Production Suite — 13 Routes & Workflow Studio 
     await assertNoDoublePlusButtons(page, "/crm/settings");
 
     // Verify settings navigation tabs
-    const currencyTab = page.locator("button:has-text('Currency'), button:has-text('العملة')").first();
+    const currencyTab = page
+      .locator("button:has-text('Currency'), button:has-text('العملة')")
+      .first();
     if (await currencyTab.isVisible().catch(() => false)) {
       console.log("[E2E QA v3.0] Verified Settings Currency tab");
     }

@@ -161,7 +161,7 @@ describe("VenueCustomersView", () => {
     const bookLink = screen.getByText("+ Book for Customer").closest("a");
     expect(bookLink).toHaveAttribute(
       "href",
-      "/venue/calendar?newBooking=true&customerPartyId=cust-1"
+      "/venue/calendar?newBooking=true&customerPartyId=cust-1",
     );
   });
 

@@ -165,7 +165,10 @@ export function AuditDetailDrawer({
           <DetailSheetHeader className="border-b border-nx-line bg-nx-surface text-nx-ink">
             {/* Badges row */}
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="border-nx-line bg-nx-raised px-2 py-0.5 text-xs font-semibold text-nx-ink">
+              <Badge
+                variant="outline"
+                className="border-nx-line bg-nx-raised px-2 py-0.5 text-xs font-semibold text-nx-ink"
+              >
                 {data.eventType}
               </Badge>
 
@@ -228,9 +231,7 @@ export function AuditDetailDrawer({
               <div className="mt-2.5 flex items-center justify-between gap-2 rounded-nx-md border border-nx-line bg-nx-raised px-2.5 py-1.5 text-xs text-nx-ink-3">
                 <div className="flex min-w-0 items-center gap-1.5">
                   <Hash className="h-3.5 w-3.5 shrink-0 text-nx-accent" />
-                  <span className="shrink-0 text-xs font-medium text-nx-ink-2">
-                    Trace:
-                  </span>
+                  <span className="shrink-0 text-xs font-medium text-nx-ink-2">Trace:</span>
                   <span className="select-all truncate tabular-nums text-nx-ink">
                     {data.correlationId}
                   </span>
@@ -437,9 +438,7 @@ export function AuditDetailDrawer({
 
                       <div className="space-y-1">
                         <span className="text-nx-ink-3">User Agent:</span>
-                        <p className="break-all text-xs text-nx-ink">
-                          {data.userAgent ?? "-"}
-                        </p>
+                        <p className="break-all text-xs text-nx-ink">{data.userAgent ?? "-"}</p>
                       </div>
                     </div>
                   </CardContent>
@@ -455,7 +454,11 @@ export function AuditDetailDrawer({
                     {t("audit.detail.changedFields") || "Modified Fields"}:
                   </span>
                   {changedFieldsList.map((f) => (
-                    <Badge key={f} variant="outline" className="border-nx-line bg-nx-surface text-xs text-nx-ink">
+                    <Badge
+                      key={f}
+                      variant="outline"
+                      className="border-nx-line bg-nx-surface text-xs text-nx-ink"
+                    >
                       {f}
                     </Badge>
                   ))}
@@ -467,15 +470,11 @@ export function AuditDetailDrawer({
                   <table className="w-full text-start text-xs">
                     <thead className="border-b border-nx-line bg-nx-raised">
                       <tr>
-                        <th className="w-1/4 px-3 py-2 font-semibold text-nx-ink-3">
-                          Field
-                        </th>
+                        <th className="w-1/4 px-3 py-2 font-semibold text-nx-ink-3">Field</th>
                         <th className="w-3/8 px-3 py-2 font-semibold text-nx-ink-3">
                           Previous Value
                         </th>
-                        <th className="w-3/8 px-3 py-2 font-semibold text-nx-ink-3">
-                          New Value
-                        </th>
+                        <th className="w-3/8 px-3 py-2 font-semibold text-nx-ink-3">New Value</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-nx-line">
@@ -496,26 +495,28 @@ export function AuditDetailDrawer({
                             <div className="flex items-center gap-1.5">
                               <span>{row.key}</span>
                               {row.status === "added" && (
-                                <Badge variant="outline" className="border-success/30 bg-success/10 px-1.5 py-0 text-xs text-success">
+                                <Badge
+                                  variant="outline"
+                                  className="border-success/30 bg-success/10 px-1.5 py-0 text-xs text-success"
+                                >
                                   +new
                                 </Badge>
                               )}
                               {row.status === "removed" && (
-                                <Badge variant="outline" className="border-destructive/30 bg-destructive/10 px-1.5 py-0 text-xs text-destructive">
+                                <Badge
+                                  variant="outline"
+                                  className="border-destructive/30 bg-destructive/10 px-1.5 py-0 text-xs text-destructive"
+                                >
                                   -deleted
                                 </Badge>
                               )}
                             </div>
                           </td>
                           <td className="select-all break-all px-3 py-2 text-nx-ink-2">
-                            {row.oldVal ?? (
-                              <span className="italic text-nx-ink-3">null</span>
-                            )}
+                            {row.oldVal ?? <span className="italic text-nx-ink-3">null</span>}
                           </td>
                           <td className="select-all break-all px-3 py-2 font-semibold text-nx-ink">
-                            {row.newVal ?? (
-                              <span className="italic text-nx-ink-3">null</span>
-                            )}
+                            {row.newVal ?? <span className="italic text-nx-ink-3">null</span>}
                           </td>
                         </tr>
                       ))}
@@ -538,9 +539,7 @@ export function AuditDetailDrawer({
             {/* ──────── TAB 3: RAW PAYLOAD ──────── */}
             <TabsContent value="raw" className="focus-visible:outline-hidden mt-0 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-nx-ink-3">
-                  Full Raw Audit Record
-                </span>
+                <span className="text-xs font-medium text-nx-ink-3">Full Raw Audit Record</span>
                 <Button
                   type="button"
                   variant="outline"

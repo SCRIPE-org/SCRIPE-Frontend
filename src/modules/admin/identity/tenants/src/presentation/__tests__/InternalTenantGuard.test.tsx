@@ -152,9 +152,12 @@ vi.mock("@modules/identity/di", () => ({
   },
 }));
 
-vi.mock("@modules/identity/tenants/src/presentation/viewmodels/useTenantSubscriptionViewModel", () => ({
-  useTenantSubscriptionViewModel: () => mockSubVm,
-}));
+vi.mock(
+  "@modules/identity/tenants/src/presentation/viewmodels/useTenantSubscriptionViewModel",
+  () => ({
+    useTenantSubscriptionViewModel: () => mockSubVm,
+  }),
+);
 
 describe("Internal tenant mapping and UI guards", () => {
   beforeEach(() => {
@@ -202,7 +205,7 @@ describe("Internal tenant mapping and UI guards", () => {
         isActive: true,
         tenantKind: "Internal",
         children: [],
-      })
+      }),
     );
     expect(internalNode.tenantKind).toBe("Internal");
 
@@ -214,7 +217,7 @@ describe("Internal tenant mapping and UI guards", () => {
         level: 0,
         isActive: true,
         children: [],
-      })
+      }),
     );
     expect(customerNode.tenantKind).toBeUndefined();
   });
@@ -243,7 +246,7 @@ describe("Internal tenant mapping and UI guards", () => {
         suspensionTooltip={null}
         hasChildren={false}
         onToggle={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByText("tenant.internalBadge")).toBeInTheDocument();
 
@@ -270,7 +273,7 @@ describe("Internal tenant mapping and UI guards", () => {
         suspensionTooltip={null}
         hasChildren={false}
         onToggle={vi.fn()}
-      />
+      />,
     );
     expect(screen.queryByText("tenant.internalBadge")).not.toBeInTheDocument();
   });
@@ -300,7 +303,7 @@ describe("Internal tenant mapping and UI guards", () => {
         onCreateChild={vi.fn()}
         onViewDetails={vi.fn()}
         onEnterWorld={vi.fn()}
-      />
+      />,
     );
     expect(screen.queryByRole("button", { name: "common.delete" })).not.toBeInTheDocument();
 
@@ -328,7 +331,7 @@ describe("Internal tenant mapping and UI guards", () => {
         onCreateChild={vi.fn()}
         onViewDetails={vi.fn()}
         onEnterWorld={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByRole("button", { name: "common.delete" })).toBeInTheDocument();
   });
@@ -351,7 +354,7 @@ describe("Internal tenant mapping and UI guards", () => {
     const { rerender } = render(
       <QueryClientProvider client={queryClient}>
         <TenantHeader tenant={internalTenant} />
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
     expect(screen.getByText("tenant.internalBadge")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "common.deactivate" })).not.toBeInTheDocument();
@@ -370,7 +373,7 @@ describe("Internal tenant mapping and UI guards", () => {
     rerender(
       <QueryClientProvider client={queryClient}>
         <TenantHeader tenant={customerTenant} />
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
     expect(screen.queryByText("tenant.internalBadge")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "common.deactivate" })).toBeInTheDocument();
@@ -486,7 +489,7 @@ describe("Internal tenant mapping and UI guards", () => {
         canDeleteTenant={false}
         onViewDetails={vi.fn()}
         onEnterWorld={vi.fn()}
-      />
+      />,
     );
     expect(screen.queryByRole("button", { name: "tenant.reassignPlan" })).not.toBeInTheDocument();
 
@@ -511,7 +514,7 @@ describe("Internal tenant mapping and UI guards", () => {
         canDeleteTenant={false}
         onViewDetails={vi.fn()}
         onEnterWorld={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByRole("button", { name: "tenant.reassignPlan" })).toBeInTheDocument();
   });
@@ -530,7 +533,7 @@ describe("Internal tenant mapping and UI guards", () => {
         onSubmit={onSubmit}
         isLoading={false}
         isInternal={true}
-      />
+      />,
     );
 
     expect(screen.queryByText("tenant.activeStatus")).not.toBeInTheDocument();
@@ -565,7 +568,7 @@ describe("Internal tenant mapping and UI guards", () => {
         onSubmit={onSubmit}
         isLoading={true}
         isInternal={false}
-      />
+      />,
     );
     expect(screen.getByText("tenant.activeStatus")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "common.save" })).toBeDisabled();
@@ -583,7 +586,7 @@ describe("Internal tenant mapping and UI guards", () => {
         onSubmit={vi.fn()}
         isUpdating={false}
         isInternal={true}
-      />
+      />,
     );
     expect(screen.queryByText("tenant.activeStatus")).not.toBeInTheDocument();
 
@@ -598,7 +601,7 @@ describe("Internal tenant mapping and UI guards", () => {
         onSubmit={vi.fn()}
         isUpdating={false}
         isInternal={false}
-      />
+      />,
     );
     expect(screen.getByText("tenant.activeStatus")).toBeInTheDocument();
   });
@@ -623,7 +626,7 @@ describe("Internal tenant mapping and UI guards", () => {
     });
 
     const { result: headerResult } = renderHook(() =>
-      useTenantHeaderViewModel({ tenant: customerTenant })
+      useTenantHeaderViewModel({ tenant: customerTenant }),
     );
 
     await act(async () => {
@@ -632,7 +635,7 @@ describe("Internal tenant mapping and UI guards", () => {
 
     expect((identityContainer.tenantRepository as any).toggleStatus).toHaveBeenCalledWith(
       "cust-1",
-      false
+      false,
     );
     expect(identityContainer.tenantService.toggleStatus).not.toHaveBeenCalled();
 
@@ -641,7 +644,9 @@ describe("Internal tenant mapping and UI guards", () => {
     });
 
     await waitFor(() => {
-      expect((identityContainer.tenantRepository as any).getSettings).toHaveBeenCalledWith("cust-1");
+      expect((identityContainer.tenantRepository as any).getSettings).toHaveBeenCalledWith(
+        "cust-1",
+      );
     });
     expect((identityContainer.tenantService as any).getSettings).not.toHaveBeenCalled();
 
@@ -651,7 +656,7 @@ describe("Internal tenant mapping and UI guards", () => {
     await waitFor(() => {
       expect((identityContainer.tenantRepository as any).updateSettings).toHaveBeenCalledWith(
         "cust-1",
-        { security: { enforceMfa: true } }
+        { security: { enforceMfa: true } },
       );
     });
     expect((identityContainer.tenantService as any).updateSettings).not.toHaveBeenCalled();
@@ -662,14 +667,16 @@ describe("Internal tenant mapping and UI guards", () => {
     });
     expect((identityContainer.tenantRepository as any).uploadLogo).toHaveBeenCalledWith(
       "cust-1",
-      logoFile
+      logoFile,
     );
     expect((identityContainer.tenantService as any).uploadLogo).not.toHaveBeenCalled();
   });
 
   it("TenantEntitlementsTab hides entSubscriptions.manage when isInternal is true and renders it when isInternal is false", () => {
     const { rerender } = render(<TenantEntitlementsTab tenantId="1" isInternal={true} />);
-    expect(screen.queryByRole("button", { name: "entSubscriptions.manage" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "entSubscriptions.manage" }),
+    ).not.toBeInTheDocument();
 
     rerender(<TenantEntitlementsTab tenantId="2" isInternal={false} />);
     expect(screen.getByRole("button", { name: "entSubscriptions.manage" })).toBeInTheDocument();
@@ -683,7 +690,7 @@ describe("Internal tenant mapping and UI guards", () => {
         onSearchChange={vi.fn()}
         onAdd={vi.fn()}
         canCreate={true}
-      />
+      />,
     );
 
     expect(screen.getByText("tenant.listDescription")).toBeInTheDocument();
@@ -698,7 +705,7 @@ describe("Internal tenant mapping and UI guards", () => {
         onSearchChange={vi.fn()}
         onAdd={vi.fn()}
         canCreate={true}
-      />
+      />,
     );
 
     const toggle = screen.getByRole("button", { name: /tenant\.summary/i });
@@ -718,7 +725,7 @@ describe("Internal tenant mapping and UI guards", () => {
         daysLeft={null}
         progress={100}
         progressColor="bg-primary"
-      />
+      />,
     );
 
     expect(screen.getByText("tenant.noExpiryBadge")).toBeInTheDocument();
@@ -737,7 +744,7 @@ describe("Internal tenant mapping and UI guards", () => {
         onSubmit={vi.fn()}
         isLoading={false}
         isInternal={true}
-      />
+      />,
     );
 
     expect(screen.getByText("SCRIPE")).toBeInTheDocument();

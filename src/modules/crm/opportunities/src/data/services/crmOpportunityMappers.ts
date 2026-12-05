@@ -14,7 +14,7 @@ export function normalizeDealContactRoleDto(
     notes?: string | null;
     createdAt?: string;
     role?: string;
-  }
+  },
 ): DealContactRole {
   return {
     id: dto.id ?? "",
@@ -72,7 +72,9 @@ interface RawPipelineDefinitionDto {
 }
 
 /** Normalizes PipelineDefinition payloads from relational backend endpoints. */
-export function normalizePipelineDefinitionDto(p: RawPipelineDefinitionDto | null | undefined): PipelineDefinition {
+export function normalizePipelineDefinitionDto(
+  p: RawPipelineDefinitionDto | null | undefined,
+): PipelineDefinition {
   if (!p) return p as unknown as PipelineDefinition;
   return {
     id: p.pipelineId ?? p.id ?? "",
@@ -80,7 +82,8 @@ export function normalizePipelineDefinitionDto(p: RawPipelineDefinitionDto | nul
     tenantId: p.tenantId ?? "",
     key: p.code ?? p.key ?? "default",
     code: p.code ?? p.key ?? "default",
-    entityType: p.entityType ?? (String(p.code ?? p.key ?? "").startsWith("lead.") ? "lead" : "deal"),
+    entityType:
+      p.entityType ?? (String(p.code ?? p.key ?? "").startsWith("lead.") ? "lead" : "deal"),
     name: p.nameEn ?? p.name ?? "Standard Commercial Pipeline",
     nameEn: p.nameEn ?? p.name ?? "Standard Commercial Pipeline",
     nameAr: p.nameAr ?? null,

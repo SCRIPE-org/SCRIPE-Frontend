@@ -8,7 +8,7 @@ vi.mock("@modules/venue/di", () => ({ getVenueContainer: vi.fn(), venueContainer
 const t = (key: string, values?: Record<string, string | number>) =>
   Object.entries(values ?? {}).reduce(
     (message, [name, value]) => message.replace(`{{${name}}}`, String(value)),
-    key
+    key,
   );
 
 describe("BookingRescheduleDialog", () => {
@@ -52,7 +52,7 @@ describe("BookingRescheduleDialog", () => {
         disabled={false}
         t={t}
         onConfirmReschedule={onConfirm}
-      />
+      />,
     );
 
     expect(screen.getByTestId("reschedule-current-context")).toBeInTheDocument();

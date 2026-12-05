@@ -58,7 +58,7 @@ export const WorkItemListView = React.memo(function WorkItemListView() {
       { value: "3", label: t("workItem.statuses.done") },
       { value: "4", label: t("workItem.statuses.cancelled") },
     ],
-    [t]
+    [t],
   );
   const statusLabels = useMemo<Record<number, string>>(
     () => ({
@@ -68,7 +68,7 @@ export const WorkItemListView = React.memo(function WorkItemListView() {
       3: t("workItem.statuses.done"),
       4: t("workItem.statuses.cancelled"),
     }),
-    [t]
+    [t],
   );
 
   const priorityOptions = useMemo(
@@ -78,7 +78,7 @@ export const WorkItemListView = React.memo(function WorkItemListView() {
       { value: "2", label: t("workItem.priorities.high") },
       { value: "3", label: t("workItem.priorities.critical") },
     ],
-    [t]
+    [t],
   );
   const priorityLabels = useMemo<Record<number, string>>(
     () => ({
@@ -87,7 +87,7 @@ export const WorkItemListView = React.memo(function WorkItemListView() {
       2: t("workItem.priorities.high"),
       3: t("workItem.priorities.critical"),
     }),
-    [t]
+    [t],
   );
 
   const config: CrudConfig<WorkItem> = useMemo(
@@ -312,7 +312,7 @@ export const WorkItemListView = React.memo(function WorkItemListView() {
       priorityLabels,
       vm,
       searchAssignableAdmins,
-    ]
+    ],
   );
 
   return <GenericCrudView viewModel={vm} config={config} />;

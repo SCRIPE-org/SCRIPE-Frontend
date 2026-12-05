@@ -63,7 +63,7 @@ export function getFacilityStorageKey(explicitTenantId?: string | null): string 
  */
 export function getSavedFacilityId(
   authorizedFacilities: FacilityLike[],
-  explicitTenantId?: string | null
+  explicitTenantId?: string | null,
 ): string | null {
   if (typeof window === "undefined" || !authorizedFacilities.length) return null;
   const key = getFacilityStorageKey(explicitTenantId);

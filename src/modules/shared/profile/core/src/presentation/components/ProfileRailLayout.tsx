@@ -17,10 +17,7 @@ import type {
   SovereignAccountFeatureFlags,
 } from "../../domain/entities/SovereignAccountEntities";
 import { ProfileRailSidebarSkeleton } from "./AccountSkeletons";
-import {
-  ProfileRailIdentityCard,
-  buildProfileRailCategories,
-} from "./ProfileRailSidebarCard";
+import { ProfileRailIdentityCard, buildProfileRailCategories } from "./ProfileRailSidebarCard";
 
 interface ProfileRailLayoutProps {
   profile?: AdminProfile | null;
@@ -61,7 +58,7 @@ export function ProfileRailLayout({
           name: b.branchName,
           isCurrent: b.isCurrent,
         }))
-      : profile?.availableAcademies ?? [];
+      : (profile?.availableAcademies ?? []);
 
   const activeAcademy =
     branchOptions.find((a) => a.id === selectedAcademyId) ||
@@ -105,14 +102,14 @@ export function ProfileRailLayout({
                           "flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors group focus-visible:outline-none focus-visible:shadow-nx-focus",
                           active
                             ? "border border-nx-accent bg-nx-accent-wash text-nx-accent font-semibold"
-                            : "text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink"
+                            : "text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink",
                         )}
                       >
                         <Icon
                           aria-hidden="true"
                           className={cn(
                             "h-4 w-4 shrink-0 transition-colors",
-                            active ? "text-nx-accent" : "text-nx-ink-3 group-hover:text-nx-accent"
+                            active ? "text-nx-accent" : "text-nx-ink-3 group-hover:text-nx-accent",
                           )}
                           style={{ width: 16, height: 16, minWidth: 16, minHeight: 16 }}
                         />
@@ -121,7 +118,7 @@ export function ProfileRailLayout({
                           <div
                             className={cn(
                               "text-[10px] truncate leading-tight",
-                              active ? "text-nx-accent" : "text-nx-ink-3"
+                              active ? "text-nx-accent" : "text-nx-ink-3",
                             )}
                           >
                             {item.description}

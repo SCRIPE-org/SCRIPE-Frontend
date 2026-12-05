@@ -3,17 +3,13 @@
 import { useI18n } from "@core/providers/i18n-provider";
 import { Card } from "@core/ui/card";
 import { CellDate, CellStatusDot } from "@core/crud/cells";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@core/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { History } from "lucide-react";
 import { resolveOpportunityStageDotTone } from "../utils/opportunityShowcaseHelpers";
-import { OpportunityStageTransitionKind, type CrmOpportunityStageHistory } from "../../domain/entities/OpportunityEntity";
+import {
+  OpportunityStageTransitionKind,
+  type CrmOpportunityStageHistory,
+} from "../../domain/entities/OpportunityEntity";
 
 /** Properties for OpportunityAuditTimeline. */
 export interface OpportunityAuditTimelineProps {
@@ -41,15 +37,28 @@ export function OpportunityAuditTimeline({ stageHistory, isRtl }: OpportunityAud
           {t("crmOpportunities.detail.noHistory")}
         </p>
       ) : (
-        <div className="overflow-x-auto no-scrollbar rounded-nx-md border border-nx-line" dir={isRtl ? "rtl" : "ltr"}>
+        <div
+          className="overflow-x-auto no-scrollbar rounded-nx-md border border-nx-line"
+          dir={isRtl ? "rtl" : "ltr"}
+        >
           <Table className="w-full text-start text-xs border-collapse">
             <TableHeader sticky>
               <TableRow className="bg-nx-raised text-nx-ink-2 font-semibold">
-                <TableHead className="px-4 py-2.5 text-start">{t("crmOpportunities.detail.occurredAt")}</TableHead>
-                <TableHead className="px-4 py-2.5 text-start">{t("crmOpportunities.detail.fromStage")}</TableHead>
-                <TableHead className="px-4 py-2.5 text-start">{t("crmOpportunities.detail.toStage")}</TableHead>
-                <TableHead className="px-4 py-2.5 text-start">{t("crmOpportunities.detail.transitionType")}</TableHead>
-                <TableHead className="px-4 py-2.5 text-start">{t("crmOpportunities.detail.reason")}</TableHead>
+                <TableHead className="px-4 py-2.5 text-start">
+                  {t("crmOpportunities.detail.occurredAt")}
+                </TableHead>
+                <TableHead className="px-4 py-2.5 text-start">
+                  {t("crmOpportunities.detail.fromStage")}
+                </TableHead>
+                <TableHead className="px-4 py-2.5 text-start">
+                  {t("crmOpportunities.detail.toStage")}
+                </TableHead>
+                <TableHead className="px-4 py-2.5 text-start">
+                  {t("crmOpportunities.detail.transitionType")}
+                </TableHead>
+                <TableHead className="px-4 py-2.5 text-start">
+                  {t("crmOpportunities.detail.reason")}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -92,7 +101,9 @@ export function OpportunityAuditTimeline({ stageHistory, isRtl }: OpportunityAud
                         tone={transitionTone}
                         label={
                           hist.usedStageOverride
-                            ? t("crmOpportunities.detail.transitionType", { defaultValue: "Stage Override" })
+                            ? t("crmOpportunities.detail.transitionType", {
+                                defaultValue: "Stage Override",
+                              })
                             : String(hist.transitionKind)
                         }
                       />

@@ -26,7 +26,9 @@ export function EmergencyLockdownShieldCard({ onOpenLockdown }: EmergencyLockdow
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-destructive">
             <ShieldX className="h-4 w-4 shrink-0" style={{ minWidth: 16, minHeight: 16 }} />
-            <CardTitle className="text-sm font-bold">{t("profile.lockdown.sectionTitle")}</CardTitle>
+            <CardTitle className="text-sm font-bold">
+              {t("profile.lockdown.sectionTitle")}
+            </CardTitle>
           </div>
           <CardDescription className="text-xs text-destructive/80 mt-1">
             {t("profile.lockdown.sectionDesc")}

@@ -40,21 +40,21 @@ const ReactQueryDevtools =
           import("@tanstack/react-query-devtools").then((m) => ({
             default: m.ReactQueryDevtools,
           })),
-        { ssr: false }
+        { ssr: false },
       )
     : null;
 
 // Lazy-load SignalR providers (~100KB @microsoft/signalr) — not needed for initial render
 const SignalRProvider = dynamic(
   () => import("@core/providers/signalr-provider").then((m) => ({ default: m.SignalRProvider })),
-  { ssr: false }
+  { ssr: false },
 );
 const NotificationSignalRProvider = dynamic(
   () =>
     import("@core/providers/notification-provider").then((m) => ({
       default: m.NotificationSignalRProvider,
     })),
-  { ssr: false }
+  { ssr: false },
 );
 
 import { QueryClientProvider } from "@tanstack/react-query";

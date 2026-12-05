@@ -268,17 +268,23 @@ describe("WorkspaceProvider, workspaceSlice & useActiveRootSync — /hub null-wo
 
   it("initializeDefaultWorkspace keeps activeWorkspaceKey null on /hub and /hub/ instead of falling back to admin, and activates admin on /overview", () => {
     window.history.replaceState({}, "", "/hub");
-    useNavigationStore.getState().initializeDefaultWorkspace(defaultNavData, [adminGroup, crmGroup]);
+    useNavigationStore
+      .getState()
+      .initializeDefaultWorkspace(defaultNavData, [adminGroup, crmGroup]);
     expect(useNavigationStore.getState().activeWorkspaceKey).toBeNull();
 
     useNavigationStore.getState().reset();
     window.history.replaceState({}, "", "/hub/");
-    useNavigationStore.getState().initializeDefaultWorkspace(defaultNavData, [adminGroup, crmGroup]);
+    useNavigationStore
+      .getState()
+      .initializeDefaultWorkspace(defaultNavData, [adminGroup, crmGroup]);
     expect(useNavigationStore.getState().activeWorkspaceKey).toBeNull();
 
     useNavigationStore.getState().reset();
     window.history.replaceState({}, "", "/overview");
-    useNavigationStore.getState().initializeDefaultWorkspace(defaultNavData, [adminGroup, crmGroup]);
+    useNavigationStore
+      .getState()
+      .initializeDefaultWorkspace(defaultNavData, [adminGroup, crmGroup]);
     expect(useNavigationStore.getState().activeWorkspaceKey).toBe("admin");
   });
 

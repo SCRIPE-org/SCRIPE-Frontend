@@ -50,7 +50,7 @@ import { ImportDataModal } from "../components/ImportDataModal";
 function getReportStatusTone(status: string): CellStatusDotTone {
   const normalized = status.toLowerCase();
   if (
-    normalized.includes("paid") && !normalized.includes("partial") ||
+    (normalized.includes("paid") && !normalized.includes("partial")) ||
     normalized === "confirmed" ||
     normalized === "checkedin" ||
     normalized === "completed" ||
@@ -133,7 +133,7 @@ export function VenueReportsView() {
 
   const resourceNameById = useMemo(
     () => new Map(resources.map((r) => [r.id, r.name])),
-    [resources]
+    [resources],
   );
 
   const financialColumns = useMemo<DataGridColumn<MoneyInvoice>[]>(
@@ -253,7 +253,7 @@ export function VenueReportsView() {
         },
       },
     ],
-    [customerLookup, intlLocale, t]
+    [customerLookup, intlLocale, t],
   );
 
   const bookingColumns = useMemo<DataGridColumn<BookingReportItem>[]>(
@@ -323,7 +323,7 @@ export function VenueReportsView() {
         ),
       },
     ],
-    [intlLocale, resourceNameById, t]
+    [intlLocale, resourceNameById, t],
   );
 
   const courtPerformanceColumns = useMemo<DataGridColumn<MoneyResourcePerformance>[]>(
@@ -431,7 +431,7 @@ export function VenueReportsView() {
         render: (value: number) => <CellNumeric value={value} locale={intlLocale} />,
       },
     ],
-    [intlLocale, resourceNameById, t]
+    [intlLocale, resourceNameById, t],
   );
 
   const collectionColumns = useMemo<DataGridColumn<MoneyPayment>[]>(
@@ -544,7 +544,7 @@ export function VenueReportsView() {
         ),
       },
     ],
-    [customerLookup, intlLocale, t]
+    [customerLookup, intlLocale, t],
   );
 
   return (
@@ -836,7 +836,9 @@ export function VenueReportsView() {
                   sortColumn={bookingsSort.sortBy}
                   sortDirection={bookingsSort.sortDirection}
                   onSortChange={handleBookingsSortChange}
-                  getRowHref={(b) => (b.id ? `/venue/bookings/${encodeURIComponent(b.id)}` : undefined)}
+                  getRowHref={(b) =>
+                    b.id ? `/venue/bookings/${encodeURIComponent(b.id)}` : undefined
+                  }
                   hidePagination={bookings.length <= 25}
                 />
               )}
@@ -852,7 +854,9 @@ export function VenueReportsView() {
                   enableResponsiveColumns
                   enableDensityToggle
                   getRowHref={(r) =>
-                    r.resourceId ? `/venue/resources/${encodeURIComponent(r.resourceId)}` : undefined
+                    r.resourceId
+                      ? `/venue/resources/${encodeURIComponent(r.resourceId)}`
+                      : undefined
                   }
                   hidePagination={courtPerformance.length <= 25}
                 />

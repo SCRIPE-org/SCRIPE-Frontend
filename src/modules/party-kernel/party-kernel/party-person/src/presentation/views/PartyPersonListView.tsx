@@ -35,57 +35,57 @@ export const PartyPersonListView = React.memo(function PartyPersonListView() {
   const { t, language } = useI18n();
 
   const columns: DataGridColumn<PartyPerson>[] = [
-      {
-        key: "fullName",
-        label: t("partyPerson.columns.fullName"),
-        sortable: true,
-        locked: true,
-        priority: "core",
-        render: (_value: string, item: PartyPerson) => <CellIdentity primary={item.displayName} />,
-      },
-      {
-        key: "partyId",
-        label: t("partyPerson.columns.partyId"),
-        sortable: true,
-        priority: "detail",
-        render: (value: string) => (
-          <span className="font-mono text-xs" title={value}>
-            {shortId(value)}
-          </span>
-        ),
-      },
-      {
-        key: "firstName",
-        label: t("partyPerson.columns.firstName"),
-        sortable: true,
-        priority: "secondary",
-      },
-      {
-        key: "lastName",
-        label: t("partyPerson.columns.lastName"),
-        sortable: true,
-        priority: "secondary",
-      },
-      {
-        key: "isMinor",
-        label: t("partyPerson.columns.isMinor"),
-        sortable: true,
-        priority: "core",
-        render: (value: boolean) => (
-          <CellStatusDot
-            label={value ? t("partyPerson.badges.minor") : t("partyPerson.badges.adult")}
-            tone={value ? "warning" : "neutral"}
-          />
-        ),
-      },
-      {
-        key: "createdAt",
-        label: t("partyPerson.columns.createdAt"),
-        priority: "detail",
-        render: (value: string) => (
-          <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
-        ),
-      },
+    {
+      key: "fullName",
+      label: t("partyPerson.columns.fullName"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+      render: (_value: string, item: PartyPerson) => <CellIdentity primary={item.displayName} />,
+    },
+    {
+      key: "partyId",
+      label: t("partyPerson.columns.partyId"),
+      sortable: true,
+      priority: "detail",
+      render: (value: string) => (
+        <span className="font-mono text-xs" title={value}>
+          {shortId(value)}
+        </span>
+      ),
+    },
+    {
+      key: "firstName",
+      label: t("partyPerson.columns.firstName"),
+      sortable: true,
+      priority: "secondary",
+    },
+    {
+      key: "lastName",
+      label: t("partyPerson.columns.lastName"),
+      sortable: true,
+      priority: "secondary",
+    },
+    {
+      key: "isMinor",
+      label: t("partyPerson.columns.isMinor"),
+      sortable: true,
+      priority: "core",
+      render: (value: boolean) => (
+        <CellStatusDot
+          label={value ? t("partyPerson.badges.minor") : t("partyPerson.badges.adult")}
+          tone={value ? "warning" : "neutral"}
+        />
+      ),
+    },
+    {
+      key: "createdAt",
+      label: t("partyPerson.columns.createdAt"),
+      priority: "detail",
+      render: (value: string) => (
+        <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+      ),
+    },
   ];
 
   const config: CrudConfig<PartyPerson> = {

@@ -27,7 +27,7 @@ import { AuditDetailDrawer } from "../components/AuditDetailDrawer";
 // Lazy-load export dialog
 const AuditExportDialog = dynamic(
   () => import("../components/AuditExportDialog").then((m) => ({ default: m.AuditExportDialog })),
-  { ssr: false }
+  { ssr: false },
 );
 
 /**
@@ -42,7 +42,7 @@ export function AuditView() {
   const intlLocale = resolveIntlLocale(language);
   const { isPlatform, activeTenantName } = useAdminContext();
   const canExportAudit = usePermission(
-    `${MONITORING_PERMISSIONS.AUDIT_EXPORT}|${MONITORING_PERMISSIONS.AUDIT_EXPORT_PDF}`
+    `${MONITORING_PERMISSIONS.AUDIT_EXPORT}|${MONITORING_PERMISSIONS.AUDIT_EXPORT_PDF}`,
   );
   const [exportOpen, setExportOpen] = useState(false);
 

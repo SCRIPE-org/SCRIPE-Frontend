@@ -180,7 +180,7 @@ export function WebhooksView() {
       getActions: (
         _vmInstance: unknown,
         tFn: (key: string) => string,
-        handleDeleteFn?: (item: WebhookSubscriptionListItem) => void
+        handleDeleteFn?: (item: WebhookSubscriptionListItem) => void,
       ): CrudAction<WebhookSubscriptionListItem>[] => [
         {
           label: tFn("common.view"),
@@ -209,7 +209,7 @@ export function WebhooksView() {
         },
       ],
     }),
-    [t, configBase, handleToggle, router]
+    [t, configBase, handleToggle, router],
   );
 
   return (

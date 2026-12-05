@@ -37,27 +37,27 @@ const PanelLoader = () => (
 
 const AppearanceGroup = dynamic(
   () => import("./groups/appearance-group").then((m) => ({ default: m.AppearanceGroup })),
-  { loading: PanelLoader }
+  { loading: PanelLoader },
 );
 const LayoutGroup = dynamic(
   () => import("./groups/layout-group").then((m) => ({ default: m.LayoutGroup })),
-  { loading: PanelLoader }
+  { loading: PanelLoader },
 );
 const ComponentsGroup = dynamic(
   () => import("./groups/components-group").then((m) => ({ default: m.ComponentsGroup })),
-  { loading: PanelLoader }
+  { loading: PanelLoader },
 );
 const BrandingGroup = dynamic(
   () => import("./groups/branding-group").then((m) => ({ default: m.BrandingGroup })),
-  { loading: PanelLoader }
+  { loading: PanelLoader },
 );
 const BehaviorGroup = dynamic(
   () => import("./groups/behavior-group").then((m) => ({ default: m.BehaviorGroup })),
-  { loading: PanelLoader }
+  { loading: PanelLoader },
 );
 const ChartsGroup = dynamic(
   () => import("./groups/charts-group").then((m) => ({ default: m.ChartsGroup })),
-  { loading: PanelLoader }
+  { loading: PanelLoader },
 );
 
 export const GROUP_PANELS: Record<GroupId, ComponentType> = {
@@ -78,7 +78,7 @@ export const GROUP_COUNTS: Record<GroupId, number> = SETTING_ROWS.reduce(
   { appearance: 0, layout: 0, components: 0, branding: 0, behavior: 0, charts: 0 } as Record<
     GroupId,
     number
-  >
+  >,
 );
 
 // ── Search ────────────────────────────────────────────────────────────────
@@ -144,7 +144,7 @@ export function GroupNav({
               "focus-visible:shadow-nx-focus xl:w-full",
               active
                 ? "bg-nx-accent-wash text-nx-ink"
-                : "text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
+                : "text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink",
             )}
           >
             {/* The lit edge: light collects on the active row only. */}
@@ -159,7 +159,7 @@ export function GroupNav({
             <span
               className={cn(
                 "ms-auto hidden text-xs tabular-nums xl:inline",
-                active ? "text-nx-ink-2" : "text-nx-ink-3"
+                active ? "text-nx-ink-2" : "text-nx-ink-3",
               )}
             >
               {GROUP_COUNTS[group.id]}

@@ -362,7 +362,9 @@ export const PricingTab = memo(function PricingTab({
                 <Table>
                   <TableHeader sticky>
                     <TableRow className="border-nx-line">
-                      <TableHead className="w-[150px]">{t("entitlements.pricing.currency")}</TableHead>
+                      <TableHead className="w-[150px]">
+                        {t("entitlements.pricing.currency")}
+                      </TableHead>
                       <TableHead variant="numeric" className="text-start">
                         {t("entitlements.pricing.monthly")}
                       </TableHead>
@@ -405,7 +407,7 @@ export const PricingTab = memo(function PricingTab({
                                   vm.updateOverride(
                                     row.currency,
                                     "monthly",
-                                    parseLocalizedNumber(e.target.value) ?? 0
+                                    parseLocalizedNumber(e.target.value) ?? 0,
                                   )
                                 }
                                 aria-label={`${row.currency} ${t("entitlements.pricing.monthly")}`}
@@ -430,7 +432,7 @@ export const PricingTab = memo(function PricingTab({
                                     vm.updateOverride(
                                       row.currency,
                                       "yearly",
-                                      parseLocalizedNumber(e.target.value) ?? 0
+                                      parseLocalizedNumber(e.target.value) ?? 0,
                                     )
                                   }
                                   aria-label={`${row.currency} ${t("entitlements.pricing.yearly")}`}
@@ -519,12 +521,8 @@ export const PricingTab = memo(function PricingTab({
                         <TableHead className="w-[120px]">
                           {t("entitlements.pricing.currency")}
                         </TableHead>
-                        <TableHead variant="numeric">
-                          {t("entitlements.pricing.monthly")}
-                        </TableHead>
-                        <TableHead variant="numeric">
-                          {t("entitlements.pricing.yearly")}
-                        </TableHead>
+                        <TableHead variant="numeric">{t("entitlements.pricing.monthly")}</TableHead>
+                        <TableHead variant="numeric">{t("entitlements.pricing.yearly")}</TableHead>
                         <TableHead>{t("entitlements.pricing.source")}</TableHead>
                       </TableRow>
                     </TableHeader>

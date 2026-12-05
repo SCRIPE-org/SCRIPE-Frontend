@@ -16,8 +16,10 @@ export const LEAVE_ENDPOINTS = {
   STAFF_MOVEMENTS: (staffId: string) => `${V1}/leave-balances/staff/${staffId}/movements`,
   ADJUST_BALANCE: (staffId: string) => `${V1}/leave-balances/staff/${staffId}/adjust`,
   SET_OPENING: (staffId: string) => `${V1}/leave-balances/staff/${staffId}/opening`,
-  CALCULATE_ENTITLEMENT: (staffId: string) => `${V1}/leave-balances/staff/${staffId}/calculate-entitlement`,
-  PREVIEW_ENTITLEMENT: (staffId: string) => `${V1}/leave-balances/staff/${staffId}/preview-entitlement`,
+  CALCULATE_ENTITLEMENT: (staffId: string) =>
+    `${V1}/leave-balances/staff/${staffId}/calculate-entitlement`,
+  PREVIEW_ENTITLEMENT: (staffId: string) =>
+    `${V1}/leave-balances/staff/${staffId}/preview-entitlement`,
 
   // Leave Requests
   REQUESTS: `${V1}/leave-requests`,
@@ -33,4 +35,3 @@ export const LEAVE_ENDPOINTS = {
   REPORTS_SUMMARY: `${V1}/leave-reports/summary`,
   REPORTS_UPCOMING: `${V1}/leave-reports/upcoming`,
 } as const;
-

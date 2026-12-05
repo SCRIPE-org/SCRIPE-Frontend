@@ -94,7 +94,7 @@ export function useMenuOverrideViewModel(): UseMenuOverrideViewModelResult {
     mode: null,
   });
   const [scope, setScope] = useState<MenuOverrideScope>(
-    availableScopes[0] ?? MenuOverrideScope.User
+    availableScopes[0] ?? MenuOverrideScope.User,
   );
 
   // Keep a ref to the current dialog node to avoid stale closures in callbacks
@@ -166,7 +166,7 @@ export function useMenuOverrideViewModel(): UseMenuOverrideViewModelResult {
       });
       saveMutation.mutate(request);
     },
-    [scope, saveMutation]
+    [scope, saveMutation],
   );
 
   // Legacy Save Rename
@@ -174,7 +174,7 @@ export function useMenuOverrideViewModel(): UseMenuOverrideViewModelResult {
     (nameEn: string, nameAr: string) => {
       saveOverride({ nameEn, nameAr, isHidden: false });
     },
-    [saveOverride]
+    [saveOverride],
   );
 
   // Authorization check for removing overrides
@@ -189,7 +189,7 @@ export function useMenuOverrideViewModel(): UseMenuOverrideViewModelResult {
       }
       return false;
     },
-    [permissions, isSuperAdmin]
+    [permissions, isSuperAdmin],
   );
 
   // Quick Hide
@@ -202,7 +202,7 @@ export function useMenuOverrideViewModel(): UseMenuOverrideViewModelResult {
       };
       saveMutation.mutate(request);
     },
-    [saveMutation]
+    [saveMutation],
   );
 
   // Delete Confirmation State

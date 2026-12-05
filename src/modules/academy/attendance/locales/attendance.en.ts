@@ -17,7 +17,8 @@ export const attendanceEn = {
   coach: "Coaches",
   noCoach: "Coach name unavailable",
   roster: "Session roster",
-  rosterHint: "Mark everyone present, then adjust the exceptions. Saved marks are corrected individually.",
+  rosterHint:
+    "Mark everyone present, then adjust the exceptions. Saved marks are corrected individually.",
   rosterEmpty: "This session has no athletes to show.",
   readOnly: "This register is read-only. You can review saved attendance and its history.",
   cancelled: "This session was cancelled. The register is read-only.",
@@ -80,10 +81,14 @@ export const attendanceEn = {
   forbidden: "You do not have access to this attendance information.",
   notFound: "This attendance information could not be found.",
   unavailable: "Attendance could not be loaded. Try again.",
-  invalid: "The attendance changes could not be accepted. Review the selected statuses and reasons.",
-  conflict: "The session or roster changed. Reload the register and review any unsaved marks before saving again.",
-  saveUnavailable: "The save could not be confirmed. Retry the same save or reload to check the register.",
-  correctionUnavailable: "The correction could not be confirmed. Reload the register to check the saved mark.",
+  invalid:
+    "The attendance changes could not be accepted. Review the selected statuses and reasons.",
+  conflict:
+    "The session or roster changed. Reload the register and review any unsaved marks before saving again.",
+  saveUnavailable:
+    "The save could not be confirmed. Retry the same save or reload to check the register.",
+  correctionUnavailable:
+    "The correction could not be confirmed. Reload the register to check the saved mark.",
   reloadAfterSave: "The change was saved. Reload the register before making another change.",
   reloadUnavailable: "The register could not be refreshed. Try reloading again.",
   Scheduled: "Scheduled",
@@ -116,7 +121,8 @@ export const attendanceEn = {
   academyProgramFallback: "Academy Program",
   locationFallback: "Branch or partner venue",
   governedBadge: "GOVERNED",
-  correctionsSubtitle: "Controlled post-submission corrections without losing session history or roster eligibility.",
+  correctionsSubtitle:
+    "Controlled post-submission corrections without losing session history or roster eligibility.",
   sessionLabel: "Session",
   selectSessionLabel: "Select Session",
   backToSessionAttendance: "Session Attendance",
@@ -126,7 +132,8 @@ export const attendanceEn = {
   kpiExpected: "Expected",
   registerCorrectionMode: "Attendance Register · Correction Mode",
   restoreRecord: "Restore Record",
-  correctionNotice: "Correction mode — edits require explicit permission, reason, and audit record.",
+  correctionNotice:
+    "Correction mode — edits require explicit permission, reason, and audit record.",
   noRosterRecords: "No athlete roster records found for this session.",
   athleteCol: "Athlete",
   currentStatusCol: "Current Status",
@@ -146,7 +153,8 @@ export const attendanceEn = {
   immutableAuditHistory: "Immutable Audit History",
   loadingHistory: "Loading audit history...",
   noAuditRecords: "No prior audit corrections recorded for this athlete.",
-  auditPolicyNote: "Never silently overwrite a submitted attendance record. Record actor, time, old/new values, reason and authorization decision.",
+  auditPolicyNote:
+    "Never silently overwrite a submitted attendance record. Record actor, time, old/new values, reason and authorization decision.",
   selectedAthleteLabel: "Selected Athlete:",
   selectAthleteHint: "Select an athlete to correct",
   readOnlyBadge: "Read-only",

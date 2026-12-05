@@ -76,7 +76,7 @@ export function CreatePersonDialog({
   // TASK 3: Maintain a stable idempotency key for the SAME business intent.
   // Preserved across double-submits, network timeouts, and retries.
   const [idempotencyKey, setIdempotencyKey] = useState<string>(() =>
-    typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : ""
+    typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : "",
   );
   const lastPayloadRef = useRef<string>("");
 
@@ -102,7 +102,7 @@ export function CreatePersonDialog({
     setRetryError(null);
     lastPayloadRef.current = "";
     setIdempotencyKey(
-      typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : ""
+      typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : "",
     );
   };
 
@@ -254,7 +254,7 @@ export function CreatePersonDialog({
       if (rawMessage.includes("QuotaExceeded") || rawMessage.includes("quota")) {
         setError(
           t("party.errors.quotaExceeded") ||
-            "Maximum party profiles limit reached for your tenant subscription. Contact your administrator."
+            "Maximum party profiles limit reached for your tenant subscription. Contact your administrator.",
         );
       } else {
         setError(rawMessage);
@@ -300,13 +300,17 @@ export function CreatePersonDialog({
               {partialSaveState.failedPhone && (
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-nx-ink-3">Pending Phone</span>
-                  <span className="font-mono text-nx-warning-strong">{partialSaveState.failedPhone}</span>
+                  <span className="font-mono text-nx-warning-strong">
+                    {partialSaveState.failedPhone}
+                  </span>
                 </div>
               )}
               {partialSaveState.failedEmail && (
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-nx-ink-3">Pending Email</span>
-                  <span className="font-mono text-nx-warning-strong">{partialSaveState.failedEmail}</span>
+                  <span className="font-mono text-nx-warning-strong">
+                    {partialSaveState.failedEmail}
+                  </span>
                 </div>
               )}
             </div>

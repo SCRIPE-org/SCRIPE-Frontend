@@ -3,7 +3,9 @@ import { renderHook, act } from "@testing-library/react";
 import { usePreferencesMutationQueue } from "../viewmodels/usePreferencesMutationQueue";
 import type { SovereignPreferencesSlice } from "../../domain/entities/SovereignAccountEntities";
 
-function createPrefs(overrides: Partial<SovereignPreferencesSlice> = {}): SovereignPreferencesSlice {
+function createPrefs(
+  overrides: Partial<SovereignPreferencesSlice> = {},
+): SovereignPreferencesSlice {
   return {
     themeMode: "dark",
     clubAccentHue: "signal-lime",
@@ -50,7 +52,7 @@ describe("usePreferencesMutationQueue (Zero 409 Race Serialization)", () => {
         initialRowVersion: "rv-1",
         mutate,
         onApplied,
-      })
+      }),
     );
 
     expect(result.current.syncStatus).toBe("idle");
@@ -100,7 +102,7 @@ describe("usePreferencesMutationQueue (Zero 409 Race Serialization)", () => {
         mutate,
         onConflict,
         onError,
-      })
+      }),
     );
 
     let firstRes: SovereignPreferencesSlice | null = createPrefs();

@@ -212,6 +212,12 @@ export interface DataExchangeFeatureConfig {
 export interface MappingCompatibilityIssue {
   sourceColumnHeader: string;
   targetFieldKey: string;
-  reasonCode: "TYPE_MISMATCH" | "NON_NUMERIC_VALUES" | "INVALID_BOOL" | "INVALID_DATE" | "READ_ONLY" | "RESTRICTED";
+  reasonCode:
+    | "TYPE_MISMATCH"
+    | "NON_NUMERIC_VALUES"
+    | "INVALID_BOOL"
+    | "INVALID_DATE"
+    | "READ_ONLY"
+    | "RESTRICTED";
   sampleValue?: string;
 }

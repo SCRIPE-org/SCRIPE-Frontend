@@ -87,12 +87,8 @@ function getDynamicPermissionPatterns(): string[] {
       const aCatchAll = a.includes("[...");
       const bCatchAll = b.includes("[...");
       if (aCatchAll !== bCatchAll) return aCatchAll ? 1 : -1;
-      const aLiterals = a
-        .split("/")
-        .filter((s) => s && !s.startsWith("[")).length;
-      const bLiterals = b
-        .split("/")
-        .filter((s) => s && !s.startsWith("[")).length;
+      const aLiterals = a.split("/").filter((s) => s && !s.startsWith("[")).length;
+      const bLiterals = b.split("/").filter((s) => s && !s.startsWith("[")).length;
       if (bLiterals !== aLiterals) return bLiterals - aLiterals;
       return b.length - a.length;
     });
@@ -144,13 +140,10 @@ export function PermissionProvider({ children }: PermissionProviderProps) {
 
   const isPlatformSuperAdmin = useMemo(
     () => isPlatformSuperAdminUser(user, permissions, roles),
-    [permissions, roles, user]
+    [permissions, roles, user],
   );
 
-  const isTenantSuperAdmin = useMemo(
-    () => isTenantSuperAdminUser(user, roles),
-    [roles, user]
-  );
+  const isTenantSuperAdmin = useMemo(() => isTenantSuperAdminUser(user, roles), [roles, user]);
 
   // Backward-compatibility: isSuperAdmin aliases isPlatformSuperAdmin
   const isSuperAdmin = isPlatformSuperAdmin;
@@ -162,7 +155,7 @@ export function PermissionProvider({ children }: PermissionProviderProps) {
       }
       return checkPermission(permissions, permission);
     },
-    [permissions, isPlatformSuperAdmin]
+    [permissions, isPlatformSuperAdmin],
   );
 
   const hasAnyPermission = useCallback(
@@ -172,7 +165,7 @@ export function PermissionProvider({ children }: PermissionProviderProps) {
       }
       return checkAnyPermission(permissions, requiredPermissions);
     },
-    [permissions, isPlatformSuperAdmin]
+    [permissions, isPlatformSuperAdmin],
   );
 
   const hasAllPermissions = useCallback(
@@ -182,7 +175,7 @@ export function PermissionProvider({ children }: PermissionProviderProps) {
       }
       return checkAllPermissions(permissions, requiredPermissions);
     },
-    [permissions, isPlatformSuperAdmin]
+    [permissions, isPlatformSuperAdmin],
   );
 
   const canAccessPage = useCallback(
@@ -205,7 +198,7 @@ export function PermissionProvider({ children }: PermissionProviderProps) {
 
       return checkAllPermissions(permissions, requiredPermissions);
     },
-    [permissions, isPlatformSuperAdmin]
+    [permissions, isPlatformSuperAdmin],
   );
 
   const value = useMemo(
@@ -230,7 +223,7 @@ export function PermissionProvider({ children }: PermissionProviderProps) {
       isPlatformSuperAdmin,
       isTenantSuperAdmin,
       isSuperAdmin,
-    ]
+    ],
   );
 
   return <PermissionContext.Provider value={value}>{children}</PermissionContext.Provider>;

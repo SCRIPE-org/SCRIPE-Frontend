@@ -69,7 +69,7 @@ interface NexusPrimaryRailProps {
 // ── Helper to find the first leaf route with a valid href and permission ──────
 function findFirstLeafRoute(
   item: MenuItem,
-  canAccessPage: (path: string) => boolean
+  canAccessPage: (path: string) => boolean,
 ): string | null {
   const findAccessible = (curr: MenuItem): string | null => {
     if (curr.href && curr.href !== "#" && canAccessPage(curr.href)) return curr.href;
@@ -128,7 +128,7 @@ export function NexusPrimaryRail({
         router.push(firstRoute);
       }
     },
-    [setActiveRootItemId, isPanelCollapsed, onTogglePanel, router, canAccessPage]
+    [setActiveRootItemId, isPanelCollapsed, onTogglePanel, router, canAccessPage],
   );
 
   // ── Handle module workspace click → full workspace transition ────────────
@@ -143,7 +143,7 @@ export function NexusPrimaryRail({
         const name = resolveBilingualLabel(
           ws?.workspaceNameEn || wsKey,
           ws?.workspaceNameAr || ws?.workspaceNameEn || wsKey,
-          language
+          language,
         );
         toast({
           title: t("chrome.workspaceLockedToast.title", { name }),
@@ -157,16 +157,15 @@ export function NexusPrimaryRail({
       if (activeWorkspace?.workspaceKey === wsKey) return;
       switchWorkspace(wsKey);
     },
-    [switchWorkspace, workspaceGroups, activeWorkspace, language, t, toast]
+    [switchWorkspace, workspaceGroups, activeWorkspace, language, t, toast],
   );
 
   const activeWorkspaceKey = activeWorkspace?.workspaceKey;
 
   // Filter out "modules-group" from root items (it's legacy; workspaces are in the rail now).
   const adminRootItems = useMemo(
-    () =>
-      rootMenuItems.filter((item) => item.slug !== "modules-group"),
-    [rootMenuItems]
+    () => rootMenuItems.filter((item) => item.slug !== "modules-group"),
+    [rootMenuItems],
   );
 
   // Pinned workspaces — sorted by pinSortOrder, then alphabetically as tiebreaker.
@@ -186,7 +185,7 @@ export function NexusPrimaryRail({
       (ws) =>
         ws.workspaceKey !== activeKey && // never show active
         !ws.isLocked && // never pin locked workspaces
-        (ws.isPinned || ws.workspaceKey === primaryWorkspace?.workspaceKey) // pinned OR first-accessible
+        (ws.isPinned || ws.workspaceKey === primaryWorkspace?.workspaceKey), // pinned OR first-accessible
     );
 
     // Sort: pinSortOrder asc, then alphabetical. Primary (sort 0) always floats first.
@@ -210,7 +209,7 @@ export function NexusPrimaryRail({
       workspaceGroups
         .filter((ws) => ws.isAdminWorkspace && !ws.isLocked)
         .sort((a, b) => a.workspaceSortOrder - b.workspaceSortOrder)[0]?.workspaceKey ?? null,
-    [workspaceGroups]
+    [workspaceGroups],
   );
   const isOnPrimaryAdmin = activeWorkspaceKey === primaryAdminKey;
   // Only show back button when:
@@ -332,7 +331,7 @@ export function NexusPrimaryRail({
                 const wsLabel = resolveBilingualLabel(
                   ws.workspaceNameEn || ws.workspaceNameAr,
                   ws.workspaceNameAr || ws.workspaceNameEn,
-                  language
+                  language,
                 );
 
                 return (
@@ -377,7 +376,7 @@ export function NexusPrimaryRail({
                   onClick={onOpenAppLauncher}
                   className={cn(
                     "flex items-center justify-center rounded-nx-md border border-transparent p-0 text-nx-ink-2 transition-[color,background-color,border-color,box-shadow] duration-nx-standard ease-nx-enter hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink motion-reduce:transition-none",
-                    NX_FOCUS_RING
+                    NX_FOCUS_RING,
                   )}
                   style={{ width: 44, height: 44 }}
                 >
@@ -499,7 +498,7 @@ export function ModuleWorkspaceButton({
           className={cn(
             "group relative flex items-center justify-center p-0 transition-[color,background-color,border-color,box-shadow] duration-nx-standard ease-nx-enter motion-reduce:transition-none",
             isLocked && "aria-disabled:pointer-events-auto",
-            NX_FOCUS_RING
+            NX_FOCUS_RING,
           )}
           style={{
             width: 44,

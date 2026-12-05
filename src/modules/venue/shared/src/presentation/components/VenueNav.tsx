@@ -57,8 +57,7 @@ export function VenueNav({ attentionCount = 0, className = "", hidePrimaryBar = 
     pathname.startsWith("/venue/reports");
 
   const isCalendar =
-    pathname.startsWith("/venue/calendar") ||
-    pathname.startsWith("/venue/bookings");
+    pathname.startsWith("/venue/calendar") || pathname.startsWith("/venue/bookings");
 
   const isResources = pathname.startsWith("/venue/resources");
 
@@ -317,7 +316,7 @@ export function VenueNav({ attentionCount = 0, className = "", hidePrimaryBar = 
                   "relative inline-flex shrink-0 select-none items-center gap-2 rounded-nx-md px-3.5 py-2 text-xs font-semibold transition-all duration-nx-micro",
                   item.active
                     ? "border-nx-line border bg-nx-surface font-bold text-nx-ink shadow-nx-sm"
-                    : "hover:bg-nx-surface text-nx-ink-2 hover:text-nx-ink"
+                    : "hover:bg-nx-surface text-nx-ink-2 hover:text-nx-ink",
                 )}
               >
                 <Icon
@@ -360,7 +359,7 @@ export function VenueNav({ attentionCount = 0, className = "", hidePrimaryBar = 
                   "inline-flex shrink-0 items-center gap-1.5 rounded-nx-sm px-2.5 py-1 text-xs font-medium transition-colors",
                   link.active
                     ? "bg-nx-surfaceSubtle border border-nx-line font-semibold text-nx-ink"
-                    : "hover:bg-nx-surfaceSubtle/50 text-nx-ink-2 hover:text-nx-ink"
+                    : "hover:bg-nx-surfaceSubtle/50 text-nx-ink-2 hover:text-nx-ink",
                 )}
               >
                 <Icon className="size-3.5 text-nx-ink-3" aria-hidden="true" />

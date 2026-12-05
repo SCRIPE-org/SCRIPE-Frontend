@@ -93,7 +93,7 @@ export function useCategoryViewModel() {
   const { data, isLoading } = useGenericQuery(
     ["categories", "list"],
     (params) => categoryContainer.categoryRepository.getCategories(params),
-    { page: 1 }
+    { page: 1 },
   );
 
   return { data, isLoading };

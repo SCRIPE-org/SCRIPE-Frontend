@@ -37,7 +37,7 @@ export function generateSsoBrowserBinding(): { nonce: string; browserBindingHash
  */
 export function validateSameOriginBrowserRequest(
   request: NextRequest,
-  options: { requireSecFetchSite?: boolean } = {}
+  options: { requireSecFetchSite?: boolean } = {},
 ): { ok: true; ctx: SameOriginBrowserContext } | { ok: false; response: NextResponse } {
   const secFetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
   if (options.requireSecFetchSite && secFetchSite !== "same-origin") {
@@ -85,14 +85,11 @@ export function validateSameOriginBrowserRequest(
 /**
  * Returns true if any SSO browser-binding cookie is present on the request.
  */
-export function hasSsoBindingCookie(
-  request: NextRequest,
-  isSecureTransport: boolean
-): boolean {
+export function hasSsoBindingCookie(request: NextRequest, isSecureTransport: boolean): boolean {
   const isProd = process.env.NODE_ENV === "production";
   return Boolean(
     request.cookies.get(SSO_BINDING_COOKIE_PROD)?.value ||
-      (!isProd && !isSecureTransport && request.cookies.get(SSO_BINDING_COOKIE_DEV_HTTP)?.value)
+    (!isProd && !isSecureTransport && request.cookies.get(SSO_BINDING_COOKIE_DEV_HTTP)?.value),
   );
 }
 
@@ -101,7 +98,7 @@ export function hasSsoBindingCookie(
  */
 export function readSsoBindingNonce(
   request: NextRequest,
-  isSecureTransport: boolean
+  isSecureTransport: boolean,
 ): string | null {
   const isProd = process.env.NODE_ENV === "production";
   const raw =
@@ -121,7 +118,7 @@ export function readSsoBindingNonce(
 export function setSsoBindingCookie(
   response: NextResponse,
   nonce: string,
-  isSecureTransport: boolean
+  isSecureTransport: boolean,
 ): void {
   const isProd = process.env.NODE_ENV === "production";
   const secure = isProd || isSecureTransport;
@@ -139,10 +136,7 @@ export function setSsoBindingCookie(
 /**
  * Expires the first-party SSO login browser-binding cookies immediately (`Max-Age=0`).
  */
-export function clearSsoBindingCookie(
-  response: NextResponse,
-  isSecureTransport: boolean
-): void {
+export function clearSsoBindingCookie(response: NextResponse, isSecureTransport: boolean): void {
   const isProd = process.env.NODE_ENV === "production";
   response.cookies.set(SSO_BINDING_COOKIE_PROD, "", {
     httpOnly: true,

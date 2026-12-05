@@ -52,7 +52,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@core/ui/textarea";
 import { computeExactAge } from "@core/utils/date";
 import { AcademyWorkspaceGate, preferredName } from "@modules/academy/shared";
-import type { AcademyEnrollment, BillingStatus, EnrollmentStatus } from "../../domain/entities/AcademyEnrollment";
+import type {
+  AcademyEnrollment,
+  BillingStatus,
+  EnrollmentStatus,
+} from "../../domain/entities/AcademyEnrollment";
 import { useAcademyEnrollmentsViewModel } from "../viewmodels/useAcademyEnrollmentsViewModel";
 
 const ALL_STATUS = "all";
@@ -192,20 +196,43 @@ export function AcademyEnrollmentsView() {
   }, [enrollments, searchQuery]);
 
   const kpiCards: StatGridItem[] = useMemo(() => {
-    const activeDistinct = new Set(enrollments.filter((e) => e.status === "Active").map((e) => e.athleteId)).size;
+    const activeDistinct = new Set(
+      enrollments.filter((e) => e.status === "Active").map((e) => e.athleteId),
+    ).size;
     const distinctTotal = new Set(enrollments.map((e) => e.athleteId)).size;
-    const pendingReview = enrollments.filter((e) => e.status === "Draft" || e.status === "Review").length;
-    const pendingPayment = enrollments.filter((e) => e.status === "PendingFinance" || e.billingStatus === "Overdue").length;
-    const pausedTransferred = enrollments.filter((e) => e.status === "Paused" || e.status === "Transferred").length;
-    const withdrawnCompleted = enrollments.filter((e) => e.status === "Withdrawn" || e.status === "Completed").length;
+    const pendingReview = enrollments.filter(
+      (e) => e.status === "Draft" || e.status === "Review",
+    ).length;
+    const pendingPayment = enrollments.filter(
+      (e) => e.status === "PendingFinance" || e.billingStatus === "Overdue",
+    ).length;
+    const pausedTransferred = enrollments.filter(
+      (e) => e.status === "Paused" || e.status === "Transferred",
+    ).length;
+    const withdrawnCompleted = enrollments.filter(
+      (e) => e.status === "Withdrawn" || e.status === "Completed",
+    ).length;
 
     return [
-      { label: t("academyEnrollments.kpiActiveAthletes"), value: activeDistinct, icon: UserCheck, featured: true },
+      {
+        label: t("academyEnrollments.kpiActiveAthletes"),
+        value: activeDistinct,
+        icon: UserCheck,
+        featured: true,
+      },
       { label: t("academyEnrollments.kpiTotalDistinct"), value: distinctTotal, icon: Users },
       { label: t("academyEnrollments.kpiPendingReview"), value: pendingReview, icon: Clock },
       { label: t("academyEnrollments.kpiPendingPayment"), value: pendingPayment, icon: CreditCard },
-      { label: t("academyEnrollments.kpiPausedTransferred"), value: pausedTransferred, icon: PauseCircle },
-      { label: t("academyEnrollments.kpiWithdrawnCompleted"), value: withdrawnCompleted, icon: CheckCircle2 },
+      {
+        label: t("academyEnrollments.kpiPausedTransferred"),
+        value: pausedTransferred,
+        icon: PauseCircle,
+      },
+      {
+        label: t("academyEnrollments.kpiWithdrawnCompleted"),
+        value: withdrawnCompleted,
+        icon: CheckCircle2,
+      },
     ];
   }, [enrollments, t]);
 
@@ -213,11 +240,31 @@ export function AcademyEnrollmentsView() {
     const count = (st: EnrollmentStatus) => enrollments.filter((e) => e.status === st).length;
     return [
       { key: ALL_STATUS, label: t("academyEnrollments.allStatuses"), count: enrollments.length },
-      { key: "Active", label: t("academyEnrollments.statusActive"), count: count("Active"), tone: "success" },
-      { key: "PendingFinance", label: t("academyEnrollments.statusPendingFinance"), count: count("PendingFinance"), tone: "warning" },
-      { key: "Review", label: t("academyEnrollments.statusReview"), count: count("Review"), tone: "info" },
+      {
+        key: "Active",
+        label: t("academyEnrollments.statusActive"),
+        count: count("Active"),
+        tone: "success",
+      },
+      {
+        key: "PendingFinance",
+        label: t("academyEnrollments.statusPendingFinance"),
+        count: count("PendingFinance"),
+        tone: "warning",
+      },
+      {
+        key: "Review",
+        label: t("academyEnrollments.statusReview"),
+        count: count("Review"),
+        tone: "info",
+      },
       { key: "Paused", label: t("academyEnrollments.statusPaused"), count: count("Paused") },
-      { key: "Withdrawn", label: t("academyEnrollments.statusWithdrawn"), count: count("Withdrawn"), tone: "danger" },
+      {
+        key: "Withdrawn",
+        label: t("academyEnrollments.statusWithdrawn"),
+        count: count("Withdrawn"),
+        tone: "danger",
+      },
     ];
   }, [enrollments, t]);
 
@@ -305,7 +352,10 @@ export function AcademyEnrollmentsView() {
         priority: "secondary",
         render: (_, item) => (
           <span className="text-xs font-medium text-nx-ink truncate block max-w-[200px]">
-            <bdi>{preferredName(item.offeringNameEn, item.offeringNameAr, language) || t("academyEnrollments.unnamedOffering")}</bdi>
+            <bdi>
+              {preferredName(item.offeringNameEn, item.offeringNameAr, language) ||
+                t("academyEnrollments.unnamedOffering")}
+            </bdi>
           </span>
         ),
       },
@@ -316,7 +366,9 @@ export function AcademyEnrollmentsView() {
         priority: "detail",
         hideWhenSplit: true,
         hideOnMobile: true,
-        render: (_, item) => <CellDate value={item.enrollmentDate} format="medium" locale={locale} muted />,
+        render: (_, item) => (
+          <CellDate value={item.enrollmentDate} format="medium" locale={locale} muted />
+        ),
       },
       {
         key: "priceAmount",
@@ -383,7 +435,19 @@ export function AcademyEnrollmentsView() {
       isEditModalOpen: false,
       closeEditModal: () => undefined,
     }),
-    [billingFilter, branchFilter, fetchEnrollments, filteredEnrollments, selectedItems, statusFilter, vmError, vmHandleSortChange, vmLoading, vmSortBy, vmSortDirection],
+    [
+      billingFilter,
+      branchFilter,
+      fetchEnrollments,
+      filteredEnrollments,
+      selectedItems,
+      statusFilter,
+      vmError,
+      vmHandleSortChange,
+      vmLoading,
+      vmSortBy,
+      vmSortDirection,
+    ],
   );
 
   const triggerActivate = useCallback(
@@ -459,7 +523,9 @@ export function AcademyEnrollmentsView() {
           show: (item) =>
             canUpdate &&
             (item.status === "PendingFinance" || item.status === "Review") &&
-            (item.billingStatus === "Paid" || item.billingStatus === "Waived" || canCommercialOverride),
+            (item.billingStatus === "Paid" ||
+              item.billingStatus === "Waived" ||
+              canCommercialOverride),
           onClick: async (item) => triggerActivate(item),
         },
         {
@@ -521,14 +587,22 @@ export function AcademyEnrollmentsView() {
         </div>
       ),
       renderSplitDetail: (item) => {
-        const athleteName = preferredName(item.athleteNameEn, item.athleteNameAr, language) || t("academyEnrollments.unnamedAthlete");
-        const offeringName = preferredName(item.offeringNameEn, item.offeringNameAr, language) || t("academyEnrollments.unnamedOffering");
+        const athleteName =
+          preferredName(item.athleteNameEn, item.athleteNameAr, language) ||
+          t("academyEnrollments.unnamedAthlete");
+        const offeringName =
+          preferredName(item.offeringNameEn, item.offeringNameAr, language) ||
+          t("academyEnrollments.unnamedOffering");
         const isSettled = item.billingStatus === "Paid" || item.billingStatus === "Waived";
         return (
           <div className="space-y-4">
             <div className="space-y-1.5 border-b border-nx-line pb-3">
-              <h3 className="text-base font-bold text-nx-ink truncate"><bdi>{athleteName}</bdi></h3>
-              <p className="text-xs text-nx-ink-2 truncate"><bdi>{offeringName}</bdi></p>
+              <h3 className="text-base font-bold text-nx-ink truncate">
+                <bdi>{athleteName}</bdi>
+              </h3>
+              <p className="text-xs text-nx-ink-2 truncate">
+                <bdi>{offeringName}</bdi>
+              </p>
               <div className="flex flex-wrap gap-1.5 pt-1">
                 <CellStatusDot
                   label={t(getStatusLabelKey(item.status))}
@@ -552,67 +626,88 @@ export function AcademyEnrollmentsView() {
               <div className="rounded-lg border border-nx-line bg-nx-raised p-2.5">
                 <dt className="text-nx-ink-3">{t("academyEnrollments.colAmount")}</dt>
                 <dd className="font-mono font-semibold text-nx-ink mt-0.5">
-                  {item.priceAmount.toLocaleString(locale, { minimumFractionDigits: 2 })} {item.priceCurrency}
+                  {item.priceAmount.toLocaleString(locale, { minimumFractionDigits: 2 })}{" "}
+                  {item.priceCurrency}
                 </dd>
               </div>
               <div className="col-span-2 rounded-lg border border-nx-line bg-nx-raised p-2.5">
                 <dt className="text-nx-ink-3">{t("academyEnrollments.colInvoice")}</dt>
-                <dd className="font-mono text-nx-ink mt-0.5">{item.financeInvoiceReference || "—"}</dd>
+                <dd className="font-mono text-nx-ink mt-0.5">
+                  {item.financeInvoiceReference || "—"}
+                </dd>
               </div>
               {item.notes && (
                 <div className="col-span-2 rounded-lg border border-nx-line bg-nx-raised p-2.5">
                   <dt className="text-nx-ink-3">{t("academyEnrollments.fieldNotes")}</dt>
-                  <dd className="text-nx-ink mt-0.5" dir="auto">{item.notes}</dd>
+                  <dd className="text-nx-ink mt-0.5" dir="auto">
+                    {item.notes}
+                  </dd>
                 </div>
               )}
             </dl>
 
             <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-nx-line">
-              {canUpdate && (item.status === "Draft" || item.status === "Review") && item.billingStatus === "Unbilled" && (
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => {
-                    setHandoffTarget(item);
-                    setHandoffNotes("");
-                  }}
-                  className="gap-1.5"
-                >
-                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t("academyEnrollments.actionHandoff")}</span>
-                </Button>
-              )}
+              {canUpdate &&
+                (item.status === "Draft" || item.status === "Review") &&
+                item.billingStatus === "Unbilled" && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      setHandoffTarget(item);
+                      setHandoffNotes("");
+                    }}
+                    className="gap-1.5"
+                  >
+                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t("academyEnrollments.actionHandoff")}</span>
+                  </Button>
+                )}
 
-              {canUpdate && (item.status === "PendingFinance" || item.status === "Review") && (isSettled || canCommercialOverride) && (
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => triggerActivate(item)}
-                  className="gap-1.5"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t(isSettled ? "academyEnrollments.actionActivate" : "academyEnrollments.actionCommercialOverride")}</span>
-                </Button>
-              )}
+              {canUpdate &&
+                (item.status === "PendingFinance" || item.status === "Review") &&
+                (isSettled || canCommercialOverride) && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => triggerActivate(item)}
+                    className="gap-1.5"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {t(
+                        isSettled
+                          ? "academyEnrollments.actionActivate"
+                          : "academyEnrollments.actionCommercialOverride",
+                      )}
+                    </span>
+                  </Button>
+                )}
 
-              {canCancel && item.status !== "Withdrawn" && item.status !== "Cancelled" && item.status !== "Completed" && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="destructive"
-                  onClick={() => {
-                    setWithdrawTarget(item);
-                    setWithdrawReason("");
-                  }}
-                  className="gap-1.5"
-                >
-                  <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t("academyEnrollments.actionWithdraw")}</span>
-                </Button>
-              )}
+              {canCancel &&
+                item.status !== "Withdrawn" &&
+                item.status !== "Cancelled" &&
+                item.status !== "Completed" && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => {
+                      setWithdrawTarget(item);
+                      setWithdrawReason("");
+                    }}
+                    className="gap-1.5"
+                  >
+                    <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t("academyEnrollments.actionWithdraw")}</span>
+                  </Button>
+                )}
 
               <Button asChild size="sm" variant="outline">
-                <a href={`/academy/fees-receivables?selected=${encodeURIComponent(item.id)}`} className="gap-1.5">
+                <a
+                  href={`/academy/fees-receivables?selected=${encodeURIComponent(item.id)}`}
+                  className="gap-1.5"
+                >
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{t("academyEnrollments.tabPayments")}</span>
                 </a>
@@ -740,9 +835,13 @@ export function AcademyEnrollmentsView() {
               {ageAssessment.underAge && (
                 <div className="space-y-1.5">
                   <Alert>
-                    <AlertDescription>{t("academyEnrollments.ageOverrideRequired")}</AlertDescription>
+                    <AlertDescription>
+                      {t("academyEnrollments.ageOverrideRequired")}
+                    </AlertDescription>
                   </Alert>
-                  <Label htmlFor="enrollment-age-override">{t("academyEnrollments.ageOverrideLabel")}</Label>
+                  <Label htmlFor="enrollment-age-override">
+                    {t("academyEnrollments.ageOverrideLabel")}
+                  </Label>
                   <Input
                     id="enrollment-age-override"
                     value={ageOverrideJustification}
@@ -765,7 +864,9 @@ export function AcademyEnrollmentsView() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="enrollment-currency">{t("academyEnrollments.fieldCurrency")}</Label>
+                  <Label htmlFor="enrollment-currency">
+                    {t("academyEnrollments.fieldCurrency")}
+                  </Label>
                   <Input
                     id="enrollment-currency"
                     value={priceCurrency}
@@ -797,7 +898,8 @@ export function AcademyEnrollmentsView() {
                   !athleteId ||
                   !offeringId ||
                   ageAssessment.overAge ||
-                  (ageAssessment.underAge && (!vm.canOverrideAge || !ageOverrideJustification.trim()))
+                  (ageAssessment.underAge &&
+                    (!vm.canOverrideAge || !ageOverrideJustification.trim()))
                 }
                 onClick={() => void handleCreateSubmit()}
               >
@@ -808,12 +910,23 @@ export function AcademyEnrollmentsView() {
         </Dialog>
 
         {/* Finance Handoff Dialog */}
-        <Dialog open={Boolean(handoffTarget)} onOpenChange={(open) => { if (!open) setHandoffTarget(null); }}>
+        <Dialog
+          open={Boolean(handoffTarget)}
+          onOpenChange={(open) => {
+            if (!open) setHandoffTarget(null);
+          }}
+        >
           <DialogContent dir={direction} className="max-w-md bg-nx-surface border-nx-line">
             <DialogHeader>
               <DialogTitle>{t("academyEnrollments.financeHandoffTitle")}</DialogTitle>
               <DialogDescription>
-                {handoffTarget ? preferredName(handoffTarget.athleteNameEn, handoffTarget.athleteNameAr, language) : ""}
+                {handoffTarget
+                  ? preferredName(
+                      handoffTarget.athleteNameEn,
+                      handoffTarget.athleteNameAr,
+                      language,
+                    )
+                  : ""}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-2">
@@ -834,7 +947,9 @@ export function AcademyEnrollmentsView() {
                 loading={vm.loading}
                 onClick={async () => {
                   if (!handoffTarget) return;
-                  await vm.handoffToFinance(handoffTarget.id, { notes: handoffNotes.trim() || null });
+                  await vm.handoffToFinance(handoffTarget.id, {
+                    notes: handoffNotes.trim() || null,
+                  });
                   setHandoffTarget(null);
                 }}
               >
@@ -845,15 +960,24 @@ export function AcademyEnrollmentsView() {
         </Dialog>
 
         {/* Commercial Override Activate Dialog */}
-        <Dialog open={Boolean(overrideTarget)} onOpenChange={(open) => { if (!open) setOverrideTarget(null); }}>
+        <Dialog
+          open={Boolean(overrideTarget)}
+          onOpenChange={(open) => {
+            if (!open) setOverrideTarget(null);
+          }}
+        >
           <DialogContent dir={direction} className="max-w-md bg-nx-surface border-nx-line">
             <DialogHeader>
               <DialogTitle>{t("academyEnrollments.commercialOverrideTitle")}</DialogTitle>
-              <DialogDescription>{t("academyEnrollments.commercialOverrideDesc")}</DialogDescription>
+              <DialogDescription>
+                {t("academyEnrollments.commercialOverrideDesc")}
+              </DialogDescription>
             </DialogHeader>
             <div className="space-y-3">
               <div className="space-y-1.5">
-                <Label htmlFor="commercial-reason">{t("academyEnrollments.commercialReasonLabel")}</Label>
+                <Label htmlFor="commercial-reason">
+                  {t("academyEnrollments.commercialReasonLabel")}
+                </Label>
                 <Input
                   id="commercial-reason"
                   value={commercialReason}
@@ -862,7 +986,9 @@ export function AcademyEnrollmentsView() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="commercial-justification">{t("academyEnrollments.commercialJustificationLabel")}</Label>
+                <Label htmlFor="commercial-justification">
+                  {t("academyEnrollments.commercialJustificationLabel")}
+                </Label>
                 <Textarea
                   id="commercial-justification"
                   value={commercialJustification}
@@ -908,7 +1034,12 @@ export function AcademyEnrollmentsView() {
         </Dialog>
 
         {/* Withdraw Dialog */}
-        <Dialog open={Boolean(withdrawTarget)} onOpenChange={(open) => { if (!open) setWithdrawTarget(null); }}>
+        <Dialog
+          open={Boolean(withdrawTarget)}
+          onOpenChange={(open) => {
+            if (!open) setWithdrawTarget(null);
+          }}
+        >
           <DialogContent dir={direction} className="max-w-md bg-nx-surface border-nx-line">
             <DialogHeader>
               <DialogTitle>{t("academyEnrollments.withdrawConfirmTitle")}</DialogTitle>

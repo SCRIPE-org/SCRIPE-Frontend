@@ -80,7 +80,7 @@ export function useMenusViewModel() {
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
   // Initialize from module-level cache so state survives remounts
   const [expandedNodes, _setExpandedNodes] = useState<Set<string>>(
-    () => _cachedExpandedNodes ?? new Set()
+    () => _cachedExpandedNodes ?? new Set(),
   );
   const expandedBeforeDragRef = useRef<Set<string>>(new Set());
 
@@ -93,7 +93,7 @@ export function useMenusViewModel() {
         return next;
       });
     },
-    []
+    [],
   );
 
   // ── Query ──────────────────────────────────────────────────────────
@@ -260,7 +260,7 @@ export function useMenusViewModel() {
   /** Find a node by ID in the tree */
   const findNode = useCallback(function findNodeRecursive(
     nodeId: string,
-    nodes: MenuTreeNode[]
+    nodes: MenuTreeNode[],
   ): MenuTreeNode | null {
     for (const node of nodes) {
       if (node.id === nodeId) return node;
@@ -274,7 +274,7 @@ export function useMenusViewModel() {
   const findSiblingsAndParent = useCallback(function findSiblingsRecursive(
     nodeId: string,
     nodes: MenuTreeNode[],
-    parentId?: string
+    parentId?: string,
   ): { siblings: MenuTreeNode[]; parentId?: string } | null {
     const idx = nodes.findIndex((n) => n.id === nodeId);
     if (idx >= 0) return { siblings: nodes, parentId };
@@ -296,7 +296,7 @@ export function useMenusViewModel() {
         parentMenuItemId: parentId,
       })),
     }),
-    []
+    [],
   );
 
   // ── Expand / Collapse ──────────────────────────────────────────────
@@ -345,7 +345,7 @@ export function useMenusViewModel() {
         return next;
       });
     },
-    [canReorder, expandedNodes]
+    [canReorder, expandedNodes],
   );
 
   const handleDragOver = useCallback(
@@ -363,7 +363,7 @@ export function useMenusViewModel() {
       }
       setDropTarget({ nodeId, position });
     },
-    [draggedNode, safeMenuTree, getDescendantIds]
+    [draggedNode, safeMenuTree, getDescendantIds],
   );
 
   const handleDragLeave = useCallback(() => {
@@ -498,7 +498,7 @@ export function useMenusViewModel() {
       buildReorderPayload,
       reorderMutation,
       handleDragEnd,
-    ]
+    ],
   );
 
   /** Drop at root level — promote item to root */
@@ -561,7 +561,7 @@ export function useMenusViewModel() {
       [sorted[idx], sorted[idx - 1]] = [sorted[idx - 1], sorted[idx]];
       reorderMutation.mutateAsync(buildReorderPayload(sorted, parentId));
     },
-    [safeMenuTree, findSiblingsAndParent, reorderMutation, buildReorderPayload]
+    [safeMenuTree, findSiblingsAndParent, reorderMutation, buildReorderPayload],
   );
 
   const handleMoveDown = useCallback(
@@ -575,7 +575,7 @@ export function useMenusViewModel() {
       [sorted[idx], sorted[idx + 1]] = [sorted[idx + 1], sorted[idx]];
       reorderMutation.mutateAsync(buildReorderPayload(sorted, parentId));
     },
-    [safeMenuTree, findSiblingsAndParent, reorderMutation, buildReorderPayload]
+    [safeMenuTree, findSiblingsAndParent, reorderMutation, buildReorderPayload],
   );
 
   // ── Dialog handlers ────────────────────────────────────────────────
@@ -598,7 +598,7 @@ export function useMenusViewModel() {
     async (data: CreateMenuItemRequest | { id: string; request: UpdateMenuItemRequest }) => {
       await createMutation.mutateAsync(data as CreateMenuItemRequest);
     },
-    [createMutation]
+    [createMutation],
   );
 
   const onEditSubmit = useCallback(
@@ -606,7 +606,7 @@ export function useMenusViewModel() {
       const editData = data as { id: string; request: UpdateMenuItemRequest };
       await updateMutation.mutateAsync({ id: editData.id, request: editData.request });
     },
-    [updateMutation]
+    [updateMutation],
   );
 
   const onDeleteConfirm = useCallback(async () => {

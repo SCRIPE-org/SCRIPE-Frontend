@@ -132,9 +132,9 @@ export function createEntitiesActions({
       show: (entity) =>
         Boolean(
           entity.canImport &&
-            entity.isImportFeatureEnabled &&
-            entity.relatedMultiSheetEntityKeys &&
-            entity.relatedMultiSheetEntityKeys.length > 1
+          entity.isImportFeatureEnabled &&
+          entity.relatedMultiSheetEntityKeys &&
+          entity.relatedMultiSheetEntityKeys.length > 1,
         ),
       onClick: (entity) => onLaunchMultiSheet(entity),
     },

@@ -54,10 +54,7 @@ export function useTokenLogin(options?: UseTokenLoginOptions) {
   const completeTokenLogin = useCallback(
     async (result: TokenLoginPayload) => {
       if (result.requires2FA && result.twoFactorPendingToken) {
-        onTwoFactorRequired?.(
-          result.twoFactorPendingToken,
-          Boolean(result.staySignedIn)
-        );
+        onTwoFactorRequired?.(result.twoFactorPendingToken, Boolean(result.staySignedIn));
         return;
       }
       if (!result.accessToken) {
@@ -77,7 +74,7 @@ export function useTokenLogin(options?: UseTokenLoginOptions) {
         setSubscriptionInfo(
           result.subscriptionStatus ?? null,
           result.gracePhase ?? null,
-          result.editionName ?? null
+          result.editionName ?? null,
         );
 
         const mustChange = result.mustChangePassword ?? false;
@@ -122,7 +119,7 @@ export function useTokenLogin(options?: UseTokenLoginOptions) {
       queryClient,
       router,
       onTwoFactorRequired,
-    ]
+    ],
   );
 
   return { completeTokenLogin };

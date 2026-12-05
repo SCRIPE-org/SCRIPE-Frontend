@@ -71,8 +71,7 @@ export const ar = {
     viewDetail: "عرض التفاصيل",
     moduleExecutions: "تنفيذات الوحدات",
     erasureGate: "بوابة تأكيد الحذف",
-    erasureGateWarning:
-      "هذا الإجراء لا يمكن التراجع عنه. ستُجهَّل جميع البيانات الشخصية بشكل دائم.",
+    erasureGateWarning: "هذا الإجراء لا يمكن التراجع عنه. ستُجهَّل جميع البيانات الشخصية بشكل دائم.",
     erasureGraceNotice: "تنطبق فترة سماح قبل التنفيذ.",
     confirmErasureTitle: "تأكيد الحذف النهائي",
     dsrDetailTitle: "تفاصيل طلب موضوع البيانات",

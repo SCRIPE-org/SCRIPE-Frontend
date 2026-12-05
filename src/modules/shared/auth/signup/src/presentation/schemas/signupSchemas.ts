@@ -16,10 +16,7 @@ import {
   type PasswordPolicyModel,
   type TranslatePasswordPolicyFn,
 } from "@core/common/password-policy";
-import {
-  SUBDOMAIN_REGEX,
-  SUBDOMAIN_MIN_LENGTH,
-} from "../../domain/constants/signupConstants";
+import { SUBDOMAIN_REGEX, SUBDOMAIN_MIN_LENGTH } from "../../domain/constants/signupConstants";
 
 // ─── Account step schema ──────────────────────────────────────────────────────
 
@@ -29,7 +26,7 @@ import {
  */
 export function buildAccountSchema(
   policy: PasswordPolicyModel | null | undefined,
-  t: TranslatePasswordPolicyFn
+  t: TranslatePasswordPolicyFn,
 ) {
   return z.object({
     fullName: z.string().min(2, "signup.errors.fullNameMin").max(100, "signup.errors.fullNameMax"),

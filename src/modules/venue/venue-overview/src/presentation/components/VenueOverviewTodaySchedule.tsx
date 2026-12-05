@@ -33,10 +33,7 @@ export function VenueOverviewTodaySchedule({ items, t }: Props) {
         <h2 className="text-base font-bold text-nx-ink">
           {t("venueOverview.todaySchedule.title", { defaultValue: "Today's Schedule" })}
         </h2>
-        <Link
-          href="/venue/calendar"
-          className="text-xs font-semibold text-primary hover:underline"
-        >
+        <Link href="/venue/calendar" className="text-xs font-semibold text-primary hover:underline">
           {t("venueOverview.todaySchedule.viewAll", { defaultValue: "View All" })}
         </Link>
       </div>
@@ -44,10 +41,14 @@ export function VenueOverviewTodaySchedule({ items, t }: Props) {
       {displayItems.length === 0 ? (
         <Card className="rounded-nx-xl border border-nx-line bg-nx-surface p-6 text-center">
           <p className="text-xs font-semibold text-nx-ink">
-            {t("venueOverview.todaySchedule.emptyTitle", { defaultValue: "No bookings scheduled for today" })}
+            {t("venueOverview.todaySchedule.emptyTitle", {
+              defaultValue: "No bookings scheduled for today",
+            })}
           </p>
           <p className="mt-1 text-[11px] text-nx-ink-3">
-            {t("venueOverview.todaySchedule.emptyHint", { defaultValue: "Manage court occupancy and create new reservations from the calendar." })}
+            {t("venueOverview.todaySchedule.emptyHint", {
+              defaultValue: "Manage court occupancy and create new reservations from the calendar.",
+            })}
           </p>
           <Link
             href="/venue/calendar"
@@ -83,7 +84,9 @@ export function VenueOverviewTodaySchedule({ items, t }: Props) {
                 </span>
 
                 {/* Customer / Group */}
-                <span className="min-w-0 flex-1 truncate text-xs text-nx-ink-2">{item.customer}</span>
+                <span className="min-w-0 flex-1 truncate text-xs text-nx-ink-2">
+                  {item.customer}
+                </span>
 
                 {/* Status Pill */}
                 <span

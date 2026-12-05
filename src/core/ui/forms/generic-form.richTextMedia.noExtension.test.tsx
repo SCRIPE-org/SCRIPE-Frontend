@@ -97,7 +97,7 @@ describe("GenericForm — Wave 3.4 field types with no extension registered at a
         initialValues={{ [field.name]: stored }}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
@@ -114,7 +114,7 @@ describe("GenericForm — Wave 3.4 field types with no extension registered at a
           initialValues={{ [field.name]: stored }}
           onSubmit={async () => {}}
           onCancel={() => {}}
-        />
+        />,
       );
 
       expect(container.textContent).not.toContain(secret);
@@ -124,14 +124,14 @@ describe("GenericForm — Wave 3.4 field types with no extension registered at a
       // fallthrough Input's value is literally the string "[object Object]".
       expect(screen.queryByDisplayValue("[object Object]")).not.toBeInTheDocument();
       expect(container.textContent).not.toContain("[object Object]");
-    }
+    },
   );
 
   it.each(ALL_THREE)(
     "says why a %s field is inoperable, in an inert region wired to the field's label",
     (_label, field) => {
       const { container } = render(
-        <GenericForm fields={[field]} onSubmit={async () => {}} onCancel={() => {}} />
+        <GenericForm fields={[field]} onSubmit={async () => {}} onCancel={() => {}} />,
       );
 
       const region = screen.getByRole("group", { name: field.label });
@@ -142,7 +142,7 @@ describe("GenericForm — Wave 3.4 field types with no extension registered at a
       // owes one.
       expect(container.querySelectorAll(`label[for="${field.name}"]`)).toHaveLength(1);
       expect(region).toHaveAttribute("id", field.name);
-    }
+    },
   );
 
   it.each(ALL_THREE)(
@@ -160,7 +160,7 @@ describe("GenericForm — Wave 3.4 field types with no extension registered at a
           fields={[{ ...field, required: true }]}
           onSubmit={onSubmit}
           onCancel={() => {}}
-        />
+        />,
       );
 
       fireEvent.click(screen.getByRole("button", { name: "common.save" }));
@@ -168,16 +168,16 @@ describe("GenericForm — Wave 3.4 field types with no extension registered at a
       await waitFor(() =>
         expect(screen.getByRole("group", { name: field.label })).toHaveAttribute(
           "aria-invalid",
-          "true"
-        )
+          "true",
+        ),
       );
       expect(onSubmit).not.toHaveBeenCalled();
       expect(screen.getByRole("group", { name: field.label })).toHaveAttribute(
         "aria-describedby",
-        `${field.name}-error`
+        `${field.name}-error`,
       );
       expect(document.getElementById(`${field.name}-error`)).toBeInTheDocument();
-    }
+    },
   );
 
   it.each(ALL_THREE)(
@@ -196,7 +196,7 @@ describe("GenericForm — Wave 3.4 field types with no extension registered at a
           initialValues={{ [field.name]: stored }}
           onSubmit={onSubmit}
           onCancel={() => {}}
-        />
+        />,
       );
 
       const stray = container.querySelector<HTMLInputElement>("input");
@@ -206,6 +206,6 @@ describe("GenericForm — Wave 3.4 field types with no extension registered at a
 
       await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
       expect(onSubmit.mock.calls[0][0][field.name]).toEqual(stored);
-    }
+    },
   );
 });

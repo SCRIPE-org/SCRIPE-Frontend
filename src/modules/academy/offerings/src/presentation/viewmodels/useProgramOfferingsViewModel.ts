@@ -43,7 +43,7 @@ export function useProgramOfferingsViewModel(
   repositoryArg?: IProgramOfferingsRepository,
   relatedReposArg?: Partial<ProgramOfferingsRelatedRepos>,
   seasonFilter?: string | null,
-  programFilter?: string | null
+  programFilter?: string | null,
 ) {
   const locator = useAcademyServiceLocator();
   const repository = repositoryArg ?? locator.offeringsRepository;
@@ -82,7 +82,7 @@ export function useProgramOfferingsViewModel(
       relatedReposArg?.fetchPrograms
         ? relatedReposArg.fetchPrograms()
         : locator.programsRepository.fetchPrograms(),
-    [locator.programsRepository, relatedReposArg]
+    [locator.programsRepository, relatedReposArg],
   );
 
   const fetchSeasons = useCallback(
@@ -90,7 +90,7 @@ export function useProgramOfferingsViewModel(
       relatedReposArg?.fetchSeasons
         ? relatedReposArg.fetchSeasons()
         : locator.seasonsRepository.fetchSeasons(),
-    [locator.seasonsRepository, relatedReposArg]
+    [locator.seasonsRepository, relatedReposArg],
   );
 
   const fetchLocations = useCallback(
@@ -98,7 +98,7 @@ export function useProgramOfferingsViewModel(
       relatedReposArg?.fetchLocations
         ? relatedReposArg.fetchLocations()
         : locator.locationsRepository.fetchLocations(),
-    [locator.locationsRepository, relatedReposArg]
+    [locator.locationsRepository, relatedReposArg],
   );
 
   const loadData = useCallback(async () => {
@@ -205,7 +205,7 @@ export function useProgramOfferingsViewModel(
         return false;
       }
     },
-    [canCreate, repository, t, toast]
+    [canCreate, repository, t, toast],
   );
 
   const filteredOfferings = useMemo(() => {
@@ -214,8 +214,8 @@ export function useProgramOfferingsViewModel(
       if (seasonFilter && offering.seasonId !== seasonFilter) return false;
       if (programFilter && offering.programId !== programFilter) return false;
       if (!query) return true;
-      return [offering.nameEn, offering.nameAr, offering.status, offering.branchId].some(
-        (val) => val?.toLowerCase().includes(query)
+      return [offering.nameEn, offering.nameAr, offering.status, offering.branchId].some((val) =>
+        val?.toLowerCase().includes(query),
       );
     });
   }, [programFilter, searchValue, seasonFilter, state.offerings]);
@@ -235,7 +235,7 @@ export function useProgramOfferingsViewModel(
       onPageSizeChange: () => {},
       pageSizeOptions: [10, 25, 50],
     }),
-    [filteredOfferings.length]
+    [filteredOfferings.length],
   );
 
   return {
@@ -258,8 +258,7 @@ export function useProgramOfferingsViewModel(
     setSelectedItems,
     pagination,
     isCreateModalOpen: state.isCreateOpen,
-    setIsCreateModalOpen: (open: boolean) =>
-      open ? openCreateDialog() : closeCreateDialog(),
+    setIsCreateModalOpen: (open: boolean) => (open ? openCreateDialog() : closeCreateDialog()),
     isEditModalOpen: false,
     setIsEditModalOpen: () => {},
     viewModalOpen: false,

@@ -97,16 +97,14 @@ export function ShiftTemplatesView() {
         render: (_v, item) => (
           <CellStatusDot
             label={
-              item.isActive
-                ? t("shiftTemplates.activeStatus")
-                : t("shiftTemplates.inactiveStatus")
+              item.isActive ? t("shiftTemplates.activeStatus") : t("shiftTemplates.inactiveStatus")
             }
             tone={item.isActive ? "success" : "neutral"}
           />
         ),
       },
     ],
-    [t]
+    [t],
   );
 
   return (
@@ -122,9 +120,7 @@ export function ShiftTemplatesView() {
               {t("shiftTemplates.badge")}
             </Badge>
           </div>
-          <p className="mt-1 text-sm text-nx-ink-3">
-            {t("shiftTemplates.description")}
-          </p>
+          <p className="mt-1 text-sm text-nx-ink-3">{t("shiftTemplates.description")}</p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -138,10 +134,7 @@ export function ShiftTemplatesView() {
             </Button>
           </Link>
           {canCreate && (
-            <Button
-              onClick={vm.openCreateModal}
- className="font-medium gap-2"
-            >
+            <Button onClick={vm.openCreateModal} className="font-medium gap-2">
               <Plus className="h-4 w-4" />
               {t("shiftTemplates.addNew")}
             </Button>

@@ -3,10 +3,7 @@
 import { Badge } from "@core/ui/badge";
 import { Card } from "@core/ui/card";
 import { cn } from "@core/common/utils";
-import {
-  formatReceivableMoney,
-  type CurrencySummaryTotals,
-} from "./receivablesFormatters";
+import { formatReceivableMoney, type CurrencySummaryTotals } from "./receivablesFormatters";
 
 interface ReceivablesCurrencySummaryProps {
   currencyTotals: Record<string, CurrencySummaryTotals>;
@@ -60,7 +57,7 @@ export function ReceivablesCurrencySummary({
               key={curr}
               className={cn(
                 "space-y-2.5 border-nx-line bg-nx-surface p-4 text-nx-ink hover:border-nx-line-hi",
-                isUnspecified && "border-warning/30 bg-warning/10"
+                isUnspecified && "border-warning/30 bg-warning/10",
               )}
             >
               <div className="flex items-center justify-between">

@@ -232,10 +232,7 @@ export function QrPassCard({
             <div>
               <div className="text-base font-bold text-nx-ink">{holderPrimaryName || "—"}</div>
               {holderSecondaryName && (
-                <div
-                  dir={holderSecondaryDir}
-                  className="text-sm font-medium text-nx-ink-2"
-                >
+                <div dir={holderSecondaryDir} className="text-sm font-medium text-nx-ink-2">
                   {holderSecondaryName}
                 </div>
               )}
@@ -260,7 +257,10 @@ export function QrPassCard({
                       <Calendar className="h-3 w-3 text-nx-ink-3" aria-hidden="true" />
                       {resolvedIssuedHeading}
                     </span>
-                    <span dir="ltr" className="inline-block font-mono font-medium text-nx-ink tabular-nums">
+                    <span
+                      dir="ltr"
+                      className="inline-block font-mono font-medium text-nx-ink tabular-nums"
+                    >
                       {issuedDate}
                     </span>
                   </div>
@@ -271,9 +271,7 @@ export function QrPassCard({
             {(tags.length > 0 || emptyTagsLabel) && (
               <div className="space-y-1.5">
                 {tagsHeading && (
-                  <span className="block text-[11px] font-medium text-nx-ink-3">
-                    {tagsHeading}
-                  </span>
+                  <span className="block text-[11px] font-medium text-nx-ink-3">{tagsHeading}</span>
                 )}
                 <div className="flex flex-wrap gap-1.5">
                   {tags.length > 0 ? (

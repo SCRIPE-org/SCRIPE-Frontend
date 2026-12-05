@@ -57,7 +57,7 @@ describe("BookingGuestAccessCard", () => {
       <BookingGuestAccessCard
         reservationId="res-123"
         t={(k, opts) => String(opts?.defaultValue ?? k)}
-      />
+      />,
     );
 
     await waitFor(() => {
@@ -81,7 +81,7 @@ describe("BookingGuestAccessCard", () => {
       <BookingGuestAccessCard
         reservationId="res-123"
         t={(k, opts) => String(opts?.defaultValue ?? k)}
-      />
+      />,
     );
 
     await waitFor(() => {
@@ -121,7 +121,7 @@ describe("BookingGuestAccessCard", () => {
     await waitFor(() => {
       expect(booking360RepoMock.revokeGuestAccess).toHaveBeenCalledWith(
         "res-123",
-        "Revoked by operator"
+        "Revoked by operator",
       );
     });
   });

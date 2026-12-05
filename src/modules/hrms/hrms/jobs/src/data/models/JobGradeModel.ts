@@ -31,7 +31,7 @@ export class JobGradeModel {
     public readonly description: string | null,
     public readonly isActive: boolean,
     public readonly createdAt: string,
-    public readonly modifiedAt?: string | null
+    public readonly modifiedAt?: string | null,
   ) {}
 
   static fromJson(json: JobGradeJson): JobGradeModel {
@@ -43,7 +43,7 @@ export class JobGradeModel {
       json.description ?? null,
       json.isActive,
       json.createdAt,
-      json.modifiedAt ?? null
+      json.modifiedAt ?? null,
     );
   }
 

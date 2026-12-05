@@ -90,9 +90,9 @@ describe("both source files carry the unset-safe `??` fallback on every isVisibl
   const inlineDialogSource = readFileSync(
     resolve(
       here,
-      "../../../../../custom-field-value/src/presentation/components/InlineAddCustomFieldDialog.tsx"
+      "../../../../../custom-field-value/src/presentation/components/InlineAddCustomFieldDialog.tsx",
     ),
-    "utf-8"
+    "utf-8",
   );
 
   it("CustomFieldListView.tsx: 4 hasPlaceholder guards fall back to `?? true` (create pair + edit pair), 2 hasOptions guards fall back to `?? false` (create + edit)", () => {

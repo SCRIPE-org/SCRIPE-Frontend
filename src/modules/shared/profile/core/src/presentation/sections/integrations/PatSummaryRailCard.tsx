@@ -41,10 +41,10 @@ export function PatSummaryRailCard({
   onOpenReview,
 }: PatSummaryRailCardProps) {
   const hasSensitive = selectedOptions.some(
-    (s) => classifyPatScopeAccess(s.action || s.code) === "sensitive"
+    (s) => classifyPatScopeAccess(s.action || s.code) === "sensitive",
   );
   const hasWrite = selectedOptions.some(
-    (s) => classifyPatScopeAccess(s.action || s.code) !== "read"
+    (s) => classifyPatScopeAccess(s.action || s.code) !== "read",
   );
 
   const groupedByModule = new Map<string, PatScopeOption[]>();

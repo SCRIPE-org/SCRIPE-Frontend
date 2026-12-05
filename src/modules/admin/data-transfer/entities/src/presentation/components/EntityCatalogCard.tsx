@@ -60,7 +60,7 @@ export const EntityCatalogCard = memo(function EntityCatalogCard({
     <Card
       className={cn(
         "group relative flex flex-col justify-between gap-4 rounded-nx-lg border border-nx-line bg-nx-surface p-5 hover:border-nx-line-hi transition-colors",
-        className
+        className,
       )}
     >
       {/* Card Header: Entity Name + Monospace Key + ⋯ Dropdown */}
@@ -68,7 +68,10 @@ export const EntityCatalogCard = memo(function EntityCatalogCard({
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center gap-2">
             <Layers className="h-4 w-4 shrink-0 text-nx-accent" aria-hidden="true" />
-            <h3 className="font-semibold text-nx-ink text-sm sm:text-base truncate" title={displayName}>
+            <h3
+              className="font-semibold text-nx-ink text-sm sm:text-base truncate"
+              title={displayName}
+            >
               {displayName}
             </h3>
           </div>
@@ -79,7 +82,10 @@ export const EntityCatalogCard = memo(function EntityCatalogCard({
             >
               {entity.entityKey}
             </code>
-            <Badge variant="outline" className="text-[10px] font-medium uppercase tracking-wider py-0 px-1.5">
+            <Badge
+              variant="outline"
+              className="text-[10px] font-medium uppercase tracking-wider py-0 px-1.5"
+            >
               {resolveModuleDisplayName(entity.owningModule, t)}
             </Badge>
           </div>

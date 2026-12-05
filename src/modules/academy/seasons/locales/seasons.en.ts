@@ -1,7 +1,8 @@
 export const en = {
   academySeasons: {
     title: "Academic Seasons",
-    subtitle: "Manage academy seasons, lifecycle windows, rollover readiness, and historical continuity.",
+    subtitle:
+      "Manage academy seasons, lifecycle windows, rollover readiness, and historical continuity.",
     accessRestrictedTitle: "Access Restricted",
     accessRestrictedDesc: "You do not have permission to view Academy Seasons.",
     refreshRecords: "Refresh Records",
@@ -21,7 +22,8 @@ export const en = {
     updateSuccessDesc: "Season settings updated successfully.",
     metricsUnavailableTitle: "Season metrics are unavailable",
     metricsUnavailableDesc: "Unable to load season operational metrics.",
-    metricsWithheld: "Readiness metrics are withheld because the related operational data did not load successfully.",
+    metricsWithheld:
+      "Readiness metrics are withheld because the related operational data did not load successfully.",
     loadingSeasons: "Loading seasons...",
     emptySeasons: "No academic seasons found.",
     selectSeasonPrompt: "Select an academic season to view details.",
@@ -78,7 +80,8 @@ export const en = {
       activeCohortsSuffix: "active cohorts",
       seasonEnrollments: "Season Enrollments",
       activeRecordsSuffix: "active records",
-      immutableNote: "A season is an immutable planning boundary. Past enrollments, evaluations, and session attendance records remain permanently preserved when a new term begins.",
+      immutableNote:
+        "A season is an immutable planning boundary. Past enrollments, evaluations, and session attendance records remain permanently preserved when a new term begins.",
     },
     settings: {
       title: "Season Configuration & Lifecycle",

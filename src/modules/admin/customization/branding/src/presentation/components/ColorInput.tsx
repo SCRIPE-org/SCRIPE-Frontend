@@ -24,7 +24,7 @@ export function ColorInput({ label, value, onChange, className = "" }: ColorInpu
     (e: React.ChangeEvent<HTMLInputElement>) => {
       onChange(e.target.value);
     },
-    [onChange]
+    [onChange],
   );
 
   const handleTextChange = useCallback(
@@ -33,7 +33,7 @@ export function ColorInput({ label, value, onChange, className = "" }: ColorInpu
       if (!v.startsWith("#")) v = "#" + v;
       if (/^#[0-9a-fA-F]{0,6}$/.test(v)) onChange(v);
     },
-    [onChange]
+    [onChange],
   );
 
   return (

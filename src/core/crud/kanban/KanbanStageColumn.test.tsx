@@ -26,7 +26,7 @@ describe("KanbanStageColumn", () => {
         items={[{ id: "1", title: "Contract Proposal", stageKey: "negotiation" }]}
         activeItem={null}
         activeStageKey={null}
-      />
+      />,
     );
 
     const col = screen.getByTestId("kanban-column-negotiation");
@@ -52,7 +52,7 @@ describe("KanbanStageColumn", () => {
           state: "allowed_screen_required",
           badgeText: "Transition Screen Required",
         })}
-      />
+      />,
     );
 
     const col = screen.getByTestId("kanban-column-negotiation");
@@ -78,7 +78,7 @@ describe("KanbanStageColumn", () => {
           state: "blocked",
           reason: "Separation of duties required",
         })}
-      />
+      />,
     );
 
     const col = screen.getByTestId("kanban-column-negotiation");
@@ -104,7 +104,7 @@ describe("KanbanStageColumn", () => {
           state: "allowed_instant",
           badgeText: "Instant Move",
         })}
-      />
+      />,
     );
 
     const headerBadges = screen.getAllByText("Instant Move");
@@ -134,7 +134,7 @@ describe("KanbanStageColumn", () => {
             Stage menu
           </button>
         )}
-      />
+      />,
     );
 
     expect(screen.getByTestId("stage-summary-val")).toHaveTextContent("1 active");
@@ -163,7 +163,7 @@ describe("KanbanStageColumn", () => {
         activeStageKey={null}
         disabled={true}
         onAddItemToStage={onAdd}
-      />
+      />,
     );
 
     expect(screen.queryByTestId("kanban-stage-quick-add-negotiation")).toBeNull();
@@ -177,7 +177,7 @@ describe("KanbanStageColumn", () => {
         activeStageKey={null}
         disabled={false}
         onAddItemToStage={onAdd}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Collapse Negotiation" }));
@@ -189,7 +189,7 @@ describe("KanbanStageColumn", () => {
     expect(screen.queryByTestId("kanban-collapsed-rail-negotiation")).toBeNull();
     expect(screen.getByRole("button", { name: "Collapse Negotiation" })).toHaveAttribute(
       "aria-expanded",
-      "true"
+      "true",
     );
   });
 
@@ -202,7 +202,7 @@ describe("KanbanStageColumn", () => {
         activeStageKey={null}
         emptyLabel="No data available"
         onAddItemToStage={vi.fn()}
-      />
+      />,
     );
 
     const emptyLane = screen.getByTestId("kanban-empty-lane-negotiation");
@@ -222,9 +222,11 @@ describe("KanbanStageColumn", () => {
         activeStageKey={null}
         disabled={true}
         emptyLabel="No data available"
-      />
+      />,
     );
 
-    expect(screen.getByTestId("kanban-empty-lane-negotiation")).toHaveTextContent("No data available");
+    expect(screen.getByTestId("kanban-empty-lane-negotiation")).toHaveTextContent(
+      "No data available",
+    );
   });
 });

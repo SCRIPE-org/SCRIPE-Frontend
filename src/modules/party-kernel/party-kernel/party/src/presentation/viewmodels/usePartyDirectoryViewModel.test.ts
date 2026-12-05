@@ -156,7 +156,9 @@ describe("usePartyDirectoryViewModel", () => {
   it("synchronizes partyType filter from search parameters (?partyType=Person / Organization)", () => {
     const searchParamsSpy = vi.spyOn(nextNav, "useSearchParams");
     searchParamsSpy.mockReturnValue(
-      new URLSearchParams("partyType=Organization") as unknown as ReturnType<typeof nextNav.useSearchParams>
+      new URLSearchParams("partyType=Organization") as unknown as ReturnType<
+        typeof nextNav.useSearchParams
+      >,
     );
 
     const { result, rerender } = renderHook(() => usePartyDirectoryViewModel());
@@ -164,7 +166,9 @@ describe("usePartyDirectoryViewModel", () => {
 
     // Dynamic param update
     searchParamsSpy.mockReturnValue(
-      new URLSearchParams("partyType=Person") as unknown as ReturnType<typeof nextNav.useSearchParams>
+      new URLSearchParams("partyType=Person") as unknown as ReturnType<
+        typeof nextNav.useSearchParams
+      >,
     );
     rerender();
     expect(result.current.selectedType).toBe("Person");
@@ -219,7 +223,7 @@ describe("usePartyDirectoryViewModel", () => {
     expect(mockPartyRepo.createPerson).toHaveBeenCalledWith(
       expect.objectContaining({
         fullName: "New Athlete",
-      })
+      }),
     );
     expect(personId).toBe("person-new-id");
 
@@ -232,7 +236,7 @@ describe("usePartyDirectoryViewModel", () => {
     expect(mockPartyRepo.createOrganization).toHaveBeenCalledWith(
       expect.objectContaining({
         legalName: "Falcon Academy LLC",
-      })
+      }),
     );
     expect(orgId).toBe("org-new-id");
   });
@@ -246,7 +250,7 @@ describe("usePartyDirectoryViewModel", () => {
     });
 
     const conflictErr = new Error(
-      "The person record has been modified by another user or process. Please refresh and try again."
+      "The person record has been modified by another user or process. Please refresh and try again.",
     ) as Error & { status?: number; details?: { statusCode?: number; errorCode?: string } };
     conflictErr.status = 409;
     conflictErr.details = { statusCode: 409, errorCode: "ENTITY_CONCURRENCY_CONFLICT" };
@@ -264,7 +268,7 @@ describe("usePartyDirectoryViewModel", () => {
           type: "Person",
           fullName: "Dr. Fatima Zahra Updated",
         });
-      })
+      }),
     ).rejects.toThrow("The person record has been modified by another user or process");
 
     expect(mockPartyRepo.updatePartyName).toHaveBeenCalledWith("p1", "Dr. Fatima Updated", {
@@ -277,7 +281,7 @@ describe("usePartyDirectoryViewModel", () => {
     expect(mockShowError).toHaveBeenCalledWith(
       expect.objectContaining({
         title: "party.toast.concurrencyConflict",
-      })
+      }),
     );
   });
 

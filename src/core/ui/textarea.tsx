@@ -23,13 +23,13 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, React.ComponentProps<"tex
           READ_ONLY_FIELD,
           // read-only and disabled bodies are fixed text regions, not resizable controls
           "read-only:enabled:resize-none disabled:resize-none",
-          className
+          className,
         )}
         ref={ref}
         {...props}
       />
     );
-  }
+  },
 );
 Textarea.displayName = "Textarea";
 

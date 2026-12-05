@@ -41,7 +41,7 @@ export class EmailService implements IEmailService {
   async getSentHistory(params: ServiceSentHistoryParams): Promise<SentEmailListResponseJson> {
     const url = buildUrl(
       EMAIL_ENDPOINTS.SENT_HISTORY,
-      params as unknown as Record<string, string | number | boolean | null | undefined>
+      params as unknown as Record<string, string | number | boolean | null | undefined>,
     );
     return this.api.get(url);
   }
@@ -55,7 +55,7 @@ export class EmailService implements IEmailService {
   }
 
   async getEmailTemplates(
-    params: ServiceEmailTemplateListParams
+    params: ServiceEmailTemplateListParams,
   ): Promise<EmailTemplateListResponseJson> {
     const url = buildUrl(EMAIL_ENDPOINTS.MESSAGE_TEMPLATES_LIST, {
       ...params,

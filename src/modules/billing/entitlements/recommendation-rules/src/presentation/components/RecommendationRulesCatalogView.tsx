@@ -255,7 +255,7 @@ export function RecommendationRulesCatalogView({ vm, t }: RecommendationRulesCat
         },
       ],
     }),
-    [t, vmActions]
+    [t, vmActions],
   );
 
   return <GenericCrudView viewModel={vm} config={config} />;

@@ -24,7 +24,7 @@ export function downloadBlobFile(blob: Blob, filename: string): void {
 export function downloadSanitizedCsv(
   headers: readonly string[],
   rows: readonly (readonly unknown[])[],
-  filename: string
+  filename: string,
 ): void {
   const csvLines = [
     headers.map((header) => sanitizeCsvCell(header)).join(","),

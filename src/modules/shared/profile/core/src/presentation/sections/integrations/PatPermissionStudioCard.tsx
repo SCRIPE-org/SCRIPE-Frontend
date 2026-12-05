@@ -5,10 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core
 import { Label } from "@core/ui/label";
 import { Switch } from "@core/ui/switch";
 import type { PatScopeOption } from "../../viewmodels/useIntegrationsFederationViewModel";
-import {
-  buildPatQuickPresets,
-  classifyPatScopeAccess,
-} from "../../utils/patScopeTaxonomy";
+import { buildPatQuickPresets, classifyPatScopeAccess } from "../../utils/patScopeTaxonomy";
 import { PatPermissionRow } from "./PatPermissionRow";
 import { PatScopeToolbarSection, type PatScopeTierFilter } from "./PatScopeToolbarSection";
 import { Code2, KeyRound } from "lucide-react";
@@ -81,7 +78,7 @@ export function PatPermissionStudioCard({
     onChangeSelectedScopes(
       selectedSet.has(code)
         ? selectedScopes.filter((item) => item !== code)
-        : [...selectedScopes, code]
+        : [...selectedScopes, code],
     );
   };
 

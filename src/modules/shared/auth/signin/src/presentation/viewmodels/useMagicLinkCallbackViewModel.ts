@@ -82,7 +82,7 @@ export function useMagicLinkCallbackViewModel(): UseMagicLinkCallbackViewModelRe
   const [availableWorkspaces, setAvailableWorkspaces] = useState<WorkspaceChoice[]>([]);
   const [isSelectingWorkspace, setIsSelectingWorkspace] = useState(false);
   const [workspaceSelectionError, setWorkspaceSelectionError] = useState<string | undefined>(
-    undefined
+    undefined,
   );
 
   // Hybrid 2FA step-up state (BAM-01 / BAM-09)
@@ -122,12 +122,12 @@ export function useMagicLinkCallbackViewModel(): UseMagicLinkCallbackViewModelRe
           payload.user,
           (payload.user.permissions ?? []) as PermissionCode[],
           (payload.user.roles ?? []) as AdminRole[],
-          true
+          true,
         );
         setSubscriptionInfo(
           payload.subscriptionStatus ?? null,
           payload.gracePhase ?? null,
-          payload.editionName ?? null
+          payload.editionName ?? null,
         );
         setMustChangePassword(mustChange);
         setRequireMfaEnrollment?.(requireMfa);
@@ -153,7 +153,7 @@ export function useMagicLinkCallbackViewModel(): UseMagicLinkCallbackViewModelRe
       setDefaultRedirectPath,
       queryClient,
       router,
-    ]
+    ],
   );
 
   const enterTwoFactorStepRef = useRef(enterTwoFactorStep);
@@ -191,7 +191,7 @@ export function useMagicLinkCallbackViewModel(): UseMagicLinkCallbackViewModelRe
         if (response.requires2FA && response.twoFactorPendingToken) {
           enterTwoFactorStepRef.current(
             response.twoFactorPendingToken,
-            Boolean(response.staySignedIn)
+            Boolean(response.staySignedIn),
           );
           return;
         }
@@ -204,7 +204,7 @@ export function useMagicLinkCallbackViewModel(): UseMagicLinkCallbackViewModelRe
           hydrateAndRedirectRef.current(
             { ...response, user: response.user },
             1200,
-            () => !isMountedRef.current
+            () => !isMountedRef.current,
           );
           return;
         }
@@ -228,7 +228,7 @@ export function useMagicLinkCallbackViewModel(): UseMagicLinkCallbackViewModelRe
           activeToken,
           targetTenantId,
           false,
-          workspace.isPlatformAdmin
+          workspace.isPlatformAdmin,
         );
 
         if (response.requires2FA && response.twoFactorPendingToken) {
@@ -246,7 +246,7 @@ export function useMagicLinkCallbackViewModel(): UseMagicLinkCallbackViewModelRe
         setIsSelectingWorkspace(false);
       }
     },
-    [token, enterTwoFactorStep, hydrateAndRedirect, t]
+    [token, enterTwoFactorStep, hydrateAndRedirect, t],
   );
 
   const handleVerify2FA = useCallback(async () => {
@@ -265,7 +265,7 @@ export function useMagicLinkCallbackViewModel(): UseMagicLinkCallbackViewModelRe
         twoFactorCode.trim(),
         undefined,
         twoFactorPendingToken,
-        twoFactorStaySignedIn
+        twoFactorStaySignedIn,
       );
       hydrateAndRedirect(result, 400);
     } catch (err) {
@@ -286,8 +286,19 @@ export function useMagicLinkCallbackViewModel(): UseMagicLinkCallbackViewModelRe
   }, [router]);
 
   return {
-    state, direction, availableWorkspaces, isSelectingWorkspace, workspaceSelectionError,
-    selectWorkspace, twoFactorCode, setTwoFactorCode, useBackupCode, isVerifying2FA,
-    twoFactorError, handleVerify2FA, toggleBackupCode, goBackToLogin,
+    state,
+    direction,
+    availableWorkspaces,
+    isSelectingWorkspace,
+    workspaceSelectionError,
+    selectWorkspace,
+    twoFactorCode,
+    setTwoFactorCode,
+    useBackupCode,
+    isVerifying2FA,
+    twoFactorError,
+    handleVerify2FA,
+    toggleBackupCode,
+    goBackToLogin,
   };
 }

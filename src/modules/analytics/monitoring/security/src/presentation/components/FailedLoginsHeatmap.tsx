@@ -57,7 +57,7 @@ export const FailedLoginsHeatmap = memo(function FailedLoginsHeatmap({
         color: "hsl(var(--destructive))",
       },
     }),
-    [t]
+    [t],
   );
 
   const chartData = useMemo(
@@ -66,7 +66,7 @@ export const FailedLoginsHeatmap = memo(function FailedLoginsHeatmap({
         date: formatDateUtc(d.date),
         failed: d.failed,
       })),
-    [data]
+    [data],
   );
 
   return (

@@ -70,7 +70,7 @@ export class TenantPlanService implements ITenantPlanService {
 
   // ── Feature Definitions ──
   async getFeatureDefinitions(
-    params: PaginationParams & { category?: string }
+    params: PaginationParams & { category?: string },
   ): Promise<PagedResult<TenantFeatureDefinitionListModel>> {
     const url = buildUrl(TENANT_PLANS_ENDPOINTS.TENANT_FEATURE_DEFINITIONS.LIST, {
       page: params.page,
@@ -83,7 +83,7 @@ export class TenantPlanService implements ITenantPlanService {
 
   async getActiveFeatureDefinitions(): Promise<TenantFeatureDefinitionListModel[]> {
     return this.api.get<TenantFeatureDefinitionListModel[]>(
-      TENANT_PLANS_ENDPOINTS.TENANT_FEATURE_DEFINITIONS.ACTIVE
+      TENANT_PLANS_ENDPOINTS.TENANT_FEATURE_DEFINITIONS.ACTIVE,
     );
   }
 
@@ -96,14 +96,14 @@ export class TenantPlanService implements ITenantPlanService {
 
   async getFeatureDefinitionById(id: string): Promise<TenantFeatureDefinitionModel> {
     return this.api.get<TenantFeatureDefinitionModel>(
-      TENANT_PLANS_ENDPOINTS.TENANT_FEATURE_DEFINITIONS.BY_ID(id)
+      TENANT_PLANS_ENDPOINTS.TENANT_FEATURE_DEFINITIONS.BY_ID(id),
     );
   }
 
   async createFeatureDefinition(data: CreateFeatureDefinitionRequest): Promise<{ id: string }> {
     return this.api.post<{ id: string }>(
       TENANT_PLANS_ENDPOINTS.TENANT_FEATURE_DEFINITIONS.CREATE,
-      data
+      data,
     );
   }
 
@@ -117,7 +117,7 @@ export class TenantPlanService implements ITenantPlanService {
 
   // ── Promotions ──
   async getPromotions(
-    params: PaginationParams & { planId?: string }
+    params: PaginationParams & { planId?: string },
   ): Promise<PagedResult<TenantPlanPromotionListModel>> {
     const url = buildUrl(TENANT_PLANS_ENDPOINTS.TENANT_PLAN_PROMOTIONS.LIST, {
       page: params.page,
@@ -131,7 +131,7 @@ export class TenantPlanService implements ITenantPlanService {
   async createPromotion(data: CreatePromotionRequest): Promise<{ id: string }> {
     return this.api.post<{ id: string }>(
       TENANT_PLANS_ENDPOINTS.TENANT_PLAN_PROMOTIONS.CREATE,
-      data
+      data,
     );
   }
 
@@ -145,11 +145,11 @@ export class TenantPlanService implements ITenantPlanService {
 
   async validatePromoCode(
     code: string,
-    planId?: string
+    planId?: string,
   ): Promise<{ isValid: boolean; message?: string }> {
     return this.api.post<{ isValid: boolean; message?: string }>(
       TENANT_PLANS_ENDPOINTS.TENANT_PLAN_PROMOTIONS.VALIDATE,
-      { code, tenantPlanId: planId ?? null }
+      { code, tenantPlanId: planId ?? null },
     );
   }
 }

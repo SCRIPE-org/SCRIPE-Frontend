@@ -91,7 +91,7 @@ export function PluginLogsView({ installationId }: PluginLogsViewProps) {
         render: (_value, log) => <CellDate value={log.executedAt} format="datetime" muted />,
       },
     ],
-    [t]
+    [t],
   );
 
   if (isError) {

@@ -27,7 +27,9 @@ export function SocialLinksBlockView({ block }: { block: SocialLinksBlock }) {
             className={[
               "inline-flex items-center justify-center gap-2 rounded-md border border-nx-line px-3 font-medium text-nx-ink transition-colors hover:bg-nx-hover",
               SIZE_CLASS[props.size || "md"],
-              props.style === "colored-bg" ? "border-nx-accent bg-nx-accent-wash text-nx-accent" : "",
+              props.style === "colored-bg"
+                ? "border-nx-accent bg-nx-accent-wash text-nx-accent"
+                : "",
             ].join(" ")}
             aria-label={item.platform}
           >

@@ -57,7 +57,7 @@ function resolveConciseProviderName(provider: SsoProvider): string {
 function resolveProviderButtonText(
   provider: SsoProvider,
   isCompact: boolean,
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: Record<string, string | number>) => string,
 ): string {
   if (provider.buttonLabel) {
     const { cleanLabel, hadPrefix } = stripSignInPrefix(provider.buttonLabel);

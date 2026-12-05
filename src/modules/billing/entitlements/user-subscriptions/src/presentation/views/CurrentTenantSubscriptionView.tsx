@@ -173,7 +173,7 @@ export function CurrentTenantSubscriptionView() {
                 <div
                   className={cn(
                     "grid h-12 w-12 shrink-0 place-items-center rounded-nx-md border",
-                    type.toneClass
+                    type.toneClass,
                   )}
                   aria-hidden="true"
                 >

@@ -28,7 +28,7 @@ export interface UseResetPasswordOptions {
  * ViewModel hook for `/reset-password`, delegating to `usePasswordRecoveryViewModel`.
  */
 export function useResetPasswordViewModel(
-  params?: UseResetPasswordOptions
+  params?: UseResetPasswordOptions,
 ): UsePasswordRecoveryViewModelReturn {
   return usePasswordRecoveryViewModel({
     mode: "reset",

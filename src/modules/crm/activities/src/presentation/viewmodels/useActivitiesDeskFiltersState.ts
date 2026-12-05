@@ -42,26 +42,38 @@ export function useActivitiesDeskFiltersState(isRtl: boolean) {
       queryKey: qk.crm.accounts(tenantId, { page: 1, pageSize: 50, desk: true }),
       queryFn: () =>
         fetchExecutionDeskAccounts(
-          getCrmContainer().accountRepository?.getAccounts.bind(getCrmContainer().accountRepository)
+          getCrmContainer().accountRepository?.getAccounts.bind(
+            getCrmContainer().accountRepository,
+          ),
         ),
       staleTime: 60_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
-  const contactScopeQuery = useQuery<{ ids: string[]; displayName: string | null; primaryAccountId: string | null }>(
+  const contactScopeQuery = useQuery<{
+    ids: string[];
+    displayName: string | null;
+    primaryAccountId: string | null;
+  }>(
     {
-      queryKey: [...qk.crm.contactDetail(tenantId, contactFilterId || ""), "activityFilter", isRtl ? "ar" : "en"],
+      queryKey: [
+        ...qk.crm.contactDetail(tenantId, contactFilterId || ""),
+        "activityFilter",
+        isRtl ? "ar" : "en",
+      ],
       queryFn: () =>
         resolveContactActivityFilter(
-          getCrmContainer().contactRepository?.getContactById.bind(getCrmContainer().contactRepository),
+          getCrmContainer().contactRepository?.getContactById.bind(
+            getCrmContainer().contactRepository,
+          ),
           contactFilterId!,
-          isRtl
+          isRtl,
         ),
       enabled: Boolean(contactFilterId),
       staleTime: 60_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const contactScopeData = contactScopeQuery.data;
@@ -76,15 +88,17 @@ export function useActivitiesDeskFiltersState(isRtl: boolean) {
   accounts.forEach((acc) => accountsMap.set(acc.id, acc));
 
   const selectedAcc = selectedAccountId === "all" ? undefined : accountsMap.get(selectedAccountId);
-  const selectedAccountName = selectedAcc ? (isRtl && selectedAcc.nameAr ? selectedAcc.nameAr : selectedAcc.nameEn) : "";
+  const selectedAccountName = selectedAcc
+    ? isRtl && selectedAcc.nameAr
+      ? selectedAcc.nameAr
+      : selectedAcc.nameEn
+    : "";
 
   const clearContactFilter = useCallback(() => {
     setContactFilterId(null);
   }, []);
 
-  const contactResolvedIds = contactFilterId
-    ? (contactScopeData?.ids ?? [contactFilterId])
-    : [];
+  const contactResolvedIds = contactFilterId ? (contactScopeData?.ids ?? [contactFilterId]) : [];
 
   return {
     urlCreateParam,

@@ -1,8 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  GROUP_CAPACITY_THRESHOLDS,
-  evaluateGroupCapacity,
-} from "./academy-capacity-policy";
+import { GROUP_CAPACITY_THRESHOLDS, evaluateGroupCapacity } from "./academy-capacity-policy";
 
 describe("evaluateGroupCapacity (DEF-006)", () => {
   it("defines shared thresholds as 90% and 100%", () => {

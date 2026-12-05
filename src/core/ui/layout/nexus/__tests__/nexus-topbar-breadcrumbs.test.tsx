@@ -123,7 +123,7 @@ describe("TopbarBreadcrumbs Deduplication", () => {
         workspaceName="Contacts"
         activeRootName="Contacts"
         displayPageName="Contacts"
-      />
+      />,
     );
 
     // Should only have 1 "Contacts" text rendered, preventing "Contacts > Contacts > Contacts"
@@ -139,7 +139,7 @@ describe("TopbarBreadcrumbs Deduplication", () => {
         workspaceName="Contacts"
         activeRootName="Contacts"
         displayPageName="Directory"
-      />
+      />,
     );
 
     expect(screen.getByText("Contacts")).toBeInTheDocument();
@@ -156,7 +156,7 @@ describe("TopbarBreadcrumbs Deduplication", () => {
         workspaceName="Workspace"
         activeRootName="Directory"
         displayPageName="Directory"
-      />
+      />,
     );
 
     expect(screen.getByText("Workspace")).toBeInTheDocument();
@@ -172,7 +172,7 @@ describe("TopbarBreadcrumbs Deduplication", () => {
         workspaceName="Operations"
         activeRootName="Directory"
         displayPageName="Contact Profile"
-      />
+      />,
     );
 
     expect(screen.getByText("Operations")).toBeInTheDocument();
@@ -189,7 +189,7 @@ describe("TopbarBreadcrumbs Deduplication", () => {
         activeRootName="Directory"
         intermediateSegments={["Teams", "Directory", "Academy"]}
         displayPageName="Contact Profile"
-      />
+      />,
     );
 
     const nav = screen.getByRole("navigation", { name: "nav.breadcrumb" });
@@ -219,7 +219,7 @@ describe("TopbarBreadcrumbs Deduplication", () => {
         activeRootName="Management"
         intermediateSegments={["Tenants"]}
         displayPageName="SCRIPE"
-      />
+      />,
     );
 
     const rootItemLi = screen.getByText("Management").closest("li")!;
@@ -241,8 +241,12 @@ describe("TopbarBreadcrumbs Deduplication", () => {
           intermediateSegments={[]}
           displayPageName="New Reservation"
         />
-        <TopbarContextPill isModuleMode={false} tenantName="Al-Ahly Sporting Club" canSwitchContext={false} />
-      </>
+        <TopbarContextPill
+          isModuleMode={false}
+          tenantName="Al-Ahly Sporting Club"
+          canSwitchContext={false}
+        />
+      </>,
     );
 
     const workspaceBtn = screen.getByText("SCRIPE").closest("button")!;
@@ -250,7 +254,9 @@ describe("TopbarBreadcrumbs Deduplication", () => {
     expect(workspaceLi.className).toContain("shrink-0");
     expect(workspaceBtn.className).not.toContain("max-w-[116px]");
 
-    const workspacesChevron = screen.getByRole("button", { name: "navigation.topbar.workspacesMenu" });
+    const workspacesChevron = screen.getByRole("button", {
+      name: "navigation.topbar.workspacesMenu",
+    });
     const sectionsChevron = screen.getByRole("button", { name: "navigation.topbar.sectionsMenu" });
     expect(workspacesChevron.className).toContain("h-8");
     expect(workspacesChevron.className).toContain("w-8");
@@ -270,7 +276,7 @@ describe("TopbarBreadcrumbs Deduplication", () => {
     render(
       <TooltipProvider>
         <NexusTopbar onMobileMenuOpen={vi.fn()} onTogglePanel={vi.fn()} onOpenSearch={vi.fn()} />
-      </TooltipProvider>
+      </TooltipProvider>,
     );
 
     expect(screen.queryByText("workspaceHub.hubTitle")).not.toBeInTheDocument();
@@ -318,7 +324,7 @@ describe("TopbarBreadcrumbs Deduplication", () => {
     const { rerender } = render(
       <TooltipProvider>
         <NexusTopbar onMobileMenuOpen={vi.fn()} onTogglePanel={vi.fn()} onOpenSearch={vi.fn()} />
-      </TooltipProvider>
+      </TooltipProvider>,
     );
 
     const homeButton = screen.getByRole("button", { name: "CRM start page: Leads" });
@@ -333,7 +339,7 @@ describe("TopbarBreadcrumbs Deduplication", () => {
     // Hovering/focusing Level 1 displays the localized tooltip with <bdi> isolation
     fireEvent.focus(level1Button);
     const tooltipNodes = screen.getAllByText(
-      (_, el) => el?.tagName === "SPAN" && el.textContent === "CRM start page: Leads"
+      (_, el) => el?.tagName === "SPAN" && el.textContent === "CRM start page: Leads",
     );
     expect(tooltipNodes.length).toBeGreaterThanOrEqual(1);
     expect(within(tooltipNodes[0]).getByText("CRM").closest("bdi")).not.toBeNull();
@@ -345,7 +351,7 @@ describe("TopbarBreadcrumbs Deduplication", () => {
     rerender(
       <TooltipProvider>
         <NexusTopbar onMobileMenuOpen={vi.fn()} onTogglePanel={vi.fn()} onOpenSearch={vi.fn()} />
-      </TooltipProvider>
+      </TooltipProvider>,
     );
 
     expect(screen.queryByRole("button", { name: "CRM start page: Leads" })).not.toBeInTheDocument();
@@ -365,11 +371,11 @@ describe("TopbarBreadcrumbs Deduplication", () => {
     rerender(
       <TooltipProvider>
         <NexusTopbar onMobileMenuOpen={vi.fn()} onTogglePanel={vi.fn()} onOpenSearch={vi.fn()} />
-      </TooltipProvider>
+      </TooltipProvider>,
     );
 
     expect(
-      screen.getByRole("button", { name: "صفحة بداية إدارة العملاء: العملاء المحتملون" })
+      screen.getByRole("button", { name: "صفحة بداية إدارة العملاء: العملاء المحتملون" }),
     ).toBeInTheDocument();
   });
 
@@ -403,14 +409,14 @@ describe("TopbarBreadcrumbs Deduplication", () => {
     const { rerender } = render(
       <TooltipProvider>
         <NexusTopbar onMobileMenuOpen={vi.fn()} onTogglePanel={vi.fn()} onOpenSearch={vi.fn()} />
-      </TooltipProvider>
+      </TooltipProvider>,
     );
 
     const enHome = screen.getByRole("button", { name: "CRM start page: Open Deals" });
     expect(enHome).toBeInTheDocument();
     fireEvent.focus(screen.getByRole("button", { name: "CRM" }));
     const enTooltip = screen.getAllByText(
-      (_, el) => el?.tagName === "SPAN" && el.textContent === "CRM start page: Open Deals"
+      (_, el) => el?.tagName === "SPAN" && el.textContent === "CRM start page: Open Deals",
     );
     expect(within(enTooltip[0]).getByText("Open Deals").closest("bdi")).not.toBeNull();
 
@@ -425,11 +431,11 @@ describe("TopbarBreadcrumbs Deduplication", () => {
     rerender(
       <TooltipProvider>
         <NexusTopbar onMobileMenuOpen={vi.fn()} onTogglePanel={vi.fn()} onOpenSearch={vi.fn()} />
-      </TooltipProvider>
+      </TooltipProvider>,
     );
 
     expect(
-      screen.getByRole("button", { name: "صفحة بداية إدارة العملاء: الصفقات المفتوحة" })
+      screen.getByRole("button", { name: "صفحة بداية إدارة العملاء: الصفقات المفتوحة" }),
     ).toBeInTheDocument();
   });
 
@@ -463,7 +469,7 @@ describe("TopbarBreadcrumbs Deduplication", () => {
     render(
       <TooltipProvider>
         <NexusTopbar onMobileMenuOpen={vi.fn()} onTogglePanel={vi.fn()} onOpenSearch={vi.fn()} />
-      </TooltipProvider>
+      </TooltipProvider>,
     );
 
     const nav = screen.getByRole("navigation", { name: "nav.breadcrumb" });

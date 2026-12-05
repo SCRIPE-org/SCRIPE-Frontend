@@ -9,11 +9,7 @@ import { useCrudI18n } from "../hooks/useCrudI18n";
 import { KanbanStageColumnHeader } from "./KanbanStageColumnHeader";
 import { KanbanStageColumnList } from "./KanbanStageColumnList";
 import { resolveKanbanDropStateClasses } from "./kanbanStageStyleUtils";
-import type {
-  WorkflowKanbanStageConfig,
-  DropEvaluationResult,
-  CardDensity,
-} from "./types";
+import type { WorkflowKanbanStageConfig, DropEvaluationResult, CardDensity } from "./types";
 import type { CrudColumn } from "../components/generic-crud-view";
 
 export interface KanbanStageColumnProps<TItem = any> {
@@ -106,7 +102,7 @@ export const KanbanStageColumn = memo(function KanbanStageColumn({
     Boolean(activeItem),
     isActiveSourceStage,
     evalResult,
-    isColumnHovered
+    isColumnHovered,
   );
 
   return (
@@ -118,9 +114,11 @@ export const KanbanStageColumn = memo(function KanbanStageColumn({
       data-drop-status={evalResult?.state ?? "idle"}
       className={cn(
         "flex flex-col rounded-nx-lg border transition-colors duration-nx-micro motion-reduce:transition-none shrink-0",
-        isCollapsed ? "w-14 min-h-[220px]" : "flex-1 w-[256px] min-w-[256px] max-w-[440px] min-h-[220px]",
+        isCollapsed
+          ? "w-14 min-h-[220px]"
+          : "flex-1 w-[256px] min-w-[256px] max-w-[440px] min-h-[220px]",
         dropStateClasses,
-        stage.columnClass
+        stage.columnClass,
       )}
     >
       <KanbanStageColumnHeader

@@ -46,7 +46,7 @@ export function ComparisonColumnHeader({
       scope="col"
       className={cn(
         "min-w-[180px] border-nx-line text-center",
-        highlighted && comparisonHighlightClasses
+        highlighted && comparisonHighlightClasses,
       )}
     >
       <div className="flex flex-col items-center gap-1.5 py-1 text-center">

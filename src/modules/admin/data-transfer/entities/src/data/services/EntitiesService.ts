@@ -20,9 +20,11 @@ export class EntitiesService implements IEntitiesService {
     const result = await this.apiService.get<DataExchangeEntitySummaryDto[]>(
       DATA_EXCHANGE_ENDPOINTS.ENTITIES,
       undefined,
-      signal
+      signal,
     );
-    return Array.isArray(result) ? result : ((result as { data?: DataExchangeEntitySummaryDto[] })?.data ?? []);
+    return Array.isArray(result)
+      ? result
+      : ((result as { data?: DataExchangeEntitySummaryDto[] })?.data ?? []);
   }
 
   /**
@@ -30,22 +32,19 @@ export class EntitiesService implements IEntitiesService {
    */
   async fetchDescriptor(
     entityKey: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeDescriptorResponseDto> {
     return this.apiService.get<DataExchangeDescriptorResponseDto>(
       DATA_EXCHANGE_ENDPOINTS.DESCRIPTOR(entityKey),
       undefined,
-      signal
+      signal,
     );
   }
 
   /**
    * Downloads a generated spreadsheet template.
    */
-  async fetchTemplateBlob(
-    params: DownloadTemplateParams,
-    signal?: AbortSignal
-  ): Promise<Blob> {
+  async fetchTemplateBlob(params: DownloadTemplateParams, signal?: AbortSignal): Promise<Blob> {
     const query = new URLSearchParams();
     query.set("entityKey", params.entityKey);
     if (params.format) query.set("format", params.format);
@@ -57,7 +56,7 @@ export class EntitiesService implements IEntitiesService {
 
     return this.apiService.getBlob(
       `${DATA_EXCHANGE_ENDPOINTS.TEMPLATE}?${query.toString()}`,
-      signal
+      signal,
     );
   }
 }

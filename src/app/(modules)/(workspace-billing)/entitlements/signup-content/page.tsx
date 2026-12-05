@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const SignupContentView = dynamic(() =>
   import("@modules/entitlements/signup-content").then((m) => ({
     default: m.SignupContentView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

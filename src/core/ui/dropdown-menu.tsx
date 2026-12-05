@@ -104,7 +104,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
         // menu tree disappears the moment the pointer leaves it.
         "data-[state=open]:bg-nx-hover data-[state=open]:text-nx-ink",
         inset && "ps-8",
-        className
+        className,
       )}
       {...props}
     >
@@ -128,7 +128,7 @@ const DropdownMenuSubContent = React.forwardRef<
       floatingSurfaceClasses,
       floatingScrollClasses,
       menuMotionClasses,
-      className
+      className,
     )}
     {...props}
   />
@@ -151,7 +151,7 @@ const DropdownMenuContent = React.forwardRef<
         floatingSurfaceClasses,
         floatingScrollClasses,
         menuMotionClasses,
-        className
+        className,
       )}
       {...props}
     />
@@ -174,7 +174,7 @@ const DropdownMenuItem = React.forwardRef<
       menuItemClasses,
       variant === "destructive" && menuItemDestructiveClasses,
       inset && "ps-8",
-      className
+      className,
     )}
     {...props}
   />

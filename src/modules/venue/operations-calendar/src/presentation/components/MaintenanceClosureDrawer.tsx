@@ -74,7 +74,8 @@ export function MaintenanceClosureDrawer({
                   {t("operationsCalendar.maintenanceDrawer.court")}
                 </span>
                 <span className="font-semibold text-nx-ink">
-                  {allResources.find((r) => r.id === closure.resourceId)?.name || closure.resourceId}
+                  {allResources.find((r) => r.id === closure.resourceId)?.name ||
+                    closure.resourceId}
                 </span>
               </div>
 

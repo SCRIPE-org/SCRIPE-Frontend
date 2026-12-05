@@ -67,7 +67,7 @@ export function CreateTenantLocationFields({ vm, t }: CreateTenantLocationFields
         label: `${c.name} (${c.code})`,
         icon: <CountryFlag countryCode={c.code} countryName={c.name} size="sm" />,
       })),
-    []
+    [],
   );
 
   // Administrative subdivisions (Governorates, Provinces, Emirates, States)
@@ -77,14 +77,14 @@ export function CreateTenantLocationFields({ vm, t }: CreateTenantLocationFields
         value: s.code,
         label: isAr ? `${s.nameAr} (${s.name})` : `${s.name} (${s.nameAr})`,
       })),
-    [states, isAr]
+    [states, isAr],
   );
 
   // Available cities / districts for the selected administrative division
   const citySuggestions = useMemo(() => {
     if (states.length === 0) return [];
     const selectedState = states.find(
-      (s) => s.code === selectedStateValue || s.name === selectedStateValue
+      (s) => s.code === selectedStateValue || s.name === selectedStateValue,
     );
     return selectedState ? selectedState.cities : [];
   }, [states, selectedStateValue]);
@@ -287,7 +287,7 @@ export function CreateTenantLocationFields({ vm, t }: CreateTenantLocationFields
             maxLength={30}
             className={cn(
               (postalError || postalRequiredError) &&
-                "border-destructive focus-visible:ring-destructive"
+                "border-destructive focus-visible:ring-destructive",
             )}
             aria-invalid={postalError || postalRequiredError || undefined}
           />

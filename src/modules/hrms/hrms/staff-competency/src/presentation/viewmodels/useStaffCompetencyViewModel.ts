@@ -51,7 +51,7 @@ export function useStaffCompetencyViewModel() {
         await staffCompetencyRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   return { vm };

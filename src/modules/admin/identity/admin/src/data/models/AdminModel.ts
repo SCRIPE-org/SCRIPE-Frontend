@@ -182,7 +182,7 @@ export class AdminModel {
     public readonly groupNamesAr?: string[],
     public readonly isAccountActivated?: boolean,
     public readonly mustChangePassword?: boolean,
-    public readonly isProtected?: boolean
+    public readonly isProtected?: boolean,
   ) {}
 
   /**
@@ -212,7 +212,7 @@ export class AdminModel {
       json.groupNamesAr,
       json.isAccountActivated,
       json.mustChangePassword,
-      json.isProtected
+      json.isProtected,
     );
   }
 
@@ -272,7 +272,7 @@ export class CreateAdminModel {
     public readonly notes?: string,
     public readonly tenantId?: string,
     public readonly roleIds?: string[],
-    public readonly userGroupIds?: string[]
+    public readonly userGroupIds?: string[],
   ) {}
 
   toJson(): CreateAdminJson {
@@ -303,7 +303,7 @@ export class UpdateAdminModel {
     public readonly phoneNumber?: string,
     public readonly email?: string,
     public readonly notes?: string,
-    public readonly isActive?: boolean
+    public readonly isActive?: boolean,
   ) {}
 
   toJson(): UpdateAdminJson {

@@ -83,7 +83,7 @@ export function useOverridesViewModel(tenantId: string) {
       (f) =>
         f.key.toLowerCase().includes(searchLower) ||
         f.nameEn.toLowerCase().includes(searchLower) ||
-        f.nameAr.toLowerCase().includes(searchLower)
+        f.nameAr.toLowerCase().includes(searchLower),
     );
   }, [resolvedFeatures, resolvedSearch]);
 
@@ -93,9 +93,9 @@ export function useOverridesViewModel(tenantId: string) {
     () =>
       filteredResolved.slice(
         (safeResolvedPage - 1) * ITEMS_PER_PAGE,
-        safeResolvedPage * ITEMS_PER_PAGE
+        safeResolvedPage * ITEMS_PER_PAGE,
       ),
-    [filteredResolved, safeResolvedPage]
+    [filteredResolved, safeResolvedPage],
   );
 
   const overridesTotalPages = Math.max(1, Math.ceil(overrides.length / ITEMS_PER_PAGE));
@@ -103,7 +103,7 @@ export function useOverridesViewModel(tenantId: string) {
   const paginatedOverrides = useMemo(
     () =>
       overrides.slice((safeOverridesPage - 1) * ITEMS_PER_PAGE, safeOverridesPage * ITEMS_PER_PAGE),
-    [overrides, safeOverridesPage]
+    [overrides, safeOverridesPage],
   );
 
   // ─── Invalidation helper ───────────────────────────
@@ -196,7 +196,7 @@ export function useOverridesViewModel(tenantId: string) {
       setOverrideValue(currentValue);
       setOverrideReason("");
     },
-    []
+    [],
   );
 
   const submitOverride = useCallback(() => {

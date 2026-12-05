@@ -56,7 +56,7 @@ const EMPTY_VALUES: PasswordChangeFormValues = {
 
 function buildSchema(
   t: (key: string, params?: Record<string, string | number>) => string,
-  policy: PasswordPolicyModel | null | undefined
+  policy: PasswordPolicyModel | null | undefined,
 ) {
   return z
     .object({

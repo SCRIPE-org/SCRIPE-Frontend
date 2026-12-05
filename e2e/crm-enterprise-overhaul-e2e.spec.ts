@@ -1,11 +1,4 @@
-import {
-  test,
-  expect,
-  BrowserContext,
-  Locator,
-  Page,
-  Response,
-} from "@playwright/test";
+import { test, expect, BrowserContext, Locator, Page, Response } from "@playwright/test";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { getDevAdminPassword } from "./helpers/auth-credentials";
@@ -68,19 +61,23 @@ function attachStrictObservers(page: Page) {
           !e.includes("Download the React DevTools") &&
           !e.includes("hydration") &&
           !e.includes("Failed to load resource: the server responded with a status of 400") &&
-          !(e.includes("status of 404") && nonApi404s.every((u) => u.includes("favicon.ico") || u.includes("/_vercel/insights/script.js")))
+          !(
+            e.includes("status of 404") &&
+            nonApi404s.every(
+              (u) => u.includes("favicon.ico") || u.includes("/_vercel/insights/script.js"),
+            )
+          ),
       );
       expect(
         httpFailures,
-        `[${label}] Unexpected HTTP 4xx/5xx on API: ${JSON.stringify(httpFailures)}`
+        `[${label}] Unexpected HTTP 4xx/5xx on API: ${JSON.stringify(httpFailures)}`,
       ).toHaveLength(0);
-      expect(
-        pageErrors,
-        `[${label}] Uncaught page errors: ${pageErrors.join(" | ")}`
-      ).toHaveLength(0);
+      expect(pageErrors, `[${label}] Uncaught page errors: ${pageErrors.join(" | ")}`).toHaveLength(
+        0,
+      );
       expect(
         fatalConsole,
-        `[${label}] Console errors (nonApi404s=${JSON.stringify(nonApi404s)}): ${fatalConsole.join(" | ")}`
+        `[${label}] Console errors (nonApi404s=${JSON.stringify(nonApi404s)}): ${fatalConsole.join(" | ")}`,
       ).toHaveLength(0);
     },
     clear: () => {
@@ -122,17 +119,37 @@ async function ensureAuthenticated(page: Page, context: BrowserContext) {
   const shellOrLogin = page.locator('[data-testid="crm-shell"], #identifier').first();
   await shellOrLogin.waitFor({ state: "visible", timeout: 30_000 }).catch(() => {});
 
-  if (await page.getByTestId("crm-shell").isVisible().catch(() => false)) {
+  if (
+    await page
+      .getByTestId("crm-shell")
+      .isVisible()
+      .catch(() => false)
+  ) {
     await context.storageState({ path: STORAGE_STATE_PATH }).catch(() => {});
     return;
   }
 
-  if (!page.url().includes("/login") && !(await page.locator("#identifier").isVisible().catch(() => false))) {
+  if (
+    !page.url().includes("/login") &&
+    !(await page
+      .locator("#identifier")
+      .isVisible()
+      .catch(() => false))
+  ) {
     await page.goto("/login?redirect=%2Fcrm", { waitUntil: "domcontentloaded" });
-    await page.locator('[data-testid="crm-shell"], #identifier').first().waitFor({ state: "visible", timeout: 25_000 }).catch(() => {});
+    await page
+      .locator('[data-testid="crm-shell"], #identifier')
+      .first()
+      .waitFor({ state: "visible", timeout: 25_000 })
+      .catch(() => {});
   }
 
-  if (await page.getByTestId("crm-shell").isVisible().catch(() => false)) {
+  if (
+    await page
+      .getByTestId("crm-shell")
+      .isVisible()
+      .catch(() => false)
+  ) {
     await waitForSettled(page);
     await context.storageState({ path: STORAGE_STATE_PATH }).catch(() => {});
     return;
@@ -223,7 +240,7 @@ async function assertNoRawLocaleKeys(page: Page, scopeLabel: string) {
     return hits.filter(
       (hit) =>
         !/\.(?:com|org|net|local|io|png|json|ts|tsx|sa|eg|example)$/i.test(hit) &&
-        !/^crm\.(?:opportunity|lead|account|contact|activity|crm_user_preferences)$/.test(hit)
+        !/^crm\.(?:opportunity|lead|account|contact|activity|crm_user_preferences)$/.test(hit),
     );
   }, RAW_LOCALE_KEY_REGEX.source);
   expect(matches, `Raw locale keys leaked on ${scopeLabel}: ${matches.join(", ")}`).toHaveLength(0);
@@ -232,26 +249,30 @@ async function assertNoRawLocaleKeys(page: Page, scopeLabel: string) {
 async function selectFromEntitySearch(
   page: Page,
   containerTestIdOrSelector: string,
-  searchTerm?: string
+  searchTerm?: string,
 ): Promise<string> {
-  const container = containerTestIdOrSelector.startsWith("#") || containerTestIdOrSelector.startsWith("[")
-    ? page.locator(containerTestIdOrSelector).first()
-    : page.getByTestId(containerTestIdOrSelector).first();
-  const combobox = (await container.getAttribute("role")) === "combobox"
-    ? container
-    : container.locator('[role="combobox"]').first();
+  const container =
+    containerTestIdOrSelector.startsWith("#") || containerTestIdOrSelector.startsWith("[")
+      ? page.locator(containerTestIdOrSelector).first()
+      : page.getByTestId(containerTestIdOrSelector).first();
+  const combobox =
+    (await container.getAttribute("role")) === "combobox"
+      ? container
+      : container.locator('[role="combobox"]').first();
 
   await expect(combobox).toBeVisible({ timeout: 10_000 });
   await combobox.click();
 
-  const searchInput = page.locator('[cmdk-input], input[placeholder*="Search" i], input[placeholder*="ابحث"]').last();
+  const searchInput = page
+    .locator('[cmdk-input], input[placeholder*="Search" i], input[placeholder*="ابحث"]')
+    .last();
   if (searchTerm && (await searchInput.isVisible({ timeout: 3_000 }).catch(() => false))) {
     const searchResPromise = page
       .waitForResponse(
         (res) =>
           res.request().method() === "GET" &&
           (res.url().includes("search=") || res.url().includes("Search=")),
-        { timeout: 10_000 }
+        { timeout: 10_000 },
       )
       .catch(() => null);
     await searchInput.fill(searchTerm);
@@ -268,14 +289,12 @@ async function selectFromEntitySearch(
   return optionText;
 }
 
-async function performFullCardDrag(params: {
-  page: Page;
-  card: Locator;
-  targetStageKey: string;
-}) {
+async function performFullCardDrag(params: { page: Page; card: Locator; targetStageKey: string }) {
   const { page, card, targetStageKey } = params;
   const targetCol = page.locator(`[data-stage-key="${targetStageKey}"]`).first();
-  await card.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "nearest", inline: "center" }));
+  await card.evaluate((el) =>
+    el.scrollIntoView({ behavior: "instant", block: "nearest", inline: "center" }),
+  );
   await page.waitForTimeout(150);
 
   const cardBox = await card.boundingBox();
@@ -290,14 +309,19 @@ async function performFullCardDrag(params: {
   const overlay = page.getByTestId("kanban-drag-overlay");
   await expect(overlay).toBeVisible({ timeout: 5_000 });
 
-  await targetCol.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "nearest", inline: "center" }));
+  await targetCol.evaluate((el) =>
+    el.scrollIntoView({ behavior: "instant", block: "nearest", inline: "center" }),
+  );
   await page.waitForTimeout(150);
   const colBox = await targetCol.boundingBox();
   expect(colBox).not.toBeNull();
 
   const viewport = page.viewportSize() ?? { width: 1440, height: 900 };
   const endX = Math.max(40, Math.min(viewport.width - 40, colBox!.x + colBox!.width * 0.5));
-  const endY = Math.max(110, Math.min(viewport.height - 60, colBox!.y + Math.min(180, colBox!.height * 0.4)));
+  const endY = Math.max(
+    110,
+    Math.min(viewport.height - 60, colBox!.y + Math.min(180, colBox!.height * 0.4)),
+  );
 
   await page.mouse.move(endX, endY, { steps: 18 });
   await page.waitForTimeout(200);
@@ -323,7 +347,12 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
   });
 
   test.afterEach(async () => {
-    if (sharedPage && !sharedPage.isClosed() && sharedPage.url().includes("localhost:3000") && !sharedPage.url().includes("/login")) {
+    if (
+      sharedPage &&
+      !sharedPage.isClosed() &&
+      sharedPage.url().includes("localhost:3000") &&
+      !sharedPage.url().includes("/login")
+    ) {
       await sharedContext.storageState({ path: STORAGE_STATE_PATH }).catch(() => {});
     }
   });
@@ -342,7 +371,9 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await waitForSettled(page);
     await setLanguageUi(page, "en");
 
-    await expect(page.getByText(/Active Deals|Pipeline Value|Win Rate/i).first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/Active Deals|Pipeline Value|Win Rate/i).first()).toBeVisible({
+      timeout: 20_000,
+    });
     await expect(page.locator("tbody tr").first()).toBeVisible({ timeout: 20_000 });
     await assertNoRawLocaleKeys(page, "CRM Overview (EN)");
 
@@ -366,10 +397,15 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     // Custom Fields Studio: verify cfOptionsCsv visible when Select chosen on crm.opportunity
     await page.goto("/crm/settings?tab=custom-fields", { waitUntil: "domcontentloaded" });
     await waitForSettled(page);
-    await expect(page.getByTestId("crm-settings-custom-fields-card")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("crm-settings-custom-fields-card")).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByTestId("crm-cf-entity-select")).toContainText(/Opportunity|Deal/i);
     await page.getByTestId("crm-cf-type-select").click();
-    await page.getByRole("option", { name: /^Select$/i }).first().click();
+    await page
+      .getByRole("option", { name: /^Select$/i })
+      .first()
+      .click();
     await expect(page.getByTestId("crm-cf-options-csv-input")).toBeVisible({ timeout: 5_000 });
     await expect(page.getByTestId("crm-cf-stage-gate-select")).toBeVisible({ timeout: 5_000 });
 
@@ -388,7 +424,10 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     // Create isolated Lead for interactive test
     const suffix = Date.now().toString().slice(-6);
     const leadTitle = `Al-Nassr Hospitality Partner ${suffix}`;
-    const createBtn = page.locator("main").getByRole("button", { name: /new lead/i }).first();
+    const createBtn = page
+      .locator("main")
+      .getByRole("button", { name: /new lead/i })
+      .first();
     await createBtn.click();
     const createDialog = page.getByRole("dialog").first();
     await expect(createDialog).toBeVisible({ timeout: 10_000 });
@@ -401,7 +440,7 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
 
     const createPost = page.waitForResponse(
       (res) => res.url().includes("/api/v1/crm/leads") && res.request().method() === "POST",
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await createDialog.getByRole("button", { name: /create lead/i }).click();
     expect([200, 201]).toContain((await createPost).status());
@@ -412,10 +451,14 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     if (await kanbanBtn.isVisible().catch(() => false)) {
       await kanbanBtn.click();
     }
-    await expect(page.locator('[data-stage-key="lead.new"]').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('[data-stage-key="lead.new"]').first()).toBeVisible({
+      timeout: 15_000,
+    });
 
     // Zero GripVertical & zero double nested border wrapper
-    expect(await page.locator('[data-testid="kanban-sortable-card"] svg.lucide-grip-vertical').count()).toBe(0);
+    expect(
+      await page.locator('[data-testid="kanban-sortable-card"] svg.lucide-grip-vertical').count(),
+    ).toBe(0);
     const outerWrapperHasBorder = await page
       .locator('[data-testid="kanban-sortable-card"]')
       .first()
@@ -423,7 +466,9 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     expect(outerWrapperHasBorder).toBe(false);
 
     const newLeadCard = page
-      .locator(`[data-stage-key="lead.new"] [data-testid^="lead-kanban-card-"]`, { hasText: leadTitle })
+      .locator(`[data-stage-key="lead.new"] [data-testid^="lead-kanban-card-"]`, {
+        hasText: leadTitle,
+      })
       .first();
     await expect(newLeadCard).toBeVisible({ timeout: 15_000 });
 
@@ -437,8 +482,9 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await expect(assignDialog).toBeVisible({ timeout: 5_000 });
     await selectFromEntitySearch(page, "lead-assign-owner-select", "ahlyadmin");
     const assignResPromise = page.waitForResponse(
-      (res) => res.url().includes("/owner") && ["POST", "PUT", "PATCH"].includes(res.request().method()),
-      { timeout: 20_000 }
+      (res) =>
+        res.url().includes("/owner") && ["POST", "PUT", "PATCH"].includes(res.request().method()),
+      { timeout: 20_000 },
     );
     await assignDialog.locator('button[type="submit"]').click();
     expect((await assignResPromise).status()).toBe(200);
@@ -454,11 +500,17 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     const qcName = page.getByTestId("crm-quick-create-name-en");
     await expect(qcName).toBeVisible({ timeout: 5_000 });
     await expect(qcName).toHaveValue("Sami Al-Jaber");
-    await expect(linkDialog.locator('..').locator(`input[value="sami.${suffix}@alnassr.example"]`).or(page.locator(`input[type="email"]`)).first()).toHaveValue(`sami.${suffix}@alnassr.example`);
+    await expect(
+      linkDialog
+        .locator("..")
+        .locator(`input[value="sami.${suffix}@alnassr.example"]`)
+        .or(page.locator(`input[type="email"]`))
+        .first(),
+    ).toHaveValue(`sami.${suffix}@alnassr.example`);
     await qcName.fill(`Quick Contact ${suffix}`);
     const qcCreateRes = page.waitForResponse(
       (res) => res.url().includes("/api/v1/crm/contacts") && res.request().method() === "POST",
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await page.getByTestId("crm-quick-create-submit").click();
     expect([200, 201]).toContain((await qcCreateRes).status());
@@ -466,7 +518,7 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
 
     const linkResPromise = page.waitForResponse(
       (res) => res.url().includes("/link-party") && res.request().method() === "POST",
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await linkDialog.locator('button[type="submit"]').click();
     expect((await linkResPromise).status()).toBe(200);
@@ -474,17 +526,23 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
 
     // Direct full-card drag lead.new -> lead.working
     const sortableWrapper = page
-      .locator(`[data-stage-key="lead.new"] [data-testid="kanban-sortable-card"]`, { hasText: leadTitle })
+      .locator(`[data-stage-key="lead.new"] [data-testid="kanban-sortable-card"]`, {
+        hasText: leadTitle,
+      })
       .first();
     const moveLeadPromise = page.waitForResponse(
-      (res) => /\/api\/v1\/crm\/leads\/[^/]+\/(move-stage|stage)/.test(res.url()) && res.request().method() === "POST",
-      { timeout: 20_000 }
+      (res) =>
+        /\/api\/v1\/crm\/leads\/[^/]+\/(move-stage|stage)/.test(res.url()) &&
+        res.request().method() === "POST",
+      { timeout: 20_000 },
     );
     await performFullCardDrag({ page, card: sortableWrapper, targetStageKey: "lead.working" });
     expect((await moveLeadPromise).status()).toBe(200);
 
     const movedWorkingCard = page
-      .locator(`[data-stage-key="lead.working"] [data-testid^="lead-kanban-card-"]`, { hasText: leadTitle })
+      .locator(`[data-stage-key="lead.working"] [data-testid^="lead-kanban-card-"]`, {
+        hasText: leadTitle,
+      })
       .first();
     await expect(movedWorkingCard).toBeVisible({ timeout: 10_000 });
 
@@ -496,7 +554,9 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     // Switch back to EN and test Lead Convert flow
     await setLanguageUi(page, "en");
     const convertBtn = page
-      .locator(`[data-stage-key="lead.working"] [data-testid^="lead-kanban-card-"]`, { hasText: leadTitle })
+      .locator(`[data-stage-key="lead.working"] [data-testid^="lead-kanban-card-"]`, {
+        hasText: leadTitle,
+      })
       .first()
       .getByRole("button", { name: /convert/i })
       .first();
@@ -505,7 +565,7 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await expect(convertDialog).toBeVisible({ timeout: 5_000 });
     const convertResPromise = page.waitForResponse(
       (res) => res.url().includes("/convert") && res.request().method() === "POST",
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await convertDialog.locator('button[type="submit"]').click();
     expect([200, 201]).toContain((await convertResPromise).status());
@@ -528,10 +588,14 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
       await kanbanBtn.click();
     }
     await expect(page.getByTestId("kanban-column-default.discovery")).toHaveCount(1);
-    await expect(page.locator('[data-testid="kanban-card"]').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('[data-testid="kanban-card"]').first()).toBeVisible({
+      timeout: 15_000,
+    });
 
     // Verify zero GripVertical, zero double borders, zero sentinel 1 Jan dates
-    expect(await page.locator('[data-testid="kanban-sortable-card"] svg.lucide-grip-vertical').count()).toBe(0);
+    expect(
+      await page.locator('[data-testid="kanban-sortable-card"] svg.lucide-grip-vertical').count(),
+    ).toBe(0);
     const boardText = await page.locator("main").first().innerText();
     expect(boardText).not.toMatch(/\b1 Jan\b|١ يناير/);
 
@@ -545,7 +609,9 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await page.waitForTimeout(300);
     await expect(discTotalEl).toContainText(/^USD /);
     // Ensure closed/empty or any column uses USD, never hardcoded " SAR"
-    const negTotalText = await page.getByTestId("kanban-stage-value-default.negotiation").innerText();
+    const negTotalText = await page
+      .getByTestId("kanban-stage-value-default.negotiation")
+      .innerText();
     expect(negTotalText).toMatch(/^USD /);
 
     await currencyTrigger.click();
@@ -573,12 +639,17 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await expect(createOppDlg).toBeVisible({ timeout: 5_000 });
     await createOppDlg.locator("#opp-title").fill(unlinkedTitle);
     await createOppDlg.locator("#opp-amount").fill("45000");
-    await createOppDlg.locator("#opp-rationale").fill("Executive RFP direct creation for commercial E2E test");
+    await createOppDlg
+      .locator("#opp-rationale")
+      .fill("Executive RFP direct creation for commercial E2E test");
     await createOppDlg.locator("#opp-stage").click();
-    await page.getByRole("option", { name: /Solution Fit/i }).first().click();
+    await page
+      .getByRole("option", { name: /Solution Fit/i })
+      .first()
+      .click();
     const createOppRes = page.waitForResponse(
       (res) => res.url().includes("/api/v1/crm/opportunities") && res.request().method() === "POST",
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await createOppDlg.locator('button[type="submit"]').click();
     expect([200, 201]).toContain((await createOppRes).status());
@@ -591,7 +662,9 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
 
     // Drag the unlinked deal in default.solution_fit to default.proposal
     const solFitCardWrapper = page
-      .locator('[data-stage-key="default.solution_fit"] [data-testid="kanban-sortable-card"]', { hasText: unlinkedTitle })
+      .locator('[data-stage-key="default.solution_fit"] [data-testid="kanban-sortable-card"]', {
+        hasText: unlinkedTitle,
+      })
       .first();
     await expect(solFitCardWrapper).toBeVisible({ timeout: 10_000 });
 
@@ -660,7 +733,10 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await captureArtifact(page, "final_crm_opportunity_detail_en.png", true);
 
     // Commercial Tab -> Buying Committee + Quote Line Items
-    await page.getByRole("tab", { name: /commercial/i }).first().click();
+    await page
+      .getByRole("tab", { name: /commercial/i })
+      .first()
+      .click();
     await expect(page.getByTestId("deal-buying-committee-card")).toBeVisible({ timeout: 10_000 });
 
     // Quick-create a unique stakeholder contact so Buying Committee never hits 409 duplicate contact
@@ -670,7 +746,7 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await qcCommitteeName.fill(`Committee Contact ${Date.now().toString().slice(-6)}`);
     const qcCommitteeRes = page.waitForResponse(
       (res) => res.url().includes("/api/v1/crm/contacts") && res.request().method() === "POST",
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await page.getByTestId("crm-quick-create-submit").click();
     expect([200, 201]).toContain((await qcCommitteeRes).status());
@@ -679,11 +755,13 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await page.getByTestId("committee-notes-input").fill("Primary Executive Evaluator");
     const addRoleRes = page.waitForResponse(
       (res) => res.url().includes("/contact-roles") && res.request().method() === "POST",
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await page.getByTestId("committee-add-role-btn").click();
     expect([200, 201]).toContain((await addRoleRes).status());
-    await expect(page.locator('[data-testid^="committee-role-row-"]').first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('[data-testid^="committee-role-row-"]').first()).toBeVisible({
+      timeout: 10_000,
+    });
 
     // Quote Builder add line item
     const quoteCard = page.getByTestId("deal-quote-builder-card");
@@ -700,8 +778,9 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await expect(assignDlg).toBeVisible({ timeout: 5_000 });
     await selectFromEntitySearch(page, "#assign-owner-id", "ahlyadmin");
     const assignOppRes = page.waitForResponse(
-      (res) => res.url().includes("/owner") && ["POST", "PUT", "PATCH"].includes(res.request().method()),
-      { timeout: 20_000 }
+      (res) =>
+        res.url().includes("/owner") && ["POST", "PUT", "PATCH"].includes(res.request().method()),
+      { timeout: 20_000 },
     );
     await assignDlg.locator('button[type="submit"]').click();
     expect((await assignOppRes).status()).toBe(200);
@@ -719,19 +798,25 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await page.goto("/crm/accounts", { waitUntil: "domcontentloaded" });
     await waitForSettled(page);
     await page
-      .locator('[data-testid^="account-row-link-"]:visible, tbody tr button:has-text("View 360"):visible')
+      .locator(
+        '[data-testid^="account-row-link-"]:visible, tbody tr button:has-text("View 360"):visible',
+      )
       .first()
       .click();
     await page.waitForURL(/\/crm\/accounts\/[^/?#]+/, { timeout: 15_000 });
     await waitForSettled(page);
     const accId = page.url().split("/crm/accounts/")[1]?.split(/[?#]/)[0] || "";
     const accLogBtn = page
-      .locator('a[href*="/crm/activities?account="]:visible, button:has-text("Log Activity"):visible')
+      .locator(
+        'a[href*="/crm/activities?account="]:visible, button:has-text("Log Activity"):visible',
+      )
       .first();
     if (await accLogBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
       await accLogBtn.click();
     } else {
-      await page.goto(`/crm/activities?account=${encodeURIComponent(accId)}`, { waitUntil: "domcontentloaded" });
+      await page.goto(`/crm/activities?account=${encodeURIComponent(accId)}`, {
+        waitUntil: "domcontentloaded",
+      });
     }
     await page.waitForURL(/\/crm\/activities/, { timeout: 15_000 });
     await waitForSettled(page);
@@ -746,29 +831,43 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
       await page.waitForTimeout(300);
     }
     await page
-      .locator('[data-testid^="contact-row-link-"]:visible, tbody tr button:has-text("View 360"):visible')
+      .locator(
+        '[data-testid^="contact-row-link-"]:visible, tbody tr button:has-text("View 360"):visible',
+      )
       .first()
       .click();
     await page.waitForURL(/\/crm\/contacts\/[^/?#]+/, { timeout: 15_000 });
     await waitForSettled(page);
     const conId = page.url().split("/crm/contacts/")[1]?.split(/[?#]/)[0] || "";
     const conLogBtn = page
-      .locator('a[href*="/crm/activities?contact="]:visible, button:has-text("Log Activity"):visible')
+      .locator(
+        'a[href*="/crm/activities?contact="]:visible, button:has-text("Log Activity"):visible',
+      )
       .first();
     if (await conLogBtn.isVisible({ timeout: 5_000 }).catch(() => false)) {
       await conLogBtn.click();
     } else {
-      await page.goto(`/crm/activities?contact=${encodeURIComponent(conId)}`, { waitUntil: "domcontentloaded" });
+      await page.goto(`/crm/activities?contact=${encodeURIComponent(conId)}`, {
+        waitUntil: "domcontentloaded",
+      });
     }
     await page.waitForURL(/\/crm\/activities/, { timeout: 15_000 });
     await waitForSettled(page);
     // Clear contact filter chip & test Activities Desk due filters + Schedule Follow-Up modal
-    const clearChip = page.locator('button[aria-label*="Clear contact" i], button[aria-label*="مسح" i]').first();
+    const clearChip = page
+      .locator('button[aria-label*="Clear contact" i], button[aria-label*="مسح" i]')
+      .first();
     if (await clearChip.isVisible({ timeout: 3_000 }).catch(() => false)) {
       await clearChip.click();
     }
-    await page.getByRole("button", { name: /Overdue/i }).first().click();
-    await page.getByRole("button", { name: /^All Dates$/i }).first().click();
+    await page
+      .getByRole("button", { name: /Overdue/i })
+      .first()
+      .click();
+    await page
+      .getByRole("button", { name: /^All Dates$/i })
+      .first()
+      .click();
 
     const followUpHeaderBtn = page.getByRole("button", { name: /Schedule Follow-Up/i }).first();
     if (await followUpHeaderBtn.isVisible({ timeout: 4_000 }).catch(() => false)) {
@@ -785,10 +884,20 @@ test.describe("SCRIPE CRM Enterprise Overhaul Live E2E & Visual Evidence Suite",
     await page.goto("/crm/pipelines", { waitUntil: "domcontentloaded" });
     await waitForSettled(page);
     await page.getByTestId("workflow-edit-studio-wf-deal-default").click();
-    await expect(page.getByTestId("crm-workflow-fullscreen-studio")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("crm-workflow-fullscreen-studio")).toBeVisible({
+      timeout: 15_000,
+    });
     await page.getByTestId("canvas-node-default.qualification").click();
-    for (const fk of ["contactId", "accountId", "ownerUserId", "discountPercent", "nextStepSummary"]) {
-      await expect(page.getByTestId(`inspector-default.qualification-exit-field-${fk}`)).toBeVisible({ timeout: 5_000 });
+    for (const fk of [
+      "contactId",
+      "accountId",
+      "ownerUserId",
+      "discountPercent",
+      "nextStepSummary",
+    ]) {
+      await expect(
+        page.getByTestId(`inspector-default.qualification-exit-field-${fk}`),
+      ).toBeVisible({ timeout: 5_000 });
     }
     await captureArtifact(page, "final_crm_pipeline_studio_en.png", false);
 

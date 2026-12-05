@@ -9,15 +9,9 @@ import { Inbox } from "lucide-react";
 import { KanbanStageColumn } from "./KanbanStageColumn";
 import { KanbanSwimlaneSection } from "./KanbanSwimlaneSection";
 import { KanbanMobileStageView } from "./KanbanMobileStageView";
-import {
-  GenericWorkflowKanbanToolbar,
-  KanbanBoardStatusBar,
-} from "./GenericWorkflowKanbanToolbar";
+import { GenericWorkflowKanbanToolbar, KanbanBoardStatusBar } from "./GenericWorkflowKanbanToolbar";
 import { GenericWorkflowKanbanDragOverlay } from "./GenericWorkflowKanbanDragOverlay";
-import {
-  useGenericWorkflowKanbanState,
-  useIsMobileKanban,
-} from "./useGenericWorkflowKanbanState";
+import { useGenericWorkflowKanbanState, useIsMobileKanban } from "./useGenericWorkflowKanbanState";
 import type { WorkflowKanbanConfig } from "./types";
 import type { CrudColumn } from "../components/generic-crud-view";
 
@@ -67,13 +61,10 @@ export function GenericWorkflowKanban<TItem = any>({
 
   const isMobile = useIsMobileKanban();
 
-  const selectedIdSet = useMemo(
-    () => new Set((selectedIds ?? []).map(String)),
-    [selectedIds]
-  );
+  const selectedIdSet = useMemo(() => new Set((selectedIds ?? []).map(String)), [selectedIds]);
   const pendingMoveIdSet = useMemo(
     () => new Set((pendingMoveIds ?? []).map(String)),
-    [pendingMoveIds]
+    [pendingMoveIds],
   );
 
   const state = useGenericWorkflowKanbanState(config, items);
@@ -95,9 +86,7 @@ export function GenericWorkflowKanban<TItem = any>({
       />
 
       {items.length === 0 && stages.length > 0 && emptyState && (
-        <div className="rounded-nx-lg border border-nx-line bg-nx-surface p-6">
-          {emptyState}
-        </div>
+        <div className="rounded-nx-lg border border-nx-line bg-nx-surface p-6">{emptyState}</div>
       )}
 
       {stages.length === 0 ? (

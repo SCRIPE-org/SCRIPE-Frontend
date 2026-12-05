@@ -59,9 +59,7 @@ export function GenericWorkflowKanbanDragOverlay<TItem = any>({
                                 : "font-medium text-nx-ink truncate"
                             }
                           >
-                            {col.render
-                              ? col.render(rawVal, activeItem, 0)
-                              : String(rawVal ?? "—")}
+                            {col.render ? col.render(rawVal, activeItem, 0) : String(rawVal ?? "—")}
                           </span>
                         </div>
                       );
@@ -74,6 +72,6 @@ export function GenericWorkflowKanbanDragOverlay<TItem = any>({
         </div>
       ) : null}
     </DragOverlay>,
-    document.body
+    document.body,
   );
 }

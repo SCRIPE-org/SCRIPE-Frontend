@@ -93,7 +93,7 @@ export function ProfileInfoForm({
     } catch (err: unknown) {
       if (isSudoCancelledError(err)) return;
       setLocalError(
-        err instanceof Error && err.message ? err.message : t("profile.common.saveFailed")
+        err instanceof Error && err.message ? err.message : t("profile.common.saveFailed"),
       );
     }
   };

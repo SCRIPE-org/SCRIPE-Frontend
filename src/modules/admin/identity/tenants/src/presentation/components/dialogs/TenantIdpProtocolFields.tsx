@@ -16,7 +16,10 @@ interface TenantIdpProtocolFieldsProps {
   form: TenantIdpFormState;
   isEdit: boolean;
   hasClientSecret: boolean;
-  onUpdateField: <K extends keyof TenantIdpFormState>(field: K, value: TenantIdpFormState[K]) => void;
+  onUpdateField: <K extends keyof TenantIdpFormState>(
+    field: K,
+    value: TenantIdpFormState[K],
+  ) => void;
 }
 
 /**

@@ -26,9 +26,7 @@ const mockData: TestRow[] = [
 
 describe("TanStackCrudTable", () => {
   it("renders desktop table headers/rows and hides hideOnMobile columns in mobile cards", () => {
-    const { container } = render(
-      <TanStackCrudTable data={mockData} columns={mockColumns} />
-    );
+    const { container } = render(<TanStackCrudTable data={mockData} columns={mockColumns} />);
 
     const table = screen.getByRole("table");
     expect(within(table).getByText("Name")).toBeInTheDocument();
@@ -55,7 +53,7 @@ describe("TanStackCrudTable", () => {
   it("handles server sorting (onSort & onSortChange) and pure client-side sorting", () => {
     const onSort = vi.fn();
     const { unmount } = render(
-      <TanStackCrudTable data={mockData} columns={mockColumns} onSort={onSort} />
+      <TanStackCrudTable data={mockData} columns={mockColumns} onSort={onSort} />,
     );
 
     const nameHeaderTrigger = screen.getByRole("columnheader", { name: /name/i });
@@ -76,7 +74,7 @@ describe("TanStackCrudTable", () => {
         sortColumn="name"
         sortDirection="asc"
         onSortChange={onSortChange}
-      />
+      />,
     );
     fireEvent.click(screen.getByRole("columnheader", { name: /name/i }));
     expect(onSortChange).toHaveBeenCalledWith("name", "desc");
@@ -109,7 +107,7 @@ describe("TanStackCrudTable", () => {
         onSelectItem={onSelectItem}
         onSelectAll={onSelectAll}
         onSelectionChange={onSelectionChange}
-      />
+      />,
     );
 
     const selectAllCheckbox = screen.getByLabelText("Select all rows");
@@ -135,7 +133,7 @@ describe("TanStackCrudTable", () => {
             Edit
           </button>
         )}
-      />
+      />,
     );
 
     const table = screen.getByRole("table");
@@ -156,10 +154,10 @@ describe("TanStackCrudTable", () => {
             Edit
           </button>
         )}
-      />
+      />,
     );
     expect(within(screen.getByRole("table")).getByText("Actions").closest("th")).not.toHaveClass(
-      "sticky"
+      "sticky",
     );
 
     rerender(
@@ -173,11 +171,9 @@ describe("TanStackCrudTable", () => {
             show: () => false,
           },
         ]}
-      />
+      />,
     );
-    expect(
-      container.querySelectorAll('button[aria-label="Actions"]')
-    ).toHaveLength(0);
+    expect(container.querySelectorAll('button[aria-label="Actions"]')).toHaveLength(0);
   });
 
   it("renders Radix DropdownMenu row actions and executes visible enabled items", async () => {
@@ -190,7 +186,7 @@ describe("TanStackCrudTable", () => {
           { label: "Inspect Record", onClick: onInspect },
           { label: "Disabled Record", onClick: vi.fn(), disabled: () => true },
         ]}
-      />
+      />,
     );
 
     const table = screen.getByRole("table");
@@ -223,7 +219,7 @@ describe("TanStackCrudTable", () => {
         sortColumn="name"
         sortDirection="asc"
         overrideTableStyle="zebra"
-      />
+      />,
     );
 
     const rootWithSkin = container.querySelector('[data-table-style="zebra"]');
@@ -250,11 +246,11 @@ describe("TanStackCrudTable", () => {
         sortColumn="name"
         sortDirection="desc"
         overrideTableStyle="zebra"
-      />
+      />,
     );
     expect(within(table).getByRole("columnheader", { name: /name/i })).toHaveAttribute(
       "aria-sort",
-      "descending"
+      "descending",
     );
   });
 
@@ -275,13 +271,13 @@ describe("TanStackCrudTable", () => {
           onPageSizeChange,
           pageSizeOptions: [10, 25, 50],
         }}
-      />
+      />,
     );
 
     expect(
       screen.getByText(
-        (_, node) => node?.tagName === "P" && /1–20\s+of\s+120/.test(node.textContent ?? "")
-      )
+        (_, node) => node?.tagName === "P" && /1–20\s+of\s+120/.test(node.textContent ?? ""),
+      ),
     ).toBeInTheDocument();
     expect(screen.getByText("1–20")).toHaveAttribute("dir", "ltr");
     expect(screen.getByText("Rows per page")).toBeInTheDocument();
@@ -312,7 +308,7 @@ describe("TanStackCrudTable", () => {
           pagesCount: 6,
           onPageChange,
         }}
-      />
+      />,
     );
     expect(screen.queryByRole("navigation", { name: "pagination" })).not.toBeInTheDocument();
   });
@@ -337,7 +333,7 @@ describe("TanStackCrudTable", () => {
           renderMobileCard={(item) => (
             <div data-testid={`mobile-card-${item.id}`}>{item.name} Card</div>
           )}
-        />
+        />,
       );
 
       const input = screen.getByPlaceholderText("Filter rows...") as HTMLInputElement;
@@ -394,7 +390,7 @@ describe("TanStackCrudTable", () => {
         virtualizationThreshold={50}
         error="Partial sync failure"
         onRetry={onRetry}
-      />
+      />,
     );
 
     expect(screen.getByRole("alert")).toHaveTextContent("Partial sync failure");
@@ -407,7 +403,7 @@ describe("TanStackCrudTable", () => {
         columns={mockColumns}
         hasActiveFilters
         onClearFilters={onClearFilters}
-      />
+      />,
     );
 
     const clearButtons = screen.getAllByRole("button", { name: /clear filters/i });
@@ -424,7 +420,7 @@ describe("TanStackCrudTable", () => {
         columns={mockColumns}
         selectedIds={[]}
         onSelectItem={onSelectItem}
-      />
+      />,
     );
 
     const table = screen.getByRole("table");

@@ -35,7 +35,11 @@ export function SessionCard({ session, onRevoke, isRevoking }: SessionCardProps)
 
   const isCurrent = session.isCurrent;
   const isMobile = /iphone|ipad|android/i.test(session.deviceInfo);
-  const Icon = isMobile ? Smartphone : /macintosh|windows/i.test(session.deviceInfo) ? Laptop : Monitor;
+  const Icon = isMobile
+    ? Smartphone
+    : /macintosh|windows/i.test(session.deviceInfo)
+      ? Laptop
+      : Monitor;
 
   return (
     <div
@@ -61,7 +65,8 @@ export function SessionCard({ session, onRevoke, isRevoking }: SessionCardProps)
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h4 className="text-xs font-bold text-nx-ink truncate">
-                {session.browser || t("profile.sessions.defaultBrowser")} • {session.os || t("profile.sessions.defaultOs")}
+                {session.browser || t("profile.sessions.defaultBrowser")} •{" "}
+                {session.os || t("profile.sessions.defaultOs")}
               </h4>
 
               {isCurrent && (
@@ -85,16 +90,16 @@ export function SessionCard({ session, onRevoke, isRevoking }: SessionCardProps)
               )}
             </div>
 
-            <p className="text-[11px] text-nx-ink-2 mt-0.5 truncate">
-              {session.deviceInfo}
-            </p>
+            <p className="text-[11px] text-nx-ink-2 mt-0.5 truncate">{session.deviceInfo}</p>
 
             <div className="flex items-center gap-3 mt-2 text-[10px] text-nx-ink-3 font-mono flex-wrap">
               <div className="flex items-center gap-1">
                 <Globe className="h-3 w-3" />
                 <span>{session.ipAddress}</span>
                 {session.city && session.country && (
-                  <span>({session.city}, {session.country})</span>
+                  <span>
+                    ({session.city}, {session.country})
+                  </span>
                 )}
               </div>
 

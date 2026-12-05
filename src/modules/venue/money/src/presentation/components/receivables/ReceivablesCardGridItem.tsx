@@ -35,7 +35,9 @@ export function ReceivablesCardGridItem({
   const hasBalance = invoice.outstandingAmount > 0;
   const payerName = invoice.payerDisplayName?.trim() || t("money.receivables.payerUnavailable");
   const issuedDate = formatReceivableDate(invoice.issuedAtUtc, language, "medium");
-  const dueDate = invoice.dueAtUtc ? formatReceivableDate(invoice.dueAtUtc, language, "short") : null;
+  const dueDate = invoice.dueAtUtc
+    ? formatReceivableDate(invoice.dueAtUtc, language, "short")
+    : null;
 
   return (
     <Card className="overflow-hidden border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi">

@@ -111,7 +111,11 @@ export interface IAttendanceRepository {
   createManualPunch(dto: CreateManualPunchDto): Promise<{ id: string }>;
   updatePunch(id: string, dto: UpdateAttendancePunchDto): Promise<void>;
   previewCsv(csvContent: string, timezone?: string): Promise<CsvPreviewResult>;
-  importCsv(csvContent: string, timezone?: string, overwrite?: boolean): Promise<CsvImportExecutionResult>;
+  importCsv(
+    csvContent: string,
+    timezone?: string,
+    overwrite?: boolean,
+  ): Promise<CsvImportExecutionResult>;
 
   // Schedule Assignments
   getScheduleAssignments(staffMemberId: string): Promise<StaffScheduleAssignment[]>;
@@ -121,15 +125,31 @@ export interface IAttendanceRepository {
   bulkAssignSchedule(dto: BulkAssignScheduleDto): Promise<{ assignedCount: number }>;
 
   // Shift Assignments
-  getShiftAssignments(staffMemberId: string, startDate: string, endDate: string): Promise<StaffShiftAssignment[]>;
+  getShiftAssignments(
+    staffMemberId: string,
+    startDate: string,
+    endDate: string,
+  ): Promise<StaffShiftAssignment[]>;
   createShiftAssignment(dto: CreateShiftAssignmentDto): Promise<{ id: string }>;
   deleteShiftAssignment(id: string): Promise<void>;
   bulkAssignShift(dto: BulkAssignShiftDto): Promise<{ assignedCount: number }>;
 
   // Sprint 3: Corrections, Overtime & Reports
-  submitCorrection(id: string, request: import("../entities/AttendanceRecord").SubmitAttendanceCorrectionRequest): Promise<void>;
-  getCorrections(id: string): Promise<import("../entities/AttendanceRecord").AttendanceCorrectionHistory[]>;
-  approveOvertime(id: string, request: import("../entities/AttendanceRecord").ApproveOvertimeRequest): Promise<void>;
-  confirmAbsence(request: import("../entities/AttendanceRecord").ConfirmAbsenceRequest): Promise<{ id: string }>;
-  getPeriodSummary(params: import("../entities/AttendanceRecord").PeriodSummaryParams): Promise<import("../entities/AttendanceRecord").PeriodAttendanceReport>;
+  submitCorrection(
+    id: string,
+    request: import("../entities/AttendanceRecord").SubmitAttendanceCorrectionRequest,
+  ): Promise<void>;
+  getCorrections(
+    id: string,
+  ): Promise<import("../entities/AttendanceRecord").AttendanceCorrectionHistory[]>;
+  approveOvertime(
+    id: string,
+    request: import("../entities/AttendanceRecord").ApproveOvertimeRequest,
+  ): Promise<void>;
+  confirmAbsence(
+    request: import("../entities/AttendanceRecord").ConfirmAbsenceRequest,
+  ): Promise<{ id: string }>;
+  getPeriodSummary(
+    params: import("../entities/AttendanceRecord").PeriodSummaryParams,
+  ): Promise<import("../entities/AttendanceRecord").PeriodAttendanceReport>;
 }

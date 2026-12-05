@@ -107,7 +107,7 @@ export function useSsoProviders(options: UseSsoProvidersOptions = {}) {
         setError(err instanceof Error ? err.message : "Failed to start SSO login");
       }
     },
-    [tenantId, staySignedIn]
+    [tenantId, staySignedIn],
   );
 
   const isMatched = Boolean(requestKey && fetched.key === requestKey);

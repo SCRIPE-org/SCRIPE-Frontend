@@ -288,10 +288,10 @@ describe("OptionSetListView — accessible structure", () => {
     // collapse into several identically named controls.
     const table = screen.getByRole("table");
     expect(
-      within(table).getByRole("button", { name: "common.edit Training intensity" })
+      within(table).getByRole("button", { name: "common.edit Training intensity" }),
     ).toBeInTheDocument();
     expect(
-      within(table).getByRole("button", { name: "common.delete Training intensity" })
+      within(table).getByRole("button", { name: "common.delete Training intensity" }),
     ).toBeInTheDocument();
   });
 
@@ -330,7 +330,7 @@ describe("OptionSetListView — accessible structure", () => {
     // rendered-but-disabled button would still fail: `queryByRole` finds disabled buttons.
     expect(screen.queryByRole("button", { name: "common.edit Countries" })).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "common.delete Countries" })
+      screen.queryByRole("button", { name: "common.delete Countries" }),
     ).not.toBeInTheDocument();
   });
 
@@ -360,11 +360,11 @@ describe("OptionSetListView — accessible structure", () => {
 async function selectEditableSet() {
   await renderScreen();
   fireEvent.click(
-    within(screen.getByRole("table")).getByRole("button", { name: "Training intensity" })
+    within(screen.getByRole("table")).getByRole("button", { name: "Training intensity" }),
   );
   await waitFor(() => {
     expect(
-      screen.getByRole("button", { name: "optionSet.versions.openVersion 3" })
+      screen.getByRole("button", { name: "optionSet.versions.openVersion 3" }),
     ).toBeInTheDocument();
   });
 }
@@ -375,7 +375,7 @@ async function openDraftVersion() {
   fireEvent.click(screen.getByRole("button", { name: "optionSet.versions.openVersion 3" }));
   await waitFor(() => {
     expect(
-      screen.getByRole("textbox", { name: "optionSet.items.fields.key 1" })
+      screen.getByRole("textbox", { name: "optionSet.items.fields.key 1" }),
     ).toBeInTheDocument();
   });
 }
@@ -404,10 +404,10 @@ describe("OptionSetListView — the detail panel and its editor seam", () => {
     // Two rows, two distinguishable controls. A name built without the number would make these one
     // ambiguous control repeated, which `getByRole` would then refuse to resolve at all.
     expect(
-      screen.getByRole("button", { name: "optionSet.versions.openVersion 3" })
+      screen.getByRole("button", { name: "optionSet.versions.openVersion 3" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "optionSet.versions.openVersion 2" })
+      screen.getByRole("button", { name: "optionSet.versions.openVersion 2" }),
     ).toBeInTheDocument();
   });
 
@@ -441,7 +441,7 @@ describe("OptionSetListView — the detail panel and its editor seam", () => {
       screen
         .getAllByRole("columnheader")
         .map((cell) => cell.textContent)
-        .slice(7)
+        .slice(7),
     ).toEqual([
       "optionSet.columns.versions",
       "common.status",
@@ -461,7 +461,7 @@ describe("OptionSetListView — the detail panel and its editor seam", () => {
       name: "optionSet.versions.versionLabel 3",
     });
     expect(openVersion).toContainElement(
-      screen.getByRole("button", { name: "optionSet.versions.publish" })
+      screen.getByRole("button", { name: "optionSet.versions.publish" }),
     );
     expect(openVersion).toContainElement(keyInput(1));
   });
@@ -508,8 +508,8 @@ describe("OptionSetListView — the detail panel and its editor seam", () => {
 
     await waitFor(() =>
       expect(
-        screen.queryByRole("textbox", { name: "optionSet.items.fields.key 3" })
-      ).not.toBeInTheDocument()
+        screen.queryByRole("textbox", { name: "optionSet.items.fields.key 3" }),
+      ).not.toBeInTheDocument(),
     );
     expect(keyInput(1).value).toBe("low");
     expect(keyInput(2).value).toBe("high");
@@ -532,13 +532,13 @@ describe("OptionSetListView — the detail panel and its editor seam", () => {
     fireEvent.click(screen.getByRole("button", { name: "optionSet.items.deactivate 1" }));
 
     await waitFor(() =>
-      expect(screen.getByText("optionSet.items.status.Deactivated")).toBeInTheDocument()
+      expect(screen.getByText("optionSet.items.status.Deactivated")).toBeInTheDocument(),
     );
     // The row is still there with its key intact -- withdrawal is not removal.
     expect(keyInput(1).value).toBe("low");
     // And no delete control appeared for a row the server already holds.
     expect(
-      screen.queryByRole("button", { name: "optionSet.items.remove 1" })
+      screen.queryByRole("button", { name: "optionSet.items.remove 1" }),
     ).not.toBeInTheDocument();
   });
 
@@ -572,7 +572,7 @@ describe("OptionSetDetailPanel — layering (real source)", () => {
   const panelSource = readFileSync(resolve(here, "OptionSetDetailPanel.tsx"), "utf-8");
   const versionQuerySource = readFileSync(
     resolve(here, "../viewmodels/useOptionSetVersionQuery.ts"),
-    "utf-8"
+    "utf-8",
   );
 
   it("keeps the DI container out of the view", () => {
@@ -582,7 +582,7 @@ describe("OptionSetDetailPanel — layering (real source)", () => {
 
   it("takes the version read from a viewmodel instead", () => {
     expect(panelSource).toMatch(
-      /import \{ useOptionSetVersionQuery \} from "\.\.\/viewmodels\/useOptionSetVersionQuery";/
+      /import \{ useOptionSetVersionQuery \} from "\.\.\/viewmodels\/useOptionSetVersionQuery";/,
     );
   });
 

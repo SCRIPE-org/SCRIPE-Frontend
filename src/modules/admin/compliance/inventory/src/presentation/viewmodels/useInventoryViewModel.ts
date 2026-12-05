@@ -77,7 +77,7 @@ export function useInventoryViewModel() {
         });
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   const getConfigBase = useCallback((): Partial<CrudConfig<InventoryItem>> => {

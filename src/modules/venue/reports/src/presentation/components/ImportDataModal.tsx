@@ -300,11 +300,11 @@ export function ImportDataModal({
                     onClick={() => {
                       if (importType === "customers") {
                         setPasteContent(
-                          `Name,Type,Email,Phone\nZaid Al-Mansoor,Person,zaid@example.com,+966501234567\nRiyadh Padel Academy,Organization,contact@riyadhpadel.com,+966509876543`
+                          `Name,Type,Email,Phone\nZaid Al-Mansoor,Person,zaid@example.com,+966501234567\nRiyadh Padel Academy,Organization,contact@riyadhpadel.com,+966509876543`,
                         );
                       } else {
                         setPasteContent(
-                          `Name,Category,Capacity\nCourt 1 - Outdoor,Padel,4\nCourt 2 - Indoor Panoramic,Padel,4\nTraining Pitch,Football,10`
+                          `Name,Category,Capacity\nCourt 1 - Outdoor,Padel,4\nCourt 2 - Indoor Panoramic,Padel,4\nTraining Pitch,Football,10`,
                         );
                       }
                     }}
@@ -377,7 +377,7 @@ export function ImportDataModal({
                           onValueChange={(headerName) =>
                             handleMappingChange(
                               field.key,
-                              headerName === "unmapped" ? "" : headerName
+                              headerName === "unmapped" ? "" : headerName,
                             )
                           }
                         >
@@ -468,7 +468,10 @@ export function ImportDataModal({
                   <TableBody>
                     {validationReport.rows.slice(0, 15).map((row) => (
                       <TableRow key={row.rowNumber}>
-                        <TableCell variant="numeric" className="text-start font-mono text-xs text-nx-ink-3">
+                        <TableCell
+                          variant="numeric"
+                          className="text-start font-mono text-xs text-nx-ink-3"
+                        >
                           {row.rowNumber}
                         </TableCell>
                         <TableCell>
@@ -571,9 +574,7 @@ export function ImportDataModal({
                       disabled={isCommitting}
                       className="bg-nx-accent text-xs text-nx-on-fill hover:bg-nx-accent hover:opacity-90"
                     >
-                      {isCommitting ? (
-                        <Loader2 className="me-1 size-3 animate-spin" />
-                      ) : null}
+                      {isCommitting ? <Loader2 className="me-1 size-3 animate-spin" /> : null}
                       {t("venueReports.import.retryFailedCustomers")}
                     </Button>
                   )}

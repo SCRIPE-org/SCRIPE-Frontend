@@ -210,10 +210,10 @@ export class Edition {
    */
   getPriceForCycle(
     billingCycle: "Monthly" | "Yearly" | "Lifetime",
-    currency = "USD"
+    currency = "USD",
   ): number | undefined {
     const match = this.prices.find(
-      (p) => p.billingCycle === billingCycle && p.currency === currency
+      (p) => p.billingCycle === billingCycle && p.currency === currency,
     );
     return match?.amount;
   }

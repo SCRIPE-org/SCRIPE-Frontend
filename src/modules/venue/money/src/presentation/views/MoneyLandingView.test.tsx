@@ -30,10 +30,10 @@ function resolveTranslation(key: string, params?: Record<string, string | number
   }
   return current
     .replace(/\{\{(\w+)\}\}/g, (match, paramKey) =>
-      params[paramKey] !== undefined ? String(params[paramKey]) : match
+      params[paramKey] !== undefined ? String(params[paramKey]) : match,
     )
     .replace(/\{(\w+)\}/g, (match, paramKey) =>
-      params[paramKey] !== undefined ? String(params[paramKey]) : match
+      params[paramKey] !== undefined ? String(params[paramKey]) : match,
     );
 }
 
@@ -271,11 +271,11 @@ describe("MoneyLandingView", () => {
     expect(screen.getByText("Unallocated")).toBeInTheDocument();
     expect(screen.getByTestId("receivable-booking-link-inv-1")).toHaveAttribute(
       "href",
-      "/venue/bookings/res-001"
+      "/venue/bookings/res-001",
     );
     expect(screen.getByTestId("payment-booking-link-pay-1")).toHaveAttribute(
       "href",
-      "/venue/bookings/res-001"
+      "/venue/bookings/res-001",
     );
 
     // Switch to Today filter to activate Today's Operational Shift Summary card
@@ -321,7 +321,7 @@ describe("MoneyLandingView", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText("The authoritative Finance service is temporarily unavailable.")
+        screen.getByText("The authoritative Finance service is temporarily unavailable."),
       ).toBeInTheDocument();
     });
 
@@ -329,7 +329,7 @@ describe("MoneyLandingView", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText("2 unallocated payment(s) require reconciliation to invoice balance.")
+        screen.getByText("2 unallocated payment(s) require reconciliation to invoice balance."),
       ).toBeInTheDocument();
     });
   });
@@ -351,7 +351,9 @@ describe("MoneyLandingView", () => {
     const { container } = render(<MoneyLandingView />);
 
     await waitFor(() => {
-      expect(screen.getByText("No financial activity recorded in this period.")).toBeInTheDocument();
+      expect(
+        screen.getByText("No financial activity recorded in this period."),
+      ).toBeInTheDocument();
     });
     expect(screen.getByText("No court activity recorded for this period.")).toBeInTheDocument();
     expect(screen.getByText("No booking activity recorded for this period.")).toBeInTheDocument();

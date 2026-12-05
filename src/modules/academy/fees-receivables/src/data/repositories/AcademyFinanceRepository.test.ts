@@ -14,7 +14,7 @@ describe("AcademyFinanceRepository", () => {
     mockService = {
       getFeesReceivables: vi.fn(),
       getExportUrl: vi.fn(),
-      exportCsv: vi.fn()
+      exportCsv: vi.fn(),
     };
     repository = new AcademyFinanceRepository(mockService as unknown as IAcademyFinanceService);
   });
@@ -34,8 +34,8 @@ describe("AcademyFinanceRepository", () => {
           paidAmount: 1000,
           outstandingAmount: 1000,
           isOverdue: true,
-          daysOverdue: 14
-        }
+          daysOverdue: 14,
+        },
       ],
       summaries: [
         {
@@ -49,12 +49,12 @@ describe("AcademyFinanceRepository", () => {
           totalInvoiced: 2000,
           totalPaid: 1000,
           totalOutstanding: 1000,
-          totalOverdue: 1000
-        }
+          totalOverdue: 1000,
+        },
       ],
       totalCount: 1,
       asOfUtc: "2026-11-08T14:30:00Z",
-      blockedCapabilities: ["INSTALLMENTS_SCHEDULE"]
+      blockedCapabilities: ["INSTALLMENTS_SCHEDULE"],
     };
 
     mockService.getFeesReceivables.mockResolvedValue(rawDto);
@@ -71,7 +71,9 @@ describe("AcademyFinanceRepository", () => {
   });
 
   it("delegates getExportUrl to service", () => {
-    mockService.getExportUrl.mockReturnValue("/api/v1/academy/finance/fees-receivables/export?currencyCode=SAR");
+    mockService.getExportUrl.mockReturnValue(
+      "/api/v1/academy/finance/fees-receivables/export?currencyCode=SAR",
+    );
     const url = repository.getExportUrl({ currencyCode: "SAR" });
     expect(url).toBe("/api/v1/academy/finance/fees-receivables/export?currencyCode=SAR");
   });

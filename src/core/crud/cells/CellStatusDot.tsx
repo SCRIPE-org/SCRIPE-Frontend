@@ -4,13 +4,7 @@ import React from "react";
 import { cn } from "@core/common/utils";
 
 /** Semantic status tone supported by {@link CellStatusDot}. */
-export type CellStatusDotTone =
-  | "neutral"
-  | "accent"
-  | "success"
-  | "warning"
-  | "danger"
-  | "info";
+export type CellStatusDotTone = "neutral" | "accent" | "success" | "warning" | "danger" | "info";
 
 /** Props for {@link CellStatusDot}. */
 export interface CellStatusDotProps {
@@ -63,9 +57,7 @@ export function CellStatusDot({
   variant = "pill",
   className,
 }: CellStatusDotProps) {
-  const safeTone: CellStatusDotTone = Object.hasOwn(PILL_TONE_CLASSES, tone)
-    ? tone
-    : "neutral";
+  const safeTone: CellStatusDotTone = Object.hasOwn(PILL_TONE_CLASSES, tone) ? tone : "neutral";
 
   return (
     <span
@@ -76,7 +68,7 @@ export function CellStatusDot({
         variant === "pill"
           ? cn("rounded-full border px-2.5 py-1", PILL_TONE_CLASSES[safeTone])
           : INLINE_TONE_CLASSES[safeTone],
-        className
+        className,
       )}
     >
       <span

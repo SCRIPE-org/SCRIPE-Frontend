@@ -106,7 +106,7 @@ describe("custom-field fieldGroupId round trip", () => {
     });
 
     repository = new CustomFieldRepository(
-      new CustomFieldService({ get: apiGet } as unknown as IApiService)
+      new CustomFieldService({ get: apiGet } as unknown as IApiService),
     );
     vi.spyOn(repository, "update").mockImplementation(updateMock);
     vi.spyOn(repository, "create").mockImplementation(createMock);
@@ -146,7 +146,7 @@ describe("custom-field fieldGroupId round trip", () => {
 
     // The most ordinary edit there is: a rename, touching nothing else.
     const formState = buildCustomFieldEditInitialValues(
-      result.current.vm.editingItem as CustomField
+      result.current.vm.editingItem as CustomField,
     );
     await act(async () => {
       await result.current.vm.updateItem(FIELD_ID, {
@@ -171,7 +171,7 @@ describe("custom-field fieldGroupId round trip", () => {
     await waitFor(() => expect(result.current.vm.editingItem).not.toBeNull());
 
     const formState = buildCustomFieldEditInitialValues(
-      result.current.vm.editingItem as CustomField
+      result.current.vm.editingItem as CustomField,
     );
     await act(async () => {
       // What picking the leading "no group" sentinel writes into form state.

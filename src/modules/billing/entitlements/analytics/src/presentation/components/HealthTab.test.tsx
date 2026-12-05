@@ -50,7 +50,7 @@ describe("HealthTab row rendering and grouping", () => {
         page={1}
         pageSize={10}
         onPageChange={vi.fn()}
-      />
+      />,
     );
 
     const table = screen.getByRole("table");
@@ -58,7 +58,9 @@ describe("HealthTab row rendering and grouping", () => {
     expect(within(table).getByText("86%")).toBeInTheDocument();
     expect(within(table).getByText("6.0")).toBeInTheDocument();
     expect(table.textContent).toContain("+6.0");
-    expect(within(table).getByText("entitlements.analytics.health.riskHealthy")).toBeInTheDocument();
+    expect(
+      within(table).getByText("entitlements.analytics.health.riskHealthy"),
+    ).toBeInTheDocument();
     expect(within(table).getByText("$1,200")).toBeInTheDocument();
     expect(within(table).getByText("45/50")).toBeInTheDocument();
     expect(table.textContent).not.toContain("NaN");
@@ -70,7 +72,7 @@ describe("HealthTab row rendering and grouping", () => {
     fireEvent.pointerMove(groupTrigger);
     fireEvent.click(groupTrigger);
     fireEvent.click(
-      await screen.findByRole("menuitemradio", { name: "entitlements.analytics.health.risk" })
+      await screen.findByRole("menuitemradio", { name: "entitlements.analytics.health.risk" }),
     );
     expect(screen.getByTestId("group-divider-Healthy")).toBeInTheDocument();
     expect(screen.queryByTestId("group-divider-Ungrouped")).not.toBeInTheDocument();

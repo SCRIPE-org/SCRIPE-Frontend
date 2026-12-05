@@ -15,7 +15,17 @@ import type {
 } from "../../viewmodels/useIntegrationsFederationViewModel";
 import type { IntegrationsPatQuotaItem } from "./IntegrationsTelemetryStrip";
 import { PatScopeBadgeWithInspector, resolvePatScopeOption } from "./PatScopeBadgeWithInspector";
-import { ArrowUpRight, Clock, Code2, Key, Network, Plus, RefreshCw, SlidersHorizontal, Trash2 } from "lucide-react";
+import {
+  ArrowUpRight,
+  Clock,
+  Code2,
+  Key,
+  Network,
+  Plus,
+  RefreshCw,
+  SlidersHorizontal,
+  Trash2,
+} from "lucide-react";
 
 function formatPatDate(date: Date | null): string {
   if (!date || Number.isNaN(date.getTime())) return "—";
@@ -60,9 +70,7 @@ export function PatConsoleListSection({
     patQuota && !patQuota.isUnlimited
       ? (patQuota.remaining ?? Math.max(0, patQuota.maxLimit - patQuota.activeCount))
       : null;
-  const isQuotaReached = Boolean(
-    patQuota && !patQuota.isUnlimited && (remainingSlots ?? 1) <= 0
-  );
+  const isQuotaReached = Boolean(patQuota && !patQuota.isUnlimited && (remainingSlots ?? 1) <= 0);
 
   const resolveScopeOption = (pat: PersonalAccessToken, code: string): PatScopeOption =>
     resolvePatScopeOption(code, catalogByCode, pat.scopeDetails);
@@ -90,7 +98,10 @@ export function PatConsoleListSection({
           {personalTokens.length > 0 && (
             <div className="flex items-center gap-1.5 rounded-lg border border-nx-line bg-nx-ground px-2.5 py-1">
               <Code2 className="h-3.5 w-3.5 text-nx-ink-3" aria-hidden="true" />
-              <Label htmlFor="list-show-keys-switch" className="text-[11px] text-nx-ink-2 cursor-pointer">
+              <Label
+                htmlFor="list-show-keys-switch"
+                className="text-[11px] text-nx-ink-2 cursor-pointer"
+              >
                 {t("profile.integrations.showTechnicalKeysLabel")}
               </Label>
               <Switch
@@ -236,7 +247,13 @@ export function PatConsoleListSection({
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                    <Button type="button" variant="outline" size="sm" asChild className="h-8 text-xs font-medium gap-1.5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      asChild
+                      className="h-8 text-xs font-medium gap-1.5"
+                    >
                       <Link href={detailHref} data-testid={`configure-pat-btn-${pat.id}`}>
                         <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>{t("profile.integrations.inspectConfigureBtn")}</span>

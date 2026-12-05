@@ -5,7 +5,7 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
 
 const SCREENSHOT_DIR = path.resolve(
   __dirname,
-  "../../SCRIPE-CRM/EXECUTION_REPORTS/SCRIPE-739/screenshots"
+  "../../SCRIPE-CRM/EXECUTION_REPORTS/SCRIPE-739/screenshots",
 );
 
 if (!fs.existsSync(SCREENSHOT_DIR)) {
@@ -56,7 +56,11 @@ async function setThemeAndCapture(page: Page, baseName: string) {
   await page.waitForTimeout(200);
 }
 
-async function assertPrimaryButtonContrast(page: Page, buttonSelector: ReturnType<Page["locator"]>, contextLabel: string) {
+async function assertPrimaryButtonContrast(
+  page: Page,
+  buttonSelector: ReturnType<Page["locator"]>,
+  contextLabel: string,
+) {
   await expect(buttonSelector).toBeVisible({ timeout: 15_000 });
   for (const mode of ["light", "dark"] as const) {
     await page.evaluate((m) => {
@@ -79,11 +83,17 @@ async function assertPrimaryButtonContrast(page: Page, buttonSelector: ReturnTyp
       };
     });
 
-    expect(styles.backgroundColor, `${contextLabel} (${mode}) bg should not be transparent`).not.toBe("rgba(0, 0, 0, 0)");
-    expect(styles.color, `${contextLabel} (${mode}) primary button text must use high-contrast ink, never pure white`).not.toBe(
-      "rgb(255, 255, 255)"
+    expect(
+      styles.backgroundColor,
+      `${contextLabel} (${mode}) bg should not be transparent`,
+    ).not.toBe("rgba(0, 0, 0, 0)");
+    expect(
+      styles.color,
+      `${contextLabel} (${mode}) primary button text must use high-contrast ink, never pure white`,
+    ).not.toBe("rgb(255, 255, 255)");
+    expect(Number(styles.opacity), `${contextLabel} (${mode}) opacity`).toBeGreaterThanOrEqual(
+      0.95,
     );
-    expect(Number(styles.opacity), `${contextLabel} (${mode}) opacity`).toBeGreaterThanOrEqual(0.95);
   }
   await page.evaluate(() => {
     document.documentElement.classList.remove("dark");
@@ -138,13 +148,16 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
       .catch(() => {});
     await page.waitForLoadState("networkidle");
 
-    await expect(
-      page.getByText(/sales execution desk|مكتب تنفيذ المبيعات/i).first()
-    ).toBeVisible({ timeout: 25_000 });
-    await expect(
-      page.getByText(/commercial accounts|الحسابات التجارية/i).first()
-    ).toBeVisible({ timeout: 20_000 });
-    await page.locator(".animate-spin").waitFor({ state: "detached", timeout: 15_000 }).catch(() => {});
+    await expect(page.getByText(/sales execution desk|مكتب تنفيذ المبيعات/i).first()).toBeVisible({
+      timeout: 25_000,
+    });
+    await expect(page.getByText(/commercial accounts|الحسابات التجارية/i).first()).toBeVisible({
+      timeout: 20_000,
+    });
+    await page
+      .locator(".animate-spin")
+      .waitFor({ state: "detached", timeout: 15_000 })
+      .catch(() => {});
 
     // Verify developer-oriented architecture cards were removed from ActivitiesExecutionDeskView
     await expect(page.getByText(/SCRIPE D5\/B Append-Only/i)).toHaveCount(0);
@@ -152,11 +165,15 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
     await expect(page.getByText(/PII Policy Enforced/i)).toHaveCount(0);
 
     await expect(
-      page.getByText(/activity & interaction timeline|الجدول الزمني/i).first()
+      page.getByText(/activity & interaction timeline|الجدول الزمني/i).first(),
     ).toBeVisible({ timeout: 20_000 });
 
     const logActivityBtn = page.getByRole("button", { name: /log activity|تسجيل نشاط/i }).first();
-    await assertPrimaryButtonContrast(page, logActivityBtn, "CRM Activities Log Activity Primary Button");
+    await assertPrimaryButtonContrast(
+      page,
+      logActivityBtn,
+      "CRM Activities Log Activity Primary Button",
+    );
 
     // Capture 01: Sales Execution Desk (Light & Dark)
     await setThemeAndCapture(page, "01_crm_activities_execution_desk");
@@ -187,11 +204,16 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
 
     const testSummary = `Founder Strategic Alignment & Pitch Access Review (${runId})`;
     await page.locator("#activity-summary").fill(testSummary);
-    await page.locator("#activity-body").fill(
-      "Confirmed multi-sport venue allocation, commercial sponsorship tier structure, and follow-up action items."
-    );
+    await page
+      .locator("#activity-body")
+      .fill(
+        "Confirmed multi-sport venue allocation, commercial sponsorship tier structure, and follow-up action items.",
+      );
 
-    const submitActivityBtn = page.locator("button[type='submit']").filter({ hasText: /log activity|تسجيل النشاط/i }).first();
+    const submitActivityBtn = page
+      .locator("button[type='submit']")
+      .filter({ hasText: /log activity|تسجيل النشاط/i })
+      .first();
     await expect(submitActivityBtn).toBeEnabled({ timeout: 5_000 });
 
     const createActivityPromise = page.waitForResponse(
@@ -200,7 +222,7 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
         !res.url().includes("/follow-up") &&
         res.request().method() === "POST" &&
         (res.status() === 201 || res.status() === 200),
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
 
     await submitActivityBtn.click();
@@ -227,9 +249,9 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
     await expect(followUpBtn).toBeVisible({ timeout: 15_000 });
     await followUpBtn.click();
 
-    await expect(
-      page.getByText(/schedule follow-up task|جدولة مهمة متابعة/i).first()
-    ).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(/schedule follow-up task|جدولة مهمة متابعة/i).first()).toBeVisible({
+      timeout: 10_000,
+    });
     // Verify internal module name WorkManagement is not exposed in modal description
     await expect(page.getByText(/WorkManagement task/i)).toHaveCount(0);
 
@@ -239,7 +261,8 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
     await expect(followUpTitleInput).toHaveValue(new RegExp("Follow-up on:", "i"));
 
     const followUpTaskTitle = `Deliver Sponsorship Contract & Rate Card (${runId})`;
-    const followUpTaskDesc = "Prepare final commercial schedule and coordinate legal sign-off with ProSport Supplies Co.";
+    const followUpTaskDesc =
+      "Prepare final commercial schedule and coordinate legal sign-off with ProSport Supplies Co.";
     await followUpTitleInput.fill(followUpTaskTitle);
     await page.locator("#followup-desc").fill(followUpTaskDesc);
 
@@ -248,7 +271,11 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
       .filter({ hasText: /schedule follow-up|جدولة المتابعة/i })
       .first();
     await expect(scheduleFollowUpBtn).toBeEnabled({ timeout: 5_000 });
-    await assertPrimaryButtonContrast(page, scheduleFollowUpBtn, "Schedule Follow-up Modal Submit Button");
+    await assertPrimaryButtonContrast(
+      page,
+      scheduleFollowUpBtn,
+      "Schedule Follow-up Modal Submit Button",
+    );
 
     // Capture 05: Schedule Follow-up Modal Ready (Light & Dark)
     await setThemeAndCapture(page, "05_crm_schedule_followup_modal");
@@ -265,7 +292,8 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
             success: false,
             error: {
               code: "TRANSIENT_DISPATCH_ERROR",
-              message: "Temporary service interruption while dispatching follow-up task. Please retry.",
+              message:
+                "Temporary service interruption while dispatching follow-up task. Please retry.",
             },
           }),
         });
@@ -284,10 +312,8 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
     await page.unroute("**/api/v1/crm/activities/*/follow-up");
 
     const createFollowUpPromise = page.waitForResponse(
-      (res) =>
-        res.url().includes("/follow-up") &&
-        res.request().method() === "POST",
-      { timeout: 20_000 }
+      (res) => res.url().includes("/follow-up") && res.request().method() === "POST",
+      { timeout: 20_000 },
     );
 
     await scheduleFollowUpBtn.click();
@@ -299,7 +325,9 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
     expect(followUpData.workItemRefId).toBeTruthy();
     expect(followUpData.workItemStatus).toBe("Todo");
     expect(followUpData.followUpActivity?.activityKind).toBe("FollowUpLinked");
-    expect(followUpData.followUpActivity?.summary).toBe(`Follow-up scheduled: ${followUpTaskTitle}`);
+    expect(followUpData.followUpActivity?.summary).toBe(
+      `Follow-up scheduled: ${followUpTaskTitle}`,
+    );
     // Verify relationship to originating CRM record (AccountId preserved across source activity and FollowUpLinked activity)
     expect(followUpData.followUpActivity?.accountId).toBe(createdActivityData.accountId);
 
@@ -322,10 +350,8 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
     await page.locator("#followup-desc").fill(followUpTaskDesc);
 
     const idempotentRetryPromise = page.waitForResponse(
-      (res) =>
-        res.url().includes("/follow-up") &&
-        res.request().method() === "POST",
-      { timeout: 20_000 }
+      (res) => res.url().includes("/follow-up") && res.request().method() === "POST",
+      { timeout: 20_000 },
     );
 
     await scheduleFollowUpBtn.click();
@@ -335,11 +361,9 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
     const idempotentRetryData = idempotentRetryJson.data ?? idempotentRetryJson;
     expect(idempotentRetryData.workItemRefId).toBe(followUpData.workItemRefId);
     expect(idempotentRetryData.followUpActivity.activityId).toBe(
-      followUpData.followUpActivity.activityId
+      followUpData.followUpActivity.activityId,
     );
-    expect(idempotentRetryData.followUpActivity.accountId).toBe(
-      createdActivityData.accountId
-    );
+    expect(idempotentRetryData.followUpActivity.accountId).toBe(createdActivityData.accountId);
     await expect(followUpTitleInput).toBeHidden({ timeout: 15_000 });
 
     // Verify unauthenticated request is rejected (401/403)
@@ -363,7 +387,10 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
       .waitFor({ state: "detached", timeout: 35_000 })
       .catch(() => {});
     await page.waitForLoadState("networkidle");
-    await page.locator(".animate-spin").waitFor({ state: "detached", timeout: 15_000 }).catch(() => {});
+    await page
+      .locator(".animate-spin")
+      .waitFor({ state: "detached", timeout: 15_000 })
+      .catch(() => {});
 
     await expect(page.getByText(expectedFollowUpHeadline).first()).toBeVisible({ timeout: 20_000 });
     await expect(page.getByText(testSummary).first()).toBeVisible({ timeout: 20_000 });
@@ -383,7 +410,9 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
       .waitFor({ state: "detached", timeout: 35_000 })
       .catch(() => {});
     await page.waitForLoadState("networkidle");
-    const newOppBtn = page.getByRole("button", { name: /new opportunity|new deal|فرصة جديدة/i }).first();
+    const newOppBtn = page
+      .getByRole("button", { name: /new opportunity|new deal|فرصة جديدة/i })
+      .first();
     await assertPrimaryButtonContrast(page, newOppBtn, "CRM Opportunities New Deal Primary Button");
 
     await page.goto("/crm/accounts");
@@ -406,9 +435,14 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
       .waitFor({ state: "detached", timeout: 35_000 })
       .catch(() => {});
     await page.waitForLoadState("networkidle");
-    await page.locator(".animate-spin").waitFor({ state: "detached", timeout: 15_000 }).catch(() => {});
+    await page
+      .locator(".animate-spin")
+      .waitFor({ state: "detached", timeout: 15_000 })
+      .catch(() => {});
 
-    const embeddedTimelineHeading = page.getByText(/activity & interaction timeline|الجدول الزمني/i).first();
+    const embeddedTimelineHeading = page
+      .getByText(/activity & interaction timeline|الجدول الزمني/i)
+      .first();
     await expect(embeddedTimelineHeading).toBeVisible({ timeout: 20_000 });
     await embeddedTimelineHeading.scrollIntoViewIfNeeded();
     await expect(page.getByText(expectedFollowUpHeadline).first()).toBeVisible({ timeout: 20_000 });
@@ -430,7 +464,10 @@ test.describe("SCRIPE-739: CRM Sales Activities & Interaction Timeline Live UAT 
       .waitFor({ state: "detached", timeout: 35_000 })
       .catch(() => {});
     await page.waitForLoadState("networkidle");
-    await page.locator(".animate-spin").waitFor({ state: "detached", timeout: 15_000 }).catch(() => {});
+    await page
+      .locator(".animate-spin")
+      .waitFor({ state: "detached", timeout: 15_000 })
+      .catch(() => {});
 
     const rtlContainer = page.locator('[dir="rtl"]').first();
     await expect(rtlContainer).toBeVisible({ timeout: 20_000 });

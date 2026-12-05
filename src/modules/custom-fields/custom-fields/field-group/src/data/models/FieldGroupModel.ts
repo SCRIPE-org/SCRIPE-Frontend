@@ -91,7 +91,7 @@ export class FieldGroupModel {
     public readonly labelEn: string,
     public readonly sortOrder: number,
     public readonly isGlobal: boolean,
-    public readonly labelAr?: string | null
+    public readonly labelAr?: string | null,
   ) {}
 
   /** Create a FieldGroupModel from API JSON. */
@@ -106,7 +106,7 @@ export class FieldGroupModel {
       // default to false (tenant-scoped) rather than letting `undefined` flow
       // into the ownership checks that decide whether Edit/Delete/Move render.
       json.isGlobal ?? false,
-      json.labelAr
+      json.labelAr,
     );
   }
 

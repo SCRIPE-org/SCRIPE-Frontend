@@ -29,7 +29,7 @@ describe("ConfirmationDialog", () => {
           className: "custom-cancel",
           "data-testid": "cancel-btn",
         }}
-      />
+      />,
     );
 
     expect(screen.getByTestId("confirm-dialog")).toBeInTheDocument();
@@ -63,7 +63,7 @@ describe("ConfirmationDialog", () => {
         title="Proceed"
         onConfirm={vi.fn()}
         confirmButtonProps={{ "data-testid": "default-confirm-btn" }}
-      />
+      />,
     );
 
     const confirmBtn = screen.getByTestId("default-confirm-btn");

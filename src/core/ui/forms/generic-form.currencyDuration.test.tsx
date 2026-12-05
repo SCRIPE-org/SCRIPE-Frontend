@@ -162,7 +162,7 @@ describe("GenericForm currency field — routing to the extension control", () =
         initialValues={{ [CURRENCY_FIELD.name]: STORED_CURRENCY }}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(screen.queryByDisplayValue("[object Object]")).not.toBeInTheDocument();
@@ -178,7 +178,7 @@ describe("GenericForm currency field — routing to the extension control", () =
         initialValues={{ [CURRENCY_FIELD.name]: STORED_CURRENCY }}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(receivedProps.at(-1)?.value).toEqual(STORED_CURRENCY);
@@ -198,11 +198,11 @@ describe("GenericForm currency field — routing to the extension control", () =
         initialValues={{ [CURRENCY_FIELD.name]: STORED_CURRENCY }}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     const stray = container.querySelector<HTMLInputElement>(
-      `input#${CSS.escape(CURRENCY_FIELD.name)}:not([readonly])`
+      `input#${CSS.escape(CURRENCY_FIELD.name)}:not([readonly])`,
     );
     if (stray) fireEvent.change(stray, { target: { value: "typed" } });
 
@@ -232,7 +232,7 @@ describe("GenericForm currency field — routing to the extension control", () =
     // the `for` attribute rather than on visible text so a control that labels
     // itself differently cannot mask a duplicate.
     const { container } = render(
-      <GenericForm fields={[CURRENCY_FIELD]} onSubmit={async () => {}} onCancel={() => {}} />
+      <GenericForm fields={[CURRENCY_FIELD]} onSubmit={async () => {}} onCancel={() => {}} />,
     );
 
     expect(container.querySelectorAll(`label[for="${CURRENCY_FIELD.name}"]`)).toHaveLength(1);
@@ -246,7 +246,7 @@ describe("GenericForm duration field — routing to the extension control", () =
     // discriminating check is the attribute, not the role: the fallthrough emits
     // `type="duration"` verbatim into the DOM.
     const { container } = render(
-      <GenericForm fields={[DURATION_FIELD]} onSubmit={async () => {}} onCancel={() => {}} />
+      <GenericForm fields={[DURATION_FIELD]} onSubmit={async () => {}} onCancel={() => {}} />,
     );
 
     expect(container.querySelector('input[type="duration"]')).toBeNull();
@@ -260,7 +260,7 @@ describe("GenericForm duration field — routing to the extension control", () =
         initialValues={{ [DURATION_FIELD.name]: STORED_DURATION }}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(receivedProps.at(-1)?.value).toBe(90);
@@ -292,7 +292,7 @@ describe("GenericForm duration field — routing to the extension control", () =
     // <Label htmlFor>, and the accessible-name computation concatenates every
     // matching <label>. See EXTENSION_DRAWN_FIELD_TYPES.
     const { container } = render(
-      <GenericForm fields={[DURATION_FIELD]} onSubmit={async () => {}} onCancel={() => {}} />
+      <GenericForm fields={[DURATION_FIELD]} onSubmit={async () => {}} onCancel={() => {}} />,
     );
 
     expect(container.querySelectorAll(`label[for="${DURATION_FIELD.name}"]`)).toHaveLength(1);
@@ -327,7 +327,7 @@ describe("GenericForm currency/duration — host-owned a11y facts reach the cont
         fields={[{ ...field, disabled: true }]}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(receivedProps.at(-1)?.disabled).toBe(true);
@@ -351,7 +351,7 @@ describe("GenericForm currency/duration — host-owned a11y facts reach the cont
           fields={[{ ...field, required: true }]}
           onSubmit={onSubmit}
           onCancel={() => {}}
-        />
+        />,
       );
 
       fireEvent.click(screen.getByRole("button", { name: "common.save" }));
@@ -362,7 +362,7 @@ describe("GenericForm currency/duration — host-owned a11y facts reach the cont
       // The described node must actually exist -- a dangling aria-describedby is
       // worse than none, which is the rule the rest of this component follows.
       expect(document.getElementById(`${field.name}-error`)).toBeInTheDocument();
-    }
+    },
   );
 
   it.each([
@@ -376,12 +376,12 @@ describe("GenericForm currency/duration — host-owned a11y facts reach the cont
           fields={[{ ...field, description: "What the operator is entering." }]}
           onSubmit={async () => {}}
           onCancel={() => {}}
-        />
+        />,
       );
 
       expect(receivedProps.at(-1)?.describedBy).toBe(`${field.name}-hint`);
       expect(document.getElementById(`${field.name}-hint`)).toBeInTheDocument();
-    }
+    },
   );
 
   it("hands the control the whole FieldConfig, so a type-specific carrier needs no new prop", () => {
@@ -394,7 +394,7 @@ describe("GenericForm currency/duration — host-owned a11y facts reach the cont
         fields={[{ ...CURRENCY_FIELD, placeholder: "0.00", required: true }]}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(receivedProps.at(-1)?.field.placeholder).toBe("0.00");

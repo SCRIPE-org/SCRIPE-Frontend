@@ -3,11 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { AdminRole } from "@core/common/types/permissions";
 import usePermission, { usePermissions } from "../use-permission";
 
-function makeRole(
-  roleCode: string,
-  roleName = roleCode,
-  isTenantSuperAdmin = false
-): AdminRole {
+function makeRole(roleCode: string, roleName = roleCode, isTenantSuperAdmin = false): AdminRole {
   return {
     roleId: `role-${roleCode}`,
     roleCode,
@@ -40,7 +36,7 @@ const { mockUseAppStore, mockAppState } = vi.hoisted(() => {
     (selector: (state: typeof mockAppState) => unknown) => selector(mockAppState),
     {
       getState: () => mockAppState,
-    }
+    },
   );
 
   return { mockUseAppStore, mockAppState };

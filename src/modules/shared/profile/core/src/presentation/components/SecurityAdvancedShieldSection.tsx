@@ -16,10 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { toast } from "@core/ui/sileo-toast";
-import {
-  isConcurrencyConflictError,
-  resolveProfileSaveErrorMessage,
-} from "../utils/concurrency";
+import { isConcurrencyConflictError, resolveProfileSaveErrorMessage } from "../utils/concurrency";
 import { isSudoCancelledError } from "../utils/sudoElevation";
 import {
   type SubnetEntry,
@@ -47,10 +44,7 @@ export interface SecurityAdvancedShieldSectionProps {
   /** Optimistic concurrency row version token for policy updates. */
   rowVersion?: string;
   /** Mutation handler to persist updated CIDR allowlist entries. */
-  onUpdatePolicy: (payload: {
-    trustedCidrs?: string[];
-    rowVersion?: string;
-  }) => Promise<unknown>;
+  onUpdatePolicy: (payload: { trustedCidrs?: string[]; rowVersion?: string }) => Promise<unknown>;
   /** Indicates whether a policy update mutation is currently in flight. */
   isUpdatingPolicy: boolean;
   /** Server-side policy update error, if the last save failed. */
@@ -74,9 +68,7 @@ export function SecurityAdvancedShieldSection({
 }: SecurityAdvancedShieldSectionProps) {
   const { t } = useI18n();
 
-  const [subnets, setSubnets] = useState<SubnetEntry[]>(() =>
-    parseInitialCidrs(trustedCidrs)
-  );
+  const [subnets, setSubnets] = useState<SubnetEntry[]>(() => parseInitialCidrs(trustedCidrs));
   const [newCidr, setNewCidr] = useState("");
   const [newLabel, setNewLabel] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -120,10 +112,7 @@ export function SecurityAdvancedShieldSection({
       return;
     }
 
-    setSubnets((prev) => [
-      ...prev,
-      { cidr: result.cidr, label: newLabel.trim() || undefined },
-    ]);
+    setSubnets((prev) => [...prev, { cidr: result.cidr, label: newLabel.trim() || undefined }]);
     setNewCidr("");
     setNewLabel("");
   };

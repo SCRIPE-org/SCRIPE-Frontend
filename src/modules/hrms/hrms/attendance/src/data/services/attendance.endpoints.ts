@@ -10,12 +10,14 @@ export const ATTENDANCE_ENDPOINTS = {
 
   SCHEDULE_ASSIGNMENTS: `${V1}/schedule-assignments`,
   SCHEDULE_ASSIGNMENT_BY_ID: (id: string) => `${V1}/schedule-assignments/${id}`,
-  SCHEDULE_ASSIGNMENTS_BY_STAFF: (staffMemberId: string) => `${V1}/schedule-assignments/staff/${staffMemberId}`,
+  SCHEDULE_ASSIGNMENTS_BY_STAFF: (staffMemberId: string) =>
+    `${V1}/schedule-assignments/staff/${staffMemberId}`,
   SCHEDULE_ASSIGNMENTS_BULK: `${V1}/schedule-assignments/bulk`,
 
   SHIFT_ASSIGNMENTS: `${V1}/shift-assignments`,
   SHIFT_ASSIGNMENT_BY_ID: (id: string) => `${V1}/shift-assignments/${id}`,
-  SHIFT_ASSIGNMENTS_BY_STAFF: (staffMemberId: string) => `${V1}/shift-assignments/staff/${staffMemberId}`,
+  SHIFT_ASSIGNMENTS_BY_STAFF: (staffMemberId: string) =>
+    `${V1}/shift-assignments/staff/${staffMemberId}`,
   SHIFT_ASSIGNMENTS_BULK: `${V1}/shift-assignments/bulk`,
 
   // Sprint 3: Audited Corrections, Overtime & Reports

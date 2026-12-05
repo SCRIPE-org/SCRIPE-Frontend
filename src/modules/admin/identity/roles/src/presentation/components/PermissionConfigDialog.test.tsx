@@ -43,7 +43,7 @@ function translate(key: string, params?: Record<string, string | number>): strin
     .split(".")
     .reduce<unknown>(
       (current, segment) => (current as Record<string, unknown>)?.[segment],
-      coreEn as unknown
+      coreEn as unknown,
     );
   if (typeof node !== "string") return key;
   return params
@@ -276,7 +276,7 @@ describe("PermissionConfigDialog — dotted resources and scope boundaries", () 
         }}
         onSave={vi.fn()}
       />,
-      { wrapper }
+      { wrapper },
     );
     rerender(
       <PermissionConfigDialog
@@ -288,15 +288,15 @@ describe("PermissionConfigDialog — dotted resources and scope boundaries", () 
           displayName: "View Opportunities",
         }}
         onSave={vi.fn()}
-      />
+      />,
     );
 
     expect(vi.mocked(useRestrictableCustomFieldKeys)).toHaveBeenCalledWith(
       "crm.opportunities",
-      expect.objectContaining({ enabled: true })
+      expect.objectContaining({ enabled: true }),
     );
     expect(screen.getByTestId("permission-config-resource-badge")).toHaveTextContent(
-      "crm.opportunities"
+      "crm.opportunities",
     );
     await waitFor(() => {
       const opts = document.querySelectorAll("#permission-restricted-field-options option");
@@ -318,7 +318,7 @@ describe("PermissionConfigDialog — dotted resources and scope boundaries", () 
         }}
         onSave={vi.fn()}
       />,
-      { wrapper }
+      { wrapper },
     );
     rerender(
       <PermissionConfigDialog
@@ -330,12 +330,12 @@ describe("PermissionConfigDialog — dotted resources and scope boundaries", () 
           displayName: "Override Stage",
         }}
         onSave={vi.fn()}
-      />
+      />,
     );
 
     expect(vi.mocked(useRestrictableCustomFieldKeys)).toHaveBeenCalledWith(
       "crm.opportunities",
-      expect.any(Object)
+      expect.any(Object),
     );
   });
 
@@ -354,7 +354,7 @@ describe("PermissionConfigDialog — dotted resources and scope boundaries", () 
         }}
         onSave={vi.fn()}
       />,
-      { wrapper }
+      { wrapper },
     );
     rerender(
       <PermissionConfigDialog
@@ -367,15 +367,15 @@ describe("PermissionConfigDialog — dotted resources and scope boundaries", () 
           resource: "finance.payments",
         }}
         onSave={vi.fn()}
-      />
+      />,
     );
 
     expect(vi.mocked(useRestrictableCustomFieldKeys)).toHaveBeenCalledWith(
       "finance.payments",
-      expect.any(Object)
+      expect.any(Object),
     );
     expect(screen.getByTestId("permission-config-resource-badge")).toHaveTextContent(
-      "finance.payments"
+      "finance.payments",
     );
   });
 
@@ -392,7 +392,7 @@ describe("PermissionConfigDialog — dotted resources and scope boundaries", () 
         allowAllTenants={false}
         onSave={onSave}
       />,
-      { wrapper }
+      { wrapper },
     );
     rerender(
       <PermissionConfigDialog
@@ -402,11 +402,11 @@ describe("PermissionConfigDialog — dotted resources and scope boundaries", () 
         currentAssignment={{ permissionId: "perm-1", scopeOverride: "all_tenants" }}
         allowAllTenants={false}
         onSave={onSave}
-      />
+      />,
     );
 
     expect(screen.getByRole("alert")).toHaveTextContent(
-      translate("role.scopeAllTenantsRestricted")
+      translate("role.scopeAllTenantsRestricted"),
     );
     const saveButton = screen.getByRole("button", { name: translate("common.save") });
     expect(saveButton).toBeDisabled();

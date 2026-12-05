@@ -53,7 +53,7 @@ export class WorkspaceGroupMapper {
     const accessibleItemCount = Number(raw.accessibleItemCount ?? 0);
     const effectiveHomeRoute = readOptionalTrimmedString(raw.effectiveHomeRoute);
     const effectiveHomeSource = readOptionalTrimmedString(
-      raw.effectiveHomeSource
+      raw.effectiveHomeSource,
     ) as WorkspaceEffectiveHomeSource | null;
     const effectiveHomeMenuSlug = readOptionalTrimmedString(raw.effectiveHomeMenuSlug);
     const effectiveHomeLabelEn = readOptionalTrimmedString(raw.effectiveHomeLabelEn);
@@ -64,7 +64,7 @@ export class WorkspaceGroupMapper {
 
     const rawItems = Array.isArray(raw.menuItems) ? raw.menuItems : [];
     const menuItems = rawItems.map((item) =>
-      MenuItemMapper.dtoToData(item as Record<string, unknown> as never)
+      MenuItemMapper.dtoToData(item as Record<string, unknown> as never),
     );
 
     return {

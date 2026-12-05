@@ -8,8 +8,8 @@ describe("credentials-csv and build-job security utilities", () => {
     expect(formatCredentialsCsvCell("   +SUM(A1:A2)")).toBe(`"'   +SUM(A1:A2)"`);
     expect(formatCredentialsCsvCell("\u200B-1+1")).toBe(`"'\u200B-1+1"`);
     expect(formatCredentialsCsvCell("\uFEFF@IMPORTXML()")).toBe(`"'\uFEFF@IMPORTXML()"`);
-    expect(formatCredentialsCsvCell("\u202E=HYPERLINK(\"http://evil\")")).toBe(
-      `"'\u202E=HYPERLINK(""http://evil"")"`
+    expect(formatCredentialsCsvCell('\u202E=HYPERLINK("http://evil")')).toBe(
+      `"'\u202E=HYPERLINK(""http://evil"")"`,
     );
     expect(formatCredentialsCsvCell("\tfoo")).toBe(`"'\tfoo"`);
     expect(formatCredentialsCsvCell("safe-pass!123")).toBe(`"safe-pass!123"`);
@@ -25,7 +25,7 @@ describe("credentials-csv and build-job security utilities", () => {
       },
     ]);
     expect(csv).toBe(
-      `rowNumber,email,username,oneTimePassword\n2,"'=evil@example.com","jane.doe","Pass""123"`
+      `rowNumber,email,username,oneTimePassword\n2,"'=evil@example.com","jane.doe","Pass""123"`,
     );
   });
 
@@ -51,7 +51,7 @@ describe("credentials-csv and build-job security utilities", () => {
       true,
       "Upsert",
       "StagedPendingInvite",
-      null
+      null,
     );
     expect(multi.kind).toBe("MultiSheetMigration");
     expect(multi.isMultiSheet).toBe(true);
@@ -63,7 +63,7 @@ describe("credentials-csv and build-job security utilities", () => {
       false,
       "Insert",
       "StagedPendingInvite",
-      null
+      null,
     );
     expect(single.kind).toBe("Import");
     expect(single.isMultiSheet).toBe(false);

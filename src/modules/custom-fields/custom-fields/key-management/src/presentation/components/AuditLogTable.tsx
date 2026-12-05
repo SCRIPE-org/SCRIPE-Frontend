@@ -94,7 +94,7 @@ export function AuditLogTable({ logs, totalCount, isLoading }: AuditLogTableProp
         ),
       },
     ],
-    [t]
+    [t],
   );
 
   return (

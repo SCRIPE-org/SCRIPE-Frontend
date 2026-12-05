@@ -194,7 +194,7 @@ function isRuleSatisfied(rule: FieldVisibilityRuleData, getOperand: OperandLooku
  */
 export function isFieldVisible(
   rules: readonly FieldVisibilityRuleData[] | null | undefined,
-  getOperand: OperandLookup
+  getOperand: OperandLookup,
 ): boolean {
   if (!rules || rules.length === 0) return true;
   return rules.every((rule) => isRuleSatisfied(rule, getOperand));

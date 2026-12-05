@@ -23,7 +23,7 @@ const { mockGetById, mockUpdate, mockRouterPush, mockSuccessToast, mockErrorToas
     mockRouterPush: vi.fn(),
     mockSuccessToast: vi.fn(),
     mockErrorToast: vi.fn(),
-  })
+  }),
 );
 
 vi.mock("next/navigation", () => ({
@@ -58,7 +58,7 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 function registerFakeCustomFieldsExtension(
-  overrides: Partial<CustomFieldsExtensionApi> = {}
+  overrides: Partial<CustomFieldsExtensionApi> = {},
 ): CustomFieldsExtensionApi {
   const fake: CustomFieldsExtensionApi = {
     getFormFields: vi.fn().mockResolvedValue([]),
@@ -112,7 +112,7 @@ describe("useTenantPlanEditViewModel + custom fields", () => {
     await waitFor(() => expect(result.current.customFieldConfigs).toEqual([PRIORITY_FIELD]));
     expect(extension.getFormFields).toHaveBeenCalledWith(
       TENANT_PLAN_ENTITY_TYPE_KEY,
-      "existing-plan-id"
+      "existing-plan-id",
     );
   });
 
@@ -140,10 +140,10 @@ describe("useTenantPlanEditViewModel + custom fields", () => {
     expect(extension.saveValues).toHaveBeenCalledWith(
       TENANT_PLAN_ENTITY_TYPE_KEY,
       "existing-plan-id",
-      { priority: "High" }
+      { priority: "High" },
     );
     expect(mockSuccessToast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "entitlements.tenantPlans.updated" })
+      expect.objectContaining({ title: "entitlements.tenantPlans.updated" }),
     );
   });
 
@@ -182,7 +182,7 @@ describe("useTenantPlanEditViewModel + custom fields", () => {
     expect(extension.saveValues).not.toHaveBeenCalled();
     expect(mockRouterPush).not.toHaveBeenCalled();
     expect(mockErrorToast).toHaveBeenCalledWith(
-      expect.objectContaining({ description: "customField.values.selectInvalidOption" })
+      expect.objectContaining({ description: "customField.values.selectInvalidOption" }),
     );
   });
 });

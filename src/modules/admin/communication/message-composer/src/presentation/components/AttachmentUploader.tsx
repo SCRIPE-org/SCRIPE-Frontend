@@ -113,7 +113,7 @@ export function AttachmentUploader({
 
       if (valid.length > 0) onAdd(valid);
     },
-    [currentAttachmentsCount, maxFiles, maxSizeMb, onAdd, t]
+    [currentAttachmentsCount, maxFiles, maxSizeMb, onAdd, t],
   );
 
   const handleDrop = useCallback(
@@ -124,7 +124,7 @@ export function AttachmentUploader({
         handleFiles(e.dataTransfer.files);
       }
     },
-    [disabled, handleFiles]
+    [disabled, handleFiles],
   );
 
   const totalSize = attachments.reduce((sum, a) => sum + a.size, 0);
@@ -142,7 +142,7 @@ export function AttachmentUploader({
           "focus-visible:border-nx-accent focus-visible:shadow-nx-focus focus-visible:outline-none",
           dragOver && "border-nx-accent bg-nx-accent-wash",
           !dragOver && "border-nx-line hover:border-nx-accent",
-          disabled && "cursor-not-allowed opacity-50"
+          disabled && "cursor-not-allowed opacity-50",
         )}
         onClick={() => !disabled && inputRef.current?.click()}
         onKeyDown={(e) => {
@@ -198,7 +198,7 @@ export function AttachmentUploader({
               key={file.id}
               className={cn(
                 "group flex items-center gap-2 rounded-nx-md border border-nx-line bg-nx-raised p-2",
-                file.error && "border-destructive/30 bg-destructive/10"
+                file.error && "border-destructive/30 bg-destructive/10",
               )}
             >
               {getFileIcon(file.type)}

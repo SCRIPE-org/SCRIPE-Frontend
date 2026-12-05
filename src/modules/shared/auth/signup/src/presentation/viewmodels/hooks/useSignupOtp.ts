@@ -89,7 +89,7 @@ export function useSignupOtp({
         setIsLoading(false);
       }
     },
-    [repository, setIsLoading, setError, setStep, startCooldown]
+    [repository, setIsLoading, setError, setStep, startCooldown],
   );
 
   // ── Verify OTP ───────────────────────────────────────────────────────────
@@ -112,13 +112,13 @@ export function useSignupOtp({
         setStep("workspace");
       } else {
         setError(
-          result.error || t("signup.verification.invalidCode") || "Invalid or expired code."
+          result.error || t("signup.verification.invalidCode") || "Invalid or expired code.",
         );
         isVerifyingOtpRef.current = false;
       }
     } catch {
       setError(
-        t("signup.verification.verificationFailed") || "Verification failed. Please try again."
+        t("signup.verification.verificationFailed") || "Verification failed. Please try again.",
       );
       isVerifyingOtpRef.current = false;
     } finally {

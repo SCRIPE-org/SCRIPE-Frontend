@@ -148,7 +148,8 @@ export function BookingCustomerStep({
               <div className="flex items-center gap-2">
                 <p className="text-xs font-bold text-nx-ink">{selectedCustomer.displayName}</p>
                 <Badge variant="secondary" className="text-[10px]">
-                  {selectedCustomer.type || t("operationsCalendar.clickToBook.customer.defaultType")}
+                  {selectedCustomer.type ||
+                    t("operationsCalendar.clickToBook.customer.defaultType")}
                 </Badge>
               </div>
               <p className="text-[10px] text-nx-ink-2">

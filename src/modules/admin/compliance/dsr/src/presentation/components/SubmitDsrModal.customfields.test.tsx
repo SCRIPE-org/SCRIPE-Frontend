@@ -32,7 +32,7 @@ if (typeof Element.prototype.scrollIntoView !== "function") {
 import { SubmitDsrModal } from "./SubmitDsrModal";
 
 function registerFakeCustomFieldsExtension(
-  overrides: Partial<CustomFieldsExtensionApi> = {}
+  overrides: Partial<CustomFieldsExtensionApi> = {},
 ): CustomFieldsExtensionApi {
   const fake: CustomFieldsExtensionApi = {
     getFormFields: vi.fn().mockResolvedValue([]),
@@ -95,7 +95,7 @@ describe("SubmitDsrModal + custom fields", () => {
     render(
       <SubmitDsrModal
         {...baseProps({ customFieldConfigs: [PRIORITY_FIELD], onCustomFieldChange })}
-      />
+      />,
     );
 
     const input = await screen.findByLabelText("Priority");
@@ -114,7 +114,7 @@ describe("SubmitDsrModal + custom fields", () => {
     render(
       <SubmitDsrModal
         {...baseProps({ customFieldConfigs: ALL_FIELD_TYPES, onCustomFieldChange })}
-      />
+      />,
     );
 
     fireEvent.change(await screen.findByLabelText("Nickname"), { target: { value: "Mo" } });
@@ -146,7 +146,7 @@ describe("SubmitDsrModal + custom fields", () => {
 
   it("shows the empty-state message when there are no custom fields and loading has settled", () => {
     render(
-      <SubmitDsrModal {...baseProps({ customFieldConfigs: [], customFieldsLoading: false })} />
+      <SubmitDsrModal {...baseProps({ customFieldConfigs: [], customFieldsLoading: false })} />,
     );
 
     expect(screen.getByText("compliance.noCustomFields")).toBeInTheDocument();
@@ -154,7 +154,7 @@ describe("SubmitDsrModal + custom fields", () => {
 
   it("does not show the empty-state message while still loading", () => {
     render(
-      <SubmitDsrModal {...baseProps({ customFieldConfigs: [], customFieldsLoading: true })} />
+      <SubmitDsrModal {...baseProps({ customFieldConfigs: [], customFieldsLoading: true })} />,
     );
 
     expect(screen.queryByText("compliance.noCustomFields")).not.toBeInTheDocument();
@@ -171,7 +171,7 @@ describe("SubmitDsrModal + custom fields", () => {
           customFieldConfigs: [PRIORITY_FIELD],
           customFieldValues: { __cf__priority: "High" },
         })}
-      />
+      />,
     );
 
     fireEvent.change(screen.getByLabelText("compliance.subjectEmail"), {
@@ -194,7 +194,7 @@ describe("SubmitDsrModal + custom fields", () => {
           onOpenChange,
           customFieldConfigs: [PRIORITY_FIELD],
         })}
-      />
+      />,
     );
 
     fireEvent.change(screen.getByLabelText("compliance.subjectEmail"), {

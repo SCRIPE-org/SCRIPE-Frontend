@@ -9,7 +9,14 @@ import { formatDistanceToNow } from "date-fns";
 import { cn, formatUtc } from "@core/common/utils";
 import { Card, CardContent, CardHeader } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
-import { CalendarDays, Crown, DollarSign, Infinity as InfinityIcon, Tag, Timer } from "lucide-react";
+import {
+  CalendarDays,
+  Crown,
+  DollarSign,
+  Infinity as InfinityIcon,
+  Tag,
+  Timer,
+} from "lucide-react";
 import { STATUS_VARIANTS, TYPE_VARIANTS, TYPE_KEY_MAP, STATUS_KEY_MAP } from "../../constants";
 import { STATUS_STYLES, DEFAULT_STATUS_STYLE } from "./status-styles";
 import { HeroActions } from "./HeroActions";

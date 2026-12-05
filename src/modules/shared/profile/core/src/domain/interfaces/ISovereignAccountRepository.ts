@@ -43,7 +43,7 @@ export interface ISovereignAccountRepository {
   getContext(): Promise<SovereignAccountContext>;
   getDossier(): Promise<SovereignDossierSlice>;
   sendEmailVerification(
-    payload?: SendEmailVerificationPayload
+    payload?: SendEmailVerificationPayload,
   ): Promise<SendEmailVerificationResponse>;
   exportAccountData(): Promise<Record<string, unknown>>;
   deactivateAccount(data?: {
@@ -58,7 +58,9 @@ export interface ISovereignAccountRepository {
     rowVersion?: string;
   }): Promise<void>;
   getSessions(): Promise<SovereignSessionsSlice>;
-  pingSession(sessionId: string): Promise<{ sessionId: string; rttMilliseconds: number; status: string }>;
+  pingSession(
+    sessionId: string,
+  ): Promise<{ sessionId: string; rttMilliseconds: number; status: string }>;
   getGovernance(): Promise<SovereignGovernanceSlice>;
   createDelegation(data: {
     delegateAdminId: string;
@@ -76,7 +78,9 @@ export interface ISovereignAccountRepository {
   getPreferences(): Promise<SovereignPreferencesSlice>;
   updatePreferences(data: Partial<SovereignPreferencesSlice>): Promise<SovereignPreferencesSlice>;
   getNotifications(): Promise<SovereignNotificationsSlice>;
-  updateNotifications(data: Partial<SovereignNotificationsSlice>): Promise<SovereignNotificationsSlice>;
+  updateNotifications(
+    data: Partial<SovereignNotificationsSlice>,
+  ): Promise<SovereignNotificationsSlice>;
   sendTestNotification(category?: string): Promise<SovereignNotificationsSlice>;
   markNotificationAsRead(id: string): Promise<void>;
   markAllNotificationsAsRead(): Promise<void>;
@@ -86,7 +90,7 @@ export interface ISovereignAccountRepository {
     requestType: string,
     targetCode: string,
     notes?: string,
-    sudoToken?: string
+    sudoToken?: string,
   ): Promise<void>;
   getIntegrations(): Promise<SovereignIntegrationsSlice>;
   createIntegrationItem(data: {
@@ -112,7 +116,7 @@ export interface ISovereignAccountRepository {
       allowedCidrs?: string[] | null;
       expiresInDays?: number | null;
       rowVersion?: string | null;
-    }
+    },
   ): Promise<PersonalAccessTokenSummary>;
   rollPersonalAccessToken(id: string): Promise<{
     id: string;
@@ -123,4 +127,3 @@ export interface ISovereignAccountRepository {
   searchColleagues(query: string): Promise<AccountColleagueOption[]>;
   deleteIntegrationItem(itemKind: string, id: string): Promise<void>;
 }
-

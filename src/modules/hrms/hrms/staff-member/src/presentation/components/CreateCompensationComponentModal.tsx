@@ -1,24 +1,12 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@core/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Checkbox } from "@core/ui/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
   CompensationComponentCategory,
@@ -80,9 +68,7 @@ export const CreateCompensationComponentModal: React.FC<CreateCompensationCompon
   const [code, setCode] = useState("");
   const [amount, setAmount] = useState("");
   const [currency, setCurrency] = useState("EGP");
-  const [effectiveFrom, setEffectiveFrom] = useState(
-    new Date().toISOString().split("T")[0]
-  );
+  const [effectiveFrom, setEffectiveFrom] = useState(new Date().toISOString().split("T")[0]);
   const [effectiveTo, setEffectiveTo] = useState("");
   const [isTaxable, setIsTaxable] = useState(false);
   const [isSubjectToSocialInsurance, setIsSubjectToSocialInsurance] = useState(false);
@@ -105,7 +91,7 @@ export const CreateCompensationComponentModal: React.FC<CreateCompensationCompon
       setEffectiveFrom(
         mode === "revise"
           ? getSuggestedRevisionDate(initialComponent.effectiveFrom)
-          : initialComponent.effectiveFrom
+          : initialComponent.effectiveFrom,
       );
       setEffectiveTo(mode === "revise" ? "" : initialComponent.effectiveTo || "");
       setIsTaxable(Boolean(initialComponent.isTaxable));
@@ -144,12 +130,16 @@ export const CreateCompensationComponentModal: React.FC<CreateCompensationCompon
     }
 
     if (!effectiveFrom) {
-      setError(t("staffMember.components.errorFromRequired") || "Effective start date is required.");
+      setError(
+        t("staffMember.components.errorFromRequired") || "Effective start date is required.",
+      );
       return;
     }
 
     if (effectiveTo && effectiveTo < effectiveFrom) {
-      setError(t("staffMember.components.errorDateSequence") || "End date cannot precede start date.");
+      setError(
+        t("staffMember.components.errorDateSequence") || "End date cannot precede start date.",
+      );
       return;
     }
 
@@ -216,15 +206,15 @@ export const CreateCompensationComponentModal: React.FC<CreateCompensationCompon
     mode === "edit"
       ? t("staffMember.components.editTitle") || "Edit Remuneration Component"
       : mode === "revise"
-      ? t("staffMember.components.reviseTitle") || "Create Effective-Dated Revision"
-      : t("staffMember.components.createTitle") || "Add Remuneration Component or Deduction";
+        ? t("staffMember.components.reviseTitle") || "Create Effective-Dated Revision"
+        : t("staffMember.components.createTitle") || "Add Remuneration Component or Deduction";
 
   const submitLabel =
     mode === "edit"
       ? t("staffMember.components.submitEdit") || "Save Changes"
       : mode === "revise"
-      ? t("staffMember.components.submitRevise") || "Save Revision"
-      : t("staffMember.components.submitCreate") || "Add Component";
+        ? t("staffMember.components.submitRevise") || "Save Revision"
+        : t("staffMember.components.submitCreate") || "Add Component";
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -281,10 +271,18 @@ export const CreateCompensationComponentModal: React.FC<CreateCompensationCompon
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                  <SelectItem value="Allowance">{t("staffMember.components.catAllowance") || "Allowance"}</SelectItem>
-                  <SelectItem value="Bonus">{t("staffMember.components.catBonus") || "Bonus"}</SelectItem>
-                  <SelectItem value="Commission">{t("staffMember.components.catCommission") || "Commission"}</SelectItem>
-                  <SelectItem value="Deduction">{t("staffMember.components.catDeduction") || "Deduction"}</SelectItem>
+                  <SelectItem value="Allowance">
+                    {t("staffMember.components.catAllowance") || "Allowance"}
+                  </SelectItem>
+                  <SelectItem value="Bonus">
+                    {t("staffMember.components.catBonus") || "Bonus"}
+                  </SelectItem>
+                  <SelectItem value="Commission">
+                    {t("staffMember.components.catCommission") || "Commission"}
+                  </SelectItem>
+                  <SelectItem value="Deduction">
+                    {t("staffMember.components.catDeduction") || "Deduction"}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -301,8 +299,12 @@ export const CreateCompensationComponentModal: React.FC<CreateCompensationCompon
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                  <SelectItem value="MonthlyRecurring">{t("staffMember.components.freqRecurring") || "Monthly Recurring"}</SelectItem>
-                  <SelectItem value="OneTime">{t("staffMember.components.freqOneTime") || "One-Time"}</SelectItem>
+                  <SelectItem value="MonthlyRecurring">
+                    {t("staffMember.components.freqRecurring") || "Monthly Recurring"}
+                  </SelectItem>
+                  <SelectItem value="OneTime">
+                    {t("staffMember.components.freqOneTime") || "One-Time"}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -316,7 +318,10 @@ export const CreateCompensationComponentModal: React.FC<CreateCompensationCompon
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder={t("staffMember.components.titlePlaceholder") || "e.g., Housing Allowance, Performance Bonus, Equipment Recovery"}
+              placeholder={
+                t("staffMember.components.titlePlaceholder") ||
+                "e.g., Housing Allowance, Performance Bonus, Equipment Recovery"
+              }
               maxLength={150}
               className="border-nx-line bg-nx-ground text-nx-ink"
               required
@@ -421,7 +426,8 @@ export const CreateCompensationComponentModal: React.FC<CreateCompensationCompon
 
           <div className="rounded-lg border border-nx-line bg-nx-raised p-3 space-y-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-nx-ink-3">
-              {t("staffMember.components.statutoryTags") || "Statutory Classification Tags (Informational)"}
+              {t("staffMember.components.statutoryTags") ||
+                "Statutory Classification Tags (Informational)"}
             </span>
             <div className="flex items-center gap-6">
               <label className="flex items-center gap-2 cursor-pointer text-xs text-nx-ink-2">
@@ -437,7 +443,9 @@ export const CreateCompensationComponentModal: React.FC<CreateCompensationCompon
                   checked={isSubjectToSocialInsurance}
                   onCheckedChange={(checked) => setIsSubjectToSocialInsurance(Boolean(checked))}
                 />
-                <span>{t("staffMember.components.isSocialInsurance") || "Social Insurance Subject"}</span>
+                <span>
+                  {t("staffMember.components.isSocialInsurance") || "Social Insurance Subject"}
+                </span>
               </label>
             </div>
           </div>
@@ -452,12 +460,8 @@ export const CreateCompensationComponentModal: React.FC<CreateCompensationCompon
             >
               {t("common.cancel") || "Cancel"}
             </Button>
-            <Button
-              type="submit"
-              disabled={isLoading}
- className="font-medium"
-            >
-              {isLoading ? (t("common.saving") || "Saving...") : submitLabel}
+            <Button type="submit" disabled={isLoading} className="font-medium">
+              {isLoading ? t("common.saving") || "Saving..." : submitLabel}
             </Button>
           </DialogFooter>
         </form>

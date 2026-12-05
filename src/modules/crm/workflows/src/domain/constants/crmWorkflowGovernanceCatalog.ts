@@ -52,8 +52,10 @@ export const DEFAULT_CRM_SCOPED_ROLES: CrmScopedRoleDefinition[] = [
     key: "pipe_role:deal_desk",
     nameEn: "Deal Desk Approver",
     nameAr: "معتمد مكتب الصفقات",
-    descriptionEn: "First-line commercial deal desk queue approving standard discounts and mid-tier deal transitions.",
-    descriptionAr: "مكتب مراجعة واعتماد الصفقات التجارية للخصومات القياسية وانتقالات المراحل المتوسطة.",
+    descriptionEn:
+      "First-line commercial deal desk queue approving standard discounts and mid-tier deal transitions.",
+    descriptionAr:
+      "مكتب مراجعة واعتماد الصفقات التجارية للخصومات القياسية وانتقالات المراحل المتوسطة.",
     memberNames: [],
     maxApprovalThresholdAmount: 250000,
     backupRoleKey: "pipe_role:commercial_director",
@@ -70,8 +72,10 @@ export const DEFAULT_CRM_SCOPED_ROLES: CrmScopedRoleDefinition[] = [
     key: "pipe_role:commercial_director",
     nameEn: "Commercial Director Sign-Off",
     nameAr: "اعتماد المدير التجاري",
-    descriptionEn: "Executive commercial sign-off queue for enterprise sponsorships and high-value stage gates.",
-    descriptionAr: "اعتماد المدير التجاري للصفقات المؤسسية والرعايات الكبرى وبوابات المراحل الحرجة.",
+    descriptionEn:
+      "Executive commercial sign-off queue for enterprise sponsorships and high-value stage gates.",
+    descriptionAr:
+      "اعتماد المدير التجاري للصفقات المؤسسية والرعايات الكبرى وبوابات المراحل الحرجة.",
     memberNames: [],
     maxApprovalThresholdAmount: 1000000,
     backupRoleKey: "pipe_role:sponsorship_board",
@@ -90,7 +94,8 @@ export const DEFAULT_CRM_SCOPED_ROLES: CrmScopedRoleDefinition[] = [
     key: "pipe_role:sponsorship_board",
     nameEn: "Executive Sponsorship Committee",
     nameAr: "لجنة الرعايات التنفيذية",
-    descriptionEn: "Board-level approval committee for flagship stadium naming rights and strategic B2B partnerships.",
+    descriptionEn:
+      "Board-level approval committee for flagship stadium naming rights and strategic B2B partnerships.",
     descriptionAr: "لجنة الاعتماد التنفيذي العليا لحقوق تسمية الملاعب والشراكات الاستراتيجية الكبرى.",
     memberNames: [],
     maxApprovalThresholdAmount: null,
@@ -109,7 +114,8 @@ export const DEFAULT_CRM_SCOPED_ROLES: CrmScopedRoleDefinition[] = [
     key: "pipe_role:finance_gatekeeper",
     nameEn: "Finance & Revenue Gatekeeper",
     nameAr: "بوابة المراجعة المالية",
-    descriptionEn: "Validates payment schedules, multi-currency FX locks, credit exposure, and margin thresholds.",
+    descriptionEn:
+      "Validates payment schedules, multi-currency FX locks, credit exposure, and margin thresholds.",
     descriptionAr: "يدقق جداول الدفعات وتثبيت أسعار الصرف والائتمان وهوامش الربح قبل الإغلاق.",
     memberNames: [],
     maxApprovalThresholdAmount: 500000,
@@ -127,7 +133,8 @@ export const DEFAULT_CRM_SCOPED_ROLES: CrmScopedRoleDefinition[] = [
     key: "pipe_role:legal_reviewer",
     nameEn: "Legal & Contract Counsel",
     nameAr: "المراجع القانوني للعقود",
-    descriptionEn: "Reviews sponsorship contract redlines, regulatory clauses, and intellectual property terms.",
+    descriptionEn:
+      "Reviews sponsorship contract redlines, regulatory clauses, and intellectual property terms.",
     descriptionAr: "يراجع مسودات العقود والبنود القانونية وحقوق الملكية الفكرية.",
     memberNames: [],
     maxApprovalThresholdAmount: null,
@@ -145,16 +152,14 @@ export const DEFAULT_CRM_SCOPED_ROLES: CrmScopedRoleDefinition[] = [
     key: "pipe_role:venue_ops_lead",
     nameEn: "Venue & Stadium Inventory Lead",
     nameAr: "مسؤول جاهزية المنشآت",
-    descriptionEn: "Confirms stadium pitch availability, LED perimeter slots, and hospitality box inventory.",
+    descriptionEn:
+      "Confirms stadium pitch availability, LED perimeter slots, and hospitality box inventory.",
     descriptionAr: "يؤكد إتاحة الملاعب وشاشات الإعلانات والمقصورات قبل تثبيت الحجز التجاري.",
     memberNames: [],
     maxApprovalThresholdAmount: null,
     backupRoleKey: "pipe_role:deal_desk",
     color: "cyan",
-    permissions: [
-      CRM_PERMISSIONS.OPPORTUNITIES_READ,
-      CRM_PERMISSIONS.OPPORTUNITIES_STAGE,
-    ],
+    permissions: [CRM_PERMISSIONS.OPPORTUNITIES_READ, CRM_PERMISSIONS.OPPORTUNITIES_STAGE],
     isSystem: true,
   },
   {
@@ -162,7 +167,8 @@ export const DEFAULT_CRM_SCOPED_ROLES: CrmScopedRoleDefinition[] = [
     key: "pipe_role:academy_director",
     nameEn: "Academy Technical Director",
     nameAr: "المدير الفني للأكاديمية",
-    descriptionEn: "Approves B2B youth academy cohorts, scholarship allocations, and technical training packages.",
+    descriptionEn:
+      "Approves B2B youth academy cohorts, scholarship allocations, and technical training packages.",
     descriptionAr: "يعتمد دفعات الأكاديمية للشركات ومقاعد المنح الرياضية وبرامج التدريب الفني.",
     memberNames: [],
     maxApprovalThresholdAmount: null,
@@ -186,7 +192,8 @@ export const CRM_RECORD_RELATIVE_PRINCIPALS: CrmRecordPrincipalDefinition[] = [
     key: "principal:record.owner",
     nameEn: "Record Owner (Assignee)",
     nameAr: "مالك السجل (المسؤول المعين)",
-    descriptionEn: "Dynamic ABAC principal resolved to the user currently assigned to own the Deal/Lead.",
+    descriptionEn:
+      "Dynamic ABAC principal resolved to the user currently assigned to own the Deal/Lead.",
     descriptionAr: "يتحدد تلقائياً بالمستخدم المعين حالياً كمالك للصفقة أو العميل المحتمل.",
   },
   {
@@ -200,21 +207,24 @@ export const CRM_RECORD_RELATIVE_PRINCIPALS: CrmRecordPrincipalDefinition[] = [
     key: "principal:record.owner_manager",
     nameEn: "Owner's Line Manager",
     nameAr: "المدير المباشر للمالك",
-    descriptionEn: "Dynamic ABAC principal resolved to the direct reporting manager of the Record Owner.",
+    descriptionEn:
+      "Dynamic ABAC principal resolved to the direct reporting manager of the Record Owner.",
     descriptionAr: "يتحدد تلقائياً بالمدير المباشر لمالك السجل.",
   },
   {
     key: "principal:record.team_lead",
     nameEn: "Commercial Team Lead",
     nameAr: "قائد الفريق التجاري",
-    descriptionEn: "Dynamic ABAC principal resolved to the lead of the assigned territory or sales pod.",
+    descriptionEn:
+      "Dynamic ABAC principal resolved to the lead of the assigned territory or sales pod.",
     descriptionAr: "يتحدد تلقائياً بقائد الفريق التجاري أو المنطقة البيعية.",
   },
   {
     key: "principal:record.not_last_actor",
     nameEn: "Four-Eyes: Not Previous Transition Actor",
     nameAr: "مبدأ الرقابة الثنائية: غير منفذ الانتقال السابق",
-    descriptionEn: "Enforces separation of duties by requiring a different user than the last stage actor.",
+    descriptionEn:
+      "Enforces separation of duties by requiring a different user than the last stage actor.",
     descriptionAr: "يفرض فصل المهام باشتراط مستخدم مختلف عن منفذ الانتقال السابق.",
   },
 ];
@@ -222,10 +232,30 @@ export const CRM_RECORD_RELATIVE_PRINCIPALS: CrmRecordPrincipalDefinition[] = [
 /** Built-in buying committee stakeholder roles available on Opportunities. */
 export const DEFAULT_BUYING_COMMITTEE_ROLES: CrmBuyingCommitteeRoleOption[] = [
   { key: "DecisionMaker", labelEn: "Decision Maker", labelAr: "صانع القرار", isSystem: true },
-  { key: "ExecutiveSponsor", labelEn: "Executive Sponsor", labelAr: "الراعي التنفيذي", isSystem: true },
-  { key: "BudgetHolder", labelEn: "Budget Holder / CFO", labelAr: "مالك الميزانية", isSystem: true },
-  { key: "TechnicalEvaluator", labelEn: "Technical Evaluator", labelAr: "المقيّم الفني", isSystem: true },
-  { key: "LegalProcurement", labelEn: "Legal & Procurement", labelAr: "الشؤون القانونية والمشتريات", isSystem: true },
+  {
+    key: "ExecutiveSponsor",
+    labelEn: "Executive Sponsor",
+    labelAr: "الراعي التنفيذي",
+    isSystem: true,
+  },
+  {
+    key: "BudgetHolder",
+    labelEn: "Budget Holder / CFO",
+    labelAr: "مالك الميزانية",
+    isSystem: true,
+  },
+  {
+    key: "TechnicalEvaluator",
+    labelEn: "Technical Evaluator",
+    labelAr: "المقيّم الفني",
+    isSystem: true,
+  },
+  {
+    key: "LegalProcurement",
+    labelEn: "Legal & Procurement",
+    labelAr: "الشؤون القانونية والمشتريات",
+    isSystem: true,
+  },
   { key: "Champion", labelEn: "Internal Champion", labelAr: "الداعم الداخلي", isSystem: true },
 ];
 

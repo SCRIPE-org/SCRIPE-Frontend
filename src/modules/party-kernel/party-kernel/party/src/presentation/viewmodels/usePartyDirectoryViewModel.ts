@@ -322,7 +322,7 @@ export function usePartyDirectoryViewModel() {
         typedErr.details?.statusCode === 409 ||
         typedErr.details?.errorCode === "ENTITY_CONCURRENCY_CONFLICT" ||
         /changed after it was read|modified by another|concurrency|conflict/i.test(
-          err.message || ""
+          err.message || "",
         );
       if (isConflict) {
         queryClient.invalidateQueries({ queryKey: ["parties-directory"] });
@@ -466,7 +466,7 @@ export function usePartyDirectoryViewModel() {
         legalName?: string;
         taxId?: string | null;
         rowVersion?: string | null;
-      }
+      },
     ) => updateNameMutation.mutateAsync({ id, displayName, options }),
     isUpdatingName: updateNameMutation.isPending,
 

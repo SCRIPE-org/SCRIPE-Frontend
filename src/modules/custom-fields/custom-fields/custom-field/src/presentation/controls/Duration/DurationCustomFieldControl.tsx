@@ -197,7 +197,7 @@ export function DurationCustomFieldControl({
           aria-describedby={[describedBy, unitId].filter(Boolean).join(" ")}
           className={cn(
             "max-w-[10rem] text-sm",
-            invalid && "border-destructive focus-visible:ring-destructive"
+            invalid && "border-destructive focus-visible:ring-destructive",
           )}
         />
         {/* Visible, never aria-hidden. Storage is bare minutes (backend ruling

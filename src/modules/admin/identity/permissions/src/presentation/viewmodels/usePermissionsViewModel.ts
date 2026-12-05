@@ -43,8 +43,9 @@ export function usePermissionsViewModel() {
   // without `tenants.view` use `/permissions[/grouped]`, which the backend scopes to their active tenant.
   const useCrossTenantEndpoint = Boolean(
     !isSystemCatalogMode &&
-      effectiveTenantId &&
-      (isPlatformSuperAdmin || (effectiveTenantId !== userTenantId && hasPerm(SYSTEM_PERMISSIONS.TENANTS_VIEW)))
+    effectiveTenantId &&
+    (isPlatformSuperAdmin ||
+      (effectiveTenantId !== userTenantId && hasPerm(SYSTEM_PERMISSIONS.TENANTS_VIEW))),
   );
 
   // === FILTER STATE (owned by ViewModel, not View) ===
@@ -58,7 +59,12 @@ export function usePermissionsViewModel() {
 
   // ── CATALOG / OWN-TENANT MODE: `/permissions` (system admin: full catalog; tenant admin: tenant-filtered pool) ──
   const catalogQuery = useQuery({
-    queryKey: ["permissions", isSystemCatalogMode ? "catalog" : "own-tenant", effectiveTenantId ?? "platform", { category, search }],
+    queryKey: [
+      "permissions",
+      isSystemCatalogMode ? "catalog" : "own-tenant",
+      effectiveTenantId ?? "platform",
+      { category, search },
+    ],
     queryFn: () => permissionRepository.getAll({ category, search }),
     enabled: isSystemCatalogMode || !useCrossTenantEndpoint,
   });
@@ -75,9 +81,7 @@ export function usePermissionsViewModel() {
   const permissions = useMemo(() => {
     if (!rawPermissions) return rawPermissions;
     if (isSystemCatalogMode) return rawPermissions;
-    return rawPermissions.filter(
-      (p) => (p as { platformOnly?: boolean }).platformOnly !== true
-    );
+    return rawPermissions.filter((p) => (p as { platformOnly?: boolean }).platformOnly !== true);
   }, [rawPermissions, isSystemCatalogMode]);
   const isLoading = useCrossTenantEndpoint ? tenantQuery.isLoading : catalogQuery.isLoading;
   const isError = useCrossTenantEndpoint ? tenantQuery.isError : catalogQuery.isError;
@@ -95,7 +99,12 @@ export function usePermissionsViewModel() {
   // ── CATALOG / OWN-TENANT GROUPED MODE: backend-driven Module → Category → Permission[] ──
   // ZERO client-side groupBy — backend sends the tree.
   const groupedQuery = useQuery({
-    queryKey: ["permissions", isSystemCatalogMode ? "grouped" : "own-tenant-grouped", effectiveTenantId ?? "platform", { search }],
+    queryKey: [
+      "permissions",
+      isSystemCatalogMode ? "grouped" : "own-tenant-grouped",
+      effectiveTenantId ?? "platform",
+      { search },
+    ],
     queryFn: () => permissionRepository.getGrouped(search || undefined),
     enabled: isSystemCatalogMode || !useCrossTenantEndpoint,
   });
@@ -108,9 +117,7 @@ export function usePermissionsViewModel() {
     enabled: useCrossTenantEndpoint && !!effectiveTenantId,
   });
 
-  const groupedQueryData = useCrossTenantEndpoint
-    ? tenantGroupedQuery.data
-    : groupedQuery.data;
+  const groupedQueryData = useCrossTenantEndpoint ? tenantGroupedQuery.data : groupedQuery.data;
   const groupedPermissions: PermissionModuleGroup[] = useMemo(() => {
     const rawGroupedPermissions = groupedQueryData ?? EMPTY_PERMISSION_GROUPS;
     if (isSystemCatalogMode) return rawGroupedPermissions;
@@ -121,7 +128,7 @@ export function usePermissionsViewModel() {
           .map((cat) => ({
             ...cat,
             permissions: cat.permissions.filter(
-              (p) => (p as { platformOnly?: boolean }).platformOnly !== true
+              (p) => (p as { platformOnly?: boolean }).platformOnly !== true,
             ),
           }))
           .filter((cat) => cat.permissions.length > 0),
@@ -143,7 +150,9 @@ export function usePermissionsViewModel() {
     categories: categories ?? [],
     totalCount: permissions?.length ?? 0,
     isSystemCatalogMode,
-    isGroupedLoading: useCrossTenantEndpoint ? tenantGroupedQuery.isLoading : groupedQuery.isLoading,
+    isGroupedLoading: useCrossTenantEndpoint
+      ? tenantGroupedQuery.isLoading
+      : groupedQuery.isLoading,
     isGroupedError,
     groupedError,
 

@@ -4,7 +4,8 @@ import { TrainingGroupDetailView } from "@modules/academy/groups/src/presentatio
 
 export const metadata: Metadata = {
   title: "Academy Training Group Details & Rosters",
-  description: "Operational squad cohort management, coach assignments, and governed group transfers.",
+  description:
+    "Operational squad cohort management, coach assignments, and governed group transfers.",
 };
 
 interface GroupDetailPageProps {

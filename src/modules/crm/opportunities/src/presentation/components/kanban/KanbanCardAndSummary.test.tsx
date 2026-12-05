@@ -57,7 +57,7 @@ describe("KanbanCard & KanbanStageValueSummary", () => {
         cardDensity="Standard"
         onMoveForward={onMoveForward}
         onMoveBackward={onMoveBackward}
-      />
+      />,
     );
 
     const card = screen.getByTestId("kanban-card");
@@ -76,7 +76,7 @@ describe("KanbanCard & KanbanStageValueSummary", () => {
         items={[sampleOpp]}
         allItems={[sampleOpp]}
         onDropStage={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByTestId("kanban-stage-value-default.discovery")).toBeDefined();
   });

@@ -286,7 +286,7 @@ export function useVenueReportsViewModel() {
             data: invoices,
             currencyTotals,
           },
-          format
+          format,
         );
       } else if (category === "bookings") {
         const columns: ExportColumn<BookingReportItem>[] = [
@@ -308,7 +308,7 @@ export function useVenueReportsViewModel() {
             columns,
             data: bookings,
           },
-          format
+          format,
         );
       } else if (category === "court-performance") {
         const resMap = new Map(resources.map((r) => [r.id, r.name]));
@@ -336,7 +336,7 @@ export function useVenueReportsViewModel() {
             data: courtPerformance,
             currencyTotals,
           },
-          format
+          format,
         );
       } else if (category === "collections") {
         const columns: ExportColumn<MoneyPayment>[] = [
@@ -377,7 +377,7 @@ export function useVenueReportsViewModel() {
             data: payments,
             currencyTotals,
           },
-          format
+          format,
         );
       }
 
@@ -398,7 +398,7 @@ export function useVenueReportsViewModel() {
       currencyTotals,
       toastSuccess,
       t,
-    ]
+    ],
   );
 
   // Import Staged Actions (A12-A14)
@@ -495,7 +495,7 @@ export function useVenueReportsViewModel() {
               cachedProfiles.find(
                 (p) =>
                   p.name.toLowerCase() === categoryVal.toLowerCase() ||
-                  p.resourceKindCode.toLowerCase() === categoryVal.toLowerCase()
+                  p.resourceKindCode.toLowerCase() === categoryVal.toLowerCase(),
               ) || cachedProfiles[0];
 
             await container.schedulableResourceRepository.create({
@@ -521,7 +521,7 @@ export function useVenueReportsViewModel() {
             rowErr instanceof Error ? rowErr.message : t("venueReports.errors.unknownImportError");
           failedImportRowsRef.current.set(
             row.rowNumber,
-            `Row ${row.rowNumber} (${row.data.name || "unnamed"}): ${msg}`
+            `Row ${row.rowNumber} (${row.data.name || "unnamed"}): ${msg}`,
           );
         }
       }

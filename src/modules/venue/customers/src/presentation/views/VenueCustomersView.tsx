@@ -103,7 +103,10 @@ export function VenueCustomersView() {
     const s = status.toLowerCase();
     if (s.includes("confirm")) {
       return (
-        <Badge variant="outline" className="border-primary/40 bg-nx-accent-wash text-xs font-semibold text-nx-ink">
+        <Badge
+          variant="outline"
+          className="border-primary/40 bg-nx-accent-wash text-xs font-semibold text-nx-ink"
+        >
           {status}
         </Badge>
       );
@@ -164,7 +167,10 @@ export function VenueCustomersView() {
           <span className="flex items-center gap-2.5">
             <span>{t("venueCustomers.title")}</span>
             {totalCount > 0 && (
-              <Badge variant="outline" className="border-nx-line text-xs font-semibold text-nx-ink-2">
+              <Badge
+                variant="outline"
+                className="border-nx-line text-xs font-semibold text-nx-ink-2"
+              >
                 {totalCount}
               </Badge>
             )}
@@ -207,20 +213,14 @@ export function VenueCustomersView() {
                 <Button asChild size="sm" className="gap-1.5 font-semibold">
                   <Link
                     href={`/venue/calendar?newBooking=true&customerPartyId=${encodeURIComponent(
-                      selectedCustomer.id
+                      selectedCustomer.id,
                     )}`}
                   >
                     <CalendarDays className="size-4" />
-                    <span>
-                      {t("venueCustomers.bookForCustomer")}
-                    </span>
+                    <span>{t("venueCustomers.bookForCustomer")}</span>
                   </Link>
                 </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setDetailDrawerOpen(true)}
-                >
+                <Button variant="outline" size="sm" onClick={() => setDetailDrawerOpen(true)}>
                   {t("venueCustomers.actions.viewDetails")}
                 </Button>
                 <Button variant="outline" size="sm" onClick={() => setSelectedCustomer(null)}>
@@ -273,9 +273,7 @@ export function VenueCustomersView() {
       {error && (
         <Alert variant="destructive">
           <AlertCircle className="size-4" />
-          <AlertTitle>
-            {t("venueCustomers.errors.loadFailed")}
-          </AlertTitle>
+          <AlertTitle>{t("venueCustomers.errors.loadFailed")}</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
@@ -328,7 +326,10 @@ export function VenueCustomersView() {
                           <p className="truncate text-sm font-semibold text-nx-ink">
                             {c.displayName}
                           </p>
-                          <Badge variant="outline" className="mt-0.5 border-nx-line text-[10px] text-nx-ink-3">
+                          <Badge
+                            variant="outline"
+                            className="mt-0.5 border-nx-line text-[10px] text-nx-ink-3"
+                          >
                             {c.type === "Organization"
                               ? t("venueCustomers.types.organization")
                               : t("venueCustomers.types.person")}
@@ -344,7 +345,7 @@ export function VenueCustomersView() {
                       >
                         <Link
                           href={`/venue/calendar?newBooking=true&customerPartyId=${encodeURIComponent(
-                            c.id
+                            c.id,
                           )}`}
                           onClick={(e) => e.stopPropagation()}
                         >
@@ -369,9 +370,7 @@ export function VenueCustomersView() {
                         </div>
                       ) : null}
                       {!c.phone && !c.email && (
-                        <span className="text-nx-ink-3">
-                          {t("venueCustomers.contact.noPhone")}
-                        </span>
+                        <span className="text-nx-ink-3">{t("venueCustomers.contact.noPhone")}</span>
                       )}
                     </div>
                   </CardContent>
@@ -415,9 +414,7 @@ export function VenueCustomersView() {
                         variant={isActive ? "default" : "outline"}
                         size="sm"
                         onClick={() => handlePageChange(pageNum)}
-                        className={`size-8 p-0 text-xs ${
-                          isActive ? "font-bold" : "text-nx-ink-2"
-                        }`}
+                        className={`size-8 p-0 text-xs ${isActive ? "font-bold" : "text-nx-ink-2"}`}
                       >
                         {pageNum}
                       </Button>
@@ -464,10 +461,11 @@ export function VenueCustomersView() {
                   )}
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-nx-ink">
-                    {selectedCustomer.displayName}
-                  </h2>
-                  <Badge variant="outline" className="mt-0.5 border-nx-line text-xs font-semibold text-nx-ink-2">
+                  <h2 className="text-lg font-bold text-nx-ink">{selectedCustomer.displayName}</h2>
+                  <Badge
+                    variant="outline"
+                    className="mt-0.5 border-nx-line text-xs font-semibold text-nx-ink-2"
+                  >
                     {selectedCustomer.type === "Organization"
                       ? t("venueCustomers.types.organization")
                       : t("venueCustomers.types.individual")}
@@ -487,9 +485,7 @@ export function VenueCustomersView() {
                   {/* Party Kernel ID with copy button */}
                   <div className="flex items-center justify-between gap-2 rounded bg-nx-raised p-2 font-mono">
                     <div className="min-w-0">
-                      <span className="text-nx-ink-3">
-                        {t("venueCustomers.contact.partyId")}:
-                      </span>{" "}
+                      <span className="text-nx-ink-3">{t("venueCustomers.contact.partyId")}:</span>{" "}
                       <span className="font-semibold text-nx-ink">{selectedCustomer.id}</span>
                     </div>
                     <Button
@@ -516,9 +512,7 @@ export function VenueCustomersView() {
                   {/* Phone */}
                   <div className="flex items-center gap-2 pt-1 text-nx-ink-2">
                     <Phone className="size-3.5 text-nx-ink-3" />
-                    <span className="text-nx-ink-3">
-                      {t("venueCustomers.contact.phone")}:
-                    </span>
+                    <span className="text-nx-ink-3">{t("venueCustomers.contact.phone")}:</span>
                     {selectedCustomer.phone ? (
                       <a
                         href={`tel:${selectedCustomer.phone}`}
@@ -528,18 +522,14 @@ export function VenueCustomersView() {
                         {selectedCustomer.phone}
                       </a>
                     ) : (
-                      <span className="text-nx-ink-3">
-                        {t("venueCustomers.contact.noPhone")}
-                      </span>
+                      <span className="text-nx-ink-3">{t("venueCustomers.contact.noPhone")}</span>
                     )}
                   </div>
 
                   {/* Email */}
                   <div className="flex items-center gap-2 text-nx-ink-2">
                     <Mail className="size-3.5 text-nx-ink-3" />
-                    <span className="text-nx-ink-3">
-                      {t("venueCustomers.contact.email")}:
-                    </span>
+                    <span className="text-nx-ink-3">{t("venueCustomers.contact.email")}:</span>
                     {selectedCustomer.email ? (
                       <a
                         href={`mailto:${selectedCustomer.email}`}
@@ -548,9 +538,7 @@ export function VenueCustomersView() {
                         {selectedCustomer.email}
                       </a>
                     ) : (
-                      <span className="text-nx-ink-3">
-                        {t("venueCustomers.contact.noEmail")}
-                      </span>
+                      <span className="text-nx-ink-3">{t("venueCustomers.contact.noEmail")}</span>
                     )}
                   </div>
                 </div>
@@ -561,13 +549,11 @@ export function VenueCustomersView() {
                 <Button asChild className="w-full gap-2 font-bold">
                   <Link
                     href={`/venue/calendar?newBooking=true&customerPartyId=${encodeURIComponent(
-                      selectedCustomer.id
+                      selectedCustomer.id,
                     )}`}
                   >
                     <CalendarDays className="size-4" />
-                    <span>
-                      {t("venueCustomers.bookForCustomerCTA")}
-                    </span>
+                    <span>{t("venueCustomers.bookForCustomerCTA")}</span>
                   </Link>
                 </Button>
               </div>
@@ -579,7 +565,10 @@ export function VenueCustomersView() {
                     {t("venueCustomers.bookingHistory.title")}
                   </h3>
                   {customerBookings.length > 0 && (
-                    <Badge variant="outline" className="border-nx-line text-xs font-semibold text-nx-ink-2">
+                    <Badge
+                      variant="outline"
+                      className="border-nx-line text-xs font-semibold text-nx-ink-2"
+                    >
                       {customerBookings.length}
                     </Badge>
                   )}
@@ -599,10 +588,15 @@ export function VenueCustomersView() {
                     <p className="text-xs text-nx-ink-3">
                       {t("venueCustomers.bookingHistory.noBookings")}
                     </p>
-                    <Button asChild size="sm" variant="ghost" className="mt-2 text-xs text-nx-accent">
+                    <Button
+                      asChild
+                      size="sm"
+                      variant="ghost"
+                      className="mt-2 text-xs text-nx-accent"
+                    >
                       <Link
                         href={`/venue/calendar?newBooking=true&customerPartyId=${encodeURIComponent(
-                          selectedCustomer.id
+                          selectedCustomer.id,
                         )}`}
                       >
                         {t("venueCustomers.bookingHistory.createFirstBooking")}
@@ -630,9 +624,7 @@ export function VenueCustomersView() {
 
                         <Button asChild size="sm" variant="outline" className="gap-1 text-xs">
                           <Link href={`/venue/bookings/${encodeURIComponent(res.id)}`}>
-                            <span>
-                              {t("venueCustomers.bookingHistory.viewBooking360")}
-                            </span>
+                            <span>{t("venueCustomers.bookingHistory.viewBooking360")}</span>
                             <ExternalLink className="size-3" />
                           </Link>
                         </Button>
@@ -644,11 +636,7 @@ export function VenueCustomersView() {
             </DetailSheetBody>
 
             <DetailSheetFooter>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setDetailDrawerOpen(false)}
-              >
+              <Button variant="outline" size="sm" onClick={() => setDetailDrawerOpen(false)}>
                 {t("venueCustomers.actions.cancel")}
               </Button>
             </DetailSheetFooter>
@@ -661,12 +649,8 @@ export function VenueCustomersView() {
         <DialogContent>
           <form onSubmit={handleCreateCustomer}>
             <DialogHeader>
-              <DialogTitle>
-                {t("venueCustomers.dialog.title")}
-              </DialogTitle>
-              <DialogDescription>
-                {t("venueCustomers.dialog.description")}
-              </DialogDescription>
+              <DialogTitle>{t("venueCustomers.dialog.title")}</DialogTitle>
+              <DialogDescription>{t("venueCustomers.dialog.description")}</DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 py-4">
@@ -678,9 +662,7 @@ export function VenueCustomersView() {
               )}
 
               <div className="space-y-1.5">
-                <Label htmlFor="customer-name">
-                  {t("venueCustomers.dialog.customerName")}
-                </Label>
+                <Label htmlFor="customer-name">{t("venueCustomers.dialog.customerName")}</Label>
                 <Input
                   id="customer-name"
                   value={newName}
@@ -691,9 +673,7 @@ export function VenueCustomersView() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="customer-phone">
-                  {t("venueCustomers.dialog.customerPhone")}
-                </Label>
+                <Label htmlFor="customer-phone">{t("venueCustomers.dialog.customerPhone")}</Label>
                 <Input
                   id="customer-phone"
                   value={newPhone}
@@ -703,9 +683,7 @@ export function VenueCustomersView() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="customer-type">
-                  {t("venueCustomers.dialog.customerType")}
-                </Label>
+                <Label htmlFor="customer-type">{t("venueCustomers.dialog.customerType")}</Label>
                 <div className="flex gap-2">
                   <Button
                     type="button"

@@ -74,7 +74,7 @@ export function SchemaExportDialog({ open, onOpenChange }: SchemaExportDialogPro
         label: `${language === "ar" ? item.displayNameAr : item.displayNameEn} (${item.key})`,
       })),
     ],
-    [entityTypes, language, t]
+    [entityTypes, language, t],
   );
 
   const handleOpenChange = React.useCallback(
@@ -84,7 +84,7 @@ export function SchemaExportDialog({ open, onOpenChange }: SchemaExportDialogPro
       if (!next) vm.reset();
       onOpenChange(next);
     },
-    [onOpenChange, vm]
+    [onOpenChange, vm],
   );
 
   const bundle = vm.lastBundle;

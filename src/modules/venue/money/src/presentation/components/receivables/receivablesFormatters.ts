@@ -28,7 +28,7 @@ const KNOWN_STATUS_KEYS = new Set([
 export function formatReceivableMoney(
   value: number,
   currency: string | null | undefined,
-  locale: string
+  locale: string,
 ): string {
   const safeValue = Number.isFinite(value) ? value : 0;
   const trimmed = currency?.trim();
@@ -51,7 +51,7 @@ export function formatReceivableMoney(
 export function formatReceivableDate(
   isoDate: string | null | undefined,
   locale: string,
-  dateStyle: "short" | "medium" = "medium"
+  dateStyle: "short" | "medium" = "medium",
 ): string {
   if (!isoDate) return "—";
   const parsed = new Date(isoDate);
@@ -87,7 +87,7 @@ export function getInvoiceStatusTone(invoice: MoneyInvoice): CellStatusDotTone {
  * Maps an invoice's current financial state to a semantic Nexus Badge variant.
  */
 export function getInvoiceStatusBadgeVariant(
-  invoice: MoneyInvoice
+  invoice: MoneyInvoice,
 ): "success" | "warning" | "info" | "destructive" | "secondary" | "outline" {
   const status = invoice.status;
   if (status === "Voided" || status === "Void" || status === "Cancelled" || status === "Overdue") {
@@ -113,7 +113,7 @@ export function getInvoiceStatusBadgeVariant(
  */
 export function formatInvoiceStatusLabel(
   status: string,
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: Record<string, string | number>) => string,
 ): string {
   if (KNOWN_STATUS_KEYS.has(status)) {
     return t(`money.receivables.status.${status}`);
@@ -126,7 +126,7 @@ export function formatInvoiceStatusLabel(
  * Missing currency codes are grouped under UNSPECIFIED rather than assumed.
  */
 export function aggregateReceivablesByCurrency(
-  invoices: MoneyInvoice[]
+  invoices: MoneyInvoice[],
 ): Record<string, CurrencySummaryTotals> {
   const totals: Record<string, CurrencySummaryTotals> = {};
 

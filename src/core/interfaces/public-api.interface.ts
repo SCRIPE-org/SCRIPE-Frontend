@@ -30,7 +30,7 @@ export interface IPublicApiService {
     endpoint: string,
     params?: Record<string, unknown>,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T>;
 
   /**
@@ -44,6 +44,6 @@ export interface IPublicApiService {
     endpoint: string,
     data?: unknown,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T>;
 }

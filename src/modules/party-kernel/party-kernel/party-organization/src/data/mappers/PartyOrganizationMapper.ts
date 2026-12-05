@@ -42,7 +42,7 @@ export class PartyOrganizationMapper {
       entity.legalName,
       entity.taxId,
       entity.createdAt,
-      entity.modifiedAt
+      entity.modifiedAt,
     );
   }
 

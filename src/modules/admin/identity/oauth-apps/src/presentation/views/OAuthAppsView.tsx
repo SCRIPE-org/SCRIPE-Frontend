@@ -172,7 +172,7 @@ export function OAuthAppsView() {
                 tabIndex={vm.page === vm.pagination.pagesCount ? -1 : undefined}
                 className={cn(
                   "h-8",
-                  vm.page === vm.pagination.pagesCount && "pointer-events-none opacity-50"
+                  vm.page === vm.pagination.pagesCount && "pointer-events-none opacity-50",
                 )}
                 onClick={(e) => {
                   e.preventDefault();

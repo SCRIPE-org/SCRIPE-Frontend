@@ -24,7 +24,7 @@ export function createMockAdmin(overrides: Partial<MockAdmin> = {}): MockAdmin {
 }
 
 export function createMockTokenResponse(
-  overrides: Partial<MockTokenResponse> = {}
+  overrides: Partial<MockTokenResponse> = {},
 ): MockTokenResponse {
   return {
     accessToken: "mock-jwt-access-token",

@@ -67,7 +67,10 @@ export function resolveDirectedConnection(
 }
 
 /** Extracts clientX/clientY coordinates from MouseEvent or TouchEvent. */
-export function extractPointerClientCoords(event: MouseEvent | TouchEvent): { clientX: number; clientY: number } {
+export function extractPointerClientCoords(event: MouseEvent | TouchEvent): {
+  clientX: number;
+  clientY: number;
+} {
   if ("changedTouches" in event && event.changedTouches.length > 0) {
     return {
       clientX: event.changedTouches[0].clientX,
@@ -110,7 +113,11 @@ export function resolveConnectEndTarget(
     effectiveOrigin.nodeId,
     event.target,
   );
-  if (!hit.targetStageKey || hit.targetStageKey === "__start__" || hit.targetStageKey === effectiveOrigin.nodeId) {
+  if (
+    !hit.targetStageKey ||
+    hit.targetStageKey === "__start__" ||
+    hit.targetStageKey === effectiveOrigin.nodeId
+  ) {
     return null;
   }
 
@@ -118,7 +125,9 @@ export function resolveConnectEndTarget(
   const toNode = stages.find((s) => s.stageKey === hit.targetStageKey);
   const targetPort: StagePortId | undefined =
     hit.targetPortId ??
-    (fromNode && toNode ? chooseBestTargetPort(fromNode, toNode, null, effectiveOrigin.handleId) : undefined);
+    (fromNode && toNode
+      ? chooseBestTargetPort(fromNode, toNode, null, effectiveOrigin.handleId)
+      : undefined);
 
   return {
     fromStageKey: effectiveOrigin.nodeId,

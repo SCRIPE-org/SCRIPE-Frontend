@@ -33,11 +33,11 @@ function runPsql(sql: string): string {
   if (!process.env.PGPASSWORD || process.env.E2E_DB_HARD_CLEANUP !== "1") {
     return "";
   }
-  return execFileSync(
-    PSQL_PATH,
-    ["-h", PG_HOST, "-U", PG_USER, "-d", PG_DATABASE, "-t", "-A"],
-    { env: process.env, encoding: "utf8", input: sql }
-  ).trim();
+  return execFileSync(PSQL_PATH, ["-h", PG_HOST, "-U", PG_USER, "-d", PG_DATABASE, "-t", "-A"], {
+    env: process.env,
+    encoding: "utf8",
+    input: sql,
+  }).trim();
 }
 
 function cleanupQualityGateSyntheticData(): void {
@@ -200,7 +200,7 @@ async function loginUi(
   email: string,
   password: string,
   lang: "en" | "ar" = "en",
-  theme: "light" | "dark" = "light"
+  theme: "light" | "dark" = "light",
 ) {
   await page.context().clearCookies();
   await page.goto(`${FRONTEND_URL}/login`);
@@ -215,7 +215,7 @@ async function loginUi(
       localStorage.setItem("scr_theme", targetTheme);
       document.cookie = `scr_lang=${targetLang}; path=/; max-age=31536000; samesite=lax`;
     },
-    { targetLang: lang, targetTheme: theme }
+    { targetLang: lang, targetTheme: theme },
   );
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.locator("#identifier").fill(email);
@@ -265,12 +265,15 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
     const auth = await apiLogin(page, "ahly.admin@scripe-dev.local", "P@ssw0rd");
 
     // Fetch Branch ID (encrypted)
-    const branchesRes = await page.request.get(`${BACKEND_URL}/api/v1/Branches?page=1&pageSize=50`, {
-      headers: authHeaders(auth.token),
-    });
+    const branchesRes = await page.request.get(
+      `${BACKEND_URL}/api/v1/Branches?page=1&pageSize=50`,
+      {
+        headers: authHeaders(auth.token),
+      },
+    );
     expect(branchesRes.status()).toBe(200);
     const branchesJson = await branchesRes.json();
-    const branchItems = Array.isArray(branchesJson) ? branchesJson : branchesJson.items ?? [];
+    const branchItems = Array.isArray(branchesJson) ? branchesJson : (branchesJson.items ?? []);
     const branch = branchItems.find((b: { name?: string }) => (b.name ?? "").includes(BRANCH_NAME));
     expect(branch).toBeTruthy();
 
@@ -321,15 +324,21 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
     expect([400, 409]).toContain(dupDeptRes.status());
 
     // Deactivate & reactivate child dept (verify endpoints work cleanly)
-    const deactivateRes = await page.request.patch(`${BACKEND_URL}/api/v1/Departments/${childDeptId}/status`, {
-      headers: authHeaders(auth.token, auth.csrfToken),
-      data: { isActive: false },
-    });
+    const deactivateRes = await page.request.patch(
+      `${BACKEND_URL}/api/v1/Departments/${childDeptId}/status`,
+      {
+        headers: authHeaders(auth.token, auth.csrfToken),
+        data: { isActive: false },
+      },
+    );
     expect([200, 204]).toContain(deactivateRes.status());
-    const reactivateRes = await page.request.patch(`${BACKEND_URL}/api/v1/Departments/${childDeptId}/status`, {
-      headers: authHeaders(auth.token, auth.csrfToken),
-      data: { isActive: true },
-    });
+    const reactivateRes = await page.request.patch(
+      `${BACKEND_URL}/api/v1/Departments/${childDeptId}/status`,
+      {
+        headers: authHeaders(auth.token, auth.csrfToken),
+        data: { isActive: true },
+      },
+    );
     expect([200, 204]).toContain(reactivateRes.status());
 
     // 2. Quick Add Employee UI — Egypt +20 Default, Phone Rejections, Arabic Name Diacritics
@@ -416,7 +425,9 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
       await tabBtn.click();
       await page.waitForTimeout(300);
       const bodyText = await page.locator("body").innerText();
-      expect(bodyText).not.toMatch(/staffMember\.(profile|contracts|personal|documents|compensation|components|leavesSection)\./);
+      expect(bodyText).not.toMatch(
+        /staffMember\.(profile|contracts|personal|documents|compensation|components|leavesSection)\./,
+      );
     }
 
     await page.screenshot({
@@ -446,30 +457,39 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
 
     // Move New -> Screening -> InterviewScheduled -> Interviewed -> Accepted
     for (const status of ["Screening", "InterviewScheduled", "Interviewed", "Accepted"]) {
-      const stRes = await page.request.patch(`${BACKEND_URL}/api/v1/Candidates/${futureCandId}/status`, {
-        headers: authHeaders(auth.token, auth.csrfToken),
-        data: { status, decisionReason: `Transition to ${status}` },
-      });
+      const stRes = await page.request.patch(
+        `${BACKEND_URL}/api/v1/Candidates/${futureCandId}/status`,
+        {
+          headers: authHeaders(auth.token, auth.csrfToken),
+          data: { status, decisionReason: `Transition to ${status}` },
+        },
+      );
       expect(stRes.status(), `Failed transitioning candidate to ${status}`).toBe(200);
     }
 
     // Convert Accepted Candidate with Future Hire Date
-    const convRes = await page.request.post(`${BACKEND_URL}/api/v1/Candidates/${futureCandId}/convert`, {
-      headers: authHeaders(auth.token, auth.csrfToken),
-      data: {
-        homeBranchId: branch.id,
-        primaryDepartmentId: rootDeptId,
-        hireDate: `${futureHire}T00:00:00Z`,
-        isActive: true,
+    const convRes = await page.request.post(
+      `${BACKEND_URL}/api/v1/Candidates/${futureCandId}/convert`,
+      {
+        headers: authHeaders(auth.token, auth.csrfToken),
+        data: {
+          homeBranchId: branch.id,
+          primaryDepartmentId: rootDeptId,
+          hireDate: `${futureHire}T00:00:00Z`,
+          isActive: true,
+        },
       },
-    });
+    );
     expect([200, 201]).toContain(convRes.status());
     const convBody = await convRes.json();
     const futureStaffId: string = convBody.staffMemberId ?? convBody.id ?? convBody;
 
-    const futureStaffGet = await page.request.get(`${BACKEND_URL}/api/v1/staff-members/${futureStaffId}`, {
-      headers: authHeaders(auth.token),
-    });
+    const futureStaffGet = await page.request.get(
+      `${BACKEND_URL}/api/v1/staff-members/${futureStaffId}`,
+      {
+        headers: authHeaders(auth.token),
+      },
+    );
     expect(futureStaffGet.status()).toBe(200);
     const futureStaffObj = await futureStaffGet.json();
     expect(futureStaffObj.status).toBe("PendingStart");
@@ -477,28 +497,34 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
     // Verify NOT returned when filtering Active employees
     const activeFilterRes = await page.request.get(
       `${BACKEND_URL}/api/v1/staff-members?status=Active&search=${encodeURIComponent(QG_CAND_FUTURE_NAME)}`,
-      { headers: authHeaders(auth.token) }
+      { headers: authHeaders(auth.token) },
     );
     expect(activeFilterRes.status()).toBe(200);
     const activeFilterJson = await activeFilterRes.json();
     expect((activeFilterJson.items ?? []).length).toBe(0);
 
     // Update Hire Date to today -> existing lifecycle computation transitions PendingStart -> Active
-    const activateUpdate = await page.request.put(`${BACKEND_URL}/api/v1/staff-members/${futureStaffId}`, {
-      headers: authHeaders(auth.token, auth.csrfToken),
-      data: {
-        fullName: QG_CAND_FUTURE_NAME,
-        email: QG_CAND_FUTURE_EMAIL,
-        homeBranchId: branch.id,
-        primaryDepartmentId: rootDeptId,
-        hireDate: `${todayIso}T00:00:00Z`,
-        isActive: true,
+    const activateUpdate = await page.request.put(
+      `${BACKEND_URL}/api/v1/staff-members/${futureStaffId}`,
+      {
+        headers: authHeaders(auth.token, auth.csrfToken),
+        data: {
+          fullName: QG_CAND_FUTURE_NAME,
+          email: QG_CAND_FUTURE_EMAIL,
+          homeBranchId: branch.id,
+          primaryDepartmentId: rootDeptId,
+          hireDate: `${todayIso}T00:00:00Z`,
+          isActive: true,
+        },
       },
-    });
+    );
     expect([200, 204]).toContain(activateUpdate.status());
-    const activatedGet = await page.request.get(`${BACKEND_URL}/api/v1/staff-members/${futureStaffId}`, {
-      headers: authHeaders(auth.token),
-    });
+    const activatedGet = await page.request.get(
+      `${BACKEND_URL}/api/v1/staff-members/${futureStaffId}`,
+      {
+        headers: authHeaders(auth.token),
+      },
+    );
     expect((await activatedGet.json()).status).toBe("Active");
 
     // Also update email/cleanup prep check
@@ -512,12 +538,15 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
   }) => {
     await page.waitForTimeout(45_000);
     const auth = await apiLogin(page, "ahly.admin@scripe-dev.local", "P@ssw0rd");
-    const branchesRes = await page.request.get(`${BACKEND_URL}/api/v1/Branches?page=1&pageSize=50`, {
-      headers: authHeaders(auth.token),
-    });
+    const branchesRes = await page.request.get(
+      `${BACKEND_URL}/api/v1/Branches?page=1&pageSize=50`,
+      {
+        headers: authHeaders(auth.token),
+      },
+    );
     const branchesJson = await branchesRes.json();
-    const branch = (Array.isArray(branchesJson) ? branchesJson : branchesJson.items).find((b: { name?: string }) =>
-      (b.name ?? "").includes(BRANCH_NAME)
+    const branch = (Array.isArray(branchesJson) ? branchesJson : branchesJson.items).find(
+      (b: { name?: string }) => (b.name ?? "").includes(BRANCH_NAME),
     );
 
     // Ensure two synthetic employees exist via API
@@ -542,7 +571,14 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
     const empBId = await createEmp(QG_EMP_2_NAME, QG_EMP_2_EMAIL, "+966501234567");
 
     // Test invalid Egyptian mobile numbers on backend API -> 400
-    for (const badPhone of ["0101234567", "010123456789", "01912345678", "01312345678", "010abc45678", "   "]) {
+    for (const badPhone of [
+      "0101234567",
+      "010123456789",
+      "01912345678",
+      "01312345678",
+      "010abc45678",
+      "   ",
+    ]) {
       const badRes = await page.request.put(`${BACKEND_URL}/api/v1/staff-members/${empAId}`, {
         headers: authHeaders(auth.token, auth.csrfToken),
         data: {
@@ -554,7 +590,9 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
           isActive: true,
         },
       });
-      expect([400, 422], `Expected 400/422 for invalid phone "${badPhone}"`).toContain(badRes.status());
+      expect([400, 422], `Expected 400/422 for invalid phone "${badPhone}"`).toContain(
+        badRes.status(),
+      );
     }
 
     // Test all valid prefixes (010, 011, 012, 015) + landline + UK international -> 200 & normalized
@@ -592,30 +630,38 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
       "29902290101234", // non-leap 1999
       "39901010101234", // future DOB
       "29001019901234", // invalid gov 99
-      "2900101010123",  // 13 digits
+      "2900101010123", // 13 digits
       "2900101010123A", // letter
     ]) {
-      const badNidRes = await page.request.put(`${BACKEND_URL}/api/v1/staff-personal-records/staff/${empAId}`, {
-        headers: authHeaders(auth.token, auth.csrfToken),
-        data: { nationality: "Egyptian", nationalId: badNid },
-      });
-      expect([400, 422], `Expected 400/422 for invalid NID ${badNid}`).toContain(badNidRes.status());
+      const badNidRes = await page.request.put(
+        `${BACKEND_URL}/api/v1/staff-personal-records/staff/${empAId}`,
+        {
+          headers: authHeaders(auth.token, auth.csrfToken),
+          data: { nationality: "Egyptian", nationalId: badNid },
+        },
+      );
+      expect([400, 422], `Expected 400/422 for invalid NID ${badNid}`).toContain(
+        badNidRes.status(),
+      );
     }
 
     // Valid 14-digit Egyptian National ID on Emp A (preserves leading digits / zeros in DOB)
-    const validNidRes = await page.request.put(`${BACKEND_URL}/api/v1/staff-personal-records/staff/${empAId}`, {
-      headers: authHeaders(auth.token, auth.csrfToken),
-      data: {
-        nationality: "Egyptian",
-        nationalId: "29001010101234",
-        dateOfBirth: "1990-01-01T00:00:00Z",
-        gender: "Male",
-        maritalStatus: "Married",
-        militaryStatus: "Completed",
-        dependentsCount: 1,
-        emergencyContactPhone: "01022223333",
+    const validNidRes = await page.request.put(
+      `${BACKEND_URL}/api/v1/staff-personal-records/staff/${empAId}`,
+      {
+        headers: authHeaders(auth.token, auth.csrfToken),
+        data: {
+          nationality: "Egyptian",
+          nationalId: "29001010101234",
+          dateOfBirth: "1990-01-01T00:00:00Z",
+          gender: "Male",
+          maritalStatus: "Married",
+          militaryStatus: "Completed",
+          dependentsCount: 1,
+          emergencyContactPhone: "01022223333",
+        },
       },
-    });
+    );
     expect(validNidRes.status()).toBe(200);
     const prObj = await validNidRes.json();
     // Sensitive National ID MUST be masked in API response
@@ -623,17 +669,23 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
     expect(prObj.emergencyContactPhone).toBe("+201022223333");
 
     // Duplicate National ID within same tenant on Emp B MUST fail (400/409/422)
-    const dupNidRes = await page.request.put(`${BACKEND_URL}/api/v1/staff-personal-records/staff/${empBId}`, {
-      headers: authHeaders(auth.token, auth.csrfToken),
-      data: { nationality: "Egyptian", nationalId: "29001010101234" },
-    });
+    const dupNidRes = await page.request.put(
+      `${BACKEND_URL}/api/v1/staff-personal-records/staff/${empBId}`,
+      {
+        headers: authHeaders(auth.token, auth.csrfToken),
+        data: { nationality: "Egyptian", nationalId: "29001010101234" },
+      },
+    );
     expect([400, 409, 422]).toContain(dupNidRes.status());
 
     // Non-Egyptian nationality bypasses 14-digit rule and masks in response
-    const ukRes = await page.request.put(`${BACKEND_URL}/api/v1/staff-personal-records/staff/${empBId}`, {
-      headers: authHeaders(auth.token, auth.csrfToken),
-      data: { nationality: "British", nationalId: "UK-PP-998877" },
-    });
+    const ukRes = await page.request.put(
+      `${BACKEND_URL}/api/v1/staff-personal-records/staff/${empBId}`,
+      {
+        headers: authHeaders(auth.token, auth.csrfToken),
+        data: { nationality: "British", nationalId: "UK-PP-998877" },
+      },
+    );
     expect(ukRes.status()).toBe(200);
     expect((await ukRes.json()).nationalId).toMatch(/8877$/);
 
@@ -657,12 +709,15 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
     await page.waitForTimeout(35_000);
     const auth = await apiLogin(page, "ahly.admin@scripe-dev.local", "P@ssw0rd");
 
-    const branchesRes = await page.request.get(`${BACKEND_URL}/api/v1/Branches?page=1&pageSize=50`, {
-      headers: authHeaders(auth.token),
-    });
+    const branchesRes = await page.request.get(
+      `${BACKEND_URL}/api/v1/Branches?page=1&pageSize=50`,
+      {
+        headers: authHeaders(auth.token),
+      },
+    );
     const branchesJson = await branchesRes.json();
-    const branch = (Array.isArray(branchesJson) ? branchesJson : branchesJson.items).find((b: { name?: string }) =>
-      (b.name ?? "").includes(BRANCH_NAME)
+    const branch = (Array.isArray(branchesJson) ? branchesJson : branchesJson.items).find(
+      (b: { name?: string }) => (b.name ?? "").includes(BRANCH_NAME),
     );
 
     const createEmp = async (name: string, email: string) => {
@@ -753,7 +808,7 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
 
     const dailyCheckRes = await page.request.get(
       `${BACKEND_URL}/api/v1/compensation/staff/${empDailyId}?asOfDate=2027-01-15`,
-      { headers: authHeaders(auth.token) }
+      { headers: authHeaders(auth.token) },
     );
     expect(dailyCheckRes.status()).toBe(200);
     const dailySummary = await dailyCheckRes.json();
@@ -775,7 +830,7 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
     expect([200, 201]).toContain(compHourlyRes.status());
     const hourlyCheckRes = await page.request.get(
       `${BACKEND_URL}/api/v1/compensation/staff/${empDailyId}?asOfDate=2027-02-15`,
-      { headers: authHeaders(auth.token) }
+      { headers: authHeaders(auth.token) },
     );
     expect(hourlyCheckRes.status()).toBe(200);
     const hourlySummary = await hourlyCheckRes.json();
@@ -784,10 +839,38 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
 
     // Remuneration Components on empMonthlyId: Allowance 1500 + Bonus 2000 + Commission 1000 + Deduction 300
     for (const comp of [
-      { category: "Allowance", frequency: "MonthlyRecurring", title: "Housing Allowance", amount: 1500, isTaxable: true, isSubjectToSocialInsurance: true },
-      { category: "Bonus", frequency: "OneTime", title: "Performance Bonus", amount: 2000, isTaxable: true, isSubjectToSocialInsurance: false },
-      { category: "Commission", frequency: "OneTime", title: "Sales Commission", amount: 1000, isTaxable: true, isSubjectToSocialInsurance: false },
-      { category: "Deduction", frequency: "OneTime", title: "Equipment Recovery", amount: 300, isTaxable: false, isSubjectToSocialInsurance: false },
+      {
+        category: "Allowance",
+        frequency: "MonthlyRecurring",
+        title: "Housing Allowance",
+        amount: 1500,
+        isTaxable: true,
+        isSubjectToSocialInsurance: true,
+      },
+      {
+        category: "Bonus",
+        frequency: "OneTime",
+        title: "Performance Bonus",
+        amount: 2000,
+        isTaxable: true,
+        isSubjectToSocialInsurance: false,
+      },
+      {
+        category: "Commission",
+        frequency: "OneTime",
+        title: "Sales Commission",
+        amount: 1000,
+        isTaxable: true,
+        isSubjectToSocialInsurance: false,
+      },
+      {
+        category: "Deduction",
+        frequency: "OneTime",
+        title: "Equipment Recovery",
+        amount: 300,
+        isTaxable: false,
+        isSubjectToSocialInsurance: false,
+      },
     ]) {
       const cRes = await page.request.post(`${BACKEND_URL}/api/v1/compensation-components`, {
         headers: authHeaders(auth.token, auth.csrfToken),
@@ -803,9 +886,12 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
     }
 
     // Attendance: CSV Import + Manual Punch + Reject empty correction reason + Period Report
-    const empDailyDetailRes = await page.request.get(`${BACKEND_URL}/api/v1/staff-members/${empDailyId}`, {
-      headers: authHeaders(auth.token),
-    });
+    const empDailyDetailRes = await page.request.get(
+      `${BACKEND_URL}/api/v1/staff-members/${empDailyId}`,
+      {
+        headers: authHeaders(auth.token),
+      },
+    );
     expect(empDailyDetailRes.status()).toBe(200);
     const empDailyCode: string = (await empDailyDetailRes.json()).employeeCode;
     expect(empDailyCode).toBeTruthy();
@@ -824,11 +910,13 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
 
     const attListRes = await page.request.get(
       `${BACKEND_URL}/api/v1/attendance-records?startDate=2027-01-03&endDate=2027-01-03`,
-      { headers: authHeaders(auth.token) }
+      { headers: authHeaders(auth.token) },
     );
     expect(attListRes.status()).toBe(200);
     const attRows = await attListRes.json();
-    const punchRow = attRows.find((r: { employeeCode?: string }) => r.employeeCode === empDailyCode);
+    const punchRow = attRows.find(
+      (r: { employeeCode?: string }) => r.employeeCode === empDailyCode,
+    );
     expect(punchRow).toBeTruthy();
     const punchId: string = punchRow.id;
     const empDailyRawGuid: string = punchRow.staffMemberId;
@@ -848,26 +936,32 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
     expect([200, 201]).toContain(punchRes.status());
 
     // Empty correction reason MUST fail -> 400/422
-    const badCorrRes = await page.request.post(`${BACKEND_URL}/api/v1/attendance-records/${punchId}/corrections`, {
-      headers: authHeaders(auth.token, auth.csrfToken),
-      data: { newCheckInTime: "2027-01-03T07:15:00Z", reason: "" },
-    });
+    const badCorrRes = await page.request.post(
+      `${BACKEND_URL}/api/v1/attendance-records/${punchId}/corrections`,
+      {
+        headers: authHeaders(auth.token, auth.csrfToken),
+        data: { newCheckInTime: "2027-01-03T07:15:00Z", reason: "" },
+      },
+    );
     expect([400, 422]).toContain(badCorrRes.status());
 
     // Valid correction reason -> 200/204
-    const goodCorrRes = await page.request.post(`${BACKEND_URL}/api/v1/attendance-records/${punchId}/corrections`, {
-      headers: authHeaders(auth.token, auth.csrfToken),
-      data: {
-        newCheckInTime: "2027-01-03T07:15:00Z",
-        newCheckOutTime: "2027-01-03T17:15:00Z",
-        reason: "Supervisor confirmed badge scan delay",
+    const goodCorrRes = await page.request.post(
+      `${BACKEND_URL}/api/v1/attendance-records/${punchId}/corrections`,
+      {
+        headers: authHeaders(auth.token, auth.csrfToken),
+        data: {
+          newCheckInTime: "2027-01-03T07:15:00Z",
+          newCheckOutTime: "2027-01-03T17:15:00Z",
+          reason: "Supervisor confirmed badge scan delay",
+        },
       },
-    });
+    );
     expect([200, 204]).toContain(goodCorrRes.status());
 
     const attReportRes = await page.request.get(
       `${BACKEND_URL}/api/v1/attendance-records/reports/summary?startDate=2027-01-01&endDate=2027-01-31`,
-      { headers: authHeaders(auth.token) }
+      { headers: authHeaders(auth.token) },
     );
     expect(attReportRes.status()).toBe(200);
 
@@ -885,21 +979,25 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
       {
         headers: authHeaders(auth.token, auth.csrfToken),
         data: { openingBalanceDays: 21, reason: "2027 QG Opening Balance" },
-      }
+      },
     );
     expect([200, 201]).toContain(setBalRes.status());
 
-    const calcDaysRes = await page.request.post(`${BACKEND_URL}/api/v1/leave-requests/calculate-working-days`, {
-      headers: authHeaders(auth.token, auth.csrfToken),
-      data: { staffMemberId: empMonthlyId, startDate: "2027-02-07", endDate: "2027-02-09" },
-    });
+    const calcDaysRes = await page.request.post(
+      `${BACKEND_URL}/api/v1/leave-requests/calculate-working-days`,
+      {
+        headers: authHeaders(auth.token, auth.csrfToken),
+        data: { staffMemberId: empMonthlyId, startDate: "2027-02-07", endDate: "2027-02-09" },
+      },
+    );
     expect(calcDaysRes.status()).toBe(200);
     const calcDaysJson = await calcDaysRes.json();
     expect(calcDaysJson.totalCalendarDays).toBe(3);
     const chargeableDays = calcDaysJson.workingDaysCount ?? calcDaysJson.totalChargeableDays ?? 0;
-    const expectedLeaveDays = calcDaysJson.hasScheduleAssigned && chargeableDays > 0
-      ? chargeableDays
-      : calcDaysJson.totalCalendarDays;
+    const expectedLeaveDays =
+      calcDaysJson.hasScheduleAssigned && chargeableDays > 0
+        ? chargeableDays
+        : calcDaysJson.totalCalendarDays;
     expect(expectedLeaveDays).toBeGreaterThan(0);
 
     const req1Res = await page.request.post(`${BACKEND_URL}/api/v1/leave-requests`, {
@@ -935,7 +1033,7 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
       {
         headers: authHeaders(auth.token, auth.csrfToken),
         data: { decisionReason: "Missing confirmedTotalDays" },
-      }
+      },
     );
     expect([400, 422]).toContain(unconfirmedApproveRes.status());
 
@@ -945,14 +1043,16 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
       {
         headers: authHeaders(auth.token, auth.csrfToken),
         data: { decisionReason: "Approved for coverage", confirmedTotalDays: expectedLeaveDays },
-      }
+      },
     );
     const approveErrText = approveLeaveRes.ok() ? "" : await approveLeaveRes.text();
-    expect([200, 204], `Approve returned ${approveLeaveRes.status()}: ${approveErrText}`).toContain(approveLeaveRes.status());
+    expect([200, 204], `Approve returned ${approveLeaveRes.status()}: ${approveErrText}`).toContain(
+      approveLeaveRes.status(),
+    );
 
     const balAfterRes = await page.request.get(
       `${BACKEND_URL}/api/v1/leave-balances/staff/${empMonthlyId}?year=2027`,
-      { headers: authHeaders(auth.token) }
+      { headers: authHeaders(auth.token) },
     );
     const balAfter = await balAfterRes.json();
     expect(balAfter.usedDays).toBe(expectedLeaveDays);
@@ -987,11 +1087,12 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
     expect(runDetailRes.status()).toBe(200);
     const runDetail = await runDetailRes.json();
     const empRow = runDetail.employees.find((e: { employeeName?: string; staffName?: string }) =>
-      (e.employeeName ?? e.staffName ?? "").includes("مُحَمَّد")
+      (e.employeeName ?? e.staffName ?? "").includes("مُحَمَّد"),
     );
     expect(empRow).toBeTruthy();
-    const empDailyRow = runDetail.employees.find((e: { employeeName?: string; staffName?: string }) =>
-      (e.employeeName ?? e.staffName ?? "").includes("QG Second")
+    const empDailyRow = runDetail.employees.find(
+      (e: { employeeName?: string; staffName?: string }) =>
+        (e.employeeName ?? e.staffName ?? "").includes("QG Second"),
     );
     expect(empDailyRow).toBeTruthy();
     expect(empDailyRow.wageBasis).toBe("Daily");
@@ -1006,7 +1107,7 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
     // Payslip check (11% employee SI, 18.75% employer SI, Martyrs Fund 0.05% = 7.25)
     const payslipRes = await page.request.get(
       `${BACKEND_URL}/api/v1/payroll-runs/${runId}/employees/${empRow.id}/payslip`,
-      { headers: authHeaders(auth.token) }
+      { headers: authHeaders(auth.token) },
     );
     expect(payslipRes.status()).toBe(200);
     const payslip = await payslipRes.json();
@@ -1031,7 +1132,7 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
       {
         headers: authHeaders(auth.token, auth.csrfToken),
         data: { notes: "Illegal tamper after seal" },
-      }
+      },
     );
     expect([400, 409, 422]).toContain(recalcFinRes.status());
 
@@ -1040,8 +1141,12 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
       `${BACKEND_URL}/api/v1/payroll-runs/${runId}/payment-reference`,
       {
         headers: authHeaders(auth.token, auth.csrfToken),
-        data: { referenceNumber: "BANK-REF-2027-01", paymentMethod: "BankTransfer", notes: "CIB batch" },
-      }
+        data: {
+          referenceNumber: "BANK-REF-2027-01",
+          paymentMethod: "BankTransfer",
+          notes: "CIB batch",
+        },
+      },
     );
     expect(payRefRes.status()).toBe(200);
 
@@ -1067,15 +1172,21 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
     const pitchAuth = await apiLogin(page, "ahly.pitch_mgr@scripe-dev.local", "P@ssw0rd");
 
     // Pick first real Al-Ahly employee (EMP-000001) & Al-Ahly department
-    const ahlyStaffRes = await page.request.get(`${BACKEND_URL}/api/v1/staff-members?page=1&pageSize=5`, {
-      headers: authHeaders(ahlyAuth.token),
-    });
+    const ahlyStaffRes = await page.request.get(
+      `${BACKEND_URL}/api/v1/staff-members?page=1&pageSize=5`,
+      {
+        headers: authHeaders(ahlyAuth.token),
+      },
+    );
     const ahlyStaff = (await ahlyStaffRes.json()).items[0];
     expect(ahlyStaff).toBeTruthy();
 
-    const ahlyDeptsRes = await page.request.get(`${BACKEND_URL}/api/v1/Departments?page=1&pageSize=10`, {
-      headers: authHeaders(ahlyAuth.token),
-    });
+    const ahlyDeptsRes = await page.request.get(
+      `${BACKEND_URL}/api/v1/Departments?page=1&pageSize=10`,
+      {
+        headers: authHeaders(ahlyAuth.token),
+      },
+    );
     const ahlyDept = (await ahlyDeptsRes.json()).items[0];
     expect(ahlyDept).toBeTruthy();
 
@@ -1091,13 +1202,21 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
         method,
         headers: authHeaders(falconAuth.token, falconAuth.csrfToken),
       });
-      expect([403, 404], `Cross-tenant ${method} ${url} leaked status ${res.status()}`).toContain(res.status());
+      expect([403, 404], `Cross-tenant ${method} ${url} leaked status ${res.status()}`).toContain(
+        res.status(),
+      );
     }
 
     // 2. Restricted PBAC: Pitch Manager MUST NOT create Payroll Periods or Employees
     const pitchPayrollRes = await page.request.post(`${BACKEND_URL}/api/v1/payroll-periods`, {
       headers: authHeaders(pitchAuth.token, pitchAuth.csrfToken),
-      data: { year: 2028, month: 1, name: "Unauthorized Period", startDate: "2028-01-01", endDate: "2028-01-31" },
+      data: {
+        year: 2028,
+        month: 1,
+        name: "Unauthorized Period",
+        startDate: "2028-01-01",
+        endDate: "2028-01-31",
+      },
     });
     expect(pitchPayrollRes.status()).toBe(403);
 
@@ -1133,7 +1252,9 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
       for (const route of routesToCheck) {
         await page.goto(`${FRONTEND_URL}${route}`);
         await page.waitForLoadState("networkidle");
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth + 2,
+        );
         expect(overflow, `Horizontal overflow at ${vp.width}px on ${route} (AR RTL)`).toBe(false);
       }
     }
@@ -1143,7 +1264,9 @@ test.describe("SCRIPE HRMS Final Quality Gate — Functional, Validation, Securi
       await page.setViewportSize(vp);
       await page.goto(`${FRONTEND_URL}/hrms`);
       await page.waitForLoadState("networkidle");
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 2,
+      );
       expect(overflow, `Horizontal overflow at ${vp.width}px on /hrms`).toBe(false);
     }
 

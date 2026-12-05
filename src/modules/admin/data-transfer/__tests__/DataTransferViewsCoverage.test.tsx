@@ -302,17 +302,15 @@ describe("Data Transfer Portal Views (EntitiesCatalogView, JobsExecutionView, Pr
       makeEntitiesVmState({
         isError: true,
         error: new Error("Catalog fetch failed"),
-      })
+      }),
     );
     render(<EntitiesCatalogView />);
 
     expect(screen.getByTestId("entities-error-banner")).toBeInTheDocument();
     expect(screen.getByTestId("entities-filter-toolbar")).toBeInTheDocument();
+    expect(screen.getByText("dataTransferEntities.kpi.totalEntities")).toBeInTheDocument();
     expect(
-      screen.getByText("dataTransferEntities.kpi.totalEntities")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByPlaceholderText("dataTransferEntities.searchPlaceholder")
+      screen.getByPlaceholderText("dataTransferEntities.searchPlaceholder"),
     ).toBeInTheDocument();
   });
 
@@ -327,17 +325,15 @@ describe("Data Transfer Portal Views (EntitiesCatalogView, JobsExecutionView, Pr
       makeJobsVmState({
         isError: true,
         error: new Error("Jobs timeout"),
-      })
+      }),
     );
     render(<JobsExecutionView />);
 
     expect(screen.getByTestId("jobs-error-banner")).toBeInTheDocument();
     expect(screen.getByTestId("jobs-filter-toolbar")).toBeInTheDocument();
+    expect(screen.getByText("adminDataTransferJobs.kpis.totalJobs")).toBeInTheDocument();
     expect(
-      screen.getByText("adminDataTransferJobs.kpis.totalJobs")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByPlaceholderText("adminDataTransferJobs.searchPlaceholder")
+      screen.getByPlaceholderText("adminDataTransferJobs.searchPlaceholder"),
     ).toBeInTheDocument();
   });
 
@@ -352,17 +348,15 @@ describe("Data Transfer Portal Views (EntitiesCatalogView, JobsExecutionView, Pr
       makePresetsVmState({
         isError: true,
         error: new Error("Presets unavailable"),
-      })
+      }),
     );
     render(<PresetsView />);
 
     expect(screen.getByTestId("presets-error-banner")).toBeInTheDocument();
     expect(screen.getByTestId("presets-entity-filter-bar")).toBeInTheDocument();
+    expect(screen.getByText("adminDataTransferPresets.kpis.totalPresets")).toBeInTheDocument();
     expect(
-      screen.getByText("adminDataTransferPresets.kpis.totalPresets")
-    ).toBeInTheDocument();
-    expect(
-      screen.getByPlaceholderText("adminDataTransferPresets.searchPlaceholder")
+      screen.getByPlaceholderText("adminDataTransferPresets.searchPlaceholder"),
     ).toBeInTheDocument();
   });
 });

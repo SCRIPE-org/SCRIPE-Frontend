@@ -40,7 +40,7 @@ const dedupeByValue = (list: GenericSelectOption[]): GenericSelectOption[] => {
 const flattenTree = (
   nodes: GenericSelectOption[],
   expanded: string[],
-  level = 0
+  level = 0,
 ): GenericSelectOption[] => {
   const flat: GenericSelectOption[] = [];
   nodes.forEach((node) => {
@@ -88,17 +88,17 @@ export function useSelectOptions({
   // Selected labels are cached so a value stays readable after a server search
   // pages its results away.
   const [selectedLabelMap, setSelectedLabelMap] = React.useState<Map<string, GenericSelectOption>>(
-    () => new Map()
+    () => new Map(),
   );
 
   const currentValues = React.useMemo(
     () => (Array.isArray(value) ? value : value ? [value] : []),
-    [value]
+    [value],
   );
 
   const treeSource = React.useMemo(
     () => (isTreeSelect ? (loadedTreeData ?? treeData ?? options) : []),
-    [isTreeSelect, loadedTreeData, treeData, options]
+    [isTreeSelect, loadedTreeData, treeData, options],
   );
 
   // value -> chain of ancestor labels, root first. Used both to auto-open the
@@ -129,12 +129,12 @@ export function useSelectOptions({
 
   const effectiveExpandedKeys = React.useMemo(
     () => (isTreeSelect ? Array.from(new Set([...expandedKeys, ...ancestorKeys])) : expandedKeys),
-    [isTreeSelect, expandedKeys, ancestorKeys]
+    [isTreeSelect, expandedKeys, ancestorKeys],
   );
 
   const flattenedTreeOptions = React.useMemo(
     () => (isTreeSelect ? flattenTree(treeSource, effectiveExpandedKeys) : []),
-    [isTreeSelect, treeSource, effectiveExpandedKeys]
+    [isTreeSelect, treeSource, effectiveExpandedKeys],
   );
 
   /** "Region › District › Branch" for a tree value; the bare label otherwise. */
@@ -144,7 +144,7 @@ export function useSelectOptions({
       const labels = ancestorMap.get(option.value)?.labels ?? [];
       return labels.length ? [...labels, option.label].join(" › ") : option.label;
     },
-    [isTreeSelect, ancestorMap]
+    [isTreeSelect, ancestorMap],
   );
 
   const allOptionsMap = React.useMemo(() => {
@@ -188,9 +188,9 @@ export function useSelectOptions({
           // Fall back to empty label, never to a raw ciphertext ID string.
           // When options has not loaded yet, placeholder will be shown until
           // the resolved entity name arrives from the server.
-          ({ value: val, label: "" } as GenericSelectOption)
+          ({ value: val, label: "" } as GenericSelectOption),
       ),
-    [currentValues, allOptionsMap]
+    [currentValues, allOptionsMap],
   );
 
   // Client-side filtering. Tree mode filters the flattened rows so a match deep
@@ -203,7 +203,7 @@ export function useSelectOptions({
     return clientPool.filter(
       (option) =>
         option.label.toLowerCase().includes(needle) ||
-        option.description?.toLowerCase().includes(needle)
+        option.description?.toLowerCase().includes(needle),
     );
   }, [searchType, serverOptions, query, isTreeSelect, flattenedTreeOptions, options]);
 
@@ -222,7 +222,7 @@ export function useSelectOptions({
         setIsSearching(false);
       }
     },
-    [onServerSearch]
+    [onServerSearch],
   );
 
   // Initial server load, on MOUNT — deliberately not gated on the panel being
@@ -287,12 +287,12 @@ export function useSelectOptions({
       }
       return currentValues.includes(option.value) ? option.value : undefined;
     },
-    [currentValues, allOptionsMap]
+    [currentValues, allOptionsMap],
   );
 
   const isOptionSelected = React.useCallback(
     (option: GenericSelectOption) => findSelectedMatch(option) !== undefined,
-    [findSelectedMatch]
+    [findSelectedMatch],
   );
 
   const resetQuery = React.useCallback(() => setQuery(""), []);

@@ -1,7 +1,4 @@
-import type {
-  CrmTenantSettingsPayload,
-  CrmUserPreferencePayload,
-} from "../../../../shared";
+import type { CrmTenantSettingsPayload, CrmUserPreferencePayload } from "../../../../shared";
 import type {
   CrmAssigneeLookupRawDto,
   CrmGovernanceCatalogRawDto,
@@ -15,8 +12,12 @@ export interface ICrmSettingsService {
   lookupAssignees(
     query?: string,
     kind?: "user" | "team" | "all",
-    limit?: number
+    limit?: number,
   ): Promise<CrmAssigneeLookupRawDto[]>;
-  updateTenantSettings(input: Partial<CrmTenantSettingsPayload>): Promise<CrmSettingsResponseRawDto>;
-  updateUserPreferences(input: Partial<CrmUserPreferencePayload>): Promise<CrmSettingsResponseRawDto>;
+  updateTenantSettings(
+    input: Partial<CrmTenantSettingsPayload>,
+  ): Promise<CrmSettingsResponseRawDto>;
+  updateUserPreferences(
+    input: Partial<CrmUserPreferencePayload>,
+  ): Promise<CrmSettingsResponseRawDto>;
 }

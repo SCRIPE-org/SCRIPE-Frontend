@@ -80,8 +80,7 @@ export function ProfileTelemetryHud({
     return Math.max(0, Math.floor((Date.parse(sudoExpiresAtUtc) - Date.now()) / 1000));
   });
 
-  const displayedRemainingSeconds =
-    effectiveSudoActive && sudoExpiresAtUtc ? remainingSeconds : 0;
+  const displayedRemainingSeconds = effectiveSudoActive && sudoExpiresAtUtc ? remainingSeconds : 0;
 
   useEffect(() => {
     if (!effectiveSudoActive || !sudoExpiresAtUtc) {
@@ -164,7 +163,10 @@ export function ProfileTelemetryHud({
                     variant="outline"
                     className="border-primary/30 text-nx-accent text-[10px] font-medium py-0 px-1.5 flex items-center gap-1 shrink-0 whitespace-nowrap"
                   >
-                    <ShieldCheck className="h-3 w-3 shrink-0" style={{ minWidth: 12, minHeight: 12 }} />
+                    <ShieldCheck
+                      className="h-3 w-3 shrink-0"
+                      style={{ minWidth: 12, minHeight: 12 }}
+                    />
                     <span>{secondaryBadgeText}</span>
                   </Badge>
                 )}

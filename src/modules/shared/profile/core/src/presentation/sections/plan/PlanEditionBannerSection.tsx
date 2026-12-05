@@ -41,7 +41,10 @@ export function PlanEditionBannerSection({ t, plan }: PlanEditionBannerSectionPr
               </Badge>
             )}
             {plan?.editionCode && (
-              <Badge variant="outline" className="text-[10px] font-mono border-nx-line text-nx-ink-3">
+              <Badge
+                variant="outline"
+                className="text-[10px] font-mono border-nx-line text-nx-ink-3"
+              >
                 {plan.editionCode}
               </Badge>
             )}

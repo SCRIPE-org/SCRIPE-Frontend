@@ -224,7 +224,14 @@ function TableSurface({ t }: { t: T }) {
       ),
     },
   ];
-  return <TanStackCrudTable data={data} columns={columns} loading={false} enableColumnVisibility={false} />;
+  return (
+    <TanStackCrudTable
+      data={data}
+      columns={columns}
+      loading={false}
+      enableColumnVisibility={false}
+    />
+  );
 }
 
 function BadgeSurface({ t }: { t: T }) {
@@ -641,7 +648,7 @@ function ChromeSurface({ t }: { t: T }) {
     <div
       className={cn(
         "overflow-hidden rounded-nx-md border border-nx-line bg-nx-ground",
-        settings.highContrast && "border-nx-line-hi"
+        settings.highContrast && "border-nx-line-hi",
       )}
     >
       <div className="flex h-11 items-center gap-2 border-b border-nx-line bg-nx-surface px-3">
@@ -827,7 +834,7 @@ export function Stage({ className }: { className?: string }) {
           className={cn(
             "ms-auto rounded-full px-2 py-0.5 text-[0.6875rem] font-medium",
             "transition-opacity duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-            peeking ? "bg-nx-accent-wash text-nx-ink opacity-100" : "opacity-0"
+            peeking ? "bg-nx-accent-wash text-nx-ink opacity-100" : "opacity-0",
           )}
         >
           {t("common.preview")}

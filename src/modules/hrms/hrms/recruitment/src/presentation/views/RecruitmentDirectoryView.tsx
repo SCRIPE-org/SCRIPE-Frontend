@@ -16,13 +16,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import {
   CellAvatar,
@@ -48,10 +42,7 @@ import { useRecruitmentDirectoryViewModel } from "../viewmodels/useRecruitmentDi
 import { CandidateStatusBadge } from "../components/CandidateStatusBadges";
 import { CandidateFormDialog } from "../components/CandidateFormDialog";
 
-const KANBAN_STAGE_CATEGORIES: Record<
-  string,
-  WorkflowKanbanStageConfig["category"]
-> = {
+const KANBAN_STAGE_CATEGORIES: Record<string, WorkflowKanbanStageConfig["category"]> = {
   New: "todo",
   Screening: "in_progress",
   InterviewScheduled: "in_progress",
@@ -77,7 +68,7 @@ export function RecruitmentDirectoryView() {
   const canDelete = usePermission(HRMS_PERMISSIONS.CANDIDATE_DELETE);
 
   const hasActiveFilters = Boolean(
-    vm.search || vm.status || vm.intendedBranchId || vm.intendedDepartmentId
+    vm.search || vm.status || vm.intendedBranchId || vm.intendedDepartmentId,
   );
 
   const kpiItems = useMemo(
@@ -88,7 +79,7 @@ export function RecruitmentDirectoryView() {
       { label: t("recruitment.pipeline.accepted"), value: vm.pipelineSummary.accepted },
       { label: t("recruitment.pipeline.converted"), value: vm.pipelineSummary.converted },
     ],
-    [t, vm.pipelineSummary]
+    [t, vm.pipelineSummary],
   );
 
   const statusTabs: CrudStatusTabItem[] = useMemo(
@@ -96,13 +87,17 @@ export function RecruitmentDirectoryView() {
       { key: "all", label: t("recruitment.allStatuses"), count: vm.totalCount, tone: "neutral" },
       { key: "New", label: t("recruitment.status.New"), tone: "info" },
       { key: "Screening", label: t("recruitment.status.Screening"), tone: "info" },
-      { key: "InterviewScheduled", label: t("recruitment.status.InterviewScheduled"), tone: "warning" },
+      {
+        key: "InterviewScheduled",
+        label: t("recruitment.status.InterviewScheduled"),
+        tone: "warning",
+      },
       { key: "Interviewed", label: t("recruitment.status.Interviewed"), tone: "warning" },
       { key: "Accepted", label: t("recruitment.status.Accepted"), tone: "success" },
       { key: "Rejected", label: t("recruitment.status.Rejected"), tone: "danger" },
       { key: "Withdrawn", label: t("recruitment.status.Withdrawn"), tone: "neutral" },
     ],
-    [t, vm.totalCount]
+    [t, vm.totalCount],
   );
 
   const columns: DataGridColumn<Candidate>[] = useMemo(
@@ -204,11 +199,15 @@ export function RecruitmentDirectoryView() {
         sortable: true,
         priority: "detail",
         render: (_v, candidate) => (
-          <CellDate value={candidate.applicationDate ?? undefined} format="medium" locale={locale} />
+          <CellDate
+            value={candidate.applicationDate ?? undefined}
+            format="medium"
+            locale={locale}
+          />
         ),
       },
     ],
-    [language, locale, router, t]
+    [language, locale, router, t],
   );
 
   const toolbarFilters = (
@@ -247,9 +246,7 @@ export function RecruitmentDirectoryView() {
           <SelectItem value="all">{t("recruitment.allDepartments")}</SelectItem>
           {vm.departmentOptions.map((d) => (
             <SelectItem key={d.id} value={d.id}>
-              {language === "ar"
-                ? d.nameAr || d.nameEn || d.name
-                : d.nameEn || d.name || d.nameAr}
+              {language === "ar" ? d.nameAr || d.nameEn || d.name : d.nameEn || d.name || d.nameAr}
             </SelectItem>
           ))}
         </SelectContent>
@@ -339,12 +336,10 @@ export function RecruitmentDirectoryView() {
         </div>
       ),
     }),
-    [canUpdate, pendingMoveIds, router, t, toastError, toastSuccess, vm]
+    [canUpdate, pendingMoveIds, router, t, toastError, toastSuccess, vm],
   );
 
-  const handleSaveCandidate = async (
-    input: Parameters<typeof vm.saveCandidate>[0]
-  ) => {
+  const handleSaveCandidate = async (input: Parameters<typeof vm.saveCandidate>[0]) => {
     try {
       const id = await vm.saveCandidate(input);
       toastSuccess(t("recruitment.saveSuccess"));
@@ -406,10 +401,7 @@ export function RecruitmentDirectoryView() {
             </Button>
           </div>
           {canCreate && (
-            <Button
-              onClick={vm.openCreateModal}
- className="w-full sm:w-auto font-medium gap-2"
-            >
+            <Button onClick={vm.openCreateModal} className="w-full sm:w-auto font-medium gap-2">
               <UserPlus className="h-4 w-4" />
               {t("recruitment.addCandidate")}
             </Button>
@@ -535,22 +527,33 @@ export function RecruitmentDirectoryView() {
           <div className="space-y-4 text-sm">
             <div className="grid grid-cols-2 gap-3 rounded-lg border border-nx-line bg-nx-raised p-4">
               <div>
-                <span className="text-xs text-nx-ink-3 block">{t("recruitment.columns.status")}</span>
+                <span className="text-xs text-nx-ink-3 block">
+                  {t("recruitment.columns.status")}
+                </span>
                 <CandidateStatusBadge status={inspectingCandidate.status} />
               </div>
               <div>
-                <span className="text-xs text-nx-ink-3 block">{t("recruitment.columns.position")}</span>
+                <span className="text-xs text-nx-ink-3 block">
+                  {t("recruitment.columns.position")}
+                </span>
                 <span className="text-nx-ink">{inspectingCandidate.displayPosition}</span>
               </div>
               <div>
-                <span className="text-xs text-nx-ink-3 block">{t("recruitment.columns.branchDepartment")}</span>
+                <span className="text-xs text-nx-ink-3 block">
+                  {t("recruitment.columns.branchDepartment")}
+                </span>
                 <span className="text-nx-ink">
                   {inspectingCandidate.intendedBranchName} /{" "}
-                  {inspectingCandidate.getLocalizedDepartmentName(language, t("recruitment.unassigned"))}
+                  {inspectingCandidate.getLocalizedDepartmentName(
+                    language,
+                    t("recruitment.unassigned"),
+                  )}
                 </span>
               </div>
               <div>
-                <span className="text-xs text-nx-ink-3 block">{t("recruitment.columns.appliedAt")}</span>
+                <span className="text-xs text-nx-ink-3 block">
+                  {t("recruitment.columns.appliedAt")}
+                </span>
                 <CellDate
                   value={inspectingCandidate.applicationDate ?? undefined}
                   format="medium"

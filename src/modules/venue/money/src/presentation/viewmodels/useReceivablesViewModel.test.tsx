@@ -204,7 +204,7 @@ describe("useReceivablesViewModel", () => {
 
     act(() => result.current.changePageSize(25));
     await waitFor(() =>
-      expect(moneyRepository.getInvoices).toHaveBeenCalledWith(1, 25, { reservationId: "res-99" })
+      expect(moneyRepository.getInvoices).toHaveBeenCalledWith(1, 25, { reservationId: "res-99" }),
     );
     expect(result.current.pagination.pagesCount).toBe(3);
     expect(result.current.pagination.hasNextPage).toBe(true);
@@ -245,7 +245,7 @@ describe("useReceivablesViewModel", () => {
 
     act(() => result.current.pagination.onPageChange(2));
     await waitFor(() =>
-      expect(moneyRepository.getInvoices).toHaveBeenLastCalledWith(2, 100, undefined)
+      expect(moneyRepository.getInvoices).toHaveBeenLastCalledWith(2, 100, undefined),
     );
 
     act(() => result.current.handleSortChange("outstandingAmount", "desc"));
@@ -253,7 +253,7 @@ describe("useReceivablesViewModel", () => {
       expect(moneyRepository.getInvoices).toHaveBeenLastCalledWith(1, 100, {
         sortBy: "outstandingAmount",
         sortDirection: "desc",
-      })
+      }),
     );
     expect(result.current.sortBy).toBe("outstandingAmount");
     expect(result.current.sortDirection).toBe("desc");

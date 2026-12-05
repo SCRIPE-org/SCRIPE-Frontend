@@ -102,7 +102,7 @@ export function DraggableCanvasItem({
 
   // Drag state for absolute mode
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
-    null
+    null,
   );
   const resizeRef = useRef<{
     startX: number;
@@ -158,7 +158,7 @@ export function DraggableCanvasItem({
         store.moveComponentAbsolute(
           componentId,
           dragRef.current.origX + directedDx,
-          dragRef.current.origY + dy
+          dragRef.current.origY + dy,
         );
       };
 
@@ -173,7 +173,7 @@ export function DraggableCanvasItem({
       document.addEventListener("mousemove", handleMove);
       document.addEventListener("mouseup", handleUp);
     },
-    [isAbsolute, isLocked, componentId, compX, compY, store, onSelect, isRTL]
+    [isAbsolute, isLocked, componentId, compX, compY, store, onSelect, isRTL],
   );
 
   // ── Absolute mode: resize handles ──
@@ -244,7 +244,7 @@ export function DraggableCanvasItem({
       document.addEventListener("mousemove", handleMove);
       document.addEventListener("mouseup", handleUp);
     },
-    [isAbsolute, isLocked, componentId, compWidth, compHeight, compX, compY, store, isRTL]
+    [isAbsolute, isLocked, componentId, compWidth, compHeight, compX, compY, store, isRTL],
   );
 
   // ── Style computation ──
@@ -293,7 +293,7 @@ export function DraggableCanvasItem({
         setSortableRef(node);
       }
     },
-    [isAbsolute, setSortableRef]
+    [isAbsolute, setSortableRef],
   );
 
   const componentLabel = t(catalog?.labelKey || "") || component.type;
@@ -329,7 +329,7 @@ export function DraggableCanvasItem({
                 : "border-transparent hover:border-nx-line-hi",
               isOverlapping && !isSelected && "border-destructive/50 ring-1 ring-destructive/20",
               component.locked && "cursor-not-allowed opacity-80",
-              !component.locked && "cursor-move"
+              !component.locked && "cursor-move",
             )
           : // Grid mode: card-like appearance
             cn(
@@ -337,9 +337,9 @@ export function DraggableCanvasItem({
               isDragging && "z-50 scale-[0.98] opacity-40 ring-2 ring-nx-accent-wash",
               isSelected
                 ? "border-nx-accent bg-nx-accent-wash ring-2 ring-nx-accent-wash"
-                : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover"
+                : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover",
             ),
-        !component.visible && "opacity-40"
+        !component.visible && "opacity-40",
       )}
     >
       {/* ── Absolute mode: WYSIWYG component preview ── */}
@@ -357,7 +357,7 @@ export function DraggableCanvasItem({
             aria-label={t("studio.builder.dragHandle")}
             className={cn(
               "flex cursor-grab items-center justify-center rounded-nx-sm p-0.5 transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none active:cursor-grabbing motion-reduce:transition-none",
-              isDragging ? "text-nx-accent" : "text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink-2"
+              isDragging ? "text-nx-accent" : "text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink-2",
             )}
           >
             <GripVertical className="h-4 w-4" aria-hidden="true" />
@@ -367,7 +367,7 @@ export function DraggableCanvasItem({
           <div
             className={cn(
               "flex h-8 w-8 shrink-0 items-center justify-center rounded-nx-lg",
-              isSelected ? "bg-nx-accent-wash text-nx-accent" : "bg-nx-raised text-nx-ink-2"
+              isSelected ? "bg-nx-accent-wash text-nx-accent" : "bg-nx-raised text-nx-ink-2",
             )}
           >
             <Icon className="h-4 w-4" aria-hidden="true" />
@@ -407,7 +407,7 @@ export function DraggableCanvasItem({
                 aria-hidden="true"
                 className={cn(
                   "absolute z-50 h-2.5 w-2.5 rounded-full border-2 border-nx-ground bg-nx-accent",
-                  handleClass
+                  handleClass,
                 )}
                 style={{ cursor }}
               />

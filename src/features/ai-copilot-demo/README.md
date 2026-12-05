@@ -65,7 +65,7 @@ This demonstration is isolated to a single feature directory and a single shell 
 
 ## 6. Existing Files Modified
 
-| File | Change |
-|---|---|
+| File                                                        | Change                                                                                              |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `SCRIPE-Frontend/src/core/ui/layout/nexus/nexus-layout.tsx` | Single feature-flagged `AiCopilotDemoHost` integration point + `minWidth: 0` on content flex column |
-| `SCRIPE-Frontend/src/core/ui/layout/nexus/nexus-topbar.tsx` | Added optional `extraActions?: React.ReactNode` slot prop |
+| `SCRIPE-Frontend/src/core/ui/layout/nexus/nexus-topbar.tsx` | Added optional `extraActions?: React.ReactNode` slot prop                                           |

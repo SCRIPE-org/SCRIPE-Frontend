@@ -69,7 +69,7 @@ export function useFieldVersionsViewModel() {
           options: result.optionsCopied,
           rules: result.rulesCopied,
           defaultValue: `Draft v${result.versionNumber} created (${result.optionsCopied} options, ${result.rulesCopied} rules copied).`,
-        })
+        }),
       );
       if (target?.fieldId) {
         queryClient.invalidateQueries({
@@ -96,7 +96,7 @@ export function useFieldVersionsViewModel() {
         t("customField.versions.publishSuccess", {
           version: result.versionNumber,
           defaultValue: `Version v${result.versionNumber} is now live and published.`,
-        })
+        }),
       );
       if (target?.fieldId) {
         queryClient.invalidateQueries({
@@ -129,7 +129,7 @@ export function useFieldVersionsViewModel() {
         t("customField.versions.discardSuccess", {
           version: result.versionNumber,
           defaultValue: `Draft v${result.versionNumber} has been discarded.`,
-        })
+        }),
       );
       if (target?.fieldId) {
         queryClient.invalidateQueries({

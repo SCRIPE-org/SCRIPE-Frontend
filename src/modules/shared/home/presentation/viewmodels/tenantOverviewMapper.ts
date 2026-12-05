@@ -51,7 +51,7 @@ export function buildTenantOverviewLiveData({
   const sitePercent = 0;
 
   const completedCount = [true, details != null, hasAdminCount && totalAdmins > 1].filter(
-    Boolean
+    Boolean,
   ).length;
   const readinessPercent = Math.min(100, Math.round((completedCount / 3) * 100));
 

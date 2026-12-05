@@ -87,8 +87,7 @@ export function SubscriptionsOverviewView({ embedded = false }: SubscriptionsOve
       value: vm.kpis.activeCount.toLocaleString(intlLocale),
       icon: CreditCard,
       active: vm.statusFilter === "Active",
-      onClick: () =>
-        vm.setStatusFilter(vm.statusFilter === "Active" ? "all" : "Active"),
+      onClick: () => vm.setStatusFilter(vm.statusFilter === "Active" ? "all" : "Active"),
     },
     {
       id: "trial-count",
@@ -96,8 +95,7 @@ export function SubscriptionsOverviewView({ embedded = false }: SubscriptionsOve
       value: vm.kpis.trialCount.toLocaleString(intlLocale),
       icon: Clock,
       active: vm.statusFilter === "Trialing",
-      onClick: () =>
-        vm.setStatusFilter(vm.statusFilter === "Trialing" ? "all" : "Trialing"),
+      onClick: () => vm.setStatusFilter(vm.statusFilter === "Trialing" ? "all" : "Trialing"),
     },
     {
       id: "churn-rate",

@@ -141,7 +141,7 @@ export class AdminService implements IAdminService {
   async syncRoles(
     adminId: string,
     assignments: import("../models/AdminModel").SyncRoleAssignmentJson[],
-    scopeTenantId?: string
+    scopeTenantId?: string,
   ): Promise<void> {
     await this.api.post(ADMIN_ENDPOINTS.SYNC_ROLES(adminId), { assignments, scopeTenantId });
   }
@@ -154,7 +154,7 @@ export class AdminService implements IAdminService {
     const trimmedReason = reason?.trim();
     await this.api.post(
       ADMIN_ENDPOINTS.RESET_PASSWORD(id),
-      trimmedReason ? { reason: trimmedReason } : {}
+      trimmedReason ? { reason: trimmedReason } : {},
     );
   }
 
@@ -199,7 +199,7 @@ export class AdminService implements IAdminService {
 
   async transfer(
     id: string,
-    json: import("../models/AdminModel").TransferAdminJson
+    json: import("../models/AdminModel").TransferAdminJson,
   ): Promise<void> {
     await this.api.post(ADMIN_ENDPOINTS.TRANSFER(id), json);
   }

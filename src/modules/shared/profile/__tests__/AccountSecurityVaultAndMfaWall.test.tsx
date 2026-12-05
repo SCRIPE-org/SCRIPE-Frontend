@@ -29,7 +29,10 @@ import { EmergencyLockdownDialog } from "@modules/profile/core/src/presentation/
 import { EmergencyLockdownShieldCard } from "@modules/profile/core/src/presentation/components/EmergencyLockdownShieldCard";
 import { PasskeyRenameDeleteModals } from "@modules/profile/core/src/presentation/sections/security/PasskeyRenameDeleteModals";
 import { TrustedCidrSubnetRow } from "@modules/profile/core/src/presentation/components/TrustedCidrSubnetRow";
-import { TwoFactorScanStep, TwoFactorVerifyStep } from "@modules/profile/core/src/presentation/components/TwoFactorWizardStepPanels";
+import {
+  TwoFactorScanStep,
+  TwoFactorVerifyStep,
+} from "@modules/profile/core/src/presentation/components/TwoFactorWizardStepPanels";
 import { TwoFactorBackupStep } from "@modules/profile/core/src/presentation/components/TwoFactorBackupStepPanel";
 import { EnrollPasskeyNameStep } from "@modules/profile/core/src/presentation/components/EnrollPasskeyStepPanels";
 import { EnterpriseSsoProviderTile } from "@modules/profile/core/src/presentation/components/EnterpriseSsoProviderTile";
@@ -194,7 +197,9 @@ function createWrapper(client = createTestClient()) {
   };
 }
 
-function buildSecuritySlice(overrides: Partial<SovereignSecuritySlice> = {}): SovereignSecuritySlice {
+function buildSecuritySlice(
+  overrides: Partial<SovereignSecuritySlice> = {},
+): SovereignSecuritySlice {
   return {
     isTwoFactorEnabled: false,
     isTwoFactorFeatureEnabled: true,
@@ -285,7 +290,9 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
     mocks.getSecurity.mockResolvedValue(rawSecurity);
 
     const wrapper = createWrapper();
-    const { result: sliceResult } = renderHook(() => useAccountSecuritySliceViewModel(), { wrapper });
+    const { result: sliceResult } = renderHook(() => useAccountSecuritySliceViewModel(), {
+      wrapper,
+    });
 
     await waitFor(() => expect(sliceResult.current.security).toBeDefined());
     expect(sliceResult.current.security?.isTwoFactorEnabled).toBe(true);
@@ -299,7 +306,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
     await waitFor(() => {
       expect(screen.getByText("profile.security.passwordExpired")).toBeInTheDocument();
       expect(
-        screen.getByPlaceholderText("profile.security.twoFactorCodePlaceholder")
+        screen.getByPlaceholderText("profile.security.twoFactorCodePlaceholder"),
       ).toBeInTheDocument();
       expect(screen.getByText("profile.security.twoFactor.enabled")).toBeInTheDocument();
     });
@@ -337,14 +344,12 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
     const codeInput = await screen.findByPlaceholderText("000000");
     fireEvent.change(codeInput, { target: { value: "123456" } });
     fireEvent.click(
-      screen.getByRole("button", { name: "profile.security.twoFactor.setup.verifyButton" })
+      screen.getByRole("button", { name: "profile.security.twoFactor.setup.verifyButton" }),
     );
 
     await waitFor(() => {
       expect(mocks.confirm2FA).toHaveBeenCalledWith("123456");
-      expect(
-        screen.getByText("profile.security.twoFactor.setup.backupTitle")
-      ).toBeInTheDocument();
+      expect(screen.getByText("profile.security.twoFactor.setup.backupTitle")).toBeInTheDocument();
       expect(screen.getByText("REC-CODE-01")).toBeInTheDocument();
       expect(screen.getByText("REC-CODE-02")).toBeInTheDocument();
     });
@@ -354,7 +359,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
     expect(mocks.replace).not.toHaveBeenCalled();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "profile.security.twoFactor.setup.copyCodes" })
+      screen.getByRole("button", { name: "profile.security.twoFactor.setup.copyCodes" }),
     );
     expect(mocks.clipboardWriteText).toHaveBeenCalledWith("REC-CODE-01\nREC-CODE-02");
 
@@ -440,7 +445,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
         context: useSovereignAccountContextSlice(),
         fleet: useSessionsFleetViewModel(),
       }),
-      { wrapper }
+      { wrapper },
     );
 
     expect(mocks.getProfile).not.toHaveBeenCalled();
@@ -464,7 +469,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
         />
         <AccountSecurityView />
       </ProfileRailLayout>,
-      { wrapper }
+      { wrapper },
     );
 
     await waitFor(() => {
@@ -477,9 +482,13 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
     // Security slice 2FA status overrides stale profile.isTwoFactorEnabled=false in posture checklist fallback
     const checklistWithStaleProfile = buildPostureChecklistItems(
       null,
-      { isTwoFactorEnabled: false, email: "karim@ahly.test", phoneNumber: "+201000000000" } as AdminProfile,
+      {
+        isTwoFactorEnabled: false,
+        email: "karim@ahly.test",
+        phoneNumber: "+201000000000",
+      } as AdminProfile,
       (key) => key,
-      { isTwoFactorEnabled: true, postureChecklist: [], isPasswordExpired: false }
+      { isTwoFactorEnabled: true, postureChecklist: [], isPasswordExpired: false },
     );
     expect(checklistWithStaleProfile.find((item) => item.key === "totp")?.done).toBe(true);
 
@@ -512,7 +521,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
         onClose={onCloseLockdown}
         onConfirmLockdown={onConfirmLockdown}
         isLockingDown={true}
-      />
+      />,
     );
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(onCloseLockdown).not.toHaveBeenCalled();
@@ -523,7 +532,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
         onClose={onCloseLockdown}
         onConfirmLockdown={onConfirmLockdown}
         isLockingDown={false}
-      />
+      />,
     );
     fireEvent.change(screen.getByLabelText(/profile\.lockdown\.typePrompt/i), {
       target: { value: "LOCKDOWN" },
@@ -535,7 +544,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
     fireEvent.click(screen.getByRole("button", { name: "profile.lockdown.executeBtn" }));
     await waitFor(() => {
       expect(screen.getByTestId("lockdown-error-alert")).toHaveTextContent(
-        "Too many lockdown attempts (429)"
+        "Too many lockdown attempts (429)",
       );
     });
 
@@ -579,7 +588,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
         onRenameSubmit={vi.fn()}
         onDeleteClose={vi.fn()}
         onConfirmDelete={cancelDelete}
-      />
+      />,
     );
     fireEvent.click(screen.getByTestId("confirm-delete-passkey-btn"));
     await waitFor(() => expect(cancelDelete).toHaveBeenCalledTimes(1));
@@ -593,7 +602,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
         isCopied={false}
         onCopy={vi.fn()}
         onRemove={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByText("192.168.10.0/24").closest("bdi")).toHaveAttribute("dir", "ltr");
 
@@ -632,7 +641,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
             onActivate={vi.fn()}
           />
         </DialogContent>
-      </Dialog>
+      </Dialog>,
     );
     render(
       <>
@@ -653,7 +662,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
           onCancel={vi.fn()}
           onSubmit={vi.fn()}
         />
-      </>
+      </>,
     );
 
     const totpInput = document.getElementById("totp-input") as HTMLInputElement;
@@ -665,7 +674,9 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
     const passkeyInput = screen.getByTestId("passkey-name-input") as HTMLInputElement;
     expect(passkeyInput).toHaveAttribute("maxlength", "200");
     expect(passkeyInput.closest("form")).not.toBeNull();
-    expect(screen.getByTestId("trigger-lockdown-btn").parentElement?.className).toContain("flex-col");
+    expect(screen.getByTestId("trigger-lockdown-btn").parentElement?.className).toContain(
+      "flex-col",
+    );
     expect(screen.getByText("profile.roleDefault")).toBeInTheDocument();
     expect(screen.queryByText("SuperAdmin")).not.toBeInTheDocument();
 
@@ -690,7 +701,7 @@ describe("Account security vault contracts, wizard recovery step, and MFA wall",
         isUnlinking={false}
         onConnect={vi.fn()}
         onDisconnect={failingUnlink}
-      />
+      />,
     );
     expect(screen.getByText("sec@club.com").closest("bdi")).toHaveAttribute("dir", "ltr");
     fireEvent.click(screen.getByTestId("disconnect-sso-okta"));

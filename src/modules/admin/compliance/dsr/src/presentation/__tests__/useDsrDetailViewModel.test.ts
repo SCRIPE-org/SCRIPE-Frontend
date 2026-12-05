@@ -23,7 +23,7 @@ const { mockGetById, mockConfirmErasure, mockDownloadExport, mockToast, mockUseA
       },
       {
         getState: () => mockAppState,
-      }
+      },
     );
 
     return {

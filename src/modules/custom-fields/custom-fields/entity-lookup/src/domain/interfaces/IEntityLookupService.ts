@@ -35,7 +35,7 @@ export interface IEntityLookupService {
   search(
     entityTypeKey: string,
     query: EntityLookupSearchQuery,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<PagedResult<EntityLookupItem>>;
 
   /**
@@ -51,6 +51,6 @@ export interface IEntityLookupService {
   resolve(
     entityTypeKey: string,
     encryptedId: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<EntityLookupItem>;
 }

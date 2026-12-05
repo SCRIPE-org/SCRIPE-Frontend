@@ -102,7 +102,7 @@ describe("useResourcesWorkspaceViewModel", () => {
     vi.clearAllMocks();
     mockContainer = createMockContainer();
     vi.mocked(getVenueContainer).mockReturnValue(
-      mockContainer as unknown as ReturnType<typeof getVenueContainer>
+      mockContainer as unknown as ReturnType<typeof getVenueContainer>,
     );
   });
 
@@ -189,12 +189,12 @@ describe("useResourcesWorkspaceViewModel", () => {
 
     // Facility created
     expect(mockContainer.facilityRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "New Zayed Branch" })
+      expect.objectContaining({ name: "New Zayed Branch" }),
     );
 
     // Profile created
     expect(mockContainer.facilityResourceProfileRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "Padel" })
+      expect.objectContaining({ name: "Padel" }),
     );
 
     // 2 Courts created and published
@@ -206,7 +206,7 @@ describe("useResourcesWorkspaceViewModel", () => {
 
     // Pricing configured for both courts
     expect(mockContainer.commercialPricingRepository.configureResourcePrice).toHaveBeenCalledTimes(
-      2
+      2,
     );
   });
 
@@ -246,7 +246,7 @@ describe("useResourcesWorkspaceViewModel", () => {
         windows: expect.arrayContaining([
           expect.objectContaining({ startLocal: "08:00", endLocal: "23:00" }),
         ]),
-      })
+      }),
     );
   });
 
@@ -396,7 +396,7 @@ describe("useResourcesWorkspaceViewModel", () => {
         schedulableResourceId: "res-existing-from-previous-attempt",
         unitPrice: 800,
         effectiveFromUtc: expect.any(String),
-      })
+      }),
     );
   });
 
@@ -439,7 +439,7 @@ describe("useResourcesWorkspaceViewModel", () => {
 
     // Court result records pricing step failure and preserves resourceId
     const pricingFailure = result.current.lastSetupResults.find(
-      (r) => r.name === "Unpriced Published Court"
+      (r) => r.name === "Unpriced Published Court",
     );
     expect(pricingFailure).toBeDefined();
     expect(pricingFailure?.success).toBe(false);
@@ -449,7 +449,7 @@ describe("useResourcesWorkspaceViewModel", () => {
 
     // Publication succeeded before pricing failure
     expect(mockContainer.schedulableResourceRepository.publish).toHaveBeenCalledWith(
-      "res-pricing-fail"
+      "res-pricing-fail",
     );
   });
 
@@ -457,7 +457,7 @@ describe("useResourcesWorkspaceViewModel", () => {
     mockContainer.schedulableResourceRepository.create = vi
       .fn()
       .mockRejectedValue(
-        new Error("409 Conflict: SchedulableResource with name 'Padel Court 1' already exists")
+        new Error("409 Conflict: SchedulableResource with name 'Padel Court 1' already exists"),
       );
 
     const { result } = renderHook(() => useResourcesWorkspaceViewModel());
@@ -531,14 +531,14 @@ describe("useResourcesWorkspaceViewModel", () => {
       "res-persisted-1",
       expect.objectContaining({
         name: "Padel Court 1 Renamed",
-      })
+      }),
     );
     // Skipped already-saved calendar and already-published steps
     expect(mockContainer.availabilityRepository.saveCalendar).not.toHaveBeenCalled();
     expect(mockContainer.schedulableResourceRepository.publish).not.toHaveBeenCalled();
     // Configured remaining pricing step
     expect(mockContainer.commercialPricingRepository.configureResourcePrice).toHaveBeenCalledWith(
-      expect.objectContaining({ schedulableResourceId: "res-persisted-1" })
+      expect.objectContaining({ schedulableResourceId: "res-persisted-1" }),
     );
   });
 
@@ -574,7 +574,7 @@ describe("useResourcesWorkspaceViewModel", () => {
     expect(success).toBe(true);
     // A fresh court creation was executed for the renamed court
     expect(mockContainer.schedulableResourceRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "Renamed Court Name" })
+      expect.objectContaining({ name: "Renamed Court Name" }),
     );
   });
 
@@ -633,7 +633,9 @@ describe("useResourcesWorkspaceViewModel", () => {
     });
 
     expect(success).toBe(true);
-    expect(mockContainer.schedulableResourceRepository.deleteResource).toHaveBeenCalledWith("res-1");
+    expect(mockContainer.schedulableResourceRepository.deleteResource).toHaveBeenCalledWith(
+      "res-1",
+    );
     expect(mockContainer.schedulableResourceRepository.getAll).toHaveBeenCalledTimes(2);
   });
 });

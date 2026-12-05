@@ -186,7 +186,7 @@ export function CustomCalendar({
       if (maxDateObj && date > maxDateObj) return true;
       return isDateDisabled ? isDateDisabled(date) : false;
     },
-    [minDateObj, maxDateObj, isDateDisabled]
+    [minDateObj, maxDateObj, isDateDisabled],
   );
 
   // Memoize months array (remove duplicate)
@@ -205,7 +205,7 @@ export function CustomCalendar({
       t("months.nov"),
       t("months.dec"),
     ],
-    [t]
+    [t],
   );
 
   // Get locale-aware weekdays
@@ -231,7 +231,7 @@ export function CustomCalendar({
   // date-picker (the only consumer) — doubling them here drew a seam.
   const calendarStyles = useMemo(
     () => cn("w-full bg-nx-popover", borderRadiusClass),
-    [borderRadiusClass]
+    [borderRadiusClass],
   );
 
   const headerStyles =
@@ -254,7 +254,7 @@ export function CustomCalendar({
         "flex h-10 w-10 items-center justify-center rounded-nx-sm text-sm tabular-nums",
         "transition-[color,background-color,box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
         "focus-visible:outline-none focus-visible:shadow-nx-focus",
-        "disabled:cursor-not-allowed disabled:hover:bg-transparent"
+        "disabled:cursor-not-allowed disabled:hover:bg-transparent",
       );
 
       if (isDisabled) {
@@ -266,14 +266,14 @@ export function CustomCalendar({
           baseStyles,
           "bg-nx-accent-fill font-semibold text-nx-on-fill",
           // the signature glow — the selected day is elegant's ONE lit element
-          variant === "elegant" ? "shadow-nx-glow" : ""
+          variant === "elegant" ? "shadow-nx-glow" : "",
         );
       }
 
       if (isToday) {
         return cn(
           baseStyles,
-          "font-semibold text-nx-accent shadow-[inset_0_0_0_1px_var(--nx-accent)] hover:bg-nx-accent-wash"
+          "font-semibold text-nx-accent shadow-[inset_0_0_0_1px_var(--nx-accent)] hover:bg-nx-accent-wash",
         );
       }
 
@@ -283,7 +283,7 @@ export function CustomCalendar({
 
       return cn(baseStyles, "text-nx-ink hover:bg-nx-hover");
     },
-    [variant]
+    [variant],
   );
 
   // The time field is a field: same sunken ground, 3:1 line-hi border,
@@ -291,7 +291,7 @@ export function CustomCalendar({
   const timeInputStyles = cn(
     "h-10 w-full rounded-nx-control border border-nx-line-hi bg-nx-ground px-3 py-2 text-sm tabular-nums text-nx-ink",
     "outline-none transition-[border-color,box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-    "hover:border-nx-ink-3 focus-visible:border-nx-accent focus-visible:shadow-nx-focus"
+    "hover:border-nx-ink-3 focus-visible:border-nx-accent focus-visible:shadow-nx-focus",
   );
 
   // Shared chrome for the header/nav/footer controls — same focus law as the
@@ -308,7 +308,7 @@ export function CustomCalendar({
     (date: Date) => {
       return getFirstDayOfMonth(date, locale);
     },
-    [locale]
+    [locale],
   );
 
   // Format date using local time components
@@ -331,7 +331,7 @@ export function CustomCalendar({
       }
       return new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
     },
-    [currentDate]
+    [currentDate],
   );
 
   // ── The day grid's single tab stop ──────────────────────────────
@@ -411,7 +411,7 @@ export function CustomCalendar({
         onClose?.();
       }
     },
-    [type, selectedTime, formatDateLocal, onChange, onClose]
+    [type, selectedTime, formatDateLocal, onChange, onClose],
   );
 
   const handleDateSelect = useCallback(
@@ -431,7 +431,7 @@ export function CustomCalendar({
         onChange?.(dateString);
       }
     },
-    [resolveCellDate, isDisabledDate, type, selectedTime, formatDateLocal, onChange, onClose]
+    [resolveCellDate, isDisabledDate, type, selectedTime, formatDateLocal, onChange, onClose],
   );
 
   const handleDateDoubleClick = useCallback(
@@ -442,7 +442,7 @@ export function CustomCalendar({
       setSelectedDate(newDate);
       submitDateAndTime(newDate);
     },
-    [resolveCellDate, isDisabledDate, submitDateAndTime]
+    [resolveCellDate, isDisabledDate, submitDateAndTime],
   );
 
   const handleTimeChange = useCallback(
@@ -453,7 +453,7 @@ export function CustomCalendar({
         onChange?.(dateString);
       }
     },
-    [selectedDate, formatDateLocal, onChange]
+    [selectedDate, formatDateLocal, onChange],
   );
 
   // Navigate month - FIX: Handle edge case (Jan 31 -> Feb)
@@ -511,7 +511,7 @@ export function CustomCalendar({
       setViewMode("calendar");
       setFocusedDate(null);
     },
-    [yearRangeStart]
+    [yearRangeStart],
   );
 
   const navigateYearRange = useCallback((direction: "prev" | "next") => {
@@ -560,7 +560,7 @@ export function CustomCalendar({
         return { day, isOtherMonth: false };
       }
     },
-    [currentDate, rovingDay, getDaysInMonth, getFirstDayAdjusted]
+    [currentDate, rovingDay, getDaysInMonth, getFirstDayAdjusted],
   );
 
   const handleKeyDown = useCallback(
@@ -694,7 +694,7 @@ export function CustomCalendar({
       isDisabledDate,
       submitDateAndTime,
       onClose,
-    ]
+    ],
   );
 
   // Keyboard event listener
@@ -744,7 +744,7 @@ export function CustomCalendar({
           data-other-month="true"
         >
           {day}
-        </Button>
+        </Button>,
       );
     }
 
@@ -777,7 +777,7 @@ export function CustomCalendar({
           onKeyDown={handleKeyDown}
           className={cn(
             getButtonStyles(isSelected, isToday, false, cellDisabled),
-            isSelected && "hover:bg-nx-accent-fill hover:text-nx-on-fill"
+            isSelected && "hover:bg-nx-accent-fill hover:text-nx-on-fill",
           )}
           aria-label={`${day} ${months[currentDate.getMonth()]} ${currentDate.getFullYear()}${isToday ? `, ${t("common.today")}` : ""}`}
           aria-current={isSelected ? "date" : undefined}
@@ -788,7 +788,7 @@ export function CustomCalendar({
           data-day={day}
         >
           {day}
-        </Button>
+        </Button>,
       );
     }
 
@@ -819,7 +819,7 @@ export function CustomCalendar({
           data-other-month="true"
         >
           {day}
-        </Button>
+        </Button>,
       );
     }
 
@@ -873,7 +873,7 @@ export function CustomCalendar({
     if (!grid) return;
 
     const cell = grid.querySelector<HTMLElement>(
-      `[data-day="${rovingDay}"]:not([data-other-month])`
+      `[data-day="${rovingDay}"]:not([data-other-month])`,
     );
     if (!cell) return;
 
@@ -941,7 +941,7 @@ export function CustomCalendar({
                 onClick={handleMonthClick}
                 className={cn(
                   controlButtonStyles,
-                  "h-8 px-2 py-1 text-sm font-semibold text-nx-ink"
+                  "h-8 px-2 py-1 text-sm font-semibold text-nx-ink",
                 )}
                 aria-label={t("common.selectMonth")}
                 aria-expanded={viewMode === "month"}
@@ -955,7 +955,7 @@ export function CustomCalendar({
                 onClick={handleYearClick}
                 className={cn(
                   controlButtonStyles,
-                  "h-8 px-2 py-1 text-sm font-semibold tabular-nums text-nx-ink"
+                  "h-8 px-2 py-1 text-sm font-semibold tabular-nums text-nx-ink",
                 )}
                 aria-label={t("common.selectYear")}
                 aria-expanded={viewMode === "year"}
@@ -1035,7 +1035,7 @@ export function CustomCalendar({
                     "focus-visible:shadow-nx-focus focus-visible:outline-none",
                     isSelected
                       ? "bg-nx-accent-fill font-semibold text-nx-on-fill hover:bg-nx-accent-fill hover:text-nx-on-fill"
-                      : "text-nx-ink hover:bg-nx-hover"
+                      : "text-nx-ink hover:bg-nx-hover",
                   )}
                   role="option"
                   aria-selected={isSelected}
@@ -1076,7 +1076,7 @@ export function CustomCalendar({
                           ? // the current year gets the same lit edge as today
                             // in the day grid — one language for "you are here"
                             "font-semibold text-nx-accent shadow-[inset_0_0_0_1px_var(--nx-accent)] hover:bg-nx-accent-wash"
-                          : "text-nx-ink hover:bg-nx-hover"
+                          : "text-nx-ink hover:bg-nx-hover",
                     )}
                     role="option"
                     aria-selected={isSelected}
@@ -1100,7 +1100,7 @@ export function CustomCalendar({
                 onKeyDown={handleKeyDown}
                 className={cn(
                   controlButtonStyles,
-                  "h-8 gap-1 px-2 py-1 text-xs tabular-nums text-nx-ink-2 hover:text-nx-ink"
+                  "h-8 gap-1 px-2 py-1 text-xs tabular-nums text-nx-ink-2 hover:text-nx-ink",
                 )}
                 aria-label={`${yearRangeStart - 12} - ${yearRangeStart - 1}`}
               >
@@ -1118,7 +1118,7 @@ export function CustomCalendar({
                 onKeyDown={handleKeyDown}
                 className={cn(
                   controlButtonStyles,
-                  "h-8 gap-1 px-2 py-1 text-xs tabular-nums text-nx-ink-2 hover:text-nx-ink"
+                  "h-8 gap-1 px-2 py-1 text-xs tabular-nums text-nx-ink-2 hover:text-nx-ink",
                 )}
                 aria-label={`${yearRangeStart + 12} - ${yearRangeStart + 23}`}
               >

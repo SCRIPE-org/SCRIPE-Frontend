@@ -16,8 +16,17 @@ export interface SsoTwoFactorExecutionParams {
   twoFactorCode: string;
   handoffContext: { returnOrigin?: string | null; returnPath?: string | null };
   queryRedirect?: string | null;
-  setAuth: (user: User, permissions: PermissionCode[], roles: AdminRole[], isFreshLogin?: boolean) => void;
-  setSubscriptionInfo: (status: string | null, grace: string | null, edition: string | null) => void;
+  setAuth: (
+    user: User,
+    permissions: PermissionCode[],
+    roles: AdminRole[],
+    isFreshLogin?: boolean,
+  ) => void;
+  setSubscriptionInfo: (
+    status: string | null,
+    grace: string | null,
+    edition: string | null,
+  ) => void;
   setMustChangePassword: (mustChange: boolean) => void;
   setRequireMfaEnrollment?: (require: boolean) => void;
   setDefaultRedirectPath: (path: string) => void;
@@ -35,7 +44,7 @@ export interface SsoTwoFactorExecutionParams {
  * or establishing a same-site session on `auth.scripe.org` / target subdomain.
  */
 export async function executeSsoTwoFactorVerification(
-  params: SsoTwoFactorExecutionParams
+  params: SsoTwoFactorExecutionParams,
 ): Promise<void> {
   const { twoFactorPending, handoffContext, queryRedirect } = params;
   const resolvedOrigin =
@@ -68,7 +77,7 @@ export async function executeSsoTwoFactorVerification(
         undefined,
         twoFactorPending.token,
         twoFactorPending.staySignedIn,
-        verifyOptions
+        verifyOptions,
       )
     : await params.authRepository.verify2FA(
         "",
@@ -76,7 +85,7 @@ export async function executeSsoTwoFactorVerification(
         params.twoFactorCode.trim(),
         undefined,
         twoFactorPending.token,
-        twoFactorPending.staySignedIn
+        twoFactorPending.staySignedIn,
       );
 
   if (result.handoff?.code && result.handoff?.state && result.handoff?.returnOrigin) {
@@ -85,7 +94,7 @@ export async function executeSsoTwoFactorVerification(
       result.handoff.code,
       result.handoff.state,
       result.handoff.returnPath ?? resolvedPath,
-      [result.handoff.returnOrigin]
+      [result.handoff.returnOrigin],
     );
     if (!crossOrigin) {
       params.setTwoFactorError(params.t("auth.sso.callbackErrorGeneric"));
@@ -97,7 +106,12 @@ export async function executeSsoTwoFactorVerification(
   }
 
   const { user } = result;
-  params.setAuth(user, (user.permissions || []) as PermissionCode[], (user.roles || []) as AdminRole[], true);
+  params.setAuth(
+    user,
+    (user.permissions || []) as PermissionCode[],
+    (user.roles || []) as AdminRole[],
+    true,
+  );
   emitSsoLoginBroadcast(user, twoFactorPending.principalType ?? "admin");
   params.setSubscriptionInfo(result.subscriptionStatus, result.gracePhase, result.editionName);
   const mustChange = Boolean(result.mustChangePassword);
@@ -116,7 +130,7 @@ export async function executeSsoTwoFactorVerification(
       redirect: resolvedPath,
       allowedOrigins: resolvedOrigin ? [resolvedOrigin] : undefined,
     }),
-    resolvedOrigin
+    resolvedOrigin,
   );
   params.operationSuccess(params.t("auth.welcomeBack"));
   params.setState("success");

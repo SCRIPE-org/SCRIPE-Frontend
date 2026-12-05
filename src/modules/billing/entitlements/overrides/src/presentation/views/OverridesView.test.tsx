@@ -108,7 +108,7 @@ describe("OverridesView tables rendering and grouping", () => {
     expect(within(resolvedTable).getByText("crm.max_leads")).toBeInTheDocument();
     expect(within(resolvedTable).getByText("5000")).toBeInTheDocument();
     expect(
-      within(resolvedTable).getByText("entitlements.overrides.sourceOverride")
+      within(resolvedTable).getByText("entitlements.overrides.sourceOverride"),
     ).toBeInTheDocument();
 
     const moreBtn = screen.getByTestId("datagrid-more-trigger");
@@ -118,7 +118,7 @@ describe("OverridesView tables rendering and grouping", () => {
     fireEvent.pointerMove(groupTrigger);
     fireEvent.click(groupTrigger);
     fireEvent.click(
-      await screen.findByRole("menuitemradio", { name: "entitlements.overrides.source" })
+      await screen.findByRole("menuitemradio", { name: "entitlements.overrides.source" }),
     );
     expect(screen.getByTestId("group-divider-Override")).toBeInTheDocument();
     expect(screen.queryByTestId("group-divider-Ungrouped")).not.toBeInTheDocument();

@@ -34,7 +34,7 @@ export function RecommendationBadge({ label, size = "md" }: RecommendationBadgeP
       className={cn(
         "inline-flex items-center gap-1 whitespace-nowrap rounded-full border font-semibold",
         "border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash text-nx-accent",
-        isSmall ? "px-2 py-0.5 text-[10px]" : "px-2.5 py-1 text-xs"
+        isSmall ? "px-2 py-0.5 text-[10px]" : "px-2.5 py-1 text-xs",
       )}
     >
       <Star aria-hidden="true" className={cn("shrink-0", isSmall ? "h-2.5 w-2.5" : "h-3 w-3")} />

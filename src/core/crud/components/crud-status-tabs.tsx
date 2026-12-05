@@ -5,12 +5,7 @@ import { Bookmark, Check, ChevronDown, Plus, Settings2 } from "lucide-react";
 import { cn, resolveIntlLocale } from "@core/common/utils";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-} from "@core/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@core/ui/sheet";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 
 export type CrudStatusTabTone = "neutral" | "success" | "warning" | "danger" | "info";
@@ -55,18 +50,19 @@ const TONE_DOT: Record<CrudStatusTabTone, string> = {
   info: "bg-info",
 };
 
-const TONE_BADGE: Record<CrudStatusTabTone, "neutral" | "success" | "warning" | "danger" | "info"> = {
-  neutral: "neutral",
-  success: "success",
-  warning: "warning",
-  danger: "danger",
-  info: "info",
-};
+const TONE_BADGE: Record<CrudStatusTabTone, "neutral" | "success" | "warning" | "danger" | "info"> =
+  {
+    neutral: "neutral",
+    success: "success",
+    warning: "warning",
+    danger: "danger",
+    info: "info",
+  };
 
 function findNextEnabledTabIndex(
   tabs: CrudStatusTabItem[],
   startIndex: number,
-  step: 1 | -1
+  step: 1 | -1,
 ): number | null {
   for (let offset = 1; offset <= tabs.length; offset++) {
     const candidate = (startIndex + offset * step + tabs.length) % tabs.length;
@@ -210,7 +206,7 @@ export function CrudStatusTabs({
                       "flex h-11 w-full items-center justify-between gap-2 rounded-nx-control px-3 text-start text-sm",
                       isActive
                         ? "bg-nx-accent-wash font-semibold text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                        : "font-medium text-nx-ink hover:bg-nx-hover"
+                        : "font-medium text-nx-ink hover:bg-nx-hover",
                     )}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
@@ -223,7 +219,7 @@ export function CrudStatusTabs({
                         <Bookmark
                           className={cn(
                             "size-4 shrink-0",
-                            isActive ? "text-nx-accent" : "text-nx-ink-3"
+                            isActive ? "text-nx-accent" : "text-nx-ink-3",
                           )}
                           aria-hidden="true"
                         />
@@ -258,7 +254,9 @@ export function CrudStatusTabs({
                       className="flex h-11 w-full items-center justify-start gap-2.5 rounded-nx-control px-3 text-sm font-medium text-nx-ink hover:bg-nx-hover"
                     >
                       <Plus className="size-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
-                      <span>{t("crud.savedViews.create", { defaultValue: "Save current view" })}</span>
+                      <span>
+                        {t("crud.savedViews.create", { defaultValue: "Save current view" })}
+                      </span>
                     </Button>
                   )}
                   {onManageSavedViews && (
@@ -328,7 +326,7 @@ export function CrudStatusTabs({
                     "disabled:pointer-events-none disabled:border-0 disabled:bg-transparent disabled:text-nx-ink-3",
                     isActive
                       ? "font-semibold text-nx-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-nx-accent-fill"
-                      : "font-medium text-nx-ink-2 hover:text-nx-ink"
+                      : "font-medium text-nx-ink-2 hover:text-nx-ink",
                   )}
                 >
                   {tab.tone && tab.tone !== "neutral" && !isActive && (
@@ -345,7 +343,7 @@ export function CrudStatusTabs({
                         "rounded-full border px-1.5 py-0 text-[11px] leading-tight tabular-nums",
                         isActive
                           ? "border-nx-line bg-nx-raised-2 text-nx-ink-2"
-                          : "border-nx-line bg-nx-raised text-nx-ink-3"
+                          : "border-nx-line bg-nx-raised text-nx-ink-3",
                       )}
                     >
                       {tab.count.toLocaleString(intlLocale)}
@@ -403,7 +401,7 @@ export function CrudStatusTabs({
               "disabled:pointer-events-none disabled:border-nx-line disabled:bg-nx-raised disabled:text-nx-ink-3",
               isActive
                 ? "border-nx-line-hi bg-nx-raised text-nx-ink after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-nx-sm after:bg-nx-accent-fill"
-                : "border-nx-line bg-nx-surface text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink"
+                : "border-nx-line bg-nx-surface text-nx-ink-2 hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink",
             )}
           >
             {tab.tone && !isActive && (
@@ -418,7 +416,7 @@ export function CrudStatusTabs({
                 variant={isActive ? "neutral" : TONE_BADGE[tone]}
                 className={cn(
                   "rounded-full px-1.5 py-0 text-[11px] leading-tight tabular-nums",
-                  isActive && "border-nx-line bg-nx-raised-2 text-nx-ink-2"
+                  isActive && "border-nx-line bg-nx-raised-2 text-nx-ink-2",
                 )}
               >
                 {tab.count.toLocaleString(intlLocale)}
@@ -435,7 +433,10 @@ export function CrudStatusTabs({
   }
 
   return (
-    <div dir={direction} className={cn("flex flex-wrap items-center justify-between gap-2", className)}>
+    <div
+      dir={direction}
+      className={cn("flex flex-wrap items-center justify-between gap-2", className)}
+    >
       {tablistNode}
       <div className="shrink-0">{trailingAction}</div>
     </div>

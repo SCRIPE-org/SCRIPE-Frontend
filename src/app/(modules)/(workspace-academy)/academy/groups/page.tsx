@@ -4,7 +4,8 @@ import { AcademyGroupsView } from "@modules/academy/groups/src/presentation/view
 
 export const metadata: Metadata = {
   title: "Academy Training Groups & Rosters",
-  description: "Operational squad cohort management, coach assignments, and governed group transfers.",
+  description:
+    "Operational squad cohort management, coach assignments, and governed group transfers.",
 };
 
 export default function GroupsPage() {

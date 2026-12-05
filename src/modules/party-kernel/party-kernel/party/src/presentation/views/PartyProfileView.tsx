@@ -84,8 +84,8 @@ export const PartyProfileView = React.memo(function PartyProfileView({
     return profile.relationships.filter(
       (rel) =>
         /representative|authorizedsignatory|director|manager|liaison|signatory/i.test(
-          rel.relationshipType
-        ) || rel.relationshipType.toLowerCase().includes("rep")
+          rel.relationshipType,
+        ) || rel.relationshipType.toLowerCase().includes("rep"),
     );
   }, [profile]);
 
@@ -653,10 +653,7 @@ export const PartyProfileView = React.memo(function PartyProfileView({
                       {t("party.profile.representativesContractPending") ||
                         "Corporate Affiliations"}
                     </h4>
-                    <Badge
-                      variant="warning"
-                      className="text-[10px]"
-                    >
+                    <Badge variant="warning" className="text-[10px]">
                       {t("party.profile.planned") || "Upcoming"}
                     </Badge>
                   </div>
@@ -998,7 +995,7 @@ export const PartyProfileView = React.memo(function PartyProfileView({
                         ? vm.relatedPartiesMap[otherDuplicateId]
                         : undefined;
                       const canNavigateDup = Boolean(
-                        otherDuplicateId && otherDuplicateId !== partyId
+                        otherDuplicateId && otherDuplicateId !== partyId,
                       );
 
                       return (

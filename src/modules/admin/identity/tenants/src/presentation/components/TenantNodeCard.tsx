@@ -231,7 +231,7 @@ export function TenantNodeCard({
           "relative mb-2 overflow-hidden",
           config.borderColor,
           (status === "canceled" || status === "inactive") && "opacity-75",
-          status === "suspended" && "opacity-90"
+          status === "suspended" && "opacity-90",
         )}
       >
         {/* Collapsed Header (always visible) */}
@@ -252,7 +252,7 @@ export function TenantNodeCard({
           <div
             className={cn(
               "border-t border-nx-line px-4 pb-4",
-              "duration-nx-standard ease-nx-enter animate-in fade-in-0"
+              "duration-nx-standard ease-nx-enter animate-in fade-in-0",
             )}
           >
             {/* Status-specific banners */}

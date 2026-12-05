@@ -132,7 +132,7 @@ export function NexusTopbar({
     ? resolveBilingualLabel(
         activeRootItem.nameEn || activeRootItem.nameAr,
         activeRootItem.nameAr || activeRootItem.nameEn,
-        language
+        language,
       )
     : null;
 
@@ -196,7 +196,7 @@ export function NexusTopbar({
     const ancestorLabel = resolveBilingualLabel(
       ancestor.nameEn || ancestor.nameAr,
       ancestor.nameAr || ancestor.nameEn,
-      language
+      language,
     );
     if (ancestorLabel) {
       intermediateSegments.push(ancestorLabel);
@@ -208,7 +208,7 @@ export function NexusTopbar({
       const matchLabel = resolveBilingualLabel(
         bestMatch.nameEn || bestMatch.nameAr,
         bestMatch.nameAr || bestMatch.nameEn,
-        language
+        language,
       );
       if (matchLabel) intermediateSegments.push(matchLabel);
     }
@@ -218,7 +218,7 @@ export function NexusTopbar({
       const matchLabel = resolveBilingualLabel(
         bestMatch.nameEn || bestMatch.nameAr,
         bestMatch.nameAr || bestMatch.nameEn,
-        language
+        language,
       );
       if (matchLabel) intermediateSegments.push(matchLabel);
     }
@@ -227,14 +227,14 @@ export function NexusTopbar({
     displayPageName = resolveBilingualLabel(
       bestMatch.nameEn || bestMatch.nameAr || formattedPage,
       bestMatch.nameAr || bestMatch.nameEn || formattedPage,
-      language
+      language,
     );
   }
 
   const hasSubmenu = hasSecondarySubmenu(
     activeWorkspace?.workspaceKey,
     activeRootItem,
-    rootMenuItems
+    rootMenuItems,
   );
 
   // ── Context pill text ────────────────────────────────────────────────────
@@ -303,7 +303,7 @@ export function NexusTopbar({
       // flows — it scrolls away with the page.
       className={cn(
         stickyHeader ? "sticky top-0 z-sticky" : "relative z-raised",
-        "flex h-14 min-h-[56px] max-w-full shrink-0 items-center gap-1.5 overflow-x-hidden border-b border-nx-line px-2.5 sm:gap-2.5 sm:px-3 lg:pe-3 lg:ps-5"
+        "flex h-14 min-h-[56px] max-w-full shrink-0 items-center gap-1.5 overflow-x-hidden border-b border-nx-line px-2.5 sm:gap-2.5 sm:px-3 lg:pe-3 lg:ps-5",
       )}
       style={{
         direction: isRTL ? "rtl" : "ltr",

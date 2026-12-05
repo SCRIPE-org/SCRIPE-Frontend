@@ -12,27 +12,27 @@ export class InstalledService implements IInstalledService {
 
   getInstalled(tenantId: string): Promise<PluginInstallationModel[]> {
     return this.api.get<PluginInstallationModel[]>(
-      `${INSTALLED_ENDPOINTS.INSTALLED}?tenantId=${tenantId}`
+      `${INSTALLED_ENDPOINTS.INSTALLED}?tenantId=${tenantId}`,
     );
   }
 
   uninstall(installationId: string, tenantId: string): Promise<void> {
     return this.api.delete<void>(
-      `${INSTALLED_ENDPOINTS.UNINSTALL(installationId)}?tenantId=${tenantId}`
+      `${INSTALLED_ENDPOINTS.UNINSTALL(installationId)}?tenantId=${tenantId}`,
     );
   }
 
   activate(installationId: string, tenantId: string): Promise<void> {
     return this.api.post<void>(
       `${INSTALLED_ENDPOINTS.ACTIVATE(installationId)}?tenantId=${tenantId}`,
-      {}
+      {},
     );
   }
 
   deactivate(installationId: string, tenantId: string): Promise<void> {
     return this.api.post<void>(
       `${INSTALLED_ENDPOINTS.DEACTIVATE(installationId)}?tenantId=${tenantId}`,
-      {}
+      {},
     );
   }
 

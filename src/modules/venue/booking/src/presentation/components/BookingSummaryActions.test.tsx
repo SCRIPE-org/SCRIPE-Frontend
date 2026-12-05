@@ -86,7 +86,7 @@ describe("BookingSummaryActions", () => {
             expiresAtUtc: "2999-09-10T08:00:00Z",
           } as never
         }
-      />
+      />,
     );
 
     expect(screen.getByText("booking-confirm-failed")).toBeInTheDocument();
@@ -100,7 +100,7 @@ describe("BookingSummaryActions", () => {
         {...baseProps}
         state={state({ stage: "results", hold: null })}
         canConfirm
-      />
+      />,
     );
 
     expect(screen.getByText("booking.quote.unavailable")).toBeInTheDocument();
@@ -118,7 +118,7 @@ describe("BookingSummaryActions", () => {
           hold: null,
         })}
         canConfirm
-      />
+      />,
     );
 
     expect(screen.getByText("booking.hold.conflictTitle")).toBeInTheDocument();
@@ -140,7 +140,7 @@ describe("BookingSummaryActions", () => {
           },
         })}
         canConfirm
-      />
+      />,
     );
 
     expect(screen.getByText("booking.confirm.title")).toBeInTheDocument();
@@ -150,7 +150,7 @@ describe("BookingSummaryActions", () => {
     expect(screen.getByText("booking.confirm.createAnother")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "booking.confirm.viewBooking" })).toHaveAttribute(
       "href",
-      "/venue/bookings/reservation-1"
+      "/venue/bookings/reservation-1",
     );
   });
 
@@ -171,7 +171,7 @@ describe("BookingSummaryActions", () => {
           } as never
         }
         onOverridePrice={onOverridePrice}
-      />
+      />,
     );
 
     fireEvent.change(screen.getByLabelText("booking.quote.overrideAmount"), {

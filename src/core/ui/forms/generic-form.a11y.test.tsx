@@ -188,7 +188,7 @@ describe("GenericForm & @core/ui/form Phase C accessibility & invariants", () =>
   it("applies defaultValue to dynamically added fields without overwriting user edits", () => {
     const baseFields: FieldConfig[] = [{ name: "name", label: "Name", type: "text" }];
     const { rerender } = render(
-      <GenericForm fields={baseFields} onSubmit={async () => {}} onCancel={() => {}} />
+      <GenericForm fields={baseFields} onSubmit={async () => {}} onCancel={() => {}} />,
     );
 
     const nameInput = screen.getByLabelText("Name") as HTMLInputElement;

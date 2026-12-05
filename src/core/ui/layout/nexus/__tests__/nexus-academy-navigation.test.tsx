@@ -6,7 +6,7 @@ describe("Academy Navigation Hierarchy & Offerings Route", () => {
     id: string,
     nameEn: string,
     href: string,
-    children: MenuItem[] = []
+    children: MenuItem[] = [],
   ): MenuItem =>
     new MenuItem({
       id,
@@ -39,7 +39,7 @@ describe("Academy Navigation Hierarchy & Offerings Route", () => {
       makeItem("academy-analytics", "Reports & KPIs", "/academy/reports"),
     ]);
 
-    expect(deliveryGroup.children.map(c => c.href)).toEqual([
+    expect(deliveryGroup.children.map((c) => c.href)).toEqual([
       "/academy/programs",
       "/academy/offerings",
       "/academy/groups",
@@ -47,7 +47,7 @@ describe("Academy Navigation Hierarchy & Offerings Route", () => {
       "/academy/attendance",
     ]);
 
-    expect(operationsGroup.children.map(c => c.href)).toEqual([
+    expect(operationsGroup.children.map((c) => c.href)).toEqual([
       "/academy",
       "/academy/seasons",
       "/academy/fees-receivables",
@@ -55,7 +55,7 @@ describe("Academy Navigation Hierarchy & Offerings Route", () => {
     ]);
 
     // Ensure Sessions and Attendance are NOT in Operations
-    expect(operationsGroup.children.map(c => c.href)).not.toContain("/academy/sessions");
-    expect(operationsGroup.children.map(c => c.href)).not.toContain("/academy/attendance");
+    expect(operationsGroup.children.map((c) => c.href)).not.toContain("/academy/sessions");
+    expect(operationsGroup.children.map((c) => c.href)).not.toContain("/academy/attendance");
   });
 });

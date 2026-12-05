@@ -66,7 +66,7 @@ export function useWorkspaceSelector(opts: UseWorkspaceSelectorOptions) {
       setLoginStep("workspace-selection");
       setError("");
     },
-    [setLoginStep, setError]
+    [setLoginStep, setError],
   );
 
   /**
@@ -136,7 +136,7 @@ export function useWorkspaceSelector(opts: UseWorkspaceSelectorOptions) {
       enterTwoFactor,
       onTenantResolved,
       t,
-    ]
+    ],
   );
 
   const clearWorkspaces = useCallback(() => {
@@ -196,7 +196,7 @@ export function useWorkspaceSelector(opts: UseWorkspaceSelectorOptions) {
       handleRedirect,
       enterTwoFactor,
       onTenantResolved,
-    ]
+    ],
   );
 
   return { availableWorkspaces, showWorkspaces, selectWorkspace, clearWorkspaces, unlockWorkspace };

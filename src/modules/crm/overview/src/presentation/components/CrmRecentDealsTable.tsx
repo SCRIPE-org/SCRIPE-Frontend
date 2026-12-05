@@ -6,14 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
 import { CellAvatar, CellIdentity, CellNumeric, CellStatusDot } from "@core/crud/cells";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@core/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { cn } from "@core/common/utils";
 import type { CrmRecentDeal } from "../../domain/entities/OverviewEntity";
 import { CrmStatusBadge, useCrmCurrency } from "@modules/crm/shared";
@@ -47,10 +40,7 @@ export function CrmRecentDealsTable({ deals, className }: CrmRecentDealsTablePro
 
   return (
     <div
-      className={cn(
-        "rounded-nx-lg border border-nx-line bg-nx-surface overflow-hidden",
-        className
-      )}
+      className={cn("rounded-nx-lg border border-nx-line bg-nx-surface overflow-hidden", className)}
       dir={isRtl ? "rtl" : "ltr"}
     >
       <div className="px-4 py-3 border-b border-nx-line flex items-center justify-between gap-2">
@@ -58,9 +48,7 @@ export function CrmRecentDealsTable({ deals, className }: CrmRecentDealsTablePro
           <h3 className="text-sm font-bold text-nx-ink font-heading">
             {t("crm.recentDeals.title")}
           </h3>
-          <p className="text-xs text-nx-ink-2 mt-0.5">
-            {t("crm.recentDeals.subtitle")}
-          </p>
+          <p className="text-xs text-nx-ink-2 mt-0.5">{t("crm.recentDeals.subtitle")}</p>
         </div>
         <Button
           type="button"
@@ -78,11 +66,14 @@ export function CrmRecentDealsTable({ deals, className }: CrmRecentDealsTablePro
         <Table className="w-full text-start text-xs border-collapse">
           <TableHeader sticky>
             <TableRow className="bg-nx-raised text-nx-ink-2 font-semibold">
-              <TableHead className="px-4 py-2.5 text-start">{t("crm.recentDeals.dealName")}</TableHead>
+              <TableHead className="px-4 py-2.5 text-start">
+                {t("crm.recentDeals.dealName")}
+              </TableHead>
               <TableHead className="px-4 py-2.5 text-start">{t("crm.recentDeals.party")}</TableHead>
               <TableHead className="px-4 py-2.5 text-start">{t("crm.recentDeals.stage")}</TableHead>
               <TableHead variant="numeric" className="px-4 py-2.5">
-                {t("crm.recentDeals.value")} ({autoConvertToBase ? baseCurrency : t("crm.recentDeals.nativeCurrency")})
+                {t("crm.recentDeals.value")} (
+                {autoConvertToBase ? baseCurrency : t("crm.recentDeals.nativeCurrency")})
               </TableHead>
               <TableHead className="px-4 py-2.5 text-start">{t("crm.recentDeals.owner")}</TableHead>
               <TableHead className="px-4 py-2.5 text-end">{t("crm.recentDeals.actions")}</TableHead>
@@ -94,9 +85,7 @@ export function CrmRecentDealsTable({ deals, className }: CrmRecentDealsTablePro
               const targetCurr = autoConvertToBase ? baseCurrency : dealCurr;
               const converted = convertAmount(deal.amount, dealCurr, targetCurr);
               const showDual =
-                autoConvertToBase &&
-                showOriginalCurrencyOnConverted &&
-                dealCurr !== targetCurr;
+                autoConvertToBase && showOriginalCurrencyOnConverted && dealCurr !== targetCurr;
 
               return (
                 <TableRow
@@ -108,7 +97,11 @@ export function CrmRecentDealsTable({ deals, className }: CrmRecentDealsTablePro
                   <TableCell className="px-4 py-2.5 max-w-[260px]">
                     <CellIdentity
                       className="max-w-[260px]"
-                      primary={<span dir="auto" className="block truncate">{deal.title}</span>}
+                      primary={
+                        <span dir="auto" className="block truncate">
+                          {deal.title}
+                        </span>
+                      }
                       title={deal.title}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -140,7 +133,10 @@ export function CrmRecentDealsTable({ deals, className }: CrmRecentDealsTablePro
                         emphasize
                       />
                       {showDual && (
-                        <span dir="ltr" className="text-[11px] font-normal text-nx-ink-3 tabular-nums">
+                        <span
+                          dir="ltr"
+                          className="text-[11px] font-normal text-nx-ink-3 tabular-nums"
+                        >
                           ({dealCurr} {deal.amount.toLocaleString()})
                         </span>
                       )}

@@ -78,4 +78,3 @@ export class StaffCompensationSummary {
     return (this.data.history || []).map((h) => new CompensationRecord(h));
   }
 }
-

@@ -28,7 +28,7 @@ export interface IAuthService {
   stopImpersonation(): Promise<LoginResponseModel>;
   buildOidcConsentForm(
     searchParams: URLSearchParams,
-    decision?: "approve" | "deny"
+    decision?: "approve" | "deny",
   ): { action: string; params: Record<string, string> };
   buildOidcAuthorizeUrl(searchParams: URLSearchParams): string;
   buildOidcLogoutUrl(searchParams: URLSearchParams): string;
@@ -42,14 +42,11 @@ export interface IAuthService {
     tenantId?: string,
     deviceInfo?: string,
     staySignedIn?: boolean,
-    isPlatformAdmin?: boolean
+    isPlatformAdmin?: boolean,
   ): Promise<LoginResponseModel>;
 
   /** Begin WebAuthn/Passkey authentication — get challenge from backend. */
-  beginPasskeyAuth(
-    identifier?: string,
-    tenantId?: string | null
-  ): Promise<PasskeyAuthBeginOptions>;
+  beginPasskeyAuth(identifier?: string, tenantId?: string | null): Promise<PasskeyAuthBeginOptions>;
 
   /** Verify WebAuthn/Passkey assertion — send assertion to backend, get tokens. */
   verifyPasskeyAuth(data: VerifyPasskeyAuthRequestData): Promise<PasskeyAuthVerifyResult>;
@@ -57,7 +54,7 @@ export interface IAuthService {
   /** Request a phone OTP for sign-in (enumeration-safe, always resolves). */
   requestPhoneOtp(
     identifier: string,
-    tenantId?: string | null
+    tenantId?: string | null,
   ): Promise<{ sent: boolean; retryAfterSeconds: number }>;
 
   /** Verify a phone OTP code for sign-in. Returns full login response (supports multi-workspace & 2FA). */
@@ -66,7 +63,7 @@ export interface IAuthService {
     code: string,
     tenantId?: string | null,
     staySignedIn?: boolean,
-    isPlatformAdmin?: boolean
+    isPlatformAdmin?: boolean,
   ): Promise<{
     accessToken: string;
     refreshToken?: string;

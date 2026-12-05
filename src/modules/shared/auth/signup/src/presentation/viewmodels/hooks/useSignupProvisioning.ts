@@ -130,9 +130,7 @@ export function useSignupProvisioning({
         if (pendingCheckoutUrl !== undefined) {
           const safeCheckoutUrl = getSafeCheckoutUrl(pendingCheckoutUrl);
           if (!safeCheckoutUrl) {
-            throw new Error(
-              t("signup.errors.signupFailed") || "Signup failed. Please try again."
-            );
+            throw new Error(t("signup.errors.signupFailed") || "Signup failed. Please try again.");
           }
           const { password: _pw, ...safeData } = wizardData;
           repository.persistWizardState({ step: "review", wizardData: safeData, selectedPlan });
@@ -258,7 +256,10 @@ export function useSignupProvisioning({
   const primaryPriority = wizardData.primaryPriority;
   const submitContactSales = useCallback(
     async (
-      form: Omit<ContactSalesPayload, "editionId" | "businessType" | "teamSize" | "primaryPriority">
+      form: Omit<
+        ContactSalesPayload,
+        "editionId" | "businessType" | "teamSize" | "primaryPriority"
+      >,
     ): Promise<boolean> => {
       setIsLoading(true);
       setError("");
@@ -278,7 +279,7 @@ export function useSignupProvisioning({
         setIsLoading(false);
       }
     },
-    [editionId, businessType, teamSize, primaryPriority, repository, setIsLoading, setError]
+    [editionId, businessType, teamSize, primaryPriority, repository, setIsLoading, setError],
   );
 
   return {

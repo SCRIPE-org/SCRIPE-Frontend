@@ -90,9 +90,7 @@ export function FinancialReportCard({
             <p className="mt-0.5 text-sm font-bold tabular-nums text-success">
               {isAr ? FINANCIAL_KPIS.surplusFormattedAr : FINANCIAL_KPIS.surplusFormattedEn}
             </p>
-            <p className="mt-0.5 text-[10px] text-nx-ink-2">
-              {tc("financial.inlineMarginLabel")}
-            </p>
+            <p className="mt-0.5 text-[10px] text-nx-ink-2">{tc("financial.inlineMarginLabel")}</p>
           </div>
 
           <div className="rounded-nx-md border border-warning-strong/30 bg-warning/10 p-2.5">
@@ -144,9 +142,7 @@ export function FinancialReportCard({
         {/* Top Insight + Payroll Privacy Notice */}
         <div className="space-y-1.5 rounded-nx-md border border-nx-line bg-nx-raised p-2.5 text-[11px]">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-semibold text-nx-ink">
-              {tc(EXECUTIVE_INSIGHTS[3].titleKey)}
-            </span>
+            <span className="font-semibold text-nx-ink">{tc(EXECUTIVE_INSIGHTS[3].titleKey)}</span>
             <Badge variant="warning" className="text-[10px]">
               {EXECUTIVE_INSIGHTS[3].metricBadge}
             </Badge>

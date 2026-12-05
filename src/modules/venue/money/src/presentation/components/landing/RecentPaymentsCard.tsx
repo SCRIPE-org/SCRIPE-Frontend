@@ -7,14 +7,7 @@ import { CellDate, CellNumeric, CellStatusDot } from "@core/crud/cells";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@core/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { MoneyPayment } from "../../../domain/entities/Money";
 import { getPaymentMethodLocaleKey } from "./moneyLandingFormatters";
@@ -53,12 +46,7 @@ export function RecentPaymentsCard({
               })}
             </CardDescription>
           </div>
-          <Button
-            asChild
-            variant="ghost"
-            size="sm"
-            className="h-7 gap-1 text-xs text-nx-accent"
-          >
+          <Button asChild variant="ghost" size="sm" className="h-7 gap-1 text-xs text-nx-accent">
             <Link href="/venue/money/payments">
               <span>{t("money.landing.tables.viewAllPayments")}</span>
               <ArrowRight className="size-3 rtl:rotate-180" aria-hidden="true" />

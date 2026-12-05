@@ -22,7 +22,9 @@ export function formatActivityTimestampUtc(timestampUtc: string): string {
 /**
  * Builds GenericCrudView column definitions for the SOC2 Account Activity ledger.
  */
-export function createActivityLedgerColumns(t: ActivityTranslateFn): CrudColumn<SovereignAuditEntry>[] {
+export function createActivityLedgerColumns(
+  t: ActivityTranslateFn,
+): CrudColumn<SovereignAuditEntry>[] {
   return [
     {
       key: "eventType",
@@ -45,7 +47,10 @@ export function createActivityLedgerColumns(t: ActivityTranslateFn): CrudColumn<
               <p className="text-xs font-semibold text-nx-ink truncate">{entry.eventType}</p>
               <div className="flex items-center gap-1.5 flex-wrap">
                 {entry.category && (
-                  <Badge variant="outline" className="text-xs py-0 px-1.5 border-nx-line text-nx-ink-2">
+                  <Badge
+                    variant="outline"
+                    className="text-xs py-0 px-1.5 border-nx-line text-nx-ink-2"
+                  >
                     {entry.category}
                   </Badge>
                 )}
@@ -75,7 +80,8 @@ export function createActivityLedgerColumns(t: ActivityTranslateFn): CrudColumn<
           <CellStatusDot
             tone={ok ? "success" : "danger"}
             label={
-              entry.outcome || (ok ? t("profile.audit.statusSuccess") : t("profile.audit.statusFailure"))
+              entry.outcome ||
+              (ok ? t("profile.audit.statusSuccess") : t("profile.audit.statusFailure"))
             }
           />
         );
@@ -87,7 +93,10 @@ export function createActivityLedgerColumns(t: ActivityTranslateFn): CrudColumn<
       priority: "detail",
       hideOnMobile: true,
       render: (_value, entry) => (
-        <span className="inline-flex items-center gap-1.5 text-xs tabular-nums text-nx-ink-2" dir="ltr">
+        <span
+          className="inline-flex items-center gap-1.5 text-xs tabular-nums text-nx-ink-2"
+          dir="ltr"
+        >
           <Globe className="h-3 w-3 text-nx-ink-3 shrink-0" aria-hidden="true" />
           <bdi>{entry.ipAddress || "—"}</bdi>
         </span>
@@ -97,9 +106,7 @@ export function createActivityLedgerColumns(t: ActivityTranslateFn): CrudColumn<
       key: "timestampUtc",
       label: t("profile.audit.timestamp"),
       priority: "secondary",
-      render: (_value, entry) => (
-        <CellDate value={entry.timestampUtc} format="datetime" muted />
-      ),
+      render: (_value, entry) => <CellDate value={entry.timestampUtc} format="datetime" muted />,
     },
   ];
 }
@@ -136,7 +143,8 @@ export function ActivityEntryCard({ entry, t, onInspect }: ActivityEntryCardProp
             <CellStatusDot
               tone={ok ? "success" : "danger"}
               label={
-                entry.outcome || (ok ? t("profile.audit.statusSuccess") : t("profile.audit.statusFailure"))
+                entry.outcome ||
+                (ok ? t("profile.audit.statusSuccess") : t("profile.audit.statusFailure"))
               }
             />
             {entry.category && (
@@ -155,7 +163,10 @@ export function ActivityEntryCard({ entry, t, onInspect }: ActivityEntryCardProp
               </Badge>
             )}
           </div>
-          <div className="flex items-center gap-3 mt-1.5 text-xs text-nx-ink-3 tabular-nums flex-wrap" dir="ltr">
+          <div
+            className="flex items-center gap-3 mt-1.5 text-xs text-nx-ink-3 tabular-nums flex-wrap"
+            dir="ltr"
+          >
             <span className="flex items-center gap-1">
               <Clock className="h-3 w-3" aria-hidden="true" />
               <bdi>{formatActivityTimestampUtc(entry.timestampUtc)}</bdi>

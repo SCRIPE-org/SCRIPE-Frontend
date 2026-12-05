@@ -91,7 +91,7 @@ function formatDayHeading(date: Date, language: string): string {
 function formatTimeAgo(
   dateStr: string,
   t: (key: string, params?: Record<string, string | number>) => string,
-  language: string
+  language: string,
 ): string {
   const date = new Date(dateStr);
   if (Number.isNaN(date.getTime())) return "";
@@ -252,7 +252,7 @@ export function NotificationBell({ iconClassName = "h-5 w-5", className }: Notif
         // Fade always; the 0.95 zoom from the computed trigger origin only when
         // motion is welcome. transition-none prevents async left/top/width changes
         // from gliding across the viewport while @keyframes enter animates in place.
-        "duration-nx-micro ease-nx-enter animate-in fade-in-0 motion-safe:zoom-in-95"
+        "duration-nx-micro ease-nx-enter animate-in fade-in-0 motion-safe:zoom-in-95",
       )}
     >
       {/* ── Header ───────────────────────────────────────────────────────── */}
@@ -275,7 +275,7 @@ export function NotificationBell({ iconClassName = "h-5 w-5", className }: Notif
               // floor and the smallest tap target in the shell.
               "flex h-8 shrink-0 items-center gap-1.5 rounded-nx-sm px-2 text-xs font-medium text-nx-accent",
               "transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-              "hover:bg-nx-accent-wash focus-visible:shadow-nx-focus focus-visible:outline-none"
+              "hover:bg-nx-accent-wash focus-visible:shadow-nx-focus focus-visible:outline-none",
             )}
           >
             <CheckCheck aria-hidden="true" className="h-3.5 w-3.5" />
@@ -305,7 +305,7 @@ export function NotificationBell({ iconClassName = "h-5 w-5", className }: Notif
               className={cn(
                 "flex h-8 items-center gap-1.5 rounded-nx-sm px-2.5 text-xs font-medium text-nx-accent",
                 "transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                "hover:bg-nx-accent-wash focus-visible:shadow-nx-focus focus-visible:outline-none"
+                "hover:bg-nx-accent-wash focus-visible:shadow-nx-focus focus-visible:outline-none",
               )}
             >
               <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
@@ -335,9 +335,7 @@ export function NotificationBell({ iconClassName = "h-5 w-5", className }: Notif
               )}
               <ul className="divide-y divide-nx-line">
                 {group.items.map((n) => {
-                  const safeActionHref = n.actionUrl
-                    ? resolveSafeActionHref(n.actionUrl)
-                    : null;
+                  const safeActionHref = n.actionUrl ? resolveSafeActionHref(n.actionUrl) : null;
                   return (
                     <li key={n.id}>
                       <button
@@ -354,7 +352,7 @@ export function NotificationBell({ iconClassName = "h-5 w-5", className }: Notif
                           // Unread wears the lit inline-start edge — a static
                           // affordance, never a pulse.
                           "before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full",
-                          n.isRead ? "before:bg-transparent" : "before:bg-nx-accent"
+                          n.isRead ? "before:bg-transparent" : "before:bg-nx-accent",
                         )}
                       >
                         {/* Fixed leading slot keeps every title on one optical
@@ -370,7 +368,7 @@ export function NotificationBell({ iconClassName = "h-5 w-5", className }: Notif
                           <span
                             className={cn(
                               "block truncate text-[13px] leading-tight",
-                              n.isRead ? "font-normal text-nx-ink-2" : "font-semibold text-nx-ink"
+                              n.isRead ? "font-normal text-nx-ink-2" : "font-semibold text-nx-ink",
                             )}
                           >
                             {n.title}

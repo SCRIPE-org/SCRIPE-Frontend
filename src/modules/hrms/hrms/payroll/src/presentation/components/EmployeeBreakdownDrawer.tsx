@@ -17,12 +17,7 @@ interface Props {
   isLoading: boolean;
 }
 
-export function EmployeeBreakdownDrawer({
-  detail,
-  isOpen,
-  onClose,
-  isLoading,
-}: Props) {
+export function EmployeeBreakdownDrawer({ detail, isOpen, onClose, isLoading }: Props) {
   const { t } = useI18n();
 
   const lineColumns = useMemo<DataGridColumn<PayrollLineItem>[]>(
@@ -44,12 +39,12 @@ export function EmployeeBreakdownDrawer({
                 li.lineType === "BaseWage"
                   ? "border-primary/30 bg-primary/10 text-primary"
                   : li.lineType === "Allowance"
-                  ? "border-info/30 bg-info/10 text-info"
-                  : li.lineType === "Overtime"
-                  ? "border-success/30 bg-success/10 text-success"
-                  : isDeduction
-                  ? "border-destructive/30 bg-destructive/10 text-destructive"
-                  : "border-nx-line bg-nx-raised text-nx-ink-2"
+                    ? "border-info/30 bg-info/10 text-info"
+                    : li.lineType === "Overtime"
+                      ? "border-success/30 bg-success/10 text-success"
+                      : isDeduction
+                        ? "border-destructive/30 bg-destructive/10 text-destructive"
+                        : "border-nx-line bg-nx-raised text-nx-ink-2"
               }
             >
               {li.lineType}
@@ -66,9 +61,7 @@ export function EmployeeBreakdownDrawer({
         key: "calculationDetails",
         label: t("hrms.payroll.notes"),
         hideOnMobile: true,
-        render: (_v, li) => (
-          <span className="text-nx-ink-3">{li.calculationDetails || "-"}</span>
-        ),
+        render: (_v, li) => <span className="text-nx-ink-3">{li.calculationDetails || "-"}</span>,
       },
       {
         key: "amount",
@@ -86,18 +79,10 @@ export function EmployeeBreakdownDrawer({
             <span
               dir="ltr"
               className={`font-mono font-semibold ${
-                isDeduction
-                  ? "text-destructive"
-                  : isEmployer
-                  ? "text-nx-ink-3"
-                  : "text-nx-ink"
+                isDeduction ? "text-destructive" : isEmployer ? "text-nx-ink-3" : "text-nx-ink"
               }`}
             >
-              {isDeduction
-                ? "- "
-                : isEmployer
-                ? `${t("hrms.payroll.employerCostPrefix")} `
-                : ""}
+              {isDeduction ? "- " : isEmployer ? `${t("hrms.payroll.employerCostPrefix")} ` : ""}
               EGP{" "}
               {li.amount.toLocaleString(undefined, {
                 minimumFractionDigits: 2,
@@ -108,7 +93,7 @@ export function EmployeeBreakdownDrawer({
         },
       },
     ],
-    [t]
+    [t],
   );
 
   if (!isOpen) return null;
@@ -163,7 +148,9 @@ export function EmployeeBreakdownDrawer({
               </div>
               <div>
                 <span className="text-xs text-nx-ink-3">{t("hrms.payroll.payableUnits")}</span>
-                <p className="font-mono text-sm font-bold text-nx-ink">{detail.payableUnits.toLocaleString()}</p>
+                <p className="font-mono text-sm font-bold text-nx-ink">
+                  {detail.payableUnits.toLocaleString()}
+                </p>
               </div>
             </div>
 
@@ -184,31 +171,53 @@ export function EmployeeBreakdownDrawer({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-primary/20 bg-primary/5 p-3.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-primary font-semibold">{t("hrms.payroll.grossEarnings")}</span>
+                  <span className="text-xs text-primary font-semibold">
+                    {t("hrms.payroll.grossEarnings")}
+                  </span>
                   <Wallet className="h-4 w-4 text-primary" />
                 </div>
                 <p className="mt-1 font-mono text-xl font-bold text-nx-ink">
-                  EGP {detail.grossEarnings.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  EGP{" "}
+                  {detail.grossEarnings.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </p>
               </div>
 
               <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-3.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-destructive font-semibold">{t("hrms.payroll.statutoryWithholdings")}</span>
+                  <span className="text-xs text-destructive font-semibold">
+                    {t("hrms.payroll.statutoryWithholdings")}
+                  </span>
                   <ShieldCheck className="h-4 w-4 text-destructive" />
                 </div>
                 <p className="mt-1 font-mono text-xl font-bold text-destructive">
-                  - EGP {(detail.employeeStatutoryWithholdings + detail.recordedDeductions).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  - EGP{" "}
+                  {(
+                    detail.employeeStatutoryWithholdings + detail.recordedDeductions
+                  ).toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </p>
               </div>
 
               <div className="rounded-xl border border-success/20 bg-success/5 p-3.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-success font-semibold">{t("hrms.payroll.netPayable")}</span>
-                  <span className="text-[10px] font-mono text-success">{t("hrms.payroll.netLabel")}</span>
+                  <span className="text-xs text-success font-semibold">
+                    {t("hrms.payroll.netPayable")}
+                  </span>
+                  <span className="text-[10px] font-mono text-success">
+                    {t("hrms.payroll.netLabel")}
+                  </span>
                 </div>
                 <p className="mt-1 font-mono text-xl font-bold text-nx-ink">
-                  EGP {detail.netPayable.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  EGP{" "}
+                  {detail.netPayable.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </p>
               </div>
             </div>
@@ -223,7 +232,11 @@ export function EmployeeBreakdownDrawer({
                       {t("hrms.payroll.employerSocialInsurance")}
                     </span>
                     <span className="font-mono text-sm font-bold text-nx-ink">
-                      EGP {detail.employerSocialInsuranceTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      EGP{" "}
+                      {detail.employerSocialInsuranceTotal.toLocaleString(undefined, {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-nx-ink-3">

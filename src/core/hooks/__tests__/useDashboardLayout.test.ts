@@ -28,7 +28,7 @@ describe("useDashboardLayout", () => {
         layoutKey: "test-layout",
         version: 1,
         defaultWidgets: defaultTestWidgets,
-      })
+      }),
     );
 
     expect(result.current.widgets).toHaveLength(3);
@@ -44,7 +44,7 @@ describe("useDashboardLayout", () => {
         layoutKey: "test-layout",
         version: 1,
         defaultWidgets: defaultTestWidgets,
-      })
+      }),
     );
 
     act(() => {
@@ -69,7 +69,7 @@ describe("useDashboardLayout", () => {
         layoutKey: "test-layout",
         version: 1,
         defaultWidgets: defaultTestWidgets,
-      })
+      }),
     );
 
     act(() => {
@@ -87,7 +87,7 @@ describe("useDashboardLayout", () => {
         layoutKey: "test-layout",
         version: 1,
         defaultWidgets: defaultTestWidgets,
-      })
+      }),
     );
 
     act(() => {
@@ -109,7 +109,7 @@ describe("useDashboardLayout", () => {
         layoutKey: "test-layout",
         version: 1,
         defaultWidgets: defaultTestWidgets,
-      })
+      }),
     );
 
     act(() => {

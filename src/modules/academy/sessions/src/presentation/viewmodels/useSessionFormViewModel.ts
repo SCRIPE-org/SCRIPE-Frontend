@@ -5,7 +5,11 @@ import { useQuery } from "@tanstack/react-query";
 import { stripHtmlTags } from "@core/common/sanitize";
 import { useAcademyServiceLocator } from "@modules/academy/di";
 import type { TrainingSession } from "../../domain/entities/TrainingSession";
-import { addWallClockMinutes, localSessionTimeToUtc, utcToSessionInput } from "../../domain/session-time";
+import {
+  addWallClockMinutes,
+  localSessionTimeToUtc,
+  utcToSessionInput,
+} from "../../domain/session-time";
 import { useSaveSession, useSessionScope } from "./useSessionsViewModel";
 import type { SessionCopyKey } from "./useSessionsCopy";
 
@@ -43,11 +47,13 @@ function createFields(initial?: TrainingSession): FormFields {
   return {
     groupId: data?.groupId ?? "",
 
-
     timeZone,
-    coachIds: data?.coaches.filter((coach) => !coach.isSubstitute).map((coach) => coach.staffMemberId) ?? [],
+    coachIds:
+      data?.coaches.filter((coach) => !coach.isSubstitute).map((coach) => coach.staffMemberId) ??
+      [],
     substituteId: data?.coaches.find((coach) => coach.isSubstitute)?.staffMemberId ?? "",
-    locationMode: data?.locationMode === "PartnerReference" ? "PartnerReference" : "ExternalLocation",
+    locationMode:
+      data?.locationMode === "PartnerReference" ? "PartnerReference" : "ExternalLocation",
     locationId: data?.externalLocationId ?? "",
     partnerReference: data?.partnerReservationReference ?? "",
     objectivesEn: data?.objectivesEn ?? "",
@@ -57,11 +63,16 @@ function createFields(initial?: TrainingSession): FormFields {
 
 function assignedOn(coach: AssignedCoachWindow, day: string) {
   return day
-    ? coach.assignedDate.slice(0, 10) <= day && (!coach.unassignedDate || coach.unassignedDate.slice(0, 10) > day)
+    ? coach.assignedDate.slice(0, 10) <= day &&
+        (!coach.unassignedDate || coach.unassignedDate.slice(0, 10) > day)
     : coach.isActive;
 }
 
-export function useSessionFormViewModel(initial: TrainingSession | undefined, onSaved: (session: TrainingSession) => void, onBusy: (busy: boolean) => void) {
+export function useSessionFormViewModel(
+  initial: TrainingSession | undefined,
+  onSaved: (session: TrainingSession) => void,
+  onBusy: (busy: boolean) => void,
+) {
   const { groupsRepository, locationsRepository, sessionsRepository } = useAcademyServiceLocator();
   const scope = useSessionScope();
   const [fields, setFields] = useState(() => createFields(initial));
@@ -102,26 +113,38 @@ export function useSessionFormViewModel(initial: TrainingSession | undefined, on
   });
   const selectedTimeZone = context.data?.timeZoneId ?? fields.timeZone;
   const displayTimeZone = context.data?.timeZoneId ?? initial?.data.timeZoneId;
-  const start = fields.start ?? (initial && displayTimeZone ? utcToSessionInput(initial.data.startUtc, displayTimeZone) : "");
-  const end = fields.end ?? (initial && displayTimeZone ? utcToSessionInput(initial.data.endUtc, displayTimeZone) : "");
+  const start =
+    fields.start ??
+    (initial && displayTimeZone ? utcToSessionInput(initial.data.startUtc, displayTimeZone) : "");
+  const end =
+    fields.end ??
+    (initial && displayTimeZone ? utcToSessionInput(initial.data.endUtc, displayTimeZone) : "");
   const groupCoaches = group.data?.coaches ?? [];
-  const coachOptions = groupCoaches.filter((coach) =>
-    coach.staffFullName && assignedOn(coach, start.slice(0, 10)) && assignedOn(coach, end.slice(0, 10)));
+  const coachOptions = groupCoaches.filter(
+    (coach) =>
+      coach.staffFullName &&
+      assignedOn(coach, start.slice(0, 10)) &&
+      assignedOn(coach, end.slice(0, 10)),
+  );
   const unavailableCoaches = fields.coachIds
     .filter((id) => !coachOptions.some((coach) => coach.staffMemberId === id))
     .map((id) => ({
       id,
-      name: groupCoaches.find((coach) => coach.staffMemberId === id)?.staffFullName ??
+      name:
+        groupCoaches.find((coach) => coach.staffMemberId === id)?.staffFullName ??
         initial?.data.coaches.find((coach) => coach.staffMemberId === id)?.fullName,
     }));
-  const locationOptions = (locations.data ?? []).filter((location) =>
-    location.isActive && (!location.branchId || location.branchId === branchId));
+  const locationOptions = (locations.data ?? []).filter(
+    (location) => location.isActive && (!location.branchId || location.branchId === branchId),
+  );
   const initialSubstitute = initial?.data.coaches.find((coach) => coach.isSubstitute);
-  const substituteOptions = (substitutes.data ?? []).filter((coach) =>
-    !fields.coachIds.includes(coach.staffMemberId));
-  const optionsError = (!initial && groups.isError) || group.isError || context.isError ||
-    locations.isError;
-  const optionsPending = (!initial && groups.isPending) ||
+  const substituteOptions = (substitutes.data ?? []).filter(
+    (coach) => !fields.coachIds.includes(coach.staffMemberId),
+  );
+  const optionsError =
+    (!initial && groups.isError) || group.isError || context.isError || locations.isError;
+  const optionsPending =
+    (!initial && groups.isPending) ||
     (Boolean(groupId) && (group.isPending || context.isPending)) ||
     (Boolean(branchId) && locations.isPending);
 
@@ -131,7 +154,11 @@ export function useSessionFormViewModel(initial: TrainingSession | undefined, on
       const next = { ...prior, [key]: value };
       // When start changes, revalidate and ensure end > start
       if (key === "start" && typeof value === "string" && value) {
-        const currentEnd = next.end ?? (initial && displayTimeZone ? utcToSessionInput(initial.data.endUtc, displayTimeZone) : "");
+        const currentEnd =
+          next.end ??
+          (initial && displayTimeZone
+            ? utcToSessionInput(initial.data.endUtc, displayTimeZone)
+            : "");
         if (!currentEnd || currentEnd <= value) {
           const suggestedEnd = addWallClockMinutes(value, 60);
           if (suggestedEnd) next.end = suggestedEnd;
@@ -143,14 +170,22 @@ export function useSessionFormViewModel(initial: TrainingSession | undefined, on
 
   function chooseGroup(id: string) {
     setError(null);
-    setFields((prior) => ({ ...prior, groupId: id, coachIds: [], substituteId: "", locationId: "" }));
+    setFields((prior) => ({
+      ...prior,
+      groupId: id,
+      coachIds: [],
+      substituteId: "",
+      locationId: "",
+    }));
   }
 
   function toggleCoach(id: string, checked: boolean) {
     setError(null);
     setFields((prior) => ({
       ...prior,
-      coachIds: checked ? [...prior.coachIds, id] : prior.coachIds.filter((coachId) => coachId !== id),
+      coachIds: checked
+        ? [...prior.coachIds, id]
+        : prior.coachIds.filter((coachId) => coachId !== id),
       substituteId: checked && prior.substituteId === id ? "" : prior.substituteId,
     }));
   }
@@ -165,8 +200,14 @@ export function useSessionFormViewModel(initial: TrainingSession | undefined, on
 
   function submit() {
     const partnerReference = plainText(fields.partnerReference);
-    if (!groupId || !start || !end || fields.coachIds.length === 0 ||
-      !fields.locationId || (fields.locationMode === "PartnerReference" && !partnerReference)) {
+    if (
+      !groupId ||
+      !start ||
+      !end ||
+      fields.coachIds.length === 0 ||
+      !fields.locationId ||
+      (fields.locationMode === "PartnerReference" && !partnerReference)
+    ) {
       setError("requiredFields");
       return;
     }
@@ -186,35 +227,69 @@ export function useSessionFormViewModel(initial: TrainingSession | undefined, on
     }
     const originalTimeZone = initial?.data.timeZoneId;
     const keepUtc = Boolean(context.data?.timeZoneId) || timeZone === originalTimeZone;
-    const startsAt = initial && fields.start === undefined && keepUtc
-      ? { utc: new Date(initial.data.startUtc).toISOString() }
-      : localSessionTimeToUtc(start, timeZone);
-    const endsAt = initial && fields.end === undefined && keepUtc
-      ? { utc: new Date(initial.data.endUtc).toISOString() }
-      : localSessionTimeToUtc(end, timeZone);
-    if ("error" in startsAt) { setError(startsAt.error); return; }
-    if ("error" in endsAt) { setError(endsAt.error); return; }
-    if (endsAt.utc <= startsAt.utc) { setError("invalidOrder"); return; }
+    const startsAt =
+      initial && fields.start === undefined && keepUtc
+        ? { utc: new Date(initial.data.startUtc).toISOString() }
+        : localSessionTimeToUtc(start, timeZone);
+    const endsAt =
+      initial && fields.end === undefined && keepUtc
+        ? { utc: new Date(initial.data.endUtc).toISOString() }
+        : localSessionTimeToUtc(end, timeZone);
+    if ("error" in startsAt) {
+      setError(startsAt.error);
+      return;
+    }
+    if ("error" in endsAt) {
+      setError(endsAt.error);
+      return;
+    }
+    if (endsAt.utc <= startsAt.utc) {
+      setError("invalidOrder");
+      return;
+    }
 
     onBusy(true);
-    save.mutate({
-      groupId,
-      startUtc: startsAt.utc,
-      endUtc: endsAt.utc,
-      timeZoneId: timeZone,
-      coachStaffMemberIds: fields.coachIds,
-      substituteCoachStaffMemberId: fields.substituteId || null,
-      objectivesEn: plainText(fields.objectivesEn) || null,
-      objectivesAr: plainText(fields.objectivesAr) || null,
-      locationMode: fields.locationMode,
-      externalLocationId: fields.locationId,
-      partnerReservationReference: fields.locationMode === "PartnerReference" ? partnerReference : null,
-    }, { onSuccess: onSaved, onSettled: () => onBusy(false) });
+    save.mutate(
+      {
+        groupId,
+        startUtc: startsAt.utc,
+        endUtc: endsAt.utc,
+        timeZoneId: timeZone,
+        coachStaffMemberIds: fields.coachIds,
+        substituteCoachStaffMemberId: fields.substituteId || null,
+        objectivesEn: plainText(fields.objectivesEn) || null,
+        objectivesAr: plainText(fields.objectivesAr) || null,
+        locationMode: fields.locationMode,
+        externalLocationId: fields.locationId,
+        partnerReservationReference:
+          fields.locationMode === "PartnerReference" ? partnerReference : null,
+      },
+      { onSuccess: onSaved, onSettled: () => onBusy(false) },
+    );
   }
 
   return {
-    fields, start, end, update, chooseGroup, toggleCoach, coachOptions, unavailableCoaches, locationOptions, substituteOptions, initialSubstitute,
-    group, groups, context, substitutes, selectedTimeZone, optionsError, optionsPending, retryOptions,
-    error, save, submit,
+    fields,
+    start,
+    end,
+    update,
+    chooseGroup,
+    toggleCoach,
+    coachOptions,
+    unavailableCoaches,
+    locationOptions,
+    substituteOptions,
+    initialSubstitute,
+    group,
+    groups,
+    context,
+    substitutes,
+    selectedTimeZone,
+    optionsError,
+    optionsPending,
+    retryOptions,
+    error,
+    save,
+    submit,
   };
 }

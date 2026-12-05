@@ -56,47 +56,45 @@ export const EmploymentRecordListView = React.memo(function EmploymentRecordList
   };
 
   const columns: DataGridColumn<EmploymentRecord>[] = [
-      {
-        key: "staffMemberId",
-        label: t("employmentRecord.fields.staffMemberId"),
-        sortable: true,
-        locked: true,
-        priority: "core",
-        render: (_value: string, item: EmploymentRecord) => (
-          <span className="font-medium text-nx-ink">{formatEmployeeDisplay(item)}</span>
-        ),
-      },
-      {
-        key: "employmentType",
-        label: t("employmentRecord.fields.employmentType"),
-        sortable: true,
-        priority: "core",
-        render: (value: string) => (
-          <CellStatusDot label={t(`employmentRecord.types.${value}`)} tone="info" />
-        ),
-      },
-      {
-        key: "startDate",
-        label: t("employmentRecord.fields.startDate"),
-        priority: "core",
-        render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
-        sortable: true,
-      },
-      {
-        key: "endDate",
-        label: t("employmentRecord.fields.endDate"),
-        priority: "secondary",
-        render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
-        sortable: true,
-      },
-      {
-        key: "createdAt",
-        label: t("common.createdAt"),
-        priority: "detail",
-        render: (value: string) => (
-          <CellDate value={value} format="medium" locale={locale} muted />
-        ),
-      },
+    {
+      key: "staffMemberId",
+      label: t("employmentRecord.fields.staffMemberId"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+      render: (_value: string, item: EmploymentRecord) => (
+        <span className="font-medium text-nx-ink">{formatEmployeeDisplay(item)}</span>
+      ),
+    },
+    {
+      key: "employmentType",
+      label: t("employmentRecord.fields.employmentType"),
+      sortable: true,
+      priority: "core",
+      render: (value: string) => (
+        <CellStatusDot label={t(`employmentRecord.types.${value}`)} tone="info" />
+      ),
+    },
+    {
+      key: "startDate",
+      label: t("employmentRecord.fields.startDate"),
+      priority: "core",
+      render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
+      sortable: true,
+    },
+    {
+      key: "endDate",
+      label: t("employmentRecord.fields.endDate"),
+      priority: "secondary",
+      render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
+      sortable: true,
+    },
+    {
+      key: "createdAt",
+      label: t("common.createdAt"),
+      priority: "detail",
+      render: (value: string) => <CellDate value={value} format="medium" locale={locale} muted />,
+    },
   ];
 
   const config: CrudConfig<EmploymentRecord> = {

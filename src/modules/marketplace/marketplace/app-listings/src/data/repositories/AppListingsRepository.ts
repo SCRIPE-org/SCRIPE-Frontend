@@ -63,7 +63,7 @@ export class AppListingsRepository implements IAppListingsRepository {
 
   async update(
     id: string,
-    payload: Parameters<IAppListingsRepository["update"]>[1]
+    payload: Parameters<IAppListingsRepository["update"]>[1],
   ): Promise<void> {
     await this.service.update(id, payload);
   }
@@ -86,7 +86,7 @@ export class AppListingsRepository implements IAppListingsRepository {
 
   async setPricing(
     id: string,
-    payload: Parameters<IAppListingsRepository["setPricing"]>[1]
+    payload: Parameters<IAppListingsRepository["setPricing"]>[1],
   ): Promise<void> {
     await this.service.setPricing(id, payload);
   }

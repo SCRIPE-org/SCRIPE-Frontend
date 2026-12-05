@@ -40,14 +40,14 @@ export function TenantFeatureDefinitionsView() {
     (item: TenantFeatureDefinition) => {
       router.push(`/entitlements/tenant-feature-definitions/${item.id}/edit`);
     },
-    [router]
+    [router],
   );
 
   const handleViewClick = useCallback(
     (item: TenantFeatureDefinition) => {
       router.push(`/entitlements/tenant-feature-definitions/${item.id}`);
     },
-    [router]
+    [router],
   );
 
   const config: CrudConfig<TenantFeatureDefinition> = useMemo(
@@ -95,7 +95,7 @@ export function TenantFeatureDefinitionsView() {
         },
       ],
     }),
-    [columns, t, vm, handleCreateClick, handleEditClick, handleViewClick]
+    [columns, t, vm, handleCreateClick, handleEditClick, handleViewClick],
   );
 
   return <GenericCrudView viewModel={vm} config={config} />;

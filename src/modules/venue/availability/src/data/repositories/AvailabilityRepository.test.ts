@@ -74,7 +74,7 @@ describe("AvailabilityRepository", () => {
     expect(service.updateBlock).toHaveBeenCalledWith(
       "maintenance",
       "block-1",
-      expect.objectContaining({ expectedVersion: 4 })
+      expect.objectContaining({ expectedVersion: 4 }),
     );
     expect(service.deleteBlock).toHaveBeenCalledWith("maintenance", "block-1", 4);
   });

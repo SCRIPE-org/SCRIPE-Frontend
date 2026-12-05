@@ -15,13 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@core/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { TreeView, type TreeAction } from "@core/ui/tree-view";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
 import {
@@ -80,12 +74,9 @@ export function DepartmentsView() {
   const canUpdate = usePermission(ORGANIZATION_CORE_PERMISSIONS.DEPARTMENT_UPDATE);
   const canDelete = usePermission(ORGANIZATION_CORE_PERMISSIONS.DEPARTMENT_DELETE);
 
-  const hasActiveFilters =
-    Boolean(vm.search) || Boolean(vm.branchId) || vm.statusFilter !== "all";
+  const hasActiveFilters = Boolean(vm.search) || Boolean(vm.branchId) || vm.statusFilter !== "all";
 
-  const handleFormSubmit = async (
-    payload: Parameters<typeof vm.createDepartment>[0]
-  ) => {
+  const handleFormSubmit = async (payload: Parameters<typeof vm.createDepartment>[0]) => {
     if (vm.editingDepartment) {
       await vm.updateDepartment(vm.editingDepartment.id, payload);
       toastSuccess(t("departments.updatedSuccess"));
@@ -124,7 +115,7 @@ export function DepartmentsView() {
       { key: "active", label: t("departments.statusActive"), tone: "success" },
       { key: "inactive", label: t("departments.statusInactive"), tone: "neutral" },
     ],
-    [t, vm.totalCount]
+    [t, vm.totalCount],
   );
 
   const activeCount = vm.departments.filter((d) => d.isActive).length;
@@ -134,7 +125,7 @@ export function DepartmentsView() {
       { label: t("departments.statusActive"), value: activeCount },
       { label: t("departments.allBranches"), value: vm.branches.length },
     ],
-    [t, vm.totalCount, activeCount, vm.branches.length]
+    [t, vm.totalCount, activeCount, vm.branches.length],
   );
 
   const columns: DataGridColumn<Department>[] = useMemo(
@@ -182,9 +173,7 @@ export function DepartmentsView() {
         sortable: true,
         priority: "secondary",
         render: (_v, dept) => (
-          <span className="text-nx-ink-2">
-            {dept.branchName || t("departments.unassigned")}
-          </span>
+          <span className="text-nx-ink-2">{dept.branchName || t("departments.unassigned")}</span>
         ),
       },
       {
@@ -210,7 +199,7 @@ export function DepartmentsView() {
         ),
       },
     ],
-    [t]
+    [t],
   );
 
   const treeData = useMemo(() => {
@@ -218,9 +207,7 @@ export function DepartmentsView() {
       vm.parentDepartmentOptions.length > 0 && !hasActiveFilters
         ? vm.parentDepartmentOptions
         : vm.departments;
-    const filtered = vm.branchId
-      ? source.filter((d) => d.branchId === vm.branchId)
-      : source;
+    const filtered = vm.branchId ? source.filter((d) => d.branchId === vm.branchId) : source;
     return buildDepartmentForest(filtered);
   }, [vm.parentDepartmentOptions, vm.departments, vm.branchId, hasActiveFilters]);
 
@@ -303,10 +290,7 @@ export function DepartmentsView() {
             </Button>
           </div>
           {canCreate && (
-            <Button
-              onClick={vm.openCreateDialog}
- className="w-full sm:w-auto font-medium gap-2"
-            >
+            <Button onClick={vm.openCreateDialog} className="w-full sm:w-auto font-medium gap-2">
               <Plus className="h-4 w-4" />
               {t("departments.addNew")}
             </Button>
@@ -413,11 +397,7 @@ export function DepartmentsView() {
                       e.stopPropagation();
                       void handleToggleStatus(dept);
                     }}
-                    title={
-                      dept.isActive
-                        ? t("departments.deactivate")
-                        : t("departments.activate")
-                    }
+                    title={dept.isActive ? t("departments.deactivate") : t("departments.activate")}
                     aria-label={`${
                       dept.isActive ? t("departments.deactivate") : t("departments.activate")
                     }: ${dept.displayName(language)}`}
@@ -463,9 +443,7 @@ export function DepartmentsView() {
               >
                 {n.department.code}
               </span>
-              <span className="font-medium text-nx-ink">
-                {n.department.displayName(language)}
-              </span>
+              <span className="font-medium text-nx-ink">{n.department.displayName(language)}</span>
               {n.department.branchName && (
                 <span className="text-xs text-nx-ink-3">• {n.department.branchName}</span>
               )}
@@ -584,7 +562,9 @@ export function DepartmentsView() {
                 </span>
               </div>
               <div>
-                <span className="text-xs text-nx-ink-3 block">{t("departments.fields.status")}</span>
+                <span className="text-xs text-nx-ink-3 block">
+                  {t("departments.fields.status")}
+                </span>
                 <CellStatusDot
                   label={
                     vm.detailDepartment.isActive
@@ -595,19 +575,25 @@ export function DepartmentsView() {
                 />
               </div>
               <div>
-                <span className="text-xs text-nx-ink-3 block">{t("departments.fields.nameEn")}</span>
+                <span className="text-xs text-nx-ink-3 block">
+                  {t("departments.fields.nameEn")}
+                </span>
                 <span className="text-nx-ink" dir="ltr">
                   {vm.detailDepartment.nameEn || vm.detailDepartment.name}
                 </span>
               </div>
               <div>
-                <span className="text-xs text-nx-ink-3 block">{t("departments.fields.nameAr")}</span>
+                <span className="text-xs text-nx-ink-3 block">
+                  {t("departments.fields.nameAr")}
+                </span>
                 <span className="text-nx-ink" dir="rtl">
                   {vm.detailDepartment.nameAr || t("departments.unassigned")}
                 </span>
               </div>
               <div>
-                <span className="text-xs text-nx-ink-3 block">{t("departments.fields.branch")}</span>
+                <span className="text-xs text-nx-ink-3 block">
+                  {t("departments.fields.branch")}
+                </span>
                 <span className="text-nx-ink">
                   {vm.detailDepartment.branchName || t("departments.unassigned")}
                 </span>
@@ -621,7 +607,9 @@ export function DepartmentsView() {
                 </span>
               </div>
               <div>
-                <span className="text-xs text-nx-ink-3 block">{t("departments.fields.createdAt")}</span>
+                <span className="text-xs text-nx-ink-3 block">
+                  {t("departments.fields.createdAt")}
+                </span>
                 <CellDate
                   value={vm.detailDepartment.createdAt ?? undefined}
                   format="medium"
@@ -629,7 +617,9 @@ export function DepartmentsView() {
                 />
               </div>
               <div>
-                <span className="text-xs text-nx-ink-3 block">{t("departments.fields.modifiedAt")}</span>
+                <span className="text-xs text-nx-ink-3 block">
+                  {t("departments.fields.modifiedAt")}
+                </span>
                 <CellDate
                   value={vm.detailDepartment.modifiedAt ?? undefined}
                   format="medium"

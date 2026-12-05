@@ -51,7 +51,7 @@ export function useCertificationViewModel() {
         await certificationRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   return { vm };

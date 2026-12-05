@@ -187,7 +187,7 @@ vi.mock("@core/navigation/store/useNavigationStore", () => {
           routeDescriptors: mockRouteDescriptors,
           recordRecentWorkspace: mockRecordRecentWorkspace,
         }),
-      store
+      store,
     ),
   };
 });
@@ -245,7 +245,7 @@ vi.mock("../../viewmodels/useHubPersonalFeeds", () => ({
 function makeWorkspace(
   key: string,
   nameEn: string,
-  overrides: Partial<ConstructorParameters<typeof WorkspaceGroup>[0]> = {}
+  overrides: Partial<ConstructorParameters<typeof WorkspaceGroup>[0]> = {},
 ) {
   return new WorkspaceGroup({
     workspaceId: `id-${key}`,
@@ -460,9 +460,7 @@ describe("WorkspaceHubView — Standalone Odoo x Nexus Launchpad", () => {
     fireEvent.click(screen.getByRole("button", { name: "confirm-upgrade" }));
     expect(mockRouterPush).toHaveBeenCalledWith("/my-subscription");
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "workspaceHub.pin.pinWorkspace:Academy" })
-    );
+    fireEvent.click(screen.getByRole("button", { name: "workspaceHub.pin.pinWorkspace:Academy" }));
     await waitFor(() => {
       expect(mockToastError).toHaveBeenCalledWith("workspaceHub.pin.toggleFailed");
     });
@@ -474,7 +472,7 @@ describe("WorkspaceHubView — Standalone Odoo x Nexus Launchpad", () => {
     expect(notice.className).toContain("rounded-nx-md");
     expect(notice.className).not.toContain("rounded-full");
     expect(
-      screen.getByRole("button", { name: "workspaceHub.pin.unpinWorkspace:Venue Operations" })
+      screen.getByRole("button", { name: "workspaceHub.pin.unpinWorkspace:Venue Operations" }),
     ).toBeDisabled();
   });
 
@@ -489,7 +487,10 @@ describe("WorkspaceHubView — Standalone Odoo x Nexus Launchpad", () => {
 
   it("never renders TenantOnly workspaces, Upgrade badges, or Available to unlock section in Platform context even for billing admins", () => {
     mockActiveTenantId = null;
-    mockPermissions = [SYSTEM_PERMISSIONS.BILLING_DASHBOARD_VIEW, SYSTEM_PERMISSIONS.BILLING_MANAGE];
+    mockPermissions = [
+      SYSTEM_PERMISSIONS.BILLING_DASHBOARD_VIEW,
+      SYSTEM_PERMISSIONS.BILLING_MANAGE,
+    ];
     mockWorkspaceGroups = [
       makeWorkspace("admin", "Administration", {
         workspaceType: "Admin",
@@ -523,7 +524,7 @@ describe("WorkspaceHubView — Standalone Odoo x Nexus Launchpad", () => {
     expect(screen.queryByText("CRM")).not.toBeInTheDocument();
     expect(screen.queryByText("workspaceHub.upgradeBadge")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("region", { name: "workspaceHub.launchpad.availableToUnlock" })
+      screen.queryByRole("region", { name: "workspaceHub.launchpad.availableToUnlock" }),
     ).not.toBeInTheDocument();
   });
 });

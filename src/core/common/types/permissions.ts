@@ -138,7 +138,7 @@ export interface SuperAdminPrincipalLike {
 export function isPlatformSuperAdminUser(
   user: SuperAdminPrincipalLike | null | undefined,
   permissions: readonly PermissionCode[] = [],
-  roles: readonly AdminRole[] = []
+  roles: readonly AdminRole[] = [],
 ): boolean {
   if (user?.tenantId) {
     return false;
@@ -146,9 +146,7 @@ export function isPlatformSuperAdminUser(
 
   return (
     permissions.includes("*") ||
-    roles.some(
-      (r) => r.roleCode === "SYSTEM_SUPER_ADMIN" || r.roleName === "System Super Admin"
-    ) ||
+    roles.some((r) => r.roleCode === "SYSTEM_SUPER_ADMIN" || r.roleName === "System Super Admin") ||
     user?.isProtected === true ||
     user?.isSuperAdmin === true ||
     user?.adminTypeName?.toLowerCase() === "system super admin"
@@ -162,7 +160,7 @@ export function isPlatformSuperAdminUser(
  */
 export function isTenantSuperAdminUser(
   user: SuperAdminPrincipalLike | null | undefined,
-  roles: readonly AdminRole[] = []
+  roles: readonly AdminRole[] = [],
 ): boolean {
   if (!user?.tenantId) {
     return false;
@@ -179,7 +177,7 @@ export function isTenantSuperAdminUser(
       (r.isTenantSuperAdmin === true ||
         r.roleCode === "TENANT_SUPER_ADMIN" ||
         r.roleCode === "T_SCRIPE_SA" ||
-        Boolean(r.roleCode?.endsWith("_SUPER_ADMIN")))
+        Boolean(r.roleCode?.endsWith("_SUPER_ADMIN"))),
   );
 }
 
@@ -215,7 +213,7 @@ export function extractPermissionResource(code: string, explicitResource?: strin
  */
 export function matchesPermission(
   userPermission: PermissionCode,
-  requiredPermission: PermissionCode
+  requiredPermission: PermissionCode,
 ): boolean {
   // Superadmin wildcard
   if (userPermission === "*") return true;
@@ -238,19 +236,19 @@ export function matchesPermission(
  */
 export function hasPermission(
   userPermissions: PermissionCode[],
-  requiredPermission: PermissionCode
+  requiredPermission: PermissionCode,
 ): boolean {
-  if (!requiredPermission || requiredPermission.trim() === '') return true;
+  if (!requiredPermission || requiredPermission.trim() === "") return true;
 
-  if (requiredPermission.includes('|')) {
+  if (requiredPermission.includes("|")) {
     const alternatives = requiredPermission
-      .split('|')
+      .split("|")
       .map((s) => s.trim())
       .filter(Boolean);
     return alternatives.some((alt) => hasPermission(userPermissions, alt));
   }
 
-  if (requiredPermission.includes('&') || requiredPermission.includes('+')) {
+  if (requiredPermission.includes("&") || requiredPermission.includes("+")) {
     const tokens = requiredPermission
       .split(/[&+]/)
       .map((s) => s.trim())
@@ -266,7 +264,7 @@ export function hasPermission(
  */
 export function hasAnyPermission(
   userPermissions: PermissionCode[],
-  requiredPermissions: PermissionCode[]
+  requiredPermissions: PermissionCode[],
 ): boolean {
   return requiredPermissions.some((required) => hasPermission(userPermissions, required));
 }
@@ -276,7 +274,7 @@ export function hasAnyPermission(
  */
 export function hasAllPermissions(
   userPermissions: PermissionCode[],
-  requiredPermissions: PermissionCode[]
+  requiredPermissions: PermissionCode[],
 ): boolean {
   return requiredPermissions.every((required) => hasPermission(userPermissions, required));
 }

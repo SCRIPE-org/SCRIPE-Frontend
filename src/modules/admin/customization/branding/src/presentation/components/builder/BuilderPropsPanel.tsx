@@ -153,7 +153,7 @@ export function BuilderPropsPanel({
                   "flex h-6 w-6 items-center justify-center rounded-nx-sm p-0 transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
                   component.locked
                     ? "bg-destructive/10 text-nx-danger hover:bg-destructive/15 hover:text-nx-danger"
-                    : "text-nx-ink-3 hover:bg-nx-hover"
+                    : "text-nx-ink-3 hover:bg-nx-hover",
                 )}
                 title={component.locked ? t("studio.builder.unlock") : t("studio.builder.lock")}
                 aria-label={
@@ -207,7 +207,7 @@ export function BuilderPropsPanel({
                     onResize(
                       component.id,
                       parseInt(e.target.value, 10) || 200,
-                      component.height || 0
+                      component.height || 0,
                     )
                   }
                   className="h-8 font-mono text-xs"
@@ -227,7 +227,7 @@ export function BuilderPropsPanel({
                     onResize(
                       component.id,
                       component.width || 200,
-                      parseInt(e.target.value, 10) || 0
+                      parseInt(e.target.value, 10) || 0,
                     )
                   }
                   className="h-8 font-mono text-xs"
@@ -806,7 +806,7 @@ function ComponentSpecificProps({
                     "h-7 flex-1 rounded-nx-sm border p-0 text-[10px] font-medium transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
                     (props.textAlign || "center") === value
                       ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                      : "border-nx-line bg-nx-ground text-nx-ink-3 hover:bg-nx-hover"
+                      : "border-nx-line bg-nx-ground text-nx-ink-3 hover:bg-nx-hover",
                   )}
                 >
                   {label}
@@ -1223,7 +1223,7 @@ function ComponentSpecificProps({
                     "h-auto w-auto p-0 text-lg transition-colors duration-nx-micro ease-nx-enter hover:bg-transparent focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
                     star <= ((props.rating as number) || 0)
                       ? "text-warning hover:text-warning"
-                      : "text-nx-ink-3 hover:text-warning/70"
+                      : "text-nx-ink-3 hover:text-warning/70",
                   )}
                   aria-label={t("studio.builder.props.ratingValue", { count: star })}
                 >
@@ -1491,7 +1491,7 @@ function ComponentSpecificProps({
                     "h-7 flex-1 rounded-nx-sm border p-0 text-[10px] font-medium transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
                     (props.textAlign || "center") === value
                       ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                      : "border-nx-line bg-nx-ground text-nx-ink-3 hover:bg-nx-hover"
+                      : "border-nx-line bg-nx-ground text-nx-ink-3 hover:bg-nx-hover",
                   )}
                 >
                   {label}

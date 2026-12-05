@@ -113,27 +113,27 @@ export class CustomFieldService implements ICustomFieldService {
   async createFieldVersionDraft(customFieldId: string): Promise<CreateFieldVersionDraftResult> {
     return this.api.post<CreateFieldVersionDraftResult>(
       CUSTOM_FIELD_ENDPOINTS.CREATE_VERSION_DRAFT(customFieldId),
-      {}
+      {},
     );
   }
 
   async publishFieldVersion(customFieldId: string): Promise<PublishFieldVersionResult> {
     return this.api.post<PublishFieldVersionResult>(
       CUSTOM_FIELD_ENDPOINTS.PUBLISH_VERSION(customFieldId),
-      {}
+      {},
     );
   }
 
   async discardFieldVersionDraft(customFieldId: string): Promise<DiscardFieldVersionDraftResult> {
     return this.api.post<DiscardFieldVersionDraftResult>(
       CUSTOM_FIELD_ENDPOINTS.DISCARD_VERSION_DRAFT(customFieldId),
-      {}
+      {},
     );
   }
 
   async getVisibilityRules(customFieldId: string): Promise<FieldVisibilityRuleAdmin[]> {
     return this.api.get<FieldVisibilityRuleAdmin[]>(
-      CUSTOM_FIELD_ENDPOINTS.VISIBILITY_RULES(customFieldId)
+      CUSTOM_FIELD_ENDPOINTS.VISIBILITY_RULES(customFieldId),
     );
   }
 
@@ -156,7 +156,7 @@ export class CustomFieldService implements ICustomFieldService {
   async rollbackFieldTypeChange(jobRunId: string): Promise<RollbackFieldTypeChangeResult> {
     return this.api.post<RollbackFieldTypeChangeResult>(
       CUSTOM_FIELD_ENDPOINTS.ROLLBACK_CHANGE_TYPE(jobRunId),
-      {}
+      {},
     );
   }
 }

@@ -109,7 +109,7 @@ export class StaffMemberService implements IStaffMemberService {
   async getBranches(): Promise<OptionItem[]> {
     try {
       const res = await this.api.get<GenericLookupResponse>(
-        buildUrl(STAFF_MEMBER_ENDPOINTS.BRANCHES, { page: 1, pageSize: 100 })
+        buildUrl(STAFF_MEMBER_ENDPOINTS.BRANCHES, { page: 1, pageSize: 100 }),
       );
       return (res.items || []).map((b) => ({
         id: b.id,
@@ -129,7 +129,7 @@ export class StaffMemberService implements IStaffMemberService {
           pageSize: 100,
           branchId: branchId || undefined,
           isActive: activeOnly ? true : undefined,
-        })
+        }),
       );
       return (res.items || []).map((d) => {
         const fallbackName = d.name || d.nameEn || d.nameAr || "Unnamed Department";
@@ -154,7 +154,11 @@ export class StaffMemberService implements IStaffMemberService {
   async getJobDefinitions(): Promise<OptionItem[]> {
     try {
       const res = await this.api.get<GenericLookupResponse>(
-        buildUrl(STAFF_MEMBER_ENDPOINTS.JOB_DEFINITIONS, { page: 1, pageSize: 100, isActive: true })
+        buildUrl(STAFF_MEMBER_ENDPOINTS.JOB_DEFINITIONS, {
+          page: 1,
+          pageSize: 100,
+          isActive: true,
+        }),
       );
       return (res.items || []).map((j) => ({
         id: j.id,
@@ -169,7 +173,7 @@ export class StaffMemberService implements IStaffMemberService {
   async getJobGrades(): Promise<OptionItem[]> {
     try {
       const res = await this.api.get<GenericLookupResponse>(
-        buildUrl(STAFF_MEMBER_ENDPOINTS.JOB_GRADES, { page: 1, pageSize: 100, isActive: true })
+        buildUrl(STAFF_MEMBER_ENDPOINTS.JOB_GRADES, { page: 1, pageSize: 100, isActive: true }),
       );
       return (res.items || []).map((g) => ({
         id: g.id,
@@ -184,7 +188,12 @@ export class StaffMemberService implements IStaffMemberService {
   async getManagers(query?: string): Promise<OptionItem[]> {
     try {
       const res = await this.api.get<StaffMemberListResponseJson>(
-        buildUrl(STAFF_MEMBER_ENDPOINTS.LIST, { page: 1, pageSize: 50, search: query, status: "Active" })
+        buildUrl(STAFF_MEMBER_ENDPOINTS.LIST, {
+          page: 1,
+          pageSize: 50,
+          search: query,
+          status: "Active",
+        }),
       );
       return (res.items || []).map((m) => ({
         id: m.id,
@@ -207,10 +216,10 @@ export class StaffMemberService implements IStaffMemberService {
 
     const [adminsResult, usersResult] = await Promise.allSettled([
       this.api.get<{ items: IdentityDirectoryEntryJson[] }>(
-        buildUrl(STAFF_MEMBER_ENDPOINTS.ADMINS_SEARCH, { search: query, page: 1, pageSize: 10 })
+        buildUrl(STAFF_MEMBER_ENDPOINTS.ADMINS_SEARCH, { search: query, page: 1, pageSize: 10 }),
       ),
       this.api.get<{ items: IdentityDirectoryEntryJson[] }>(
-        buildUrl(STAFF_MEMBER_ENDPOINTS.USERS_SEARCH, { search: query, page: 1, pageSize: 10 })
+        buildUrl(STAFF_MEMBER_ENDPOINTS.USERS_SEARCH, { search: query, page: 1, pageSize: 10 }),
       ),
     ]);
 
@@ -258,9 +267,9 @@ export class StaffMemberService implements IStaffMemberService {
   }
 
   async getHistory(id: string): Promise<EmploymentLifecycleChangeJson[]> {
-    const res = await this.api.get<EmploymentLifecycleChangeJson[] | { items: EmploymentLifecycleChangeJson[] }>(
-      STAFF_MEMBER_ENDPOINTS.HISTORY(id)
-    );
+    const res = await this.api.get<
+      EmploymentLifecycleChangeJson[] | { items: EmploymentLifecycleChangeJson[] }
+    >(STAFF_MEMBER_ENDPOINTS.HISTORY(id));
     if (Array.isArray(res)) return res;
     return (res as { items: EmploymentLifecycleChangeJson[] })?.items ?? [];
   }

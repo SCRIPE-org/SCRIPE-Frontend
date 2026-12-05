@@ -100,7 +100,7 @@ function safeNormalizeErrorCode(rawError: string | null | undefined): string {
  */
 export function resolveSsoErrorOutcome(
   rawError: string | null | undefined,
-  t: (key: string) => string
+  t: (key: string) => string,
 ): {
   state: "error" | "no_linked_account";
   title: string;
@@ -117,7 +117,8 @@ export function resolveSsoErrorOutcome(
       state: "no_linked_account",
       title: t("auth.sso.noLinkedAccount"),
       message: t("auth.sso.noLinkedAccountDesc"),
-      safeCode: normalized === "no_linked_account_saml" ? "no_linked_account_saml" : "no_linked_account",
+      safeCode:
+        normalized === "no_linked_account_saml" ? "no_linked_account_saml" : "no_linked_account",
     };
   }
   const localeKey = SSO_ERROR_LOCALE_KEYS[normalized];
@@ -141,7 +142,7 @@ function handleCallbackQueryError(
   errorParam: string,
   isQueryLink: boolean,
   deps: SsoCallbackDeps,
-  setters: SsoCallbackSetters
+  setters: SsoCallbackSetters,
 ): void {
   const hadLegacyLink = clearLegacySsoStorage();
   const outcome = resolveSsoErrorOutcome(errorParam, deps.t);
@@ -154,7 +155,7 @@ function handleCallbackQueryError(
 
 function mapApiErrorToSsoOutcome(
   error: unknown,
-  t: (key: string) => string
+  t: (key: string) => string,
 ): { state: "error" | "no_linked_account"; title: string; message: string; safeCode: string } {
   if (isNoLinkedAccountError(error)) {
     return resolveSsoErrorOutcome("no_linked_account", t);
@@ -182,7 +183,7 @@ function mapApiErrorToSsoOutcome(
 export async function handleOidcCallback(
   searchParams: SsoSearchParams,
   deps: SsoCallbackDeps,
-  setters: SsoCallbackSetters
+  setters: SsoCallbackSetters,
 ): Promise<void> {
   const errorParam = searchParams.get("error") ?? searchParams.get("error_code");
   const isQueryLink = searchParams.get("purpose") === "link" || searchParams.get("linking") === "1";
@@ -205,7 +206,7 @@ export async function handleOidcCallback(
       deps.t("auth.sso.callbackError"),
       deps.t("auth.sso.missingParams"),
       "error",
-      "sso_missing_params"
+      "sso_missing_params",
     );
     return;
   }
@@ -234,7 +235,7 @@ export async function handleOidcCallback(
 export async function handleSamlCallback(
   searchParams: SsoSearchParams,
   deps: SsoCallbackDeps,
-  setters: SsoCallbackSetters
+  setters: SsoCallbackSetters,
 ): Promise<void> {
   const linkedParam = searchParams.get("linked") ?? searchParams.get("ssoLinked");
   const isQueryLink = searchParams.get("purpose") === "link" || searchParams.get("linking") === "1";
@@ -266,7 +267,7 @@ export async function handleSamlCallback(
       deps.t("auth.sso.callbackError"),
       deps.t("auth.sso.missingParams"),
       "error",
-      "sso_missing_params"
+      "sso_missing_params",
     );
     return;
   }

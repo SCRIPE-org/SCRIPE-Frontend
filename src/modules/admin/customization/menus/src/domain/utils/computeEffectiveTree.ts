@@ -48,7 +48,7 @@ export interface EffectiveTreeNode {
  */
 export function computeEffectiveTree(
   baseTree: MenuTreeNode[],
-  scope: MenuOverrideScope
+  scope: MenuOverrideScope,
 ): EffectiveTreeNode[] {
   // 1. Flatten the entire tree into a flat list
   const flatNodes: FlatNode[] = [];

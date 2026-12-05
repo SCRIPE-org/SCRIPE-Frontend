@@ -11,18 +11,15 @@
  */
 "use client";
 
-import {
-  Eye,
-  Trash2,
-  Pencil,
-  UserCheck,
-  ShieldCheck,
-  ShieldAlert,
-} from "lucide-react";
+import { Eye, Trash2, Pencil, UserCheck, ShieldCheck, ShieldAlert } from "lucide-react";
 
 // Generic CRUD imports
 import { GenericCrudView, CellDate, CellNumeric } from "@core/crud";
-import type { CrudConfig, CrudAction, CrudColumnPriority } from "@core/crud/components/generic-crud-view";
+import type {
+  CrudConfig,
+  CrudAction,
+  CrudColumnPriority,
+} from "@core/crud/components/generic-crud-view";
 import { resolveBilingualLabel } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 
@@ -89,7 +86,7 @@ export function TenantUserGroupsTab({ tenantId, tenantName }: TenantUserGroupsTa
                     {resolveBilingualLabel(
                       group.descriptionEn ?? "",
                       group.descriptionAr ?? "",
-                      language
+                      language,
                     )}
                   </span>
                 )

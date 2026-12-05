@@ -17,7 +17,7 @@ import { STORAGE_KEYS } from "@core/config/storage-keys";
  */
 function setStoredLanguage(value: string | null) {
   vi.mocked(localStorage.getItem).mockImplementation((key: string) =>
-    key === STORAGE_KEYS.LANGUAGE ? value : null
+    key === STORAGE_KEYS.LANGUAGE ? value : null,
   );
 }
 
@@ -34,24 +34,24 @@ describe("translateCore", () => {
   it("reads Arabic once STORAGE_KEYS.LANGUAGE is set to ar", () => {
     setStoredLanguage("ar");
     expect(translateCore("errors.network.timeout")).toBe(
-      "انتهت مهلة الطلب. يرجى المحاولة مرة أخرى."
+      "انتهت مهلة الطلب. يرجى المحاولة مرة أخرى.",
     );
   });
 
   it("falls back to English for any value other than ar", () => {
     setStoredLanguage("fr");
     expect(translateCore("errors.auth.forbidden")).toBe(
-      "You do not have permission to perform this action."
+      "You do not have permission to perform this action.",
     );
   });
 
   it("resolves the new item-3/item-4 keys added for api.service.ts", () => {
     setStoredLanguage("en");
     expect(translateCore("errors.auth.forbidden")).toBe(
-      "You do not have permission to perform this action."
+      "You do not have permission to perform this action.",
     );
     expect(translateCore("errors.auth.tenantContextForbidden")).toBe(
-      "You do not have permission to switch tenant context."
+      "You do not have permission to switch tenant context.",
     );
     expect(translateCore("errors.network.unknown")).toBe("An unknown error occurred.");
   });
@@ -59,14 +59,14 @@ describe("translateCore", () => {
   it("interpolates {param} placeholders", () => {
     setStoredLanguage("en");
     expect(translateCore("common.operationToast.successTitle", { operation: "Delete" })).toBe(
-      "Delete Successful"
+      "Delete Successful",
     );
     expect(
       translateCore("common.operationToast.successWithItem", {
         operation: "Delete",
         item: "Remon Ezzat",
         operationLower: "delete",
-      })
+      }),
     ).toBe("Delete completed successfully for Remon Ezzat.");
   });
 

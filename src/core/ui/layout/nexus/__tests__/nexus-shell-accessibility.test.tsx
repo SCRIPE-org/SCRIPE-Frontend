@@ -250,7 +250,7 @@ vi.mock("@core/navigation/store/useNavigationStore", () => ({
       isHubMode: boolean;
       activeWorkspaceKey: string | null;
       workspaceGroups: unknown[];
-    }) => unknown
+    }) => unknown,
   ) => {
     const state = {
       isHubMode: mockIsHubMode,
@@ -320,9 +320,8 @@ vi.mock("../use-workspace-transition", () => ({
 }));
 
 vi.mock("@core/ui/layout/common", async () => {
-  const actual = await vi.importActual<typeof import("@core/ui/layout/common")>(
-    "@core/ui/layout/common"
-  );
+  const actual =
+    await vi.importActual<typeof import("@core/ui/layout/common")>("@core/ui/layout/common");
   return {
     ...actual,
     NxThemeSwitcher: () => (
@@ -353,7 +352,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
           <NexusLayout>
             <div>Page Body</div>
           </NexusLayout>
-        </TooltipProvider>
+        </TooltipProvider>,
       );
 
       const skipLink = screen.getByRole("link", { name: "nav.skipToContent" });
@@ -375,7 +374,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
           <NexusLayout>
             <div>Hub Body</div>
           </NexusLayout>
-        </TooltipProvider>
+        </TooltipProvider>,
       );
 
       const skipLink = screen.getByRole("link", { name: "nav.skipToContent" });
@@ -420,7 +419,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
             <NexusLayout>
               <div>Responsive Body</div>
             </NexusLayout>
-          </TooltipProvider>
+          </TooltipProvider>,
         );
 
         const rail = screen.getByTestId("nexus-secondary-rail");
@@ -458,7 +457,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
             isMobileMenuOpen={false}
             onOpenSearch={vi.fn()}
           />
-        </TooltipProvider>
+        </TooltipProvider>,
       );
 
       // Identity dropdown lives solely in NexusPrimaryRail — never duplicated in NexusTopbar
@@ -482,7 +481,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
       render(
         <TooltipProvider>
           <LanguageSwitcher buttonClassName="h-9 min-w-[36px] px-2" />
-        </TooltipProvider>
+        </TooltipProvider>,
       );
 
       const trigger = screen.getByRole("button", { name: "chrome.language.change" });
@@ -501,7 +500,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
             isMobileMenuOpen={false}
             onOpenSearch={vi.fn()}
           />
-        </TooltipProvider>
+        </TooltipProvider>,
       );
 
       const switcherTrigger = screen.getByTestId("topbar-tenant-switcher-trigger");
@@ -524,7 +523,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
             isMobileMenuOpen={false}
             onOpenSearch={vi.fn()}
           />
-        </TooltipProvider>
+        </TooltipProvider>,
       );
 
       const switcherTrigger = screen.getByTestId("topbar-tenant-switcher-trigger");
@@ -556,7 +555,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
             isMobileMenuOpen={false}
             onOpenSearch={vi.fn()}
           />
-        </TooltipProvider>
+        </TooltipProvider>,
       );
 
       expect(screen.queryByRole("button", { name: "chrome.goToHome" })).toBeNull();
@@ -581,7 +580,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
             isMobileMenuOpen={false}
             onOpenSearch={vi.fn()}
           />
-        </TooltipProvider>
+        </TooltipProvider>,
       );
 
       const nonHubCrumbBtn = screen
@@ -606,14 +605,12 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
             isMobileMenuOpen={false}
             onOpenSearch={vi.fn()}
           />
-        </TooltipProvider>
+        </TooltipProvider>,
       );
 
       const toggleBtn = screen.getByRole("button", { name: "navigation.togglePanel" });
       expect(toggleBtn.className).toContain("lg:hidden");
-      expect(toggleBtn.className).not.toBe(
-        toggleBtn.className.replace("flex lg:hidden", "")
-      );
+      expect(toggleBtn.className).not.toBe(toggleBtn.className.replace("flex lg:hidden", ""));
     });
   });
 
@@ -629,7 +626,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
       const { rerender } = render(
         <TooltipProvider>
           <NexusAppLauncher open={true} onOpenChange={onOpenChange} />
-        </TooltipProvider>
+        </TooltipProvider>,
       );
 
       const dialog = screen.getByTestId("nexus-app-launcher");
@@ -677,7 +674,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
       rerender(
         <TooltipProvider>
           <NexusAppLauncher open={false} onOpenChange={onOpenChange} />
-        </TooltipProvider>
+        </TooltipProvider>,
       );
       expect(document.activeElement).toBe(opener);
 
@@ -696,7 +693,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
       render(
         <TooltipProvider>
           <NexusAppLauncher open={true} onOpenChange={vi.fn()} />
-        </TooltipProvider>
+        </TooltipProvider>,
       );
 
       const launcher = screen.getByTestId("nexus-app-launcher");
@@ -712,7 +709,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
       render(
         <TooltipProvider>
           <NexusAppLauncher open={true} onOpenChange={onOpenChange} />
-        </TooltipProvider>
+        </TooltipProvider>,
       );
 
       // Flush mount microtasks scheduled by NexusAppLauncher open effect before clicking
@@ -751,7 +748,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
           title="Multi-Tenant Sports Complex Operational Command Center"
           description="Manage courts, bookings, and scheduling rules"
           actions={<button type="button">New Resource</button>}
-        />
+        />,
       );
 
       const heading = screen.getByRole("heading", { level: 1 });

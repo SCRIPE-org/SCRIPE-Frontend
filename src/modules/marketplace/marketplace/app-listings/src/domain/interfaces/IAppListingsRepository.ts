@@ -71,7 +71,7 @@ export interface IAppListingsRepository {
       description: string;
       iconUrl: string;
       version: string;
-    }
+    },
   ): Promise<void>;
 
   /** Delete a listing */
@@ -103,6 +103,6 @@ export interface IAppListingsRepository {
       price: number;
       currency: string;
       trialDays: number;
-    }
+    },
   ): Promise<void>;
 }

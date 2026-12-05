@@ -96,7 +96,7 @@ describe("buildCustomFieldEditInitialValues", () => {
         valueType: "Select" as const,
         options: "Small\nMedium\nLarge",
         validatorKind: null,
-      })
+      }),
     );
 
     expect(buildCustomFieldEditInitialValues(item).options).toBe("Small\nMedium\nLarge");
@@ -112,11 +112,11 @@ describe("buildCustomFieldEditInitialValues", () => {
         valueType: "EntityReference" as const,
         validatorKind: null,
         referenceTargetEntityTypeKey: "hrms.staff-member",
-      })
+      }),
     );
 
     expect(buildCustomFieldEditInitialValues(item).referenceTargetEntityTypeKey).toBe(
-      "hrms.staff-member"
+      "hrms.staff-member",
     );
   });
 

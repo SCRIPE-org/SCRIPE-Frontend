@@ -43,7 +43,11 @@ import {
   type SessionStatus,
   type TrainingSession,
 } from "@modules/academy/shared";
-import { ATTENDANCE_STATUSES, type AttendanceRow, type AttendanceStatus } from "../../domain/entities/Attendance";
+import {
+  ATTENDANCE_STATUSES,
+  type AttendanceRow,
+  type AttendanceStatus,
+} from "../../domain/entities/Attendance";
 import { AttendanceBadge, AttendanceFailure } from "../components/AttendancePrimitives";
 import { useAttendanceCopy } from "../viewmodels/useAttendanceCopy";
 import {
@@ -59,12 +63,13 @@ interface AttendanceTableRow extends AttendanceRow {
   id: string;
 }
 
-const sessionStatusVariants: Record<SessionStatus, "info" | "warning" | "success" | "destructive"> = {
-  Scheduled: "info",
-  InProgress: "warning",
-  Completed: "success",
-  Cancelled: "destructive",
-};
+const sessionStatusVariants: Record<SessionStatus, "info" | "warning" | "success" | "destructive"> =
+  {
+    Scheduled: "info",
+    InProgress: "warning",
+    Completed: "success",
+    Cancelled: "destructive",
+  };
 
 export function AttendanceQueueView() {
   const { copy, language, direction } = useAttendanceCopy();
@@ -73,7 +78,9 @@ export function AttendanceQueueView() {
   const pages = result ? Math.max(1, Math.ceil(result.totalCount / result.pageSize)) : 1;
 
   const [showCorrectionWorkspace, setShowCorrectionWorkspace] = useState(false);
-  const [initialCorrectionSessionId, setInitialCorrectionSessionId] = useState<string | undefined>(undefined);
+  const [initialCorrectionSessionId, setInitialCorrectionSessionId] = useState<string | undefined>(
+    undefined,
+  );
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -89,12 +96,22 @@ export function AttendanceQueueView() {
   const items = useMemo(() => result?.items ?? [], [result?.items]);
   const totalSessionsCount = result?.totalCount ?? items.length;
 
-  const completedCount = useMemo(() => items.filter((s) => s.status === "Completed").length, [items]);
-  const inProgressCount = useMemo(() => items.filter((s) => s.status === "InProgress").length, [items]);
-  const scheduledCount = useMemo(() => items.filter((s) => s.status === "Scheduled").length, [items]);
+  const completedCount = useMemo(
+    () => items.filter((s) => s.status === "Completed").length,
+    [items],
+  );
+  const inProgressCount = useMemo(
+    () => items.filter((s) => s.status === "InProgress").length,
+    [items],
+  );
+  const scheduledCount = useMemo(
+    () => items.filter((s) => s.status === "Scheduled").length,
+    [items],
+  );
 
   const kpiItems: StatGridItem[] = useMemo(() => {
-    const pct = totalSessionsCount > 0 ? Math.round((completedCount / totalSessionsCount) * 100) : 100;
+    const pct =
+      totalSessionsCount > 0 ? Math.round((completedCount / totalSessionsCount) * 100) : 100;
     return [
       {
         label: copy("kpiTodaySessions"),
@@ -126,7 +143,10 @@ export function AttendanceQueueView() {
 
   return (
     <AcademyWorkspaceGate>
-      <div dir={direction} className="relative min-h-[calc(100vh-3.5rem)] w-full bg-nx-surface text-nx-ink p-4 md:p-6 space-y-6">
+      <div
+        dir={direction}
+        className="relative min-h-[calc(100vh-3.5rem)] w-full bg-nx-surface text-nx-ink p-4 md:p-6 space-y-6"
+      >
         <div className="rounded-2xl border border-nx-line bg-nx-raised p-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
@@ -168,7 +188,10 @@ export function AttendanceQueueView() {
                 onClick={() => void vm.query.refetch()}
                 className="gap-1.5"
               >
-                <RefreshCw className={`h-4 w-4 ${vm.query.isFetching ? "animate-spin" : ""}`} aria-hidden="true" />
+                <RefreshCw
+                  className={`h-4 w-4 ${vm.query.isFetching ? "animate-spin" : ""}`}
+                  aria-hidden="true"
+                />
                 <span>{copy("refresh")}</span>
               </Button>
             </div>
@@ -188,7 +211,9 @@ export function AttendanceQueueView() {
                 </Label>
                 <Select
                   value={vm.status || ALL}
-                  onValueChange={(value) => vm.filterStatus(value === ALL ? "" : (value as SessionStatus))}
+                  onValueChange={(value) =>
+                    vm.filterStatus(value === ALL ? "" : (value as SessionStatus))
+                  }
                 >
                   <SelectTrigger id="attendance-session-filter" className="w-48">
                     <SelectValue />
@@ -196,7 +221,9 @@ export function AttendanceQueueView() {
                   <SelectContent>
                     <SelectItem value={ALL}>{copy("allStatuses")}</SelectItem>
                     {SESSION_STATUSES.map((status) => (
-                      <SelectItem key={status} value={status}>{copy(status)}</SelectItem>
+                      <SelectItem key={status} value={status}>
+                        {copy(status)}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -235,9 +262,18 @@ export function AttendanceQueueView() {
                         copy(session.data.locationMode) ||
                         copy("locationFallback");
                       const grpName = session.groupName(language) || copy("trainingCohortFallback");
-                      const offName = session.offeringName(language) || copy("academyProgramFallback");
-                      const startFmt = formatSessionTime(session.data.startUtc, session.data.timeZoneId, language);
-                      const endFmt = formatSessionTime(session.data.endUtc, session.data.timeZoneId, language);
+                      const offName =
+                        session.offeringName(language) || copy("academyProgramFallback");
+                      const startFmt = formatSessionTime(
+                        session.data.startUtc,
+                        session.data.timeZoneId,
+                        language,
+                      );
+                      const endFmt = formatSessionTime(
+                        session.data.endUtc,
+                        session.data.timeZoneId,
+                        language,
+                      );
 
                       return (
                         <div
@@ -260,17 +296,29 @@ export function AttendanceQueueView() {
                                 </div>
                               </div>
 
-                              <Badge variant={sessionStatusVariants[session.status]}>{copy(session.status)}</Badge>
+                              <Badge variant={sessionStatusVariants[session.status]}>
+                                {copy(session.status)}
+                              </Badge>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-2 border-t border-nx-line">
                               <div className="flex items-center gap-1.5 text-nx-ink-2 min-w-0">
-                                <Clock className="h-3.5 w-3.5 shrink-0 text-nx-accent" aria-hidden="true" />
-                                <span className="font-mono text-nx-ink truncate">{startFmt} – {endFmt}</span>
+                                <Clock
+                                  className="h-3.5 w-3.5 shrink-0 text-nx-accent"
+                                  aria-hidden="true"
+                                />
+                                <span className="font-mono text-nx-ink truncate">
+                                  {startFmt} – {endFmt}
+                                </span>
                               </div>
                               <div className="flex items-center gap-1.5 text-nx-ink-2 min-w-0">
-                                <MapPin className="h-3.5 w-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
-                                <span className="truncate"><bdi>{locName}</bdi></span>
+                                <MapPin
+                                  className="h-3.5 w-3.5 shrink-0 text-nx-ink-3"
+                                  aria-hidden="true"
+                                />
+                                <span className="truncate">
+                                  <bdi>{locName}</bdi>
+                                </span>
                               </div>
                             </div>
                           </div>
@@ -293,10 +341,16 @@ export function AttendanceQueueView() {
                                 <span>{copy("auditBtn")}</span>
                               </Button>
                               <Button asChild size="sm">
-                                <Link href={"/academy/attendance/" + encodeURIComponent(session.id)} className="gap-1.5">
+                                <Link
+                                  href={"/academy/attendance/" + encodeURIComponent(session.id)}
+                                  className="gap-1.5"
+                                >
                                   <CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />
                                   <span>{copy("openRegister")}</span>
-                                  <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden="true" />
+                                  <ArrowUpRight
+                                    className="h-3.5 w-3.5 rtl:-scale-x-100"
+                                    aria-hidden="true"
+                                  />
                                 </Link>
                               </Button>
                             </div>
@@ -315,7 +369,9 @@ export function AttendanceQueueView() {
 
                 {(pages > 1 || vm.page > 1) && (
                   <div className="flex items-center justify-between pt-2 text-xs">
-                    <span className="text-nx-ink-2">{copy("page", { page: result.page, pages })}</span>
+                    <span className="text-nx-ink-2">
+                      {copy("page", { page: result.page, pages })}
+                    </span>
                     <div className="flex gap-2">
                       <Button
                         type="button"
@@ -373,7 +429,8 @@ function AttendanceCorrectionWorkspaceModal({
 
   useEffect(() => {
     if (!selectedSessionId && sessions.length > 0) {
-      const target = initialSessionId || sessions.find((s) => s.status === "Completed")?.id || sessions[0]?.id;
+      const target =
+        initialSessionId || sessions.find((s) => s.status === "Completed")?.id || sessions[0]?.id;
       if (target) setSelectedSessionId(target);
     }
   }, [sessions, initialSessionId, selectedSessionId]);
@@ -397,7 +454,10 @@ function AttendanceCorrectionWorkspaceModal({
     }
   }, [rows, selectedAthleteId]);
 
-  const selectedRow = useMemo(() => rows.find((r) => r.athleteId === selectedAthleteId), [rows, selectedAthleteId]);
+  const selectedRow = useMemo(
+    () => rows.find((r) => r.athleteId === selectedAthleteId),
+    [rows, selectedAthleteId],
+  );
   const selectedRowAthleteId = selectedRow?.athleteId ?? null;
   const selectedRowAttendanceStatus = selectedRow?.attendance?.status ?? "Present";
   const selectedRowAttendanceReason = selectedRow?.attendance?.reason ?? "";
@@ -418,12 +478,27 @@ function AttendanceCorrectionWorkspaceModal({
       setSaveSuccess(null);
       setSaveError(null);
     }
-  }, [selectedRowAthleteId, selectedRowVersion, selectedRowAttendanceStatus, selectedRowAttendanceReason]);
+  }, [
+    selectedRowAthleteId,
+    selectedRowVersion,
+    selectedRowAttendanceStatus,
+    selectedRowAttendanceReason,
+  ]);
 
-  const presentCount = useMemo(() => rows.filter((r) => r.attendance?.status === "Present").length, [rows]);
-  const lateCount = useMemo(() => rows.filter((r) => r.attendance?.status === "Late").length, [rows]);
+  const presentCount = useMemo(
+    () => rows.filter((r) => r.attendance?.status === "Present").length,
+    [rows],
+  );
+  const lateCount = useMemo(
+    () => rows.filter((r) => r.attendance?.status === "Late").length,
+    [rows],
+  );
   const absentCount = useMemo(
-    () => rows.filter((r) => r.attendance?.status === "AbsentExcused" || r.attendance?.status === "AbsentUnexcused").length,
+    () =>
+      rows.filter(
+        (r) =>
+          r.attendance?.status === "AbsentExcused" || r.attendance?.status === "AbsentUnexcused",
+      ).length,
     [rows],
   );
   const expectedCount = rows.length;
@@ -431,7 +506,13 @@ function AttendanceCorrectionWorkspaceModal({
 
   const kpiStats: StatGridItem[] = useMemo(
     () => [
-      { label: copy("kpiPresent"), value: presentCount, icon: CheckCircle2, delta: `${presentPercent}%`, featured: true },
+      {
+        label: copy("kpiPresent"),
+        value: presentCount,
+        icon: CheckCircle2,
+        delta: `${presentPercent}%`,
+        featured: true,
+      },
       { label: copy("kpiLate"), value: lateCount, icon: Clock },
       { label: copy("kpiAbsent"), value: absentCount, icon: X },
       { label: copy("kpiExpected"), value: expectedCount, icon: Users },
@@ -456,7 +537,9 @@ function AttendanceCorrectionWorkspaceModal({
           return (
             <CellIdentity
               primary={<bdi>{athleteName}</bdi>}
-              trailing={isSelected ? <Badge variant="default">{copy("selectedBadge")}</Badge> : undefined}
+              trailing={
+                isSelected ? <Badge variant="default">{copy("selectedBadge")}</Badge> : undefined
+              }
             />
           );
         },
@@ -465,7 +548,9 @@ function AttendanceCorrectionWorkspaceModal({
         key: "status",
         label: copy("currentStatusCol"),
         priority: "core",
-        render: (_value, row) => <AttendanceBadge status={row.attendance?.status ?? "Unmarked"} copy={copy} />,
+        render: (_value, row) => (
+          <AttendanceBadge status={row.attendance?.status ?? "Unmarked"} copy={copy} />
+        ),
       },
       {
         key: "auditMark",
@@ -473,7 +558,8 @@ function AttendanceCorrectionWorkspaceModal({
         priority: "secondary",
         render: (_value, row) => (
           <span className="text-nx-ink-2 text-xs truncate max-w-[200px] block">
-            {row.attendance?.reason || (row.attendance?.version ? `v${row.attendance.version.slice(0, 6)}` : "—")}
+            {row.attendance?.reason ||
+              (row.attendance?.version ? `v${row.attendance.version.slice(0, 6)}` : "—")}
           </span>
         ),
       },
@@ -491,7 +577,10 @@ function AttendanceCorrectionWorkspaceModal({
       setSaveError(copy("errAuditReasonRequired"));
       return;
     }
-    if ((correctionStatus === "Medical" || correctionStatus === "AbsentExcused") && !medicalReason.trim()) {
+    if (
+      (correctionStatus === "Medical" || correctionStatus === "AbsentExcused") &&
+      !medicalReason.trim()
+    ) {
       setSaveError(copy("errMedicalNoteRequired"));
       return;
     }
@@ -540,11 +629,17 @@ function AttendanceCorrectionWorkspaceModal({
   };
 
   const selectedAthleteDisplay = selectedRow
-    ? preferredName(selectedRow.displayNameEn, selectedRow.displayNameAr, language) || copy("nameUnavailable")
+    ? preferredName(selectedRow.displayNameEn, selectedRow.displayNameAr, language) ||
+      copy("nameUnavailable")
     : "";
 
   return (
-    <Dialog open={true} onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open={true}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent
         dir={direction}
         className="w-[calc(100vw-1.5rem)] sm:w-[calc(100vw-3rem)] max-w-7xl h-[92vh] max-h-[96vh] p-0 overflow-hidden flex flex-col border border-nx-line bg-nx-surface text-nx-ink rounded-2xl"
@@ -559,7 +654,9 @@ function AttendanceCorrectionWorkspaceModal({
                 <DialogTitle className="text-base sm:text-lg font-semibold tracking-tight text-nx-ink">
                   {copy("correctionsWorkspaceBtn")}
                 </DialogTitle>
-                <Badge variant="outline" className="hidden sm:inline-flex font-mono">{copy("governedBadge")}</Badge>
+                <Badge variant="outline" className="hidden sm:inline-flex font-mono">
+                  {copy("governedBadge")}
+                </Badge>
               </div>
               <DialogDescription className="text-xs text-nx-ink-2 truncate max-w-xl">
                 {copy("correctionsSubtitle")}
@@ -570,17 +667,24 @@ function AttendanceCorrectionWorkspaceModal({
           <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
             {sessions.length > 0 && (
               <div className="flex items-center gap-1.5">
-                <Label htmlFor="correction-session-select" className="text-xs text-nx-ink-2 shrink-0">
+                <Label
+                  htmlFor="correction-session-select"
+                  className="text-xs text-nx-ink-2 shrink-0"
+                >
                   {copy("sessionLabel")}
                 </Label>
                 <Select value={selectedSessionId} onValueChange={setSelectedSessionId}>
-                  <SelectTrigger id="correction-session-select" className="w-56" aria-label={copy("selectSessionLabel")}>
+                  <SelectTrigger
+                    id="correction-session-select"
+                    className="w-56"
+                    aria-label={copy("selectSessionLabel")}
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {sessions.map((s) => (
                       <SelectItem key={s.id} value={s.id}>
-                        {(s.groupName(language) || copy("trainingCohortFallback"))} ({copy(s.status)})
+                        {s.groupName(language) || copy("trainingCohortFallback")} ({copy(s.status)})
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -663,22 +767,33 @@ function AttendanceCorrectionWorkspaceModal({
                 }}
                 renderMobileCard={(row) => {
                   const isSelected = row.athleteId === selectedAthleteId;
-                  const athleteName = preferredName(row.displayNameEn, row.displayNameAr, language) || copy("nameUnavailable");
+                  const athleteName =
+                    preferredName(row.displayNameEn, row.displayNameAr, language) ||
+                    copy("nameUnavailable");
                   return (
                     <Button
                       type="button"
                       variant="outline"
                       onClick={() => setSelectedAthleteId(row.athleteId)}
                       className={`w-full h-auto flex-col items-stretch text-start p-3 rounded-xl border transition-colors ${
-                        isSelected ? "border-nx-accent bg-nx-accent-wash" : "border-nx-line bg-nx-surface"
+                        isSelected
+                          ? "border-nx-accent bg-nx-accent-wash"
+                          : "border-nx-line bg-nx-surface"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-xs text-nx-ink"><bdi>{athleteName}</bdi></span>
-                        <AttendanceBadge status={row.attendance?.status ?? "Unmarked"} copy={copy} />
+                        <span className="font-bold text-xs text-nx-ink">
+                          <bdi>{athleteName}</bdi>
+                        </span>
+                        <AttendanceBadge
+                          status={row.attendance?.status ?? "Unmarked"}
+                          copy={copy}
+                        />
                       </div>
                       {row.attendance?.reason && (
-                        <p className="text-xs text-nx-ink-2 mt-1 truncate" dir="auto">{row.attendance.reason}</p>
+                        <p className="text-xs text-nx-ink-2 mt-1 truncate" dir="auto">
+                          {row.attendance.reason}
+                        </p>
                       )}
                     </Button>
                   );
@@ -704,19 +819,25 @@ function AttendanceCorrectionWorkspaceModal({
                   <div className="flex justify-between items-center py-1 border-b border-nx-line">
                     <span className="text-nx-ink-2">{copy("sessionLabel")}</span>
                     <b className="text-nx-ink truncate max-w-[180px]">
-                      {register?.session ? (register.session.groupName(language) || copy("trainingCohortFallback")) : "—"}
+                      {register?.session
+                        ? register.session.groupName(language) || copy("trainingCohortFallback")
+                        : "—"}
                     </b>
                   </div>
                   <div className="flex justify-between items-center py-1 border-b border-nx-line">
                     <span className="text-nx-ink-2">{copy("sessionStatusLabel")}</span>
-                    <Badge variant={sessionStatusVariants[register?.session?.status ?? "Completed"]}>
+                    <Badge
+                      variant={sessionStatusVariants[register?.session?.status ?? "Completed"]}
+                    >
                       {copy(register?.session?.status ?? "Completed")}
                     </Badge>
                   </div>
                   <div className="flex justify-between items-center py-1 border-b border-nx-line">
                     <span className="text-nx-ink-2">{copy("recordVersionLabel")}</span>
                     <b className="text-nx-ink font-mono">
-                      {selectedRow?.attendance?.version ? `v${selectedRow.attendance.version.slice(0, 8)}` : "v1"}
+                      {selectedRow?.attendance?.version
+                        ? `v${selectedRow.attendance.version.slice(0, 8)}`
+                        : "v1"}
                     </b>
                   </div>
                   <div className="flex justify-between items-center py-1 border-b border-nx-line">
@@ -742,20 +863,33 @@ function AttendanceCorrectionWorkspaceModal({
                   {historyQuery.isPending ? (
                     <div className="py-4 text-center">
                       <LoadingSpinner size="sm" />
-                      <span className="text-xs text-nx-ink-2 mt-1 block">{copy("loadingHistory")}</span>
+                      <span className="text-xs text-nx-ink-2 mt-1 block">
+                        {copy("loadingHistory")}
+                      </span>
                     </div>
                   ) : historyEntries.length > 0 ? (
                     historyEntries.map((entry) => (
-                      <div key={entry.after.version} className="p-3 rounded-xl bg-nx-surface border border-nx-line space-y-1.5">
+                      <div
+                        key={entry.after.version}
+                        className="p-3 rounded-xl bg-nx-surface border border-nx-line space-y-1.5"
+                      >
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-bold text-nx-accent">
-                            {copy(entry.before?.status ?? "Unmarked")} → {copy(entry.after?.status ?? "Unmarked")}
+                            {copy(entry.before?.status ?? "Unmarked")} →{" "}
+                            {copy(entry.after?.status ?? "Unmarked")}
                           </span>
                           <span className="text-nx-ink-2">
-                            {formatSessionTime(entry.changedAtUtc, register?.session.data.timeZoneId ?? "UTC", language)}
+                            {formatSessionTime(
+                              entry.changedAtUtc,
+                              register?.session.data.timeZoneId ?? "UTC",
+                              language,
+                            )}
                           </span>
                         </div>
-                        <div className="text-xs text-nx-ink [overflow-wrap:anywhere] font-medium" dir="auto">
+                        <div
+                          className="text-xs text-nx-ink [overflow-wrap:anywhere] font-medium"
+                          dir="auto"
+                        >
                           {entry.correctionReason || copy("adminCorrectionFallback")}
                         </div>
                         <div className="text-xs text-nx-ink-3 font-mono truncate">
@@ -785,7 +919,9 @@ function AttendanceCorrectionWorkspaceModal({
                 {selectedRow ? (
                   <>
                     {copy("selectedAthleteLabel")}{" "}
-                    <strong className="text-nx-accent font-bold"><bdi>{selectedAthleteDisplay}</bdi></strong>{" "}
+                    <strong className="text-nx-accent font-bold">
+                      <bdi>{selectedAthleteDisplay}</bdi>
+                    </strong>{" "}
                     <span className="text-nx-ink-2">
                       ({copy(selectedRow.attendance?.status ?? "Unmarked")})
                     </span>
@@ -794,14 +930,15 @@ function AttendanceCorrectionWorkspaceModal({
                   <span className="text-nx-ink-2">{copy("selectAthleteHint")}</span>
                 )}
               </span>
-              {!registerVm.canCorrect && (
-                <Badge variant="warning">{copy("readOnlyBadge")}</Badge>
-              )}
+              {!registerVm.canCorrect && <Badge variant="warning">{copy("readOnlyBadge")}</Badge>}
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="flex items-center gap-1.5">
-                <Label htmlFor="correction-status-select" className="text-xs text-nx-ink-2 font-medium">
+                <Label
+                  htmlFor="correction-status-select"
+                  className="text-xs text-nx-ink-2 font-medium"
+                >
                   {copy("newStatusLabel")}
                 </Label>
                 <Select
@@ -819,7 +956,9 @@ function AttendanceCorrectionWorkspaceModal({
                   </SelectTrigger>
                   <SelectContent>
                     {ATTENDANCE_STATUSES.map((st) => (
-                      <SelectItem key={st} value={st}>{copy(st)}</SelectItem>
+                      <SelectItem key={st} value={st}>
+                        {copy(st)}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -869,7 +1008,8 @@ function AttendanceCorrectionWorkspaceModal({
                   disabled={
                     saving ||
                     !auditReason.trim() ||
-                    ((correctionStatus === "Medical" || correctionStatus === "AbsentExcused") && !medicalReason.trim()) ||
+                    ((correctionStatus === "Medical" || correctionStatus === "AbsentExcused") &&
+                      !medicalReason.trim()) ||
                     !registerVm.canCorrect ||
                     !selectedRow?.attendance
                   }

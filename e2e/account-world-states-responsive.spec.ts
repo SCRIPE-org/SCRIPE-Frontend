@@ -77,16 +77,14 @@ async function assertNoHorizontalOverflow(page: Page, label: string) {
   }));
   expect(
     metrics.scrollWidth,
-    `Horizontal overflow on ${label}: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`
+    `Horizontal overflow on ${label}: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`,
   ).toBeLessThanOrEqual(metrics.innerWidth + 4);
 }
 
 async function assertNoWhiteOnLime(page: Page, label: string) {
   const offenders = await page.evaluate(() => {
     const hits: string[] = [];
-    const nodes = document.querySelectorAll<HTMLElement>(
-      '[class*="bg-nx-accent"]'
-    );
+    const nodes = document.querySelectorAll<HTMLElement>('[class*="bg-nx-accent"]');
     for (const el of nodes) {
       const style = window.getComputedStyle(el);
       if (style.display === "none" || style.visibility === "hidden") continue;
@@ -98,7 +96,7 @@ async function assertNoWhiteOnLime(page: Page, label: string) {
   });
   expect(
     offenders,
-    `White text detected on Signal Lime accent surface at ${label}: ${offenders.join(", ")}`
+    `White text detected on Signal Lime accent surface at ${label}: ${offenders.join(", ")}`,
   ).toEqual([]);
 }
 
@@ -168,7 +166,7 @@ test.describe("SCRIPE Account World — States, Modals, Errors, Server Filters &
         res.url().includes("/api/v1/account/activity") &&
         res.url().includes("outcome=SUCCESS") &&
         res.status() === 200,
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     await page.getByRole("option").nth(1).click();
     await successReqPromise;
@@ -181,7 +179,7 @@ test.describe("SCRIPE Account World — States, Modals, Errors, Server Filters &
         res.url().includes("/api/v1/account/activity") &&
         res.url().includes("outcome=FAILURE") &&
         res.status() === 200,
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     await page.getByRole("option").nth(2).click();
     await failureReqPromise;
@@ -201,9 +199,7 @@ test.describe("SCRIPE Account World — States, Modals, Errors, Server Filters &
     await setTheme(page, "dark");
     await safeScreenshot(page, "02_activity_table_view_dark.png", false);
 
-    const inspectBtn = page
-      .locator("table tbody tr button")
-      .first();
+    const inspectBtn = page.locator("table tbody tr button").first();
     if (await inspectBtn.isVisible().catch(() => false)) {
       await inspectBtn.click();
       await expect(page.locator('[role="dialog"]')).toBeVisible({ timeout: 8_000 });
@@ -221,7 +217,7 @@ test.describe("SCRIPE Account World — States, Modals, Errors, Server Filters &
         res.url().includes("/api/v1/account/activity") &&
         res.url().includes("__NO_MATCH_ACTIVITY_9999__") &&
         res.status() === 200,
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     await searchInput.fill("__NO_MATCH_ACTIVITY_9999__");
     await emptyReqPromise;
@@ -409,7 +405,7 @@ test.describe("SCRIPE Account World — States, Modals, Errors, Server Filters &
           await safeScreenshot(
             page,
             `18_${slug}_${vp.name}_en_${vp.name === "tablet768" ? "light" : "dark"}.png`,
-            true
+            true,
           );
         }
       }

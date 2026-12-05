@@ -6,7 +6,10 @@ import {
   type CrmWorkflowTransitionSubmitPayload,
   type EvaluatedWorkflowTransition,
 } from "@modules/crm/workflows";
-import type { AssignOpportunityOwnerInput, CrmOpportunity } from "../../domain/entities/OpportunityEntity";
+import type {
+  AssignOpportunityOwnerInput,
+  CrmOpportunity,
+} from "../../domain/entities/OpportunityEntity";
 import { AssignOwnerDialog } from "./AssignOwnerDialog";
 
 /** Props for `OpportunityDetailDialogs`. */
@@ -24,7 +27,9 @@ export interface OpportunityDetailDialogsProps {
   readonly transitionFromKey: string;
   readonly transitionToKey: string;
   readonly transitionEvalResult: EvaluatedWorkflowTransition | null;
-  readonly handleTransitionSubmit: (payload: CrmWorkflowTransitionSubmitPayload) => Promise<boolean>;
+  readonly handleTransitionSubmit: (
+    payload: CrmWorkflowTransitionSubmitPayload,
+  ) => Promise<boolean>;
 }
 
 /** Unified Deal 360 dialog host (owner assignment + dynamic workflow transition screen). */
@@ -62,32 +67,44 @@ export function OpportunityDetailDialogs({
         open={transitionDialogOpen}
         onOpenChange={setTransitionDialogOpen}
         entityType="deal"
-        record={opp ? {
-          id: opp.id,
-          title: opp.title,
-          partyId: opp.partyId || opp.accountId,
-          partyDisplayName: opp.partyDisplayName,
-          accountId: opp.accountId,
-          accountDisplayName: opp.accountDisplayName,
-          contactId: opp.contactId,
-          contactDisplayName: opp.primaryContactName,
-          ownerUserId: opp.ownerUserId,
-          ownerDisplayName: opp.ownerDisplayName,
-          estimatedAmount: opp.estimatedAmount,
-          estimatedValue: opp.estimatedAmount,
-          currency: opp.currencyCode,
-          currencyCode: opp.currencyCode,
-          targetCloseDate: opp.targetCloseDate,
-          discountPercent: opp.discountPercent,
-          nextStepSummary: opp.nextStepSummary,
-          solutionFitConfirmed: opp.solutionFitConfirmed,
-          primaryContactRole: opp.primaryContactRole,
-          rowVersion: opp.rowVersion,
-        } : null}
+        record={
+          opp
+            ? {
+                id: opp.id,
+                title: opp.title,
+                partyId: opp.partyId || opp.accountId,
+                partyDisplayName: opp.partyDisplayName,
+                accountId: opp.accountId,
+                accountDisplayName: opp.accountDisplayName,
+                contactId: opp.contactId,
+                contactDisplayName: opp.primaryContactName,
+                ownerUserId: opp.ownerUserId,
+                ownerDisplayName: opp.ownerDisplayName,
+                estimatedAmount: opp.estimatedAmount,
+                estimatedValue: opp.estimatedAmount,
+                currency: opp.currencyCode,
+                currencyCode: opp.currencyCode,
+                targetCloseDate: opp.targetCloseDate,
+                discountPercent: opp.discountPercent,
+                nextStepSummary: opp.nextStepSummary,
+                solutionFitConfirmed: opp.solutionFitConfirmed,
+                primaryContactRole: opp.primaryContactRole,
+                rowVersion: opp.rowVersion,
+              }
+            : null
+        }
         fromStageKey={transitionFromKey}
         toStageKey={transitionToKey}
-        fromStageLabel={fromStage ? (isRtl && fromStage.labelAr ? fromStage.labelAr : fromStage.labelEn) : undefined}
-        toStageLabel={toStage ? (isRtl && toStage.labelAr ? toStage.labelAr : toStage.labelEn) : undefined}
+        fromStageLabel={
+          fromStage
+            ? isRtl && fromStage.labelAr
+              ? fromStage.labelAr
+              : fromStage.labelEn
+            : undefined
+        }
+        toStageLabel={
+          toStage ? (isRtl && toStage.labelAr ? toStage.labelAr : toStage.labelEn) : undefined
+        }
         evalResult={transitionEvalResult}
         onSubmit={handleTransitionSubmit}
         isSubmitting={isSubmitting}

@@ -146,7 +146,7 @@ export function getCrmContainer(): CrmContainer {
     const entityLookup = buildCrmEntityLookupProvider(
       accountRepository,
       contactRepository,
-      settingsRepository
+      settingsRepository,
     );
 
     instance = {

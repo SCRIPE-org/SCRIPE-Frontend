@@ -1,24 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@core/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
   type WageBasis,
@@ -53,7 +41,7 @@ export const RegisterCompensationModal: React.FC<RegisterCompensationModalProps>
   const [baseRate, setBaseRate] = useState<string>("");
   const [currency, setCurrency] = useState<string>("EGP");
   const [effectiveFrom, setEffectiveFrom] = useState<string>(
-    new Date().toISOString().split("T")[0]
+    new Date().toISOString().split("T")[0],
   );
   const [effectiveTo, setEffectiveTo] = useState<string>("");
   const [sourceContractId, setSourceContractId] = useState<string>("");
@@ -73,12 +61,17 @@ export const RegisterCompensationModal: React.FC<RegisterCompensationModalProps>
     const rateNum = Number(rateValidation.normalized);
 
     if (!effectiveFrom) {
-      setError(t("staffMember.compensation.errorFromRequired") || "Effective from date is required.");
+      setError(
+        t("staffMember.compensation.errorFromRequired") || "Effective from date is required.",
+      );
       return;
     }
 
     if (effectiveTo && effectiveTo < effectiveFrom) {
-      setError(t("staffMember.compensation.errorDateSequence") || "Effective to date cannot be before effective from date.");
+      setError(
+        t("staffMember.compensation.errorDateSequence") ||
+          "Effective to date cannot be before effective from date.",
+      );
       return;
     }
 
@@ -109,7 +102,8 @@ export const RegisterCompensationModal: React.FC<RegisterCompensationModalProps>
             <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
               <Banknote className="h-4 w-4" />
             </div>
-            {t("staffMember.compensation.registerTitle") || "Register Authoritative Compensation Rate"}
+            {t("staffMember.compensation.registerTitle") ||
+              "Register Authoritative Compensation Rate"}
           </DialogTitle>
         </DialogHeader>
 
@@ -126,17 +120,20 @@ export const RegisterCompensationModal: React.FC<RegisterCompensationModalProps>
               <Label className="text-xs font-semibold text-nx-ink-2">
                 {t("staffMember.compensation.wageBasis") || "Wage Basis"} *
               </Label>
-              <Select
-                value={wageBasis}
-                onValueChange={(val) => setWageBasis(val as WageBasis)}
-              >
+              <Select value={wageBasis} onValueChange={(val) => setWageBasis(val as WageBasis)}>
                 <SelectTrigger className="border-nx-line bg-nx-ground text-nx-ink">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                  <SelectItem value="Monthly">{t("staffMember.compensation.basisMonthly") || "Monthly"}</SelectItem>
-                  <SelectItem value="Daily">{t("staffMember.compensation.basisDaily") || "Daily"}</SelectItem>
-                  <SelectItem value="Hourly">{t("staffMember.compensation.basisHourly") || "Hourly"}</SelectItem>
+                  <SelectItem value="Monthly">
+                    {t("staffMember.compensation.basisMonthly") || "Monthly"}
+                  </SelectItem>
+                  <SelectItem value="Daily">
+                    {t("staffMember.compensation.basisDaily") || "Daily"}
+                  </SelectItem>
+                  <SelectItem value="Hourly">
+                    {t("staffMember.compensation.basisHourly") || "Hourly"}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -161,7 +158,7 @@ export const RegisterCompensationModal: React.FC<RegisterCompensationModalProps>
             <Label className="text-xs font-semibold text-nx-ink-2">
               {t("staffMember.compensation.baseRate") || "Base Rate"} *
             </Label>
-              <Input
+            <Input
               type="number"
               step="0.01"
               min="0.01"
@@ -204,17 +201,24 @@ export const RegisterCompensationModal: React.FC<RegisterCompensationModalProps>
           {contracts.length > 0 && (
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-nx-ink-2">
-                {t("staffMember.compensation.sourceContract") || "Linked Employment Contract (Optional)"}
+                {t("staffMember.compensation.sourceContract") ||
+                  "Linked Employment Contract (Optional)"}
               </Label>
               <Select
                 value={sourceContractId}
                 onValueChange={(val) => setSourceContractId(val === "NONE" ? "" : val)}
               >
                 <SelectTrigger className="border-nx-line bg-nx-ground text-nx-ink">
-                  <SelectValue placeholder={t("staffMember.compensation.selectContract") || "Select contract..."} />
+                  <SelectValue
+                    placeholder={
+                      t("staffMember.compensation.selectContract") || "Select contract..."
+                    }
+                  />
                 </SelectTrigger>
                 <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                  <SelectItem value="NONE">{t("staffMember.compensation.none") || "None (Independent Revision)"}</SelectItem>
+                  <SelectItem value="NONE">
+                    {t("staffMember.compensation.none") || "None (Independent Revision)"}
+                  </SelectItem>
                   {contracts.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.contractNumber}
@@ -233,7 +237,10 @@ export const RegisterCompensationModal: React.FC<RegisterCompensationModalProps>
               type="text"
               value={changeReason}
               onChange={(e) => setChangeReason(e.target.value)}
-              placeholder={t("staffMember.compensation.changeReasonPlaceholder") || "e.g., Annual merit revision, promotion, market adjustment"}
+              placeholder={
+                t("staffMember.compensation.changeReasonPlaceholder") ||
+                "e.g., Annual merit revision, promotion, market adjustment"
+              }
               maxLength={250}
               className="border-nx-line bg-nx-ground text-nx-ink"
             />
@@ -262,14 +269,10 @@ export const RegisterCompensationModal: React.FC<RegisterCompensationModalProps>
             >
               {t("common.cancel") || "Cancel"}
             </Button>
-            <Button
-              type="submit"
-              disabled={isLoading}
- className="font-medium"
-            >
+            <Button type="submit" disabled={isLoading} className="font-medium">
               {isLoading
-                ? (t("common.saving") || "Saving...")
-                : (t("staffMember.compensation.submitRegister") || "Register Rate")}
+                ? t("common.saving") || "Saving..."
+                : t("staffMember.compensation.submitRegister") || "Register Rate"}
             </Button>
           </DialogFooter>
         </form>
@@ -277,4 +280,3 @@ export const RegisterCompensationModal: React.FC<RegisterCompensationModalProps>
     </Dialog>
   );
 };
-

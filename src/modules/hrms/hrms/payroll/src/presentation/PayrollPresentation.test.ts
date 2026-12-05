@@ -213,7 +213,7 @@ describe("HRMS Phase 06 Sprint 01: Payroll Foundation & Gross Earnings Presentat
             requiresReview: true,
             reviewNotes: "Missing salary rate",
           },
-        ]
+        ],
       );
 
       expect(run.isDraft).toBe(true);
@@ -283,4 +283,3 @@ describe("HRMS Phase 06 Sprint 01: Payroll Foundation & Gross Earnings Presentat
     });
   });
 });
-

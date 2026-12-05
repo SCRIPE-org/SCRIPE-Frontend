@@ -45,10 +45,14 @@ export function CountdownBlockView({ block }: { block: CountdownBlock }) {
           <div
             key={label}
             className={
-              props.style === "minimal" ? "px-1" : "rounded-lg border border-nx-line bg-nx-surface px-3 py-2"
+              props.style === "minimal"
+                ? "px-1"
+                : "rounded-lg border border-nx-line bg-nx-surface px-3 py-2"
             }
           >
-            <div className="text-lg font-bold tabular-nums text-nx-ink">{String(value).padStart(2, "0")}</div>
+            <div className="text-lg font-bold tabular-nums text-nx-ink">
+              {String(value).padStart(2, "0")}
+            </div>
             {props.showLabels !== false && (
               <div className="text-[10px] uppercase text-nx-ink-2">{label}</div>
             )}

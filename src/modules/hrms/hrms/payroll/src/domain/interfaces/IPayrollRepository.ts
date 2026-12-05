@@ -20,7 +20,10 @@ export interface IPayrollRepository {
   generateDraftRun(request: GenerateDraftPayrollRunRequest): Promise<string>;
   recalculateRun(id: string, request: RecalculateDraftPayrollRunRequest): Promise<string>;
   finalizeRun(id: string, request: FinalizePayrollRunRequest): Promise<PayrollRun>;
-  recordPaymentReference(id: string, request: RecordPayrollPaymentReferenceRequest): Promise<PayrollRun>;
+  recordPaymentReference(
+    id: string,
+    request: RecordPayrollPaymentReferenceRequest,
+  ): Promise<PayrollRun>;
   getEmployeeBreakdown(runId: string, employeeResultId: string): Promise<PayrollEmployeeDetail>;
   getPayslip(runId: string, employeeResultId: string): Promise<EmployeePayslip>;
 }

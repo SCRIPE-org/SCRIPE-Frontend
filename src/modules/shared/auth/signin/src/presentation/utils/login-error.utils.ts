@@ -48,7 +48,8 @@ export function classifyLoginError(err: unknown): LoginErrorClassification {
   ) {
     const workspaces =
       (err as WorkspaceSelectionRequiredError).availableWorkspaces ??
-      ((err as { availableWorkspaces?: WorkspaceChoice[] }).availableWorkspaces ?? []);
+      (err as { availableWorkspaces?: WorkspaceChoice[] }).availableWorkspaces ??
+      [];
     return { kind: "workspace_selection", workspaces };
   }
 
@@ -84,7 +85,7 @@ export function resolveDevTenantCode(): string | undefined {
  */
 export function resolvePostLoginRedirectTarget(
   queryRedirect: string | null,
-  backendTarget: string | null | undefined
+  backendTarget: string | null | undefined,
 ): string {
   return queryRedirect || (backendTarget && backendTarget !== "/" ? backendTarget : "/");
 }

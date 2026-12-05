@@ -12,7 +12,10 @@ export class PersonalRecordRepository implements IPersonalRecordRepository {
     return dto ? PersonalRecordMapper.toDomain(dto) : null;
   }
 
-  async upsert(staffMemberId: string, data: UpsertPersonalRecordModel): Promise<StaffPersonalRecord> {
+  async upsert(
+    staffMemberId: string,
+    data: UpsertPersonalRecordModel,
+  ): Promise<StaffPersonalRecord> {
     const dto = await this.service.upsert(staffMemberId, data);
     return PersonalRecordMapper.toDomain(dto);
   }

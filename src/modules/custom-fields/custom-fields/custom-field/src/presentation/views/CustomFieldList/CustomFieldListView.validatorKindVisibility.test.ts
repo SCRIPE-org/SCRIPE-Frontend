@@ -44,7 +44,7 @@ describe("CustomFieldListView.tsx — real source", () => {
     const createFieldsSource = source.slice(createFieldsIdx, editFieldsIdx);
 
     expect(createFieldsSource).toMatch(
-      /name:\s*"validatorKind"[\s\S]{0,700}?isVisible:[\s\S]{0,120}?form\.valueType\s*===\s*"Text"/
+      /name:\s*"validatorKind"[\s\S]{0,700}?isVisible:[\s\S]{0,120}?form\.valueType\s*===\s*"Text"/,
     );
   });
 
@@ -53,7 +53,7 @@ describe("CustomFieldListView.tsx — real source", () => {
     const editFieldsSource = source.slice(editFieldsIdx, source.indexOf("createInitialValues:"));
 
     expect(editFieldsSource).toMatch(
-      /name:\s*"validatorKind"[\s\S]{0,400}?isVisible:[\s\S]{0,120}?form\.valueType\s*===\s*"Text"/
+      /name:\s*"validatorKind"[\s\S]{0,400}?isVisible:[\s\S]{0,120}?form\.valueType\s*===\s*"Text"/,
     );
   });
 
@@ -100,7 +100,7 @@ describe("CustomFieldListView.tsx — real source", () => {
 
     expect(editInitialSource).toMatch(/editInitialValues:\s*buildCustomFieldEditInitialValues/);
     expect(source).toMatch(
-      /import\s*\{\s*buildCustomFieldEditInitialValues\s*\}\s*from\s*"\.\.\/\.\.\/form\/customFieldEditInitialValues"/
+      /import\s*\{\s*buildCustomFieldEditInitialValues\s*\}\s*from\s*"\.\.\/\.\.\/form\/customFieldEditInitialValues"/,
     );
     // No inline `item.<field> ?? ""` reconstruction anywhere in the config.
     expect(editInitialSource).not.toMatch(/item\.validatorKind/);

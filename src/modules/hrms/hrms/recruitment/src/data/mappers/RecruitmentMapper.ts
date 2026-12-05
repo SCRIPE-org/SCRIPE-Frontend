@@ -114,7 +114,7 @@ export class RecruitmentMapper {
     const interviews = (dto.interviews ?? []).map(RecruitmentMapper.toInterviewEntity);
     const documents = (dto.documents ?? []).map(RecruitmentMapper.toDocumentEntity);
     const activities = (dto.history ?? dto.activities ?? []).map(
-      RecruitmentMapper.toActivityEntity
+      RecruitmentMapper.toActivityEntity,
     );
 
     return base.copyWith({

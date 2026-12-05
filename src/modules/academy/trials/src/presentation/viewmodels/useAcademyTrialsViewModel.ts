@@ -64,35 +64,33 @@ export function useAcademyTrialsViewModel(repositoryOverride?: IAcademyTrialsRep
   const [offeringsList, setOfferingsList] = useState<TrialOfferingSelectorItem[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchTrials = useCallback(async (
-    offeringId?: string,
-    athleteId?: string,
-    status?: string,
-    branchId?: string
-  ) => {
-    if (!canView || !tenantId) {
-      setTrials([]);
-      return;
-    }
+  const fetchTrials = useCallback(
+    async (offeringId?: string, athleteId?: string, status?: string, branchId?: string) => {
+      if (!canView || !tenantId) {
+        setTrials([]);
+        return;
+      }
 
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await repository.getTrials(
-        offeringId,
-        athleteId,
-        status || undefined,
-        branchId || branchFilter || undefined
-      );
-      setTrials(data);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : t("academyTrials.loadError");
-      setError(msg);
-      toastRef.current.error(t("academyTrials.loadError"), { description: msg });
-    } finally {
-      setLoading(false);
-    }
-  }, [canView, tenantId, repository, branchFilter, t]);
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await repository.getTrials(
+          offeringId,
+          athleteId,
+          status || undefined,
+          branchId || branchFilter || undefined,
+        );
+        setTrials(data);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("academyTrials.loadError");
+        setError(msg);
+        toastRef.current.error(t("academyTrials.loadError"), { description: msg });
+      } finally {
+        setLoading(false);
+      }
+    },
+    [canView, tenantId, repository, branchFilter, t],
+  );
 
   const loadSelectors = useCallback(async () => {
     if (!canView || !tenantId || repositoryOverride) return;
@@ -112,94 +110,112 @@ export function useAcademyTrialsViewModel(repositoryOverride?: IAcademyTrialsRep
     }
   }, [canView, tenantId, repositoryOverride, locator, t]);
 
-  const fetchActiveRubric = useCallback(async (sportId?: string | null, sportCode?: string | null): Promise<TrialRubric | null> => {
-    if (!canView || !tenantId) return null;
-    setLoadingRubric(true);
-    try {
-      const rubric = await repository.getActiveRubric(sportId ?? undefined, sportCode ?? undefined);
-      setActiveRubric(rubric);
-      return rubric;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : t("academyTrials.rubricLoadError");
-      toastRef.current.error(t("academyTrials.rubricLoadError"), { description: msg });
-      return null;
-    } finally {
-      setLoadingRubric(false);
-    }
-  }, [canView, tenantId, repository, t]);
+  const fetchActiveRubric = useCallback(
+    async (sportId?: string | null, sportCode?: string | null): Promise<TrialRubric | null> => {
+      if (!canView || !tenantId) return null;
+      setLoadingRubric(true);
+      try {
+        const rubric = await repository.getActiveRubric(
+          sportId ?? undefined,
+          sportCode ?? undefined,
+        );
+        setActiveRubric(rubric);
+        return rubric;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("academyTrials.rubricLoadError");
+        toastRef.current.error(t("academyTrials.rubricLoadError"), { description: msg });
+        return null;
+      } finally {
+        setLoadingRubric(false);
+      }
+    },
+    [canView, tenantId, repository, t],
+  );
 
-  const requestTrial = useCallback(async (payload: RequestTrialPayload) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const created = await repository.requestTrial(payload);
-      setTrials((prev) => [created, ...prev]);
-      toastRef.current.success(t("academyTrials.requestSuccess"));
-      return created;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : t("academyTrials.requestError");
-      setError(msg);
-      toastRef.current.error(t("academyTrials.requestError"), { description: msg });
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [repository, t]);
+  const requestTrial = useCallback(
+    async (payload: RequestTrialPayload) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const created = await repository.requestTrial(payload);
+        setTrials((prev) => [created, ...prev]);
+        toastRef.current.success(t("academyTrials.requestSuccess"));
+        return created;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("academyTrials.requestError");
+        setError(msg);
+        toastRef.current.error(t("academyTrials.requestError"), { description: msg });
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [repository, t],
+  );
 
-  const submitEvaluation = useCallback(async (trialId: string, payload: SubmitEvaluationPayload) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const updated = await repository.submitEvaluation(trialId, payload);
-      setTrials((prev) => prev.map((tr) => (tr.id === trialId ? updated : tr)));
-      if (selectedTrial?.id === trialId) setSelectedTrial(updated);
-      toastRef.current.success(t("academyTrials.evalSuccess"));
-      return updated;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : t("academyTrials.evalError");
-      setError(msg);
-      toastRef.current.error(t("academyTrials.evalError"), { description: msg });
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [repository, selectedTrial, t]);
+  const submitEvaluation = useCallback(
+    async (trialId: string, payload: SubmitEvaluationPayload) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const updated = await repository.submitEvaluation(trialId, payload);
+        setTrials((prev) => prev.map((tr) => (tr.id === trialId ? updated : tr)));
+        if (selectedTrial?.id === trialId) setSelectedTrial(updated);
+        toastRef.current.success(t("academyTrials.evalSuccess"));
+        return updated;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("academyTrials.evalError");
+        setError(msg);
+        toastRef.current.error(t("academyTrials.evalError"), { description: msg });
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [repository, selectedTrial, t],
+  );
 
-  const decideTrial = useCallback(async (trialId: string, payload: DecideTrialPayload) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const updated = await repository.decideTrial(trialId, payload);
-      setTrials((prev) => prev.map((tr) => (tr.id === trialId ? updated : tr)));
-      if (selectedTrial?.id === trialId) setSelectedTrial(updated);
-      toastRef.current.success(t("academyTrials.decideSuccess"));
-      return updated;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : t("academyTrials.decideError");
-      setError(msg);
-      toastRef.current.error(t("academyTrials.decideError"), { description: msg });
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [repository, selectedTrial, t]);
+  const decideTrial = useCallback(
+    async (trialId: string, payload: DecideTrialPayload) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const updated = await repository.decideTrial(trialId, payload);
+        setTrials((prev) => prev.map((tr) => (tr.id === trialId ? updated : tr)));
+        if (selectedTrial?.id === trialId) setSelectedTrial(updated);
+        toastRef.current.success(t("academyTrials.decideSuccess"));
+        return updated;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("academyTrials.decideError");
+        setError(msg);
+        toastRef.current.error(t("academyTrials.decideError"), { description: msg });
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [repository, selectedTrial, t],
+  );
 
-  const exportCsv = useCallback((rows: AcademyTrial[]) => {
-    downloadSanitizedCsv(
-      ["ID", "Athlete", "Offering", "ScheduledDate", "ScheduledTime", "Status", "OverallScore"],
-      rows.map((tr) => [
-        tr.id,
-        tr.athleteNameEn || tr.athleteNameAr || "",
-        tr.offeringNameEn || tr.offeringNameAr || "",
-        tr.scheduledDate,
-        tr.scheduledTime ?? "",
-        tr.status,
-        tr.overallScore ?? tr.technicalScore ?? "",
-      ]),
-      `academy_trials_${new Date().toISOString().slice(0, 10)}.csv`
-    );
-    toastRef.current.success(t("academyTrials.exportSuccess"));
-  }, [t]);
+  const exportCsv = useCallback(
+    (rows: AcademyTrial[]) => {
+      downloadSanitizedCsv(
+        ["ID", "Athlete", "Offering", "ScheduledDate", "ScheduledTime", "Status", "OverallScore"],
+        rows.map((tr) => [
+          tr.id,
+          tr.athleteNameEn || tr.athleteNameAr || "",
+          tr.offeringNameEn || tr.offeringNameAr || "",
+          tr.scheduledDate,
+          tr.scheduledTime ?? "",
+          tr.status,
+          tr.overallScore ?? tr.technicalScore ?? "",
+        ]),
+        `academy_trials_${new Date().toISOString().slice(0, 10)}.csv`,
+      );
+      toastRef.current.success(t("academyTrials.exportSuccess"));
+    },
+    [t],
+  );
 
   useEffect(() => {
     setSelectedTrial(null);
@@ -244,6 +260,6 @@ export function useAcademyTrialsViewModel(repositoryOverride?: IAcademyTrialsRep
     requestTrial,
     submitEvaluation,
     decideTrial,
-    exportCsv
+    exportCsv,
   };
 }

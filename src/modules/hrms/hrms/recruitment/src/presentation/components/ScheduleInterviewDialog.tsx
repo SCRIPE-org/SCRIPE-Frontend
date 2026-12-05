@@ -13,13 +13,7 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
   INTERVIEW_TYPES,
@@ -35,10 +29,7 @@ interface ScheduleInterviewDialogProps {
   reschedulingInterview: CandidateInterview | null;
   interviewerOptions: OptionItem[];
   onSchedule: (input: ScheduleInterviewInput) => Promise<unknown>;
-  onReschedule: (
-    interviewId: string,
-    input: RescheduleInterviewInput
-  ) => Promise<unknown>;
+  onReschedule: (interviewId: string, input: RescheduleInterviewInput) => Promise<unknown>;
   isSubmitting?: boolean;
 }
 
@@ -73,23 +64,21 @@ function ScheduleInterviewFormInner({
     : toLocalDateTimeInput();
 
   const [interviewType, setInterviewType] = useState(
-    reschedulingInterview?.interviewType ?? "PhoneScreen"
+    reschedulingInterview?.interviewType ?? "PhoneScreen",
   );
   const [startAt, setStartAt] = useState(initialStart);
   const [endAt, setEndAt] = useState(
     reschedulingInterview?.scheduledEndAt
       ? toLocalDateTimeInput(reschedulingInterview.scheduledEndAt)
-      : addMinutesToLocalInput(initialStart, 45)
+      : addMinutesToLocalInput(initialStart, 45),
   );
   const [interviewerStaffMemberId, setInterviewerStaffMemberId] = useState(
-    reschedulingInterview?.interviewerStaffMemberId ?? ""
+    reschedulingInterview?.interviewerStaffMemberId ?? "",
   );
   const [interviewerName, setInterviewerName] = useState(
-    reschedulingInterview?.interviewerName ?? ""
+    reschedulingInterview?.interviewerName ?? "",
   );
-  const [locationOrLink, setLocationOrLink] = useState(
-    reschedulingInterview?.locationOrLink ?? ""
-  );
+  const [locationOrLink, setLocationOrLink] = useState(reschedulingInterview?.locationOrLink ?? "");
   const [notesOrReason, setNotesOrReason] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -127,25 +116,20 @@ function ScheduleInterviewFormInner({
           notes: null,
         });
       } else {
-        const selectedStaff = interviewerOptions.find(
-          (i) => i.id === interviewerStaffMemberId
-        );
+        const selectedStaff = interviewerOptions.find((i) => i.id === interviewerStaffMemberId);
         await onSchedule({
           interviewType,
           scheduledStartAt: startDate.toISOString(),
           scheduledEndAt: endDate ? endDate.toISOString() : null,
           interviewerStaffMemberId: interviewerStaffMemberId || null,
-          interviewerName:
-            interviewerName.trim() || selectedStaff?.name || null,
+          interviewerName: interviewerName.trim() || selectedStaff?.name || null,
           locationOrLink: locationOrLink.trim() || null,
           notes: notesOrReason.trim() || null,
         });
       }
       onClose();
     } catch (err: unknown) {
-      setErrorMessage(
-        err instanceof Error ? err.message : "Failed to save interview."
-      );
+      setErrorMessage(err instanceof Error ? err.message : "Failed to save interview.");
     }
   };
 
@@ -237,9 +221,7 @@ function ScheduleInterviewFormInner({
               </Label>
               <Select
                 value={interviewerStaffMemberId || NONE_VALUE}
-                onValueChange={(val) =>
-                  setInterviewerStaffMemberId(val === NONE_VALUE ? "" : val)
-                }
+                onValueChange={(val) => setInterviewerStaffMemberId(val === NONE_VALUE ? "" : val)}
               >
                 <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
                   <SelectValue
@@ -247,9 +229,7 @@ function ScheduleInterviewFormInner({
                   />
                 </SelectTrigger>
                 <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                  <SelectItem value={NONE_VALUE}>
-                    {t("recruitment.noneOption")}
-                  </SelectItem>
+                  <SelectItem value={NONE_VALUE}>{t("recruitment.noneOption")}</SelectItem>
                   {interviewerOptions.map((m) => (
                     <SelectItem key={m.id} value={m.id}>
                       {m.name} {m.code ? `(${m.code})` : ""}
@@ -266,9 +246,7 @@ function ScheduleInterviewFormInner({
               <Input
                 value={interviewerName}
                 onChange={(e) => setInterviewerName(e.target.value)}
-                placeholder={t(
-                  "recruitment.profile.interviews.interviewerManualPlaceholder"
-                )}
+                placeholder={t("recruitment.profile.interviews.interviewerManualPlaceholder")}
                 dir="auto"
                 className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi"
               />
@@ -283,9 +261,7 @@ function ScheduleInterviewFormInner({
           <Input
             value={locationOrLink}
             onChange={(e) => setLocationOrLink(e.target.value)}
-            placeholder={t(
-              "recruitment.profile.interviews.locationOrLinkPlaceholder"
-            )}
+            placeholder={t("recruitment.profile.interviews.locationOrLinkPlaceholder")}
             dir="auto"
             className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi"
           />
@@ -321,11 +297,7 @@ function ScheduleInterviewFormInner({
         >
           {t("recruitment.cancelButton")}
         </Button>
-        <Button
-          type="submit"
-          disabled={isSubmitting}
- className="font-medium"
-        >
+        <Button type="submit" disabled={isSubmitting} className="font-medium">
           {isSubmitting
             ? t("recruitment.saving")
             : isReschedule

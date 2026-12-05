@@ -43,7 +43,7 @@ describe("WorkspaceCard — inline unlock password field RTL positioning", () =>
           onSelect={() => {}}
           onUnlock={async () => {}}
         />
-      </div>
+      </div>,
     );
 
     // Expand the card to reveal the inline password form.

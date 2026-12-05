@@ -51,13 +51,45 @@ export function AcademyFeesReceivablesView() {
   const statusTabs: CrudStatusTabItem[] = useMemo(() => {
     const countFor = (st: string) => rawFeeItems.filter((i) => i.billingStatus === st).length;
     return [
-      { key: ALL_STATUS, label: t("academy.feesReceivables.filters.all"), count: rawFeeItems.length },
-      { key: "Unbilled", label: t("academy.feesReceivables.status.unbilled"), count: countFor("Unbilled") },
-      { key: "Invoiced", label: t("academy.feesReceivables.status.invoiced"), count: countFor("Invoiced"), tone: "info" },
-      { key: "PartiallyPaid", label: t("academy.feesReceivables.status.partiallyPaid"), count: countFor("PartiallyPaid"), tone: "warning" },
-      { key: "Paid", label: t("academy.feesReceivables.status.paid"), count: countFor("Paid"), tone: "success" },
-      { key: "Overdue", label: t("academy.feesReceivables.status.overdue"), count: countFor("Overdue"), tone: "danger" },
-      { key: "Waived", label: t("academy.feesReceivables.status.waived"), count: countFor("Waived") },
+      {
+        key: ALL_STATUS,
+        label: t("academy.feesReceivables.filters.all"),
+        count: rawFeeItems.length,
+      },
+      {
+        key: "Unbilled",
+        label: t("academy.feesReceivables.status.unbilled"),
+        count: countFor("Unbilled"),
+      },
+      {
+        key: "Invoiced",
+        label: t("academy.feesReceivables.status.invoiced"),
+        count: countFor("Invoiced"),
+        tone: "info",
+      },
+      {
+        key: "PartiallyPaid",
+        label: t("academy.feesReceivables.status.partiallyPaid"),
+        count: countFor("PartiallyPaid"),
+        tone: "warning",
+      },
+      {
+        key: "Paid",
+        label: t("academy.feesReceivables.status.paid"),
+        count: countFor("Paid"),
+        tone: "success",
+      },
+      {
+        key: "Overdue",
+        label: t("academy.feesReceivables.status.overdue"),
+        count: countFor("Overdue"),
+        tone: "danger",
+      },
+      {
+        key: "Waived",
+        label: t("academy.feesReceivables.status.waived"),
+        count: countFor("Waived"),
+      },
     ];
   }, [rawFeeItems, t]);
 
@@ -87,7 +119,8 @@ export function AcademyFeesReceivablesView() {
               primary={<bdi>{name}</bdi>}
               secondary={
                 <span className="font-mono">
-                  {item.financeInvoiceReference || t("academy.feesReceivables.details.noInvoiceAssigned")}
+                  {item.financeInvoiceReference ||
+                    t("academy.feesReceivables.details.noInvoiceAssigned")}
                 </span>
               }
             />
@@ -102,7 +135,9 @@ export function AcademyFeesReceivablesView() {
         render: (_, item) => (
           <CellIdentity
             primary={<bdi>{preferredName(item.programNameEn, item.programNameAr, language)}</bdi>}
-            secondary={<bdi>{preferredName(item.offeringNameEn, item.offeringNameAr, language)}</bdi>}
+            secondary={
+              <bdi>{preferredName(item.offeringNameEn, item.offeringNameAr, language)}</bdi>
+            }
           />
         ),
       },
@@ -233,7 +268,8 @@ export function AcademyFeesReceivablesView() {
               <span>{t("academy.feesReceivables.sourceFinanceNotice")}</span>
               {vm.asOfUtc && (
                 <Badge variant="outline" className="font-mono">
-                  {t("academy.feesReceivables.asOf")}: {new Date(vm.asOfUtc).toLocaleDateString(locale)}
+                  {t("academy.feesReceivables.asOf")}:{" "}
+                  {new Date(vm.asOfUtc).toLocaleDateString(locale)}
                 </Badge>
               )}
             </AlertDescription>
@@ -296,7 +332,11 @@ export function AcademyFeesReceivablesView() {
             className="gap-1.5"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{vm.exporting ? t("academy.feesReceivables.exporting") : t("academy.feesReceivables.exportCsv")}</span>
+            <span>
+              {vm.exporting
+                ? t("academy.feesReceivables.exporting")
+                : t("academy.feesReceivables.exportCsv")}
+            </span>
           </Button>
         </div>
       ),
@@ -314,7 +354,9 @@ export function AcademyFeesReceivablesView() {
           <Alert variant="destructive">
             <ShieldAlert className="h-4 w-4" aria-hidden="true" />
             <AlertTitle>{t("academy.feesReceivables.unauthorizedTitle")}</AlertTitle>
-            <AlertDescription>{t("academy.feesReceivables.unauthorizedDescription")}</AlertDescription>
+            <AlertDescription>
+              {t("academy.feesReceivables.unauthorizedDescription")}
+            </AlertDescription>
           </Alert>
         </div>
       </AcademyWorkspaceGate>

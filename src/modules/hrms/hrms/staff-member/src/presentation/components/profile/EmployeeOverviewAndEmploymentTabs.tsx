@@ -39,20 +39,8 @@ import { Label } from "@core/ui/label";
 import { Badge } from "@core/ui/badge";
 import { Card } from "@core/ui/card";
 import { Checkbox } from "@core/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@core/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { isEgyptianNationality } from "@core/common/egypt-validation";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -79,7 +67,12 @@ export function EmployeeOverviewAndEmploymentTabs({
   return (
     <>
       {vm.activeTab === "overview" && (
-        <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div
+          role="tabpanel"
+          id="panel-overview"
+          aria-labelledby="tab-overview"
+          className="grid grid-cols-1 md:grid-cols-2 gap-6"
+        >
           {/* Card A: Identification & Contact */}
           <Card className="border-nx-line bg-nx-surface p-5 text-nx-ink">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-nx-ink-3 mb-4">
@@ -101,7 +94,10 @@ export function EmployeeOverviewAndEmploymentTabs({
               </div>
               <div className="flex justify-between items-center py-2">
                 <span className="text-nx-ink-3">{t("staffMember.fields.phone")}</span>
-                <span className="font-medium text-nx-ink flex items-center gap-1.5 font-mono" dir="ltr">
+                <span
+                  className="font-medium text-nx-ink flex items-center gap-1.5 font-mono"
+                  dir="ltr"
+                >
                   <Phone className="h-3.5 w-3.5 text-nx-ink-3" />
                   {employee.phone || "—"}
                 </span>
@@ -136,19 +132,16 @@ export function EmployeeOverviewAndEmploymentTabs({
               </div>
               <div className="flex justify-between items-center py-2">
                 <span className="text-nx-ink-3">{t("staffMember.fields.primaryDepartment")}</span>
-                <span className="font-medium text-nx-ink">
-                  {localizedPrimaryDepartment}
-                </span>
+                <span className="font-medium text-nx-ink">{localizedPrimaryDepartment}</span>
               </div>
               <div className="py-2">
-                <span className="text-nx-ink-3 block mb-2">{t("staffMember.profile.supportingDepartments")}</span>
+                <span className="text-nx-ink-3 block mb-2">
+                  {t("staffMember.profile.supportingDepartments")}
+                </span>
                 {employee.additionalDepartmentNames.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
                     {employee.additionalDepartmentNames.map((name, idx) => (
-                      <Badge
-                        key={idx}
-                        className="border-nx-line bg-nx-raised text-nx-ink-2"
-                      >
+                      <Badge key={idx} className="border-nx-line bg-nx-raised text-nx-ink-2">
                         {name}
                       </Badge>
                     ))}
@@ -175,11 +168,13 @@ export function EmployeeOverviewAndEmploymentTabs({
                 </p>
                 <div className="mt-3 flex flex-wrap gap-4 text-xs text-nx-ink-3">
                   <span dir="ltr">
-                    {t("staffMember.profile.recordCreated")}: {new Date(employee.createdAt).toLocaleDateString(dateLocale)}
+                    {t("staffMember.profile.recordCreated")}:{" "}
+                    {new Date(employee.createdAt).toLocaleDateString(dateLocale)}
                   </span>
                   {employee.modifiedAt && (
                     <span dir="ltr">
-                      {t("staffMember.profile.lastUpdated")}: {new Date(employee.modifiedAt).toLocaleDateString(dateLocale)}
+                      {t("staffMember.profile.lastUpdated")}:{" "}
+                      {new Date(employee.modifiedAt).toLocaleDateString(dateLocale)}
                     </span>
                   )}
                 </div>
@@ -191,7 +186,12 @@ export function EmployeeOverviewAndEmploymentTabs({
 
       {/* TAB 2: EMPLOYMENT */}
       {vm.activeTab === "employment" && (
-        <div role="tabpanel" id="panel-employment" aria-labelledby="tab-employment" className="space-y-6">
+        <div
+          role="tabpanel"
+          id="panel-employment"
+          aria-labelledby="tab-employment"
+          className="space-y-6"
+        >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Position & Reporting Line */}
             <Card className="border-nx-line bg-nx-surface p-5 text-nx-ink">
@@ -200,7 +200,9 @@ export function EmployeeOverviewAndEmploymentTabs({
               </h2>
               <div className="space-y-4 divide-y divide-nx-line text-sm">
                 <div className="flex justify-between items-center py-2">
-                  <span className="text-nx-ink-3">{t("staffMember.profile.officialJobPosition")}</span>
+                  <span className="text-nx-ink-3">
+                    {t("staffMember.profile.officialJobPosition")}
+                  </span>
                   <span className="font-medium text-nx-ink">{officialJobPositionTitle}</span>
                 </div>
                 <div className="flex justify-between items-center py-2">
@@ -227,7 +229,9 @@ export function EmployeeOverviewAndEmploymentTabs({
                   </span>
                 </div>
                 <div className="flex justify-between items-center py-2">
-                  <span className="text-nx-ink-3">{t("staffMember.profile.reportingLineRule")}</span>
+                  <span className="text-nx-ink-3">
+                    {t("staffMember.profile.reportingLineRule")}
+                  </span>
                   <span className="text-xs text-nx-ink-3">
                     {t("staffMember.profile.reportingLineRuleDesc")}
                   </span>
@@ -245,7 +249,9 @@ export function EmployeeOverviewAndEmploymentTabs({
                   <span className="text-nx-ink-3">{t("staffMember.profile.hireDate")}</span>
                   <span className="font-medium text-nx-ink flex items-center gap-1.5" dir="ltr">
                     <Calendar className="h-3.5 w-3.5 text-nx-ink-3" />
-                    {employee.hireDate ? new Date(employee.hireDate).toLocaleDateString(dateLocale) : "—"}
+                    {employee.hireDate
+                      ? new Date(employee.hireDate).toLocaleDateString(dateLocale)
+                      : "—"}
                   </span>
                 </div>
                 <div className="flex justify-between items-center py-2">
@@ -256,28 +262,32 @@ export function EmployeeOverviewAndEmploymentTabs({
                 {/* Probation Period */}
                 <div className="py-2 space-y-1">
                   <div className="flex justify-between items-center">
-                    <span className="text-nx-ink-3">{t("staffMember.profile.probationPeriod")}</span>
-                    {employee.probationStartDate || employee.probationEndDate || employee.probationOutcome ? (
+                    <span className="text-nx-ink-3">
+                      {t("staffMember.profile.probationPeriod")}
+                    </span>
+                    {employee.probationStartDate ||
+                    employee.probationEndDate ||
+                    employee.probationOutcome ? (
                       <Badge
                         className={
                           employee.probationOutcome === "Passed"
                             ? "border-success/20 bg-success/10 text-success"
                             : employee.probationOutcome === "Extended"
-                            ? "border-warning/20 bg-warning/10 text-warning"
-                            : employee.probationOutcome === "Failed"
-                            ? "border-destructive/20 bg-destructive/10 text-destructive"
-                            : "border-info/20 bg-info/10 text-info"
+                              ? "border-warning/20 bg-warning/10 text-warning"
+                              : employee.probationOutcome === "Failed"
+                                ? "border-destructive/20 bg-destructive/10 text-destructive"
+                                : "border-info/20 bg-info/10 text-info"
                         }
                       >
                         {employee.probationOutcome === "Passed"
                           ? t("staffMember.profile.probationPassed")
                           : employee.probationOutcome === "Extended"
-                          ? t("staffMember.profile.probationExtended")
-                          : employee.probationOutcome === "Failed"
-                          ? t("staffMember.profile.probationFailed")
-                          : employee.probationOutcome === "Pending"
-                          ? t("staffMember.profile.probationPending")
-                          : employee.probationOutcome || t("staffMember.profile.inProgress")}
+                            ? t("staffMember.profile.probationExtended")
+                            : employee.probationOutcome === "Failed"
+                              ? t("staffMember.profile.probationFailed")
+                              : employee.probationOutcome === "Pending"
+                                ? t("staffMember.profile.probationPending")
+                                : employee.probationOutcome || t("staffMember.profile.inProgress")}
                       </Badge>
                     ) : (
                       <Badge className="border-nx-line bg-nx-raised text-nx-ink-3">
@@ -287,9 +297,17 @@ export function EmployeeOverviewAndEmploymentTabs({
                   </div>
                   {(employee.probationStartDate || employee.probationEndDate) && (
                     <div className="text-xs text-nx-ink-2 flex items-center gap-2 mt-1" dir="ltr">
-                      <span>{employee.probationStartDate ? new Date(employee.probationStartDate).toLocaleDateString(dateLocale) : t("staffMember.profile.probationStartFallback")}</span>
+                      <span>
+                        {employee.probationStartDate
+                          ? new Date(employee.probationStartDate).toLocaleDateString(dateLocale)
+                          : t("staffMember.profile.probationStartFallback")}
+                      </span>
                       <span>→</span>
-                      <span>{employee.probationEndDate ? new Date(employee.probationEndDate).toLocaleDateString(dateLocale) : t("staffMember.profile.probationEndFallback")}</span>
+                      <span>
+                        {employee.probationEndDate
+                          ? new Date(employee.probationEndDate).toLocaleDateString(dateLocale)
+                          : t("staffMember.profile.probationEndFallback")}
+                      </span>
                     </div>
                   )}
                   {employee.probationNotes && (
@@ -301,14 +319,17 @@ export function EmployeeOverviewAndEmploymentTabs({
                 {employee.endDate && (
                   <div className="py-2 space-y-1">
                     <div className="flex justify-between items-center">
-                      <span className="text-nx-ink-3">{t("staffMember.profile.terminationDate")}</span>
+                      <span className="text-nx-ink-3">
+                        {t("staffMember.profile.terminationDate")}
+                      </span>
                       <span className="font-medium text-destructive" dir="ltr">
                         {new Date(employee.endDate).toLocaleDateString(dateLocale)}
                       </span>
                     </div>
                     {employee.terminationReason && (
                       <p className="text-xs text-nx-ink-2">
-                        {t("staffMember.profile.reason")}: <span className="font-medium">{employee.terminationReason}</span>
+                        {t("staffMember.profile.reason")}:{" "}
+                        <span className="font-medium">{employee.terminationReason}</span>
                       </p>
                     )}
                     {employee.terminationNotes && (

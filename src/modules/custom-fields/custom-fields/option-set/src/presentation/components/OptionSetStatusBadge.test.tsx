@@ -70,7 +70,7 @@ function translate(key: string, params?: Record<string, string | number>): strin
     .reduce<unknown>(
       (node, segment) =>
         node && typeof node === "object" ? (node as Record<string, unknown>)[segment] : undefined,
-      en
+      en,
     );
 
   if (typeof resolved !== "string") return key;
@@ -161,7 +161,7 @@ describe("OptionSetStatusBadge", () => {
     // the whole version chain down with it rather than showing one odd chip.
     it("still renders an option status the dictionary has no row for", () => {
       render(
-        <OptionSetStatusBadge kind="option" status={"Retired" as unknown as FieldOptionStatus} />
+        <OptionSetStatusBadge kind="option" status={"Retired" as unknown as FieldOptionStatus} />,
       );
 
       // Raw wire value again: the same guard that saves `Deleted` saves anything else new.
@@ -173,7 +173,7 @@ describe("OptionSetStatusBadge", () => {
         <OptionSetStatusBadge
           kind="version"
           status={"Superseded" as unknown as FieldVersionStatus}
-        />
+        />,
       );
 
       // Version statuses have no raw-value fallback -- unlike option statuses they go straight
@@ -212,7 +212,7 @@ describe("OptionSetStatusHint", () => {
 
   it("renders NOTHING for an option status the dictionary has never seen", () => {
     const { container } = render(
-      <OptionSetStatusHint kind="option" status={"Retired" as unknown as FieldOptionStatus} />
+      <OptionSetStatusHint kind="option" status={"Retired" as unknown as FieldOptionStatus} />,
     );
 
     expect(container).toBeEmptyDOMElement();

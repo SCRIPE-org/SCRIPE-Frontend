@@ -146,7 +146,9 @@ export function IdentityProvidersView() {
                   key={item.id}
                   item={item}
                   detailHref={`/settings/identity-providers/${encodeURIComponent(item.id)}`}
-                  onEdit={(itm) => router.push(`/settings/identity-providers/${encodeURIComponent(itm.id)}`)}
+                  onEdit={(itm) =>
+                    router.push(`/settings/identity-providers/${encodeURIComponent(itm.id)}`)
+                  }
                   onDelete={handleDeleteItem}
                   onToggleActive={handleToggleActive}
                   onTestConnection={(id) => handleTestConnection(id, item.name)}

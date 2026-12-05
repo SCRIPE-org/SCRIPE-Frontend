@@ -73,7 +73,8 @@ export const en = {
     },
     contracts: {
       title: "Employment Contracts & Agreements",
-      subtitle: "Legally binding employment agreements, renewal terms, amendments, and compensation records.",
+      subtitle:
+        "Legally binding employment agreements, renewal terms, amendments, and compensation records.",
       newContract: "New Contract",
       noActiveContract: "No Active Employment Contract",
       createInitial: "Create Initial Contract",
@@ -100,7 +101,8 @@ export const en = {
       confidentialRestricted: "Confidential / Restricted",
       role: "Role",
       noFileAttached: "No file attached",
-      contractChainSubtitle: "Complete contractual provenance and chronological terms for this employee.",
+      contractChainSubtitle:
+        "Complete contractual provenance and chronological terms for this employee.",
       record: "Record",
       records: "Records",
       noRecords: "No contract records found.",
@@ -111,8 +113,10 @@ export const en = {
       recorded: "Recorded",
       priorAgreement: "Prior Agreement Being Renewed:",
       priorEnd: "Prior End",
-      terminatePrompt: "Terminating contract {number}. This contract will be deactivated and marked as terminated.",
-      noActiveContractDesc: "This employee does not currently have an active binding contract. Create an initial contract to establish terms.",
+      terminatePrompt:
+        "Terminating contract {number}. This contract will be deactivated and marked as terminated.",
+      noActiveContractDesc:
+        "This employee does not currently have an active binding contract. Create an initial contract to establish terms.",
       newContractNumberOptional: "New Contract Number (Optional)",
       types: {
         fixedTerm: "Fixed Term",
@@ -149,7 +153,8 @@ export const en = {
     },
     personal: {
       title: "Personal & Statutory Records",
-      subtitle: "Confidential personnel data, statutory Egyptian identifiers, family summary, banking coordinates, and occupational fitness.",
+      subtitle:
+        "Confidential personnel data, statutory Egyptian identifiers, family summary, banking coordinates, and occupational fitness.",
       editButton: "Edit Personal Details",
       maskedWarning: "Masked PII",
       sections: {
@@ -225,7 +230,8 @@ export const en = {
       noAdditionalNotes: "No remarks",
       recordsCount: "records",
       emptyHistory: "No recorded compensation adjustments on file.",
-      emptyContractNotice: "Currently operating under contractual baseline. Registering a compensation rate creates an immutable adjustment record.",
+      emptyContractNotice:
+        "Currently operating under contractual baseline. Registering a compensation rate creates an immutable adjustment record.",
       emptyGenericNotice: "Use the Register Rate action to record a remuneration change.",
       wageBasis: "Wage Basis",
       basisMonthly: "Monthly",
@@ -264,7 +270,8 @@ export const en = {
       tileDeductions: "Recorded Deductions",
       tileDeductionsDesc: "Administrative advances & recoveries",
       sectionTitle: "Remuneration Components & Deductions",
-      sectionSubtitle: "Explicit administrative line items. Does not automate attendance or statutory payroll tax.",
+      sectionSubtitle:
+        "Explicit administrative line items. Does not automate attendance or statutory payroll tax.",
       actionAdd: "Add Component",
       emptyComponents: "No allowances, bonuses, or deductions assigned.",
       emptyComponentsDesc: "Click Add Component to register a recurring or one-time line item.",
@@ -294,7 +301,8 @@ export const en = {
       createTitle: "Add Remuneration Component or Deduction",
       editTitle: "Edit Remuneration Component",
       reviseTitle: "Create Effective-Dated Revision",
-      reviseHint: "Revising closes out the prior component record before the new effective start date while preserving finalized payroll snapshots.",
+      reviseHint:
+        "Revising closes out the prior component record before the new effective start date while preserving finalized payroll snapshots.",
       switchToRevise: "Create Future Revision Instead",
       categoryLabel: "Category",
       catAllowance: "Allowance",
@@ -355,13 +363,15 @@ export const en = {
       next: "Next",
       page: "Page",
       deleteConfirmTitle: "Delete Employee Profile",
-      deleteConfirmPrompt: "Are you sure you want to delete this employee? Their profile and historical employment records will be soft-deleted safely in accordance with organizational policies.",
+      deleteConfirmPrompt:
+        "Are you sure you want to delete this employee? Their profile and historical employment records will be soft-deleted safely in accordance with organizational policies.",
       deleteConfirmButton: "Yes, Delete",
       cancelButton: "Cancel",
     },
     quickAdd: {
       title: "Quick Add Employee",
-      description: "Add a new employee to your organization. An Employee Code will be generated automatically.",
+      description:
+        "Add a new employee to your organization. An Employee Code will be generated automatically.",
       fullName: "Full Legal Name",
       fullNamePlaceholder: "e.g. Layla Haddad / ليلى حداد",
       workEmail: "Work Email",
@@ -390,7 +400,8 @@ export const en = {
       cancel: "Cancel",
       submit: "Save Employee",
       submitting: "Creating...",
-      requiredFields: "Please fill in all required fields (Full Legal Name, Home Branch, and Hire Date).",
+      requiredFields:
+        "Please fill in all required fields (Full Legal Name, Home Branch, and Hire Date).",
       invalidPhone: "Please enter a valid phone number (e.g. +20 100 000 0000 or local number).",
     },
     profile: {
@@ -401,7 +412,8 @@ export const en = {
       workIdentification: "Work Identification & Contact",
       organizationTopology: "Organization Topology",
       retentionPolicyTitle: "Organizational Record Retention Policy",
-      retentionPolicyDesc: "Staff records and employment history are permanently preserved in accordance with organizational governance, legal compliance, and statutory audit standards.",
+      retentionPolicyDesc:
+        "Staff records and employment history are permanently preserved in accordance with organizational governance, legal compliance, and statutory audit standards.",
       positionReporting: "Position & Reporting Line",
       reportingLineRule: "Reporting Line Rule",
       reportingLineRuleDesc: "Verified organizational reporting hierarchy",
@@ -448,14 +460,16 @@ export const en = {
       selectPosition: "Select Position",
       selectGrade: "Select Grade",
       selectManager: "Select Direct Manager",
-      lifecycleDescription: "Controlled HR transitions record auditable provenance events and enforce multi-tenant domain constraints.",
+      lifecycleDescription:
+        "Controlled HR transitions record auditable provenance events and enforce multi-tenant domain constraints.",
       actionTransfer: "Transfer Branch",
       actionJobChange: "Change Job / Role",
       actionManagerChange: "Change Manager",
       actionProbation: "Evaluate Probation",
       actionTerminate: "Terminate",
       historyTitle: "Employment Provenance & Lifecycle Timeline",
-      historySubtitle: "Chronological record of official employment actions, promotions, transfers, and evaluations.",
+      historySubtitle:
+        "Chronological record of official employment actions, promotions, transfers, and evaluations.",
       event: "Event",
       events: "Events",
       noHistory: "No historical lifecycle changes recorded yet.",
@@ -484,7 +498,8 @@ export const en = {
       confirmTransfer: "Confirm Transfer",
       transferBranchRequired: "Target home branch is required.",
       personalTitle: "Personal & Statutory Records",
-      personalSubtitle: "Confidential personnel data, statutory Egyptian identifiers, family summary, banking coordinates, and occupational fitness.",
+      personalSubtitle:
+        "Confidential personnel data, statutory Egyptian identifiers, family summary, banking coordinates, and occupational fitness.",
       editPersonalButton: "Edit Personal Details",
       demographicsTitle: "Demographics & Identification",
       dateOfBirth: "Date of Birth",
@@ -526,7 +541,8 @@ export const en = {
       unassigned: "Unassigned",
       hiredAsUnassigned: "Hired as Unassigned",
       convertedFromCandidate: "Converted from recruitment candidate {number}",
-      convertedToEmployeeNotes: "Converted from recruitment candidate {number} into employee {code} ({title}).",
+      convertedToEmployeeNotes:
+        "Converted from recruitment candidate {number} into employee {code} ({title}).",
       hiredAsSummary: "Hired as {title}",
       branchDeptSummary: "Branch: {branch}, Dept: {dept}",
       titleGradeSummary: "Title: {title}, Grade: {grade}",
@@ -565,7 +581,8 @@ export const en = {
       noCertRecorded: "No Certificate Recorded",
       occupationalRestrictions: "Occupational Restrictions",
       noneRecorded: "None recorded",
-      occupationalDesc: "Work readiness status only. Clinical diagnoses or medical history notes are strictly excluded.",
+      occupationalDesc:
+        "Work readiness status only. Clinical diagnoses or medical history notes are strictly excluded.",
       savePersonalButton: "Save Personal Details",
       leaveBlankToKeep: "Leave blank to keep current masked value.",
       fitnessStatusOptions: {
@@ -596,7 +613,8 @@ export const en = {
       approvedAndDeducted: "Approved & Deducted",
       availableBalance: "Available Balance",
       noBalanceTitle: "No Active Leave Balance Recorded",
-      noBalanceDesc: "No leave balance has been initialized for this employee for {year}. Balances can be initialized in the Leave Management module.",
+      noBalanceDesc:
+        "No leave balance has been initialized for this employee for {year}. Balances can be initialized in the Leave Management module.",
       leaveRequests: "Leave Requests",
       noLeaveRequests: "No leave requests recorded for this employee.",
       colType: "Type",
@@ -615,7 +633,8 @@ export const en = {
       subtitle: "Classified personnel files, verification certificates, and statutory records.",
       uploadDocument: "Upload Document",
       noDocuments: "No Documents Attached",
-      noDocumentsDesc: "No classified records or credentials have been uploaded for this employee yet.",
+      noDocumentsDesc:
+        "No classified records or credentials have been uploaded for this employee yet.",
       uploadFirst: "Upload First Document",
       download: "Download",
       delete: "Delete",

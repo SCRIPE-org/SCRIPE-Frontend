@@ -6,8 +6,12 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
 const SCREENSHOT_DIRS = [
   path.resolve(__dirname, "../../SCRIPE-CRM/EXECUTION_REPORTS/CRM_WORKFLOW_NEXTGEN/screenshots"),
   path.resolve(__dirname, "../../SCRIPE-CRM/EXECUTION_REPORTS/CRM_V3_SUITE/screenshots"),
-  path.resolve("C:/Users/seifmoustafa/.gemini/antigravity/brain/94ae6831-5da8-41cc-9282-dbdbc5756217/screenshots"),
-  path.resolve("C:/Users/seifmoustafa/.gemini/antigravity/brain/d7bed1eb-e60d-481e-a701-3b5b8e6a1972/screenshots"),
+  path.resolve(
+    "C:/Users/seifmoustafa/.gemini/antigravity/brain/94ae6831-5da8-41cc-9282-dbdbc5756217/screenshots",
+  ),
+  path.resolve(
+    "C:/Users/seifmoustafa/.gemini/antigravity/brain/d7bed1eb-e60d-481e-a701-3b5b8e6a1972/screenshots",
+  ),
 ];
 const SCREENSHOT_DIR = SCREENSHOT_DIRS[0];
 
@@ -31,7 +35,9 @@ async function safeScreenshot(page: Page, filePath: string) {
       // Ignore if dir missing
     }
   }
-  console.log(`[E2E QA] Saved: ${fileName} (${fs.statSync(filePath).size} bytes) across target dirs`);
+  console.log(
+    `[E2E QA] Saved: ${fileName} (${fs.statSync(filePath).size} bytes) across target dirs`,
+  );
 }
 
 async function setThemeAndCapture(page: Page, baseName: string) {
@@ -91,7 +97,11 @@ async function setRtlAndCapture(page: Page, baseName: string) {
 async function safelyCloseDialog(page: Page) {
   const dialog = page.locator("[role='dialog']").first();
   if (await dialog.isVisible({ timeout: 1500 }).catch(() => false)) {
-    const cancelBtn = dialog.locator("button:has-text('Cancel'), button:has-text('إلغاء'), button[aria-label='Close'], button:has-text('Close'), button:has-text('Dismiss')").first();
+    const cancelBtn = dialog
+      .locator(
+        "button:has-text('Cancel'), button:has-text('إلغاء'), button[aria-label='Close'], button:has-text('Close'), button:has-text('Dismiss')",
+      )
+      .first();
     if (await cancelBtn.isVisible({ timeout: 1000 }).catch(() => false)) {
       await cancelBtn.click({ force: true }).catch(() => {});
     } else {
@@ -102,7 +112,11 @@ async function safelyCloseDialog(page: Page) {
   }
   await page.keyboard.press("Escape");
   await page.evaluate(() => {
-    document.querySelectorAll('[role="menu"], [data-radix-menu-content], [data-radix-popper-content-wrapper]').forEach((el) => el.remove());
+    document
+      .querySelectorAll(
+        '[role="menu"], [data-radix-menu-content], [data-radix-popper-content-wrapper]',
+      )
+      .forEach((el) => el.remove());
     document.body.style.pointerEvents = "auto";
     document.documentElement.style.pointerEvents = "auto";
   });
@@ -132,7 +146,9 @@ async function loginAsAdmin(page: Page) {
         await page.waitForLoadState("networkidle");
       }
       if (!page.url().includes("/login")) {
-        console.log("[E2E QA] Restored active admin session & permissions from storage state without hitting /login!");
+        console.log(
+          "[E2E QA] Restored active admin session & permissions from storage state without hitting /login!",
+        );
         return;
       }
     } catch {
@@ -178,7 +194,9 @@ async function loginAsAdmin(page: Page) {
 }
 
 test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
-  test("All 4 NextGen CRM Journeys (Studio, Deals Kanban, Leads Kanban, GenericCrudView)", async ({ page }) => {
+  test("All 4 NextGen CRM Journeys (Studio, Deals Kanban, Leads Kanban, GenericCrudView)", async ({
+    page,
+  }) => {
     test.setTimeout(400_000);
     await page.setViewportSize({ width: 1440, height: 900 });
 
@@ -189,7 +207,9 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     await page.evaluate(() => {
       try {
         localStorage.removeItem("scripe-crm-workflows-v3");
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     });
 
     // ═══════════════════════════════════════════════════════════════════════
@@ -200,7 +220,9 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     await page.waitForLoadState("networkidle");
 
     // Open full-screen studio for deal pipeline
-    const openStudioBtn = page.locator("[data-testid^='workflow-edit-studio-'], button:has-text('Studio')").first();
+    const openStudioBtn = page
+      .locator("[data-testid^='workflow-edit-studio-'], button:has-text('Studio')")
+      .first();
     await expect(openStudioBtn).toBeVisible({ timeout: 25_000 });
     await openStudioBtn.click();
 
@@ -209,7 +231,9 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     await expect(studioContainer).toBeVisible({ timeout: 15_000 });
 
     // Verify Diagram mode
-    const diagramModeBtn = page.locator("[data-testid='workflow-mode-diagram'], button:has-text('Diagram')").first();
+    const diagramModeBtn = page
+      .locator("[data-testid='workflow-mode-diagram'], button:has-text('Diagram')")
+      .first();
     if (await diagramModeBtn.isVisible()) {
       await diagramModeBtn.click();
     }
@@ -219,7 +243,9 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     await expect(reactFlow).toBeVisible({ timeout: 15_000 });
 
     // Verify single-row toolbar height <= 52px
-    const studioToolbar = page.locator("[data-testid='crm-workflow-canvas-toolbar'], div.h-12.border-b").first();
+    const studioToolbar = page
+      .locator("[data-testid='crm-workflow-canvas-toolbar'], div.h-12.border-b")
+      .first();
     if (await studioToolbar.isVisible()) {
       const tbBox = await studioToolbar.boundingBox();
       if (tbBox) {
@@ -240,7 +266,11 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     }
 
     // Verify 12 directional magnetic ports on first stage node
-    const firstStageNode = page.locator("[data-testid^='canvas-node-']:not([data-testid='canvas-node-start']):not([data-testid='canvas-node-global-all'])").first();
+    const firstStageNode = page
+      .locator(
+        "[data-testid^='canvas-node-']:not([data-testid='canvas-node-start']):not([data-testid='canvas-node-global-all'])",
+      )
+      .first();
     if (await firstStageNode.isVisible().catch(() => false)) {
       const stagePorts = firstStageNode.locator("[data-port-id]");
       const portCount = await stagePorts.count();
@@ -252,14 +282,18 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     await setThemeAndCapture(page, "01_workflow_studio_deals_diagram");
 
     // Switch to Leads Pipeline in Studio
-    const switchLeadsBtn = page.locator("[data-testid='workflow-switch-leads'], button:has-text('Leads Workflows')").first();
+    const switchLeadsBtn = page
+      .locator("[data-testid='workflow-switch-leads'], button:has-text('Leads Workflows')")
+      .first();
     if (await switchLeadsBtn.isVisible()) {
       await switchLeadsBtn.click();
       await page.waitForTimeout(600);
       await setThemeAndCapture(page, "02_workflow_studio_leads_diagram");
 
       // Switch back to Deals
-      const switchDealsBtn = page.locator("[data-testid='workflow-switch-deals'], button:has-text('Deals Workflows')").first();
+      const switchDealsBtn = page
+        .locator("[data-testid='workflow-switch-deals'], button:has-text('Deals Workflows')")
+        .first();
       await switchDealsBtn.click();
       await page.waitForTimeout(600);
     }
@@ -273,15 +307,22 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     }
 
     // Test Auto-Layout (ELK)
-    const autoLayoutBtn = page.locator("[data-testid='canvas-tidy-auto-layout-btn'], button:has-text('Tidy Layout')").first();
+    const autoLayoutBtn = page
+      .locator("[data-testid='canvas-tidy-auto-layout-btn'], button:has-text('Tidy Layout')")
+      .first();
     if (await autoLayoutBtn.isVisible()) {
       await autoLayoutBtn.click();
       await page.waitForTimeout(600);
 
       // Programmatic check: __start__ does not overlap Discovery
       const startNodeEl = page.locator("[data-testid='canvas-node-start']").first();
-      const discNodeEl = page.locator("[data-stage-key*='discovery'], [data-node-id*='discovery']").first();
-      if ((await startNodeEl.isVisible().catch(() => false)) && (await discNodeEl.isVisible().catch(() => false))) {
+      const discNodeEl = page
+        .locator("[data-stage-key*='discovery'], [data-node-id*='discovery']")
+        .first();
+      if (
+        (await startNodeEl.isVisible().catch(() => false)) &&
+        (await discNodeEl.isVisible().catch(() => false))
+      ) {
         const sBox = await startNodeEl.boundingBox();
         const dBox = await discNodeEl.boundingBox();
         if (sBox && dBox) {
@@ -296,29 +337,44 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
         }
       }
 
-      await safeScreenshot(page, path.join(SCREENSHOT_DIR, "03_workflow_studio_auto_layout_elk.png"));
+      await safeScreenshot(
+        page,
+        path.join(SCREENSHOT_DIR, "03_workflow_studio_auto_layout_elk.png"),
+      );
     }
 
     // Test Dagre Auto-Layout if available and verify Closed Lost on the RIGHT
-    const dagreBtn = page.locator("[data-testid='canvas-dagre-lr-layout-btn'], button:has-text('Dagre Horizontal')").first();
+    const dagreBtn = page
+      .locator("[data-testid='canvas-dagre-lr-layout-btn'], button:has-text('Dagre Horizontal')")
+      .first();
     if (await dagreBtn.isVisible()) {
       await dagreBtn.click();
       await page.waitForTimeout(600);
 
-      const discoveryNode = page.locator("[data-stage-key*='discovery'], [data-node-id*='discovery']").first();
+      const discoveryNode = page
+        .locator("[data-stage-key*='discovery'], [data-node-id*='discovery']")
+        .first();
       const lostNode = page.locator("[data-stage-key*='lost'], [data-node-id*='lost']").first();
-      if ((await discoveryNode.isVisible().catch(() => false)) && (await lostNode.isVisible().catch(() => false))) {
+      if (
+        (await discoveryNode.isVisible().catch(() => false)) &&
+        (await lostNode.isVisible().catch(() => false))
+      ) {
         const discBox = await discoveryNode.boundingBox();
         const lostBox = await lostNode.boundingBox();
         if (discBox && lostBox) {
           expect(lostBox.x).toBeGreaterThan(discBox.x);
-          console.log(`[E2E QA] Dagre LR invariant verified: Closed Lost (x=${lostBox.x}) > Discovery (x=${discBox.x})`);
+          console.log(
+            `[E2E QA] Dagre LR invariant verified: Closed Lost (x=${lostBox.x}) > Discovery (x=${discBox.x})`,
+          );
         }
       }
 
       // Programmatic check: __start__ does not overlap Discovery in Dagre LR
       const startNodeEl = page.locator("[data-testid='canvas-node-start']").first();
-      if ((await startNodeEl.isVisible().catch(() => false)) && (await discoveryNode.isVisible().catch(() => false))) {
+      if (
+        (await startNodeEl.isVisible().catch(() => false)) &&
+        (await discoveryNode.isVisible().catch(() => false))
+      ) {
         const sBox = await startNodeEl.boundingBox();
         const dBox = await discoveryNode.boundingBox();
         if (sBox && dBox) {
@@ -333,7 +389,10 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
         }
       }
 
-      await safeScreenshot(page, path.join(SCREENSHOT_DIR, "03_workflow_studio_auto_layout_dagre.png"));
+      await safeScreenshot(
+        page,
+        path.join(SCREENSHOT_DIR, "03_workflow_studio_auto_layout_dagre.png"),
+      );
     }
 
     // Verify Zoom Indicator is within Toolbar Viewport without horizontal clipping
@@ -342,14 +401,20 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     if (studioToolbarBox && (await zoomIndicator.isVisible().catch(() => false))) {
       const zBox = await zoomIndicator.boundingBox();
       if (zBox) {
-        expect(zBox.x + zBox.width).toBeLessThanOrEqual(studioToolbarBox.x + studioToolbarBox.width + 25);
-        console.log(`[E2E QA] Zoom indicator within toolbar viewport: ${zBox.x + zBox.width} <= ${studioToolbarBox.x + studioToolbarBox.width}`);
+        expect(zBox.x + zBox.width).toBeLessThanOrEqual(
+          studioToolbarBox.x + studioToolbarBox.width + 25,
+        );
+        console.log(
+          `[E2E QA] Zoom indicator within toolbar viewport: ${zBox.x + zBox.width} <= ${studioToolbarBox.x + studioToolbarBox.width}`,
+        );
       }
     }
 
     // Programmatic check: 0 label-over-node bounding box collisions
     const allStageNodes = page.locator("[data-testid^='canvas-node-']");
-    const allEdgeLabels = page.locator("[data-testid^='edge-label-'], [data-testid^='canvas-edge-label-']");
+    const allEdgeLabels = page.locator(
+      "[data-testid^='edge-label-'], [data-testid^='canvas-edge-label-']",
+    );
     const nodeCount = await allStageNodes.count();
     const labelCount = await allEdgeLabels.count();
     let collisionCount = 0;
@@ -375,33 +440,52 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     expect(collisionCount).toBe(0);
 
     // Toggle Global Wires
-    const toggleWiresBtn = page.locator("[data-testid='canvas-toggle-global-wires-btn'], button:has-text('Global (*) Wires')").first();
+    const toggleWiresBtn = page
+      .locator(
+        "[data-testid='canvas-toggle-global-wires-btn'], button:has-text('Global (*) Wires')",
+      )
+      .first();
     if (await toggleWiresBtn.isVisible()) {
       await toggleWiresBtn.click();
       await page.waitForTimeout(400);
-      await page.locator("text=/Compiling|Building/").waitFor({ state: "detached", timeout: 10_000 }).catch(() => {});
-      await safeScreenshot(page, path.join(SCREENSHOT_DIR, "04_workflow_studio_global_wires_toggled.png"));
+      await page
+        .locator("text=/Compiling|Building/")
+        .waitFor({ state: "detached", timeout: 10_000 })
+        .catch(() => {});
+      await safeScreenshot(
+        page,
+        path.join(SCREENSHOT_DIR, "04_workflow_studio_global_wires_toggled.png"),
+      );
     }
 
     // Open Rule Catalog
-    const openRuleCatalogBtn = page.locator("[data-testid='canvas-open-rule-catalog'], button:has-text('Add Rule')").first();
+    const openRuleCatalogBtn = page
+      .locator("[data-testid='canvas-open-rule-catalog'], button:has-text('Add Rule')")
+      .first();
     if (await openRuleCatalogBtn.isVisible()) {
       await openRuleCatalogBtn.click();
       await page.waitForTimeout(400);
-      await safeScreenshot(page, path.join(SCREENSHOT_DIR, "04_workflow_studio_rule_catalog_modal.png"));
+      await safeScreenshot(
+        page,
+        path.join(SCREENSHOT_DIR, "04_workflow_studio_rule_catalog_modal.png"),
+      );
       await page.keyboard.press("Escape");
       await page.waitForTimeout(300);
     }
 
     // Close English Studio
-    const backBtn = page.locator("[data-testid='studio-back-to-list-btn'], [data-testid='studio-discard-close-btn']").first();
+    const backBtn = page
+      .locator("[data-testid='studio-back-to-list-btn'], [data-testid='studio-discard-close-btn']")
+      .first();
     if (await backBtn.isVisible()) {
       await backBtn.click();
       await page.waitForTimeout(400);
     }
 
     // Capture Workflow Studio in true Arabic RTL with useI18n() switched to 'ar'
-    console.log(">>> [JOURNEY 1 - Arabic RTL] Switching useI18n() to 'ar' and testing Studio in Arabic RTL");
+    console.log(
+      ">>> [JOURNEY 1 - Arabic RTL] Switching useI18n() to 'ar' and testing Studio in Arabic RTL",
+    );
     await page.evaluate(() => {
       localStorage.setItem("scr_lang", "ar");
       localStorage.setItem("scr_pref_lang", "ar");
@@ -416,7 +500,11 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     expect(htmlDir).toBe("rtl");
 
     // Open full-screen studio in Arabic
-    const openStudioBtnAr = page.locator("[data-testid^='workflow-edit-studio-'], button:has-text('استوديو'), button:has-text('Studio')").first();
+    const openStudioBtnAr = page
+      .locator(
+        "[data-testid^='workflow-edit-studio-'], button:has-text('استوديو'), button:has-text('Studio')",
+      )
+      .first();
     await expect(openStudioBtnAr).toBeVisible({ timeout: 20_000 });
     await openStudioBtnAr.click();
 
@@ -446,11 +534,16 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     }
 
     // Capture Workflow Studio in true Arabic RTL
-    await safeScreenshot(page, path.join(SCREENSHOT_DIR, "05_workflow_studio_arabic_rtl_ar_rtl.png"));
+    await safeScreenshot(
+      page,
+      path.join(SCREENSHOT_DIR, "05_workflow_studio_arabic_rtl_ar_rtl.png"),
+    );
     await safeScreenshot(page, path.join(SCREENSHOT_DIR, "05_workflow_studio_arabic_rtl.png"));
 
     // Close Studio
-    const backBtnAr = page.locator("[data-testid='studio-back-to-list-btn'], [data-testid='studio-discard-close-btn']").first();
+    const backBtnAr = page
+      .locator("[data-testid='studio-back-to-list-btn'], [data-testid='studio-discard-close-btn']")
+      .first();
     if (await backBtnAr.isVisible()) {
       await backBtnAr.click();
       await page.waitForTimeout(400);
@@ -466,20 +559,28 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     // ═══════════════════════════════════════════════════════════════════════
     // JOURNEY 2: Deals (Opportunities) Unified Kanban & Jira Transition Screen
     // ═══════════════════════════════════════════════════════════════════════
-    console.log(">>> [JOURNEY 2] Deals Unified Kanban, 3-State Drop Affordances, and Transition Screens");
+    console.log(
+      ">>> [JOURNEY 2] Deals Unified Kanban, 3-State Drop Affordances, and Transition Screens",
+    );
     await page.goto("/crm/opportunities");
     await page.waitForLoadState("networkidle");
 
     // Clean up any lingering pointer locks or popups
     await page.keyboard.press("Escape");
     await page.evaluate(() => {
-      document.querySelectorAll('[role="menu"], [data-radix-menu-content], [data-radix-popper-content-wrapper]').forEach(el => el.remove());
+      document
+        .querySelectorAll(
+          '[role="menu"], [data-radix-menu-content], [data-radix-popper-content-wrapper]',
+        )
+        .forEach((el) => el.remove());
       document.body.style.pointerEvents = "auto";
       document.documentElement.style.pointerEvents = "auto";
     });
 
     // 2.1) Ensure Kanban View
-    const oppKanbanToggle = page.locator("[data-testid='toggle-kanban-view'], button:has-text('Kanban')").first();
+    const oppKanbanToggle = page
+      .locator("[data-testid='toggle-kanban-view'], button:has-text('Kanban')")
+      .first();
     if (await oppKanbanToggle.isVisible({ timeout: 8_000 })) {
       await oppKanbanToggle.click({ force: true });
       await page.waitForTimeout(600);
@@ -512,10 +613,17 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
         await page.waitForTimeout(500);
 
         // 07: Capture active drag affordances showing 3-state drop feedback (no language switcher hover!)
-        await safeScreenshot(page, path.join(SCREENSHOT_DIR, "07_deals_kanban_drag_active_affordances.png"));
+        await safeScreenshot(
+          page,
+          path.join(SCREENSHOT_DIR, "07_deals_kanban_drag_active_affordances.png"),
+        );
 
         // 12: Move toward blocked/restricted column or area to capture locked diagnostic pill
-        const blockedCol = page.locator(".border-destructive\\/80, [title*='blocked'], [title*='restricted'], .bg-destructive").first();
+        const blockedCol = page
+          .locator(
+            ".border-destructive\\/80, [title*='blocked'], [title*='restricted'], .bg-destructive",
+          )
+          .first();
         if (await blockedCol.isVisible({ timeout: 1500 }).catch(() => false)) {
           const bBox = await blockedCol.boundingBox();
           if (bBox) {
@@ -527,7 +635,10 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
           await page.mouse.move(startX + 220, startY + 15, { steps: 5 });
           await page.waitForTimeout(500);
         }
-        await safeScreenshot(page, path.join(SCREENSHOT_DIR, "12_deals_kanban_locked_diagnostic_pill.png"));
+        await safeScreenshot(
+          page,
+          path.join(SCREENSHOT_DIR, "12_deals_kanban_locked_diagnostic_pill.png"),
+        );
 
         await page.mouse.up();
         await page.waitForTimeout(400);
@@ -538,7 +649,11 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
     await page.evaluate(() => {
-      document.querySelectorAll('[role="menu"], [data-radix-menu-content], [data-radix-popper-content-wrapper]').forEach(el => el.remove());
+      document
+        .querySelectorAll(
+          '[role="menu"], [data-radix-menu-content], [data-radix-popper-content-wrapper]',
+        )
+        .forEach((el) => el.remove());
       document.body.style.pointerEvents = "auto";
       document.documentElement.style.pointerEvents = "auto";
     });
@@ -546,11 +661,20 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     // 08: Test Transition Screen Gate (CrmWorkflowTransitionDialog for Move Stage)
     // First attempt: click Move Forward button directly on first Kanban card
     let captured08 = false;
-    const cardMoveForwardBtn = page.locator(".cursor-grab button[aria-label*='Move forward'], [data-testid^='kanban-card-'] button[aria-label*='Move forward']").first();
+    const cardMoveForwardBtn = page
+      .locator(
+        ".cursor-grab button[aria-label*='Move forward'], [data-testid^='kanban-card-'] button[aria-label*='Move forward']",
+      )
+      .first();
     if (await cardMoveForwardBtn.isVisible({ timeout: 2500 }).catch(() => false)) {
       await cardMoveForwardBtn.click({ force: true });
       await page.waitForTimeout(600);
-      if (await page.locator("[role='dialog']").isVisible({ timeout: 4000 }).catch(() => false)) {
+      if (
+        await page
+          .locator("[role='dialog']")
+          .isVisible({ timeout: 4000 })
+          .catch(() => false)
+      ) {
         await setThemeAndCapture(page, "08_deals_kanban_transition_screen_gate");
         await safelyCloseDialog(page);
         captured08 = true;
@@ -558,7 +682,9 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     }
 
     // 2.2) Table & Row Action Dialogs to capture CrmWorkflowTransitionDialog screens
-    const oppTableToggle = page.locator("[data-testid='toggle-table-view'], button:has-text('Table')").first();
+    const oppTableToggle = page
+      .locator("[data-testid='toggle-table-view'], button:has-text('Table')")
+      .first();
     if (await oppTableToggle.isVisible({ timeout: 8_000 })) {
       await oppTableToggle.click({ force: true });
       await page.waitForTimeout(800);
@@ -568,7 +694,11 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
 
       // 08 fallback if not already captured on Kanban card
       if (!captured08) {
-        const moveStageBtn = page.locator("table tbody tr button:has-text('Move Stage'), table tbody tr button:has-text('تغيير المرحلة'), table tbody tr button:has(svg.lucide-arrow-right)").first();
+        const moveStageBtn = page
+          .locator(
+            "table tbody tr button:has-text('Move Stage'), table tbody tr button:has-text('تغيير المرحلة'), table tbody tr button:has(svg.lucide-arrow-right)",
+          )
+          .first();
         if (await moveStageBtn.isVisible({ timeout: 6_000 })) {
           await moveStageBtn.click({ force: true });
           await page.waitForTimeout(600);
@@ -585,17 +715,31 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
       let captured09 = false;
       for (let i = 0; i < rowCount; i++) {
         const row = rows.nth(i);
-        const winBtn = row.locator("button[aria-label*='Won'], button[title*='Won'], button:has(svg.lucide-check-circle)").first();
+        const winBtn = row
+          .locator(
+            "button[aria-label*='Won'], button[title*='Won'], button:has(svg.lucide-check-circle)",
+          )
+          .first();
         if (await winBtn.isVisible({ timeout: 1000 }).catch(() => false)) {
           await winBtn.click({ force: true });
           await page.waitForTimeout(600);
-          if (await page.locator("[role='dialog']").isVisible({ timeout: 2500 }).catch(() => false)) {
-            await safeScreenshot(page, path.join(SCREENSHOT_DIR, "09_deals_kanban_closed_won_transition.png"));
+          if (
+            await page
+              .locator("[role='dialog']")
+              .isVisible({ timeout: 2500 })
+              .catch(() => false)
+          ) {
+            await safeScreenshot(
+              page,
+              path.join(SCREENSHOT_DIR, "09_deals_kanban_closed_won_transition.png"),
+            );
             await safelyCloseDialog(page);
             captured09 = true;
             break;
           } else {
-            const dismissBtn = page.locator("button:has-text('Dismiss'), button:has-text('تجاهل')").first();
+            const dismissBtn = page
+              .locator("button:has-text('Dismiss'), button:has-text('تجاهل')")
+              .first();
             if (await dismissBtn.isVisible({ timeout: 1000 }).catch(() => false)) {
               await dismissBtn.click({ force: true });
             }
@@ -608,17 +752,31 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
       let captured10 = false;
       for (let i = 0; i < rowCount; i++) {
         const row = rows.nth(i);
-        const lostBtn = row.locator("button[aria-label*='Lost'], button[title*='Lost'], button:has(svg.lucide-x-circle)").first();
+        const lostBtn = row
+          .locator(
+            "button[aria-label*='Lost'], button[title*='Lost'], button:has(svg.lucide-x-circle)",
+          )
+          .first();
         if (await lostBtn.isVisible({ timeout: 1000 }).catch(() => false)) {
           await lostBtn.click({ force: true });
           await page.waitForTimeout(600);
-          if (await page.locator("[role='dialog']").isVisible({ timeout: 2500 }).catch(() => false)) {
-            await safeScreenshot(page, path.join(SCREENSHOT_DIR, "10_deals_kanban_closed_lost_from_any.png"));
+          if (
+            await page
+              .locator("[role='dialog']")
+              .isVisible({ timeout: 2500 })
+              .catch(() => false)
+          ) {
+            await safeScreenshot(
+              page,
+              path.join(SCREENSHOT_DIR, "10_deals_kanban_closed_lost_from_any.png"),
+            );
             await safelyCloseDialog(page);
             captured10 = true;
             break;
           } else {
-            const dismissBtn = page.locator("button:has-text('Dismiss'), button:has-text('تجاهل')").first();
+            const dismissBtn = page
+              .locator("button:has-text('Dismiss'), button:has-text('تجاهل')")
+              .first();
             if (await dismissBtn.isVisible({ timeout: 1000 }).catch(() => false)) {
               await dismissBtn.click({ force: true });
             }
@@ -631,17 +789,31 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
       let captured11 = false;
       for (let i = 0; i < rowCount; i++) {
         const row = rows.nth(i);
-        const reopenBtn = row.locator("button[aria-label*='Reopen'], button[title*='Reopen'], button:has-text('Reopen'), button:has(svg.lucide-rotate-ccw)").first();
+        const reopenBtn = row
+          .locator(
+            "button[aria-label*='Reopen'], button[title*='Reopen'], button:has-text('Reopen'), button:has(svg.lucide-rotate-ccw)",
+          )
+          .first();
         if (await reopenBtn.isVisible({ timeout: 1000 }).catch(() => false)) {
           await reopenBtn.click({ force: true });
           await page.waitForTimeout(600);
-          if (await page.locator("[role='dialog']").isVisible({ timeout: 2500 }).catch(() => false)) {
-            await safeScreenshot(page, path.join(SCREENSHOT_DIR, "11_deals_kanban_reopen_transition.png"));
+          if (
+            await page
+              .locator("[role='dialog']")
+              .isVisible({ timeout: 2500 })
+              .catch(() => false)
+          ) {
+            await safeScreenshot(
+              page,
+              path.join(SCREENSHOT_DIR, "11_deals_kanban_reopen_transition.png"),
+            );
             await safelyCloseDialog(page);
             captured11 = true;
             break;
           } else {
-            const dismissBtn = page.locator("button:has-text('Dismiss'), button:has-text('تجاهل')").first();
+            const dismissBtn = page
+              .locator("button:has-text('Dismiss'), button:has-text('تجاهل')")
+              .first();
             if (await dismissBtn.isVisible({ timeout: 1000 }).catch(() => false)) {
               await dismissBtn.click({ force: true });
             }
@@ -655,17 +827,26 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
         if (await lostPill.isVisible({ timeout: 2000 }).catch(() => false)) {
           await lostPill.click({ force: true });
           await page.waitForTimeout(600);
-          const reopenBtn = page.locator("table tbody tr button:has(svg.lucide-rotate-ccw), table tbody tr button:has-text('Reopen')").first();
+          const reopenBtn = page
+            .locator(
+              "table tbody tr button:has(svg.lucide-rotate-ccw), table tbody tr button:has-text('Reopen')",
+            )
+            .first();
           if (await reopenBtn.isVisible({ timeout: 4000 }).catch(() => false)) {
             await reopenBtn.click({ force: true });
             await page.waitForTimeout(600);
             await expect(page.locator("[role='dialog']")).toBeVisible({ timeout: 5000 });
-            await safeScreenshot(page, path.join(SCREENSHOT_DIR, "11_deals_kanban_reopen_transition.png"));
+            await safeScreenshot(
+              page,
+              path.join(SCREENSHOT_DIR, "11_deals_kanban_reopen_transition.png"),
+            );
             await safelyCloseDialog(page);
             captured11 = true;
           }
           // Reset to All Statuses
-          const allPill = page.locator("button:has-text('All Statuses'), button:has-text('جميع الحالات')").first();
+          const allPill = page
+            .locator("button:has-text('All Statuses'), button:has-text('جميع الحالات')")
+            .first();
           if (await allPill.isVisible({ timeout: 2000 }).catch(() => false)) {
             await allPill.click({ force: true });
             await page.waitForTimeout(400);
@@ -678,7 +859,11 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     // Clean up after Journey 2
     await page.keyboard.press("Escape");
     await page.evaluate(() => {
-      document.querySelectorAll('[role="menu"], [data-radix-menu-content], [data-radix-popper-content-wrapper]').forEach(el => el.remove());
+      document
+        .querySelectorAll(
+          '[role="menu"], [data-radix-menu-content], [data-radix-popper-content-wrapper]',
+        )
+        .forEach((el) => el.remove());
       document.body.style.pointerEvents = "auto";
       document.documentElement.style.pointerEvents = "auto";
     });
@@ -686,45 +871,69 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     // ═══════════════════════════════════════════════════════════════════════
     // JOURNEY 3: Leads Unified Kanban (stageKey Parity & Lead-to-Deal)
     // ═══════════════════════════════════════════════════════════════════════
-    console.log(">>> [JOURNEY 3] Leads Unified Kanban, Custom Stages, Dynamic Transition, and Lead Conversion");
+    console.log(
+      ">>> [JOURNEY 3] Leads Unified Kanban, Custom Stages, Dynamic Transition, and Lead Conversion",
+    );
     await page.goto("/crm/leads");
     await page.waitForLoadState("networkidle");
 
     // Clean up any lingering pointer locks or popups
     await page.keyboard.press("Escape");
     await page.evaluate(() => {
-      document.querySelectorAll('[role="menu"], [data-radix-menu-content], [data-radix-popper-content-wrapper]').forEach(el => el.remove());
+      document
+        .querySelectorAll(
+          '[role="menu"], [data-radix-menu-content], [data-radix-popper-content-wrapper]',
+        )
+        .forEach((el) => el.remove());
       document.body.style.pointerEvents = "auto";
       document.documentElement.style.pointerEvents = "auto";
     });
 
     // Switch to Kanban View
-    const leadsKanbanToggle = page.locator("[data-testid='toggle-kanban-view'], button:has-text('Kanban')").first();
+    const leadsKanbanToggle = page
+      .locator("[data-testid='toggle-kanban-view'], button:has-text('Kanban')")
+      .first();
     if (await leadsKanbanToggle.isVisible({ timeout: 8_000 })) {
       await leadsKanbanToggle.click({ force: true });
       await page.waitForTimeout(600);
     }
 
     // 13: Verify stage columns render (New, Working, Qualified, Converted, Disqualified)
-    const leadColumns = page.locator("button[aria-label*='Collapse'], button:has-text('Collapse'), [data-stage-key], [data-testid^='kanban-column-']");
+    const leadColumns = page.locator(
+      "button[aria-label*='Collapse'], button:has-text('Collapse'), [data-stage-key], [data-testid^='kanban-column-']",
+    );
     await expect(leadColumns.first()).toBeVisible({ timeout: 15_000 });
     await setThemeAndCapture(page, "13_leads_kanban_stage_key_grouping");
 
     // 14: Leads Kanban Transition Screen (CrmWorkflowTransitionDialog for Qualify from Working -> Qualified)
     let captured14 = false;
-    const advanceToQualifiedBtn = page.locator("button[title*='Qualified'], button[title*='Advance'], button:has(svg.lucide-chevron-right)").first();
+    const advanceToQualifiedBtn = page
+      .locator(
+        "button[title*='Qualified'], button[title*='Advance'], button:has(svg.lucide-chevron-right)",
+      )
+      .first();
     if (await advanceToQualifiedBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
       await advanceToQualifiedBtn.click({ force: true });
       await page.waitForTimeout(600);
-      if (await page.locator("[role='dialog']").isVisible({ timeout: 3000 }).catch(() => false)) {
-        await safeScreenshot(page, path.join(SCREENSHOT_DIR, "14_leads_kanban_drag_transition_screen.png"));
+      if (
+        await page
+          .locator("[role='dialog']")
+          .isVisible({ timeout: 3000 })
+          .catch(() => false)
+      ) {
+        await safeScreenshot(
+          page,
+          path.join(SCREENSHOT_DIR, "14_leads_kanban_drag_transition_screen.png"),
+        );
         await safelyCloseDialog(page);
         captured14 = true;
       }
     }
 
     // Test row action dialogs via Table view for Leads
-    const leadsTableToggle = page.locator("[data-testid='toggle-table-view'], button:has-text('Table')").first();
+    const leadsTableToggle = page
+      .locator("[data-testid='toggle-table-view'], button:has-text('Table')")
+      .first();
     if (await leadsTableToggle.isVisible({ timeout: 8_000 })) {
       await leadsTableToggle.click({ force: true });
       await page.waitForTimeout(800);
@@ -739,7 +948,11 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
       if (!captured14) {
         for (let i = 0; i < Math.min(rowCount, 8); i++) {
           const row = rows.nth(i);
-          const actionBtn = row.locator("button:has(svg.lucide-more-horizontal), button[aria-label*='Action'], td:last-child button").first();
+          const actionBtn = row
+            .locator(
+              "button:has(svg.lucide-more-horizontal), button[aria-label*='Action'], td:last-child button",
+            )
+            .first();
           if (await actionBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
             await actionBtn.click({ force: true });
             await page.waitForTimeout(300);
@@ -748,8 +961,16 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
             if (await qualifyItem.isVisible({ timeout: 1500 }).catch(() => false)) {
               await qualifyItem.click({ force: true });
               await page.waitForTimeout(600);
-              if (await page.locator("[role='dialog']").isVisible({ timeout: 3000 }).catch(() => false)) {
-                await safeScreenshot(page, path.join(SCREENSHOT_DIR, "14_leads_kanban_drag_transition_screen.png"));
+              if (
+                await page
+                  .locator("[role='dialog']")
+                  .isVisible({ timeout: 3000 })
+                  .catch(() => false)
+              ) {
+                await safeScreenshot(
+                  page,
+                  path.join(SCREENSHOT_DIR, "14_leads_kanban_drag_transition_screen.png"),
+                );
                 await safelyCloseDialog(page);
                 captured14 = true;
                 break;
@@ -766,7 +987,11 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
       let captured15 = false;
       for (let i = 0; i < Math.min(rowCount, 8); i++) {
         const row = rows.nth(i);
-        const actionBtn = row.locator("button:has(svg.lucide-more-horizontal), button[aria-label*='Action'], td:last-child button").first();
+        const actionBtn = row
+          .locator(
+            "button:has(svg.lucide-more-horizontal), button[aria-label*='Action'], td:last-child button",
+          )
+          .first();
         if (await actionBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
           await actionBtn.click({ force: true });
           await page.waitForTimeout(300);
@@ -775,8 +1000,16 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
           if (await convertItem.isVisible({ timeout: 1500 }).catch(() => false)) {
             await convertItem.click({ force: true });
             await page.waitForTimeout(600);
-            if (await page.locator("[role='dialog']").isVisible({ timeout: 3000 }).catch(() => false)) {
-              await safeScreenshot(page, path.join(SCREENSHOT_DIR, "15_leads_kanban_lead_to_deal_conversion.png"));
+            if (
+              await page
+                .locator("[role='dialog']")
+                .isVisible({ timeout: 3000 })
+                .catch(() => false)
+            ) {
+              await safeScreenshot(
+                page,
+                path.join(SCREENSHOT_DIR, "15_leads_kanban_lead_to_deal_conversion.png"),
+              );
               await safelyCloseDialog(page);
               captured15 = true;
               break;
@@ -792,7 +1025,11 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
       let captured16 = false;
       for (let i = 0; i < Math.min(rowCount, 8); i++) {
         const row = rows.nth(i);
-        const actionBtn = row.locator("button:has(svg.lucide-more-horizontal), button[aria-label*='Action'], td:last-child button").first();
+        const actionBtn = row
+          .locator(
+            "button:has(svg.lucide-more-horizontal), button[aria-label*='Action'], td:last-child button",
+          )
+          .first();
         if (await actionBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
           await actionBtn.click({ force: true });
           await page.waitForTimeout(300);
@@ -801,8 +1038,16 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
           if (await disqItem.isVisible({ timeout: 1500 }).catch(() => false)) {
             await disqItem.click({ force: true });
             await page.waitForTimeout(600);
-            if (await page.locator("[role='dialog']").isVisible({ timeout: 3000 }).catch(() => false)) {
-              await safeScreenshot(page, path.join(SCREENSHOT_DIR, "16_leads_kanban_disqualified_from_any.png"));
+            if (
+              await page
+                .locator("[role='dialog']")
+                .isVisible({ timeout: 3000 })
+                .catch(() => false)
+            ) {
+              await safeScreenshot(
+                page,
+                path.join(SCREENSHOT_DIR, "16_leads_kanban_disqualified_from_any.png"),
+              );
               await safelyCloseDialog(page);
               captured16 = true;
               break;
@@ -821,7 +1066,11 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     // Clean up after Journey 3
     await page.keyboard.press("Escape");
     await page.evaluate(() => {
-      document.querySelectorAll('[role="menu"], [data-radix-menu-content], [data-radix-popper-content-wrapper]').forEach(el => el.remove());
+      document
+        .querySelectorAll(
+          '[role="menu"], [data-radix-menu-content], [data-radix-popper-content-wrapper]',
+        )
+        .forEach((el) => el.remove());
       document.body.style.pointerEvents = "auto";
       document.documentElement.style.pointerEvents = "auto";
     });
@@ -829,12 +1078,16 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     // ═══════════════════════════════════════════════════════════════════════
     // JOURNEY 4: Unified GenericCrudView (Table, CardGrid, SplitPane, RTL)
     // ═══════════════════════════════════════════════════════════════════════
-    console.log(">>> [JOURNEY 4] GenericCrudView Table, Sorting, CardGrid, SplitPane, and Full Arabic RTL");
+    console.log(
+      ">>> [JOURNEY 4] GenericCrudView Table, Sorting, CardGrid, SplitPane, and Full Arabic RTL",
+    );
     await page.goto("/crm/opportunities");
     await page.waitForLoadState("networkidle");
 
     // 1) Table View Mode & Sorting
-    const tableToggle = page.locator("[data-testid='toggle-table-view'], button:has-text('Table')").first();
+    const tableToggle = page
+      .locator("[data-testid='toggle-table-view'], button:has-text('Table')")
+      .first();
     if (await tableToggle.isVisible({ timeout: 5_000 })) {
       await tableToggle.click({ force: true });
       await page.waitForTimeout(400);
@@ -845,10 +1098,17 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
       await firstTh.click({ force: true });
       await page.waitForTimeout(300);
     }
-    await safeScreenshot(page, path.join(SCREENSHOT_DIR, "17_generic_crud_tanstack_table_sorting_sticky.png"));
+    await safeScreenshot(
+      page,
+      path.join(SCREENSHOT_DIR, "17_generic_crud_tanstack_table_sorting_sticky.png"),
+    );
 
     // 2) CardGrid View Mode
-    const gridToggle = page.locator("[data-testid='toggle-cardgrid-view'], [data-testid='toggle-grid-view'], button:has-text('Grid'), button:has-text('Card')").first();
+    const gridToggle = page
+      .locator(
+        "[data-testid='toggle-cardgrid-view'], [data-testid='toggle-grid-view'], button:has-text('Grid'), button:has-text('Card')",
+      )
+      .first();
     if (await gridToggle.isVisible({ timeout: 5_000 })) {
       await gridToggle.click({ force: true });
       await page.waitForTimeout(400);
@@ -856,7 +1116,9 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
     }
 
     // 3) SplitPane View Mode
-    const splitToggle = page.locator("[data-testid='toggle-split-view'], button:has-text('Split')").first();
+    const splitToggle = page
+      .locator("[data-testid='toggle-split-view'], button:has-text('Split')")
+      .first();
     if (await splitToggle.isVisible({ timeout: 5_000 })) {
       await splitToggle.click({ force: true });
       await page.waitForTimeout(400);
@@ -883,7 +1145,10 @@ test.describe("CRM Workflow NextGen Live E2E Verification Suite", () => {
 
     const dirVal = await page.locator("html, body").first().getAttribute("dir");
     expect(dirVal).toBe("rtl");
-    await safeScreenshot(page, path.join(SCREENSHOT_DIR, "20_crm_full_arabic_rtl_parity_ar_rtl.png"));
+    await safeScreenshot(
+      page,
+      path.join(SCREENSHOT_DIR, "20_crm_full_arabic_rtl_parity_ar_rtl.png"),
+    );
     await safeScreenshot(page, path.join(SCREENSHOT_DIR, "20_crm_full_arabic_rtl_parity.png"));
 
     // Restore English

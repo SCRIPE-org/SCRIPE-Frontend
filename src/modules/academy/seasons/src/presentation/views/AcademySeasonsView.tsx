@@ -54,9 +54,7 @@ import {
   useAcademySeasonsViewModel,
 } from "../viewmodels/useAcademySeasonsViewModel";
 
-function seasonStatusVariant(
-  status: SeasonStatus | string
-): "default" | "secondary" | "outline" {
+function seasonStatusVariant(status: SeasonStatus | string): "default" | "secondary" | "outline" {
   switch (status) {
     case "Active":
       return "default";
@@ -94,7 +92,7 @@ export function AcademySeasonsView() {
   };
 
   const [activeTab, setActiveTab] = useState<"overview" | "settings">(
-    urlTab === "settings" ? "settings" : "overview"
+    urlTab === "settings" ? "settings" : "overview",
   );
 
   // Settings inline form states
@@ -140,7 +138,7 @@ export function AcademySeasonsView() {
   };
 
   const handleTabChange = (
-    tab: "overview" | "offerings" | "groups" | "enrollment" | "settings"
+    tab: "overview" | "offerings" | "groups" | "enrollment" | "settings",
   ) => {
     if (!selectedSeason) return;
     const encodedId = encodeURIComponent(selectedSeason.id);
@@ -208,14 +206,12 @@ export function AcademySeasonsView() {
     const seasonOfferingIds = new Set(seasonOfferings.map((o) => o.id));
     const seasonGroups = state.groups.filter((g) => seasonOfferingIds.has(g.offeringId));
     const seasonGroupIds = new Set(seasonGroups.map((g) => g.id));
-    const seasonEnrollments = state.enrollments.filter((e) =>
-      seasonOfferingIds.has(e.offeringId)
-    );
+    const seasonEnrollments = state.enrollments.filter((e) => seasonOfferingIds.has(e.offeringId));
     const seasonActiveEnrollments = seasonEnrollments.filter((e) => e.status === "Active");
     const seasonSessions = state.sessions.filter(
       (s) =>
         (s.offeringId && seasonOfferingIds.has(s.offeringId)) ||
-        (s.groupId && seasonGroupIds.has(s.groupId))
+        (s.groupId && seasonGroupIds.has(s.groupId)),
     );
 
     const programsWithSeasonOffering = new Set(seasonOfferings.map((o) => o.programId)).size;
@@ -224,31 +220,20 @@ export function AcademySeasonsView() {
       totalPrograms > 0 ? Math.round((programsWithSeasonOffering / totalPrograms) * 100) : 0;
 
     const groupsWithCoaches = seasonGroups.filter(
-      (g) => (g.coaches && g.coaches.length > 0) || g.headCoachId || g.coachId
+      (g) => (g.coaches && g.coaches.length > 0) || g.headCoachId || g.coachId,
     ).length;
     const totalSeasonGroups = seasonGroups.length;
     const groupsRate =
-      totalSeasonGroups > 0
-        ? Math.round((groupsWithCoaches / totalSeasonGroups) * 100)
-        : 0;
+      totalSeasonGroups > 0 ? Math.round((groupsWithCoaches / totalSeasonGroups) * 100) : 0;
 
     const sessionsWithLocation = seasonSessions.filter(
-      (s) =>
-        s.locationNameEn ||
-        s.locationNameAr ||
-        s.externalLocationId ||
-        s.venueReservationId
+      (s) => s.locationNameEn || s.locationNameAr || s.externalLocationId || s.venueReservationId,
     ).length;
     const totalSeasonSessions = seasonSessions.length;
     const sessionsRate =
-      totalSeasonSessions > 0
-        ? Math.round((sessionsWithLocation / totalSeasonSessions) * 100)
-        : 0;
+      totalSeasonSessions > 0 ? Math.round((sessionsWithLocation / totalSeasonSessions) * 100) : 0;
 
-    const totalSeasonCapacity = seasonGroups.reduce(
-      (acc, g) => acc + (g.maxCapacity || 0),
-      0
-    );
+    const totalSeasonCapacity = seasonGroups.reduce((acc, g) => acc + (g.maxCapacity || 0), 0);
     const totalSeasonEnrolled = seasonActiveEnrollments.length;
     const capacityRate =
       totalSeasonCapacity > 0
@@ -283,7 +268,7 @@ export function AcademySeasonsView() {
 
   const activeSeasonCount = useMemo(
     () => state.seasons.filter((s) => s.status === "Active").length,
-    [state.seasons]
+    [state.seasons],
   );
 
   const metricDisplay = (value: number) =>
@@ -304,7 +289,7 @@ export function AcademySeasonsView() {
         {t(`academySeasons.statuses.${status}`, { defaultValue: String(status) })}
       </Badge>
     ),
-    [t]
+    [t],
   );
 
   const statusOptions: GenericSelectOption[] = useMemo(
@@ -313,13 +298,12 @@ export function AcademySeasonsView() {
       { value: "Active", label: t("academySeasons.statuses.Active") },
       { value: "Closed", label: t("academySeasons.statuses.Closed") },
     ],
-    [t]
+    [t],
   );
 
   const handleCreateSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!createNameEn.trim() || !createNameAr.trim() || !createStartDate || !createEndDate)
-      return;
+    if (!createNameEn.trim() || !createNameAr.trim() || !createStartDate || !createEndDate) return;
 
     const ok = await createSeason({
       nameEn: createNameEn.trim(),
@@ -338,7 +322,13 @@ export function AcademySeasonsView() {
 
   const handleEditSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!selectedSeason || !editNameEn.trim() || !editNameAr.trim() || !editStartDate || !editEndDate)
+    if (
+      !selectedSeason ||
+      !editNameEn.trim() ||
+      !editNameAr.trim() ||
+      !editStartDate ||
+      !editEndDate
+    )
       return;
 
     const ok = await updateSeason(selectedSeason.id, {
@@ -423,7 +413,7 @@ export function AcademySeasonsView() {
         ),
       },
     ],
-    [lang, t]
+    [lang, t],
   );
 
   const crudConfig: CrudConfig<AcademySeason> = {
@@ -492,9 +482,7 @@ export function AcademySeasonsView() {
                 <span className="truncate text-xs font-bold text-nx-ink">
                   {preferredName(season.nameEn, season.nameAr, lang)}
                 </span>
-                <span className="shrink-0 font-mono text-[10px] text-nx-accent">
-                  [{code}]
-                </span>
+                <span className="shrink-0 font-mono text-[10px] text-nx-accent">[{code}]</span>
               </div>
               <div className="mt-0.5 truncate text-[10px] text-nx-ink-2">
                 {new Date(season.startDate).toLocaleDateString(language, {
@@ -525,12 +513,7 @@ export function AcademySeasonsView() {
     renderSplitDetail: (item) => {
       const target = selectedSeason ?? item;
       if (!target) {
-        return (
-          <EmptyState
-            icon={CalendarRange}
-            title={t("academySeasons.selectSeasonPrompt")}
-          />
-        );
+        return <EmptyState icon={CalendarRange} title={t("academySeasons.selectSeasonPrompt")} />;
       }
 
       const targetCode = deriveSeasonCode(target);
@@ -729,9 +712,7 @@ export function AcademySeasonsView() {
                     type="button"
                     variant="outline"
                     onClick={() =>
-                      router.push(
-                        `/academy/offerings?seasonId=${encodeURIComponent(target.id)}`
-                      )
+                      router.push(`/academy/offerings?seasonId=${encodeURIComponent(target.id)}`)
                     }
                     className="flex h-auto flex-col items-start justify-between gap-2 p-3 text-start"
                   >
@@ -777,9 +758,7 @@ export function AcademySeasonsView() {
                     type="button"
                     variant="outline"
                     onClick={() =>
-                      router.push(
-                        `/academy/enrollments?seasonId=${encodeURIComponent(target.id)}`
-                      )
+                      router.push(`/academy/enrollments?seasonId=${encodeURIComponent(target.id)}`)
                     }
                     className="flex h-auto flex-col items-start justify-between gap-2 p-3 text-start"
                   >
@@ -792,9 +771,7 @@ export function AcademySeasonsView() {
                         {t("academySeasons.overview.seasonEnrollments")}
                       </span>
                       <span className="text-[11px] font-semibold text-info">
-                        {state.metricsLoaded
-                          ? seasonMetrics.seasonActiveEnrollments.length
-                          : "—"}{" "}
+                        {state.metricsLoaded ? seasonMetrics.seasonActiveEnrollments.length : "—"}{" "}
                         {t("academySeasons.overview.activeRecordsSuffix")}
                       </span>
                     </div>
@@ -910,9 +887,7 @@ export function AcademySeasonsView() {
                   <GenericSelect
                     options={statusOptions}
                     value={editStatus}
-                    onValueChange={(val: string | string[]) =>
-                      setEditStatus(val as SeasonStatus)
-                    }
+                    onValueChange={(val: string | string[]) => setEditStatus(val as SeasonStatus)}
                     disabled={!vm.canUpdate || state.submitting}
                   />
                 </div>
@@ -1049,10 +1024,7 @@ export function AcademySeasonsView() {
             viewModel={vm}
             pagination={vm.pagination}
             emptyState={
-              <EmptyState
-                icon={CalendarRange}
-                title={t("academySeasons.emptySeasons")}
-              />
+              <EmptyState icon={CalendarRange} title={t("academySeasons.emptySeasons")} />
             }
           />
 

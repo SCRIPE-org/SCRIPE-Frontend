@@ -79,7 +79,7 @@ export function CustomerQuickLookup({
                   "h-auto flex w-full items-center justify-between rounded-none p-2.5 text-left text-sm transition-colors",
                   selectedCustomer?.id === c.id
                     ? "bg-nx-accent-wash text-nx-accent-hi"
-                    : "hover:bg-nx-raised text-nx-ink"
+                    : "hover:bg-nx-raised text-nx-ink",
                 )}
               >
                 <div className="flex items-center gap-2.5">

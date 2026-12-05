@@ -66,7 +66,7 @@ describe("Signin branding URL gating, single-main landmarks, and redirect safety
         formContent={null}
         logoUrl=""
         companyName="SCRIPE"
-      />
+      />,
     );
 
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
@@ -79,7 +79,7 @@ describe("Signin branding URL gating, single-main landmarks, and redirect safety
         formContent={null}
         logoUrl=""
         companyName="SCRIPE"
-      />
+      />,
     );
 
     const link = screen.getByRole("link", { name: "Safe CTA" });
@@ -120,7 +120,7 @@ describe("Signin branding URL gating, single-main landmarks, and redirect safety
             onBack={vi.fn()}
           />
         }
-      />
+      />,
     );
 
     expect(container.querySelectorAll("main")).toHaveLength(1);
@@ -137,16 +137,21 @@ describe("Signin branding URL gating, single-main landmarks, and redirect safety
   it("applies text-balance and responsive clamp font-size on LoginBranding h1 so short trailing words never orphan", () => {
     render(
       <LoginBranding
-        branding={{
-          companyName: "SCRIPE Technologies SAE",
-          name: "SCRIPE",
-          loginHeadline: "SCRIPE Internal Operations OS",
-          loginSubtitle: "Commercial Revenue Pipeline & Showcase Arena",
-        } as any}
-      />
+        branding={
+          {
+            companyName: "SCRIPE Technologies SAE",
+            name: "SCRIPE",
+            loginHeadline: "SCRIPE Internal Operations OS",
+            loginSubtitle: "Commercial Revenue Pipeline & Showcase Arena",
+          } as any
+        }
+      />,
     );
 
-    const heading = screen.getByRole("heading", { level: 1, name: "SCRIPE Internal Operations OS" });
+    const heading = screen.getByRole("heading", {
+      level: 1,
+      name: "SCRIPE Internal Operations OS",
+    });
     expect(heading.className).toContain("text-balance");
     expect(heading.getAttribute("style")).toContain("clamp(");
   });

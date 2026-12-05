@@ -1,12 +1,21 @@
 import { buildUrl, V1 } from "@core/config/api-endpoints/_shared";
 import type { IApiService } from "@core/interfaces/api.interface";
 import type { SessionListFilters, TrainingSessionPageDto } from "@modules/academy/shared";
-import type { AttendanceCorrection, AttendanceHistoryEntry, AttendanceRecord, BulkAttendanceIntent } from "../../domain/entities/Attendance";
-import type { AttendanceRegisterDto, IAttendanceService } from "../../domain/interfaces/IAttendanceService";
+import type {
+  AttendanceCorrection,
+  AttendanceHistoryEntry,
+  AttendanceRecord,
+  BulkAttendanceIntent,
+} from "../../domain/entities/Attendance";
+import type {
+  AttendanceRegisterDto,
+  IAttendanceService,
+} from "../../domain/interfaces/IAttendanceService";
 
 const base = V1 + "/academy/attendance";
 const sessionPath = (id: string) => base + "/" + encodeURIComponent(id);
-const athletePath = (sessionId: string, athleteId: string) => sessionPath(sessionId) + "/athletes/" + encodeURIComponent(athleteId);
+const athletePath = (sessionId: string, athleteId: string) =>
+  sessionPath(sessionId) + "/athletes/" + encodeURIComponent(athleteId);
 
 /**
  * HTTP service for Academy session attendance using header-based Idempotency-Key (`BE-035`).
@@ -28,7 +37,7 @@ export class AttendanceService implements IAttendanceService {
       sessionPath(sessionId) + "/bulk",
       body,
       undefined,
-      { idempotencyKey }
+      { idempotencyKey },
     );
   }
 
@@ -36,17 +45,21 @@ export class AttendanceService implements IAttendanceService {
     sessionId: string,
     athleteId: string,
     correction: AttendanceCorrection,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ) {
     return this.api.put<AttendanceRecord>(
       athletePath(sessionId, athleteId),
       correction,
       undefined,
-      { idempotencyKey: idempotencyKey?.trim() || crypto.randomUUID() }
+      { idempotencyKey: idempotencyKey?.trim() || crypto.randomUUID() },
     );
   }
 
   history(sessionId: string, athleteId: string, signal?: AbortSignal) {
-    return this.api.get<AttendanceHistoryEntry[]>(athletePath(sessionId, athleteId) + "/history", undefined, signal);
+    return this.api.get<AttendanceHistoryEntry[]>(
+      athletePath(sessionId, athleteId) + "/history",
+      undefined,
+      signal,
+    );
   }
 }

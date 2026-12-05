@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const CategoriesView = dynamic(() =>
-  import("@modules/marketplace").then((m) => ({ default: m.CategoriesView }))
+  import("@modules/marketplace").then((m) => ({ default: m.CategoriesView })),
 );
 
 export const metadata: Metadata = {

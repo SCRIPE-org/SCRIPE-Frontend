@@ -101,7 +101,7 @@ export function BilingualOptionsEditor({
       }));
       onChange(serialized);
     },
-    [onChange]
+    [onChange],
   );
 
   const updateRow = useCallback(
@@ -109,7 +109,7 @@ export function BilingualOptionsEditor({
       const next = rows.map((row) => (row.id === rowId ? { ...row, ...patch } : row));
       commit(next);
     },
-    [rows, commit]
+    [rows, commit],
   );
 
   const addRow = useCallback(() => {
@@ -122,7 +122,7 @@ export function BilingualOptionsEditor({
       const next = remaining.length === 0 ? [createInternalRow("", "")] : remaining;
       commit(next);
     },
-    [rows, commit]
+    [rows, commit],
   );
 
   const { t } = useI18n();
@@ -131,9 +131,7 @@ export function BilingualOptionsEditor({
 
   return (
     <div className="space-y-2" id={id}>
-      {!hasStoredOptions && emptyHint ? (
-        <p className="text-xs text-nx-ink-3">{emptyHint}</p>
-      ) : null}
+      {!hasStoredOptions && emptyHint ? <p className="text-xs text-nx-ink-3">{emptyHint}</p> : null}
 
       {rows.length > 5 && (
         <div className="flex items-center justify-between px-1 pb-1 text-xs text-nx-ink-3">
@@ -155,7 +153,7 @@ export function BilingualOptionsEditor({
         className={cn(
           "space-y-2",
           rows.length > 5 &&
-            "custom-scrollbar max-h-72 overflow-y-auto rounded-nx-control border border-nx-line bg-nx-raised p-2 pe-1"
+            "custom-scrollbar max-h-72 overflow-y-auto rounded-nx-control border border-nx-line bg-nx-raised p-2 pe-1",
         )}
       >
         {rows.map((row, index) => (

@@ -26,7 +26,7 @@ export interface IAnalyticsRepository {
   getTenants(
     search?: string,
     page?: number,
-    pageSize?: number
+    pageSize?: number,
   ): Promise<{ items: TenantAnalyticsListItem[]; totalCount: number }>;
   getGroupedFeatures(): Promise<FeatureModuleGroup[]>;
 }

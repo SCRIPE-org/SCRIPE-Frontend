@@ -46,9 +46,9 @@ export default function TermsPage() {
 
           <div className="space-y-4 text-sm leading-relaxed text-nx-ink-2">
             <p>
-              Welcome to <strong className="text-nx-ink">{BRAND.name}</strong>. By accessing or using
-              our services, enterprise-grade modular monolith platform, and developer suite, you
-              agree to be bound by these Terms of Service. Please read them carefully.
+              Welcome to <strong className="text-nx-ink">{BRAND.name}</strong>. By accessing or
+              using our services, enterprise-grade modular monolith platform, and developer suite,
+              you agree to be bound by these Terms of Service. Please read them carefully.
             </p>
 
             <h2 className="pt-2 text-lg font-bold text-nx-ink">1. Acceptance of Terms</h2>

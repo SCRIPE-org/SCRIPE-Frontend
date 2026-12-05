@@ -1,14 +1,15 @@
 export const en = {
   departments: {
     title: "Departments",
-    description: "Manage organizational departments, branch assignments, and reporting hierarchies.",
+    description:
+      "Manage organizational departments, branch assignments, and reporting hierarchies.",
     addNew: "New Department",
     editTitle: "Edit Department",
     createTitle: "Create Department",
     detailTitle: "Department Details",
     deleteTitle: "Delete Department",
     deleteConfirm:
-      "Are you sure you want to delete department \"{name}\"? This action cannot be undone if no active child departments or employees depend on it.",
+      'Are you sure you want to delete department "{name}"? This action cannot be undone if no active child departments or employees depend on it.',
     deleteConfirmBtn: "Delete",
     cancel: "Cancel",
     save: "Save Changes",
@@ -48,7 +49,8 @@ export const en = {
     openDetails: "Open details",
     dismissError: "Dismiss",
     loadError: "Failed to load departments.",
-    noBranchesHint: "No active branches found. Ensure branches are created and you have permission to view them.",
+    noBranchesHint:
+      "No active branches found. Ensure branches are created and you have permission to view them.",
     fields: {
       code: "Code",
       nameEn: "English Name",
@@ -72,11 +74,13 @@ export const en = {
     },
     descriptions: {
       formSubtitle: "Configure bilingual naming, branch assignment, and optional parent hierarchy.",
-      isActive: "Inactive departments remain visible for historical records but cannot be assigned to new employees.",
+      isActive:
+        "Inactive departments remain visible for historical records but cannot be assigned to new employees.",
     },
     validation: {
       codeRequired: "Department code is required.",
-      codeInvalid: "Department code may only contain letters, numbers, hyphens, and underscores, and must start with a letter or number.",
+      codeInvalid:
+        "Department code may only contain letters, numbers, hyphens, and underscores, and must start with a letter or number.",
       codeMaxLength: "Department code cannot exceed 50 characters.",
       nameEnRequired: "English name is required.",
       nameArRequired: "Arabic name is required.",

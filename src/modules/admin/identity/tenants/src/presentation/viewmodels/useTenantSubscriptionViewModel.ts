@@ -60,7 +60,7 @@ export interface UseTenantSubscriptionViewModelResult {
     type: SubscriptionType,
     currency?: string,
     promoCode?: string,
-    promotionId?: string
+    promotionId?: string,
   ) => void;
   isAssigning: boolean;
 
@@ -69,7 +69,7 @@ export interface UseTenantSubscriptionViewModelResult {
     type: SubscriptionType,
     currency?: string,
     promoCode?: string,
-    promotionId?: string
+    promotionId?: string,
   ) => void;
   isChanging: boolean;
 
@@ -83,7 +83,7 @@ export interface UseTenantSubscriptionViewModelResult {
     reason: string,
     useFallback?: boolean,
     refundType?: string,
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ) => void;
   isSuspending: boolean;
 
@@ -94,7 +94,7 @@ export interface UseTenantSubscriptionViewModelResult {
     reason?: string,
     useFallback?: boolean,
     refundType?: string,
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ) => void;
   isCanceling: boolean;
 
@@ -125,7 +125,7 @@ export interface UseTenantSubscriptionViewModelResult {
 export function useTenantSubscriptionViewModel(
   tenantId: string,
   selectedEditionId?: string,
-  changePlanOpen?: boolean
+  changePlanOpen?: boolean,
 ): UseTenantSubscriptionViewModelResult {
   const { t } = useI18n();
   const { success, error: enhancedErrorToast } = useEnhancedToast();
@@ -148,7 +148,7 @@ export function useTenantSubscriptionViewModel(
   // H-1 FIX: Current subscription (first active/trialing/pendingpayment, or most recent)
   const subscription = subscriptionHistory
     ? (subscriptionHistory.find((s) =>
-        ["active", "trialing", "pendingpayment"].includes(s.status.toLowerCase())
+        ["active", "trialing", "pendingpayment"].includes(s.status.toLowerCase()),
       ) ?? subscriptionHistory[0])
     : undefined;
 
@@ -251,7 +251,7 @@ export function useTenantSubscriptionViewModel(
         undefined,
         currency,
         promoCode,
-        promotionId
+        promotionId,
       );
     },
     onSuccess: () => {
@@ -281,7 +281,7 @@ export function useTenantSubscriptionViewModel(
         type,
         currency,
         promoCode,
-        promotionId
+        promotionId,
       );
     },
     onSuccess: () => {
@@ -331,7 +331,7 @@ export function useTenantSubscriptionViewModel(
         reason,
         useFallback,
         refundType,
-        customRefundAmount
+        customRefundAmount,
       );
     },
     onSuccess: (msg) => {
@@ -369,7 +369,7 @@ export function useTenantSubscriptionViewModel(
         reason,
         useFallback,
         refundType,
-        customRefundAmount
+        customRefundAmount,
       );
     },
     onSuccess: (msg) => {
@@ -460,7 +460,7 @@ export function useTenantSubscriptionViewModel(
       type: SubscriptionType,
       currency?: string,
       promoCode?: string,
-      promotionId?: string
+      promotionId?: string,
     ) => assignMutation.mutate({ editionId, type, currency, promoCode, promotionId }),
     isAssigning: assignMutation.isPending,
 
@@ -469,7 +469,7 @@ export function useTenantSubscriptionViewModel(
       type: SubscriptionType,
       currency?: string,
       promoCode?: string,
-      promotionId?: string
+      promotionId?: string,
     ) => changeMutation.mutate({ editionId, type, currency, promoCode, promotionId }),
     isChanging: changeMutation.isPending,
 
@@ -483,7 +483,7 @@ export function useTenantSubscriptionViewModel(
       reason: string,
       useFallback?: boolean,
       refundType?: string,
-      customRefundAmount?: number
+      customRefundAmount?: number,
     ) => suspendMutation.mutate({ reason, useFallback, refundType, customRefundAmount }),
     isSuspending: suspendMutation.isPending,
 
@@ -494,7 +494,7 @@ export function useTenantSubscriptionViewModel(
       reason?: string,
       useFallback?: boolean,
       refundType?: string,
-      customRefundAmount?: number
+      customRefundAmount?: number,
     ) => cancelMutation.mutate({ reason, useFallback, refundType, customRefundAmount }),
     isCanceling: cancelMutation.isPending,
 

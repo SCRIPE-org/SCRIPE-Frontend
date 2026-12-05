@@ -48,7 +48,7 @@ export function GatewaySelectionDialog({
       setIsSelecting(true);
       onSelect(gateway);
     },
-    [isSelecting, onSelect]
+    [isSelecting, onSelect],
   );
 
   return (

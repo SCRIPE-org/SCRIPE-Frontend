@@ -66,17 +66,16 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
         const parsed = JSON.parse(String(init.body)) as Record<string, unknown>;
         relayBodies.push(parsed);
         if (parsed.mode === "qr-status") {
-          return new Response(
-            JSON.stringify({ status: "approved", accessToken: "qr-jwt" }),
-            { status: 200 }
-          );
+          return new Response(JSON.stringify({ status: "approved", accessToken: "qr-jwt" }), {
+            status: 200,
+          });
         }
         if (parsed.mode === "revoke-other-sessions") {
           return new Response(JSON.stringify({ revokedCount: 3 }), { status: 200 });
         }
         return new Response(
           JSON.stringify({ accessToken: `jwt-${String(parsed.mode ?? "handoff")}` }),
-          { status: 200 }
+          { status: 200 },
         );
       }
       return new Response(JSON.stringify({}), { status: 200 });
@@ -93,17 +92,37 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
     const authService = new AuthService(mockApi);
 
     const loginRes = await authService.login(
-      new LoginRequestModel("admin@club.com", "StrongP@ss12", "t-1", "Chrome", true)
+      new LoginRequestModel("admin@club.com", "StrongP@ss12", "t-1", "Chrome", true),
     );
     expect(loginRes.accessToken).toBe("jwt-admin-login");
 
     const tfaAdminRes = await authService.verify2FA(
-      new Verify2FARequestModel("", null, "123456", undefined, "pend-adm", true, null, null, "admin")
+      new Verify2FARequestModel(
+        "",
+        null,
+        "123456",
+        undefined,
+        "pend-adm",
+        true,
+        null,
+        null,
+        "admin",
+      ),
     );
     expect(tfaAdminRes.accessToken).toBe("jwt-admin-2fa");
 
     const tfaUserRes = await authService.verify2FA(
-      new Verify2FARequestModel("", null, "654321", undefined, "pend-usr", false, null, null, "user")
+      new Verify2FARequestModel(
+        "",
+        null,
+        "654321",
+        undefined,
+        "pend-usr",
+        false,
+        null,
+        null,
+        "user",
+      ),
     );
     expect(tfaUserRes.accessToken).toBe("jwt-user-2fa");
 
@@ -289,7 +308,7 @@ describe("Custom-Domain Session Establish Relay & SSO Login CSRF Binding (#508)"
         setWorkspaceData: vi.fn(),
         setTwoFactorPending: vi.fn(),
         redirectTo: vi.fn(),
-      } as unknown as SsoCallbackSetters
+      } as unknown as SsoCallbackSetters,
     );
     expect(setState).toHaveBeenCalledWith("error");
     expect(setErrorInfo).toHaveBeenCalledWith({

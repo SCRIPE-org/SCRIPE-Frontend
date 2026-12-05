@@ -6,13 +6,7 @@ import "@testing-library/jest-dom/vitest";
 const dragOverlaySpy = vi.fn();
 
 vi.mock("@dnd-kit/core", () => ({
-  DragOverlay: ({
-    zIndex,
-    children,
-  }: {
-    zIndex?: number;
-    children?: React.ReactNode;
-  }) => {
+  DragOverlay: ({ zIndex, children }: { zIndex?: number; children?: React.ReactNode }) => {
     dragOverlaySpy({ zIndex });
     return (
       <div data-testid="mock-dnd-drag-overlay" data-z-index={zIndex}>
@@ -32,7 +26,7 @@ describe("GenericWorkflowKanbanDragOverlay", () => {
       <GenericWorkflowKanbanDragOverlay
         activeItem={activeItem}
         columns={[{ key: "metric", label: "Estimate" }]}
-      />
+      />,
     );
 
     const overlayWrapper = screen.getByTestId("mock-dnd-drag-overlay");
@@ -49,7 +43,7 @@ describe("GenericWorkflowKanbanDragOverlay", () => {
       <GenericWorkflowKanbanDragOverlay
         activeItem={activeItem}
         renderCard={(item) => <div data-testid="overlay-custom-card">{item.title}</div>}
-      />
+      />,
     );
 
     const customWrap = screen.getByTestId("overlay-custom-card").parentElement;

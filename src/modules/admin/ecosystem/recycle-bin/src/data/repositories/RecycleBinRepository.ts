@@ -43,7 +43,7 @@ export class RecycleBinRepository implements IRecycleBinRepository {
   }
 
   async bulkRestore(
-    items: { entityType: string; id: string; restoreAdmins?: boolean }[]
+    items: { entityType: string; id: string; restoreAdmins?: boolean }[],
   ): Promise<number> {
     return this.service.bulkRestore(items);
   }

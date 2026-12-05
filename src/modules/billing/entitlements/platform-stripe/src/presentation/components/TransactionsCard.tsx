@@ -33,7 +33,10 @@ export function TransactionsCard({ transactions, paymentsLink }: TransactionsCar
     refund: { label: t("entitlements.platformStripe.txRefund"), ink: "text-destructive" },
     transfer: { label: t("entitlements.platformStripe.txTransfer"), ink: "text-info" },
     payout: { label: t("entitlements.platformStripe.txPayout"), ink: "text-nx-accent" },
-    adjustment: { label: t("entitlements.platformStripe.txAdjustment"), ink: "text-nx-warning-strong" },
+    adjustment: {
+      label: t("entitlements.platformStripe.txAdjustment"),
+      ink: "text-nx-warning-strong",
+    },
     stripe_fee: { label: t("entitlements.platformStripe.txStripeFee"), ink: "text-nx-ink-2" },
     application_fee: { label: t("entitlements.platformStripe.txAppFee"), ink: "text-info" },
   };
@@ -87,7 +90,7 @@ export function TransactionsCard({ transactions, paymentsLink }: TransactionsCar
                         "grid h-7 w-7 shrink-0 place-items-center rounded-nx-sm border",
                         tx.isPositive
                           ? "border-success/30 bg-success/10 text-success"
-                          : "border-destructive/30 bg-destructive/10 text-destructive"
+                          : "border-destructive/30 bg-destructive/10 text-destructive",
                       )}
                       aria-hidden="true"
                     >
@@ -111,7 +114,7 @@ export function TransactionsCard({ transactions, paymentsLink }: TransactionsCar
                     <p
                       className={cn(
                         "text-sm font-semibold tabular-nums",
-                        tx.isPositive ? "text-success" : "text-destructive"
+                        tx.isPositive ? "text-success" : "text-destructive",
                       )}
                     >
                       {tx.isPositive ? "+" : ""}

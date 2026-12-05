@@ -55,7 +55,7 @@ function labelFor(
   known: ReadonlySet<string>,
   prefix: string,
   value: string,
-  t: (key: string) => string
+  t: (key: string) => string,
 ): string {
   return known.has(value) ? t(`${prefix}.${value}`) : value;
 }

@@ -6,7 +6,11 @@ import { useAppStore } from "@core/store/useAppStore";
 export const SESSION_STATUSES = ["Scheduled", "InProgress", "Completed", "Cancelled"] as const;
 export type SessionStatus = (typeof SESSION_STATUSES)[number];
 
-export const SESSION_LOCATION_MODES = ["ExternalLocation", "PartnerReference", "InternalVenue"] as const;
+export const SESSION_LOCATION_MODES = [
+  "ExternalLocation",
+  "PartnerReference",
+  "InternalVenue",
+] as const;
 export type SessionLocationMode = (typeof SESSION_LOCATION_MODES)[number];
 export type SessionAction = "cancel" | "start" | "complete";
 
@@ -144,7 +148,7 @@ export interface SessionGroupContext {
 export class SessionRequestError extends Error {
   constructor(
     readonly kind: "forbidden" | "notFound" | "conflict" | "invalid" | "unavailable",
-    readonly code?: string
+    readonly code?: string,
   ) {
     super(kind);
     this.name = "SessionRequestError";
@@ -253,7 +257,7 @@ export interface GroupCoachSummary {
 export function preferredName(
   en?: string | null,
   ar?: string | null,
-  language: "ar" | "en" = "en"
+  language: "ar" | "en" = "en",
 ) {
   return language === "ar" ? ar || en || "" : en || ar || "";
 }

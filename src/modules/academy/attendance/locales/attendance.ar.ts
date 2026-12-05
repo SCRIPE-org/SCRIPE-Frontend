@@ -83,7 +83,8 @@ export const attendanceAr: Record<keyof typeof attendanceEn, string> = {
   notFound: "تعذّر العثور على بيانات الحضور هذه.",
   unavailable: "تعذّر تحميل الحضور. أعد المحاولة.",
   invalid: "تعذّر قبول تغييرات الحضور. راجع الحالات المحدّدة وأسبابها.",
-  conflict: "تغيّرت الجلسة أو قائمة الرياضيين. أعد تحميل السجل وراجع أي حالات غير محفوظة قبل الحفظ مجددًا.",
+  conflict:
+    "تغيّرت الجلسة أو قائمة الرياضيين. أعد تحميل السجل وراجع أي حالات غير محفوظة قبل الحفظ مجددًا.",
   saveUnavailable: "تعذّر تأكيد الحفظ. أعد محاولة الحفظ نفسه أو أعد تحميل السجل للتحقق منه.",
   correctionUnavailable: "تعذّر تأكيد التصحيح. أعد تحميل السجل للتحقق من الحالة المحفوظة.",
   reloadAfterSave: "تم حفظ التغيير. أعد تحميل السجل قبل إجراء تغيير آخر.",
@@ -99,7 +100,8 @@ export const attendanceAr: Record<keyof typeof attendanceEn, string> = {
   InternalVenue: "حجز منشأة داخلية",
   substituteTag: "بديل",
   queuePageTitle: "حضور وغياب الحصص",
-  queuePageSubtitle: "تسجيل ومتابعة حضور الرياضيين للحصص التدريبية وإدارة الاستثناءات والتقارير الميدانية.",
+  queuePageSubtitle:
+    "تسجيل ومتابعة حضور الرياضيين للحصص التدريبية وإدارة الاستثناءات والتقارير الميدانية.",
   correctionsWorkspaceBtn: "تصحيحات الحضور والتدقيق",
   refresh: "تحديث القائمة",
   kpiTodaySessions: "حصص اليوم",
@@ -148,7 +150,8 @@ export const attendanceAr: Record<keyof typeof attendanceEn, string> = {
   immutableAuditHistory: "سجل التدقيق والتصحيحات السابقة",
   loadingHistory: "جارٍ تحميل سجل التدقيق...",
   noAuditRecords: "لا توجد تعديلات تدقيق سابقة لهذا الرياضي.",
-  auditPolicyNote: "لا تستبدل أبدًا سجل حضور مرسل دون تسجيل الفاعل، والوقت، والقيم القديمة والجديدة، والسبب وقرار التفويض.",
+  auditPolicyNote:
+    "لا تستبدل أبدًا سجل حضور مرسل دون تسجيل الفاعل، والوقت، والقيم القديمة والجديدة، والسبب وقرار التفويض.",
   selectedAthleteLabel: "الرياضي المحدد:",
   selectAthleteHint: "اختر رياضيًا للتصحيح",
   readOnlyBadge: "للقراءة فقط",

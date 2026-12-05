@@ -79,7 +79,11 @@ export function OAuthAppCard({
   const handleCardClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!detailHref) return;
     const target = e.target as HTMLElement | null;
-    if (target?.closest('button,a,input,select,textarea,[role="button"],[role="menuitem"],[role="menu"]')) {
+    if (
+      target?.closest(
+        'button,a,input,select,textarea,[role="button"],[role="menuitem"],[role="menu"]',
+      )
+    ) {
       return;
     }
     router.push(detailHref);
@@ -88,7 +92,11 @@ export function OAuthAppCard({
   return (
     <Card
       onClick={handleCardClick}
-      className={detailHref ? "group relative cursor-pointer overflow-hidden transition-[border-color] duration-nx-micro hover:border-nx-line-hi motion-reduce:transition-none" : "group relative overflow-hidden"}
+      className={
+        detailHref
+          ? "group relative cursor-pointer overflow-hidden transition-[border-color] duration-nx-micro hover:border-nx-line-hi motion-reduce:transition-none"
+          : "group relative overflow-hidden"
+      }
     >
       <CardContent className="p-5">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
@@ -115,7 +123,10 @@ export function OAuthAppCard({
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-semibold tracking-tight text-nx-ink">
                   {detailHref ? (
-                    <Link href={detailHref} className="hover:underline focus-visible:outline-none focus-visible:underline">
+                    <Link
+                      href={detailHref}
+                      className="hover:underline focus-visible:outline-none focus-visible:underline"
+                    >
                       {item.displayName}
                     </Link>
                   ) : (

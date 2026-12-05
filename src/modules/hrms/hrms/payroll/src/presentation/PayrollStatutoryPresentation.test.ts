@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  PayrollEmployeeDetail,
-  PayrollLineItem,
-} from "../domain/entities/PayrollEntities";
+import { PayrollEmployeeDetail, PayrollLineItem } from "../domain/entities/PayrollEntities";
 import { PayrollMapper } from "../data/mappers/PayrollMapper";
 import { payrollEn } from "../../locales/payroll.en";
 import { payrollAr } from "../../locales/payroll.ar";
@@ -27,7 +24,7 @@ describe("HRMS Phase 06 Sprint 02: Egyptian Statutory Presentation & Deductions 
           id: "li-3",
           lineType: "IncomeTaxWithholding",
           lineName: "Income Tax Withholding",
-          amount: 592.50,
+          amount: 592.5,
         }),
         new PayrollLineItem({
           id: "li-4",
@@ -52,10 +49,10 @@ describe("HRMS Phase 06 Sprint 02: Egyptian Statutory Presentation & Deductions 
         baseWageRate: 10000,
         payableUnits: 1,
         grossEarnings: 10000,
-        employeeStatutoryWithholdings: 1697.50,
-        employerStatutoryContributions: 1875.00,
+        employeeStatutoryWithholdings: 1697.5,
+        employerStatutoryContributions: 1875.0,
         recordedDeductions: 0,
-        netPayable: 8302.50,
+        netPayable: 8302.5,
         requiresReview: false,
         calculatedAtUtc: "2026-10-28T12:00:00Z",
         lineItems: lineItems.map((l) => l.toModel()),
@@ -63,12 +60,12 @@ describe("HRMS Phase 06 Sprint 02: Egyptian Statutory Presentation & Deductions 
 
       expect(detail.grossEarnings).toBe(10000);
       expect(detail.employeeSocialInsuranceTotal).toBe(1100);
-      expect(detail.incomeTaxTotal).toBe(592.50);
+      expect(detail.incomeTaxTotal).toBe(592.5);
       expect(detail.martyrsFundTotal).toBe(5);
       expect(detail.employerSocialInsuranceTotal).toBe(1875);
-      expect(detail.employeeStatutoryWithholdings).toBe(1697.50);
-      expect(detail.employerStatutoryContributions).toBe(1875.00);
-      expect(detail.netPayable).toBe(8302.50);
+      expect(detail.employeeStatutoryWithholdings).toBe(1697.5);
+      expect(detail.employerStatutoryContributions).toBe(1875.0);
+      expect(detail.netPayable).toBe(8302.5);
 
       // Verify Employer share does not deduct from Net Payable
       expect(detail.grossEarnings - detail.employeeStatutoryWithholdings).toBe(detail.netPayable);
@@ -114,7 +111,7 @@ describe("HRMS Phase 06 Sprint 02: Egyptian Statutory Presentation & Deductions 
             id: "li-1",
             lineType: "EmployeeSocialInsurance",
             description: "Social Insurance (11%)",
-            amount: 1837.00,
+            amount: 1837.0,
           },
           {
             id: "li-2",
@@ -167,4 +164,3 @@ describe("HRMS Phase 06 Sprint 02: Egyptian Statutory Presentation & Deductions 
     });
   });
 });
-

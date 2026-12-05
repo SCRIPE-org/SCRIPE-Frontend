@@ -95,7 +95,7 @@ function OptionPicker<T extends string>({
           className={cn(
             "h-auto rounded-nx-md border px-3 py-1.5 text-xs font-medium",
             TILE_BASE,
-            value === opt.value ? TILE_SELECTED : TILE_REST
+            value === opt.value ? TILE_SELECTED : TILE_REST,
           )}
         >
           {opt.label}
@@ -306,7 +306,7 @@ export function DashboardStudioPanel({
                           className={cn(
                             "flex h-auto w-full items-center justify-start gap-3 rounded-nx-md border p-2.5",
                             TILE_BASE,
-                            isSelected ? TILE_SELECTED : TILE_REST
+                            isSelected ? TILE_SELECTED : TILE_REST,
                           )}
                         >
                           <span className="flex shrink-0 gap-1" aria-hidden="true">

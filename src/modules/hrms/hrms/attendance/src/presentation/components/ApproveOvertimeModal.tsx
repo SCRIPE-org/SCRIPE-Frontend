@@ -2,19 +2,16 @@
 
 import React, { useState } from "react";
 import { Clock, AlertCircle, ShieldCheck } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@core/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Badge } from "@core/ui/badge";
 import { useI18n } from "@core/providers/i18n-provider";
-import type { AttendanceRecord, ApproveOvertimeRequest } from "../../domain/entities/AttendanceRecord";
+import type {
+  AttendanceRecord,
+  ApproveOvertimeRequest,
+} from "../../domain/entities/AttendanceRecord";
 
 interface ApproveOvertimeModalProps {
   isOpen: boolean;
@@ -61,7 +58,7 @@ export function ApproveOvertimeModal({
       setLocalError(
         t("attendance.overtimeModal.exceedsError")
           .replace("{approved}", String(approvedMinutes))
-          .replace("{recorded}", String(record.recordedOvertimeMinutes))
+          .replace("{recorded}", String(record.recordedOvertimeMinutes)),
       );
       return;
     }
@@ -93,7 +90,9 @@ export function ApproveOvertimeModal({
             </Badge>
           </div>
           <p className="text-xs text-nx-ink-2">
-            {t("attendance.employee")}: <span className="font-semibold text-nx-ink">{record.staffMemberName}</span> ({record.employeeCode}) • {t("attendance.date")}: {record.date}
+            {t("attendance.employee")}:{" "}
+            <span className="font-semibold text-nx-ink">{record.staffMemberName}</span> (
+            {record.employeeCode}) • {t("attendance.date")}: {record.date}
           </p>
         </DialogHeader>
 
@@ -108,18 +107,27 @@ export function ApproveOvertimeModal({
           {/* Overtime Metric Box */}
           <div className="grid grid-cols-2 gap-2 p-3 rounded-lg border border-nx-line bg-nx-raised text-xs">
             <div>
-              <span className="text-nx-ink-3 block">{t("attendance.overtimeModal.totalWorked")}</span>
-              <span className="font-mono font-medium text-nx-ink">{record.totalWorkedHours} {t("attendance.hrsShort")}</span>
+              <span className="text-nx-ink-3 block">
+                {t("attendance.overtimeModal.totalWorked")}
+              </span>
+              <span className="font-mono font-medium text-nx-ink">
+                {record.totalWorkedHours} {t("attendance.hrsShort")}
+              </span>
             </div>
             <div>
-              <span className="text-nx-ink-3 block">{t("attendance.overtimeModal.recordedOvertime")}</span>
-              <span className="font-mono font-bold text-primary">{record.recordedOvertimeMinutes} mins ({recordedHours} {t("attendance.hrsShort")})</span>
+              <span className="text-nx-ink-3 block">
+                {t("attendance.overtimeModal.recordedOvertime")}
+              </span>
+              <span className="font-mono font-bold text-primary">
+                {record.recordedOvertimeMinutes} mins ({recordedHours} {t("attendance.hrsShort")})
+              </span>
             </div>
           </div>
 
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-nx-ink">
-              {t("attendance.overtimeModal.approvedMinutesLabel")} <span className="text-destructive">*</span>
+              {t("attendance.overtimeModal.approvedMinutesLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <div className="flex items-center gap-2">
               <Input
@@ -131,15 +139,22 @@ export function ApproveOvertimeModal({
                 required
                 className="border-nx-line bg-nx-raised text-nx-ink text-xs font-mono"
               />
-              <span className="text-xs text-nx-ink-3 shrink-0">≈ {approvedHours} {t("attendance.hrsShort")}</span>
+              <span className="text-xs text-nx-ink-3 shrink-0">
+                ≈ {approvedHours} {t("attendance.hrsShort")}
+              </span>
             </div>
             <p className="text-[11px] text-nx-ink-3">
-              {t("attendance.overtimeModal.boundedHint").replace("{max}", String(record.recordedOvertimeMinutes))}
+              {t("attendance.overtimeModal.boundedHint").replace(
+                "{max}",
+                String(record.recordedOvertimeMinutes),
+              )}
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs text-nx-ink-2">{t("attendance.overtimeModal.notesLabel")}</Label>
+            <Label className="text-xs text-nx-ink-2">
+              {t("attendance.overtimeModal.notesLabel")}
+            </Label>
             <Input
               dir="auto"
               type="text"
@@ -152,9 +167,7 @@ export function ApproveOvertimeModal({
 
           <div className="flex items-start gap-2 p-2.5 rounded border border-nx-line bg-nx-surface text-[11px] text-nx-ink-3">
             <ShieldCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-            <span>
-              {t("attendance.overtimeModal.disclaimer")}
-            </span>
+            <span>{t("attendance.overtimeModal.disclaimer")}</span>
           </div>
 
           <DialogFooter className="pt-2">
@@ -167,12 +180,10 @@ export function ApproveOvertimeModal({
             >
               {t("attendance.cancel")}
             </Button>
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="font-medium"
-            >
-              {isSubmitting ? t("attendance.overtimeModal.submitting") : t("attendance.overtimeModal.submit")}
+            <Button type="submit" disabled={isSubmitting} className="font-medium">
+              {isSubmitting
+                ? t("attendance.overtimeModal.submitting")
+                : t("attendance.overtimeModal.submit")}
             </Button>
           </DialogFooter>
         </form>

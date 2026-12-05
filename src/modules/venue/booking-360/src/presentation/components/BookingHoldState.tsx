@@ -28,7 +28,7 @@ function secondsBetween(expiresAtUtc: string, now: number): number {
 export function BookingHoldState(props: Props) {
   const { asOfUtc, expiresAtUtc, onExpired } = props;
   const [remaining, setRemaining] = useState(() =>
-    secondsBetween(props.expiresAtUtc, Date.parse(props.asOfUtc))
+    secondsBetween(props.expiresAtUtc, Date.parse(props.asOfUtc)),
   );
   useEffect(() => {
     let reported = false;

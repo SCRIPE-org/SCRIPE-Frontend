@@ -4,17 +4,39 @@ import type {
   RubricEvaluationSnapshot,
   TrialRubricCriterion,
 } from "../../domain/entities/AcademyTrial";
-import {
-  computeWeightedRubricScore,
-  parseRubricSnapshot,
-} from "../components/TrialRubricScorer";
+import { computeWeightedRubricScore, parseRubricSnapshot } from "../components/TrialRubricScorer";
 
 const sampleFootballRubric: TrialRubricCriterion[] = [
-  { key: "ball_control", labelEn: "Ball Control & Agility", labelAr: "التحكم بالكرة والمراوغة", weightPercent: 30 },
-  { key: "tactical_awareness", labelEn: "Tactical Awareness", labelAr: "الوعي التكتيكي واتخاذ القرار", weightPercent: 20 },
-  { key: "speed_endurance", labelEn: "Speed & Endurance", labelAr: "السرعة واللياقة البدنية", weightPercent: 20 },
-  { key: "composure", labelEn: "Coachability & Composure", labelAr: "الانضباط وقابلية التوجيه", weightPercent: 15 },
-  { key: "game_simulation", labelEn: "Game Simulation", labelAr: "أداء مباريات المحاكاة", weightPercent: 15 },
+  {
+    key: "ball_control",
+    labelEn: "Ball Control & Agility",
+    labelAr: "التحكم بالكرة والمراوغة",
+    weightPercent: 30,
+  },
+  {
+    key: "tactical_awareness",
+    labelEn: "Tactical Awareness",
+    labelAr: "الوعي التكتيكي واتخاذ القرار",
+    weightPercent: 20,
+  },
+  {
+    key: "speed_endurance",
+    labelEn: "Speed & Endurance",
+    labelAr: "السرعة واللياقة البدنية",
+    weightPercent: 20,
+  },
+  {
+    key: "composure",
+    labelEn: "Coachability & Composure",
+    labelAr: "الانضباط وقابلية التوجيه",
+    weightPercent: 15,
+  },
+  {
+    key: "game_simulation",
+    labelEn: "Game Simulation",
+    labelAr: "أداء مباريات المحاكاة",
+    weightPercent: 15,
+  },
 ];
 
 describe("TrialRubricScorer & Technical Evaluation Rubric Breakdown", () => {
@@ -39,12 +61,52 @@ describe("TrialRubricScorer & Technical Evaluation Rubric Breakdown", () => {
       sportId: "11111111-1111-1111-1111-111111111111",
       overallScore: 8.58,
       criteria: [
-        { key: "ball_control", label: "Ball Control & Agility", labelEn: "Ball Control & Agility", labelAr: "التحكم بالكرة والمراوغة", weight: 30, score: 8.8, weightedScore: 2.64 },
-        { key: "tactical_awareness", label: "Tactical Awareness", labelEn: "Tactical Awareness", labelAr: "الوعي التكتيكي واتخاذ القرار", weight: 20, score: 8.5, weightedScore: 1.70 },
-        { key: "speed_endurance", label: "Speed & Endurance", labelEn: "Speed & Endurance", labelAr: "السرعة واللياقة البدنية", weight: 20, score: 8.0, weightedScore: 1.60 },
-        { key: "composure", label: "Coachability & Composure", labelEn: "Coachability & Composure", labelAr: "الانضباط وقابلية التوجيه", weight: 15, score: 9.0, weightedScore: 1.35 },
-        { key: "game_simulation", label: "Game Simulation", labelEn: "Game Simulation", labelAr: "أداء مباريات المحاكاة", weight: 15, score: 8.6, weightedScore: 1.29 },
-      ]
+        {
+          key: "ball_control",
+          label: "Ball Control & Agility",
+          labelEn: "Ball Control & Agility",
+          labelAr: "التحكم بالكرة والمراوغة",
+          weight: 30,
+          score: 8.8,
+          weightedScore: 2.64,
+        },
+        {
+          key: "tactical_awareness",
+          label: "Tactical Awareness",
+          labelEn: "Tactical Awareness",
+          labelAr: "الوعي التكتيكي واتخاذ القرار",
+          weight: 20,
+          score: 8.5,
+          weightedScore: 1.7,
+        },
+        {
+          key: "speed_endurance",
+          label: "Speed & Endurance",
+          labelEn: "Speed & Endurance",
+          labelAr: "السرعة واللياقة البدنية",
+          weight: 20,
+          score: 8.0,
+          weightedScore: 1.6,
+        },
+        {
+          key: "composure",
+          label: "Coachability & Composure",
+          labelEn: "Coachability & Composure",
+          labelAr: "الانضباط وقابلية التوجيه",
+          weight: 15,
+          score: 9.0,
+          weightedScore: 1.35,
+        },
+        {
+          key: "game_simulation",
+          label: "Game Simulation",
+          labelEn: "Game Simulation",
+          labelAr: "أداء مباريات المحاكاة",
+          weight: 15,
+          score: 8.6,
+          weightedScore: 1.29,
+        },
+      ],
     };
 
     const trial: AcademyTrial = {
@@ -57,7 +119,7 @@ describe("TrialRubricScorer & Technical Evaluation Rubric Breakdown", () => {
       status: "Evaluated",
       overallScore: 8.58,
       technicalScore: 9,
-      rubricBreakdownJson: JSON.stringify(snapshot)
+      rubricBreakdownJson: JSON.stringify(snapshot),
     };
 
     const parsed = parseRubricSnapshot(trial.rubricBreakdownJson);
@@ -77,7 +139,7 @@ describe("TrialRubricScorer & Technical Evaluation Rubric Breakdown", () => {
       status: "Evaluated",
       technicalScore: 8,
       overallScore: null,
-      rubricBreakdownJson: null
+      rubricBreakdownJson: null,
     };
 
     const isLegacy = legacyTrial.overallScore == null && legacyTrial.technicalScore != null;
@@ -86,7 +148,9 @@ describe("TrialRubricScorer & Technical Evaluation Rubric Breakdown", () => {
     const criteriaRowScores = sampleFootballRubric.map(() => (isLegacy ? "—" : "val"));
     expect(criteriaRowScores).toEqual(["—", "—", "—", "—", "—"]);
 
-    const displayScore = isLegacy ? Number(legacyTrial.technicalScore).toFixed(1) : legacyTrial.overallScore?.toFixed(2);
+    const displayScore = isLegacy
+      ? Number(legacyTrial.technicalScore).toFixed(1)
+      : legacyTrial.overallScore?.toFixed(2);
     expect(displayScore).toBe("8.0");
   });
 
@@ -99,10 +163,11 @@ describe("TrialRubricScorer & Technical Evaluation Rubric Breakdown", () => {
       status: "Scheduled",
       technicalScore: null,
       overallScore: null,
-      rubricBreakdownJson: null
+      rubricBreakdownJson: null,
     };
 
-    const isLegacy = unevaluatedTrial.overallScore == null && unevaluatedTrial.technicalScore != null;
+    const isLegacy =
+      unevaluatedTrial.overallScore == null && unevaluatedTrial.technicalScore != null;
     const isEvaluated = unevaluatedTrial.overallScore != null;
 
     expect(isLegacy).toBe(false);

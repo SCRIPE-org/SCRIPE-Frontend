@@ -51,7 +51,7 @@ export function useStaffAvailabilityViewModel() {
         await staffAvailabilityRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   return { vm };

@@ -16,7 +16,7 @@ export class LogsService implements ILogsService {
     page: number,
     pageSize: number,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ): Promise<PagedResult<PluginExecutionLogModel>> {
     const url = buildUrl(LOGS_ENDPOINTS.LOGS(installationId), {
       page,

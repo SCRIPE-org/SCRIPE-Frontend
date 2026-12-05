@@ -2,7 +2,8 @@ export const en = {
   academy: {
     sportsSetup: {
       title: "Sports Setup",
-      subtitle: "Configure supported sports and disciplines without duplicating canonical sport definitions.",
+      subtitle:
+        "Configure supported sports and disciplines without duplicating canonical sport definitions.",
       breadcrumbs: {
         academy: "Academy Operations",
         settings: "Settings & Locations",
@@ -69,12 +70,12 @@ export const en = {
       confirm: {
         disableTitle: "Disable Sport",
         disableDescription:
-          "Disable \"{name}\" for this academy? Existing programs will remain intact, but new offerings will not allow this sport until re-enabled.",
+          'Disable "{name}" for this academy? Existing programs will remain intact, but new offerings will not allow this sport until re-enabled.',
         confirmDisable: "Disable Sport",
       },
       toast: {
-        enabled: "Sport \"{name}\" enabled and ready across programs and athlete intake.",
-        disabled: "Sport \"{name}\" disabled for this academy.",
+        enabled: 'Sport "{name}" enabled and ready across programs and athlete intake.',
+        disabled: 'Sport "{name}" disabled for this academy.',
         loadFailed: "Failed to load sports setup catalog.",
         actionFailed: "Failed to update sport status.",
       },

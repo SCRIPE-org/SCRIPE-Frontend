@@ -13,13 +13,10 @@ export interface EntitiesSplitListItemProps {
 /**
  * Compact SplitPane left-column item rendering entity title, module, and quota state.
  */
-export function EntitiesSplitListItem({
-  entity,
-}: EntitiesSplitListItemProps): React.ReactElement {
+export function EntitiesSplitListItem({ entity }: EntitiesSplitListItemProps): React.ReactElement {
   const { t, language } = useI18n();
   const isAr = language === "ar";
-  const displayName =
-    isAr && entity.displayNameAr ? entity.displayNameAr : entity.displayNameEn;
+  const displayName = isAr && entity.displayNameAr ? entity.displayNameAr : entity.displayNameEn;
   const isExhausted =
     typeof entity.remainingQuotaSlots === "number" && entity.remainingQuotaSlots <= 0;
 
@@ -75,10 +72,8 @@ export function EntitiesSplitDetail({
 }: EntitiesSplitDetailProps): React.ReactElement {
   const { t, language } = useI18n();
   const isAr = language === "ar";
-  const displayName =
-    isAr && entity.displayNameAr ? entity.displayNameAr : entity.displayNameEn;
-  const description =
-    isAr && entity.descriptionAr ? entity.descriptionAr : entity.descriptionEn;
+  const displayName = isAr && entity.displayNameAr ? entity.displayNameAr : entity.displayNameEn;
+  const description = isAr && entity.descriptionAr ? entity.descriptionAr : entity.descriptionEn;
   const isExhausted =
     typeof entity.remainingQuotaSlots === "number" && entity.remainingQuotaSlots <= 0;
 
@@ -90,7 +85,10 @@ export function EntitiesSplitDetail({
             <Badge variant="outline" className="text-[10px] font-medium uppercase">
               {resolveModuleDisplayName(entity.owningModule, t)}
             </Badge>
-            <Badge variant={isExhausted ? "danger" : "info"} className="text-[10px] font-mono tabular-nums">
+            <Badge
+              variant={isExhausted ? "danger" : "info"}
+              className="text-[10px] font-mono tabular-nums"
+            >
               {typeof entity.remainingQuotaSlots !== "number"
                 ? t("dataTransferEntities.quota.unlimited")
                 : isExhausted

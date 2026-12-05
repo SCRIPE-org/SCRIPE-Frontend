@@ -55,10 +55,10 @@ export function WhatsAppShareButton({
       : t("components.qrPass.shareWhatsApp", { defaultValue: "Share via WhatsApp" }));
 
   const resolvedTitle = isDisabled
-    ? disabledTooltip ??
+    ? (disabledTooltip ??
       t("components.qrPass.shareWhatsAppNoPhone", {
         defaultValue: "WhatsApp unavailable (no phone)",
-      })
+      }))
     : resolvedLabel;
 
   const handleClick = () => {

@@ -24,7 +24,7 @@ export class PasskeyRepository implements IPasskeyRepository {
 
   async beginRegistration(
     deviceName?: string,
-    mode?: string
+    mode?: string,
   ): Promise<PasskeyBeginRegistrationOptions> {
     const dto = await this.service.beginRegistration(deviceName, mode);
 
@@ -37,7 +37,7 @@ export class PasskeyRepository implements IPasskeyRepository {
         type: cred.type as PublicKeyCredentialType,
         id: new Uint8Array(base64UrlToBuffer(cred.id)),
         transports: (cred.transports ?? []) as AuthenticatorTransport[],
-      })
+      }),
     );
 
     const rpId = dto.rp?.id ?? dto.rpId ?? "";
@@ -88,7 +88,7 @@ export class PasskeyRepository implements IPasskeyRepository {
       };
       clientExtensionResults?: Record<string, unknown>;
     },
-    metadata?: PasskeyRegistrationCompletionMetadata
+    metadata?: PasskeyRegistrationCompletionMetadata,
   ): Promise<PasskeyEntity> {
     const dto = await this.service.completeRegistration({
       deviceName,

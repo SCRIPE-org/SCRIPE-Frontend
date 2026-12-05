@@ -32,7 +32,7 @@ export function useAccountDetailViewModel(accountId: string) {
       enabled: Boolean(accountId),
       staleTime: 30_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const currentAccount = detailQuery.data ?? null;
@@ -55,7 +55,9 @@ export function useAccountDetailViewModel(accountId: string) {
           rowVersion: currentAccount.rowVersion,
         });
         setIsEditOpen(false);
-        await safeQueryClient.invalidateQueries({ queryKey: qk.crm.accountDetail(tenantId, accountId) });
+        await safeQueryClient.invalidateQueries({
+          queryKey: qk.crm.accountDetail(tenantId, accountId),
+        });
         await safeQueryClient.invalidateQueries({ queryKey: qk.crm.accounts(tenantId) });
         return true;
       } catch (err: unknown) {
@@ -65,7 +67,7 @@ export function useAccountDetailViewModel(accountId: string) {
         setIsSubmitting(false);
       }
     },
-    [accountId, currentAccount, safeQueryClient, tenantId]
+    [accountId, currentAccount, safeQueryClient, tenantId],
   );
 
   return {

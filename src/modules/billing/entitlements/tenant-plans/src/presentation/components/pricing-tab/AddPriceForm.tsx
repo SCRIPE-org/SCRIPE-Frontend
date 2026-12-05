@@ -60,7 +60,7 @@ export function AddPriceForm({ plan, onAdd, onCancel, t }: AddPriceFormProps) {
   if (cycleOptions.length === 0) {
     cycleOptions.push(
       { value: "Monthly", label: t("entitlements.tenantPlans.monthly") },
-      { value: "Yearly", label: t("entitlements.tenantPlans.yearly") }
+      { value: "Yearly", label: t("entitlements.tenantPlans.yearly") },
     );
   }
 

@@ -116,7 +116,7 @@ export class UserSubscriptionMapper {
     const validated = safeParseApiResponse(
       UserSubscriptionListModelSchema,
       model,
-      "UserSubscriptionListItem"
+      "UserSubscriptionListItem",
     );
     const status = validated.status ?? "Active";
 

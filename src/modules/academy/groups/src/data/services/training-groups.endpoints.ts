@@ -9,7 +9,7 @@ export const TRAINING_GROUPS_ENDPOINTS = {
     branchId?: string,
     status?: string,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ) => {
     const params = new URLSearchParams();
     if (offeringId) params.append("offeringId", offeringId);
@@ -44,5 +44,5 @@ export const TRAINING_GROUPS_ENDPOINTS = {
     `${V1}/academy/groups/${encodeURIComponent(id)}/memberships/${encodeURIComponent(membershipId)}/transfer`,
   ASSIGN_COACH: (id: string) => `${V1}/academy/groups/${encodeURIComponent(id)}/coaches`,
   REMOVE_COACH: (id: string, coachId: string) =>
-    `${V1}/academy/groups/${encodeURIComponent(id)}/coaches/${encodeURIComponent(coachId)}`
+    `${V1}/academy/groups/${encodeURIComponent(id)}/coaches/${encodeURIComponent(coachId)}`,
 } as const;

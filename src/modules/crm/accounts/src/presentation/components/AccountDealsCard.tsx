@@ -49,7 +49,9 @@ export function AccountDealsCard({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => (onViewAllOpportunities ? onViewAllOpportunities() : onSelectOpportunity(""))}
+            onClick={() =>
+              onViewAllOpportunities ? onViewAllOpportunities() : onSelectOpportunity("")
+            }
             className="h-7 text-xs gap-1.5 border-nx-line hover:border-nx-accent"
           >
             <Briefcase className="size-3 text-nx-accent" />
@@ -93,9 +95,11 @@ export function AccountDealsCard({
                     opp.currencyCode.toUpperCase() !== baseCurrency.toUpperCase() && (
                       <span className="block font-mono text-[10px] text-nx-accent">
                         ≈ {baseCurrency}{" "}
-                        {convertAmount(opp.estimatedAmount, opp.currencyCode, baseCurrency).toLocaleString(
-                          isAr ? "ar-SA" : "en-US"
-                        )}
+                        {convertAmount(
+                          opp.estimatedAmount,
+                          opp.currencyCode,
+                          baseCurrency,
+                        ).toLocaleString(isAr ? "ar-SA" : "en-US")}
                       </span>
                     )}
                   {opp.targetCloseDate && new Date(opp.targetCloseDate).getFullYear() > 1900 && (

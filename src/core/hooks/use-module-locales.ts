@@ -30,7 +30,7 @@ import { appLogger } from "../common/logger";
  */
 export function useModuleLocales(
   loader: () => Promise<{ en: Record<string, any>; ar: Record<string, any> }>,
-  moduleKey: string
+  moduleKey: string,
 ): { isLoaded: boolean } {
   const { registerBothLanguages, markModuleLoaded, isModuleLoaded } = useI18n();
   const isLoaded = typeof isModuleLoaded === "function" ? isModuleLoaded(moduleKey) : false;

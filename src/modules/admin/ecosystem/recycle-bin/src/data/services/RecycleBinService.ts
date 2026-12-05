@@ -43,11 +43,11 @@ export class RecycleBinService implements IRecycleBinService {
   }
 
   async bulkRestore(
-    items: { entityType: string; id: string; restoreAdmins?: boolean }[]
+    items: { entityType: string; id: string; restoreAdmins?: boolean }[],
   ): Promise<number> {
     const response = await this.api.post<{ restoredCount: number }>(
       RECYCLE_BIN_ENDPOINTS.BULK_RESTORE,
-      items.map((i) => ({ entityType: i.entityType, id: i.id, restoreAdmins: i.restoreAdmins }))
+      items.map((i) => ({ entityType: i.entityType, id: i.id, restoreAdmins: i.restoreAdmins })),
     );
     return response.restoredCount;
   }

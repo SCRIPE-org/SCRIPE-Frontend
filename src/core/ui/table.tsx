@@ -37,7 +37,7 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
         <table ref={ref} className={cn("w-full caption-bottom text-sm", className)} {...props} />
       </div>
     );
-  }
+  },
 );
 Table.displayName = "Table";
 
@@ -58,11 +58,11 @@ const TableHeader = React.forwardRef<HTMLTableSectionElement, TableHeaderProps>(
         "[&_tr]:border-b",
         sticky &&
           "sticky top-0 z-raised bg-nx-surface [&_th]:shadow-[inset_0_-1px_0_var(--nx-line)]",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  ),
 );
 TableHeader.displayName = "TableHeader";
 
@@ -82,7 +82,7 @@ const TableFooter = React.forwardRef<
     ref={ref}
     className={cn(
       "border-t border-nx-line bg-nx-hover font-medium [&>tr]:last:border-b-0",
-      className
+      className,
     )}
     {...props}
   />
@@ -131,12 +131,12 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
           clickable &&
             "cursor-pointer outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-nx-accent",
           disabled && "pointer-events-none opacity-50",
-          className
+          className,
         )}
         {...props}
       />
     );
-  }
+  },
 );
 TableRow.displayName = "TableRow";
 
@@ -179,7 +179,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
           // The sorted column is the lit one — its label steps up to full ink.
           sortDirection && "text-nx-ink",
           variant === "numeric" && "text-end tabular-nums",
-          className
+          className,
         )}
         {...props}
       >
@@ -193,7 +193,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
                 aria-hidden="true"
                 className={cn(
                   "h-3.5 w-3.5 shrink-0 text-nx-accent transition-transform duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                  sortDirection === "desc" && "rotate-180"
+                  sortDirection === "desc" && "rotate-180",
                 )}
               />
             ) : (
@@ -213,7 +213,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
         )}
       </th>
     );
-  }
+  },
 );
 TableHead.displayName = "TableHead";
 
@@ -234,12 +234,12 @@ const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
           "text-start align-middle [&:has([role=checkbox])]:pe-0 [&:has([role=checkbox])]:ps-4",
           getCellDensity(settings.spacingSize),
           variant === "numeric" && "text-end tabular-nums",
-          className
+          className,
         )}
         {...props}
       />
     );
-  }
+  },
 );
 TableCell.displayName = "TableCell";
 

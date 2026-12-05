@@ -120,7 +120,7 @@ describe("custom-field referenceTargetEntityTypeKey round trip", () => {
         get: apiGet,
         post: apiPost,
         put: apiPut,
-      } as unknown as IApiService)
+      } as unknown as IApiService),
     );
 
     vi.mocked(getCustomFieldsContainer).mockReturnValue({
@@ -168,7 +168,7 @@ describe("custom-field referenceTargetEntityTypeKey round trip", () => {
 
     // The most ordinary edit there is: a rename, touching nothing else.
     const formState = buildCustomFieldEditInitialValues(
-      result.current.vm.editingItem as CustomField
+      result.current.vm.editingItem as CustomField,
     );
     await act(async () => {
       await result.current.vm.updateItem(FIELD_ID, {
@@ -195,7 +195,7 @@ describe("custom-field referenceTargetEntityTypeKey round trip", () => {
     await waitFor(() => expect(result.current.vm.editingItem).not.toBeNull());
 
     const formState = buildCustomFieldEditInitialValues(
-      result.current.vm.editingItem as CustomField
+      result.current.vm.editingItem as CustomField,
     );
     await act(async () => {
       // What picking the leading "not pinned" sentinel writes into form state.

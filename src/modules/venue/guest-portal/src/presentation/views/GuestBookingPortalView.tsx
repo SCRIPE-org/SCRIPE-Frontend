@@ -113,14 +113,8 @@ export function GuestBookingPortalView() {
       <main className="mx-auto max-w-2xl space-y-5 px-4 pt-6 sm:px-6">
         {/* Success Banner upon Cancellation */}
         {cancelSuccessBanner && (
-          <Alert
-            variant="info"
-            className="border-success/20 bg-success/10 text-success"
-          >
-            <CheckCircle
-              className="size-4 text-success"
-              aria-hidden="true"
-            />
+          <Alert variant="info" className="border-success/20 bg-success/10 text-success">
+            <CheckCircle className="size-4 text-success" aria-hidden="true" />
             <AlertDescription className="text-sm font-medium">
               {t("guestPortal.messages.cancelSuccess")}
             </AlertDescription>
@@ -135,7 +129,9 @@ export function GuestBookingPortalView() {
           >
             <XCircle className="size-4 text-destructive" aria-hidden="true" />
             <AlertDescription className="text-sm font-medium">
-              {t("guestPortal.messages.cancelledBanner", { defaultValue: "This reservation has been cancelled." })}
+              {t("guestPortal.messages.cancelledBanner", {
+                defaultValue: "This reservation has been cancelled.",
+              })}
             </AlertDescription>
           </Alert>
         )}
@@ -162,12 +158,16 @@ export function GuestBookingPortalView() {
               {copied ? (
                 <>
                   <Check className="size-3 text-success" aria-hidden="true" />
-                  <span className="text-[11px] font-medium text-success">{t("guestPortal.actions.copied", { defaultValue: "Copied" })}</span>
+                  <span className="text-[11px] font-medium text-success">
+                    {t("guestPortal.actions.copied", { defaultValue: "Copied" })}
+                  </span>
                 </>
               ) : (
                 <>
                   <Copy className="size-3 text-nx-ink-3" aria-hidden="true" />
-                  <span className="text-[11px]">{t("guestPortal.actions.copy", { defaultValue: "Copy" })}</span>
+                  <span className="text-[11px]">
+                    {t("guestPortal.actions.copy", { defaultValue: "Copy" })}
+                  </span>
                 </>
               )}
             </Button>
@@ -280,7 +280,9 @@ export function GuestBookingPortalView() {
               {t("guestPortal.actions.cancelBooking")}
             </Button>
             <p className="text-center text-[11px] text-nx-ink-3">
-              {t("guestPortal.cancellationPolicyNote", { defaultValue: "Free cancellation available according to venue policy." })}
+              {t("guestPortal.cancellationPolicyNote", {
+                defaultValue: "Free cancellation available according to venue policy.",
+              })}
             </p>
           </div>
         )}
@@ -294,7 +296,9 @@ export function GuestBookingPortalView() {
             className="flex items-center gap-1.5 text-xs text-nx-ink-3 hover:text-nx-ink"
           >
             <RefreshCw className="size-3.5" aria-hidden="true" />
-            <span>{t("guestPortal.actions.refreshDetails", { defaultValue: "Refresh details" })}</span>
+            <span>
+              {t("guestPortal.actions.refreshDetails", { defaultValue: "Refresh details" })}
+            </span>
           </Button>
         </div>
       </main>

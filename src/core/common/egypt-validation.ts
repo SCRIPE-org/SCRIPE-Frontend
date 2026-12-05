@@ -12,16 +12,39 @@ export interface ValidationCheckResult {
 
 const ALLOWED_PHONE_CHARS = /^(\+|00)?[0-9\s\-().]+$/;
 const EGYPT_GOV_CODES = new Set([
-  "01", "02", "03", "04",
-  "11", "12", "13", "14", "15", "16", "17", "18", "19",
-  "21", "22", "23", "24", "25", "26", "27", "28", "29",
-  "31", "32", "33", "34", "35",
+  "01",
+  "02",
+  "03",
+  "04",
+  "11",
+  "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "19",
+  "21",
+  "22",
+  "23",
+  "24",
+  "25",
+  "26",
+  "27",
+  "28",
+  "29",
+  "31",
+  "32",
+  "33",
+  "34",
+  "35",
   "88",
 ]);
 
 function validateEgyptNationalDigits(
   nationalDigits: string,
-  allowEgyptianLandline: boolean
+  allowEgyptianLandline: boolean,
 ): ValidationCheckResult {
   if (nationalDigits.startsWith("01")) {
     if (nationalDigits.length !== 11) {
@@ -75,7 +98,7 @@ function validateEgyptNationalDigits(
  */
 export function validateEgyptPhone(
   rawPhone: string | null | undefined,
-  options?: { allowEgyptianLandline?: boolean }
+  options?: { allowEgyptianLandline?: boolean },
 ): ValidationCheckResult {
   const allowEgyptianLandline = options?.allowEgyptianLandline ?? true;
   if (rawPhone === null || rawPhone === undefined || rawPhone === "") {
@@ -210,7 +233,7 @@ export function isEgyptianNationality(nationality: string | null | undefined): b
  */
 export function validateEgyptNationalId(
   rawNationalId: string | null | undefined,
-  nationality?: string | null
+  nationality?: string | null,
 ): ValidationCheckResult {
   if (rawNationalId === null || rawNationalId === undefined || rawNationalId === "") {
     return { isValid: true, normalized: null };
@@ -315,7 +338,7 @@ const MAX_MONETARY_AMOUNT = 999_999_999_999.99;
  */
 export function validatePositiveMonetaryAmount(
   rawValue: string | number | null | undefined,
-  options?: { allowEmpty?: boolean }
+  options?: { allowEmpty?: boolean },
 ): ValidationCheckResult {
   const allowEmpty = options?.allowEmpty ?? false;
   if (rawValue === null || rawValue === undefined) {
@@ -386,7 +409,7 @@ export function validatePositiveMonetaryAmount(
 export function getValidationErrorText(
   res: ValidationCheckResult,
   language: string,
-  t?: (key: string) => string
+  t?: (key: string) => string,
 ): string {
   if (t && res.errorKey) {
     const translated = t(res.errorKey);

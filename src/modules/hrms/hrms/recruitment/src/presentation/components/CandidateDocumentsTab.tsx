@@ -7,13 +7,7 @@ import { Card } from "@core/ui/card";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Badge } from "@core/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
   CANDIDATE_DOCUMENT_TYPES,
@@ -82,9 +76,7 @@ export function CandidateDocumentsTab({
         fileInputRef.current.value = "";
       }
     } catch (err: unknown) {
-      setErrorMessage(
-        err instanceof Error ? err.message : "Failed to upload document."
-      );
+      setErrorMessage(err instanceof Error ? err.message : "Failed to upload document.");
     }
   };
 
@@ -105,9 +97,7 @@ export function CandidateDocumentsTab({
         <h2 className="text-lg font-semibold text-nx-ink">
           {t("recruitment.profile.documents.title")}
         </h2>
-        <p className="text-xs text-nx-ink-3">
-          {t("recruitment.profile.documents.subtitle")}
-        </p>
+        <p className="text-xs text-nx-ink-3">{t("recruitment.profile.documents.subtitle")}</p>
       </div>
 
       {canManage && (
@@ -188,11 +178,7 @@ export function CandidateDocumentsTab({
             </div>
 
             <div className="flex justify-end">
-              <Button
-                type="submit"
-                disabled={isUploading}
- className="font-medium gap-2"
-              >
+              <Button type="submit" disabled={isUploading} className="font-medium gap-2">
                 <Upload className="h-4 w-4" />
                 {isUploading
                   ? t("recruitment.profile.documents.uploading")
@@ -237,8 +223,7 @@ export function CandidateDocumentsTab({
                       </Badge>
                     </div>
                     <p className="text-xs text-nx-ink-3 truncate" dir="ltr">
-                      {doc.fileName} • {doc.formattedFileSize} •{" "}
-                      {formatDate(doc.uploadedAt)}
+                      {doc.fileName} • {doc.formattedFileSize} • {formatDate(doc.uploadedAt)}
                     </p>
                     {doc.notes && (
                       <p className="text-xs text-nx-ink-2" dir="auto">

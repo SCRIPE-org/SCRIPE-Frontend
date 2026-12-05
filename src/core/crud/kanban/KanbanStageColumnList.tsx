@@ -8,11 +8,7 @@ import { AlertCircle, ArrowDownToLine, Lock } from "lucide-react";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { KanbanSortableCard } from "./KanbanSortableCard";
 import { resolveDropEvaluationBadgeLabel } from "./kanbanStageStyleUtils";
-import type {
-  CardDensity,
-  DropEvaluationResult,
-  WorkflowKanbanStageConfig,
-} from "./types";
+import type { CardDensity, DropEvaluationResult, WorkflowKanbanStageConfig } from "./types";
 import type { CrudColumn } from "../components/generic-crud-view";
 
 export interface KanbanStageColumnListProps<TItem = any> {
@@ -84,8 +80,8 @@ export const KanbanStageColumnList = memo(function KanbanStageColumnList({
     evalResult?.state === "blocked"
       ? Lock
       : evalResult?.state === "allowed_screen_required"
-      ? AlertCircle
-      : ArrowDownToLine;
+        ? AlertCircle
+        : ArrowDownToLine;
 
   const showPassiveDropHint =
     Boolean(activeItem) &&
@@ -107,8 +103,8 @@ export const KanbanStageColumnList = memo(function KanbanStageColumnList({
             evalResult.state === "blocked"
               ? "border-destructive/60 bg-destructive/10 text-destructive"
               : evalResult.state === "allowed_screen_required"
-              ? "border-warning-strong/60 bg-warning/10 text-nx-warning-strong"
-              : "border-nx-accent bg-nx-accent-wash text-nx-accent"
+                ? "border-warning-strong/60 bg-warning/10 text-nx-warning-strong"
+                : "border-nx-accent bg-nx-accent-wash text-nx-accent",
           )}
         >
           <DropIcon className="size-4 shrink-0" aria-hidden="true" />
@@ -123,15 +119,27 @@ export const KanbanStageColumnList = memo(function KanbanStageColumnList({
               data-testid={`kanban-empty-lane-${stage.stageKey}`}
               className={cn(
                 "flex flex-col items-center justify-center p-3 text-center text-xs text-nx-ink-3 gap-1",
-                "border border-dashed [border-color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] rounded-nx-md min-h-[72px]"
+                "border border-dashed [border-color:color-mix(in_srgb,var(--nx-line)_60%,transparent)] rounded-nx-md min-h-[72px]",
               )}
             >
-              {!disabled && <ArrowDownToLine className="size-4 shrink-0 text-nx-ink-3" aria-hidden="true" />}
-              <span>{disabled ? resolvedEmptyLabel : t("crud.kanban.dropHere", { defaultValue: "Drop here" })}</span>
+              {!disabled && (
+                <ArrowDownToLine className="size-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
+              )}
+              <span>
+                {disabled
+                  ? resolvedEmptyLabel
+                  : t("crud.kanban.dropHere", { defaultValue: "Drop here" })}
+              </span>
             </div>
           )
         ) : isVirtual ? (
-          <div style={{ height: `${rowVirtualizer.getTotalSize()}px`, width: "100%", position: "relative" }}>
+          <div
+            style={{
+              height: `${rowVirtualizer.getTotalSize()}px`,
+              width: "100%",
+              position: "relative",
+            }}
+          >
             {rowVirtualizer.getVirtualItems().map((virtualRow) => {
               const row = items[virtualRow.index];
               if (!row) return null;

@@ -38,7 +38,7 @@ describe("PageHeader", () => {
         icon={Building2}
         meta={sampleMeta}
         actions={<button type="button">New opportunity</button>}
-      />
+      />,
     );
 
     const header = container.querySelector("header") as HTMLElement;
@@ -58,7 +58,7 @@ describe("PageHeader", () => {
         description="Manage your sales pipeline"
         icon={Building2}
         meta={sampleMeta}
-      />
+      />,
     );
 
     const header = container.querySelector("header") as HTMLElement;
@@ -85,7 +85,7 @@ describe("PageHeader", () => {
         metaLabel="Pipeline metrics"
         metaExpandLabel="Show pipeline metrics"
         metaCollapseLabel="Hide pipeline metrics"
-      />
+      />,
     );
 
     const expandBtn = screen.getByRole("button", { name: "Show pipeline metrics" });
@@ -101,7 +101,7 @@ describe("PageHeader", () => {
     fireEvent.click(collapseBtn);
     expect(screen.getByRole("button", { name: "Show pipeline metrics" })).toHaveAttribute(
       "aria-expanded",
-      "false"
+      "false",
     );
     expect(screen.queryByText("Open pipeline")).not.toBeInTheDocument();
   });
@@ -115,7 +115,7 @@ describe("PageHeader", () => {
         metaCollapsible
         metaCollapsed={false}
         onMetaCollapsedChange={onMetaCollapsedChange}
-      />
+      />,
     );
 
     const collapseBtn = screen.getByRole("button", { name: "Collapse" });
@@ -132,10 +132,13 @@ describe("PageHeader", () => {
         metaCollapsible
         metaCollapsed={true}
         onMetaCollapsedChange={onMetaCollapsedChange}
-      />
+      />,
     );
 
-    expect(screen.getByRole("button", { name: "Expand" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Expand" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
     expect(screen.queryByText("Open deals")).not.toBeInTheDocument();
   });
 });

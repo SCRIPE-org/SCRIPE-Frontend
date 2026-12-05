@@ -10,7 +10,7 @@ import type {
   UpdateTrainingGroupPayload,
   AssignAthletePayload,
   TransferAthletePayload,
-  AssignCoachPayload
+  AssignCoachPayload,
 } from "../../domain/entities/TrainingGroup";
 
 /**
@@ -24,7 +24,7 @@ export class TrainingGroupsRepository implements ITrainingGroupsRepository {
     branchId?: string,
     status?: string,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ): Promise<TrainingGroup[]> {
     return await this.service.getGroups(offeringId, branchId, status, sortBy, sortDirection);
   }
@@ -33,11 +33,18 @@ export class TrainingGroupsRepository implements ITrainingGroupsRepository {
     return await this.service.getGroupById(id);
   }
 
-  async createGroup(payload: CreateTrainingGroupPayload, idempotencyKey?: string): Promise<TrainingGroup> {
+  async createGroup(
+    payload: CreateTrainingGroupPayload,
+    idempotencyKey?: string,
+  ): Promise<TrainingGroup> {
     return await this.service.createGroup(payload, idempotencyKey);
   }
 
-  async updateGroup(id: string, payload: UpdateTrainingGroupPayload, idempotencyKey?: string): Promise<TrainingGroup> {
+  async updateGroup(
+    id: string,
+    payload: UpdateTrainingGroupPayload,
+    idempotencyKey?: string,
+  ): Promise<TrainingGroup> {
     return await this.service.updateGroup(id, payload, idempotencyKey);
   }
 
@@ -56,7 +63,7 @@ export class TrainingGroupsRepository implements ITrainingGroupsRepository {
   async assignAthlete(
     groupId: string,
     payload: AssignAthletePayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<GroupMembership> {
     return await this.service.assignAthlete(groupId, payload, idempotencyKey);
   }
@@ -65,7 +72,7 @@ export class TrainingGroupsRepository implements ITrainingGroupsRepository {
     groupId: string,
     membershipId: string,
     reason?: string,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<void> {
     return await this.service.removeAthlete(groupId, membershipId, reason, idempotencyKey);
   }
@@ -74,12 +81,16 @@ export class TrainingGroupsRepository implements ITrainingGroupsRepository {
     groupId: string,
     membershipId: string,
     payload: TransferAthletePayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<GroupMembership> {
     return await this.service.transferAthlete(groupId, membershipId, payload, idempotencyKey);
   }
 
-  async assignCoach(groupId: string, payload: AssignCoachPayload, idempotencyKey?: string): Promise<GroupCoach> {
+  async assignCoach(
+    groupId: string,
+    payload: AssignCoachPayload,
+    idempotencyKey?: string,
+  ): Promise<GroupCoach> {
     return await this.service.assignCoach(groupId, payload, idempotencyKey);
   }
 

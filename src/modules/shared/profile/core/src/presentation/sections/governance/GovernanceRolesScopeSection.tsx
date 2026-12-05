@@ -50,9 +50,7 @@ export function GovernanceRolesScopeSection({
               </Badge>
             ))
           ) : (
-            <span className="text-xs text-nx-ink-3">
-              {t("profile.governance.noRolesAssigned")}
-            </span>
+            <span className="text-xs text-nx-ink-3">{t("profile.governance.noRolesAssigned")}</span>
           )}
         </div>
 
@@ -68,7 +66,11 @@ export function GovernanceRolesScopeSection({
               </Badge>
             ) : allowedBranches.length > 0 ? (
               allowedBranches.map((branch) => (
-                <Badge key={branch} variant="outline" className="text-[11px] border-nx-line text-nx-ink-2">
+                <Badge
+                  key={branch}
+                  variant="outline"
+                  className="text-[11px] border-nx-line text-nx-ink-2"
+                >
                   {branch}
                 </Badge>
               ))

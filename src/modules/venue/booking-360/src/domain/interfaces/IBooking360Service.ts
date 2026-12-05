@@ -13,7 +13,7 @@ export interface IBooking360Service {
   getGuestAccessStatus(reservationId: string): Promise<GuestAccessStatus>;
   generateGuestAccess(
     reservationId: string,
-    durationMinutes?: number
+    durationMinutes?: number,
   ): Promise<GenerateGuestAccessResult>;
   sendGuestLink(reservationId: string, recipient?: string): Promise<SendGuestLinkResult>;
   revokeGuestAccess(reservationId: string, reason?: string): Promise<void>;

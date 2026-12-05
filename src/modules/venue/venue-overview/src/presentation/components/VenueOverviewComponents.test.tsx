@@ -99,15 +99,15 @@ describe("VenueOverview Metis-Inspired Components", () => {
 
     expect(screen.getByRole("link", { name: /dashboard|overview/i })).toHaveAttribute(
       "href",
-      "/venue"
+      "/venue",
     );
     expect(screen.getByRole("link", { name: /calendar|operations/i })).toHaveAttribute(
       "href",
-      "/venue/calendar"
+      "/venue/calendar",
     );
     expect(screen.getByRole("link", { name: /resources|setup/i })).toHaveAttribute(
       "href",
-      "/venue/resources"
+      "/venue/resources",
     );
     expect(screen.getByRole("link", { name: /money/i })).toBeInTheDocument();
   });
@@ -120,7 +120,7 @@ describe("VenueOverview Metis-Inspired Components", () => {
         locale="en"
         direction="ltr"
         t={mockT}
-      />
+      />,
     );
 
     expect(screen.getByTestId("hero-timeline")).toBeInTheDocument();
@@ -169,7 +169,7 @@ describe("VenueOverview Metis-Inspired Components", () => {
         attentionSignals={mockAttention}
         timeZoneId="Africa/Cairo"
         t={mockT}
-      />
+      />,
     );
 
     expect(screen.getByTestId("live-venue-feed")).toBeInTheDocument();
@@ -243,7 +243,7 @@ describe("VenueOverview Metis-Inspired Components", () => {
     expect(screen.getByText("Football Pitch A")).toBeInTheDocument();
     expect(screen.queryByText("Available")).not.toBeInTheDocument();
     expect(
-      screen.getByText("venueOverview.resourceActivity.status.noActiveBooking")
+      screen.getByText("venueOverview.resourceActivity.status.noActiveBooking"),
     ).toBeInTheDocument();
   });
 

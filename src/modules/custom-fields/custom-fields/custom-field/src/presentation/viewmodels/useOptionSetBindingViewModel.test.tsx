@@ -111,7 +111,7 @@ function wrapper({ children }: { children: ReactNode }) {
 function setupContainer(options: { sets?: OptionSet[]; versions?: FieldVersionsResponse }) {
   const customFieldRepository = {
     getVersions: vi.fn(
-      async () => options.versions ?? { fieldId: "field-1", versions: [], hasDraft: false }
+      async () => options.versions ?? { fieldId: "field-1", versions: [], hasDraft: false },
     ),
   };
   const optionSetRepository = {

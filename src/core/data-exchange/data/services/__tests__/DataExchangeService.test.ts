@@ -44,7 +44,7 @@ describe("DataExchangeService", () => {
       1,
       DATA_EXCHANGE_ENDPOINTS.ENTITIES,
       undefined,
-      controller.signal
+      controller.signal,
     );
 
     await service.getEntityDescriptor("crm.lead", controller.signal);
@@ -52,7 +52,7 @@ describe("DataExchangeService", () => {
       2,
       DATA_EXCHANGE_ENDPOINTS.DESCRIPTOR("crm.lead"),
       undefined,
-      controller.signal
+      controller.signal,
     );
   });
 
@@ -78,7 +78,7 @@ describe("DataExchangeService", () => {
         multiSheet: true,
         entityKeys: ["party.person", "party.contact-point"],
       },
-      controller.signal
+      controller.signal,
     );
     const url2 = vi.mocked(apiService.getBlob).mock.calls[1][0];
     expect(url2).toContain("format=csv");
@@ -117,7 +117,7 @@ describe("DataExchangeService", () => {
     expect(apiService.post).toHaveBeenCalledWith(
       DATA_EXCHANGE_ENDPOINTS.DRY_RUN,
       dryRunReq,
-      controller.signal
+      controller.signal,
     );
 
     const importReq = { entityKey: "crm.lead" } as never;
@@ -126,13 +126,13 @@ describe("DataExchangeService", () => {
       DATA_EXCHANGE_ENDPOINTS.IMPORT,
       importReq,
       controller.signal,
-      { idempotencyKey: expect.any(String) }
+      { idempotencyKey: expect.any(String) },
     );
     expect(apiService.postWithRetry).not.toHaveBeenCalledWith(
       DATA_EXCHANGE_ENDPOINTS.IMPORT,
       expect.anything(),
       expect.anything(),
-      expect.anything()
+      expect.anything(),
     );
 
     const exportReq = { entityKey: "crm.lead", format: "tsv" } as never;
@@ -141,7 +141,7 @@ describe("DataExchangeService", () => {
     expect(apiService.postBlob).toHaveBeenCalledWith(
       DATA_EXCHANGE_ENDPOINTS.EXPORT,
       exportReq,
-      controller.signal
+      controller.signal,
     );
 
     await service.enqueueExport(exportReq, controller.signal);
@@ -149,7 +149,7 @@ describe("DataExchangeService", () => {
       DATA_EXCHANGE_ENDPOINTS.EXPORT_JOBS,
       exportReq,
       controller.signal,
-      { idempotencyKey: expect.any(String) }
+      { idempotencyKey: expect.any(String) },
     );
 
     await service.cancelJob("job-42", controller.signal);
@@ -157,7 +157,7 @@ describe("DataExchangeService", () => {
       DATA_EXCHANGE_ENDPOINTS.CANCEL_JOB("job-42"),
       {},
       controller.signal,
-      { idempotencyKey: expect.any(String) }
+      { idempotencyKey: expect.any(String) },
     );
   });
 
@@ -173,7 +173,7 @@ describe("DataExchangeService", () => {
       1,
       DATA_EXCHANGE_ENDPOINTS.PRESETS,
       undefined,
-      controller.signal
+      controller.signal,
     );
 
     await service.listPresets("crm.lead", controller.signal);
@@ -181,7 +181,7 @@ describe("DataExchangeService", () => {
       2,
       DATA_EXCHANGE_ENDPOINTS.PRESETS,
       { entityKey: "crm.lead" },
-      controller.signal
+      controller.signal,
     );
 
     const presetReq = { entityKey: "crm.lead", name: "Default" } as never;
@@ -190,14 +190,14 @@ describe("DataExchangeService", () => {
       DATA_EXCHANGE_ENDPOINTS.PRESETS,
       presetReq,
       controller.signal,
-      { idempotencyKey: expect.any(String) }
+      { idempotencyKey: expect.any(String) },
     );
 
     await service.deletePreset("p-1", controller.signal);
     expect(apiService.delete).toHaveBeenCalledWith(
       DATA_EXCHANGE_ENDPOINTS.PRESET_BY_ID("p-1"),
       controller.signal,
-      { idempotencyKey: expect.any(String) }
+      { idempotencyKey: expect.any(String) },
     );
 
     await service.listJobs(2, 25, undefined, controller.signal);
@@ -205,7 +205,7 @@ describe("DataExchangeService", () => {
       3,
       DATA_EXCHANGE_ENDPOINTS.JOBS,
       { page: 2, pageSize: 25 },
-      controller.signal
+      controller.signal,
     );
 
     await service.listJobs(1, 10, "crm.lead", controller.signal);
@@ -213,7 +213,7 @@ describe("DataExchangeService", () => {
       4,
       DATA_EXCHANGE_ENDPOINTS.JOBS,
       { page: 1, pageSize: 10, entityKey: "crm.lead" },
-      controller.signal
+      controller.signal,
     );
 
     await service.getJob("job-99", controller.signal);
@@ -221,14 +221,14 @@ describe("DataExchangeService", () => {
       5,
       DATA_EXCHANGE_ENDPOINTS.JOB_BY_ID("job-99"),
       undefined,
-      controller.signal
+      controller.signal,
     );
 
     const dl = await service.downloadArtifact("job-99", "rejected", controller.signal);
     expect(dl).toBe(artifactBlob);
     expect(apiService.getBlob).toHaveBeenCalledWith(
       DATA_EXCHANGE_ENDPOINTS.DOWNLOAD_ARTIFACT("job-99", "rejected"),
-      controller.signal
+      controller.signal,
     );
   });
 });

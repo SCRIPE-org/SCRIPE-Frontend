@@ -45,7 +45,13 @@ function resetMockVm(overrides: Record<string, unknown> = {}) {
         supportedModes: ["Upsert"],
         columns: [],
       },
-      quota: { allowed: true, planCode: "PRO", remainingRecords: 100, usedRecords: 0, maxRecords: 100 },
+      quota: {
+        allowed: true,
+        planCode: "PRO",
+        remainingRecords: 100,
+        usedRecords: 0,
+        maxRecords: 100,
+      },
       canImport: true,
       canExport: true,
       isImportFeatureEnabled: true,
@@ -171,9 +177,7 @@ describe("DataExchangeStudioOverlay hardening flows", () => {
       ],
     });
 
-    render(
-      <DataExchangeStudioOverlay open={true} onOpenChange={vi.fn()} entityKey="crm.lead" />
-    );
+    render(<DataExchangeStudioOverlay open={true} onOpenChange={vi.fn()} entityKey="crm.lead" />);
 
     const replaceBtn = screen.getByRole("button", { name: /dataExchange\.actions\.changeFile/ });
     fireEvent.click(replaceBtn);
@@ -181,7 +185,7 @@ describe("DataExchangeStudioOverlay hardening flows", () => {
     expect(screen.getByText("dataExchange.confirmExit.replaceFileTitle")).toBeTruthy();
     expect(screen.getByText("dataExchange.confirmExit.replaceFileDesc")).toBeTruthy();
     expect(screen.getByTestId("studio-exit-confirm-btn").textContent).toContain(
-      "dataExchange.actions.changeFile"
+      "dataExchange.actions.changeFile",
     );
   });
 
@@ -216,7 +220,7 @@ describe("DataExchangeStudioOverlay hardening flows", () => {
     });
 
     const { rerender } = render(
-      <DataExchangeStudioOverlay open={true} onOpenChange={vi.fn()} entityKey="crm.lead" />
+      <DataExchangeStudioOverlay open={true} onOpenChange={vi.fn()} entityKey="crm.lead" />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: /dataExchange\.actions\.copyCredentials/ }));
@@ -224,7 +228,9 @@ describe("DataExchangeStudioOverlay hardening flows", () => {
       expect(setErrorBanner).toHaveBeenCalledWith("dataExchange.errors.clipboardUnavailable");
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /dataExchange\.actions\.dismissCredentials/ }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /dataExchange\.actions\.dismissCredentials/ }),
+    );
     expect(dismissCredentials).toHaveBeenCalledTimes(1);
 
     resetMockVm({
@@ -233,9 +239,7 @@ describe("DataExchangeStudioOverlay hardening flows", () => {
       errorBanner: "Failed to load metadata",
       retryLoadMetadata,
     });
-    rerender(
-      <DataExchangeStudioOverlay open={true} onOpenChange={vi.fn()} entityKey="crm.lead" />
-    );
+    rerender(<DataExchangeStudioOverlay open={true} onOpenChange={vi.fn()} entityKey="crm.lead" />);
     fireEvent.click(screen.getByRole("button", { name: /dataExchange\.actions\.retry/ }));
     expect(retryLoadMetadata).toHaveBeenCalledTimes(1);
   });

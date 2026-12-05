@@ -95,7 +95,7 @@ export function FieldGroupRow({
       event.stopPropagation();
       onDropOnRow();
     },
-    [onDropOnRow]
+    [onDropOnRow],
   );
 
   const displayLabel = group.displayLabel(language);
@@ -116,7 +116,7 @@ export function FieldGroupRow({
         isDragging && "opacity-30",
         isDropTarget &&
           !isDragging &&
-          "before:absolute before:inset-x-0 before:top-0 before:z-10 before:h-[3px] before:rounded-full before:bg-info"
+          "before:absolute before:inset-x-0 before:top-0 before:z-10 before:h-[3px] before:rounded-full before:bg-info",
       )}
     >
       {canMutate && (

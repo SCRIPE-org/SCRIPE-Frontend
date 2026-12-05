@@ -64,7 +64,7 @@ export function fieldVersionsQueryKey(fieldId: string) {
  * versioning UI) alongside the Published version, without exercising the whole hook.
  */
 export function resolveActiveFieldVersion(
-  versions: readonly FieldVersionSummary[]
+  versions: readonly FieldVersionSummary[],
 ): FieldVersionSummary | null {
   return versions.find((version) => version.status === "Published") ?? null;
 }
@@ -81,7 +81,7 @@ export function useOptionSetBindingViewModel() {
 
   const openBinding = useCallback(
     (fieldId: string, fieldLabel: string) => setTarget({ fieldId, fieldLabel }),
-    []
+    [],
   );
   const closeBinding = useCallback(() => setTarget(null), []);
 
@@ -129,7 +129,7 @@ export function useOptionSetBindingViewModel() {
       boundOptionSetVersionId === null
         ? null
         : (sets.find((set) => set.publishedVersionId === boundOptionSetVersionId) ?? null),
-    [sets, boundOptionSetVersionId]
+    [sets, boundOptionSetVersionId],
   );
 
   const invalidateAfterBindingChange = useCallback(() => {
@@ -148,7 +148,7 @@ export function useOptionSetBindingViewModel() {
         deactivated: outcome.deactivated,
         preserved: outcome.preservedLocalOptions,
       }),
-    [t]
+    [t],
   );
 
   const bindMutation = useMutation({
@@ -236,7 +236,7 @@ export function useOptionSetBindingViewModel() {
         return false;
       }
     },
-    [refuseAction, bindMutation, fieldVersionId, t]
+    [refuseAction, bindMutation, fieldVersionId, t],
   );
 
   const rebind = useCallback(
@@ -256,7 +256,7 @@ export function useOptionSetBindingViewModel() {
         return false;
       }
     },
-    [refuseAction, rebindMutation, fieldVersionId, t]
+    [refuseAction, rebindMutation, fieldVersionId, t],
   );
 
   /**
@@ -272,7 +272,7 @@ export function useOptionSetBindingViewModel() {
         ? bind(optionSetVersionId)
         : rebind(optionSetVersionId);
     },
-    [boundOptionSetVersionId, bind, rebind]
+    [boundOptionSetVersionId, bind, rebind],
   );
 
   const unbind = useCallback(async (): Promise<boolean> => {

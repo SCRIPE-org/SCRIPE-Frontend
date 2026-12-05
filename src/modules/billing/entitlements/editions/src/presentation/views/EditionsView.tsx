@@ -137,7 +137,7 @@ export function EditionsView() {
       getActions: (
         vmInstance: ReturnType<typeof useEditionsViewModel>,
         tFn: (key: string) => string,
-        handleDeleteFn: ((item: Edition) => void) | undefined
+        handleDeleteFn: ((item: Edition) => void) | undefined,
       ): CrudAction<Edition>[] => [
         {
           label: tFn("common.view"),
@@ -168,7 +168,7 @@ export function EditionsView() {
         },
       ],
     }),
-    [t, vm, language]
+    [t, vm, language],
   );
 
   return (

@@ -109,7 +109,7 @@ export function useEntityLookupSearch({
   // target's request, so it is never read.
   const request = useMemo(
     () => (stored.entityTypeKey === entityTypeKey ? stored : initialRequest(entityTypeKey)),
-    [stored, entityTypeKey]
+    [stored, entityTypeKey],
   );
 
   // Everything a page turn must NOT reset. Page number is deliberately absent.
@@ -173,7 +173,7 @@ export function useEntityLookupSearch({
           page: requestPage,
           pageSize,
         },
-        controller.signal
+        controller.signal,
       )
       .then((result) => {
         if (isStale()) return;
@@ -193,7 +193,7 @@ export function useEntityLookupSearch({
                 items: result.items,
                 hasNextPage: result.hasNextPage,
                 mayHaveMoreResults: result.mayHaveMoreResults === true,
-              }
+              },
         );
       })
       .catch((caught: unknown) => {
@@ -227,7 +227,7 @@ export function useEntityLookupSearch({
       // request.
       setStored({ ...request, query: next });
     },
-    [request]
+    [request],
   );
 
   const loadMore = useCallback(() => {

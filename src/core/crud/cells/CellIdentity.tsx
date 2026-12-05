@@ -44,8 +44,7 @@ export function CellIdentity({
   const hasSecondary =
     secondary !== undefined && secondary !== null && secondary !== false && secondary !== "";
 
-  const primaryClassName =
-    "min-w-0 truncate text-sm font-medium leading-snug text-nx-ink";
+  const primaryClassName = "min-w-0 truncate text-sm font-medium leading-snug text-nx-ink";
 
   const safeHref = typeof href === "string" ? sanitizeHttpUrl(href, { allowRelative: true }) : null;
 
@@ -56,7 +55,7 @@ export function CellIdentity({
       onClick={onClick as React.MouseEventHandler<HTMLAnchorElement> | undefined}
       className={cn(
         primaryClassName,
-        "hover:text-nx-accent hover:underline focus-visible:outline-none focus-visible:shadow-nx-focus rounded-nx-sm"
+        "hover:text-nx-accent hover:underline focus-visible:outline-none focus-visible:shadow-nx-focus rounded-nx-sm",
       )}
     >
       {primary}
@@ -67,10 +66,7 @@ export function CellIdentity({
       variant="link"
       title={title}
       onClick={onClick as React.MouseEventHandler<HTMLButtonElement>}
-      className={cn(
-        primaryClassName,
-        "h-auto justify-start p-0 text-start hover:text-nx-accent"
-      )}
+      className={cn(primaryClassName, "h-auto justify-start p-0 text-start hover:text-nx-accent")}
     >
       {primary}
     </Button>
@@ -89,9 +85,7 @@ export function CellIdentity({
           {trailing && <span className="shrink-0">{trailing}</span>}
         </div>
         {hasSecondary && (
-          <div className="mt-0.5 truncate text-xs leading-tight text-nx-ink-3">
-            {secondary}
-          </div>
+          <div className="mt-0.5 truncate text-xs leading-tight text-nx-ink-3">{secondary}</div>
         )}
       </div>
     </div>

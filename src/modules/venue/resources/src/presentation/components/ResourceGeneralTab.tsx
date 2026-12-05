@@ -23,11 +23,9 @@ export function ResourceGeneralTab({ vm }: Props) {
   const { t } = useI18n();
   const [name, setName] = useState(vm.resource?.name ?? "");
   const [capacity, setCapacity] = useState(
-    vm.resource?.capacity?.maxConcurrentUsage ?? vm.resource?.unitCount ?? 4
+    vm.resource?.capacity?.maxConcurrentUsage ?? vm.resource?.unitCount ?? 4,
   );
-  const [description, setDescription] = useState(
-    extractCourtBio(vm.resource?.description)
-  );
+  const [description, setDescription] = useState(extractCourtBio(vm.resource?.description));
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handlePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -97,7 +95,9 @@ export function ResourceGeneralTab({ vm }: Props) {
               key={idx}
               onClick={() => vm.setActivePhoto(photo)}
               className={`group relative h-16 cursor-pointer overflow-hidden rounded-xl border-2 transition-all ${
-                vm.activePhoto === photo ? "border-primary ring-1 ring-primary" : "border-nx-line hover:border-nx-ink-3"
+                vm.activePhoto === photo
+                  ? "border-primary ring-1 ring-primary"
+                  : "border-nx-line hover:border-nx-ink-3"
               }`}
             >
               <img
@@ -202,10 +202,7 @@ export function ResourceGeneralTab({ vm }: Props) {
             </div>
 
             <div className="space-y-1.5">
-              <Label
-                htmlFor="res-capacity"
-                className="text-xs font-bold text-nx-ink"
-              >
+              <Label htmlFor="res-capacity" className="text-xs font-bold text-nx-ink">
                 {t("resources.general.capacity", { defaultValue: "Player / Participant Capacity" })}
               </Label>
               <Input

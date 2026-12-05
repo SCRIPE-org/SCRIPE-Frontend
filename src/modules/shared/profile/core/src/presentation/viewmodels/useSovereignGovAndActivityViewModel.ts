@@ -22,7 +22,7 @@ export function useSovereignGovernanceSlice() {
   });
   const createDelegationMutation = useMutation({
     mutationFn: (
-      data: Parameters<typeof container.sovereignAccountRepository.createDelegation>[0]
+      data: Parameters<typeof container.sovereignAccountRepository.createDelegation>[0],
     ) => container.sovereignAccountRepository.createDelegation(data),
     onSuccess: () => qc.invalidateQueries({ queryKey: sovereignAccountKeys.governance() }),
   });
@@ -38,7 +38,12 @@ export function useSovereignGovernanceSlice() {
     mutationFn: (id: string) => container.sovereignAccountRepository.revokeDelegation(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: sovereignAccountKeys.governance() }),
   });
-  return { ...query, createDelegationMutation, requestBreakGlassMutation, revokeDelegationMutation };
+  return {
+    ...query,
+    createDelegationMutation,
+    requestBreakGlassMutation,
+    revokeDelegationMutation,
+  };
 }
 
 /** Presentation ViewModel formatting role provenance and delegation actions. */

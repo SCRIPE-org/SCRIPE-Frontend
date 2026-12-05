@@ -25,7 +25,7 @@ const FRONTEND_ROOT = path.resolve(__dirname, "../../../../../../..");
 const BACKEND_ROOT = path.resolve(FRONTEND_ROOT, "../SCRIPE-Backend");
 const EXPRESSION_FILE = path.join(
   BACKEND_ROOT,
-  "src/Modules/CustomFields/CustomFields.Application/VisibilityRules/FieldVisibilityExpression.cs"
+  "src/Modules/CustomFields/CustomFields.Application/VisibilityRules/FieldVisibilityExpression.cs",
 );
 
 /**
@@ -50,7 +50,7 @@ describe("visibility-rule operator vocabulary matches the backend", () => {
       // Loud skip: a silent pass here would make the pin look green while checking nothing.
       console.warn(
         `[visibility operator pin] SKIPPED — no readable backend source at ${EXPRESSION_FILE}. ` +
-          "This check only runs in a full superproject checkout."
+          "This check only runs in a full superproject checkout.",
       );
       expect(true).toBe(true);
       return;

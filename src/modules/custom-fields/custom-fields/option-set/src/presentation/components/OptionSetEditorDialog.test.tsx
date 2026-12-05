@@ -108,7 +108,7 @@ function optionSetFixture(overrides: Partial<OptionSetData> = {}): OptionSet {
  * props except one, and a helper is the only way to keep those two calls honestly identical.
  */
 function editorProps(
-  overrides: Partial<OptionSetEditorDialogProps> = {}
+  overrides: Partial<OptionSetEditorDialogProps> = {},
 ): OptionSetEditorDialogProps {
   return {
     open: true,
@@ -391,7 +391,7 @@ describe("reseeding when the dialog is reused", () => {
       <OptionSetEditorDialog
         {...props}
         optionSet={optionSetFixture({ id: "set-2", labelEn: "Pitch surface", labelAr: null })}
-      />
+      />,
     );
 
     expect(labelEnInput()).toHaveValue("Pitch surface");
@@ -532,8 +532,8 @@ describe("server refusal", () => {
     const alerts = screen.getAllByRole("alert");
     expect(
       alerts.some((node) =>
-        node.textContent?.includes("A set with the key iso-3166-1-countries already exists.")
-      )
+        node.textContent?.includes("A set with the key iso-3166-1-countries already exists."),
+      ),
     ).toBe(true);
     // The refusal has to be readable BESIDE the key that caused it -- the form is still there.
     expect(keyInput()).toBeInTheDocument();

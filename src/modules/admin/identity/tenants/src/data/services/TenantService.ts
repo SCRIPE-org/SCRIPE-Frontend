@@ -170,7 +170,7 @@ export class TenantService implements ITenantService {
   /** GET /Tenants/{id}/permissions/grouped — backend groups by Module → Category */
   async getTenantPermissionsGrouped(
     tenantId: string,
-    search?: string
+    search?: string,
   ): Promise<PermissionModuleGroupJson[]> {
     const url = buildUrl(TENANTS_ENDPOINTS.PERMISSIONS_GROUPED(tenantId), { search });
     return this.api.get(url);
@@ -217,7 +217,7 @@ export class TenantService implements ITenantService {
     // ApiService should handle FormData correctly or allow overriding headers
     return this.api.post<{ url: string }>(
       `${TENANTS_ENDPOINTS.BY_ID(tenantId)}/logo`,
-      formData
+      formData,
       // Assuming ApiService supports a way to handle FormData implicitly or explicitly.
       // If strictly JSON, we might need a specific handling.
       // Standard axios/fetch handles FormData passed as body.
@@ -227,7 +227,7 @@ export class TenantService implements ITenantService {
   async getAvailableEditions(
     page: number = 1,
     pageSize: number = 100,
-    search?: string
+    search?: string,
   ): Promise<PagedEditionResult> {
     const url = buildUrl(TENANTS_ENDPOINTS.ENTITLEMENTS.EDITIONS.LIST, {
       page,
@@ -260,7 +260,7 @@ export class TenantService implements ITenantService {
 
   async validatePromoCode(
     editionId: string,
-    promoCode: string
+    promoCode: string,
   ): Promise<{
     isValid: boolean;
     errorCode?: string;
@@ -281,11 +281,11 @@ export class TenantService implements ITenantService {
     endDate?: string,
     currency?: string,
     promoCode?: string,
-    promotionId?: string
+    promotionId?: string,
   ): Promise<{ id: string }> {
     return this.api.post<{ id: string }>(
       TENANTS_ENDPOINTS.ENTITLEMENTS.SUBSCRIPTIONS.ASSIGN(tenantId),
-      { editionId, type, endDate, currency: currency || "USD", promoCode, promotionId }
+      { editionId, type, endDate, currency: currency || "USD", promoCode, promotionId },
     );
   }
 
@@ -295,7 +295,7 @@ export class TenantService implements ITenantService {
     type: string,
     currency?: string,
     promoCode?: string,
-    promotionId?: string
+    promotionId?: string,
   ): Promise<void> {
     await this.api.put(TENANTS_ENDPOINTS.ENTITLEMENTS.SUBSCRIPTIONS.CHANGE(tenantId), {
       editionId,
@@ -309,7 +309,7 @@ export class TenantService implements ITenantService {
   async renewSubscription(tenantId: string, type: string): Promise<string> {
     const res = await this.api.post<{ message: string }>(
       TENANTS_ENDPOINTS.ENTITLEMENTS.SUBSCRIPTIONS.RENEW(tenantId),
-      { type }
+      { type },
     );
     return res?.message || "";
   }
@@ -317,7 +317,7 @@ export class TenantService implements ITenantService {
   async convertTrial(tenantId: string, type: string): Promise<string> {
     const res = await this.api.post<{ message: string }>(
       TENANTS_ENDPOINTS.ENTITLEMENTS.SUBSCRIPTIONS.CONVERT(tenantId),
-      { type }
+      { type },
     );
     return res?.message || "";
   }
@@ -327,7 +327,7 @@ export class TenantService implements ITenantService {
     reason: string,
     useFallback?: boolean,
     refundType?: string,
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ): Promise<string> {
     const res = await this.api.post<{ message: string }>(
       TENANTS_ENDPOINTS.ENTITLEMENTS.SUBSCRIPTIONS.SUSPEND(tenantId),
@@ -336,7 +336,7 @@ export class TenantService implements ITenantService {
         useFallback: useFallback ?? false,
         refundType: refundType ?? "None",
         customRefundAmount,
-      }
+      },
     );
     return res?.message || "";
   }
@@ -344,7 +344,7 @@ export class TenantService implements ITenantService {
   async resumeSubscription(tenantId: string, type?: string): Promise<string> {
     const res = await this.api.post<{ message: string }>(
       TENANTS_ENDPOINTS.ENTITLEMENTS.SUBSCRIPTIONS.RESUME(tenantId),
-      type ? { type } : {}
+      type ? { type } : {},
     );
     return res?.message || "";
   }
@@ -354,7 +354,7 @@ export class TenantService implements ITenantService {
     reason?: string,
     useFallback?: boolean,
     refundType?: string,
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ): Promise<string> {
     const res = await this.api.post<{ message: string }>(
       TENANTS_ENDPOINTS.ENTITLEMENTS.SUBSCRIPTIONS.CANCEL(tenantId),
@@ -363,7 +363,7 @@ export class TenantService implements ITenantService {
         useFallback: useFallback ?? false,
         refundType: refundType ?? "None",
         customRefundAmount,
-      }
+      },
     );
     return res?.message || "";
   }
@@ -374,7 +374,7 @@ export class TenantService implements ITenantService {
 
   async getTenantSubscriptions(tenantId: string): Promise<SubscriptionModel[]> {
     return this.api.get<SubscriptionModel[]>(
-      TENANTS_ENDPOINTS.ENTITLEMENTS.SUBSCRIPTIONS.LIST_BY_TENANT(tenantId)
+      TENANTS_ENDPOINTS.ENTITLEMENTS.SUBSCRIPTIONS.LIST_BY_TENANT(tenantId),
     );
   }
 
@@ -405,30 +405,30 @@ export class TenantService implements ITenantService {
   async changeCurrency(tenantId: string, currency: string): Promise<string> {
     const res = await this.api.post<{ message: string }>(
       TENANTS_ENDPOINTS.ENTITLEMENTS.SUBSCRIPTIONS.CHANGE_CURRENCY(tenantId),
-      { currency }
+      { currency },
     );
     return res?.message || "";
   }
 
   async getDowngradeImpact(
     tenantId: string,
-    targetEditionId: string
+    targetEditionId: string,
   ): Promise<DowngradeImpactReport> {
     return this.api.get<DowngradeImpactReport>(
-      TENANTS_ENDPOINTS.ENTITLEMENTS.SUBSCRIPTIONS.DOWNGRADE_IMPACT(tenantId, targetEditionId)
+      TENANTS_ENDPOINTS.ENTITLEMENTS.SUBSCRIPTIONS.DOWNGRADE_IMPACT(tenantId, targetEditionId),
     );
   }
 
   async previewPrice(editionId: string, currency: string, type: string): Promise<number> {
     return this.api.get<number>(
-      TENANTS_ENDPOINTS.ENTITLEMENTS.PRICING.PREVIEW(editionId, currency, type)
+      TENANTS_ENDPOINTS.ENTITLEMENTS.PRICING.PREVIEW(editionId, currency, type),
     );
   }
 
   // ── Domain Management ─────────────────────────────────────
 
   async getDomains(
-    tenantId: string
+    tenantId: string,
   ): Promise<import("../../domain/interfaces/ITenantService").TenantDomainsResponse> {
     return this.api.get(TENANTS_ENDPOINTS.DOMAINS(tenantId));
   }
@@ -437,7 +437,7 @@ export class TenantService implements ITenantService {
     tenantId: string,
     domain: string,
     redirectTo?: string | null,
-    redirectStatusCode?: number | null
+    redirectStatusCode?: number | null,
   ): Promise<void> {
     await this.api.post(TENANTS_ENDPOINTS.DOMAINS(tenantId), {
       domain,
@@ -450,7 +450,7 @@ export class TenantService implements ITenantService {
     tenantId: string,
     domainId: string,
     redirectTo?: string | null,
-    redirectStatusCode?: number | null
+    redirectStatusCode?: number | null,
   ): Promise<void> {
     await this.api.put(TENANTS_ENDPOINTS.DOMAIN_BY_ID(tenantId, domainId), {
       redirectTo: redirectTo || null,
@@ -474,21 +474,21 @@ export class TenantService implements ITenantService {
 
   async getIdentityProviders(
     tenantId: string,
-    params?: TenantIdentityProviderListParams
+    params?: TenantIdentityProviderListParams,
   ): Promise<TenantIdentityProviderPagedDto> {
     return this.identityProviderService.getAll(tenantId, params);
   }
 
   async getIdentityProviderById(
     tenantId: string,
-    id: string
+    id: string,
   ): Promise<TenantIdentityProviderDetailDto> {
     return this.identityProviderService.getById(tenantId, id);
   }
 
   async createIdentityProvider(
     tenantId: string,
-    payload: CreateTenantIdentityProviderDto
+    payload: CreateTenantIdentityProviderDto,
   ): Promise<{ id: string }> {
     return this.identityProviderService.create(tenantId, payload);
   }
@@ -496,7 +496,7 @@ export class TenantService implements ITenantService {
   async updateIdentityProvider(
     tenantId: string,
     id: string,
-    payload: UpdateTenantIdentityProviderDto
+    payload: UpdateTenantIdentityProviderDto,
   ): Promise<void> {
     return this.identityProviderService.update(tenantId, id, payload);
   }
@@ -507,7 +507,7 @@ export class TenantService implements ITenantService {
 
   async testIdentityProviderConnection(
     tenantId: string,
-    id: string
+    id: string,
   ): Promise<TenantIdpTestConnectionDto> {
     return this.identityProviderService.testConnection(tenantId, id);
   }

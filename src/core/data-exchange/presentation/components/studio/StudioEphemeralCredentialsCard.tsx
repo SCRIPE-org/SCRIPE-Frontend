@@ -4,14 +4,7 @@ import React from "react";
 import { ClipboardCheck, Copy, KeyRound } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@core/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { DataExchangeGeneratedCredential } from "../../../domain/types";
 
@@ -82,8 +75,12 @@ export function StudioEphemeralCredentialsCard({
           {credentials.map((cred) => (
             <TableRow key={`${cred.rowNumber}-${cred.email}`}>
               <TableCell className="font-mono tabular-nums text-xs">{cred.rowNumber}</TableCell>
-              <TableCell dir="ltr" className="font-mono text-xs">{cred.email}</TableCell>
-              <TableCell dir="ltr" className="font-mono text-xs">{cred.username}</TableCell>
+              <TableCell dir="ltr" className="font-mono text-xs">
+                {cred.email}
+              </TableCell>
+              <TableCell dir="ltr" className="font-mono text-xs">
+                {cred.username}
+              </TableCell>
               <TableCell dir="ltr" className="font-mono text-xs text-nx-danger font-semibold">
                 {cred.oneTimePassword}
               </TableCell>

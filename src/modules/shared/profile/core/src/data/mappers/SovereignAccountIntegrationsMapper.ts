@@ -44,7 +44,7 @@ function mapPatScopeOption(raw: any): PatScopeOption | null {
  */
 export function mapPersonalAccessTokenSummary(
   p: any,
-  catalogByCode?: Map<string, PatScopeOption>
+  catalogByCode?: Map<string, PatScopeOption>,
 ): PersonalAccessTokenSummary {
   const scopes: string[] = Array.isArray(p?.scopes) ? p.scopes : [];
   const rawDetails = Array.isArray(p?.scopeDetails)
@@ -57,9 +57,7 @@ export function mapPersonalAccessTokenSummary(
     rawDetails && rawDetails.length > 0
       ? rawDetails
       : scopes.map(
-          (code) =>
-            catalogByCode?.get(code.toLowerCase()) ??
-            mapPatScopeOption({ code })!
+          (code) => catalogByCode?.get(code.toLowerCase()) ?? mapPatScopeOption({ code })!,
         );
 
   return {
@@ -96,8 +94,7 @@ function mapRateLimitTelemetry(raw: any): AccountIntegrationsRateLimitTelemetry 
 function mapPatQuota(raw: any, featureEnabled: boolean): AccountPatQuota | null {
   if (!raw || typeof raw !== "object") return null;
   const maxLimit = numOrNull(raw.maxLimit) ?? -1;
-  const isUnlimited =
-    typeof raw.isUnlimited === "boolean" ? raw.isUnlimited : maxLimit < 0;
+  const isUnlimited = typeof raw.isUnlimited === "boolean" ? raw.isUnlimited : maxLimit < 0;
   const activeCount = numOrNull(raw.activeCount) ?? 0;
   const remaining = isUnlimited
     ? null
@@ -142,31 +139,28 @@ export function mapIntegrationsSlice(raw: any): SovereignIntegrationsSlice {
   }
 
   return {
-    externalIdpLinks: (
-      raw?.externalIdpLinks ??
-      raw?.connectedSsoProviders ??
-      []
-    ).map((item: any, idx: number) =>
-      typeof item === "string"
-        ? {
-            id: `sso-${idx}`,
-            providerName: item,
-            protocolType: "OIDC",
-            isConnected: true,
-            externalEmail: "",
-            linkedAtUtc: "",
-          }
-        : {
-            id: String(item.id ?? item.providerId ?? `sso-${idx}`),
-            providerName: item.providerName ?? "",
-            protocolType: item.protocolType ?? "OIDC",
-            isConnected: Boolean(item.isConnected),
-            externalEmail: item.externalEmail ?? "",
-            linkedAtUtc: item.linkedAtUtc ?? item.connectedAtUtc ?? "",
-          }
+    externalIdpLinks: (raw?.externalIdpLinks ?? raw?.connectedSsoProviders ?? []).map(
+      (item: any, idx: number) =>
+        typeof item === "string"
+          ? {
+              id: `sso-${idx}`,
+              providerName: item,
+              protocolType: "OIDC",
+              isConnected: true,
+              externalEmail: "",
+              linkedAtUtc: "",
+            }
+          : {
+              id: String(item.id ?? item.providerId ?? `sso-${idx}`),
+              providerName: item.providerName ?? "",
+              protocolType: item.protocolType ?? "OIDC",
+              isConnected: Boolean(item.isConnected),
+              externalEmail: item.externalEmail ?? "",
+              linkedAtUtc: item.linkedAtUtc ?? item.connectedAtUtc ?? "",
+            },
     ),
     personalAccessTokens: (raw?.personalAccessTokens ?? []).map((p: any) =>
-      mapPersonalAccessTokenSummary(p, catalogByCode)
+      mapPersonalAccessTokenSummary(p, catalogByCode),
     ),
     availableScopes,
     scopeCatalog: mappedCatalog,

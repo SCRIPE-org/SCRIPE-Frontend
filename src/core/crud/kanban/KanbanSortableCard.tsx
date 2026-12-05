@@ -76,19 +76,16 @@ export const KanbanSortableCard = memo(function KanbanSortableCard({
     density === "compact"
       ? "p-2 gap-1.5 text-xs"
       : density === "comfortable"
-      ? "p-4 gap-3 text-sm"
-      : "p-3 gap-2 text-sm";
+        ? "p-4 gap-3 text-sm"
+        : "p-3 gap-2 text-sm";
 
   const targetStages = useMemo(
     () => (stages ?? []).filter((stage) => stage.stageKey !== stageKey),
-    [stages, stageKey]
+    [stages, stageKey],
   );
 
   const showMoveMenu =
-    enableKeyboardMove &&
-    !effectiveDisabled &&
-    Boolean(onMoveToStage) &&
-    targetStages.length > 0;
+    enableKeyboardMove && !effectiveDisabled && Boolean(onMoveToStage) && targetStages.length > 0;
 
   if (isDragging) {
     return (
@@ -97,7 +94,7 @@ export const KanbanSortableCard = memo(function KanbanSortableCard({
         style={style}
         className={cn(
           "rounded-nx-md border border-dashed border-nx-line bg-nx-raised opacity-40 min-h-[80px]",
-          densityClasses
+          densityClasses,
         )}
         aria-hidden="true"
       />
@@ -107,7 +104,7 @@ export const KanbanSortableCard = memo(function KanbanSortableCard({
   const resolvedTitle = resolveKanbanItemTitle(
     item,
     index,
-    displayName ? () => displayName : undefined
+    displayName ? () => displayName : undefined,
   );
 
   const selectionCheckbox = onToggleSelect ? (
@@ -175,11 +172,15 @@ export const KanbanSortableCard = memo(function KanbanSortableCard({
       }}
       className={cn(
         "group relative rounded-nx-md transition-colors duration-nx-micro focus-visible:outline-none focus-visible:shadow-nx-focus",
-        isPendingMove ? "cursor-wait opacity-70" : disabled ? "cursor-default" : "cursor-grab active:cursor-grabbing",
+        isPendingMove
+          ? "cursor-wait opacity-70"
+          : disabled
+            ? "cursor-default"
+            : "cursor-grab active:cursor-grabbing",
         renderCard &&
           (isSelected
             ? "border border-nx-accent-fill ring-1 ring-nx-accent rounded-nx-md"
-            : "hover:ring-1 hover:ring-[color:color-mix(in_srgb,var(--nx-accent)_45%,transparent)] focus-visible:ring-1 focus-visible:ring-nx-accent")
+            : "hover:ring-1 hover:ring-[color:color-mix(in_srgb,var(--nx-accent)_45%,transparent)] focus-visible:ring-1 focus-visible:ring-nx-accent"),
       )}
     >
       {renderCard ? (
@@ -192,7 +193,7 @@ export const KanbanSortableCard = memo(function KanbanSortableCard({
                 "absolute top-1.5 end-1.5 z-raised flex items-center gap-1 rounded-nx-control transition-opacity duration-nx-micro motion-reduce:transition-none",
                 isPendingMove || isSelected || isMoveMenuOpen
                   ? "opacity-100"
-                  : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
+                  : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100",
               )}
             >
               {pendingIndicator}

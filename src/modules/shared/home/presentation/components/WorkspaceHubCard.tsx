@@ -65,7 +65,9 @@ export function WorkspaceHubCard({
         "group relative flex h-auto w-full flex-col items-start justify-start gap-3 whitespace-normal rounded-nx-lg border p-5 text-start font-normal",
         "transition-[border-color] duration-nx-standard ease-nx-enter hover:bg-transparent motion-reduce:transition-none",
         "focus-visible:shadow-nx-focus focus-visible:outline-none",
-        isLocked ? "cursor-not-allowed border-nx-line bg-nx-raised hover:bg-nx-raised" : "cursor-pointer"
+        isLocked
+          ? "cursor-not-allowed border-nx-line bg-nx-raised hover:bg-nx-raised"
+          : "cursor-pointer",
       )}
       style={isLocked ? undefined : { background: accentColorBg, borderColor: accentColorBorder }}
     >
@@ -108,7 +110,7 @@ export function WorkspaceHubCard({
             aria-hidden="true"
             className={cn(
               "h-4 w-4 shrink-0 text-nx-ink-3 opacity-0 transition-opacity duration-nx-standard ease-nx-enter motion-reduce:transition-none",
-              "group-hover:opacity-100 rtl:rotate-180"
+              "group-hover:opacity-100 rtl:rotate-180",
             )}
           />
         )}

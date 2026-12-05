@@ -91,7 +91,7 @@ export function MenuCustomizeView() {
                       "focus-visible:shadow-nx-focus focus-visible:outline-none",
                       vm.scope === s
                         ? "bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill"
-                        : "text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink"
+                        : "text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink",
                     )}
                   >
                     {s === MenuOverrideScope.User ? (

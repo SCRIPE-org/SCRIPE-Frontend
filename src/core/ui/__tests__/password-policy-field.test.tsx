@@ -137,7 +137,7 @@ describe("PasswordWithPolicyField & PasswordPolicyChecklist UI", () => {
         onValueChange={() => {}}
         policy={policy}
         data-testid="policy-pwd-input"
-      />
+      />,
     );
 
     expect(screen.getByTestId("policy-pwd-input")).toHaveAttribute("maxLength", "128");
@@ -163,10 +163,12 @@ describe("PasswordWithPolicyField & PasswordPolicyChecklist UI", () => {
         policy={null}
         policyError="Failed to resolve policy"
         onRetryPolicy={onRetry}
-      />
+      />,
     );
 
-    expect(screen.getByTestId("password-policy-error")).toHaveTextContent("Failed to resolve policy");
+    expect(screen.getByTestId("password-policy-error")).toHaveTextContent(
+      "Failed to resolve policy",
+    );
     expect(screen.queryByTestId("password-policy-checklist")).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId("password-policy-retry"));
     expect(onRetry).toHaveBeenCalledTimes(1);

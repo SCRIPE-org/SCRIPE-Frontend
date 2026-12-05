@@ -86,24 +86,24 @@ describe("role-workspace-eligibility — workspace filtering & live permission w
   it("returns ONLY scope-compatible workspaces where the role holds >= 1 granted permission", () => {
     expect(
       getEligibleWorkspacesForRole(sampleCatalog, new Set(), "tenant_role").map(
-        (w) => w.workspaceKey
-      )
+        (w) => w.workspaceKey,
+      ),
     ).toEqual([]);
 
     expect(
       getEligibleWorkspacesForRole(
         sampleCatalog,
         new Set(["crm.leads.read", "tenants.view"]),
-        "tenant_role"
-      ).map((w) => w.workspaceKey)
+        "tenant_role",
+      ).map((w) => w.workspaceKey),
     ).toEqual(["crm"]);
 
     expect(
       getEligibleWorkspacesForRole(
         sampleCatalog,
         new Set(["crm.leads.read", "reservations.view"]),
-        "tenant_role"
-      ).map((w) => w.workspaceKey)
+        "tenant_role",
+      ).map((w) => w.workspaceKey),
     ).toEqual(["crm", "venue"]);
   });
 
@@ -113,8 +113,8 @@ describe("role-workspace-eligibility — workspace filtering & live permission w
         "crm",
         sampleCatalog,
         new Set(["crm.leads.read"]),
-        "tenant_role"
-      )
+        "tenant_role",
+      ),
     ).toBe("menu:crm-leads");
   });
 
@@ -130,7 +130,7 @@ describe("role-workspace-eligibility — workspace filtering & live permission w
     const uncheckedWarning = getRulePermissionWarning(
       rule,
       sampleCatalog,
-      new Set(["reservations.view"])
+      new Set(["reservations.view"]),
     );
     expect(uncheckedWarning).toEqual({
       hasWarning: true,
@@ -139,11 +139,7 @@ describe("role-workspace-eligibility — workspace filtering & live permission w
     });
 
     // Re-checked live before save -> warning clears immediately even if persistedIsStale was true
-    const checkedAgain = getRulePermissionWarning(
-      rule,
-      sampleCatalog,
-      new Set(["crm.leads.read"])
-    );
+    const checkedAgain = getRulePermissionWarning(rule, sampleCatalog, new Set(["crm.leads.read"]));
     expect(checkedAgain).toEqual({
       hasWarning: false,
       missingPermissions: [],
@@ -160,7 +156,7 @@ describe("role-workspace-eligibility — workspace filtering & live permission w
         persistedIsStale: true,
       },
       sampleCatalog,
-      new Set(["crm.leads.read"])
+      new Set(["crm.leads.read"]),
     );
     expect(warning).toEqual({
       hasWarning: true,

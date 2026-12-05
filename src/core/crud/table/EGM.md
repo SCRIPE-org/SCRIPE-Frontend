@@ -1,12 +1,14 @@
 # @core/crud/table
 
 ## Overview
+
 Canonical `@tanstack/react-table` + `@tanstack/react-virtual` Responsive Data Workbench engine (`TanStackCrudTable`) and modular subcomponents (`DataGridToolbar`, `DataGridColumnsPanel`, `DataGridFooter`, `DataGridMobileList`, `useDataGridPreferences`, `dataGridUtils`) powering all tabular CRUD and operational ledger surfaces across `SCRIPE-Frontend`.
 
 ## Interface & Frozen Contracts
+
 - **Barrel (`./index.ts`)**: re-exports `TanStackCrudTable`, `DataGridToolbar`, `DataGridColumnsPanel`, `DataGridFooter`, `DataGridMobileList`, `useDataGridPreferences`, `dataGridUtils`, and all DataGrid contracts from `./types`.
 - **Per-Tenant+User+Table Persistence (`./useDataGridPreferences.ts`)**:
-  - Storage key: ``scripe:datagrid:v1:${tenantId || "default"}:${userId || "anon"}:${tableId}`` (active when `tableId` is set and `persistPreferences !== false`), resolved safely via `useAdminContext` and `useAppStore` with SSR and private-mode `try/catch` guards.
+  - Storage key: `scripe:datagrid:v1:${tenantId || "default"}:${userId || "anon"}:${tableId}` (active when `tableId` is set and `persistPreferences !== false`), resolved safely via `useAdminContext` and `useAppStore` with SSR and private-mode `try/catch` guards.
   - Persists `columnVisibility`, `columnOrder`, `columnSizing`, `density`, `viewMode`, and `summaryExpanded`; `reconcileDataGridPreferences` validates stored state against live `columns` (prunes stale keys, enforces `locked: true` columns visible, clamps resized widths, and merges newly added columns honoring `defaultHidden`).
 - **Engine (`./TanStackCrudTable.tsx` & `./types.ts`)**:
   - Single flush `[data-scripe-grid-surface]` frame supporting `DataGridColumn<TItem>` (`priority`: `"core" | "secondary" | "detail"`, `align`: `"start" | "center" | "end"`, `numeric`, `resizable`, `minWidth` [`96` default], `maxWidth` [`520` default], `defaultHidden`, `locked`, `groupable`, `pin`: `"left" | "right" | "none"`).
@@ -22,11 +24,13 @@ Canonical `@tanstack/react-table` + `@tanstack/react-virtual` Responsive Data Wo
 - **Mobile List (`./DataGridMobileList.tsx`)**: sleek 3-line scannable cards at `< md` (`390px`) via `partitionMobileColumns` (`Line 1`: optional checkbox + 2-line wrapped primary title + `tabular-nums` metric; `Line 2`: muted subtitle + `...` menu; `Line 3`: semantic status pill + compact date/meta) guarded by `isInteractiveEventTarget` + `sanitizeHttpUrl`.
 
 ## Invariants
+
 - **Single Canonical Table Engine**: All tabular CRUD surfaces consume `TanStackCrudTable` directly or through `GenericCrudView`.
 - **React 19 Compiler & Hydration Hygiene**: Zero ref mutations during render; `resolveIntlLocale(language)` enforces Latin numerals across Arabic and English UIs.
 - **Primitive Compliance & Token Hygiene (`FE-037`)**: Zero native `<button>`, `<input>`, or `<select>` elements; zero `nx-*/<alpha>` modifiers, `tr:hover` box-shadow glows, or Tailwind v4 utilities.
 
 ## Verification
+
 - Run: `pnpm --dir SCRIPE-Frontend exec vitest run src/core/crud/table/`
 - Run: `node .agents/skills/design-taste-frontend/scripts/lint.mjs SCRIPE-Frontend/src/core/crud/table --app`
 - Run: `scripe arch-check --target frontend --rules FE-037,FE-034`

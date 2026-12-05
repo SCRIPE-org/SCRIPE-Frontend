@@ -81,7 +81,7 @@ export function CurrencyCustomFieldControl({
       raw
         .toUpperCase()
         .replace(/[^A-Z]/g, "")
-        .slice(0, 3)
+        .slice(0, 3),
     );
 
   return (
@@ -109,7 +109,7 @@ export function CurrencyCustomFieldControl({
           aria-describedby={describedByValue}
           className={cn(
             "flex-1 text-sm",
-            invalid && "border-destructive focus-visible:ring-destructive"
+            invalid && "border-destructive focus-visible:ring-destructive",
           )}
         />
         <Input
@@ -131,7 +131,7 @@ export function CurrencyCustomFieldControl({
           aria-describedby={describedByValue}
           className={cn(
             "w-24 shrink-0 font-mono text-sm uppercase",
-            invalid && "border-destructive focus-visible:ring-destructive"
+            invalid && "border-destructive focus-visible:ring-destructive",
           )}
         />
         <datalist id={suggestionsId}>

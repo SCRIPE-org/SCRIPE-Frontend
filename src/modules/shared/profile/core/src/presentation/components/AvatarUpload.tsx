@@ -71,7 +71,7 @@ export function AvatarUpload({
         setLocalError(err instanceof Error ? err.message : t("profile.avatar.unknownError"));
       }
     },
-    [onFileSelect, t]
+    [onFileSelect, t],
   );
 
   const handleDrop = useCallback(
@@ -81,7 +81,7 @@ export function AvatarUpload({
       const file = e.dataTransfer.files[0];
       if (file) handleFile(file);
     },
-    [handleFile]
+    [handleFile],
   );
 
   const handleUpload = async () => {
@@ -111,7 +111,7 @@ export function AvatarUpload({
           "transition-[border-color,background-color] duration-nx-standard ease-nx-enter motion-reduce:transition-none",
           isDragging
             ? "border-nx-accent bg-nx-accent-wash"
-            : "border-nx-line hover:border-nx-line-hi"
+            : "border-nx-line hover:border-nx-line-hi",
         )}
       >
         <Button
@@ -137,7 +137,7 @@ export function AvatarUpload({
             className={cn(
               "absolute inset-0 flex items-center justify-center rounded-full bg-scrim opacity-0",
               "transition-opacity duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-              "group-hover:opacity-100 group-focus-visible:opacity-100"
+              "group-hover:opacity-100 group-focus-visible:opacity-100",
             )}
           >
             <Camera className="h-6 w-6 text-nx-on-fill" aria-hidden="true" />

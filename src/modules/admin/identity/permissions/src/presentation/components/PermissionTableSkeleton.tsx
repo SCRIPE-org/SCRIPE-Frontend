@@ -66,10 +66,7 @@ export function PermissionTableSkeleton({
                     </TableHeader>
                     <TableBody>
                       {Array.from({ length: rowsPerGroup }).map((_, rowIdx) => (
-                        <TableRow
-                          key={rowIdx}
-                          className="border-b border-nx-line last:border-b-0"
-                        >
+                        <TableRow key={rowIdx} className="border-b border-nx-line last:border-b-0">
                           <TableCell>
                             <Skeleton shape="text" className="w-28 bg-nx-raised" />
                           </TableCell>

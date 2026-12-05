@@ -15,13 +15,7 @@ import {
 import { EmptyState } from "@core/ui/empty-state";
 import { Label } from "@core/ui/label";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { getEntityDisplayName } from "@core/data-exchange";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { DataExchangeEntitySummaryView } from "../../../../entities/src/domain/entities/DataExchangeEntity";
@@ -98,7 +92,8 @@ function CreatePresetEntityBody({
 
   const filteredDefault =
     activeEntityFilter && activeEntityFilter !== "all"
-      ? entities.find((e) => e.entityKey.toLowerCase() === activeEntityFilter.toLowerCase())?.entityKey
+      ? entities.find((e) => e.entityKey.toLowerCase() === activeEntityFilter.toLowerCase())
+          ?.entityKey
       : undefined;
 
   const effectiveEntityKey =

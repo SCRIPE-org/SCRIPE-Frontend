@@ -53,7 +53,9 @@ export function CrmTransitionDynamicEntityPickers({
               />
             )}
           />
-          {errors.accountId && <p className="text-[11px] text-destructive">{errors.accountId.message}</p>}
+          {errors.accountId && (
+            <p className="text-[11px] text-destructive">{errors.accountId.message}</p>
+          )}
         </div>
       )}
 
@@ -81,7 +83,9 @@ export function CrmTransitionDynamicEntityPickers({
               />
             )}
           />
-          {errors.contactId && <p className="text-[11px] text-destructive">{errors.contactId.message}</p>}
+          {errors.contactId && (
+            <p className="text-[11px] text-destructive">{errors.contactId.message}</p>
+          )}
         </div>
       )}
 
@@ -106,7 +110,9 @@ export function CrmTransitionDynamicEntityPickers({
               />
             )}
           />
-          {errors.ownerUserId && <p className="text-[11px] text-destructive">{errors.ownerUserId.message}</p>}
+          {errors.ownerUserId && (
+            <p className="text-[11px] text-destructive">{errors.ownerUserId.message}</p>
+          )}
         </div>
       )}
     </>

@@ -143,7 +143,7 @@ describe("HubNotificationsPopover — All/Unread tabs, unread chip contrast, mar
             },
           ],
         }}
-      />
+      />,
     );
 
     const trigger = screen.getByTestId("hub-notifications-trigger");
@@ -171,7 +171,9 @@ describe("HubNotificationsPopover — All/Unread tabs, unread chip contrast, mar
     expect(screen.getByText("Token Expiry")).toBeInTheDocument();
     expect(screen.queryByText("Session Verified")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /workspaceHub\.notifications\.markAllRead/i }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /workspaceHub\.notifications\.markAllRead/i }),
+    );
     expect(onMarkAllAsRead).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByText("Token Expiry"));
@@ -190,7 +192,7 @@ describe("HubNotificationsPopover — All/Unread tabs, unread chip contrast, mar
         onRetry={onRetry}
         onMarkAsRead={vi.fn()}
         onMarkAllAsRead={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByTestId("hub-impersonation-alert")).toBeInTheDocument();
@@ -205,15 +207,14 @@ describe("HubNotificationsPopover — All/Unread tabs, unread chip contrast, mar
         onRetry={onRetry}
         onMarkAsRead={vi.fn()}
         onMarkAllAsRead={vi.fn()}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "workspaceHub.notifications.retry" }));
     expect(onRetry).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("link", { name: /workspaceHub\.notifications\.viewAll/i })).toHaveAttribute(
-      "href",
-      "/account/notifications"
-    );
+    expect(
+      screen.getByRole("link", { name: /workspaceHub\.notifications\.viewAll/i }),
+    ).toHaveAttribute("href", "/account/notifications");
   });
 });
 
@@ -249,17 +250,16 @@ describe("HubActivityPopover — /api/v1/account/activity feed, outcome badges &
             },
           ],
         }}
-      />
+      />,
     );
 
     expect(screen.getByTestId("hub-activity-popover")).toBeInTheDocument();
     expect(screen.getByText("LoginSucceeded")).toBeInTheDocument();
     expect(screen.getByText("Success")).toBeInTheDocument();
     expect(screen.getByText("10.0.0.15").closest("bdi")).toHaveAttribute("dir", "ltr");
-    expect(screen.getByRole("link", { name: /workspaceHub\.signInActivity\.viewAll/i })).toHaveAttribute(
-      "href",
-      "/account/activity"
-    );
+    expect(
+      screen.getByRole("link", { name: /workspaceHub\.signInActivity\.viewAll/i }),
+    ).toHaveAttribute("href", "/account/activity");
   });
 
   it("renders impersonation guard and retry action on error", () => {
@@ -271,7 +271,7 @@ describe("HubActivityPopover — /api/v1/account/activity feed, outcome badges &
         isLoading={false}
         isError={false}
         onRetry={onRetry}
-      />
+      />,
     );
 
     expect(screen.getByTestId("hub-activity-impersonation-alert")).toBeInTheDocument();
@@ -283,7 +283,7 @@ describe("HubActivityPopover — /api/v1/account/activity feed, outcome badges &
         isLoading={false}
         isError={true}
         onRetry={onRetry}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "workspaceHub.signInActivity.retry" }));
@@ -319,7 +319,7 @@ describe("HubTopbar — Return-to-Workspace pill + Esc, Context Pill & Search Tr
         isLoadingActivity={false}
         isActivityError={false}
         onRetryActivity={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.queryByTestId("hub-return-workspace-btn")).not.toBeInTheDocument();
@@ -343,7 +343,7 @@ describe("HubTopbar — Return-to-Workspace pill + Esc, Context Pill & Search Tr
         isLoadingActivity={false}
         isActivityError={false}
         onRetryActivity={vi.fn()}
-      />
+      />,
     );
 
     fireEvent.keyDown(document, { key: "Escape" });
@@ -366,7 +366,7 @@ describe("HubTopbar — Return-to-Workspace pill + Esc, Context Pill & Search Tr
         isLoadingActivity={false}
         isActivityError={false}
         onRetryActivity={vi.fn()}
-      />
+      />,
     );
 
     const returnBtn = screen.getByTestId("hub-return-workspace-btn");
@@ -400,7 +400,7 @@ describe("HubTopbar — Return-to-Workspace pill + Esc, Context Pill & Search Tr
         isLoadingActivity={false}
         isActivityError={false}
         onRetryActivity={vi.fn()}
-      />
+      />,
     );
 
     const switcherBtn = screen.getByTestId("topbar-tenant-switcher-trigger");
@@ -431,7 +431,7 @@ describe("HubTopbar — Return-to-Workspace pill + Esc, Context Pill & Search Tr
         isLoadingActivity={false}
         isActivityError={false}
         onRetryActivity={vi.fn()}
-      />
+      />,
     );
 
     const staticPill = screen.getByTestId("topbar-context-pill");
@@ -448,7 +448,11 @@ describe("HubTopbar — Return-to-Workspace pill + Esc, Context Pill & Search Tr
         onOpenSearch={vi.fn()}
         isSearchOpen={false}
         onOpenContextSwitcher={vi.fn()}
-        copilotTrigger={<button type="button" data-testid="ai-copilot-trigger">AI Copilot</button>}
+        copilotTrigger={
+          <button type="button" data-testid="ai-copilot-trigger">
+            AI Copilot
+          </button>
+        }
         isImpersonating={false}
         isLoadingNotifications={false}
         isNotificationsError={false}
@@ -458,7 +462,7 @@ describe("HubTopbar — Return-to-Workspace pill + Esc, Context Pill & Search Tr
         isLoadingActivity={false}
         isActivityError={false}
         onRetryActivity={vi.fn()}
-      />
+      />,
     );
 
     const header = screen.getByTestId("hub-topbar");
@@ -468,7 +472,7 @@ describe("HubTopbar — Return-to-Workspace pill + Esc, Context Pill & Search Tr
     const returnBtn = screen.getByTestId("hub-return-workspace-btn");
     expect(returnBtn).toHaveAttribute(
       "aria-label",
-      "workspaceHub.launchpad.returnToWorkspace:Venue"
+      "workspaceHub.launchpad.returnToWorkspace:Venue",
     );
     expect(returnBtn.className).toContain("w-8");
     expect(returnBtn.className).toContain("sm:w-auto");
@@ -530,7 +534,7 @@ describe("HubTopbar — Return-to-Workspace pill + Esc, Context Pill & Search Tr
         isLoadingActivity={false}
         isActivityError={false}
         onRetryActivity={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.queryByTestId("hub-desktop-copilot-slot")).not.toBeInTheDocument();

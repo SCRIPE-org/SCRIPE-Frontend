@@ -29,7 +29,7 @@ export interface ExternalLocationsViewModelState {
 
 export function useExternalLocationsViewModel(
   repositoryArg?: IExternalLocationsRepository,
-  fetchBranchesOverride?: () => Promise<BranchOptionSummary[]>
+  fetchBranchesOverride?: () => Promise<BranchOptionSummary[]>,
 ) {
   const locator = useAcademyServiceLocator();
   const repository = repositoryArg ?? locator.locationsRepository;
@@ -134,7 +134,7 @@ export function useExternalLocationsViewModel(
         return false;
       }
     },
-    [canCreate, repository, t, toast]
+    [canCreate, repository, t, toast],
   );
 
   const filteredLocations = useMemo(() => {
@@ -142,8 +142,8 @@ export function useExternalLocationsViewModel(
     if (!query) return state.locations;
     return state.locations.filter((location) =>
       [location.nameEn, location.nameAr, location.address, location.contactName].some((val) =>
-        val?.toLowerCase().includes(query)
-      )
+        val?.toLowerCase().includes(query),
+      ),
     );
   }, [searchValue, state.locations]);
 
@@ -162,7 +162,7 @@ export function useExternalLocationsViewModel(
       onPageSizeChange: () => {},
       pageSizeOptions: [10, 25, 50],
     }),
-    [filteredLocations.length]
+    [filteredLocations.length],
   );
 
   return {
@@ -185,8 +185,7 @@ export function useExternalLocationsViewModel(
     setSelectedItems,
     pagination,
     isCreateModalOpen: state.isCreateOpen,
-    setIsCreateModalOpen: (open: boolean) =>
-      open ? openCreateDialog() : closeCreateDialog(),
+    setIsCreateModalOpen: (open: boolean) => (open ? openCreateDialog() : closeCreateDialog()),
     isEditModalOpen: false,
     setIsEditModalOpen: () => {},
     viewModalOpen: false,

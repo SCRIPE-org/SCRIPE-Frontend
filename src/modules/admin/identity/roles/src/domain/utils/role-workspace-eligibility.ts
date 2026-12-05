@@ -4,11 +4,7 @@
  */
 
 import { normalizeRoutePath } from "@core/config/app-route-manifest";
-import {
-  PAGE_PERMISSIONS,
-  hasAllPermissions,
-  hasPermission,
-} from "@core/common/types/permissions";
+import { PAGE_PERMISSIONS, hasAllPermissions, hasPermission } from "@core/common/types/permissions";
 import type {
   LandingTargetCatalog,
   LandingTargetCatalogItem,
@@ -76,7 +72,10 @@ function mapModuleNameToWorkspaceKey(moduleName: string): string {
     .toLowerCase()
     .replace(/[\s_]+/g, "-");
   if (!normalized) return "";
-  if (ADMIN_WORKSPACE_MODULES.has(normalized) || ADMIN_WORKSPACE_MODULES.has(normalized.replace(/-/g, ""))) {
+  if (
+    ADMIN_WORKSPACE_MODULES.has(normalized) ||
+    ADMIN_WORKSPACE_MODULES.has(normalized.replace(/-/g, ""))
+  ) {
     return "admin";
   }
   if (normalized === "partykernel") return "party-kernel";
@@ -86,7 +85,7 @@ function mapModuleNameToWorkspaceKey(moduleName: string): string {
 
 function isCatalogWorkspaceScopeCompatible(
   ws: LandingTargetWorkspace,
-  scopeMode: LandingTargetScopeMode
+  scopeMode: LandingTargetScopeMode,
 ): boolean {
   if (scopeMode === "platform_role") {
     return ws.contextScope !== "TenantOnly" && ws.workspaceType !== "Module";
@@ -99,7 +98,7 @@ function isCatalogWorkspaceScopeCompatible(
 
 function isCatalogItemScopeCompatible(
   item: LandingTargetCatalogItem,
-  scopeMode: LandingTargetScopeMode
+  scopeMode: LandingTargetScopeMode,
 ): boolean {
   if (scopeMode === "platform_role") {
     return item.contextScope !== "TenantOnly";
@@ -115,7 +114,7 @@ function hasGrantedPermissionInWorkspace(
   catalog: LandingTargetCatalog,
   selectedArray: string[],
   selectedSet: Set<string>,
-  moduleGroups: PermissionModuleGroup[]
+  moduleGroups: PermissionModuleGroup[],
 ): boolean {
   if (selectedSet.size === 0) return false;
   if (selectedSet.has("*")) return true;
@@ -150,7 +149,7 @@ export function getEligibleWorkspacesForRole(
   catalog: LandingTargetCatalog | null | undefined,
   selectedPermissionCodes: Set<string>,
   scopeMode: LandingTargetScopeMode,
-  moduleGroups: PermissionModuleGroup[] = []
+  moduleGroups: PermissionModuleGroup[] = [],
 ): LandingTargetWorkspace[] {
   if (!catalog || selectedPermissionCodes.size === 0) return [];
   const selectedArray = Array.from(selectedPermissionCodes);
@@ -164,8 +163,8 @@ export function getEligibleWorkspacesForRole(
           catalog,
           selectedArray,
           selectedPermissionCodes,
-          moduleGroups
-        )
+          moduleGroups,
+        ),
     )
     .sort((a, b) => a.workspaceSortOrder - b.workspaceSortOrder);
 }
@@ -178,7 +177,7 @@ export function findFirstAuthorizedTargetForWorkspace(
   workspaceKey: string,
   catalog: LandingTargetCatalog | null | undefined,
   selectedPermissionCodes: Set<string>,
-  scopeMode: LandingTargetScopeMode
+  scopeMode: LandingTargetScopeMode,
 ): string {
   if (!catalog) return "";
   const wsKey = workspaceKey.trim().toLowerCase();
@@ -189,7 +188,7 @@ export function findFirstAuthorizedTargetForWorkspace(
     (item) =>
       item.workspaceKey.trim().toLowerCase() === wsKey &&
       isCatalogItemScopeCompatible(item, scopeMode) &&
-      item.slug.trim().toLowerCase() !== "overview"
+      item.slug.trim().toLowerCase() !== "overview",
   );
 
   const authorized = scopedItems.find((item) => {
@@ -208,7 +207,7 @@ export function findFirstAuthorizedTargetForWorkspace(
 export function getRulePermissionWarning(
   rule: DraftRoleWorkspaceEntryRule,
   catalog: LandingTargetCatalog | null | undefined,
-  selectedPermissionCodes: Set<string>
+  selectedPermissionCodes: Set<string>,
 ): RoleWorkspaceRulePermissionWarning {
   const wsKey = rule.workspaceKey.trim().toLowerCase();
   const rawTarget = rule.target.trim().toLowerCase();
@@ -219,7 +218,7 @@ export function getRulePermissionWarning(
     const item = catalog.items.find(
       (entry) =>
         entry.workspaceKey.trim().toLowerCase() === wsKey &&
-        entry.slug.trim().toLowerCase() === slug
+        entry.slug.trim().toLowerCase() === slug,
     );
 
     if (item) {

@@ -1,8 +1,5 @@
 import type { PagedResult } from "@core/interfaces/common.interface";
-import type {
-  DataTransferArtifactKind,
-  DataTransferJob,
-} from "../entities/DataTransferJob";
+import type { DataTransferArtifactKind, DataTransferJob } from "../entities/DataTransferJob";
 
 /**
  * Filter parameters for querying data transfer jobs.
@@ -22,10 +19,7 @@ export interface IJobsRepository {
   /**
    * Retrieves a paginated list of data transfer jobs.
    */
-  getJobs(
-    params?: JobsQueryParams,
-    signal?: AbortSignal
-  ): Promise<PagedResult<DataTransferJob>>;
+  getJobs(params?: JobsQueryParams, signal?: AbortSignal): Promise<PagedResult<DataTransferJob>>;
 
   /**
    * Retrieves a single job by its identifier.
@@ -43,6 +37,6 @@ export interface IJobsRepository {
   downloadArtifact(
     jobId: string,
     artifactKind: DataTransferArtifactKind,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<Blob>;
 }

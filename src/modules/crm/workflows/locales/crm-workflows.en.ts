@@ -4,10 +4,12 @@ export const en = {
       title: "Stage Transition",
       subtitle: "Complete required transition gates and exit requirements",
       movingFromTo: "Transitioning from {from} to {to}",
-      fieldsRequiredNotice: "The active workflow rules require the following information before this transition can be committed.",
+      fieldsRequiredNotice:
+        "The active workflow rules require the following information before this transition can be committed.",
       partyLabel: "Linked Account or Contact",
       partyPlaceholder: "Search account or contact...",
-      partyRequiredHint: "A verified customer account or primary contact is mandatory for this stage.",
+      partyRequiredHint:
+        "A verified customer account or primary contact is mandatory for this stage.",
       requiredSectionTitle: "Required Exit-Gate Fields",
       optionalContextTitle: "Commercial & Audit Context",
       contactLabel: "Primary Contact",
@@ -73,7 +75,8 @@ export const en = {
       convertDealTitlePlaceholder: "Enter deal title (e.g. Academy Enterprise Sponsorship)...",
       targetDealPipelineLabel: "Target Commercial Pipeline",
       solutionFitConfirmedLabel: "Confirm Solution Fit",
-      solutionFitConfirmedHint: "Verify technical alignment, proposed solution scope, and delivery feasibility.",
+      solutionFitConfirmedHint:
+        "Verify technical alignment, proposed solution scope, and delivery feasibility.",
       solutionFitConfirmedRequired: "Solution fit confirmation is required to advance this deal",
       primaryContactRoleLabel: "Primary Stakeholder Role",
       primaryContactRolePlaceholder: "Select stakeholder role...",
@@ -84,7 +87,8 @@ export const en = {
       roleProcurementCommercial: "Procurement / Commercial",
       roleChampion: "Champion",
       qualificationNotesLabel: "Qualification Notes",
-      qualificationNotesPlaceholder: "Document budget, authority, need, timeline, or qualification context...",
+      qualificationNotesPlaceholder:
+        "Document budget, authority, need, timeline, or qualification context...",
       qualificationNotesRequired: "Qualification notes are required",
       confirmBtn: "Confirm Transition",
       cancelBtn: "Cancel",
@@ -94,18 +98,29 @@ export const en = {
     workflowEngine: {
       moveToStage: "Move to {{stage}}",
       blockedLabel: "Blocked",
-      noTransitionConfigured: 'No transition is configured from "{{from}}" to "{{to}}" in workflow "{{workflow}}".',
-      rollbackRestricted: 'Rollback from "{{from}}" to "{{to}}" is restricted or locked in active workflow "{{workflow}}".',
-      apiOnlyRestricted: 'Transition "{{transition}}" is restricted to automated API/system events only.',
-      approvalRequired: 'Transition "{{transition}}" is blocked until Approval ({{roles}}) is granted.',
+      noTransitionConfigured:
+        'No transition is configured from "{{from}}" to "{{to}}" in workflow "{{workflow}}".',
+      rollbackRestricted:
+        'Rollback from "{{from}}" to "{{to}}" is restricted or locked in active workflow "{{workflow}}".',
+      apiOnlyRestricted:
+        'Transition "{{transition}}" is restricted to automated API/system events only.',
+      approvalRequired:
+        'Transition "{{transition}}" is blocked until Approval ({{roles}}) is granted.',
       approvalMatrixRequired: 'Transition "{{transition}}" requires {{tier}} approval ({{roles}}).',
-      subtasksIncomplete: 'Transition "{{transition}}" is blocked because open subtasks or activities remain incomplete.',
-      separationOfDuties: 'Four-Eyes Principle: the user who performed the previous stage move cannot execute "{{transition}}".',
-      priorStatusRequired: 'Transition "{{transition}}" requires the record to have previously visited stage "{{stage}}".',
-      buyingCommitteeRequired: 'A Buying Committee Contact with role "{{role}}" must be linked before executing "{{transition}}".',
-      fieldConditionFailed: 'Field "{{field}}" does not satisfy condition "{{operator}} {{expected}}" for "{{transition}}".',
-      roleOrPermissionRequired: 'Transition "{{transition}}" requires role, principal, or permission ({{requirements}}).',
-      activeQuoteRequired: 'An active Commercial Quote must be attached before executing "{{transition}}".',
+      subtasksIncomplete:
+        'Transition "{{transition}}" is blocked because open subtasks or activities remain incomplete.',
+      separationOfDuties:
+        'Four-Eyes Principle: the user who performed the previous stage move cannot execute "{{transition}}".',
+      priorStatusRequired:
+        'Transition "{{transition}}" requires the record to have previously visited stage "{{stage}}".',
+      buyingCommitteeRequired:
+        'A Buying Committee Contact with role "{{role}}" must be linked before executing "{{transition}}".',
+      fieldConditionFailed:
+        'Field "{{field}}" does not satisfy condition "{{operator}} {{expected}}" for "{{transition}}".',
+      roleOrPermissionRequired:
+        'Transition "{{transition}}" requires role, principal, or permission ({{requirements}}).',
+      activeQuoteRequired:
+        'An active Commercial Quote must be attached before executing "{{transition}}".',
       dropToMove: "Drop to Move",
       opensTransitionScreen: "ⓘ Opens Transition Screen",
       instantReason: "Transition is valid and available immediately.",
@@ -122,7 +137,8 @@ export const en = {
       pipelineNameEn: "Pipeline Name (English)",
       pipelineNameAr: "Pipeline Name (Arabic)",
       savedTitle: "Pipeline Configuration Saved",
-      savedDesc: "Stage labels, ordering, win probabilities, and required stage gate fields have been updated.",
+      savedDesc:
+        "Stage labels, ordering, win probabilities, and required stage gate fields have been updated.",
       usedInSpace: "Used in 1 space",
       dealsPipelineSwitch: "Deals Workflows",
       leadsPipelineSwitch: "Leads Workflows",
@@ -169,8 +185,10 @@ export const en = {
       condForwardTitle: "Stage Transition Gate",
       condForwardDesc: "Requires stage transition permission and record access visibility.",
       condPd1Title: "Customer Verification Condition (Account / Contact)",
-      condPd1Enforced: "ENFORCED: Deal must be linked to a verified Company Account or Contact Person.",
-      condPd1PreProposal: "Pre-Proposal stage: Deals can enter before Account / Contact verification.",
+      condPd1Enforced:
+        "ENFORCED: Deal must be linked to a verified Company Account or Contact Person.",
+      condPd1PreProposal:
+        "Pre-Proposal stage: Deals can enter before Account / Contact verification.",
       condOverrideTitle: "Stage Skip / Override Condition",
       condOverrideDesc: "Requires crm.opportunities.stage.override and mandatory reason.",
       postFnAudit: "Append immutable CrmOpportunityStageHistory audit record",
@@ -191,7 +209,8 @@ export const en = {
       resetLayout: "Reset Layout",
       rulesCount: "exit checks",
       classicHorizontalFlowTitle: "Horizontal Stage Flow & Gate Summary",
-      classicHorizontalFlowSubtitle: "Click any stage card to inspect its validators or configure directed transitions.",
+      classicHorizontalFlowSubtitle:
+        "Click any stage card to inspect its validators or configure directed transitions.",
       colFromStatus: "From Status",
       colTransitionName: "Transition",
       colDirection: "Type",
@@ -199,14 +218,16 @@ export const en = {
       colRulesValidators: "Validators & Actions",
       anyStatusLabel: "Any status",
       transitionInspectorTitle: "Transition",
-      transitionInspectorSubtitle: "Configure transition path, execution restrictions, input prompts, validators, and actions.",
+      transitionInspectorSubtitle:
+        "Configure transition path, execution restrictions, input prompts, validators, and actions.",
       inspectStatusBtn: "Status",
       transitionNameEn: "Name (EN)",
       transitionNameAr: "Name (AR)",
       transitionPathLabel: "Path",
       rulesHeading: "Rules",
       ruleRestrictTitle: "Restrict transition",
-      ruleRestrictDesc: "Only allow moving an item when transition conditions and role permissions are met",
+      ruleRestrictDesc:
+        "Only allow moving an item when transition conditions and role permissions are met",
       allowPathExecution: "Allow transition execution on this path",
       blockIfDealProgressed: "Block transition if linked Deal progressed past initial stage",
       ruleRequestInputTitle: "Request input",
@@ -220,37 +241,44 @@ export const en = {
       rulePerformActionsTitle: "Perform actions",
       rulePerformActionsDesc: "Trigger Deal conversion or automated follow-up tasks when executed",
       actionConvertLeadToDeal: "Trigger Lead → Deal Conversion",
-      actionConvertLeadToDealHint: "When enabled, executing this transition opens Deal conversion. Disable to keep Lead stages decoupled from Deals.",
+      actionConvertLeadToDealHint:
+        "When enabled, executing this transition opens Deal conversion. Disable to keep Lead stages decoupled from Deals.",
       actionAutoCreateTask: "Auto-Create Follow-up Activity Task",
       actionAutoCreateTaskHint: "Schedules a commercial follow-up task upon transition completion.",
       deleteTransitionBtn: "Delete Transition",
       inspectorTitle: "Status & Gate Inspector",
       stageTriggerDealConversion: "Convert Lead to Deal on Stage Entry",
-      stageTriggerDealConversionHint: "Enable on whichever stage should trigger Deal creation (e.g. 'Converted' or 'Deal'), or leave unchecked for manual/standalone leads.",
+      stageTriggerDealConversionHint:
+        "Enable on whichever stage should trigger Deal creation (e.g. 'Converted' or 'Deal'), or leave unchecked for manual/standalone leads.",
       connectedTransitionsTitle: "Connected Transitions",
       exitValidatorsHeading: "Stage Exit Validators",
-      exitValidatorsSubheading: "Fields required before an item can exit or advance from this stage",
+      exitValidatorsSubheading:
+        "Fields required before an item can exit or advance from this stage",
       newCustomFieldBtn: "New Field",
       createCustomFieldInlineTitle: "Create & Bind Custom Field Validator",
       customFieldsValidatorsTitle: "Tenant Custom Field Validators",
       deleteStatusBtn: "Delete Status",
       directoryTitle: "Pipelines & Workflow Studio",
-      directorySubtitle: "Manage dynamic 2..N stage workflows, directed & global transitions, exit validators, and Lead-to-Deal conversion rules.",
+      directorySubtitle:
+        "Manage dynamic 2..N stage workflows, directed & global transitions, exit validators, and Lead-to-Deal conversion rules.",
       openFullStudioBtn: "Open Studio Canvas",
       createWorkflowBtn: "Create Workflow",
       filterAll: "All Workflows",
       filterDeals: "Deals Workflows (Opportunity)",
       filterLeads: "Leads Workflows (Lead)",
-      activeWorkflowRuleHint: "Active workflows drive live Kanban columns and cannot be deleted while active.",
+      activeWorkflowRuleHint:
+        "Active workflows drive live Kanban columns and cannot be deleted while active.",
       editInStudioBtn: "Edit in Studio",
       cloneWorkflowBtn: "Clone",
       setActiveBtn: "Set Active",
       backToWorkflowsList: "Back to Pipelines",
       discardCloseBtn: "Discard / Close",
       addStatusModalTitle: "Add Workflow Status (Stage)",
-      addStatusModalDesc: "Each status becomes a dynamic column on the active Kanban board with configurable transitions.",
+      addStatusModalDesc:
+        "Each status becomes a dynamic column on the active Kanban board with configurable transitions.",
       createTransitionTitle: "Create transition",
-      createTransitionDesc: "Connect statuses across your workflow. Choose a specific From status or 'Any status' for global transitions.",
+      createTransitionDesc:
+        "Connect statuses across your workflow. Choose a specific From status or 'Any status' for global transitions.",
       dealWorkflowBadge: "DEAL WORKFLOW",
       leadWorkflowBadge: "LEAD WORKFLOW",
       activeOnKanbanBadge: "ACTIVE ON KANBAN",
@@ -267,7 +295,8 @@ export const en = {
       activeBadgeShort: "ACTIVE",
       stageAddedToast: "Added new stage to workflow and generated configured transitions.",
       transitionSavedToast: "Transition added/updated on workflow graph.",
-      ruleFocusToast: "Rule Inspector opened — toggle transition rules, locks, or validators on the right panel.",
+      ruleFocusToast:
+        "Rule Inspector opened — toggle transition rules, locks, or validators on the right panel.",
       workflowCreatedToast: "New workflow created and opened in Studio.",
       workflowActivatedToast: "Workflow activated! Live Kanban columns now use this workflow.",
       workflowClonedToast: "Workflow cloned successfully.",
@@ -296,7 +325,8 @@ export const en = {
       forwardProgressionTransitionDesc: "Directed Transition",
       createTransitionSubmitBtn: "Create",
       createWorkflowModalTitle: "Create New Workflow",
-      createWorkflowModalDesc: "Create a custom Deal or Lead workflow. You can start from a template or build from scratch, then activate it when ready.",
+      createWorkflowModalDesc:
+        "Create a custom Deal or Lead workflow. You can start from a template or build from scratch, then activate it when ready.",
       workflowTargetEntityLabel: "Workflow Target Entity",
       dealsPipelineEntityBtn: "Deals Pipeline (Opportunity)",
       leadsPipelineEntityBtn: "Leads Pipeline (Qualification)",
@@ -337,7 +367,8 @@ export const en = {
       fieldTypeDate: "Date",
       fieldTypeBoolean: "Boolean",
       minTwoStatusesHint: "Minimum 2 statuses required in workflow",
-      selectNodeOrTransitionHint: "Select a status node or transition line on the canvas to inspect its rules.",
+      selectNodeOrTransitionHint:
+        "Select a status node or transition line on the canvas to inspect its rules.",
       exitFieldDealAmount: "Estimated Deal Value (> 0)",
       exitFieldCloseDate: "Target Close Date",
       exitFieldPartyId: "Verified Account / Contact",
@@ -398,12 +429,14 @@ export const en = {
       globalAllTransitionBadge: "All",
       anyStageGlobal: "Any Status (Global)",
       transitionsMatrixTitle: "Workflow Transitions & Rule Matrix",
-      transitionsMatrixSubtitle: "Click any transition row to inspect role permissions, required prompts, and field validators.",
+      transitionsMatrixSubtitle:
+        "Click any transition row to inspect role permissions, required prompts, and field validators.",
       badgeModalReason: "Reason Prompt",
       badgeAuditNote: "Audit Note",
       badgeUnrestricted: "Standard progression",
       inspectorEmptyTitle: "Workflow Inspector",
-      inspectorEmptyDesc: "Click any status card or transition pill on the 2D canvas to configure stage properties, exit gates, and transition rules.",
+      inspectorEmptyDesc:
+        "Click any status card or transition pill on the 2D canvas to configure stage properties, exit gates, and transition rules.",
       statStatusesLabel: "Statuses",
       statTransitionsLabel: "Transitions",
       statusInspectorEyebrow: "Status Node Inspector",
@@ -461,7 +494,8 @@ export const en = {
       descriptionArPlaceholder: "وصف سير العمل...",
       createOpenStudioSubmitBtn: "Create & Open in Studio",
       minTwoStatusesError: "Minimum 2 active statuses required.",
-      workflowVerifiedBanner: "Workflow verified: {{activeCount}} active statuses and {{transitionCount}} transitions pass all integrity rules.",
+      workflowVerifiedBanner:
+        "Workflow verified: {{activeCount}} active statuses and {{transitionCount}} transitions pass all integrity rules.",
       workflowIssuesBanner: "Workflow validation warnings: {{issues}}",
       multiSourceFromStatusesLabel: "From statuses (multi-source)",
       editSourcesBtn: "Edit sources",
@@ -476,7 +510,8 @@ export const en = {
       propertyKeyPlaceholder: "Property key (e.g. jira.i18n.title)",
       propertyValuePlaceholder: "Value",
       ruleCatalogModalTitle: "Add Transition Rule — 4-Category Rule Catalog",
-      ruleCatalogModalDesc: "Select a condition, transition input screen, field validator, or automated post-action.",
+      ruleCatalogModalDesc:
+        "Select a condition, transition input screen, field validator, or automated post-action.",
       ruleCatalogTabAll: "All rules",
       ruleCatalogTabRestrict: "Restrict transition",
       ruleCatalogTabInput: "Request input",
@@ -492,7 +527,8 @@ export const en = {
       incomingTransitionsHeader: "Incoming Transitions",
       replaceAndMigrateStatusTitle: "Replace & Migrate Status",
       replaceModalTitle: "Replace & Migrate Status Records",
-      replaceModalDesc: "Select a replacement status to rewire all incoming/outgoing transitions and migrate active deals/leads with zero orphans.",
+      replaceModalDesc:
+        "Select a replacement status to rewire all incoming/outgoing transitions and migrate active deals/leads with zero orphans.",
       retiringStatusLabel: "Retiring status:",
       replacementStatusLabel: "Replacement status",
       replaceAndRemoveBtn: "Replace & Remove",
@@ -519,7 +555,8 @@ export const en = {
       savePropertyBtn: "Save",
       transitionPropertiesModalTitle: "Transition properties",
       statusPropertiesModalTitle: "Status properties",
-      propertiesModalDesc: "Properties are custom key-value pairs that customize workflow behavior, permissions, and integrations.",
+      propertiesModalDesc:
+        "Properties are custom key-value pairs that customize workflow behavior, permissions, and integrations.",
     },
     workflowSandbox: {
       simulateBtn: "Simulate Workflow",

@@ -16,7 +16,10 @@ import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { AlertCircle, UserCheck } from "lucide-react";
-import type { CrmOpportunity, AssignOpportunityOwnerInput } from "../../domain/entities/OpportunityEntity";
+import type {
+  CrmOpportunity,
+  AssignOpportunityOwnerInput,
+} from "../../domain/entities/OpportunityEntity";
 
 /**
  * Properties for AssignOwnerDialog.
@@ -99,9 +102,7 @@ export function AssignOwnerDialog({
             <UserCheck className="size-5 text-nx-accent" />
             {t("crmOpportunities.dialogs.assign.title")}
           </DialogTitle>
-          <DialogDescription>
-            {t("crmOpportunities.dialogs.assign.description")}
-          </DialogDescription>
+          <DialogDescription>{t("crmOpportunities.dialogs.assign.description")}</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -123,7 +124,9 @@ export function AssignOwnerDialog({
               value={ownerUserId}
               initialLabel={
                 currentOwnerDisplayName ||
-                (currentOwnerUserId ? t("crmOpportunities.dialogs.assign.currentOwnerOption") : undefined)
+                (currentOwnerUserId
+                  ? t("crmOpportunities.dialogs.assign.currentOwnerOption")
+                  : undefined)
               }
               onChange={(val) => {
                 setOwnerUserId(val);
@@ -143,7 +146,9 @@ export function AssignOwnerDialog({
               value={ownerTeamId}
               initialLabel={
                 currentOwnerTeamName ||
-                (currentOwnerTeamId ? t("crmOpportunities.dialogs.assign.currentTeamOption") : undefined)
+                (currentOwnerTeamId
+                  ? t("crmOpportunities.dialogs.assign.currentTeamOption")
+                  : undefined)
               }
               onChange={(val) => setOwnerTeamId(val)}
               placeholder={t("crmOpportunities.dialogs.assign.teamPlaceholder")}

@@ -37,7 +37,7 @@ function runPsql(sql: string): string {
     {
       env: process.env,
       encoding: "utf8",
-    }
+    },
   ).trim();
 }
 
@@ -140,10 +140,10 @@ function getIdentityBaselineCounts(): { users: number; admins: number } | null {
     return null;
   }
   const users = Number(
-    runPsql(`SELECT count(*) FROM identity.users WHERE tenant_id = '${TENANT_ID}';`)
+    runPsql(`SELECT count(*) FROM identity.users WHERE tenant_id = '${TENANT_ID}';`),
   );
   const admins = Number(
-    runPsql(`SELECT count(*) FROM identity.admins WHERE tenant_id = '${TENANT_ID}';`)
+    runPsql(`SELECT count(*) FROM identity.admins WHERE tenant_id = '${TENANT_ID}';`),
   );
   return { users, admins };
 }
@@ -169,7 +169,7 @@ async function loginAs(
   email: string,
   password: string,
   lang: "en" | "ar" = "en",
-  theme: "dark" | "light" = "light"
+  theme: "dark" | "light" = "light",
 ): Promise<void> {
   await page.context().clearCookies();
   await page.goto(`${FRONTEND_URL}/login`);
@@ -184,7 +184,7 @@ async function loginAs(
       localStorage.setItem("scr_theme", targetTheme);
       document.cookie = `scr_lang=${targetLang}; path=/; max-age=31536000; samesite=lax`;
     },
-    { targetLang: lang, targetTheme: theme }
+    { targetLang: lang, targetTheme: theme },
   );
   await page.reload({ waitUntil: "domcontentloaded" });
 
@@ -201,17 +201,14 @@ async function loginAs(
 }
 
 async function apiLogin(page: Page, email: string, password: string) {
-  const loginRes = await page.request.post(
-    `${BACKEND_URL}/api/v1/auth/admin/login`,
-    {
-      headers: {
-        "Content-Type": "application/json",
-        "X-Request-Timestamp": Date.now().toString(),
-        "X-Request-Nonce": crypto.randomUUID(),
-      },
-      data: { identifier: email, password },
-    }
-  );
+  const loginRes = await page.request.post(`${BACKEND_URL}/api/v1/auth/admin/login`, {
+    headers: {
+      "Content-Type": "application/json",
+      "X-Request-Timestamp": Date.now().toString(),
+      "X-Request-Nonce": crypto.randomUUID(),
+    },
+    data: { identifier: email, password },
+  });
   expect(loginRes.status()).toBe(200);
   const json = await loginRes.json();
   const token: string = json.accessToken ?? json.token;
@@ -221,8 +218,7 @@ async function apiLogin(page: Page, email: string, password: string) {
     headers: { Authorization: `Bearer ${token}` },
   });
   expect(meRes.status()).toBe(200);
-  const csrfToken =
-    meRes.headers()["x-csrf-token"] ?? loginRes.headers()["x-csrf-token"] ?? "";
+  const csrfToken = meRes.headers()["x-csrf-token"] ?? loginRes.headers()["x-csrf-token"] ?? "";
 
   return { token, csrfToken };
 }
@@ -288,15 +284,17 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     await page.goto(`${FRONTEND_URL}/hrms`);
     await page.waitForLoadState("networkidle");
 
-    const recruitmentLink = page.locator('aside a[href="/hrms/recruitment"], nav a[href="/hrms/recruitment"], a[href="/hrms/recruitment"]').first();
+    const recruitmentLink = page
+      .locator(
+        'aside a[href="/hrms/recruitment"], nav a[href="/hrms/recruitment"], a[href="/hrms/recruitment"]',
+      )
+      .first();
     await expect(recruitmentLink).toBeVisible({ timeout: 15_000 });
 
     // Check exact 1..12 ordering inside HRMS Staff Management sidebar panel
     const hrmsHrefs = await page.evaluate(() => {
       const panel = document.querySelector("aside") ?? document;
-      const anchors = Array.from(
-        panel.querySelectorAll('a[href^="/hrms"]')
-      ) as HTMLAnchorElement[];
+      const anchors = Array.from(panel.querySelectorAll('a[href^="/hrms"]')) as HTMLAnchorElement[];
       return anchors.map((a) => new URL(a.href).pathname);
     });
     const overviewIdx = hrmsHrefs.indexOf("/hrms");
@@ -368,14 +366,10 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
 
     await expect(formCombos.nth(4)).toBeEnabled({ timeout: 10_000 });
     await formCombos.nth(4).click();
-    await page
-      .getByRole("option", { name: new RegExp(REAL_DEPT_NAME_EN) })
-      .click();
+    await page.getByRole("option", { name: new RegExp(REAL_DEPT_NAME_EN) }).click();
 
     const createCandidateResp = page.waitForResponse(
-      (res) =>
-        res.url().includes("/api/v1/Candidates") &&
-        res.request().method() === "POST"
+      (res) => res.url().includes("/api/v1/Candidates") && res.request().method() === "POST",
     );
     await createDialog.getByRole("button", { name: "Create Candidate" }).click();
     const createRes = await createCandidateResp;
@@ -408,8 +402,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     await editDialog.locator("textarea").fill("Edited candidate summary note");
     const updateResp = page.waitForResponse(
       (res) =>
-        res.url().includes(`/api/v1/Candidates/${alphaId}`) &&
-        res.request().method() === "PUT"
+        res.url().includes(`/api/v1/Candidates/${alphaId}`) && res.request().method() === "PUT",
     );
     await editDialog.getByRole("button", { name: "Save Changes" }).click();
     expect((await updateResp).status()).toBe(204);
@@ -419,7 +412,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     const screeningResp = page.waitForResponse(
       (res) =>
         res.url().includes(`/api/v1/Candidates/${alphaId}/status`) &&
-        res.request().method() === "PATCH"
+        res.request().method() === "PATCH",
     );
     await page.getByRole("button", { name: "Move to Screening" }).click();
     expect((await screeningResp).status()).toBe(200);
@@ -452,11 +445,9 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     const schedule1Resp = page.waitForResponse(
       (res) =>
         res.url().includes(`/api/v1/Candidates/${alphaId}/interviews`) &&
-        res.request().method() === "POST"
+        res.request().method() === "POST",
     );
-    await interviewDialog
-      .getByRole("button", { name: "Schedule Interview" })
-      .click();
+    await interviewDialog.getByRole("button", { name: "Schedule Interview" }).click();
     expect((await schedule1Resp).status()).toBe(201);
     await expect(interviewDialog).toBeHidden({ timeout: 10_000 });
     await expect(page.locator("body")).toContainText("Round #1");
@@ -469,7 +460,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     await reschedInputs.nth(0).fill(toDateTimeLocal(3, 11, 30));
     await reschedInputs.nth(1).fill(toDateTimeLocal(3, 12, 15));
     const reschedResp = page.waitForResponse(
-      (res) => res.url().includes("/reschedule") && res.request().method() === "PATCH"
+      (res) => res.url().includes("/reschedule") && res.request().method() === "PATCH",
     );
     await interviewDialog.getByRole("button", { name: "Confirm Reschedule" }).click();
     expect((await reschedResp).status()).toBe(200);
@@ -488,7 +479,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
       .first()
       .fill("Solid coaching knowledge; verify field drills next round.");
     const eval1Resp = page.waitForResponse(
-      (res) => res.url().includes("/evaluate") && res.request().method() === "PATCH"
+      (res) => res.url().includes("/evaluate") && res.request().method() === "PATCH",
     );
     await evalDialog.getByRole("button", { name: "Save Evaluation" }).click();
     expect((await eval1Resp).status()).toBe(200);
@@ -508,11 +499,9 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     const schedule2Resp = page.waitForResponse(
       (res) =>
         res.url().includes(`/api/v1/Candidates/${alphaId}/interviews`) &&
-        res.request().method() === "POST"
+        res.request().method() === "POST",
     );
-    await interviewDialog
-      .getByRole("button", { name: "Schedule Interview" })
-      .click();
+    await interviewDialog.getByRole("button", { name: "Schedule Interview" }).click();
     expect((await schedule2Resp).status()).toBe(201);
     await expect(interviewDialog).toBeHidden({ timeout: 10_000 });
     await expect(page.locator("body")).toContainText("Round #2");
@@ -523,7 +512,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     await expect(cancelConfirm).toBeVisible();
     await cancelConfirm.locator("textarea").fill("Turf maintenance reschedule");
     const cancelResp = page.waitForResponse(
-      (res) => res.url().includes("/cancel") && res.request().method() === "PATCH"
+      (res) => res.url().includes("/cancel") && res.request().method() === "PATCH",
     );
     await cancelConfirm.getByRole("button", { name: "Cancel Interview" }).click();
     expect((await cancelResp).status()).toBe(200);
@@ -543,11 +532,9 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     const schedule3Resp = page.waitForResponse(
       (res) =>
         res.url().includes(`/api/v1/Candidates/${alphaId}/interviews`) &&
-        res.request().method() === "POST"
+        res.request().method() === "POST",
     );
-    await interviewDialog
-      .getByRole("button", { name: "Schedule Interview" })
-      .click();
+    await interviewDialog.getByRole("button", { name: "Schedule Interview" }).click();
     expect((await schedule3Resp).status()).toBe(201);
     await expect(interviewDialog).toBeHidden({ timeout: 10_000 });
     await expect(page.locator("body")).toContainText("Round #3");
@@ -562,7 +549,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
       .first()
       .fill("Outstanding academy leadership & technical readiness.");
     const eval3Resp = page.waitForResponse(
-      (res) => res.url().includes("/evaluate") && res.request().method() === "PATCH"
+      (res) => res.url().includes("/evaluate") && res.request().method() === "PATCH",
     );
     await evalDialog.getByRole("button", { name: "Save Evaluation" }).click();
     expect((await eval3Resp).status()).toBe(200);
@@ -593,7 +580,9 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     await fileInput.setInputFiles({
       name: "alpha-cv.pdf",
       mimeType: "application/pdf",
-      buffer: Buffer.from("%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< >>\n%%EOF\n"),
+      buffer: Buffer.from(
+        "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< >>\n%%EOF\n",
+      ),
     });
     const docInputs = uploadForm.locator('input[type="text"], input:not([type])');
     await docInputs.nth(0).fill("Alpha Coaching CV");
@@ -601,7 +590,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     const upload1Resp = page.waitForResponse(
       (res) =>
         res.url().includes(`/api/v1/Candidates/${alphaId}/documents/upload`) &&
-        res.request().method() === "POST"
+        res.request().method() === "POST",
     );
     await page.getByRole("button", { name: "Upload Document" }).click();
     expect((await upload1Resp).status()).toBe(201);
@@ -617,23 +606,21 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     const upload2Resp = page.waitForResponse(
       (res) =>
         res.url().includes(`/api/v1/Candidates/${alphaId}/documents/upload`) &&
-        res.request().method() === "POST"
+        res.request().method() === "POST",
     );
     await page.getByRole("button", { name: "Upload Document" }).click();
     expect((await upload2Resp).status()).toBe(201);
     await expect(page.locator("body")).toContainText("Reference Letter Temporary");
 
     // Test authenticated document download on primary CV (200 OK + browser file download)
-    const cvCard = page
-      .locator(".grid > div", { hasText: "Alpha Coaching CV" })
-      .first();
+    const cvCard = page.locator(".grid > div", { hasText: "Alpha Coaching CV" }).first();
     const [downloadEvent, dlRes] = await Promise.all([
       page.waitForEvent("download"),
       page.waitForResponse(
         (res) =>
           res.url().includes(`/api/v1/Candidates/${alphaId}/documents/`) &&
           res.url().includes("/download") &&
-          res.request().method() === "GET"
+          res.request().method() === "GET",
       ),
       cvCard.locator('button[title="Secure Download"]').first().click(),
     ]);
@@ -641,14 +628,12 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     expect(downloadEvent.suggestedFilename()).toBe("alpha-cv.pdf");
 
     // Delete secondary doc
-    const tempCard = page
-      .locator(".grid > div", { hasText: "Reference Letter Temporary" })
-      .first();
+    const tempCard = page.locator(".grid > div", { hasText: "Reference Letter Temporary" }).first();
     await tempCard.locator('button[title="Delete"]').first().click();
     const delDocDialog = page.getByRole("alertdialog");
     await expect(delDocDialog).toBeVisible();
     const delDocResp = page.waitForResponse(
-      (res) => res.url().includes("/documents/") && res.request().method() === "DELETE"
+      (res) => res.url().includes("/documents/") && res.request().method() === "DELETE",
     );
     await delDocDialog.getByRole("button", { name: "Delete" }).click();
     expect((await delDocResp).status()).toBe(204);
@@ -657,28 +642,24 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     // ── 5. Rejection & Blocked Invalid Conversion on Candidate Beta ──────────
     const adminAuth = await apiLogin(page, "ahly.admin@scripe-dev.local", "P@ssw0rd");
 
-    const alphaDetailRes = await page.request.get(
-      `${BACKEND_URL}/api/v1/Candidates/${alphaId}`,
-      { headers: { Authorization: `Bearer ${adminAuth.token}` } }
-    );
+    const alphaDetailRes = await page.request.get(`${BACKEND_URL}/api/v1/Candidates/${alphaId}`, {
+      headers: { Authorization: `Bearer ${adminAuth.token}` },
+    });
     expect(alphaDetailRes.status()).toBe(200);
     const alphaDetail = await alphaDetailRes.json();
     const encryptedBranchId = alphaDetail.intendedBranchId as string;
     expect(encryptedBranchId).toBeTruthy();
 
-    const betaCreateRes = await page.request.post(
-      `${BACKEND_URL}/api/v1/Candidates`,
-      {
-        headers: authMutationHeaders(adminAuth.token, adminAuth.csrfToken),
-        data: {
-          fullName: BETA_NAME,
-          email: BETA_EMAIL,
-          intendedBranchId: encryptedBranchId,
-          applicationDate: new Date().toISOString(),
-          source: "LinkedIn",
-        },
-      }
-    );
+    const betaCreateRes = await page.request.post(`${BACKEND_URL}/api/v1/Candidates`, {
+      headers: authMutationHeaders(adminAuth.token, adminAuth.csrfToken),
+      data: {
+        fullName: BETA_NAME,
+        email: BETA_EMAIL,
+        intendedBranchId: encryptedBranchId,
+        applicationDate: new Date().toISOString(),
+        source: "LinkedIn",
+      },
+    });
     expect(betaCreateRes.status()).toBe(201);
     const { id: betaId } = await betaCreateRes.json();
 
@@ -690,7 +671,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
           status: "Rejected",
           decisionReason: "Failed tactical methodology review",
         },
-      }
+      },
     );
     expect(betaRejectRes.status()).toBe(200);
 
@@ -700,7 +681,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
       {
         headers: authMutationHeaders(adminAuth.token, adminAuth.csrfToken),
         data: { homeBranchId: encryptedBranchId, hireDate: getFutureDateIso(7) },
-      }
+      },
     );
     expect(blockedConvertRes.status()).toBeGreaterThanOrEqual(400);
     expect(blockedConvertRes.status()).toBeLessThan(500);
@@ -711,7 +692,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
       {
         headers: authMutationHeaders(adminAuth.token, adminAuth.csrfToken),
         data: { status: "Accepted", decisionReason: "Should not bypass screening" },
-      }
+      },
     );
     expect(invalidTransRes.status()).toBeGreaterThanOrEqual(400);
     expect(invalidTransRes.status()).toBeLessThan(500);
@@ -730,7 +711,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     const acceptResp = page.waitForResponse(
       (res) =>
         res.url().includes(`/api/v1/Candidates/${alphaId}/status`) &&
-        res.request().method() === "PATCH"
+        res.request().method() === "PATCH",
     );
     await decisionDialog.getByRole("button", { name: "Confirm Status Update" }).click();
     expect((await acceptResp).status()).toBe(200);
@@ -749,11 +730,9 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     const convertRespPromise = page.waitForResponse(
       (res) =>
         res.url().includes(`/api/v1/Candidates/${alphaId}/convert`) &&
-        res.request().method() === "POST"
+        res.request().method() === "POST",
     );
-    await convertDialog
-      .getByRole("button", { name: "Convert to Employee" })
-      .click();
+    await convertDialog.getByRole("button", { name: "Convert to Employee" }).click();
     const convertRes = await convertRespPromise;
     expect(convertRes.status()).toBe(201);
     const convertJson = await convertRes.json();
@@ -785,9 +764,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     await page.goto(`${FRONTEND_URL}/hrms/recruitment/${alphaId}`);
     await page.waitForLoadState("networkidle");
     await expect(page.locator("body")).toContainText("Converted to Official Employee");
-    await expect(
-      page.getByRole("button", { name: "Convert to Employee" })
-    ).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Convert to Employee" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Edit Candidate" })).toHaveCount(0);
 
     // Check Activity History tab on Candidate Alpha
@@ -802,19 +779,16 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     }
 
     // ── 7. Atomic Concurrent Duplicate Conversion Guard (409 Conflict) ────────
-    const raceCreateRes = await page.request.post(
-      `${BACKEND_URL}/api/v1/Candidates`,
-      {
-        headers: authMutationHeaders(adminAuth.token, adminAuth.csrfToken),
-        data: {
-          fullName: RACE_NAME,
-          email: RACE_EMAIL,
-          intendedBranchId: encryptedBranchId,
-          applicationDate: new Date().toISOString(),
-          source: "Direct",
-        },
-      }
-    );
+    const raceCreateRes = await page.request.post(`${BACKEND_URL}/api/v1/Candidates`, {
+      headers: authMutationHeaders(adminAuth.token, adminAuth.csrfToken),
+      data: {
+        fullName: RACE_NAME,
+        email: RACE_EMAIL,
+        intendedBranchId: encryptedBranchId,
+        applicationDate: new Date().toISOString(),
+        source: "Direct",
+      },
+    });
     expect(raceCreateRes.status()).toBe(201);
     const { id: raceId } = await raceCreateRes.json();
 
@@ -823,7 +797,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
       {
         headers: authMutationHeaders(adminAuth.token, adminAuth.csrfToken),
         data: { status: "Screening" },
-      }
+      },
     );
     expect(raceScreenRes.status()).toBe(200);
 
@@ -832,7 +806,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
       {
         headers: authMutationHeaders(adminAuth.token, adminAuth.csrfToken),
         data: { status: "Accepted", decisionReason: "Race condition guard test" },
-      }
+      },
     );
     expect(raceAcceptRes.status()).toBe(200);
 
@@ -863,9 +837,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     await page.goto(`${FRONTEND_URL}/hrms/recruitment`);
     await page.waitForLoadState("networkidle");
 
-    await expect
-      .poll(async () => page.evaluate(() => document.documentElement.dir))
-      .toBe("rtl");
+    await expect.poll(async () => page.evaluate(() => document.documentElement.dir)).toBe("rtl");
     await expect(page.locator("h1")).toContainText("التوظيف والمقابلات");
     await expect(page.locator("body")).toContainText(REAL_DEPT_NAME_AR);
 
@@ -873,7 +845,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     expect(arBody).not.toMatch(/key\.not\.found|recruitment\.status\.|recruitment\.pipeline\./);
 
     const arDirOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth + 2
+      () => document.documentElement.scrollWidth > window.innerWidth + 2,
     );
     expect(arDirOverflow).toBe(false);
 
@@ -891,7 +863,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     await page.goto(`${FRONTEND_URL}/hrms/recruitment/${alphaId}`);
     await page.waitForLoadState("networkidle");
     const arProfileOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth + 2
+      () => document.documentElement.scrollWidth > window.innerWidth + 2,
     );
     expect(arProfileOverflow).toBe(false);
     await expect(page.locator("body")).toContainText("تم التحويل إلى موظف رسمي");
@@ -902,21 +874,14 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     });
 
     // ── 9. Negative Auth Check: ahly.auditor lacks candidates.* & interviews.*
-    const auditorAuth = await apiLogin(
-      page,
-      "ahly.auditor@scripe-dev.local",
-      "P@ssw0rd"
-    );
-    const auditorCreateRes = await page.request.post(
-      `${BACKEND_URL}/api/v1/Candidates`,
-      {
-        headers: authMutationHeaders(auditorAuth.token, auditorAuth.csrfToken),
-        data: {
-          fullName: "Auditor Unauthorized",
-          applicationDate: new Date().toISOString(),
-        },
-      }
-    );
+    const auditorAuth = await apiLogin(page, "ahly.auditor@scripe-dev.local", "P@ssw0rd");
+    const auditorCreateRes = await page.request.post(`${BACKEND_URL}/api/v1/Candidates`, {
+      headers: authMutationHeaders(auditorAuth.token, auditorAuth.csrfToken),
+      data: {
+        fullName: "Auditor Unauthorized",
+        applicationDate: new Date().toISOString(),
+      },
+    });
     expect(auditorCreateRes.status()).toBe(403);
 
     const auditorConvertRes = await page.request.post(
@@ -924,7 +889,7 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
       {
         headers: authMutationHeaders(auditorAuth.token, auditorAuth.csrfToken),
         data: { homeBranchId: encryptedBranchId },
-      }
+      },
     );
     expect(auditorConvertRes.status()).toBe(403);
 
@@ -937,17 +902,11 @@ test.describe("SCRIPE HRMS Recruitment & Interviews E2E", () => {
     expect(auditorBlockedUrl || auditorNoAddBtn).toBe(true);
 
     // Telemetry gates (excluding expected negative 403/400/409 intentional API assertions)
-    expect(
-      telemetry.pageErrors,
-      `Page errors: ${telemetry.pageErrors.join("; ")}`
-    ).toEqual([]);
-    expect(
-      telemetry.server5xx,
-      `5xx responses: ${telemetry.server5xx.join("; ")}`
-    ).toEqual([]);
+    expect(telemetry.pageErrors, `Page errors: ${telemetry.pageErrors.join("; ")}`).toEqual([]);
+    expect(telemetry.server5xx, `5xx responses: ${telemetry.server5xx.join("; ")}`).toEqual([]);
     expect(
       telemetry.client4xx.filter((e) => e.startsWith("429")),
-      `429 rate limits hit: ${telemetry.client4xx.join("; ")}`
+      `429 rate limits hit: ${telemetry.client4xx.join("; ")}`,
     ).toEqual([]);
   });
 });

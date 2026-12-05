@@ -62,7 +62,7 @@ export function VersionCard({ version, isLatest, t }: VersionCardProps): React.J
         "rounded-nx-md border transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
         isLatest
           ? "border-[color:color-mix(in_srgb,var(--nx-accent)_40%,transparent)] bg-nx-accent-wash"
-          : "border-nx-line bg-nx-surface"
+          : "border-nx-line bg-nx-surface",
       )}
     >
       <div className="flex items-start gap-3 p-3">
@@ -70,7 +70,7 @@ export function VersionCard({ version, isLatest, t }: VersionCardProps): React.J
         <div
           className={cn(
             "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold",
-            isLatest ? "bg-nx-accent-fill text-nx-on-fill" : "bg-nx-raised text-nx-ink-2"
+            isLatest ? "bg-nx-accent-fill text-nx-on-fill" : "bg-nx-raised text-nx-ink-2",
           )}
         >
           v{version.versionNumber}

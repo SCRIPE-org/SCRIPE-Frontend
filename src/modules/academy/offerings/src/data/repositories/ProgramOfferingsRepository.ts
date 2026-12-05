@@ -13,7 +13,7 @@ export class ProgramOfferingsRepository implements IProgramOfferingsRepository {
   async fetchOfferings(
     branchId?: string,
     seasonId?: string,
-    programId?: string
+    programId?: string,
   ): Promise<ProgramOffering[]> {
     const dtos = await this.service.getOfferings(branchId, seasonId, programId);
     return dtos.map(ProgramOfferingMapper.toEntity);
@@ -21,7 +21,7 @@ export class ProgramOfferingsRepository implements IProgramOfferingsRepository {
 
   async createOffering(payload: CreateOfferingPayload): Promise<ProgramOffering> {
     const created = await this.service.createOffering(
-      ProgramOfferingMapper.toCreateRequest(payload)
+      ProgramOfferingMapper.toCreateRequest(payload),
     );
     return ProgramOfferingMapper.toEntity(created);
   }

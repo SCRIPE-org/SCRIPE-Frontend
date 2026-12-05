@@ -22,7 +22,7 @@ export function formatStandardValues(
   valueType: CustomFieldValueTypeName,
   value: unknown,
   language: string,
-  t: FormatTranslateFn
+  t: FormatTranslateFn,
 ): React.ReactNode | null {
   switch (valueType) {
     case "Number": {

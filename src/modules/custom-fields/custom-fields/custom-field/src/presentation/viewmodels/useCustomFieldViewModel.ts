@@ -98,14 +98,14 @@ export function useCustomFieldViewModel() {
       delete payload.optionsSource;
 
       const id = await customFieldRepository.create(
-        normalizeValidatorFields(normalizeCustomFieldCreateScope(payload))
+        normalizeValidatorFields(normalizeCustomFieldCreateScope(payload)),
       );
       return { id } as unknown as CustomField;
     },
     update: async (id, data) => {
       await customFieldRepository.update(
         id,
-        normalizeValidatorFields(data as Record<string, unknown>)
+        normalizeValidatorFields(data as Record<string, unknown>),
       );
       return { id } as unknown as CustomField;
     },
@@ -158,7 +158,7 @@ export function useCustomFieldViewModel() {
         toast.error(t("customField.editLoadFailed"));
       }
     },
-    [customFieldRepository, baseOpenEditModal, t]
+    [customFieldRepository, baseOpenEditModal, t],
   );
 
   const vm = useMemo(() => ({ ...baseVm, openEditModal }), [baseVm, openEditModal]);

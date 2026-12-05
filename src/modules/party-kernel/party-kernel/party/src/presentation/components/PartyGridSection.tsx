@@ -87,9 +87,7 @@ export const PartyGridSection = memo(function PartyGridSection({
                         <span className="truncate">{party.displayName}</span>
                       </Button>
                     </CardTitle>
-                    <div className="max-w-[180px] truncate text-xs text-nx-ink-3">
-                      {subtitle}
-                    </div>
+                    <div className="max-w-[180px] truncate text-xs text-nx-ink-3">{subtitle}</div>
                   </div>
                 </div>
 

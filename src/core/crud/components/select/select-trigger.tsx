@@ -120,7 +120,7 @@ export const SelectTrigger = React.forwardRef<HTMLDivElement, SelectTriggerProps
       className,
       wrapperProps,
     },
-    ref
+    ref,
   ) => {
     const { t } = useI18n();
     const settings = useSettings();
@@ -174,7 +174,7 @@ export const SelectTrigger = React.forwardRef<HTMLDivElement, SelectTriggerProps
             // whole string is inert, so the treatment is spelled out here.
             readOnly && "bg-transparent hover:border-nx-line",
             disabled && "border-nx-line bg-nx-raised text-nx-ink-3 shadow-none",
-            className
+            className,
           )}
           {...wrapperProps}
           // Blocks the POINTER path when the field is disabled or read-only.
@@ -332,7 +332,7 @@ export const SelectTrigger = React.forwardRef<HTMLDivElement, SelectTriggerProps
             <span
               className={cn(
                 "flex min-w-0 flex-1 items-center gap-2 truncate",
-                hasSelection && !multi && displayLabel ? "text-nx-ink" : "text-nx-ink-3"
+                hasSelection && !multi && displayLabel ? "text-nx-ink" : "text-nx-ink-3",
               )}
               title={!multi && hasSelection && displayLabel ? displayLabel : undefined}
             >
@@ -365,7 +365,7 @@ export const SelectTrigger = React.forwardRef<HTMLDivElement, SelectTriggerProps
                 aria-hidden="true"
                 className={cn(
                   "h-4 w-4 shrink-0 text-nx-ink-3 transition-transform duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                  open && "rotate-180"
+                  open && "rotate-180",
                 )}
               />
             )}
@@ -373,7 +373,7 @@ export const SelectTrigger = React.forwardRef<HTMLDivElement, SelectTriggerProps
         </div>
       </PopoverTrigger>
     );
-  }
+  },
 );
 
 SelectTrigger.displayName = "SelectTrigger";

@@ -90,11 +90,11 @@ function EditPartyForm({
   const [fullName, setFullName] = useState(resolvedInitialFullName);
   const [displayName, setDisplayName] = useState(party.displayName);
   const [givenName, setGivenName] = useState(
-    profile?.person?.givenName || profile?.person?.firstName || ""
+    profile?.person?.givenName || profile?.person?.firstName || "",
   );
   const [middleNames, setMiddleNames] = useState(profile?.person?.middleNames || "");
   const [familyName, setFamilyName] = useState(
-    profile?.person?.familyName || profile?.person?.lastName || ""
+    profile?.person?.familyName || profile?.person?.lastName || "",
   );
   const [showAdditionalNames, setShowAdditionalNames] = useState(false);
   const [dateOfBirth, setDateOfBirth] = useState(toDateInputValue(profile?.person?.dateOfBirth));

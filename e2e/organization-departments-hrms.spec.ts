@@ -37,7 +37,7 @@ function runPsqlIfConfigured(sql: string): void {
     {
       env: process.env,
       encoding: "utf8",
-    }
+    },
   );
 }
 
@@ -76,7 +76,7 @@ async function loginAs(
   page: Page,
   email: string,
   password: string,
-  lang: "en" | "ar" = "en"
+  lang: "en" | "ar" = "en",
 ): Promise<void> {
   await page.context().clearCookies();
   await page.goto(`${FRONTEND_URL}/login`);
@@ -171,9 +171,16 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     });
 
     // Check 1 telemetry gate: zero console errors, zero uncaught page errors, zero 5xx on initial navigation
-    expect(telemetry.consoleErrors, `Check 1 console errors: ${telemetry.consoleErrors.join("; ")}`).toEqual([]);
-    expect(telemetry.pageErrors, `Check 1 page errors: ${telemetry.pageErrors.join("; ")}`).toEqual([]);
-    expect(telemetry.server5xx, `Check 1 5xx responses: ${telemetry.server5xx.join("; ")}`).toEqual([]);
+    expect(
+      telemetry.consoleErrors,
+      `Check 1 console errors: ${telemetry.consoleErrors.join("; ")}`,
+    ).toEqual([]);
+    expect(telemetry.pageErrors, `Check 1 page errors: ${telemetry.pageErrors.join("; ")}`).toEqual(
+      [],
+    );
+    expect(telemetry.server5xx, `Check 1 5xx responses: ${telemetry.server5xx.join("; ")}`).toEqual(
+      [],
+    );
 
     // ── CHECK 2: Department CRUD & Filters ───────────────────────────────────
     await page.getByRole("button", { name: "New Department" }).click();
@@ -189,8 +196,7 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     await page.getByRole("option", { name: new RegExp(BRANCH_NAME) }).click();
 
     const createResponsePromise = page.waitForResponse(
-      (res) =>
-        res.url().includes("/api/v1/Departments") && res.request().method() === "POST"
+      (res) => res.url().includes("/api/v1/Departments") && res.request().method() === "POST",
     );
     await formDialog.getByRole("button", { name: "Create Department" }).click();
     const createRes = await createResponsePromise;
@@ -222,9 +228,7 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     await expect(synthRow).toBeVisible();
 
     // View Detail Dialog
-    await page
-      .getByRole("button", { name: `View Details: ${SYNTH_DEPT_NAME_EN}` })
-      .click();
+    await page.getByRole("button", { name: `View Details: ${SYNTH_DEPT_NAME_EN}` }).click();
     const detailDialog = page.getByRole("dialog");
     await expect(detailDialog).toBeVisible();
     await expect(detailDialog).toContainText(SYNTH_DEPT_CODE);
@@ -244,13 +248,10 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     const editDialog = page.getByRole("dialog");
     await expect(editDialog).toBeVisible();
     await editDialog.locator("#dept-name-en").fill(SYNTH_DEPT_NAME_EN_UPDATED);
-    await editDialog
-      .locator("#dept-description")
-      .fill("Automated E2E verification department");
+    await editDialog.locator("#dept-description").fill("Automated E2E verification department");
 
     const updateResPromise = page.waitForResponse(
-      (res) =>
-        res.url().includes("/api/v1/Departments/") && res.request().method() === "PUT"
+      (res) => res.url().includes("/api/v1/Departments/") && res.request().method() === "PUT",
     );
     await editDialog.getByRole("button", { name: "Save Changes" }).click();
     const updateRes = await updateResPromise;
@@ -266,11 +267,9 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
       (res) =>
         res.url().includes("/api/v1/Departments/") &&
         res.url().includes("/status") &&
-        res.request().method() === "PATCH"
+        res.request().method() === "PATCH",
     );
-    await page
-      .getByRole("button", { name: `Deactivate: ${SYNTH_DEPT_NAME_EN_UPDATED}` })
-      .click();
+    await page.getByRole("button", { name: `Deactivate: ${SYNTH_DEPT_NAME_EN_UPDATED}` }).click();
     const statusRes = await statusPatchPromise;
     expect([200, 204]).toContain(statusRes.status());
     await expect(updatedRow).toContainText("Inactive", { timeout: 10_000 });
@@ -309,12 +308,8 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     await expect(omarEditDialog).toBeVisible();
     // Primary Department select inside Edit Employee modal is the 2nd combobox (after Home Branch)
     await omarEditDialog.getByRole("combobox").nth(1).click();
-    await expect(
-      page.getByRole("option", { name: "None / Unassigned" })
-    ).toBeVisible();
-    await expect(
-      page.getByRole("option", { name: new RegExp(REAL_DEPT_NAME_EN) })
-    ).toBeVisible();
+    await expect(page.getByRole("option", { name: "None / Unassigned" })).toBeVisible();
+    await expect(page.getByRole("option", { name: new RegExp(REAL_DEPT_NAME_EN) })).toBeVisible();
     // Close dropdown via Escape, then Cancel without saving
     await page.keyboard.press("Escape");
     await omarEditDialog.getByRole("button", { name: "Cancel" }).click();
@@ -341,11 +336,9 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
 
     // Open Primary Department dropdown -> active FTEA is present, Inactive synthetic dept is EXCLUDED
     await quickAddDeptTrigger.click();
+    await expect(page.getByRole("option", { name: new RegExp(REAL_DEPT_NAME_EN) })).toBeVisible();
     await expect(
-      page.getByRole("option", { name: new RegExp(REAL_DEPT_NAME_EN) })
-    ).toBeVisible();
-    await expect(
-      page.getByRole("option", { name: new RegExp(SYNTH_DEPT_NAME_EN_UPDATED) })
+      page.getByRole("option", { name: new RegExp(SYNTH_DEPT_NAME_EN_UPDATED) }),
     ).toHaveCount(0);
 
     await page.screenshot({
@@ -364,15 +357,14 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
       (res) =>
         res.url().includes("/api/v1/Departments/") &&
         res.url().includes("/status") &&
-        res.request().method() === "PATCH"
+        res.request().method() === "PATCH",
     );
-    await page
-      .getByRole("button", { name: `Activate: ${SYNTH_DEPT_NAME_EN_UPDATED}` })
-      .click();
+    await page.getByRole("button", { name: `Activate: ${SYNTH_DEPT_NAME_EN_UPDATED}` }).click();
     expect([200, 204]).toContain((await reactivatePromise).status());
-    await expect(
-      page.locator("tbody tr", { hasText: SYNTH_DEPT_CODE }).first()
-    ).toContainText("Active", { timeout: 10_000 });
+    await expect(page.locator("tbody tr", { hasText: SYNTH_DEPT_CODE }).first()).toContainText(
+      "Active",
+      { timeout: 10_000 },
+    );
 
     // Go back to Directory -> Quick Add -> Create disposable employee
     await page.goto(`${FRONTEND_URL}/hrms/employees`);
@@ -380,12 +372,8 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     await page.getByRole("button", { name: "Add Employee" }).click();
     await expect(quickAddDialog).toBeVisible();
 
-    await quickAddDialog
-      .getByPlaceholder("e.g. Layla Haddad / ليلى حداد")
-      .fill(SYNTH_EMP_NAME);
-    await quickAddDialog
-      .getByPlaceholder("layla.haddad@academy.eg")
-      .fill(SYNTH_EMP_EMAIL);
+    await quickAddDialog.getByPlaceholder("e.g. Layla Haddad / ليلى حداد").fill(SYNTH_EMP_NAME);
+    await quickAddDialog.getByPlaceholder("layla.haddad@academy.eg").fill(SYNTH_EMP_EMAIL);
     await quickAddDialog.getByPlaceholder("+20 100 000 0000").fill("+201001234567");
 
     await quickAddDialog.getByRole("combobox").first().click();
@@ -404,7 +392,7 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     const createEmpPromise = page.waitForResponse(
       (res) =>
         res.url().toLowerCase().includes("/api/v1/staff-members") &&
-        res.request().method() === "POST"
+        res.request().method() === "POST",
     );
     await quickAddDialog.getByRole("button", { name: "Save Employee" }).click();
     const createEmpRes = await createEmpPromise;
@@ -429,7 +417,7 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     const updateEmpPromise = page.waitForResponse(
       (res) =>
         res.url().toLowerCase().includes("/api/v1/staff-members/") &&
-        res.request().method() === "PUT"
+        res.request().method() === "PUT",
     );
     await empEditDialog.getByRole("button", { name: "Save Changes" }).click();
     expect([200, 204]).toContain((await updateEmpPromise).status());
@@ -446,7 +434,7 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     await expect(historyPanel).toContainText(/Department Change|DepartmentChange/);
     const historyTextAfterClear = await historyPanel.innerText();
     expect(historyTextAfterClear).not.toMatch(
-      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
     );
 
     // Employment tab -> Transfer back to First Team & Elite Academy
@@ -468,7 +456,7 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
       (res) =>
         res.url().toLowerCase().includes("/api/v1/staff-members/") &&
         res.url().toLowerCase().includes("/transfer") &&
-        res.request().method() === "POST"
+        res.request().method() === "POST",
     );
     await transferDialog.getByRole("button", { name: "Confirm Transfer" }).click();
     expect([200, 204]).toContain((await transferPromise).status());
@@ -478,7 +466,7 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     await expect(historyPanel).toContainText(REAL_DEPT_NAME_EN, { timeout: 10_000 });
     const historyTextAfterTransfer = await historyPanel.innerText();
     expect(historyTextAfterTransfer).not.toMatch(
-      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
     );
 
     await page.screenshot({
@@ -490,19 +478,17 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     await page.goto(`${FRONTEND_URL}/hrms`);
     await page.waitForLoadState("networkidle");
 
-    const fteaBadgeLink = page.locator(
-      'a[href*="/hrms/employees?primaryDepartmentId="]',
-      { hasText: REAL_DEPT_NAME_EN }
-    );
+    const fteaBadgeLink = page.locator('a[href*="/hrms/employees?primaryDepartmentId="]', {
+      hasText: REAL_DEPT_NAME_EN,
+    });
     await expect(fteaBadgeLink).toBeVisible({ timeout: 15_000 });
     const fteaBadgeText = await fteaBadgeLink.innerText();
     // Should include at least EMP-000001, EMP-000002, and E2E Test Runner => count >= 3
     expect(fteaBadgeText).toMatch(/\([3-9]\d*\s*—/);
 
-    const branchBadgeLink = page.locator(
-      'a[href*="/hrms/employees?homeBranchId="]',
-      { hasText: BRANCH_NAME }
-    );
+    const branchBadgeLink = page.locator('a[href*="/hrms/employees?homeBranchId="]', {
+      hasText: BRANCH_NAME,
+    });
     await expect(branchBadgeLink).toBeVisible();
 
     await page.screenshot({
@@ -544,12 +530,8 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     await langBtn.click();
     await page.getByRole("menuitemradio", { name: /العربية/ }).click();
 
-    await expect
-      .poll(async () => page.evaluate(() => document.documentElement.dir))
-      .toBe("rtl");
-    await expect
-      .poll(async () => page.evaluate(() => document.documentElement.lang))
-      .toBe("ar");
+    await expect.poll(async () => page.evaluate(() => document.documentElement.dir)).toBe("rtl");
+    await expect.poll(async () => page.evaluate(() => document.documentElement.lang)).toBe("ar");
 
     // /organization/departments in Arabic RTL
     await page.goto(`${FRONTEND_URL}/organization/departments`);
@@ -559,7 +541,7 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     const deptArBody = await page.locator("body").innerText();
     expect(deptArBody).not.toMatch(/key\.not\.found|departments\.title|departments\.fields\./);
     const deptOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth + 2
+      () => document.documentElement.scrollWidth > window.innerWidth + 2,
     );
     expect(deptOverflow).toBe(false);
     await page.screenshot({
@@ -575,7 +557,7 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     const empArBody = await page.locator("body").innerText();
     expect(empArBody).not.toMatch(/key\.not\.found|staffMember\.directory\./);
     const empOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth + 2
+      () => document.documentElement.scrollWidth > window.innerWidth + 2,
     );
     expect(empOverflow).toBe(false);
     await page.screenshot({
@@ -591,7 +573,7 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     const hrmsArBody = await page.locator("body").innerText();
     expect(hrmsArBody).not.toMatch(/key\.not\.found|hrms\.overview\./);
     const hrmsOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth + 2
+      () => document.documentElement.scrollWidth > window.innerWidth + 2,
     );
     expect(hrmsOverflow).toBe(false);
     await page.screenshot({
@@ -606,13 +588,13 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
         pageErrors: telemetry.pageErrors,
         client4xx: telemetry.client4xx,
         server5xx: telemetry.server5xx,
-      })
+      }),
     );
     expect(telemetry.pageErrors, `Page errors: ${telemetry.pageErrors.join("; ")}`).toEqual([]);
     expect(telemetry.server5xx, `5xx responses: ${telemetry.server5xx.join("; ")}`).toEqual([]);
     expect(
       telemetry.client4xx.filter((e) => e.startsWith("429")),
-      `429 rate limits hit: ${telemetry.client4xx.join("; ")}`
+      `429 rate limits hit: ${telemetry.client4xx.join("; ")}`,
     ).toEqual([]);
   });
 
@@ -637,8 +619,7 @@ test.describe("OrganizationCore Departments + HRMS Integration E2E", () => {
     await page.getByRole("option", { name: new RegExp(BRANCH_NAME) }).click();
 
     const dupResponsePromise = page.waitForResponse(
-      (res) =>
-        res.url().includes("/api/v1/Departments") && res.request().method() === "POST"
+      (res) => res.url().includes("/api/v1/Departments") && res.request().method() === "POST",
     );
     await formDialog.getByRole("button", { name: "Create Department" }).click();
     const dupRes = await dupResponsePromise;

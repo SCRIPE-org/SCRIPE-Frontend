@@ -228,7 +228,7 @@ describe("NexusPrimaryRail — /hub navigation & null-workspace shell behavior",
           isLocked={true}
           onClick={onLockedClick}
         />
-      </TooltipProvider>
+      </TooltipProvider>,
     );
 
     const lockedBtn = screen.getByRole("button", { name: "Finance (chrome.section.locked)" });

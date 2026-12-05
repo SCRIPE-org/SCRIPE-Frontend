@@ -14,7 +14,7 @@ export interface LockdownLogoutTarget {
 export async function finalizeEmergencyLockdownCleanup(
   queryClient: QueryClient,
   authRepository: LockdownLogoutTarget,
-  markLocked: () => void
+  markLocked: () => void,
 ): Promise<void> {
   markLocked();
   try {

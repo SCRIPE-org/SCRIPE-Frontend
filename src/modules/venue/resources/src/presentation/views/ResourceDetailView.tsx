@@ -73,7 +73,7 @@ export function ResourceDetailView({ resourceId }: Props) {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const vm = useResourceDetailViewModel(resourceId);
   const [activeTab, setActiveTab] = useState(() =>
-    resolveResourceDetailTab(searchParams.get("tab"))
+    resolveResourceDetailTab(searchParams.get("tab")),
   );
 
   useEffect(() => {
@@ -136,7 +136,7 @@ export function ResourceDetailView({ resourceId }: Props) {
     slotDurationMinutes: vm.resource?.slotPolicy?.slotDurationMinutes,
     pricePerSlot: vm.priceConfig?.unitPrice,
     hasCalendar: Boolean(
-      (vm.calendar?.windows && vm.calendar.windows.length > 0) || vm.isCalendar247
+      (vm.calendar?.windows && vm.calendar.windows.length > 0) || vm.isCalendar247,
     ),
   });
   const isReady = readiness.state === "Ready" || readiness.state === "Active";
@@ -198,7 +198,7 @@ export function ResourceDetailView({ resourceId }: Props) {
             <Button asChild size="sm" className="gap-1.5 text-xs font-bold">
               <Link
                 href={`/venue/calendar?newBooking=true&resourceId=${encodeURIComponent(
-                  resourceId
+                  resourceId,
                 )}&facilityId=${encodeURIComponent(vm.facility?.id ?? vm.profile?.facilityId ?? "")}`}
               >
                 <span>{t("resources.card.book", { defaultValue: "Book" })}</span>
@@ -239,10 +239,7 @@ export function ResourceDetailView({ resourceId }: Props) {
       {!isReady && (
         <Alert className="flex flex-col gap-2 border-warning/30 bg-warning/10 py-2.5 text-nx-warning-strong sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <AlertCircle
-              className="size-4 shrink-0 text-nx-warning-strong"
-              aria-hidden="true"
-            />
+            <AlertCircle className="size-4 shrink-0 text-nx-warning-strong" aria-hidden="true" />
             <AlertDescription className="text-xs font-semibold">
               {t("resources.card.setupRequired", { defaultValue: "Setup Required" })}:{" "}
               {readiness.missingActions.map((a) => a.label).join(" · ")}
@@ -276,10 +273,7 @@ export function ResourceDetailView({ resourceId }: Props) {
       {/* Success feedback alert */}
       {vm.feedback && (
         <Alert variant="success" className="py-2.5">
-          <CheckCircle2
-            className="size-4 text-success"
-            aria-hidden="true"
-          />
+          <CheckCircle2 className="size-4 text-success" aria-hidden="true" />
           <AlertDescription className="text-xs font-medium">
             {t(`resources.${vm.feedback}`, { defaultValue: "Settings saved successfully." })}
           </AlertDescription>
@@ -320,8 +314,6 @@ export function ResourceDetailView({ resourceId }: Props) {
             <Sliders className="size-3.5" aria-hidden="true" />
             <span>{t("resources.tabs.advanced", { defaultValue: "Advanced" })}</span>
           </TabsTrigger>
-
-
         </TabsList>
 
         <TabsContent value="general">
@@ -374,8 +366,9 @@ export function ResourceDetailView({ resourceId }: Props) {
               setDeleteError(
                 vm.error ||
                   t("resources.card.deleteError", {
-                    defaultValue: "Failed to delete court. Please verify no active reservations exist.",
-                  })
+                    defaultValue:
+                      "Failed to delete court. Please verify no active reservations exist.",
+                  }),
               );
             }
           } catch (err) {
@@ -383,8 +376,9 @@ export function ResourceDetailView({ resourceId }: Props) {
               err instanceof Error
                 ? err.message
                 : t("resources.card.deleteError", {
-                    defaultValue: "Failed to delete court. Please verify no active reservations exist.",
-                  })
+                    defaultValue:
+                      "Failed to delete court. Please verify no active reservations exist.",
+                  }),
             );
           } finally {
             setIsDeleting(false);

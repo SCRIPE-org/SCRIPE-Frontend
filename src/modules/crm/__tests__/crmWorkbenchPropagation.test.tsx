@@ -13,7 +13,10 @@ import { OpportunitiesView } from "../opportunities/src/presentation/views/Oppor
 import { LeadsView } from "../leads/src/presentation/views/LeadsView";
 import { setCrmContainer, type CrmContainer } from "@modules/crm/di";
 import { queryClient } from "@core/query-client";
-import type { CrmOpportunity, PagedOpportunitiesResult } from "../opportunities/src/domain/models/crm-opportunity.types";
+import type {
+  CrmOpportunity,
+  PagedOpportunitiesResult,
+} from "../opportunities/src/domain/models/crm-opportunity.types";
 import type { CrmLead, PagedLeadsResult } from "../leads/src/domain/models/crm-lead.types";
 
 vi.mock("@core/providers/i18n-provider", () => ({
@@ -68,7 +71,10 @@ describe("CRM Wave B1 Workbench Propagation", () => {
 
   it("forwards sortBy and sortDirection across all 5 CRM Services", async () => {
     const mockApi = {
-      get: vi.fn().mockResolvedValue({ success: true, data: { items: [], totalCount: 0, page: 1, pageSize: 20 } }),
+      get: vi.fn().mockResolvedValue({
+        success: true,
+        data: { items: [], totalCount: 0, page: 1, pageSize: 20 },
+      }),
       post: vi.fn(),
       put: vi.fn(),
       delete: vi.fn(),
@@ -76,28 +82,59 @@ describe("CRM Wave B1 Workbench Propagation", () => {
     };
     const api = mockApi as unknown as IApiService;
 
-    await new CrmLeadService(api).getLeads({ page: 1, pageSize: 20, sortBy: "estimatedValue", sortDirection: "desc" });
+    await new CrmLeadService(api).getLeads({
+      page: 1,
+      pageSize: 20,
+      sortBy: "estimatedValue",
+      sortDirection: "desc",
+    });
     expect(mockApi.get).toHaveBeenCalledWith(expect.stringContaining("sortBy=estimatedValue"));
     expect(mockApi.get).toHaveBeenCalledWith(expect.stringContaining("sortDirection=desc"));
 
-    await new CrmOpportunityService(api).getOpportunities({ page: 1, pageSize: 20, sortBy: "probability", sortDirection: "asc" });
-    expect(mockApi.get).toHaveBeenCalledWith("/v1/crm/opportunities", expect.objectContaining({ sortBy: "probability", sortDirection: "asc" }));
+    await new CrmOpportunityService(api).getOpportunities({
+      page: 1,
+      pageSize: 20,
+      sortBy: "probability",
+      sortDirection: "asc",
+    });
+    expect(mockApi.get).toHaveBeenCalledWith(
+      "/v1/crm/opportunities",
+      expect.objectContaining({ sortBy: "probability", sortDirection: "asc" }),
+    );
 
-    await new CrmAccountService(api).getAccounts({ page: 1, pageSize: 20, sortBy: "linkedContactsCount", sortDirection: "desc" });
+    await new CrmAccountService(api).getAccounts({
+      page: 1,
+      pageSize: 20,
+      sortBy: "linkedContactsCount",
+      sortDirection: "desc",
+    });
     expect(mockApi.get).toHaveBeenCalledWith(expect.stringContaining("sortBy=linkedContactsCount"));
 
-    await new CrmContactService(api).getContacts({ page: 1, pageSize: 20, sortBy: "personLegalNameEn", sortDirection: "asc" });
+    await new CrmContactService(api).getContacts({
+      page: 1,
+      pageSize: 20,
+      sortBy: "personLegalNameEn",
+      sortDirection: "asc",
+    });
     expect(mockApi.get).toHaveBeenCalledWith(expect.stringContaining("sortBy=personLegalNameEn"));
 
-    await new CrmActivityService(api).getActivities({ page: 1, pageSize: 20, sortBy: "occurredAtUtc", sortDirection: "desc" });
-    expect(mockApi.get).toHaveBeenCalledWith("/v1/crm/activities", expect.objectContaining({ sortBy: "occurredAtUtc", sortDirection: "desc" }));
+    await new CrmActivityService(api).getActivities({
+      page: 1,
+      pageSize: 20,
+      sortBy: "occurredAtUtc",
+      sortDirection: "desc",
+    });
+    expect(mockApi.get).toHaveBeenCalledWith(
+      "/v1/crm/activities",
+      expect.objectContaining({ sortBy: "occurredAtUtc", sortDirection: "desc" }),
+    );
   });
 
   it("omits bloated CrmSmartTipRibbon and moves currency/settings into CrmSectionHeader menu", () => {
     render(
       <CrmShell activeTab="deals" onTabChange={vi.fn()}>
         <CrmSectionHeader title="Opportunities" subtitle="Manage pipeline" />
-      </CrmShell>
+      </CrmShell>,
     );
 
     expect(screen.queryByTestId("crm-smart-tip-ribbon")).toBeNull();
@@ -105,7 +142,10 @@ describe("CRM Wave B1 Workbench Propagation", () => {
     const navEl = screen.getByTestId("crm-shell").querySelector("nav")!;
     expect(navEl.className).toContain("flex-nowrap");
     expect(navEl.className).toContain("overflow-x-auto");
-    expect(screen.getByRole("heading", { name: "Opportunities" }).closest("div.flex.flex-col")!.className).toContain("lg:flex-row");
+    expect(
+      screen.getByRole("heading", { name: "Opportunities" }).closest("div.flex.flex-col")!
+        .className,
+    ).toContain("lg:flex-row");
   });
 
   it("triggers server-side sorting and opens Opportunities detail drawer on row click", async () => {
@@ -181,7 +221,7 @@ describe("CRM Wave B1 Workbench Propagation", () => {
     fireEvent.click(amountHeader);
     await waitFor(() => {
       expect(getOpportunities).toHaveBeenCalledWith(
-        expect.objectContaining({ sortBy: "estimatedAmount", sortDirection: "asc" })
+        expect.objectContaining({ sortBy: "estimatedAmount", sortDirection: "asc" }),
       );
     });
 
@@ -202,7 +242,7 @@ describe("CRM Wave B1 Workbench Propagation", () => {
       expect(screen.getByTestId("crud-detail-drawer-more")).toBeInTheDocument();
       expect(screen.getByTestId("opportunity-drawer-fullpage-link-opp-101")).toHaveAttribute(
         "href",
-        "/crm/opportunities/opp-101"
+        "/crm/opportunities/opp-101",
       );
     });
   });
@@ -250,7 +290,7 @@ describe("CRM Wave B1 Workbench Propagation", () => {
       expect(screen.getByTestId("lead-drawer-body-lead-202")).toBeInTheDocument();
       expect(screen.getByTestId("lead-drawer-fullpage-link-lead-202")).toHaveAttribute(
         "href",
-        "/crm/leads/lead-202"
+        "/crm/leads/lead-202",
       );
     });
   });
@@ -332,7 +372,9 @@ describe("CRM Wave B1 Workbench Propagation", () => {
       expect(screen.getByTestId("opportunities-filters-sheet")).toBeInTheDocument();
     });
     const filtersSheet = screen.getByTestId("opportunities-filters-sheet");
-    fireEvent.change(within(filtersSheet).getByTestId("filters-min-amount"), { target: { value: "500000" } });
+    fireEvent.change(within(filtersSheet).getByTestId("filters-min-amount"), {
+      target: { value: "500000" },
+    });
     fireEvent.click(screen.getByTestId("opportunities-filters-apply"));
 
     await waitFor(() => {

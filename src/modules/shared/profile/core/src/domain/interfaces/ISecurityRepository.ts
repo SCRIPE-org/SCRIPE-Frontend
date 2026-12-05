@@ -109,11 +109,11 @@ export interface ISecurityRepository {
   beginPasskeyRegistration(
     deviceName?: string,
     mode?: PasskeyRegistrationMode,
-    sudoToken?: string
+    sudoToken?: string,
   ): Promise<PasskeyRegistrationBeginResponse>;
   beginPasskeyAuth(
     identifier?: string,
-    tenantId?: string
+    tenantId?: string,
   ): Promise<{
     challenge: string;
     rpId: string;
@@ -121,16 +121,19 @@ export interface ISecurityRepository {
     allowCredentials?: Array<{ id: string; type: "public-key"; transports?: string[] }>;
     userVerification?: "required" | "preferred" | "discouraged";
   }>;
-  completePasskeyRegistration(data: {
-    attestationObjectBase64: string;
-    clientDataJsonBase64: string;
-    deviceName: string;
-    transports?: string[] | null;
-    clientExtensionResults?: Record<string, unknown>;
-    challengeToken?: string;
-    attestationMode?: string;
-    credentialIdBase64?: string;
-  }, sudoToken?: string): Promise<{ id: string; deviceName: string; createdAt: Date }>;
+  completePasskeyRegistration(
+    data: {
+      attestationObjectBase64: string;
+      clientDataJsonBase64: string;
+      deviceName: string;
+      transports?: string[] | null;
+      clientExtensionResults?: Record<string, unknown>;
+      challengeToken?: string;
+      attestationMode?: string;
+      credentialIdBase64?: string;
+    },
+    sudoToken?: string,
+  ): Promise<{ id: string; deviceName: string; createdAt: Date }>;
   removePasskey(id: string, sudoToken?: string): Promise<void>;
   renamePasskey(id: string, newName: string, sudoToken?: string): Promise<void>;
 
@@ -163,7 +166,7 @@ export interface ISecurityRepository {
   getPasswordPolicy(): Promise<PasswordPolicyModel>;
   changePassword(
     data: ChangePasswordRequest,
-    sudoToken?: string
+    sudoToken?: string,
   ): Promise<ChangePasswordSessionResult | void>;
 
   // SOC2 Audit Trail

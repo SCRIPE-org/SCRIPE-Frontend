@@ -16,7 +16,7 @@ import type { Role } from "../../domain/entities/Role";
  */
 export function getRolesCrudColumns(
   t: (key: string) => string,
-  language: string
+  language: string,
 ): CrudColumn<Role>[] {
   return [
     {

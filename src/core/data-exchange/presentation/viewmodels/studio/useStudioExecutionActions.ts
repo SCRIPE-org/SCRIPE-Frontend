@@ -106,7 +106,7 @@ export function useStudioExecutionActions({
 
   const buildPayloadMappings = useCallback(() => {
     const primaryMappings = (sheetStates[0]?.mappings ?? []).filter((m) =>
-      Boolean(m.targetFieldKey)
+      Boolean(m.targetFieldKey),
     );
     const sheetMappings: DataExchangeSheetMappingInputDto[] = sheetStates.map((s) => ({
       sheetName: s.sheetName,
@@ -179,7 +179,7 @@ export function useStudioExecutionActions({
             invalidateDataExchangeCompletionQueries(
               queryClient,
               latest.entityKey || entityKey,
-              latest.isMultiSheet || isMultiSheet
+              latest.isMultiSheet || isMultiSheet,
             );
             onImportComplete?.();
           }
@@ -210,7 +210,7 @@ export function useStudioExecutionActions({
       setPolledJob,
       stopPolling,
       t,
-    ]
+    ],
   );
 
   const commitImport = useCallback(
@@ -243,7 +243,7 @@ export function useStudioExecutionActions({
           invalidateDataExchangeCompletionQueries(
             queryClient,
             inspectResult.entityKey || entityKey,
-            inspectResult.isMultiSheet
+            inspectResult.isMultiSheet,
           );
           onImportComplete?.();
         } else {
@@ -277,7 +277,7 @@ export function useStudioExecutionActions({
       sourceTimeZoneId,
       startJobPolling,
       t,
-    ]
+    ],
   );
 
   const downloadTemplate = useCallback(
@@ -298,14 +298,14 @@ export function useStudioExecutionActions({
       } catch (err) {
         if (!isAbortOrInterceptedError(err)) {
           setErrorBanner(
-            getStudioErrorMessage(err, t("dataExchange.errors.templateDownloadFailed"))
+            getStudioErrorMessage(err, t("dataExchange.errors.templateDownloadFailed")),
           );
         }
       } finally {
         setIsDownloading(false);
       }
     },
-    [entityKey, isAr, isMultiSheet, repo, resolvedMultiSheetEntityKeys, setErrorBanner, t]
+    [entityKey, isAr, isMultiSheet, repo, resolvedMultiSheetEntityKeys, setErrorBanner, t],
   );
 
   const downloadRejectedWorkbook = useCallback(async () => {
@@ -317,13 +317,11 @@ export function useStudioExecutionActions({
       await repo.downloadArtifactFile(
         jobId,
         "rejected",
-        `${entityKey.replace(/[^a-zA-Z0-9._-]+/g, "_")}-rejected-${jobId.slice(0, 8)}.xlsx`
+        `${entityKey.replace(/[^a-zA-Z0-9._-]+/g, "_")}-rejected-${jobId.slice(0, 8)}.xlsx`,
       );
     } catch (err) {
       if (!isAbortOrInterceptedError(err)) {
-        setErrorBanner(
-          getStudioErrorMessage(err, t("dataExchange.errors.rejectedDownloadFailed"))
-        );
+        setErrorBanner(getStudioErrorMessage(err, t("dataExchange.errors.rejectedDownloadFailed")));
       }
     } finally {
       setIsDownloading(false);
@@ -341,7 +339,7 @@ export function useStudioExecutionActions({
       invalidateDataExchangeCompletionQueries(
         queryClient,
         updated.entityKey || entityKey,
-        updated.isMultiSheet || isMultiSheet
+        updated.isMultiSheet || isMultiSheet,
       );
       setInfoBanner(t("dataExchange.studio.jobCancelledStatus"));
     } catch (err) {

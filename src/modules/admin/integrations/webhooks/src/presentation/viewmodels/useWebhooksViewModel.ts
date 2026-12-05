@@ -105,7 +105,7 @@ export function useWebhooksViewModel() {
         return {
           ...data,
           items: data.items.map((item) =>
-            item.id === id ? { ...item, isActive: !item.isActive } : item
+            item.id === id ? { ...item, isActive: !item.isActive } : item,
           ),
         };
       });
@@ -197,7 +197,7 @@ export function useWebhooksViewModel() {
         canDelete: "webhooks.delete",
       },
     }),
-    [t, webhookRepository]
+    [t, webhookRepository],
   );
 
   return {

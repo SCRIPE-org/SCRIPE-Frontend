@@ -13,15 +13,7 @@ import {
   DropdownMenuSeparator,
 } from "@core/ui/dropdown-menu";
 import { useI18n } from "@core/providers/i18n-provider";
-import {
-  MoreHorizontal,
-  ExternalLink,
-  Edit3,
-  Trash2,
-  Eye,
-  Phone,
-  Mail,
-} from "lucide-react";
+import { MoreHorizontal, ExternalLink, Edit3, Trash2, Eye, Phone, Mail } from "lucide-react";
 import type { usePartyDirectoryViewModel } from "../viewmodels/usePartyDirectoryViewModel";
 
 type PartyDirectoryItem = ReturnType<typeof usePartyDirectoryViewModel>["parties"][number];
@@ -149,7 +141,7 @@ export const PartyTableSection = memo(function PartyTableSection({
         ),
       },
     ],
-    [formatDate, t]
+    [formatDate, t],
   );
 
   return (

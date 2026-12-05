@@ -71,8 +71,9 @@ export function useDataExchangeStudioViewModel(options: UseDataExchangeStudioOpt
   const [sourceTimeZoneId, setSourceTimeZoneId] = useState<string>("UTC");
 
   const [dryRunResult, setDryRunResult] = useState<DataExchangeDryRunResponseDto | null>(null);
-  const [executeResult, setExecuteResult] =
-    useState<DataExchangeExecuteImportResponseDto | null>(null);
+  const [executeResult, setExecuteResult] = useState<DataExchangeExecuteImportResponseDto | null>(
+    null,
+  );
   const [polledJob, setPolledJob] = useState<DataTransferJobDto | null>(null);
 
   const [isLoadingMeta, setIsLoadingMeta] = useState(false);
@@ -96,9 +97,7 @@ export function useDataExchangeStudioViewModel(options: UseDataExchangeStudioOpt
   const dismissCredentials = useCallback(() => {
     setCredentialsDismissed(true);
     setExecuteResult((prev) =>
-      prev && prev.ephemeralCredentials
-        ? { ...prev, ephemeralCredentials: null }
-        : prev
+      prev && prev.ephemeralCredentials ? { ...prev, ephemeralCredentials: null } : prev,
     );
   }, []);
 
@@ -160,15 +159,14 @@ export function useDataExchangeStudioViewModel(options: UseDataExchangeStudioOpt
     sheetStates.find((s) => s.sheetName === activeSheetName) ?? sheetStates[0] ?? null;
 
   const activeDescriptorResponse =
-    (activeSheetState ? descriptorByEntity[activeSheetState.entityKey] : null) ??
-    primaryDescriptor;
+    (activeSheetState ? descriptorByEntity[activeSheetState.entityKey] : null) ?? primaryDescriptor;
 
   const resolvedMultiSheetEntityKeys =
     multiSheetEntityKeys && multiSheetEntityKeys.length > 0
       ? multiSheetEntityKeys
-      : primaryDescriptor?.relatedMultiSheetEntityKeys ??
+      : (primaryDescriptor?.relatedMultiSheetEntityKeys ??
         primaryDescriptor?.descriptor?.relatedMultiSheetEntityKeys ??
-        [];
+        []);
 
   const mappingControls = useStudioPresetsAndMapping({
     repo,

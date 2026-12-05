@@ -13,7 +13,7 @@ describe("isFieldVisible", () => {
     operandFieldKey: string,
     operator: string,
     value?: unknown,
-    priority = 0
+    priority = 0,
   ): FieldVisibilityRuleData => ({ operandFieldKey, operator, value, priority });
 
   /** Reads from a plain object, like the form state does. */
@@ -107,7 +107,7 @@ describe("isFieldVisible", () => {
     expect(isFieldVisible(rules, from({ d: "2026-08-19" }))).toBe(true);
     expect(isFieldVisible(rules, from({ d: "2026-08-19T00:00:00.000Z" }))).toBe(true);
     expect(
-      isFieldVisible([rule("d", "greaterThan", "2026-01-01")], from({ d: "2026-08-19" }))
+      isFieldVisible([rule("d", "greaterThan", "2026-01-01")], from({ d: "2026-08-19" })),
     ).toBe(true);
   });
 

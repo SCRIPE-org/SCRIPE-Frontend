@@ -64,7 +64,7 @@ function renderView() {
   return render(
     <QueryClientProvider client={queryClient}>
       <NotificationSenderView />
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 }
 
@@ -77,14 +77,14 @@ describe("NotificationSenderView GenericSelect accessible names", () => {
   it("labels the Category select via aria-label, reachable by its visible label text", () => {
     renderView();
     expect(
-      screen.getByRole("combobox", { name: "messaging.notifications.category" })
+      screen.getByRole("combobox", { name: "messaging.notifications.category" }),
     ).toBeInTheDocument();
   });
 
   it("labels the Type select via aria-label, reachable by its visible label text", () => {
     renderView();
     expect(
-      screen.getByRole("combobox", { name: "messaging.notifications.type" })
+      screen.getByRole("combobox", { name: "messaging.notifications.type" }),
     ).toBeInTheDocument();
   });
 });

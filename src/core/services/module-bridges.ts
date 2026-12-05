@@ -49,7 +49,7 @@ export async function getTenantRepository(): Promise<ITenantRepository> {
  * @returns The receipt blob and its server-provided filename.
  */
 export async function downloadSubscriptionReceipt(
-  tenantId: string
+  tenantId: string,
 ): Promise<{ blob: Blob; filename: string }> {
   const { entitlementsContainer } = await import("@modules/entitlements/di");
   return entitlementsContainer.subscriptionRepository.downloadReceipt(tenantId);

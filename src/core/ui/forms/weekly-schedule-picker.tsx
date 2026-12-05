@@ -47,7 +47,7 @@ export function formatWeeklyScheduleEn(
   days: number[],
   startTime: string,
   endTime: string,
-  timeZoneId: string
+  timeZoneId: string,
 ): string {
   if (!days.length || !startTime || !endTime) return "";
   const tz = timeZoneId ? ` (${timeZoneId})` : "";
@@ -58,7 +58,7 @@ export function formatWeeklyScheduleAr(
   days: number[],
   startTime: string,
   endTime: string,
-  timeZoneId: string
+  timeZoneId: string,
 ): string {
   if (!days.length || !startTime || !endTime) return "";
   const tz = timeZoneId ? ` (${timeZoneId})` : "";
@@ -96,10 +96,7 @@ export interface WeeklySchedulePickerProps {
   onChange: (value: WeeklyScheduleValue) => void;
 }
 
-function resolveDefaultTimeZone(
-  initialTimeZoneId?: string | null,
-  timeZoneId?: string
-): string {
+function resolveDefaultTimeZone(initialTimeZoneId?: string | null, timeZoneId?: string): string {
   if (initialTimeZoneId && isValidTimeZoneId(initialTimeZoneId)) {
     return initialTimeZoneId;
   }
@@ -131,24 +128,36 @@ export function WeeklySchedulePicker({
   const intlLocale = resolveIntlLocale(language);
 
   const [selectedDays, setSelectedDays] = React.useState<number[]>(() =>
-    initialDaysOfWeek ? [...initialDaysOfWeek].sort((a, b) => a - b) : []
+    initialDaysOfWeek ? [...initialDaysOfWeek].sort((a, b) => a - b) : [],
   );
   const [startTime, setStartTime] = React.useState<string>(() => initialStartTime || "");
   const [endTime, setEndTime] = React.useState<string>(() => initialEndTime || "");
-  const [selectedTimeZone, setSelectedTimeZone] = React.useState<string>(() =>
-    initialTimeZoneId || timeZoneId || resolveDefaultTimeZone(initialTimeZoneId, timeZoneId)
+  const [selectedTimeZone, setSelectedTimeZone] = React.useState<string>(
+    () => initialTimeZoneId || timeZoneId || resolveDefaultTimeZone(initialTimeZoneId, timeZoneId),
   );
 
-  const effectiveTimeZone = selectedTimeZone || resolveDefaultTimeZone(initialTimeZoneId, timeZoneId);
+  const effectiveTimeZone =
+    selectedTimeZone || resolveDefaultTimeZone(initialTimeZoneId, timeZoneId);
   const timeZoneValid = isValidTimeZoneId(effectiveTimeZone);
   const timeRangeValid = isValidTimeRange(startTime, endTime);
-  const generatedDescEn = formatWeeklyScheduleEn(selectedDays, startTime, endTime, effectiveTimeZone);
-  const generatedDescAr = formatWeeklyScheduleAr(selectedDays, startTime, endTime, effectiveTimeZone);
+  const generatedDescEn = formatWeeklyScheduleEn(
+    selectedDays,
+    startTime,
+    endTime,
+    effectiveTimeZone,
+  );
+  const generatedDescAr = formatWeeklyScheduleAr(
+    selectedDays,
+    startTime,
+    endTime,
+    effectiveTimeZone,
+  );
 
   const hasPartialSchedule = selectedDays.length > 0 || Boolean(startTime) || Boolean(endTime);
   const isValid =
     timeZoneValid &&
-    (!hasPartialSchedule || (selectedDays.length > 0 && Boolean(startTime) && Boolean(endTime) && timeRangeValid));
+    (!hasPartialSchedule ||
+      (selectedDays.length > 0 && Boolean(startTime) && Boolean(endTime) && timeRangeValid));
 
   const onChangeRef = React.useRef(onChange);
   React.useEffect(() => {
@@ -222,9 +231,7 @@ export function WeeklySchedulePicker({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-semibold text-nx-ink-2">
           <Calendar className="h-3.5 w-3.5 text-nx-accent" aria-hidden="true" />
-          <span>
-            {t("components.weeklySchedule.title", { defaultValue: "Weekly Schedule" })}
-          </span>
+          <span>{t("components.weeklySchedule.title", { defaultValue: "Weekly Schedule" })}</span>
         </div>
 
         {allowTimeZoneChange ? (
@@ -267,7 +274,7 @@ export function WeeklySchedulePicker({
                   "min-h-8 rounded-nx-control border px-3 py-1 text-xs font-semibold transition-colors duration-nx-micro ease-nx-enter focus-visible:outline-none focus-visible:shadow-nx-focus disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none",
                   isSelected
                     ? "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill"
-                    : "border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi hover:bg-nx-hover"
+                    : "border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi hover:bg-nx-hover",
                 )}
               >
                 {w.shortLabel}
@@ -306,7 +313,7 @@ export function WeeklySchedulePicker({
             onChange={(e) => setEndTime(e.target.value)}
             className={cn(
               "font-mono tabular-nums",
-              !timeRangeValid && "border-destructive focus-visible:ring-destructive"
+              !timeRangeValid && "border-destructive focus-visible:ring-destructive",
             )}
           />
         </div>

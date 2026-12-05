@@ -103,7 +103,8 @@ describe("useVenueCustomersViewModel customer-create intent", () => {
     await act(async () => submit(result));
 
     const firstKey = container.customerRepository.create.mock.calls[0]?.[3]?.idempotencyKey;
-    const changedPayloadKey = container.customerRepository.create.mock.calls[1]?.[3]?.idempotencyKey;
+    const changedPayloadKey =
+      container.customerRepository.create.mock.calls[1]?.[3]?.idempotencyKey;
     expect(firstKey).toBeTruthy();
     expect(changedPayloadKey).toBeTruthy();
     expect(changedPayloadKey).not.toBe(firstKey);
@@ -154,7 +155,11 @@ describe("useVenueCustomersViewModel pagination & customer booking history", () 
       expect(result.current.customerBookings[0]?.reservationNumber).toBe("RES-AHLY-1009");
     });
 
-    expect(container.bookingRepository.getCustomerReservations).toHaveBeenCalledWith("party-1", 1, 50);
+    expect(container.bookingRepository.getCustomerReservations).toHaveBeenCalledWith(
+      "party-1",
+      1,
+      50,
+    );
 
     // Deselecting customer closes drawer and clears bookings
     act(() => {

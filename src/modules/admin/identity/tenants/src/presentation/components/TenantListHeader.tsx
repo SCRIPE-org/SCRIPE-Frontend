@@ -35,7 +35,7 @@ interface TreeStats {
 
 function countTreeStats(
   nodes: TenantTreeNode[],
-  acc: TreeStats = { total: 0, active: 0, suspended: 0, canceled: 0, expired: 0 }
+  acc: TreeStats = { total: 0, active: 0, suspended: 0, canceled: 0, expired: 0 },
 ): TreeStats {
   for (const node of nodes) {
     acc.total++;

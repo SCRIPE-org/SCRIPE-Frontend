@@ -22,7 +22,7 @@ interface Props {
   onPreview: (
     staffMemberId: string,
     year: number,
-    payload: CalculateEntitlementPayload
+    payload: CalculateEntitlementPayload,
   ) => Promise<AnnualLeaveCalculationPreviewModel>;
   isLoading: boolean;
 }
@@ -40,7 +40,9 @@ export function CalculateEntitlementModal({
   const [disability, setDisability] = useState<boolean>(false);
   const [hazardous, setHazardous] = useState<boolean>(false);
   const [companyOverride, setCompanyOverride] = useState<string>("");
-  const [previewResult, setPreviewResult] = useState<AnnualLeaveCalculationPreviewModel | null>(null);
+  const [previewResult, setPreviewResult] = useState<AnnualLeaveCalculationPreviewModel | null>(
+    null,
+  );
   const [isPreviewing, setIsPreviewing] = useState<boolean>(false);
 
   if (!staffBalance) return null;
@@ -80,16 +82,12 @@ export function CalculateEntitlementModal({
           <DialogTitle className="text-lg font-semibold text-nx-ink">
             {t("leaves.modals.entitlement.title")}
           </DialogTitle>
-          <p className="text-xs text-nx-ink-3">
-            {t("leaves.modals.entitlement.subtitle")}
-          </p>
+          <p className="text-xs text-nx-ink-3">{t("leaves.modals.entitlement.subtitle")}</p>
           <div className="mt-2 rounded-lg border border-nx-line bg-nx-raised p-3">
             <span className="font-mono text-xs text-primary font-bold">
               {staffBalance.employeeCode}
             </span>{" "}
-            <span className="text-sm font-medium text-nx-ink">
-              {staffBalance.staffFullName}
-            </span>
+            <span className="text-sm font-medium text-nx-ink">{staffBalance.staffFullName}</span>
           </div>
         </DialogHeader>
 
@@ -118,7 +116,10 @@ export function CalculateEntitlementModal({
               checked={disability}
               onCheckedChange={(c) => setDisability(!!c)}
             />
-            <Label htmlFor="ent-disability" className="text-xs text-nx-ink font-normal cursor-pointer">
+            <Label
+              htmlFor="ent-disability"
+              className="text-xs text-nx-ink font-normal cursor-pointer"
+            >
               {t("leaves.modals.entitlement.disability")}
             </Label>
           </div>
@@ -129,7 +130,10 @@ export function CalculateEntitlementModal({
               checked={hazardous}
               onCheckedChange={(c) => setHazardous(!!c)}
             />
-            <Label htmlFor="ent-hazardous" className="text-xs text-nx-ink font-normal cursor-pointer">
+            <Label
+              htmlFor="ent-hazardous"
+              className="text-xs text-nx-ink font-normal cursor-pointer"
+            >
               {t("leaves.modals.entitlement.hazardous")}
             </Label>
           </div>
@@ -156,13 +160,17 @@ export function CalculateEntitlementModal({
           {previewResult && (
             <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-nx-ink-3">{t("leaves.modals.entitlement.statutoryDays")}:</span>
+                <span className="text-nx-ink-3">
+                  {t("leaves.modals.entitlement.statutoryDays")}:
+                </span>
                 <span className="font-mono font-bold text-nx-ink">
                   {previewResult.data.statutoryDays} days
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span className="text-nx-ink-2 font-medium">{t("leaves.modals.entitlement.calculatedDays")}:</span>
+                <span className="text-nx-ink-2 font-medium">
+                  {t("leaves.modals.entitlement.calculatedDays")}:
+                </span>
                 <span className="font-mono text-base font-bold text-primary">
                   {previewResult.data.calculatedEntitledDays} days
                 </span>
@@ -173,9 +181,7 @@ export function CalculateEntitlementModal({
                 </Badge>
               </div>
               {previewResult.data.requiresReview && (
-                <p className="text-xs text-warning pt-1">
-                  ⚠️ {previewResult.data.reviewReason}
-                </p>
+                <p className="text-xs text-warning pt-1">⚠️ {previewResult.data.reviewReason}</p>
               )}
             </div>
           )}
@@ -200,11 +206,7 @@ export function CalculateEntitlementModal({
               >
                 {t("leaves.actions.cancel")}
               </Button>
-              <Button
-                type="submit"
-                disabled={isLoading}
- className="font-medium"
-              >
+              <Button type="submit" disabled={isLoading} className="font-medium">
                 {isLoading ? t("common.saving") : t("leaves.actions.apply")}
               </Button>
             </div>

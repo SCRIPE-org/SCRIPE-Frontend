@@ -78,7 +78,7 @@ export class SsoRepository implements ISsoRepository {
   async initiateLogin(
     providerId: string,
     protocol?: string,
-    options?: SsoInitiateLoginOptions
+    options?: SsoInitiateLoginOptions,
   ): Promise<void> {
     clearLegacySsoSessionSecrets();
 
@@ -115,7 +115,7 @@ export class SsoRepository implements ISsoRepository {
           targetTenantCode,
           staySignedIn,
           ...(browserBindingHash ? { browserBindingHash } : {}),
-        })
+        }),
       );
       if (!samlLoginUrl) {
         throw new Error("Invalid SSO login redirect URL.");
@@ -140,7 +140,8 @@ export class SsoRepository implements ISsoRepository {
       typeof this.service.buildOidcStartUrl === "function" &&
       (options?.useTopLevelOidcStart === true ||
         (options?.useTopLevelOidcStart !== false &&
-          (Boolean(browserBindingHash) || typeof this.service.initiateOidcChallenge !== "function")));
+          (Boolean(browserBindingHash) ||
+            typeof this.service.initiateOidcChallenge !== "function")));
 
     if (shouldUseTopLevelOidcStart) {
       const safeStartUrl = sanitizeHttpUrl(this.service.buildOidcStartUrl!(oidcParams));

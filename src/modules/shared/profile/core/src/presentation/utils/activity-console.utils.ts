@@ -51,7 +51,7 @@ function toValidIsoUtc(localDateTime?: string): string | undefined {
  */
 export function computeCustomDateBounds(
   customFromLocal?: string,
-  customToLocal?: string
+  customToLocal?: string,
 ): ActivityDateBounds {
   const fromUtc = toValidIsoUtc(customFromLocal);
   const toUtc = toValidIsoUtc(customToLocal);
@@ -68,7 +68,7 @@ export function computeDateBounds(
   preset: DateRangePreset,
   customFromLocal?: string,
   customToLocal?: string,
-  nowMs: number = Date.now()
+  nowMs: number = Date.now(),
 ): ActivityDateBounds {
   if (preset === "ALL") return {};
   if (preset === "CUSTOM") {
@@ -88,9 +88,7 @@ export const computePresetBounds = computeDateBounds;
 /**
  * Determines whether a sovereign audit entry represents a successful operation.
  */
-export function isEntrySuccess(
-  entry: Pick<SovereignAuditEntry, "outcome" | "severity">
-): boolean {
+export function isEntrySuccess(entry: Pick<SovereignAuditEntry, "outcome" | "severity">): boolean {
   const outcome = (entry.outcome ?? "").trim().toLowerCase();
   if (
     outcome === "failure" ||
@@ -116,9 +114,7 @@ export function isEntrySuccess(
 /**
  * Safely parses a JSON payload string into a key-value forensic object.
  */
-export function safeParseAuditPayload(
-  payloadJson?: string | null
-): Record<string, unknown> {
+export function safeParseAuditPayload(payloadJson?: string | null): Record<string, unknown> {
   if (!payloadJson || !payloadJson.trim()) return {};
   try {
     const parsed: unknown = JSON.parse(payloadJson);
@@ -134,7 +130,9 @@ export function safeParseAuditPayload(
 /**
  * Extracts a human-readable summary string from an audit entry's forensic payload.
  */
-export function extractAuditSummary(entry: Pick<SovereignAuditEntry, "payloadJson">): string | null {
+export function extractAuditSummary(
+  entry: Pick<SovereignAuditEntry, "payloadJson">,
+): string | null {
   const parsed = safeParseAuditPayload(entry.payloadJson);
   if (typeof parsed.details === "string") return parsed.details;
   if (typeof parsed.summary === "string") return parsed.summary;
@@ -147,13 +145,11 @@ export function extractAuditSummary(entry: Pick<SovereignAuditEntry, "payloadJso
  */
 export function toForensicEntry(
   entry: SovereignAuditEntry,
-  defaultActorLabel: string = ""
+  defaultActorLabel: string = "",
 ): SecurityAuditEntry {
   const parsedPayload = safeParseAuditPayload(entry.payloadJson);
   const parsedTimestamp = new Date(entry.timestampUtc);
-  const timestamp = Number.isNaN(parsedTimestamp.getTime())
-    ? new Date(0)
-    : parsedTimestamp;
+  const timestamp = Number.isNaN(parsedTimestamp.getTime()) ? new Date(0) : parsedTimestamp;
   const userAgent =
     typeof parsedPayload.userAgent === "string" && parsedPayload.userAgent
       ? parsedPayload.userAgent
@@ -162,9 +158,7 @@ export function toForensicEntry(
         : defaultActorLabel;
   const details = extractAuditSummary(entry);
   const impersonatedBy =
-    typeof parsedPayload.impersonatedBy === "string"
-      ? parsedPayload.impersonatedBy
-      : null;
+    typeof parsedPayload.impersonatedBy === "string" ? parsedPayload.impersonatedBy : null;
 
   return {
     id: entry.id,
@@ -191,7 +185,7 @@ export function toForensicEntry(
  * Extracts sorted unique category names present across an activity entry slice.
  */
 export function buildKnownActivityCategories(
-  entries: ReadonlyArray<Pick<SovereignAuditEntry, "category">>
+  entries: ReadonlyArray<Pick<SovereignAuditEntry, "category">>,
 ): string[] {
   const categories = new Set<string>();
   for (const entry of entries) {

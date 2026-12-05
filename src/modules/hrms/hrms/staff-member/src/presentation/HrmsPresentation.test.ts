@@ -136,7 +136,7 @@ describe("HRMS Phase 01: Frontend Presentation & Domain Gates", () => {
         "Active",
         true,
         "2026-03-01T09:00:00Z",
-        null
+        null,
       );
 
       const entity = StaffMemberMapper.toEntity(model);
@@ -189,7 +189,7 @@ describe("HRMS Phase 01: Frontend Presentation & Domain Gates", () => {
   describe("Bilingual Locale Parity (EN / AR)", () => {
     it("ensures key structure parity between English and Arabic staff-member translations", () => {
       expect(Object.keys(staffEn.staffMember.fields).sort()).toEqual(
-        Object.keys(staffAr.staffMember.fields).sort()
+        Object.keys(staffAr.staffMember.fields).sort(),
       );
       expect(staffAr.staffMember.fields.employeeCode).toBeTruthy();
       expect(staffAr.staffMember.fields.homeBranch).toBeTruthy();
@@ -199,22 +199,22 @@ describe("HRMS Phase 01: Frontend Presentation & Domain Gates", () => {
 
     it("ensures key structure parity between English and Arabic jobs translations", () => {
       expect(Object.keys(jobsEn.jobPositions.fields).sort()).toEqual(
-        Object.keys(jobsAr.jobPositions.fields).sort()
+        Object.keys(jobsAr.jobPositions.fields).sort(),
       );
       expect(Object.keys(jobsEn.jobGrades.fields).sort()).toEqual(
-        Object.keys(jobsAr.jobGrades.fields).sort()
+        Object.keys(jobsAr.jobGrades.fields).sort(),
       );
     });
 
     it("ensures key structure parity for Employment Contracts (EN / AR)", () => {
       expect(Object.keys(staffEn.staffMember.contracts.fields).sort()).toEqual(
-        Object.keys(staffAr.staffMember.contracts.fields).sort()
+        Object.keys(staffAr.staffMember.contracts.fields).sort(),
       );
       expect(Object.keys(staffEn.staffMember.contracts.types).sort()).toEqual(
-        Object.keys(staffAr.staffMember.contracts.types).sort()
+        Object.keys(staffAr.staffMember.contracts.types).sort(),
       );
       expect(Object.keys(staffEn.staffMember.contracts.statuses).sort()).toEqual(
-        Object.keys(staffAr.staffMember.contracts.statuses).sort()
+        Object.keys(staffAr.staffMember.contracts.statuses).sort(),
       );
     });
   });
@@ -441,4 +441,3 @@ describe("HRMS Phase 01: Frontend Presentation & Domain Gates", () => {
     });
   });
 });
-

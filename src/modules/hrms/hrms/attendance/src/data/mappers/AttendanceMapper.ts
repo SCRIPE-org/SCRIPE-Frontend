@@ -1,4 +1,8 @@
-import { AttendanceRecord, type AttendanceSource, type AttendanceStatus } from "../../domain/entities/AttendanceRecord";
+import {
+  AttendanceRecord,
+  type AttendanceSource,
+  type AttendanceStatus,
+} from "../../domain/entities/AttendanceRecord";
 import { StaffScheduleAssignment } from "../../domain/entities/StaffScheduleAssignment";
 import { StaffShiftAssignment } from "../../domain/entities/StaffShiftAssignment";
 import type {
@@ -94,7 +98,9 @@ export class AttendanceMapper {
     });
   }
 
-  static toPeriodReport(dto: import("../models/attendance.models").PeriodAttendanceReportDto): import("../../domain/entities/AttendanceRecord").PeriodAttendanceReport {
+  static toPeriodReport(
+    dto: import("../models/attendance.models").PeriodAttendanceReportDto,
+  ): import("../../domain/entities/AttendanceRecord").PeriodAttendanceReport {
     return {
       startDate: dto.startDate,
       endDate: dto.endDate,
@@ -126,4 +132,3 @@ export class AttendanceMapper {
     };
   }
 }
-

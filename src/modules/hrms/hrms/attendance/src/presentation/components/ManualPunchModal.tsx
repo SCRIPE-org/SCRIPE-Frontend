@@ -6,13 +6,7 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@core/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { AttendanceRecord } from "../../domain/entities/AttendanceRecord";
 import type {
@@ -61,12 +55,8 @@ export function ManualPunchModal({
     if (editingItem) {
       setStaffMemberId(editingItem.staffMemberId);
       setDate(editingItem.date);
-      setCheckInTime(
-        editingItem.checkInTime ? formatTimeValue(editingItem.checkInTime) : ""
-      );
-      setCheckOutTime(
-        editingItem.checkOutTime ? formatTimeValue(editingItem.checkOutTime) : ""
-      );
+      setCheckInTime(editingItem.checkInTime ? formatTimeValue(editingItem.checkInTime) : "");
+      setCheckOutTime(editingItem.checkOutTime ? formatTimeValue(editingItem.checkOutTime) : "");
       setTimezone(editingItem.timezone || "UTC");
       setNotes(editingItem.notes || "");
     } else {
@@ -131,7 +121,9 @@ export function ManualPunchModal({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg font-semibold text-nx-ink">
             <Clock className="h-5 w-5 text-primary" />
-            {isEditing ? t("attendance.punchModal.editTitle") : t("attendance.punchModal.createTitle")}
+            {isEditing
+              ? t("attendance.punchModal.editTitle")
+              : t("attendance.punchModal.createTitle")}
           </DialogTitle>
         </DialogHeader>
 
@@ -245,12 +237,12 @@ export function ManualPunchModal({
             >
               {t("attendance.cancel")}
             </Button>
-            <Button
-              type="submit"
-              disabled={isSaving}
- className="font-medium"
-            >
-              {isSaving ? t("attendance.punchModal.saving") : isEditing ? t("attendance.punchModal.updateBtn") : t("attendance.punchModal.createBtn")}
+            <Button type="submit" disabled={isSaving} className="font-medium">
+              {isSaving
+                ? t("attendance.punchModal.saving")
+                : isEditing
+                  ? t("attendance.punchModal.updateBtn")
+                  : t("attendance.punchModal.createBtn")}
             </Button>
           </DialogFooter>
         </form>

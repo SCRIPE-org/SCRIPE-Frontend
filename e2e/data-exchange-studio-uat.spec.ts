@@ -6,7 +6,7 @@ import { buildMultiSheetXlsxBuffer } from "./helpers/xlsx-builder";
 
 const SCREENSHOT_DIR = path.resolve(
   __dirname,
-  "../../SCRIPE-CRM/EXECUTION_REPORTS/DATA_EXCHANGE_STUDIO/screenshots"
+  "../../SCRIPE-CRM/EXECUTION_REPORTS/DATA_EXCHANGE_STUDIO/screenshots",
 );
 
 const DOCS_BASE_URL = process.env.DOCS_BASE_URL || "http://localhost:3002";
@@ -45,10 +45,7 @@ function extractColumns(payload: DescriptorPayload | null): DescriptorColumnDto[
 
 function getMappableColumns(payload: DescriptorPayload | null): DescriptorColumnDto[] {
   return extractColumns(payload).filter(
-    (c) =>
-      c.isMappable !== false &&
-      c.direction !== "ExportOnly" &&
-      c.key.toLowerCase() !== "id"
+    (c) => c.isMappable !== false && c.direction !== "ExportOnly" && c.key.toLowerCase() !== "id",
   );
 }
 
@@ -57,7 +54,7 @@ function getMappableColumns(payload: DescriptorPayload | null): DescriptorColumn
  */
 async function assertZeroHorizontalOverflow(page: Page): Promise<void> {
   const overflowPx = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth
+    () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(overflowPx).toBeLessThanOrEqual(2);
 }
@@ -69,7 +66,7 @@ async function assertZeroHorizontalOverflow(page: Page): Promise<void> {
 async function captureSteadyScreenshot(
   page: Page,
   fileName: string,
-  readyLocator?: Locator
+  readyLocator?: Locator,
 ): Promise<string> {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForLoadState("domcontentloaded");
@@ -77,9 +74,7 @@ async function captureSteadyScreenshot(
     await expect(readyLocator).toBeVisible({ timeout: 25_000 });
   }
   await expect(
-    page.getByText(
-      /We are getting everything ready for you|نحن نقوم بتجهيز كل شيء من أجلك/i
-    )
+    page.getByText(/We are getting everything ready for you|نحن نقوم بتجهيز كل شيء من أجلك/i),
   ).toHaveCount(0, { timeout: 15_000 });
   await expect(page.locator("[data-slot='skeleton']")).toHaveCount(0, {
     timeout: 15_000,
@@ -96,11 +91,11 @@ async function captureSteadyScreenshot(
           : new Promise<void>((resolve) => {
               img.addEventListener("load", () => resolve(), { once: true });
               img.addEventListener("error", () => resolve(), { once: true });
-            })
-      )
+            }),
+      ),
     );
     await new Promise<void>((resolve) =>
-      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
     );
   });
   const targetPath = path.join(SCREENSHOT_DIR, fileName);
@@ -121,7 +116,7 @@ async function captureSteadyScreenshot(
 async function openDxDropdownAndClick(
   page: Page,
   entityKey: string,
-  actionTestId: string
+  actionTestId: string,
 ): Promise<void> {
   const trigger = page.getByTestId(`dx-trigger-${entityKey}`).first();
   await expect(trigger).toBeVisible({ timeout: 25_000 });
@@ -137,10 +132,7 @@ async function openDxDropdownAndClick(
  * Closes the full-viewport Studio overlay cleanly, confirming `StudioConfirmExitDialog`
  * whenever unsaved Step 2/3 progress is active.
  */
-async function closeStudioWithConfirmIfNeeded(
-  page: Page,
-  studioDialog: Locator
-): Promise<void> {
+async function closeStudioWithConfirmIfNeeded(page: Page, studioDialog: Locator): Promise<void> {
   await page.keyboard.press("Escape");
   const confirmDialog = page.getByTestId("studio-confirm-exit-dialog");
   if (await confirmDialog.isVisible().catch(() => false)) {
@@ -153,9 +145,7 @@ async function closeStudioWithConfirmIfNeeded(
  * Asserts that a table's first row exposes the compact `⋯` dropdown trigger (`button[aria-haspopup="menu"]`)
  * and has zero sticky action column overlap against the preceding data cell.
  */
-async function assertTableRowHasCompactDropdownAndZeroOverlap(
-  page: Page
-): Promise<Locator> {
+async function assertTableRowHasCompactDropdownAndZeroOverlap(page: Page): Promise<Locator> {
   const firstRow = page.locator("table tbody tr").first();
   await expect(firstRow).toBeVisible({ timeout: 25_000 });
   const menuBtn = firstRow.locator('button[aria-haspopup="menu"]').first();
@@ -177,11 +167,7 @@ async function assertTableRowHasCompactDropdownAndZeroOverlap(
 /**
  * Logs in via the real `/login` page against live `:5035` API.
  */
-async function loginRealSession(
-  page: Page,
-  redirectPath: string,
-  email: string
-): Promise<void> {
+async function loginRealSession(page: Page, redirectPath: string, email: string): Promise<void> {
   const password = getDevAdminPassword();
   await page.goto(`/login?redirect=${encodeURIComponent(redirectPath)}`);
   await page.waitForLoadState("domcontentloaded");
@@ -194,10 +180,7 @@ async function loginRealSession(
 
   await page.locator('button[type="submit"]').click();
 
-  await page.waitForURL(
-    (url) => !url.pathname.includes("/login"),
-    { timeout: 30_000 }
-  );
+  await page.waitForURL((url) => !url.pathname.includes("/login"), { timeout: 30_000 });
   await page.waitForLoadState("domcontentloaded");
 }
 
@@ -234,9 +217,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       ) {
         try {
           const json = await res.json();
-          state.leadDescriptor = (json?.data ??
-            json?.value ??
-            json) as DescriptorPayload;
+          state.leadDescriptor = (json?.data ?? json?.value ?? json) as DescriptorPayload;
         } catch {
           // Ignore non-JSON body
         }
@@ -273,11 +254,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await expect(leadMultiSheetItem).toBeVisible();
     await expect(leadExportItem).toBeVisible();
 
-    await captureSteadyScreenshot(
-      page,
-      "01-crm-leads-toolbar-dropdown.png",
-      leadImportItem
-    );
+    await captureSteadyScreenshot(page, "01-crm-leads-toolbar-dropdown.png", leadImportItem);
     await page.keyboard.press("Escape");
     await expect(leadImportItem).toBeHidden({ timeout: 10_000 });
 
@@ -288,41 +265,25 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     const oppTrigger = page.getByTestId("dx-trigger-crm.opportunity").first();
     await expect(oppTrigger).toBeVisible({ timeout: 25_000 });
     await assertZeroHorizontalOverflow(page);
-    await captureSteadyScreenshot(
-      page,
-      "02-crm-opportunities-clean-header.png",
-      oppTrigger
-    );
+    await captureSteadyScreenshot(page, "02-crm-opportunities-clean-header.png", oppTrigger);
 
     await page.goto("/crm/accounts");
     const accTrigger = page.getByTestId("dx-trigger-crm.account").first();
     await expect(accTrigger).toBeVisible({ timeout: 25_000 });
     await assertZeroHorizontalOverflow(page);
-    await captureSteadyScreenshot(
-      page,
-      "03-crm-accounts-clean-header.png",
-      accTrigger
-    );
+    await captureSteadyScreenshot(page, "03-crm-accounts-clean-header.png", accTrigger);
 
     await page.goto("/crm/contacts");
     const conTrigger = page.getByTestId("dx-trigger-crm.contact").first();
     await expect(conTrigger).toBeVisible({ timeout: 25_000 });
     await assertZeroHorizontalOverflow(page);
-    await captureSteadyScreenshot(
-      page,
-      "04-crm-contacts-clean-header.png",
-      conTrigger
-    );
+    await captureSteadyScreenshot(page, "04-crm-contacts-clean-header.png", conTrigger);
 
     await page.goto("/crm/activities");
     const actTrigger = page.getByTestId("dx-trigger-crm.activity").first();
     await expect(actTrigger).toBeVisible({ timeout: 25_000 });
     await assertZeroHorizontalOverflow(page);
-    await captureSteadyScreenshot(
-      page,
-      "05-crm-activities-clean-header.png",
-      actTrigger
-    );
+    await captureSteadyScreenshot(page, "05-crm-activities-clean-header.png", actTrigger);
 
     // -------------------------------------------------------------------------
     // 3. Return to /crm/leads — Smart Template (.xlsx) & Export Dialog (Screenshot 06)
@@ -331,10 +292,8 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await expect(leadTrigger).toBeVisible({ timeout: 25_000 });
 
     const templateResPromise = page.waitForResponse(
-      (res) =>
-        res.url().includes("/data-transfer/template") &&
-        res.request().method() === "GET",
-      { timeout: 30_000 }
+      (res) => res.url().includes("/data-transfer/template") && res.request().method() === "GET",
+      { timeout: 30_000 },
     );
     await openDxDropdownAndClick(page, "crm.lead", "dx-template-crm.lead");
     const templateRes = await templateResPromise;
@@ -348,29 +307,25 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     const exportDialog = page.getByRole("dialog");
     await expect(exportDialog).toBeVisible({ timeout: 15_000 });
     await expect(
-      exportDialog.getByText(/Formula-Safe Export|تصدير آمن ضد حقن الصيغ/i).first()
+      exportDialog.getByText(/Formula-Safe Export|تصدير آمن ضد حقن الصيغ/i).first(),
     ).toBeVisible();
-    await expect(
-      exportDialog.getByText(/Custom Field|حقل مخصص/i).first()
-    ).toBeAttached({ timeout: 10_000 });
+    await expect(exportDialog.getByText(/Custom Field|حقل مخصص/i).first()).toBeAttached({
+      timeout: 10_000,
+    });
 
     const exportDownloadBtn = exportDialog
       .getByRole("button", { name: /Download Export|تنزيل التصدير/i })
       .first();
     await expect(exportDownloadBtn).toBeEnabled();
 
-    await captureSteadyScreenshot(
-      page,
-      "06-smart-template-and-export-live.png",
-      exportDownloadBtn
-    );
+    await captureSteadyScreenshot(page, "06-smart-template-and-export-live.png", exportDownloadBtn);
 
     const exportResPromise = page.waitForResponse(
       (res) =>
         res.url().includes("/data-transfer/export") &&
         !res.url().includes("/export/jobs") &&
         res.request().method() === "POST",
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await exportDownloadBtn.click();
     const exportRes = await exportResPromise;
@@ -394,12 +349,10 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     expect(studioBox!.width).toBeGreaterThanOrEqual(1438);
     expect(studioBox!.height).toBeGreaterThanOrEqual(898);
     await expect(
-      studioDialog.getByText(/1\. Upload & Inspect|1\. الرفع والفحص/i).first()
+      studioDialog.getByText(/1\. Upload & Inspect|1\. الرفع والفحص/i).first(),
     ).toBeVisible({ timeout: 15_000 });
     await expect(
-      studioDialog
-        .getByText(/Drop your spreadsheet|اسحب ملف البيانات/i)
-        .first()
+      studioDialog.getByText(/Drop your spreadsheet|اسحب ملف البيانات/i).first(),
     ).toBeVisible({ timeout: 15_000 });
 
     const uploadInput = page.locator("#dx-file-upload-input");
@@ -408,7 +361,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "07-studio-step1-upload-and-sheet-detection.png",
-      studioDialog
+      studioDialog,
     );
 
     // -------------------------------------------------------------------------
@@ -416,7 +369,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     // -------------------------------------------------------------------------
     const allColumns = extractColumns(state.leadDescriptor);
     const customFieldCol = allColumns.find(
-      (c) => c.key.startsWith("cf:") || c.dataType === "CustomField"
+      (c) => c.key.startsWith("cf:") || c.dataType === "CustomField",
     );
     expect(customFieldCol).toBeDefined();
     expect(customFieldCol!.key).toBe("cf:campaign_source_code");
@@ -425,7 +378,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       (c) =>
         c.direction === "ExportOnly" ||
         c.isAutoGenerated === true ||
-        /^(id|createdat|updatedat)$/i.test(c.key)
+        /^(id|createdat|updatedat)$/i.test(c.key),
     );
     expect(systemReadOnlyCols.length).toBeGreaterThanOrEqual(2);
 
@@ -434,13 +387,9 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     const numericCol =
       mappableCols.find((c) =>
-        /decimal|number|int|currency|amount|value|budget|score/i.test(
-          `${c.dataType} ${c.key}`
-        )
+        /decimal|number|int|currency|amount|value|budget|score/i.test(`${c.dataType} ${c.key}`),
       ) ??
-      mappableCols.find(
-        (c) => !c.isRequired && (!c.allowedValues || c.allowedValues.length === 0)
-      );
+      mappableCols.find((c) => !c.isRequired && (!c.allowedValues || c.allowedValues.length === 0));
 
     const csvHeaders = mappableCols.map((c) => c.displayNameEn);
     const customFieldAlphaVal = `CF-UAT-ALPHA-${uniqueSuffix}`;
@@ -449,7 +398,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     const buildRowValue = (
       col: DescriptorColumnDto,
       rowIndex: number,
-      mode: "valid1" | "valid2" | "typeLockInvalid" | "domainInvalidEmail"
+      mode: "valid1" | "valid2" | "typeLockInvalid" | "domainInvalidEmail",
     ): string => {
       const k = col.key.toLowerCase();
       if (col.key.startsWith("cf:") || col.dataType === "CustomField") {
@@ -472,9 +421,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         return `lead.${rowIndex}.${uniqueSuffix}@ahly-uat.local`;
       }
       if (k.includes("phone") || k.includes("mobile")) {
-        return rowIndex === 1
-          ? "01011223344"
-          : `+20100000010${rowIndex}`;
+        return rowIndex === 1 ? "01011223344" : `+20100000010${rowIndex}`;
       }
       if (k.includes("first")) return rowIndex === 1 ? "Mahmoud" : "karim";
       if (k.includes("last")) return `ElKhatib${rowIndex}`;
@@ -496,29 +443,20 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       return `UAT-${rowIndex}-${uniqueSuffix}`;
     };
 
-    const row1Valid = mappableCols
-      .map((c) => `"${buildRowValue(c, 1, "valid1")}"`)
-      .join(",");
-    const row2Valid = mappableCols
-      .map((c) => `"${buildRowValue(c, 2, "valid2")}"`)
-      .join(",");
+    const row1Valid = mappableCols.map((c) => `"${buildRowValue(c, 1, "valid1")}"`).join(",");
+    const row2Valid = mappableCols.map((c) => `"${buildRowValue(c, 2, "valid2")}"`).join(",");
     const row3TypeLock = mappableCols
       .map((c) => `"${buildRowValue(c, 3, "typeLockInvalid")}"`)
       .join(",");
 
-    const csvWithTypeLock = [
-      csvHeaders.join(","),
-      row1Valid,
-      row2Valid,
-      row3TypeLock,
-    ].join("\n");
+    const csvWithTypeLock = [csvHeaders.join(","), row1Valid, row2Valid, row3TypeLock].join("\n");
 
     const inspectLockPromise = page.waitForResponse(
       (res) =>
         res.url().includes("/data-transfer/inspect") &&
         res.request().method() === "POST" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await uploadInput.setInputFiles({
       name: `crm-leads-typelock-${uniqueSuffix}.csv`,
@@ -527,14 +465,14 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     });
     await inspectLockPromise;
 
+    await expect(studioDialog.getByText(/Spreadsheet Column|عمود الملف/i).first()).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(studioDialog.getByText(/Custom Field|حقل مخصص/i).first()).toBeVisible({
+      timeout: 10_000,
+    });
     await expect(
-      studioDialog.getByText(/Spreadsheet Column|عمود الملف/i).first()
-    ).toBeVisible({ timeout: 15_000 });
-    await expect(
-      studioDialog.getByText(/Custom Field|حقل مخصص/i).first()
-    ).toBeVisible({ timeout: 10_000 });
-    await expect(
-      studioDialog.getByText(/System-generated|مولّد تلقائياً من النظام/i).first()
+      studioDialog.getByText(/System-generated|مولّد تلقائياً من النظام/i).first(),
     ).toBeVisible({ timeout: 10_000 });
 
     const dryRunBtn = studioDialog
@@ -548,9 +486,9 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       await expect(
         studioDialog
           .getByText(
-            /cannot map to numeric column|column compatibility error|لا يمكن ربطها بحقل رقمي/i
+            /cannot map to numeric column|column compatibility error|لا يمكن ربطها بحقل رقمي/i,
           )
-          .first()
+          .first(),
       ).toBeVisible({ timeout: 10_000 });
       await expect(dryRunBtn).toBeDisabled();
     }
@@ -558,13 +496,11 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "08-studio-step2-column-mapping-and-type-lock.png",
-      studioDialog
+      studioDialog,
     );
 
     // Hover incompatible row SelectTrigger to verify Tooltip & Disabled Dry-Run Blocker Tooltip (Screenshot 28)
-    const invalidSelectTrigger = studioDialog
-      .locator('[aria-invalid="true"]')
-      .first();
+    const invalidSelectTrigger = studioDialog.locator('[aria-invalid="true"]').first();
     await expect(invalidSelectTrigger).toBeVisible({ timeout: 10_000 });
     await invalidSelectTrigger.scrollIntoViewIfNeeded();
     await invalidSelectTrigger.hover();
@@ -572,22 +508,18 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await expect(errorTooltip).toBeVisible({ timeout: 10_000 });
     await expect(
       page
-        .getByText(
-          /Incompatible Column Mapping|cannot map to numeric column|NOT-A-DECIMAL/i
-        )
-        .first()
+        .getByText(/Incompatible Column Mapping|cannot map to numeric column|NOT-A-DECIMAL/i)
+        .first(),
     ).toBeVisible({ timeout: 10_000 });
 
     await captureSteadyScreenshot(
       page,
       "28-studio-step2-error-tooltip-and-disabled-dryrun.png",
-      errorTooltip
+      errorTooltip,
     );
 
     // Also hover disabled Dry-Run footer button wrapper to verify blocker summary tooltip
-    const disabledDryRunWrapper = studioDialog
-      .getByTestId("studio-dryrun-btn")
-      .locator("..");
+    const disabledDryRunWrapper = studioDialog.getByTestId("studio-dryrun-btn").locator("..");
     await disabledDryRunWrapper.hover();
     await expect(page.locator('[role="tooltip"]').first()).toBeVisible({
       timeout: 10_000,
@@ -599,11 +531,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await studioCloseBtn.click();
     const confirmExitDialog = page.getByTestId("studio-confirm-exit-dialog");
     await expect(confirmExitDialog).toBeVisible({ timeout: 10_000 });
-    await captureSteadyScreenshot(
-      page,
-      "27-studio-confirm-exit-dialog.png",
-      confirmExitDialog
-    );
+    await captureSteadyScreenshot(page, "27-studio-confirm-exit-dialog.png", confirmExitDialog);
     await confirmExitDialog.getByTestId("studio-exit-cancel-btn").click();
     await expect(confirmExitDialog).toBeHidden({ timeout: 10_000 });
     await expect(studioDialog).toBeVisible();
@@ -611,9 +539,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     // -------------------------------------------------------------------------
     // 6. Step 2 — ColumnNormalizationPopover MENA Live Preview & Scrollable 17-Rule Body (Screenshots 09 & 29)
     // -------------------------------------------------------------------------
-    const changeFileBtn = studioDialog
-      .getByTestId("studio-replace-file-btn")
-      .first();
+    const changeFileBtn = studioDialog.getByTestId("studio-replace-file-btn").first();
     await changeFileBtn.click();
     await expect(confirmExitDialog).toBeVisible({ timeout: 10_000 });
     await confirmExitDialog.getByTestId("studio-exit-confirm-btn").click();
@@ -634,7 +560,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/inspect") &&
         res.request().method() === "POST" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await page.locator("#dx-file-upload-input").setInputFiles({
       name: `crm-leads-partial-${uniqueSuffix}.csv`,
@@ -658,14 +584,15 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "09-column-normalization-popover-mena-live-preview.png",
-      livePreviewText
+      livePreviewText,
     );
 
     // Scroll the real scrollable body inside ColumnNormalizationPopover to bottom (Screenshot 29)
-    const normScrollBody = dialCodeInput
-      .locator("xpath=ancestor::div[contains(@class, 'overflow-y-auto')][1]");
+    const normScrollBody = dialCodeInput.locator(
+      "xpath=ancestor::div[contains(@class, 'overflow-y-auto')][1]",
+    );
     const hasNoScrollbar = await normScrollBody.evaluate((el) =>
-      el.classList.contains("no-scrollbar")
+      el.classList.contains("no-scrollbar"),
     );
     expect(hasNoScrollbar).toBe(false);
     await normScrollBody.evaluate((el) => {
@@ -673,9 +600,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     });
     const dateFmtInput = page.locator(`[id="norm-datefmt-${normHeader}"]`);
     const tzInput = page.locator(`[id="norm-tz-${normHeader}"]`);
-    const normDoneBtn = page
-      .getByRole("button", { name: /^Done$|^تم$/i })
-      .first();
+    const normDoneBtn = page.getByRole("button", { name: /^Done$|^تم$/i }).first();
     await expect(dateFmtInput).toBeVisible({ timeout: 10_000 });
     await expect(tzInput).toBeVisible({ timeout: 10_000 });
     await expect(normDoneBtn).toBeVisible({ timeout: 10_000 });
@@ -683,7 +608,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "29-column-normalization-popover-scrolled-bottom.png",
-      normDoneBtn
+      normDoneBtn,
     );
 
     await normDoneBtn.click();
@@ -694,9 +619,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     });
 
     // Save a Mapping Preset so /data-exchange/presets has a verified preset
-    const presetInput = studioDialog
-      .getByPlaceholder(/Preset name|اسم التعيين/i)
-      .first();
+    const presetInput = studioDialog.getByPlaceholder(/Preset name|اسم التعيين/i).first();
     await expect(presetInput).toBeVisible({ timeout: 10_000 });
     const presetName = `Al-Ahly Leads UAT Preset ${uniqueSuffix}`;
     await presetInput.fill(presetName);
@@ -706,7 +629,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/presets") &&
         res.request().method() === "POST" &&
         res.ok(),
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await studioDialog
       .getByRole("button", { name: /Save Preset|حفظ القالب/i })
@@ -723,7 +646,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/dry-run") &&
         res.request().method() === "POST" &&
         res.ok(),
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await dryRunBtn.click();
     const dryRunRes = await dryRunWait;
@@ -746,7 +669,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "10-studio-step3-dry-run-and-quota-guard.png",
-      executeImportBtn
+      executeImportBtn,
     );
 
     // -------------------------------------------------------------------------
@@ -757,7 +680,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/import") &&
         res.request().method() === "POST" &&
         res.ok(),
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await executeImportBtn.click();
     const executeRes = await importWait;
@@ -778,13 +701,12 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "12-studio-step4-partial-commit-and-rejected-xlsx.png",
-      downloadRejectedBtn
+      downloadRejectedBtn,
     );
 
     const rejectedResPromise = page.waitForResponse(
-      (res) =>
-        res.url().includes("/rejected") && res.request().method() === "GET",
-      { timeout: 30_000 }
+      (res) => res.url().includes("/rejected") && res.request().method() === "GET",
+      { timeout: 30_000 },
     );
     await downloadRejectedBtn.click();
     const rejectedRes = await rejectedResPromise;
@@ -814,7 +736,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         !res.url().includes("/export/jobs") &&
         res.request().method() === "POST" &&
         res.ok(),
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await csvExportDialog
       .getByRole("button", { name: /Download Export|تنزيل التصدير/i })
@@ -845,16 +767,14 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/export/jobs") &&
         res.request().method() === "POST" &&
         res.ok(),
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await exportInBgBtn.click();
     await bgExportJobWait;
     await expect(bgExportDialog).toBeHidden({ timeout: 10_000 });
 
     const floatingDock = page
-      .locator(
-        'aside[aria-label*="Data Exchange Tasks"], aside[aria-label*="مهام تبادل البيانات"]'
-      )
+      .locator('aside[aria-label*="Data Exchange Tasks"], aside[aria-label*="مهام تبادل البيانات"]')
       .first();
     await expect(floatingDock).toBeVisible({ timeout: 15_000 });
 
@@ -911,7 +831,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/inspect") &&
         res.request().method() === "POST" &&
         res.ok(),
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await page.locator("#dx-file-upload-input").setInputFiles({
       name: `crm-leads-bg-cancel-${uniqueSuffix}.csv`,
@@ -926,7 +846,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/dry-run") &&
         res.request().method() === "POST" &&
         res.ok(),
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await dryRunBtn.click();
     await bgDryRun1Wait;
@@ -944,7 +864,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/import") &&
         res.request().method() === "POST" &&
         res.ok(),
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await runInBgBtn.click();
     const bgJob1Res = await bgJob1StartWait;
@@ -962,16 +882,16 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         (res) =>
           res.url().includes(`/data-transfer/jobs/${bgJob1Id}/cancel`) &&
           res.request().method() === "POST",
-        { timeout: 15_000 }
+        { timeout: 15_000 },
       );
       await cancelDockBtn.click();
       const cancelJob1Res = await cancelJob1Wait;
       expect(cancelJob1Res.ok()).toBe(true);
     }
 
-    await expect(
-      floatingDock.getByText(/Cancelled|Completed|ملغى|مكتمل/i).first()
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(floatingDock.getByText(/Cancelled|Completed|ملغى|مكتمل/i).first()).toBeVisible({
+      timeout: 15_000,
+    });
 
     // Start 2nd background import job (400 rows) to show active + cancelled + completed in Floating Dock
     await openDxDropdownAndClick(page, "crm.lead", "dx-import-crm.lead");
@@ -982,7 +902,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/inspect") &&
         res.request().method() === "POST" &&
         res.ok(),
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await page.locator("#dx-file-upload-input").setInputFiles({
       name: `crm-leads-bg-active-${uniqueSuffix}.csv`,
@@ -997,7 +917,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/dry-run") &&
         res.request().method() === "POST" &&
         res.ok(),
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await dryRunBtn.click();
     await bgDryRun2Wait;
@@ -1008,7 +928,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/import") &&
         res.request().method() === "POST" &&
         res.ok(),
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await runInBgBtn.click();
     await bgJob2StartWait;
@@ -1016,16 +936,16 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     await expect(floatingDock).toBeVisible({ timeout: 10_000 });
     await expect(
-      floatingDock.getByText(/CRM Leads|Commercial Leads|العملاء المحتملون/i).first()
+      floatingDock.getByText(/CRM Leads|Commercial Leads|العملاء المحتملون/i).first(),
     ).toBeVisible({ timeout: 10_000 });
-    await expect(
-      floatingDock.getByText(/Import\s*•\s*crm\.lead/i).first()
-    ).toBeVisible({ timeout: 10_000 });
+    await expect(floatingDock.getByText(/Import\s*•\s*crm\.lead/i).first()).toBeVisible({
+      timeout: 10_000,
+    });
 
     await captureSteadyScreenshot(
       page,
       "13-background-job-floating-dock-and-cancel.png",
-      floatingDock
+      floatingDock,
     );
 
     if (await cancelDockBtn.isVisible().catch(() => false)) {
@@ -1042,9 +962,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     // Floating Dock persists across route navigation
     await expect(floatingDock).toBeVisible({ timeout: 15_000 });
     // Dismiss Floating Dock items now so admin screenshots 14..19 have full unobstructed canvas
-    const dismissBtns = floatingDock.locator(
-      'button[title="Dismiss"], button[title="إغلاق"]'
-    );
+    const dismissBtns = floatingDock.locator('button[title="Dismiss"], button[title="إغلاق"]');
     const dismissCount = await dismissBtns.count();
     for (let i = 0; i < dismissCount; i++) {
       const btn = dismissBtns.first();
@@ -1055,16 +973,16 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     const firstEntityRow = page.locator("table tbody tr").first();
     await expect(firstEntityRow).toBeVisible({ timeout: 25_000 });
-    await expect(
-      page.locator("table").getByText("crm.lead").first()
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("table").getByText("crm.lead").first()).toBeVisible({
+      timeout: 15_000,
+    });
     await assertTableRowHasCompactDropdownAndZeroOverlap(page);
     await assertZeroHorizontalOverflow(page);
 
     await captureSteadyScreenshot(
       page,
       "14-admin-data-exchange-entities-table.png",
-      firstEntityRow
+      firstEntityRow,
     );
 
     // 10b. /data-exchange — CardGrid + SplitPane Detail (Screenshot 15)
@@ -1076,7 +994,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "15-admin-data-exchange-entities-cards-and-detail.png",
-      cardGridToggle
+      cardGridToggle,
     );
 
     // 10c. /data-exchange/jobs — Jobs Table + KPIs + Search (Screenshot 16)
@@ -1086,16 +1004,16 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     });
     const firstJobRow = page.locator("table tbody tr").first();
     await expect(firstJobRow).toBeVisible({ timeout: 25_000 });
-    await expect(
-      page.locator("table").getByText("crm.lead").first()
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("table").getByText("crm.lead").first()).toBeVisible({
+      timeout: 15_000,
+    });
     await assertTableRowHasCompactDropdownAndZeroOverlap(page);
     await assertZeroHorizontalOverflow(page);
 
     await captureSteadyScreenshot(
       page,
       "16-admin-data-exchange-jobs-table-filters.png",
-      firstJobRow
+      firstJobRow,
     );
 
     // 10d. /data-exchange/jobs — SplitPane Detail Inspection (Screenshot 17)
@@ -1107,7 +1025,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "17-admin-data-exchange-jobs-split-pane-detail.png",
-      jobsSplitToggle
+      jobsSplitToggle,
     );
 
     // 10d-2. /data-exchange/jobs — Bespoke Nexus CardGrid (Screenshot 32)
@@ -1124,7 +1042,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "32-admin-jobs-and-presets-cardgrid-nexus.png",
-      jobsCardGridToggle
+      jobsCardGridToggle,
     );
 
     // 10e. /data-exchange/presets — Presets Table + KPIs (Screenshot 18)
@@ -1134,28 +1052,20 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     });
     const firstPresetRow = page.locator("table tbody tr").first();
     await expect(firstPresetRow).toBeVisible({ timeout: 25_000 });
-    await expect(
-      page.locator("table").getByText(presetName).first()
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("table").getByText(presetName).first()).toBeVisible({
+      timeout: 15_000,
+    });
     await assertTableRowHasCompactDropdownAndZeroOverlap(page);
     await assertZeroHorizontalOverflow(page);
 
-    await captureSteadyScreenshot(
-      page,
-      "18-admin-data-exchange-presets-table.png",
-      firstPresetRow
-    );
+    await captureSteadyScreenshot(page, "18-admin-data-exchange-presets-table.png", firstPresetRow);
 
     // 10f. /data-exchange/presets — Delete Preset Confirmation Dialog & Detail (Screenshot 19)
-    const presetActionsMenuBtn = firstPresetRow
-      .locator('button[aria-haspopup="menu"]')
-      .first();
+    const presetActionsMenuBtn = firstPresetRow.locator('button[aria-haspopup="menu"]').first();
     await expect(presetActionsMenuBtn).toBeVisible({ timeout: 10_000 });
     await presetActionsMenuBtn.click();
 
-    const deletePresetMenuItem = page
-      .getByRole("menuitem", { name: /Delete|حذف/i })
-      .first();
+    const deletePresetMenuItem = page.getByRole("menuitem", { name: /Delete|حذف/i }).first();
     await expect(deletePresetMenuItem).toBeVisible({ timeout: 10_000 });
     await deletePresetMenuItem.click();
 
@@ -1165,7 +1075,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "19-admin-data-exchange-presets-dialog-detail.png",
-      deletePresetDialog
+      deletePresetDialog,
     );
     await deletePresetDialog
       .getByRole("button", { name: /Cancel|إلغاء/i })
@@ -1182,7 +1092,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "30-crm-tables-unified-actions-dropdown-open.png",
-      openMenuContent
+      openMenuContent,
     );
     await page.keyboard.press("Escape");
 
@@ -1194,7 +1104,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "31-party-directory-unified-dropdown-actions.png",
-      partyMenuContent
+      partyMenuContent,
     );
     await page.keyboard.press("Escape");
 
@@ -1266,7 +1176,14 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       },
       {
         name: "Accounts",
-        headers: ["ExternalKey", "OrganizationNameEn", "OrganizationNameAr", "Email", "CommercialTierCode", "IsActive"],
+        headers: [
+          "ExternalKey",
+          "OrganizationNameEn",
+          "OrganizationNameAr",
+          "Email",
+          "CommercialTierCode",
+          "IsActive",
+        ],
         rows: [
           [
             `ACC-MS-1-${uniqueSuffix}`,
@@ -1305,12 +1222,11 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/inspect") &&
         res.request().method() === "POST" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await page.locator("#dx-file-upload-input").setInputFiles({
       name: `crm-5sheet-dag-${uniqueSuffix}.xlsx`,
-      mimeType:
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       buffer: fiveSheetXlsx,
     });
     await msInspectWait;
@@ -1330,16 +1246,14 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/dry-run") &&
         res.request().method() === "POST" &&
         res.ok(),
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await msDryRunBtn.click();
     const msDryRunRes = await msDryRunWait;
     const msDryRunJson = await msDryRunRes.json();
     const msDryRunData = msDryRunJson?.data ?? msDryRunJson?.value ?? msDryRunJson;
     expect(msDryRunData.sheetSummaries?.length).toBe(5);
-    expect(
-      msDryRunData.sheetSummaries?.map((s: { entityKey: string }) => s.entityKey)
-    ).toEqual([
+    expect(msDryRunData.sheetSummaries?.map((s: { entityKey: string }) => s.entityKey)).toEqual([
       "crm.account",
       "crm.contact",
       "crm.lead",
@@ -1350,13 +1264,13 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     const msCommitBtn = msDialog.getByTestId("studio-commit-btn").first();
     await expect(msCommitBtn).toBeEnabled({ timeout: 15_000 });
     await expect(
-      msDialog.getByText(/Per-Sheet Dry-Run Breakdown|تفصيل الفحص التجريبي لكل ورقة/i).first()
+      msDialog.getByText(/Per-Sheet Dry-Run Breakdown|تفصيل الفحص التجريبي لكل ورقة/i).first(),
     ).toBeVisible({ timeout: 10_000 });
 
     await captureSteadyScreenshot(
       page,
       "33-studio-multisheet-5sheet-crm-dag-and-sileo-toast.png",
-      msCommitBtn
+      msCommitBtn,
     );
 
     const msExecuteWait = page.waitForResponse(
@@ -1364,7 +1278,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/import") &&
         res.request().method() === "POST" &&
         res.ok(),
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await msCommitBtn.click();
     const msExecRes = await msExecuteWait;
@@ -1385,7 +1299,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "34-studio-multisheet-partial-commit-and-rejected-recovery.png",
-      msDownloadRejectedBtn
+      msDownloadRejectedBtn,
     );
 
     const msCloseBtn = msDialog
@@ -1405,11 +1319,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     });
     const cpTrigger = page.getByTestId("dx-trigger-party.contact-point").first();
     await expect(cpTrigger).toBeVisible({ timeout: 25_000 });
-    await openDxDropdownAndClick(
-      page,
-      "party.contact-point",
-      "dx-import-party.contact-point"
-    );
+    await openDxDropdownAndClick(page, "party.contact-point", "dx-import-party.contact-point");
 
     const cpDialog = page.getByTestId("data-exchange-studio-overlay").first();
     await expect(cpDialog).toBeVisible({ timeout: 15_000 });
@@ -1423,7 +1333,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/inspect") &&
         res.request().method() === "POST" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await page.locator("#dx-file-upload-input").setInputFiles({
       name: `contact-points-zeroconfig-${uniqueSuffix}.csv`,
@@ -1434,14 +1344,14 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     const cpMappingRow = cpDialog.locator("table tbody tr").first();
     await expect(cpMappingRow).toBeVisible({ timeout: 15_000 });
-    await expect(
-      cpDialog.getByText(/party\.contact-point/i).first()
-    ).toBeVisible({ timeout: 10_000 });
+    await expect(cpDialog.getByText(/party\.contact-point/i).first()).toBeVisible({
+      timeout: 10_000,
+    });
 
     await captureSteadyScreenshot(
       page,
       "20-party-kernel-contact-points-data-exchange.png",
-      cpMappingRow
+      cpMappingRow,
     );
     await closeStudioWithConfirmIfNeeded(page, cpDialog);
 
@@ -1451,17 +1361,13 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     // -------------------------------------------------------------------------
     await page.goto("/tenants");
     await expect(
-      page.locator('[data-testid^="dx-trigger-"], [data-testid^="dx-import-"]')
+      page.locator('[data-testid^="dx-trigger-"], [data-testid^="dx-import-"]'),
     ).toHaveCount(0);
 
     await page.goto("/users");
     const userTrigger = page.getByTestId("dx-trigger-identity.user").first();
     await expect(userTrigger).toBeVisible({ timeout: 25_000 });
-    await openDxDropdownAndClick(
-      page,
-      "identity.user",
-      "dx-import-identity.user"
-    );
+    await openDxDropdownAndClick(page, "identity.user", "dx-import-identity.user");
 
     const userDialog = page.getByTestId("data-exchange-studio-overlay").first();
     await expect(userDialog).toBeVisible({ timeout: 15_000 });
@@ -1471,7 +1377,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/inspect") &&
         res.request().method() === "POST" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     const userCsv = [
       "Email,Username,FirstName,LastName",
@@ -1492,7 +1398,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "21-identity-onboarding-and-sovereign-guard.png",
-      onboardingLabel
+      onboardingLabel,
     );
     await closeStudioWithConfirmIfNeeded(page, userDialog);
 
@@ -1519,7 +1425,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/inspect") &&
         res.request().method() === "POST" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await page.locator("#dx-file-upload-input").setInputFiles({
       name: `crm-leads-dark-${uniqueSuffix}.csv`,
@@ -1530,11 +1436,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     const darkRow = darkDialog.locator("table tbody tr").first();
     await expect(darkRow).toBeVisible({ timeout: 15_000 });
 
-    await captureSteadyScreenshot(
-      page,
-      "22-dark-theme-crm-leads-data-exchange.png",
-      darkRow
-    );
+    await captureSteadyScreenshot(page, "22-dark-theme-crm-leads-data-exchange.png", darkRow);
     await closeStudioWithConfirmIfNeeded(page, darkDialog);
 
     await page.goto("/data-exchange/jobs");
@@ -1542,11 +1444,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     const darkJobsRow = page.locator("table tbody tr").first();
     await expect(darkJobsRow).toBeVisible({ timeout: 25_000 });
 
-    await captureSteadyScreenshot(
-      page,
-      "23-dark-theme-admin-data-exchange-jobs.png",
-      darkJobsRow
-    );
+    await captureSteadyScreenshot(page, "23-dark-theme-admin-data-exchange-jobs.png", darkJobsRow);
 
     // Restore Light Theme before RTL verification
     await page.emulateMedia({ colorScheme: "light" });
@@ -1581,7 +1479,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/inspect") &&
         res.request().method() === "POST" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     const rtlCsv = [
       "Title,Email,FirstName,LastName,Currency",
@@ -1597,14 +1495,10 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     const rtlRow = rtlDialog.locator("table tbody tr").first();
     await expect(rtlRow).toBeVisible({ timeout: 15_000 });
     await expect(
-      rtlDialog.getByText(/عمود الملف|حقل SCRIPE المستهدف|2\. ربط الأعمدة/i).first()
+      rtlDialog.getByText(/عمود الملف|حقل SCRIPE المستهدف|2\. ربط الأعمدة/i).first(),
     ).toBeVisible({ timeout: 15_000 });
 
-    await captureSteadyScreenshot(
-      page,
-      "24-rtl-arabic-crm-and-studio.png",
-      rtlRow
-    );
+    await captureSteadyScreenshot(page, "24-rtl-arabic-crm-and-studio.png", rtlRow);
     await closeStudioWithConfirmIfNeeded(page, rtlDialog);
 
     await page.goto("/data-exchange");
@@ -1614,11 +1508,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     const rtlAdminRow = page.locator("table tbody tr").first();
     await expect(rtlAdminRow).toBeVisible({ timeout: 25_000 });
 
-    await captureSteadyScreenshot(
-      page,
-      "25-rtl-arabic-admin-data-exchange.png",
-      rtlAdminRow
-    );
+    await captureSteadyScreenshot(page, "25-rtl-arabic-admin-data-exchange.png", rtlAdminRow);
 
     await page.evaluate(() => {
       window.localStorage.setItem("scr_lang", "en");
@@ -1637,7 +1527,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "26-docs-portal-archify-data-exchange-ssot.png",
-      archifyCard
+      archifyCard,
     );
 
     expect(pageErrors).toEqual([]);
@@ -1665,9 +1555,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       ) {
         try {
           const json = await res.json();
-          adminState.descriptorPayload = (json?.data ??
-            json?.value ??
-            json) as DescriptorPayload;
+          adminState.descriptorPayload = (json?.data ?? json?.value ?? json) as DescriptorPayload;
         } catch {
           // Ignore non-JSON body
         }
@@ -1679,11 +1567,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       await page.goto("/admins");
     }
 
-    await openDxDropdownAndClick(
-      page,
-      "identity.admin",
-      "dx-import-identity.admin"
-    );
+    await openDxDropdownAndClick(page, "identity.admin", "dx-import-identity.admin");
 
     const studioDialog = page.getByTestId("data-exchange-studio-overlay").first();
     await expect(studioDialog).toBeVisible({ timeout: 15_000 });
@@ -1735,7 +1619,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/inspect") &&
         res.request().method() === "POST" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await page.locator("#dx-file-upload-input").setInputFiles({
       name: `admins-quota-block-${uniqueSuffix}.csv`,
@@ -1757,7 +1641,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/dry-run") &&
         res.request().method() === "POST" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await dryRunBtn.click();
     const dryRunRes = await dryRunWait;
@@ -1780,11 +1664,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       .first();
     await expect(executeImportBtn).toBeDisabled();
 
-    await captureSteadyScreenshot(
-      page,
-      "11-studio-hard-quota-block-enforcement.png",
-      quotaAlert
-    );
+    await captureSteadyScreenshot(page, "11-studio-hard-quota-block-enforcement.png", quotaAlert);
   });
 
   test("Verifies Platform Super Admin No-Tenant Guard, Admin Pagination (0-0 of 0), Preset Default/Studio Flows, Crimson Destructive ConfirmationDialogs (Light & Dark), Auto Multi-Sheet Discovery & 4 Live Docs Portal Pages (Screenshots 35-44)", async ({
@@ -1825,27 +1705,23 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
 
     // Verify sidebar navigation hides Data Exchange links when TenantId == null
     const sidebarDxLinks = page.locator(
-      'aside a[href*="/data-exchange"], nav a[href*="/data-exchange"]'
+      'aside a[href*="/data-exchange"], nav a[href*="/data-exchange"]',
     );
     await expect(sidebarDxLinks).toHaveCount(0);
 
-    for (const adminRoute of [
-      "/data-exchange",
-      "/data-exchange/jobs",
-      "/data-exchange/presets",
-    ]) {
+    for (const adminRoute of ["/data-exchange", "/data-exchange/jobs", "/data-exchange/presets"]) {
       await page.goto(adminRoute);
       const guidanceCard = page.getByTestId("tenant-required-guidance").first();
       await expect(guidanceCard).toBeVisible({ timeout: 25_000 });
-      await expect(
-        page.getByTestId("tenant-required-go-tenants").first()
-      ).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByTestId("tenant-required-go-tenants").first()).toBeVisible({
+        timeout: 10_000,
+      });
     }
 
     await captureSteadyScreenshot(
       page,
       "35-platform-superadmin-no-tenant-guard.png",
-      page.getByTestId("tenant-required-guidance").first()
+      page.getByTestId("tenant-required-guidance").first(),
     );
 
     // Clear cookies & storage so we can log in cleanly as Al-Ahly SC Tenant Admin
@@ -1861,11 +1737,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     //         Create Preset in Studio, Use Preset in Import Studio & Set as Default
     //         Screenshots 36 & 37
     // -------------------------------------------------------------------------
-    await loginRealSession(
-      page,
-      "/data-exchange",
-      "ahly.admin@scripe-dev.local"
-    );
+    await loginRealSession(page, "/data-exchange", "ahly.admin@scripe-dev.local");
     if (!page.url().includes("/data-exchange")) {
       await page.goto("/data-exchange");
     }
@@ -1874,9 +1746,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await expect(page.locator("table tbody tr").first()).toBeVisible({
       timeout: 25_000,
     });
-    const entitiesShowingText = page
-      .getByText(/Showing\s+\d+-\d+\s+of\s+\d+\s+results/i)
-      .first();
+    const entitiesShowingText = page.getByText(/Showing\s+\d+-\d+\s+of\s+\d+\s+results/i).first();
     await expect(entitiesShowingText).toBeVisible({ timeout: 15_000 });
     const entitiesShowingStr = (await entitiesShowingText.textContent()) ?? "";
     expect(entitiesShowingStr).not.toMatch(/NaN|undefined/i);
@@ -1886,9 +1756,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await expect(page.locator("table tbody tr").first()).toBeVisible({
       timeout: 25_000,
     });
-    const jobsShowingText = page
-      .getByText(/Showing\s+\d+-\d+\s+of\s+\d+\s+results/i)
-      .first();
+    const jobsShowingText = page.getByText(/Showing\s+\d+-\d+\s+of\s+\d+\s+results/i).first();
     await expect(jobsShowingText).toBeVisible({ timeout: 15_000 });
     const jobsShowingStr = (await jobsShowingText.textContent()) ?? "";
     expect(jobsShowingStr).not.toMatch(/NaN|undefined/i);
@@ -1898,15 +1766,13 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       .last();
     await expect(jobsSearchInput).toBeVisible({ timeout: 10_000 });
     await jobsSearchInput.fill(`__no_match_uat_${uniqueSuffix}__`);
-    const zeroResultsText = page
-      .getByText(/Showing\s+0-0\s+of\s+0\s+results/i)
-      .first();
+    const zeroResultsText = page.getByText(/Showing\s+0-0\s+of\s+0\s+results/i).first();
     await expect(zeroResultsText).toBeVisible({ timeout: 15_000 });
 
     await captureSteadyScreenshot(
       page,
       "36-admin-pagination-and-zero-search-guard.png",
-      zeroResultsText
+      zeroResultsText,
     );
 
     await jobsSearchInput.fill("");
@@ -1920,9 +1786,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       .first();
     await expect(launchStudioHeaderBtn).toBeVisible({ timeout: 10_000 });
     await launchStudioHeaderBtn.click();
-    const jobsStudioOverlay = page
-      .getByTestId("data-exchange-studio-overlay")
-      .first();
+    const jobsStudioOverlay = page.getByTestId("data-exchange-studio-overlay").first();
     await expect(jobsStudioOverlay).toBeVisible({ timeout: 15_000 });
     await closeStudioWithConfirmIfNeeded(page, jobsStudioOverlay);
 
@@ -1931,9 +1795,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await expect(page.locator("table tbody tr").first()).toBeVisible({
       timeout: 25_000,
     });
-    const presetsShowingText = page
-      .getByText(/Showing\s+\d+-\d+\s+of\s+\d+\s+results/i)
-      .first();
+    const presetsShowingText = page.getByText(/Showing\s+\d+-\d+\s+of\s+\d+\s+results/i).first();
     await expect(presetsShowingText).toBeVisible({ timeout: 15_000 });
     const presetsShowingStr = (await presetsShowingText.textContent()) ?? "";
     expect(presetsShowingStr).not.toMatch(/NaN|undefined/i);
@@ -1946,9 +1808,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       .first();
     await expect(createPresetHeaderBtn).toBeVisible({ timeout: 10_000 });
     await createPresetHeaderBtn.click();
-    const createPresetOverlay = page
-      .getByTestId("data-exchange-studio-overlay")
-      .first();
+    const createPresetOverlay = page.getByTestId("data-exchange-studio-overlay").first();
     await expect(createPresetOverlay).toBeVisible({ timeout: 15_000 });
 
     // Upload a tiny 1-row CSV inside Studio to trigger StudioConfirmExitDialog in Light & Dark themes
@@ -1962,7 +1822,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/inspect") &&
         res.request().method() === "POST" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await page.locator("#dx-file-upload-input").setInputFiles({
       name: `preset-flow-${uniqueSuffix}.csv`,
@@ -1985,11 +1845,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     expect(exitConfirmClasses).not.toContain("border-nx-accent-fill");
     expect(exitConfirmClasses).not.toContain("text-nx-on-fill");
 
-    await captureSteadyScreenshot(
-      page,
-      "27-studio-confirm-exit-dialog.png",
-      confirmExitLight
-    );
+    await captureSteadyScreenshot(page, "27-studio-confirm-exit-dialog.png", confirmExitLight);
     await confirmExitLight.getByTestId("studio-exit-cancel-btn").click();
     await expect(confirmExitLight).toBeHidden({ timeout: 10_000 });
 
@@ -2004,7 +1860,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/presets") &&
         res.request().method() === "POST" &&
         res.ok(),
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await createPresetOverlay
       .getByRole("button", { name: /Save Preset|حفظ القالب/i })
@@ -2022,9 +1878,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       .first();
     await expect(targetPresetRow).toBeVisible({ timeout: 20_000 });
 
-    const targetRowMenuBtn = targetPresetRow
-      .locator('button[aria-haspopup="menu"]')
-      .first();
+    const targetRowMenuBtn = targetPresetRow.locator('button[aria-haspopup="menu"]').first();
     await targetRowMenuBtn.click();
 
     const setDefaultItem = page
@@ -2032,17 +1886,14 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       .first();
     if (await setDefaultItem.isVisible().catch(() => false)) {
       const setDefaultWait = page.waitForResponse(
-        (res) =>
-          res.url().includes("/default") &&
-          res.request().method() === "POST" &&
-          res.ok(),
-        { timeout: 20_000 }
+        (res) => res.url().includes("/default") && res.request().method() === "POST" && res.ok(),
+        { timeout: 20_000 },
       );
       await setDefaultItem.click();
       await setDefaultWait;
-      await expect(
-        targetPresetRow.getByText(/Default|افتراضي/i).first()
-      ).toBeVisible({ timeout: 15_000 });
+      await expect(targetPresetRow.getByText(/Default|افتراضي/i).first()).toBeVisible({
+        timeout: 15_000,
+      });
     } else {
       await page.keyboard.press("Escape");
     }
@@ -2059,13 +1910,11 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "37-admin-presets-use-in-studio-and-set-default.png",
-      useInStudioItem
+      useInStudioItem,
     );
 
     await useInStudioItem.click();
-    const presetStudioOverlay = page
-      .getByTestId("data-exchange-studio-overlay")
-      .first();
+    const presetStudioOverlay = page.getByTestId("data-exchange-studio-overlay").first();
     await expect(presetStudioOverlay).toBeVisible({ timeout: 15_000 });
     await closeStudioWithConfirmIfNeeded(page, presetStudioOverlay);
 
@@ -2074,19 +1923,14 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     //          Screenshots 38 & 39 (plus refreshed 19)
     // -------------------------------------------------------------------------
     await targetRowMenuBtn.click();
-    const deletePresetItem = page
-      .getByRole("menuitem", { name: /Delete|حذف/i })
-      .first();
+    const deletePresetItem = page.getByRole("menuitem", { name: /Delete|حذف/i }).first();
     await expect(deletePresetItem).toBeVisible({ timeout: 10_000 });
     await deletePresetItem.click();
 
     const deleteDialogLight = page.getByTestId("delete-preset-dialog");
     await expect(deleteDialogLight).toBeVisible({ timeout: 10_000 });
-    const deleteConfirmBtnLight = deleteDialogLight.getByTestId(
-      "delete-preset-confirm-btn"
-    );
-    const deleteLightClasses =
-      (await deleteConfirmBtnLight.getAttribute("class")) ?? "";
+    const deleteConfirmBtnLight = deleteDialogLight.getByTestId("delete-preset-confirm-btn");
+    const deleteLightClasses = (await deleteConfirmBtnLight.getAttribute("class")) ?? "";
     expect(deleteLightClasses).toContain("bg-destructive");
     expect(deleteLightClasses).not.toContain("bg-nx-accent-fill");
     expect(deleteLightClasses).not.toContain("border-nx-accent-fill");
@@ -2095,12 +1939,12 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "38-confirmation-dialogs-light-destructive-crimson.png",
-      deleteDialogLight
+      deleteDialogLight,
     );
     await captureSteadyScreenshot(
       page,
       "19-admin-data-exchange-presets-dialog-detail.png",
-      deleteDialogLight
+      deleteDialogLight,
     );
 
     await deleteDialogLight.getByTestId("delete-preset-cancel-btn").click();
@@ -2123,11 +1967,8 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
       .click();
     const deleteDialogDark = page.getByTestId("delete-preset-dialog");
     await expect(deleteDialogDark).toBeVisible({ timeout: 10_000 });
-    const deleteConfirmBtnDark = deleteDialogDark.getByTestId(
-      "delete-preset-confirm-btn"
-    );
-    const deleteDarkClasses =
-      (await deleteConfirmBtnDark.getAttribute("class")) ?? "";
+    const deleteConfirmBtnDark = deleteDialogDark.getByTestId("delete-preset-confirm-btn");
+    const deleteDarkClasses = (await deleteConfirmBtnDark.getAttribute("class")) ?? "";
     expect(deleteDarkClasses).toContain("bg-destructive");
     expect(deleteDarkClasses).not.toContain("bg-nx-accent-fill");
     expect(deleteDarkClasses).not.toContain("border-nx-accent-fill");
@@ -2136,7 +1977,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "39-confirmation-dialogs-dark-destructive-crimson.png",
-      deleteDialogDark
+      deleteDialogDark,
     );
 
     // Cleanly delete the temporary secondary preset so seeded state remains clean
@@ -2145,7 +1986,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
         res.url().includes("/data-transfer/presets/") &&
         res.request().method() === "DELETE" &&
         res.ok(),
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await deleteConfirmBtnDark.click();
     await deleteWait;
@@ -2167,32 +2008,23 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     //         Screenshots 40 & 41
     // -------------------------------------------------------------------------
     await page.goto("/party-kernel/parties");
-    const partyDxTrigger = page
-      .locator('[data-testid^="dx-trigger-"]')
-      .first();
+    const partyDxTrigger = page.locator('[data-testid^="dx-trigger-"]').first();
     await expect(partyDxTrigger).toBeVisible({ timeout: 25_000 });
     await partyDxTrigger.click();
-    const partyMultiSheetItem = page
-      .locator('[data-testid^="dx-multisheet-"]')
-      .first();
+    const partyMultiSheetItem = page.locator('[data-testid^="dx-multisheet-"]').first();
     await expect(partyMultiSheetItem).toBeVisible({ timeout: 15_000 });
 
     await captureSteadyScreenshot(
       page,
       "40-party-kernel-auto-multisheet-dropdown.png",
-      partyMultiSheetItem
+      partyMultiSheetItem,
     );
     await page.keyboard.press("Escape");
 
     await page.goto("/data-exchange");
-    const crmLeadEntityRow = page
-      .locator("table tbody tr")
-      .filter({ hasText: "crm.lead" })
-      .first();
+    const crmLeadEntityRow = page.locator("table tbody tr").filter({ hasText: "crm.lead" }).first();
     await expect(crmLeadEntityRow).toBeVisible({ timeout: 25_000 });
-    const crmLeadMenuBtn = crmLeadEntityRow
-      .locator('button[aria-haspopup="menu"]')
-      .first();
+    const crmLeadMenuBtn = crmLeadEntityRow.locator('button[aria-haspopup="menu"]').first();
     await crmLeadMenuBtn.click();
     const adminMultiSheetMenuItem = page
       .getByRole("menuitem", {
@@ -2204,7 +2036,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "41-admin-entities-row-actions-multisheet-migration.png",
-      adminMultiSheetMenuItem
+      adminMultiSheetMenuItem,
     );
     await page.keyboard.press("Escape");
 
@@ -2222,7 +2054,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "42-docs-portal-technical-data-transfer-overview.png",
-      techOverviewHeading
+      techOverviewHeading,
     );
 
     await page.goto(`${DOCS_BASE_URL}/technical/api-reference/data-transfer-api`);
@@ -2231,7 +2063,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "43-docs-portal-technical-data-transfer-api.png",
-      techApiHeading
+      techApiHeading,
     );
 
     await page.goto(`${DOCS_BASE_URL}/commercial/data-exchange-studio`);
@@ -2240,7 +2072,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "44-docs-portal-commercial-data-exchange-studio.png",
-      commercialHeading
+      commercialHeading,
     );
 
     await page.goto(`${DOCS_BASE_URL}/archify`);
@@ -2250,7 +2082,7 @@ test.describe.serial("Data Exchange Studio — Live Unmocked 26-Screenshot Found
     await captureSteadyScreenshot(
       page,
       "26-docs-portal-archify-data-exchange-ssot.png",
-      archifyCard
+      archifyCard,
     );
 
     expect(pageErrors).toEqual([]);

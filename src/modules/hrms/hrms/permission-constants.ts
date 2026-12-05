@@ -155,4 +155,3 @@ export const HRMS_PERMISSIONS = {
   // ── Organization Core Cross-Module Lookup ─────────────────
   DEPARTMENT_VIEW: "departments.view",
 } as const;
-

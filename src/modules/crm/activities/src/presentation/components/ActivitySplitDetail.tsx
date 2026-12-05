@@ -64,8 +64,8 @@ export function ActivitySplitDetail({
       ? account.nameAr
       : account.nameEn
     : activity.accountId
-    ? t("crmActivities.table.accountRef")
-    : t("crmActivities.table.noAccount");
+      ? t("crmActivities.table.accountRef")
+      : t("crmActivities.table.noAccount");
 
   const dateStr = activity.occurredAtUtc;
   const formattedDate = dateStr
@@ -115,7 +115,9 @@ export function ActivitySplitDetail({
               <span className="text-xs font-semibold text-nx-ink block hover:text-nx-accent">
                 {accountName}
               </span>
-              <span className="text-[10px] text-nx-ink-3">{t("crmActivities.actions.viewAccount360")}</span>
+              <span className="text-[10px] text-nx-ink-3">
+                {t("crmActivities.actions.viewAccount360")}
+              </span>
             </div>
           </div>
           <ArrowUpRight className="size-3.5 text-nx-ink-3" />
@@ -144,9 +146,7 @@ export function ActivitySplitDetail({
               {activity.workItemStatus}
             </Badge>
           ) : (
-            <span className="text-nx-ink-3 text-[11px]">
-              {t("crmActivities.table.noFollowUp")}
-            </span>
+            <span className="text-nx-ink-3 text-[11px]">{t("crmActivities.table.noFollowUp")}</span>
           )}
         </div>
 

@@ -22,11 +22,11 @@ import { WEBHOOK_ENTITY_TYPE_KEY } from "../types/webhookFormTypes";
 export function useWebhookCustomFields(
   mode: "create" | "edit",
   webhookId: string | undefined,
-  t: (key: string) => string
+  t: (key: string) => string,
 ) {
   const customFieldsQuery = useCustomFieldsFormFields(
     WEBHOOK_ENTITY_TYPE_KEY,
-    mode === "edit" ? webhookId : undefined
+    mode === "edit" ? webhookId : undefined,
   );
 
   const [customFieldValues, setCustomFieldValues] = useState<Record<string, unknown>>({});

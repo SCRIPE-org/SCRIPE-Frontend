@@ -12,17 +12,17 @@ export interface ICustomFieldValueService {
   saveValues(
     entityTypeKey: string,
     ownerId: string,
-    values: Record<string, unknown>
+    values: Record<string, unknown>,
   ): Promise<void>;
   /** Active definitions for entityTypeKey (as column headers) plus every requested owner's stored values, in one round trip. */
   getBulkValues(
     entityTypeKey: string,
-    ownerIds: string[]
+    ownerIds: string[],
   ): Promise<BulkEntityCustomFieldValuesData>;
   /** Decrypts and reveals a sensitive custom field value for an authorized user. */
   revealValue(
     entityTypeKey: string,
     ownerId: string,
-    fieldKey: string
+    fieldKey: string,
   ): Promise<{ value: unknown }>;
 }

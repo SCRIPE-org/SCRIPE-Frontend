@@ -2,7 +2,10 @@ import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { buildOpportunityColumns } from "../opportunities/src/presentation/components/OpportunitiesTable";
-import { buildOpportunitiesKpiItems, buildOpportunitiesStatusTabs } from "../opportunities/src/presentation/utils/opportunityShowcaseHelpers";
+import {
+  buildOpportunitiesKpiItems,
+  buildOpportunitiesStatusTabs,
+} from "../opportunities/src/presentation/utils/opportunityShowcaseHelpers";
 import { buildLeadsTableColumns } from "../leads/src/presentation/components/LeadsTableColumns";
 import { LeadsToolbarContent } from "../leads/src/presentation/components/LeadsToolbarContent";
 import { OpportunitiesToolbarContent } from "../opportunities/src/presentation/components/OpportunitiesToolbarContent";
@@ -39,7 +42,11 @@ function translateFromLeadsDict(dict: typeof leadsEn, key: string): string {
 
 describe("CRM Showcase Migration & Cell Primitives", () => {
   it("assigns priority tiers and numeric alignment on Opportunities columns so Target Close never clips", () => {
-    const cols = buildOpportunityColumns((k, p) => (p?.defaultValue ? String(p.defaultValue) : k), "en", vi.fn());
+    const cols = buildOpportunityColumns(
+      (k, p) => (p?.defaultValue ? String(p.defaultValue) : k),
+      "en",
+      vi.fn(),
+    );
     const byKey = Object.fromEntries(cols.map((c) => [c.key, c]));
 
     expect(byKey.title.priority).toBe("core");
@@ -102,10 +109,22 @@ describe("CRM Showcase Migration & Cell Primitives", () => {
     expect(byKey.leadSourceChannel.priority).toBe("detail");
     expect(byKey.leadSourceChannel.defaultHidden).toBe(true);
 
-    expect(formatLeadSourceLabel("Inbound Web", (k) => translateFromLeadsDict(leadsEn, k))).toBe("Inbound Web");
-    expect(formatLeadSourceLabel("Pitch Day", (k) => translateFromLeadsDict(leadsEn, k))).toBe("Pitch Day");
-    expect(formatLeadSourceLabel("Inbound Web", (k) => translateFromLeadsDict(leadsAr as unknown as typeof leadsEn, k))).toBe("استقبال عبر الويب");
-    expect(formatLeadSourceLabel("Pitch Day", (k) => translateFromLeadsDict(leadsAr as unknown as typeof leadsEn, k))).toBe("يوم العرض");
+    expect(formatLeadSourceLabel("Inbound Web", (k) => translateFromLeadsDict(leadsEn, k))).toBe(
+      "Inbound Web",
+    );
+    expect(formatLeadSourceLabel("Pitch Day", (k) => translateFromLeadsDict(leadsEn, k))).toBe(
+      "Pitch Day",
+    );
+    expect(
+      formatLeadSourceLabel("Inbound Web", (k) =>
+        translateFromLeadsDict(leadsAr as unknown as typeof leadsEn, k),
+      ),
+    ).toBe("استقبال عبر الويب");
+    expect(
+      formatLeadSourceLabel("Pitch Day", (k) =>
+        translateFromLeadsDict(leadsAr as unknown as typeof leadsEn, k),
+      ),
+    ).toBe("يوم العرض");
   });
 
   it("renders CrmRecentDealsTable with numeric right-aligned Value header and CellNumeric figures", () => {
@@ -162,14 +181,16 @@ describe("CRM Showcase Migration & Cell Primitives", () => {
           stages={[{ key: undefined, label: "All Stages" }]}
           hideStatusFilter
         />
-      </div>
+      </div>,
     );
 
     const clearLeadBtn = screen.getByRole("button", { name: "Clear search" });
     fireEvent.click(clearLeadBtn);
     expect(onClearLeads).toHaveBeenCalledWith("");
 
-    const clearDealBtn = screen.getByRole("button", { name: "crmOpportunities.actions.clearSearch" });
+    const clearDealBtn = screen.getByRole("button", {
+      name: "crmOpportunities.actions.clearSearch",
+    });
     fireEvent.click(clearDealBtn);
     expect(onClearDeals).toHaveBeenCalledWith("");
   });

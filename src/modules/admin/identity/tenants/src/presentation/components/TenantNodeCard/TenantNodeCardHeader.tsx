@@ -56,7 +56,7 @@ export function TenantNodeCardHeader({
         "flex h-auto w-full items-center gap-3 whitespace-normal rounded-none p-4 font-normal",
         "text-start transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
         "hover:bg-nx-hover",
-        "focus-visible:shadow-nx-focus focus-visible:outline-none"
+        "focus-visible:shadow-nx-focus focus-visible:outline-none",
       )}
       onClick={onToggle}
       aria-expanded={isExpanded}
@@ -65,7 +65,7 @@ export function TenantNodeCardHeader({
       <div
         className={cn(
           "flex h-10 w-10 shrink-0 items-center justify-center rounded-nx-md border border-nx-line",
-          config.iconBg
+          config.iconBg,
         )}
         aria-hidden="true"
       >
@@ -120,7 +120,7 @@ export function TenantNodeCardHeader({
                 ? "border-destructive/50 text-destructive"
                 : daysLeft <= 30
                   ? "border-warning/50 text-warning"
-                  : "border-nx-line-hi text-nx-ink-3"
+                  : "border-nx-line-hi text-nx-ink-3",
             )}
           >
             <Clock className="h-3 w-3" aria-hidden="true" />
@@ -146,7 +146,7 @@ export function TenantNodeCardHeader({
         aria-hidden="true"
         className={cn(
           "h-5 w-5 shrink-0 text-nx-ink-3 transition-transform duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-          isExpanded && "rotate-180"
+          isExpanded && "rotate-180",
         )}
       />
     </Button>

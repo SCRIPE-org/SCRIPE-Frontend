@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { CompensationRecord, StaffCompensationSummary } from "../domain/entities/CompensationRecord";
+import {
+  CompensationRecord,
+  StaffCompensationSummary,
+} from "../domain/entities/CompensationRecord";
 import {
   CompensationComponent,
   CompensationComponentsSummary,
@@ -118,11 +121,15 @@ describe("HRMS Phase 05 Sprint 01: Compensation Baseline & Salary History", () =
 
   describe("Endpoints Contract Compliance", () => {
     it("uses lowercase kebab-case url paths per SCRIPE api conventions", () => {
-      expect(COMPENSATION_ENDPOINTS.STAFF_COMPENSATION("staff-99")).toBe("/v1/compensation/staff/staff-99");
-      expect(COMPENSATION_ENDPOINTS.STAFF_COMPENSATION("staff-99", "2026-06-01")).toBe(
-        "/v1/compensation/staff/staff-99?asOfDate=2026-06-01"
+      expect(COMPENSATION_ENDPOINTS.STAFF_COMPENSATION("staff-99")).toBe(
+        "/v1/compensation/staff/staff-99",
       );
-      expect(COMPENSATION_ENDPOINTS.HISTORY("staff-99")).toBe("/v1/compensation/staff/staff-99/history");
+      expect(COMPENSATION_ENDPOINTS.STAFF_COMPENSATION("staff-99", "2026-06-01")).toBe(
+        "/v1/compensation/staff/staff-99?asOfDate=2026-06-01",
+      );
+      expect(COMPENSATION_ENDPOINTS.HISTORY("staff-99")).toBe(
+        "/v1/compensation/staff/staff-99/history",
+      );
       expect(COMPENSATION_ENDPOINTS.REGISTER).toBe("/v1/compensation");
       expect(COMPENSATION_ENDPOINTS.UPDATE("rec-99")).toBe("/v1/compensation/rec-99");
     });
@@ -130,8 +137,14 @@ describe("HRMS Phase 05 Sprint 01: Compensation Baseline & Salary History", () =
 
   describe("Bilingual Locale Parity", () => {
     it("ensures all English compensation keys have matching Arabic translations", () => {
-      const enComp = (staffEn.staffMember as Record<string, unknown>).compensation as Record<string, string>;
-      const arComp = (staffAr.staffMember as Record<string, unknown>).compensation as Record<string, string>;
+      const enComp = (staffEn.staffMember as Record<string, unknown>).compensation as Record<
+        string,
+        string
+      >;
+      const arComp = (staffAr.staffMember as Record<string, unknown>).compensation as Record<
+        string,
+        string
+      >;
 
       expect(enComp).toBeDefined();
       expect(arComp).toBeDefined();
@@ -318,25 +331,31 @@ describe("HRMS Phase 05 Sprint 01: Compensation Baseline & Salary History", () =
     describe("Compensation Component Endpoints Contract Compliance", () => {
       it("uses lowercase kebab-case url paths matching backend routes", () => {
         expect(COMPENSATION_COMPONENT_ENDPOINTS.LIST("staff-10")).toBe(
-          "/v1/compensation-components/staff/staff-10"
+          "/v1/compensation-components/staff/staff-10",
         );
         expect(COMPENSATION_COMPONENT_ENDPOINTS.SUMMARY("staff-10")).toBe(
-          "/v1/compensation-components/staff/staff-10/summary"
+          "/v1/compensation-components/staff/staff-10/summary",
         );
         expect(COMPENSATION_COMPONENT_ENDPOINTS.CREATE).toBe("/v1/compensation-components");
         expect(COMPENSATION_COMPONENT_ENDPOINTS.UPDATE("comp-88")).toBe(
-          "/v1/compensation-components/comp-88"
+          "/v1/compensation-components/comp-88",
         );
         expect(COMPENSATION_COMPONENT_ENDPOINTS.CANCEL("comp-88")).toBe(
-          "/v1/compensation-components/comp-88/cancel"
+          "/v1/compensation-components/comp-88/cancel",
         );
       });
     });
 
     describe("Components Bilingual Locale Parity", () => {
       it("ensures all English component keys have matching Arabic translations", () => {
-        const enComp = (staffEn.staffMember as Record<string, unknown>).components as Record<string, string>;
-        const arComp = (staffAr.staffMember as Record<string, unknown>).components as Record<string, string>;
+        const enComp = (staffEn.staffMember as Record<string, unknown>).components as Record<
+          string,
+          string
+        >;
+        const arComp = (staffAr.staffMember as Record<string, unknown>).components as Record<
+          string,
+          string
+        >;
 
         expect(enComp).toBeDefined();
         expect(arComp).toBeDefined();

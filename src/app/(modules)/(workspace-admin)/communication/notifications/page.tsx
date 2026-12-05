@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const NotificationSenderView = dynamic(() =>
   import("@modules/communication/send").then((m) => ({
     default: m.NotificationSenderView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

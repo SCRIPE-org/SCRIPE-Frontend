@@ -29,7 +29,7 @@ import type { CardDensity, WorkflowKanbanConfig } from "./types";
  */
 export function useGenericWorkflowKanbanState<TItem = any>(
   config: WorkflowKanbanConfig<TItem>,
-  items: TItem[]
+  items: TItem[],
 ) {
   const { t } = useCrudI18n();
   const {
@@ -64,17 +64,17 @@ export function useGenericWorkflowKanbanState<TItem = any>(
     (next: CardDensity) => {
       setDensityOverride({ base: initialDensity, value: next });
     },
-    [initialDensity]
+    [initialDensity],
   );
 
   const pendingMoveIdSet = useMemo(
     () => new Set((pendingMoveIds ?? []).map(String)),
-    [pendingMoveIds]
+    [pendingMoveIds],
   );
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
   const kanbanCollisionDetection: CollisionDetection = useCallback((args) => {
@@ -84,18 +84,20 @@ export function useGenericWorkflowKanbanState<TItem = any>(
 
   const getStageKey = useCallback(
     (item: TItem): string =>
-      typeof stageField === "function" ? stageField(item) : String((item as any)?.[stageField] ?? ""),
-    [stageField]
+      typeof stageField === "function"
+        ? stageField(item)
+        : String((item as any)?.[stageField] ?? ""),
+    [stageField],
   );
 
   const stageItemsMap = useMemo(
     () => groupItemsByStage(stages, items, getStageKey),
-    [stages, items, getStageKey]
+    [stages, items, getStageKey],
   );
 
   const computedSwimlanes = useMemo(
     () => computeKanbanSwimlanes(swimlaneMode, configuredSwimlanes, swimlaneField, items),
-    [swimlaneMode, configuredSwimlanes, swimlaneField, items]
+    [swimlaneMode, configuredSwimlanes, swimlaneField, items],
   );
 
   const attemptStageMove = useCallback(
@@ -112,14 +114,14 @@ export function useGenericWorkflowKanbanState<TItem = any>(
         t,
       });
     },
-    [isReadOnly, pendingMoveIdSet, evaluateDropTarget, onMoveItem, t]
+    [isReadOnly, pendingMoveIdSet, evaluateDropTarget, onMoveItem, t],
   );
 
   const moveItemToStage = useCallback(
     (item: TItem, targetStageKey: string) => {
       attemptStageMove(item, getStageKey(item), targetStageKey);
     },
-    [attemptStageMove, getStageKey]
+    [attemptStageMove, getStageKey],
   );
 
   const handleDragStart = useCallback(
@@ -135,7 +137,7 @@ export function useGenericWorkflowKanbanState<TItem = any>(
       setOverSwimlaneKey(null);
       setLocalError(null);
     },
-    [isReadOnly, pendingMoveIdSet, getStageKey]
+    [isReadOnly, pendingMoveIdSet, getStageKey],
   );
 
   const handleDragOver = useCallback(
@@ -147,9 +149,11 @@ export function useGenericWorkflowKanbanState<TItem = any>(
         return;
       }
       setOverStageKey(extractTargetStageKey(over, stages));
-      setOverSwimlaneKey(over.data.current?.swimlaneKey ? String(over.data.current.swimlaneKey) : null);
+      setOverSwimlaneKey(
+        over.data.current?.swimlaneKey ? String(over.data.current.swimlaneKey) : null,
+      );
     },
-    [stages]
+    [stages],
   );
 
   const handleDragCancel = useCallback((_event: DragCancelEvent) => {
@@ -183,7 +187,7 @@ export function useGenericWorkflowKanbanState<TItem = any>(
       setActiveItem(null);
       setActiveStageKey(null);
     },
-    [stages, getStageKey, attemptStageMove]
+    [stages, getStageKey, attemptStageMove],
   );
 
   return {

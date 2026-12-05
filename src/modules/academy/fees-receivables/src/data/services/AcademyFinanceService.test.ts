@@ -23,7 +23,7 @@ describe("AcademyFinanceService", () => {
       put: vi.fn(),
       delete: vi.fn(),
       patch: vi.fn(),
-      getBaseUrl: vi.fn().mockReturnValue("https://api.scripe.local/api/v1")
+      getBaseUrl: vi.fn().mockReturnValue("https://api.scripe.local/api/v1"),
     };
     service = new AcademyFinanceService(mockApi as unknown as IApiService);
   });
@@ -59,8 +59,8 @@ describe("AcademyFinanceService", () => {
           daysOverdue: 0,
           payerPartyId: "pty-1",
           notes: undefined,
-          allocations: []
-        }
+          allocations: [],
+        },
       ],
       summaries: [
         {
@@ -74,14 +74,14 @@ describe("AcademyFinanceService", () => {
           outstandingCount: 0,
           overdueCount: 0,
           waivedCount: 0,
-          unbilledCount: 0
-        }
+          unbilledCount: 0,
+        },
       ],
       totalCount: 1,
       page: 1,
       pageSize: 50,
       asOfUtc: "2026-11-08T12:00:00Z",
-      blockedCapabilities: ["INSTALLMENTS_SCHEDULE"]
+      blockedCapabilities: ["INSTALLMENTS_SCHEDULE"],
     };
 
     mockApi.get.mockResolvedValue(mockResponse);
@@ -91,11 +91,11 @@ describe("AcademyFinanceService", () => {
       currencyCode: "SAR",
       overdueOnly: false,
       page: 1,
-      pageSize: 50
+      pageSize: 50,
     });
 
     expect(mockApi.get).toHaveBeenCalledWith(
-      expect.stringContaining("/academy/finance/fees-receivables?")
+      expect.stringContaining("/academy/finance/fees-receivables?"),
     );
     expect(res.totalCount).toBe(1);
     expect(res.items.length).toBe(1);
@@ -108,7 +108,7 @@ describe("AcademyFinanceService", () => {
     const exportUrl = service.getExportUrl({
       branchId: "branch-riyadh-1",
       billingStatus: "Overdue",
-      currencyCode: "SAR"
+      currencyCode: "SAR",
     });
 
     expect(exportUrl).toContain("/academy/finance/fees-receivables/export");
@@ -121,7 +121,7 @@ describe("AcademyFinanceService", () => {
     const blob = await service.exportCsv({ branchId: "branch-riyadh-1" });
     expect(mockApi.getBlob).toHaveBeenCalledWith(
       expect.stringContaining("/academy/finance/fees-receivables/export?branchId=branch-riyadh-1"),
-      undefined
+      undefined,
     );
     expect(blob).toBe(mockBlob);
   });

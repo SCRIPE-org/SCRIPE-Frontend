@@ -151,7 +151,7 @@ export interface BuildCustomFieldActionsArgs {
  */
 export function buildCustomFieldActions(
   tFn: (key: string) => string,
-  args: BuildCustomFieldActionsArgs
+  args: BuildCustomFieldActionsArgs,
 ): CrudAction<CustomField>[] {
   const {
     openDetail,

@@ -6,7 +6,7 @@ import { BookingOperationalActions } from "./BookingOperationalActions";
 const t = (key: string, values?: Record<string, string | number>) =>
   Object.entries(values ?? {}).reduce(
     (message, [name, value]) => message.replace(`{{${name}}}`, String(value)),
-    key
+    key,
   );
 
 function renderActions(overrides: Partial<ComponentProps<typeof BookingOperationalActions>> = {}) {
@@ -42,17 +42,17 @@ describe("BookingOperationalActions", () => {
     const confirmed = renderActions({ canMarkNoShow: false });
     expect(screen.getByRole("button", { name: "booking360.actions.checkIn" })).toBeEnabled();
     expect(
-      screen.queryByRole("button", { name: "booking360.actions.markNoShow" })
+      screen.queryByRole("button", { name: "booking360.actions.markNoShow" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "booking360.actions.complete" })
+      screen.queryByRole("button", { name: "booking360.actions.complete" }),
     ).not.toBeInTheDocument();
     confirmed.unmount();
 
     const checkedIn = renderActions({ status: "CheckedIn", canComplete: true });
     expect(screen.getByRole("button", { name: "booking360.actions.complete" })).toBeEnabled();
     expect(
-      screen.queryByRole("button", { name: "booking360.actions.checkIn" })
+      screen.queryByRole("button", { name: "booking360.actions.checkIn" }),
     ).not.toBeInTheDocument();
     checkedIn.unmount();
 
@@ -102,7 +102,7 @@ describe("BookingOperationalActions", () => {
     await waitFor(() => expect(region).toHaveFocus());
     expect(region).toHaveAttribute("aria-live", "polite");
     expect(screen.getByRole("status")).toHaveTextContent(
-      "booking360.operations.feedback.concurrency"
+      "booking360.operations.feedback.concurrency",
     );
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
@@ -150,7 +150,7 @@ describe("BookingOperationalActions", () => {
     (status) => {
       renderActions({ status });
       expect(screen.getByRole("button", { name: "booking360.actions.cancel" })).toBeEnabled();
-    }
+    },
   );
 
   it("opens reschedule dialog when reschedule action is clicked", () => {

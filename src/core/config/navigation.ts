@@ -260,7 +260,7 @@ export const fallbackNavigation: NavigationItem[] = navigation;
  */
 export const getNavigationItems = (
   t: (key: string, params?: Record<string, string>) => string,
-  navigationItems: NavigationItem[] = fallbackNavigation
+  navigationItems: NavigationItem[] = fallbackNavigation,
 ): NavigationItem[] => {
   const translateItem = (item: NavigationItem): NavigationItem => ({
     ...item,
@@ -289,7 +289,7 @@ export const getNavigationItems = (
 export const isNavigationItemActive = (
   item: NavigationItem,
   pathname: string,
-  allItems?: NavigationItem[]
+  allItems?: NavigationItem[],
 ): boolean => {
   // Exact match for leaf items
   if (item.href && pathname === item.href) return true;
@@ -313,7 +313,7 @@ export const isNavigationItemActive = (
       return item.children.some(
         (child: NavigationItem) =>
           (child.href && isMatchWithFallback(child.href, pathname, allItems)) ||
-          hasActiveChildWithFallback(child, pathname, allItems)
+          hasActiveChildWithFallback(child, pathname, allItems),
       );
     }
   }
@@ -325,7 +325,7 @@ export const isNavigationItemActive = (
  * Flattens nested navigation items into a single array (useful for search)
  */
 export const getFlatNavigationItems = (
-  items: NavigationItem[] = fallbackNavigation
+  items: NavigationItem[] = fallbackNavigation,
 ): NavigationItem[] => {
   const flatItems: NavigationItem[] = [];
 

@@ -41,17 +41,11 @@ export function StudioHeader({
         </div>
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base font-semibold text-nx-ink">
-              {t("dataExchange.title")}
-            </h2>
+            <h2 className="text-base font-semibold text-nx-ink">{t("dataExchange.title")}</h2>
             <Badge variant="default" className="text-xs">
               {entityLabel}
             </Badge>
-            <Badge
-              variant="outline"
-              dir="ltr"
-              className="font-mono text-[10px] text-nx-ink-3"
-            >
+            <Badge variant="outline" dir="ltr" className="font-mono text-[10px] text-nx-ink-3">
               {entityKey}
             </Badge>
             {isMultiSheet && (
@@ -61,9 +55,7 @@ export function StudioHeader({
               </Badge>
             )}
           </div>
-          <p className="text-xs text-nx-ink-2 mt-0.5">
-            {t("dataExchange.subtitle")}
-          </p>
+          <p className="text-xs text-nx-ink-2 mt-0.5">{t("dataExchange.subtitle")}</p>
         </div>
       </div>
 

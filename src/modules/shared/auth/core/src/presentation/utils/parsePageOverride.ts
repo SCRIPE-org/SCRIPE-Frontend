@@ -17,7 +17,7 @@ export interface PageOverride {
  */
 export function parsePageOverride(
   loginBrandingJson: string | null | undefined,
-  pageKey: string
+  pageKey: string,
 ): PageOverride | null {
   if (!loginBrandingJson) return null;
   try {

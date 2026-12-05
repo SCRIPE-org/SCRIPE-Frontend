@@ -211,7 +211,7 @@ describe("useFieldVisibilityRulesViewModel", () => {
     await act(async () => {
       await result.current.createRule(
         '{"version":1,"visibleWhen":{"fieldKey":"category","operator":"equals","value":"vip"}}',
-        1
+        1,
       );
     });
 
@@ -246,7 +246,7 @@ describe("useFieldVisibilityRulesViewModel", () => {
       await result.current.updateRule(
         "rule-1",
         '{"version":1,"visibleWhen":{"fieldKey":"status","operator":"equals","value":"inactive"}}',
-        5
+        5,
       );
     });
 

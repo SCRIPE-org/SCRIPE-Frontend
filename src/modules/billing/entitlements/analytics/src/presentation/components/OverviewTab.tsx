@@ -137,9 +137,7 @@ export function OverviewTab({ overview }: OverviewTabProps) {
       </div>
       <Alert variant="info" data-testid="analytics-internal-exclusion-notice">
         <Info className="h-4 w-4" aria-hidden="true" />
-        <AlertDescription>
-          {t("entitlements.analytics.internalExclusionNotice")}
-        </AlertDescription>
+        <AlertDescription>{t("entitlements.analytics.internalExclusionNotice")}</AlertDescription>
       </Alert>
     </div>
   );

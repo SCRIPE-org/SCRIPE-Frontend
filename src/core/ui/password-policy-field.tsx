@@ -15,8 +15,10 @@ import {
 } from "@core/ui/password-policy-checklist";
 
 /** Props for {@link PasswordWithPolicyField}. */
-export interface PasswordWithPolicyFieldProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "onChange"> {
+export interface PasswordWithPolicyFieldProps extends Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "type" | "value" | "onChange"
+> {
   /** Input id linked to the field Label and error output. */
   id: string;
   /** Localized field label text. */
@@ -88,7 +90,7 @@ export const PasswordWithPolicyField = React.forwardRef<
       "aria-invalid": ariaInvalidProp,
       ...inputProps
     },
-    ref
+    ref,
   ) => {
     const resolvedMaxLength = maxLength ?? policy?.maxLength ?? DEFAULT_PASSWORD_MAX_LENGTH;
     const isInvalid = Boolean(error) || ariaInvalidProp === true || ariaInvalidProp === "true";
@@ -105,10 +107,7 @@ export const PasswordWithPolicyField = React.forwardRef<
     return (
       <div className={cn("space-y-2", containerClassName)}>
         {label !== undefined && (
-          <Label
-            htmlFor={id}
-            className={cn("text-xs font-semibold text-nx-ink", labelClassName)}
-          >
+          <Label htmlFor={id} className={cn("text-xs font-semibold text-nx-ink", labelClassName)}>
             {label}
           </Label>
         )}
@@ -124,7 +123,7 @@ export const PasswordWithPolicyField = React.forwardRef<
           aria-describedby={errorId}
           className={cn(
             isInvalid && "border-destructive focus-visible:ring-destructive/40",
-            className
+            className,
           )}
           {...inputProps}
         />
@@ -149,6 +148,6 @@ export const PasswordWithPolicyField = React.forwardRef<
         )}
       </div>
     );
-  }
+  },
 );
 PasswordWithPolicyField.displayName = "PasswordWithPolicyField";

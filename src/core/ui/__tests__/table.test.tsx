@@ -4,14 +4,7 @@ import path from "node:path";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableHead,
-  TableRow,
-  TableCell,
-} from "../table";
+import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "../table";
 
 let mockDirection: "ltr" | "rtl" = "ltr";
 let mockSpacingSize = "default";
@@ -60,7 +53,7 @@ describe("Table primitives", () => {
             <TableCell variant="numeric">450,000</TableCell>
           </TableRow>
         </TableBody>
-      </Table>
+      </Table>,
     );
 
     const rows = screen.getAllByRole("row");
@@ -72,10 +65,10 @@ describe("Table primitives", () => {
       expect(row).toHaveAttribute("data-state", "selected");
       expect(row.className).toContain("data-[state=selected]:bg-nx-accent-wash");
       expect(row.className).toContain(
-        "ltr:[&[data-state=selected]>td:first-child]:shadow-[inset_2px_0_0_var(--nx-accent)]"
+        "ltr:[&[data-state=selected]>td:first-child]:shadow-[inset_2px_0_0_var(--nx-accent)]",
       );
       expect(row.className).toContain(
-        "rtl:[&[data-state=selected]>td:first-child]:shadow-[inset_-2px_0_0_var(--nx-accent)]"
+        "rtl:[&[data-state=selected]>td:first-child]:shadow-[inset_-2px_0_0_var(--nx-accent)]",
       );
     }
 
@@ -86,7 +79,7 @@ describe("Table primitives", () => {
     // Default row without className keeps the calm background-only hover
     expect(unselectedDefault.className).toContain("hover:bg-nx-hover");
     expect(unselectedDefault.className).toContain(
-      "ltr:[&[data-state=selected]>td:first-child]:shadow-[inset_2px_0_0_var(--nx-accent)]"
+      "ltr:[&[data-state=selected]>td:first-child]:shadow-[inset_2px_0_0_var(--nx-accent)]",
     );
   });
 
@@ -110,7 +103,7 @@ describe("Table primitives", () => {
             <TableCell variant="numeric">42,500</TableCell>
           </TableRow>
         </TableBody>
-      </Table>
+      </Table>,
     );
 
     const wrapper = container.firstElementChild as HTMLElement;
@@ -144,16 +137,18 @@ describe("Table primitives", () => {
     expect(tableCss).not.toMatch(/\[data-table-style="minimal"\]\s*>\s*div\s*\{/);
     // Must clear table thead & th backgrounds for minimal style
     expect(tableCss).toContain(
-      ':where(:not(html))[data-table-style="minimal"] [data-scripe-grid-surface] table thead th'
+      ':where(:not(html))[data-table-style="minimal"] [data-scripe-grid-surface] table thead th',
     );
     // Must scope compact table style onto [data-scripe-grid-surface] table cells
     expect(tableCss).toContain(
-      ':where(:not(html))[data-table-style="compact"] [data-scripe-grid-surface]:where(:not([data-density="comfortable"])) table td'
+      ':where(:not(html))[data-table-style="compact"] [data-scripe-grid-surface]:where(:not([data-density="comfortable"])) table td',
     );
     // Must support table-level density override without being outranked by :not(html)
     expect(tableCss).toContain('[data-scripe-grid-surface][data-density="compact"]');
     expect(tableCss).toContain('[data-scripe-grid-surface][data-density="comfortable"]');
-    expect(tableCss).toContain('[data-scripe-grid-surface][data-density="comfortable"] table tbody tr');
+    expect(tableCss).toContain(
+      '[data-scripe-grid-surface][data-density="comfortable"] table tbody tr',
+    );
     expect(tableCss).not.toMatch(/:not\(html\)[^)]/);
     expect(tableCss).toContain(':where(:not(html))[data-table-style="compact"]');
     expect(tableCss).toContain(':where(:not([data-density="comfortable"]))');

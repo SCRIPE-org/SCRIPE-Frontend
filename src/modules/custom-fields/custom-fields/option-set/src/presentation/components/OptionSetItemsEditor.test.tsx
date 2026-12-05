@@ -165,7 +165,7 @@ describe("adding and removing rows", () => {
     // Row 1 came from the server: it gets the withdrawal action, never a delete.
     expect(screen.queryByRole("button", { name: "optionSet.items.remove 1" })).toBeNull();
     expect(
-      screen.getByRole("button", { name: "optionSet.items.deactivate 1" })
+      screen.getByRole("button", { name: "optionSet.items.deactivate 1" }),
     ).toBeInTheDocument();
 
     // Row 2 exists only here, so removing it cannot orphan a stored value.
@@ -269,11 +269,11 @@ describe("duplicate keys", () => {
 
     expect(screen.getByRole("textbox", { name: "optionSet.items.fields.key 1" })).toHaveAttribute(
       "aria-invalid",
-      "true"
+      "true",
     );
     expect(screen.getByRole("textbox", { name: "optionSet.items.fields.key 2" })).toHaveAttribute(
       "aria-invalid",
-      "true"
+      "true",
     );
   });
 
@@ -283,10 +283,10 @@ describe("duplicate keys", () => {
     // Each message quotes the key AS TYPED in its own row, so the admin can see which spelling is
     // where -- one shared lowercased string would hide that.
     expect(
-      screen.getByText('optionSet.items.validation.duplicateKey:{"key":"u18"}')
+      screen.getByText('optionSet.items.validation.duplicateKey:{"key":"u18"}'),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('optionSet.items.validation.duplicateKey:{"key":"U18"}')
+      screen.getByText('optionSet.items.validation.duplicateKey:{"key":"U18"}'),
     ).toBeInTheDocument();
   });
 
@@ -327,7 +327,7 @@ describe("withdrawing an option", () => {
         items={[row({ key: "new", labelEn: "New" })]}
         onItemsChange={vi.fn()}
         isEditable
-      />
+      />,
     );
     expect(screen.queryByText("optionSet.items.deleteUnavailable")).toBeNull();
     unmount();
@@ -337,7 +337,7 @@ describe("withdrawing an option", () => {
         items={[row({ id: "enc-1", key: "old", labelEn: "Old" })]}
         onItemsChange={vi.fn()}
         isEditable
-      />
+      />,
     );
     expect(screen.getByText("optionSet.items.deleteUnavailable")).toBeInTheDocument();
   });
@@ -441,7 +441,7 @@ describe("the save payload", () => {
 
     expect(collectOptionSetItemIssues([atTheCap])).toEqual([]);
     expect(toOptionSetItemInputs([atTheCap])[0].labelAr).toHaveLength(
-      OPTION_SET_ITEM_LABEL_MAX_LENGTH
+      OPTION_SET_ITEM_LABEL_MAX_LENGTH,
     );
   });
 
@@ -524,7 +524,7 @@ describe("collectOptionSetItemIssues", () => {
       collectOptionSetItemIssues([
         row({ key: "high", labelEn: "High" }),
         row({ key: "low", labelEn: "Low" }),
-      ])
+      ]),
     ).toEqual([]);
   });
 });
@@ -537,7 +537,7 @@ describe("a version nobody may edit", () => {
         onItemsChange={vi.fn()}
         isEditable={false}
         readOnlyNote="Only a draft can be edited."
-      />
+      />,
     );
 
     expect(screen.queryAllByRole("textbox")).toHaveLength(0);
@@ -555,7 +555,7 @@ describe("a version nobody may edit", () => {
         items={[row({ id: "enc-1", key: "high", labelEn: "High" })]}
         onItemsChange={vi.fn()}
         isEditable={false}
-      />
+      />,
     );
 
     // Asserted FIRST, and the reason is that two `queryByText(...).toBeNull()` calls also hold for a
@@ -573,7 +573,7 @@ describe("a version nobody may edit", () => {
         items={[row({ id: "enc-1", key: "high", labelEn: "High" })]}
         onItemsChange={vi.fn()}
         isEditable={false}
-      />
+      />,
     );
 
     expect(screen.getByText("high")).toBeInTheDocument();
@@ -642,10 +642,10 @@ describe("the column hints", () => {
     renderEditor([row({ key: "high", labelEn: "High" })]);
 
     expect(
-      screen.getByRole("textbox", { name: "optionSet.items.fields.labelEn 1" })
+      screen.getByRole("textbox", { name: "optionSet.items.fields.labelEn 1" }),
     ).not.toHaveAttribute("aria-describedby");
     expect(
-      screen.getByRole("textbox", { name: "optionSet.items.fields.labelAr 1" })
+      screen.getByRole("textbox", { name: "optionSet.items.fields.labelAr 1" }),
     ).not.toHaveAttribute("aria-describedby");
   });
 });

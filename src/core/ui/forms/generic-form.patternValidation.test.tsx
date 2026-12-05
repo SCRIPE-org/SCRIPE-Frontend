@@ -42,7 +42,7 @@ describe("GenericForm client-side pattern and API validation error handling", ()
         initialValues={{ key: "123invalid" }}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     const form = document.querySelector("form")!;
@@ -79,7 +79,7 @@ describe("GenericForm client-side pattern and API validation error handling", ()
         initialValues={{ key: "valid_key" }}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     const submitBtn = screen.getByRole("button", { name: /save|حفظ/i });
@@ -87,7 +87,7 @@ describe("GenericForm client-side pattern and API validation error handling", ()
 
     await waitFor(() => {
       expect(document.getElementById("key-error")).toHaveTextContent(
-        "A custom field with this key already exists."
+        "A custom field with this key already exists.",
       );
     });
   });

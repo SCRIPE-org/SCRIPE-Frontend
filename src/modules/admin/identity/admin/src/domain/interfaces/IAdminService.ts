@@ -113,7 +113,7 @@ export interface IAdminService {
   syncRoles(
     adminId: string,
     assignments: SyncRoleAssignmentJson[],
-    scopeTenantId?: string
+    scopeTenantId?: string,
   ): Promise<void>;
 
   /**

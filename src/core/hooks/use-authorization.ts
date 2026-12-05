@@ -107,7 +107,7 @@ export function usePageAccess(pagePath: string): boolean {
  * Note: This should be used in .tsx files, not .ts files
  */
 export function withAuthorization<T extends object>(
-  WrappedComponent: React.ComponentType<T>
+  WrappedComponent: React.ComponentType<T>,
 ): React.ComponentType<T> {
   return function AuthorizedComponent(props: T) {
     const { isAuthorized, isLoading } = useAuthorization();

@@ -15,13 +15,7 @@ import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import { Switch } from "@core/ui/switch";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { Department } from "../../domain/entities/Department";
 import type { DepartmentBranchOption } from "../../domain/interfaces/IDepartmentRepository";
@@ -62,7 +56,7 @@ function DepartmentFormBody({
   const [nameAr, setNameAr] = useState(() => department?.nameAr || "");
   const [branchId, setBranchId] = useState(() => department?.branchId || "");
   const [parentDepartmentId, setParentDepartmentId] = useState(
-    () => department?.parentDepartmentId || ""
+    () => department?.parentDepartmentId || "",
   );
   const [description, setDescription] = useState(() => department?.description || "");
   const [isActive, setIsActive] = useState(() => (department ? department.isActive : true));
@@ -235,9 +229,7 @@ function DepartmentFormBody({
             </Label>
             <Select
               value={parentDepartmentId || NONE_PARENT_VALUE}
-              onValueChange={(val) =>
-                setParentDepartmentId(val === NONE_PARENT_VALUE ? "" : val)
-              }
+              onValueChange={(val) => setParentDepartmentId(val === NONE_PARENT_VALUE ? "" : val)}
             >
               <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
                 <SelectValue placeholder={t("departments.placeholders.selectParent")} />
@@ -275,15 +267,9 @@ function DepartmentFormBody({
               <Label htmlFor="dept-active" className="text-sm font-medium text-nx-ink">
                 {t("departments.fields.isActive")}
               </Label>
-              <p className="text-xs text-nx-ink-3">
-                {t("departments.descriptions.isActive")}
-              </p>
+              <p className="text-xs text-nx-ink-3">{t("departments.descriptions.isActive")}</p>
             </div>
-            <Switch
-              id="dept-active"
-              checked={isActive}
-              onCheckedChange={setIsActive}
-            />
+            <Switch id="dept-active" checked={isActive} onCheckedChange={setIsActive} />
           </div>
         </div>
       </div>
@@ -298,16 +284,12 @@ function DepartmentFormBody({
         >
           {t("departments.cancel")}
         </Button>
-        <Button
-          type="submit"
-          disabled={isSubmitting}
- className="font-medium"
-        >
+        <Button type="submit" disabled={isSubmitting} className="font-medium">
           {isSubmitting
             ? t("departments.saving")
             : isEdit
-            ? t("departments.save")
-            : t("departments.create")}
+              ? t("departments.save")
+              : t("departments.create")}
         </Button>
       </DialogFooter>
     </form>

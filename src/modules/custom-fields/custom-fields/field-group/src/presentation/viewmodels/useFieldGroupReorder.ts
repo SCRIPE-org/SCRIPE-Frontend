@@ -60,7 +60,7 @@ export function useFieldGroupReorder({
       }
       reorderMutation.mutate(items);
     },
-    [reorderMutation, t]
+    [reorderMutation, t],
   );
 
   const submitSwap = useCallback(
@@ -72,7 +72,7 @@ export function useFieldGroupReorder({
       [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
       submitReorder(next.map((group, i) => ({ id: group.id, sortOrder: i })));
     },
-    [reorderableGroups, submitReorder]
+    [reorderableGroups, submitReorder],
   );
 
   const moveUp = useCallback(
@@ -81,7 +81,7 @@ export function useFieldGroupReorder({
       if (index <= 0) return;
       submitSwap(index, index - 1);
     },
-    [reorderableGroups, submitSwap]
+    [reorderableGroups, submitSwap],
   );
 
   const moveDown = useCallback(
@@ -90,12 +90,12 @@ export function useFieldGroupReorder({
       if (index < 0 || index >= reorderableGroups.length - 1) return;
       submitSwap(index, index + 1);
     },
-    [reorderableGroups, submitSwap]
+    [reorderableGroups, submitSwap],
   );
 
   const canMoveUp = useCallback(
     (id: string) => reorderableGroups.findIndex((group) => group.id === id) > 0,
-    [reorderableGroups]
+    [reorderableGroups],
   );
 
   const canMoveDown = useCallback(
@@ -103,7 +103,7 @@ export function useFieldGroupReorder({
       const index = reorderableGroups.findIndex((group) => group.id === id);
       return index >= 0 && index < reorderableGroups.length - 1;
     },
-    [reorderableGroups]
+    [reorderableGroups],
   );
 
   const moveBefore = useCallback(
@@ -118,7 +118,7 @@ export function useFieldGroupReorder({
       next.splice(to, 0, moved);
       submitReorder(next.map((group, i) => ({ id: group.id, sortOrder: i })));
     },
-    [reorderableGroups, submitReorder]
+    [reorderableGroups, submitReorder],
   );
 
   return {

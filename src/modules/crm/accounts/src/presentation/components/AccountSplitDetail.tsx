@@ -14,19 +14,16 @@ interface AccountSplitDetailProps {
 }
 
 /** Split-pane detail inspector rendering a selected CRM Account summary. */
-export function AccountSplitDetail({
-  account,
-  actions,
-  language,
-  t,
-}: AccountSplitDetailProps) {
+export function AccountSplitDetail({ account, actions, language, t }: AccountSplitDetailProps) {
   const isAr = language === "ar";
-  const name = isAr && account.partyLegalNameAr ? account.partyLegalNameAr : account.partyLegalNameEn;
+  const name =
+    isAr && account.partyLegalNameAr ? account.partyLegalNameAr : account.partyLegalNameEn;
   const formattedDate = account.createdAt
-    ? new Date(account.createdAt).toLocaleDateString(
-        isAr ? "ar-SA" : "en-US",
-        { month: "short", day: "numeric", year: "numeric" }
-      )
+    ? new Date(account.createdAt).toLocaleDateString(isAr ? "ar-SA" : "en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
     : "—";
 
   return (
@@ -80,9 +77,7 @@ export function AccountSplitDetail({
           <span className="text-[11px] font-semibold text-nx-ink block font-mono">
             {t("crmAccounts.detail.commercialNotes")}
           </span>
-          <p className="text-xs text-nx-ink-2 leading-relaxed">
-            {account.commercialNotes}
-          </p>
+          <p className="text-xs text-nx-ink-2 leading-relaxed">{account.commercialNotes}</p>
         </div>
       )}
 

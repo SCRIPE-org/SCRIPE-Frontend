@@ -1,8 +1,5 @@
 import type { CustomerSummary } from "../entities/Booking";
-import type {
-  CustomerCreateOptions,
-  PagedCustomerResult,
-} from "./ICustomerPickerService";
+import type { CustomerCreateOptions, PagedCustomerResult } from "./ICustomerPickerService";
 
 /**
  * Documentation for module export
@@ -15,6 +12,6 @@ export interface ICustomerRepository {
     displayName: string,
     type?: "Person" | "Organization",
     phone?: string,
-    options?: CustomerCreateOptions
+    options?: CustomerCreateOptions,
   ): Promise<CustomerSummary>;
 }

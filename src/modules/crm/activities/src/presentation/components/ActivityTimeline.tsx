@@ -35,9 +35,15 @@ export function ActivityTimeline({
 }: ActivityTimelineProps) {
   const { t, language } = useI18n();
   const isRtl = language === "ar";
-  const canCreateActivity = usePermission(CRM_PERMISSIONS.ACTIVITIES_CREATE ?? "crm.activities.create");
-  const canSendComm = usePermission(CRM_PERMISSIONS.COMMUNICATIONS_SEND ?? "crm.communications.send");
-  const canFollowUp = usePermission(CRM_PERMISSIONS.ACTIVITIES_FOLLOWUP ?? "crm.activities.followup");
+  const canCreateActivity = usePermission(
+    CRM_PERMISSIONS.ACTIVITIES_CREATE ?? "crm.activities.create",
+  );
+  const canSendComm = usePermission(
+    CRM_PERMISSIONS.COMMUNICATIONS_SEND ?? "crm.communications.send",
+  );
+  const canFollowUp = usePermission(
+    CRM_PERMISSIONS.ACTIVITIES_FOLLOWUP ?? "crm.activities.followup",
+  );
 
   const {
     state,
@@ -81,11 +87,16 @@ export function ActivityTimeline({
     <div className={`space-y-4 ${className}`} dir={isRtl ? "rtl" : "ltr"}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-nx-line pb-3">
         <div className="flex items-center gap-2">
-          <h3 className={`text-xs font-bold text-nx-ink flex items-center gap-1.5 ${!isRtl ? "uppercase tracking-wider font-mono" : ""}`}>
+          <h3
+            className={`text-xs font-bold text-nx-ink flex items-center gap-1.5 ${!isRtl ? "uppercase tracking-wider font-mono" : ""}`}
+          >
             <Clock className="size-3.5 text-nx-accent" />
             {t("crmActivities.timeline.title")}
           </h3>
-          <Badge variant="secondary" className="bg-nx-surface border-nx-line text-[10px] font-mono px-1.5 py-0 text-nx-ink-2">
+          <Badge
+            variant="secondary"
+            className="bg-nx-surface border-nx-line text-[10px] font-mono px-1.5 py-0 text-nx-ink-2"
+          >
             {state.totalCount}
           </Badge>
         </div>
@@ -107,7 +118,9 @@ export function ActivityTimeline({
                 size="sm"
                 onClick={() => setActivityKindFilter(f.key)}
                 className={`h-6 text-[10px] px-2 ${
-                  activityKindFilter === f.key ? "bg-nx-surface text-nx-ink font-bold shadow-none" : "text-nx-ink-3 hover:text-nx-ink"
+                  activityKindFilter === f.key
+                    ? "bg-nx-surface text-nx-ink font-bold shadow-none"
+                    : "text-nx-ink-3 hover:text-nx-ink"
                 }`}
               >
                 {f.label}
@@ -148,19 +161,25 @@ export function ActivityTimeline({
         </div>
       </div>
 
-      {state.stage === "loading" && state.items.length === 0 && (
-        <ActivityTimelineSkeleton />
-      )}
+      {state.stage === "loading" && state.items.length === 0 && <ActivityTimelineSkeleton />}
 
       {state.stage !== "loading" && state.items.length === 0 && (
         <Card className="p-8 text-center bg-nx-surface border-nx-line">
           <Clock className="size-8 mx-auto text-nx-ink-3 opacity-40 mb-2" />
-          <h4 className="text-xs font-semibold text-nx-ink">{t("crmActivities.timeline.emptyTitle")}</h4>
+          <h4 className="text-xs font-semibold text-nx-ink">
+            {t("crmActivities.timeline.emptyTitle")}
+          </h4>
           <p className="text-[11px] text-nx-ink-3 max-w-sm mx-auto mt-1 mb-3">
             {t("crmActivities.timeline.emptyDesc")}
           </p>
           {canCreateActivity && (
-            <Button type="button" size="sm" variant="outline" onClick={() => setIsCreateOpen(true)} className="h-7 text-xs border-nx-line text-nx-ink-2 gap-1.5">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setIsCreateOpen(true)}
+              className="h-7 text-xs border-nx-line text-nx-ink-2 gap-1.5"
+            >
               <Plus className="size-3" />
               <span>{t("crmActivities.timeline.logFirst")}</span>
             </Button>

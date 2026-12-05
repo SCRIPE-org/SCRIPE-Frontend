@@ -196,7 +196,9 @@ describe("AcademyGroupsView offering selection", () => {
     expect(await screen.findByText(groupsEn.unableToLoadOfferings)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Retry offerings" }));
     const selector = await screen.findByRole("combobox", { name: groupsEn.selectOffering });
-    await waitFor(() => expect(within(selector).getByRole("option", { name: "Football Autumn" })).toBeTruthy());
+    await waitFor(() =>
+      expect(within(selector).getByRole("option", { name: "Football Autumn" })).toBeTruthy(),
+    );
     expect(within(selector).getByRole("option", { name: "Swimming Autumn" })).toBeTruthy();
   });
 
@@ -209,7 +211,9 @@ describe("AcademyGroupsView offering selection", () => {
     fireEvent.change(selector, { target: { value: "football-offering" } });
     const nameInput = screen.getByPlaceholderText("e.g. U14 Alpha");
     fireEvent.change(nameInput, { target: { value: "U14" } });
-    fireEvent.change(screen.getByPlaceholderText("مثال: تحت 14 ألفا"), { target: { value: "تحت 14" } });
+    fireEvent.change(screen.getByPlaceholderText("مثال: تحت 14 ألفا"), {
+      target: { value: "تحت 14" },
+    });
     const createForm = nameInput.closest("form");
     expect(createForm).not.toBeNull();
     fireEvent.click(within(createForm!).getByRole("button", { name: groupsEn.save }));
@@ -225,9 +229,13 @@ describe("AcademyGroupsView offering selection", () => {
     render(<AcademyGroupsView />);
     fireEvent.click(screen.getByRole("button", { name: groupsEn.createNewGroup }));
     const selector = await screen.findByRole("combobox", { name: groupsEn.selectOffering });
-    await waitFor(() => expect(within(selector).queryByRole("option", { name: "Closed Football" })).toBeNull());
+    await waitFor(() =>
+      expect(within(selector).queryByRole("option", { name: "Closed Football" })).toBeNull(),
+    );
     fireEvent.change(screen.getByPlaceholderText("e.g. U14 Alpha"), { target: { value: "U14" } });
-    fireEvent.change(screen.getByPlaceholderText("مثال: تحت 14 ألفا"), { target: { value: "تحت 14" } });
+    fireEvent.change(screen.getByPlaceholderText("مثال: تحت 14 ألفا"), {
+      target: { value: "تحت 14" },
+    });
     const form = selector.closest("form");
     expect(form).not.toBeNull();
     const submit = within(form!).getByRole("button", { name: groupsEn.save }) as HTMLButtonElement;

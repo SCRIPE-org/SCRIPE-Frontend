@@ -135,7 +135,7 @@ export class RoleModel {
     public readonly isLandingEnforced?: boolean,
     public readonly rowVersion?: string | null,
     public readonly isTenantSuperAdmin?: boolean,
-    public readonly isPermissionLocked?: boolean
+    public readonly isPermissionLocked?: boolean,
   ) {}
 
   static fromJson(json: RoleJson): RoleModel {
@@ -160,7 +160,7 @@ export class RoleModel {
       Boolean(json.isLandingEnforced),
       json.rowVersion ?? null,
       Boolean(json.isTenantSuperAdmin),
-      Boolean(json.isPermissionLocked)
+      Boolean(json.isPermissionLocked),
     );
   }
   toJson(): RoleJson {
@@ -198,11 +198,16 @@ export class RolePermissionModel {
     public readonly permissionId: string,
     public readonly permissionCode: string,
     public readonly scope?: string,
-    public readonly restrictedFields?: string[]
+    public readonly restrictedFields?: string[],
   ) {}
 
   static fromJson(json: RolePermissionJson): RolePermissionModel {
-    return new RolePermissionModel(json.permissionId, json.permissionCode, json.scope, json.restrictedFields);
+    return new RolePermissionModel(
+      json.permissionId,
+      json.permissionCode,
+      json.scope,
+      json.restrictedFields,
+    );
   }
 
   toJson(): RolePermissionJson {
@@ -227,7 +232,7 @@ export class CreateRoleModel {
     public readonly tenantId?: string,
     public readonly permissionIds?: string[],
     public readonly defaultLandingTarget?: string | null,
-    public readonly isLandingEnforced?: boolean
+    public readonly isLandingEnforced?: boolean,
   ) {}
 
   toJson(): CreateRoleJson {
@@ -240,8 +245,12 @@ export class CreateRoleModel {
       descriptionAr: this.descriptionAr,
       tenantId: this.tenantId,
       permissionIds: this.permissionIds,
-      ...(this.defaultLandingTarget !== undefined ? { defaultLandingTarget: this.defaultLandingTarget } : {}),
-      ...(this.isLandingEnforced !== undefined ? { isLandingEnforced: this.isLandingEnforced } : {}),
+      ...(this.defaultLandingTarget !== undefined
+        ? { defaultLandingTarget: this.defaultLandingTarget }
+        : {}),
+      ...(this.isLandingEnforced !== undefined
+        ? { isLandingEnforced: this.isLandingEnforced }
+        : {}),
     };
   }
 }
@@ -257,7 +266,7 @@ export class UpdateRoleModel {
     public readonly isActive?: boolean,
     public readonly defaultLandingTarget?: string | null,
     public readonly isLandingEnforced?: boolean,
-    public readonly rowVersion?: string | null
+    public readonly rowVersion?: string | null,
   ) {}
 
   toJson(): UpdateRoleJson {
@@ -268,8 +277,12 @@ export class UpdateRoleModel {
       descriptionAr: this.descriptionAr,
       priority: this.priority,
       isActive: this.isActive,
-      ...(this.defaultLandingTarget !== undefined ? { defaultLandingTarget: this.defaultLandingTarget } : {}),
-      ...(this.isLandingEnforced !== undefined ? { isLandingEnforced: this.isLandingEnforced } : {}),
+      ...(this.defaultLandingTarget !== undefined
+        ? { defaultLandingTarget: this.defaultLandingTarget }
+        : {}),
+      ...(this.isLandingEnforced !== undefined
+        ? { isLandingEnforced: this.isLandingEnforced }
+        : {}),
       ...(this.rowVersion !== undefined ? { rowVersion: this.rowVersion } : {}),
     };
   }

@@ -23,30 +23,56 @@ export function SessionStatusBadge({ status, copy }: { status: SessionStatus; co
   return <Badge variant={statusVariants[status]}>{copy(status)}</Badge>;
 }
 
-export function SessionTimeRange({ session, copy, language }: {
-  session: TrainingSession; copy: SessionCopy; language: "ar" | "en";
+export function SessionTimeRange({
+  session,
+  copy,
+  language,
+}: {
+  session: TrainingSession;
+  copy: SessionCopy;
+  language: "ar" | "en";
 }) {
   const { startUtc, endUtc, timeZoneId } = session.data;
   return (
     <div className="flex items-start gap-2">
       <CalendarClock className="mt-0.5 size-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
       <div className="min-w-0 space-y-0.5 text-sm text-nx-ink-2">
-        <p><span className="sr-only">{copy("starts")}: </span><time dateTime={startUtc}>{formatSessionTime(startUtc, timeZoneId, language)}</time></p>
-        <p><span className="sr-only">{copy("ends")}: </span><time dateTime={endUtc}>{formatSessionTime(endUtc, timeZoneId, language)}</time></p>
+        <p>
+          <span className="sr-only">{copy("starts")}: </span>
+          <time dateTime={startUtc}>{formatSessionTime(startUtc, timeZoneId, language)}</time>
+        </p>
+        <p>
+          <span className="sr-only">{copy("ends")}: </span>
+          <time dateTime={endUtc}>{formatSessionTime(endUtc, timeZoneId, language)}</time>
+        </p>
         <bdi className="text-xs text-nx-ink-2">{timeZoneId}</bdi>
       </div>
     </div>
   );
 }
 
-export function SessionFailure({ error, copy, retry, retryLabel = "retry" }: {
-  error: SessionCopyKey; copy: SessionCopy; retry?: () => void; retryLabel?: SessionCopyKey;
+export function SessionFailure({
+  error,
+  copy,
+  retry,
+  retryLabel = "retry",
+}: {
+  error: SessionCopyKey;
+  copy: SessionCopy;
+  retry?: () => void;
+  retryLabel?: SessionCopyKey;
 }) {
   return (
     <Alert variant="destructive">
       <AlertCircle aria-hidden="true" />
       <AlertDescription>{copy(error)}</AlertDescription>
-      {retry && <div className="mt-2"><Button type="button" variant="outline" size="sm" onClick={retry}>{copy(retryLabel)}</Button></div>}
+      {retry && (
+        <div className="mt-2">
+          <Button type="button" variant="outline" size="sm" onClick={retry}>
+            {copy(retryLabel)}
+          </Button>
+        </div>
+      )}
     </Alert>
   );
 }
@@ -56,7 +82,17 @@ export interface NamedOption {
   label: string;
 }
 
-export function SessionSelect({ id, label, value, onValueChange, options, placeholder, disabled, required, displayValue }: {
+export function SessionSelect({
+  id,
+  label,
+  value,
+  onValueChange,
+  options,
+  placeholder,
+  disabled,
+  required,
+  displayValue,
+}: {
   id: string;
   label: string;
   value: string;
@@ -75,7 +111,11 @@ export function SessionSelect({ id, label, value, onValueChange, options, placeh
           <SelectValue placeholder={placeholder}>{displayValue}</SelectValue>
         </SelectTrigger>
         <SelectContent position="popper">
-          {options.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
     </div>

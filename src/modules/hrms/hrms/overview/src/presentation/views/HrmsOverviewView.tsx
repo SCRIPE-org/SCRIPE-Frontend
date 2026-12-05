@@ -41,7 +41,8 @@ export function HrmsOverviewView() {
               {t("hrms.overview.pageTitle") || "HR Management Overview"}
             </h1>
             <p className="text-xs text-nx-ink-3">
-              {t("hrms.overview.pageSubtitle") || "Executive pulse, workforce census, operational attention, and attendance snapshot."}
+              {t("hrms.overview.pageSubtitle") ||
+                "Executive pulse, workforce census, operational attention, and attendance snapshot."}
             </p>
             {vm.lastUpdated && (
               <span className="inline-block mt-0.5 text-[11px] font-mono text-nx-ink-3">
@@ -64,7 +65,9 @@ export function HrmsOverviewView() {
                 <SelectValue placeholder={t("hrms.overview.allBranches") || "All Branches"} />
               </SelectTrigger>
               <SelectContent className="border-nx-line bg-nx-surface text-nx-ink text-xs">
-                <SelectItem value="all">{t("hrms.overview.allBranches") || "All Branches"}</SelectItem>
+                <SelectItem value="all">
+                  {t("hrms.overview.allBranches") || "All Branches"}
+                </SelectItem>
                 {vm.branches.map((b) => (
                   <SelectItem key={b.id} value={b.id}>
                     {b.name}
@@ -135,8 +138,13 @@ export function HrmsOverviewView() {
       {!vm.isLoading && !vm.error && !vm.overview && (
         <div className="rounded-xl border border-nx-line bg-nx-surface p-12 text-center text-nx-ink">
           <AlertCircle className="mx-auto h-8 w-8 text-nx-ink-3 mb-2" />
-          <h3 className="text-sm font-semibold">{t("hrms.overview.emptyStateTitle") || "No Workforce Data Available"}</h3>
-          <p className="text-xs text-nx-ink-3 mt-1">{t("hrms.overview.emptyStateDesc") || "No staff records match the current filter criteria or branch selection."}</p>
+          <h3 className="text-sm font-semibold">
+            {t("hrms.overview.emptyStateTitle") || "No Workforce Data Available"}
+          </h3>
+          <p className="text-xs text-nx-ink-3 mt-1">
+            {t("hrms.overview.emptyStateDesc") ||
+              "No staff records match the current filter criteria or branch selection."}
+          </p>
         </div>
       )}
 
@@ -196,4 +204,3 @@ export function HrmsOverviewView() {
     </div>
   );
 }
-

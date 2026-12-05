@@ -1,21 +1,12 @@
 "use client";
 
 import React, { useMemo } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@core/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Badge } from "@core/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import {
-  CellStatusDot,
-  TanStackCrudTable,
-  type DataGridColumn,
-} from "@core/crud";
+import { CellStatusDot, TanStackCrudTable, type DataGridColumn } from "@core/crud";
 import { FileText, Users, Search, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { sanitizeCsvCell } from "@core/common/sanitize-csv";
 import { sanitizeFilename } from "@core/common/sanitize";
@@ -95,12 +86,12 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
 
   const censusRows = useMemo<CensusRow[]>(
     () => (censusData?.items ?? []).map((item) => ({ id: item.staffMemberId, item })),
-    [censusData?.items]
+    [censusData?.items],
   );
 
   const contractRows = useMemo<ExpiringContractRow[]>(
     () => (contractsData?.items ?? []).map((item) => ({ id: item.contractId, item })),
-    [contractsData?.items]
+    [contractsData?.items],
   );
 
   const censusColumns = useMemo<DataGridColumn<CensusRow>[]>(
@@ -135,7 +126,9 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
         key: "homeBranchName",
         label: t("hrms.overview.censusBranch"),
         hideOnMobile: true,
-        render: (_v, { item }) => <span className="text-nx-ink-2">{item.homeBranchName || "—"}</span>,
+        render: (_v, { item }) => (
+          <span className="text-nx-ink-2">{item.homeBranchName || "—"}</span>
+        ),
       },
       {
         key: "department",
@@ -166,14 +159,14 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
               item.status === "Active"
                 ? "success"
                 : item.status === "PendingStart"
-                ? "info"
-                : "neutral"
+                  ? "info"
+                  : "neutral"
             }
           />
         ),
       },
     ],
-    [language, t]
+    [language, t],
   );
 
   const contractColumns = useMemo<DataGridColumn<ExpiringContractRow>[]>(
@@ -210,9 +203,7 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
         key: "daysRemaining",
         label: "Days Left",
         render: (_v, { item }) => (
-          <span className="font-mono font-semibold text-warning">
-            {item.daysRemaining} days
-          </span>
+          <span className="font-mono font-semibold text-warning">{item.daysRemaining} days</span>
         ),
       },
       {
@@ -222,7 +213,7 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
         render: (_v, { item }) => <CellStatusDot label={item.status} tone="warning" />,
       },
     ],
-    []
+    [],
   );
 
   const downloadCsv = (filename: string, content: string) => {
@@ -341,7 +332,9 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
                 <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-nx-ink-3" />
                 <Input
                   className="ps-9 h-9 text-xs border-nx-line bg-nx-raised text-nx-ink"
-                  placeholder={t("hrms.overview.searchPlaceholder") || "Search by employee code, name..."}
+                  placeholder={
+                    t("hrms.overview.searchPlaceholder") || "Search by employee code, name..."
+                  }
                   value={censusSearch}
                   onChange={(e) => onSearchChange(e.target.value)}
                 />
@@ -387,7 +380,9 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
             {censusData && censusData.totalCount > 15 && (
               <div className="flex items-center justify-between pt-2 text-xs text-nx-ink-3">
                 <span>
-                  Showing {((censusPage - 1) * 15) + 1} to {Math.min(censusPage * 15, censusData.totalCount)} of {censusData.totalCount} staff
+                  Showing {(censusPage - 1) * 15 + 1} to{" "}
+                  {Math.min(censusPage * 15, censusData.totalCount)} of {censusData.totalCount}{" "}
+                  staff
                 </span>
                 <div className="flex items-center gap-1">
                   <Button
@@ -465,7 +460,9 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
             {contractsData && contractsData.totalCount > 15 && (
               <div className="flex items-center justify-between pt-2 text-xs text-nx-ink-3">
                 <span>
-                  Showing {((contractsPage - 1) * 15) + 1} to {Math.min(contractsPage * 15, contractsData.totalCount)} of {contractsData.totalCount} contracts
+                  Showing {(contractsPage - 1) * 15 + 1} to{" "}
+                  {Math.min(contractsPage * 15, contractsData.totalCount)} of{" "}
+                  {contractsData.totalCount} contracts
                 </span>
                 <div className="flex items-center gap-1">
                   <Button
@@ -496,4 +493,3 @@ export const OperationalReportsModal: React.FC<OperationalReportsModalProps> = (
     </Dialog>
   );
 };
-

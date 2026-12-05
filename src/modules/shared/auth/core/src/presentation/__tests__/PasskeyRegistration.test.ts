@@ -63,7 +63,7 @@ describe("PasskeyService & PasskeyRepository registration anti-stripping contrac
       {
         challengeToken: options.challengeToken,
         attestationMode: options.mode,
-      }
+      },
     );
 
     expect(api.post).toHaveBeenNthCalledWith(1, AUTH_CORE_ENDPOINTS.PASSKEY.REGISTER_BEGIN, {

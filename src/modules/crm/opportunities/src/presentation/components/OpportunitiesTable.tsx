@@ -15,7 +15,10 @@ import {
   resolveOpportunityProbability,
   resolveOpportunityStageDotTone,
 } from "../utils/opportunityShowcaseHelpers";
-import { renderOpportunityCardGridItem, renderOpportunitySplitDetail } from "./opportunitySplitDetailRenderer";
+import {
+  renderOpportunityCardGridItem,
+  renderOpportunitySplitDetail,
+} from "./opportunitySplitDetailRenderer";
 
 /** Re-exported card-grid and split-pane detail renderers for CRM Opportunities views. */
 export { renderOpportunityCardGridItem, renderOpportunitySplitDetail };
@@ -25,7 +28,7 @@ export function buildOpportunityColumns(
   t: (key: string, params?: Record<string, string | number>) => string,
   language: string,
   onSelectOpportunity: (opp: CrmOpportunity) => void,
-  pipelineStages?: readonly PipelineStageConfig[]
+  pipelineStages?: readonly PipelineStageConfig[],
 ): DataGridColumn<CrmOpportunity>[] {
   const stageProbMap = new Map<string, number>();
   for (const stg of pipelineStages ?? []) {
@@ -44,7 +47,8 @@ export function buildOpportunityColumns(
       minWidth: 165,
       maxWidth: 280,
       render: (_val, opp: CrmOpportunity) => {
-        const accountName = opp.accountDisplayName || opp.partyDisplayName || opp.primaryContactName;
+        const accountName =
+          opp.accountDisplayName || opp.partyDisplayName || opp.primaryContactName;
         const kindLabel = t(`crmOpportunities.dealKind.${opp.dealKind}`, {
           defaultValue: opp.dealKind === "NewBusiness" ? "New Business" : opp.dealKind,
         });
@@ -52,8 +56,16 @@ export function buildOpportunityColumns(
         return (
           <CellIdentity
             className="min-w-0 max-w-full"
-            primary={<span data-testid={`deal-row-link-${opp.id}`} dir="auto" className="block truncate">{opp.title}</span>}
-            secondary={<span dir="auto" className="block truncate">{secondaryParts.join(" · ")}</span>}
+            primary={
+              <span data-testid={`deal-row-link-${opp.id}`} dir="auto" className="block truncate">
+                {opp.title}
+              </span>
+            }
+            secondary={
+              <span dir="auto" className="block truncate">
+                {secondaryParts.join(" · ")}
+              </span>
+            }
             title={opp.title}
             onClick={() => onSelectOpportunity(opp)}
           />
@@ -85,7 +97,8 @@ export function buildOpportunityColumns(
       minWidth: 85,
       maxWidth: 110,
       render: (_val, opp: CrmOpportunity) => {
-        const statusTone = opp.status === "Won" ? "success" : opp.status === "Lost" ? "danger" : "info";
+        const statusTone =
+          opp.status === "Won" ? "success" : opp.status === "Lost" ? "danger" : "info";
         const statusKey =
           opp.status === "Won"
             ? "crmOpportunities.status.won"
@@ -148,8 +161,18 @@ export function buildOpportunityColumns(
       maxWidth: 135,
       render: (_val, opp: CrmOpportunity) => {
         const parsed = opp.targetCloseDate ? new Date(opp.targetCloseDate) : null;
-        const validDate = parsed && !Number.isNaN(parsed.getTime()) && parsed.getFullYear() > 1900 ? opp.targetCloseDate : null;
-        return <CellDate value={validDate} format="medium" leadingIcon={<Calendar className="size-3.5" />} className="whitespace-nowrap" />;
+        const validDate =
+          parsed && !Number.isNaN(parsed.getTime()) && parsed.getFullYear() > 1900
+            ? opp.targetCloseDate
+            : null;
+        return (
+          <CellDate
+            value={validDate}
+            format="medium"
+            leadingIcon={<Calendar className="size-3.5" />}
+            className="whitespace-nowrap"
+          />
+        );
       },
     },
     {
@@ -174,13 +197,21 @@ export function buildOpportunityColumns(
       defaultHidden: true,
       minWidth: 145,
       render: (_val, opp: CrmOpportunity) => {
-        const customerLabel = opp.accountDisplayName || opp.partyDisplayName || opp.primaryContactName;
+        const customerLabel =
+          opp.accountDisplayName || opp.partyDisplayName || opp.primaryContactName;
         const hasParty = Boolean(opp.partyId || opp.accountId);
         return (
           <CellStatusDot
             variant="inline"
             tone={hasParty ? "success" : "warning"}
-            label={customerLabel || t(hasParty ? "crmOpportunities.kanban.partyVerified" : "crmOpportunities.kanban.partyUnlinked")}
+            label={
+              customerLabel ||
+              t(
+                hasParty
+                  ? "crmOpportunities.kanban.partyVerified"
+                  : "crmOpportunities.kanban.partyUnlinked",
+              )
+            }
           />
         );
       },
@@ -217,7 +248,12 @@ export function buildOpportunityColumns(
       defaultHidden: true,
       minWidth: 120,
       render: (_val, opp: CrmOpportunity) => (
-        <CellDate value={opp.createdAt} format="medium" muted leadingIcon={<Calendar className="size-3.5" />} />
+        <CellDate
+          value={opp.createdAt}
+          format="medium"
+          muted
+          leadingIcon={<Calendar className="size-3.5" />}
+        />
       ),
     },
     {
@@ -228,7 +264,9 @@ export function buildOpportunityColumns(
       numeric: true,
       align: "end",
       minWidth: 110,
-      render: (_val, opp: CrmOpportunity) => <CellNumeric value={opp.discountPercent} format="percent" align="end" />,
+      render: (_val, opp: CrmOpportunity) => (
+        <CellNumeric value={opp.discountPercent} format="percent" align="end" />
+      ),
     },
     {
       key: "approvalEvidenceRef",
@@ -237,7 +275,9 @@ export function buildOpportunityColumns(
       defaultHidden: true,
       minWidth: 140,
       render: (_val, opp: CrmOpportunity) => (
-        <span className="text-xs text-nx-ink-2 truncate max-w-[160px] block">{opp.approvalEvidenceRef || "—"}</span>
+        <span className="text-xs text-nx-ink-2 truncate max-w-[160px] block">
+          {opp.approvalEvidenceRef || "—"}
+        </span>
       ),
     },
   ];

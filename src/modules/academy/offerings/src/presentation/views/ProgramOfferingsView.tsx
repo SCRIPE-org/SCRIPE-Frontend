@@ -53,7 +53,7 @@ import type { OfferingStatus, ProgramOffering } from "../../domain/entities/Prog
 import { useProgramOfferingsViewModel } from "../viewmodels/useProgramOfferingsViewModel";
 
 function offeringStatusVariant(
-  status: OfferingStatus
+  status: OfferingStatus,
 ): "default" | "secondary" | "destructive" | "outline" {
   switch (status) {
     case "OpenForEnrollment":
@@ -78,12 +78,7 @@ export function ProgramOfferingsView() {
   const programFilter = searchParams?.get("programId") ?? null;
   const createParam = searchParams?.get("create");
 
-  const vm = useProgramOfferingsViewModel(
-    undefined,
-    undefined,
-    seasonFilter,
-    programFilter
-  );
+  const vm = useProgramOfferingsViewModel(undefined, undefined, seasonFilter, programFilter);
   const { state, openCreateDialog, closeCreateDialog, createOffering, reload } = vm;
   const detailSheet = useDetailSheetUrlState({ paramName: "offeringId" });
 
@@ -115,7 +110,7 @@ export function ProgramOfferingsView() {
         value: program.id,
         label: `${preferredName(program.nameEn, program.nameAr, lang)} (${program.code})`,
       })),
-    [lang, state.programs]
+    [lang, state.programs],
   );
 
   const seasonOptions: GenericSelectOption[] = useMemo(
@@ -131,7 +126,7 @@ export function ProgramOfferingsView() {
           label: code ? `${name} (${code})` : name,
         };
       }),
-    [lang, state.seasons]
+    [lang, state.seasons],
   );
 
   const branchOptions: GenericSelectOption[] = useMemo(
@@ -140,7 +135,7 @@ export function ProgramOfferingsView() {
         value: branch.id,
         label: preferredName(branch.nameEn, branch.nameAr, lang),
       })),
-    [lang, state.branches]
+    [lang, state.branches],
   );
 
   const locationOptions: GenericSelectOption[] = useMemo(
@@ -153,14 +148,14 @@ export function ProgramOfferingsView() {
           : preferredName(loc.nameEn, loc.nameAr, lang),
       })),
     ],
-    [lang, state.locations, t]
+    [lang, state.locations, t],
   );
 
   const resolveBranchLabel = useCallback(
     (targetBranchId: string) =>
       branchOptions.find((branch) => branch.value === targetBranchId)?.label ||
       t("academyOfferings.branchFallbackPrefix"),
-    [branchOptions, t]
+    [branchOptions, t],
   );
 
   const kpiCards: StatGridItem[] = useMemo(() => {
@@ -252,11 +247,7 @@ export function ProgramOfferingsView() {
         render: (_value, offering) => {
           const variant = offeringStatusVariant(offering.status);
           const tone =
-            variant === "default"
-              ? "success"
-              : variant === "secondary"
-                ? "info"
-                : "neutral";
+            variant === "default" ? "success" : variant === "secondary" ? "info" : "neutral";
           return (
             <CellStatusDot
               label={t(`academyOfferings.statuses.${offering.status}`, {
@@ -268,12 +259,12 @@ export function ProgramOfferingsView() {
         },
       },
     ],
-    [lang, programOptions, resolveBranchLabel, t]
+    [lang, programOptions, resolveBranchLabel, t],
   );
 
   const selectedOffering = useMemo(
     () => state.offerings.find((item) => item.id === detailSheet.selectedId) ?? null,
-    [detailSheet.selectedId, state.offerings]
+    [detailSheet.selectedId, state.offerings],
   );
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -499,7 +490,7 @@ export function ProgramOfferingsView() {
                   router.push(
                     programFilter
                       ? `/academy/offerings?programId=${encodeURIComponent(programFilter)}`
-                      : "/academy/offerings"
+                      : "/academy/offerings",
                   );
                 }}
                 className="h-7 text-[11px]"
@@ -530,7 +521,7 @@ export function ProgramOfferingsView() {
                   router.push(
                     seasonFilter
                       ? `/academy/offerings?seasonId=${encodeURIComponent(seasonFilter)}`
-                      : "/academy/offerings"
+                      : "/academy/offerings",
                   );
                 }}
                 className="h-7 text-[11px]"
@@ -578,9 +569,7 @@ export function ProgramOfferingsView() {
               <>
                 <DetailSheetHeader>
                   <div className="flex items-center justify-between gap-2">
-                    <Badge
-                      variant={offeringStatusVariant(selectedOffering.status)}
-                    >
+                    <Badge variant={offeringStatusVariant(selectedOffering.status)}>
                       {t(`academyOfferings.statuses.${selectedOffering.status}`, {
                         defaultValue: selectedOffering.status,
                       })}
@@ -612,8 +601,8 @@ export function ProgramOfferingsView() {
                         {t("academyOfferings.detail.season")}
                       </dt>
                       <dd className="mt-1 text-sm font-medium text-nx-ink">
-                        {seasonOptions.find((s) => s.value === selectedOffering.seasonId)
-                          ?.label || selectedOffering.seasonId}
+                        {seasonOptions.find((s) => s.value === selectedOffering.seasonId)?.label ||
+                          selectedOffering.seasonId}
                       </dd>
                     </div>
                     <div>
@@ -631,7 +620,7 @@ export function ProgramOfferingsView() {
                       <dd className="mt-1 text-sm font-medium text-nx-ink">
                         {selectedOffering.externalLocationId
                           ? locationOptions.find(
-                              (loc) => loc.value === selectedOffering.externalLocationId
+                              (loc) => loc.value === selectedOffering.externalLocationId,
                             )?.label || selectedOffering.externalLocationId
                           : t("academyOfferings.dialog.locationNone")}
                       </dd>
@@ -678,9 +667,7 @@ export function ProgramOfferingsView() {
               {state.branchesError && (
                 <Alert variant="destructive">
                   <AlertCircle className="size-4" aria-hidden="true" />
-                  <AlertDescription className="text-xs">
-                    {state.branchesError}
-                  </AlertDescription>
+                  <AlertDescription className="text-xs">{state.branchesError}</AlertDescription>
                 </Alert>
               )}
 

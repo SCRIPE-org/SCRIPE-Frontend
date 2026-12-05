@@ -1,4 +1,10 @@
-import { SessionRequestError, TrainingSession, type SessionAction, type SessionListFilters, type SessionSchedule } from "../../domain/entities/TrainingSession";
+import {
+  SessionRequestError,
+  TrainingSession,
+  type SessionAction,
+  type SessionListFilters,
+  type SessionSchedule,
+} from "../../domain/entities/TrainingSession";
 import type { ISessionsRepository } from "../../domain/interfaces/ISessionsRepository";
 import type { ISessionsService } from "../../domain/interfaces/ISessionsService";
 
@@ -23,18 +29,27 @@ export class SessionsRepository implements ISessionsRepository {
   }
 
   async reschedule(id: string, expectedVersion: string, schedule: SessionSchedule) {
-    return new TrainingSession(await this.request(this.service.reschedule(id, expectedVersion, schedule)));
+    return new TrainingSession(
+      await this.request(this.service.reschedule(id, expectedVersion, schedule)),
+    );
   }
 
   async transition(id: string, action: SessionAction, expectedVersion: string, reason?: string) {
-    return new TrainingSession(await this.request(this.service.transition(id, action, expectedVersion, reason)));
+    return new TrainingSession(
+      await this.request(this.service.transition(id, action, expectedVersion, reason)),
+    );
   }
 
   private async request<T>(request: Promise<T>): Promise<T> {
     try {
       return await request;
     } catch (error) {
-      const failure = error as { code?: string; status?: number; details?: { errorCode?: string }; response?: { status?: number; data?: { errorCode?: string } } } | null;
+      const failure = error as {
+        code?: string;
+        status?: number;
+        details?: { errorCode?: string };
+        response?: { status?: number; data?: { errorCode?: string } };
+      } | null;
       if (failure?.code === "ERR_CANCELED") throw error;
       const status = failure?.response?.status ?? failure?.status;
       const code = failure?.details?.errorCode ?? failure?.response?.data?.errorCode;

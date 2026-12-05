@@ -53,7 +53,7 @@ export function OpportunityStagePlaybookCard({
   const storageKey = `scripe-crm-playbook:${tenantId}:${userId}:${opp.id}:${opp.stageKey}`;
 
   const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>(() =>
-    readStoredPlaybookIds(storageKey)
+    readStoredPlaybookIds(storageKey),
   );
 
   useEffect(() => {
@@ -61,9 +61,20 @@ export function OpportunityStagePlaybookCard({
   }, [storageKey]);
 
   const rawStageTasks = (
-    activeStage as {
-      playbookTasks?: Array<string | { id?: string; titleEn?: string; titleAr?: string; labelEn?: string; labelAr?: string }>;
-    } | undefined
+    activeStage as
+      | {
+          playbookTasks?: Array<
+            | string
+            | {
+                id?: string;
+                titleEn?: string;
+                titleAr?: string;
+                labelEn?: string;
+                labelAr?: string;
+              }
+          >;
+        }
+      | undefined
   )?.playbookTasks;
 
   const steps: PlaybookStepItem[] =
@@ -78,7 +89,7 @@ export function OpportunityStagePlaybookCard({
                   task.titleEn ||
                   task.labelEn ||
                   t("crmOpportunities.commercialSuite.playbookTaskInventory"),
-              }
+              },
         )
       : [
           { id: "metrics", label: t("crmOpportunities.commercialSuite.playbookStepMetrics") },
@@ -106,7 +117,10 @@ export function OpportunityStagePlaybookCard({
 
   return (
     <>
-      <Card className="p-4 border-nx-line bg-nx-surface space-y-2.5" data-testid="deal-stage-playbook-card">
+      <Card
+        className="p-4 border-nx-line bg-nx-surface space-y-2.5"
+        data-testid="deal-stage-playbook-card"
+      >
         <div className="flex items-center justify-between gap-2">
           <div>
             <span className="text-xs font-semibold text-nx-ink">
@@ -160,19 +174,40 @@ export function OpportunityStagePlaybookCard({
         </div>
       </Card>
 
-      <Card className="p-4 border-nx-line bg-nx-surface flex flex-wrap items-center justify-between gap-3" data-testid="deal-sports-os-handoff-card">
+      <Card
+        className="p-4 border-nx-line bg-nx-surface flex flex-wrap items-center justify-between gap-3"
+        data-testid="deal-sports-os-handoff-card"
+      >
         <div className="flex items-center gap-2 text-xs">
           <Trophy className="size-4 text-nx-accent" />
-          <span className="font-bold text-nx-ink">{t("crmOpportunities.commercialSuite.sportsOsHandoffLabel")}</span>
+          <span className="font-bold text-nx-ink">
+            {t("crmOpportunities.commercialSuite.sportsOsHandoffLabel")}
+          </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" className="h-7 text-xs" onClick={onVenueHold} data-testid="venue-block-booking-hold-btn">
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-7 text-xs"
+            onClick={onVenueHold}
+            data-testid="venue-block-booking-hold-btn"
+          >
             <Building2 className="size-3.5 me-1.5 text-info" />
-            {venueHoldStatus === "reserved" ? t("crmOpportunities.commercialSuite.venueHoldActive") : t("crmOpportunities.commercialSuite.venueHoldAction")}
+            {venueHoldStatus === "reserved"
+              ? t("crmOpportunities.commercialSuite.venueHoldActive")
+              : t("crmOpportunities.commercialSuite.venueHoldAction")}
           </Button>
-          <Button size="sm" variant="outline" className="h-7 text-xs" onClick={onAcademyCohort} data-testid="academy-b2b-sponsorship-btn">
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-7 text-xs"
+            onClick={onAcademyCohort}
+            data-testid="academy-b2b-sponsorship-btn"
+          >
             <Trophy className="size-3.5 me-1.5 text-success" />
-            {academyCohortStatus === "provisioned" ? t("crmOpportunities.commercialSuite.academyProvisioned") : t("crmOpportunities.commercialSuite.academyProvisionAction")}
+            {academyCohortStatus === "provisioned"
+              ? t("crmOpportunities.commercialSuite.academyProvisioned")
+              : t("crmOpportunities.commercialSuite.academyProvisionAction")}
           </Button>
         </div>
       </Card>

@@ -28,7 +28,7 @@ import type {
 // Lazy-load report export dialog
 const ReportExportDialog = dynamic(
   () => import("@core/ui/report-export-dialog").then((m) => ({ default: m.ReportExportDialog })),
-  { ssr: false }
+  { ssr: false },
 );
 
 /**

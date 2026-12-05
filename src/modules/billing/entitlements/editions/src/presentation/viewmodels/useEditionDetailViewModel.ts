@@ -51,7 +51,7 @@ export interface EditionDetailViewModelResult {
   setLocalHighlight: (
     featureName: string,
     field: "isHighlight" | "highlightOrder",
-    value: boolean | number
+    value: boolean | number,
   ) => void;
   hasUnsavedChanges: boolean;
   modifiedCount: number;
@@ -176,7 +176,7 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
           isSystem: false,
           isMarketingOnly: false,
           createdAt: "",
-        })
+        }),
       );
     });
 
@@ -212,7 +212,7 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
   const [pendingValues, setPendingValues] = useState<Record<string, string>>({});
   // ── Local pending display labels (keyed by featureName) ──
   const [pendingLabels, setPendingLabels] = useState<Record<string, { en?: string; ar?: string }>>(
-    {}
+    {},
   );
   // ── Local pending highlight state (keyed by featureName) ──
   const [pendingHighlights, setPendingHighlights] = useState<
@@ -263,7 +263,7 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
       if (serverValueMap[name] !== undefined) return serverValueMap[name];
       return getDisabledDefault(feature.valueType);
     },
-    [pendingValues, serverValueMap]
+    [pendingValues, serverValueMap],
   );
 
   // Get effective display label: pending → server → empty
@@ -289,7 +289,7 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
         ar: pending?.ar !== undefined ? pending.ar : (server?.ar ?? ""),
       };
     },
-    [pendingLabels, serverLabelMap]
+    [pendingLabels, serverLabelMap],
   );
 
   // Set a local value (no API call)
@@ -332,7 +332,7 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
             : (server?.highlightOrder ?? 0),
       };
     },
-    [pendingHighlights, serverHighlightMap]
+    [pendingHighlights, serverHighlightMap],
   );
 
   const setLocalHighlight = useCallback(
@@ -342,7 +342,7 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
         [featureName]: { ...(prev[featureName] ?? {}), [field]: value },
       }));
     },
-    []
+    [],
   );
 
   // Check for unsaved changes (features + labels + highlights + overflow policy)
@@ -393,7 +393,8 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
   const createVersionMutation = useMutation({
     mutationFn: async ({ changeNotes }: { changeNotes?: string }) => {
       let pricingSnapshot:
-        Array<{ currency: string; billingCycle: string; amount: number }> | undefined;
+        | Array<{ currency: string; billingCycle: string; amount: number }>
+        | undefined;
       try {
         const priceData = await editionRepository.getEditionPrices(editionId);
         if (priceData?.prices && priceData.prices.length > 0) {
@@ -402,7 +403,7 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
               currency: p.currency,
               billingCycle: p.billingCycle,
               amount: p.amount,
-            })
+            }),
           );
         }
       } catch {
@@ -414,7 +415,7 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
         pendingValues,
         pricingSnapshot,
         pendingLabels,
-        pendingHighlights
+        pendingHighlights,
       );
     },
     onSuccess: () => {
@@ -438,7 +439,7 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
     (changeNotes?: string) => {
       createVersionMutation.mutate({ changeNotes });
     },
-    [createVersionMutation]
+    [createVersionMutation],
   );
 
   // ── Direct Apply (save features immediately + sync tenants) ──
@@ -486,7 +487,7 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
         editionId,
         changes,
         changedLabels,
-        changedHighlights
+        changedHighlights,
       );
     },
     onSuccess: async () => {
@@ -556,7 +557,7 @@ export function useEditionDetailViewModel(editionId: string): EditionDetailViewM
     (featureId: string) => {
       removeFeatureMutation.mutate(featureId);
     },
-    [removeFeatureMutation]
+    [removeFeatureMutation],
   );
 
   // ── Module/Category collapse state ──

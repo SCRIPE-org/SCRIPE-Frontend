@@ -56,12 +56,8 @@ export function AttendanceWorkspaceView() {
   const canUpdatePunch = usePermission(HRMS_PERMISSIONS.ATTENDANCE_RECORD_UPDATE);
   const canImportCsv = usePermission(HRMS_PERMISSIONS.ATTENDANCE_RECORD_IMPORT);
   const canCorrect = usePermission(HRMS_PERMISSIONS.ATTENDANCE_RECORD_CORRECT);
-  const canApproveOvertime = usePermission(
-    HRMS_PERMISSIONS.ATTENDANCE_RECORD_APPROVE_OVERTIME
-  );
-  const canConfirmAbsence = usePermission(
-    HRMS_PERMISSIONS.ATTENDANCE_RECORD_CONFIRM_ABSENCE
-  );
+  const canApproveOvertime = usePermission(HRMS_PERMISSIONS.ATTENDANCE_RECORD_APPROVE_OVERTIME);
+  const canConfirmAbsence = usePermission(HRMS_PERMISSIONS.ATTENDANCE_RECORD_CONFIRM_ABSENCE);
   const canAssignSchedule = usePermission(HRMS_PERMISSIONS.SCHEDULE_ASSIGNMENT_CREATE);
 
   const columns = useMemo<DataGridColumn<AttendanceRecord>[]>(
@@ -260,7 +256,7 @@ export function AttendanceWorkspaceView() {
         ),
       },
     ],
-    [canApproveOvertime, t, vm]
+    [canApproveOvertime, t, vm],
   );
 
   return (
@@ -271,9 +267,7 @@ export function AttendanceWorkspaceView() {
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-nx-ink">
             {t("attendance.title")}
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-nx-ink-2">
-            {t("attendance.subtitle")}
-          </p>
+          <p className="mt-1 text-xs sm:text-sm text-nx-ink-2">{t("attendance.subtitle")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -311,10 +305,7 @@ export function AttendanceWorkspaceView() {
           )}
 
           {canCreatePunch && (
-            <Button
-              onClick={vm.openCreatePunch}
- className="font-medium"
-            >
+            <Button onClick={vm.openCreatePunch} className="font-medium">
               <Plus className="me-1.5 h-4 w-4" />
               {t("attendance.recordPunch")}
             </Button>
@@ -336,7 +327,10 @@ export function AttendanceWorkspaceView() {
         >
           <Calendar className="h-4 w-4" />
           <span>{t("attendance.dailyLogs")}</span>
-          <Badge variant="outline" className="ms-1 border-nx-line text-[10px] text-nx-ink-3 font-mono">
+          <Badge
+            variant="outline"
+            className="ms-1 border-nx-line text-[10px] text-nx-ink-3 font-mono"
+          >
             {vm.stats.totalRecords}
           </Badge>
         </Button>
@@ -461,7 +455,9 @@ export function AttendanceWorkspaceView() {
                 <span className="text-nx-ink-3 text-sm">/</span>
                 <span className="text-primary">{vm.stats.overtimeApprovedMins}m</span>
               </div>
-              <p className="mt-1 text-[11px] text-nx-ink-3">{t("attendance.recordedVsAuthorized")}</p>
+              <p className="mt-1 text-[11px] text-nx-ink-3">
+                {t("attendance.recordedVsAuthorized")}
+              </p>
             </Card>
           </div>
 

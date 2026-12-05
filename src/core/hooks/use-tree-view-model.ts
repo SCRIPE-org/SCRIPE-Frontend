@@ -38,7 +38,7 @@ export interface TreeService<T extends TreeNode, TCreate, TUpdate> {
 // Create a generic mock service for selectable mode
 export function createMockTreeService<T extends TreeNode>(
   mockData: T[],
-  searchFields: (keyof T)[] = []
+  searchFields: (keyof T)[] = [],
 ): TreeService<T, any, any> {
   return {
     getWithChildren: async (params) => {
@@ -47,7 +47,7 @@ export function createMockTreeService<T extends TreeNode>(
       if (params.PageSearch && searchFields.length > 0) {
         const searchTerm = params.PageSearch.toLowerCase();
         filteredData = mockData.filter((item: any) =>
-          searchFields.some((field) => item[field]?.toString().toLowerCase().includes(searchTerm))
+          searchFields.some((field) => item[field]?.toString().toLowerCase().includes(searchTerm)),
         );
       }
 
@@ -108,7 +108,7 @@ export interface TreeViewModelConfig<T extends TreeNode> {
 
 export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = any>(
   service?: TreeService<T, TCreate, TUpdate> | null,
-  config: TreeViewModelConfig<T> = {}
+  config: TreeViewModelConfig<T> = {},
 ) {
   const queryClient = useQueryClient();
 
@@ -121,7 +121,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
 
   // Selectable mode state
   const [selectedValues, setSelectedValues] = useState<string[]>(
-    config.initialSelectedValues || []
+    config.initialSelectedValues || [],
   );
 
   const [prevInitialSelected, setPrevInitialSelected] = useState(config.initialSelectedValues);
@@ -160,7 +160,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
       pageSize,
       PageSearch: searchTerm,
     }),
-    [page, pageSize, searchTerm]
+    [page, pageSize, searchTerm],
   );
 
   // ==========================================
@@ -222,7 +222,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
       toast({
         title: t("toast.created").replace(
           "{itemType}",
-          t(`${config.itemTypeNamePlural || "items"}`)
+          t(`${config.itemTypeNamePlural || "items"}`),
         ),
         variant: "success",
       });
@@ -231,7 +231,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
       toast({
         title: t("toast.createError").replace(
           "{itemType}",
-          t(`${config.itemTypeNamePlural || "items"}`)
+          t(`${config.itemTypeNamePlural || "items"}`),
         ),
         variant: "destructive",
       });
@@ -248,7 +248,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
       toast({
         title: t("toast.updated").replace(
           "{itemType}",
-          t(`${config.itemTypeNamePlural || "items"}`)
+          t(`${config.itemTypeNamePlural || "items"}`),
         ),
         variant: "success",
       });
@@ -257,7 +257,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
       toast({
         title: t("toast.updateError").replace(
           "{itemType}",
-          t(`${config.itemTypeNamePlural || "items"}`)
+          t(`${config.itemTypeNamePlural || "items"}`),
         ),
         variant: "destructive",
       });
@@ -364,7 +364,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
         config.onSelectionChange(finalSelectedValues);
       }
     },
-    [config, tree, findAllParents]
+    [config, tree, findAllParents],
   );
 
   const clearSelection = useCallback(() => {
@@ -408,7 +408,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
       }
       return createMutation.mutateAsync(data);
     },
-    [disableOperations, createMutation]
+    [disableOperations, createMutation],
   );
 
   const updateItem = useCallback(
@@ -418,7 +418,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
       }
       return updateMutation.mutateAsync({ id, data });
     },
-    [disableOperations, updateMutation]
+    [disableOperations, updateMutation],
   );
 
   const deleteItem = useCallback(
@@ -434,10 +434,10 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
         {
           itemType: t(`${config.itemTypeNamePlural || "items"}`),
           itemName: config.getItemDisplayName?.(item) || "Item",
-        }
+        },
       );
     },
-    [config, deleteHook, t, deleteMutation]
+    [config, deleteHook, t, deleteMutation],
   );
 
   // ==========================================
@@ -475,7 +475,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
     (term: string) => {
       handleSearchChange(term);
     },
-    [handleSearchChange]
+    [handleSearchChange],
   );
 
   // Cleanup
@@ -510,7 +510,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
       setFormValues(initialValues);
       setModalOpen(true);
     },
-    [config, tree]
+    [config, tree],
   );
 
   const openEdit = useCallback(
@@ -526,7 +526,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
       setFormValues(initialValues);
       setModalOpen(true);
     },
-    [config, findImmediateParent, tree]
+    [config, findImmediateParent, tree],
   );
 
   const onSubmit = useCallback(
@@ -552,7 +552,7 @@ export function useTreeViewModel<T extends TreeNode, TCreate = any, TUpdate = an
         // Error handling is already done in mutations
       }
     },
-    [editing, formValues, createItem, updateItem, config, resetForm]
+    [editing, formValues, createItem, updateItem, config, resetForm],
   );
 
   // Parent options for forms (flatten current tree)

@@ -20,15 +20,30 @@ describe("CrmCustomFieldsStudioCard", () => {
       id: "wf-deal",
       entityType: "deal" as const,
       stages: [
-        { stageKey: "default.discovery", labelEn: "Discovery Live", labelAr: "استكشاف", category: "todo" },
-        { stageKey: "default.proposal", labelEn: "Proposal Live", labelAr: "عرض", category: "in_progress" },
+        {
+          stageKey: "default.discovery",
+          labelEn: "Discovery Live",
+          labelAr: "استكشاف",
+          category: "todo",
+        },
+        {
+          stageKey: "default.proposal",
+          labelEn: "Proposal Live",
+          labelAr: "عرض",
+          category: "in_progress",
+        },
       ],
     },
     {
       id: "wf-lead",
       entityType: "lead" as const,
       stages: [
-        { stageKey: "lead.working", labelEn: "Working Live", labelAr: "قيد المتابعة", category: "in_progress" },
+        {
+          stageKey: "lead.working",
+          labelEn: "Working Live",
+          labelAr: "قيد المتابعة",
+          category: "in_progress",
+        },
       ],
     },
   ];
@@ -65,21 +80,27 @@ describe("CrmCustomFieldsStudioCard", () => {
         workflows={workflows}
         onCreateCustomField={onCreateCustomField}
         onNotifySaved={onNotifySaved}
-      />
+      />,
     );
 
     expect(screen.getByTestId("crm-cf-stage-gate-select")).toBeInTheDocument();
     expect(screen.queryByTestId("crm-cf-options-csv-input")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("crm-cf-type-select"));
-    fireEvent.click(await screen.findByRole("option", { name: "crm.settings.integrations.typeSelect" }));
+    fireEvent.click(
+      await screen.findByRole("option", { name: "crm.settings.integrations.typeSelect" }),
+    );
 
     expect(screen.getByTestId("crm-cf-options-csv-input")).toBeInTheDocument();
     expect(screen.getByTestId("crm-cf-stage-gate-select")).toBeInTheDocument();
 
     fireEvent.change(screen.getByTestId("crm-cf-key-input"), { target: { value: "deal_tier" } });
-    fireEvent.change(screen.getByTestId("crm-cf-label-en-input"), { target: { value: "Deal Tier" } });
-    fireEvent.change(screen.getByTestId("crm-cf-options-csv-input"), { target: { value: "Gold, Silver" } });
+    fireEvent.change(screen.getByTestId("crm-cf-label-en-input"), {
+      target: { value: "Deal Tier" },
+    });
+    fireEvent.change(screen.getByTestId("crm-cf-options-csv-input"), {
+      target: { value: "Gold, Silver" },
+    });
 
     fireEvent.click(screen.getByTestId("crm-cf-submit-btn"));
 
@@ -90,9 +111,11 @@ describe("CrmCustomFieldsStudioCard", () => {
           valueType: "Select",
           optionsCsv: "Gold, Silver",
           defaultStageGateKey: "default.proposal",
-        })
+        }),
       );
-      expect(onNotifySaved).toHaveBeenCalledWith("crm.settings.integrations.customFieldCreatedToast:Deal Tier:deal_tier");
+      expect(onNotifySaved).toHaveBeenCalledWith(
+        "crm.settings.integrations.customFieldCreatedToast:Deal Tier:deal_tier",
+      );
     });
   });
 
@@ -103,11 +126,13 @@ describe("CrmCustomFieldsStudioCard", () => {
         workflows={workflows}
         onCreateCustomField={vi.fn()}
         onNotifySaved={vi.fn()}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByTestId("crm-cf-entity-select"));
-    fireEvent.click(await screen.findByRole("option", { name: "crm.settings.integrations.entityLead" }));
+    fireEvent.click(
+      await screen.findByRole("option", { name: "crm.settings.integrations.entityLead" }),
+    );
 
     const stageGateSelect = screen.getByTestId("crm-cf-stage-gate-select");
     expect(stageGateSelect).toBeInTheDocument();

@@ -55,12 +55,8 @@ export function VenueSettingsView() {
     }
   }, [searchParams]);
 
-  const {
-    selectedFacility,
-    setSelectedFacility,
-    managementMode,
-    handleModeChange,
-  } = useVenueSettingsViewModel({ tenantId: user?.tenantId ?? undefined });
+  const { selectedFacility, setSelectedFacility, managementMode, handleModeChange } =
+    useVenueSettingsViewModel({ tenantId: user?.tenantId ?? undefined });
 
   const branchName = selectedFacility?.name || t("venueSettings.branch.noSelection");
   const branchTimezone = selectedFacility
@@ -200,7 +196,9 @@ export function VenueSettingsView() {
                     variant="outline"
                     className="bg-nx-raised border-nx-line text-xs font-semibold text-nx-ink"
                   >
-                    {t("venueSettings.booking.windowDays", { count: (selectedFacility as any)?.bookingWindowDays || 14 })}
+                    {t("venueSettings.booking.windowDays", {
+                      count: (selectedFacility as any)?.bookingWindowDays || 14,
+                    })}
                   </Badge>
                 </div>
               </div>
@@ -237,7 +235,9 @@ export function VenueSettingsView() {
                     </span>
                     {managementMode === "solo" && <Check className="size-4 text-nx-accent" />}
                   </div>
-                  <p className="whitespace-normal text-start text-xs font-normal text-nx-ink-2">{t("venueSettings.team.soloDescription")}</p>
+                  <p className="whitespace-normal text-start text-xs font-normal text-nx-ink-2">
+                    {t("venueSettings.team.soloDescription")}
+                  </p>
                 </Button>
 
                 <Button
@@ -256,7 +256,9 @@ export function VenueSettingsView() {
                     </span>
                     {managementMode === "team" && <Check className="size-4 text-nx-accent" />}
                   </div>
-                  <p className="whitespace-normal text-start text-xs font-normal text-nx-ink-2">{t("venueSettings.team.teamDescription")}</p>
+                  <p className="whitespace-normal text-start text-xs font-normal text-nx-ink-2">
+                    {t("venueSettings.team.teamDescription")}
+                  </p>
                 </Button>
               </div>
 

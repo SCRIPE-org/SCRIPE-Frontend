@@ -56,7 +56,7 @@ describe("ProfileRepository & Optimistic Concurrency", () => {
       expect.objectContaining({
         firstName: "Alex",
         rowVersion: "rv-initial",
-      })
+      }),
     );
     expect(updated.rowVersion).toBe("rv-updated");
   });
@@ -79,13 +79,13 @@ describe("ProfileRepository & Optimistic Concurrency", () => {
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ["profile", "me"] });
 
     expect(invalidateOnConcurrencyConflict(mockQueryClient, ["profile", "me"], other500)).toBe(
-      false
+      false,
     );
     expect(invalidateQueries).toHaveBeenCalledTimes(1);
 
     const t = (key: string) => `translated:${key}`;
     expect(resolveProfileSaveErrorMessage(api409, t)).toBe(
-      "translated:profile.common.concurrencyConflict"
+      "translated:profile.common.concurrencyConflict",
     );
     expect(resolveProfileSaveErrorMessage(other500, t)).toBe("Server down");
   });

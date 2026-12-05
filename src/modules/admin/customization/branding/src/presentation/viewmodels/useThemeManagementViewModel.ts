@@ -136,7 +136,7 @@ export function useThemeManagementViewModel() {
       const newName = `${theme.name} ${copySuffix}`;
       duplicateMutation.mutate({ slug: theme.slug, newSlug, newName });
     },
-    [duplicateMutation, t]
+    [duplicateMutation, t],
   );
 
   const handleDeprecate = useCallback(
@@ -147,14 +147,14 @@ export function useThemeManagementViewModel() {
         notice,
       });
     },
-    [deprecateMutation, t]
+    [deprecateMutation, t],
   );
 
   const handleToggleFavorite = useCallback(
     (theme: ThemeCard) => {
       favoriteMutation.mutate(theme.slug);
     },
-    [favoriteMutation]
+    [favoriteMutation],
   );
 
   // ============ Config ============
@@ -171,7 +171,7 @@ export function useThemeManagementViewModel() {
         }
       },
     }),
-    [themeMarketplaceRepository, items]
+    [themeMarketplaceRepository, items],
   );
 
   // ============ Statistics ============

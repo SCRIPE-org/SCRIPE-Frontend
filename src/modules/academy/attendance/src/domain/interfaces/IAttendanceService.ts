@@ -1,4 +1,8 @@
-import type { SessionListFilters, TrainingSessionDto, TrainingSessionPageDto } from "@modules/academy/shared";
+import type {
+  SessionListFilters,
+  TrainingSessionDto,
+  TrainingSessionPageDto,
+} from "@modules/academy/shared";
 import type {
   AttendanceCorrection,
   AttendanceHistoryEntry,
@@ -7,7 +11,9 @@ import type {
   BulkAttendanceIntent,
 } from "../entities/Attendance";
 
-export type AttendanceRegisterDto = Omit<AttendanceRegister, "session"> & { session: TrainingSessionDto };
+export type AttendanceRegisterDto = Omit<AttendanceRegister, "session"> & {
+  session: TrainingSessionDto;
+};
 
 /**
  * Service contract for Academy attendance queue, register recording, corrections, and history.
@@ -20,7 +26,11 @@ export interface IAttendanceService {
     sessionId: string,
     athleteId: string,
     correction: AttendanceCorrection,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<AttendanceRecord>;
-  history(sessionId: string, athleteId: string, signal?: AbortSignal): Promise<AttendanceHistoryEntry[]>;
+  history(
+    sessionId: string,
+    athleteId: string,
+    signal?: AbortSignal,
+  ): Promise<AttendanceHistoryEntry[]>;
 }

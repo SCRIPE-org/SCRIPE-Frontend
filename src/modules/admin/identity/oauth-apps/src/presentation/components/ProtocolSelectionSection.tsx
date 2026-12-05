@@ -40,7 +40,7 @@ function SelectableCard({
       }}
       className={cn(
         "group relative cursor-pointer rounded-nx-lg border p-5 text-start transition-[border-color,background-color] duration-nx-standard ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
-        className
+        className,
       )}
     >
       {children}
@@ -83,7 +83,7 @@ export function ProtocolSelectionSection({ protocol, onChange }: ProtocolSelecti
               "mb-3.5 w-fit rounded-nx-md p-2.5 transition-colors duration-nx-standard ease-nx-enter motion-reduce:transition-none",
               protocol === "oidc"
                 ? "bg-nx-accent-fill text-nx-on-fill"
-                : "bg-nx-raised text-nx-ink-3 group-hover:bg-nx-accent-wash group-hover:text-nx-accent"
+                : "bg-nx-raised text-nx-ink-3 group-hover:bg-nx-accent-wash group-hover:text-nx-accent",
             )}
           >
             <Globe className="h-6 w-6" aria-hidden="true" />
@@ -114,7 +114,7 @@ export function ProtocolSelectionSection({ protocol, onChange }: ProtocolSelecti
               "mb-3.5 w-fit rounded-nx-md p-2.5 transition-colors duration-nx-standard ease-nx-enter motion-reduce:transition-none",
               protocol === "saml"
                 ? "bg-info/20 text-info"
-                : "bg-nx-raised text-nx-ink-3 group-hover:bg-info/10 group-hover:text-info"
+                : "bg-nx-raised text-nx-ink-3 group-hover:bg-info/10 group-hover:text-info",
             )}
           >
             <Lock className="h-6 w-6" aria-hidden="true" />

@@ -101,14 +101,24 @@ export function AddRoleDialog({ open, onOpenChange, onSubmit }: AddRoleDialogPro
                 <Label htmlFor="role-type" className="font-medium text-nx-ink">
                   {t("party.dialog.roleType")} <span className="text-destructive">*</span>
                 </Label>
-                <span className="text-[11px] text-nx-ink-3">{t("party.dialog.operationalRoleTag")}</span>
+                <span className="text-[11px] text-nx-ink-3">
+                  {t("party.dialog.operationalRoleTag")}
+                </span>
               </div>
               {/* Standard Role Dropdown Selector */}
               <Select
-                value={CANONICAL_ROLE_VALUES.includes(roleType as (typeof CANONICAL_ROLE_VALUES)[number]) ? roleType : "custom"}
+                value={
+                  CANONICAL_ROLE_VALUES.includes(roleType as (typeof CANONICAL_ROLE_VALUES)[number])
+                    ? roleType
+                    : "custom"
+                }
                 onValueChange={(val) => {
                   if (val === "custom") {
-                    if (CANONICAL_ROLE_VALUES.includes(roleType as (typeof CANONICAL_ROLE_VALUES)[number])) {
+                    if (
+                      CANONICAL_ROLE_VALUES.includes(
+                        roleType as (typeof CANONICAL_ROLE_VALUES)[number],
+                      )
+                    ) {
                       setRoleType("");
                     }
                   } else {

@@ -37,13 +37,13 @@ export interface IPasswordResetRepository {
   requestReset(
     email: string,
     method?: PasswordResetMethod,
-    tenantId?: string | null
+    tenantId?: string | null,
   ): Promise<{ sent?: boolean; retryAfterSeconds?: number } | void>;
   /** Verify the OTP or magic-link credential and get workspace list + policy + grant token. */
   verifyOtp(
     email: string,
     code: string,
-    options?: { method?: PasswordResetMethod; tenantId?: string | null }
+    options?: { method?: PasswordResetMethod; tenantId?: string | null },
   ): Promise<VerifyOtpResult>;
   /**
    * Submit new password.

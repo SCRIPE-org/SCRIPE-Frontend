@@ -96,14 +96,14 @@ describe("TenantContextProvider", () => {
     act(() => {
       result.current.enterTenantWorld(
         { id: "holding-1", name: "Holding Corp", code: "HOLD" },
-        { redirectTo: null }
+        { redirectTo: null },
       );
     });
 
     act(() => {
       result.current.enterTenantWorld(
         { id: "club-2", name: "Al Ahly SC", code: "AHLY", parentId: "holding-1" },
-        { redirectTo: null }
+        { redirectTo: null },
       );
     });
 
@@ -148,7 +148,7 @@ describe("TenantContextProvider", () => {
     act(() => {
       result.current.enterTenantWorld(
         { id: "holding-1", name: "Holding Corp" },
-        { redirectTo: null }
+        { redirectTo: null },
       );
     });
 
@@ -170,11 +170,11 @@ describe("TenantContextProvider", () => {
   it("clears stale drill-down tenant_context on mount when authenticated user lacks tenants.drill_down", async () => {
     sessionStorage.setItem(
       STORAGE_KEYS.tenant_context,
-      JSON.stringify({ id: "stale-tenant", name: "Stale Club", switchMode: "drill_down" })
+      JSON.stringify({ id: "stale-tenant", name: "Stale Club", switchMode: "drill_down" }),
     );
     sessionStorage.setItem(
       BREADCRUMBS_STORAGE_KEY,
-      JSON.stringify([{ id: "stale-tenant", name: "Stale Club" }])
+      JSON.stringify([{ id: "stale-tenant", name: "Stale Club" }]),
     );
 
     useAppStore.setState({
@@ -206,7 +206,7 @@ describe("TenantContextProvider", () => {
   it("retains membership tenant_context when user holds identity_context.switch without tenants.drill_down", async () => {
     sessionStorage.setItem(
       STORAGE_KEYS.tenant_context,
-      JSON.stringify({ id: "member-tenant-5", name: "Branch North", switchMode: "membership" })
+      JSON.stringify({ id: "member-tenant-5", name: "Branch North", switchMode: "membership" }),
     );
 
     useAppStore.setState({
@@ -278,7 +278,7 @@ describe("TenantContextProvider", () => {
     act(() => {
       result.current.enterTenantWorld(
         { id: "holding-1", name: "Holding Corp" },
-        { redirectTo: null }
+        { redirectTo: null },
       );
     });
 

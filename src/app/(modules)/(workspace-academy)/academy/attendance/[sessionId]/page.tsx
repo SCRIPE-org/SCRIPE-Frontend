@@ -4,7 +4,15 @@ import { AttendanceRegisterView } from "@modules/academy/attendance/src/presenta
 
 export const metadata: Metadata = { title: "Academy Attendance Register" };
 
-export default async function AttendanceRegisterPage({ params }: { params: Promise<{ sessionId: string }> }) {
+export default async function AttendanceRegisterPage({
+  params,
+}: {
+  params: Promise<{ sessionId: string }>;
+}) {
   const { sessionId } = await params;
-  return <ModuleErrorBoundary moduleName="academy.attendance.register"><AttendanceRegisterView sessionId={sessionId} /></ModuleErrorBoundary>;
+  return (
+    <ModuleErrorBoundary moduleName="academy.attendance.register">
+      <AttendanceRegisterView sessionId={sessionId} />
+    </ModuleErrorBoundary>
+  );
 }

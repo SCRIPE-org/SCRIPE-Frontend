@@ -7,7 +7,7 @@ function makeAxiosRejection(
   config: InternalAxiosRequestConfig,
   status: number,
   data: unknown,
-  headers: Record<string, string> = {}
+  headers: Record<string, string> = {},
 ) {
   return Object.assign(new Error(`Request failed with status code ${status}`), {
     isAxiosError: true,
@@ -127,7 +127,7 @@ describe("ApiService blob ErrorResponse decoding", () => {
     });
 
     await expect(service.getBlob("/data-exchange/template")).rejects.toBeInstanceOf(
-      DownloadInterceptedError
+      DownloadInterceptedError,
     );
   });
 });

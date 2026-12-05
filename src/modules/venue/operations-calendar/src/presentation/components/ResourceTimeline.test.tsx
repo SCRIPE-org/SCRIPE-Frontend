@@ -98,7 +98,7 @@ const t = (key: string, values?: Record<string, string | number>) => {
   };
   return Object.entries(values ?? {}).reduce(
     (text, [name, value]) => text.replace(`{{${name}}}`, String(value)),
-    templates[key] ?? key
+    templates[key] ?? key,
   );
 };
 
@@ -114,7 +114,7 @@ describe("ResourceTimeline", () => {
         t={t}
         onOpen={vi.fn()}
         onEmptySlot={vi.fn()}
-      />
+      />,
     );
     const lane = document.querySelector<HTMLElement>('[data-resource-id="resource-1"]')!;
     expect(within(lane).getByText("RES-H")).toBeInTheDocument();
@@ -139,7 +139,7 @@ describe("ResourceTimeline", () => {
         t={t}
         onOpen={onOpen}
         onEmptySlot={onEmptySlot}
-      />
+      />,
     );
 
     const block = screen.getByRole("button", { name: /RES-H/ });
@@ -181,7 +181,7 @@ describe("ResourceTimeline", () => {
         t={t}
         onOpen={vi.fn()}
         onEmptySlot={vi.fn()}
-      />
+      />,
     );
 
     const lane = document.querySelector<HTMLElement>('[data-resource-id="resource-1"]')!;
@@ -217,7 +217,7 @@ describe("ResourceTimeline", () => {
         t={t}
         onOpen={vi.fn()}
         onEmptySlot={onEmptySlot}
-      />
+      />,
     );
 
     // The second half (00:30) of the 00:00 hour should be enabled and clickable
@@ -246,7 +246,7 @@ describe("ResourceTimeline", () => {
         t={t}
         onOpen={vi.fn()}
         onEmptySlot={vi.fn()}
-      />
+      />,
     );
 
     const scrollContainer = screen.getByTestId("resource-timeline");

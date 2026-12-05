@@ -68,7 +68,7 @@ describe("Sileo Toast System — Core Controller", () => {
         styles: expect.objectContaining({
           description: expect.stringContaining("text-nx-ink-2"),
         }),
-      })
+      }),
     );
 
     // Test calling handle.dismiss()
@@ -82,7 +82,7 @@ describe("Sileo Toast System — Core Controller", () => {
         id: handle.id,
         title: "Updated complete",
         type: "info",
-      })
+      }),
     );
   });
 
@@ -117,7 +117,7 @@ describe("Sileo Toast System — Core Controller", () => {
         type: "error",
         duration: 8000,
         roundness: 12,
-      })
+      }),
     );
   });
 
@@ -127,7 +127,7 @@ describe("Sileo Toast System — Core Controller", () => {
       expect.objectContaining({
         title: "Low disk space",
         type: "warning",
-      })
+      }),
     );
 
     toast.info("Update available");
@@ -135,7 +135,7 @@ describe("Sileo Toast System — Core Controller", () => {
       expect.objectContaining({
         title: "Update available",
         type: "info",
-      })
+      }),
     );
   });
 
@@ -159,7 +159,7 @@ describe("Sileo Toast System — Core Controller", () => {
           title: "Undo",
           onClick,
         }),
-      })
+      }),
     );
 
     // Legacy action with label/onClick
@@ -175,7 +175,7 @@ describe("Sileo Toast System — Core Controller", () => {
         button: expect.objectContaining({
           title: "Upgrade Plan",
         }),
-      })
+      }),
     );
   });
 
@@ -260,7 +260,7 @@ describe("Sileo Toast System — Core Controller", () => {
       expect.objectContaining({
         loading: expect.objectContaining({ title: "Processing..." }),
         position: undefined,
-      })
+      }),
     );
     expect(result).toBe(mockPromise);
   });
@@ -271,7 +271,7 @@ describe("Sileo Toast System — Core Controller", () => {
       expect.objectContaining({
         title: "Persistent banner",
         duration: null,
-      })
+      }),
     );
 
     toast.dismiss("toast-123");
@@ -301,7 +301,7 @@ describe("Sileo Toast System — Core Controller", () => {
     expect(sileo.success).toHaveBeenCalledWith(
       expect.objectContaining({
         title: "Create Result",
-      })
+      }),
     );
 
     toast.operationError("Delete", "Court", "Foreign key constraint");
@@ -309,15 +309,13 @@ describe("Sileo Toast System — Core Controller", () => {
       expect.objectContaining({
         title: "Delete Result",
         description: "Foreign key constraint",
-      })
+      }),
     );
   });
 
   it("supports calling toast() directly as function with variant mapping", () => {
     toast("Quick message");
-    expect(sileo.success).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "Quick message" })
-    );
+    expect(sileo.success).toHaveBeenCalledWith(expect.objectContaining({ title: "Quick message" }));
 
     toast({
       title: "Danger",
@@ -325,7 +323,7 @@ describe("Sileo Toast System — Core Controller", () => {
       variant: "destructive",
     });
     expect(sileo.error).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "Danger", description: "Severe warning" })
+      expect.objectContaining({ title: "Danger", description: "Severe warning" }),
     );
   });
 
@@ -350,7 +348,7 @@ describe("Sileo Toast System — Core Controller", () => {
           title: "Action",
         }),
         duration: 5000,
-      })
+      }),
     );
   });
 
@@ -371,7 +369,7 @@ describe("Sileo Toast System — Core Controller", () => {
         button: expect.objectContaining({
           title: "Retry",
         }),
-      })
+      }),
     );
   });
 
@@ -385,7 +383,7 @@ describe("Sileo Toast System — Core Controller", () => {
       expect.objectContaining({
         title: "Logical End Notification",
         position: "top-right", // LTR document default
-      })
+      }),
     );
   });
 
@@ -446,7 +444,7 @@ describe("Sileo Toast System — Core Controller", () => {
           description: expect.stringContaining("text-white/80"),
           button: expect.stringContaining("bg-indigo-500"),
         }),
-      })
+      }),
     );
 
     const callArg = vi.mocked(sileo.action).mock.calls.at(-1)?.[0];
@@ -468,14 +466,14 @@ describe("Sileo Toast System — Core Controller", () => {
         styles: expect.objectContaining({
           description: expect.stringContaining("text-amber-300"),
         }),
-      })
+      }),
     );
 
     toast.info({ title: "Per-toast override", fill: "#101010" });
     expect(sileo.info).toHaveBeenLastCalledWith(
       expect.objectContaining({
         fill: "#101010",
-      })
+      }),
     );
   });
 
@@ -492,7 +490,7 @@ describe("Sileo Toast System — Core Controller", () => {
         id: handle.id,
         title: "50% complete",
         type: "loading",
-      })
+      }),
     );
     expect(getActiveToasts().find((t) => t.id === handle.id)?.variant).toBe("loading");
 
@@ -513,7 +511,7 @@ describe("Sileo Toast System — Core Controller", () => {
       Promise.resolve(typeof p === "function" ? p() : p).catch((err) => {
         capturedErrorPayload = opts.error(err);
         return capturedErrorPayload;
-      })
+      }),
     );
 
     await toast.promise(Promise.reject(new Error("Gateway timeout")), {
@@ -527,7 +525,7 @@ describe("Sileo Toast System — Core Controller", () => {
         title: "Failed",
         description: "Gateway timeout",
         type: "error",
-      })
+      }),
     );
     expect(getActiveToasts()[0]?.variant).toBe("destructive");
   });
@@ -545,7 +543,7 @@ describe("Sileo Toast System — Core Controller", () => {
     expect(sileo.action).toHaveBeenCalledWith(
       expect.objectContaining({
         position: "top-left",
-      })
+      }),
     );
   });
 });

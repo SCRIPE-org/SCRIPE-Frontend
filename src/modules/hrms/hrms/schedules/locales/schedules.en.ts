@@ -5,7 +5,8 @@ export const en = {
     addNew: "Add Schedule",
     editTitle: "Edit Work Schedule",
     deleteTitle: "Delete Work Schedule",
-    deleteConfirm: "Are you sure you want to delete this work schedule? This action cannot be undone.",
+    deleteConfirm:
+      "Are you sure you want to delete this work schedule? This action cannot be undone.",
     noItems: "No work schedules found",
     searchPlaceholder: "Search schedules by name or code...",
     weeklyHours: "Weekly Hours",
@@ -82,7 +83,8 @@ export const en = {
     addNew: "Add Shift Template",
     editTitle: "Edit Shift Template",
     deleteTitle: "Delete Shift Template",
-    deleteConfirm: "Are you sure you want to delete this shift template? This action cannot be undone.",
+    deleteConfirm:
+      "Are you sure you want to delete this shift template? This action cannot be undone.",
     deleteShiftBtn: "Delete Shift",
     noItems: "No shift templates found",
     emptyFiltered: "No shift templates match your search query.",

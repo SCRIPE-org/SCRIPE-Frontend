@@ -21,7 +21,7 @@ export class PublicApiService implements IPublicApiService {
     endpoint: string,
     params?: Record<string, unknown>,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T> {
     return options
       ? this.api.getPublic<T>(endpoint, params, signal, options)
@@ -32,7 +32,7 @@ export class PublicApiService implements IPublicApiService {
     endpoint: string,
     data?: unknown,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T> {
     return options
       ? this.api.postPublic<T>(endpoint, data, signal, options)

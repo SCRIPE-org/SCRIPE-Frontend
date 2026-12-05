@@ -155,7 +155,7 @@ export function BundleCard({
           "group flex items-center gap-3 rounded-nx-md border border-nx-line p-2",
           "cursor-pointer bg-nx-surface transition-colors duration-nx-standard hover:border-nx-line-hi motion-reduce:transition-none",
           "focus-visible:shadow-nx-focus focus-visible:outline-none",
-          bundle.isApplied && "border-nx-accent"
+          bundle.isApplied && "border-nx-accent",
         )}
       >
         {/* Layout preview */}
@@ -222,7 +222,7 @@ export function BundleCard({
       className={cn(
         "group relative flex flex-col rounded-nx-lg border border-nx-line",
         "overflow-hidden bg-nx-surface transition-colors duration-nx-standard hover:border-nx-line-hi motion-reduce:transition-none",
-        bundle.isApplied && "border-nx-accent"
+        bundle.isApplied && "border-nx-accent",
       )}
     >
       {/* ── Preview Header ── */}
@@ -294,7 +294,7 @@ export function BundleCard({
             }}
             className={cn(
               "absolute bottom-2.5 end-2.5 flex h-7 items-center gap-1.5 rounded-nx-control px-2.5 text-xs font-normal text-nx-ink opacity-0 shadow-nx-sm transition-opacity duration-nx-standard hover:bg-nx-popover focus-visible:opacity-100 focus-visible:shadow-nx-focus focus-visible:outline-none group-hover:opacity-100 motion-reduce:transition-none",
-              FLOATING_CHIP
+              FLOATING_CHIP,
             )}
           >
             <Eye className="h-3 w-3" aria-hidden="true" /> {t("studio.marketplace.preview")}
@@ -404,7 +404,7 @@ export function BundleCard({
                 "flex h-7 w-7 items-center justify-center rounded-nx-control p-0 transition-colors duration-nx-micro focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
                 bundle.isFavorited
                   ? "bg-destructive/10 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  : "text-nx-ink-3 hover:bg-destructive/10 hover:text-destructive"
+                  : "text-nx-ink-3 hover:bg-destructive/10 hover:text-destructive",
               )}
             >
               <Heart

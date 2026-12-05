@@ -13,7 +13,10 @@ import type { TenantIdpFormState } from "../../utils/tenantIdentityProvider.help
 
 interface TenantIdpAccessAppearanceFieldsProps {
   form: TenantIdpFormState;
-  onUpdateField: <K extends keyof TenantIdpFormState>(field: K, value: TenantIdpFormState[K]) => void;
+  onUpdateField: <K extends keyof TenantIdpFormState>(
+    field: K,
+    value: TenantIdpFormState[K],
+  ) => void;
 }
 
 /**

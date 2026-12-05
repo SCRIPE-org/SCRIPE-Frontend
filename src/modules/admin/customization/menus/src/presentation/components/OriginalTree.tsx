@@ -108,7 +108,7 @@ function OriginalTreeNode({
       e.stopPropagation();
       onSelectItem(nodeId);
     },
-    [nodeId, onSelectItem]
+    [nodeId, onSelectItem],
   );
 
   const handleKeyDown = useCallback(
@@ -118,7 +118,7 @@ function OriginalTreeNode({
         onSelectItem(nodeId);
       }
     },
-    [nodeId, onSelectItem]
+    [nodeId, onSelectItem],
   );
 
   const handleExpandClick = useCallback(
@@ -126,7 +126,7 @@ function OriginalTreeNode({
       e.stopPropagation();
       onToggleExpand(nodeId);
     },
-    [nodeId, onToggleExpand]
+    [nodeId, onToggleExpand],
   );
 
   return (
@@ -148,7 +148,7 @@ function OriginalTreeNode({
             ? "border-s-nx-accent bg-nx-accent-wash ring-1 ring-[color:color-mix(in_srgb,var(--nx-accent)_20%,transparent)]"
             : "border-s-transparent hover:bg-nx-hover",
           // Override indicator (amber for modified, red for hidden)
-          hasOverride && !isSelected && (isHidden ? "border-s-destructive" : "border-s-warning")
+          hasOverride && !isSelected && (isHidden ? "border-s-destructive" : "border-s-warning"),
         )}
         style={{ marginInlineStart: depth * 18 }}
       >
@@ -190,7 +190,7 @@ function OriginalTreeNode({
             variant="outline"
             className={cn(
               "shrink-0 border-0 px-1 py-0 text-[8px] font-medium",
-              isHidden ? "bg-destructive/15 text-destructive" : "bg-warning/15 text-warning"
+              isHidden ? "bg-destructive/15 text-destructive" : "bg-warning/15 text-warning",
             )}
           >
             {isHidden ? (

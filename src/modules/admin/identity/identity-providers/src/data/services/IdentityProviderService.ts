@@ -29,11 +29,11 @@ export class IdentityProviderService implements IIdentityProviderService {
   constructor(private readonly api: IApiService) {}
 
   async getAll(
-    params: ServiceIdentityProviderListParams
+    params: ServiceIdentityProviderListParams,
   ): Promise<IdentityProviderListResponseJson> {
     const url = buildUrl(
       IDENTITY_PROVIDERS_ENDPOINTS.LIST,
-      params as unknown as Record<string, string | number | boolean | null | undefined>
+      params as unknown as Record<string, string | number | boolean | null | undefined>,
     );
     return this.api.get(url);
   }

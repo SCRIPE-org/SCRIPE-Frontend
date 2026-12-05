@@ -83,7 +83,7 @@ export function StartupPreferencesSection({
 
   const isRawTenantGuidKey =
     /^(?:tenant:)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-      activeContextKey
+      activeContextKey,
     );
   const displayContext =
     activeContextLabel?.trim() ||
@@ -139,11 +139,7 @@ export function StartupPreferencesSection({
         )}
 
         {!isImpersonating && isEnforcedByRole && (
-          <Alert
-            variant="info"
-            data-testid="startup-enforced-alert"
-            className="!animate-none"
-          >
+          <Alert variant="info" data-testid="startup-enforced-alert" className="!animate-none">
             <Lock className="h-4 w-4" aria-hidden="true" />
             <AlertDescription className="text-xs leading-relaxed text-nx-ink">
               {t("profile.preferences.startupEnforcedByRoleNotice", {
@@ -162,8 +158,7 @@ export function StartupPreferencesSection({
             <AlertTriangle className="h-4 w-4" aria-hidden="true" />
             <AlertDescription className="text-xs leading-relaxed text-nx-ink">
               {t("profile.preferences.startupFallbackNotice", {
-                reason:
-                  fallbackReason || t("profile.preferences.startupUnknownFallbackReason"),
+                reason: fallbackReason || t("profile.preferences.startupUnknownFallbackReason"),
               })}
             </AlertDescription>
           </Alert>

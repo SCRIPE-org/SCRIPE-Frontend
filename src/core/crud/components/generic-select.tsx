@@ -168,13 +168,13 @@ export const GenericSelect = React.forwardRef<HTMLDivElement, GenericSelectProps
       "aria-labelledby": ariaLabelledBy,
       ...rest
     },
-    ref
+    ref,
   ) => {
     const { t } = useI18n();
 
     const [isOpen, setIsOpen] = React.useState(false);
     const [internalExpandedKeys, setInternalExpandedKeys] = React.useState<string[]>(
-      expandedKeys ?? []
+      expandedKeys ?? [],
     );
 
     // An array value means multi regardless of `type` — several call sites rely
@@ -338,7 +338,7 @@ export const GenericSelect = React.forwardRef<HTMLDivElement, GenericSelectProps
         />
       </Popover>
     );
-  }
+  },
 );
 
 GenericSelect.displayName = "GenericSelect";

@@ -24,7 +24,7 @@ interface MapSvgCanvasProps {
       country: EnrichedCountryData;
       x: number;
       y: number;
-    } | null
+    } | null,
   ) => void;
   onSelectCountry: (country: EnrichedCountryData, focus?: boolean) => void;
 }
@@ -169,7 +169,11 @@ export function MapSvgCanvas({
                   cx={cx}
                   cy={cy}
                   r={isHost ? "8" : "6"}
-                  fill={isHost ? "rgba(198,255,0,0.22)" : "color-mix(in srgb, var(--info) 25%, transparent)"}
+                  fill={
+                    isHost
+                      ? "rgba(198,255,0,0.22)"
+                      : "color-mix(in srgb, var(--info) 25%, transparent)"
+                  }
                 />
                 <circle
                   cx={cx}

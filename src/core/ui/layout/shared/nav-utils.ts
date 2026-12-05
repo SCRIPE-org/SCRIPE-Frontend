@@ -101,7 +101,7 @@ export function isExactMatch(href: string | undefined, pathname: string): boolea
 export function isMatchWithFallback(
   href: string | undefined,
   pathname: string,
-  allItems: NavigationItem[]
+  allItems: NavigationItem[],
 ): boolean {
   if (!href) return false;
   // Exact match always wins
@@ -125,7 +125,7 @@ export function isMatchWithFallback(
 export function hasActiveChild(item: NavigationItem, pathname: string): boolean {
   if (!item.children) return false;
   return item.children.some(
-    (child) => isExactMatch(child.href, pathname) || hasActiveChild(child, pathname)
+    (child) => isExactMatch(child.href, pathname) || hasActiveChild(child, pathname),
   );
 }
 
@@ -136,13 +136,13 @@ export function hasActiveChild(item: NavigationItem, pathname: string): boolean 
 export function hasActiveChildWithFallback(
   item: NavigationItem,
   pathname: string,
-  allItems: NavigationItem[]
+  allItems: NavigationItem[],
 ): boolean {
   if (!item.children) return false;
   return item.children.some(
     (child) =>
       isMatchWithFallback(child.href, pathname, allItems) ||
-      hasActiveChildWithFallback(child, pathname, allItems)
+      hasActiveChildWithFallback(child, pathname, allItems),
   );
 }
 

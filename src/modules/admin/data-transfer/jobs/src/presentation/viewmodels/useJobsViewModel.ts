@@ -13,10 +13,7 @@ import type {
 } from "../../domain/entities/DataTransferJob";
 import { useJobsEntityCatalog } from "../hooks/useJobsEntityCatalog";
 import { triggerJobArtifactDownload } from "../utils/download-job-artifact";
-import type {
-  JobsPaginationState,
-  UseJobsViewModelReturn,
-} from "../types/jobs-viewmodel.types";
+import type { JobsPaginationState, UseJobsViewModelReturn } from "../types/jobs-viewmodel.types";
 
 /** Re-exported jobs ViewModel state and pagination types. */
 export type { JobsPaginationState, UseJobsViewModelReturn };
@@ -118,13 +115,13 @@ export function useJobsViewModel(): UseJobsViewModelReturn {
             status,
             search: trimmedSearch,
           },
-          signal
+          signal,
         );
       }
 
       const firstPage = await repo.getJobs(
         { page: 1, pageSize: 100, status, search: trimmedSearch },
-        signal
+        signal,
       );
       const collected = [...(firstPage.items ?? [])];
       const computedTotalPages =
@@ -136,7 +133,7 @@ export function useJobsViewModel(): UseJobsViewModelReturn {
         if (signal?.aborted) break;
         const nextPage = await repo.getJobs(
           { page: p, pageSize: 100, status, search: trimmedSearch },
-          signal
+          signal,
         );
         collected.push(...(nextPage.items ?? []));
       }
@@ -260,7 +257,7 @@ export function useJobsViewModel(): UseJobsViewModelReturn {
         setIsDownloading(false);
       }
     },
-    [repo, t, catalog]
+    [repo, t, catalog],
   );
 
   let active = 0;
@@ -279,8 +276,7 @@ export function useJobsViewModel(): UseJobsViewModelReturn {
     failedJobs: failed,
   };
 
-  const hasActiveFilters =
-    Boolean(search.trim()) || statusFilter !== "all" || kindFilter !== "all";
+  const hasActiveFilters = Boolean(search.trim()) || statusFilter !== "all" || kindFilter !== "all";
 
   return {
     jobs: pagedJobs,

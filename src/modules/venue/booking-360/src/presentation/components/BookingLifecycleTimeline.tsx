@@ -27,7 +27,7 @@ export function BookingLifecycleTimeline({ items, locale, timeZoneId, t }: Props
     .sort(
       (left, right) =>
         Date.parse(left.item.occurredAtUtc) - Date.parse(right.item.occurredAtUtc) ||
-        left.sourceIndex - right.sourceIndex
+        left.sourceIndex - right.sourceIndex,
     )
     .map(({ item }) => item);
   return (

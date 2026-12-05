@@ -87,7 +87,10 @@ export function ActivitiesToolbar({
       </div>
 
       <div className="w-full xl:w-36">
-        <Select value={activityKindFilter} onValueChange={(v) => onActivityKindFilterChange(v as SalesActivityKind | "ALL")}>
+        <Select
+          value={activityKindFilter}
+          onValueChange={(v) => onActivityKindFilterChange(v as SalesActivityKind | "ALL")}
+        >
           <SelectTrigger className="h-8 text-xs bg-nx-surface border-nx-line text-nx-ink">
             <SelectValue />
           </SelectTrigger>
@@ -133,7 +136,7 @@ export function ActivitiesToolbar({
                   ? opt.key === "overdue"
                     ? "border-destructive/40 bg-destructive/10 text-destructive font-semibold"
                     : "border-primary/40 bg-nx-accent-wash text-nx-accent font-semibold"
-                  : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink"
+                  : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink",
               )}
             >
               {t(opt.labelKey)}
@@ -162,11 +165,19 @@ export function ActivitiesToolbar({
       <div className="2xl:hidden shrink-0">
         <Popover>
           <PopoverTrigger asChild>
-            <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 px-2.5 text-xs border-nx-line">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8 gap-1.5 px-2.5 text-xs border-nx-line"
+            >
               <Filter className="size-3.5" aria-hidden="true" />
               <span>{t("crm.actions.filters")}</span>
               {activeFiltersCount > 0 && (
-                <Badge variant="neutral" className="h-4 min-w-4 px-1 text-[10px] font-bold tabular-nums">
+                <Badge
+                  variant="neutral"
+                  className="h-4 min-w-4 px-1 text-[10px] font-bold tabular-nums"
+                >
                   {activeFiltersCount}
                 </Badge>
               )}

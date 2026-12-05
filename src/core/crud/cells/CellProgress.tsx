@@ -49,10 +49,7 @@ export function CellProgress({
   return (
     <div className={cn("inline-flex items-center gap-2.5", className)}>
       {showLabel && (
-        <span
-          dir="ltr"
-          className="min-w-9 text-xs font-medium text-nx-ink-2 tabular-nums"
-        >
+        <span dir="ltr" className="min-w-9 text-xs font-medium text-nx-ink-2 tabular-nums">
           {labelNode}
         </span>
       )}

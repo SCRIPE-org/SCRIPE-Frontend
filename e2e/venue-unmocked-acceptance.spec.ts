@@ -23,12 +23,15 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
   function requireEnv(name: string, fallback?: string): string {
     const val = process.env[name] ?? fallback;
     if (!val || val.trim() === "") {
-      throw new Error(`[SECURITY GATE] Missing required environment variable: '${name}'. Test suite fails closed.`);
+      throw new Error(
+        `[SECURITY GATE] Missing required environment variable: '${name}'. Test suite fails closed.`,
+      );
     }
     return val.trim();
   }
 
-  const adminEmail = process.env.E2E_AHLY_ADMIN_EMAIL ?? process.env.ADMIN_EMAIL ?? "ahly.admin@scripe-dev.local";
+  const adminEmail =
+    process.env.E2E_AHLY_ADMIN_EMAIL ?? process.env.ADMIN_EMAIL ?? "ahly.admin@scripe-dev.local";
   const adminPassword = requireEnv("E2E_AHLY_ADMIN_PASSWORD", process.env.ADMIN_PASSWORD);
   const cityAdminEmail = process.env.E2E_CITY_ADMIN_EMAIL ?? "city.admin@scripe-dev.local";
   const cityAdminPassword = requireEnv("E2E_CITY_ADMIN_PASSWORD", process.env.ADMIN_PASSWORD);
@@ -82,12 +85,15 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     const dbUser = process.env.PGUSER ?? "postgres";
     const psqlBin =
       process.env.PSQL_PATH ??
-      (process.platform === "win32" && fs.existsSync("C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe")
+      (process.platform === "win32" &&
+      fs.existsSync("C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe")
         ? '"C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe"'
         : "psql");
     const pgPassword = process.env.PGPASSWORD;
     if (!pgPassword) {
-      throw new Error("[SECURITY GATE] Missing required environment variable: 'PGPASSWORD'. Tests fail closed.");
+      throw new Error(
+        "[SECURITY GATE] Missing required environment variable: 'PGPASSWORD'. Tests fail closed.",
+      );
     }
     const env = { ...process.env, PGPASSWORD: pgPassword };
     const normalizedSql = sql.replace(/\r?\n/g, " ").replace(/"/g, '\\"');
@@ -100,32 +106,32 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     const configuredDb = process.env.PGDATABASE ?? "SCRIPE_UAT";
     if (configuredDb !== "SCRIPE_UAT") {
       throw new Error(
-        `[SECURITY GATE] Target database must be explicitly and exclusively 'SCRIPE_UAT'. Detected PGDATABASE='${configuredDb}'. Mutating or querying SCRIPE_SHARED is strictly forbidden.`
+        `[SECURITY GATE] Target database must be explicitly and exclusively 'SCRIPE_UAT'. Detected PGDATABASE='${configuredDb}'. Mutating or querying SCRIPE_SHARED is strictly forbidden.`,
       );
     }
     const dbHost = process.env.PGHOST ?? "127.0.0.1";
     if (dbHost !== "127.0.0.1" && dbHost !== "localhost") {
       throw new Error(
-        `[SECURITY GATE] Database host must be localhost or 127.0.0.1. Detected PGHOST='${dbHost}'.`
+        `[SECURITY GATE] Database host must be localhost or 127.0.0.1. Detected PGHOST='${dbHost}'.`,
       );
     }
     const dbPort = process.env.PGPORT ?? "5432";
     if (dbPort !== "5432") {
-      throw new Error(
-        `[SECURITY GATE] Database port must be 5432. Detected PGPORT='${dbPort}'.`
-      );
+      throw new Error(`[SECURITY GATE] Database port must be 5432. Detected PGPORT='${dbPort}'.`);
     }
 
     // 2. Physical verification via PostgreSQL current_database()
-    const dbIdentityOutput = queryPostgres("SELECT current_database(), inet_server_addr(), inet_server_port();");
+    const dbIdentityOutput = queryPostgres(
+      "SELECT current_database(), inet_server_addr(), inet_server_port();",
+    );
     if (!dbIdentityOutput.includes("SCRIPE_UAT")) {
       throw new Error(
-        `[SECURITY GATE] Physical database is NOT 'SCRIPE_UAT'. Output:\n${dbIdentityOutput}`
+        `[SECURITY GATE] Physical database is NOT 'SCRIPE_UAT'. Output:\n${dbIdentityOutput}`,
       );
     }
     if (dbIdentityOutput.includes("SCRIPE_SHARED")) {
       throw new Error(
-        `[SECURITY GATE] Detected SCRIPE_SHARED in database connection. Aborting immediately.`
+        `[SECURITY GATE] Detected SCRIPE_SHARED in database connection. Aborting immediately.`,
       );
     }
   });
@@ -134,67 +140,89 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     console.log("[CLEANUP] Executing exact fixture-only cleanup...");
 
     if (testFixtures.guestAccessIds.size > 0) {
-      const ids = Array.from(testFixtures.guestAccessIds).map((id) => `'${id}'`).join(",");
+      const ids = Array.from(testFixtures.guestAccessIds)
+        .map((id) => `'${id}'`)
+        .join(",");
       try {
         queryPostgres(`DELETE FROM venue.guest_reservation_accesses WHERE id IN (${ids});`);
-        console.log(`[CLEANUP] Purged ${testFixtures.guestAccessIds.size} exact guest_reservation_accesses fixtures.`);
+        console.log(
+          `[CLEANUP] Purged ${testFixtures.guestAccessIds.size} exact guest_reservation_accesses fixtures.`,
+        );
       } catch (e) {
         console.warn("[CLEANUP WARNING] Guest access cleanup error:", e);
       }
     }
 
     if (testFixtures.paymentRefundIds.size > 0) {
-      const ids = Array.from(testFixtures.paymentRefundIds).map((id) => `'${id}'`).join(",");
+      const ids = Array.from(testFixtures.paymentRefundIds)
+        .map((id) => `'${id}'`)
+        .join(",");
       try {
         queryPostgres(`DELETE FROM finance.payment_refunds WHERE id IN (${ids});`);
-        console.log(`[CLEANUP] Purged ${testFixtures.paymentRefundIds.size} exact payment_refunds fixtures.`);
+        console.log(
+          `[CLEANUP] Purged ${testFixtures.paymentRefundIds.size} exact payment_refunds fixtures.`,
+        );
       } catch (e) {
         console.warn("[CLEANUP WARNING] Refund cleanup error:", e);
       }
     }
 
     if (testFixtures.paymentIds.size > 0) {
-      const ids = Array.from(testFixtures.paymentIds).map((id) => `'${id}'`).join(",");
+      const ids = Array.from(testFixtures.paymentIds)
+        .map((id) => `'${id}'`)
+        .join(",");
       try {
         queryPostgres(`
           DELETE FROM finance.payment_allocations WHERE payment_id IN (${ids});
           DELETE FROM finance.payment_receipts WHERE recorded_payment_id IN (${ids});
           DELETE FROM finance.recorded_payments WHERE id IN (${ids});
         `);
-        console.log(`[CLEANUP] Purged ${testFixtures.paymentIds.size} exact recorded_payments fixtures.`);
+        console.log(
+          `[CLEANUP] Purged ${testFixtures.paymentIds.size} exact recorded_payments fixtures.`,
+        );
       } catch (e) {
         console.warn("[CLEANUP WARNING] Payment cleanup error:", e);
       }
     }
 
     if (testFixtures.invoiceIds.size > 0) {
-      const ids = Array.from(testFixtures.invoiceIds).map((id) => `'${id}'`).join(",");
+      const ids = Array.from(testFixtures.invoiceIds)
+        .map((id) => `'${id}'`)
+        .join(",");
       try {
         queryPostgres(`
           DELETE FROM finance.customer_invoice_lines WHERE invoice_id IN (${ids});
           DELETE FROM finance.customer_invoices WHERE id IN (${ids});
         `);
-        console.log(`[CLEANUP] Purged ${testFixtures.invoiceIds.size} exact customer_invoices fixtures.`);
+        console.log(
+          `[CLEANUP] Purged ${testFixtures.invoiceIds.size} exact customer_invoices fixtures.`,
+        );
       } catch (e) {
         console.warn("[CLEANUP WARNING] Invoice cleanup error:", e);
       }
     }
 
     if (testFixtures.bookingHoldIds.size > 0) {
-      const ids = Array.from(testFixtures.bookingHoldIds).map((id) => `'${id}'`).join(",");
+      const ids = Array.from(testFixtures.bookingHoldIds)
+        .map((id) => `'${id}'`)
+        .join(",");
       try {
         queryPostgres(`
           DELETE FROM venue.capacity_ledger_entries WHERE booking_hold_id IN (${ids});
           DELETE FROM venue.booking_holds WHERE id IN (${ids});
         `);
-        console.log(`[CLEANUP] Purged ${testFixtures.bookingHoldIds.size} exact booking_holds fixtures.`);
+        console.log(
+          `[CLEANUP] Purged ${testFixtures.bookingHoldIds.size} exact booking_holds fixtures.`,
+        );
       } catch (e) {
         console.warn("[CLEANUP WARNING] Booking hold cleanup error:", e);
       }
     }
 
     if (testFixtures.reservationIds.size > 0) {
-      const ids = Array.from(testFixtures.reservationIds).map((id) => `'${id}'`).join(",");
+      const ids = Array.from(testFixtures.reservationIds)
+        .map((id) => `'${id}'`)
+        .join(",");
       try {
         queryPostgres(`
           DELETE FROM venue.capacity_ledger_entries WHERE reservation_id IN (${ids});
@@ -204,7 +232,9 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
           DELETE FROM venue.guest_reservation_accesses WHERE reservation_id IN (${ids});
           DELETE FROM venue.reservations WHERE id IN (${ids});
         `);
-        console.log(`[CLEANUP] Purged ${testFixtures.reservationIds.size} exact reservations fixtures.`);
+        console.log(
+          `[CLEANUP] Purged ${testFixtures.reservationIds.size} exact reservations fixtures.`,
+        );
       } catch (e) {
         console.warn("[CLEANUP WARNING] Reservation cleanup error:", e);
       }
@@ -259,19 +289,29 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     await page.waitForLoadState("networkidle");
 
     // Verify Calendar Grid mounts with real backend data
-    const newBookingBtn = page.locator("button:has-text('+ New Booking'), button:has-text('حجز جديد')").first();
+    const newBookingBtn = page
+      .locator("button:has-text('+ New Booking'), button:has-text('حجز جديد')")
+      .first();
     await expect(newBookingBtn).toBeVisible({ timeout: 20_000 });
   });
 
-  test("2. Unmocked Booking Journey via ClickToBookModal (Resolves DEF-VENUE-005 & UI Bugs)", async ({ page }) => {
+  test("2. Unmocked Booking Journey via ClickToBookModal (Resolves DEF-VENUE-005 & UI Bugs)", async ({
+    page,
+  }) => {
     // Observe network responses to capture server-issued reservation details
     page.on("response", async (res) => {
-      if (res.url().includes("/Reservations") && res.status() === 200 && res.request().method() === "GET") {
+      if (
+        res.url().includes("/Reservations") &&
+        res.status() === 200 &&
+        res.request().method() === "GET"
+      ) {
         try {
           const body = await res.json();
           if (body?.reservationNumber && !createdReservationCode) {
             createdReservationCode = body.reservationNumber;
-            console.log(`[Network Intercept] Correlated reservationNumber: ${createdReservationCode}`);
+            console.log(
+              `[Network Intercept] Correlated reservationNumber: ${createdReservationCode}`,
+            );
           }
         } catch {}
       }
@@ -283,11 +323,15 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
           const postData = req.postDataJSON();
           if (postData?.resourceId) {
             encryptedBookedResourceId = postData.resourceId;
-            console.log(`[Network Intercept] Captured encryptedBookedResourceId: ${encryptedBookedResourceId}`);
+            console.log(
+              `[Network Intercept] Captured encryptedBookedResourceId: ${encryptedBookedResourceId}`,
+            );
           }
           if (postData?.customerPartyId) {
             encryptedCustomerPartyId = postData.customerPartyId;
-            console.log(`[Network Intercept] Captured encryptedCustomerPartyId: ${encryptedCustomerPartyId}`);
+            console.log(
+              `[Network Intercept] Captured encryptedCustomerPartyId: ${encryptedCustomerPartyId}`,
+            );
           }
         } catch {}
       }
@@ -297,7 +341,9 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     await loginAndNavigate(page, "/venue/calendar");
 
     // Open ClickToBookModal
-    const newBookingBtn = page.locator("button:has-text('+ New Booking'), button:has-text('حجز جديد')").first();
+    const newBookingBtn = page
+      .locator("button:has-text('+ New Booking'), button:has-text('حجز جديد')")
+      .first();
     await expect(newBookingBtn).toBeVisible({ timeout: 15_000 });
     await newBookingBtn.click();
 
@@ -316,8 +362,12 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     expect(step3Box).toBeTruthy();
     expect(closeBtnBox).toBeTruthy();
     if (step3Box && closeBtnBox) {
-      console.log(`Step 3: (x=${step3Box.x}, y=${step3Box.y}, w=${step3Box.width}, h=${step3Box.height})`);
-      console.log(`Close button: (x=${closeBtnBox.x}, y=${closeBtnBox.y}, w=${closeBtnBox.width}, h=${closeBtnBox.height})`);
+      console.log(
+        `Step 3: (x=${step3Box.x}, y=${step3Box.y}, w=${step3Box.width}, h=${step3Box.height})`,
+      );
+      console.log(
+        `Close button: (x=${closeBtnBox.x}, y=${closeBtnBox.y}, w=${closeBtnBox.width}, h=${closeBtnBox.height})`,
+      );
       // Zero collision: stepper is rendered strictly below the header close button (vertical clearance > 10px)
       // or to the left (horizontal clearance > 15px)
       const verticalClearance = step3Box.y - (closeBtnBox.y + closeBtnBox.height);
@@ -336,14 +386,20 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     const nextBtn = modal.getByRole("button", { name: /next|التالي/i }).first();
     await expect(nextBtn).toBeVisible({ timeout: 10_000 });
 
-    const customerSearchInput = modal.locator("input[placeholder*='Search customer'], input[placeholder*='بحث']").first();
+    const customerSearchInput = modal
+      .locator("input[placeholder*='Search customer'], input[placeholder*='بحث']")
+      .first();
     const candidateSlots = ["12:00", "13:00", "16:00", "17:00", "18:00", "19:00", "20:00", "11:00"];
     for (const slot of candidateSlots) {
       const timeSelectTrigger = modal.locator("#booking-court-time").first();
       if (await timeSelectTrigger.isVisible()) {
         await timeSelectTrigger.click();
         await page.waitForTimeout(300);
-        const option = page.locator(`[cmdk-item]:has-text('${slot}'), [role='option']:has-text('${slot}'), [data-value='${slot}']`).first();
+        const option = page
+          .locator(
+            `[cmdk-item]:has-text('${slot}'), [role='option']:has-text('${slot}'), [data-value='${slot}']`,
+          )
+          .first();
         if (await option.isVisible()) {
           await option.click();
           await page.waitForTimeout(400);
@@ -367,7 +423,9 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     await customerSearchInput.fill("MMWs");
     await page.waitForTimeout(600); // debounce wait
     // Verify loading spinner is not permanently stuck
-    await expect(modal.locator("text=Loading...").or(modal.locator("text=جاري التحميل..."))).not.toBeVisible({ timeout: 10_000 });
+    await expect(
+      modal.locator("text=Loading...").or(modal.locator("text=جاري التحميل...")),
+    ).not.toBeVisible({ timeout: 10_000 });
 
     // Capture visual evidence: Search for "MMWs" with clean empty state and no stuck spinner
     await modal.screenshot({
@@ -379,7 +437,10 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     await page.waitForTimeout(600); // debounce wait
 
     // Select customer card (automatically advances to Step 3 confirmation)
-    const customerItem = modal.locator("text=Farouk Abdel-Rahman").or(modal.locator("text=Omar Farouk")).first();
+    const customerItem = modal
+      .locator("text=Farouk Abdel-Rahman")
+      .or(modal.locator("text=Omar Farouk"))
+      .first();
     await expect(customerItem).toBeVisible({ timeout: 15_000 });
     await customerItem.click();
 
@@ -411,11 +472,13 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     // 1. Authoritative verification by exact reservation number or GUID ID (Fail closed, no fallback to latest)
     if (!createdReservationCode && !createdReservationId) {
       throw new Error(
-        "[SECURITY GATE] Correlation failure: neither createdReservationCode nor createdReservationId was captured during Test 2. Failing closed without querying random reservations."
+        "[SECURITY GATE] Correlation failure: neither createdReservationCode nor createdReservationId was captured during Test 2. Failing closed without querying random reservations.",
       );
     }
 
-    const isGuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(createdReservationId);
+    const isGuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      createdReservationId,
+    );
     let whereClause = "";
     if (createdReservationCode) {
       whereClause = `reservation_number = '${createdReservationCode}' AND tenant_id = '${tenantId}'`;
@@ -423,7 +486,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
       whereClause = `id = '${createdReservationId}' AND tenant_id = '${tenantId}'`;
     } else {
       throw new Error(
-        `[SECURITY GATE] Created reservation identifier '${createdReservationId}' is not a raw GUID and createdReservationCode is missing. Failing closed.`
+        `[SECURITY GATE] Created reservation identifier '${createdReservationId}' is not a raw GUID and createdReservationCode is missing. Failing closed.`,
       );
     }
 
@@ -439,7 +502,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
 
     // Extract raw DB GUID, reservation number, resource ID, and requested time slot
     const match = dbOutput.match(
-      /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s+\|\s+([A-Z0-9-]+)\s+\|\s+4\s+\|\s+([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s+\|\s+([^\s|]+(?:\s+[^\s|]+)?)\s+\|\s+([^\s|]+(?:\s+[^\s|]+)?)/i
+      /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s+\|\s+([A-Z0-9-]+)\s+\|\s+4\s+\|\s+([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s+\|\s+([^\s|]+(?:\s+[^\s|]+)?)\s+\|\s+([^\s|]+(?:\s+[^\s|]+)?)/i,
     );
     expect(match).not.toBeNull();
 
@@ -460,7 +523,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
       testFixtures.reservationCodes.add(createdReservationCode);
 
       console.log(
-        `Authoritative Reservation Correlated in DB: RawDbId=${rawDbId}, Code=${createdReservationCode}, ResourceId=${bookedResourceId}, Start=${bookedStartUtc}, End=${bookedEndUtc}`
+        `Authoritative Reservation Correlated in DB: RawDbId=${rawDbId}, Code=${createdReservationCode}, ResourceId=${bookedResourceId}, Start=${bookedStartUtc}, End=${bookedEndUtc}`,
       );
     }
   });
@@ -472,19 +535,31 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     await loginAndNavigate(page, `/venue/bookings/${encodeURIComponent(createdReservationId)}`);
 
     // Verify Booking 360 loaded with real reservation code
-    await expect(page.locator(`text=${createdReservationCode}`).first()).toBeVisible({ timeout: 25_000 });
+    await expect(page.locator(`text=${createdReservationCode}`).first()).toBeVisible({
+      timeout: 25_000,
+    });
 
     // Verify Slice 2 features in Booking 360:
     // 1. Distinct reservation and payment status badges
-    await expect(page.locator("[data-testid='reservation-status-badge']").first()).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator("[data-testid='payment-status-badge']").first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("[data-testid='reservation-status-badge']").first()).toBeVisible({
+      timeout: 10_000,
+    });
+    await expect(page.locator("[data-testid='payment-status-badge']").first()).toBeVisible({
+      timeout: 10_000,
+    });
 
     // 2. Customer identity card & Party Kernel ID
-    await expect(page.locator("[data-testid='customer-identity-card']").first()).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator("[data-testid='customer-party-id']").first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("[data-testid='customer-identity-card']").first()).toBeVisible({
+      timeout: 10_000,
+    });
+    await expect(page.locator("[data-testid='customer-party-id']").first()).toBeVisible({
+      timeout: 10_000,
+    });
 
     // 3. Guest Access card
-    await expect(page.locator("[data-testid='guest-access-card']").first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("[data-testid='guest-access-card']").first()).toBeVisible({
+      timeout: 10_000,
+    });
 
     // 4. Calendar return link with contextual date and resource query
     const backToCal = page.locator("[data-testid='back-to-calendar-link']").first();
@@ -506,7 +581,9 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     const guestAccessId = crypto.randomUUID();
 
     // Ensure venue profile has guest experience enabled in test database
-    queryPostgres(`UPDATE venue.venue_profiles SET enable_guest_experience = TRUE WHERE tenant_id = '${tenantId}';`);
+    queryPostgres(
+      `UPDATE venue.venue_profiles SET enable_guest_experience = TRUE WHERE tenant_id = '${tenantId}';`,
+    );
 
     // Insert guest reservation access record with view-only action scope ('View')
     queryPostgres(`
@@ -560,7 +637,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
 
     // 4. Authoritative DB verification: reservation status remains 4 (Confirmed)
     const dbStatusCheck = queryPostgres(
-      `SELECT status FROM venue.reservations WHERE id = '${createdReservationRawId}';`
+      `SELECT status FROM venue.reservations WHERE id = '${createdReservationRawId}';`,
     );
     expect(dbStatusCheck).toMatch(/\b4\b/);
 
@@ -625,10 +702,10 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
 
       // Track created conflicting draft reservation for cleanup
       const conflictDbOut = queryPostgres(
-        `SELECT id FROM venue.reservations WHERE resource_id = '${bookedResourceId}' AND status = 1 AND tenant_id = '${tenantId}' ORDER BY created_at DESC LIMIT 1;`
+        `SELECT id FROM venue.reservations WHERE resource_id = '${bookedResourceId}' AND status = 1 AND tenant_id = '${tenantId}' ORDER BY created_at DESC LIMIT 1;`,
       );
       const conflictMatch = conflictDbOut.match(
-        /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i
+        /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i,
       );
       if (conflictMatch) {
         testFixtures.reservationIds.add(conflictMatch[1]);
@@ -651,12 +728,15 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     }
 
     // ── Scenario D: Tenant Isolation Enforcement (Cross-Tenant 404 Rejection) ──
-    const cityLoginRes = await request.post(`${apiBase}/auth/admin/login?tenantId=${cityTenantId}`, {
-      data: {
-        identifier: cityAdminEmail,
-        password: cityAdminPassword,
+    const cityLoginRes = await request.post(
+      `${apiBase}/auth/admin/login?tenantId=${cityTenantId}`,
+      {
+        data: {
+          identifier: cityAdminEmail,
+          password: cityAdminPassword,
+        },
       },
-    });
+    );
     expect(cityLoginRes.status()).toBe(200);
     const cityToken = (await cityLoginRes.json()).accessToken;
 
@@ -666,7 +746,9 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     });
     // Strict isolation must return 404 Not Found (or 403 Forbidden)
     expect([403, 404]).toContain(crossTenantRes.status());
-    console.log(`Cross-tenant reservation access safely rejected with status=${crossTenantRes.status()}`);
+    console.log(
+      `Cross-tenant reservation access safely rejected with status=${crossTenantRes.status()}`,
+    );
 
     // ── Scenario E: Stale Concurrency RowVersion Rejection (409 Conflict) ──
     const facRes = await request.get(`${apiBase}/Facilities`, {
@@ -689,16 +771,22 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     expect(staleUpdateRes.status()).toBe(409);
   });
 
-  test("6. Unmocked Venue Customers Directory, Detail Drawer & Booking History (Slice 3)", async ({ page }) => {
+  test("6. Unmocked Venue Customers Directory, Detail Drawer & Booking History (Slice 3)", async ({
+    page,
+  }) => {
     // Navigate to /venue/customers with Al-Ahly tenant scope
     await loginAndNavigate(page, "/venue/customers");
 
     // 1. Verify View mounts & Total Customer Count badge is displayed
-    await expect(page.locator("[data-testid='venue-customers-view']").first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("[data-testid='venue-customers-view']").first()).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.locator("h1:has-text('Customers')").first()).toBeVisible({ timeout: 15_000 });
 
     // 2. Verify Pagination Summary on Page 1 (Showing 1 to 20 of 37X customers)
-    await expect(page.locator("text=/Showing 1 to 20 of \\d+ customers/").first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("text=/Showing 1 to 20 of \\d+ customers/").first()).toBeVisible({
+      timeout: 10_000,
+    });
 
     // 3. Verify Pagination Transition to Page 2
     const nextBtn = page.getByRole("button", { name: /next|التالي/i }).first();
@@ -708,10 +796,14 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     await page.waitForTimeout(500);
 
     // Verify Page 2 items (Showing 21 to 40 of 37X customers)
-    await expect(page.locator("text=/Showing 21 to 40 of \\d+ customers/").first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("text=/Showing 21 to 40 of \\d+ customers/").first()).toBeVisible({
+      timeout: 10_000,
+    });
 
     // 4. Verify Live Debounced Search for "Omar"
-    const searchInput = page.locator("input[placeholder*='Search customers'], input[placeholder*='البحث']").first();
+    const searchInput = page
+      .locator("input[placeholder*='Search customers'], input[placeholder*='البحث']")
+      .first();
     await expect(searchInput).toBeVisible({ timeout: 10_000 });
     await searchInput.fill("Omar");
     await page.waitForTimeout(1000); // 300ms debounce wait
@@ -724,37 +816,51 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     // 5. Verify Customer Detail Drawer (DetailSheet) opens
     const drawer = page.locator("[role='dialog']").first();
     await expect(drawer).toBeVisible({ timeout: 10_000 });
-    await expect(drawer.locator("text=Party Kernel ID").or(drawer.locator("text=معرّف الهوية"))).toBeVisible({ timeout: 10_000 });
+    await expect(
+      drawer.locator("text=Party Kernel ID").or(drawer.locator("text=معرّف الهوية")),
+    ).toBeVisible({ timeout: 10_000 });
 
     // Verify Copy Party Kernel ID action
     const copyBtn = drawer.locator("button:has-text('Copy ID'), button:has-text('نسخ')").first();
     await expect(copyBtn).toBeVisible({ timeout: 5_000 });
 
     // 6. Verify Customer Booking History loads with real seeded reservations
-    await expect(drawer.locator("text=Booking History").or(drawer.locator("text=سجل الحجوزات"))).toBeVisible({ timeout: 10_000 });
+    await expect(
+      drawer.locator("text=Booking History").or(drawer.locator("text=سجل الحجوزات")),
+    ).toBeVisible({ timeout: 10_000 });
     const resRow = drawer.locator("text=RES-AHLY-").first();
     await expect(resRow).toBeVisible({ timeout: 20_000 });
 
     // 7. Verify Direct Link to Booking 360
-    const view360Link = drawer.locator("a:has-text('View Booking 360'), a:has-text('عرض تفاصيل الحجز 360')").first();
+    const view360Link = drawer
+      .locator("a:has-text('View Booking 360'), a:has-text('عرض تفاصيل الحجز 360')")
+      .first();
     await expect(view360Link).toBeVisible({ timeout: 10_000 });
     const view360Href = await view360Link.getAttribute("href");
     expect(view360Href).toContain("/venue/bookings/");
 
     // 8. Verify "+ Book for Customer" CTA Link
-    const bookCta = drawer.locator("a:has-text('+ Book for Customer'), a:has-text('+ حجز للعميل')").first();
+    const bookCta = drawer
+      .locator("a:has-text('+ Book for Customer'), a:has-text('+ حجز للعميل')")
+      .first();
     await expect(bookCta).toBeVisible({ timeout: 10_000 });
     const bookHref = await bookCta.getAttribute("href");
     expect(bookHref).toContain("/venue/calendar?newBooking=true&customerPartyId=");
 
     // 9. Follow CTA to Operations Calendar and verify modal opens prefilled
     await bookCta.click();
-    await page.waitForURL((url) => url.pathname.includes("/venue/calendar") && url.searchParams.get("newBooking") === "true", { timeout: 30_000 });
+    await page.waitForURL(
+      (url) =>
+        url.pathname.includes("/venue/calendar") && url.searchParams.get("newBooking") === "true",
+      { timeout: 30_000 },
+    );
     const calendarModal = page.locator("[role='dialog']").first();
     await expect(calendarModal).toBeVisible({ timeout: 15_000 });
   });
 
-  test("7. Unmocked Money Landing Overview, Daily Shift Summary, Booking Links & Refund Workflow (Slice 4)", async ({ page }) => {
+  test("7. Unmocked Money Landing Overview, Daily Shift Summary, Booking Links & Refund Workflow (Slice 4)", async ({
+    page,
+  }) => {
     // 1. Authenticate with Al-Ahly tenant scope and navigate to /venue/money
     await loginAndNavigate(page, "/venue/money");
 
@@ -763,52 +869,89 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     await expect(landingView).toBeVisible({ timeout: 20_000 });
 
     // 3. Verify Standardized Financial Terminology on KPI cards
-    await expect(page.locator("text=Amount Due (Invoiced)").or(page.locator("text=القيمة المستحقة (المفوترة)")).first()).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator("text=Amount Collected").or(page.locator("text=المبالغ المحصلة")).first()).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator("text=Collected Today").or(page.locator("text=المحصل اليوم")).first()).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator("text=Outstanding Balance").or(page.locator("text=الرصيد المتبقي")).first()).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator("text=Refund Status").or(page.locator("text=حالة الإرجاعات")).first()).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator("text=Net Collected").or(page.locator("text=صافي التحصيل")).first()).toBeVisible({ timeout: 10_000 });
+    await expect(
+      page
+        .locator("text=Amount Due (Invoiced)")
+        .or(page.locator("text=القيمة المستحقة (المفوترة)"))
+        .first(),
+    ).toBeVisible({ timeout: 10_000 });
+    await expect(
+      page.locator("text=Amount Collected").or(page.locator("text=المبالغ المحصلة")).first(),
+    ).toBeVisible({ timeout: 10_000 });
+    await expect(
+      page.locator("text=Collected Today").or(page.locator("text=المحصل اليوم")).first(),
+    ).toBeVisible({ timeout: 10_000 });
+    await expect(
+      page.locator("text=Outstanding Balance").or(page.locator("text=الرصيد المتبقي")).first(),
+    ).toBeVisible({ timeout: 10_000 });
+    await expect(
+      page.locator("text=Refund Status").or(page.locator("text=حالة الإرجاعات")).first(),
+    ).toBeVisible({ timeout: 10_000 });
+    await expect(
+      page.locator("text=Net Collected").or(page.locator("text=صافي التحصيل")).first(),
+    ).toBeVisible({ timeout: 10_000 });
 
     // 4. Switch to "Today" filter and verify Consolidated Today's Operational Shift Summary card
-    const todayFilterBtn = page.locator("button:has-text('Today'), button:has-text('اليوم')").first();
+    const todayFilterBtn = page
+      .locator("button:has-text('Today'), button:has-text('اليوم')")
+      .first();
     await expect(todayFilterBtn).toBeVisible({ timeout: 10_000 });
     await todayFilterBtn.click();
     await page.waitForTimeout(600);
 
     const shiftSummaryCard = page.locator("[data-testid='today-shift-summary-card']").first();
     await expect(shiftSummaryCard).toBeVisible({ timeout: 15_000 });
-    await expect(shiftSummaryCard.locator("text=Today's Operational Shift Summary").or(shiftSummaryCard.locator("text=الملخص التشغيلي لوردية اليوم")).first()).toBeVisible({ timeout: 10_000 });
+    await expect(
+      shiftSummaryCard
+        .locator("text=Today's Operational Shift Summary")
+        .or(shiftSummaryCard.locator("text=الملخص التشغيلي لوردية اليوم"))
+        .first(),
+    ).toBeVisible({ timeout: 10_000 });
 
     // 5. Verify Booking 360 Deep Link exists in tables
-    const bookingDeepLink = page.locator("[data-testid^='receivable-booking-link-'], [data-testid^='payment-booking-link-']").first();
+    const bookingDeepLink = page
+      .locator("[data-testid^='receivable-booking-link-'], [data-testid^='payment-booking-link-']")
+      .first();
     await expect(bookingDeepLink).toBeVisible({ timeout: 15_000 });
     const bookingHref = await bookingDeepLink.getAttribute("href");
     expect(bookingHref).toContain("/venue/bookings/");
 
     // 6. Provision an isolated financial test fixture in SCRIPE_UAT for Refund Workflow verification
     // 6.1 Authenticate via API to obtain admin access token for API operations
-    const apiLoginRes = await page.request.post(`http://127.0.0.1:5035/api/v1/auth/admin/login?tenantId=${tenantId}`, {
-      data: {
-        identifier: adminEmail,
-        password: adminPassword,
+    const apiLoginRes = await page.request.post(
+      `http://127.0.0.1:5035/api/v1/auth/admin/login?tenantId=${tenantId}`,
+      {
+        data: {
+          identifier: adminEmail,
+          password: adminPassword,
+        },
       },
-    });
+    );
     expect(apiLoginRes.status()).toBe(200);
     const apiAdminToken = (await apiLoginRes.json()).accessToken;
 
     // 6.2 Create a dedicated reservation via API to acquire a valid server-encrypted ID
     const fixtureDraftKey = `e2e-refund-draft-${Date.now()}`;
-    const fixtureResListRes = await page.request.get("http://127.0.0.1:5035/api/v1/schedulable-resources?pageSize=50", {
-      headers: { Authorization: `Bearer ${apiAdminToken}`, "x-tenant-id": tenantId },
-    });
+    const fixtureResListRes = await page.request.get(
+      "http://127.0.0.1:5035/api/v1/schedulable-resources?pageSize=50",
+      {
+        headers: { Authorization: `Bearer ${apiAdminToken}`, "x-tenant-id": tenantId },
+      },
+    );
     expect(fixtureResListRes.status()).toBe(200);
     const resItems = (await fixtureResListRes.json()).items;
-    const fixtureResourceId = resItems.find((r: any) => r.name?.toLowerCase().includes("court") || r.name?.toLowerCase().includes("padel"))?.id ?? resItems[0].id;
+    const fixtureResourceId =
+      resItems.find(
+        (r: any) =>
+          r.name?.toLowerCase().includes("court") || r.name?.toLowerCase().includes("padel"),
+      )?.id ?? resItems[0].id;
 
-    const fixturePartiesRes = await page.request.get("http://127.0.0.1:5035/api/v1/Parties?pageSize=1", {
-      headers: { Authorization: `Bearer ${apiAdminToken}`, "x-tenant-id": tenantId },
-    });
+    const fixturePartiesRes = await page.request.get(
+      "http://127.0.0.1:5035/api/v1/Parties?pageSize=1",
+      {
+        headers: { Authorization: `Bearer ${apiAdminToken}`, "x-tenant-id": tenantId },
+      },
+    );
     expect(fixturePartiesRes.status()).toBe(200);
     const fixturePartyId = (await fixturePartiesRes.json()).items[0].id;
 
@@ -837,10 +980,10 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
 
     // 6.3 Query database for raw GUID of created reservation
     const fixtureDbOut = queryPostgres(
-      `SELECT id FROM venue.reservations WHERE tenant_id = '${tenantId}' ORDER BY created_at DESC LIMIT 1;`
+      `SELECT id FROM venue.reservations WHERE tenant_id = '${tenantId}' ORDER BY created_at DESC LIMIT 1;`,
     );
     const fixtureResMatch = fixtureDbOut.match(
-      /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i
+      /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i,
     );
     expect(fixtureResMatch).not.toBeNull();
     const fixtureReservationRawId = fixtureResMatch![1];
@@ -848,7 +991,7 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
 
     // 6.4 Transition reservation status to Cancelled (Status 8) in database
     queryPostgres(
-      `UPDATE venue.reservations SET status = 8 WHERE id = '${fixtureReservationRawId}';`
+      `UPDATE venue.reservations SET status = 8 WHERE id = '${fixtureReservationRawId}';`,
     );
 
     // 6.5 Provision dedicated paid invoice, customer invoice line, recorded payment, and allocation in SCRIPE_UAT
@@ -930,29 +1073,41 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     await issueRefundBtn.click();
 
     // Follow Issue Refund link into Payments ledger
-    await page.waitForURL((url) => url.pathname.includes("/venue/money/payments") && url.searchParams.get("action") === "refund", { timeout: 30_000 });
+    await page.waitForURL(
+      (url) =>
+        url.pathname.includes("/venue/money/payments") &&
+        url.searchParams.get("action") === "refund",
+      { timeout: 30_000 },
+    );
     await page.waitForLoadState("networkidle");
 
     // Verify refund card auto-mounts prefilled with the payment
     const refundReasonInput = page.locator("#refund-reason").first();
     await expect(refundReasonInput).toBeVisible({ timeout: 15_000 });
-    await refundReasonInput.fill(`Automated unmocked test refund for fixture payment ${fixturePaymentId}`);
+    await refundReasonInput.fill(
+      `Automated unmocked test refund for fixture payment ${fixturePaymentId}`,
+    );
 
     // Submit refund
-    const recordRefundBtn = page.locator("[data-testid='submit-refund-btn']").or(page.locator("button:has-text('Record refund'), button:has-text('تسجيل استرداد')")).first();
+    const recordRefundBtn = page
+      .locator("[data-testid='submit-refund-btn']")
+      .or(page.locator("button:has-text('Record refund'), button:has-text('تسجيل استرداد')"))
+      .first();
     await expect(recordRefundBtn).toBeEnabled({ timeout: 5_000 });
     await recordRefundBtn.click();
 
     // Verify success feedback
-    await expect(page.locator("text=/Refund was recorded|تم تسجيل الاسترداد/i").first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("text=/Refund was recorded|تم تسجيل الاسترداد/i").first()).toBeVisible(
+      { timeout: 15_000 },
+    );
 
     // 6.7 Database verification: verify refund persistence in finance.payment_refunds
     const refundDbOutput = queryPostgres(
-      `SELECT id FROM finance.payment_refunds WHERE recorded_payment_id = '${fixturePaymentId}';`
+      `SELECT id FROM finance.payment_refunds WHERE recorded_payment_id = '${fixturePaymentId}';`,
     );
     expect(refundDbOutput).toContain("1 row");
     const refundMatch = refundDbOutput.match(
-      /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i
+      /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i,
     );
     expect(refundMatch).not.toBeNull();
     testFixtures.paymentRefundIds.add(refundMatch![1]);
@@ -965,16 +1120,22 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
 
     // 6.9 Idempotency / Duplicate Refund check: attempting duplicate refund via API returns strictly 409 Conflict
     // Fetch encrypted payment ID and invoice ID from API for exact server decryption
-    const getPaymentRes = await page.request.get(`http://127.0.0.1:5035/api/v1/finance/recorded-payments?reservationId=${fixtureEncryptedResId}`, {
-      headers: { Authorization: `Bearer ${apiAdminToken}`, "x-tenant-id": tenantId },
-    });
+    const getPaymentRes = await page.request.get(
+      `http://127.0.0.1:5035/api/v1/finance/recorded-payments?reservationId=${fixtureEncryptedResId}`,
+      {
+        headers: { Authorization: `Bearer ${apiAdminToken}`, "x-tenant-id": tenantId },
+      },
+    );
     expect(getPaymentRes.status()).toBe(200);
     const payData = await getPaymentRes.json();
     const encryptedPaymentId = payData.items[0]?.id;
 
-    const getInvoiceRes = await page.request.get(`http://127.0.0.1:5035/api/v1/finance/customer-invoices?reservationId=${fixtureEncryptedResId}`, {
-      headers: { Authorization: `Bearer ${apiAdminToken}`, "x-tenant-id": tenantId },
-    });
+    const getInvoiceRes = await page.request.get(
+      `http://127.0.0.1:5035/api/v1/finance/customer-invoices?reservationId=${fixtureEncryptedResId}`,
+      {
+        headers: { Authorization: `Bearer ${apiAdminToken}`, "x-tenant-id": tenantId },
+      },
+    );
     expect(getInvoiceRes.status()).toBe(200);
     const invData = await getInvoiceRes.json();
     const encryptedInvoiceId = invData.items[0]?.id;
@@ -982,16 +1143,18 @@ test.describe("SCRIPE Venue: Real Runtime End-to-End Operational Acceptance", ()
     expect(encryptedPaymentId).toBeTruthy();
     expect(encryptedInvoiceId).toBeTruthy();
 
-    const dupRefundRes = await page.request.post(`http://127.0.0.1:5035/api/v1/finance/recorded-payments/${encryptedPaymentId}/refunds`, {
-      headers: authMutationHeaders(apiAdminToken, tenantId),
-      data: {
-        invoiceId: encryptedInvoiceId,
-        amount: 1500.00,
-        idempotencyKey: `dup-refund-${Date.now()}`,
-        reason: "Attempt duplicate refund on already refunded payment",
+    const dupRefundRes = await page.request.post(
+      `http://127.0.0.1:5035/api/v1/finance/recorded-payments/${encryptedPaymentId}/refunds`,
+      {
+        headers: authMutationHeaders(apiAdminToken, tenantId),
+        data: {
+          invoiceId: encryptedInvoiceId,
+          amount: 1500.0,
+          idempotencyKey: `dup-refund-${Date.now()}`,
+          reason: "Attempt duplicate refund on already refunded payment",
+        },
       },
-    });
+    );
     expect(dupRefundRes.status()).toBe(409);
   });
 });
-

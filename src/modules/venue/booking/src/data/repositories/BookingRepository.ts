@@ -24,7 +24,7 @@ export class BookingRepository implements IBookingRepository {
 
   getOrCreateBusinessIntent(
     fingerprint: string,
-    confirmationFingerprint?: string
+    confirmationFingerprint?: string,
   ): Promise<BookingBusinessIntent> {
     return this.service.getOrCreateBusinessIntent(fingerprint, confirmationFingerprint);
   }
@@ -36,7 +36,7 @@ export class BookingRepository implements IBookingRepository {
   recordBusinessHoldExpiry(
     draftIdempotencyKey: string,
     holdIdempotencyKey: string,
-    expiresAtUtc: string
+    expiresAtUtc: string,
   ): void {
     this.service.recordBusinessHoldExpiry(draftIdempotencyKey, holdIdempotencyKey, expiresAtUtc);
   }
@@ -70,7 +70,7 @@ export class BookingRepository implements IBookingRepository {
   confirm(
     reservationId: string,
     idempotencyKey: string,
-    priceQuoteId: string
+    priceQuoteId: string,
   ): Promise<ConfirmBookingResult> {
     return this.service.confirm(reservationId, idempotencyKey, priceQuoteId);
   }
@@ -105,7 +105,7 @@ export class BookingRepository implements IBookingRepository {
   markNoShow(
     reservationId: string,
     idempotencyKey: string,
-    reason: string
+    reason: string,
   ): Promise<ReservationLifecycleResult> {
     return this.service.markNoShow(reservationId, idempotencyKey, reason);
   }
@@ -120,7 +120,7 @@ export class BookingRepository implements IBookingRepository {
   cancel(
     reservationId: string,
     idempotencyKey: string,
-    reason: string
+    reason: string,
   ): Promise<ReservationLifecycleResult> {
     return this.service.cancel(reservationId, idempotencyKey, reason);
   }
@@ -133,7 +133,7 @@ export class BookingRepository implements IBookingRepository {
    */
   reschedule(
     reservationId: string,
-    input: RescheduleReservationInput
+    input: RescheduleReservationInput,
   ): Promise<ReservationLifecycleResult> {
     return this.service.reschedule(reservationId, input);
   }
@@ -146,7 +146,7 @@ export class BookingRepository implements IBookingRepository {
    */
   changeResource(
     reservationId: string,
-    input: ChangeReservationResourceInput
+    input: ChangeReservationResourceInput,
   ): Promise<ReservationLifecycleResult> {
     return this.service.changeResource(reservationId, input);
   }
@@ -170,7 +170,7 @@ export class BookingRepository implements IBookingRepository {
   getCustomerReservations(
     customerPartyId: string,
     page?: number,
-    pageSize?: number
+    pageSize?: number,
   ): Promise<PagedCustomerReservations> {
     return this.service.getCustomerReservations(customerPartyId, page, pageSize);
   }

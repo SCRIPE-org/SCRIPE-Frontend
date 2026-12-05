@@ -67,14 +67,14 @@ describe("useDataGridPreferences", () => {
         tenantId: "tenant-ahly",
         userId: "user-42",
         tableId: "crm.opportunities",
-      })
+      }),
     ).toBe(expectedKey);
 
     const { result, unmount } = renderHook(() =>
       useDataGridPreferences({
         tableId: "crm.opportunities",
         columns: BASE_COLUMNS,
-      })
+      }),
     );
 
     expect(result.current.storageKey).toBe(expectedKey);
@@ -101,7 +101,7 @@ describe("useDataGridPreferences", () => {
       useDataGridPreferences({
         tableId: "crm.opportunities",
         columns: BASE_COLUMNS,
-      })
+      }),
     );
 
     expect(remounted.current.preferences).toEqual({
@@ -128,12 +128,17 @@ describe("useDataGridPreferences", () => {
           tenantId,
           userId,
         }),
-      { initialProps: { tenantId: "tenant-1", userId: "user-1" } }
+      { initialProps: { tenantId: "tenant-1", userId: "user-1" } },
     );
 
     act(() => {
       first.result.current.setDensity("compact");
-      first.result.current.setColumnVisibility({ name: true, stage: false, owner: true, notes: false });
+      first.result.current.setColumnVisibility({
+        name: true,
+        stage: false,
+        owner: true,
+        notes: false,
+      });
     });
 
     // Switch tenant -> fresh defaults
@@ -172,10 +177,7 @@ describe("useDataGridPreferences", () => {
         columnSizing: { removedCol: 200, name: 300 },
         density: "compact",
       },
-      [
-        ...BASE_COLUMNS,
-        { key: "source", label: "Source", defaultHidden: true },
-      ]
+      [...BASE_COLUMNS, { key: "source", label: "Source", defaultHidden: true }],
     );
 
     expect(reconciled.columnVisibility).toEqual({
@@ -196,7 +198,7 @@ describe("useDataGridPreferences", () => {
       useDataGridPreferences({
         tableId: "broken",
         columns: BASE_COLUMNS,
-      })
+      }),
     );
     expect(result.current.preferences.columnVisibility.name).toBe(true);
 
@@ -220,7 +222,7 @@ describe("useDataGridPreferences", () => {
       useDataGridPreferences({
         tableId: "restricted",
         columns: BASE_COLUMNS,
-      })
+      }),
     );
     act(() => {
       throwingHook.current.setDensity("compact");
@@ -235,7 +237,7 @@ describe("useDataGridPreferences", () => {
         tableId: "no-persist",
         columns: BASE_COLUMNS,
         persistPreferences: false,
-      })
+      }),
     );
     expect(disabledHook.current.storageKey).toBeNull();
     act(() => {

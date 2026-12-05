@@ -161,7 +161,10 @@ export function RegenerateBackupCodesModal({
                 {t("profile.security.backupCodes.regenerateSuccessDesc")}
               </DialogDescription>
             </DialogHeader>
-            <div dir="ltr" className="grid grid-cols-2 gap-2 p-3 rounded-xl border border-nx-line bg-nx-raised font-mono text-xs text-nx-ink">
+            <div
+              dir="ltr"
+              className="grid grid-cols-2 gap-2 p-3 rounded-xl border border-nx-line bg-nx-raised font-mono text-xs text-nx-ink"
+            >
               {generatedCodes.map((entry) => (
                 <div
                   key={entry}

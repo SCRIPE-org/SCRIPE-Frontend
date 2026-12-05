@@ -80,9 +80,7 @@ export function ExportDialog({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("academy.reports.exportDialog.title")}</DialogTitle>
-          <DialogDescription>
-            {t("academy.reports.exportDialog.description")}
-          </DialogDescription>
+          <DialogDescription>{t("academy.reports.exportDialog.description")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3">
@@ -118,9 +116,7 @@ export function ExportDialog({
                       </Badge>
                     )}
                   </div>
-                  <span className="mt-0.5 block text-xs font-normal text-nx-ink-3">
-                    {d.desc}
-                  </span>
+                  <span className="mt-0.5 block text-xs font-normal text-nx-ink-3">{d.desc}</span>
                 </div>
               </Label>
             ))}

@@ -7,4 +7,3 @@ export const COMPENSATION_ENDPOINTS = {
   REGISTER: `${V1}/compensation`,
   UPDATE: (id: string) => `${V1}/compensation/${id}`,
 } as const;
-

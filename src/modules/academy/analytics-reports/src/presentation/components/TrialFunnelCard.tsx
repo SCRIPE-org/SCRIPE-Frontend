@@ -62,9 +62,7 @@ export function TrialFunnelCard({ funnel, t }: TrialFunnelCardProps) {
               </h2>
               <p className="mt-0.5 text-xs text-nx-ink-3">
                 {t("academy.reports.trialFunnel.totalTrials")}:{" "}
-                <span className="font-mono font-medium text-nx-ink tabular-nums">
-                  {total}
-                </span>
+                <span className="font-mono font-medium text-nx-ink tabular-nums">{total}</span>
               </p>
             </div>
             <div className="text-end">

@@ -5,20 +5,10 @@ import { Card } from "@core/ui/card";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import { Skeleton } from "@core/ui/skeleton";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@core/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
-import {
-  CellStatusDot,
-  TanStackCrudTable,
-  type DataGridColumn,
-} from "@core/crud";
+import { CellStatusDot, TanStackCrudTable, type DataGridColumn } from "@core/crud";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
   StaffCompensationSummary,
@@ -95,12 +85,15 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
 
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
   const [isCreateComponentOpen, setIsCreateComponentOpen] = useState(false);
-  const [componentModalMode, setComponentModalMode] = useState<CompensationComponentModalMode>("create");
+  const [componentModalMode, setComponentModalMode] =
+    useState<CompensationComponentModalMode>("create");
   const [selectedComponent, setSelectedComponent] = useState<CompensationComponent | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Cancellation dialog state
-  const [cancellingComponent, setCancellingComponent] = useState<CompensationComponent | null>(null);
+  const [cancellingComponent, setCancellingComponent] = useState<CompensationComponent | null>(
+    null,
+  );
   const [cancellationReason, setCancellationReason] = useState("");
   const [cancelError, setCancelError] = useState<string | null>(null);
 
@@ -141,7 +134,7 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
 
   const handleUpdateComponentSubmit = async (
     componentId: string,
-    data: UpdateCompensationComponentRequestDto
+    data: UpdateCompensationComponentRequestDto,
   ) => {
     if (!onUpdateComponent) return;
     setIsSubmitting(true);
@@ -155,7 +148,7 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
 
   const handleReviseComponentSubmit = async (
     componentId: string,
-    data: ReviseCompensationComponentRequestDto
+    data: ReviseCompensationComponentRequestDto,
   ) => {
     if (!onReviseComponent) return;
     setIsSubmitting(true);
@@ -201,7 +194,9 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
   const handleConfirmCancel = async () => {
     if (!cancellingComponent) return;
     if (!cancellationReason.trim()) {
-      setCancelError(t("staffMember.components.errorCancelReasonRequired") || "Cancellation reason is required.");
+      setCancelError(
+        t("staffMember.components.errorCancelReasonRequired") || "Cancellation reason is required.",
+      );
       return;
     }
 
@@ -242,7 +237,8 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
                 {source === "EmploymentContractBaseline" && (
                   <Badge className="border-info/20 bg-info/10 text-info text-xs">
                     <FileText className="me-1 h-3 w-3" />
-                    {t("staffMember.compensation.badgeContractBaseline") || "Signed Contract Baseline"}
+                    {t("staffMember.compensation.badgeContractBaseline") ||
+                      "Signed Contract Baseline"}
                   </Badge>
                 )}
                 {source === "None" && (
@@ -254,10 +250,13 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
               </div>
               <p className="text-xs text-nx-ink-3">
                 {source === "CompensationRecord"
-                  ? (t("staffMember.compensation.provenanceRecordDesc") || "Effective operational rate with historical audit ledger.")
+                  ? t("staffMember.compensation.provenanceRecordDesc") ||
+                    "Effective operational rate with historical audit ledger."
                   : source === "EmploymentContractBaseline"
-                  ? (t("staffMember.compensation.provenanceContractDesc") || "Derived directly from signed active employment contract terms.")
-                  : (t("staffMember.compensation.provenanceNoneDesc") || "No contract baseline or compensation record on file.")}
+                    ? t("staffMember.compensation.provenanceContractDesc") ||
+                      "Derived directly from signed active employment contract terms."
+                    : t("staffMember.compensation.provenanceNoneDesc") ||
+                      "No contract baseline or compensation record on file."}
               </p>
             </div>
           </div>
@@ -276,7 +275,7 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
               <Button
                 size="sm"
                 onClick={() => setIsRegisterModalOpen(true)}
- className="font-medium"
+                className="font-medium"
               >
                 <Plus className="me-1.5 h-4 w-4" />
                 {t("staffMember.compensation.actionRegister") || "Register Rate"}
@@ -330,13 +329,14 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
               </span>
               <span className="text-nx-ink-3">→</span>
               <span className="font-mono text-sm font-semibold text-nx-ink">
-                {activeRate?.effectiveTo || (t("staffMember.compensation.ongoing") || "Ongoing")}
+                {activeRate?.effectiveTo || t("staffMember.compensation.ongoing") || "Ongoing"}
               </span>
             </div>
             <p className="mt-1 text-xs text-nx-ink-3">
               {activeRate?.isOngoing
-                ? (t("staffMember.compensation.ongoingDesc") || "Active continuous rate until amended")
-                : (t("staffMember.compensation.fixedTermDesc") || "Terminates on scheduled date")}
+                ? t("staffMember.compensation.ongoingDesc") ||
+                  "Active continuous rate until amended"
+                : t("staffMember.compensation.fixedTermDesc") || "Terminates on scheduled date"}
             </p>
           </div>
 
@@ -348,7 +348,7 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
               {activeRate?.changeReason || activeRate?.sourceContractNumber || "-"}
             </div>
             <p className="mt-1 text-xs text-nx-ink-3 line-clamp-1">
-              {activeRate?.notes || (t("staffMember.compensation.noAdditionalNotes") || "No remarks")}
+              {activeRate?.notes || t("staffMember.compensation.noAdditionalNotes") || "No remarks"}
             </p>
           </div>
         </div>
@@ -371,11 +371,12 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
               {canViewSalary && componentsSummary?.totalAllowances != null
                 ? `+${componentsSummary.totalAllowances.toLocaleString(undefined, { minimumFractionDigits: 2 })} ${componentsSummary.currency}`
                 : canViewSalary
-                ? `0.00 ${componentsSummary?.currency || "EGP"}`
-                : restrictedLabel}
+                  ? `0.00 ${componentsSummary?.currency || "EGP"}`
+                  : restrictedLabel}
             </div>
             <p className="mt-1 text-[11px] text-nx-ink-3">
-              {t("staffMember.components.tileAllowancesDesc") || "Housing, travel, mobile supplements"}
+              {t("staffMember.components.tileAllowancesDesc") ||
+                "Housing, travel, mobile supplements"}
             </p>
           </Card>
 
@@ -392,8 +393,8 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
               {canViewSalary && componentsSummary?.totalBonuses != null
                 ? `+${componentsSummary.totalBonuses.toLocaleString(undefined, { minimumFractionDigits: 2 })} ${componentsSummary.currency}`
                 : canViewSalary
-                ? `0.00 ${componentsSummary?.currency || "EGP"}`
-                : restrictedLabel}
+                  ? `0.00 ${componentsSummary?.currency || "EGP"}`
+                  : restrictedLabel}
             </div>
             <p className="mt-1 text-[11px] text-nx-ink-3">
               {t("staffMember.components.tileBonusesDesc") || "Performance and exceptional awards"}
@@ -413,8 +414,8 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
               {canViewSalary && componentsSummary?.totalCommissions != null
                 ? `+${componentsSummary.totalCommissions.toLocaleString(undefined, { minimumFractionDigits: 2 })} ${componentsSummary.currency}`
                 : canViewSalary
-                ? `0.00 ${componentsSummary?.currency || "EGP"}`
-                : restrictedLabel}
+                  ? `0.00 ${componentsSummary?.currency || "EGP"}`
+                  : restrictedLabel}
             </div>
             <p className="mt-1 text-[11px] text-nx-ink-3">
               {t("staffMember.components.tileCommissionsDesc") || "Sales and milestone KPI shares"}
@@ -434,11 +435,12 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
               {canViewSalary && componentsSummary?.totalDeductions != null
                 ? `-${componentsSummary.totalDeductions.toLocaleString(undefined, { minimumFractionDigits: 2 })} ${componentsSummary.currency}`
                 : canViewSalary
-                ? `0.00 ${componentsSummary?.currency || "EGP"}`
-                : restrictedLabel}
+                  ? `0.00 ${componentsSummary?.currency || "EGP"}`
+                  : restrictedLabel}
             </div>
             <p className="mt-1 text-[11px] text-nx-ink-3">
-              {t("staffMember.components.tileDeductionsDesc") || "Administrative advances & recoveries"}
+              {t("staffMember.components.tileDeductionsDesc") ||
+                "Administrative advances & recoveries"}
             </p>
           </Card>
         </div>
@@ -450,10 +452,12 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
               <Layers className="h-4 w-4 text-nx-ink-3" />
               <div>
                 <h4 className="text-sm font-semibold text-nx-ink">
-                  {t("staffMember.components.sectionTitle") || "Remuneration Components & Deductions"}
+                  {t("staffMember.components.sectionTitle") ||
+                    "Remuneration Components & Deductions"}
                 </h4>
                 <p className="text-xs text-nx-ink-3">
-                  {t("staffMember.components.sectionSubtitle") || "Explicit administrative line items. Does not automate attendance or statutory payroll tax."}
+                  {t("staffMember.components.sectionSubtitle") ||
+                    "Explicit administrative line items. Does not automate attendance or statutory payroll tax."}
                 </p>
               </div>
             </div>
@@ -465,7 +469,7 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
                   setSelectedComponent(null);
                   setIsCreateComponentOpen(true);
                 }}
- className="font-medium"
+                className="font-medium"
               >
                 <Plus className="me-1.5 h-4 w-4" />
                 {t("staffMember.components.actionAdd") || "Add Component"}
@@ -477,10 +481,12 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
             <div className="flex flex-col items-center justify-center p-8 text-center text-nx-ink-3">
               <Layers className="mb-2 h-8 w-8 text-nx-ink-3" />
               <p className="text-sm font-medium">
-                {t("staffMember.components.emptyComponents") || "No allowances, bonuses, or deductions assigned."}
+                {t("staffMember.components.emptyComponents") ||
+                  "No allowances, bonuses, or deductions assigned."}
               </p>
               <p className="mt-1 text-xs text-nx-ink-3">
-                {t("staffMember.components.emptyComponentsDesc") || "Click Add Component to register a recurring or one-time line item."}
+                {t("staffMember.components.emptyComponentsDesc") ||
+                  "Click Add Component to register a recurring or one-time line item."}
               </p>
             </div>
           ) : (
@@ -513,10 +519,10 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
                             comp.category === "Allowance"
                               ? "border-success/20 bg-success/10 text-success text-[10px]"
                               : comp.category === "Bonus"
-                              ? "border-primary/20 bg-primary/10 text-primary text-[10px]"
-                              : comp.category === "Commission"
-                              ? "border-info/20 bg-info/10 text-info text-[10px]"
-                              : "border-destructive/20 bg-destructive/10 text-destructive text-[10px]"
+                                ? "border-primary/20 bg-primary/10 text-primary text-[10px]"
+                                : comp.category === "Commission"
+                                  ? "border-info/20 bg-info/10 text-info text-[10px]"
+                                  : "border-destructive/20 bg-destructive/10 text-destructive text-[10px]"
                           }
                         >
                           {localizeComponentCategory(comp.category)}
@@ -556,7 +562,9 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
                             }`}
                           >
                             {isDeduction ? "-" : "+"}
-                            {comp.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}{" "}
+                            {comp.amount.toLocaleString(undefined, {
+                              minimumFractionDigits: 2,
+                            })}{" "}
                             {comp.currency}
                           </span>
                         );
@@ -566,7 +574,10 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
                       key: "effectiveFrom",
                       label: t("staffMember.components.colEffective") || "Effective Window",
                       render: (_v, comp) => (
-                        <span dir="ltr" className="inline-block font-mono text-[11px] text-nx-ink-2">
+                        <span
+                          dir="ltr"
+                          className="inline-block font-mono text-[11px] text-nx-ink-2"
+                        >
                           {comp.effectiveFrom} →{" "}
                           {comp.effectiveTo || t("staffMember.compensation.ongoing") || "Ongoing"}
                         </span>
@@ -581,8 +592,8 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
                             comp.isActive
                               ? t("staffMember.components.statusActive") || "Active"
                               : comp.isCancelled
-                              ? t("staffMember.components.statusCancelled") || "Cancelled"
-                              : t("staffMember.components.statusInactive") || "Inactive"
+                                ? t("staffMember.components.statusCancelled") || "Cancelled"
+                                : t("staffMember.components.statusInactive") || "Inactive"
                           }
                           tone={comp.isActive ? "success" : comp.isCancelled ? "danger" : "neutral"}
                         />
@@ -669,12 +680,15 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
           <div className="flex flex-col items-center justify-center p-8 text-center text-nx-ink-3">
             <Banknote className="mb-2 h-8 w-8 text-nx-ink-3" />
             <p className="text-sm font-medium">
-              {t("staffMember.compensation.emptyHistory") || "No recorded compensation adjustments on file."}
+              {t("staffMember.compensation.emptyHistory") ||
+                "No recorded compensation adjustments on file."}
             </p>
             <p className="mt-1 text-xs text-nx-ink-3">
               {source === "EmploymentContractBaseline"
-                ? (t("staffMember.compensation.emptyContractNotice") || "Currently operating under contractual baseline. Registering a compensation rate creates an immutable adjustment record.")
-                : (t("staffMember.compensation.emptyGenericNotice") || "Use the Register Rate action to record a remuneration change.")}
+                ? t("staffMember.compensation.emptyContractNotice") ||
+                  "Currently operating under contractual baseline. Registering a compensation rate creates an immutable adjustment record."
+                : t("staffMember.compensation.emptyGenericNotice") ||
+                  "Use the Register Rate action to record a remuneration change."}
             </p>
           </div>
         ) : (
@@ -811,9 +825,11 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
 
           <div className="space-y-3 py-2 text-xs">
             <p className="text-nx-ink-2">
-              {t("staffMember.components.cancelDialogPrompt") || "Are you sure you want to cancel this component?"}
+              {t("staffMember.components.cancelDialogPrompt") ||
+                "Are you sure you want to cancel this component?"}
               <strong className="block mt-1 text-nx-ink font-semibold">
-                {cancellingComponent?.title} ({localizeComponentCategory(cancellingComponent?.category)})
+                {cancellingComponent?.title} (
+                {localizeComponentCategory(cancellingComponent?.category)})
               </strong>
             </p>
 
@@ -825,7 +841,10 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
                 type="text"
                 value={cancellationReason}
                 onChange={(e) => setCancellationReason(e.target.value)}
-                placeholder={t("staffMember.components.cancelReasonPlaceholder") || "e.g., Early repayment, agreement amended"}
+                placeholder={
+                  t("staffMember.components.cancelReasonPlaceholder") ||
+                  "e.g., Early repayment, agreement amended"
+                }
                 maxLength={500}
                 className="border-nx-line bg-nx-ground text-nx-ink text-xs"
                 required
@@ -851,7 +870,9 @@ export const CompensationTab: React.FC<CompensationTabProps> = ({
               disabled={isSubmitting}
               className="bg-destructive text-white hover:bg-destructive/90"
             >
-              {isSubmitting ? (t("common.saving") || "Cancelling...") : (t("staffMember.components.confirmCancel") || "Confirm Cancellation")}
+              {isSubmitting
+                ? t("common.saving") || "Cancelling..."
+                : t("staffMember.components.confirmCancel") || "Confirm Cancellation"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -28,7 +28,8 @@ export const WorkforcePulseCard: React.FC<WorkforcePulseCardProps> = ({ workforc
               {t("hrms.overview.workforceTitle") || "Workforce Census & Status"}
             </h3>
             <p className="text-xs text-nx-ink-3">
-              {t("hrms.overview.workforceSubtitle") || "Primary organizational distribution; click any metric to filter directory."}
+              {t("hrms.overview.workforceSubtitle") ||
+                "Primary organizational distribution; click any metric to filter directory."}
             </p>
           </div>
         </div>
@@ -156,9 +157,12 @@ export const WorkforcePulseCard: React.FC<WorkforcePulseCardProps> = ({ workforc
         {workforce.departmentDistribution.length > 0 && (
           <div>
             <div className="flex items-center justify-between text-xs text-nx-ink-3 mb-2 font-medium">
-              <span>{t("hrms.overview.primaryDepartments") || "Primary Department Allocation"}</span>
               <span>
-                {workforce.departmentDistribution.length} {t("hrms.overview.units") || "departments"}
+                {t("hrms.overview.primaryDepartments") || "Primary Department Allocation"}
+              </span>
+              <span>
+                {workforce.departmentDistribution.length}{" "}
+                {t("hrms.overview.units") || "departments"}
               </span>
             </div>
             <div className="flex flex-wrap gap-2">

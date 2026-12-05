@@ -38,7 +38,7 @@ export class QualificationMapper {
       entity.institution,
       entity.awardedOn,
       entity.createdAt,
-      entity.modifiedAt
+      entity.modifiedAt,
     );
   }
 

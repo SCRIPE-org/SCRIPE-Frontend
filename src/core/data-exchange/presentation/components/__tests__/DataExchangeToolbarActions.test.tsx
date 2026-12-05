@@ -39,7 +39,7 @@ vi.mock("@core/di", () => ({
 }));
 
 function buildDescriptor(
-  overrides: Partial<DataExchangeDescriptorResponseDto> = {}
+  overrides: Partial<DataExchangeDescriptorResponseDto> = {},
 ): DataExchangeDescriptorResponseDto {
   return {
     descriptor: {
@@ -101,7 +101,7 @@ describe("DataExchangeToolbarActions", () => {
         canExport: false,
         isImportFeatureEnabled: false,
         isExportFeatureEnabled: false,
-      })
+      }),
     );
 
     const { container } = render(<DataExchangeToolbarActions entityKey="crm.lead" />);
@@ -123,7 +123,7 @@ describe("DataExchangeToolbarActions", () => {
         canExport: true,
         isImportFeatureEnabled: true,
         isExportFeatureEnabled: true,
-      })
+      }),
     );
 
     render(
@@ -132,7 +132,7 @@ describe("DataExchangeToolbarActions", () => {
         enableMultiSheetMigration
         multiSheetEntityKeys={["crm.account", "crm.lead"]}
         defaultOpen
-      />
+      />,
     );
 
     await waitFor(() => {
@@ -160,15 +160,10 @@ describe("DataExchangeToolbarActions", () => {
           ...buildDescriptor().descriptor,
           relatedMultiSheetEntityKeys: ["crm.account", "crm.contact", "crm.lead"],
         },
-      })
+      }),
     );
 
-    render(
-      <DataExchangeToolbarActions
-        entityKey="crm.lead"
-        defaultOpen
-      />
-    );
+    render(<DataExchangeToolbarActions entityKey="crm.lead" defaultOpen />);
 
     await waitFor(() => {
       expect(screen.getByTestId("dx-trigger-crm.lead")).toBeTruthy();
@@ -194,7 +189,7 @@ describe("DataExchangeToolbarActions", () => {
           ...buildDescriptor().descriptor,
           relatedMultiSheetEntityKeys: ["crm.account", "crm.lead"],
         },
-      })
+      }),
     );
 
     render(
@@ -202,7 +197,7 @@ describe("DataExchangeToolbarActions", () => {
         entityKey="crm.lead"
         enableMultiSheetMigration={false}
         defaultOpen
-      />
+      />,
     );
 
     await waitFor(() => {
@@ -229,15 +224,10 @@ describe("DataExchangeToolbarActions", () => {
           ...buildDescriptor().descriptor,
           relatedMultiSheetEntityKeys: ["crm.lead"],
         },
-      })
+      }),
     );
 
-    render(
-      <DataExchangeToolbarActions
-        entityKey="crm.lead"
-        defaultOpen
-      />
-    );
+    render(<DataExchangeToolbarActions entityKey="crm.lead" defaultOpen />);
 
     await waitFor(() => {
       expect(screen.getByTestId("dx-trigger-crm.lead")).toBeTruthy();
@@ -258,15 +248,10 @@ describe("DataExchangeToolbarActions", () => {
         canExport: true,
         isImportFeatureEnabled: true,
         isExportFeatureEnabled: true,
-      })
+      }),
     );
 
-    render(
-      <DataExchangeToolbarActions
-        entityKey="crm.lead"
-        defaultOpen
-      />
-    );
+    render(<DataExchangeToolbarActions entityKey="crm.lead" defaultOpen />);
 
     const templateBtn = await waitFor(() => screen.getByTestId("dx-template-crm.lead"));
     fireEvent.click(templateBtn);
@@ -287,10 +272,7 @@ describe("DataExchangeToolbarActions", () => {
     mockListEntities.mockResolvedValueOnce([{ entityKey: "crm.lead" }]);
 
     const { container } = render(
-      <DataExchangeToolbarActions
-        entityKey="unbacked.entity"
-        defaultOpen
-      />
+      <DataExchangeToolbarActions entityKey="unbacked.entity" defaultOpen />,
     );
 
     await waitFor(() => {
@@ -298,7 +280,10 @@ describe("DataExchangeToolbarActions", () => {
     });
 
     // Should NOT call getEntityDescriptor for unbacked entity!
-    expect(mockGetEntityDescriptor).not.toHaveBeenCalledWith("unbacked.entity", expect.any(AbortSignal));
+    expect(mockGetEntityDescriptor).not.toHaveBeenCalledWith(
+      "unbacked.entity",
+      expect.any(AbortSignal),
+    );
     expect(container.firstChild).toBeNull();
   });
 });

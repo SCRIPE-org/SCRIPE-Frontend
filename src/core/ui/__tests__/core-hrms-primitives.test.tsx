@@ -8,13 +8,7 @@ import { WeeklySchedulePreview } from "../weekly-schedule-preview";
 
 describe("Core promoted HRMS primitives", () => {
   it("renders StatusBadge using configured tone map", () => {
-    render(
-      <StatusBadge
-        status="Approved"
-        label="Approved"
-        toneMap={{ Approved: "success" }}
-      />
-    );
+    render(<StatusBadge status="Approved" label="Approved" toneMap={{ Approved: "success" }} />);
     const badge = screen.getByText("Approved");
     expect(badge.className).toContain("text-success");
   });
@@ -38,7 +32,7 @@ describe("Core promoted HRMS primitives", () => {
             newSummary: "EMP-000001",
           },
         ]}
-      />
+      />,
     );
 
     expect(container.firstElementChild?.className).toContain("border-s-2");
@@ -54,10 +48,16 @@ describe("Core promoted HRMS primitives", () => {
         toLabel="to"
         offLabel="Off"
         days={[
-          { dayOfWeek: 0, isWorkingDay: true, startTime: "09:00:00", endTime: "17:00:00", expectedHours: 8 },
+          {
+            dayOfWeek: 0,
+            isWorkingDay: true,
+            startTime: "09:00:00",
+            endTime: "17:00:00",
+            expectedHours: 8,
+          },
           { dayOfWeek: 5, isWorkingDay: false, expectedHours: 0 },
         ]}
-      />
+      />,
     );
 
     expect(screen.getByText("D0")).toBeInTheDocument();

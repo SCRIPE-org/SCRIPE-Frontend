@@ -172,9 +172,7 @@ export function MapRegionalSidebar({ summary, regionNodes = [] }: MapRegionalSid
                 <span className="truncate text-nx-ink-3">{stat.name}</span>
                 <div className="flex shrink-0 items-center gap-2 font-mono">
                   <span className="font-semibold text-nx-ink">{stat.count}</span>
-                  <span className="w-7 text-end text-[10px] text-nx-ink-3">
-                    {stat.percentage}%
-                  </span>
+                  <span className="w-7 text-end text-[10px] text-nx-ink-3">{stat.percentage}%</span>
                 </div>
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-nx-raised-2">

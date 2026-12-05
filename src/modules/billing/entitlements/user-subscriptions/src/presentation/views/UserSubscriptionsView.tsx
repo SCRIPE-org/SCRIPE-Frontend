@@ -66,7 +66,7 @@ export function UserSubscriptionsView() {
           setDetailOpen(true);
         });
     },
-    [getByIdRef]
+    [getByIdRef],
   );
 
   const config: CrudConfig<UserSubscription> = useMemo(() => {
@@ -268,7 +268,7 @@ export function UserSubscriptionsView() {
       stickyActions: true,
       getActions: (
         _vmInstance: ReturnType<typeof useUserSubscriptionsViewModel>,
-        tFn: (key: string) => string
+        tFn: (key: string) => string,
       ): CrudAction<UserSubscription>[] => [
         {
           label: tFn("common.view"),

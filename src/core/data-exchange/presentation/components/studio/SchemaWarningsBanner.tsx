@@ -16,10 +16,7 @@ export interface SchemaWarningsBannerProps {
  * Shared studio banner rendering structured, localized schema drift and preset warnings
  * with LTR monospace chips for technical field tokens and headers.
  */
-export function SchemaWarningsBanner({
-  warnings,
-  className,
-}: SchemaWarningsBannerProps) {
+export function SchemaWarningsBanner({ warnings, className }: SchemaWarningsBannerProps) {
   const { language, t } = useI18n();
   const isAr = language === "ar";
 
@@ -37,9 +34,7 @@ export function SchemaWarningsBanner({
           <div className="font-semibold text-nx-warning-strong">
             {t("dataExchange.schemaWarnings.title")}
           </div>
-          <div className="mt-0.5 text-nx-ink-2">
-            {t("dataExchange.upload.schemaWarningsDesc")}
-          </div>
+          <div className="mt-0.5 text-nx-ink-2">{t("dataExchange.upload.schemaWarningsDesc")}</div>
         </div>
         <ul className="list-inside list-disc space-y-1.5 text-nx-ink">
           {warnings.map((w, idx) => {
@@ -54,9 +49,7 @@ export function SchemaWarningsBanner({
               sheet: w.sheetName ?? "",
             });
             const displayMsg =
-              message !== i18nKey
-                ? message
-                : t("dataExchange.schemaWarnings.UNKNOWN", { entity });
+              message !== i18nKey ? message : t("dataExchange.schemaWarnings.UNKNOWN", { entity });
 
             return (
               <li key={`${w.code}-${idx}`} className="space-y-1">

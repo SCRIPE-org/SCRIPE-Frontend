@@ -4,7 +4,8 @@ import { AcademyOverviewView } from "@modules/academy/academy-overview/src/prese
 
 export const metadata: Metadata = {
   title: "Academy Command Center",
-  description: "Operational overview, athlete enrollment, and training delivery for SCRIPE Academy.",
+  description:
+    "Operational overview, athlete enrollment, and training delivery for SCRIPE Academy.",
 };
 
 export default function AcademyPage() {

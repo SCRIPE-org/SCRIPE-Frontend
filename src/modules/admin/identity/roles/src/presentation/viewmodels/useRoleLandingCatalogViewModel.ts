@@ -10,7 +10,7 @@ import { useLandingTargetCatalog, type LandingTargetScopeMode } from "@core/navi
 export function useRoleLandingCatalogViewModel(
   scopeMode: LandingTargetScopeMode,
   contextKey: string,
-  enabled = true
+  enabled = true,
 ) {
   const { navigationRepository } = getCoreContainer();
   return useLandingTargetCatalog({

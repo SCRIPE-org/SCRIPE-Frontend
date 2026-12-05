@@ -94,7 +94,8 @@ export function buildLeadsTableColumns({
       minWidth: 145,
       maxWidth: 205,
       render: (_val, lead: CrmLead) => {
-        const name = lead.fullName || `${lead.firstName || ""} ${lead.lastName || ""}`.trim() || "—";
+        const name =
+          lead.fullName || `${lead.firstName || ""} ${lead.lastName || ""}`.trim() || "—";
         return (
           <div className="flex items-center gap-1.5 min-w-0 max-w-[205px]">
             <CellAvatar

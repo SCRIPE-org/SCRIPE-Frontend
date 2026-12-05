@@ -126,7 +126,9 @@ export function RoleWorkspaceStartPagesCard({
           <div className="rounded-nx-md border border-dashed border-nx-line bg-nx-raised p-3 text-xs text-nx-ink-3 space-y-1.5">
             <p>{t("roleDetail.workspaceEntriesEmpty")}</p>
             {!isSystemRole && eligibleWorkspaces.length === 0 && (
-              <p className="text-nx-ink-2">{t("roleDetail.workspaceEntriesNoEligibleWorkspaces")}</p>
+              <p className="text-nx-ink-2">
+                {t("roleDetail.workspaceEntriesNoEligibleWorkspaces")}
+              </p>
             )}
           </div>
         ) : (
@@ -136,17 +138,17 @@ export function RoleWorkspaceStartPagesCard({
               const otherUsedKeys = new Set(
                 rules
                   .filter((_, idx) => idx !== index)
-                  .map((r) => r.workspaceKey.trim().toLowerCase())
+                  .map((r) => r.workspaceKey.trim().toLowerCase()),
               );
 
               const rowWorkspaceOptions = eligibleWorkspaces.filter(
                 (ws) =>
                   ws.workspaceKey.trim().toLowerCase() === ruleWsKey ||
-                  !otherUsedKeys.has(ws.workspaceKey.trim().toLowerCase())
+                  !otherUsedKeys.has(ws.workspaceKey.trim().toLowerCase()),
               );
 
               const matchedCatalogWs = catalog?.workspaces.find(
-                (ws) => ws.workspaceKey.trim().toLowerCase() === ruleWsKey
+                (ws) => ws.workspaceKey.trim().toLowerCase() === ruleWsKey,
               );
               const currentWorkspaceDisplayName =
                 matchedCatalogWs?.getLocalizedName(language) ?? rule.workspaceKey;
@@ -220,7 +222,7 @@ export function RoleWorkspaceStartPagesCard({
                       </SelectTrigger>
                       <SelectContent>
                         {!rowWorkspaceOptions.some(
-                          (ws) => ws.workspaceKey.trim().toLowerCase() === ruleWsKey
+                          (ws) => ws.workspaceKey.trim().toLowerCase() === ruleWsKey,
                         ) &&
                           ruleWsKey && (
                             <SelectItem value={ruleWsKey}>

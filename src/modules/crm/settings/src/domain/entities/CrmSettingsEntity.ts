@@ -64,7 +64,7 @@ export class CrmSettingsEntity implements CrmSettingsResponseData {
   get isUserOverrideActive(): boolean {
     return Boolean(
       this.data.tenantSettings.allowUserCurrencyOverride &&
-      this.data.userPreferences.overrideCurrencyCode
+      this.data.userPreferences.overrideCurrencyCode,
     );
   }
 

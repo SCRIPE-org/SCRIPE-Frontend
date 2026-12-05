@@ -31,7 +31,10 @@ import { useSudoStore } from "@core/store/useSudoStore";
 import { PermissionRestrictedFieldsEditor } from "./PermissionRestrictedFieldsEditor";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
-import { CUSTOM_FIELDS_PERMISSIONS, extractPermissionResource } from "@core/common/types/permissions";
+import {
+  CUSTOM_FIELDS_PERMISSIONS,
+  extractPermissionResource,
+} from "@core/common/types/permissions";
 import { useAppStore } from "@core/store/useAppStore";
 import { useRestrictableCustomFieldKeys } from "@core/hooks/use-restrictable-custom-field-keys";
 import {
@@ -107,7 +110,7 @@ export function PermissionConfigDialog({
 
   const [scope, setScope] = useState<string>(() => resolveInitialScope(currentAssignment));
   const [restrictedFields, setRestrictedFields] = useState<string[]>(
-    () => currentAssignment?.restrictedFields ?? []
+    () => currentAssignment?.restrictedFields ?? [],
   );
   const [newField, setNewField] = useState("");
 
@@ -130,7 +133,7 @@ export function PermissionConfigDialog({
 
   /** Suggestions not already chosen — the list the datalist actually offers. */
   const availableSuggestions = suggestions.keys.filter(
-    (entry) => !restrictedLower.has(entry.key.toLowerCase())
+    (entry) => !restrictedLower.has(entry.key.toLowerCase()),
   );
 
   /**
@@ -139,12 +142,12 @@ export function PermissionConfigDialog({
    * block Save whenever a required key appears in either committed tags or draft input.
    */
   const requiredKeysLower = new Set(
-    suggestions.keys.filter((entry) => entry.isRequired).map((entry) => entry.key.toLowerCase())
+    suggestions.keys.filter((entry) => entry.isRequired).map((entry) => entry.key.toLowerCase()),
   );
   const chosenRequiredFields = findRequiredRestrictedFields(
     restrictedFields,
     newField,
-    requiredKeysLower
+    requiredKeysLower,
   );
 
   const handleAddField = () => {
@@ -264,7 +267,9 @@ export function PermissionConfigDialog({
           </Button>
           <Button
             onClick={handleSave}
-            disabled={isReadOnly || hasInvalidAllTenantsSelection || chosenRequiredFields.length > 0}
+            disabled={
+              isReadOnly || hasInvalidAllTenantsSelection || chosenRequiredFields.length > 0
+            }
           >
             {t("common.save")}
           </Button>

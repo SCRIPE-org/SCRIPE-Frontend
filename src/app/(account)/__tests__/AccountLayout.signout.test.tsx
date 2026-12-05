@@ -7,17 +7,19 @@ import { usePatOneTimeSecretStore } from "@core/store/usePatOneTimeSecretStore";
 import { useAppStore } from "@core/store/useAppStore";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 
-const { mockHandleLogout, mockRouterPush, mockStopImpersonation, mockBannerState } = vi.hoisted(() => ({
-  mockHandleLogout: vi.fn(),
-  mockRouterPush: vi.fn(),
-  mockStopImpersonation: vi.fn(),
-  mockBannerState: {
-    isImpersonating: false,
-    activeTenantId: null as string | null,
-    activeTenantName: null as string | null,
-    isTenantOverride: false,
-  },
-}));
+const { mockHandleLogout, mockRouterPush, mockStopImpersonation, mockBannerState } = vi.hoisted(
+  () => ({
+    mockHandleLogout: vi.fn(),
+    mockRouterPush: vi.fn(),
+    mockStopImpersonation: vi.fn(),
+    mockBannerState: {
+      isImpersonating: false,
+      activeTenantId: null as string | null,
+      activeTenantName: null as string | null,
+      isTenantOverride: false,
+    },
+  }),
+);
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: mockRouterPush, replace: vi.fn() }),
@@ -60,12 +62,15 @@ vi.mock("@modules/auth/core/src/presentation/viewmodels/useAuthLogout", () => ({
   }),
 }));
 
-vi.mock("@modules/profile/core/src/presentation/viewmodels/useSovereignAccountSlicesViewModel", () => ({
-  useAccountPreferencesSliceViewModel: () => ({
-    preferences: { broadcastPrivacyBlurDefault: false },
-    updatePreferences: vi.fn(),
+vi.mock(
+  "@modules/profile/core/src/presentation/viewmodels/useSovereignAccountSlicesViewModel",
+  () => ({
+    useAccountPreferencesSliceViewModel: () => ({
+      preferences: { broadcastPrivacyBlurDefault: false },
+      updatePreferences: vi.fn(),
+    }),
   }),
-}));
+);
 
 vi.mock("@modules/profile/core/src/presentation/components/SovereignCommandBar", () => ({
   SovereignCommandBar: () => null,
@@ -106,12 +111,9 @@ describe("AccountLayout Sign Out", () => {
     mockBannerState.activeTenantName = null;
     mockBannerState.isTenantOverride = false;
     useNavigationStore.getState().reset();
-    useAppStore.getState().setAuth(
-      { id: "user-1", username: "seif", displayName: "Seif" } as never,
-      [],
-      [],
-      true
-    );
+    useAppStore
+      .getState()
+      .setAuth({ id: "user-1", username: "seif", displayName: "Seif" } as never, [], [], true);
     useSudoStore.getState().markVerified({
       sudoToken: "sudo-jwt",
       expiresAtUtc: new Date(Date.now() + 300_000).toISOString(),
@@ -131,7 +133,7 @@ describe("AccountLayout Sign Out", () => {
     render(
       <AccountLayout>
         <div>Console body</div>
-      </AccountLayout>
+      </AccountLayout>,
     );
 
     fireEvent.click(screen.getByText("profile.accountPortal.signOut"));
@@ -148,7 +150,7 @@ describe("AccountLayout Sign Out", () => {
     render(
       <AccountLayout>
         <div>Console body</div>
-      </AccountLayout>
+      </AccountLayout>,
     );
 
     expect(screen.getByText("chrome.tenantBanner.impersonating")).toBeInTheDocument();
@@ -173,7 +175,7 @@ describe("AccountLayout Sign Out", () => {
     const { container, rerender } = render(
       <AccountLayout>
         <div>Console body</div>
-      </AccountLayout>
+      </AccountLayout>,
     );
 
     expect(container.querySelector('a[href="/venue"]')).not.toBeNull();
@@ -184,7 +186,7 @@ describe("AccountLayout Sign Out", () => {
     rerender(
       <AccountLayout>
         <div>Console body</div>
-      </AccountLayout>
+      </AccountLayout>,
     );
 
     mockRouterPush.mockClear();
@@ -199,7 +201,7 @@ describe("AccountLayout Sign Out", () => {
     const { container } = render(
       <AccountLayout>
         <div>Console body</div>
-      </AccountLayout>
+      </AccountLayout>,
     );
 
     const stickyChrome = container.querySelector('[data-account-sticky-chrome="true"]');

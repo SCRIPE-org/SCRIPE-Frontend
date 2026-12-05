@@ -11,7 +11,7 @@ import type {
 export function useMapData(
   regionNodes: RegionNodeInfo[] = [],
   summary?: DashboardSummary,
-  recentActivity: RecentChange[] = []
+  recentActivity: RecentChange[] = [],
 ) {
   // Enrich country telemetry with real tenant distribution & host node
   const enrichedCountries = useMemo<EnrichedCountryData[]>(() => {

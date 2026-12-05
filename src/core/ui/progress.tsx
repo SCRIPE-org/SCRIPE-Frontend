@@ -29,40 +29,40 @@ export const PROGRESS_VARIANTS = {
 
 export type ProgressVariant = keyof typeof PROGRESS_VARIANTS;
 
-export interface ProgressProps
-  extends React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root> {
+export interface ProgressProps extends React.ComponentPropsWithoutRef<
+  typeof ProgressPrimitive.Root
+> {
   variant?: ProgressVariant;
   indicatorClassName?: string;
 }
 
-const Progress = React.forwardRef<
-  React.ElementRef<typeof ProgressPrimitive.Root>,
-  ProgressProps
->(({ className, indicatorClassName, variant = "default", value, max, ...props }, ref) => {
-  const ceiling = typeof max === "number" && max > 0 ? max : 100;
-  const ratio = Math.min(1, Math.max(0, (value ?? 0) / ceiling));
+const Progress = React.forwardRef<React.ElementRef<typeof ProgressPrimitive.Root>, ProgressProps>(
+  ({ className, indicatorClassName, variant = "default", value, max, ...props }, ref) => {
+    const ceiling = typeof max === "number" && max > 0 ? max : 100;
+    const ratio = Math.min(1, Math.max(0, (value ?? 0) / ceiling));
 
-  return (
-    <ProgressPrimitive.Root
-      ref={ref}
-      max={max}
-      value={value}
-      className={cn("relative h-2 w-full overflow-hidden rounded-full bg-nx-raised", className)}
-      {...props}
-    >
-      <ProgressPrimitive.Indicator
-        // No radius of its own: the track already clips to a pill, and a
-        // scaleX on a rounded box stretches the corner arcs into ellipses.
-        className={cn(
-          "h-full w-full flex-1 origin-left transition-transform duration-nx-standard ease-nx-enter motion-reduce:transition-none rtl:origin-right",
-          PROGRESS_VARIANTS[variant],
-          indicatorClassName
-        )}
-        style={{ transform: `scaleX(${ratio})` }}
-      />
-    </ProgressPrimitive.Root>
-  );
-});
+    return (
+      <ProgressPrimitive.Root
+        ref={ref}
+        max={max}
+        value={value}
+        className={cn("relative h-2 w-full overflow-hidden rounded-full bg-nx-raised", className)}
+        {...props}
+      >
+        <ProgressPrimitive.Indicator
+          // No radius of its own: the track already clips to a pill, and a
+          // scaleX on a rounded box stretches the corner arcs into ellipses.
+          className={cn(
+            "h-full w-full flex-1 origin-left transition-transform duration-nx-standard ease-nx-enter motion-reduce:transition-none rtl:origin-right",
+            PROGRESS_VARIANTS[variant],
+            indicatorClassName,
+          )}
+          style={{ transform: `scaleX(${ratio})` }}
+        />
+      </ProgressPrimitive.Root>
+    );
+  },
+);
 Progress.displayName = ProgressPrimitive.Root.displayName;
 
 export { Progress };

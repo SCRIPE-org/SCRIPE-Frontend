@@ -203,10 +203,7 @@ export function useCommissionLedgerViewModel() {
       priority: "core",
       groupable: true,
       render: (value) => (
-        <CellStatusDot
-          tone={STATUS_TONE[String(value)] ?? "neutral"}
-          label={String(value ?? "")}
-        />
+        <CellStatusDot tone={STATUS_TONE[String(value)] ?? "neutral"} label={String(value ?? "")} />
       ),
     },
     {
@@ -257,10 +254,7 @@ export function useCommissionLedgerViewModel() {
       priority: "core",
       groupable: true,
       render: (value) => (
-        <CellStatusDot
-          tone={STATUS_TONE[String(value)] ?? "neutral"}
-          label={String(value ?? "")}
-        />
+        <CellStatusDot tone={STATUS_TONE[String(value)] ?? "neutral"} label={String(value ?? "")} />
       ),
     },
     {

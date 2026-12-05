@@ -77,7 +77,7 @@ export function useEditionsViewModel() {
           description: t("entitlements.editions.deletedDesc"),
         });
       },
-    }
+    },
   );
 
   return {

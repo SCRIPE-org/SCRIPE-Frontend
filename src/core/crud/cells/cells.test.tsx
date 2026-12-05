@@ -21,7 +21,7 @@ describe("Composable Cell Kit (@core/crud/cells)", () => {
           secondary={<span>Al Ahly Sporting Club</span>}
           leading={<span data-testid="lead-icon">L</span>}
           trailing={<Check data-testid="trail-icon" className="size-3.5" />}
-        />
+        />,
       );
 
       expect(screen.getByText("Multi-Sport Venue Partnership")).toBeInTheDocument();
@@ -33,7 +33,7 @@ describe("Composable Cell Kit (@core/crud/cells)", () => {
     it("renders a Next Link when href is provided and a Button when onClick is provided", () => {
       const onClick = vi.fn();
       const { rerender } = render(
-        <CellIdentity primary="Zamalek Program" href="/crm/opportunities/1" />
+        <CellIdentity primary="Zamalek Program" href="/crm/opportunities/1" />,
       );
       const link = screen.getByRole("link", { name: "Zamalek Program" });
       expect(link).toHaveAttribute("href", "/crm/opportunities/1");
@@ -60,7 +60,7 @@ describe("Composable Cell Kit (@core/crud/cells)", () => {
           <div>
             <CellIdentity primary="Blocked Span" href={badHref} />
             <CellIdentity primary="Fallback Button" href={badHref} onClick={onClick} />
-          </div>
+          </div>,
         );
 
         expect(screen.queryByRole("link")).not.toBeInTheDocument();
@@ -84,7 +84,7 @@ describe("Composable Cell Kit (@core/crud/cells)", () => {
           ))}
           <CellStatusDot tone="success" variant="inline" label="Inline Active" dotColor="#16a34a" />
           <CellStatusDot tone={"toString" as never} label="Proto Fallback" />
-        </div>
+        </div>,
       );
 
       for (const tone of tones) {
@@ -95,7 +95,7 @@ describe("Composable Cell Kit (@core/crud/cells)", () => {
 
       expect(screen.getByText("Proto Fallback").closest("[data-tone]")).toHaveAttribute(
         "data-tone",
-        "neutral"
+        "neutral",
       );
 
       const inline = screen.getByText("Inline Active").closest("[data-variant]");
@@ -184,7 +184,7 @@ describe("Composable Cell Kit (@core/crud/cells)", () => {
           locale="en-US"
           maximumFractionDigits={0}
           emphasize
-        />
+        />,
       );
       expect(screen.getByText(/1,200,000/)).toBeInTheDocument();
       expect(screen.getByText(/SAR/)).toBeInTheDocument();
@@ -199,15 +199,25 @@ describe("Composable Cell Kit (@core/crud/cells)", () => {
           currency="SAR"
           locale="en-US"
           maximumFractionDigits={2}
-        />
+        />,
       );
       expect(screen.getByText(/1\.84M/)).toBeInTheDocument();
 
       // Default no-provider fallback uses language "ar" -> resolveIntlLocale("ar") = "ar-EG-u-nu-latn" (Latin numerals)
-      rerender(<CellNumeric value={1250} format="currency" currency="SAR" maximumFractionDigits={0} />);
+      rerender(
+        <CellNumeric value={1250} format="currency" currency="SAR" maximumFractionDigits={0} />,
+      );
       expect(screen.getByText(/1,250/)).toBeInTheDocument();
 
-      rerender(<CellNumeric value={42} locale="ar-EG-u-nu-latn" suffix="/ mo" align="start" tone="positive" />);
+      rerender(
+        <CellNumeric
+          value={42}
+          locale="ar-EG-u-nu-latn"
+          suffix="/ mo"
+          align="start"
+          tone="positive"
+        />,
+      );
       expect(screen.getByText("42")).toBeInTheDocument();
       expect(screen.getByText("/ mo")).toBeInTheDocument();
 
@@ -249,7 +259,7 @@ describe("Composable Cell Kit (@core/crud/cells)", () => {
           locale="en-US"
           timeZone="Asia/Riyadh"
           leadingIcon={<Calendar data-testid="date-icon" className="size-3.5" />}
-        />
+        />,
       );
       const timeEl = screen.getByText(/Dec 31, 2026/);
       expect(timeEl.closest("time")).toHaveAttribute("dateTime", "2026-12-31T12:00:00.000Z");
@@ -261,7 +271,7 @@ describe("Composable Cell Kit (@core/crud/cells)", () => {
           format="medium"
           locale="ar-EG-u-nu-latn"
           timeZone="Asia/Riyadh"
-        />
+        />,
       );
       expect(screen.getByText(/2026/)).toBeInTheDocument();
 
@@ -271,7 +281,7 @@ describe("Composable Cell Kit (@core/crud/cells)", () => {
           format="short"
           locale="en-US"
           timeZone="UTC"
-        />
+        />,
       );
       expect(screen.getByText(/1\/15\/27|1\/15\/2027/)).toBeInTheDocument();
 
@@ -281,7 +291,7 @@ describe("Composable Cell Kit (@core/crud/cells)", () => {
           format="relative"
           locale="en-US"
           muted
-        />
+        />,
       );
       expect(screen.getByText(/3 days ago/i)).toBeInTheDocument();
 

@@ -17,7 +17,8 @@ describe("AcademyTrialsView — Dynamic Athlete Age Calculation (DEF-001)", () =
       athleteDateOfBirth: "2016-03-20",
     };
 
-    const ageLina = linaTrial.athleteCalculatedAge ?? exactAge(linaTrial.athleteDateOfBirth, asOfNov15_2026);
+    const ageLina =
+      linaTrial.athleteCalculatedAge ?? exactAge(linaTrial.athleteDateOfBirth, asOfNov15_2026);
     expect(ageLina).toBe(10);
     expect(formatExactAge(linaTrial.athleteDateOfBirth, asOfNov15_2026, "en")).toBe("10 years");
     expect(formatExactAge(linaTrial.athleteDateOfBirth, asOfNov15_2026, "ar")).toBe("10 سنة");
@@ -33,7 +34,8 @@ describe("AcademyTrialsView — Dynamic Athlete Age Calculation (DEF-001)", () =
       athleteDateOfBirth: "2014-06-15",
     };
 
-    const ageOmar = omarTrial.athleteCalculatedAge ?? exactAge(omarTrial.athleteDateOfBirth, asOfNov15_2026);
+    const ageOmar =
+      omarTrial.athleteCalculatedAge ?? exactAge(omarTrial.athleteDateOfBirth, asOfNov15_2026);
     expect(ageOmar).toBe(12);
     expect(formatExactAge(omarTrial.athleteDateOfBirth, asOfNov15_2026, "en")).toBe("12 years");
     expect(formatExactAge(omarTrial.athleteDateOfBirth, asOfNov15_2026, "ar")).toBe("12 سنة");

@@ -40,7 +40,7 @@ function renderDialog(onOpenChange: (open: boolean) => void) {
           <button type="button">inside</button>
         </DialogContent>
       </Dialog>
-    </div>
+    </div>,
   );
 }
 

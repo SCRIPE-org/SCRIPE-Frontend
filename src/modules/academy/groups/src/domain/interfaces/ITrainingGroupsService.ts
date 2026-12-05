@@ -8,7 +8,7 @@ import type {
   UpdateTrainingGroupPayload,
   AssignAthletePayload,
   TransferAthletePayload,
-  AssignCoachPayload
+  AssignCoachPayload,
 } from "../entities/TrainingGroup";
 
 /**
@@ -20,22 +20,39 @@ export interface ITrainingGroupsService {
     branchId?: string,
     status?: string,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ): Promise<TrainingGroup[]>;
   getGroupById(id: string): Promise<TrainingGroup>;
   createGroup(payload: CreateTrainingGroupPayload, idempotencyKey?: string): Promise<TrainingGroup>;
-  updateGroup(id: string, payload: UpdateTrainingGroupPayload, idempotencyKey?: string): Promise<TrainingGroup>;
+  updateGroup(
+    id: string,
+    payload: UpdateTrainingGroupPayload,
+    idempotencyKey?: string,
+  ): Promise<TrainingGroup>;
   archiveGroup(id: string): Promise<void>;
   getRoster(groupId: string, activeOnly?: boolean): Promise<GroupRosterItem[]>;
   getAvailableCoaches(sportId?: string, branchId?: string): Promise<AvailableCoach[]>;
-  assignAthlete(groupId: string, payload: AssignAthletePayload, idempotencyKey?: string): Promise<GroupMembership>;
-  removeAthlete(groupId: string, membershipId: string, reason?: string, idempotencyKey?: string): Promise<void>;
+  assignAthlete(
+    groupId: string,
+    payload: AssignAthletePayload,
+    idempotencyKey?: string,
+  ): Promise<GroupMembership>;
+  removeAthlete(
+    groupId: string,
+    membershipId: string,
+    reason?: string,
+    idempotencyKey?: string,
+  ): Promise<void>;
   transferAthlete(
     groupId: string,
     membershipId: string,
     payload: TransferAthletePayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<GroupMembership>;
-  assignCoach(groupId: string, payload: AssignCoachPayload, idempotencyKey?: string): Promise<GroupCoach>;
+  assignCoach(
+    groupId: string,
+    payload: AssignCoachPayload,
+    idempotencyKey?: string,
+  ): Promise<GroupCoach>;
   removeCoach(groupId: string, coachId: string): Promise<void>;
 }

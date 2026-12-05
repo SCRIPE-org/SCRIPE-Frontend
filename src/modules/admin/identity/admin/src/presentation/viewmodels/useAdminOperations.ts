@@ -73,7 +73,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
       }
       toastError({ title: t("common.error"), description: err.message });
     },
-    [toastInfo, toastError, t]
+    [toastInfo, toastError, t],
   );
 
   const syncSessionSafely = useCallback(
@@ -90,7 +90,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
         // Non-fatal: admin operation succeeded even if background session refresh fails
       }
     },
-    [queryClient, authRepository, nav, targetTenantId]
+    [queryClient, authRepository, nav, targetTenantId],
   );
 
   // Toggle active status mutation — optimistic update
@@ -318,36 +318,35 @@ export function useAdminOperations(params: AdminOperationsParams) {
       await syncSessionSafely();
       await refreshItems();
     },
-    [adminRepository, queryClient, syncSessionSafely, refreshItems]
+    [adminRepository, queryClient, syncSessionSafely, refreshItems],
   );
 
   const handleToggleActive = useCallback(
     (id: string, isActive: boolean) => toggleActiveMutation.mutateAsync({ id, isActive }),
-    [toggleActiveMutation]
+    [toggleActiveMutation],
   );
 
   const handleAssignRole = useCallback(
     (adminId: string, request: AssignRoleRequest) =>
       assignRoleMutation.mutateAsync({ adminId, request }),
-    [assignRoleMutation]
+    [assignRoleMutation],
   );
 
   const handleRemoveRole = useCallback(
     (adminId: string, roleId: string, rTenantId?: string) =>
       removeRoleMutation.mutateAsync({ adminId, roleId, tenantId: rTenantId }),
-    [removeRoleMutation]
+    [removeRoleMutation],
   );
 
   const handleResetPassword = useCallback(
-    (adminId: string, reason?: string) =>
-      resetPasswordMutation.mutateAsync({ adminId, reason }),
-    [resetPasswordMutation]
+    (adminId: string, reason?: string) => resetPasswordMutation.mutateAsync({ adminId, reason }),
+    [resetPasswordMutation],
   );
 
   const handleResetMfa = useCallback(
     (adminId: string, request: ResetAdminMfaRequest) =>
       resetMfaMutation.mutateAsync({ adminId, request }),
-    [resetMfaMutation]
+    [resetMfaMutation],
   );
 
   const handleRoleSearch = useCallback(
@@ -357,7 +356,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
         const isExplicitTenant = !!tenantId;
         const useCrossTenant = Boolean(
           roleSearchTenantId &&
-            (isPlatformSuperAdmin || (roleSearchTenantId !== userTenantId && canViewTenants))
+          (isPlatformSuperAdmin || (roleSearchTenantId !== userTenantId && canViewTenants)),
         );
         const useCurrentTenant =
           (useMyTenant && !isExplicitTenant) ||
@@ -374,7 +373,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
             });
 
         const sorted = [...(result.items || [])].sort(
-          (a, b) => (a.priority ?? 0) - (b.priority ?? 0)
+          (a, b) => (a.priority ?? 0) - (b.priority ?? 0),
         );
         return sorted.map((role) => ({
           value: role.id,
@@ -393,7 +392,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
       isPlatformSuperAdmin,
       userTenantId,
       canViewTenants,
-    ]
+    ],
   );
 
   const handleGroupSearch = useCallback(
@@ -403,7 +402,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
         const isExplicitTenant = !!tenantId;
         const useCrossTenant = Boolean(
           groupSearchTenantId &&
-            (isPlatformSuperAdmin || (groupSearchTenantId !== userTenantId && canViewTenants))
+          (isPlatformSuperAdmin || (groupSearchTenantId !== userTenantId && canViewTenants)),
         );
         const useCurrentTenant =
           (useMyTenant && !isExplicitTenant) ||
@@ -439,7 +438,7 @@ export function useAdminOperations(params: AdminOperationsParams) {
       isPlatformSuperAdmin,
       userTenantId,
       canViewTenants,
-    ]
+    ],
   );
 
   return {

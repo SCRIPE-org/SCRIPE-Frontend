@@ -108,7 +108,7 @@ export class ImpersonationRepository {
    */
   buildOidcConsentForm(
     searchParams: URLSearchParams,
-    decision: "approve" | "deny" = "approve"
+    decision: "approve" | "deny" = "approve",
   ): { action: string; params: Record<string, string> } {
     return this.service.buildOidcConsentForm(searchParams, decision);
   }

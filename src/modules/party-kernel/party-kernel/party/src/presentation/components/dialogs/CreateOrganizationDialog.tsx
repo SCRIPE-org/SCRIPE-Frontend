@@ -61,7 +61,7 @@ export function CreateOrganizationDialog({
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [idempotencyKey, setIdempotencyKey] = useState(() =>
-    typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : ""
+    typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : "",
   );
   const lastPayloadRef = useRef<string>("");
   const [partialSaveState, setPartialSaveState] = useState<OrgPartialSaveState | null>(null);
@@ -79,7 +79,7 @@ export function CreateOrganizationDialog({
     setRetryError(null);
     lastPayloadRef.current = "";
     setIdempotencyKey(
-      typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : ""
+      typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : "",
     );
   };
 
@@ -225,7 +225,7 @@ export function CreateOrganizationDialog({
       ) {
         setError(
           t("party.errors.quotaExceeded") ||
-            "Maximum party profiles limit reached for your tenant subscription. Contact your administrator."
+            "Maximum party profiles limit reached for your tenant subscription. Contact your administrator.",
         );
       } else {
         setError(rawMessage);
@@ -271,13 +271,17 @@ export function CreateOrganizationDialog({
               {partialSaveState.failedPhone && (
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-nx-ink-3">Pending Phone</span>
-                  <span className="font-mono text-nx-warning-strong">{partialSaveState.failedPhone}</span>
+                  <span className="font-mono text-nx-warning-strong">
+                    {partialSaveState.failedPhone}
+                  </span>
                 </div>
               )}
               {partialSaveState.failedEmail && (
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-nx-ink-3">Pending Email</span>
-                  <span className="font-mono text-nx-warning-strong">{partialSaveState.failedEmail}</span>
+                  <span className="font-mono text-nx-warning-strong">
+                    {partialSaveState.failedEmail}
+                  </span>
                 </div>
               )}
             </div>

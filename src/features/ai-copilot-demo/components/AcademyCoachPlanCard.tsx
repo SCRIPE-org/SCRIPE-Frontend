@@ -29,33 +29,16 @@ import {
   DialogTitle,
 } from "@core/ui/dialog";
 import { Progress } from "@core/ui/progress";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Separator } from "@core/ui/separator";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@core/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { cn } from "@core/common/utils";
 import { useCopilotI18n } from "../localization/useCopilotI18n";
 import {
   ACADEMY_COACH_OPTIONS,
   GUARDIAN_NOTIFICATION_SAMPLES,
 } from "../mock-data/academy-scenario.data";
-import type {
-  ExecutionPhase,
-  ProposedActionItem,
-  SessionReassignmentRow,
-} from "../types";
+import type { ExecutionPhase, ProposedActionItem, SessionReassignmentRow } from "../types";
 
 interface AcademyCoachPlanCardProps {
   sessions: SessionReassignmentRow[];
@@ -209,7 +192,7 @@ export function AcademyCoachPlanCard({
                           <span
                             className={cn(
                               "font-medium",
-                              row.status === "conflict" ? "text-nx-warning-strong" : "text-nx-ink"
+                              row.status === "conflict" ? "text-nx-warning-strong" : "text-nx-ink",
                             )}
                           >
                             {replacementLabel}
@@ -295,7 +278,7 @@ export function AcademyCoachPlanCard({
                     action.enabled
                       ? "border-nx-line-hi bg-nx-raised"
                       : "border-nx-line bg-nx-ground opacity-80",
-                    executionPhase !== "idle" && "pointer-events-none opacity-85"
+                    executionPhase !== "idle" && "pointer-events-none opacity-85",
                   )}
                 >
                   <Checkbox

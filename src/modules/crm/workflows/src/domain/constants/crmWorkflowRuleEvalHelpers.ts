@@ -1,10 +1,7 @@
 import type { RecordTransitionContext } from "./crmWorkflowEngine";
 
 /** Resolves a field value from RecordTransitionContext across top-level, fields, and customFields maps. */
-export function resolveContextFieldValue(
-  fieldKey: string,
-  ctx: RecordTransitionContext
-): unknown {
+export function resolveContextFieldValue(fieldKey: string, ctx: RecordTransitionContext): unknown {
   const key = fieldKey.trim();
   const bare = key.startsWith("custom:") ? key.slice("custom:".length) : key;
   const customPrefixed = key.startsWith("custom:") ? key : `custom:${key}`;
@@ -33,7 +30,7 @@ export function resolveContextFieldValue(
 export function evaluateSingleFieldCondition(
   actual: unknown,
   opRaw: string,
-  expectedRaw: string
+  expectedRaw: string,
 ): boolean {
   const op = (opRaw || "equals").trim().toLowerCase();
   const actualStr = actual === undefined || actual === null ? "" : String(actual).trim();
@@ -50,13 +47,17 @@ export function evaluateSingleFieldCondition(
   }
   if (op === "in") {
     if (!actualStr || !expected) return false;
-    const allowed = expected.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+    const allowed = expected
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
     return allowed.includes(actualStr.toLowerCase());
   }
 
   const aNum = Number(actualStr);
   const eNum = Number(expected);
-  const bothNumeric = actualStr.length > 0 && expected.length > 0 && !Number.isNaN(aNum) && !Number.isNaN(eNum);
+  const bothNumeric =
+    actualStr.length > 0 && expected.length > 0 && !Number.isNaN(aNum) && !Number.isNaN(eNum);
   if (op === "greater_than" || op === "gt" || op === ">") return bothNumeric && aNum > eNum;
   if (op === "greater_or_equal" || op === "gte" || op === ">=") return bothNumeric && aNum >= eNum;
   if (op === "less_than" || op === "lt" || op === "<") return bothNumeric && aNum < eNum;
@@ -68,7 +69,7 @@ export function evaluateSingleFieldCondition(
 /** Evaluates multi-condition (`conditionsJson`) or single `restrict.field_value` config against context. */
 export function evaluateFieldValueRuleConfig(
   config: Record<string, string> | undefined,
-  ctx: RecordTransitionContext
+  ctx: RecordTransitionContext,
 ): { passed: boolean; field: string; operator: string; expected: string } {
   if (!config) return { passed: true, field: "", operator: "", expected: "" };
 
@@ -91,7 +92,10 @@ export function evaluateFieldValueRuleConfig(
             const passed = evaluateSingleFieldCondition(resolveContextFieldValue(fk, ctx), op, exp);
             return { passed, field: fk, operator: op, expected: exp };
           })
-          .filter((x): x is { passed: boolean; field: string; operator: string; expected: string } => x !== null);
+          .filter(
+            (x): x is { passed: boolean; field: string; operator: string; expected: string } =>
+              x !== null,
+          );
 
         if (evaluated.length > 0) {
           if (joinOr) {
@@ -119,15 +123,21 @@ export function evaluateFieldValueRuleConfig(
 /** Evaluates `restrict.roles_permissions` tokens against caller context when roles/permissions are provided. */
 export function evaluateRolesPermissionsTokens(
   config: Record<string, string> | undefined,
-  ctx: RecordTransitionContext
+  ctx: RecordTransitionContext,
 ): { passed: boolean; requirements: string } {
   const principalsCsv = config?.principals || config?.roles || config?.role || "";
   const permissionsCsv = config?.permissions || config?.permission || "";
   const quorum = (config?.quorum || "any").trim().toLowerCase();
 
   const tokens = [
-    ...principalsCsv.split(",").map((s) => s.trim()).filter(Boolean),
-    ...permissionsCsv.split(",").map((s) => s.trim()).filter(Boolean),
+    ...principalsCsv
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+    ...permissionsCsv
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
   ];
 
   if (tokens.length === 0) return { passed: true, requirements: "" };
@@ -142,7 +152,9 @@ export function evaluateRolesPermissionsTokens(
       return Boolean(ctx.actorUserId && ctx.ownerUserId && ctx.actorUserId === ctx.ownerUserId);
     }
     if (low === "principal:record.not_last_actor") {
-      return !ctx.actorUserId || !ctx.lastMovedByUserId || ctx.actorUserId !== ctx.lastMovedByUserId;
+      return (
+        !ctx.actorUserId || !ctx.lastMovedByUserId || ctx.actorUserId !== ctx.lastMovedByUserId
+      );
     }
     if (hasWildcardPerm || perms.includes(low)) return true;
 

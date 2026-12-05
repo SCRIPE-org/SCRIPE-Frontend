@@ -19,7 +19,7 @@ export interface UserSearchResult {
  */
 export interface IUserSubscriptionRepository {
   getAll(
-    params: PaginationParams & { planId?: string; status?: string }
+    params: PaginationParams & { planId?: string; status?: string },
   ): Promise<PagedResult<UserSubscription>>;
   getById(id: string): Promise<UserSubscription>;
   getCurrentSubscription(): Promise<UserSubscription | null>;
@@ -30,7 +30,7 @@ export interface IUserSubscriptionRepository {
   renew(id: string): Promise<void>;
   changePlan(
     id: string,
-    data: { newTenantPlanId: string; billingCycle: string; reason?: string }
+    data: { newTenantPlanId: string; billingCycle: string; reason?: string },
   ): Promise<string>;
   /** Search users by name or email for the Create form user combobox (GAP-3). */
   searchUsers(query: string): Promise<UserSearchResult[]>;

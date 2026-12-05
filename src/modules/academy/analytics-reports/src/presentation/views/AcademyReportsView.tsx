@@ -53,10 +53,7 @@ export function AcademyReportsView() {
 
   return (
     <AcademyWorkspaceGate routePattern="/academy/reports">
-      <div
-        dir={direction}
-        className="mx-auto max-w-[1600px] space-y-6 p-4 text-nx-ink sm:p-6"
-      >
+      <div dir={direction} className="mx-auto max-w-[1600px] space-y-6 p-4 text-nx-ink sm:p-6">
         <PageHeader
           title={t("academy.reports.title")}
           description={t("academy.reports.subtitle")}
@@ -118,12 +115,8 @@ export function AcademyReportsView() {
 
         <Card className="border-nx-line bg-nx-surface p-4">
           <CardContent className="space-y-3 p-0">
-            <h2 className="text-sm font-bold text-nx-ink">
-              {t("academy.reports.scope.title")}
-            </h2>
-            <p className="text-xs text-nx-ink-3">
-              {t("academy.reports.scope.description")}
-            </p>
+            <h2 className="text-sm font-bold text-nx-ink">{t("academy.reports.scope.title")}</h2>
+            <p className="text-xs text-nx-ink-3">{t("academy.reports.scope.description")}</p>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <Input
                 value={vm.branchFilter}
@@ -145,19 +138,10 @@ export function AcademyReportsView() {
               />
             </div>
             <div className="flex gap-2">
-              <Button
-                type="button"
-                onClick={() => void vm.fetchMetrics()}
-                disabled={vm.loading}
-              >
+              <Button type="button" onClick={() => void vm.fetchMetrics()} disabled={vm.loading}>
                 {t("academy.reports.filters.apply")}
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={resetFilters}
-                disabled={vm.loading}
-              >
+              <Button type="button" variant="outline" onClick={resetFilters} disabled={vm.loading}>
                 {t("academy.reports.filters.reset")}
               </Button>
             </div>
@@ -227,15 +211,9 @@ export function AcademyReportsView() {
               </CardContent>
             </Card>
 
-            <GroupCapacityTable
-              groups={vm.metrics?.groupCapacityUtilization.groups ?? []}
-              t={t}
-            />
+            <GroupCapacityTable groups={vm.metrics?.groupCapacityUtilization.groups ?? []} t={t} />
 
-            <SessionMetricsCard
-              sessionMetrics={vm.metrics?.sessionMetrics}
-              t={t}
-            />
+            <SessionMetricsCard sessionMetrics={vm.metrics?.sessionMetrics} t={t} />
           </>
         )}
 

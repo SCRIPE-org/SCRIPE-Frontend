@@ -45,7 +45,7 @@ export function useInlineAddCustomFieldViewModel() {
             entityTypeKey,
             validatorKind: rest.validatorKind === "" ? null : rest.validatorKind,
             validatorParam: rest.validatorParam === "" ? null : rest.validatorParam,
-          })
+          }),
         );
 
         // Attach the chosen option set AFTER the field exists -- binding targets a
@@ -83,7 +83,7 @@ export function useInlineAddCustomFieldViewModel() {
         setIsSubmitting(false);
       }
     },
-    [t]
+    [t],
   );
 
   return {

@@ -31,17 +31,17 @@ describe("JobsFilterToolbar", () => {
         kindFilter="all"
         onStatusFilterChange={vi.fn()}
         onKindFilterChange={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByTestId("jobs-filter-toolbar")).toBeInTheDocument();
     expect(screen.getByTestId("jobs-status-filter-trigger")).toHaveAttribute(
       "aria-label",
-      "adminDataTransferJobs.columns.status"
+      "adminDataTransferJobs.columns.status",
     );
     expect(screen.getByTestId("jobs-kind-filter-trigger")).toHaveAttribute(
       "aria-label",
-      "adminDataTransferJobs.columns.kind"
+      "adminDataTransferJobs.columns.kind",
     );
     expect(screen.queryByTestId("jobs-reset-filters-btn")).not.toBeInTheDocument();
   });
@@ -56,7 +56,7 @@ describe("JobsFilterToolbar", () => {
         kindFilter="all"
         onStatusFilterChange={onStatusFilterChange}
         onKindFilterChange={onKindFilterChange}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByTestId("jobs-status-filter-trigger"));
@@ -82,7 +82,7 @@ describe("JobsFilterToolbar", () => {
         onKindFilterChange={vi.fn()}
         hasActiveFilters
         onResetFilters={onResetFilters}
-      />
+      />,
     );
 
     const resetBtn = screen.getByTestId("jobs-reset-filters-btn");

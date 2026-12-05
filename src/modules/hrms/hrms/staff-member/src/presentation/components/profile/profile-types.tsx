@@ -7,10 +7,7 @@ import type { useEmployeeProfileViewModel } from "../../viewmodels/useEmployeePr
 
 export type EmployeeProfileVm = ReturnType<typeof useEmployeeProfileViewModel>;
 
-export type ProfileTranslateFn = (
-  key: string,
-  params?: Record<string, string | number>
-) => string;
+export type ProfileTranslateFn = (key: string, params?: Record<string, string | number>) => string;
 
 export function renderEmployeeStatusBadge(status: string, t: ProfileTranslateFn) {
   switch (status?.toLowerCase()) {
@@ -50,7 +47,7 @@ export function renderEmployeeStatusBadge(status: string, t: ProfileTranslateFn)
 
 export function resolveLifecycleChangeTypeBadge(
   changeType: string,
-  t: ProfileTranslateFn
+  t: ProfileTranslateFn,
 ): { label: string; tone: StatusTone } {
   switch (changeType) {
     case "Hire":
@@ -95,7 +92,7 @@ export function resolveLifecycleChangeTypeBadge(
 function getLocalizedDepartmentFromMeta(
   meta: Record<string, string | null> | null | undefined,
   prefix: "previous" | "new",
-  language: string
+  language: string,
 ) {
   if (!meta) return undefined;
   const ar = meta[`${prefix}DepartmentNameAr`];
@@ -104,28 +101,25 @@ function getLocalizedDepartmentFromMeta(
   return en || ar || undefined;
 }
 
-export function localizeLifecycleReason(
-  reason: string | null | undefined,
-  t: ProfileTranslateFn
-) {
+export function localizeLifecycleReason(reason: string | null | undefined, t: ProfileTranslateFn) {
   if (!reason) return "";
   if (reason === "New hire onboarding") {
     return t("staffMember.profile.newHireOnboarding");
   }
   const candidateMatch = reason.match(/^Converted from recruitment candidate\s+(.+)$/i);
   if (candidateMatch) {
-    return t("staffMember.profile.convertedFromCandidate").replace("{number}", candidateMatch[1].trim());
+    return t("staffMember.profile.convertedFromCandidate").replace(
+      "{number}",
+      candidateMatch[1].trim(),
+    );
   }
   return reason;
 }
 
-export function localizeLifecycleNotes(
-  notes: string | null | undefined,
-  t: ProfileTranslateFn
-) {
+export function localizeLifecycleNotes(notes: string | null | undefined, t: ProfileTranslateFn) {
   if (!notes) return "";
   const convMatch = notes.match(
-    /^Converted from recruitment candidate\s+([^\s]+)\s+into employee\s+([^\s]+)\s*\((.+)\)\.?$/i
+    /^Converted from recruitment candidate\s+([^\s]+)\s+into employee\s+([^\s]+)\s*\((.+)\)\.?$/i,
   );
   if (convMatch) {
     const titleText =
@@ -144,7 +138,7 @@ export function localizeLifecycleSummary(
   item: EmployeeProfileVm["history"][number],
   side: "prev" | "new",
   language: string,
-  t: ProfileTranslateFn
+  t: ProfileTranslateFn,
 ) {
   const raw = side === "prev" ? item.previousSummary : item.newSummary;
   if (!raw) return "";
@@ -163,13 +157,13 @@ export function localizeLifecycleSummary(
     if (jobTitle && !branch && !dept && raw.startsWith("Hired as ")) {
       return t("staffMember.profile.hiredAsSummary").replace(
         "{title}",
-        jobTitle === "Unassigned" ? unassigned : jobTitle
+        jobTitle === "Unassigned" ? unassigned : jobTitle,
       );
     }
     if (branch || dept) {
       const hiredPrefix = t("staffMember.profile.hiredAsSummary").replace(
         "{title}",
-        jobTitle && jobTitle !== "Unassigned" ? jobTitle : unassigned
+        jobTitle && jobTitle !== "Unassigned" ? jobTitle : unassigned,
       );
       const branchDept = t("staffMember.profile.branchDeptSummary")
         .replace("{branch}", branch || unassigned)
@@ -179,13 +173,11 @@ export function localizeLifecycleSummary(
   }
 
   const hiredWithBranchMatch = raw.match(
-    /^Hired as (.+?)\s*\|\s*Branch:\s*(.+?),\s*Dept:\s*(.+)$/i
+    /^Hired as (.+?)\s*\|\s*Branch:\s*(.+?),\s*Dept:\s*(.+)$/i,
   );
   if (hiredWithBranchMatch) {
     const roleVal =
-      hiredWithBranchMatch[1].trim() === "Unassigned"
-        ? unassigned
-        : hiredWithBranchMatch[1].trim();
+      hiredWithBranchMatch[1].trim() === "Unassigned" ? unassigned : hiredWithBranchMatch[1].trim();
     const branchVal =
       meta?.newBranchName ||
       (hiredWithBranchMatch[2].trim() === "Unassigned"
@@ -196,10 +188,9 @@ export function localizeLifecycleSummary(
       (hiredWithBranchMatch[3].trim() === "Unassigned"
         ? unassigned
         : hiredWithBranchMatch[3].trim());
-    return `${t("staffMember.profile.hiredAsSummary").replace(
-      "{title}",
-      roleVal
-    )} | ${t("staffMember.profile.branchDeptSummary")
+    return `${t("staffMember.profile.hiredAsSummary").replace("{title}", roleVal)} | ${t(
+      "staffMember.profile.branchDeptSummary",
+    )
       .replace("{branch}", branchVal)
       .replace("{dept}", deptVal)}`;
   }
@@ -215,14 +206,10 @@ export function localizeLifecycleSummary(
   if (branchDeptMatch) {
     const branchVal =
       meta?.[`${prefix}BranchName`] ||
-      (branchDeptMatch[1].trim() === "Unassigned"
-        ? unassigned
-        : branchDeptMatch[1].trim());
+      (branchDeptMatch[1].trim() === "Unassigned" ? unassigned : branchDeptMatch[1].trim());
     const deptVal =
       getLocalizedDepartmentFromMeta(meta, prefix, language) ||
-      (branchDeptMatch[2].trim() === "Unassigned"
-        ? unassigned
-        : branchDeptMatch[2].trim());
+      (branchDeptMatch[2].trim() === "Unassigned" ? unassigned : branchDeptMatch[2].trim());
     return t("staffMember.profile.branchDeptSummary")
       .replace("{branch}", branchVal)
       .replace("{dept}", deptVal);
@@ -235,9 +222,7 @@ export function localizeLifecycleSummary(
       (titleGradeMatch[1].trim() === "Unassigned" ? unassigned : titleGradeMatch[1].trim());
     const gradeVal =
       meta?.[`${prefix}JobGrade`] ||
-      (titleGradeMatch[2].trim() === "Unassigned"
-        ? unassigned
-        : titleGradeMatch[2].trim());
+      (titleGradeMatch[2].trim() === "Unassigned" ? unassigned : titleGradeMatch[2].trim());
     return t("staffMember.profile.titleGradeSummary")
       .replace("{title}", titleVal)
       .replace("{grade}", gradeVal);

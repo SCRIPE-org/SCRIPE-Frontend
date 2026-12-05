@@ -42,7 +42,7 @@ import type { SignupRecommendationRequest } from "../../domain/entities/Onboardi
 export class SignupService implements ISignupService {
   constructor(
     private readonly api: IPublicApiService,
-    private readonly _apiService?: IApiService
+    private readonly _apiService?: IApiService,
   ) {}
 
   private fastSignal(timeoutMs = 2500): AbortSignal | undefined {
@@ -63,7 +63,7 @@ export class SignupService implements ISignupService {
     return this.api.get<PricingContextDto>(
       SIGNUP_ENDPOINTS.PRICING_CONTEXT,
       undefined,
-      this.fastSignal()
+      this.fastSignal(),
     );
   }
 
@@ -77,7 +77,7 @@ export class SignupService implements ISignupService {
   async getEditions(
     categoryKey: string | null,
     currency: string | undefined,
-    lang: string
+    lang: string,
   ): Promise<PublicEditionDto[]> {
     const params: Record<string, string> = { lang };
     if (currency) params.currency = currency;
@@ -130,14 +130,14 @@ export class SignupService implements ISignupService {
     };
     return this.api.post<void>(
       SIGNUP_ENDPOINTS.CONTACT_SALES,
-      body as unknown as Record<string, unknown>
+      body as unknown as Record<string, unknown>,
     );
   }
 
   async register(data: RegisterPayload): Promise<RegisterDto> {
     return this.api.post<RegisterDto>(
       SIGNUP_ENDPOINTS.REGISTER,
-      data as unknown as Record<string, unknown>
+      data as unknown as Record<string, unknown>,
     );
   }
 
@@ -162,12 +162,12 @@ export class SignupService implements ISignupService {
   }
 
   async resume(
-    signupRef: string
+    signupRef: string,
   ): Promise<import("../models/SignupModels").ResumeSessionDto | null> {
     try {
       return await this.api.post<import("../models/SignupModels").ResumeSessionDto>(
         SIGNUP_ENDPOINTS.RESUME,
-        { resumeToken: signupRef }
+        { resumeToken: signupRef },
       );
     } catch {
       return null;
@@ -187,7 +187,7 @@ export class SignupService implements ISignupService {
         newEditionId: payload.newEditionId,
         billingCycle: payload.billingCycle,
         currency: payload.currency,
-      }
+      },
     );
   }
 
@@ -230,7 +230,7 @@ export class SignupService implements ISignupService {
    * `buildUrl` cannot express, so the query string is assembled here directly.
    */
   async getAdaptiveRecommendation(
-    request: SignupRecommendationRequest
+    request: SignupRecommendationRequest,
   ): Promise<OnboardingRecommendationDto> {
     const search = new URLSearchParams();
     if (request.categoryId) search.append("categoryId", request.categoryId);

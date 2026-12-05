@@ -64,7 +64,7 @@ export function AccountGovernanceView() {
 
   const { colleagues, isSearchingColleagues } = useColleaguesSearchViewModel(
     debouncedQuery,
-    grantModalOpen
+    grantModalOpen,
   );
 
   if (isLoadingGovernance && !governance && !isGovernanceError) {
@@ -102,10 +102,10 @@ export function AccountGovernanceView() {
     (governance?.isDelegationFeatureEnabled !== false &&
       featureFlags?.vacationDelegationEnabled !== false);
   const availableScopeCodes = Array.from(
-    new Set(effectivePermissions.map((p) => p.permission).filter(Boolean))
+    new Set(effectivePermissions.map((p) => p.permission).filter(Boolean)),
   );
   const nonWildcardScopes = availableScopeCodes.filter(
-    (code) => code !== "*" && !code.endsWith(".*")
+    (code) => code !== "*" && !code.endsWith(".*"),
   );
   const selectedBreakGlassScopes =
     breakGlassScopesDraft ?? (nonWildcardScopes[0] ? [nonWildcardScopes[0]] : []);
@@ -129,15 +129,20 @@ export function AccountGovernanceView() {
     setBreakGlassSubmitted(false);
 
     const rawTicket = incidentTicketId.trim();
-    if (rawTicket.length > 0 && rawTicket.length < 4) return setBreakGlassError(t("profile.governance.breakGlassTicketError"));
-    if (trimmedReason.length < 10) return setBreakGlassError(t("profile.governance.breakGlassReasonMinError"));
+    if (rawTicket.length > 0 && rawTicket.length < 4)
+      return setBreakGlassError(t("profile.governance.breakGlassTicketError"));
+    if (trimmedReason.length < 10)
+      return setBreakGlassError(t("profile.governance.breakGlassReasonMinError"));
 
     const resolvedTicket = rawTicket.length >= 4 ? rawTicket : "INC-JIT";
     const resolvedScopes =
       selectedBreakGlassScopes.length > 0
         ? selectedBreakGlassScopes
         : customBreakGlassScope.trim()
-          ? customBreakGlassScope.split(",").map((s) => s.trim()).filter(Boolean)
+          ? customBreakGlassScope
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean)
           : ["account.break_glass"];
 
     try {
@@ -243,7 +248,7 @@ export function AccountGovernanceView() {
           setBreakGlassScopesDraft(
             selectedBreakGlassScopes.includes(code)
               ? selectedBreakGlassScopes.filter((item) => item !== code)
-              : [...selectedBreakGlassScopes, code].slice(0, 15)
+              : [...selectedBreakGlassScopes, code].slice(0, 15),
           );
         }}
         onCustomScopeChange={(val) => {

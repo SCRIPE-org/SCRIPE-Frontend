@@ -21,7 +21,7 @@ export function DsrModuleExecutions({ dsr, t }: DsrModuleExecutionsProps) {
   if (dsr.moduleExecutions.length === 0) return null;
 
   const getModuleStatusMeta = (
-    mod: DsrModuleExecution
+    mod: DsrModuleExecution,
   ): { label: string; icon: LucideIcon; variant: BadgeProps["variant"] } => {
     if (mod.isCompleted) {
       return {

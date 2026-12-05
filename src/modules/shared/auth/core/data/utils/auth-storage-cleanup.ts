@@ -86,7 +86,7 @@ export function clearAllLocalStorage(): void {
   purgeDynamicBrowserCaches();
 
   appLogger.auth(
-    "[auth-storage-cleanup] Auth data, settings, and cache cleared (drill-down state cleared)"
+    "[auth-storage-cleanup] Auth data, settings, and cache cleared (drill-down state cleared)",
   );
 }
 
@@ -122,7 +122,7 @@ export function clearSessionOnLoginMount(): void {
   const state = useAppStore.getState();
   if (state.isAuthenticated) {
     appLogger.auth(
-      "[auth-storage-cleanup] Stale isAuthenticated detected on login mount — clearing auth state"
+      "[auth-storage-cleanup] Stale isAuthenticated detected on login mount — clearing auth state",
     );
     state.logout();
   }
@@ -138,6 +138,6 @@ export function clearSessionOnLoginMount(): void {
   sweepScopedSessionStorageOnLogout();
 
   appLogger.auth(
-    "[auth-storage-cleanup] Login page mounted: stale flags, tokens, auth state, and navigation cache cleared"
+    "[auth-storage-cleanup] Login page mounted: stale flags, tokens, auth state, and navigation cache cleared",
   );
 }

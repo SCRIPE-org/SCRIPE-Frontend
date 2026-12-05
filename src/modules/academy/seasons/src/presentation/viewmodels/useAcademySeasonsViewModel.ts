@@ -65,18 +65,19 @@ export interface AcademySeasonsViewModelState {
 export function deriveSeasonCode(season: AcademySeason): string {
   if (season.code) return season.code;
   const parsedStart = new Date(season.startDate);
-  const year = Number.isFinite(parsedStart.valueOf())
-    ? parsedStart.getUTCFullYear()
-    : "UNKN";
+  const year = Number.isFinite(parsedStart.valueOf()) ? parsedStart.getUTCFullYear() : "UNKN";
   const cleaned =
-    season.nameEn.replace(/[^A-Za-z0-9]/g, "").substring(0, 4).toUpperCase() || "MAIN";
+    season.nameEn
+      .replace(/[^A-Za-z0-9]/g, "")
+      .substring(0, 4)
+      .toUpperCase() || "MAIN";
   return `ACAD-${year}-${cleaned}`;
 }
 
 export function useAcademySeasonsViewModel(
   repositoryArg?: IAcademySeasonsRepository,
   initialSeasonId?: string | null,
-  relatedReposArg?: Partial<AcademySeasonsRelatedRepos>
+  relatedReposArg?: Partial<AcademySeasonsRelatedRepos>,
 ) {
   const locator = useAcademyServiceLocator();
   const repository = repositoryArg ?? locator.seasonsRepository;
@@ -128,11 +129,7 @@ export function useAcademySeasonsViewModel(
         if (!activeId && seasons.length > 0) {
           const activeSeason = seasons.find((s) => s.status === "Active") || seasons[0];
           activeId = activeSeason.id;
-        } else if (
-          activeId &&
-          !seasons.some((s) => s.id === activeId) &&
-          seasons.length > 0
-        ) {
+        } else if (activeId && !seasons.some((s) => s.id === activeId) && seasons.length > 0) {
           activeId = seasons[0].id;
         }
         return {
@@ -306,7 +303,7 @@ export function useAcademySeasonsViewModel(
         return false;
       }
     },
-    [canCreate, repository, t, toast]
+    [canCreate, repository, t, toast],
   );
 
   const updateSeason = useCallback(
@@ -335,7 +332,7 @@ export function useAcademySeasonsViewModel(
         return false;
       }
     },
-    [canUpdate, repository, t, toast]
+    [canUpdate, repository, t, toast],
   );
 
   const filteredSeasons = useMemo(() => {
@@ -366,7 +363,7 @@ export function useAcademySeasonsViewModel(
       onPageSizeChange: () => {},
       pageSizeOptions: [10, 25, 50],
     }),
-    [filteredSeasons.length]
+    [filteredSeasons.length],
   );
 
   const refreshAll = useCallback(async () => {
@@ -397,8 +394,7 @@ export function useAcademySeasonsViewModel(
     setSelectedItems,
     pagination,
     isCreateModalOpen: state.isCreateOpen,
-    setIsCreateModalOpen: (open: boolean) =>
-      open ? openCreateDialog() : closeCreateDialog(),
+    setIsCreateModalOpen: (open: boolean) => (open ? openCreateDialog() : closeCreateDialog()),
     isEditModalOpen: false,
     setIsEditModalOpen: () => {},
     viewModalOpen: false,

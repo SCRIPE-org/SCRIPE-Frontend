@@ -54,7 +54,7 @@ function getOwnNestedValue(dict: Record<string, unknown>, key: string): unknown 
 function callTranslate(
   tFn: (key: string, params?: Record<string, string | number>) => string,
   key: string,
-  params?: Record<string, string | number>
+  params?: Record<string, string | number>,
 ): string {
   return tFn(key, params);
 }
@@ -92,7 +92,7 @@ describe("I18nProvider — security, fallback interpolation & Phase C locales", 
     });
     expect(pathMiss).toBe("Hello Tariq (Analyst)");
     expect(warnSpy).toHaveBeenCalledWith(
-      expect.stringContaining("phaseBcTest.missingPath.withDefault")
+      expect.stringContaining("phaseBcTest.missingPath.withDefault"),
     );
 
     const leafMiss = callTranslate(t, "components.timezonePicker", {
@@ -100,9 +100,7 @@ describe("I18nProvider — security, fallback interpolation & Phase C locales", 
       zone: "UTC",
     });
     expect(leafMiss).toBe("Zone: UTC");
-    expect(warnSpy).toHaveBeenCalledWith(
-      expect.stringContaining("components.timezonePicker")
-    );
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("components.timezonePicker"));
   });
 
   it("ignores prototype keys during parameter interpolation", () => {
@@ -113,7 +111,7 @@ describe("I18nProvider — security, fallback interpolation & Phase C locales", 
       callTranslate(result.current.t, "phaseBcTest.protoParamCheck", {
         defaultValue: "Keep {toString} and {value}",
         value: "safe",
-      })
+      }),
     ).toBe("Keep {toString} and safe");
     expect(warnSpy).toHaveBeenCalled();
   });
@@ -128,7 +126,7 @@ describe("I18nProvider — security, fallback interpolation & Phase C locales", 
       result.current.t("components.bilingualOptions.count", {
         defaultValue: "{count} options",
         count: 6,
-      })
+      }),
     ).toBe("6 options");
   });
 

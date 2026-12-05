@@ -13,7 +13,7 @@ export function renderOpportunityCardGridItem(
   opp: CrmOpportunity,
   actions: React.ReactNode,
   language: string,
-  onSelectOpportunity: (opp: CrmOpportunity) => void
+  onSelectOpportunity: (opp: CrmOpportunity) => void,
 ) {
   return (
     <Card className="flex flex-col justify-between gap-3 rounded-nx-lg border border-nx-line bg-nx-surface p-4 hover:border-nx-line-hi transition-colors">
@@ -34,7 +34,11 @@ export function renderOpportunityCardGridItem(
         <div className="flex items-center justify-between gap-2 text-xs">
           <OpportunityStageBadge
             stageKey={opp.stageKey}
-            label={language === "ar" && opp.stageLabelArSnapshot ? opp.stageLabelArSnapshot : opp.stageLabelEnSnapshot}
+            label={
+              language === "ar" && opp.stageLabelArSnapshot
+                ? opp.stageLabelArSnapshot
+                : opp.stageLabelEnSnapshot
+            }
           />
           {opp.maskedFieldKeys?.includes("estimatedAmount") ? (
             <span className="font-semibold text-nx-ink-3 tabular-nums">••••••</span>
@@ -53,7 +57,10 @@ export function renderOpportunityCardGridItem(
       </div>
       <div className="border-t border-nx-line pt-3 flex items-center justify-between gap-2">
         <span className="text-xs text-nx-ink-3 truncate">
-          {opp.accountDisplayName || opp.partyDisplayName || opp.primaryContactName || (opp.dealKind === "NewBusiness" ? "New Business" : opp.dealKind)}
+          {opp.accountDisplayName ||
+            opp.partyDisplayName ||
+            opp.primaryContactName ||
+            (opp.dealKind === "NewBusiness" ? "New Business" : opp.dealKind)}
           {opp.ownerDisplayName ? ` · ${opp.ownerDisplayName}` : ""}
         </span>
         {actions}
@@ -67,7 +74,7 @@ export function renderOpportunitySplitDetail(
   opp: CrmOpportunity,
   actions: React.ReactNode,
   language: string,
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: Record<string, string | number>) => string,
 ) {
   return (
     <Card className="rounded-nx-lg border border-nx-line bg-nx-surface p-5 space-y-4">
@@ -99,8 +106,8 @@ export function renderOpportunitySplitDetail(
             {opp.maskedFieldKeys?.includes("estimatedAmount")
               ? "••••••"
               : opp.estimatedAmount != null
-              ? `${opp.currencyCode} ${Number(opp.estimatedAmount).toLocaleString()}`
-              : "—"}
+                ? `${opp.currencyCode} ${Number(opp.estimatedAmount).toLocaleString()}`
+                : "—"}
           </div>
         </div>
         <div className="space-y-1">

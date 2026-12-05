@@ -12,13 +12,7 @@ import {
 import { Button } from "@core/ui/button";
 import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { UpdateCandidateStatusInput } from "../../domain/entities/Candidate";
 
@@ -30,12 +24,7 @@ interface CandidateDecisionDialogProps {
   isSubmitting?: boolean;
 }
 
-const DECISION_STATUSES = [
-  "Screening",
-  "Accepted",
-  "Rejected",
-  "Withdrawn",
-] as const;
+const DECISION_STATUSES = ["Screening", "Accepted", "Rejected", "Withdrawn"] as const;
 
 function CandidateDecisionFormInner({
   onClose,
@@ -67,9 +56,7 @@ function CandidateDecisionFormInner({
       });
       onClose();
     } catch (err: unknown) {
-      setErrorMessage(
-        err instanceof Error ? err.message : "Failed to update candidate status."
-      );
+      setErrorMessage(err instanceof Error ? err.message : "Failed to update candidate status.");
     }
   };
 
@@ -144,14 +131,8 @@ function CandidateDecisionFormInner({
         >
           {t("recruitment.cancelButton")}
         </Button>
-        <Button
-          type="submit"
-          disabled={isSubmitting}
- className="font-medium"
-        >
-          {isSubmitting
-            ? t("recruitment.saving")
-            : t("recruitment.profile.decision.submit")}
+        <Button type="submit" disabled={isSubmitting} className="font-medium">
+          {isSubmitting ? t("recruitment.saving") : t("recruitment.profile.decision.submit")}
         </Button>
       </DialogFooter>
     </form>

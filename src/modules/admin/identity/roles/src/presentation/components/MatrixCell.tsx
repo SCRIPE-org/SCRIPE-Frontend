@@ -78,7 +78,7 @@ export function MatrixCell({
     : "";
   const label = `${permission.getLocalizedName(language)} — ${scopeOverrideText}: ${scopeLabel(
     t,
-    assignment?.scopeOverride
+    assignment?.scopeOverride,
   )}${restrictionsSuffix}`;
 
   return (
@@ -101,13 +101,13 @@ export function MatrixCell({
                 aria-label={label}
                 className={cn(
                   "h-7 w-7 shrink-0 rounded-nx-sm p-0 hover:bg-nx-hover",
-                  "focus-visible:shadow-nx-focus focus-visible:outline-none"
+                  "focus-visible:shadow-nx-focus focus-visible:outline-none",
                 )}
               >
                 <span
                   className={cn(
                     "h-2 w-2 rounded-full border transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                    custom ? "border-nx-accent bg-nx-accent-fill" : "border-nx-line"
+                    custom ? "border-nx-accent bg-nx-accent-fill" : "border-nx-line",
                   )}
                   aria-hidden="true"
                 />

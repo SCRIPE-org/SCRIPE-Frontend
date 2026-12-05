@@ -93,7 +93,7 @@ vi.mock("@core/providers/service-provider", () => ({
 vi.mock("@core/store/useAppStore", () => ({
   useAppStore: Object.assign(
     (selector: (s: typeof mockAppState) => unknown) => selector(mockAppState),
-    { getState: () => mockAppState }
+    { getState: () => mockAppState },
   ),
 }));
 
@@ -175,7 +175,7 @@ describe("Password recovery helpers & consolidated ViewModel", () => {
   it("extractRecoveryUrlContext extracts #token= fragments cleanly, rejects unsafe redirects, and preserves _tenant", () => {
     const ctx = extractRecoveryUrlContext(
       "https://scripe.app/reset-password?_tenant=ahly&redirect=https://evil.com#token=frag-secret&email=admin@ahly.club",
-      { stripEmailFromQuery: true }
+      { stripEmailFromQuery: true },
     );
     expect(ctx.token).toBe("frag-secret");
     expect(ctx.otp).toBe("frag-secret");
@@ -186,12 +186,12 @@ describe("Password recovery helpers & consolidated ViewModel", () => {
     expect(ctx.cleanRelativeUrl).toBe("/reset-password?_tenant=ahly");
 
     const queryFallback = extractRecoveryUrlContext(
-      "https://scripe.app/reset-password?otp=123456&email=u@test.com&redirect=%2Fcrm%2Fleads&_tenant=pro"
+      "https://scripe.app/reset-password?otp=123456&email=u@test.com&redirect=%2Fcrm%2Fleads&_tenant=pro",
     );
     expect(queryFallback.otp).toBe("123456");
     expect(queryFallback.redirect).toBe("/crm/leads");
     expect(queryFallback.cleanRelativeUrl).toBe(
-      "/reset-password?email=u%40test.com&redirect=%2Fcrm%2Fleads&_tenant=pro"
+      "/reset-password?email=u%40test.com&redirect=%2Fcrm%2Fleads&_tenant=pro",
     );
   });
 
@@ -253,12 +253,12 @@ describe("Password recovery helpers & consolidated ViewModel", () => {
     });
     mockResetPassword
       .mockRejectedValueOnce(
-        Object.assign(new Error("Password appeared in breach corpus"), { status: 422 })
+        Object.assign(new Error("Password appeared in breach corpus"), { status: 422 }),
       )
       .mockResolvedValueOnce(undefined);
 
     const { result } = renderHook(() =>
-      usePasswordRecoveryViewModel({ mode: "forgot", tenantId: "enc_ahly" })
+      usePasswordRecoveryViewModel({ mode: "forgot", tenantId: "enc_ahly" }),
     );
 
     act(() => {
@@ -327,7 +327,7 @@ describe("Password recovery helpers & consolidated ViewModel", () => {
     expect(mockQueryClear).toHaveBeenCalled();
     expect(mockBroadcastLogout).toHaveBeenCalled();
     expect(result.current.loginHref).toBe(
-      "/login?reset=success&email=admin%40ahly.club&_tenant=AHLY&redirect=%2Fcrm%2Fleads"
+      "/login?reset=success&email=admin%40ahly.club&_tenant=AHLY&redirect=%2Fcrm%2Fleads",
     );
   });
 
@@ -337,12 +337,10 @@ describe("Password recovery helpers & consolidated ViewModel", () => {
       Object.assign(new Error("Too fast"), {
         status: 429,
         details: { retryAfterSeconds: 45 },
-      })
+      }),
     );
 
-    const { result, unmount } = renderHook(() =>
-      usePasswordRecoveryViewModel({ mode: "forgot" })
-    );
+    const { result, unmount } = renderHook(() => usePasswordRecoveryViewModel({ mode: "forgot" }));
 
     act(() => {
       result.current.setEmail("user@scripe.test");
@@ -367,7 +365,7 @@ describe("Password recovery helpers & consolidated ViewModel", () => {
     window.history.replaceState(
       {},
       "",
-      "/reset-password?_tenant=ahly#token=secret-reset-tok&email=coach@ahly.club"
+      "/reset-password?_tenant=ahly#token=secret-reset-tok&email=coach@ahly.club",
     );
     mockSearchParams = new URLSearchParams("_tenant=ahly");
     mockVerifyOtp.mockResolvedValueOnce({
@@ -382,7 +380,7 @@ describe("Password recovery helpers & consolidated ViewModel", () => {
     mockResetPassword.mockResolvedValueOnce(undefined);
 
     const { result } = renderHook(() =>
-      usePasswordRecoveryViewModel({ mode: "reset", tenantId: "enc_ahly" })
+      usePasswordRecoveryViewModel({ mode: "reset", tenantId: "enc_ahly" }),
     );
 
     await waitFor(() => {
@@ -450,21 +448,21 @@ describe("Password recovery helpers & consolidated ViewModel", () => {
     window.history.replaceState(
       {},
       "",
-      "/reset-password#token=strict-magic-tok&email=coach@ahly.club&method=magic-link"
+      "/reset-password#token=strict-magic-tok&email=coach@ahly.club&method=magic-link",
     );
     mockSearchParams = new URLSearchParams();
     let resolveVerify!: (val: unknown) => void;
     mockVerifyOtp.mockReturnValueOnce(
       new Promise((resolve) => {
         resolveVerify = resolve;
-      })
+      }),
     );
     mockGetPasswordPolicy.mockResolvedValue(ENTERPRISE_POLICY);
 
     render(
       <React.StrictMode>
         <PasswordRecoveryView mode="reset" />
-      </React.StrictMode>
+      </React.StrictMode>,
     );
 
     expect(mockVerifyOtp).toHaveBeenCalledTimes(1);

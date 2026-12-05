@@ -60,9 +60,8 @@ function partitionMobileColumns<TItem>(columns: DataGridColumn<TItem>[]): {
         col !== statusCol &&
         col !== dateCol &&
         !STATUS_KEY_RE.test(col.key) &&
-        !PROGRESS_KEY_RE.test(col.key)
-    ) ??
-    pool.find((col) => col !== statusCol && col !== dateCol && !STATUS_KEY_RE.test(col.key));
+        !PROGRESS_KEY_RE.test(col.key),
+    ) ?? pool.find((col) => col !== statusCol && col !== dateCol && !STATUS_KEY_RE.test(col.key));
 
   return { primaryCol, metricCol, subtitleCol, statusCol, dateCol };
 }
@@ -133,8 +132,7 @@ export function DataGridMobileList<TItem extends Record<string, any>>({
         const rowId = String(rowItem.id ?? row.id);
         const isCheckboxSelected = hasSelection && effectiveSelectedIds.includes(rowId);
         const isRowSelected =
-          isCheckboxSelected ||
-          (selectedRowId != null && rowId === String(selectedRowId));
+          isCheckboxSelected || (selectedRowId != null && rowId === String(selectedRowId));
         const visibleRowActions = actions?.filter((a) => !a.show || a.show(rowItem)) ?? [];
         const hasMobileActions = hasCustomActionRenderer || visibleRowActions.length > 0;
 
@@ -190,7 +188,7 @@ export function DataGridMobileList<TItem extends Record<string, any>>({
                 "border-b border-nx-line p-3 transition-colors duration-nx-micro ease-nx-enter last:border-b-0 motion-reduce:transition-none",
                 isRowSelected ? "bg-nx-accent-wash" : "bg-nx-surface",
                 isClickable &&
-                  "cursor-pointer hover:bg-nx-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-nx-accent"
+                  "cursor-pointer hover:bg-nx-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-nx-accent",
               )}
             >
               {renderMobileCard(rowItem, visibleRowActions)}
@@ -215,7 +213,7 @@ export function DataGridMobileList<TItem extends Record<string, any>>({
               "border-b border-nx-line px-3.5 py-3 transition-colors duration-nx-micro ease-nx-enter last:border-b-0 motion-reduce:transition-none",
               isRowSelected ? "bg-nx-accent-wash" : "bg-nx-surface",
               isClickable &&
-                "cursor-pointer hover:bg-nx-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-nx-accent"
+                "cursor-pointer hover:bg-nx-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-nx-accent",
             )}
           >
             {/* Line 1: Optional Checkbox + Wrappable primary title + Right-aligned metric */}
@@ -237,7 +235,7 @@ export function DataGridMobileList<TItem extends Record<string, any>>({
                   <div
                     className={cn(
                       "min-w-0 flex-1 break-words text-sm font-semibold text-nx-ink [&>*]:!min-w-0 [&>*]:!max-w-full [&_a]:!whitespace-normal [&_a]:!break-words [&_a]:!text-start [&_a]:line-clamp-2 [&_button]:!h-auto [&_button]:!whitespace-normal [&_button]:!break-words [&_button]:!text-start [&_button]:line-clamp-2 [&_span.truncate]:!whitespace-normal [&_span.truncate]:!break-words",
-                      !primaryCol.render && "line-clamp-2"
+                      !primaryCol.render && "line-clamp-2",
                     )}
                   >
                     {primaryCol.render
@@ -267,14 +265,14 @@ export function DataGridMobileList<TItem extends Record<string, any>>({
               <div
                 className={cn(
                   "mt-1 flex items-center justify-between gap-2",
-                  hasSelection && "ps-6"
+                  hasSelection && "ps-6",
                 )}
               >
                 <div
                   className={cn(
                     "min-w-0 flex-1 truncate text-xs text-nx-ink-3",
                     (subtitleCol.numeric || typeof rowItem[subtitleCol.key] === "number") &&
-                      "tabular-nums"
+                      "tabular-nums",
                   )}
                 >
                   {subtitleCol.render
@@ -294,7 +292,7 @@ export function DataGridMobileList<TItem extends Record<string, any>>({
               <div
                 className={cn(
                   "mt-1.5 flex flex-wrap items-center gap-2.5 text-xs text-nx-ink-3",
-                  hasSelection && "ps-6"
+                  hasSelection && "ps-6",
                 )}
               >
                 {statusCol && (

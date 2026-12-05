@@ -16,7 +16,7 @@ describe("JobStatusBadge", () => {
 
   it("renders warning variant and AlertTriangle icon for CompletedWithErrors", () => {
     const { container } = render(
-      <JobStatusBadge status="CompletedWithErrors" label="Completed with Errors" />
+      <JobStatusBadge status="CompletedWithErrors" label="Completed with Errors" />,
     );
     const badge = screen.getByText("Completed with Errors");
 
@@ -37,9 +37,7 @@ describe("JobStatusBadge", () => {
   });
 
   it("renders secondary Ban badge for Cancelled and Expired", () => {
-    const { container, rerender } = render(
-      <JobStatusBadge status="Cancelled" label="Cancelled" />
-    );
+    const { container, rerender } = render(<JobStatusBadge status="Cancelled" label="Cancelled" />);
     expect(container.querySelector("svg.lucide-ban")).toBeInTheDocument();
 
     rerender(<JobStatusBadge status="Expired" label="Expired" />);

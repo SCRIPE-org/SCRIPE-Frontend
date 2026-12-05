@@ -27,7 +27,7 @@ const PROGRESS_KEYS = ["customer", "request", "availability", "hold", "confirm"]
 
 function displayError(
   value: string | null,
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: Record<string, string | number>) => string,
 ): string {
   if (value === "booking-validation-failed") return t("booking.validation.required");
   if (value === "booking-search-failed") return t("booking.availability.networkFailure");
@@ -157,7 +157,7 @@ export const BookingWorkspaceView = React.memo(function BookingWorkspaceView({
                   ? "bg-nx-accent-wash text-nx-ink font-semibold"
                   : isCompleted
                     ? "text-nx-ink"
-                    : "text-nx-ink-3"
+                    : "text-nx-ink-3",
               )}
             >
               <span
@@ -167,7 +167,7 @@ export const BookingWorkspaceView = React.memo(function BookingWorkspaceView({
                     ? "bg-nx-accent text-nx-on-fill"
                     : isCompleted
                       ? "bg-success/20 text-success"
-                      : "border border-nx-line text-nx-ink-3"
+                      : "border border-nx-line text-nx-ink-3",
                 )}
               >
                 {isCompleted ? "✓" : index + 1}

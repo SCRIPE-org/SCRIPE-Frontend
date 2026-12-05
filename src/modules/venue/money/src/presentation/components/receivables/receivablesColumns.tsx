@@ -2,10 +2,7 @@ import { resolveIntlLocale } from "@core/common/utils";
 import { CellDate, CellIdentity, CellNumeric, CellStatusDot } from "@core/crud/cells";
 import type { DataGridColumn } from "@core/crud/table";
 import type { MoneyInvoice } from "../../../domain/entities/Money";
-import {
-  formatInvoiceStatusLabel,
-  getInvoiceStatusTone,
-} from "./receivablesFormatters";
+import { formatInvoiceStatusLabel, getInvoiceStatusTone } from "./receivablesFormatters";
 
 interface BuildReceivablesColumnsParams {
   language: string;

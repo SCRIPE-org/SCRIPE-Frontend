@@ -44,7 +44,7 @@ const fieldVariants = cva(
     // inert by design — a filled slab, no hairline contrast, no focus ring;
     // inert outranks invalid, because a field nobody can fix must not shout
     "disabled:cursor-not-allowed disabled:border-nx-line disabled:bg-nx-raised disabled:text-nx-ink-3 disabled:shadow-none",
-    "disabled:aria-[invalid=true]:border-nx-line"
+    "disabled:aria-[invalid=true]:border-nx-line",
   ),
   {
     variants: {
@@ -65,7 +65,7 @@ const fieldVariants = cva(
     defaultVariants: {
       inputStyle: "default",
     },
-  }
+  },
 );
 
 // Stored settings can hold legacy values the variant map no longer knows;
@@ -125,13 +125,13 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             inputStyle: inputStyle ?? resolveFieldStyle(settings.inputStyle),
           }),
           READ_ONLY_FIELD,
-          className
+          className,
         )}
         ref={ref}
         {...props}
       />
     );
-  }
+  },
 );
 Input.displayName = "Input";
 

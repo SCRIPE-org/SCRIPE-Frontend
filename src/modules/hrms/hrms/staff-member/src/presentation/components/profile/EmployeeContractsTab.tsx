@@ -40,20 +40,8 @@ import { Badge } from "@core/ui/badge";
 import { Card } from "@core/ui/card";
 import { Skeleton } from "@core/ui/skeleton";
 import { Checkbox } from "@core/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@core/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { isEgyptianNationality } from "@core/common/egypt-validation";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -81,9 +69,7 @@ export function EmployeeContractsTab({ vm }: Props) {
                 <FileText className="h-5 w-5 text-primary" />
                 {t("staffMember.contracts.title")}
               </h2>
-              <p className="text-xs text-nx-ink-3">
-                {t("staffMember.contracts.subtitle")}
-              </p>
+              <p className="text-xs text-nx-ink-3">{t("staffMember.contracts.subtitle")}</p>
             </div>
             <Button
               onClick={vm.openCreateContract}
@@ -156,10 +142,7 @@ export function EmployeeContractsTab({ vm }: Props) {
                       <p className="mt-1 text-xs text-nx-ink-3 max-w-sm mx-auto">
                         {t("staffMember.contracts.noActiveContractDesc")}
                       </p>
-                      <Button
-                        onClick={vm.openCreateContract}
-                        className="mt-4 font-medium gap-2"
-                      >
+                      <Button onClick={vm.openCreateContract} className="mt-4 font-medium gap-2">
                         <Plus className="h-4 w-4" />
                         {t("staffMember.contracts.createInitial")}
                       </Button>
@@ -188,7 +171,8 @@ export function EmployeeContractsTab({ vm }: Props) {
                             </Badge>
                           </div>
                           <p className="text-xs text-nx-ink-3 mt-0.5">
-                            {activeContract.legalEmployerName || t("staffMember.contracts.primaryEmployer")}
+                            {activeContract.legalEmployerName ||
+                              t("staffMember.contracts.primaryEmployer")}
                           </p>
                         </div>
                       </div>
@@ -255,7 +239,8 @@ export function EmployeeContractsTab({ vm }: Props) {
                         </span>
                         {activeContract.signedDate && (
                           <span className="block text-[11px] text-nx-ink-3 mt-1">
-                            {t("staffMember.contracts.signed")}: {new Date(activeContract.signedDate).toLocaleDateString()}
+                            {t("staffMember.contracts.signed")}:{" "}
+                            {new Date(activeContract.signedDate).toLocaleDateString()}
                           </span>
                         )}
                       </div>
@@ -265,10 +250,14 @@ export function EmployeeContractsTab({ vm }: Props) {
                           {t("staffMember.contracts.workingTerms")}
                         </span>
                         <span className="font-medium text-nx-ink text-sm">
-                          {activeContract.workingHoursPerWeek ?? 40} {t("staffMember.contracts.hrsPerWeek").replace("{count}", "").trim()}
+                          {activeContract.workingHoursPerWeek ?? 40}{" "}
+                          {t("staffMember.contracts.hrsPerWeek").replace("{count}", "").trim()}
                         </span>
                         <span className="block text-[11px] text-nx-ink-3 mt-1">
-                          {t("staffMember.contracts.noticeDays").replace("{days}", String(activeContract.noticePeriodDays ?? 30))}
+                          {t("staffMember.contracts.noticeDays").replace(
+                            "{days}",
+                            String(activeContract.noticePeriodDays ?? 30),
+                          )}
                         </span>
                       </div>
 
@@ -276,7 +265,8 @@ export function EmployeeContractsTab({ vm }: Props) {
                         <span className="text-nx-ink-3 block mb-1 uppercase font-semibold text-[10px]">
                           {t("staffMember.contracts.baseCompensation")}
                         </span>
-                        {activeContract.baseSalary !== null && activeContract.baseSalary !== undefined ? (
+                        {activeContract.baseSalary !== null &&
+                        activeContract.baseSalary !== undefined ? (
                           <span className="font-mono font-medium text-nx-ink text-sm">
                             {Number(activeContract.baseSalary).toLocaleString()}{" "}
                             {activeContract.currency || "EGP"}
@@ -302,7 +292,9 @@ export function EmployeeContractsTab({ vm }: Props) {
                             {activeContract.documentFileName}
                           </span>
                         ) : (
-                          <span className="text-nx-ink-3 italic">{t("staffMember.contracts.noFileAttached")}</span>
+                          <span className="text-nx-ink-3 italic">
+                            {t("staffMember.contracts.noFileAttached")}
+                          </span>
                         )}
                         {activeContract.notes && (
                           <span className="block text-[11px] text-nx-ink-3 mt-1 truncate">
@@ -396,7 +388,10 @@ export function EmployeeContractsTab({ vm }: Props) {
                       };
 
                       return (
-                        <div key={c.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div
+                          key={c.id}
+                          className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
                               <span className="font-mono font-bold text-nx-ink">
@@ -409,19 +404,29 @@ export function EmployeeContractsTab({ vm }: Props) {
                             </div>
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-nx-ink-3">
                               <span>
-                                {t("staffMember.contracts.period")}: {new Date(c.startDate).toLocaleDateString()} →{" "}
-                                {c.endDate ? new Date(c.endDate).toLocaleDateString() : t("staffMember.contracts.indefinite")}
+                                {t("staffMember.contracts.period")}:{" "}
+                                {new Date(c.startDate).toLocaleDateString()} →{" "}
+                                {c.endDate
+                                  ? new Date(c.endDate).toLocaleDateString()
+                                  : t("staffMember.contracts.indefinite")}
                               </span>
                               {c.legalEmployerName && (
-                                <span>• {t("staffMember.contracts.employer")}: {c.legalEmployerName}</span>
+                                <span>
+                                  • {t("staffMember.contracts.employer")}: {c.legalEmployerName}
+                                </span>
                               )}
                               {c.jobTitle && (
-                                <span>• {t("staffMember.contracts.role")}: {c.jobTitle}</span>
+                                <span>
+                                  • {t("staffMember.contracts.role")}: {c.jobTitle}
+                                </span>
                               )}
                             </div>
                             {c.amendmentReason && (
                               <p className="text-nx-ink font-medium mt-1">
-                                {t("staffMember.contracts.amendmentReason")}: <span className="text-nx-ink-2 font-normal">{c.amendmentReason}</span>
+                                {t("staffMember.contracts.amendmentReason")}:{" "}
+                                <span className="text-nx-ink-2 font-normal">
+                                  {c.amendmentReason}
+                                </span>
                               </p>
                             )}
                           </div>
@@ -438,7 +443,8 @@ export function EmployeeContractsTab({ vm }: Props) {
                                 </span>
                               )}
                               <span className="text-[10px] text-nx-ink-3">
-                                {t("staffMember.contracts.recorded")} {new Date(c.createdAt).toLocaleDateString()}
+                                {t("staffMember.contracts.recorded")}{" "}
+                                {new Date(c.createdAt).toLocaleDateString()}
                               </span>
                             </div>
 
@@ -475,7 +481,6 @@ export function EmployeeContractsTab({ vm }: Props) {
           )}
         </div>
       )}
-
     </>
   );
 }

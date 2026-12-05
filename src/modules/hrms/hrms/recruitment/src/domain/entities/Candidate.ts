@@ -67,12 +67,7 @@ export const INTERVIEW_TYPES: readonly InterviewType[] = [
 
 export type InterviewStatus = "Scheduled" | "Rescheduled" | "Completed" | "Cancelled";
 
-export type InterviewRecommendation =
-  | "Pending"
-  | "StrongHire"
-  | "Hire"
-  | "Hold"
-  | "NoHire";
+export type InterviewRecommendation = "Pending" | "StrongHire" | "Hire" | "Hold" | "NoHire";
 
 export const INTERVIEW_RECOMMENDATIONS: readonly InterviewRecommendation[] = [
   "StrongHire",
@@ -465,11 +460,7 @@ export class Candidate {
   }
 
   get displayPosition(): string {
-    return (
-      this.data.appliedJobTitle?.trim() ||
-      this.data.jobDefinitionTitle?.trim() ||
-      "—"
-    );
+    return this.data.appliedJobTitle?.trim() || this.data.jobDefinitionTitle?.trim() || "—";
   }
 
   get jobGradeId(): string | null {
@@ -493,9 +484,7 @@ export class Candidate {
   }
 
   get interviewCount(): number {
-    return this.data.interviews.length > 0
-      ? this.data.interviews.length
-      : this.data.interviewCount;
+    return this.data.interviews.length > 0 ? this.data.interviews.length : this.data.interviewCount;
   }
 
   get convertedStaffMemberId(): string | null {
@@ -527,11 +516,7 @@ export class Candidate {
   }
 
   get canScheduleInterview(): boolean {
-    return (
-      !this.isConverted &&
-      this.data.status !== "Rejected" &&
-      this.data.status !== "Withdrawn"
-    );
+    return !this.isConverted && this.data.status !== "Rejected" && this.data.status !== "Withdrawn";
   }
 
   get canMakeDecision(): boolean {
@@ -674,7 +659,7 @@ export interface ConvertCandidateInput {
 
 export function computePipelineSummary(
   candidates: Candidate[],
-  totalCount?: number
+  totalCount?: number,
 ): PipelineSummary {
   const summary: PipelineSummary = {
     total: totalCount ?? candidates.length,
@@ -689,10 +674,7 @@ export function computePipelineSummary(
       summary.converted += 1;
     } else if (candidate.status === "New" || candidate.status === "Screening") {
       summary.active += 1;
-    } else if (
-      candidate.status === "InterviewScheduled" ||
-      candidate.status === "Interviewed"
-    ) {
+    } else if (candidate.status === "InterviewScheduled" || candidate.status === "Interviewed") {
       summary.interviewing += 1;
     } else if (candidate.status === "Accepted") {
       summary.accepted += 1;

@@ -35,7 +35,7 @@ export function formatReferenceValues(
   valueType: CustomFieldValueTypeName,
   value: unknown,
   _language: string,
-  t: FormatTranslateFn
+  t: FormatTranslateFn,
 ): React.ReactNode | null {
   switch (valueType) {
     case "EntityReference":

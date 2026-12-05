@@ -27,7 +27,7 @@ function resolveNestedKey(dict: CopilotDictionary, key: string): string | null {
 function interpolate(template: string, params?: Record<string, string | number>): string {
   if (!params) return template;
   return template.replace(/\{\{(\w+)\}\}/g, (match, key) =>
-    Object.prototype.hasOwnProperty.call(params, key) ? String(params[key]) : match
+    Object.prototype.hasOwnProperty.call(params, key) ? String(params[key]) : match,
   );
 }
 
@@ -42,12 +42,14 @@ export function useCopilotI18n() {
 
   const tc = useCallback(
     (key: string, params?: Record<string, string | number>): string => {
-      const primaryDict = (language === "ar" ? copilotAr : copilotEn) as unknown as CopilotDictionary;
+      const primaryDict = (language === "ar"
+        ? copilotAr
+        : copilotEn) as unknown as CopilotDictionary;
       const resolved =
         resolveNestedKey(primaryDict, key) ?? resolveNestedKey(copilotEn, key) ?? key;
       return interpolate(resolved, params);
     },
-    [language]
+    [language],
   );
 
   return {

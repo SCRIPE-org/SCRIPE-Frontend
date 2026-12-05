@@ -35,7 +35,7 @@ describe("ColumnNormalizationPopover", () => {
         targetFieldKey="email"
         targetDataType="Email"
         onChange={onChange}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByTestId("dx-norm-trigger-email"));
@@ -63,7 +63,7 @@ describe("ColumnNormalizationPopover", () => {
         targetFieldKey="email"
         targetDataType="Email"
         onChange={onChange}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByTestId("dx-norm-trigger-email"));
@@ -79,7 +79,7 @@ describe("ColumnNormalizationPopover", () => {
         targetFieldKey="email"
         targetDataType="String"
         onChange={onChange}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByTestId("dx-norm-trigger-email"));
@@ -98,7 +98,7 @@ describe("ColumnNormalizationPopover", () => {
         caseMode: "Upper",
         uppercase: true,
         lowercase: false,
-      })
+      }),
     );
   });
 });

@@ -13,7 +13,7 @@ import { ar as overviewAr } from "../../../overview/locales/overview.ar";
 function leafKeys(value: unknown, prefix = ""): string[] {
   if (typeof value !== "object" || value === null) return [prefix];
   return Object.entries(value).flatMap(([key, nested]) =>
-    leafKeys(nested, prefix ? `${prefix}.${key}` : key)
+    leafKeys(nested, prefix ? `${prefix}.${key}` : key),
   );
 }
 
@@ -77,7 +77,7 @@ describe("HRMS Department Integration", () => {
 
       const activeOptions = await repo.getDepartmentOptions("branch-1", true);
       expect(api.get).toHaveBeenCalledWith(
-        "/v1/Departments?page=1&pageSize=100&branchId=branch-1&isActive=true"
+        "/v1/Departments?page=1&pageSize=100&branchId=branch-1&isActive=true",
       );
       expect(activeOptions[0]).toEqual({
         id: "dept-1",
@@ -90,7 +90,7 @@ describe("HRMS Department Integration", () => {
 
       await repo.getDepartmentOptions("branch-1", false);
       expect(api.get).toHaveBeenLastCalledWith(
-        "/v1/Departments?page=1&pageSize=100&branchId=branch-1"
+        "/v1/Departments?page=1&pageSize=100&branchId=branch-1",
       );
     });
 
@@ -108,10 +108,10 @@ describe("HRMS Department Integration", () => {
   describe("HRMS Locale Parity", () => {
     it("keeps staffMember quickAdd, profile, and overview keys in EN/AR parity", () => {
       expect(leafKeys(staffAr.staffMember.quickAdd).sort()).toEqual(
-        leafKeys(staffEn.staffMember.quickAdd).sort()
+        leafKeys(staffEn.staffMember.quickAdd).sort(),
       );
       expect(leafKeys(staffAr.staffMember.profile).sort()).toEqual(
-        leafKeys(staffEn.staffMember.profile).sort()
+        leafKeys(staffEn.staffMember.profile).sort(),
       );
       expect(leafKeys(overviewAr).sort()).toEqual(leafKeys(overviewEn).sort());
     });

@@ -20,7 +20,7 @@ export interface INavigationService {
   setWorkspaceStartPage(
     workspaceKey: string,
     target: string,
-    rowVersion?: string | null
+    rowVersion?: string | null,
   ): Promise<Record<string, unknown>>;
   resetWorkspaceStartPage(workspaceKey: string): Promise<void>;
 }
@@ -59,7 +59,7 @@ export class NavigationService implements INavigationService {
 
   async getWorkspaceStubs(): Promise<Record<string, unknown>[]> {
     const raw = await this.apiService.get<unknown>(
-      NAVIGATION_ENDPOINTS.MENUS.AUTHORIZED_WORKSPACES
+      NAVIGATION_ENDPOINTS.MENUS.AUTHORIZED_WORKSPACES,
     );
     const envelope = raw as { data?: unknown } | null | undefined;
     const candidate = envelope?.data ?? raw;
@@ -69,13 +69,13 @@ export class NavigationService implements INavigationService {
   async toggleWorkspacePin(workspaceKey: string): Promise<Record<string, unknown>> {
     const raw = await this.apiService.post<unknown>(
       NAVIGATION_ENDPOINTS.MENUS.TOGGLE_WORKSPACE_PIN(workspaceKey),
-      {}
+      {},
     );
     return unwrapDataPayload<Record<string, unknown>>(raw, {});
   }
 
   async getLandingTargetCatalog(
-    scopeMode?: LandingTargetScopeMode
+    scopeMode?: LandingTargetScopeMode,
   ): Promise<Record<string, unknown>> {
     const endpoint = NAVIGATION_ENDPOINTS.MENUS.LANDING_TARGETS(scopeMode);
     const raw = await this.apiService.get<unknown>(endpoint);
@@ -85,7 +85,7 @@ export class NavigationService implements INavigationService {
   async setWorkspaceStartPage(
     workspaceKey: string,
     target: string,
-    rowVersion?: string | null
+    rowVersion?: string | null,
   ): Promise<Record<string, unknown>> {
     const body: SetAdminWorkspaceEntryRequestDto = {
       target,
@@ -93,7 +93,7 @@ export class NavigationService implements INavigationService {
     };
     const raw = await this.apiService.put<unknown>(
       NAVIGATION_ENDPOINTS.ACCOUNT.WORKSPACE_ENTRY(workspaceKey),
-      body
+      body,
     );
     return unwrapDataPayload<Record<string, unknown>>(raw, {});
   }

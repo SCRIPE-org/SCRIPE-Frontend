@@ -39,7 +39,7 @@ export class FacilityModel {
     public readonly description?: string,
     public readonly modifiedAt?: string,
     public readonly venueProfileName?: string,
-    public readonly rowVersion?: string
+    public readonly rowVersion?: string,
   ) {}
 
   static fromJson(json: FacilityJson): FacilityModel {
@@ -52,7 +52,7 @@ export class FacilityModel {
       json.description,
       json.modifiedAt,
       json.venueProfileName,
-      json.rowVersion
+      json.rowVersion,
     );
   }
 

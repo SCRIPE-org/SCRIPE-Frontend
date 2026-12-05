@@ -30,27 +30,27 @@ export interface IRecruitmentRepository {
 
   scheduleInterview(
     candidateId: string,
-    input: ScheduleInterviewInput
+    input: ScheduleInterviewInput,
   ): Promise<CandidateInterview>;
   rescheduleInterview(
     candidateId: string,
     interviewId: string,
-    input: RescheduleInterviewInput
+    input: RescheduleInterviewInput,
   ): Promise<CandidateInterview>;
   cancelInterview(
     candidateId: string,
     interviewId: string,
-    input: CancelInterviewInput
+    input: CancelInterviewInput,
   ): Promise<CandidateInterview>;
   evaluateInterview(
     candidateId: string,
     interviewId: string,
-    input: EvaluateInterviewInput
+    input: EvaluateInterviewInput,
   ): Promise<CandidateInterview>;
 
   uploadDocument(
     candidateId: string,
-    input: UploadCandidateDocumentInput
+    input: UploadCandidateDocumentInput,
   ): Promise<CandidateDocument>;
   getDocumentDownloadUrl(candidateId: string, documentId: string): Promise<string | null>;
   downloadDocumentBlob(candidateId: string, documentId: string): Promise<Blob>;
@@ -58,7 +58,7 @@ export interface IRecruitmentRepository {
 
   convertToEmployee(
     candidateId: string,
-    input: ConvertCandidateInput
+    input: ConvertCandidateInput,
   ): Promise<CandidateConversionResult>;
 }
 

@@ -77,9 +77,7 @@ export function OptionSetTable({
               >
                 {label}
               </Button>
-              {secondaryLabel ? (
-                <p className="text-xs text-nx-ink-3">{secondaryLabel}</p>
-              ) : null}
+              {secondaryLabel ? <p className="text-xs text-nx-ink-3">{secondaryLabel}</p> : null}
             </div>
           );
         },
@@ -193,7 +191,7 @@ export function OptionSetTable({
         },
       },
     ],
-    [canDeleteSet, canUpdateSet, language, onDeleteSet, onEditSet, onSelectSet, selectedSetId, t]
+    [canDeleteSet, canUpdateSet, language, onDeleteSet, onEditSet, onSelectSet, selectedSetId, t],
   );
 
   return (

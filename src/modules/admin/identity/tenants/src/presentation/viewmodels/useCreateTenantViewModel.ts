@@ -330,7 +330,7 @@ export function useCreateTenantViewModel(params: UseCreateTenantViewModelParams 
         return next;
       });
     },
-    [availablePromotions]
+    [availablePromotions],
   );
 
   // ── Selected edition info ──
@@ -376,7 +376,7 @@ export function useCreateTenantViewModel(params: UseCreateTenantViewModelParams 
         return [];
       }
     },
-    [tenantRepository]
+    [tenantRepository],
   );
 
   // Eagerly fetch initial editions on mount so options are available immediately
@@ -489,7 +489,7 @@ export function useCreateTenantViewModel(params: UseCreateTenantViewModelParams 
             el instanceof HTMLButtonElement
               ? el
               : el.querySelector<HTMLElement>(
-                  "input, textarea, button, select, [tabindex]:not([tabindex='-1'])"
+                  "input, textarea, button, select, [tabindex]:not([tabindex='-1'])",
                 ) || el;
           if (focusTarget && typeof focusTarget.focus === "function") {
             focusTarget.focus({ preventScroll: true });
@@ -524,7 +524,7 @@ export function useCreateTenantViewModel(params: UseCreateTenantViewModelParams 
       }
       setCurrentStep(step);
     },
-    [isStepValid]
+    [isStepValid],
   );
 
   // ── Submit ──
@@ -561,7 +561,7 @@ export function useCreateTenantViewModel(params: UseCreateTenantViewModelParams 
         getCustomFieldsExtension()?.assertValuesValid?.(
           adminCustomFieldsQuery.fieldConfigs,
           adminCustomFieldValues,
-          t
+          t,
         );
       }
 

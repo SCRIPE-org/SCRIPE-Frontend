@@ -18,7 +18,9 @@ export function ContactDetailProfileCard({
   isRtl,
   t,
 }: ContactDetailProfileCardProps) {
-  const roleSubtitle = [contact.jobTitleSnapshot, contact.departmentName].filter(Boolean).join(" • ");
+  const roleSubtitle = [contact.jobTitleSnapshot, contact.departmentName]
+    .filter(Boolean)
+    .join(" • ");
 
   return (
     <Card className="rounded-nx-lg border border-nx-line bg-nx-surface p-5 space-y-4">
@@ -34,7 +36,9 @@ export function ContactDetailProfileCard({
                 : contact.personLegalNameEn}
             </h1>
             {contact.personLegalNameAr && language !== "ar" && (
-              <p className="text-xs text-nx-ink-3 font-arabic mt-0.5">{contact.personLegalNameAr}</p>
+              <p className="text-xs text-nx-ink-3 font-arabic mt-0.5">
+                {contact.personLegalNameAr}
+              </p>
             )}
             {roleSubtitle && <p className="text-xs text-nx-ink-2 mt-1">{roleSubtitle}</p>}
           </div>

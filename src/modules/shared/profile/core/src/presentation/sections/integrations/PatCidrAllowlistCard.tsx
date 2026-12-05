@@ -16,8 +16,8 @@ export function parseCidrEntries(raw: string): { entries: string[]; invalidEntry
       raw
         .split(",")
         .map((s) => s.trim())
-        .filter(Boolean)
-    )
+        .filter(Boolean),
+    ),
   );
   const invalidEntry = entries.find((entry) => !CIDR_PATTERN.test(entry)) ?? null;
   return { entries, invalidEntry };
@@ -49,7 +49,7 @@ export function PatCidrAllowlistCard({
       ? `${currentClientIp.trim()}/32`
       : null;
   const alreadyIncludesCurrent = Boolean(
-    normalizedClientCidr && entries.includes(normalizedClientCidr)
+    normalizedClientCidr && entries.includes(normalizedClientCidr),
   );
 
   const handleAddCurrentIp = () => {

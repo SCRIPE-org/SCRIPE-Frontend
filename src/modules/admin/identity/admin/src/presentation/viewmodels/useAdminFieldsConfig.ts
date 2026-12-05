@@ -15,7 +15,7 @@ import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 export function useAdminFieldsConfig(
   t: (key: string) => string,
   handleRoleSearch: (query: string) => Promise<FieldOption[]>,
-  handleGroupSearch: (query: string) => Promise<FieldOption[]>
+  handleGroupSearch: (query: string) => Promise<FieldOption[]>,
 ) {
   const createFields = [
     {

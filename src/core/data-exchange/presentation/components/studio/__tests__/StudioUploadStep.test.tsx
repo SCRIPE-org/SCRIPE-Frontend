@@ -22,9 +22,12 @@ vi.mock("@core/providers/i18n-provider", () => ({
         "dataExchange.actions.multiSheetMigration": "Multi-Sheet Migration",
         "dataExchange.upload.securityNote": "OWASP Protected",
         "dataExchange.schemaWarnings.title": "Schema Drift & Preset Warnings",
-        "dataExchange.upload.schemaWarningsDesc": "Detected structural changes or version differences",
-        "dataExchange.schemaWarnings.TEMPLATE_FINGERPRINT_DRIFT": "The uploaded template was generated from an older schema for Leads.",
-        "dataExchange.schemaWarnings.PRESET_MISSING_HEADERS": "The preset expects worksheet column headers that are missing:",
+        "dataExchange.upload.schemaWarningsDesc":
+          "Detected structural changes or version differences",
+        "dataExchange.schemaWarnings.TEMPLATE_FINGERPRINT_DRIFT":
+          "The uploaded template was generated from an older schema for Leads.",
+        "dataExchange.schemaWarnings.PRESET_MISSING_HEADERS":
+          "The preset expects worksheet column headers that are missing:",
       };
       return dict[key] || key;
     },
@@ -69,8 +72,12 @@ describe("StudioUploadStep", () => {
 
     expect(screen.getByTestId("schema-warnings-banner")).toBeInTheDocument();
     expect(screen.getByText("Schema Drift & Preset Warnings")).toBeInTheDocument();
-    expect(screen.getByText("Detected structural changes or version differences")).toBeInTheDocument();
-    expect(screen.getByText("The uploaded template was generated from an older schema for Leads.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Detected structural changes or version differences"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("The uploaded template was generated from an older schema for Leads."),
+    ).toBeInTheDocument();
     expect(screen.getByText("Phone")).toBeInTheDocument();
     expect(screen.getByText("Email")).toBeInTheDocument();
   });

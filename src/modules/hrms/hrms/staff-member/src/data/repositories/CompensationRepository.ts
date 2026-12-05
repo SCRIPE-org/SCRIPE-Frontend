@@ -1,12 +1,21 @@
 import { ICompensationRepository } from "../../domain/interfaces/ICompensationRepository";
 import { ICompensationService } from "../../domain/interfaces/ICompensationService";
-import { CompensationRecord, StaffCompensationSummary } from "../../domain/entities/CompensationRecord";
-import { RegisterCompensationRequestDto, UpdateCompensationRequestDto } from "../models/CompensationModels";
+import {
+  CompensationRecord,
+  StaffCompensationSummary,
+} from "../../domain/entities/CompensationRecord";
+import {
+  RegisterCompensationRequestDto,
+  UpdateCompensationRequestDto,
+} from "../models/CompensationModels";
 
 export class CompensationRepository implements ICompensationRepository {
   constructor(private readonly service: ICompensationService) {}
 
-  async getStaffCompensation(staffMemberId: string, asOfDate?: string): Promise<StaffCompensationSummary> {
+  async getStaffCompensation(
+    staffMemberId: string,
+    asOfDate?: string,
+  ): Promise<StaffCompensationSummary> {
     const dto = await this.service.getStaffCompensation(staffMemberId, asOfDate);
     return new StaffCompensationSummary(dto);
   }
@@ -26,4 +35,3 @@ export class CompensationRepository implements ICompensationRepository {
     return new CompensationRecord(dto);
   }
 }
-

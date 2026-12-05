@@ -19,10 +19,21 @@ function getCourtImage(resourceName?: string, sportType?: string): string {
   ) {
     return "https://images.unsplash.com/photo-1529900748604-07564a03e7a6?auto=format&fit=crop&w=1200&q=80";
   }
-  if (s.includes("tennis") || n.includes("tennis") || n.includes("clay") || n.includes("hardcourt")) {
+  if (
+    s.includes("tennis") ||
+    n.includes("tennis") ||
+    n.includes("clay") ||
+    n.includes("hardcourt")
+  ) {
     return "https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=1200&q=80";
   }
-  if (s.includes("swim") || n.includes("swim") || n.includes("pool") || n.includes("lane") || s.includes("aqua")) {
+  if (
+    s.includes("swim") ||
+    n.includes("swim") ||
+    n.includes("pool") ||
+    n.includes("lane") ||
+    s.includes("aqua")
+  ) {
     return "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1200&q=80";
   }
   if (s.includes("squash") || n.includes("squash")) {

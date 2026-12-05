@@ -100,7 +100,7 @@ export function InventoryView() {
       ],
       ...configBase,
     }),
-    [t, configBase]
+    [t, configBase],
   );
 
   return <GenericCrudView<InventoryItem> config={config} viewModel={vm} />;

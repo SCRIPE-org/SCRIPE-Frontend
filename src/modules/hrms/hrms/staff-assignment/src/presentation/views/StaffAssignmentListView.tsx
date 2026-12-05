@@ -30,48 +30,46 @@ export const StaffAssignmentListView = React.memo(function StaffAssignmentListVi
   const locale = resolveIntlLocale(language);
 
   const columns: DataGridColumn<StaffAssignment>[] = [
-      {
-        key: "staffMemberId",
-        label: t("staffAssignment.fields.staffMemberId"),
-        sortable: true,
-        locked: true,
-        priority: "core",
-      },
-      {
-        key: "organizationUnitId",
-        label: t("staffAssignment.fields.organizationUnitId"),
-        sortable: true,
-        priority: "secondary",
-      },
-      {
-        key: "assignmentType",
-        label: t("staffAssignment.fields.assignmentType"),
-        sortable: true,
-        priority: "core",
-        render: (value: string) => <CellStatusDot label={value} tone="info" />,
-      },
-      {
-        key: "validFrom",
-        label: t("staffAssignment.fields.validFrom"),
-        priority: "core",
-        render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
-        sortable: true,
-      },
-      {
-        key: "validTo",
-        label: t("staffAssignment.fields.validTo"),
-        priority: "secondary",
-        render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
-        sortable: true,
-      },
-      {
-        key: "createdAt",
-        label: t("common.createdAt"),
-        priority: "detail",
-        render: (value: string) => (
-          <CellDate value={value} format="medium" locale={locale} muted />
-        ),
-      },
+    {
+      key: "staffMemberId",
+      label: t("staffAssignment.fields.staffMemberId"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+    },
+    {
+      key: "organizationUnitId",
+      label: t("staffAssignment.fields.organizationUnitId"),
+      sortable: true,
+      priority: "secondary",
+    },
+    {
+      key: "assignmentType",
+      label: t("staffAssignment.fields.assignmentType"),
+      sortable: true,
+      priority: "core",
+      render: (value: string) => <CellStatusDot label={value} tone="info" />,
+    },
+    {
+      key: "validFrom",
+      label: t("staffAssignment.fields.validFrom"),
+      priority: "core",
+      render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
+      sortable: true,
+    },
+    {
+      key: "validTo",
+      label: t("staffAssignment.fields.validTo"),
+      priority: "secondary",
+      render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
+      sortable: true,
+    },
+    {
+      key: "createdAt",
+      label: t("common.createdAt"),
+      priority: "detail",
+      render: (value: string) => <CellDate value={value} format="medium" locale={locale} muted />,
+    },
   ];
 
   const config: CrudConfig<StaffAssignment> = {

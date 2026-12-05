@@ -23,7 +23,7 @@ vi.mock("@core/hooks/use-permission", () => ({
 vi.mock("@core/crud/hooks/useCrudViewModel", () => ({
   useCrudViewModel: (
     _key: unknown,
-    service: { getAll: (params: Record<string, unknown>) => Promise<unknown> }
+    service: { getAll: (params: Record<string, unknown>) => Promise<unknown> },
   ) => {
     mockCapturedCrudService.current = service;
     return {
@@ -62,7 +62,7 @@ describe("useFacilityViewModel (BUG-02 venue-profiles.view gate)", () => {
 
   it("skips venueProfileRepository.getAll background lookup and search when user lacks venue-profiles.view", async () => {
     mockUsePermissionImpl.mockImplementation(
-      (perm) => perm !== VENUE_PERMISSIONS.VENUE_PROFILE_VIEW
+      (perm) => perm !== VENUE_PERMISSIONS.VENUE_PROFILE_VIEW,
     );
 
     const { result } = renderHook(() => useFacilityViewModel());
@@ -75,7 +75,7 @@ describe("useFacilityViewModel (BUG-02 venue-profiles.view gate)", () => {
 
   it("loads venue profile lookup and search results when user holds venue-profiles.view", async () => {
     mockUsePermissionImpl.mockImplementation(
-      (perm) => perm === VENUE_PERMISSIONS.VENUE_PROFILE_VIEW
+      (perm) => perm === VENUE_PERMISSIONS.VENUE_PROFILE_VIEW,
     );
 
     const { result } = renderHook(() => useFacilityViewModel());

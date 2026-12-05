@@ -15,7 +15,11 @@ import { Shield, Trash2, Pencil, Eye, Users, RefreshCw, Lock } from "lucide-reac
 
 // Generic CRUD imports
 import { GenericCrudView, CellDate } from "@core/crud";
-import type { CrudConfig, CrudAction, CrudColumnPriority } from "@core/crud/components/generic-crud-view";
+import type {
+  CrudConfig,
+  CrudAction,
+  CrudColumnPriority,
+} from "@core/crud/components/generic-crud-view";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { useI18n } from "@core/providers/i18n-provider";

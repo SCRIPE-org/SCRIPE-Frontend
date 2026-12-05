@@ -121,7 +121,7 @@ describe("useUserGroupDetailViewModel — authorization cache sync", () => {
           authRepository: mockAuthRepo,
           refreshNavigation: mockRefreshNavigation,
           targetTenantId: "tenant-42",
-        })
+        }),
       );
     });
 
@@ -133,7 +133,9 @@ describe("useUserGroupDetailViewModel — authorization cache sync", () => {
       ]);
     });
     expect(mockGroupRepo.setRestrictions).toHaveBeenCalledWith("group-1", {
-      restrictions: [{ permissionCode: "crm.opportunities", restrictedFields: ["estimatedAmount"] }],
+      restrictions: [
+        { permissionCode: "crm.opportunities", restrictedFields: ["estimatedAmount"] },
+      ],
       rowVersion: "AAAAAQ==",
     });
     await waitFor(() => {
@@ -142,7 +144,7 @@ describe("useUserGroupDetailViewModel — authorization cache sync", () => {
           authRepository: mockAuthRepo,
           refreshNavigation: mockRefreshNavigation,
           targetTenantId: "tenant-42",
-        })
+        }),
       );
     });
   });
@@ -160,7 +162,7 @@ describe("useUserGroupDetailViewModel — authorization cache sync", () => {
     await expect(
       act(async () => {
         await result.current.setRoles(["role-1"]);
-      })
+      }),
     ).resolves.toBeUndefined();
     expect(mockToastSuccess).toHaveBeenCalled();
     expect(mockToastError).not.toHaveBeenCalled();
@@ -169,7 +171,7 @@ describe("useUserGroupDetailViewModel — authorization cache sync", () => {
     await expect(
       act(async () => {
         await result.current.setRestrictions([]);
-      })
+      }),
     ).rejects.toThrow(SudoCancelledError);
     expect(mockToastInfo).toHaveBeenCalledWith({
       title: "profile.sudo.cancelledTitle",
@@ -191,7 +193,7 @@ describe("useUserGroupDetailViewModel — authorization cache sync", () => {
         roleCount: 0,
         rowVersion: "AAAABw==",
         createdAt: "2026-11-24T00:00:00Z",
-      })
+      }),
     );
     expect(entity.rowVersion).toBe("AAAABw==");
   });

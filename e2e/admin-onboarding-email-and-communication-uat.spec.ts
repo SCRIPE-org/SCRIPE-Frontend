@@ -38,7 +38,7 @@ const PSQL_EXE = process.env.PSQL_PATH || "C:\\Program Files\\PostgreSQL\\18\\bi
 
 const BACKEND_LOCAL_SETTINGS = path.resolve(
   __dirname,
-  "../../SCRIPE-Backend/src/Host/API/appsettings.local.json"
+  "../../SCRIPE-Backend/src/Host/API/appsettings.local.json",
 );
 const BACKEND_DAEMON_LOG =
   process.env.SCRIPE_BACKEND_DAEMON_LOG ||
@@ -47,7 +47,7 @@ const BRAIN_SCREENSHOT_DIR =
   "C:/Users/seifmoustafa/.gemini/antigravity/brain/8a81a970-d60b-420a-ae80-fa243ca19129/screenshots";
 const DOCS_SCREENSHOT_DIR = path.resolve(
   __dirname,
-  "../../docs/architecture/authorization-remediation/screenshots"
+  "../../docs/architecture/authorization-remediation/screenshots",
 );
 
 const TENANT_SUPER_ADMIN_EMAIL = "seif@scripe.org";
@@ -214,7 +214,7 @@ async function waitForAppSettled(page: Page, timeoutMs = 25_000) {
         return activeSkeletons.length === 0;
       },
       null,
-      { timeout: Math.min(timeoutMs, 20_000) }
+      { timeout: Math.min(timeoutMs, 20_000) },
     )
     .catch(() => {});
   await page.waitForTimeout(350);
@@ -247,7 +247,7 @@ async function saveScreenshot(page: Page, filename: string, fullPage = false): P
   }));
   expect(
     metrics.scrollWidth,
-    `Horizontal overflow on ${filename}: ${metrics.scrollWidth} > ${metrics.clientWidth}`
+    `Horizontal overflow on ${filename}: ${metrics.scrollWidth} > ${metrics.clientWidth}`,
   ).toBeLessThanOrEqual(metrics.clientWidth + 4);
   await page.screenshot({ path: target, fullPage, animations: "disabled" });
   fs.copyFileSync(target, docsTarget);
@@ -265,9 +265,10 @@ function attachServerErrorGuard(page: Page) {
   });
   return {
     assertZeroServerErrors(scope: string) {
-      expect(serverErrors, `Unexpected 5xx responses in ${scope}: ${serverErrors.join(" | ")}`).toEqual(
-        []
-      );
+      expect(
+        serverErrors,
+        `Unexpected 5xx responses in ${scope}: ${serverErrors.join(" | ")}`,
+      ).toEqual([]);
     },
   };
 }
@@ -275,7 +276,7 @@ function attachServerErrorGuard(page: Page) {
 async function loginTenantAdminViaUi(
   browser: Browser,
   identifier: string,
-  password: string
+  password: string,
 ): Promise<{
   context: BrowserContext;
   page: Page;
@@ -308,7 +309,7 @@ async function loginTenantAdminViaUi(
       (res) =>
         res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
         res.request().method() === "POST",
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await submitBtn.click();
     const loginRes = await loginResPromise;
@@ -335,9 +336,8 @@ async function loginTenantAdminViaUi(
       const workspaceList = page.locator('ul[aria-label*="Available workspaces" i]');
       await expect(workspaceList).toBeVisible({ timeout: 15_000 });
       const wsResPromise = page.waitForResponse(
-        (r) =>
-          r.url().toLowerCase().includes("/api/v1/auth/") && r.request().method() === "POST",
-        { timeout: 25_000 }
+        (r) => r.url().toLowerCase().includes("/api/v1/auth/") && r.request().method() === "POST",
+        { timeout: 25_000 },
       );
       await workspaceList
         .locator("button, [role='button']")
@@ -393,7 +393,10 @@ async function clickRowAction(page: Page, row: Locator, actionLabel: RegExp) {
  * Extracts the latest `SetupUrl` from Hangfire's serialized job arguments in PostgreSQL
  * for a given recipient email without ever logging or printing the token.
  */
-function extractLatestSetupUrlFromHangfire(pgEnv: PgConfig, recipientEmail: string): {
+function extractLatestSetupUrlFromHangfire(
+  pgEnv: PgConfig,
+  recipientEmail: string,
+): {
   jobCount: number;
   succeededCount: number;
   stateHistoryCount: number;
@@ -413,10 +416,12 @@ function extractLatestSetupUrlFromHangfire(pgEnv: PgConfig, recipientEmail: stri
        FROM hangfire.job j
       WHERE j.arguments::text ILIKE ${sqlLiteral(`%${recipientEmail}%`)}
         AND j.arguments::text LIKE '%AccountSetup%'
-      ORDER BY j.id DESC`
+      ORDER BY j.id DESC`,
   );
 
-  const succeededCount = rows.filter((r) => r.statename === "Succeeded" || r.state_count > 0).length;
+  const succeededCount = rows.filter(
+    (r) => r.statename === "Succeeded" || r.state_count > 0,
+  ).length;
   const stateHistoryCount = rows.reduce((acc, r) => acc + (r.state_count ?? 0), 0);
   let setupUrl = "";
 
@@ -496,11 +501,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     if (fs.existsSync(BACKEND_DAEMON_LOG)) {
       daemonLogStartBytes = fs.statSync(BACKEND_DAEMON_LOG).size;
     }
-    const loggedIn = await loginTenantAdminViaUi(
-      browser,
-      TENANT_SUPER_ADMIN_EMAIL,
-      adminPassword
-    );
+    const loggedIn = await loginTenantAdminViaUi(browser, TENANT_SUPER_ADMIN_EMAIL, adminPassword);
     saContext = loggedIn.context;
     saPage = loggedIn.page;
     saGuard = loggedIn.guard;
@@ -519,7 +520,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
           pgEnv,
           `DELETE FROM identity.admin_roles WHERE admin_id IN (SELECT id FROM identity.admins WHERE lower(email) = lower(${sqlLiteral(targetEmail)}));
            DELETE FROM identity.refresh_tokens WHERE admin_id IN (SELECT id FROM identity.admins WHERE lower(email) = lower(${sqlLiteral(targetEmail)}));
-           DELETE FROM identity.admins WHERE lower(email) = lower(${sqlLiteral(targetEmail)});`
+           DELETE FROM identity.admins WHERE lower(email) = lower(${sqlLiteral(targetEmail)});`,
         );
       } catch {
         // ignore cleanup failures
@@ -531,7 +532,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
         `DELETE FROM communication.message_template_versions WHERE template_id IN (
            SELECT id FROM communication.message_templates WHERE key LIKE ${sqlLiteral(`${templateKey}%`)}
          );
-         DELETE FROM communication.message_templates WHERE key LIKE ${sqlLiteral(`${templateKey}%`)};`
+         DELETE FROM communication.message_templates WHERE key LIKE ${sqlLiteral(`${templateKey}%`)};`,
       );
     } catch {
       // ignore cleanup failures
@@ -540,7 +541,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       try {
         execPg(
           pgEnv,
-          `DELETE FROM communication.sent_email_logs WHERE id = ${sqlLiteral(authProbeRowId)}::uuid;`
+          `DELETE FROM communication.sent_email_logs WHERE id = ${sqlLiteral(authProbeRowId)}::uuid;`,
         );
       } catch {
         // ignore cleanup failures
@@ -614,7 +615,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       const createResPromise = page.waitForResponse(
         (res) =>
           res.url().toLowerCase().includes("/api/v1/admins") && res.request().method() === "POST",
-        { timeout: 25_000 }
+        { timeout: 25_000 },
       );
 
       await dialog.locator('button[type="submit"]').click();
@@ -622,7 +623,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       const createBodyText = await createRes.text();
       expect(
         createRes.status(),
-        `Create Admin POST status (body: ${createBodyText.slice(0, 300)})`
+        `Create Admin POST status (body: ${createBodyText.slice(0, 300)})`,
       ).toBe(201);
 
       const createPayload = JSON.parse(createBodyText) as { id?: string; data?: string };
@@ -640,7 +641,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       await expect(createdToastTitle).toBeVisible({ timeout: 10_000 });
       await createdToastTitle.hover().catch(() => {});
       await expect(
-        page.getByText(/account setup invitation email was sent|Administrator Created/i).first()
+        page.getByText(/account setup invitation email was sent|Administrator Created/i).first(),
       ).toBeVisible({ timeout: 5_000 });
 
       // Search for the newly created admin so the row is guaranteed visible on page 1
@@ -673,7 +674,10 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
 
       expect(hfResult.jobCount, "Hangfire AccountSetup job count after Create Admin").toBe(1);
       expect(hfResult.succeededCount, "Hangfire AccountSetup Succeeded state count").toBe(1);
-      expect(hfResult.stateHistoryCount, "Hangfire state table Succeeded count").toBeGreaterThanOrEqual(1);
+      expect(
+        hfResult.stateHistoryCount,
+        "Hangfire state table Succeeded count",
+      ).toBeGreaterThanOrEqual(1);
       expect(hfResult.setupUrl).toContain("setup-account");
       createdSetupUrl = hfResult.setupUrl;
 
@@ -687,7 +691,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
         pgEnv,
         `SELECT id::text, is_account_activated, account_setup_token_hash, account_setup_token_expiry::text
            FROM identity.admins
-          WHERE lower(email) = lower(${sqlLiteral(invitedEmail)})`
+          WHERE lower(email) = lower(${sqlLiteral(invitedEmail)})`,
       );
       expect(dbAdmins).toHaveLength(1);
       expect(dbAdmins[0].is_account_activated).toBe(false);
@@ -772,7 +776,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
         (res) =>
           res.url().toLowerCase().includes("/api/v1/account-setup/") &&
           res.request().method() === "POST",
-        { timeout: 25_000 }
+        { timeout: 25_000 },
       );
 
       const completeOrNextBtn = setupPage
@@ -793,7 +797,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       const completeSetupRes = await completeSetupResPromise;
       expect(
         [200, 204],
-        `Complete AccountSetup HTTP status (${completeSetupRes.status()})`
+        `Complete AccountSetup HTTP status (${completeSetupRes.status()})`,
       ).toContain(completeSetupRes.status());
 
       // Wait for Stage 4 Launch Celebration view (Step 2 #admin-first-name unmounted)
@@ -816,7 +820,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       pgEnv,
       `SELECT is_account_activated, account_setup_token_hash
          FROM identity.admins
-        WHERE lower(email) = lower(${sqlLiteral(invitedEmail)})`
+        WHERE lower(email) = lower(${sqlLiteral(invitedEmail)})`,
     );
     expect(activatedRows).toHaveLength(1);
     expect(activatedRows[0].is_account_activated).toBe(true);
@@ -860,10 +864,13 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     expect(rolesRes.ok()).toBeTruthy();
     const rolesJson = (await rolesRes.json()) as
       | Array<{ id: string; name?: string; priority?: number }>
-      | { items?: Array<{ id: string; name?: string; priority?: number }>; data?: Array<{ id: string; name?: string; priority?: number }> };
+      | {
+          items?: Array<{ id: string; name?: string; priority?: number }>;
+          data?: Array<{ id: string; name?: string; priority?: number }>;
+        };
     const roleList = Array.isArray(rolesJson)
       ? rolesJson
-      : rolesJson.items ?? rolesJson.data ?? [];
+      : (rolesJson.items ?? rolesJson.data ?? []);
     const targetRole =
       roleList.find((r) => (r.priority ?? 1) > 0 && !/super|owner/i.test(r.name ?? "")) ??
       roleList[0];
@@ -883,7 +890,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
           sendSetupEmail: true,
           mustChangePassword: false,
         },
-      })
+      }),
     );
     expect(seedResendTargetRes.status()).toBe(201);
 
@@ -891,7 +898,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       pgEnv,
       `SELECT account_setup_token_hash
          FROM identity.admins
-        WHERE lower(email) = lower(${sqlLiteral(resendEmail)})`
+        WHERE lower(email) = lower(${sqlLiteral(resendEmail)})`,
     );
     const beforeResendHash = beforeResendRows[0]?.account_setup_token_hash ?? "";
     expect(beforeResendHash).toBeTruthy();
@@ -911,7 +918,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       (res) =>
         res.url().toLowerCase().includes("/api/v1/account-setup/resend") &&
         res.request().method() === "POST",
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await clickRowAction(adminPage, resendRow, /Resend Setup Email/i);
 
@@ -933,7 +940,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       pgEnv,
       `SELECT account_setup_token_hash
          FROM identity.admins
-        WHERE lower(email) = lower(${sqlLiteral(resendEmail)})`
+        WHERE lower(email) = lower(${sqlLiteral(resendEmail)})`,
     );
     const afterResendHash = rotatedRows[0]?.account_setup_token_hash ?? "";
     expect(afterResendHash).toBeTruthy();
@@ -944,7 +951,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       (res) =>
         res.url().toLowerCase().includes("/api/v1/account-setup/resend") &&
         res.request().method() === "POST",
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
     await clickRowAction(adminPage, resendRow, /Resend Setup Email/i);
     if ((await confirmDialog.count()) > 0 && (await confirmDialog.first().isVisible())) {
@@ -954,15 +961,14 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
         .click();
     }
     const secondResendRes = await secondResendPromise;
-    expect(
-      [422, 429],
-      "Rapid second Resend must enforce 60s cooldown"
-    ).toContain(secondResendRes.status());
+    expect([422, 429], "Rapid second Resend must enforce 60s cooldown").toContain(
+      secondResendRes.status(),
+    );
     const cooldownBodyText = await secondResendRes.text();
     expect(cooldownBodyText).toMatch(/wait|cooldown|recently sent/i);
 
     await expect(
-      adminPage.getByText(/Setup Email Cooldown Active|Please wait/i).first()
+      adminPage.getByText(/Setup Email Cooldown Active|Please wait/i).first(),
     ).toBeVisible({ timeout: 10_000 });
 
     await adminPage.keyboard.press("Escape");
@@ -981,192 +987,194 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
     const guard = saGuard!;
 
     await page.goto(`${BASE_URL}/communication/templates`, { waitUntil: "domcontentloaded" });
-      await waitForAppSettled(page);
-      await applyDarkEnglishTheme(page);
+    await waitForAppSettled(page);
+    await applyDarkEnglishTheme(page);
 
-      // Click Add to navigate to /communication/templates/new
-      await page.getByRole("button", { name: /^Add$/i }).first().click();
-      await page.waitForURL((u) => u.pathname.includes("/communication/templates/new"), {
-        timeout: 15_000,
-      });
-      await waitForAppSettled(page);
+    // Click Add to navigate to /communication/templates/new
+    await page.getByRole("button", { name: /^Add$/i }).first().click();
+    await page.waitForURL((u) => u.pathname.includes("/communication/templates/new"), {
+      timeout: 15_000,
+    });
+    await waitForAppSettled(page);
 
-      await page.getByPlaceholder("Email subject line...").fill(`Welcome {{ name }} ${runSuffix}`);
+    await page.getByPlaceholder("Email subject line...").fill(`Welcome {{ name }} ${runSuffix}`);
 
-      // RichTextEditor TipTap contenteditable
-      const editor = page.locator('[contenteditable="true"]').first();
-      await expect(editor).toBeVisible({ timeout: 15_000 });
-      await editor.click();
-      await editor.fill(`Hello {{ name }}, welcome to SCRIPE UAT ${runSuffix}!`);
+    // RichTextEditor TipTap contenteditable
+    const editor = page.locator('[contenteditable="true"]').first();
+    await expect(editor).toBeVisible({ timeout: 15_000 });
+    await editor.click();
+    await editor.fill(`Hello {{ name }}, welcome to SCRIPE UAT ${runSuffix}!`);
 
-      await page
-        .getByPlaceholder("Brief description of this template...")
-        .fill("Created by live Slice 7A Playwright UAT");
+    await page
+      .getByPlaceholder("Brief description of this template...")
+      .fill("Created by live Slice 7A Playwright UAT");
 
-      // Settings sidebar: Template Key
-      await page.getByPlaceholder("e.g., welcome-email").fill(templateKey);
+    // Settings sidebar: Template Key
+    await page.getByPlaceholder("e.g., welcome-email").fill(templateKey);
 
-      const createTplResPromise = page.waitForResponse(
-        (res) =>
-          res.url().toLowerCase().includes("/api/v1/message-templates") &&
-          res.request().method() === "POST",
-        { timeout: 25_000 }
-      );
-      await page.getByRole("button", { name: /^Save$/i }).click();
-      const createTplRes = await createTplResPromise;
-      expect(createTplRes.status(), "Create MessageTemplate status").toBe(201);
+    const createTplResPromise = page.waitForResponse(
+      (res) =>
+        res.url().toLowerCase().includes("/api/v1/message-templates") &&
+        res.request().method() === "POST",
+      { timeout: 25_000 },
+    );
+    await page.getByRole("button", { name: /^Save$/i }).click();
+    const createTplRes = await createTplResPromise;
+    expect(createTplRes.status(), "Create MessageTemplate status").toBe(201);
 
-      const createdBody = (await createTplRes.json()) as { id?: string; data?: { id?: string } | string };
-      createdTemplateEncryptedId =
-        typeof createdBody.id === "string"
-          ? createdBody.id
-          : typeof createdBody.data === "string"
-            ? createdBody.data
-            : createdBody.data?.id ?? "";
-      expect(createdTemplateEncryptedId.length).toBeGreaterThan(10);
-      expect(createdTemplateEncryptedId, "Template ID must be encrypted, not raw UUID").not.toMatch(
-        UUID_REGEX
-      );
+    const createdBody = (await createTplRes.json()) as {
+      id?: string;
+      data?: { id?: string } | string;
+    };
+    createdTemplateEncryptedId =
+      typeof createdBody.id === "string"
+        ? createdBody.id
+        : typeof createdBody.data === "string"
+          ? createdBody.data
+          : (createdBody.data?.id ?? "");
+    expect(createdTemplateEncryptedId.length).toBeGreaterThan(10);
+    expect(createdTemplateEncryptedId, "Template ID must be encrypted, not raw UUID").not.toMatch(
+      UUID_REGEX,
+    );
 
-      // Hard reload /communication/templates and verify persistence
-      await page.goto(`${BASE_URL}/communication/templates`, { waitUntil: "domcontentloaded" });
-      await waitForAppSettled(page);
-      await page.reload({ waitUntil: "domcontentloaded" });
-      await waitForAppSettled(page);
+    // Hard reload /communication/templates and verify persistence
+    await page.goto(`${BASE_URL}/communication/templates`, { waitUntil: "domcontentloaded" });
+    await waitForAppSettled(page);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await waitForAppSettled(page);
 
-      const searchInput = page
-        .locator('main input[type="search"], main input[placeholder*="Search" i]')
-        .first();
-      if ((await searchInput.count()) > 0 && (await searchInput.isVisible())) {
-        await searchInput.fill(templateKey);
-        await page.waitForTimeout(700);
-      }
+    const searchInput = page
+      .locator('main input[type="search"], main input[placeholder*="Search" i]')
+      .first();
+    if ((await searchInput.count()) > 0 && (await searchInput.isVisible())) {
+      await searchInput.fill(templateKey);
+      await page.waitForTimeout(700);
+    }
 
-      const tplRow = page.locator("tr").filter({ hasText: templateKey }).first();
-      await expect(tplRow).toBeVisible({ timeout: 15_000 });
-      await expect(tplRow.getByText("v1", { exact: true })).toBeVisible();
+    const tplRow = page.locator("tr").filter({ hasText: templateKey }).first();
+    await expect(tplRow).toBeVisible({ timeout: 15_000 });
+    await expect(tplRow.getByText("v1", { exact: true })).toBeVisible();
 
-      // Edit template via UI (/communication/templates/{encryptedId}/edit)
-      await clickRowAction(page, tplRow, /^Edit$/i);
-      await page.waitForURL((u) => u.pathname.includes("/edit"), { timeout: 15_000 });
-      await waitForAppSettled(page);
-      expect(page.url()).toContain(encodeURIComponent(createdTemplateEncryptedId));
+    // Edit template via UI (/communication/templates/{encryptedId}/edit)
+    await clickRowAction(page, tplRow, /^Edit$/i);
+    await page.waitForURL((u) => u.pathname.includes("/edit"), { timeout: 15_000 });
+    await waitForAppSettled(page);
+    expect(page.url()).toContain(encodeURIComponent(createdTemplateEncryptedId));
 
-      const subjectInput = page.getByPlaceholder("Email subject line...");
-      await expect(subjectInput).toHaveValue(`Welcome {{ name }} ${runSuffix}`, { timeout: 10_000 });
-      const updatedSubject = `Welcome Updated {{ name }} ${runSuffix}`;
-      await subjectInput.fill(updatedSubject);
+    const subjectInput = page.getByPlaceholder("Email subject line...");
+    await expect(subjectInput).toHaveValue(`Welcome {{ name }} ${runSuffix}`, { timeout: 10_000 });
+    const updatedSubject = `Welcome Updated {{ name }} ${runSuffix}`;
+    await subjectInput.fill(updatedSubject);
 
-      const updateResPromise = page.waitForResponse(
-        (res) =>
-          res.url().toLowerCase().includes("/api/v1/message-templates/") &&
-          res.request().method() === "PUT",
-        { timeout: 25_000 }
-      );
-      await page.getByRole("button", { name: /^Save$/i }).click();
-      const updateRes = await updateResPromise;
-      expect([200, 204]).toContain(updateRes.status());
+    const updateResPromise = page.waitForResponse(
+      (res) =>
+        res.url().toLowerCase().includes("/api/v1/message-templates/") &&
+        res.request().method() === "PUT",
+      { timeout: 25_000 },
+    );
+    await page.getByRole("button", { name: /^Save$/i }).click();
+    const updateRes = await updateResPromise;
+    expect([200, 204]).toContain(updateRes.status());
 
-      await page.goto(`${BASE_URL}/communication/templates`, { waitUntil: "domcontentloaded" });
-      await waitForAppSettled(page);
-      if ((await searchInput.count()) > 0 && (await searchInput.isVisible())) {
-        await searchInput.fill(templateKey);
-        await page.waitForTimeout(700);
-      }
+    await page.goto(`${BASE_URL}/communication/templates`, { waitUntil: "domcontentloaded" });
+    await waitForAppSettled(page);
+    if ((await searchInput.count()) > 0 && (await searchInput.isVisible())) {
+      await searchInput.fill(templateKey);
+      await page.waitForTimeout(700);
+    }
 
-      // Clone template via UI row action
-      const rowAfterEdit = page.locator("tr").filter({ hasText: templateKey }).first();
-      await expect(rowAfterEdit).toBeVisible({ timeout: 15_000 });
+    // Clone template via UI row action
+    const rowAfterEdit = page.locator("tr").filter({ hasText: templateKey }).first();
+    await expect(rowAfterEdit).toBeVisible({ timeout: 15_000 });
 
-      const cloneResPromise = page.waitForResponse(
-        (res) =>
-          res.url().toLowerCase().includes("/clone") && res.request().method() === "POST",
-        { timeout: 25_000 }
-      );
-      await clickRowAction(page, rowAfterEdit, /^Clone$/i);
-      const cloneRes = await cloneResPromise;
-      expect(cloneRes.status(), "Clone MessageTemplate status").toBe(201);
+    const cloneResPromise = page.waitForResponse(
+      (res) => res.url().toLowerCase().includes("/clone") && res.request().method() === "POST",
+      { timeout: 25_000 },
+    );
+    await clickRowAction(page, rowAfterEdit, /^Clone$/i);
+    const cloneRes = await cloneResPromise;
+    expect(cloneRes.status(), "Clone MessageTemplate status").toBe(201);
 
-      const cloneBody = (await cloneRes.json()) as { id?: string; data?: { id?: string } };
-      clonedTemplateEncryptedId = cloneBody.id ?? cloneBody.data?.id ?? "";
-      expect(clonedTemplateEncryptedId.length).toBeGreaterThan(10);
-      expect(clonedTemplateEncryptedId).not.toMatch(UUID_REGEX);
+    const cloneBody = (await cloneRes.json()) as { id?: string; data?: { id?: string } };
+    clonedTemplateEncryptedId = cloneBody.id ?? cloneBody.data?.id ?? "";
+    expect(clonedTemplateEncryptedId.length).toBeGreaterThan(10);
+    expect(clonedTemplateEncryptedId).not.toMatch(UUID_REGEX);
 
-      // Publish v1 snapshot before edit, then Publish v2 snapshot after edit -> Version = 2 & version_rows = 2
-      const publishV1Res = await sendWithRateLimitRetry(() =>
-        context.request.post(
-          `${API_URL}/api/v1/message-templates/${encodeURIComponent(createdTemplateEncryptedId)}/publish`,
-          { headers: mutationHeaders(sharedSession!.accessToken), data: {} }
-        )
-      );
-      expect(publishV1Res.status(), "Publish v1 MessageTemplate status").toBe(204);
+    // Publish v1 snapshot before edit, then Publish v2 snapshot after edit -> Version = 2 & version_rows = 2
+    const publishV1Res = await sendWithRateLimitRetry(() =>
+      context.request.post(
+        `${API_URL}/api/v1/message-templates/${encodeURIComponent(createdTemplateEncryptedId)}/publish`,
+        { headers: mutationHeaders(sharedSession!.accessToken), data: {} },
+      ),
+    );
+    expect(publishV1Res.status(), "Publish v1 MessageTemplate status").toBe(204);
 
-      const publishV2Res = await sendWithRateLimitRetry(() =>
-        context.request.post(
-          `${API_URL}/api/v1/message-templates/${encodeURIComponent(createdTemplateEncryptedId)}/publish`,
-          { headers: mutationHeaders(sharedSession!.accessToken), data: {} }
-        )
-      );
-      expect(publishV2Res.status(), "Publish v2 MessageTemplate status").toBe(204);
+    const publishV2Res = await sendWithRateLimitRetry(() =>
+      context.request.post(
+        `${API_URL}/api/v1/message-templates/${encodeURIComponent(createdTemplateEncryptedId)}/publish`,
+        { headers: mutationHeaders(sharedSession!.accessToken), data: {} },
+      ),
+    );
+    expect(publishV2Res.status(), "Publish v2 MessageTemplate status").toBe(204);
 
-      // Activate cloned template via PUT, then Archive cloned template (flips is_active true -> false -> Inactive badge)
-      const activateCloneRes = await sendWithRateLimitRetry(() =>
-        context.request.put(
-          `${API_URL}/api/v1/message-templates/${encodeURIComponent(clonedTemplateEncryptedId)}`,
-          {
-            headers: mutationHeaders(sharedSession!.accessToken),
-            data: {
-              subject: updatedSubject,
-              body: `<p>Cloned body for ${runSuffix}</p>`,
-              description: "Activated before archive verification",
-              isActive: true,
-            },
-          }
-        )
-      );
-      expect([200, 204]).toContain(activateCloneRes.status());
+    // Activate cloned template via PUT, then Archive cloned template (flips is_active true -> false -> Inactive badge)
+    const activateCloneRes = await sendWithRateLimitRetry(() =>
+      context.request.put(
+        `${API_URL}/api/v1/message-templates/${encodeURIComponent(clonedTemplateEncryptedId)}`,
+        {
+          headers: mutationHeaders(sharedSession!.accessToken),
+          data: {
+            subject: updatedSubject,
+            body: `<p>Cloned body for ${runSuffix}</p>`,
+            description: "Activated before archive verification",
+            isActive: true,
+          },
+        },
+      ),
+    );
+    expect([200, 204]).toContain(activateCloneRes.status());
 
-      const archiveRes = await sendWithRateLimitRetry(() =>
-        context.request.post(
-          `${API_URL}/api/v1/message-templates/${encodeURIComponent(clonedTemplateEncryptedId)}/archive`,
-          { headers: mutationHeaders(sharedSession!.accessToken), data: {} }
-        )
-      );
-      expect(archiveRes.status(), "Archive MessageTemplate status").toBe(204);
+    const archiveRes = await sendWithRateLimitRetry(() =>
+      context.request.post(
+        `${API_URL}/api/v1/message-templates/${encodeURIComponent(clonedTemplateEncryptedId)}/archive`,
+        { headers: mutationHeaders(sharedSession!.accessToken), data: {} },
+      ),
+    );
+    expect(archiveRes.status(), "Archive MessageTemplate status").toBe(204);
 
-      // Hard reload /communication/templates and verify both v2 (Active) and cloned Inactive survive reload
-      await page.reload({ waitUntil: "domcontentloaded" });
-      await waitForAppSettled(page);
-      if ((await searchInput.count()) > 0 && (await searchInput.isVisible())) {
-        await searchInput.fill(templateKey);
-        await page.waitForTimeout(700);
-      }
+    // Hard reload /communication/templates and verify both v2 (Active) and cloned Inactive survive reload
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await waitForAppSettled(page);
+    if ((await searchInput.count()) > 0 && (await searchInput.isVisible())) {
+      await searchInput.fill(templateKey);
+      await page.waitForTimeout(700);
+    }
 
-      const originalRowReloaded = page
-        .locator("tr")
-        .filter({ has: page.locator(`td:text-is("${templateKey}")`) })
-        .first();
-      await expect(originalRowReloaded).toBeVisible({ timeout: 15_000 });
-      await expect(originalRowReloaded.getByText("v2", { exact: true })).toBeVisible();
-      await expect(originalRowReloaded.getByText("Active", { exact: true })).toBeVisible();
+    const originalRowReloaded = page
+      .locator("tr")
+      .filter({ has: page.locator(`td:text-is("${templateKey}")`) })
+      .first();
+    await expect(originalRowReloaded).toBeVisible({ timeout: 15_000 });
+    await expect(originalRowReloaded.getByText("v2", { exact: true })).toBeVisible();
+    await expect(originalRowReloaded.getByText("Active", { exact: true })).toBeVisible();
 
-      const clonedRowReloaded = page
-        .locator("tr")
-        .filter({ hasText: `${templateKey}_copy` })
-        .first();
-      await expect(clonedRowReloaded).toBeVisible({ timeout: 15_000 });
-      await expect(clonedRowReloaded.getByText("Inactive", { exact: true })).toBeVisible();
+    const clonedRowReloaded = page
+      .locator("tr")
+      .filter({ hasText: `${templateKey}_copy` })
+      .first();
+    await expect(clonedRowReloaded).toBeVisible({ timeout: 15_000 });
+    await expect(clonedRowReloaded.getByText("Inactive", { exact: true })).toBeVisible();
 
-      // Out-of-band PostgreSQL verification on communication.message_templates & message_template_versions
-      const dbTemplates = queryPgJson<{
-        key: string;
-        subject: string | null;
-        version: number;
-        is_active: boolean;
-        version_rows: number;
-      }>(
-        pgEnv,
-        `SELECT mt.key,
+    // Out-of-band PostgreSQL verification on communication.message_templates & message_template_versions
+    const dbTemplates = queryPgJson<{
+      key: string;
+      subject: string | null;
+      version: number;
+      is_active: boolean;
+      version_rows: number;
+    }>(
+      pgEnv,
+      `SELECT mt.key,
                 mt.subject,
                 mt.version,
                 mt.is_active,
@@ -1174,19 +1182,19 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
            FROM communication.message_templates mt
           WHERE mt.key LIKE ${sqlLiteral(`${templateKey}%`)}
             AND mt.is_deleted = false
-          ORDER BY mt.key ASC`
-      );
-      expect(dbTemplates.length).toBeGreaterThanOrEqual(2);
-      const primaryDbTpl = dbTemplates.find((t) => t.key === templateKey);
-      const cloneDbTpl = dbTemplates.find((t) => t.key.startsWith(`${templateKey}_copy`));
-      expect(primaryDbTpl?.subject).toBe(updatedSubject);
-      expect(primaryDbTpl?.version).toBe(2);
-      expect(primaryDbTpl?.is_active).toBe(true);
-      expect(primaryDbTpl?.version_rows).toBe(2);
-      expect(cloneDbTpl?.is_active).toBe(false);
+          ORDER BY mt.key ASC`,
+    );
+    expect(dbTemplates.length).toBeGreaterThanOrEqual(2);
+    const primaryDbTpl = dbTemplates.find((t) => t.key === templateKey);
+    const cloneDbTpl = dbTemplates.find((t) => t.key.startsWith(`${templateKey}_copy`));
+    expect(primaryDbTpl?.subject).toBe(updatedSubject);
+    expect(primaryDbTpl?.version).toBe(2);
+    expect(primaryDbTpl?.is_active).toBe(true);
+    expect(primaryDbTpl?.version_rows).toBe(2);
+    expect(cloneDbTpl?.is_active).toBe(false);
 
-      await saveScreenshot(page, "33-communication-templates-lifecycle.png");
-      guard.assertZeroServerErrors("Communication MessageTemplates lifecycle");
+    await saveScreenshot(page, "33-communication-templates-lifecycle.png");
+    guard.assertZeroServerErrors("Communication MessageTemplates lifecycle");
   });
 
   test("4. Communication Email Composer sends To+CC+BCC in 1 call, cancels scheduled mail, resends manual mail, and refuses resending auth token mail", async () => {
@@ -1197,10 +1205,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
 
     let sendApiCallCount = 0;
     const onSendReq = (req: import("@playwright/test").Request) => {
-      if (
-        req.url().toLowerCase().endsWith("/api/v1/emails/send") &&
-        req.method() === "POST"
-      ) {
+      if (req.url().toLowerCase().endsWith("/api/v1/emails/send") && req.method() === "POST") {
         sendApiCallCount++;
       }
     };
@@ -1234,25 +1239,28 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       await editor.fill(`Manual UAT body ${runSuffix} verifying CC/BCC single-dispatch contract.`);
 
       sendApiCallCount = 0;
-      await page.getByRole("button", { name: /^Send Email$/i }).first().click();
+      await page
+        .getByRole("button", { name: /^Send Email$/i })
+        .first()
+        .click();
 
-      const confirmSendDialog = page
-        .getByRole("dialog")
-        .or(page.getByRole("alertdialog"))
-        .first();
+      const confirmSendDialog = page.getByRole("dialog").or(page.getByRole("alertdialog")).first();
       await expect(confirmSendDialog).toBeVisible({ timeout: 10_000 });
 
       const manualSendResPromise = page.waitForResponse(
         (res) =>
           res.url().toLowerCase().endsWith("/api/v1/emails/send") &&
           res.request().method() === "POST",
-        { timeout: 25_000 }
+        { timeout: 25_000 },
       );
       await confirmSendDialog.getByRole("button", { name: /^Send Email$/i }).click();
       const manualSendRes = await manualSendResPromise;
       expect(manualSendRes.status(), "POST /api/v1/emails/send status").toBe(201);
 
-      const manualSendJson = (await manualSendRes.json()) as { id?: string; data?: { id?: string } };
+      const manualSendJson = (await manualSendRes.json()) as {
+        id?: string;
+        data?: { id?: string };
+      };
       const manualEncryptedId = manualSendJson.id ?? manualSendJson.data?.id ?? "";
       expect(manualEncryptedId.length).toBeGreaterThan(10);
       expect(manualEncryptedId).not.toMatch(UUID_REGEX);
@@ -1260,7 +1268,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       // Strictly 1 POST /api/v1/emails/send call even with To + CC + BCC!
       await page.waitForTimeout(400);
       expect(sendApiCallCount, "Single primary To with CC+BCC must fire exactly 1 send call").toBe(
-        1
+        1,
       );
 
       // Verify initial undo-grace deferred state in DB, then make it immediately due for EmailProcessingJob (* * * * *)
@@ -1268,17 +1276,18 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
         pgEnv,
         `SELECT status
            FROM communication.sent_email_logs
-          WHERE subject = ${sqlLiteral(manualSubject)}`
+          WHERE subject = ${sqlLiteral(manualSubject)}`,
       );
       expect(initialManualDb).toHaveLength(1);
-      expect(initialManualDb[0].status, "Manual email starts Pending during undo grace window").toBe(
-        0
-      );
+      expect(
+        initialManualDb[0].status,
+        "Manual email starts Pending during undo grace window",
+      ).toBe(0);
       execPg(
         pgEnv,
         `UPDATE communication.sent_email_logs
             SET scheduled_at = NOW() - INTERVAL '5 seconds'
-          WHERE subject = ${sqlLiteral(manualSubject)}`
+          WHERE subject = ${sqlLiteral(manualSubject)}`,
       );
 
       // 4B. Schedule a deferred email & cancel it in Sent History
@@ -1294,14 +1303,17 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       await editor.click();
       await editor.fill(`Scheduled deferred email ${runSuffix} to verify cancel persistence.`);
 
-      await page.getByRole("button", { name: /^Send Email$/i }).first().click();
+      await page
+        .getByRole("button", { name: /^Send Email$/i })
+        .first()
+        .click();
       await expect(confirmSendDialog).toBeVisible({ timeout: 10_000 });
 
       const scheduleResPromise = page.waitForResponse(
         (res) =>
           res.url().toLowerCase().endsWith("/api/v1/emails/send") &&
           res.request().method() === "POST",
-        { timeout: 25_000 }
+        { timeout: 25_000 },
       );
       await confirmSendDialog.getByRole("button", { name: /^Schedule Email$/i }).click();
       const scheduleRes = await scheduleResPromise;
@@ -1327,7 +1339,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
         (res) =>
           res.url().toLowerCase().includes("/api/v1/emails/") &&
           res.request().method() === "DELETE",
-        { timeout: 20_000 }
+        { timeout: 20_000 },
       );
       await cancelDialog.getByRole("button", { name: /^Cancel Email$/i }).click();
       const cancelRes = await cancelResPromise;
@@ -1356,7 +1368,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
           pgEnv,
           `SELECT status
              FROM communication.sent_email_logs
-            WHERE subject = ${sqlLiteral(manualSubject)}`
+            WHERE subject = ${sqlLiteral(manualSubject)}`,
         );
         if (statusRows[0]?.status === 1) {
           workerDispatched = true;
@@ -1366,7 +1378,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
       }
       expect(
         workerDispatched,
-        "EmailProcessingJob recurring worker must dispatch due manual email to Sent (1)"
+        "EmailProcessingJob recurring worker must dispatch due manual email to Sent (1)",
       ).toBe(true);
 
       await historySearch.fill("");
@@ -1379,24 +1391,26 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
 
       await manualRow.getByRole("button", { name: /Body Preview/i }).click();
       const resendManualPromise = page.waitForResponse(
-        (res) =>
-          res.url().toLowerCase().includes("/resend") && res.request().method() === "POST",
-        { timeout: 20_000 }
+        (res) => res.url().toLowerCase().includes("/resend") && res.request().method() === "POST",
+        { timeout: 20_000 },
       );
-      await page.getByRole("button", { name: /^Resend$/i }).first().click();
+      await page
+        .getByRole("button", { name: /^Resend$/i })
+        .first()
+        .click();
       const resendManualRes = await resendManualPromise;
       expect(resendManualRes.status(), "Resend manual email status").toBe(201);
 
-      await expect(
-        page.getByText(/Email re-queued for sending/i).first()
-      ).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByText(/Email re-queued for sending/i).first()).toBeVisible({
+        timeout: 10_000,
+      });
 
       // 4D. Verify backend + UI cleanly refuse resending one-time auth token emails (AccountSetup / SenderRole.Auth = 1)
       const seifTenantRows = queryPgJson<{ tenant_id: string; admin_id: string }>(
         pgEnv,
         `SELECT tenant_id::text, id::text AS admin_id
            FROM identity.admins
-          WHERE lower(email) = lower(${sqlLiteral(TENANT_SUPER_ADMIN_EMAIL)})`
+          WHERE lower(email) = lower(${sqlLiteral(TENANT_SUPER_ADMIN_EMAIL)})`,
       );
       expect(seifTenantRows).toHaveLength(1);
       authProbeRowId = randomUUID();
@@ -1420,7 +1434,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
             ${sqlLiteral(seifTenantRows[0].admin_id)}::uuid,
             true,
             false,
-            NOW())`
+            NOW())`,
       );
 
       await historySearch.fill(authProbeSubject);
@@ -1430,21 +1444,23 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
 
       await authProbeRow.getByRole("button", { name: /Body Preview/i }).click();
       const refusedResendPromise = page.waitForResponse(
-        (res) =>
-          res.url().toLowerCase().includes("/resend") && res.request().method() === "POST",
-        { timeout: 20_000 }
+        (res) => res.url().toLowerCase().includes("/resend") && res.request().method() === "POST",
+        { timeout: 20_000 },
       );
-      await page.getByRole("button", { name: /^Resend$|^Retry$/i }).first().click();
+      await page
+        .getByRole("button", { name: /^Resend$|^Retry$/i })
+        .first()
+        .click();
       const refusedResendRes = await refusedResendPromise;
       expect(
         [400, 422],
-        "One-time auth token email resend must be refused with 422/400 validation error"
+        "One-time auth token email resend must be refused with 422/400 validation error",
       ).toContain(refusedResendRes.status());
       const refusedText = await refusedResendRes.text();
       expect(refusedText).toMatch(/one-time token|cannot be resent/i);
 
       await expect(
-        page.getByText(/Failed to resend email|one-time|cannot be resent/i).first()
+        page.getByText(/Failed to resend email|one-time|cannot be resent/i).first(),
       ).toBeVisible({ timeout: 10_000 });
 
       // Clear search to show full history evidence for screenshot 24
@@ -1471,7 +1487,7 @@ test.describe("Admin Onboarding Setup Email, Activation & Communication Live UAT
                 original_email_id::text
            FROM communication.sent_email_logs
           WHERE subject LIKE ${sqlLiteral(`%${runSuffix}%`)}
-          ORDER BY created_at ASC`
+          ORDER BY created_at ASC`,
       );
 
       // Expect: 1 primary manual send + 1 resent child of manual send + 1 cancelled scheduled + 1 auth probe (0 children of auth probe!)

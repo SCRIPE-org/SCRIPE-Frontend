@@ -102,7 +102,7 @@ describe("useResolveEntityReference", () => {
     expect(resolve).toHaveBeenCalledWith(
       "hrms.staff-member",
       "AbC-dEf_123",
-      expect.any(AbortSignal)
+      expect.any(AbortSignal),
     );
   });
 
@@ -183,7 +183,7 @@ describe("useResolveEntityReference", () => {
     const { result, rerender } = renderHook(
       (props: { reference: { entityTypeKey: string; entityId: string } }) =>
         useResolveEntityReference(props.reference),
-      { initialProps: { reference: { ...REFERENCE } } }
+      { initialProps: { reference: { ...REFERENCE } } },
     );
     await waitFor(() => expect(result.current.status).toBe("resolved"));
 
@@ -205,7 +205,7 @@ describe("useResolveEntityReference", () => {
     const { result, rerender } = renderHook(
       (props: { reference: { entityTypeKey: string; entityId: string } }) =>
         useResolveEntityReference(props.reference),
-      { initialProps: { reference: REFERENCE } }
+      { initialProps: { reference: REFERENCE } },
     );
 
     rerender({ reference: { entityTypeKey: "hrms.staff-member", entityId: "second-id" } });
@@ -232,7 +232,7 @@ describe("useResolveEntityReference", () => {
         initialProps: {
           reference: REFERENCE as { entityTypeKey: string; entityId: string } | null,
         },
-      }
+      },
     );
     await waitFor(() => expect(result.current.status).toBe("loading"));
 

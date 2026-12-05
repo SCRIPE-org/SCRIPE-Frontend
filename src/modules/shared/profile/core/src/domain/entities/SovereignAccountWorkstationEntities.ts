@@ -216,4 +216,3 @@ export interface SovereignActivitySlice {
   pageSize?: number;
   hasMore?: boolean;
 }
-

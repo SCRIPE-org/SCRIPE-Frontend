@@ -96,11 +96,13 @@ export function useProfileDossierViewModel() {
           lastName: updated.lastName || currentUser.lastName,
           profileImageUrl: updated.profileImageUrl ?? currentUser.profileImageUrl,
         };
-        useAppStore.getState().setUser(
-          typeof currentUser.update === "function"
-            ? currentUser.update(patch)
-            : ({ ...currentUser, ...patch } as typeof currentUser)
-        );
+        useAppStore
+          .getState()
+          .setUser(
+            typeof currentUser.update === "function"
+              ? currentUser.update(patch)
+              : ({ ...currentUser, ...patch } as typeof currentUser),
+          );
       }
       setProfileSuccess(true);
       setTimeout(() => setProfileSuccess(false), 3000);
@@ -161,7 +163,7 @@ export function useProfileDossierViewModel() {
               void queryClient.invalidateQueries({ queryKey: dossierKeys.profile() });
             }
           },
-        }
+        },
       );
     }
   };
@@ -212,7 +214,7 @@ export function useProfileDossierViewModel() {
               }
             });
           },
-        }
+        },
       );
     }
   };

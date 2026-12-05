@@ -68,4 +68,3 @@ export const PROFILE_ENDPOINTS = {
     INTEGRATION_BY_ID: (kind: string, id: string) => `${V1}/account/integrations/${kind}/${id}`,
   },
 } as const;
-

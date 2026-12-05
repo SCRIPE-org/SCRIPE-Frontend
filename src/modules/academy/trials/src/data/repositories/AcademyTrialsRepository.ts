@@ -5,7 +5,7 @@ import type {
   TrialRubric,
   RequestTrialPayload,
   SubmitEvaluationPayload,
-  DecideTrialPayload
+  DecideTrialPayload,
 } from "../../domain/entities/AcademyTrial";
 
 /**
@@ -18,7 +18,12 @@ export class AcademyTrialsRepository implements IAcademyTrialsRepository {
     return await this.service.getActiveRubric(sportId, sportCode);
   }
 
-  async getTrials(offeringId?: string, athleteId?: string, status?: string, branchId?: string): Promise<AcademyTrial[]> {
+  async getTrials(
+    offeringId?: string,
+    athleteId?: string,
+    status?: string,
+    branchId?: string,
+  ): Promise<AcademyTrial[]> {
     return await this.service.getTrials(offeringId, athleteId, status, branchId);
   }
 
@@ -33,12 +38,16 @@ export class AcademyTrialsRepository implements IAcademyTrialsRepository {
   async submitEvaluation(
     trialId: string,
     payload: SubmitEvaluationPayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<AcademyTrial> {
     return await this.service.submitEvaluation(trialId, payload, idempotencyKey);
   }
 
-  async decideTrial(trialId: string, payload: DecideTrialPayload, idempotencyKey?: string): Promise<AcademyTrial> {
+  async decideTrial(
+    trialId: string,
+    payload: DecideTrialPayload,
+    idempotencyKey?: string,
+  ): Promise<AcademyTrial> {
     return await this.service.decideTrial(trialId, payload, idempotencyKey);
   }
 }

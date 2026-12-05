@@ -75,7 +75,7 @@ export const KanbanMobileStageCard = memo(function KanbanMobileStageCard({
       }}
       className={cn(
         "h-8 w-8 p-0 text-nx-ink-3 hover:text-nx-ink",
-        renderCard && "rounded-nx-control border border-nx-line bg-nx-surface"
+        renderCard && "rounded-nx-control border border-nx-line bg-nx-surface",
       )}
     >
       <ArrowLeftRight className="size-3.5" aria-hidden="true" />
@@ -101,7 +101,7 @@ export const KanbanMobileStageCard = memo(function KanbanMobileStageCard({
       className={cn(
         "relative rounded-nx-md",
         isPendingMove && "opacity-70",
-        isSelected && renderCard && "border border-nx-accent-fill ring-1 ring-nx-accent"
+        isSelected && renderCard && "border border-nx-accent-fill ring-1 ring-nx-accent",
       )}
     >
       {renderCard ? (

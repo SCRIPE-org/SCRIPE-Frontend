@@ -92,7 +92,7 @@ export function useIntegrationsFederationViewModel() {
       expiresAt: item.expiresAtUtc ? new Date(item.expiresAtUtc) : null,
       lastUsedAt: item.lastUsedAtUtc ? new Date(item.lastUsedAtUtc) : null,
       rowVersion: item.rowVersion ?? null,
-    })
+    }),
   );
 
   const availableScopes = integrations?.availableScopes ?? [];
@@ -142,7 +142,7 @@ export function useIntegrationsFederationViewModel() {
       allowedCidrs?: string[] | null;
       expiresInDays?: number | null;
       rowVersion?: string | null;
-    }
+    },
   ): Promise<void> => {
     await updatePersonalAccessToken(id, payload);
     await queryClient.invalidateQueries({ queryKey: sovereignAccountKeys.integrations() });

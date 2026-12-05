@@ -6,8 +6,8 @@ const TenantPlanComparisonView = dynamic(() =>
   import("@modules/entitlements/tenant-plans/src/presentation/views/TenantPlanComparisonView").then(
     (m) => ({
       default: m.TenantPlanComparisonView,
-    })
-  )
+    }),
+  ),
 );
 
 export const metadata: Metadata = {

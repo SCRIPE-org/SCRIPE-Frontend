@@ -4,7 +4,8 @@
 export const en = {
   adminDataTransferJobs: {
     title: "Transfer Jobs & Executions",
-    subtitle: "Real-time monitoring, progress telemetry, and artifact management for all background import, export, and migration pipelines.",
+    subtitle:
+      "Real-time monitoring, progress telemetry, and artifact management for all background import, export, and migration pipelines.",
     searchPlaceholder: "Search by job ID, entity, or file name...",
     empty: {
       title: "No transfer jobs found",
@@ -75,14 +76,17 @@ export const en = {
     },
     tenantRequired: {
       title: "Tenant Context Required",
-      description: "Data transfer background jobs and executions are scoped to a tenant. Please switch to an active tenant context to view and execute jobs.",
-      switchHint: "Use the Tenant Workspace switcher in the top header bar or click Select Tenant Workspace to enter a tenant context in place.",
+      description:
+        "Data transfer background jobs and executions are scoped to a tenant. Please switch to an active tenant context to view and execute jobs.",
+      switchHint:
+        "Use the Tenant Workspace switcher in the top header bar or click Select Tenant Workspace to enter a tenant context in place.",
       goToTenants: "Select Tenant Workspace",
       retry: "Check Context Again",
     },
     cancelDialog: {
       title: "Cancel Transfer Job",
-      description: "Are you sure you want to request cancellation for job {jobId}? In-flight batches will be safely halted and committed records preserved.",
+      description:
+        "Are you sure you want to request cancellation for job {jobId}? In-flight batches will be safely halted and committed records preserved.",
       confirm: "Yes, Cancel Job",
       cancelling: "Cancelling job...",
       success: "Cancellation requested successfully.",
@@ -111,13 +115,15 @@ export const en = {
     },
     studioPicker: {
       title: "Select Target Entity for Import Studio",
-      description: "Choose which tenant-enabled entity you want to import into. Only entities allowed by your active edition and import permissions are listed.",
+      description:
+        "Choose which tenant-enabled entity you want to import into. Only entities allowed by your active edition and import permissions are listed.",
       entityLabel: "Target Entity",
       entityPlaceholder: "Choose an importable entity...",
       confirm: "Open Import Studio",
       loadingCatalog: "Loading tenant entity catalog...",
       emptyTitle: "No Importable Entities Available",
-      emptyDescription: "No entities currently permit spreadsheet import for your active tenant edition or permission role.",
+      emptyDescription:
+        "No entities currently permit spreadsheet import for your active tenant edition or permission role.",
       noImportableActionTooltip: "No importable entities are available for this tenant or role.",
       multiSheetTag: "Multi-sheet",
     },

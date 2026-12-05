@@ -62,7 +62,7 @@ describe("GenericForm PhoneInput integration", () => {
         initialValues={{ phoneNumber: "+201555186702" }}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     const input = screen.getByRole("textbox", { name: "Phone Number" }) as HTMLInputElement;
@@ -90,7 +90,7 @@ describe("GenericForm PhoneInput integration", () => {
         initialValues={{ username: "admin_user", phoneNumber: "+201555186702" }}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     const submitButton = screen.getByRole("button", { name: /save/i });
@@ -104,7 +104,7 @@ describe("GenericForm PhoneInput integration", () => {
       expect.objectContaining({
         username: "admin_user",
         phoneNumber: "+201555186702",
-      })
+      }),
     );
   });
 
@@ -120,7 +120,7 @@ describe("GenericForm PhoneInput integration", () => {
         initialValues={{ username: "admin_user", phoneNumber: "" }}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     const submitButton = screen.getByRole("button", { name: /save/i });
@@ -134,7 +134,7 @@ describe("GenericForm PhoneInput integration", () => {
       expect.objectContaining({
         username: "admin_user",
         phoneNumber: "",
-      })
+      }),
     );
   });
 
@@ -147,7 +147,7 @@ describe("GenericForm PhoneInput integration", () => {
         initialValues={{ phoneNumber: "+123" }}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     const submitButton = screen.getByRole("button", { name: /save/i });
@@ -171,7 +171,7 @@ describe("GenericForm PhoneInput integration", () => {
         initialValues={{ phoneNumber: "" }}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     const submitButton = screen.getByRole("button", { name: /save/i });
@@ -193,7 +193,7 @@ describe("GenericForm PhoneInput integration", () => {
         onSubmit={async () => {}}
         onCancel={() => {}}
         readOnly={true}
-      />
+      />,
     );
 
     const input = screen.getByRole("textbox", { name: "Phone Number" });

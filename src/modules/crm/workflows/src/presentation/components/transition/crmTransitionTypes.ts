@@ -149,8 +149,6 @@ export interface CrmWorkflowTransitionDialogProps {
   isSubmitting?: boolean;
 }
 
-
-
 /** Normalized boolean requirements computed strictly from evaluated transition rules. */
 export interface TransitionDialogFlags {
   isDone: boolean;
@@ -186,7 +184,10 @@ export interface TransitionDialogFlags {
 }
 
 /** Re-exported transition gate flag and custom-field resolution helpers. */
-export { deriveTransitionDialogFlags, resolveTransitionCustomFields } from "../../utils/crmTransitionFlagsHelper";
+export {
+  deriveTransitionDialogFlags,
+  resolveTransitionCustomFields,
+} from "../../utils/crmTransitionFlagsHelper";
 /** Re-exported Zod schema, default value, and submit payload builders for transition dialogs. */
 export {
   buildTransitionSchema,
@@ -197,7 +198,7 @@ export {
 /** Derives Quick-Create default field values from an active Lead or Deal record. */
 export function buildTransitionQuickCreateDefaults(
   record: TransitionRecordContext | null,
-  kind: "party" | "account" | "contact"
+  kind: "party" | "account" | "contact",
 ) {
   const accountNameEn = (
     record?.companyName ||

@@ -30,9 +30,7 @@ export function useAttendanceWorkspaceViewModel() {
   const [activeTab, setActiveTab] = useState<"daily" | "period">("daily");
 
   const [startDate, setStartDate] = useState(() => {
-    return new Date(Date.now() - 6 * 24 * 60 * 60 * 1000)
-      .toISOString()
-      .split("T")[0];
+    return new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
   });
   const [endDate, setEndDate] = useState(() => {
     return new Date().toISOString().split("T")[0];
@@ -226,7 +224,7 @@ export function useAttendanceWorkspaceViewModel() {
   const executeCsvImport = async (
     content: string,
     timezone: string = "UTC",
-    overwrite: boolean = false
+    overwrite: boolean = false,
   ) => {
     setIsImportingCsv(true);
     setCsvError(null);
@@ -376,16 +374,18 @@ export function useAttendanceWorkspaceViewModel() {
 
   // Statistics calculation for daily records
   const totalHours = records.reduce((acc, r) => acc + (Number(r.totalWorkedHours) || 0), 0);
-  const presentCount = records.filter(
-    (r) => r.status === "Present" || r.status === 0
-  ).length;
-  const incompleteCount = records.filter(
-    (r) => r.status === "Incomplete" || r.status === 1
-  ).length;
+  const presentCount = records.filter((r) => r.status === "Present" || r.status === 0).length;
+  const incompleteCount = records.filter((r) => r.status === "Incomplete" || r.status === 1).length;
   const lateCount = records.filter((r) => r.lateMinutes > 0).length;
   const earlyDepartureCount = records.filter((r) => r.earlyDepartureMinutes > 0).length;
-  const overtimeRecordedMins = records.reduce((acc, r) => acc + (r.recordedOvertimeMinutes || 0), 0);
-  const overtimeApprovedMins = records.reduce((acc, r) => acc + (r.approvedOvertimeMinutes || 0), 0);
+  const overtimeRecordedMins = records.reduce(
+    (acc, r) => acc + (r.recordedOvertimeMinutes || 0),
+    0,
+  );
+  const overtimeApprovedMins = records.reduce(
+    (acc, r) => acc + (r.approvedOvertimeMinutes || 0),
+    0,
+  );
 
   return {
     activeTab,

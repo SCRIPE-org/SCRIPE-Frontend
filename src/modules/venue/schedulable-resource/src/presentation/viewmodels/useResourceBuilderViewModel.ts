@@ -53,7 +53,7 @@ export function useResourceBuilderViewModel() {
       await schedulableResourceRepository.create(data);
       await refresh();
     },
-    [schedulableResourceRepository, refresh]
+    [schedulableResourceRepository, refresh],
   );
 
   const update = useCallback(
@@ -61,7 +61,7 @@ export function useResourceBuilderViewModel() {
       await schedulableResourceRepository.update(id, data);
       await refresh();
     },
-    [schedulableResourceRepository, refresh]
+    [schedulableResourceRepository, refresh],
   );
 
   const remove = useCallback(
@@ -69,13 +69,13 @@ export function useResourceBuilderViewModel() {
       await schedulableResourceRepository.delete(id);
       await refresh();
     },
-    [schedulableResourceRepository, refresh]
+    [schedulableResourceRepository, refresh],
   );
 
   const getPublicationChecklist = useCallback(
     (id: string): Promise<PublicationChecklistReport> =>
       schedulableResourceRepository.getPublicationChecklist(id),
-    [schedulableResourceRepository]
+    [schedulableResourceRepository],
   );
 
   const publish = useCallback(
@@ -83,7 +83,7 @@ export function useResourceBuilderViewModel() {
       await schedulableResourceRepository.publish(id);
       await refresh();
     },
-    [schedulableResourceRepository, refresh]
+    [schedulableResourceRepository, refresh],
   );
 
   // Powers the "Facility Resource Profile" `server-select` field on the
@@ -93,7 +93,7 @@ export function useResourceBuilderViewModel() {
       const results = await facilityResourceProfilePickerService.search(query);
       return results.map((profile) => ({ value: profile.id, label: profile.name }));
     },
-    [facilityResourceProfilePickerService]
+    [facilityResourceProfilePickerService],
   );
 
   return {

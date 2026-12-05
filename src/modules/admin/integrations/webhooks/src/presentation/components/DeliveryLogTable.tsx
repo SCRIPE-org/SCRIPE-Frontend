@@ -25,19 +25,15 @@ import {
   PaginationNext,
 } from "@core/ui/pagination";
 import { cn } from "@core/common/utils";
-import {
-  CellDate,
-  CellNumeric,
-  CellStatusDot,
-  type CellStatusDotTone,
-} from "@core/crud";
+import { CellDate, CellNumeric, CellStatusDot, type CellStatusDotTone } from "@core/crud";
 
-const DELIVERY_STATUS_META: Record<DeliveryStatus, { labelKey: string; tone: CellStatusDotTone }> = {
-  Pending: { labelKey: "webhooks.deliveryStatus.pending", tone: "neutral" },
-  Delivered: { labelKey: "webhooks.deliveryStatus.delivered", tone: "success" },
-  Retrying: { labelKey: "webhooks.deliveryStatus.retrying", tone: "warning" },
-  DeadLettered: { labelKey: "webhooks.deliveryStatus.deadLettered", tone: "danger" },
-};
+const DELIVERY_STATUS_META: Record<DeliveryStatus, { labelKey: string; tone: CellStatusDotTone }> =
+  {
+    Pending: { labelKey: "webhooks.deliveryStatus.pending", tone: "neutral" },
+    Delivered: { labelKey: "webhooks.deliveryStatus.delivered", tone: "success" },
+    Retrying: { labelKey: "webhooks.deliveryStatus.retrying", tone: "warning" },
+    DeadLettered: { labelKey: "webhooks.deliveryStatus.deadLettered", tone: "danger" },
+  };
 
 interface DeliveryLogTableProps {
   logs: WebhookDeliveryLog[];
@@ -179,8 +175,14 @@ export function DeliveryLogTable({
                       <TableCell>
                         {log.status ? (
                           <CellStatusDot
-                            label={t((DELIVERY_STATUS_META[log.status] ?? DELIVERY_STATUS_META.Pending).labelKey)}
-                            tone={(DELIVERY_STATUS_META[log.status] ?? DELIVERY_STATUS_META.Pending).tone}
+                            label={t(
+                              (DELIVERY_STATUS_META[log.status] ?? DELIVERY_STATUS_META.Pending)
+                                .labelKey,
+                            )}
+                            tone={
+                              (DELIVERY_STATUS_META[log.status] ?? DELIVERY_STATUS_META.Pending)
+                                .tone
+                            }
                           />
                         ) : log.isSuccess ? (
                           <CellStatusDot label={t("webhooks.status.success")} tone="success" />

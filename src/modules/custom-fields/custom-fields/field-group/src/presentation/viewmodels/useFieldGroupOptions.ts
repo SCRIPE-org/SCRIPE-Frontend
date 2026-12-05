@@ -61,7 +61,7 @@ export interface UseFieldGroupOptionsArgs {
  */
 export function useFieldGroupOptions(
   entityTypeKey: string,
-  { enabled = true }: UseFieldGroupOptionsArgs = {}
+  { enabled = true }: UseFieldGroupOptionsArgs = {},
 ) {
   const { fieldGroupRepository } = getCustomFieldsContainer();
   const { t, language } = useI18n();
@@ -84,7 +84,7 @@ export function useFieldGroupOptions(
         label: group.displayLabel(language),
       })),
     ],
-    [groups, t, language]
+    [groups, t, language],
   );
 
   return { options, groups, isLoading, isError };

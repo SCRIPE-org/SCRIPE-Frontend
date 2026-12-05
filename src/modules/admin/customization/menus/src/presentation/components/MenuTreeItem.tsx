@@ -162,7 +162,7 @@ export function MenuTreeItem({
       e.dataTransfer.setData("text/plain", nodeId);
       setTimeout(() => onDragStart(node), 0);
     },
-    [node, onDragStart, nodeId]
+    [node, onDragStart, nodeId],
   );
 
   const handleDragEnd = useCallback(
@@ -171,7 +171,7 @@ export function MenuTreeItem({
       dragCounterRef.current = 0;
       onDragEnd();
     },
-    [onDragEnd]
+    [onDragEnd],
   );
 
   const handleDragEnter = useCallback((e: React.DragEvent) => {
@@ -190,7 +190,7 @@ export function MenuTreeItem({
         onDragLeave();
       }
     },
-    [onDragLeave]
+    [onDragLeave],
   );
 
   const handleDragOver = useCallback(
@@ -201,7 +201,7 @@ export function MenuTreeItem({
       const position = computePosition(e);
       onDragOver(nodeId, position);
     },
-    [nodeId, computePosition, onDragOver]
+    [nodeId, computePosition, onDragOver],
   );
 
   const handleDrop = useCallback(
@@ -212,7 +212,7 @@ export function MenuTreeItem({
       const position = computePosition(e);
       onDrop(nodeId, position);
     },
-    [nodeId, computePosition, onDrop]
+    [nodeId, computePosition, onDrop],
   );
 
   // ── Drop indicator styles ──────────────────────────────────────────
@@ -251,7 +251,7 @@ export function MenuTreeItem({
           node.isActive ? levelColor : "border-s-nx-line",
           !node.isActive && "opacity-60",
           depth > 0 && levelBg,
-          getDropIndicatorStyles()
+          getDropIndicatorStyles(),
         )}
         style={{ marginInlineStart: depth * 24 }}
       >
@@ -261,7 +261,7 @@ export function MenuTreeItem({
             aria-hidden="true"
             className={cn(
               "h-4 w-4 cursor-grab text-nx-ink-3 active:cursor-grabbing",
-              "shrink-0 opacity-0 transition-opacity duration-nx-micro ease-nx-enter group-hover:opacity-100 motion-reduce:transition-none"
+              "shrink-0 opacity-0 transition-opacity duration-nx-micro ease-nx-enter group-hover:opacity-100 motion-reduce:transition-none",
             )}
           />
         )}
@@ -300,7 +300,7 @@ export function MenuTreeItem({
         <span
           className={cn(
             "truncate text-sm font-medium text-nx-ink",
-            !node.isActive && "text-nx-ink-3 line-through"
+            !node.isActive && "text-nx-ink-3 line-through",
           )}
         >
           {displayName}

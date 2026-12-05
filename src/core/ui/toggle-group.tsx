@@ -81,7 +81,7 @@ const ToggleGroupItem = React.forwardRef<
         // preset above) the item draws a start-edge divider hairline, skipped
         // on the first item where the shell border already covers that edge.
         context.preset === "segmented" && "border-s border-s-nx-line first:border-s-transparent",
-        className
+        className,
       )}
       {...props}
     >

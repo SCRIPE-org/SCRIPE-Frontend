@@ -43,7 +43,7 @@ export function HoldCountdownBadge({
       const minutes = Math.floor(totalSeconds / 60);
       const seconds = totalSeconds % 60;
       setRemainingText(
-        `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`
+        `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`,
       );
       setIsCritical(totalSeconds < 120);
     };
@@ -63,7 +63,7 @@ export function HoldCountdownBadge({
         isCritical
           ? "animate-pulse border-destructive/50 bg-destructive/10 text-nx-destructive"
           : "border-warning/30 bg-warning/10 text-nx-warning",
-        className
+        className,
       )}
     >
       <Timer className="size-3.5" />

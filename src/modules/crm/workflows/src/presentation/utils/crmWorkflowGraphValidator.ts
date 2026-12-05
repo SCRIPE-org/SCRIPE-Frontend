@@ -1,20 +1,40 @@
 "use client";
 
-import type { CrmWorkflowStageNode, CrmWorkflowTransition } from "../components/studio/CrmWorkflowCanvas2D";
+import type {
+  CrmWorkflowStageNode,
+  CrmWorkflowTransition,
+} from "../components/studio/CrmWorkflowCanvas2D";
 
 /** Toggles wildcard `allowInboundFromAny` status and global transition on a Studio draft. */
 export function applyToggleAllowAnyDraft(
   stages: CrmWorkflowStageNode[],
   transitions: CrmWorkflowTransition[],
   stageKey: string,
-  allowed: boolean
+  allowed: boolean,
 ): { nextStages: CrmWorkflowStageNode[]; nextTransitions: CrmWorkflowTransition[] } {
-  const nextStages = stages.map((s) => (s.stageKey === stageKey ? { ...s, allowInboundFromAny: allowed } : s));
-  const existing = transitions.find((tr) => (tr.fromStageKey === "*" || tr.fromStageKeys?.includes("*")) && tr.toStageKey === stageKey);
+  const nextStages = stages.map((s) =>
+    s.stageKey === stageKey ? { ...s, allowInboundFromAny: allowed } : s,
+  );
+  const existing = transitions.find(
+    (tr) =>
+      (tr.fromStageKey === "*" || tr.fromStageKeys?.includes("*")) && tr.toStageKey === stageKey,
+  );
   let nextTransitions = transitions;
   if (allowed && !existing) {
     const st = stages.find((s) => s.stageKey === stageKey);
-    nextTransitions = [...transitions, { id: `tr-any-${stageKey}-${Date.now()}`, nameEn: st?.labelEn ?? stageKey, nameAr: st?.labelAr ?? stageKey, fromStageKey: "*", fromStageKeys: ["*"], toStageKey: stageKey, direction: "global", requiredFields: [] }];
+    nextTransitions = [
+      ...transitions,
+      {
+        id: `tr-any-${stageKey}-${Date.now()}`,
+        nameEn: st?.labelEn ?? stageKey,
+        nameAr: st?.labelAr ?? stageKey,
+        fromStageKey: "*",
+        fromStageKeys: ["*"],
+        toStageKey: stageKey,
+        direction: "global",
+        requiredFields: [],
+      },
+    ];
   } else if (!allowed && existing) {
     nextTransitions = transitions.filter((tr) => tr.id !== existing.id);
   }
@@ -26,7 +46,7 @@ export function applyReplaceStageDraft(
   stages: CrmWorkflowStageNode[],
   transitions: CrmWorkflowTransition[],
   stageKeyToRemove: string,
-  replacementStageKey: string
+  replacementStageKey: string,
 ): { nextStages: CrmWorkflowStageNode[]; nextTransitions: CrmWorkflowTransition[] } {
   const nextStages = stages.filter((s) => s.stageKey !== stageKeyToRemove);
   const nextTransitions = transitions
@@ -34,7 +54,13 @@ export function applyReplaceStageDraft(
       ...tr,
       fromStageKey: tr.fromStageKey === stageKeyToRemove ? replacementStageKey : tr.fromStageKey,
       toStageKey: tr.toStageKey === stageKeyToRemove ? replacementStageKey : tr.toStageKey,
-      fromStageKeys: tr.fromStageKeys ? Array.from(new Set(tr.fromStageKeys.map((k) => (k === stageKeyToRemove ? replacementStageKey : k)))) : undefined,
+      fromStageKeys: tr.fromStageKeys
+        ? Array.from(
+            new Set(
+              tr.fromStageKeys.map((k) => (k === stageKeyToRemove ? replacementStageKey : k)),
+            ),
+          )
+        : undefined,
     }))
     .filter((tr) => tr.fromStageKey !== tr.toStageKey);
   return { nextStages, nextTransitions };
@@ -56,7 +82,7 @@ export interface WorkflowGraphValidationResult {
  */
 export function validateWorkflowGraph(
   stages: CrmWorkflowStageNode[],
-  transitions: CrmWorkflowTransition[]
+  transitions: CrmWorkflowTransition[],
 ): WorkflowGraphValidationResult {
   const sorted = [...stages].sort((a, b) => a.order - b.order);
   const activeStages = sorted.filter((s) => !s.isTerminalWon && !s.isTerminalLost);
@@ -141,7 +167,8 @@ export function validateWorkflowGraph(
   }
 
   return {
-    valid: unreachableStages.length === 0 && deadlockedStages.length === 0 && unexpectedCycleCount === 0,
+    valid:
+      unreachableStages.length === 0 && deadlockedStages.length === 0 && unexpectedCycleCount === 0,
     activeCount: activeStages.length,
     transitionCount: transitions.length,
     unreachableStages,

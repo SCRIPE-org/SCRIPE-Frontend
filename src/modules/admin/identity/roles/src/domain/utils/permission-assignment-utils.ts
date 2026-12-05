@@ -45,7 +45,7 @@ export function parseRestrictedFields(rp: Record<string, unknown>): string[] {
  */
 export function normalizeRolePermissionScope(
   rawScope: unknown,
-  allowAllTenants = true
+  allowAllTenants = true,
 ): string | undefined {
   if (typeof rawScope !== "string") return undefined;
   const normalized = rawScope.trim().toLowerCase();
@@ -63,11 +63,9 @@ export function normalizeRolePermissionScope(
  */
 export function extractRolePermissionAssignment(
   rp: Record<string, unknown>,
-  fallbackPermissionId = ""
+  fallbackPermissionId = "",
 ): { code: string; assignment: PermissionAssignmentJson } | null {
-  const code = (rp.permissionCode || rp.PermissionCode || rp.code || rp.Code) as
-    | string
-    | undefined;
+  const code = (rp.permissionCode || rp.PermissionCode || rp.code || rp.Code) as string | undefined;
   if (!code) return null;
 
   const permId =
@@ -90,7 +88,7 @@ export function extractRolePermissionAssignment(
 /** Splits comma/newline-separated restricted-field input and merges with case-insensitive dedup. */
 export function parseRestrictedFieldDraft(
   rawDraft: string,
-  existingFields: string[]
+  existingFields: string[],
 ): { nextFields: string[]; added: string[]; duplicateIgnored: boolean } {
   const seen = new Set(existingFields.map((field) => field.toLowerCase()));
   const nextFields = [...existingFields];
@@ -117,7 +115,7 @@ export function parseRestrictedFieldDraft(
 export function findRequiredRestrictedFields(
   committedFields: string[],
   draftValue: string,
-  requiredKeysLower: ReadonlySet<string>
+  requiredKeysLower: ReadonlySet<string>,
 ): string[] {
   const { nextFields } = parseRestrictedFieldDraft(draftValue, committedFields);
   return nextFields.filter((field) => requiredKeysLower.has(field.toLowerCase()));
@@ -131,7 +129,7 @@ export interface PermissionAssignmentSnapshot {
 
 /** Builds a deterministic comparison snapshot for tracking dirty permission/scope/field state. */
 export function snapshotPermissionAssignments(
-  assignments: Map<string, PermissionAssignmentJson>
+  assignments: Map<string, PermissionAssignmentJson>,
 ): Map<string, PermissionAssignmentSnapshot> {
   const snapshot = new Map<string, PermissionAssignmentSnapshot>();
   for (const [code, assignment] of assignments.entries()) {
@@ -146,7 +144,7 @@ export function snapshotPermissionAssignments(
 /** Computes added, removed, and scope/restricted-field modified counts relative to an initial snapshot. */
 export function diffPermissionAssignmentSnapshots(
   current: Map<string, PermissionAssignmentJson>,
-  initial: Map<string, PermissionAssignmentSnapshot>
+  initial: Map<string, PermissionAssignmentSnapshot>,
 ): { added: number; removed: number; modified: number } {
   let added = 0;
   let removed = 0;

@@ -56,7 +56,7 @@ export class AnalyticsRepository implements IAnalyticsRepository {
     sortBy?: string,
     sortDesc?: boolean,
     minScore?: number,
-    maxScore?: number
+    maxScore?: number,
   ): Promise<TenantHealthScoresResponse> {
     const dto = await this.service.getHealthScores(
       page,
@@ -64,7 +64,7 @@ export class AnalyticsRepository implements IAnalyticsRepository {
       sortBy,
       sortDesc,
       minScore,
-      maxScore
+      maxScore,
     );
     return AnalyticsMapper.toHealthScoresResponse(dto);
   }

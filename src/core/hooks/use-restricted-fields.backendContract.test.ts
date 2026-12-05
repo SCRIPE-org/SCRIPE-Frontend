@@ -169,7 +169,7 @@ describe("FLS resource pin — availability", () => {
     if (!backendAvailable) {
       console.warn(
         `[FLS resource pin] SKIPPED — no SCRIPE-Backend checkout at ${BACKEND_ROOT}. ` +
-          `Screen FLS resources were NOT verified against the C# catalogs.`
+          `Screen FLS resources were NOT verified against the C# catalogs.`,
       );
     }
     expect(typeof backendAvailable).toBe("boolean");
@@ -208,7 +208,7 @@ describe.skipIf(!backendAvailable)(
         if (registered.toLowerCase() !== pair.resource.toLowerCase()) {
           mismatches.push(
             `${pair.where}: entityTypeKey "${pair.entityTypeKey}" declares resource ` +
-              `"${pair.resource}" but the backend registers "${registered}"`
+              `"${pair.resource}" but the backend registers "${registered}"`,
           );
         }
       }
@@ -234,5 +234,5 @@ describe.skipIf(!backendAvailable)(
       // which is the point: a stale exception is indistinguishable from a real one.
       expect(actuallyDrifting).toEqual([...KNOWN_DRIFT].sort());
     });
-  }
+  },
 );

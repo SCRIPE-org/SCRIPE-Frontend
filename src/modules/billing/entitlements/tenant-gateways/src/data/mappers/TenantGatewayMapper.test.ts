@@ -45,7 +45,7 @@ describe("TenantGatewayMapper.toEntity", () => {
 
   it("does not silently show an active, verified gateway as disabled", () => {
     const entity = TenantGatewayMapper.toEntity(
-      buildRealBackendShape({ isActive: true, isVerified: true })
+      buildRealBackendShape({ isActive: true, isVerified: true }),
     );
 
     // Regression guard for the exact reported symptom: the status stripe/badge
@@ -56,7 +56,7 @@ describe("TenantGatewayMapper.toEntity", () => {
 
   it("reflects a genuinely disabled gateway correctly (not just always false or always true)", () => {
     const entity = TenantGatewayMapper.toEntity(
-      buildRealBackendShape({ isActive: false, isVerified: false })
+      buildRealBackendShape({ isActive: false, isVerified: false }),
     );
 
     expect(entity.isEnabled).toBe(false);

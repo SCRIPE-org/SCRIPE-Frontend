@@ -6,15 +6,7 @@ import { Checkbox } from "@core/ui/checkbox";
 import { Input } from "@core/ui/input";
 import { cn } from "@core/common/utils";
 import { useCrudI18n } from "../hooks/useCrudI18n";
-import {
-  ChevronDown,
-  ChevronUp,
-  GripVertical,
-  Lock,
-  RotateCcw,
-  Search,
-  X,
-} from "lucide-react";
+import { ChevronDown, ChevronUp, GripVertical, Lock, RotateCcw, Search, X } from "lucide-react";
 import type { DataGridColumn } from "./types";
 
 export interface DataGridColumnsPanelProps<TItem = unknown> {
@@ -37,7 +29,7 @@ export interface DataGridColumnsPanelProps<TItem = unknown> {
 function moveColumnKeyInOrder(
   columns: DataGridColumn<unknown>[],
   sourceKey: string,
-  targetIndex: number
+  targetIndex: number,
 ): string[] | null {
   const keys = columns.map((c) => c.key);
   const fromIndex = keys.indexOf(sourceKey);
@@ -79,13 +71,13 @@ export function DataGridColumnsPanel<TItem>({
     return columns.filter(
       (col) =>
         col.label.toLowerCase().includes(normalizedQuery) ||
-        col.key.toLowerCase().includes(normalizedQuery)
+        col.key.toLowerCase().includes(normalizedQuery),
     );
   }, [columns, normalizedQuery]);
 
   const hiddenCount = useMemo(
     () => columns.filter((col) => effectiveVisibility[col.key] === false).length,
-    [columns, effectiveVisibility]
+    [columns, effectiveVisibility],
   );
 
   const fullIndexByKey = useMemo(() => {
@@ -162,8 +154,7 @@ export function DataGridColumnsPanel<TItem>({
             const isChecked = isLocked || effectiveVisibility[col.key] !== false;
             const checkboxId = `${checkboxIdPrefix}-col-vis-${col.key}`;
 
-            const canMoveUp =
-              !isLocked && fullIndex > 0 && !columns[fullIndex - 1]?.locked;
+            const canMoveUp = !isLocked && fullIndex > 0 && !columns[fullIndex - 1]?.locked;
             const canMoveDown =
               !isLocked &&
               fullIndex >= 0 &&
@@ -197,7 +188,7 @@ export function DataGridColumnsPanel<TItem>({
                   const next = moveColumnKeyInOrder(
                     columns as DataGridColumn<unknown>[],
                     source,
-                    fullIndex
+                    fullIndex,
                   );
                   if (next) onReorderColumns(next);
                 }}
@@ -208,7 +199,7 @@ export function DataGridColumnsPanel<TItem>({
                 className={cn(
                   "flex min-h-8 items-center gap-2 rounded-nx-sm px-1.5 py-1 transition-colors duration-nx-micro hover:bg-nx-hover",
                   dragOverKey === col.key && "bg-nx-accent-wash ring-1 ring-nx-accent",
-                  draggedKey === col.key && "opacity-60"
+                  draggedKey === col.key && "opacity-60",
                 )}
               >
                 <Checkbox
@@ -224,7 +215,7 @@ export function DataGridColumnsPanel<TItem>({
                   htmlFor={checkboxId}
                   className={cn(
                     "min-w-0 flex-1 truncate text-xs font-medium text-nx-ink",
-                    isLocked ? "cursor-default" : "cursor-pointer"
+                    isLocked ? "cursor-default" : "cursor-pointer",
                   )}
                 >
                   {col.label}
@@ -246,7 +237,7 @@ export function DataGridColumnsPanel<TItem>({
                         const next = moveColumnKeyInOrder(
                           columns as DataGridColumn<unknown>[],
                           col.key,
-                          fullIndex - 1
+                          fullIndex - 1,
                         );
                         if (next) onReorderColumns(next);
                       }}
@@ -267,7 +258,7 @@ export function DataGridColumnsPanel<TItem>({
                         const next = moveColumnKeyInOrder(
                           columns as DataGridColumn<unknown>[],
                           col.key,
-                          fullIndex + 1
+                          fullIndex + 1,
                         );
                         if (next) onReorderColumns(next);
                       }}

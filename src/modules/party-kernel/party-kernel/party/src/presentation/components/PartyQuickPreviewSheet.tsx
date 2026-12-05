@@ -154,10 +154,7 @@ export function PartyQuickPreviewSheet({
                 <Lock className="h-3.5 w-3.5 text-nx-ink-3" />
                 <span>{t("party.profile.immutableType") || "Immutable contact type"}</span>
               </div>
-              <Badge
-                variant="outline"
-                className="border-nx-line text-[10px] text-nx-ink-2"
-              >
+              <Badge variant="outline" className="border-nx-line text-[10px] text-nx-ink-2">
                 {t("party.profile.immutableBadge") || "Protected"}
               </Badge>
             </div>

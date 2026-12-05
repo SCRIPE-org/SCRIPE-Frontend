@@ -39,7 +39,9 @@ export function buildLeadsKpiItems(params: {
     if (lead.status === "Qualified") qualifiedCount += 1;
     if (lead.estimatedValue != null) {
       const orig = (lead.currency || "SAR").toUpperCase();
-      totalValue += autoConvertToBase ? convertAmount(lead.estimatedValue, orig, baseCurrency) : lead.estimatedValue;
+      totalValue += autoConvertToBase
+        ? convertAmount(lead.estimatedValue, orig, baseCurrency)
+        : lead.estimatedValue;
     }
   }
 

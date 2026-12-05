@@ -22,7 +22,10 @@ import {
   type AttendanceRegister,
   type AttendanceRow,
 } from "../../domain/entities/Attendance";
-import { AttendanceCorrectionDialog, AttendanceHistoryDialog } from "../components/AttendanceDialogs";
+import {
+  AttendanceCorrectionDialog,
+  AttendanceHistoryDialog,
+} from "../components/AttendanceDialogs";
 import {
   AttendanceBadge,
   AttendanceFailure,
@@ -37,10 +40,18 @@ type RegisterViewModel = ReturnType<typeof useAttendanceRegister>;
 
 export function AttendanceRegisterView({ sessionId }: { sessionId: string }) {
   const scope = useAcademyScope();
-  return <RegisterBody key={JSON.stringify([sessionId, ...scope])} sessionId={sessionId} scope={scope} />;
+  return (
+    <RegisterBody key={JSON.stringify([sessionId, ...scope])} sessionId={sessionId} scope={scope} />
+  );
 }
 
-function RegisterBody({ sessionId, scope }: { sessionId: string; scope: ReturnType<typeof useAcademyScope> }) {
+function RegisterBody({
+  sessionId,
+  scope,
+}: {
+  sessionId: string;
+  scope: ReturnType<typeof useAcademyScope>;
+}) {
   const { copy, direction, language } = useAttendanceCopy();
   const vm = useAttendanceRegister(sessionId, scope);
   const register = vm.query.data;
@@ -50,7 +61,10 @@ function RegisterBody({ sessionId, scope }: { sessionId: string; scope: ReturnTy
 
   return (
     <AcademyWorkspaceGate>
-      <div dir={direction} className="relative min-h-[calc(100vh-3.5rem)] w-full bg-nx-surface text-nx-ink p-4 md:p-6 space-y-6">
+      <div
+        dir={direction}
+        className="relative min-h-[calc(100vh-3.5rem)] w-full bg-nx-surface text-nx-ink p-4 md:p-6 space-y-6"
+      >
         <div className="flex items-center justify-between">
           <Link
             href="/academy/attendance"
@@ -71,9 +85,7 @@ function RegisterBody({ sessionId, scope }: { sessionId: string; scope: ReturnTy
                 <h1 className="text-xl font-semibold tracking-tight text-nx-ink">
                   {copy("registerTitle")}
                 </h1>
-                <p className="text-xs md:text-sm text-nx-ink-2 mt-0.5">
-                  {copy("eyebrow")}
-                </p>
+                <p className="text-xs md:text-sm text-nx-ink-2 mt-0.5">{copy("eyebrow")}</p>
               </div>
             </div>
           </div>
@@ -91,7 +103,12 @@ function RegisterBody({ sessionId, scope }: { sessionId: string; scope: ReturnTy
             )}
 
             {readError && (!register || accessError || !vm.failure) && (
-              <AttendanceFailure message={readError} copy={copy} retry={{ action: reload }} disabled={vm.query.isFetching} />
+              <AttendanceFailure
+                message={readError}
+                copy={copy}
+                retry={{ action: reload }}
+                disabled={vm.query.isFetching}
+              />
             )}
 
             {register && !accessError && (
@@ -104,7 +121,13 @@ function RegisterBody({ sessionId, scope }: { sessionId: string; scope: ReturnTy
                   <Alert>
                     <LockKeyhole className="h-4 w-4" aria-hidden="true" />
                     <AlertDescription>
-                      {copy(register.session.status === "Cancelled" ? "cancelled" : vm.canCorrect ? "correctionsOnly" : "readOnly")}
+                      {copy(
+                        register.session.status === "Cancelled"
+                          ? "cancelled"
+                          : vm.canCorrect
+                            ? "correctionsOnly"
+                            : "readOnly",
+                      )}
                     </AlertDescription>
                   </Alert>
                 )}
@@ -136,17 +159,32 @@ function RegisterBody({ sessionId, scope }: { sessionId: string; scope: ReturnTy
   );
 }
 
-function Roster({ register, vm, copy, language }: {
-  register: AttendanceRegister; vm: RegisterViewModel; copy: AttendanceCopy; language: "en" | "ar";
+function Roster({
+  register,
+  vm,
+  copy,
+  language,
+}: {
+  register: AttendanceRegister;
+  vm: RegisterViewModel;
+  copy: AttendanceCopy;
+  language: "en" | "ar";
 }) {
   const savedCount = register.rows.filter((row) => row.attendance).length;
   const multipleBatches = vm.draftCount > ATTENDANCE_BULK_LIMIT;
 
   return (
-    <section aria-labelledby="attendance-roster-title" aria-busy={vm.busy || vm.query.isFetching} className="space-y-4">
+    <section
+      aria-labelledby="attendance-roster-title"
+      aria-busy={vm.busy || vm.query.isFetching}
+      className="space-y-4"
+    >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border border-nx-line bg-nx-raised">
         <div>
-          <h2 id="attendance-roster-title" className="text-sm font-bold text-nx-ink flex items-center gap-2">
+          <h2
+            id="attendance-roster-title"
+            className="text-sm font-bold text-nx-ink flex items-center gap-2"
+          >
             <Users className="h-4 w-4 text-nx-accent" aria-hidden="true" />
             <span>{copy("roster")}</span>
           </h2>
@@ -176,7 +214,14 @@ function Roster({ register, vm, copy, language }: {
       {register.rows.length ? (
         <ul className="space-y-2.5">
           {register.rows.map((row) => (
-            <RosterRow key={row.athleteId} row={row} register={register} vm={vm} copy={copy} language={language} />
+            <RosterRow
+              key={row.athleteId}
+              row={row}
+              register={register}
+              vm={vm}
+              copy={copy}
+              language={language}
+            />
           ))}
         </ul>
       ) : (
@@ -189,7 +234,10 @@ function Roster({ register, vm, copy, language }: {
         <div className="p-4 rounded-2xl border border-nx-accent bg-nx-accent-wash flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-0.5">
             <span className="block text-xs font-semibold text-nx-ink">
-              {copy("saveSummary", { marked: vm.draftCount, unmarked: vm.markableCount - vm.draftCount })}
+              {copy("saveSummary", {
+                marked: vm.draftCount,
+                unmarked: vm.markableCount - vm.draftCount,
+              })}
             </span>
             {multipleBatches && (
               <p className="text-xs text-nx-ink-2">
@@ -207,7 +255,16 @@ function Roster({ register, vm, copy, language }: {
           >
             {!vm.busy && <Save className="h-4 w-4" aria-hidden="true" />}
             <span>
-              {copy(vm.busy ? "saving" : vm.query.isFetching ? "refreshing" : multipleBatches ? "saveBatch" : "saveAttendance", { count: ATTENDANCE_BULK_LIMIT })}
+              {copy(
+                vm.busy
+                  ? "saving"
+                  : vm.query.isFetching
+                    ? "refreshing"
+                    : multipleBatches
+                      ? "saveBatch"
+                      : "saveAttendance",
+                { count: ATTENDANCE_BULK_LIMIT },
+              )}
             </span>
           </Button>
         </div>
@@ -216,8 +273,18 @@ function Roster({ register, vm, copy, language }: {
   );
 }
 
-function RosterRow({ row, register, vm, copy, language }: {
-  row: AttendanceRow; register: AttendanceRegister; vm: RegisterViewModel; copy: AttendanceCopy; language: "en" | "ar";
+function RosterRow({
+  row,
+  register,
+  vm,
+  copy,
+  language,
+}: {
+  row: AttendanceRow;
+  register: AttendanceRegister;
+  vm: RegisterViewModel;
+  copy: AttendanceCopy;
+  language: "en" | "ar";
 }) {
   const { athleteId, attendance } = row;
   const name = attendanceName(row, language, copy);
@@ -231,15 +298,19 @@ function RosterRow({ row, register, vm, copy, language }: {
             {name.slice(0, 2).toUpperCase()}
           </div>
           <div>
-            <h3 className="text-xs font-bold text-nx-ink"><bdi>{name}</bdi></h3>
+            <h3 className="text-xs font-bold text-nx-ink">
+              <bdi>{name}</bdi>
+            </h3>
             <div className="flex items-center gap-2 mt-0.5">
-              {(!vm.canRecord || !canMarkAttendance(row)) && <AttendanceBadge status={attendance?.status ?? "Unmarked"} copy={copy} />}
-              {!row.isEligible && (
-                <Badge variant="destructive">{copy("notEligible")}</Badge>
+              {(!vm.canRecord || !canMarkAttendance(row)) && (
+                <AttendanceBadge status={attendance?.status ?? "Unmarked"} copy={copy} />
               )}
+              {!row.isEligible && <Badge variant="destructive">{copy("notEligible")}</Badge>}
             </div>
             {attendance?.reason && (
-              <p className="text-xs text-nx-ink-2 mt-0.5" dir="auto">{attendance.reason}</p>
+              <p className="text-xs text-nx-ink-2 mt-0.5" dir="auto">
+                {attendance.reason}
+              </p>
             )}
           </div>
         </div>
@@ -270,7 +341,11 @@ function RosterRow({ row, register, vm, copy, language }: {
 
       {vm.canRecord && canMarkAttendance(row) && (
         <div className="pt-2 border-t border-nx-line flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={copy("athleteStatus", { name })}>
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="group"
+            aria-label={copy("athleteStatus", { name })}
+          >
             {ATTENDANCE_STATUSES.map((status) => {
               const isMarked = (mark?.status || attendance?.status) === status;
               return (

@@ -58,7 +58,7 @@ export function StudioStepper({
                     ? "border-nx-accent bg-nx-accent-wash text-nx-accent"
                     : isDone
                       ? "border-success/30 bg-success/10 text-success"
-                      : "border-nx-line bg-nx-raised text-nx-ink-3"
+                      : "border-nx-line bg-nx-raised text-nx-ink-3",
                 )}
               >
                 {isDone ? (

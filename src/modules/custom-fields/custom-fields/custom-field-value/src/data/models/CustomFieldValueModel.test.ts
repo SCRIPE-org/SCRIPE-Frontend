@@ -55,7 +55,7 @@ describe("the reference wire shape", () => {
 describe("isEntityReferenceValue", () => {
   it("accepts `{ entityTypeKey, entityId }` -- the shape the wire uses in both directions", () => {
     expect(isEntityReferenceValue({ entityTypeKey: "identity.user", entityId: "ENC-1" })).toBe(
-      true
+      true,
     );
   });
 
@@ -74,7 +74,7 @@ describe("isEntityReferenceValue", () => {
     // missing `entityId`, and the guard treats it as what it is so a stray
     // renamed payload can never be rendered as a readable reference.
     expect(
-      isEntityReferenceValue({ entityTypeKey: "identity.user", encryptedEntityId: "ENC-1" })
+      isEntityReferenceValue({ entityTypeKey: "identity.user", encryptedEntityId: "ENC-1" }),
     ).toBe(false);
   });
 

@@ -248,7 +248,7 @@ export function BillingDashboardView() {
         color: "hsl(var(--chart-2))",
       },
     }),
-    [t]
+    [t],
   );
 
   const dashboardCurrency = dashboard?.currency;
@@ -265,7 +265,7 @@ export function BillingDashboardView() {
         return `$${val.toLocaleString()}`;
       }
     },
-    [dashboardCurrency]
+    [dashboardCurrency],
   );
 
   // ── Loading state ──

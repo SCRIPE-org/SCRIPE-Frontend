@@ -255,7 +255,7 @@ describe("useSchemaImportViewModel — a successful response", () => {
     expect(result.current.result?.createdCount).toBe(1);
     expect(result.current.result?.groups[0].stableKey).toBe("hr_basics");
     expect(toastSuccess).toHaveBeenCalledWith(
-      'schemaImport.toast.imported:{"created":1,"skipped":0,"failed":0}'
+      'schemaImport.toast.imported:{"created":1,"skipped":0,"failed":0}',
     );
   });
 
@@ -305,7 +305,7 @@ describe("useSchemaImportViewModel — the item-count REFUSAL", () => {
       description: `schemaImport.refused.description:{"max":${MAX_IMPORT_ITEMS}}`,
     });
     expect(toastError).not.toHaveBeenCalledWith(
-      expect.objectContaining({ title: "schemaImport.toast.importFailed" })
+      expect.objectContaining({ title: "schemaImport.toast.importFailed" }),
     );
   });
 });

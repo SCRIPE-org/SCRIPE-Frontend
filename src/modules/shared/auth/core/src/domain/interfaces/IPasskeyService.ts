@@ -10,7 +10,7 @@ export interface IPasskeyService {
   /** Begin passkey registration — get WebAuthn challenge from backend. */
   beginRegistration(
     deviceName?: string,
-    mode?: string
+    mode?: string,
   ): Promise<PasskeyRegistrationOptionsResponseDto>;
 
   /** Complete passkey registration — send attestation to backend. */

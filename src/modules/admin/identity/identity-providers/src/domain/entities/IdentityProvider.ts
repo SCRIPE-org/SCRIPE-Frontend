@@ -278,7 +278,7 @@ export class TestConnectionResult {
     public readonly isSuccess: boolean,
     public readonly message: string,
     public readonly discoveredIssuer: string | null,
-    public readonly discoveredEndpoints: string[] | null
+    public readonly discoveredEndpoints: string[] | null,
   ) {}
 }
 

@@ -30,10 +30,12 @@ describe("ImportDataModal customer retry", () => {
         onRetryFailedCustomers={onRetryFailedCustomers}
         onReset={vi.fn()}
         isRtl={false}
-      />
+      />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "venueReports.import.retryFailedCustomers" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "venueReports.import.retryFailedCustomers" }),
+    );
 
     await waitFor(() => expect(onRetryFailedCustomers).toHaveBeenCalledOnce());
   });
@@ -59,11 +61,11 @@ describe("ImportDataModal customer retry", () => {
         onRetryFailedCustomers={vi.fn().mockResolvedValue(undefined)}
         onReset={vi.fn()}
         isRtl={false}
-      />
+      />,
     );
 
     expect(
-      screen.queryByRole("button", { name: "venueReports.import.retryFailedCustomers" })
+      screen.queryByRole("button", { name: "venueReports.import.retryFailedCustomers" }),
     ).not.toBeInTheDocument();
   });
 });

@@ -42,7 +42,7 @@ export function DeviceToggle({ deviceSize, setDeviceSize }: DeviceToggleProps) {
             "h-7 gap-1 rounded-nx-sm px-2 text-xs",
             deviceSize === size
               ? "bg-nx-surface text-nx-ink shadow-[inset_0_0_0_1px_var(--nx-line-hi)]"
-              : "text-nx-ink-2 hover:text-nx-ink"
+              : "text-nx-ink-2 hover:text-nx-ink",
           )}
         >
           <Icon className="h-3.5 w-3.5" aria-hidden="true" />

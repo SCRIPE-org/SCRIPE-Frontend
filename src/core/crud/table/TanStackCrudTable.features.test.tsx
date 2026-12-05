@@ -71,7 +71,7 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
         }}
         toolbarLeading={<span data-testid="leading-slot">Filters</span>}
         toolbarTrailing={<span data-testid="trailing-slot">ViewSwitch</span>}
-      />
+      />,
     );
 
     const surface = container.querySelector("[data-scripe-grid-surface]");
@@ -100,7 +100,7 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
         onSearch={vi.fn()}
         enableDensityToggle
         hideToolbar
-      />
+      />,
     );
 
     expect(screen.queryByTestId("datagrid-toolbar")).not.toBeInTheDocument();
@@ -115,7 +115,7 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
           { key: "amount", label: "Value", numeric: true },
           { key: "probability", label: "Prob", numeric: true, align: "center" },
         ]}
-      />
+      />,
     );
 
     const table = screen.getByRole("table");
@@ -148,7 +148,7 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
         selectedIds={[]}
         onSelectionChange={vi.fn()}
         actions={[{ label: "Inspect", onClick: vi.fn() }]}
-      />
+      />,
     );
 
     const table = screen.getByRole("table");
@@ -198,21 +198,21 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
 
       const { container } = render(
         <I18nProvider initialLanguage="en">
-          <TanStackCrudTable
-            data={SAMPLE_ROWS}
-            columns={cols}
-            enableResponsiveColumns
-          />
-        </I18nProvider>
+          <TanStackCrudTable data={SAMPLE_ROWS} columns={cols} enableResponsiveColumns />
+        </I18nProvider>,
       );
 
       const table = screen.getByRole("table");
       // `defaultHidden` hides Close Date immediately on initial mount
-      expect(within(table).queryByRole("columnheader", { name: "Close Date" })).not.toBeInTheDocument();
+      expect(
+        within(table).queryByRole("columnheader", { name: "Close Date" }),
+      ).not.toBeInTheDocument();
       expect(within(table).getByRole("columnheader", { name: "Stage" })).toBeInTheDocument();
 
       // Simulate narrow container width (820px -> hides both secondary and detail)
-      const desktopWrapper = container.querySelector("[data-scripe-grid-surface] > div.md\\:block") as HTMLElement;
+      const desktopWrapper = container.querySelector(
+        "[data-scripe-grid-surface] > div.md\\:block",
+      ) as HTMLElement;
       Object.defineProperty(desktopWrapper, "clientWidth", { value: 820, configurable: true });
       act(() => {
         resizeCallback?.([] as unknown as ResizeObserverEntry[], {} as ResizeObserver);
@@ -231,7 +231,9 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
       // Restore default columns restores responsive + defaultHidden state
       fireEvent.click(screen.getByRole("button", { name: /restore default columns/i }));
       expect(within(table).queryByRole("columnheader", { name: "Stage" })).not.toBeInTheDocument();
-      expect(within(table).queryByRole("columnheader", { name: "Close Date" })).not.toBeInTheDocument();
+      expect(
+        within(table).queryByRole("columnheader", { name: "Close Date" }),
+      ).not.toBeInTheDocument();
     } finally {
       globalThis.ResizeObserver = origRO;
     }
@@ -250,7 +252,7 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
           enableColumnResizing
           onColumnWidthsChange={onColumnWidthsChange}
         />
-      </I18nProvider>
+      </I18nProvider>,
     );
 
     expect(screen.getByTestId("resize-handle-name")).toBeInTheDocument();
@@ -286,7 +288,7 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
           enableColumnResizing
           onColumnWidthsChange={onColumnWidthsChange}
         />
-      </I18nProvider>
+      </I18nProvider>,
     );
 
     const table = screen.getByRole("table");
@@ -310,7 +312,7 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
           enableDensityToggle
           onDensityChange={onDensityChange}
         />
-      </I18nProvider>
+      </I18nProvider>,
     );
 
     const root = container.firstElementChild as HTMLElement;
@@ -355,7 +357,7 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
             <div data-testid={`expanded-detail-${item.id}`}>Owner: {item.owner}</div>
           )}
         />
-      </I18nProvider>
+      </I18nProvider>,
     );
 
     const bulkBar = screen.getByTestId("datagrid-bulk-bar");
@@ -398,7 +400,7 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
             { key: "region", label: "Region", priority: "detail" },
           ]}
         />
-      </I18nProvider>
+      </I18nProvider>,
     );
 
     const mobileList = screen.getByTestId("datagrid-mobile-list");
@@ -421,7 +423,7 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
             { key: "stage", label: "Stage" },
           ]}
         />
-      </I18nProvider>
+      </I18nProvider>,
     );
 
     const scrollContainer = container.querySelector(".overflow-auto") as HTMLElement;
@@ -450,7 +452,7 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
             { key: "stage", label: "Stage" },
           ]}
         />
-      </I18nProvider>
+      </I18nProvider>,
     );
 
     const scrollContainerRtl = container.querySelector(".overflow-auto") as HTMLElement;
@@ -493,7 +495,7 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
               },
             ]}
           />
-        </I18nProvider>
+        </I18nProvider>,
       );
 
       expect(screen.queryByTestId("datagrid-bulk-bar")).not.toBeInTheDocument();
@@ -527,7 +529,7 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
             ]}
             onClearSelection={vi.fn()}
           />
-        </I18nProvider>
+        </I18nProvider>,
       );
 
       expect(screen.getByTestId("datagrid-bulk-bar")).toBeInTheDocument();
@@ -581,23 +583,25 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
               enableColumnVisibility
             />
           </div>
-        </I18nProvider>
+        </I18nProvider>,
       );
 
-      const firstSurface = container.querySelectorAll("[data-scripe-grid-surface]")[0] as HTMLElement;
+      const firstSurface = container.querySelectorAll(
+        "[data-scripe-grid-surface]",
+      )[0] as HTMLElement;
       const firstTable = within(firstSurface).getByRole("table");
 
       // Group named "toString" must NOT collapse by inheriting Object.prototype.toString
       // and must toggle cleanly between collapsed and expanded on first click.
       expect(within(firstTable).getByText("New Academy Program - Zamalek SC")).toBeInTheDocument();
       const protoGroupBtn = within(
-        within(firstTable).getByTestId("group-divider-toString")
+        within(firstTable).getByTestId("group-divider-toString"),
       ).getByRole("button");
       expect(protoGroupBtn).toHaveAttribute("aria-expanded", "true");
       fireEvent.click(protoGroupBtn);
       expect(protoGroupBtn).toHaveAttribute("aria-expanded", "false");
       expect(
-        within(firstTable).queryByText("New Academy Program - Zamalek SC")
+        within(firstTable).queryByText("New Academy Program - Zamalek SC"),
       ).not.toBeInTheDocument();
       fireEvent.click(protoGroupBtn);
       expect(protoGroupBtn).toHaveAttribute("aria-expanded", "true");
@@ -612,20 +616,30 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
         }
       });
 
-      expect(within(firstTable).queryByRole("columnheader", { name: "Stage" })).not.toBeInTheDocument();
-      expect(within(firstTable).queryByRole("columnheader", { name: "Owner" })).not.toBeInTheDocument();
-      expect(within(firstTable).getByRole("columnheader", { name: "Opportunity" })).toBeInTheDocument();
+      expect(
+        within(firstTable).queryByRole("columnheader", { name: "Stage" }),
+      ).not.toBeInTheDocument();
+      expect(
+        within(firstTable).queryByRole("columnheader", { name: "Owner" }),
+      ).not.toBeInTheDocument();
+      expect(
+        within(firstTable).getByRole("columnheader", { name: "Opportunity" }),
+      ).toBeInTheDocument();
 
       // Multi-table pages do not produce duplicate column-visibility checkbox IDs
       const colButtons = screen.getAllByRole("button", { name: /columns/i });
       fireEvent.pointerDown(colButtons[0]);
       fireEvent.click(colButtons[0]);
-      const firstIds = Array.from(document.querySelectorAll('[id*="-col-vis-"]')).map((el) => el.id);
+      const firstIds = Array.from(document.querySelectorAll('[id*="-col-vis-"]')).map(
+        (el) => el.id,
+      );
       fireEvent.keyDown(document.body, { key: "Escape" });
 
       fireEvent.pointerDown(colButtons[1]);
       fireEvent.click(colButtons[1]);
-      const secondIds = Array.from(document.querySelectorAll('[id*="-col-vis-"]')).map((el) => el.id);
+      const secondIds = Array.from(document.querySelectorAll('[id*="-col-vis-"]')).map(
+        (el) => el.id,
+      );
 
       const allIds = [...firstIds, ...secondIds];
       expect(firstIds.length).toBeGreaterThan(0);
@@ -648,7 +662,7 @@ describe("TanStackCrudTable DataGrid overhaul capabilities", () => {
           actions={[{ label: "Edit", onClick: vi.fn() }]}
           stickyActions
         />
-      </I18nProvider>
+      </I18nProvider>,
     );
 
     const table = screen.getByRole("table");

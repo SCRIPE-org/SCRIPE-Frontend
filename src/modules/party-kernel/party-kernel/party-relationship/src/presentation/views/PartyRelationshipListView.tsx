@@ -48,49 +48,49 @@ export const PartyRelationshipListView = React.memo(function PartyRelationshipLi
   ];
 
   const columns: DataGridColumn<PartyRelationship>[] = [
-      {
-        key: "sourcePartyId",
-        label: t("partyRelationship.columns.sourcePartyId"),
-        sortable: true,
-        locked: true,
-        priority: "core",
-        render: (value: string) => (
-          <span className="font-mono text-xs" title={value}>
-            {shortId(value)}
-          </span>
-        ),
-      },
-      {
-        key: "targetPartyId",
-        label: t("partyRelationship.columns.targetPartyId"),
-        sortable: true,
-        priority: "core",
-        render: (value: string) => (
-          <span className="font-mono text-xs" title={value}>
-            {shortId(value)}
-          </span>
-        ),
-      },
-      {
-        key: "relationshipType",
-        label: t("partyRelationship.columns.relationshipType"),
-        sortable: true,
-        priority: "core",
-        render: (value: string) => (
-          <CellStatusDot
-            label={t(`partyRelationship.types.${value}`) || value}
-            tone={TYPE_STATUS_TONE[value] ?? "neutral"}
-          />
-        ),
-      },
-      {
-        key: "createdAt",
-        label: t("partyRelationship.columns.createdAt"),
-        priority: "detail",
-        render: (value: string) => (
-          <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
-        ),
-      },
+    {
+      key: "sourcePartyId",
+      label: t("partyRelationship.columns.sourcePartyId"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+      render: (value: string) => (
+        <span className="font-mono text-xs" title={value}>
+          {shortId(value)}
+        </span>
+      ),
+    },
+    {
+      key: "targetPartyId",
+      label: t("partyRelationship.columns.targetPartyId"),
+      sortable: true,
+      priority: "core",
+      render: (value: string) => (
+        <span className="font-mono text-xs" title={value}>
+          {shortId(value)}
+        </span>
+      ),
+    },
+    {
+      key: "relationshipType",
+      label: t("partyRelationship.columns.relationshipType"),
+      sortable: true,
+      priority: "core",
+      render: (value: string) => (
+        <CellStatusDot
+          label={t(`partyRelationship.types.${value}`) || value}
+          tone={TYPE_STATUS_TONE[value] ?? "neutral"}
+        />
+      ),
+    },
+    {
+      key: "createdAt",
+      label: t("partyRelationship.columns.createdAt"),
+      priority: "detail",
+      render: (value: string) => (
+        <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+      ),
+    },
   ];
 
   const config: CrudConfig<PartyRelationship> = {
@@ -175,7 +175,7 @@ export const PartyRelationshipListView = React.memo(function PartyRelationshipLi
     }),
     getItemDisplayName: (item: PartyRelationship) =>
       `${t(`partyRelationship.types.${item.relationshipType}`) || item.relationshipType}: ${shortId(
-        item.sourcePartyId
+        item.sourcePartyId,
       )} → ${shortId(item.targetPartyId)}`,
     deleteService: (id: string) => vm.deleteItem(id),
     getActions: (_vmInstance, tFn, handleDeleteFn): CrudAction<PartyRelationship>[] => [

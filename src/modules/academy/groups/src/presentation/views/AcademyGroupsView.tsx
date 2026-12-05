@@ -37,13 +37,7 @@ import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@core/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
@@ -56,7 +50,10 @@ import {
   evaluateGroupCapacity,
   preferredName,
 } from "@modules/academy/shared";
-import type { CreateTrainingGroupPayload, TrainingGroup } from "../../domain/entities/TrainingGroup";
+import type {
+  CreateTrainingGroupPayload,
+  TrainingGroup,
+} from "../../domain/entities/TrainingGroup";
 import { EditTrainingGroupModal } from "../components/EditTrainingGroupModal";
 import { useTrainingGroupsViewModel } from "../viewmodels/useTrainingGroupsViewModel";
 
@@ -154,7 +151,9 @@ export function AcademyGroupsView() {
 
   const kpiCards: StatGridItem[] = useMemo(() => {
     const all = vmGroups;
-    const nearCapacity = all.filter((g) => g.maxCapacity > 0 && g.activeMemberCount / g.maxCapacity >= 0.9).length;
+    const nearCapacity = all.filter(
+      (g) => g.maxCapacity > 0 && g.activeMemberCount / g.maxCapacity >= 0.9,
+    ).length;
     const totalAthletes = all.reduce((sum, g) => sum + (g.activeMemberCount || 0), 0);
     const activeSquads = all.filter((g) => g.status === "Active").length;
     return [
@@ -170,7 +169,12 @@ export function AcademyGroupsView() {
     const count = (st: string) => all.filter((g) => g.status === st).length;
     return [
       { key: ALL_STATUS, label: t("academyGroups.allStatuses"), count: all.length },
-      { key: "Active", label: t("academyGroups.statusActive"), count: count("Active"), tone: "success" },
+      {
+        key: "Active",
+        label: t("academyGroups.statusActive"),
+        count: count("Active"),
+        tone: "success",
+      },
       { key: "Draft", label: t("academyGroups.statusDraft"), count: count("Draft"), tone: "info" },
       { key: "Archived", label: t("academyGroups.statusArchived"), count: count("Archived") },
     ];
@@ -187,7 +191,11 @@ export function AcademyGroupsView() {
         render: (_, g) => (
           <CellIdentity
             primary={<bdi>{preferredName(g.nameEn, g.nameAr, language)}</bdi>}
-            secondary={<bdi>{preferredName(g.offeringNameEn, g.offeringNameAr, language) || g.code || "—"}</bdi>}
+            secondary={
+              <bdi>
+                {preferredName(g.offeringNameEn, g.offeringNameAr, language) || g.code || "—"}
+              </bdi>
+            }
           />
         ),
       },
@@ -212,11 +220,7 @@ export function AcademyGroupsView() {
           const tone = cap.isFull ? "danger" : cap.isNearFull ? "warning" : "success";
           return (
             <div className="flex items-center justify-end gap-2">
-              <CellNumeric
-                value={g.activeMemberCount}
-                suffix={`/${g.maxCapacity}`}
-                emphasize
-              />
+              <CellNumeric value={g.activeMemberCount} suffix={`/${g.maxCapacity}`} emphasize />
               <CellStatusDot
                 label={preferredName(cap.badgeLabelEn, cap.badgeLabelAr, language)}
                 tone={tone}
@@ -231,10 +235,7 @@ export function AcademyGroupsView() {
         sortable: true,
         priority: "core",
         render: (_, g) => (
-          <CellStatusDot
-            label={g.status}
-            tone={g.status === "Active" ? "success" : "neutral"}
-          />
+          <CellStatusDot label={g.status} tone={g.status === "Active" ? "success" : "neutral"} />
         ),
       },
     ],
@@ -259,7 +260,16 @@ export function AcademyGroupsView() {
       isEditModalOpen: false,
       closeEditModal: () => undefined,
     }),
-    [fetchGroups, filteredGroups, selectedItems, vm.handleSortChange, vm.sortBy, vm.sortDirection, vmError, vmLoading],
+    [
+      fetchGroups,
+      filteredGroups,
+      selectedItems,
+      vm.handleSortChange,
+      vm.sortBy,
+      vm.sortDirection,
+      vmError,
+      vmLoading,
+    ],
   );
 
   const crudConfig: CrudConfig<TrainingGroup> = useMemo(
@@ -351,7 +361,12 @@ export function AcademyGroupsView() {
           />
 
           {vm.canCreate && (
-            <Button type="button" size="sm" onClick={() => setShowCreateModal(true)} className="gap-1.5">
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setShowCreateModal(true)}
+              className="gap-1.5"
+            >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t("academyGroups.createNewGroup")}</span>
             </Button>
@@ -368,7 +383,9 @@ export function AcademyGroupsView() {
                 <h3 className="text-base font-bold text-nx-ink truncate">
                   <bdi>{preferredName(grp.nameEn, grp.nameAr, language)}</bdi>
                 </h3>
-                <Badge variant={grp.status === "Active" ? "success" : "secondary"}>{grp.status}</Badge>
+                <Badge variant={grp.status === "Active" ? "success" : "secondary"}>
+                  {grp.status}
+                </Badge>
               </div>
               <p className="text-xs text-nx-ink-2">
                 <bdi>{preferredName(grp.offeringNameEn, grp.offeringNameAr, language)}</bdi>
@@ -390,7 +407,9 @@ export function AcademyGroupsView() {
               </div>
               <div className="col-span-2 rounded-lg border border-nx-line bg-nx-raised p-2.5 flex items-center justify-between">
                 <span className="text-nx-ink-3">{t("academyGroups.capacity")}</span>
-                <Badge variant={capVariant}>{preferredName(cap.badgeLabelEn, cap.badgeLabelAr, language)}</Badge>
+                <Badge variant={capVariant}>
+                  {preferredName(cap.badgeLabelEn, cap.badgeLabelAr, language)}
+                </Badge>
               </div>
               {(grp.scheduleDescriptionEn || grp.scheduleDescriptionAr) && (
                 <div className="col-span-2 rounded-lg border border-nx-line bg-nx-raised p-2.5">
@@ -413,7 +432,12 @@ export function AcademyGroupsView() {
                 </Link>
               </Button>
               {vm.canManage && grp.status !== "Archived" && (
-                <Button type="button" size="sm" variant="outline" onClick={() => setEditTargetGroup(grp)}>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setEditTargetGroup(grp)}
+                >
                   {t("academyGroups.editGroup")}
                 </Button>
               )}
@@ -422,12 +446,32 @@ export function AcademyGroupsView() {
         );
       },
     }),
-    [closeDetail, columns, confirmAction, kpiCards, language, offeringFilter, openDetail, router, searchQuery, selectedId, statusTabs, t, vm],
+    [
+      closeDetail,
+      columns,
+      confirmAction,
+      kpiCards,
+      language,
+      offeringFilter,
+      openDetail,
+      router,
+      searchQuery,
+      selectedId,
+      statusTabs,
+      t,
+      vm,
+    ],
   );
 
   const handleCreateGroupSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedOfferingIsEligible || !createNameEn.trim() || !createNameAr.trim() || !createSchedule.isValid) return;
+    if (
+      !selectedOfferingIsEligible ||
+      !createNameEn.trim() ||
+      !createNameAr.trim() ||
+      !createSchedule.isValid
+    )
+      return;
 
     const payload: CreateTrainingGroupPayload = {
       offeringId: createOfferingId,
@@ -436,7 +480,8 @@ export function AcademyGroupsView() {
       code: createCode.trim() || undefined,
       minCapacity: Number(createMinCap),
       maxCapacity: Number(createMaxCap),
-      scheduleDaysOfWeek: createSchedule.daysOfWeek.length > 0 ? createSchedule.daysOfWeek : undefined,
+      scheduleDaysOfWeek:
+        createSchedule.daysOfWeek.length > 0 ? createSchedule.daysOfWeek : undefined,
       scheduleStartTime: createSchedule.startTime || undefined,
       scheduleEndTime: createSchedule.endTime || undefined,
       scheduleTimeZoneId: createSchedule.timeZoneId || "UTC",
@@ -474,7 +519,12 @@ export function AcademyGroupsView() {
             <span className="font-semibold text-nx-ink">
               {t("academyGroups.seasonFilterLabel")}: {seasonFilter}
             </span>
-            <Button type="button" size="sm" variant="outline" onClick={() => router.push("/academy/groups")}>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => router.push("/academy/groups")}
+            >
               {t("academyGroups.clearFilter")}
             </Button>
           </div>
@@ -492,7 +542,10 @@ export function AcademyGroupsView() {
 
         {/* Create Group Dialog */}
         <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
-          <DialogContent dir={direction} className="max-w-xl max-h-[90vh] overflow-y-auto bg-nx-surface border-nx-line">
+          <DialogContent
+            dir={direction}
+            className="max-w-xl max-h-[90vh] overflow-y-auto bg-nx-surface border-nx-line"
+          >
             <DialogHeader>
               <DialogTitle>{t("academyGroups.modalCreateTitle")}</DialogTitle>
             </DialogHeader>
@@ -576,7 +629,12 @@ export function AcademyGroupsView() {
                 <Button
                   type="submit"
                   loading={vm.loading}
-                  disabled={!selectedOfferingIsEligible || !createNameEn.trim() || !createNameAr.trim() || !createSchedule.isValid}
+                  disabled={
+                    !selectedOfferingIsEligible ||
+                    !createNameEn.trim() ||
+                    !createNameAr.trim() ||
+                    !createSchedule.isValid
+                  }
                 >
                   {t("academyGroups.save")}
                 </Button>

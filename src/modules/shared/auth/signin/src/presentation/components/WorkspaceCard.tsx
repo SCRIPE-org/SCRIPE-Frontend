@@ -31,7 +31,7 @@ function formatLockoutTime(lockedUntil: string | null | undefined): string {
   if (!lockedUntil) return "";
   const remaining = Math.max(
     0,
-    Math.ceil((new Date(lockedUntil).getTime() - Date.now()) / 1000 / 60)
+    Math.ceil((new Date(lockedUntil).getTime() - Date.now()) / 1000 / 60),
   );
   return remaining > 0 ? `${remaining}m` : "";
 }
@@ -202,7 +202,7 @@ export function WorkspaceCard({
       setIsExpanded(false);
     } catch (err: unknown) {
       setUnlockError(
-        err instanceof Error ? err.message : t("auth.invalidCredentials") || "Incorrect password"
+        err instanceof Error ? err.message : t("auth.invalidCredentials") || "Incorrect password",
       );
     } finally {
       setIsUnlocking(false);
@@ -210,10 +210,7 @@ export function WorkspaceCard({
   };
 
   const unlockForm = isExpanded && state === "passwordRequired" && (
-    <form
-      onSubmit={handleUnlockSubmit}
-      className="flex flex-col gap-2"
-    >
+    <form onSubmit={handleUnlockSubmit} className="flex flex-col gap-2">
       {unlockError && (
         <div className="flex items-center gap-1.5 text-xs text-nx-danger" role="alert">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
@@ -371,9 +368,7 @@ export function WorkspaceCard({
           className={[
             "group flex h-auto w-full items-center justify-start gap-4 rounded-xl p-4 text-start font-normal whitespace-normal transition-transform duration-150",
             "hover:bg-transparent focus-visible:outline-none focus-visible:shadow-nx-focus",
-            !isGloballyDisabled
-              ? "cursor-pointer active:scale-[0.99]"
-              : "cursor-not-allowed",
+            !isGloballyDisabled ? "cursor-pointer active:scale-[0.99]" : "cursor-not-allowed",
           ].join(" ")}
         >
           {rowContent}

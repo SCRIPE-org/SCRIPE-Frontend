@@ -62,9 +62,7 @@ export function MapTelemetryCard({
       </div>
       <div className="flex min-h-[44px] items-center justify-between border-b border-nx-line p-2">
         <div>
-          <b className="font-mono text-xs font-bold text-nx-ink">
-            {fmt(recentActivity.length)}
-          </b>
+          <b className="font-mono text-xs font-bold text-nx-ink">{fmt(recentActivity.length)}</b>
           <span className="block text-[9.5px] text-nx-ink-3">
             {t("platformCommandCenter.activity.systemEvents") || "Audit events"}
           </span>

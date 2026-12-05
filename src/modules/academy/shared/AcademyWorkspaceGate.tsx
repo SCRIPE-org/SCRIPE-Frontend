@@ -1,10 +1,7 @@
 "use client";
 
 import React from "react";
-import {
-  FeatureUnavailableGate,
-  TenantContextRequiredGate,
-} from "@core/components/tenant-context";
+import { FeatureUnavailableGate, TenantContextRequiredGate } from "@core/components/tenant-context";
 import { useAdminContext } from "@core/hooks/useAdminContext";
 import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";

@@ -143,14 +143,16 @@ describe("HRMS Phase 05 Sprint 03: HR Overview Dashboard & Operational Reports",
     it("generates correct lowercase kebab-case paths for overview and operational reports", () => {
       expect(HRMS_OVERVIEW_ENDPOINTS.OVERVIEW()).toBe("/v1/hrms-overview");
       expect(HRMS_OVERVIEW_ENDPOINTS.OVERVIEW("2026-06-01", "b-99")).toBe(
-        "/v1/hrms-overview?asOfDate=2026-06-01&branchId=b-99"
+        "/v1/hrms-overview?asOfDate=2026-06-01&branchId=b-99",
       );
       expect(
-        HRMS_OVERVIEW_ENDPOINTS.WORKFORCE_CENSUS(1, 15, "farouk", "b-99", undefined, "Active")
-      ).toBe("/v1/hrms-reports/workforce-census?page=1&pageSize=15&search=farouk&branchId=b-99&status=Active");
-      expect(
-        HRMS_OVERVIEW_ENDPOINTS.EXPIRING_CONTRACTS(1, 20, 60, "b-99")
-      ).toBe("/v1/hrms-reports/expiring-contracts?page=1&pageSize=20&daysAhead=60&branchId=b-99");
+        HRMS_OVERVIEW_ENDPOINTS.WORKFORCE_CENSUS(1, 15, "farouk", "b-99", undefined, "Active"),
+      ).toBe(
+        "/v1/hrms-reports/workforce-census?page=1&pageSize=15&search=farouk&branchId=b-99&status=Active",
+      );
+      expect(HRMS_OVERVIEW_ENDPOINTS.EXPIRING_CONTRACTS(1, 20, 60, "b-99")).toBe(
+        "/v1/hrms-reports/expiring-contracts?page=1&pageSize=20&daysAhead=60&branchId=b-99",
+      );
     });
   });
 
@@ -169,4 +171,3 @@ describe("HRMS Phase 05 Sprint 03: HR Overview Dashboard & Operational Reports",
     });
   });
 });
-

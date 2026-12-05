@@ -217,7 +217,7 @@ export function FirstTimeSetupWizard({
               slotDurationMinutes,
               pricePerSlot,
               currencyCode,
-            })
+            }),
           );
         } catch {
           // Storage can be disabled; in-memory retry state remains intact.
@@ -291,7 +291,7 @@ export function FirstTimeSetupWizard({
                   slotDurationMinutes,
                   pricePerSlot,
                   currencyCode,
-                })
+                }),
               );
             } catch {
               // quota / storage failure fallback
@@ -555,7 +555,7 @@ export function FirstTimeSetupWizard({
                     onClick={() => {
                       setSportType(type);
                       setCourtItems(
-                        courtItems.map((c, i) => ({ ...c, name: `${type} Court ${i + 1}` }))
+                        courtItems.map((c, i) => ({ ...c, name: `${type} Court ${i + 1}` })),
                       );
                     }}
                     className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
@@ -899,9 +899,7 @@ export function FirstTimeSetupWizard({
             {/* Partial Failure Breakdown & Safe Retry */}
             {partialResults.length > 0 && partialResults.some((r) => !r.success) && (
               <div className="mt-3 space-y-2 rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs">
-                <p className="font-bold text-nx-warning-strong">
-                  Partial Creation Status:
-                </p>
+                <p className="font-bold text-nx-warning-strong">Partial Creation Status:</p>
                 <div className="space-y-1">
                   {partialResults.map((r, i) => (
                     <div key={i} className="flex items-center justify-between">

@@ -125,7 +125,7 @@ export function useRegulationViewModel() {
         type: "checkbox" as const,
       },
     ],
-    [t]
+    [t],
   );
 
   return {

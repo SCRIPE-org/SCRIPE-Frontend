@@ -149,9 +149,11 @@ export function isPlatformOrigin(hostname: string): boolean {
 export function isExternalCustomDomain(hostname?: string | null): boolean {
   const browserHost =
     typeof window !== "undefined"
-      ? window.location?.hostname ??
-        (typeof window.location?.href === "string" ? extractHostname(window.location.href) : null) ??
-        ""
+      ? (window.location?.hostname ??
+        (typeof window.location?.href === "string"
+          ? extractHostname(window.location.href)
+          : null) ??
+        "")
       : "";
   const raw = hostname ?? browserHost;
   const host = stripPort(raw);
@@ -165,7 +167,7 @@ export function isExternalCustomDomain(hostname?: string | null): boolean {
  */
 export function isAllowedCentralOrTenantOrigin(
   targetUrlOrOrigin: string | undefined | null,
-  explicitAllowedOrigins?: readonly string[]
+  explicitAllowedOrigins?: readonly string[],
 ): boolean {
   if (!targetUrlOrOrigin || typeof targetUrlOrOrigin !== "string") {
     return false;
@@ -242,7 +244,7 @@ export function isAllowedCentralOrTenantOrigin(
  */
 export function resolvePostAuthTargetForOrigin(
   targetPath: string,
-  returnOrigin?: string | null
+  returnOrigin?: string | null,
 ): string {
   if (
     !returnOrigin ||

@@ -10,18 +10,30 @@ describe("crmWorkflowEngine 18-Rule Frontend-Backend Parity", () => {
     const wf = {
       ...dealWorkflow,
       transitions: [
-        makeWorkflowTransition("tr-fv", "default.discovery", "default.qualification", "forward", "Qualify", "تأهيل", {
-          catalogRules: [
-            {
-              id: "r-fv",
-              category: "restrict",
-              ruleTypeKey: "restrict.field_value",
-              titleEn: "Min Deal 50k",
-              titleAr: "الحد الأدنى 50 ألف",
-              config: { fieldKey: "estimatedAmount", operator: "greater_or_equal", value: "50000" },
-            },
-          ],
-        }),
+        makeWorkflowTransition(
+          "tr-fv",
+          "default.discovery",
+          "default.qualification",
+          "forward",
+          "Qualify",
+          "تأهيل",
+          {
+            catalogRules: [
+              {
+                id: "r-fv",
+                category: "restrict",
+                ruleTypeKey: "restrict.field_value",
+                titleEn: "Min Deal 50k",
+                titleAr: "الحد الأدنى 50 ألف",
+                config: {
+                  fieldKey: "estimatedAmount",
+                  operator: "greater_or_equal",
+                  value: "50000",
+                },
+              },
+            ],
+          },
+        ),
       ],
     };
 
@@ -42,18 +54,30 @@ describe("crmWorkflowEngine 18-Rule Frontend-Backend Parity", () => {
     const wf = {
       ...dealWorkflow,
       transitions: [
-        makeWorkflowTransition("tr-rp", "default.discovery", "default.qualification", "forward", "Approve", "اعتماد", {
-          catalogRules: [
-            {
-              id: "r-rp",
-              category: "restrict",
-              ruleTypeKey: "restrict.roles_permissions",
-              titleEn: "Manager Only",
-              titleAr: "المدير فقط",
-              config: { principals: "role:sales_manager", permissions: "crm.opportunities.approve", quorum: "any" },
-            },
-          ],
-        }),
+        makeWorkflowTransition(
+          "tr-rp",
+          "default.discovery",
+          "default.qualification",
+          "forward",
+          "Approve",
+          "اعتماد",
+          {
+            catalogRules: [
+              {
+                id: "r-rp",
+                category: "restrict",
+                ruleTypeKey: "restrict.roles_permissions",
+                titleEn: "Manager Only",
+                titleAr: "المدير فقط",
+                config: {
+                  principals: "role:sales_manager",
+                  permissions: "crm.opportunities.approve",
+                  quorum: "any",
+                },
+              },
+            ],
+          },
+        ),
       ],
     };
 
@@ -75,19 +99,33 @@ describe("crmWorkflowEngine 18-Rule Frontend-Backend Parity", () => {
     const wf = {
       ...dealWorkflow,
       transitions: [
-        makeWorkflowTransition("tr-vq", "default.proposal", "default.negotiation", "forward", "Negotiate", "تفاوض", {
-          catalogRules: [
-            { id: "r-aq", category: "validate", ruleTypeKey: "validate.active_quote", titleEn: "Active Quote", titleAr: "عرض سعر نشط" },
-            {
-              id: "r-ff",
-              category: "validate",
-              ruleTypeKey: "validate.financial_forecast",
-              titleEn: "Forecast",
-              titleAr: "توقع مالي",
-              config: { minAmount: "10000" },
-            },
-          ],
-        }),
+        makeWorkflowTransition(
+          "tr-vq",
+          "default.proposal",
+          "default.negotiation",
+          "forward",
+          "Negotiate",
+          "تفاوض",
+          {
+            catalogRules: [
+              {
+                id: "r-aq",
+                category: "validate",
+                ruleTypeKey: "validate.active_quote",
+                titleEn: "Active Quote",
+                titleAr: "عرض سعر نشط",
+              },
+              {
+                id: "r-ff",
+                category: "validate",
+                ruleTypeKey: "validate.financial_forecast",
+                titleEn: "Forecast",
+                titleAr: "توقع مالي",
+                config: { minAmount: "10000" },
+              },
+            ],
+          },
+        ),
       ],
     };
 
@@ -99,11 +137,16 @@ describe("crmWorkflowEngine 18-Rule Frontend-Backend Parity", () => {
     expect(missingQuote.allowed).toBe(false);
     expect(missingQuote.requiredFields).toContain("activeQuote");
 
-    const belowMinAndPastDate = evaluateWorkflowTransition(wf, "default.proposal", "default.negotiation", {
-      estimatedAmount: 5000,
-      targetCloseDate: "2020-01-01",
-      hasActiveQuote: true,
-    });
+    const belowMinAndPastDate = evaluateWorkflowTransition(
+      wf,
+      "default.proposal",
+      "default.negotiation",
+      {
+        estimatedAmount: 5000,
+        targetCloseDate: "2020-01-01",
+        hasActiveQuote: true,
+      },
+    );
     expect(belowMinAndPastDate.allowed).toBe(true);
     expect(belowMinAndPastDate.status).toBe("allowed_screen_required");
     expect(belowMinAndPastDate.requiredFields).toContain("estimatedAmount");

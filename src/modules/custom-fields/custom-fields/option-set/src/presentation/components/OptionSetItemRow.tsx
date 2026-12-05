@@ -70,7 +70,7 @@ export function OptionSetItemRow({
     labelKey: string,
     placeholderKey: string | null,
     maxLength: number,
-    direction: "ltr" | "rtl" | "auto"
+    direction: "ltr" | "rtl" | "auto",
   ) => {
     const inputId = `${baseId}-${row.rowId}-${field}`;
     const messageId = `${inputId}-message`;
@@ -127,35 +127,35 @@ export function OptionSetItemRow({
             "optionSet.items.fields.key",
             "optionSet.items.placeholders.key",
             OPTION_SET_ITEM_KEY_MAX_LENGTH,
-            "ltr"
+            "ltr",
           )}
           {renderTextCell(
             "labelEn",
             "optionSet.items.fields.labelEn",
             "optionSet.items.placeholders.labelEn",
             OPTION_SET_ITEM_LABEL_MAX_LENGTH,
-            "ltr"
+            "ltr",
           )}
           {renderTextCell(
             "labelAr",
             "optionSet.items.fields.labelAr",
             "optionSet.items.placeholders.labelAr",
             OPTION_SET_ITEM_LABEL_MAX_LENGTH,
-            "rtl"
+            "rtl",
           )}
           {renderTextCell(
             "color",
             "optionSet.items.fields.color",
             "optionSet.items.placeholders.color",
             OPTION_SET_ITEM_COLOR_MAX_LENGTH,
-            "ltr"
+            "ltr",
           )}
           {renderTextCell(
             "iconKey",
             "optionSet.items.fields.iconKey",
             "optionSet.items.placeholders.iconKey",
             OPTION_SET_ITEM_ICON_KEY_MAX_LENGTH,
-            "ltr"
+            "ltr",
           )}
         </>
       ) : (

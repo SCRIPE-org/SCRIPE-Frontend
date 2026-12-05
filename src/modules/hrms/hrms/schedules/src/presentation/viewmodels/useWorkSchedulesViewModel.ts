@@ -57,8 +57,7 @@ export function useWorkSchedulesViewModel() {
       setItems(res.items);
       setTotalCount(res.totalCount);
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Failed to load work schedules";
+      const message = err instanceof Error ? err.message : "Failed to load work schedules";
       setError(message);
     } finally {
       setIsLoading(false);
@@ -116,12 +115,13 @@ export function useWorkSchedulesViewModel() {
       setIsModalOpen(false);
       toastSuccess({
         title: t("common.success"),
-        description: editingItem ? t("workSchedules.updateSchedule") : t("workSchedules.createSchedule"),
+        description: editingItem
+          ? t("workSchedules.updateSchedule")
+          : t("workSchedules.createSchedule"),
       });
       await loadData();
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Failed to save work schedule";
+      const message = err instanceof Error ? err.message : "Failed to save work schedule";
       setSaveError(message);
       toastError(message);
     } finally {
@@ -141,8 +141,7 @@ export function useWorkSchedulesViewModel() {
       });
       await loadData();
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Failed to delete work schedule";
+      const message = err instanceof Error ? err.message : "Failed to delete work schedule";
       setError(message);
       toastError(message);
     } finally {

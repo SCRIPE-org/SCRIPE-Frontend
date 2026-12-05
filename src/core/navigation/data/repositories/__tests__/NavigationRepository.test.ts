@@ -185,7 +185,7 @@ describe("NavigationRepository - route descriptor fail-closed parsing", () => {
 
     await repo.fetchNavigationBootstrap("/crm/leads?tab=open");
     expect(getMock).toHaveBeenLastCalledWith(
-      `/v1/menus/navigation?redirect=${encodeURIComponent("/crm/leads?tab=open")}`
+      `/v1/menus/navigation?redirect=${encodeURIComponent("/crm/leads?tab=open")}`,
     );
 
     // Rejects external landing routes safely in parseLandingResolution
@@ -262,7 +262,7 @@ describe("NavigationRepository - route descriptor fail-closed parsing", () => {
     const catalog = await repo.fetchLandingTargetCatalog("tenant_role");
 
     expect(getMock).toHaveBeenCalledWith(
-      "/v1/menus/navigation/landing-targets?scopeMode=tenant_role"
+      "/v1/menus/navigation/landing-targets?scopeMode=tenant_role",
     );
     expect(catalog.scopeMode).toBe("tenant_role");
     expect(catalog.contextKey).toBe("tenant:944caec0-1111-2222-3333-444455556666");

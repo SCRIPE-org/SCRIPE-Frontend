@@ -39,7 +39,7 @@ export class NotificationService implements INotificationService {
   success(
     message: string,
     title: string = "Success",
-    options: Partial<NotificationData> = {}
+    options: Partial<NotificationData> = {},
   ): void {
     const notification = NotificationMapper.createSuccessNotification(message, title, options);
     this.add(notification);
@@ -61,7 +61,7 @@ export class NotificationService implements INotificationService {
   info(
     message: string,
     title: string = "Information",
-    options: Partial<NotificationData> = {}
+    options: Partial<NotificationData> = {},
   ): void {
     const notification = NotificationMapper.createInfoNotification(message, title, options);
     this.add(notification);
@@ -74,7 +74,7 @@ export class NotificationService implements INotificationService {
   warning(
     message: string,
     title: string = "Warning",
-    options: Partial<NotificationData> = {}
+    options: Partial<NotificationData> = {},
   ): void {
     const notification = NotificationMapper.createWarningNotification(message, title, options);
     this.add(notification);
@@ -152,7 +152,7 @@ export class NotificationService implements INotificationService {
     title: string,
     message: string,
     type: NotificationType = NotificationType.INFO,
-    options: Partial<NotificationData> = {}
+    options: Partial<NotificationData> = {},
   ): Notification {
     return NotificationMapper.createNotification(title, message, type, options);
   }
@@ -164,13 +164,13 @@ export class NotificationService implements INotificationService {
     message: string,
     duration: number,
     type: NotificationType = NotificationType.INFO,
-    title?: string
+    title?: string,
   ): void {
     const notification = this.createNotification(
       title || this.getDefaultTitle(type),
       message,
       type,
-      { duration }
+      { duration },
     );
     this.add(notification);
   }
@@ -182,13 +182,13 @@ export class NotificationService implements INotificationService {
     message: string,
     actions: any[],
     type: NotificationType = NotificationType.INFO,
-    title?: string
+    title?: string,
   ): void {
     const notification = this.createNotification(
       title || this.getDefaultTitle(type),
       message,
       type,
-      { actions }
+      { actions },
     );
     this.add(notification);
   }

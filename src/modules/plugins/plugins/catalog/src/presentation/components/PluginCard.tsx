@@ -33,7 +33,7 @@ export function PluginCard({ plugin, onInstall, isInstalling }: PluginCardProps)
           <div
             className={cn(
               "flex h-12 w-12 shrink-0 items-center justify-center rounded-nx-md border border-nx-line",
-              hasBrandColor ? "text-nx-on-fill" : "bg-nx-raised text-nx-ink-3"
+              hasBrandColor ? "text-nx-on-fill" : "bg-nx-raised text-nx-ink-3",
             )}
             style={
               hasBrandColor

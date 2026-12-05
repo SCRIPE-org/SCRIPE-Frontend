@@ -48,7 +48,7 @@ export type BookingWorkspaceAction =
  */
 export function reduceBookingWorkspace(
   state: BookingWorkspaceState,
-  action: BookingWorkspaceAction
+  action: BookingWorkspaceAction,
 ): BookingWorkspaceState {
   switch (action.type) {
     case "criteriaChanged":

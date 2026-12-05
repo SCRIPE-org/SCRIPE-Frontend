@@ -17,7 +17,7 @@ import type {
   ActivateEnrollmentPayload,
   CreateEnrollmentPayload,
   FinanceHandoffPayload,
-  WithdrawEnrollmentPayload
+  WithdrawEnrollmentPayload,
 } from "../../domain/entities/AcademyEnrollment";
 
 export interface EnrollmentAthleteSelectorItem {
@@ -62,7 +62,9 @@ export function useAcademyEnrollmentsViewModel(repositoryOverride?: IAcademyEnro
   const canUpdate = usePermission(ACADEMY_PERMISSIONS.ACADEMY_ENROLLMENTS_UPDATE);
   const canCancel = usePermission(ACADEMY_PERMISSIONS.ACADEMY_ENROLLMENTS_CANCEL);
   const canOverrideAge = usePermission(ACADEMY_PERMISSIONS.ACADEMY_ENROLLMENTS_OVERRIDE);
-  const canCommercialOverride = usePermission(ACADEMY_PERMISSIONS.ACADEMY_ENROLLMENTS_COMMERCIAL_OVERRIDE);
+  const canCommercialOverride = usePermission(
+    ACADEMY_PERMISSIONS.ACADEMY_ENROLLMENTS_COMMERCIAL_OVERRIDE,
+  );
 
   const [enrollments, setEnrollments] = useState<AcademyEnrollment[]>([]);
   const [selectedEnrollment, setSelectedEnrollment] = useState<AcademyEnrollment | null>(null);
@@ -83,49 +85,52 @@ export function useAcademyEnrollmentsViewModel(repositoryOverride?: IAcademyEnro
     setSortDirection(direction);
   }, []);
 
-  const fetchEnrollments = useCallback(async (
-    offeringId?: string,
-    athleteId?: string,
-    status?: string,
-    billingStatus?: string,
-    branchId?: string,
-    targetSortBy = sortBy,
-    targetSortDirection = sortDirection
-  ) => {
-    if (!canView || !tenantId) {
-      setEnrollments([]);
-      return;
-    }
+  const fetchEnrollments = useCallback(
+    async (
+      offeringId?: string,
+      athleteId?: string,
+      status?: string,
+      billingStatus?: string,
+      branchId?: string,
+      targetSortBy = sortBy,
+      targetSortDirection = sortDirection,
+    ) => {
+      if (!canView || !tenantId) {
+        setEnrollments([]);
+        return;
+      }
 
-    setLoading(true);
-    setError(null);
-    try {
-      const data = targetSortBy
-        ? await repository.getEnrollments(
-            offeringId,
-            athleteId,
-            status || undefined,
-            billingStatus || undefined,
-            branchId || branchFilter || undefined,
-            targetSortBy,
-            targetSortDirection
-          )
-        : await repository.getEnrollments(
-            offeringId,
-            athleteId,
-            status || undefined,
-            billingStatus || undefined,
-            branchId || branchFilter || undefined
-          );
-      setEnrollments(data);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : t("academyEnrollments.loadError");
-      setError(msg);
-      toastRef.current.error(t("academyEnrollments.loadError"), { description: msg });
-    } finally {
-      setLoading(false);
-    }
-  }, [canView, tenantId, repository, branchFilter, t, sortBy, sortDirection]);
+      setLoading(true);
+      setError(null);
+      try {
+        const data = targetSortBy
+          ? await repository.getEnrollments(
+              offeringId,
+              athleteId,
+              status || undefined,
+              billingStatus || undefined,
+              branchId || branchFilter || undefined,
+              targetSortBy,
+              targetSortDirection,
+            )
+          : await repository.getEnrollments(
+              offeringId,
+              athleteId,
+              status || undefined,
+              billingStatus || undefined,
+              branchId || branchFilter || undefined,
+            );
+        setEnrollments(data);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("academyEnrollments.loadError");
+        setError(msg);
+        toastRef.current.error(t("academyEnrollments.loadError"), { description: msg });
+      } finally {
+        setLoading(false);
+      }
+    },
+    [canView, tenantId, repository, branchFilter, t, sortBy, sortDirection],
+  );
 
   const loadSelectors = useCallback(async () => {
     if (!canView || !tenantId || repositoryOverride) return;
@@ -147,98 +152,113 @@ export function useAcademyEnrollmentsViewModel(repositoryOverride?: IAcademyEnro
     }
   }, [canView, tenantId, repositoryOverride, locator, t]);
 
-  const createEnrollment = useCallback(async (payload: CreateEnrollmentPayload) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const created = await repository.createEnrollment(payload);
-      setEnrollments((prev) => [created, ...prev]);
-      toastRef.current.success(t("academyEnrollments.createSuccess"));
-      return created;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : t("academyEnrollments.createError");
-      setError(msg);
-      toastRef.current.error(t("academyEnrollments.createError"), { description: msg });
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [repository, t]);
+  const createEnrollment = useCallback(
+    async (payload: CreateEnrollmentPayload) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const created = await repository.createEnrollment(payload);
+        setEnrollments((prev) => [created, ...prev]);
+        toastRef.current.success(t("academyEnrollments.createSuccess"));
+        return created;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("academyEnrollments.createError");
+        setError(msg);
+        toastRef.current.error(t("academyEnrollments.createError"), { description: msg });
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [repository, t],
+  );
 
-  const handoffToFinance = useCallback(async (enrollmentId: string, payload?: FinanceHandoffPayload) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const updated = await repository.handoffToFinance(enrollmentId, payload);
-      setEnrollments((prev) => prev.map((e) => (e.id === enrollmentId ? updated : e)));
-      if (selectedEnrollment?.id === enrollmentId) setSelectedEnrollment(updated);
-      toastRef.current.success(t("academyEnrollments.handoffSuccess"));
-      return updated;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : t("academyEnrollments.handoffError");
-      setError(msg);
-      toastRef.current.error(t("academyEnrollments.handoffError"), { description: msg });
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [repository, selectedEnrollment, t]);
+  const handoffToFinance = useCallback(
+    async (enrollmentId: string, payload?: FinanceHandoffPayload) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const updated = await repository.handoffToFinance(enrollmentId, payload);
+        setEnrollments((prev) => prev.map((e) => (e.id === enrollmentId ? updated : e)));
+        if (selectedEnrollment?.id === enrollmentId) setSelectedEnrollment(updated);
+        toastRef.current.success(t("academyEnrollments.handoffSuccess"));
+        return updated;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("academyEnrollments.handoffError");
+        setError(msg);
+        toastRef.current.error(t("academyEnrollments.handoffError"), { description: msg });
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [repository, selectedEnrollment, t],
+  );
 
-  const activateEnrollment = useCallback(async (enrollmentId: string, payload?: ActivateEnrollmentPayload) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const updated = await repository.activateEnrollment(enrollmentId, payload);
-      setEnrollments((prev) => prev.map((e) => (e.id === enrollmentId ? updated : e)));
-      if (selectedEnrollment?.id === enrollmentId) setSelectedEnrollment(updated);
-      toastRef.current.success(t("academyEnrollments.activateSuccess"));
-      return updated;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : t("academyEnrollments.activateError");
-      setError(msg);
-      toastRef.current.error(t("academyEnrollments.activateError"), { description: msg });
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [repository, selectedEnrollment, t]);
+  const activateEnrollment = useCallback(
+    async (enrollmentId: string, payload?: ActivateEnrollmentPayload) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const updated = await repository.activateEnrollment(enrollmentId, payload);
+        setEnrollments((prev) => prev.map((e) => (e.id === enrollmentId ? updated : e)));
+        if (selectedEnrollment?.id === enrollmentId) setSelectedEnrollment(updated);
+        toastRef.current.success(t("academyEnrollments.activateSuccess"));
+        return updated;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("academyEnrollments.activateError");
+        setError(msg);
+        toastRef.current.error(t("academyEnrollments.activateError"), { description: msg });
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [repository, selectedEnrollment, t],
+  );
 
-  const withdrawEnrollment = useCallback(async (enrollmentId: string, payload?: WithdrawEnrollmentPayload) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const updated = await repository.withdrawEnrollment(enrollmentId, payload);
-      setEnrollments((prev) => prev.map((e) => (e.id === enrollmentId ? updated : e)));
-      if (selectedEnrollment?.id === enrollmentId) setSelectedEnrollment(updated);
-      toastRef.current.success(t("academyEnrollments.withdrawSuccess"));
-      return updated;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : t("academyEnrollments.withdrawError");
-      setError(msg);
-      toastRef.current.error(t("academyEnrollments.withdrawError"), { description: msg });
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [repository, selectedEnrollment, t]);
+  const withdrawEnrollment = useCallback(
+    async (enrollmentId: string, payload?: WithdrawEnrollmentPayload) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const updated = await repository.withdrawEnrollment(enrollmentId, payload);
+        setEnrollments((prev) => prev.map((e) => (e.id === enrollmentId ? updated : e)));
+        if (selectedEnrollment?.id === enrollmentId) setSelectedEnrollment(updated);
+        toastRef.current.success(t("academyEnrollments.withdrawSuccess"));
+        return updated;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("academyEnrollments.withdrawError");
+        setError(msg);
+        toastRef.current.error(t("academyEnrollments.withdrawError"), { description: msg });
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [repository, selectedEnrollment, t],
+  );
 
-  const exportCsv = useCallback((rows: AcademyEnrollment[]) => {
-    downloadSanitizedCsv(
-      ["ID", "Athlete", "Offering", "Date", "Status", "Billing", "Price", "Currency"],
-      rows.map((e) => [
-        e.id,
-        e.athleteNameEn || e.athleteNameAr || "",
-        e.offeringNameEn || e.offeringNameAr || "",
-        e.enrollmentDate,
-        e.status,
-        e.billingStatus,
-        e.priceAmount,
-        e.priceCurrency,
-      ]),
-      `academy_enrollments_${new Date().toISOString().slice(0, 10)}.csv`
-    );
-    toastRef.current.success(t("academyEnrollments.exportSuccess"));
-  }, [t]);
+  const exportCsv = useCallback(
+    (rows: AcademyEnrollment[]) => {
+      downloadSanitizedCsv(
+        ["ID", "Athlete", "Offering", "Date", "Status", "Billing", "Price", "Currency"],
+        rows.map((e) => [
+          e.id,
+          e.athleteNameEn || e.athleteNameAr || "",
+          e.offeringNameEn || e.offeringNameAr || "",
+          e.enrollmentDate,
+          e.status,
+          e.billingStatus,
+          e.priceAmount,
+          e.priceCurrency,
+        ]),
+        `academy_enrollments_${new Date().toISOString().slice(0, 10)}.csv`,
+      );
+      toastRef.current.success(t("academyEnrollments.exportSuccess"));
+    },
+    [t],
+  );
 
   useEffect(() => {
     setSelectedEnrollment(null);
@@ -250,7 +270,15 @@ export function useAcademyEnrollmentsViewModel(repositoryOverride?: IAcademyEnro
   }, [tenantId]);
 
   useEffect(() => {
-    void fetchEnrollments(undefined, undefined, statusFilter, billingFilter, branchFilter, sortBy, sortDirection);
+    void fetchEnrollments(
+      undefined,
+      undefined,
+      statusFilter,
+      billingFilter,
+      branchFilter,
+      sortBy,
+      sortDirection,
+    );
   }, [fetchEnrollments, statusFilter, billingFilter, branchFilter, sortBy, sortDirection]);
 
   useEffect(() => {
@@ -289,6 +317,6 @@ export function useAcademyEnrollmentsViewModel(repositoryOverride?: IAcademyEnro
     handoffToFinance,
     activateEnrollment,
     withdrawEnrollment,
-    exportCsv
+    exportCsv,
   };
 }

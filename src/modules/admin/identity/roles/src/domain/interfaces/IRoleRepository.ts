@@ -122,7 +122,7 @@ export interface IRoleRepository {
    */
   getTenantAvailablePermissionsGrouped(
     tenantId: string,
-    search?: string
+    search?: string,
   ): Promise<PermissionModuleGroup[]>;
 
   /**
@@ -147,7 +147,7 @@ export interface IRoleRepository {
   upsertRoleWorkspaceEntries(
     roleId: string,
     policies: UpsertRoleWorkspaceEntryInput[],
-    rowVersion?: string | null
+    rowVersion?: string | null,
   ): Promise<RoleWorkspaceEntryPolicy[]>;
 
   /**

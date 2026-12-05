@@ -38,11 +38,19 @@ vi.mock("next/link", () => ({
 }));
 
 vi.mock("@core/ui/layout/common/theme-switcher", () => ({
-  NxThemeSwitcher: () => <button type="button" data-testid="force-change-theme-switcher">Theme</button>,
+  NxThemeSwitcher: () => (
+    <button type="button" data-testid="force-change-theme-switcher">
+      Theme
+    </button>
+  ),
 }));
 
 vi.mock("@core/ui/layout/common/language-switcher", () => ({
-  LanguageSwitcher: () => <button type="button" data-testid="force-change-language-switcher">Lang</button>,
+  LanguageSwitcher: () => (
+    <button type="button" data-testid="force-change-language-switcher">
+      Lang
+    </button>
+  ),
 }));
 
 vi.mock("../viewmodels/useForceChangePasswordViewModel", () => ({

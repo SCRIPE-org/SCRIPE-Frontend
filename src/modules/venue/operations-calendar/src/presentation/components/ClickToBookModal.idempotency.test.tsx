@@ -11,13 +11,13 @@ function translateEnglish(key: string, options?: { defaultValue?: string }) {
   if (typeof value !== "string") return options?.defaultValue ?? key;
   return Object.entries(options ?? {}).reduce(
     (text, [name, replacement]) => text.replaceAll(`{{${name}}}`, String(replacement)),
-    value
+    value,
   );
 }
 
 const mocks = vi.hoisted(() => ({
   translate: vi.fn(
-    (_key: string, options?: { defaultValue?: string }) => options?.defaultValue ?? _key
+    (_key: string, options?: { defaultValue?: string }) => options?.defaultValue ?? _key,
   ),
   bookingRepository: {
     createDraft: vi.fn(),
@@ -125,7 +125,7 @@ beforeEach(() => {
         holdIdempotencyKey: intent.holdIdempotencyKey,
         confirmIdempotencyKey: intent.confirmIdempotencyKey,
       };
-    }
+    },
   );
   mocks.bookingRepository.clearBusinessIntent.mockImplementation(() => {
     mockIntent = null;
@@ -139,7 +139,7 @@ beforeEach(() => {
       ) {
         mockIntent = { ...mockIntent, holdExpiresAtUtc: expiresAtUtc };
       }
-    }
+    },
   );
   mocks.customerRepository.search.mockResolvedValue([]);
   mocks.customerRepository.create.mockResolvedValue({
@@ -185,7 +185,7 @@ describe("ClickToBookModal quote intent retry", () => {
         instantUtc="2026-10-20T09:00:00.000Z"
         timeZoneId="UTC"
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "New Customer" }));
@@ -194,12 +194,12 @@ describe("ClickToBookModal quote intent retry", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Create & Select" }));
     await waitFor(() =>
-      expect(screen.getByText("customer response lost after commit")).toBeInTheDocument()
+      expect(screen.getByText("customer response lost after commit")).toBeInTheDocument(),
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Create & Select" }));
     await waitFor(() =>
-      expect(mocks.commercialPricingRepository.calculateQuote).toHaveBeenCalledTimes(1)
+      expect(mocks.commercialPricingRepository.calculateQuote).toHaveBeenCalledTimes(1),
     );
     const firstKey = mocks.customerRepository.create.mock.calls[0]?.[3]?.idempotencyKey;
     const retryKey = mocks.customerRepository.create.mock.calls[1]?.[3]?.idempotencyKey;
@@ -247,16 +247,16 @@ describe("ClickToBookModal quote intent retry", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create & Select" }));
 
     await waitFor(() =>
-      expect(mocks.commercialPricingRepository.calculateQuote).toHaveBeenCalledTimes(1)
+      expect(mocks.commercialPricingRepository.calculateQuote).toHaveBeenCalledTimes(1),
     );
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Confirm Booking" })).toBeDisabled()
+      expect(screen.getByRole("button", { name: "Confirm Booking" })).toBeDisabled(),
     );
     expect(screen.getByText("quote response lost after commit")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Retry Quote" }));
 
     await waitFor(() =>
-      expect(mocks.commercialPricingRepository.calculateQuote).toHaveBeenCalledTimes(2)
+      expect(mocks.commercialPricingRepository.calculateQuote).toHaveBeenCalledTimes(2),
     );
     const quoteCalls = mocks.commercialPricingRepository.calculateQuote.mock.calls;
     expect(quoteCalls[1][0].idempotencyKey).toBe(quoteCalls[0][0].idempotencyKey);
@@ -270,7 +270,7 @@ describe("ClickToBookModal quote intent retry", () => {
       currencyCode: "EGP",
     });
     mocks.commercialPricingRepository.calculateQuote.mockRejectedValue(
-      new Error("service unavailable")
+      new Error("service unavailable"),
     );
     const resource = {
       id: "resource-1",
@@ -290,7 +290,7 @@ describe("ClickToBookModal quote intent retry", () => {
         instantUtc="2026-10-20T09:00:00.000Z"
         timeZoneId="UTC"
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "New Customer" }));
@@ -356,12 +356,12 @@ describe("ClickToBookModal quote intent retry", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Create & Select" }));
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Confirm Booking" })).toBeEnabled()
+      expect(screen.getByRole("button", { name: "Confirm Booking" })).toBeEnabled(),
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Confirm Booking" }));
     await waitFor(() =>
-      expect(screen.getByText("draft response was lost after commit")).toBeInTheDocument()
+      expect(screen.getByText("draft response was lost after commit")).toBeInTheDocument(),
     );
     const firstIntentKey = mocks.bookingRepository.createDraft.mock.calls[0]?.[0].idempotencyKey;
     expect(firstIntentKey).toBeTruthy();
@@ -369,16 +369,16 @@ describe("ClickToBookModal quote intent retry", () => {
     view.rerender(<ClickToBookModal {...props} open={false} />);
     view.rerender(<ClickToBookModal {...props} open />);
     await waitFor(() =>
-      expect(mocks.commercialPricingRepository.calculateQuote).toHaveBeenCalledTimes(2)
+      expect(mocks.commercialPricingRepository.calculateQuote).toHaveBeenCalledTimes(2),
     );
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Confirm Booking" })).toBeEnabled()
+      expect(screen.getByRole("button", { name: "Confirm Booking" })).toBeEnabled(),
     );
     fireEvent.click(screen.getByRole("button", { name: "Confirm Booking" }));
 
     await waitFor(() => expect(mocks.bookingRepository.createDraft).toHaveBeenCalledTimes(2));
     expect(mocks.bookingRepository.createDraft.mock.calls[1]?.[0].idempotencyKey).toBe(
-      firstIntentKey
+      firstIntentKey,
     );
     await waitFor(() => expect(props.onSuccess).toHaveBeenCalledTimes(1));
 
@@ -390,16 +390,16 @@ describe("ClickToBookModal quote intent retry", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Create & Select" }));
     await waitFor(() =>
-      expect(mocks.commercialPricingRepository.calculateQuote).toHaveBeenCalledTimes(3)
+      expect(mocks.commercialPricingRepository.calculateQuote).toHaveBeenCalledTimes(3),
     );
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Confirm Booking" })).toBeEnabled()
+      expect(screen.getByRole("button", { name: "Confirm Booking" })).toBeEnabled(),
     );
     fireEvent.click(screen.getByRole("button", { name: "Confirm Booking" }));
 
     await waitFor(() => expect(mocks.bookingRepository.createDraft).toHaveBeenCalledTimes(3));
     expect(mocks.bookingRepository.createDraft.mock.calls[2]?.[0].idempotencyKey).not.toBe(
-      firstIntentKey
+      firstIntentKey,
     );
     await waitFor(() => expect(props.onSuccess).toHaveBeenCalledTimes(2));
   });
@@ -451,13 +451,13 @@ describe("ClickToBookModal quote intent retry", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Create & Select" }));
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Hold Temporarily" })).toBeEnabled()
+      expect(screen.getByRole("button", { name: "Hold Temporarily" })).toBeEnabled(),
     );
     fireEvent.click(screen.getByRole("button", { name: "Hold Temporarily" }));
     await waitFor(() =>
       expect(
-        screen.getAllByText("This time is no longer reserved. Please check availability again.")
-      ).toHaveLength(2)
+        screen.getAllByText("This time is no longer reserved. Please check availability again."),
+      ).toHaveLength(2),
     );
 
     const firstDraftKey = mocks.bookingRepository.createDraft.mock.calls[0]?.[0].idempotencyKey;
@@ -468,13 +468,13 @@ describe("ClickToBookModal quote intent retry", () => {
     view.rerender(<ClickToBookModal {...props} open={false} />);
     view.rerender(<ClickToBookModal {...props} open />);
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Hold Temporarily" })).toBeEnabled()
+      expect(screen.getByRole("button", { name: "Hold Temporarily" })).toBeEnabled(),
     );
     fireEvent.click(screen.getByRole("button", { name: "Hold Temporarily" }));
 
     await waitFor(() => expect(mocks.bookingRepository.createHold).toHaveBeenCalledTimes(2));
     expect(mocks.bookingRepository.createDraft.mock.calls[1]?.[0].idempotencyKey).toBe(
-      firstDraftKey
+      firstDraftKey,
     );
     expect(mocks.bookingRepository.createHold.mock.calls[1]?.[1]).not.toBe(firstHoldKey);
   });

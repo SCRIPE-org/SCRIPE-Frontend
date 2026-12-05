@@ -34,7 +34,7 @@ export class PartyRoleMapper {
       entity.partyId,
       entity.roleType,
       entity.createdAt,
-      entity.modifiedAt
+      entity.modifiedAt,
     );
   }
 

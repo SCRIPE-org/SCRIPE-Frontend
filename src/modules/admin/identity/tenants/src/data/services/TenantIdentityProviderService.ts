@@ -25,7 +25,7 @@ export class TenantIdentityProviderService {
 
   async getAll(
     tenantId: string,
-    params?: TenantIdentityProviderListParams
+    params?: TenantIdentityProviderListParams,
   ): Promise<TenantIdentityProviderPagedDto> {
     const url = buildUrl(TENANTS_ENDPOINTS.IDENTITY_PROVIDERS(tenantId), {
       page: params?.page ?? 1,
@@ -37,13 +37,13 @@ export class TenantIdentityProviderService {
 
   async getById(tenantId: string, id: string): Promise<TenantIdentityProviderDetailDto> {
     return this.api.get<TenantIdentityProviderDetailDto>(
-      TENANTS_ENDPOINTS.IDENTITY_PROVIDER_BY_ID(tenantId, id)
+      TENANTS_ENDPOINTS.IDENTITY_PROVIDER_BY_ID(tenantId, id),
     );
   }
 
   async create(
     tenantId: string,
-    payload: CreateTenantIdentityProviderDto
+    payload: CreateTenantIdentityProviderDto,
   ): Promise<{ id: string }> {
     return this.api.post<{ id: string }>(TENANTS_ENDPOINTS.IDENTITY_PROVIDERS(tenantId), payload);
   }
@@ -51,7 +51,7 @@ export class TenantIdentityProviderService {
   async update(
     tenantId: string,
     id: string,
-    payload: UpdateTenantIdentityProviderDto
+    payload: UpdateTenantIdentityProviderDto,
   ): Promise<void> {
     await this.api.put(TENANTS_ENDPOINTS.IDENTITY_PROVIDER_BY_ID(tenantId, id), payload);
   }
@@ -63,7 +63,7 @@ export class TenantIdentityProviderService {
   async testConnection(tenantId: string, id: string): Promise<TenantIdpTestConnectionDto> {
     return this.api.post<TenantIdpTestConnectionDto>(
       TENANTS_ENDPOINTS.IDENTITY_PROVIDER_TEST_CONNECTION(tenantId, id),
-      {}
+      {},
     );
   }
 }

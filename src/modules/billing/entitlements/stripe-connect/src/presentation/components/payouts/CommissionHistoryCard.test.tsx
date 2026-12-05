@@ -24,7 +24,11 @@ vi.mock("@core/providers/settings-provider", () => ({
 describe("CommissionHistoryCard row rendering", () => {
   it("renders non-empty commission rows with formatted amounts, rate, status, and payment ref", () => {
     const originalInnerWidth = window.innerWidth;
-    Object.defineProperty(window, "innerWidth", { value: 1440, writable: true, configurable: true });
+    Object.defineProperty(window, "innerWidth", {
+      value: 1440,
+      writable: true,
+      configurable: true,
+    });
     try {
       render(
         <CommissionHistoryCard
@@ -52,7 +56,7 @@ describe("CommissionHistoryCard row rendering", () => {
           onPageChange={vi.fn()}
           onFilterChange={vi.fn()}
           onClearFilter={vi.fn()}
-        />
+        />,
       );
 
       const table = screen.getByRole("table");
@@ -60,7 +64,9 @@ describe("CommissionHistoryCard row rendering", () => {
       expect(within(table).getByText("-$10.00")).toBeInTheDocument();
       expect(within(table).getByText("$190.00")).toBeInTheDocument();
       expect(within(table).getByText("5.0%")).toBeInTheDocument();
-      expect(within(table).getByText("entitlements.stripeConnect.statusCollected")).toBeInTheDocument();
+      expect(
+        within(table).getByText("entitlements.stripeConnect.statusCollected"),
+      ).toBeInTheDocument();
       expect(within(table).getByText("pi_3Qx8AbCdEfGhI…")).toBeInTheDocument();
       expect(table.textContent).not.toContain("NaN");
       expect(table.textContent).not.toContain("undefined");

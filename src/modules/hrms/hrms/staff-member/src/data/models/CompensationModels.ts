@@ -46,4 +46,3 @@ export interface UpdateCompensationRequestDto {
   notes?: string | null;
   isActive?: boolean;
 }
-

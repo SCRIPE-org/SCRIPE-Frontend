@@ -17,7 +17,10 @@ import type {
   ConvertLeadResult,
   LeadStatus,
 } from "../../domain/models/crm-lead.types";
-import { mapLeadTransitionPayload, saveLeadCustomFieldsIfPresent } from "../utils/leadTransitionHelpers";
+import {
+  mapLeadTransitionPayload,
+  saveLeadCustomFieldsIfPresent,
+} from "../utils/leadTransitionHelpers";
 
 /** State snapshot for the Lead 360 Qualification & Conversion Workspace. */
 export interface LeadDetailState {
@@ -35,7 +38,8 @@ export function useLeadDetailViewModel(leadId: string) {
   const { tenantId } = useCrmTenantScope();
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isQualifyOpen, setIsQualifyOpen] = useState(false);
-  const [qualifyDefaultDecision, setQualifyDefaultDecision] = useState<QualificationDecision>("Qualified");
+  const [qualifyDefaultDecision, setQualifyDefaultDecision] =
+    useState<QualificationDecision>("Qualified");
   const [isLinkPartyOpen, setIsLinkPartyOpen] = useState(false);
   const [isConvertOpen, setIsConvertOpen] = useState(false);
   const [isAssignOwnerOpen, setIsAssignOwnerOpen] = useState(false);
@@ -49,7 +53,7 @@ export function useLeadDetailViewModel(leadId: string) {
       enabled: Boolean(leadId),
       staleTime: 30_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const currentLead = detailQuery.data ?? null;
@@ -78,82 +82,129 @@ export function useLeadDetailViewModel(leadId: string) {
         return null;
       }
     },
-    [leadId, safeQueryClient, tenantId]
+    [leadId, safeQueryClient, tenantId],
   );
 
   const handleUpdateLead = useCallback(
-    async (input: Omit<UpdateLeadInput, "leadId" | "expectedRowVersion">, customFieldValues?: Record<string, unknown>) => {
+    async (
+      input: Omit<UpdateLeadInput, "leadId" | "expectedRowVersion">,
+      customFieldValues?: Record<string, unknown>,
+    ) => {
       if (!currentLead) return false;
       const leadIdToSave = currentLead.id;
       const expectedRowVersion = currentLead.rowVersion;
-      const updated = await runLeadUpdate(async () => {
-        const res = await getCrmContainer().leadRepository.updateLead({ ...input, leadId: leadIdToSave, expectedRowVersion });
-        await saveLeadCustomFieldsIfPresent(leadIdToSave, customFieldValues);
-        return res;
-      }, "Failed to update lead", () => setIsEditOpen(false));
+      const updated = await runLeadUpdate(
+        async () => {
+          const res = await getCrmContainer().leadRepository.updateLead({
+            ...input,
+            leadId: leadIdToSave,
+            expectedRowVersion,
+          });
+          await saveLeadCustomFieldsIfPresent(leadIdToSave, customFieldValues);
+          return res;
+        },
+        "Failed to update lead",
+        () => setIsEditOpen(false),
+      );
       return Boolean(updated);
     },
-    [currentLead, runLeadUpdate]
+    [currentLead, runLeadUpdate],
   );
 
   const handleStatusProgression = useCallback(
     async (targetStatus: LeadStatus) => {
       if (!currentLead || currentLead.status === targetStatus) return true;
-      if (targetStatus === "Converted") { setSubmitError(null); setIsConvertOpen(true); return false; }
-      if (targetStatus === "Disqualified" || (targetStatus === "Qualified" && currentLead.status !== "Converted")) {
+      if (targetStatus === "Converted") {
+        setSubmitError(null);
+        setIsConvertOpen(true);
+        return false;
+      }
+      if (
+        targetStatus === "Disqualified" ||
+        (targetStatus === "Qualified" && currentLead.status !== "Converted")
+      ) {
         setQualifyDefaultDecision(targetStatus === "Disqualified" ? "Disqualified" : "Qualified");
         setSubmitError(null);
         setIsQualifyOpen(true);
         return false;
       }
       const res = await runLeadUpdate(
-        () => getCrmContainer().leadRepository.updateLead({
-          leadId: currentLead.id,
-          markWorking: targetStatus === "Working",
-          targetStatus,
-          expectedRowVersion: currentLead.rowVersion,
-        }),
-        "Failed to transition lead status"
+        () =>
+          getCrmContainer().leadRepository.updateLead({
+            leadId: currentLead.id,
+            markWorking: targetStatus === "Working",
+            targetStatus,
+            expectedRowVersion: currentLead.rowVersion,
+          }),
+        "Failed to transition lead status",
       );
       return Boolean(res);
     },
-    [currentLead, runLeadUpdate]
+    [currentLead, runLeadUpdate],
   );
 
   const handleTransitionSubmit = useCallback(
     async (payload: CrmWorkflowTransitionSubmitPayload) => {
       if (!currentLead) return false;
       const res = await runLeadUpdate(
-        () => getCrmContainer().leadRepository.moveLeadStage(mapLeadTransitionPayload(payload, currentLead.rowVersion)),
-        "Failed to move stage"
+        () =>
+          getCrmContainer().leadRepository.moveLeadStage(
+            mapLeadTransitionPayload(payload, currentLead.rowVersion),
+          ),
+        "Failed to move stage",
       );
       return Boolean(res);
     },
-    [currentLead, runLeadUpdate]
+    [currentLead, runLeadUpdate],
   );
 
-  const handleAssignLeadOwner = useCallback(async (input: AssignLeadOwnerInput) => {
-    const repo = getCrmContainer().leadRepository;
-    const res = await runLeadUpdate(() => {
-      if (!repo.assignOwner) throw new Error("Lead owner assignment unavailable");
-      return repo.assignOwner(input);
-    }, "Failed to assign lead owner", () => setIsAssignOwnerOpen(false));
-    return Boolean(res);
-  }, [runLeadUpdate]);
+  const handleAssignLeadOwner = useCallback(
+    async (input: AssignLeadOwnerInput) => {
+      const repo = getCrmContainer().leadRepository;
+      const res = await runLeadUpdate(
+        () => {
+          if (!repo.assignOwner) throw new Error("Lead owner assignment unavailable");
+          return repo.assignOwner(input);
+        },
+        "Failed to assign lead owner",
+        () => setIsAssignOwnerOpen(false),
+      );
+      return Boolean(res);
+    },
+    [runLeadUpdate],
+  );
 
   const linkPartyBeforeConvert = useCallback(
-    (input: LinkPartyToLeadInput) => runLeadUpdate(() => getCrmContainer().leadRepository.linkParty(input), "Failed to link party"),
-    [runLeadUpdate]
+    (input: LinkPartyToLeadInput) =>
+      runLeadUpdate(
+        () => getCrmContainer().leadRepository.linkParty(input),
+        "Failed to link party",
+      ),
+    [runLeadUpdate],
   );
 
   const handleQualifyLead = useCallback(
-    async (input: QualifyLeadInput) => Boolean(await runLeadUpdate(() => getCrmContainer().leadRepository.qualifyLead(input), "Failed to qualify lead", () => setIsQualifyOpen(false))),
-    [runLeadUpdate]
+    async (input: QualifyLeadInput) =>
+      Boolean(
+        await runLeadUpdate(
+          () => getCrmContainer().leadRepository.qualifyLead(input),
+          "Failed to qualify lead",
+          () => setIsQualifyOpen(false),
+        ),
+      ),
+    [runLeadUpdate],
   );
 
   const handleLinkParty = useCallback(
-    async (input: LinkPartyToLeadInput) => Boolean(await runLeadUpdate(() => getCrmContainer().leadRepository.linkParty(input), "Failed to link party", () => setIsLinkPartyOpen(false))),
-    [runLeadUpdate]
+    async (input: LinkPartyToLeadInput) =>
+      Boolean(
+        await runLeadUpdate(
+          () => getCrmContainer().leadRepository.linkParty(input),
+          "Failed to link party",
+          () => setIsLinkPartyOpen(false),
+        ),
+      ),
+    [runLeadUpdate],
   );
 
   const handleConvertLead = useCallback(
@@ -173,22 +224,41 @@ export function useLeadDetailViewModel(leadId: string) {
         return null;
       }
     },
-    [leadId, safeQueryClient, tenantId]
+    [leadId, safeQueryClient, tenantId],
   );
 
   const lookupCandidateParties = useCallback(
     (query?: string, partyKind?: "Organization" | "Person") =>
       getCrmContainer().accountRepository.lookupCandidateParties(query, partyKind),
-    []
+    [],
   );
 
   return {
-    state, isEditOpen, setIsEditOpen, isQualifyOpen, setIsQualifyOpen,
-    qualifyDefaultDecision, setQualifyDefaultDecision, isLinkPartyOpen, setIsLinkPartyOpen,
-    isConvertOpen, setIsConvertOpen, isAssignOwnerOpen, setIsAssignOwnerOpen,
-    isSubmitting, submitError, setSubmitError,
-    handleUpdateLead, handleStatusProgression, handleTransitionSubmit,
-    handleQualifyLead, handleLinkParty, handleConvertLead, handleAssignLeadOwner,
-    linkPartyBeforeConvert, lookupCandidateParties, refresh: () => detailQuery.refetch().then(() => undefined),
+    state,
+    isEditOpen,
+    setIsEditOpen,
+    isQualifyOpen,
+    setIsQualifyOpen,
+    qualifyDefaultDecision,
+    setQualifyDefaultDecision,
+    isLinkPartyOpen,
+    setIsLinkPartyOpen,
+    isConvertOpen,
+    setIsConvertOpen,
+    isAssignOwnerOpen,
+    setIsAssignOwnerOpen,
+    isSubmitting,
+    submitError,
+    setSubmitError,
+    handleUpdateLead,
+    handleStatusProgression,
+    handleTransitionSubmit,
+    handleQualifyLead,
+    handleLinkParty,
+    handleConvertLead,
+    handleAssignLeadOwner,
+    linkPartyBeforeConvert,
+    lookupCandidateParties,
+    refresh: () => detailQuery.refetch().then(() => undefined),
   };
 }

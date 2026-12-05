@@ -87,7 +87,10 @@ export function BookingGuestAccessCard({
   };
 
   return (
-    <Card className="overflow-hidden border border-nx-line bg-nx-surface" data-testid="guest-access-card">
+    <Card
+      className="overflow-hidden border border-nx-line bg-nx-surface"
+      data-testid="guest-access-card"
+    >
       <CardHeader className="flex flex-row items-center justify-between border-b border-nx-line bg-nx-raised px-4 py-3 sm:px-6">
         <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
           <Link2 className="size-4 text-nx-accent" aria-hidden="true" />
@@ -129,10 +132,7 @@ export function BookingGuestAccessCard({
 
             {sendSuccess && (
               <div className="flex items-center gap-2 rounded-nx-md border border-success/20 bg-success/10 p-3 text-xs font-medium text-success">
-                <Check
-                  className="size-4 shrink-0 text-success"
-                  aria-hidden="true"
-                />
+                <Check className="size-4 shrink-0 text-success" aria-hidden="true" />
                 <span>{sendSuccess}</span>
               </div>
             )}
@@ -174,12 +174,16 @@ export function BookingGuestAccessCard({
                         {copied ? (
                           <>
                             <Check className="size-3.5 text-success" aria-hidden="true" />
-                            <span className="text-success">{t("booking360.guestAccess.linkCopied", { defaultValue: "Copied" })}</span>
+                            <span className="text-success">
+                              {t("booking360.guestAccess.linkCopied", { defaultValue: "Copied" })}
+                            </span>
                           </>
                         ) : (
                           <>
                             <Copy className="size-3.5 text-nx-ink-2" aria-hidden="true" />
-                            <span>{t("booking360.guestAccess.copyLink", { defaultValue: "Copy" })}</span>
+                            <span>
+                              {t("booking360.guestAccess.copyLink", { defaultValue: "Copy" })}
+                            </span>
                           </>
                         )}
                       </Button>
@@ -222,12 +226,16 @@ export function BookingGuestAccessCard({
                         {copiedPin ? (
                           <>
                             <Check className="size-3 text-success me-1" aria-hidden="true" />
-                            <span className="text-success">{t("booking360.guestAccess.pinCopied", { defaultValue: "Copied" })}</span>
+                            <span className="text-success">
+                              {t("booking360.guestAccess.pinCopied", { defaultValue: "Copied" })}
+                            </span>
                           </>
                         ) : (
                           <>
                             <Copy className="size-3 text-nx-ink-2 me-1" aria-hidden="true" />
-                            <span>{t("booking360.guestAccess.copyPin", { defaultValue: "Copy PIN" })}</span>
+                            <span>
+                              {t("booking360.guestAccess.copyPin", { defaultValue: "Copy PIN" })}
+                            </span>
                           </>
                         )}
                       </Button>
@@ -261,7 +269,9 @@ export function BookingGuestAccessCard({
                     <div className="space-y-1 text-xs">
                       <div className="flex items-center gap-1 font-semibold text-nx-ink">
                         <QrCode className="size-3.5 text-nx-accent" aria-hidden="true" />
-                        <span>{t("booking360.guestAccess.qrLabel", { defaultValue: "QR Pass" })}</span>
+                        <span>
+                          {t("booking360.guestAccess.qrLabel", { defaultValue: "QR Pass" })}
+                        </span>
                       </div>
                       <p className="text-[11px] leading-tight text-nx-ink-3">
                         {t("booking360.guestAccess.scanPrompt", {
@@ -308,11 +318,12 @@ export function BookingGuestAccessCard({
                 <div className="bg-nx-raised border-nx-line rounded-nx-md border p-3 text-xs leading-relaxed text-nx-ink-2">
                   <p>
                     Guest access links allow customers to view their booking details and request
-                    cancellations via a self-service portal without requiring an account or mobile app.
+                    cancellations via a self-service portal without requiring an account or mobile
+                    app.
                   </p>
                   <p className="mt-1 text-nx-ink-3">
-                    Tokens are cryptographically bound to the URL fragment and never logged in server
-                    access logs.
+                    Tokens are cryptographically bound to the URL fragment and never logged in
+                    server access logs.
                   </p>
                 </div>
 

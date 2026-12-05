@@ -98,30 +98,24 @@ describe("Profile accessibility labels and workstation preference hardening", ()
     render(
       <ProfileRailLayout profile={profile} selectedAcademyId="ac-1" onSwitchAcademy={vi.fn()}>
         <div>Body</div>
-      </ProfileRailLayout>
+      </ProfileRailLayout>,
     );
-    expect(
-      screen.getByRole("combobox", { name: "profile.rail.activeCampus" })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "profile.rail.activeCampus" })).toBeInTheDocument();
 
     render(<AccountNotificationsView />);
-    expect(
-      screen.getByRole("textbox", { name: /common\.from/i })
-    ).toHaveValue("22:00");
-    expect(
-      screen.getByRole("textbox", { name: /common\.to/i })
-    ).toHaveValue("07:00");
+    expect(screen.getByRole("textbox", { name: /common\.from/i })).toHaveValue("22:00");
+    expect(screen.getByRole("textbox", { name: /common\.to/i })).toHaveValue("07:00");
   });
 
   it("enforces scr_pref_accent allowlist validation in useWorkstationPreferencesViewModel", () => {
     vi.mocked(localStorage.getItem).mockImplementation((key) =>
-      key === "scr_pref_accent" ? "injected-value" : null
+      key === "scr_pref_accent" ? "injected-value" : null,
     );
     const { result: tamperedResult } = renderHook(() => useWorkstationPreferencesViewModel());
     expect(tamperedResult.current.accent).toBe("signal-lime");
 
     vi.mocked(localStorage.getItem).mockImplementation((key) =>
-      key === "scr_pref_accent" ? "electric-emerald" : null
+      key === "scr_pref_accent" ? "electric-emerald" : null,
     );
     const { result: validResult } = renderHook(() => useWorkstationPreferencesViewModel());
     expect(validResult.current.accent).toBe("electric-emerald");
@@ -134,7 +128,7 @@ describe("Profile accessibility labels and workstation preference hardening", ()
 
     await waitFor(() => {
       expect(screen.getByTestId("notifications-save-error-alert")).toHaveTextContent(
-        "Notification gateway unavailable"
+        "Notification gateway unavailable",
       );
     });
   });

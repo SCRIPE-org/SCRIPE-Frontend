@@ -16,16 +16,14 @@ export class AcademySeasonsRepository implements IAcademySeasonsRepository {
   }
 
   async createSeason(payload: CreateSeasonPayload): Promise<AcademySeason> {
-    const created = await this.service.createSeason(
-      AcademySeasonMapper.toCreateRequest(payload)
-    );
+    const created = await this.service.createSeason(AcademySeasonMapper.toCreateRequest(payload));
     return AcademySeasonMapper.toEntity(created);
   }
 
   async updateSeason(id: string, payload: UpdateSeasonPayload): Promise<AcademySeason> {
     const updated = await this.service.updateSeason(
       id,
-      AcademySeasonMapper.toUpdateRequest(payload)
+      AcademySeasonMapper.toUpdateRequest(payload),
     );
     return AcademySeasonMapper.toEntity(updated);
   }

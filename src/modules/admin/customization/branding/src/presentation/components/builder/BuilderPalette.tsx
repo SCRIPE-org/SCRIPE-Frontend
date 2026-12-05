@@ -114,7 +114,7 @@ function getFilteredGroups(activeAuthPage?: string): ComponentGroup[] {
   };
   const activeForm = formForPage[activeAuthPage || "login"] || "loginForm";
   const excludedForms = (["loginForm", "forgotForm", "resetForm"] as CanvasComponentType[]).filter(
-    (f) => f !== activeForm
+    (f) => f !== activeForm,
   );
 
   return COMPONENT_GROUPS.map((group) => ({
@@ -176,7 +176,7 @@ function DraggablePaletteItem({
         isDragging && "scale-95 border-nx-accent opacity-50 ring-1 ring-nx-accent-wash",
         isDisabled
           ? "cursor-not-allowed border-nx-line bg-nx-raised opacity-50"
-          : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover"
+          : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover",
       )}
       title={t(descriptionKey)}
     >
@@ -248,7 +248,7 @@ export function BuilderPalette({ components, onQuickAdd, activeAuthPage }: Build
 
           // Count used singletons for badge
           const usedCount = groupCatalogItems.filter(
-            (c) => c.singleton && hasSingletonComponent(components, c.type)
+            (c) => c.singleton && hasSingletonComponent(components, c.type),
           ).length;
 
           return (
@@ -263,7 +263,7 @@ export function BuilderPalette({ components, onQuickAdd, activeAuthPage }: Build
                   "flex h-auto w-full items-center gap-2 rounded-none px-2.5 py-2 text-start font-normal transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
                   isExpanded
                     ? "bg-nx-raised hover:bg-nx-raised"
-                    : "bg-transparent hover:bg-nx-hover"
+                    : "bg-transparent hover:bg-nx-hover",
                 )}
               >
                 <GroupIcon className="h-3.5 w-3.5 text-nx-ink-3" aria-hidden="true" />
@@ -281,7 +281,7 @@ export function BuilderPalette({ components, onQuickAdd, activeAuthPage }: Build
                 <ChevronDown
                   className={cn(
                     "h-3 w-3 text-nx-ink-3 transition-transform duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                    isExpanded && "rotate-180"
+                    isExpanded && "rotate-180",
                   )}
                   aria-hidden="true"
                 />

@@ -1,15 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Boxes,
-  CheckCircle2,
-  AlertCircle,
-  RefreshCw,
-  Send,
-  Layers,
-  Users,
-} from "lucide-react";
+import { Boxes, CheckCircle2, AlertCircle, RefreshCw, Send, Layers, Users } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
 import { Checkbox } from "@core/ui/checkbox";
@@ -31,20 +23,14 @@ export function ResourceAdvancedTab({ vm }: Props) {
   const { t } = useI18n();
 
   const [allocationMode, setAllocationMode] = useState<ResourceAllocationMode>(
-    vm.resource?.capacity?.allocationMode ?? "SingleUnit"
+    vm.resource?.capacity?.allocationMode ?? "SingleUnit",
   );
   const [maxConcurrency, setMaxConcurrency] = useState<number>(
-    vm.resource?.capacity?.maxConcurrentUsage ?? vm.resource?.unitCount ?? 1
+    vm.resource?.capacity?.maxConcurrentUsage ?? vm.resource?.unitCount ?? 1,
   );
-  const [isComposite, setIsComposite] = useState<boolean>(
-    Boolean(vm.resource?.isComposite)
-  );
-  const [parentId, setParentId] = useState<string>(
-    vm.resource?.parentSchedulableResourceId ?? ""
-  );
-  const [unitLabel, setUnitLabel] = useState<string>(
-    vm.resource?.namedUnitLabel ?? ""
-  );
+  const [isComposite, setIsComposite] = useState<boolean>(Boolean(vm.resource?.isComposite));
+  const [parentId, setParentId] = useState<string>(vm.resource?.parentSchedulableResourceId ?? "");
+  const [unitLabel, setUnitLabel] = useState<string>(vm.resource?.namedUnitLabel ?? "");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -141,14 +127,18 @@ export function ResourceAdvancedTab({ vm }: Props) {
                 <CheckCircle2 className="size-4 text-success" aria-hidden="true" />
                 <AlertDescription className="text-xs font-semibold">
                   {t("resources.advanced.canPublish", {
-                    defaultValue: "All publication criteria satisfied. Court is ready for live bookings.",
+                    defaultValue:
+                      "All publication criteria satisfied. Court is ready for live bookings.",
                   })}
                 </AlertDescription>
               </Alert>
             ) : (
               <div className="space-y-2">
                 <Alert className="border-warning/30 bg-warning/10 py-2.5 text-nx-warning-strong">
-                  <AlertCircle className="size-4 shrink-0 text-nx-warning-strong" aria-hidden="true" />
+                  <AlertCircle
+                    className="size-4 shrink-0 text-nx-warning-strong"
+                    aria-hidden="true"
+                  />
                   <AlertDescription className="text-xs font-semibold">
                     {t("resources.advanced.hasBlockers", {
                       defaultValue: "Publication blockers found:",
@@ -249,7 +239,9 @@ export function ResourceAdvancedTab({ vm }: Props) {
                   min={1}
                   max={500}
                   value={maxConcurrency}
-                  onChange={(e) => setMaxConcurrency(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                  onChange={(e) =>
+                    setMaxConcurrency(Math.max(1, parseInt(e.target.value, 10) || 1))
+                  }
                   className="h-9 rounded-lg text-xs"
                 />
               </div>

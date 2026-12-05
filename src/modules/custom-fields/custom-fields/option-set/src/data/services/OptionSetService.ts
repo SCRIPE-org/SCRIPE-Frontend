@@ -67,7 +67,7 @@ export class OptionSetService implements IOptionSetService {
 
   async getVersion(versionId: string): Promise<OptionSetVersionModel> {
     const response = await this.api.get<OptionSetVersionJson>(
-      OPTION_SET_ENDPOINTS.VERSION(versionId)
+      OPTION_SET_ENDPOINTS.VERSION(versionId),
     );
     return OptionSetVersionModel.fromJson(response);
   }
@@ -86,7 +86,7 @@ export class OptionSetService implements IOptionSetService {
 
   async createVersion(
     optionSetId: string,
-    data: OptionSetVersionItemsRequestJson
+    data: OptionSetVersionItemsRequestJson,
   ): Promise<{ id: string }> {
     // Nested under the SET, because creating a version needs its parent. The other three version
     // routes are keyed by the version's own id and are flat siblings of `{id}` -- the asymmetry is
@@ -106,25 +106,25 @@ export class OptionSetService implements IOptionSetService {
 
   async bind(
     fieldVersionId: string,
-    data: BindOptionSetRequestJson
+    data: BindOptionSetRequestJson,
   ): Promise<OptionSetBindingResultModel> {
     const response = await this.api.post<OptionSetBindingResultJson>(
       OPTION_SET_ENDPOINTS.BIND(fieldVersionId),
-      data
+      data,
     );
     return OptionSetBindingResultModel.fromJson(response);
   }
 
   async rebind(
     fieldVersionId: string,
-    data: BindOptionSetRequestJson
+    data: BindOptionSetRequestJson,
   ): Promise<OptionSetBindingResultModel> {
     // Same path as `bind`, different verb. Named separately because the two refuse each other's
     // preconditions -- bind 409s when already bound, rebind 409s when not -- and only this one can
     // deactivate options a tenant is currently offering.
     const response = await this.api.put<OptionSetBindingResultJson>(
       OPTION_SET_ENDPOINTS.REBIND(fieldVersionId),
-      data
+      data,
     );
     return OptionSetBindingResultModel.fromJson(response);
   }
@@ -133,7 +133,7 @@ export class OptionSetService implements IOptionSetService {
     // The one DELETE in this module that returns a BODY rather than 204: unbinding reports what it
     // left behind, which is the whole point of an operation that touches no rows.
     const response = await this.api.delete<OptionSetBindingResultJson>(
-      OPTION_SET_ENDPOINTS.UNBIND(fieldVersionId)
+      OPTION_SET_ENDPOINTS.UNBIND(fieldVersionId),
     );
     return OptionSetBindingResultModel.fromJson(response);
   }

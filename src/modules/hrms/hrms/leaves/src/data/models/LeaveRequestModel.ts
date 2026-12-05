@@ -74,7 +74,7 @@ export class LeaveRequestModel {
       endDate: json.endDate,
       totalDays: json.totalDays ?? 0,
       status: json.status,
-      reason: "reason" in json ? json.reason ?? "" : "",
+      reason: "reason" in json ? (json.reason ?? "") : "",
       attachmentMediaId: "attachmentMediaId" in json ? json.attachmentMediaId : undefined,
       attachmentFileName: "attachmentFileName" in json ? json.attachmentFileName : undefined,
       decisionByUserId: "decisionByUserId" in json ? json.decisionByUserId : undefined,

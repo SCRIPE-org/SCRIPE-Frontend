@@ -44,7 +44,7 @@ export class PartyMapper {
       entity.legalName,
       entity.primaryPhone,
       entity.primaryEmail,
-      entity.roles
+      entity.roles,
     );
   }
 
@@ -60,7 +60,7 @@ export class PartyMapper {
    * Convert PartyContactLookupResponseJson (API lookup DTO) to PartyContactLookup domain entity
    */
   static toContactLookup(
-    dto: import("../models/PartyModel").PartyContactLookupResponseJson
+    dto: import("../models/PartyModel").PartyContactLookupResponseJson,
   ): import("../../domain/entities/Party").PartyContactLookup {
     return {
       id: dto.id,

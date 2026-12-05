@@ -1,7 +1,8 @@
 export const en = {
   academyOfferings: {
     title: "Term Offerings",
-    subtitle: "Deliver programs across operational branches and seasons with governed capacity bounds.",
+    subtitle:
+      "Deliver programs across operational branches and seasons with governed capacity bounds.",
     operationsHub: "Academy Operations",
     refresh: "Refresh",
     retry: "Retry",
@@ -14,7 +15,8 @@ export const en = {
     createFailed: "Failed to create program offering.",
     createSuccessTitle: "Offering created",
     createSuccessDesc: "The program offering is now available for cohort planning.",
-    branchesLoadFailed: "Unable to load operational branches. Creating an offering is unavailable until branches load.",
+    branchesLoadFailed:
+      "Unable to load operational branches. Creating an offering is unavailable until branches load.",
     branchesUnavailable: "No operational branches are configured for this tenant.",
     filteredBySeason: "Filtered by Season Context:",
     filteredByProgram: "Filtered by Program Context:",
@@ -24,9 +26,11 @@ export const en = {
     emptyTitle: "No Offerings Established",
     emptyDesc: "Link programs to seasons and branches to start accepting athlete enrollments.",
     emptyProgramTitle: "No Offerings Found for This Program",
-    emptyProgramDesc: "Create a new offering linked to this program to begin cohort delivery and enrollments.",
+    emptyProgramDesc:
+      "Create a new offering linked to this program to begin cohort delivery and enrollments.",
     emptySeasonTitle: "No Offerings Found for This Season",
-    emptySeasonDesc: "Create a new program offering linked to this season to begin delivering cohorts.",
+    emptySeasonDesc:
+      "Create a new program offering linked to this season to begin delivering cohorts.",
     kpiTotal: "Total Offerings",
     kpiOpen: "Open for Enrollment",
     kpiInProgress: "In Progress",

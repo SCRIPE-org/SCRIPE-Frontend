@@ -12,23 +12,15 @@ describe("studio-viewmodel.helpers", () => {
   const t = (key: string) => key;
 
   it("validates upload extension (.xlsx, .csv, .tsv) and 25 MB limit client-side", () => {
-    expect(
-      validateUploadFileClientSide(new File(["a"], "leads.xlsx"), t)
-    ).toBeNull();
-    expect(
-      validateUploadFileClientSide(new File(["a"], "leads.CSV"), t)
-    ).toBeNull();
-    expect(
-      validateUploadFileClientSide(new File(["a"], "leads.tsv"), t)
-    ).toBeNull();
-    expect(
-      validateUploadFileClientSide(new File(["a"], "malware.exe"), t)
-    ).toBe("dataExchange.errors.invalidFileType");
+    expect(validateUploadFileClientSide(new File(["a"], "leads.xlsx"), t)).toBeNull();
+    expect(validateUploadFileClientSide(new File(["a"], "leads.CSV"), t)).toBeNull();
+    expect(validateUploadFileClientSide(new File(["a"], "leads.tsv"), t)).toBeNull();
+    expect(validateUploadFileClientSide(new File(["a"], "malware.exe"), t)).toBe(
+      "dataExchange.errors.invalidFileType",
+    );
 
     const hugeFile = { name: "huge.xlsx", size: MAX_UPLOAD_BYTES + 1 } as File;
-    expect(validateUploadFileClientSide(hugeFile, t)).toBe(
-      "dataExchange.errors.fileTooLarge"
-    );
+    expect(validateUploadFileClientSide(hugeFile, t)).toBe("dataExchange.errors.fileTooLarge");
   });
 
   it("extracts details, response.data, and validation errors[] in getStudioErrorMessage", () => {
@@ -40,7 +32,7 @@ describe("studio-viewmodel.helpers", () => {
       },
     };
     expect(getStudioErrorMessage(errWithArray, "fallback")).toBe(
-      "Import validation failed: Email is required; Phone is invalid"
+      "Import validation failed: Email is required; Phone is invalid",
     );
 
     const errWithRecord = {
@@ -51,9 +43,7 @@ describe("studio-viewmodel.helpers", () => {
         },
       },
     };
-    expect(getStudioErrorMessage(errWithRecord, "fallback")).toBe(
-      "File exceeds row limit."
-    );
+    expect(getStudioErrorMessage(errWithRecord, "fallback")).toBe("File exceeds row limit.");
 
     expect(getStudioErrorMessage({ message: "HTTP 500" }, "fallback")).toBe("fallback");
     expect(getStudioErrorMessage(null, "fallback")).toBe("fallback");

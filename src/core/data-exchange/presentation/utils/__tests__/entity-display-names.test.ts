@@ -102,7 +102,9 @@ describe("getEntityDisplayName", () => {
   });
 
   it("cleans unmapped dotted key to readable capitalized name", () => {
-    expect(getEntityDisplayName("sports.custom-athlete", mockT, false, null)).toBe("Custom Athlete");
+    expect(getEntityDisplayName("sports.custom-athlete", mockT, false, null)).toBe(
+      "Custom Athlete",
+    );
   });
 
   it("consults runtime catalog metadata registry when descriptor is not passed", () => {
@@ -114,8 +116,16 @@ describe("getEntityDisplayName", () => {
 
   it("supports bulk registration and clearing of runtime catalog names", () => {
     registerEntityDisplayNames([
-      { entityKey: "party.person", displayNameEn: "Global Individuals", displayNameAr: "أفراد عالميون" },
-      { entityKey: "identity.user", displayNameEn: "Platform Accounts", displayNameAr: "حسابات المنصة" },
+      {
+        entityKey: "party.person",
+        displayNameEn: "Global Individuals",
+        displayNameAr: "أفراد عالميون",
+      },
+      {
+        entityKey: "identity.user",
+        displayNameEn: "Platform Accounts",
+        displayNameAr: "حسابات المنصة",
+      },
     ]);
 
     expect(getEntityDisplayName("party.person", null, false)).toBe("Global Individuals");

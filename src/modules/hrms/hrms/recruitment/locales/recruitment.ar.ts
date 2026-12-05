@@ -1,7 +1,8 @@
 export const ar = {
   recruitment: {
     title: "التوظيف والمقابلات",
-    subtitle: "إدارة مسارات المرشحين وجولات المقابلات والتقييمات وملفات السيرة الذاتية وتحويل المقبولين إلى موظفين رسميين.",
+    subtitle:
+      "إدارة مسارات المرشحين وجولات المقابلات والتقييمات وملفات السيرة الذاتية وتحويل المقبولين إلى موظفين رسميين.",
     addCandidate: "إضافة مرشح",
     editCandidate: "تعديل بيانات المرشح",
     deleteCandidate: "حذف المرشح",
@@ -268,7 +269,7 @@ export const ar = {
         download: "تحميل آمن",
         delete: "حذف",
         deleteConfirmTitle: "حذف المستند",
-        deleteConfirmDesc: "هل أنت متأكد من حذف \"{title}\"؟",
+        deleteConfirmDesc: 'هل أنت متأكد من حذف "{title}"؟',
         emptyTitle: "لا توجد مستندات مرفقة",
         emptyDesc: "قم برفع السيرة الذاتية أو خطاب التقديم أو الشهادات الداعمة من النموذج أعلاه.",
         fileRequired: "يرجى اختيار ملف للرفع.",
@@ -276,7 +277,8 @@ export const ar = {
       },
       history: {
         title: "السجل الزمني لنشاط التوظيف",
-        subtitle: "سجل تدقيق غير قابل للتعديل لجميع تغييرات الحالة والمقابلات والمستندات والتحويل إلى موظف.",
+        subtitle:
+          "سجل تدقيق غير قابل للتعديل لجميع تغييرات الحالة والمقابلات والمستندات والتحويل إلى موظف.",
         emptyTitle: "لا يوجد نشاط مسجل",
         emptyDesc: "ستظهر جميع الإجراءات المنفذة على هذا المرشح هنا بترتيب زمني.",
         byActor: "بواسطة {actor}",
@@ -286,11 +288,15 @@ export const ar = {
         documentUploadedDesc: "تم رفع مستند {docType} بعنوان «{title}».",
         documentDeletedDesc: "تم حذف مستند {docType} بعنوان «{title}».",
         statusChangedDesc: "تم تغيير الحالة من {from} إلى {to}.",
-        interviewScheduledDesc: "تمت جدولة مقابلة الجولة #{round} ({interviewType}) مع {interviewer}.",
-        interviewRescheduledDesc: "تمت إعادة جدولة الجولة #{round} ({interviewType}) من {from} إلى {to}.",
+        interviewScheduledDesc:
+          "تمت جدولة مقابلة الجولة #{round} ({interviewType}) مع {interviewer}.",
+        interviewRescheduledDesc:
+          "تمت إعادة جدولة الجولة #{round} ({interviewType}) من {from} إلى {to}.",
         interviewCancelledDesc: "تم إلغاء مقابلة الجولة #{round} ({interviewType}).",
-        interviewEvaluatedDesc: "تم تقييم الجولة #{round} ({interviewType}): {recommendation} (الدرجة: {score}/100).",
-        convertedDesc: "تم التحويل إلى الموظف {code} (تاريخ التعيين: {hireDate}، الحالة: {status}).",
+        interviewEvaluatedDesc:
+          "تم تقييم الجولة #{round} ({interviewType}): {recommendation} (الدرجة: {score}/100).",
+        convertedDesc:
+          "تم التحويل إلى الموظف {code} (تاريخ التعيين: {hireDate}، الحالة: {status}).",
       },
       decision: {
         title: "تحديث قرار المرشح",
@@ -306,8 +312,10 @@ export const ar = {
       },
       convert: {
         title: "تحويل المرشح إلى موظف رسمي",
-        description: "إنشاء ملف موظف مرتبط في نظام الموارد البشرية وتحديث حالة المرشح إلى تم التحويل.",
-        pendingStartNotice: "تم اختيار تاريخ تعيين مستقبلي: سيتم إنشاء الموظف بحالة «بانتظار المباشرة» حتى تاريخ {date}.",
+        description:
+          "إنشاء ملف موظف مرتبط في نظام الموارد البشرية وتحديث حالة المرشح إلى تم التحويل.",
+        pendingStartNotice:
+          "تم اختيار تاريخ تعيين مستقبلي: سيتم إنشاء الموظف بحالة «بانتظار المباشرة» حتى تاريخ {date}.",
         fullName: "الاسم القانوني الكامل",
         email: "البريد الإلكتروني",
         phone: "رقم الهاتف",

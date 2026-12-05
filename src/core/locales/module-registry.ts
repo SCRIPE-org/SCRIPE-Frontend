@@ -183,30 +183,12 @@ import {
   en as hrmsStaffCompetencyEn,
   ar as hrmsStaffCompetencyAr,
 } from "@modules/hrms/staff-competency/locales";
-import {
-  en as hrmsOverviewEn,
-  ar as hrmsOverviewAr,
-} from "@modules/hrms/overview/locales";
-import {
-  en as hrmsPayrollEn,
-  ar as hrmsPayrollAr,
-} from "@modules/hrms/payroll/locales";
-import {
-  en as hrmsLeavesEn,
-  ar as hrmsLeavesAr,
-} from "@modules/hrms/leaves/locales";
-import {
-  en as hrmsJobsEn,
-  ar as hrmsJobsAr,
-} from "@modules/hrms/jobs/locales";
-import {
-  en as hrmsAttendanceEn,
-  ar as hrmsAttendanceAr,
-} from "@modules/hrms/attendance/locales";
-import {
-  en as hrmsSchedulesEn,
-  ar as hrmsSchedulesAr,
-} from "@modules/hrms/schedules/locales";
+import { en as hrmsOverviewEn, ar as hrmsOverviewAr } from "@modules/hrms/overview/locales";
+import { en as hrmsPayrollEn, ar as hrmsPayrollAr } from "@modules/hrms/payroll/locales";
+import { en as hrmsLeavesEn, ar as hrmsLeavesAr } from "@modules/hrms/leaves/locales";
+import { en as hrmsJobsEn, ar as hrmsJobsAr } from "@modules/hrms/jobs/locales";
+import { en as hrmsAttendanceEn, ar as hrmsAttendanceAr } from "@modules/hrms/attendance/locales";
+import { en as hrmsSchedulesEn, ar as hrmsSchedulesAr } from "@modules/hrms/schedules/locales";
 import {
   en as hrmsRecruitmentEn,
   ar as hrmsRecruitmentAr,
@@ -329,7 +311,10 @@ import { en as venueReportsEn, ar as venueReportsAr } from "@modules/venue/repor
 import { en as venueSettingsEn, ar as venueSettingsAr } from "@modules/venue/settings/locales";
 import { en as venueSharedEn, ar as venueSharedAr } from "@modules/venue/shared/locales";
 import { en as guestPortalEn, ar as guestPortalAr } from "@modules/venue/guest-portal/locales";
-import { en as orgDepartmentsEn, ar as orgDepartmentsAr } from "@modules/organization-core/departments/locales";
+import {
+  en as orgDepartmentsEn,
+  ar as orgDepartmentsAr,
+} from "@modules/organization-core/departments/locales";
 
 // ─── Academy ────────────────────────────────────────────────────────────────
 import {
@@ -344,18 +329,12 @@ import {
   en as academyAthletesEn,
   ar as academyAthletesAr,
 } from "@modules/academy/athletes/locales";
-import {
-  en as academyTrialsEn,
-  ar as academyTrialsAr,
-} from "@modules/academy/trials/locales";
+import { en as academyTrialsEn, ar as academyTrialsAr } from "@modules/academy/trials/locales";
 import {
   en as academyEnrollmentsEn,
   ar as academyEnrollmentsAr,
 } from "@modules/academy/enrollments/locales";
-import {
-  en as academyGroupsEn,
-  ar as academyGroupsAr,
-} from "@modules/academy/groups/locales";
+import { en as academyGroupsEn, ar as academyGroupsAr } from "@modules/academy/groups/locales";
 import {
   en as academyOfferingsEn,
   ar as academyOfferingsAr,
@@ -364,10 +343,7 @@ import {
   en as academyLocationsEn,
   ar as academyLocationsAr,
 } from "@modules/academy/locations/locales";
-import {
-  en as academySeasonsEn,
-  ar as academySeasonsAr,
-} from "@modules/academy/seasons/locales";
+import { en as academySeasonsEn, ar as academySeasonsAr } from "@modules/academy/seasons/locales";
 import {
   en as academySessionsEn,
   ar as academySessionsAr,
@@ -395,15 +371,27 @@ import { en as crmWorkflowsEn, ar as crmWorkflowsAr } from "@modules/crm/workflo
 import { en as crmReportsEn, ar as crmReportsAr } from "@modules/crm/reports/locales";
 import { en as crmSettingsEn, ar as crmSettingsAr } from "@modules/crm/settings/locales";
 import { en as crmLeadsEn, ar as crmLeadsAr } from "@modules/crm/leads/locales";
-import { en as crmOpportunitiesEn, ar as crmOpportunitiesAr } from "@modules/crm/opportunities/locales";
+import {
+  en as crmOpportunitiesEn,
+  ar as crmOpportunitiesAr,
+} from "@modules/crm/opportunities/locales";
 import { en as crmAccountsEn, ar as crmAccountsAr } from "@modules/crm/accounts/locales";
 import { en as crmContactsEn, ar as crmContactsAr } from "@modules/crm/contacts/locales";
 import { en as crmActivitiesEn, ar as crmActivitiesAr } from "@modules/crm/activities/locales";
 
 // ─── Data Transfer (3 sub-modules) ─────────────────────────
-import { en as dataTransferEntitiesEn, ar as dataTransferEntitiesAr } from "@modules/data-transfer/entities/locales";
-import { en as dataTransferJobsEn, ar as dataTransferJobsAr } from "@modules/data-transfer/jobs/locales";
-import { en as dataTransferPresetsEn, ar as dataTransferPresetsAr } from "@modules/data-transfer/presets/locales";
+import {
+  en as dataTransferEntitiesEn,
+  ar as dataTransferEntitiesAr,
+} from "@modules/data-transfer/entities/locales";
+import {
+  en as dataTransferJobsEn,
+  ar as dataTransferJobsAr,
+} from "@modules/data-transfer/jobs/locales";
+import {
+  en as dataTransferPresetsEn,
+  ar as dataTransferPresetsAr,
+} from "@modules/data-transfer/presets/locales";
 
 // ─── Merged Dictionaries ───────────────────────────────
 export const allModulesEn: Record<string, unknown> = deepMerge(

@@ -5,5 +5,9 @@ import { AttendanceQueueView } from "@modules/academy/attendance/src/presentatio
 export const metadata: Metadata = { title: "Academy Attendance" };
 
 export default function AttendancePage() {
-  return <ModuleErrorBoundary moduleName="academy.attendance"><AttendanceQueueView /></ModuleErrorBoundary>;
+  return (
+    <ModuleErrorBoundary moduleName="academy.attendance">
+      <AttendanceQueueView />
+    </ModuleErrorBoundary>
+  );
 }

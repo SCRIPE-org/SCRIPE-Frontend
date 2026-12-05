@@ -78,7 +78,7 @@ export function FlatSection({
 
   const selectedInFlat = permissions.reduce(
     (n, p) => n + (selectedPermissionCodes.has(p.code) ? 1 : 0),
-    0
+    0,
   );
 
   return (
@@ -183,7 +183,7 @@ export function FlatPermRow({
     <div
       className={cn(
         "flex h-9 items-center gap-3 px-4 transition-colors duration-nx-micro ease-nx-enter hover:bg-nx-hover motion-reduce:transition-none",
-        className
+        className,
       )}
     >
       <Checkbox
@@ -225,7 +225,7 @@ export function FlatPermRow({
                     "focus-visible:shadow-nx-focus focus-visible:outline-none",
                     custom
                       ? "bg-nx-accent-wash hover:bg-nx-accent-wash border-nx-accent text-nx-accent"
-                      : "border-nx-line text-nx-ink-3 hover:border-nx-line-hi hover:text-nx-ink-2"
+                      : "border-nx-line text-nx-ink-3 hover:border-nx-line-hi hover:text-nx-ink-2",
                   )}
                 >
                   {hasRestrictions && (

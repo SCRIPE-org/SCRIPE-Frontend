@@ -97,7 +97,7 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
         passwordRequireLowercase: false,
         passwordRequireNumber: true,
         passwordRequireSpecial: false,
-      })
+      }),
     );
     mockGetCustomFields.mockResolvedValue([]);
 
@@ -111,11 +111,7 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
   });
 
   it("retains ?token= query parameter across Next.js 16 replaceState re-render when useSearchParams syncs to empty", async () => {
-    window.history.replaceState(
-      {},
-      "",
-      "/setup-account?token=query-invite-tok-123&_tenant=SCRIPE"
-    );
+    window.history.replaceState({}, "", "/setup-account?token=query-invite-tok-123&_tenant=SCRIPE");
     mockValidateToken.mockResolvedValue(
       new SetupTokenInfo({
         isValid: true,
@@ -128,7 +124,7 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
         passwordRequireLowercase: true,
         passwordRequireNumber: true,
         passwordRequireSpecial: true,
-      })
+      }),
     );
     mockGetCustomFields.mockResolvedValue([]);
 
@@ -154,7 +150,7 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
         adminUsername="admin.ahly"
         adminName="Admin Ahly"
         adminEmail="admin@ahly.test"
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: /auth.accountSetup.enterWorkspace/i }));
@@ -165,7 +161,7 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
     window.history.replaceState(
       {},
       "",
-      "/setup-account?token=legacy-query-tok&_tenant=SCRIPE#token=preferred-hash-tok&step=1"
+      "/setup-account?token=legacy-query-tok&_tenant=SCRIPE#token=preferred-hash-tok&step=1",
     );
     mockValidateToken.mockResolvedValue(
       new SetupTokenInfo({
@@ -175,7 +171,7 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
         tenantName: "Club",
         tenantCode: "SCRIPE",
         passwordMinLength: 12,
-      })
+      }),
     );
     mockGetCustomFields.mockResolvedValue([]);
 
@@ -201,7 +197,7 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
       ACCOUNT_SETUP_ENDPOINTS.VALIDATE_TOKEN,
       undefined,
       undefined,
-      { headers: { "X-Setup-Token": "hdr-secret-tok" } }
+      { headers: { "X-Setup-Token": "hdr-secret-tok" } },
     );
     expect(ACCOUNT_SETUP_ENDPOINTS.VALIDATE_TOKEN).not.toContain("token=");
     expect(AUTH_ENDPOINTS.ACCOUNT_SETUP.VALIDATE_TOKEN).not.toContain("token=");
@@ -212,7 +208,7 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
       ACCOUNT_SETUP_ENDPOINTS.CUSTOM_FIELDS,
       undefined,
       undefined,
-      { headers: { "X-Setup-Token": "hdr-secret-tok" } }
+      { headers: { "X-Setup-Token": "hdr-secret-tok" } },
     );
     expect(ACCOUNT_SETUP_ENDPOINTS.CUSTOM_FIELDS).not.toContain("token=");
 
@@ -225,7 +221,7 @@ describe("Account setup security, mapper policy & URL hygiene", () => {
       ACCOUNT_SETUP_ENDPOINTS.ACTIVATE,
       expect.objectContaining({ token: "hdr-secret-tok" }),
       undefined,
-      { headers: { "X-Setup-Token": "hdr-secret-tok" } }
+      { headers: { "X-Setup-Token": "hdr-secret-tok" } },
     );
   });
 });

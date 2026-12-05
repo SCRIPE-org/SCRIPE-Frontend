@@ -47,7 +47,7 @@ export function buildPostureChecklistItems(
   t: (key: string, params?: Record<string, string | number>) => string,
   security?: Partial<
     Pick<SovereignSecuritySlice, "postureChecklist" | "isTwoFactorEnabled" | "isPasswordExpired">
-  > | null
+  > | null,
 ): PostureChecklistViewItem[] {
   const checklist =
     accountContext?.postureChecklist && accountContext.postureChecklist.length > 0

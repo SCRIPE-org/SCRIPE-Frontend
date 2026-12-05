@@ -67,7 +67,9 @@ function tryExtractOrigin(rawUrl: string | undefined): string | null {
 
 function getConfiguredBackendOrigins(): Set<string> {
   const origins = new Set<string>();
-  const apiOrigin = tryExtractOrigin(process.env.NEXT_PUBLIC_API_URL || "http://localhost:5035/api");
+  const apiOrigin = tryExtractOrigin(
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5035/api",
+  );
   if (apiOrigin) origins.add(apiOrigin);
 
   const identityOrigin = tryExtractOrigin(process.env.NEXT_PUBLIC_IDENTITY_API_URL);
@@ -85,7 +87,7 @@ function getConfiguredBackendOrigins(): Set<string> {
  */
 export function isSafeRedirectTarget(
   path: string | null | undefined,
-  options?: RedirectValidationOptions
+  options?: RedirectValidationOptions,
 ): boolean {
   if (!path) return false;
   const trimmed = path.trim();
@@ -153,7 +155,7 @@ export function isSafeRedirectTarget(
 export function getSafeRedirectPath(
   path: string | null | undefined,
   fallback = "/overview",
-  options?: RedirectValidationOptions
+  options?: RedirectValidationOptions,
 ): string {
   if (!isSafeRedirectTarget(path, options)) return fallback;
 
@@ -181,7 +183,7 @@ export function getSafeRedirectPath(
  */
 export function extractEligibleDeepLink(
   path: string | null | undefined,
-  options?: RedirectValidationOptions
+  options?: RedirectValidationOptions,
 ): string | null {
   if (!isSafeRedirectTarget(path, options)) return null;
 
@@ -267,7 +269,7 @@ export function buildAuthContextUrl(
     tenantCode?: string | null;
     redirect?: string | null;
     resetSuccess?: boolean;
-  }
+  },
 ): string {
   const qs = new URLSearchParams();
   if (params.resetSuccess) {

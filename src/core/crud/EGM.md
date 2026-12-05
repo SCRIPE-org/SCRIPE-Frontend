@@ -1,15 +1,17 @@
 # @core/crud Blueprint
 
 ## System Overview
+
 Unified CRUD & Responsive Data Workbench engine (`@core/crud`) powering tabular (`TanStackCrudTable`), persistent per-tenant/per-user column & layout preferences (`useDataGridPreferences`), composable cell primitives (`@core/crud/cells`), right-side detail inspection (`CrudDetailDrawer`), responsive workflow Kanban (`GenericWorkflowKanban` + `KanbanMobileStageView`), card-grid, split-pane (`operational-split`), calendar, and tree surfaces, plus MVVM CRUD ViewModel hooks, end-to-end server-side sorting, PBAC/FLS enforcement, and dynamic custom-field extensions across all 14 module trees in `SCRIPE-Frontend`.
 
 ## Local Interface & Frozen Contracts
+
 - **Barrel (`./index.ts`)**: re-exports `./types`, `./cells`, `./kanban`, `./table`, `./views`, `./components/generic-crud-view`, `./components/crud-detail-drawer`, `./components/crud-status-tabs`, `./components/generic-modal`, `./components/generic-select`, `./components/generic-tree-view`, `./customFieldsExtension`, `./hooks/useCrudViewModel`, `./hooks/useCrudI18n`, `./hooks/useGenericMutations`, `./hooks/useGenericQuery`.
 - **Core Contracts (`./types.ts`, `./components/generic-crud-view.tsx`, `./components/crud-detail-drawer.tsx`, `./customFieldsExtension.tsx`)**:
   - `BaseEntity`, `PaginatedResult<T>`, `CrudState<T>`, `CrudColumn<T>`, `CrudConfig<T>`, `CrudSavedView`, `CrudColumnPriority` (`"core" | "secondary" | "detail"`), `CrudColumnAlign` (`"start" | "center" | "end"`), `CrudTableDensity` (`"compact" | "comfortable"`), `CrudSortDirection` (`"asc" | "desc"`), `CrudDetailDrawerHelpers`.
   - **2-Arg Column Renderer Rule**: `CrudColumn.render` has signature `(value: any, item: TItem, index: number) => React.ReactNode` where `arg0` is `item[col.key]` and `arg1` is the full row `item`. Never write 1-arg `(row) => ...` or `({ item }) => ...` renderers.
   - **Persistent DataGrid Preferences (`useDataGridPreferences` & `DataGridColumnsPanel`)**:
-    - Keyed under ``scripe:datagrid:v1:${tenantId || "default"}:${userId || "anon"}:${tableId}`` (auto-derived in `GenericCrudView` via `resolveCrudTableId`), storing `columnVisibility`, `columnOrder`, `columnSizing`, `density`, `viewMode`, and `summaryExpanded`.
+    - Keyed under `scripe:datagrid:v1:${tenantId || "default"}:${userId || "anon"}:${tableId}` (auto-derived in `GenericCrudView` via `resolveCrudTableId`), storing `columnVisibility`, `columnOrder`, `columnSizing`, `density`, `viewMode`, and `summaryExpanded`.
     - `DataGridColumnsPanel` (shared across desktop Popover and mobile Bottom Sheet) provides live column search, `locked: true` primary column enforcement (`Lock` indicator, disabled toggle/drag), drag-and-drop + accessible Up/Down keyboard reordering, layout-hidden count readout, and `Restore default columns`.
   - **End-to-End Server-Side Sorting**:
     - `useCrudViewModel` (`sortBy`, `sortDirection`, `handleSortChange`, `clearSort`) forwards automatically through `GenericCrudView` (unless `clientSideSorting: true`) into `TanStackCrudTable` (`sortColumn`, `sortDirection`, `onSortChange`, `manualSorting: true`, case-insensitive `resolveSortColumnKey`), mapping directly to backend `[FromQuery] string? sortBy, string? sortDirection` endpoints backed by typed repository allowlists and deterministic `.ThenBy(Id)` tie-breakers.
@@ -27,6 +29,7 @@ Unified CRUD & Responsive Data Workbench engine (`@core/crud`) powering tabular 
 - **Retirement Invariant**: `GenericTable` (`generic-table.tsx`) is permanently retired; zero runtime imports or JSX usages exist.
 
 ## Subdirectories & System Boundaries
+
 - **cells**: [./cells/EGM.md](./cells/EGM.md) - Domain-independent composable cell kit (`CellIdentity`, `CellStatusDot`, `CellAvatar`, `CellNumeric`, `CellProgress`, `CellDate`) + unlimited `React.ReactNode` composition.
 - **table**: [./table/EGM.md](./table/EGM.md) - Canonical `TanStackCrudTable` Responsive Data Workbench (`@tanstack/react-table` + `@tanstack/react-virtual`), `useDataGridPreferences`, `DataGridColumnsPanel`, `DataGridToolbar`, `DataGridFooter`, `DataGridMobileList`, and `dataGridUtils`.
 - **kanban**: [./kanban/EGM.md](./kanban/EGM.md) - Modular `GenericWorkflowKanban` (`<= 260L` per file, `256px` desktop lanes, 3-state `KanbanCardStageMoveMenu`, and `< md` `KanbanMobileStageView` + `KanbanStagePickerSheet` + `KanbanMoveStageSheet`).
@@ -35,14 +38,17 @@ Unified CRUD & Responsive Data Workbench engine (`@core/crud`) powering tabular 
 - **hooks**: [./hooks/EGM.md](./hooks/EGM.md) - `useCrudViewModel` (with additive server-side `sortBy`/`sortDirection`/`handleSortChange`), `useGenericQuery`, `useGenericMutations`, and `useCrudI18n`.
 
 ## Global Invariants
+
 - **100% Domain Independence**: Zero `@modules/*` imports and zero domain-specific nouns inside `@core/crud/**`.
 - **Tailwind 3.4.17, `@core/ui/*` & `FE-037` Compliance**: All CRUD surfaces compose `@core/ui/*` primitives (zero raw `<button>`, `<input>`, `<select>`), flat-matte `--nx-*` / semantic tokens without `nx-*/<alpha>` opacity modifiers or Tailwind v4 utilities, and Signal Lime (`#C6FF00`) restricted to primary CTAs / active underline indicators.
 - **Store Hydration, PBAC & FLS Discipline**: Queries wait for `_hasHydrated`; create/edit/delete/bulk/export controls enforce `usePermission` / `usePermissions`; static and dynamic custom-field columns filter through `useIsFieldRestricted(config?.resource)`; CSV exports neutralize formulas via `sanitizeCsvCell`.
 
 ## Global Side Effects
+
 - Dispatches TanStack Query fetches/mutations, persists tenant/user/table DataGrid preferences in `localStorage`, triggers `useEnhancedToast` notifications, manages modal/drawer/sheet/confirmation lifecycles, and downloads sanitized CSV/export blobs.
 
 ## System Verification
+
 - Run: `pnpm --dir SCRIPE-Frontend exec vitest run src/core/crud/`
 - Run: `node .agents/skills/design-taste-frontend/scripts/lint.mjs SCRIPE-Frontend/src/core/crud --app`
 - Run: `scripe arch-check --target frontend --rules FE-037,FE-034`

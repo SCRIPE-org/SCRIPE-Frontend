@@ -31,11 +31,7 @@ export function MapLiveFeed({ recentActivity = [] }: MapLiveFeedProps) {
             recentActivity.slice(0, 5).map((rc) => {
               const isErr = !rc.isSuccess;
               const isAdm = rc.isAdmin;
-              const dotClass = isErr
-                ? "bg-destructive"
-                : isAdm
-                  ? "bg-info"
-                  : "bg-success";
+              const dotClass = isErr ? "bg-destructive" : isAdm ? "bg-info" : "bg-success";
 
               return (
                 <div key={rc.id} className="flex items-start gap-2 py-2 text-start">

@@ -133,7 +133,7 @@ export class RoleService implements IRoleService {
 
   async getTenantPermissionsGrouped(
     tenantId: string,
-    search?: string
+    search?: string,
   ): Promise<PermissionModuleGroupJson[]> {
     // GET /Tenants/{id}/permissions/grouped — backend groups by Module → Category
     const url = buildUrl(ROLES_ENDPOINTS.TENANTS.PERMISSIONS_GROUPED(tenantId), { search });
@@ -150,7 +150,7 @@ export class RoleService implements IRoleService {
   }
 
   async getCurrentTenantAvailablePermissionsGrouped(
-    search?: string
+    search?: string,
   ): Promise<PermissionModuleGroupJson[]> {
     const url = buildUrl(ROLES_ENDPOINTS.CURRENT_TENANT_AVAILABLE_PERMISSIONS_GROUPED, {
       search,
@@ -164,7 +164,7 @@ export class RoleService implements IRoleService {
 
   async clone(
     id: string,
-    json: { nameEn: string; nameAr: string; descriptionEn?: string; descriptionAr?: string }
+    json: { nameEn: string; nameAr: string; descriptionEn?: string; descriptionAr?: string },
   ): Promise<{ id: string }> {
     return this.api.post<{ id: string }>(ROLES_ENDPOINTS.CLONE(id), json);
   }
@@ -172,7 +172,7 @@ export class RoleService implements IRoleService {
   async bulkDelete(ids: string[]): Promise<number> {
     const response = await this.api.post<{ affectedRows?: number } | number>(
       ROLES_ENDPOINTS.BULK.DELETE,
-      { ids }
+      { ids },
     );
     if (typeof response === "number") return response;
     return response?.affectedRows ?? ids.length;
@@ -187,7 +187,7 @@ export class RoleService implements IRoleService {
 
   async upsertRoleWorkspaceEntries(
     roleId: string,
-    body: UpsertRoleWorkspaceEntriesRequestDto
+    body: UpsertRoleWorkspaceEntriesRequestDto,
   ): Promise<RoleWorkspaceEntryPolicyDto[]> {
     const raw = await this.api.put<unknown>(ROLES_ENDPOINTS.WORKSPACE_ENTRIES(roleId), body);
     if (Array.isArray(raw)) return raw as RoleWorkspaceEntryPolicyDto[];

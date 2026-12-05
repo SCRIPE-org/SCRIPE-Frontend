@@ -25,7 +25,10 @@ export const DOMAIN_EVENT_OPTION_KEYS = [
   { key: "GenericEvent", labelKey: "crmWorkflows.pipelinesPage.domainEventGeneric" },
   { key: "DealWonEvent", labelKey: "crmWorkflows.pipelinesPage.domainEventDealWon" },
   { key: "LeadConvertedEvent", labelKey: "crmWorkflows.pipelinesPage.domainEventLeadConverted" },
-  { key: "ProposalSubmittedEvent", labelKey: "crmWorkflows.pipelinesPage.domainEventProposalSubmitted" },
+  {
+    key: "ProposalSubmittedEvent",
+    labelKey: "crmWorkflows.pipelinesPage.domainEventProposalSubmitted",
+  },
 ] as const;
 
 /** Automation trigger keys supported by workflow transition rules. */
@@ -63,7 +66,9 @@ export function useTransitionInspectorViewModel({
   const [ruleCatalogOpen, setRuleCatalogOpen] = useState(() =>
     Boolean(openRuleCatalogSignal && openRuleCatalogSignal > 0),
   );
-  const [ruleCatalogFilter, setRuleCatalogFilter] = useState<"all" | CrmWorkflowRuleCategory>("all");
+  const [ruleCatalogFilter, setRuleCatalogFilter] = useState<"all" | CrmWorkflowRuleCategory>(
+    "all",
+  );
   const [ruleCatalogSearch, setRuleCatalogSearch] = useState("");
   const [newPropKey, setNewPropKey] = useState("");
   const [newPropVal, setNewPropVal] = useState("");
@@ -132,16 +137,24 @@ export function useTransitionInspectorViewModel({
       titleAr: def.titleAr,
       descriptionEn: def.descriptionEn,
       descriptionAr: def.descriptionAr,
-      config: configOverride ? { ...configOverride } : def.defaultConfig ? { ...def.defaultConfig } : {},
+      config: configOverride
+        ? { ...configOverride }
+        : def.defaultConfig
+          ? { ...def.defaultConfig }
+          : {},
     };
     const nextRules = [...attachedCatalogRules, rule];
     const promptKeys =
       def.ruleTypeKey === "input.prompt_fields" && configOverride?.fieldKeys
-        ? configOverride.fieldKeys.split(",").map((k) => k.trim()).filter(Boolean)
+        ? configOverride.fieldKeys
+            .split(",")
+            .map((k) => k.trim())
+            .filter(Boolean)
         : [];
-    const nextRequiredFields = promptKeys.length > 0
-      ? Array.from(new Set([...selectedTransition.requiredFields, ...promptKeys]))
-      : selectedTransition.requiredFields;
+    const nextRequiredFields =
+      promptKeys.length > 0
+        ? Array.from(new Set([...selectedTransition.requiredFields, ...promptKeys]))
+        : selectedTransition.requiredFields;
     onTransitionChange({
       ...selectedTransition,
       catalogRules: nextRules,

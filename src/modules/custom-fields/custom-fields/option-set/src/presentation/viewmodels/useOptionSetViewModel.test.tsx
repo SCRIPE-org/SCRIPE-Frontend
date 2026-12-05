@@ -190,7 +190,7 @@ function wrapper({ children }: { children: ReactNode }) {
 async function renderReady(
   sets: OptionSetJson[],
   selectedSetId: string | null = null,
-  versions: OptionSetVersionSummaryJson[] = []
+  versions: OptionSetVersionSummaryJson[] = [],
 ) {
   const { api } = setup(sets, versions);
   const view = renderHook(() => useOptionSetViewModel(selectedSetId), { wrapper });
@@ -204,14 +204,14 @@ async function renderReady(
 /** GET calls whose URL points at the list route (not a detail or version route). */
 function listReads(api: Wired["api"]) {
   return api.get.mock.calls.filter(
-    ([url]) => typeof url === "string" && url.endsWith("/option-sets")
+    ([url]) => typeof url === "string" && url.endsWith("/option-sets"),
   );
 }
 
 /** GET calls whose URL points at one set's detail. */
 function detailReads(api: Wired["api"]) {
   return api.get.mock.calls.filter(
-    ([url]) => typeof url === "string" && /\/option-sets\/[^/]+$/.test(url)
+    ([url]) => typeof url === "string" && /\/option-sets\/[^/]+$/.test(url),
   );
 }
 
@@ -594,12 +594,12 @@ describe("useOptionSetViewModel", () => {
       const { result, api } = await renderReady(
         [setJson({ publishedVersionId: "ver-1", publishedVersionNumber: 1 })],
         "set-1",
-        [versionJson({ status: "Published" })]
+        [versionJson({ status: "Published" })],
       );
 
       const refusal = result.current.refusePublish(
         result.current.selectedSet!,
-        result.current.versions[0]
+        result.current.versions[0],
       );
       expect(refusal).toEqual({
         reason: "alreadyPublished",
@@ -609,7 +609,7 @@ describe("useOptionSetViewModel", () => {
       await act(async () => {
         await result.current.publishVersion(
           result.current.selectedSet!,
-          result.current.versions[0]
+          result.current.versions[0],
         );
       });
       expect(api.post).not.toHaveBeenCalled();
@@ -621,7 +621,7 @@ describe("useOptionSetViewModel", () => {
       ]);
 
       expect(
-        result.current.refusePublish(result.current.selectedSet!, result.current.versions[0])
+        result.current.refusePublish(result.current.selectedSet!, result.current.versions[0]),
       ).toEqual({ reason: "notDraft", messageKey: "optionSet.refusals.notDraft" });
     });
 
@@ -654,13 +654,13 @@ describe("useOptionSetViewModel", () => {
       const { result, api } = await renderReady([setJson()], "set-1", [versionJson()]);
 
       expect(
-        result.current.refusePublish(result.current.selectedSet!, result.current.versions[0])
+        result.current.refusePublish(result.current.selectedSet!, result.current.versions[0]),
       ).toEqual({ reason: "permission", messageKey: "optionSet.permissions.publish" });
 
       await act(async () => {
         await result.current.publishVersion(
           result.current.selectedSet!,
-          result.current.versions[0]
+          result.current.versions[0],
         );
       });
       expect(api.post).not.toHaveBeenCalled();
@@ -677,7 +677,7 @@ describe("useOptionSetViewModel", () => {
       await act(async () => {
         await result.current.publishVersion(
           result.current.selectedSet!,
-          result.current.versions[0]
+          result.current.versions[0],
         );
       });
 

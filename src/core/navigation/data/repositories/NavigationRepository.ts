@@ -81,7 +81,7 @@ function buildNavigationDataFromPayload(payload: Record<string, unknown>): Navig
 
   const parsedMenuItems = rawMenuItems.map((item) => MenuItemMapper.fromJson(item));
   const parsedWorkspaceGroups = rawWorkspaceGroups.map((group) =>
-    WorkspaceGroupMapper.fromDto(group)
+    WorkspaceGroupMapper.fromDto(group),
   );
 
   const input: NavigationDataInput = {
@@ -134,7 +134,7 @@ export function parseRouteDescriptors(rawDescriptors: unknown): AuthorizedRouteD
       !VALID_ROUTE_ACCESS_STATES.has(rawState as RouteAccessState)
     ) {
       appLogger.warn(
-        `[NavigationRepository] Skipping route descriptor "${record.route}" with unrecognized accessState: ${String(rawState)}`
+        `[NavigationRepository] Skipping route descriptor "${record.route}" with unrecognized accessState: ${String(rawState)}`,
       );
       continue;
     }
@@ -194,7 +194,7 @@ export class NavigationRepository implements INavigationRepository {
     appLogger.debug(
       `[NavigationRepository] Bootstrap ready — ${navigationData.workspaceGroups.length} workspace(s), ` +
         `${routes.length} authorized route(s), ${routeDescriptors.length} descriptor(s), ` +
-        `landing="${landingResolution?.route ?? "none"}"`
+        `landing="${landingResolution?.route ?? "none"}"`,
     );
 
     return {
@@ -220,7 +220,7 @@ export class NavigationRepository implements INavigationRepository {
     const routeDescriptors = parseRouteDescriptors(payload.routeDescriptors);
 
     appLogger.debug(
-      `[NavigationRepository] Got ${routes.length} total routes (${routeDescriptors.length} descriptor(s)) across ${Object.keys(workspaceRouteMap).length} workspace(s)`
+      `[NavigationRepository] Got ${routes.length} total routes (${routeDescriptors.length} descriptor(s)) across ${Object.keys(workspaceRouteMap).length} workspace(s)`,
     );
 
     return { routes, workspaceRouteMap, routeDescriptors };
@@ -239,7 +239,7 @@ export class NavigationRepository implements INavigationRepository {
    */
   async fetchWorkspaceMenu(workspaceKey?: string): Promise<NavigationData> {
     appLogger.debug(
-      `[NavigationRepository] Fetching workspace menu for "${workspaceKey || "default"}"…`
+      `[NavigationRepository] Fetching workspace menu for "${workspaceKey || "default"}"…`,
     );
 
     const payload = await this.navigationService.getWorkspaceMenu(workspaceKey);
@@ -247,7 +247,7 @@ export class NavigationRepository implements INavigationRepository {
 
     appLogger.debug(
       `[NavigationRepository] Ready — ${data.workspaceGroups.length} workspace(s), ` +
-        `${data.menuItems.length} root item(s), ${data.routes.length} route(s)`
+        `${data.menuItems.length} root item(s), ${data.routes.length} route(s)`,
     );
 
     return data;
@@ -268,10 +268,10 @@ export class NavigationRepository implements INavigationRepository {
    * menu destinations across ALL workspaces for Preferences and Roles pickers.
    */
   async fetchLandingTargetCatalog(
-    scopeMode?: LandingTargetScopeMode
+    scopeMode?: LandingTargetScopeMode,
   ): Promise<LandingTargetCatalog> {
     appLogger.debug(
-      `[NavigationRepository] Fetching lazy landing target catalog (scopeMode="${scopeMode ?? "current_context"}")…`
+      `[NavigationRepository] Fetching lazy landing target catalog (scopeMode="${scopeMode ?? "current_context"}")…`,
     );
     const payload = await this.navigationService.getLandingTargetCatalog(scopeMode);
     return LandingTargetCatalogMapper.fromJson(payload);
@@ -284,17 +284,17 @@ export class NavigationRepository implements INavigationRepository {
   async setWorkspaceStartPage(
     workspaceKey: string,
     target: string,
-    rowVersion?: string | null
+    rowVersion?: string | null,
   ): Promise<AdminWorkspaceEntryPreference> {
     const normalizedKey = workspaceKey.trim().toLowerCase();
     const normalizedTarget = target.trim().toLowerCase();
     appLogger.debug(
-      `[NavigationRepository] Setting start page for workspace "${normalizedKey}" to "${normalizedTarget}"…`
+      `[NavigationRepository] Setting start page for workspace "${normalizedKey}" to "${normalizedTarget}"…`,
     );
     const payload = await this.navigationService.setWorkspaceStartPage(
       normalizedKey,
       normalizedTarget,
-      rowVersion
+      rowVersion,
     );
     return WorkspaceEntryPreferenceMapper.fromJson(payload);
   }
@@ -306,7 +306,7 @@ export class NavigationRepository implements INavigationRepository {
   async resetWorkspaceStartPage(workspaceKey: string): Promise<void> {
     const normalizedKey = workspaceKey.trim().toLowerCase();
     appLogger.debug(
-      `[NavigationRepository] Resetting start page override for workspace "${normalizedKey}"…`
+      `[NavigationRepository] Resetting start page override for workspace "${normalizedKey}"…`,
     );
     await this.navigationService.resetWorkspaceStartPage(normalizedKey);
   }
@@ -316,7 +316,7 @@ export class NavigationRepository implements INavigationRepository {
    * Returns { isPinned, pinSortOrder } from the backend — never compute sort order client-side.
    */
   async toggleWorkspacePin(
-    workspaceKey: string
+    workspaceKey: string,
   ): Promise<{ isPinned: boolean; pinSortOrder: number | null }> {
     appLogger.debug(`[NavigationRepository] Toggling pin for workspace "${workspaceKey}"…`);
 
@@ -325,7 +325,7 @@ export class NavigationRepository implements INavigationRepository {
     const pinSortOrder = payload.pinSortOrder != null ? Number(payload.pinSortOrder) : null;
 
     appLogger.debug(
-      `[NavigationRepository] Workspace "${workspaceKey}" is now ${isPinned ? "pinned" : "unpinned"} (sortOrder=${pinSortOrder})`
+      `[NavigationRepository] Workspace "${workspaceKey}" is now ${isPinned ? "pinned" : "unpinned"} (sortOrder=${pinSortOrder})`,
     );
 
     return { isPinned, pinSortOrder };

@@ -49,7 +49,7 @@ export class SchedulableResourceService implements ISchedulableResourceService {
 
   async getById(id: string): Promise<SchedulableResourceModel> {
     const json = await this.api.get<SchedulableResourceJson>(
-      SCHEDULABLE_RESOURCE_ENDPOINTS.BY_ID(id)
+      SCHEDULABLE_RESOURCE_ENDPOINTS.BY_ID(id),
     );
     return SchedulableResourceModel.fromJson(json);
   }

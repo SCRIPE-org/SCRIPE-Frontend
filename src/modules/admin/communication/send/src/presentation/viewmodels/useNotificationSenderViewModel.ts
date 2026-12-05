@@ -63,7 +63,7 @@ export function useNotificationSenderViewModel() {
 
   // ─── Helper: Map frontend target type to backend enum ──────
   const toBackendTarget = (
-    target: NotificationTarget
+    target: NotificationTarget,
   ): { target: NotificationTargetType; userId: string | null; tenantId: string | null } => {
     switch (target.type) {
       case "admin":

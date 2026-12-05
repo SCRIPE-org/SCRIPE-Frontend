@@ -39,7 +39,8 @@ export const ar = {
       date: "تاريخ الإنشاء",
       actions: "الإجراءات",
       emptyTitle: "لم يتم العثور على عملاء محتملين",
-      emptyDescription: "لا توجد سجلات مطابقة لمعايير البحث الحالية. قم بإنشاء عميل محتمل جديد لبدء مسار الصفقات.",
+      emptyDescription:
+        "لا توجد سجلات مطابقة لمعايير البحث الحالية. قم بإنشاء عميل محتمل جديد لبدء مسار الصفقات.",
     },
     kpi: {
       totalLeads: "إجمالي العملاء المحتملين",
@@ -47,7 +48,14 @@ export const ar = {
       qualifiedLeads: "المؤهلون",
       pipelineValue: "القيمة التقديرية",
     },
-    status: { new: "جديد", working: "قيد المتابعة", contacted: "قيد المتابعة", qualified: "مؤهل", converted: "تم التحويل", disqualified: "مستبعد" },
+    status: {
+      new: "جديد",
+      working: "قيد المتابعة",
+      contacted: "قيد المتابعة",
+      qualified: "مؤهل",
+      converted: "تم التحويل",
+      disqualified: "مستبعد",
+    },
     sources: {
       inbound: "وارد",
       inboundWeb: "استقبال عبر الويب",
@@ -116,7 +124,8 @@ export const ar = {
     },
     partyLink: {
       dialogTitle: "ربط المنظمة وجهة الاتصال",
-      dialogDescription: "اربط هذا العميل المحتمل بمنظمة أو شخص مسجل في الدليل، أو أنشئ سجلات جديدة تلقائياً من بيانات العميل.",
+      dialogDescription:
+        "اربط هذا العميل المحتمل بمنظمة أو شخص مسجل في الدليل، أو أنشئ سجلات جديدة تلقائياً من بيانات العميل.",
       organizationPartyIdLabel: "المنظمة",
       organizationPartyIdPlaceholder: "اختر منظمة...",
       organizationPartyIdHint: "اختر منظمة مسجلة أو اتركه على الإنشاء التلقائي من اسم الشركة.",
@@ -132,7 +141,7 @@ export const ar = {
       save: "ربط المنظمة وجهة الاتصال",
       saving: "جاري الربط...",
       partyLinked: "مرتبط بجهة اتصال",
-      autoCreateMatchLabel: "إنشاء تلقائي أو مطابقة \"{{name}}\"",
+      autoCreateMatchLabel: 'إنشاء تلقائي أو مطابقة "{{name}}"',
     },
     assign: {
       title: "تعيين مسؤول العميل المحتمل",
@@ -154,7 +163,8 @@ export const ar = {
       dialogDescription: "تحويل هذا العميل المحتمل إلى صفقة تجارية نشطة في مسار الصفقات.",
       notQualifiedTitle: "لا يمكن تحويل العميل المحتمل",
       notQualifiedDescription: "لا يمكن تحويل العملاء المستبعدين أو الذين تم تحويلهم مسبقاً.",
-      autoQualifyNotice: "سيؤدي تحويل هذا العميل المحتمل إلى اعتماده كـ مؤهل تلقائياً وإنشاء صفقة جديدة في مسار الصفقات.",
+      autoQualifyNotice:
+        "سيؤدي تحويل هذا العميل المحتمل إلى اعتماده كـ مؤهل تلقائياً وإنشاء صفقة جديدة في مسار الصفقات.",
       accountVerificationLabel: "التحقق من ربط الحساب / جهة الاتصال:",
       verifiedAccountLinked: "مرتبط بحساب وجهة اتصال معتمدة",
       autoProvisionIntake: "إنشاء تلقائي من بيانات الاستقبال",
@@ -165,7 +175,8 @@ export const ar = {
       amountLabel: "القيمة التجارية التقديرية",
       amountPlaceholder: "10000",
       amountRequired: "القيمة التجارية يجب أن تكون أكبر من صفر",
-      partyRequiredForStage: "يلزم ربط منظمة أو جهة اتصال معتمدة (أو تسجيل اسم المنشأة/الشخص) قبل التحويل المباشر إلى هذه المرحلة.",
+      partyRequiredForStage:
+        "يلزم ربط منظمة أو جهة اتصال معتمدة (أو تسجيل اسم المنشأة/الشخص) قبل التحويل المباشر إلى هذه المرحلة.",
       closeDateLabel: "تاريخ الإغلاق المتوقع",
       initialStageLabel: "مرحلة المسار الأولية",
       partyRequiredSuffix: "يتطلب حساب أو جهة اتصال",

@@ -21,14 +21,10 @@ export class CommercialPricingService implements ICommercialPricingService {
   }
 
   configureResourcePrice(
-    input: ConfigureResourceRentalPriceInput
+    input: ConfigureResourceRentalPriceInput,
   ): Promise<ResourceRentalPriceConfiguration> {
     const { idempotencyKey, ...payload } = input;
-    return this.postIntent(
-      COMMERCIAL_PRICING_ENDPOINTS.RESOURCE_PRICING,
-      payload,
-      idempotencyKey
-    );
+    return this.postIntent(COMMERCIAL_PRICING_ENDPOINTS.RESOURCE_PRICING, payload, idempotencyKey);
   }
 
   calculateQuote(input: CalculatePriceQuoteInput): Promise<PriceQuote> {
@@ -44,7 +40,7 @@ export class CommercialPricingService implements ICommercialPricingService {
         currencyCode: input.currencyCode,
         expiresAtUtc: input.expiresAtUtc,
       },
-      input.idempotencyKey
+      input.idempotencyKey,
     );
   }
 
@@ -53,7 +49,7 @@ export class CommercialPricingService implements ICommercialPricingService {
     return this.postIntent(
       COMMERCIAL_PRICING_ENDPOINTS.OVERRIDE_QUOTE(quoteId),
       payload,
-      idempotencyKey
+      idempotencyKey,
     );
   }
 

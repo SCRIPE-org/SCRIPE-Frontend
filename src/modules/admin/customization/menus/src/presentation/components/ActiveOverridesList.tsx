@@ -96,7 +96,7 @@ export function ActiveOverridesList({
                   "focus-visible:shadow-nx-focus focus-visible:outline-none",
                   isSelected
                     ? "bg-nx-accent-wash ring-1 ring-[color:color-mix(in_srgb,var(--nx-accent)_20%,transparent)]"
-                    : "hover:bg-nx-hover"
+                    : "hover:bg-nx-hover",
                 )}
               >
                 {/* Item name */}

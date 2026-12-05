@@ -26,7 +26,7 @@ export interface UseDetailSheetUrlStateResult {
  * Browser Back/Forward restores or clears the selection cleanly without scroll reset or remount flicker.
  */
 export function useDetailSheetUrlState(
-  options: UseDetailSheetUrlStateOptions = {}
+  options: UseDetailSheetUrlStateOptions = {},
 ): UseDetailSheetUrlStateResult {
   const { paramName = "selected", defaultSelectedId = null, scroll = false } = options;
 
@@ -62,7 +62,7 @@ export function useDetailSheetUrlState(
         router.push(nextUrl, { scroll });
       }
     },
-    [paramName, pathname, router, scroll, searchParams]
+    [paramName, pathname, router, scroll, searchParams],
   );
 
   const open = React.useCallback(
@@ -73,7 +73,7 @@ export function useDetailSheetUrlState(
       if (normalized === urlSelectedId) return;
       navigateWithParam(normalized, false);
     },
-    [navigateWithParam, urlSelectedId]
+    [navigateWithParam, urlSelectedId],
   );
 
   const close = React.useCallback(() => {
@@ -93,7 +93,7 @@ export function useDetailSheetUrlState(
         close();
       }
     },
-    [close, open]
+    [close, open],
   );
 
   const onOpenChange = React.useCallback(
@@ -102,7 +102,7 @@ export function useDetailSheetUrlState(
         close();
       }
     },
-    [close]
+    [close],
   );
 
   return {

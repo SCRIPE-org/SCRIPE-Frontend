@@ -8,9 +8,7 @@ import type {
 export class AcademyAnalyticsRepository implements IAcademyAnalyticsRepository {
   constructor(private readonly service: IAcademyAnalyticsService) {}
 
-  async getOperationalMetrics(
-    filters?: AnalyticsFilterParams
-  ): Promise<AcademyOperationalMetrics> {
+  async getOperationalMetrics(filters?: AnalyticsFilterParams): Promise<AcademyOperationalMetrics> {
     return this.service.getOperationalMetrics(filters);
   }
 

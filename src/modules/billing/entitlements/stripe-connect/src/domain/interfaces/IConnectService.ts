@@ -59,7 +59,7 @@ export interface IConnectService {
       toDate?: string;
       sortBy?: string;
       sortDirection?: "asc" | "desc";
-    }
+    },
   ): Promise<PagedResultModel<CommissionResponseModel>>;
   getDashboard(): Promise<CommissionDashboardResponseModel>;
   getTrends(days: number, tenantId?: string): Promise<CommissionTrendPointModel[]>;

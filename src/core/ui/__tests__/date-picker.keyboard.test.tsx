@@ -142,7 +142,7 @@ describe("DatePicker keyboard reachability", () => {
     // datetime-local so that arrow navigation does not also commit and close.
     const onChange = vi.fn();
     render(
-      <DatePicker id="d" type="datetime-local" value="2026-03-15T10:00" onChange={onChange} />
+      <DatePicker id="d" type="datetime-local" value="2026-03-15T10:00" onChange={onChange} />,
     );
     openByKeyboard();
 
@@ -177,7 +177,7 @@ describe("CustomCalendar autoFocus contract", () => {
       <>
         <button type="button">page control</button>
         <CustomCalendar value="" onChange={vi.fn()} />
-      </>
+      </>,
     );
     const outside = screen.getByRole("button", { name: "page control" });
     outside.focus();
@@ -203,9 +203,7 @@ describe("CustomCalendar autoFocus contract", () => {
 
   it("flips ArrowLeft and ArrowRight day stepping under RTL", () => {
     mockDirection = "rtl";
-    render(
-      <DatePicker id="d" type="datetime-local" value="2026-03-15T10:00" onChange={vi.fn()} />
-    );
+    render(<DatePicker id="d" type="datetime-local" value="2026-03-15T10:00" onChange={vi.fn()} />);
     openByKeyboard();
 
     const startCell = tabStops()[0];
@@ -285,7 +283,7 @@ describe("DatePicker dialog focus trap and Escape restoration", () => {
           onChange={vi.fn()}
         />
         <span id="birth-date-error">Required</span>
-      </>
+      </>,
     );
 
     const trigger = screen.getByRole("combobox", { name: "Birth Date" });

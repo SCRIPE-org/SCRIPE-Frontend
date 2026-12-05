@@ -17,16 +17,11 @@ export interface SetActiveWorkspaceOptions {
 
 function findAccessibleMenuRoute(
   items: readonly MenuItem[],
-  canAccessPage: (path: string) => boolean
+  canAccessPage: (path: string) => boolean,
 ): string | null {
   const sorted = [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   for (const item of sorted) {
-    if (
-      item.href &&
-      !item.href.startsWith("#") &&
-      item.href !== "/" &&
-      canAccessPage(item.href)
-    ) {
+    if (item.href && !item.href.startsWith("#") && item.href !== "/" && canAccessPage(item.href)) {
       return item.href;
     }
     if (item.children && item.children.length > 0) {
@@ -39,7 +34,7 @@ function findAccessibleMenuRoute(
 
 function findWorkspaceRoutesInMap(
   workspaceRouteMap: Record<string, string[]>,
-  workspaceKey: string
+  workspaceKey: string,
 ): string[] {
   if (Object.prototype.hasOwnProperty.call(workspaceRouteMap, workspaceKey)) {
     return workspaceRouteMap[workspaceKey] ?? [];
@@ -57,7 +52,7 @@ function resolveWorkspaceTargetRoute(
   state: NavigationStoreState,
   workspaceKey: string,
   isPlatformContext: boolean,
-  canAccessPage: (path: string) => boolean
+  canAccessPage: (path: string) => boolean,
 ): string | null {
   const lowerKey = workspaceKey.toLowerCase();
   const wsGroup =
@@ -72,8 +67,8 @@ function resolveWorkspaceTargetRoute(
   // 2. Context-aware raw configured home route when effectiveHomeRoute is absent
   if (!effectiveHome) {
     const rawConfigured = isPlatformContext
-      ? (wsGroup?.platformHomeRoute?.trim() || wsGroup?.homeRoute?.trim() || null)
-      : (wsGroup?.homeRoute?.trim() || null);
+      ? wsGroup?.platformHomeRoute?.trim() || wsGroup?.homeRoute?.trim() || null
+      : wsGroup?.homeRoute?.trim() || null;
     if (
       rawConfigured &&
       canAccessPage(rawConfigured) &&
@@ -98,8 +93,8 @@ function resolveWorkspaceTargetRoute(
 
   // 5. Bootstrap-hydrated workspaceRouteMap (canonical sidebar SortOrder on backend)
   const mapRoutes = findWorkspaceRoutesInMap(state.workspaceRouteMap ?? {}, workspaceKey);
-  const firstMapRoute = mapRoutes.find(
-    (route) => Boolean(route && route !== "/" && canAccessPage(route))
+  const firstMapRoute = mapRoutes.find((route) =>
+    Boolean(route && route !== "/" && canAccessPage(route)),
   );
   return firstMapRoute ?? null;
 }
@@ -133,7 +128,7 @@ export function useWorkspaceActions() {
           fetchWorkspaceMenu(workspaceKey).catch((err) => {
             appLogger.error(
               `[WorkspaceActions] Background JIT fetch failed for "${workspaceKey}":`,
-              err
+              err,
             );
           });
         }
@@ -145,7 +140,7 @@ export function useWorkspaceActions() {
         freshState,
         workspaceKey,
         isPlatformContext,
-        canAccessPage
+        canAccessPage,
       );
 
       if (!freshState.hasWorkspaceData(workspaceKey)) {
@@ -156,7 +151,7 @@ export function useWorkspaceActions() {
           } catch (err) {
             appLogger.error(
               `[WorkspaceActions] Blocking JIT fetch failed for "${workspaceKey}":`,
-              err
+              err,
             );
           }
           freshState = useNavigationStore.getState();
@@ -164,13 +159,13 @@ export function useWorkspaceActions() {
             freshState,
             workspaceKey,
             isPlatformContext,
-            canAccessPage
+            canAccessPage,
           );
         } else {
           fetchWorkspaceMenu(workspaceKey).catch((err) => {
             appLogger.error(
               `[WorkspaceActions] Background JIT fetch failed for "${workspaceKey}":`,
-              err
+              err,
             );
           });
         }
@@ -190,7 +185,7 @@ export function useWorkspaceActions() {
       // Zero authorized routes exist for this workspace even after JIT hydration:
       // abort transition cleanly instead of spinning the 3,000ms safety timeout.
       appLogger.warn(
-        `[WorkspaceActions] No authorized route resolved for "${workspaceKey}". Aborting transition cleanly.`
+        `[WorkspaceActions] No authorized route resolved for "${workspaceKey}". Aborting transition cleanly.`,
       );
       const latestStore = useNavigationStore.getState();
       latestStore.setTransitionTargetRoute(null);
@@ -210,7 +205,7 @@ export function useWorkspaceActions() {
         window.dispatchEvent(new Event("routing-progress-stop"));
       }
     },
-    [fetchWorkspaceMenu, router, isPlatformContext, activeTenantId, canAccessPage]
+    [fetchWorkspaceMenu, router, isPlatformContext, activeTenantId, canAccessPage],
   );
 
   return { setActiveWorkspace };

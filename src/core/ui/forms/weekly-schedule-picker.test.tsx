@@ -56,7 +56,7 @@ describe("WeeklySchedulePicker", () => {
         initialEndTime="17:00"
         initialTimeZoneId="Invalid/Zone"
         onChange={onChange}
-      />
+      />,
     );
 
     const alerts = screen.getAllByRole("alert");

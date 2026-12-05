@@ -22,7 +22,11 @@ export function TestimonialBlockView({ block }: { block: TestimonialBlock }) {
         <div className="mb-2 text-sm text-nx-accent">{"*".repeat(Math.round(rating))}</div>
       )}
       <blockquote
-        className={props.displayStyle === "large-quote" ? "text-xl font-semibold text-nx-ink" : "text-sm text-nx-ink"}
+        className={
+          props.displayStyle === "large-quote"
+            ? "text-xl font-semibold text-nx-ink"
+            : "text-sm text-nx-ink"
+        }
       >
         &ldquo;{props.quote}&rdquo;
       </blockquote>

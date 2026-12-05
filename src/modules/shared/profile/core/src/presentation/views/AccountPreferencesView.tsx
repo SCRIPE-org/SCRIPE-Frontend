@@ -6,10 +6,7 @@ import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useWorkspace } from "@core/providers/workspace-provider";
 import { useAppStore } from "@core/store/useAppStore";
-import {
-  isPlatformSuperAdminUser,
-  isTenantSuperAdminUser,
-} from "@core/common/types/permissions";
+import { isPlatformSuperAdminUser, isTenantSuperAdminUser } from "@core/common/types/permissions";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { toast, resolveRtlPosition, type SileoPosition } from "@core/ui/sileo-toast";
 import {
@@ -30,7 +27,10 @@ import { PreferencesSyncPill } from "../sections/preferences/PreferencesSyncPill
 import { AccountScopeBanner } from "../sections/preferences/AccountScopeBanner";
 import { AppearancePreferencesSection } from "../sections/preferences/AppearancePreferencesSection";
 import { DensityPrivacyPreferencesSection } from "../sections/preferences/DensityPrivacyPreferencesSection";
-import { ToastViewportPreferencesSection, type LogicalToastPosition } from "../sections/preferences/ToastViewportPreferencesSection";
+import {
+  ToastViewportPreferencesSection,
+  type LogicalToastPosition,
+} from "../sections/preferences/ToastViewportPreferencesSection";
 import { RegionalPreferencesSection } from "../sections/preferences/RegionalPreferencesSection";
 import { StartupPreferencesSection } from "../sections/preferences/StartupPreferencesSection";
 import { WorkspaceStartPagesSection } from "../sections/preferences/WorkspaceStartPagesSection";
@@ -54,10 +54,10 @@ export function AccountPreferencesView() {
   const storeContextKey = useNavigationStore((s) => s.contextKey);
   const isSuperAdmin = Boolean(
     accountContext?.principalContext?.isSuperAdmin ||
-      permissionCtx?.isPlatformSuperAdmin ||
-      permissionCtx?.isTenantSuperAdmin ||
-      isPlatformSuperAdminUser(storeUser, storePermissions, storeRoles) ||
-      isTenantSuperAdminUser(storeUser, storeRoles)
+    permissionCtx?.isPlatformSuperAdmin ||
+    permissionCtx?.isTenantSuperAdmin ||
+    isPlatformSuperAdminUser(storeUser, storePermissions, storeRoles) ||
+    isTenantSuperAdminUser(storeUser, storeRoles),
   );
   const activeContextLabel = resolveAccountScopeLabel({
     t,
@@ -109,19 +109,14 @@ export function AccountPreferencesView() {
     storeContextKey ||
     (!isLoadingPreferences ? (isPlatform ? "platform" : "tenant") : "");
 
-  const {
-    catalog: landingTargetCatalog,
-    isLoading: isLandingCatalogLoading,
-  } = useStartupLandingCatalogViewModel(
-    resolvedCatalogContextKey,
-    Boolean(resolvedCatalogContextKey)
-  );
+  const { catalog: landingTargetCatalog, isLoading: isLandingCatalogLoading } =
+    useStartupLandingCatalogViewModel(
+      resolvedCatalogContextKey,
+      Boolean(resolvedCatalogContextKey),
+    );
 
-  const {
-    mutatingWorkspaceKey,
-    setWorkspaceStartPage,
-    resetWorkspaceStartPage,
-  } = useWorkspaceStartPagesViewModel(activeContextKey || storeContextKey);
+  const { mutatingWorkspaceKey, setWorkspaceStartPage, resetWorkspaceStartPage } =
+    useWorkspaceStartPagesViewModel(activeContextKey || storeContextKey);
 
   if (isLoadingPreferences && !preferences && !isPreferencesError) {
     return <PreferencesPageSkeleton />;
@@ -142,7 +137,7 @@ export function AccountPreferencesView() {
   const currentScreenPosition: SileoPosition = resolveRtlPosition(
     currentLogicalPosition,
     isRtl ? "rtl" : "ltr",
-    true
+    true,
   );
 
   const handleTriggerSmartTestToast = (targetScreenPos?: SileoPosition) => {
@@ -160,7 +155,9 @@ export function AccountPreferencesView() {
             <span className="font-semibold">{pos}</span>
             <span>&bull;</span>
             <span>
-              {isRtl ? t("profile.preferences.directionRtl") : t("profile.preferences.directionLtr")}
+              {isRtl
+                ? t("profile.preferences.directionRtl")
+                : t("profile.preferences.directionLtr")}
             </span>
           </div>
         </div>
@@ -182,10 +179,9 @@ export function AccountPreferencesView() {
   };
 
   const browserTimezone = resolveBrowserTimezone();
-  const quickTimezones = Array.from(new Set(["UTC", browserTimezone, timezone].filter(Boolean))).slice(
-    0,
-    3
-  );
+  const quickTimezones = Array.from(
+    new Set(["UTC", browserTimezone, timezone].filter(Boolean)),
+  ).slice(0, 3);
 
   return (
     <div className="space-y-6 min-w-0">

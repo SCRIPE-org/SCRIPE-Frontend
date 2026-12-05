@@ -2,10 +2,7 @@ export {
   TenantContextRequiredGate,
   type TenantContextRequiredGateProps,
 } from "./TenantContextRequiredGate";
-export {
-  FeatureUnavailableGate,
-  type FeatureUnavailableGateProps,
-} from "./FeatureUnavailableGate";
+export { FeatureUnavailableGate, type FeatureUnavailableGateProps } from "./FeatureUnavailableGate";
 export {
   PlatformContextRequiredGate,
   type PlatformContextRequiredGateProps,

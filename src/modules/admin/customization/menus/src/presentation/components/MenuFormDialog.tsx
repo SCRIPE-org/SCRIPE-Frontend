@@ -32,7 +32,7 @@ export interface MenuFormDialogProps {
   parentNode?: MenuTreeNode | null;
   editNode?: MenuTreeNode | null;
   onSubmit: (
-    data: CreateMenuItemRequest | { id: string; request: UpdateMenuItemRequest }
+    data: CreateMenuItemRequest | { id: string; request: UpdateMenuItemRequest },
   ) => Promise<void>;
   isPending: boolean;
 }
@@ -66,7 +66,7 @@ export function MenuFormDialog({
       label: resolveBilingualLabel(
         ws.workspaceNameEn,
         ws.workspaceNameAr || ws.workspaceNameEn,
-        language
+        language,
       ),
     }));
     // Prepend "Global (all workspaces)" option
@@ -202,7 +202,7 @@ export function MenuFormDialog({
           ]
         : []),
     ],
-    [t, pageOptions, workspaceGroups, workspaceOptions]
+    [t, pageOptions, workspaceGroups, workspaceOptions],
   );
 
   // ── Dialog title / description ─────────────────────────────────────

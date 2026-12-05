@@ -44,7 +44,7 @@ export const SecurityTrendsChart = memo(function SecurityTrendsChart({
         color: "hsl(var(--primary))",
       },
     }),
-    [t]
+    [t],
   );
 
   const chartData = useMemo(() => {
@@ -57,7 +57,9 @@ export const SecurityTrendsChart = memo(function SecurityTrendsChart({
   }, [data]);
 
   return (
-    <Card className={`flex h-full flex-col border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi ${cardClasses || ""}`}>
+    <Card
+      className={`flex h-full flex-col border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi ${cardClasses || ""}`}
+    >
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">

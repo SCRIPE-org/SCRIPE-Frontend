@@ -1,7 +1,8 @@
 export const attendanceEn = {
   attendance: {
     title: "Attendance & Time Operations",
-    subtitle: "Policy-driven time capture, audited adjustments, overtime approvals, and period reports",
+    subtitle:
+      "Policy-driven time capture, audited adjustments, overtime approvals, and period reports",
     dailyLogs: "Daily Punch Logs",
     periodReports: "Period Summary & Reports",
     totalRecords: "Total Records",
@@ -83,11 +84,13 @@ export const attendanceEn = {
       boundedHint: "Must be bounded between 0 and {max} minutes.",
       notesLabel: "Authorization Notes (Optional)",
       notesPlaceholder: "E.g., Approved for inventory reconciliation deadline.",
-      disclaimer: "Approval records authorized operational overtime for reporting. It explicitly does not generate payroll transactions or statutory payout rates.",
+      disclaimer:
+        "Approval records authorized operational overtime for reporting. It explicitly does not generate payroll transactions or statutory payout rates.",
       submitting: "Authorizing...",
       submit: "Authorize Overtime",
       negativeError: "Approved overtime minutes cannot be negative.",
-      exceedsError: "Approved overtime ({approved}m) cannot exceed recorded overtime ({recorded}m).",
+      exceedsError:
+        "Approved overtime ({approved}m) cannot exceed recorded overtime ({recorded}m).",
     },
     correctionModal: {
       badge: "Audit Required",
@@ -98,7 +101,8 @@ export const attendanceEn = {
       newCheckOut: "New Check-Out Time",
       reasonLabel: "Reason for Correction",
       reasonPlaceholder: "E.g., Badging scanner malfunctioned; confirmed by team supervisor.",
-      auditHint: "This reason and your actor signature will be permanently preserved in the auditable correction log.",
+      auditHint:
+        "This reason and your actor signature will be permanently preserved in the auditable correction log.",
       priorLogTitle: "Prior Correction Log ({count})",
       loadingLog: "Loading historical audit entries...",
       emptyLog: "No prior manual corrections have been recorded for this record.",
@@ -112,7 +116,8 @@ export const attendanceEn = {
       badge: "Explicit Action",
       targetEmployee: "Target Employee:",
       defaultSubtitle: "Confirm absence on a defined scheduled workday or shift.",
-      warning: "A missing punch is treated as incomplete, never automatic absence. Confirming absence is an authorized human action applicable only to scheduled workdays.",
+      warning:
+        "A missing punch is treated as incomplete, never automatic absence. Confirming absence is an authorized human action applicable only to scheduled workdays.",
       staffIdLabel: "Staff Member ID",
       workdayDateLabel: "Workday Date",
       reasonLabel: "Absence Reason",

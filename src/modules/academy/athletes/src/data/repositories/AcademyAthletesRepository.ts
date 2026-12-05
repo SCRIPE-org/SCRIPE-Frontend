@@ -10,7 +10,7 @@ import type {
   LinkSiblingAthletePayload,
   AddSportParticipationPayload,
   AthleteSportParticipation,
-  AthleteSportTaxonomyItem
+  AthleteSportTaxonomyItem,
 } from "../../domain/entities/AcademyAthlete";
 
 /**
@@ -24,7 +24,7 @@ export class AcademyAthletesRepository implements IAcademyAthletesRepository {
     sportId?: string,
     search?: string,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ): Promise<AcademyAthlete[]> {
     return await this.service.getAthletes(branchId, sportId, search, sortBy, sortDirection);
   }
@@ -49,22 +49,31 @@ export class AcademyAthletesRepository implements IAcademyAthletesRepository {
     return await this.service.searchGuardians(query, branchId);
   }
 
-  async registerChild(payload: RegisterChildAthletePayload, idempotencyKey?: string): Promise<AcademyAthlete> {
+  async registerChild(
+    payload: RegisterChildAthletePayload,
+    idempotencyKey?: string,
+  ): Promise<AcademyAthlete> {
     return await this.service.registerChild(payload, idempotencyKey);
   }
 
-  async registerAdult(payload: RegisterAdultAthletePayload, idempotencyKey?: string): Promise<AcademyAthlete> {
+  async registerAdult(
+    payload: RegisterAdultAthletePayload,
+    idempotencyKey?: string,
+  ): Promise<AcademyAthlete> {
     return await this.service.registerAdult(payload, idempotencyKey);
   }
 
-  async linkSibling(payload: LinkSiblingAthletePayload, idempotencyKey?: string): Promise<AcademyAthlete> {
+  async linkSibling(
+    payload: LinkSiblingAthletePayload,
+    idempotencyKey?: string,
+  ): Promise<AcademyAthlete> {
     return await this.service.linkSibling(payload, idempotencyKey);
   }
 
   async addSportParticipation(
     athleteId: string,
     payload: AddSportParticipationPayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<AthleteSportParticipation> {
     return await this.service.addSportParticipation(athleteId, payload, idempotencyKey);
   }

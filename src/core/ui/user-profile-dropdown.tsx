@@ -87,7 +87,7 @@ const AVATAR_MARK = "linear-gradient(135deg, var(--nx-accent) 0%, var(--nx-accen
 const ROW_BASE = cn(
   "group relative flex cursor-pointer select-none items-center gap-2.5 px-2.5 py-2 text-sm font-medium",
   "transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-  "before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-transparent before:transition-colors before:duration-nx-micro motion-reduce:before:transition-none"
+  "before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-transparent before:transition-colors before:duration-nx-micro motion-reduce:before:transition-none",
 );
 
 export function UserProfileDropdown({
@@ -198,7 +198,7 @@ export function UserProfileDropdown({
             "flex h-10 items-center gap-2 p-2 text-nx-ink hover:bg-nx-hover",
             variant === "navigation" && "h-9",
             variant === "floating" && "rounded-full",
-            className
+            className,
           )}
         >
           <Avatar className={cn(getAvatarSize(), "shadow-nx-sm")}>
@@ -224,7 +224,7 @@ export function UserProfileDropdown({
                 className={cn(
                   "flex-shrink-0 text-nx-ink-3 transition-transform duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                   isOpen && "rotate-180",
-                  variant === "compact" ? "h-3 w-3" : "h-4 w-4"
+                  variant === "compact" ? "h-3 w-3" : "h-4 w-4",
                 )}
               />
             </div>
@@ -277,7 +277,7 @@ export function UserProfileDropdown({
               onClick={onClick}
               className={cn(
                 ROW_BASE,
-                "text-nx-ink focus:bg-nx-hover focus:text-nx-ink data-[highlighted]:before:bg-nx-accent"
+                "text-nx-ink focus:bg-nx-hover focus:text-nx-ink data-[highlighted]:before:bg-nx-accent",
               )}
             >
               <Icon
@@ -297,7 +297,7 @@ export function UserProfileDropdown({
           onClick={handleSignOut}
           className={cn(
             ROW_BASE,
-            "text-destructive focus:bg-destructive/10 focus:text-destructive data-[highlighted]:before:bg-destructive"
+            "text-destructive focus:bg-destructive/10 focus:text-destructive data-[highlighted]:before:bg-destructive",
           )}
         >
           <LogOut aria-hidden="true" className="h-4 w-4 shrink-0" />

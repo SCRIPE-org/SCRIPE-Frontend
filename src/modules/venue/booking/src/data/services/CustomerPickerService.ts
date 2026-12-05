@@ -16,7 +16,7 @@ export class PartialCustomerSaveError extends Error {
   constructor(
     message: string,
     public readonly partyId: string,
-    public readonly cause?: unknown
+    public readonly cause?: unknown,
   ) {
     super(message);
     this.name = "PartialCustomerSaveError";
@@ -36,13 +36,13 @@ export class CustomerPickerService implements ICustomerPickerService {
           page: 1,
           pageSize: 20,
           search: query.trim() || undefined,
-        })
+        }),
       );
       const items = Array.isArray(result?.items)
         ? result.items
         : Array.isArray(result)
-        ? result
-        : [];
+          ? result
+          : [];
       return items.map((item: any) => {
         const phone = item.phone ?? item.primaryPhone;
         const email = item.email ?? item.primaryEmail;
@@ -60,7 +60,7 @@ export class CustomerPickerService implements ICustomerPickerService {
   async searchPaged(
     query?: string,
     page: number = 1,
-    pageSize: number = 20
+    pageSize: number = 20,
   ): Promise<PagedCustomerResult> {
     try {
       const result = await this.api.get<any>(
@@ -68,14 +68,14 @@ export class CustomerPickerService implements ICustomerPickerService {
           page: Math.max(1, page),
           pageSize: Math.max(1, Math.min(pageSize, 100)),
           search: query?.trim() || undefined,
-        })
+        }),
       );
 
       const rawItems = Array.isArray(result?.items)
         ? result.items
         : Array.isArray(result)
-        ? result
-        : [];
+          ? result
+          : [];
 
       const items: CustomerSummary[] = rawItems.map((item: any) => {
         const phone = item.phone ?? item.primaryPhone;
@@ -95,13 +95,9 @@ export class CustomerPickerService implements ICustomerPickerService {
           ? result.totalPages
           : Math.ceil(totalCount / effectivePageSize) || 1;
       const hasPreviousPage =
-        typeof result?.hasPreviousPage === "boolean"
-          ? result.hasPreviousPage
-          : pageNumber > 1;
+        typeof result?.hasPreviousPage === "boolean" ? result.hasPreviousPage : pageNumber > 1;
       const hasNextPage =
-        typeof result?.hasNextPage === "boolean"
-          ? result.hasNextPage
-          : pageNumber < totalPages;
+        typeof result?.hasNextPage === "boolean" ? result.hasNextPage : pageNumber < totalPages;
 
       return {
         items,
@@ -133,7 +129,7 @@ export class CustomerPickerService implements ICustomerPickerService {
     displayName: string,
     type: "Person" | "Organization" = "Person",
     phone?: string,
-    options?: CustomerCreateOptions
+    options?: CustomerCreateOptions,
   ): Promise<CustomerSummary> {
     const trimmedName = displayName.trim();
     if (!trimmedName) {
@@ -162,7 +158,7 @@ export class CustomerPickerService implements ICustomerPickerService {
           familyName: null,
         },
         undefined,
-        Object.keys(headers).length > 0 ? { headers } : undefined
+        Object.keys(headers).length > 0 ? { headers } : undefined,
       );
       partyId = res.id;
     } else {
@@ -178,7 +174,7 @@ export class CustomerPickerService implements ICustomerPickerService {
           displayName: trimmedName,
         },
         undefined,
-        Object.keys(headers).length > 0 ? { headers } : undefined
+        Object.keys(headers).length > 0 ? { headers } : undefined,
       );
       partyId = res.id;
     }
@@ -198,7 +194,7 @@ export class CustomerPickerService implements ICustomerPickerService {
             isPrimary: true,
           },
           undefined,
-          Object.keys(contactHeaders).length > 0 ? { headers: contactHeaders } : undefined
+          Object.keys(contactHeaders).length > 0 ? { headers: contactHeaders } : undefined,
         );
       } catch (err) {
         if (options?.onContactPointFailure) {
@@ -207,7 +203,7 @@ export class CustomerPickerService implements ICustomerPickerService {
           throw new PartialCustomerSaveError(
             `Customer was created with ID ${partyId}, but saving the phone number failed.`,
             partyId,
-            err
+            err,
           );
         }
       }
@@ -228,7 +224,7 @@ export class CustomerPickerService implements ICustomerPickerService {
             isPrimary: true,
           },
           undefined,
-          Object.keys(emailHeaders).length > 0 ? { headers: emailHeaders } : undefined
+          Object.keys(emailHeaders).length > 0 ? { headers: emailHeaders } : undefined,
         );
       } catch (err) {
         if (options?.onContactPointFailure) {
@@ -237,7 +233,7 @@ export class CustomerPickerService implements ICustomerPickerService {
           throw new PartialCustomerSaveError(
             `Customer was created with ID ${partyId}, but saving the email address failed.`,
             partyId,
-            err
+            err,
           );
         }
       }

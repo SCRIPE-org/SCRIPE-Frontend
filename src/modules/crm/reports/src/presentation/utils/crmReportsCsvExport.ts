@@ -28,7 +28,7 @@ export function buildCrmReportCsvLines(
   report: CrmPipelineReport,
   breakdown: CrmCurrencyPipelineBreakdown | null,
   t: (key: string) => string,
-  language: string
+  language: string,
 ): string[] {
   const pushRow = (cells: unknown[]) => cells.map(formatSafeCsvCell).join(",");
   const lines: string[] = [
@@ -59,7 +59,7 @@ export function buildCrmReportCsvLines(
         breakdown.totalOpenValue ?? 0,
         breakdown.totalWeightedForecastValue ?? 0,
         "",
-      ])
+      ]),
     );
     lines.push(
       pushRow([
@@ -70,7 +70,7 @@ export function buildCrmReportCsvLines(
         breakdown.totalWonValue ?? 0,
         "",
         100,
-      ])
+      ]),
     );
     lines.push(
       pushRow([
@@ -81,10 +81,10 @@ export function buildCrmReportCsvLines(
         breakdown.totalLostValue ?? 0,
         "",
         0,
-      ])
+      ]),
     );
     for (const st of breakdown.stages) {
-      const stageLabel = language === "ar" ? (st.labelAr || st.labelEn) : st.labelEn;
+      const stageLabel = language === "ar" ? st.labelAr || st.labelEn : st.labelEn;
       lines.push(
         pushRow([
           secStage,
@@ -94,31 +94,133 @@ export function buildCrmReportCsvLines(
           st.totalAmount ?? 0,
           st.weightedForecastAmount ?? 0,
           st.probabilityPercent,
-        ])
+        ]),
       );
     }
   }
 
   const f = report.leadFunnel;
-  lines.push(pushRow([secFunnel, t("crm.reports.csv.metrics.totalLeads"), "", f.totalLeads, "", "", ""]));
-  lines.push(pushRow([secFunnel, t("crm.reports.csv.metrics.newIntake"), "", f.newCount, "", "", ""]));
-  lines.push(pushRow([secFunnel, t("crm.reports.csv.metrics.working"), "", f.workingCount, "", "", ""]));
-  lines.push(pushRow([secFunnel, t("crm.reports.csv.metrics.qualified"), "", f.qualifiedCount, "", "", ""]));
-  lines.push(pushRow([secFunnel, t("crm.reports.csv.metrics.converted"), "", f.convertedCount, "", "", f.conversionRatePercent]));
-  lines.push(pushRow([secFunnel, t("crm.reports.csv.metrics.disqualified"), "", f.disqualifiedCount, "", "", ""]));
+  lines.push(
+    pushRow([secFunnel, t("crm.reports.csv.metrics.totalLeads"), "", f.totalLeads, "", "", ""]),
+  );
+  lines.push(
+    pushRow([secFunnel, t("crm.reports.csv.metrics.newIntake"), "", f.newCount, "", "", ""]),
+  );
+  lines.push(
+    pushRow([secFunnel, t("crm.reports.csv.metrics.working"), "", f.workingCount, "", "", ""]),
+  );
+  lines.push(
+    pushRow([secFunnel, t("crm.reports.csv.metrics.qualified"), "", f.qualifiedCount, "", "", ""]),
+  );
+  lines.push(
+    pushRow([
+      secFunnel,
+      t("crm.reports.csv.metrics.converted"),
+      "",
+      f.convertedCount,
+      "",
+      "",
+      f.conversionRatePercent,
+    ]),
+  );
+  lines.push(
+    pushRow([
+      secFunnel,
+      t("crm.reports.csv.metrics.disqualified"),
+      "",
+      f.disqualifiedCount,
+      "",
+      "",
+      "",
+    ]),
+  );
 
   const w = report.winLoss;
-  lines.push(pushRow([secVelocity, t("crm.reports.csv.metrics.totalClosed"), "", w.totalClosedDeals, "", "", w.winRatePercent]));
-  lines.push(pushRow([secVelocity, t("crm.reports.csv.metrics.wonCount"), "", w.wonCount, "", "", ""]));
-  lines.push(pushRow([secVelocity, t("crm.reports.csv.metrics.lostCount"), "", w.lostCount, "", "", ""]));
-  lines.push(pushRow([secVelocity, t("crm.reports.csv.metrics.avgDaysToClose"), "", w.avgCycleDays, "", "", ""]));
+  lines.push(
+    pushRow([
+      secVelocity,
+      t("crm.reports.csv.metrics.totalClosed"),
+      "",
+      w.totalClosedDeals,
+      "",
+      "",
+      w.winRatePercent,
+    ]),
+  );
+  lines.push(
+    pushRow([secVelocity, t("crm.reports.csv.metrics.wonCount"), "", w.wonCount, "", "", ""]),
+  );
+  lines.push(
+    pushRow([secVelocity, t("crm.reports.csv.metrics.lostCount"), "", w.lostCount, "", "", ""]),
+  );
+  lines.push(
+    pushRow([
+      secVelocity,
+      t("crm.reports.csv.metrics.avgDaysToClose"),
+      "",
+      w.avgCycleDays,
+      "",
+      "",
+      "",
+    ]),
+  );
 
   const a = report.activities;
-  lines.push(pushRow([secActivities, t("crm.reports.csv.metrics.totalActivities"), "", a.totalActivitiesCount, "", "", ""]));
-  lines.push(pushRow([secActivities, t("crm.reports.csv.metrics.callsLogged"), "", a.callsCount, "", "", ""]));
-  lines.push(pushRow([secActivities, t("crm.reports.csv.metrics.meetingsLogged"), "", a.meetingsCount, "", "", ""]));
-  lines.push(pushRow([secActivities, t("crm.reports.csv.metrics.communicationsSent"), "", a.communicationsSentCount, "", "", ""]));
-  lines.push(pushRow([secActivities, t("crm.reports.csv.metrics.followUpsLinked"), "", a.followUpsCreatedCount, "", "", ""]));
+  lines.push(
+    pushRow([
+      secActivities,
+      t("crm.reports.csv.metrics.totalActivities"),
+      "",
+      a.totalActivitiesCount,
+      "",
+      "",
+      "",
+    ]),
+  );
+  lines.push(
+    pushRow([
+      secActivities,
+      t("crm.reports.csv.metrics.callsLogged"),
+      "",
+      a.callsCount,
+      "",
+      "",
+      "",
+    ]),
+  );
+  lines.push(
+    pushRow([
+      secActivities,
+      t("crm.reports.csv.metrics.meetingsLogged"),
+      "",
+      a.meetingsCount,
+      "",
+      "",
+      "",
+    ]),
+  );
+  lines.push(
+    pushRow([
+      secActivities,
+      t("crm.reports.csv.metrics.communicationsSent"),
+      "",
+      a.communicationsSentCount,
+      "",
+      "",
+      "",
+    ]),
+  );
+  lines.push(
+    pushRow([
+      secActivities,
+      t("crm.reports.csv.metrics.followUpsLinked"),
+      "",
+      a.followUpsCreatedCount,
+      "",
+      "",
+      "",
+    ]),
+  );
 
   return lines;
 }
@@ -130,11 +232,11 @@ export function downloadCrmReportCsv(
   report: CrmPipelineReport,
   breakdown: CrmCurrencyPipelineBreakdown | null,
   t: (key: string) => string,
-  language: string
+  language: string,
 ): void {
   const lines = buildCrmReportCsvLines(report, breakdown, t, language);
   const fileName = sanitizeFilename(
-    `${t("crm.reports.csv.fileNamePrefix")}-${breakdown?.currencyCode || "ALL"}.csv`
+    `${t("crm.reports.csv.fileNamePrefix")}-${breakdown?.currencyCode || "ALL"}.csv`,
   );
   try {
     if (typeof window !== "undefined" && typeof URL?.createObjectURL === "function") {

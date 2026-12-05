@@ -118,7 +118,7 @@ export class PartyModel {
     public readonly legalName?: string | null,
     public readonly primaryPhone?: string | null,
     public readonly primaryEmail?: string | null,
-    public readonly roles?: string[] | null
+    public readonly roles?: string[] | null,
   ) {}
 
   /**
@@ -135,7 +135,7 @@ export class PartyModel {
       json.legalName ?? null,
       json.primaryPhone ?? null,
       json.primaryEmail ?? null,
-      json.roles ?? null
+      json.roles ?? null,
     );
   }
 

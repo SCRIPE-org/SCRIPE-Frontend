@@ -25,7 +25,9 @@ export function LeadVerificationStatusBanner({
       {!isConvertible && (
         <Alert variant="destructive" className="py-2.5 px-3">
           <AlertCircle className="size-4" />
-          <AlertTitle className="text-xs font-bold">{t("crmLeads.conversion.notQualifiedTitle")}</AlertTitle>
+          <AlertTitle className="text-xs font-bold">
+            {t("crmLeads.conversion.notQualifiedTitle")}
+          </AlertTitle>
           <AlertDescription className="text-xs mt-1">
             {t("crmLeads.conversion.notQualifiedDescription")}
           </AlertDescription>
@@ -39,7 +41,9 @@ export function LeadVerificationStatusBanner({
 
       {lead && (
         <div className="flex items-center justify-between rounded-nx-md border border-nx-line bg-nx-ground px-3 py-2 text-xs">
-          <span className="text-nx-ink-3 font-medium">{t("crmLeads.conversion.accountVerificationLabel")}</span>
+          <span className="text-nx-ink-3 font-medium">
+            {t("crmLeads.conversion.accountVerificationLabel")}
+          </span>
           {lead.verifiedPartyId || lead.organizationPartyId || lead.personPartyId ? (
             <span className="inline-flex items-center gap-1 font-semibold text-success">
               <ShieldCheck className="size-3.5" />

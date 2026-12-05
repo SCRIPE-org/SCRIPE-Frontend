@@ -249,7 +249,12 @@ export interface SovereignGovernanceSlice {
   activeTenantName?: string | null;
   activeBranchName?: string | null;
   allowedBranches: string[];
-  assignedRoles: Array<{ id?: string; name: string; description?: string | null; isSystemRole?: boolean }>;
+  assignedRoles: Array<{
+    id?: string;
+    name: string;
+    description?: string | null;
+    isSystemRole?: boolean;
+  }>;
   effectivePermissions: string[];
   provenanceGraph: PermissionProvenanceNode[];
   delegations: AdminDelegationItem[];
@@ -264,4 +269,3 @@ export type {
   SovereignActivityQuery,
   SovereignActivitySlice,
 } from "./SovereignAccountWorkstationEntities";
-

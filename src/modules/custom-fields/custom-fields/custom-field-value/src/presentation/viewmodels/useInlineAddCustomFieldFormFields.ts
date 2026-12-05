@@ -64,12 +64,12 @@ export function useInlineAddCustomFieldFormFields({
         label: t(VALIDATOR_KIND_CATALOG[kind].labelKey),
       })),
     ],
-    [t]
+    [t],
   );
 
   const validatorParamFields = useMemo<FieldConfig[]>(
     () => buildInlineValidatorParamFields(t),
-    [t]
+    [t],
   );
 
   const optionSetOptions = useMemo(
@@ -77,7 +77,7 @@ export function useInlineAddCustomFieldFormFields({
       { value: "", label: t("customField.optionSetBinding.noneOption") },
       ...bindableOptionSets.map((set) => ({ value: set.id, label: set.displayLabel(language) })),
     ],
-    [t, bindableOptionSets, language]
+    [t, bindableOptionSets, language],
   );
 
   const fieldGroupField = useMemo(
@@ -93,7 +93,7 @@ export function useInlineAddCustomFieldFormFields({
         requireEntityType: false,
       }),
     }),
-    [t, fieldGroupOptions, isFieldGroupsLoading, isFieldGroupsError, canViewFieldGroups]
+    [t, fieldGroupOptions, isFieldGroupsLoading, isFieldGroupsError, canViewFieldGroups],
   );
 
   const referenceTargetField = useMemo(
@@ -114,12 +114,12 @@ export function useInlineAddCustomFieldFormFields({
       isReferenceTargetTypesLoading,
       isReferenceTargetTypesError,
       isReferenceTargetTypesEmpty,
-    ]
+    ],
   );
 
   const classificationFields = useMemo<FieldConfig[]>(
     () => buildInlineClassificationFields(t),
-    [t]
+    [t],
   );
 
   const scopeField = useMemo(
@@ -127,7 +127,7 @@ export function useInlineAddCustomFieldFormFields({
       ...buildCustomFieldScopeField({ t, isPlatformContext }),
       section: t("customField.formSections.governance"),
     }),
-    [t, isPlatformContext]
+    [t, isPlatformContext],
   );
 
   const identityFields = useMemo<FieldConfig[]>(() => buildInlineIdentityFields(t), [t]);
@@ -151,7 +151,7 @@ export function useInlineAddCustomFieldFormFields({
       optionSetOptions,
       canViewOptionSets,
       canBindOptionSets,
-    ]
+    ],
   );
 
   return useMemo<FieldConfig[]>(
@@ -178,6 +178,6 @@ export function useInlineAddCustomFieldFormFields({
       ...classificationFields,
       scopeField,
     ],
-    [t, identityFields, typeAndValidationFields, fieldGroupField, classificationFields, scopeField]
+    [t, identityFields, typeAndValidationFields, fieldGroupField, classificationFields, scopeField],
   );
 }

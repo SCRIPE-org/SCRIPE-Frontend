@@ -1,8 +1,4 @@
-import {
-  HrmsOverview,
-  WorkforceCensusItem,
-  ExpiringContractItem,
-} from "../entities/HrmsOverview";
+import { HrmsOverview, WorkforceCensusItem, ExpiringContractItem } from "../entities/HrmsOverview";
 import { PagedResultDto } from "../../data/models/HrmsOverviewModels";
 
 export interface IHrmsOverviewRepository {
@@ -14,14 +10,13 @@ export interface IHrmsOverviewRepository {
     search?: string,
     branchId?: string,
     departmentId?: string,
-    status?: string
+    status?: string,
   ): Promise<PagedResultDto<WorkforceCensusItem>>;
 
   getExpiringContracts(
     page?: number,
     pageSize?: number,
     daysAhead?: number,
-    branchId?: string
+    branchId?: string,
   ): Promise<PagedResultDto<ExpiringContractItem>>;
 }
-

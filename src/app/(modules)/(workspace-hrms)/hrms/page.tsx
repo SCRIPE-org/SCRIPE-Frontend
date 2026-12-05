@@ -24,7 +24,7 @@ const HRMS_CANDIDATE_ROUTES = [
 
 function findFirstAccessibleLeaf(
   items: readonly MenuItem[],
-  isAccessible: (route: string) => boolean
+  isAccessible: (route: string) => boolean,
 ): string | null {
   const sorted = [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   for (const item of sorted) {
@@ -77,8 +77,7 @@ export default function HrmsPage() {
       return true;
     };
 
-    const hrmsGroup =
-      workspaceGroups.find((g) => g.workspaceKey.toLowerCase() === "hrms") ?? null;
+    const hrmsGroup = workspaceGroups.find((g) => g.workspaceKey.toLowerCase() === "hrms") ?? null;
 
     let target: string | null = null;
     if (hrmsGroup?.effectiveHomeRoute && isAccessible(hrmsGroup.effectiveHomeRoute)) {
@@ -86,16 +85,13 @@ export default function HrmsPage() {
     }
 
     if (!target) {
-      const hrmsTree =
-        workspaces.get("hrms")?.menuItems ??
-        hrmsGroup?.menuItems ??
-        [];
+      const hrmsTree = workspaces.get("hrms")?.menuItems ?? hrmsGroup?.menuItems ?? [];
       target = findFirstAccessibleLeaf(hrmsTree, isAccessible);
     }
 
     if (!target && workspaceRouteMap) {
       const hrmsRoutesEntry = Object.entries(workspaceRouteMap).find(
-        ([key]) => key.toLowerCase() === "hrms"
+        ([key]) => key.toLowerCase() === "hrms",
       );
       target = hrmsRoutesEntry?.[1]?.find(isAccessible) ?? null;
     }

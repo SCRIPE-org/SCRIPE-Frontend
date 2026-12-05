@@ -87,7 +87,7 @@ export function useRecoveryStepActions({
       setError("");
       setStep("method");
     },
-    [email, setError, setStep]
+    [email, setError, setStep],
   );
 
   const chooseMethod = useCallback(
@@ -108,7 +108,7 @@ export function useRecoveryStepActions({
         const parsed = formatRecoveryApiError(
           err,
           tRef.current("auth.recoveryNetworkError"),
-          tRef.current
+          tRef.current,
         );
         if (parsed.isRateLimitOrNetwork) {
           if (parsed.retryAfter) startCooldown(parsed.retryAfter);
@@ -135,7 +135,7 @@ export function useRecoveryStepActions({
       setError,
       setSuccessReason,
       setStep,
-    ]
+    ],
   );
 
   const submitOtp = useCallback(
@@ -169,7 +169,7 @@ export function useRecoveryStepActions({
         const parsed = formatRecoveryApiError(
           err,
           tRef.current("auth.otpInvalidOrExpired"),
-          tRef.current
+          tRef.current,
         );
         if (parsed.retryAfter) startCooldown(parsed.retryAfter);
         setError(parsed.message);
@@ -192,7 +192,7 @@ export function useRecoveryStepActions({
       setWorkspaces,
       setSelectedWorkspaces,
       setStep,
-    ]
+    ],
   );
 
   const submitNewPassword = useCallback(
@@ -212,7 +212,7 @@ export function useRecoveryStepActions({
             selectedWorkspaces.length > 0 ? selectedWorkspaces.map((w) => w.tenantId) : undefined,
         });
         await purgeClientAndServerSession(
-          Boolean(secureTokenService.hasToken() || useAppStore.getState().isAuthenticated)
+          Boolean(secureTokenService.hasToken() || useAppStore.getState().isAuthenticated),
         );
         setSuccessReason("password-reset");
         setStep("success");
@@ -220,7 +220,7 @@ export function useRecoveryStepActions({
         const parsed = formatRecoveryApiError(
           err,
           fallbackErrorMessage || tRef.current("auth.resetPasswordFailedError"),
-          tRef.current
+          tRef.current,
         );
         setError(parsed.message);
       } finally {
@@ -244,7 +244,7 @@ export function useRecoveryStepActions({
       setError,
       setSuccessReason,
       setStep,
-    ]
+    ],
   );
 
   const resendCode = useCallback(async () => {
@@ -258,7 +258,7 @@ export function useRecoveryStepActions({
       const parsed = formatRecoveryApiError(
         err,
         tRef.current("auth.recoveryNetworkError"),
-        tRef.current
+        tRef.current,
       );
       if (parsed.isRateLimitOrNetwork) {
         if (parsed.retryAfter) startCooldown(parsed.retryAfter);

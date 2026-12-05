@@ -104,7 +104,7 @@ export class LeaveRepository implements ILeaveRepository {
   async adjustBalance(
     staffMemberId: string,
     year: number,
-    payload: AdjustBalancePayload
+    payload: AdjustBalancePayload,
   ): Promise<LeaveBalanceMovement> {
     const model = await this.service.adjustBalance(staffMemberId, year, payload);
     return new LeaveBalanceMovement(model.data);
@@ -113,7 +113,7 @@ export class LeaveRepository implements ILeaveRepository {
   async setOpeningBalance(
     staffMemberId: string,
     year: number,
-    payload: SetOpeningBalancePayload
+    payload: SetOpeningBalancePayload,
   ): Promise<LeaveBalance> {
     const model = await this.service.setOpeningBalance(staffMemberId, year, payload);
     return new LeaveBalance(model.data);
@@ -122,7 +122,7 @@ export class LeaveRepository implements ILeaveRepository {
   async calculateEntitlement(
     staffMemberId: string,
     year: number,
-    payload: CalculateEntitlementPayload
+    payload: CalculateEntitlementPayload,
   ): Promise<LeaveBalance> {
     const model = await this.service.calculateEntitlement(staffMemberId, year, payload);
     return new LeaveBalance(model.data);
@@ -131,7 +131,7 @@ export class LeaveRepository implements ILeaveRepository {
   async previewEntitlement(
     staffMemberId: string,
     year: number,
-    payload: CalculateEntitlementPayload
+    payload: CalculateEntitlementPayload,
   ): Promise<AnnualLeaveCalculationPreviewModel> {
     return this.service.previewEntitlement(staffMemberId, year, payload);
   }
@@ -161,7 +161,10 @@ export class LeaveRepository implements ILeaveRepository {
     return new LeaveRequest(model.data);
   }
 
-  async approveLeaveRequest(id: string, payload: ApproveLeaveRequestPayload): Promise<LeaveRequest> {
+  async approveLeaveRequest(
+    id: string,
+    payload: ApproveLeaveRequestPayload,
+  ): Promise<LeaveRequest> {
     const model = await this.service.approveLeaveRequest(id, payload);
     return new LeaveRequest(model.data);
   }
@@ -178,7 +181,9 @@ export class LeaveRepository implements ILeaveRepository {
 
   // ── Sprint 03: Calculation, Reconciliation, Carryover, Settlement & Reports ──
 
-  async calculateWorkingDays(payload: CalculateWorkingDaysRequest): Promise<CalculateWorkingDaysResponse> {
+  async calculateWorkingDays(
+    payload: CalculateWorkingDaysRequest,
+  ): Promise<CalculateWorkingDaysResponse> {
     return this.service.calculateWorkingDays(payload);
   }
 
@@ -186,15 +191,23 @@ export class LeaveRepository implements ILeaveRepository {
     return this.service.executeCarryover(payload);
   }
 
-  async recordSettlement(payload: RecordLeaveSettlementRequest): Promise<RecordLeaveSettlementResponse> {
+  async recordSettlement(
+    payload: RecordLeaveSettlementRequest,
+  ): Promise<RecordLeaveSettlementResponse> {
     return this.service.recordSettlement(payload);
   }
 
-  async getSummaryReport(year: number, branchId?: string): Promise<LeaveBalancesSummaryReportResponse> {
+  async getSummaryReport(
+    year: number,
+    branchId?: string,
+  ): Promise<LeaveBalancesSummaryReportResponse> {
     return this.service.getSummaryReport(year, branchId);
   }
 
-  async getUpcomingApprovedLeaves(daysAhead?: number, branchId?: string): Promise<UpcomingApprovedLeaveItem[]> {
+  async getUpcomingApprovedLeaves(
+    daysAhead?: number,
+    branchId?: string,
+  ): Promise<UpcomingApprovedLeaveItem[]> {
     return this.service.getUpcomingApprovedLeaves(daysAhead, branchId);
   }
 }

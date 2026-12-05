@@ -40,15 +40,21 @@ function formatLifecycleStatus(rawStatus: string, language: string): string {
 
 export function formatCandidateActivityDescription(
   act: CandidateActivity,
-  t: (key: string, fallbackOrParams?: string | Record<string, string>, params?: Record<string, string>) => string,
-  language: string
+  t: (
+    key: string,
+    fallbackOrParams?: string | Record<string, string>,
+    params?: Record<string, string>,
+  ) => string,
+  language: string,
 ): string | null {
   const desc = act.description?.trim();
   if (!desc) return null;
   const locale = language === "ar" ? "ar-EG" : "en-GB";
 
   // 1. Candidate created
-  const createdMatch = desc.match(/^Candidate\s+(.+?)\s+\(([^)]+)\)\s+added to recruitment pipeline\.$/i);
+  const createdMatch = desc.match(
+    /^Candidate\s+(.+?)\s+\(([^)]+)\)\s+added to recruitment pipeline\.$/i,
+  );
   if (createdMatch) {
     return t("recruitment.profile.history.createdDesc", {
       name: createdMatch[1],
@@ -82,7 +88,9 @@ export function formatCandidateActivityDescription(
   }
 
   // 4. Status changed / FinalDecision
-  const statusChangedMatch = desc.match(/^Status changed from\s+([A-Za-z]+)\s+to\s+([A-Za-z]+)\.$/i);
+  const statusChangedMatch = desc.match(
+    /^Status changed from\s+([A-Za-z]+)\s+to\s+([A-Za-z]+)\.$/i,
+  );
   if (statusChangedMatch) {
     return t("recruitment.profile.history.statusChangedDesc", {
       from: t(`recruitment.status.${statusChangedMatch[1]}`),
@@ -91,7 +99,9 @@ export function formatCandidateActivityDescription(
   }
 
   // 5. Interview scheduled
-  const scheduledMatch = desc.match(/^(?:Interview\s+)?Round\s+#?(\d+)\s+\(([^)]+)\)\s+(?:interview\s+)?scheduled\s+with\s+(.+?)\.$/i);
+  const scheduledMatch = desc.match(
+    /^(?:Interview\s+)?Round\s+#?(\d+)\s+\(([^)]+)\)\s+(?:interview\s+)?scheduled\s+with\s+(.+?)\.$/i,
+  );
   if (scheduledMatch) {
     return t("recruitment.profile.history.interviewScheduledDesc", {
       round: scheduledMatch[1],
@@ -102,7 +112,7 @@ export function formatCandidateActivityDescription(
 
   // 6. Interview rescheduled
   const rescheduledMatch = desc.match(
-    /^(?:Interview\s+)?Round\s+#?(\d+)\s+\(([^)]+)\)\s+rescheduled from\s+(.+?)\s+to\s+(.+?)\.$/i
+    /^(?:Interview\s+)?Round\s+#?(\d+)\s+\(([^)]+)\)\s+rescheduled from\s+(.+?)\s+to\s+(.+?)\.$/i,
   );
   if (rescheduledMatch) {
     return t("recruitment.profile.history.interviewRescheduledDesc", {
@@ -114,7 +124,9 @@ export function formatCandidateActivityDescription(
   }
 
   // 7. Interview cancelled
-  const cancelledMatch = desc.match(/^(?:Interview\s+)?Round\s+#?(\d+)\s+\(([^)]+)\)\s+(?:interview\s+)?cancelled\.$/i);
+  const cancelledMatch = desc.match(
+    /^(?:Interview\s+)?Round\s+#?(\d+)\s+\(([^)]+)\)\s+(?:interview\s+)?cancelled\.$/i,
+  );
   if (cancelledMatch) {
     return t("recruitment.profile.history.interviewCancelledDesc", {
       round: cancelledMatch[1],
@@ -124,7 +136,7 @@ export function formatCandidateActivityDescription(
 
   // 8. Interview evaluated
   const evaluatedMatch = desc.match(
-    /^(?:Interview\s+)?Round\s+#?(\d+)\s+\(([^)]+)\)\s+evaluated:\s+([A-Za-z]+)\s+\(Score:\s*(\d+)\/100\)\.$/i
+    /^(?:Interview\s+)?Round\s+#?(\d+)\s+\(([^)]+)\)\s+evaluated:\s+([A-Za-z]+)\s+\(Score:\s*(\d+)\/100\)\.$/i,
   );
   if (evaluatedMatch) {
     return t("recruitment.profile.history.interviewEvaluatedDesc", {
@@ -137,7 +149,7 @@ export function formatCandidateActivityDescription(
 
   // 9. Converted to employee
   const convertedMatch = desc.match(
-    /^Converted to employee\s+([^\s]+)\s+\(Hire Date:\s*([^,]+),\s*Status:\s*([^)]+)\)\.$/i
+    /^Converted to employee\s+([^\s]+)\s+\(Hire Date:\s*([^,]+),\s*Status:\s*([^)]+)\)\.$/i,
   );
   if (convertedMatch) {
     return t("recruitment.profile.history.convertedDesc", {
@@ -172,9 +184,7 @@ export function CandidateHistoryTab({ activities }: CandidateHistoryTabProps) {
         <h2 className="text-lg font-semibold text-nx-ink">
           {t("recruitment.profile.history.title")}
         </h2>
-        <p className="text-xs text-nx-ink-3">
-          {t("recruitment.profile.history.subtitle")}
-        </p>
+        <p className="text-xs text-nx-ink-3">{t("recruitment.profile.history.subtitle")}</p>
       </div>
 
       {activities.length === 0 ? (
@@ -185,9 +195,7 @@ export function CandidateHistoryTab({ activities }: CandidateHistoryTabProps) {
           <h3 className="mt-3 text-base font-semibold text-nx-ink">
             {t("recruitment.profile.history.emptyTitle")}
           </h3>
-          <p className="mt-1 text-sm text-nx-ink-3">
-            {t("recruitment.profile.history.emptyDesc")}
-          </p>
+          <p className="mt-1 text-sm text-nx-ink-3">{t("recruitment.profile.history.emptyDesc")}</p>
         </Card>
       ) : (
         <Card className="border-nx-line bg-nx-surface p-5 text-nx-ink">

@@ -110,7 +110,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
   const isMounted = useSyncExternalStore(
     emptySubscribe,
     getClientMountedSnapshot,
-    getServerMountedSnapshot
+    getServerMountedSnapshot,
   );
   const [commandBarOpen, setCommandBarOpen] = useState(false);
   const [privacyBlurOverride, setPrivacyBlurOverride] = useState<boolean | null>(null);
@@ -200,168 +200,172 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
         {t("nav.skipToContent")}
       </a>
 
-      <div
-        data-account-sticky-chrome="true"
-        className="sticky top-0 z-header w-full bg-nx-surface"
-      >
+      <div data-account-sticky-chrome="true" className="sticky top-0 z-header w-full bg-nx-surface">
         <TenantContextBanner />
 
         {/* ── Top Standalone Sovereign Header ───────────────────────────────── */}
-        <header
-          data-account-topbar="true"
-          className="w-full border-b border-nx-line bg-nx-surface"
-        >
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-1.5 sm:gap-3 min-w-0">
-          {/* Leading: Return to Dashboard Action + Brand Identity */}
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={navigateToDashboard}
-              aria-label={t("profile.accountPortal.backToDashboard")}
-              className="gap-2 px-2 sm:px-3 text-xs sm:text-sm font-medium text-nx-ink-2 hover:text-nx-ink hover:bg-nx-raised transition-colors shrink-0"
-            >
-              <ArrowLeft className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
-              <span className="hidden sm:inline">{t("profile.accountPortal.backToDashboard")}</span>
-            </Button>
-
-            <div className="h-5 w-px bg-nx-line hidden md:block" />
-
-            <Link
-              href={dashboardBackRoute}
-              className="hidden md:flex items-center gap-2.5 min-w-0 group rounded-nx-sm text-nx-ink focus-visible:outline-none focus-visible:shadow-nx-focus"
-            >
-              <div className="relative h-8 w-8 rounded-lg overflow-hidden border border-nx-line bg-nx-raised text-nx-ink flex items-center justify-center p-1.5 shrink-0">
-                <Image
-                  src="/brand/app-logo.svg"
-                  alt=""
-                  width={20}
-                  height={20}
-                  aria-hidden="true"
-                />
-              </div>
-              <div className="flex flex-col min-w-0">
-                <span className="text-xs sm:text-sm font-semibold tracking-tight text-nx-ink group-hover:text-nx-accent transition-colors leading-tight truncate">
-                  {t("profile.accountPortal.brandTitle")}
-                </span>
-                <span className="text-[11px] font-medium text-nx-ink-2 font-mono leading-tight mt-0.5 truncate">
-                  {t("profile.accountPortal.brandSubtitle")}
-                </span>
-              </div>
-            </Link>
-          </div>
-
-          {/* Center / Trailing: ⌘K Command Bar, Alt+P Privacy Blur, Theme, Language, User Menu */}
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            {/* ⌘K Sovereign Command Bar Trigger */}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCommandBarOpen(true)}
-              aria-label={t("profile.commandBar.triggerLabel")}
-              className="h-8 gap-1.5 sm:gap-2 border-nx-line bg-nx-raised text-nx-ink-2 hover:text-nx-ink text-xs px-2 sm:px-2.5"
-              data-testid="sovereign-command-bar-trigger"
-            >
-              <Search className="h-3.5 w-3.5 text-nx-accent shrink-0" aria-hidden="true" />
-              <span className="hidden md:inline">{t("profile.commandBar.triggerLabel")}</span>
-              <Badge variant="outline" className="hidden sm:inline-flex text-[10px] font-mono border-nx-line text-nx-ink-3 px-1 py-0">
-                ⌘K
-              </Badge>
-            </Button>
-
-            {/* Alt+P Broadcast Privacy Mode Toggle */}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={togglePrivacyBlur}
-              aria-pressed={privacyBlur}
-              aria-label={
-                privacyBlur ? t("profile.privacyBlur.active") : t("profile.privacyBlur.toggle")
-              }
-              className={
-                privacyBlur
-                  ? "h-8 gap-1.5 border-nx-accent bg-nx-accent-wash text-nx-accent text-xs px-2 sm:px-2.5 font-semibold"
-                  : "h-8 gap-1.5 border-nx-line bg-nx-raised text-nx-ink-2 hover:text-nx-ink text-xs px-2 sm:px-2.5"
-              }
-              data-testid="sovereign-privacy-blur-toggle"
-            >
-              {privacyBlur ? (
-                <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              ) : (
-                <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              )}
-              <span className="hidden lg:inline">
-                {privacyBlur ? t("profile.privacyBlur.active") : t("profile.privacyBlur.toggle")}
-              </span>
-            </Button>
-
-            <NxThemeSwitcher variant="ghost" />
-            <LanguageSwitcher buttonClassName="px-2 sm:px-2.5 text-xs" />
-
-            <div className="hidden sm:block h-5 w-px bg-nx-line mx-0.5 sm:mx-1" aria-hidden="true" />
-
-            {/* User Account Menu */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="rounded-full p-0.5 hover:border-nx-line-hi focus-visible:outline-none focus-visible:shadow-nx-focus transition-colors h-8 w-8"
-                  aria-label={t("profile.accountPortal.userAccountMenu")}
-                >
-                  {user ? (
-                    <Avatar className="h-8 w-8 border border-nx-line">
-                      {user.profileImageUrl && <AvatarImage src={user.profileImageUrl} alt={displayName} />}
-                      <AvatarFallback className="bg-nx-accent-wash text-nx-accent text-xs font-bold">
-                        {userInitials || <UserIcon className="h-4 w-4" aria-hidden="true" />}
-                      </AvatarFallback>
-                    </Avatar>
-                  ) : (
-                    <Skeleton shape="circle" className="h-8 w-8" />
-                  )}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                className="w-56 mt-1 border-nx-line bg-nx-surface text-nx-ink"
+        <header data-account-topbar="true" className="w-full border-b border-nx-line bg-nx-surface">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-1.5 sm:gap-3 min-w-0">
+            {/* Leading: Return to Dashboard Action + Brand Identity */}
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={navigateToDashboard}
+                aria-label={t("profile.accountPortal.backToDashboard")}
+                className="gap-2 px-2 sm:px-3 text-xs sm:text-sm font-medium text-nx-ink-2 hover:text-nx-ink hover:bg-nx-raised transition-colors shrink-0"
               >
-                <DropdownMenuLabel className="font-normal">
-                  <div className="flex flex-col space-y-1">
+                <ArrowLeft className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
+                <span className="hidden sm:inline">
+                  {t("profile.accountPortal.backToDashboard")}
+                </span>
+              </Button>
+
+              <div className="h-5 w-px bg-nx-line hidden md:block" />
+
+              <Link
+                href={dashboardBackRoute}
+                className="hidden md:flex items-center gap-2.5 min-w-0 group rounded-nx-sm text-nx-ink focus-visible:outline-none focus-visible:shadow-nx-focus"
+              >
+                <div className="relative h-8 w-8 rounded-lg overflow-hidden border border-nx-line bg-nx-raised text-nx-ink flex items-center justify-center p-1.5 shrink-0">
+                  <Image
+                    src="/brand/app-logo.svg"
+                    alt=""
+                    width={20}
+                    height={20}
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-xs sm:text-sm font-semibold tracking-tight text-nx-ink group-hover:text-nx-accent transition-colors leading-tight truncate">
+                    {t("profile.accountPortal.brandTitle")}
+                  </span>
+                  <span className="text-[11px] font-medium text-nx-ink-2 font-mono leading-tight mt-0.5 truncate">
+                    {t("profile.accountPortal.brandSubtitle")}
+                  </span>
+                </div>
+              </Link>
+            </div>
+
+            {/* Center / Trailing: ⌘K Command Bar, Alt+P Privacy Blur, Theme, Language, User Menu */}
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+              {/* ⌘K Sovereign Command Bar Trigger */}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCommandBarOpen(true)}
+                aria-label={t("profile.commandBar.triggerLabel")}
+                className="h-8 gap-1.5 sm:gap-2 border-nx-line bg-nx-raised text-nx-ink-2 hover:text-nx-ink text-xs px-2 sm:px-2.5"
+                data-testid="sovereign-command-bar-trigger"
+              >
+                <Search className="h-3.5 w-3.5 text-nx-accent shrink-0" aria-hidden="true" />
+                <span className="hidden md:inline">{t("profile.commandBar.triggerLabel")}</span>
+                <Badge
+                  variant="outline"
+                  className="hidden sm:inline-flex text-[10px] font-mono border-nx-line text-nx-ink-3 px-1 py-0"
+                >
+                  ⌘K
+                </Badge>
+              </Button>
+
+              {/* Alt+P Broadcast Privacy Mode Toggle */}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={togglePrivacyBlur}
+                aria-pressed={privacyBlur}
+                aria-label={
+                  privacyBlur ? t("profile.privacyBlur.active") : t("profile.privacyBlur.toggle")
+                }
+                className={
+                  privacyBlur
+                    ? "h-8 gap-1.5 border-nx-accent bg-nx-accent-wash text-nx-accent text-xs px-2 sm:px-2.5 font-semibold"
+                    : "h-8 gap-1.5 border-nx-line bg-nx-raised text-nx-ink-2 hover:text-nx-ink text-xs px-2 sm:px-2.5"
+                }
+                data-testid="sovereign-privacy-blur-toggle"
+              >
+                {privacyBlur ? (
+                  <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span className="hidden lg:inline">
+                  {privacyBlur ? t("profile.privacyBlur.active") : t("profile.privacyBlur.toggle")}
+                </span>
+              </Button>
+
+              <NxThemeSwitcher variant="ghost" />
+              <LanguageSwitcher buttonClassName="px-2 sm:px-2.5 text-xs" />
+
+              <div
+                className="hidden sm:block h-5 w-px bg-nx-line mx-0.5 sm:mx-1"
+                aria-hidden="true"
+              />
+
+              {/* User Account Menu */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="rounded-full p-0.5 hover:border-nx-line-hi focus-visible:outline-none focus-visible:shadow-nx-focus transition-colors h-8 w-8"
+                    aria-label={t("profile.accountPortal.userAccountMenu")}
+                  >
                     {user ? (
-                      <p className="text-sm font-semibold leading-none text-nx-ink truncate">
-                        {displayName || `@${user.username}`}
-                      </p>
+                      <Avatar className="h-8 w-8 border border-nx-line">
+                        {user.profileImageUrl && (
+                          <AvatarImage src={user.profileImageUrl} alt={displayName} />
+                        )}
+                        <AvatarFallback className="bg-nx-accent-wash text-nx-accent text-xs font-bold">
+                          {userInitials || <UserIcon className="h-4 w-4" aria-hidden="true" />}
+                        </AvatarFallback>
+                      </Avatar>
                     ) : (
-                      <Skeleton shape="text" className="h-3.5 w-28" />
+                      <Skeleton shape="circle" className="h-8 w-8" />
                     )}
-                    {user?.username && (
-                      <p className="text-xs leading-none text-nx-ink-3 font-mono truncate">
-                        @{user.username}
-                      </p>
-                    )}
-                  </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator className="bg-nx-line" />
-                <DropdownMenuItem
-                  onClick={navigateToDashboard}
-                  className="text-nx-ink hover:bg-nx-raised cursor-pointer"
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  className="w-56 mt-1 border-nx-line bg-nx-surface text-nx-ink"
                 >
-                  <LayoutDashboard className="me-2 h-4 w-4 text-nx-ink-3" aria-hidden="true" />
-                  <span>{t("profile.accountPortal.mainDashboard")}</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-nx-line" />
-                <DropdownMenuItem
-                  onClick={handleSignOut}
-                  className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
-                >
-                  <LogOut className="me-2 h-4 w-4" aria-hidden="true" />
-                  <span>{t("profile.accountPortal.signOut")}</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                      {user ? (
+                        <p className="text-sm font-semibold leading-none text-nx-ink truncate">
+                          {displayName || `@${user.username}`}
+                        </p>
+                      ) : (
+                        <Skeleton shape="text" className="h-3.5 w-28" />
+                      )}
+                      {user?.username && (
+                        <p className="text-xs leading-none text-nx-ink-3 font-mono truncate">
+                          @{user.username}
+                        </p>
+                      )}
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator className="bg-nx-line" />
+                  <DropdownMenuItem
+                    onClick={navigateToDashboard}
+                    className="text-nx-ink hover:bg-nx-raised cursor-pointer"
+                  >
+                    <LayoutDashboard className="me-2 h-4 w-4 text-nx-ink-3" aria-hidden="true" />
+                    <span>{t("profile.accountPortal.mainDashboard")}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="bg-nx-line" />
+                  <DropdownMenuItem
+                    onClick={handleSignOut}
+                    className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
+                  >
+                    <LogOut className="me-2 h-4 w-4" aria-hidden="true" />
+                    <span>{t("profile.accountPortal.signOut")}</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
       </div>
 
       {/* Broadcast Privacy Blur Active Banner */}

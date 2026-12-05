@@ -10,12 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@core/ui/dropdown-menu";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-} from "@core/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@core/ui/sheet";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 
 export interface CrudDetailDrawerAction<TItem = unknown> {
@@ -120,7 +115,7 @@ export function CrudDetailDrawer<TItem = unknown>({
                       className={cn(
                         "gap-2 text-xs",
                         action.variant === "destructive" && "text-nx-danger focus:text-nx-danger",
-                        action.className
+                        action.className,
                       )}
                     >
                       {action.icon && (

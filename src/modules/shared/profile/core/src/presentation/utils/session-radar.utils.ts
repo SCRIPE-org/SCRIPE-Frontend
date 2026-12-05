@@ -58,9 +58,7 @@ const CITY_COORDINATES: Array<[string, { lat: number; lon: number }]> = [
 ];
 
 /** Infers approximate WGS84 coordinates for recognized regional city names. */
-export function inferCityCoordinates(
-  cityOrLocation: string
-): { lat: number; lon: number } | null {
+export function inferCityCoordinates(cityOrLocation: string): { lat: number; lon: number } | null {
   const lower = cityOrLocation.toLowerCase().trim();
   if (!lower) return null;
   for (const [token, coords] of CITY_COORDINATES) {
@@ -75,8 +73,7 @@ export function projectRadarPoint(lat: number, lon: number): { x: number; y: num
   const n = Math.pow(2, z);
   const tileX = ((lon + 180) / 360) * n;
   const latRad = (lat * Math.PI) / 180;
-  const tileY =
-    ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+  const tileY = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
   const x = (tileX - 17) * 200;
   const y = (tileY - 12) * 170;
   return {
@@ -89,7 +86,7 @@ export function projectRadarPoint(lat: number, lon: number): { x: number; y: num
 export function normalizeRadarNodes(
   nodes: RadarSessionNode[],
   unknownGeoLabel: string,
-  fallbackDeviceLabel: string
+  fallbackDeviceLabel: string,
 ): NormalizedRadarNode[] {
   return nodes.map((node, idx) => {
     const cityLabel = (node.city || node.location || "").trim();

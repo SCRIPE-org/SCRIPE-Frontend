@@ -33,7 +33,7 @@ describe("ProgramOfferingsService", () => {
     const res = await service.getOfferings("b1");
 
     expect(mockApi.get).toHaveBeenCalledWith(
-      expect.stringContaining("/academy/offerings?branchId=b1")
+      expect.stringContaining("/academy/offerings?branchId=b1"),
     );
     expect(res).toEqual(mockOfferings);
   });
@@ -57,7 +57,7 @@ describe("ProgramOfferingsService", () => {
 
     expect(mockApi.post).toHaveBeenCalledWith(
       expect.stringContaining("/academy/offerings"),
-      payload
+      payload,
     );
     expect(res).toEqual(created);
   });
@@ -70,20 +70,18 @@ describe("ProgramOfferingsService", () => {
     };
     const serviceWithOrg = new ProgramOfferingsService(
       mockApi as unknown as IApiService,
-      mockOrgApi as unknown as IApiService
+      mockOrgApi as unknown as IApiService,
     );
 
     const branches = await serviceWithOrg.getBranches();
 
     expect(mockOrgApi.get).toHaveBeenCalledWith("/v1/Branches?pageSize=100");
-    expect(branches).toEqual([
-      { id: "branch-1", nameEn: "Riyadh Main", nameAr: "فرع الرياض" },
-    ]);
+    expect(branches).toEqual([{ id: "branch-1", nameEn: "Riyadh Main", nameAr: "فرع الرياض" }]);
   });
 
   it("fails closed when fetching branches without organization API client", async () => {
     await expect(service.getBranches()).rejects.toThrow(
-      "Organization branch API client is not configured."
+      "Organization branch API client is not configured.",
     );
   });
 });

@@ -5,7 +5,8 @@ export const ar = {
     breadcrumbRoot: "إدارة الأكاديميات",
     createEnrollment: "تسجيل جديد",
     noEnrollments: "لا توجد تسجيلات",
-    noEnrollmentsDesc: "قم بتسجيل الرياضيين في العروض التدريبية لإنشاء الفواتير وتعيينهم في المجموعات.",
+    noEnrollmentsDesc:
+      "قم بتسجيل الرياضيين في العروض التدريبية لإنشاء الفواتير وتعيينهم في المجموعات.",
     unauthorizedTitle: "غير مصرح",
     unauthorizedDesc: "ليس لديك صلاحية لعرض سجلات التسجيل بالأكاديمية.",
     exportCsv: "تصدير CSV",
@@ -46,7 +47,8 @@ export const ar = {
     withdrawReasonLabel: "سبب الانسحاب",
     withdrawReasonPlaceholder: "سبب الانسحاب (اختياري)...",
     commercialOverrideTitle: "التفعيل بإعفاء تجاري",
-    commercialOverrideDesc: "هذا التسجيل غير مسدد بعد. يرجى إدخال سبب الاستثناء التجاري والمبرر الموثق للتفعيل.",
+    commercialOverrideDesc:
+      "هذا التسجيل غير مسدد بعد. يرجى إدخال سبب الاستثناء التجاري والمبرر الموثق للتفعيل.",
     commercialReasonLabel: "سبب الاستثناء",
     commercialReasonPlaceholder: "مثال: منحة رياضية أو اتفاقية سداد مؤجل",
     commercialJustificationLabel: "مبرر التدقيق",

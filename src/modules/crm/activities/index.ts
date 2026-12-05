@@ -9,4 +9,3 @@ export * from "./src/presentation/components/ActivityTimelineSkeleton";
 export * from "./src/presentation/components/CreateActivityModal";
 export * from "./src/presentation/components/CreateFollowUpModal";
 export * from "./src/presentation/views/ActivitiesExecutionDeskView";
-

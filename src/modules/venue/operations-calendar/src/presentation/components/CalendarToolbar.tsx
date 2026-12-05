@@ -130,9 +130,7 @@ export function CalendarToolbar(props: CalendarToolbarProps) {
           >
             <SlidersHorizontal className="size-3.5" aria-hidden="true" />
             <span>{t("operationsCalendar.toolbar.filter")}</span>
-            {props.resourceId ? (
-              <span className="size-1.5 rounded-full bg-nx-accent-fill" />
-            ) : null}
+            {props.resourceId ? <span className="size-1.5 rounded-full bg-nx-accent-fill" /> : null}
           </Button>
 
           {props.onFindSlots && (

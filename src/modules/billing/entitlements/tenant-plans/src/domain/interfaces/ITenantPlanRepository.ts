@@ -33,7 +33,7 @@ export interface ITenantPlanRepository {
 
   // Feature Definitions
   getFeatureDefinitions(
-    params: PaginationParams & { category?: string }
+    params: PaginationParams & { category?: string },
   ): Promise<PagedResult<TenantFeatureDefinition>>;
   getFeatureDefinitionById(id: string): Promise<TenantFeatureDefinition>;
   getActiveFeatureDefinitions(): Promise<TenantFeatureDefinition[]>;
@@ -48,7 +48,7 @@ export interface ITenantPlanRepository {
 
   // Promotions
   getPromotions(
-    params: PaginationParams & { planId?: string }
+    params: PaginationParams & { planId?: string },
   ): Promise<PagedResult<TenantPlanPromotion>>;
   createPromotion(request: CreatePromotionRequest): Promise<string>;
   updatePromotion(id: string, request: UpdatePromotionRequest): Promise<void>;

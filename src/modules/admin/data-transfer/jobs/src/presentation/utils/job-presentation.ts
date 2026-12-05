@@ -27,10 +27,7 @@ export function getJobProgressVariant(status: DataTransferJobStatus | string): J
 /**
  * Formats an ISO UTC timestamp string into a localized short date-time label.
  */
-export function formatJobTimestamp(
-  value: string | null | undefined,
-  isAr: boolean
-): string | null {
+export function formatJobTimestamp(value: string | null | undefined, isAr: boolean): string | null {
   if (!value) return null;
   const date = new Date(String(value));
   if (Number.isNaN(date.getTime())) return null;

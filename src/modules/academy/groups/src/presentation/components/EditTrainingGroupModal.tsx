@@ -5,13 +5,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@core/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
@@ -108,8 +102,16 @@ export function EditTrainingGroupModal({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => { if (!open && !loading) onClose(); }}>
-      <DialogContent dir={direction} className="max-w-xl max-h-[90vh] overflow-y-auto bg-nx-surface border-nx-line">
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open && !loading) onClose();
+      }}
+    >
+      <DialogContent
+        dir={direction}
+        className="max-w-xl max-h-[90vh] overflow-y-auto bg-nx-surface border-nx-line"
+      >
         <DialogHeader>
           <DialogTitle>{t("academyGroups.modalEditTitle")}</DialogTitle>
         </DialogHeader>
@@ -146,11 +148,7 @@ export function EditTrainingGroupModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="edit-group-code">{t("academyGroups.code")}</Label>
-              <Input
-                id="edit-group-code"
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-              />
+              <Input id="edit-group-code" value={code} onChange={(e) => setCode(e.target.value)} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="edit-group-status">{t("academyGroups.status")}</Label>

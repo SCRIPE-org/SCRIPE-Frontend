@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const EditionOverviewView = dynamic(() =>
-  import("@modules/entitlements/editions").then((m) => ({ default: m.EditionOverviewView }))
+  import("@modules/entitlements/editions").then((m) => ({ default: m.EditionOverviewView })),
 );
 
 export const metadata: Metadata = {

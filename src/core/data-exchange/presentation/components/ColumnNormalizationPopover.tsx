@@ -149,10 +149,7 @@ export function ColumnNormalizationPopover({
               </bdi>
               {targetFieldKey ? (
                 <>
-                  <ArrowRight
-                    className="h-3 w-3 shrink-0 rtl:rotate-180"
-                    aria-hidden="true"
-                  />
+                  <ArrowRight className="h-3 w-3 shrink-0 rtl:rotate-180" aria-hidden="true" />
                   <bdi dir="ltr" className="font-mono truncate">
                     {targetFieldKey}
                   </bdi>

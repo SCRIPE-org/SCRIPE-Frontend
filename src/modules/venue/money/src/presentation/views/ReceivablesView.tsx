@@ -2,19 +2,16 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  AlertCircle,
-  CreditCard,
-  ExternalLink,
-  Lock,
-  ReceiptText,
-  RefreshCw,
-} from "lucide-react";
+import { AlertCircle, CreditCard, ExternalLink, Lock, ReceiptText, RefreshCw } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
 import { PageHeader } from "@core/ui/page-header";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
-import type { CrudAction, CrudConfig, CrudStatusTabItem } from "@core/crud/components/generic-crud-view";
+import type {
+  CrudAction,
+  CrudConfig,
+  CrudStatusTabItem,
+} from "@core/crud/components/generic-crud-view";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -50,7 +47,7 @@ export function ReceivablesView() {
   const model = useReceivablesViewModel(
     canView,
     t("money.error.description"),
-    searchParams.get("reservationId")
+    searchParams.get("reservationId"),
   );
 
   if (!canView) {
@@ -255,7 +252,12 @@ export function ReceivablesView() {
               <span>{t("money.refresh")}</span>
             </Button>
             {canRecordPayment && (
-              <Button asChild variant="default" size="sm" className="h-8 gap-1.5 text-xs font-semibold">
+              <Button
+                asChild
+                variant="default"
+                size="sm"
+                className="h-8 gap-1.5 text-xs font-semibold"
+              >
                 <Link href="/venue/money/payments">{t("money.receivables.recordPayment")}</Link>
               </Button>
             )}

@@ -50,9 +50,7 @@ export function SetupInvalidView({ errorMessage }: StateViewProps) {
         <div className="rounded-full bg-destructive/10 p-4">
           <XCircle className="h-10 w-10 text-nx-danger" />
         </div>
-        <h2 className="text-xl font-semibold text-nx-ink">
-          {t("auth.accountSetup.invalidTitle")}
-        </h2>
+        <h2 className="text-xl font-semibold text-nx-ink">{t("auth.accountSetup.invalidTitle")}</h2>
         <p className="max-w-xs text-center text-sm text-nx-ink-2">{errorMessage}</p>
         <Button variant="outline" className="mt-4" onClick={() => router.push("/login")}>
           {t("auth.goToLogin")}
@@ -77,9 +75,7 @@ export function SetupSuccessView({ tokenData }: StateViewProps) {
         <div className="rounded-full bg-success/10 p-4">
           <CheckCircle2 className="h-10 w-10 text-nx-success" />
         </div>
-        <h2 className="text-xl font-semibold text-nx-ink">
-          {t("auth.accountSetup.successTitle")}
-        </h2>
+        <h2 className="text-xl font-semibold text-nx-ink">{t("auth.accountSetup.successTitle")}</h2>
         <p className="max-w-xs text-center text-sm text-nx-ink-2">
           {t("auth.accountSetup.successDescription")}
         </p>

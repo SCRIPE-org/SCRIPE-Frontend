@@ -4,7 +4,7 @@ import {
   TENANT_WIDGET_REGISTRY,
   getWidgetDefinition,
   clampColSpan,
-  COL_SPAN_CLASSES, 
+  COL_SPAN_CLASSES,
 } from "./tenantWidgetRegistry";
 import { buildTenantOverviewLiveData } from "../../viewmodels/tenantOverviewMapper";
 

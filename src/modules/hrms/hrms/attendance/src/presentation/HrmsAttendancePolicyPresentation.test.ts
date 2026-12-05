@@ -3,7 +3,10 @@ import { AttendanceRecord } from "../domain/entities/AttendanceRecord";
 import { AttendanceMapper } from "../data/mappers/AttendanceMapper";
 import { en as attendanceEn } from "../../locales/attendance.en";
 import { ar as attendanceAr } from "../../locales/attendance.ar";
-import type { AttendanceRecordDto, PeriodAttendanceReportDto } from "../data/models/attendance.models";
+import type {
+  AttendanceRecordDto,
+  PeriodAttendanceReportDto,
+} from "../data/models/attendance.models";
 
 describe("HRMS Phase 03 Sprint 03: Attendance Policies, Corrections & Reporting", () => {
   describe("Sprint 3 Policy Deviations & Invariants", () => {
@@ -116,7 +119,9 @@ describe("HRMS Phase 03 Sprint 03: Attendance Policies, Corrections & Reporting"
       });
 
       expect(confirmedAbsence.isConfirmedAbsence).toBe(true);
-      expect(confirmedAbsence.confirmedAbsenceReason).toBe("Doctor certified emergency medical absence");
+      expect(confirmedAbsence.confirmedAbsenceReason).toBe(
+        "Doctor certified emergency medical absence",
+      );
       expect(confirmedAbsence.statusLabel).toBe("Confirmed Absence");
     });
 
@@ -151,7 +156,9 @@ describe("HRMS Phase 03 Sprint 03: Attendance Policies, Corrections & Reporting"
       });
 
       expect(recordWithHistory.corrections.length).toBe(1);
-      expect(recordWithHistory.corrections[0].reason).toBe("Card reader missed swipe at security gate");
+      expect(recordWithHistory.corrections[0].reason).toBe(
+        "Card reader missed swipe at security gate",
+      );
       expect(recordWithHistory.corrections[0].previousWorkedHours).toBe(7.5);
       expect(recordWithHistory.corrections[0].newWorkedHours).toBe(8);
       expect(recordWithHistory.corrections[0].correctedByUserName).toBe("Manager Ali");

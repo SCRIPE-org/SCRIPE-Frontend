@@ -93,11 +93,7 @@ describe("QuickContactLookupDialog Component", () => {
 
   it("does not render dialog content when closed", () => {
     renderWithClient(
-      <QuickContactLookupDialog
-        open={false}
-        onOpenChange={vi.fn()}
-        onSelectContact={vi.fn()}
-      />
+      <QuickContactLookupDialog open={false} onOpenChange={vi.fn()} onSelectContact={vi.fn()} />,
     );
 
     expect(screen.queryByTestId("quick-contact-lookup-dialog")).not.toBeInTheDocument();
@@ -105,11 +101,7 @@ describe("QuickContactLookupDialog Component", () => {
 
   it("renders non-modal scrim and dialog content when open", async () => {
     renderWithClient(
-      <QuickContactLookupDialog
-        open={true}
-        onOpenChange={vi.fn()}
-        onSelectContact={vi.fn()}
-      />
+      <QuickContactLookupDialog open={true} onOpenChange={vi.fn()} onSelectContact={vi.fn()} />,
     );
 
     await waitFor(() => {
@@ -124,11 +116,7 @@ describe("QuickContactLookupDialog Component", () => {
 
   it("renders search input, filter pills, and contact results", async () => {
     renderWithClient(
-      <QuickContactLookupDialog
-        open={true}
-        onOpenChange={vi.fn()}
-        onSelectContact={vi.fn()}
-      />
+      <QuickContactLookupDialog open={true} onOpenChange={vi.fn()} onSelectContact={vi.fn()} />,
     );
 
     await waitFor(() => {
@@ -137,7 +125,10 @@ describe("QuickContactLookupDialog Component", () => {
     });
 
     expect(screen.getByRole("combobox")).toBeInTheDocument();
-    expect(screen.getByRole("combobox")).toHaveAttribute("placeholder", "Search contacts by name...");
+    expect(screen.getByRole("combobox")).toHaveAttribute(
+      "placeholder",
+      "Search contacts by name...",
+    );
     expect(screen.getByRole("button", { name: /all contacts/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /people/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /organizations/i })).toBeInTheDocument();
@@ -145,20 +136,14 @@ describe("QuickContactLookupDialog Component", () => {
 
   it("filters contacts when type filter pill is clicked", async () => {
     renderWithClient(
-      <QuickContactLookupDialog
-        open={true}
-        onOpenChange={vi.fn()}
-        onSelectContact={vi.fn()}
-      />
+      <QuickContactLookupDialog open={true} onOpenChange={vi.fn()} onSelectContact={vi.fn()} />,
     );
 
     const peopleBtn = await screen.findByRole("button", { name: /people/i });
     fireEvent.click(peopleBtn);
 
     await waitFor(() => {
-      expect(mockLookupContacts).toHaveBeenCalledWith(
-        expect.objectContaining({ type: "Person" })
-      );
+      expect(mockLookupContacts).toHaveBeenCalledWith(expect.objectContaining({ type: "Person" }));
     });
 
     const orgsBtn = screen.getByRole("button", { name: /organizations/i });
@@ -166,7 +151,7 @@ describe("QuickContactLookupDialog Component", () => {
 
     await waitFor(() => {
       expect(mockLookupContacts).toHaveBeenCalledWith(
-        expect.objectContaining({ type: "Organization" })
+        expect.objectContaining({ type: "Organization" }),
       );
     });
   });
@@ -180,7 +165,7 @@ describe("QuickContactLookupDialog Component", () => {
         open={true}
         onOpenChange={handleOpenChange}
         onSelectContact={handleSelect}
-      />
+      />,
     );
 
     await waitFor(() => {
@@ -202,7 +187,7 @@ describe("QuickContactLookupDialog Component", () => {
         open={true}
         onOpenChange={handleOpenChange}
         onSelectContact={handleSelect}
-      />
+      />,
     );
 
     await waitFor(() => {
@@ -213,11 +198,17 @@ describe("QuickContactLookupDialog Component", () => {
 
     // Arrow down to highlight first contact
     fireEvent.keyDown(input, { key: "ArrowDown" });
-    expect(screen.getByRole("combobox")).toHaveAttribute("aria-activedescendant", "quick-lookup-opt-0");
+    expect(screen.getByRole("combobox")).toHaveAttribute(
+      "aria-activedescendant",
+      "quick-lookup-opt-0",
+    );
 
     // Arrow down to highlight second contact
     fireEvent.keyDown(input, { key: "ArrowDown" });
-    expect(screen.getByRole("combobox")).toHaveAttribute("aria-activedescendant", "quick-lookup-opt-1");
+    expect(screen.getByRole("combobox")).toHaveAttribute(
+      "aria-activedescendant",
+      "quick-lookup-opt-1",
+    );
 
     // Press Enter to select highlighted contact
     fireEvent.keyDown(input, { key: "Enter" });
@@ -234,7 +225,7 @@ describe("QuickContactLookupDialog Component", () => {
         open={true}
         onOpenChange={handleOpenChange}
         onSelectContact={vi.fn()}
-      />
+      />,
     );
 
     await waitFor(() => {
@@ -254,11 +245,7 @@ describe("QuickContactLookupDialog Component", () => {
     });
 
     renderWithClient(
-      <QuickContactLookupDialog
-        open={true}
-        onOpenChange={vi.fn()}
-        onSelectContact={vi.fn()}
-      />
+      <QuickContactLookupDialog open={true} onOpenChange={vi.fn()} onSelectContact={vi.fn()} />,
     );
 
     await waitFor(() => {
@@ -270,11 +257,7 @@ describe("QuickContactLookupDialog Component", () => {
     mockLookupContacts.mockRejectedValueOnce(new Error("Network connection lost"));
 
     renderWithClient(
-      <QuickContactLookupDialog
-        open={true}
-        onOpenChange={vi.fn()}
-        onSelectContact={vi.fn()}
-      />
+      <QuickContactLookupDialog open={true} onOpenChange={vi.fn()} onSelectContact={vi.fn()} />,
     );
 
     await waitFor(() => {

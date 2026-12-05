@@ -11,12 +11,18 @@ import type { AdminWorkspaceEntryPreferenceDto } from "../models/WorkspaceEntryP
 
 export class WorkspaceEntryPreferenceMapper {
   static fromJson(
-    dto: AdminWorkspaceEntryPreferenceDto | Record<string, unknown>
+    dto: AdminWorkspaceEntryPreferenceDto | Record<string, unknown>,
   ): AdminWorkspaceEntryPreference {
     const raw = (dto ?? {}) as Record<string, unknown>;
-    const workspaceKey = String(raw.workspaceKey ?? "").trim().toLowerCase();
-    const menuItemSlug = String(raw.menuItemSlug ?? "").trim().toLowerCase();
-    const targetRaw = String(raw.target ?? "").trim().toLowerCase();
+    const workspaceKey = String(raw.workspaceKey ?? "")
+      .trim()
+      .toLowerCase();
+    const menuItemSlug = String(raw.menuItemSlug ?? "")
+      .trim()
+      .toLowerCase();
+    const targetRaw = String(raw.target ?? "")
+      .trim()
+      .toLowerCase();
     const target = targetRaw || (menuItemSlug ? `menu:${menuItemSlug}` : "");
     const menuItemNameEn = String(raw.menuItemNameEn ?? menuItemSlug);
     const menuItemNameAr = String(raw.menuItemNameAr ?? menuItemNameEn);

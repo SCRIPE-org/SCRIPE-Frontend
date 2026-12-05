@@ -42,7 +42,7 @@ describe("DEF-002: Sport Participation Deduplication", () => {
 
   it("deduplicates participations by sportId preserving unique sports", () => {
     const uniqueParticipations = Array.from(
-      new Map((duplicateParticipations || []).map((p) => [p.sportId, p])).values()
+      new Map((duplicateParticipations || []).map((p) => [p.sportId, p])).values(),
     );
 
     expect(uniqueParticipations).toHaveLength(2);
@@ -58,7 +58,7 @@ describe("DEF-002: Sport Participation Deduplication", () => {
     expect(uniqueFromCard).toEqual(["Football", "Swimming"]);
 
     const uniqueFromAthlete = Array.from(
-      new Map(duplicateParticipations.map((p) => [p.sportId, p.sportNameEn])).values()
+      new Map(duplicateParticipations.map((p) => [p.sportId, p.sportNameEn])).values(),
     );
     expect(uniqueFromAthlete).toEqual(["Football", "Swimming"]);
   });
@@ -66,13 +66,13 @@ describe("DEF-002: Sport Participation Deduplication", () => {
   it("handles empty or null participations safely", () => {
     const emptyParticipations: any[] = [];
     const uniqueEmpty = Array.from(
-      new Map((emptyParticipations || []).map((p) => [p.sportId, p])).values()
+      new Map((emptyParticipations || []).map((p) => [p.sportId, p])).values(),
     );
     expect(uniqueEmpty).toHaveLength(0);
 
     const nullParticipations = null;
     const uniqueNull = Array.from(
-      new Map(((nullParticipations as any) || []).map((p: any) => [p.sportId, p])).values()
+      new Map(((nullParticipations as any) || []).map((p: any) => [p.sportId, p])).values(),
     );
     expect(uniqueNull).toHaveLength(0);
   });

@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const TenantStripeConnectView = dynamic(() =>
   import("@modules/entitlements/stripe-connect").then((m) => ({
     default: m.TenantStripeConnectView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

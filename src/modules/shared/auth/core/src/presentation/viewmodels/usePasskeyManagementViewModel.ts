@@ -113,7 +113,7 @@ export function usePasskeyManagementViewModel() {
             credentialIdBase64: rawIdBase64,
             transports,
             clientExtensionResults,
-          }
+          },
         );
 
         // 5. Refresh passkey list
@@ -139,7 +139,7 @@ export function usePasskeyManagementViewModel() {
         setIsRegistering(false);
       }
     },
-    [passkeyRepository, queryClient]
+    [passkeyRepository, queryClient],
   );
 
   // ── Start rename flow ────────────────────────────────────

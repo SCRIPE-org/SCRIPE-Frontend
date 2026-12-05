@@ -171,14 +171,18 @@ class AcademyContainer implements IAcademyServiceLocator {
 
   get sessionsRepository(): ISessionsRepository {
     if (!this._sessionsRepository) {
-      this._sessionsRepository = new SessionsRepository(new SessionsService(getModuleApiService("ACADEMY")));
+      this._sessionsRepository = new SessionsRepository(
+        new SessionsService(getModuleApiService("ACADEMY")),
+      );
     }
     return this._sessionsRepository;
   }
 
   get attendanceRepository(): IAttendanceRepository {
     if (!this._attendanceRepository) {
-      this._attendanceRepository = new AttendanceRepository(new AttendanceService(getModuleApiService("ACADEMY")));
+      this._attendanceRepository = new AttendanceRepository(
+        new AttendanceService(getModuleApiService("ACADEMY")),
+      );
     }
     return this._attendanceRepository;
   }

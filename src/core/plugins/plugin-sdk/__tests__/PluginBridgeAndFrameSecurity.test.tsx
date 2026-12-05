@@ -58,7 +58,7 @@ describe("Area C — PluginBridge, PluginNavigationBridge, PluginAuthRelay & Plu
         origin: "null",
         source: rogueWindow,
         data: { type: "READY" },
-      })
+      }),
     );
     expect(onMsg).not.toHaveBeenCalled();
 
@@ -68,7 +68,7 @@ describe("Area C — PluginBridge, PluginNavigationBridge, PluginAuthRelay & Plu
         origin: "null",
         source: childWindow,
         data: { type: "AUTH_TOKEN_REQUEST" },
-      })
+      }),
     );
     await Promise.resolve();
     expect(getToken).not.toHaveBeenCalled();
@@ -91,7 +91,7 @@ describe("Area C — PluginBridge, PluginNavigationBridge, PluginAuthRelay & Plu
         origin: "null",
         source: childWindow,
         data: { type: "READY" },
-      })
+      }),
     );
     expect(trustedMsgs).not.toHaveBeenCalled();
 
@@ -100,7 +100,7 @@ describe("Area C — PluginBridge, PluginNavigationBridge, PluginAuthRelay & Plu
         origin: "https://plugin.partner.example",
         source: childWindow,
         data: { type: "READY" },
-      })
+      }),
     );
     expect(trustedMsgs).toHaveBeenCalledWith({ type: "READY" });
     trustedBridge.unmount();
@@ -129,7 +129,7 @@ describe("Area C — PluginBridge, PluginNavigationBridge, PluginAuthRelay & Plu
           origin: "null",
           source: childWindow,
           data: { type: "NAVIGATE_REQUEST", payload: { path: badPath } },
-        })
+        }),
       );
     }
     expect(navigate).not.toHaveBeenCalled();
@@ -139,12 +139,12 @@ describe("Area C — PluginBridge, PluginNavigationBridge, PluginAuthRelay & Plu
         origin: "null",
         source: childWindow,
         data: { type: "NAVIGATE_REQUEST", payload: { path: "/plugins/installed?tab=logs" } },
-      })
+      }),
     );
     expect(navigate).toHaveBeenCalledWith("/plugins/installed?tab=logs");
     expect(childWindow.postMessage).toHaveBeenCalledWith(
       { type: "NAVIGATE_CONFIRMED", payload: { path: "/plugins/installed?tab=logs" } },
-      "https://plugin.partner.example"
+      "https://plugin.partner.example",
     );
 
     navBridge.unmount();
@@ -155,11 +155,7 @@ describe("Area C — PluginBridge, PluginNavigationBridge, PluginAuthRelay & Plu
     vi.stubEnv("NODE_ENV", "production");
 
     const { rerender } = render(
-      <PluginFrame
-        pluginKey="bad"
-        frontendUrl="javascript:alert(1)"
-        installationId="inst-1"
-      />
+      <PluginFrame pluginKey="bad" frontendUrl="javascript:alert(1)" installationId="inst-1" />,
     );
     expect(screen.queryByTitle("errors.plugin.frameTitle")).toBeNull();
     expect(screen.getByText("errors.plugin.frameFailed")).toBeTruthy();
@@ -169,18 +165,18 @@ describe("Area C — PluginBridge, PluginNavigationBridge, PluginAuthRelay & Plu
         pluginKey="crm-sync"
         frontendUrl="https://plugin.partner.example/ui"
         installationId="inst-2"
-      />
+      />,
     );
     const frame = screen.getByTitle("errors.plugin.frameTitle") as HTMLIFrameElement;
     expect(frame.getAttribute("src")).toBe(
-      "https://plugin.partner.example/ui?installationId=inst-2"
+      "https://plugin.partner.example/ui?installationId=inst-2",
     );
     expect(frame.getAttribute("sandbox")).not.toContain("allow-same-origin");
     expect(frame.getAttribute("sandbox")).toContain("allow-scripts");
 
     expect(() => buildRemoteEntryUrl("javascript:alert(1)", "bad")).toThrow();
     expect(buildRemoteEntryUrl("https://cdn.partner.example/plugin", "ok")).toBe(
-      "https://cdn.partner.example/plugin/remoteEntry.js"
+      "https://cdn.partner.example/plugin/remoteEntry.js",
     );
   });
 });

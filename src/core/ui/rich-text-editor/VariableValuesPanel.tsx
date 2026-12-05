@@ -119,7 +119,7 @@ interface VariableInputProps {
 // field in this panel stayed anonymous to assistive tech.
 const VariableInput = React.forwardRef<HTMLElement, VariableInputProps>(function VariableInput(
   { variable, value, onChange, effectiveType, ...fieldProps },
-  ref
+  ref,
 ) {
   const { t } = useI18n();
   const type = effectiveType || variable.fieldType || "text";
@@ -328,7 +328,7 @@ export function VariableValuesPanel({
         templateBody.includes(`{{${v.key}}}`) ||
         templateBody.includes(`{{ ${v.key} }}`) ||
         templateBody.includes(`{{${v.key} |`) ||
-        templateBody.includes(`{{ ${v.key} |`)
+        templateBody.includes(`{{ ${v.key} |`),
     );
 
     // Second: extract ALL variable keys from the body
@@ -397,7 +397,7 @@ export function VariableValuesPanel({
 
   const getEffectiveType = useCallback(
     (v: VariableDefinition) => typeOverrides[v.key] || v.fieldType || "text",
-    [typeOverrides]
+    [typeOverrides],
   );
 
   const setTypeOverride = useCallback(
@@ -406,7 +406,7 @@ export function VariableValuesPanel({
       if (onTypeOverridesChange) onTypeOverridesChange(next);
       else setLocalTypeOverrides(next);
     },
-    [typeOverrides, onTypeOverridesChange]
+    [typeOverrides, onTypeOverridesChange],
   );
 
   const autoPopulate = () => {
@@ -433,7 +433,7 @@ export function VariableValuesPanel({
               })}
               className={cn(
                 "h-5 gap-1 text-[10px] tabular-nums",
-                allFilled && "border-success/30 bg-success/10 text-success"
+                allFilled && "border-success/30 bg-success/10 text-success",
               )}
             >
               {allFilled ? (
@@ -480,7 +480,7 @@ export function VariableValuesPanel({
                     <div
                       className={cn(
                         "mb-2 flex items-center gap-1.5 rounded-nx-sm px-2 py-1.5",
-                        config.bgColor
+                        config.bgColor,
                       )}
                     >
                       <span className={config.color}>{config.icon}</span>

@@ -82,7 +82,7 @@ export function DsrFilterBar({
                 "h-auto",
                 badgeVariants({ variant: opt.variant }),
                 FILTER_PILL_MOTION,
-                active && "shadow-[inset_0_0_0_1px_var(--nx-accent)]"
+                active && "shadow-[inset_0_0_0_1px_var(--nx-accent)]",
               )}
             >
               {t(opt.labelKey)}
@@ -113,7 +113,7 @@ export function DsrFilterBar({
                 "h-auto",
                 badgeVariants({ variant: opt.variant }),
                 FILTER_PILL_MOTION,
-                active && "shadow-[inset_0_0_0_1px_var(--nx-accent)]"
+                active && "shadow-[inset_0_0_0_1px_var(--nx-accent)]",
               )}
             >
               {t(opt.labelKey)}

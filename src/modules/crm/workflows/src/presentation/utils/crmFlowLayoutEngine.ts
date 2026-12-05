@@ -2,7 +2,10 @@
 
 import dagre from "@dagrejs/dagre";
 import ELK from "elkjs/lib/elk.bundled.js";
-import type { CrmWorkflowStageNode, CrmWorkflowTransition } from "../components/studio/CrmWorkflowCanvas2D";
+import type {
+  CrmWorkflowStageNode,
+  CrmWorkflowTransition,
+} from "../components/studio/CrmWorkflowCanvas2D";
 
 /** Fixed pixel width of workflow stage cards on the 2D studio canvas. */
 export const STAGE_NODE_WIDTH = 248;
@@ -18,9 +21,9 @@ const elk = new ELK();
 function isTerminalStage(stage: CrmWorkflowStageNode): boolean {
   return Boolean(
     stage.category === "done" ||
-      stage.category === "lost" ||
-      stage.isTerminalWon ||
-      stage.isTerminalLost,
+    stage.category === "lost" ||
+    stage.isTerminalWon ||
+    stage.isTerminalLost,
   );
 }
 
@@ -64,7 +67,7 @@ function postProcessTerminalAlignment(
   }
 
   const donePos = doneStage ? positionMap.get(doneStage.stageKey) : null;
-  const terminalX = isAr ? (donePos ? donePos.x : minX) : (donePos ? donePos.x : maxX);
+  const terminalX = isAr ? (donePos ? donePos.x : minX) : donePos ? donePos.x : maxX;
 
   lostStages.forEach((lostSt, idx) => {
     const baseLostY = donePos

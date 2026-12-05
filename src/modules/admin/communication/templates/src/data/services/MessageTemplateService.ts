@@ -32,7 +32,7 @@ export class MessageTemplateService implements IMessageTemplateService {
   async getAll(params: ServiceTemplateListParams): Promise<MessageTemplateListResponse> {
     const url = buildUrl(
       MESSAGE_TEMPLATE_ENDPOINTS.LIST,
-      params as unknown as Record<string, string | number | boolean | null | undefined>
+      params as unknown as Record<string, string | number | boolean | null | undefined>,
     );
     return this.api.get<MessageTemplateListResponse>(url);
   }

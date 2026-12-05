@@ -5,13 +5,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
-import {
-  BarChart3,
-  ShieldCheck,
-  ArrowUpRight,
-  CheckCircle2,
-  XCircle,
-} from "lucide-react";
+import { BarChart3, ShieldCheck, ArrowUpRight, CheckCircle2, XCircle } from "lucide-react";
 import { cn } from "@core/common/utils";
 import { STAGE_COLOR_PALETTE, resolveDefaultStageColor } from "../../../../shared";
 import type {
@@ -54,9 +48,7 @@ export function CrmReportsBreakdownsSection({
                 {t("crm.reports.velocityTitle")} ({activeCurrencyBreakdown?.currencyCode || "SAR"})
               </h3>
             </div>
-            <p className="text-xs text-nx-ink-3 mt-0.5">
-              {t("crm.reports.velocitySubtitle")}
-            </p>
+            <p className="text-xs text-nx-ink-3 mt-0.5">{t("crm.reports.velocitySubtitle")}</p>
           </div>
           <Button
             type="button"
@@ -74,8 +66,15 @@ export function CrmReportsBreakdownsSection({
           <div className="space-y-3.5">
             {activeCurrencyBreakdown.stages.map((stage) => {
               const rawMetric = stage.totalAmount ?? stage.dealCount;
-              const widthPct = Math.max(8, Math.min(100, Math.round((rawMetric / maxStageVal) * 100)));
-              const stageColor = resolveDefaultStageColor(stage.stageKey, undefined, stage.sortOrder);
+              const widthPct = Math.max(
+                8,
+                Math.min(100, Math.round((rawMetric / maxStageVal) * 100)),
+              );
+              const stageColor = resolveDefaultStageColor(
+                stage.stageKey,
+                undefined,
+                stage.sortOrder,
+              );
               const colorMeta = STAGE_COLOR_PALETTE[stageColor] ?? STAGE_COLOR_PALETTE.blue;
               return (
                 <div
@@ -85,22 +84,33 @@ export function CrmReportsBreakdownsSection({
                   className={cn(
                     "rounded-nx-md border p-3 space-y-2",
                     colorMeta.headerBorderClass,
-                    colorMeta.borderClass
+                    colorMeta.borderClass,
                   )}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className={cn("inline-flex items-center justify-center size-5 rounded-full border text-[10px] font-bold", colorMeta.badgeClass)}>
+                      <span
+                        className={cn(
+                          "inline-flex items-center justify-center size-5 rounded-full border text-[10px] font-bold",
+                          colorMeta.badgeClass,
+                        )}
+                      >
                         {stage.sortOrder}
                       </span>
                       <span className="text-xs font-bold text-nx-ink">
-                        {language === "ar" ? (stage.labelAr || stage.labelEn) : stage.labelEn}
+                        {language === "ar" ? stage.labelAr || stage.labelEn : stage.labelEn}
                       </span>
-                      <Badge variant="outline" className={cn("text-[10px] border", colorMeta.badgeClass)}>
+                      <Badge
+                        variant="outline"
+                        className={cn("text-[10px] border", colorMeta.badgeClass)}
+                      >
                         {stage.probabilityPercent}% {t("crm.reports.winProbSuffix")}
                       </Badge>
                       {stage.requiresVerifiedParty && (
-                        <Badge variant="outline" className="text-[10px] border-warning-strong/40 bg-warning/10 text-nx-warning-strong gap-1">
+                        <Badge
+                          variant="outline"
+                          className="text-[10px] border-warning-strong/40 bg-warning/10 text-nx-warning-strong gap-1"
+                        >
                           <ShieldCheck className="size-2.5" />
                           <span>{t("crm.reports.customerVerificationGateBadge")}</span>
                         </Badge>
@@ -108,7 +118,10 @@ export function CrmReportsBreakdownsSection({
                     </div>
                     <div className="flex items-center gap-3 text-xs">
                       <span className="text-nx-ink-3 font-medium">
-                        {stage.dealCount} {stage.dealCount === 1 ? t("crm.reports.dealSingular") : t("crm.reports.dealPlural")}
+                        {stage.dealCount}{" "}
+                        {stage.dealCount === 1
+                          ? t("crm.reports.dealSingular")
+                          : t("crm.reports.dealPlural")}
                       </span>
                       <span className="font-bold text-nx-ink">
                         {report.isAmountMasked
@@ -119,11 +132,16 @@ export function CrmReportsBreakdownsSection({
                   </div>
 
                   <div className="w-full h-2 rounded-full bg-nx-surface border border-nx-line overflow-hidden">
-                    <div className={cn("h-full transition-all", colorMeta.dotClass)} style={{ width: `${widthPct}%` }} />
+                    <div
+                      className={cn("h-full transition-all", colorMeta.dotClass)}
+                      style={{ width: `${widthPct}%` }}
+                    />
                   </div>
 
                   <div className="flex items-center justify-between text-[11px] text-nx-ink-3">
-                    <span>{t("crm.reports.stageKeyPrefix")}: {stage.stageKey}</span>
+                    <span>
+                      {t("crm.reports.stageKeyPrefix")}: {stage.stageKey}
+                    </span>
                     <span>
                       {t("crm.reports.weightedForecastLabel")}:{" "}
                       <strong className="text-nx-accent">
@@ -142,8 +160,12 @@ export function CrmReportsBreakdownsSection({
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="size-4 text-success" />
                   <div>
-                    <div className="text-xs font-bold text-nx-ink">{t("crm.reports.closedWonTitle")} ({activeCurrencyBreakdown.currencyCode})</div>
-                    <div className="text-[11px] text-nx-ink-3">{activeCurrencyBreakdown.wonDealsCount} {t("crm.reports.dealsWonSuffix")}</div>
+                    <div className="text-xs font-bold text-nx-ink">
+                      {t("crm.reports.closedWonTitle")} ({activeCurrencyBreakdown.currencyCode})
+                    </div>
+                    <div className="text-[11px] text-nx-ink-3">
+                      {activeCurrencyBreakdown.wonDealsCount} {t("crm.reports.dealsWonSuffix")}
+                    </div>
                   </div>
                 </div>
                 <div className="text-sm font-bold text-success">
@@ -157,8 +179,12 @@ export function CrmReportsBreakdownsSection({
                 <div className="flex items-center gap-2">
                   <XCircle className="size-4 text-destructive" />
                   <div>
-                    <div className="text-xs font-bold text-nx-ink">{t("crm.reports.closedLostTitle")} ({activeCurrencyBreakdown.currencyCode})</div>
-                    <div className="text-[11px] text-nx-ink-3">{activeCurrencyBreakdown.lostDealsCount} {t("crm.reports.dealsLostSuffix")}</div>
+                    <div className="text-xs font-bold text-nx-ink">
+                      {t("crm.reports.closedLostTitle")} ({activeCurrencyBreakdown.currencyCode})
+                    </div>
+                    <div className="text-[11px] text-nx-ink-3">
+                      {activeCurrencyBreakdown.lostDealsCount} {t("crm.reports.dealsLostSuffix")}
+                    </div>
                   </div>
                 </div>
                 <div className="text-sm font-bold text-destructive">

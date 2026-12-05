@@ -1,6 +1,13 @@
 import type { TrainingSession } from "@modules/academy/shared";
 
-export const ATTENDANCE_STATUSES = ["Present", "Late", "AbsentExcused", "AbsentUnexcused", "Medical", "Remote"] as const;
+export const ATTENDANCE_STATUSES = [
+  "Present",
+  "Late",
+  "AbsentExcused",
+  "AbsentUnexcused",
+  "Medical",
+  "Remote",
+] as const;
 export const ATTENDANCE_REASON_LIMIT = 500;
 export const ATTENDANCE_BULK_LIMIT = 200;
 export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];

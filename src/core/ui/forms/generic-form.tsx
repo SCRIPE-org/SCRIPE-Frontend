@@ -61,10 +61,7 @@ import { RichTextEditor } from "@core/ui/rich-text-editor";
 import { ImageUploader } from "@core/ui/image-uploader";
 import { PasswordInput } from "@core/ui/password-input";
 import { PasswordWithPolicyField } from "@core/ui/password-policy-field";
-import {
-  findFirstPolicyViolation,
-  type PasswordPolicyModel,
-} from "@core/common/password-policy";
+import { findFirstPolicyViolation, type PasswordPolicyModel } from "@core/common/password-policy";
 import { PhoneInput, isValidPhoneNumber } from "@core/ui/phone-input";
 import { usePermissions } from "@core/providers/permission-provider";
 import type { PermissionCode } from "@core/common/types/permissions";
@@ -833,7 +830,7 @@ export function GenericForm({
       const resolved = t(key, { defaultValue: fallback });
       return resolved === key ? fallback : resolved;
     },
-    [t]
+    [t],
   );
 
   const focusFirstErrorField = React.useCallback((fieldName: string) => {
@@ -877,9 +874,8 @@ export function GenericForm({
         const searchRoot = container ?? rawTarget;
         focusTarget =
           searchRoot?.querySelector<HTMLElement>(
-            "input:not([type='hidden']):not([tabindex='-1']):not([disabled]):not(.sr-only):not(.hidden), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [role='combobox']:not([tabindex='-1']), [role='button']:not([tabindex='-1']), [tabindex]:not([tabindex='-1'])"
-          ) ??
-          (isFocusableControl(rawTarget) ? rawTarget : null);
+            "input:not([type='hidden']):not([tabindex='-1']):not([disabled]):not(.sr-only):not(.hidden), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [role='combobox']:not([tabindex='-1']), [role='button']:not([tabindex='-1']), [tabindex]:not([tabindex='-1'])",
+          ) ?? (isFocusableControl(rawTarget) ? rawTarget : null);
       }
 
       if (focusTarget && typeof focusTarget.focus === "function") {
@@ -912,11 +908,11 @@ export function GenericForm({
       });
       return data;
     },
-    []
+    [],
   );
 
   const [rawFormData, setFormData] = useState<Record<string, any>>(() =>
-    initializeFormData(fields, initialValues)
+    initializeFormData(fields, initialValues),
   );
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -1134,8 +1130,7 @@ export function GenericForm({
         if (typeof control.checkValidity === "function" && !control.checkValidity()) {
           if (!firstNativeInvalid) firstNativeInvalid = control;
           const wrapper = control.closest("[data-field-name]");
-          const ownerName =
-            wrapper?.getAttribute("data-field-name") || control.name || control.id;
+          const ownerName = wrapper?.getAttribute("data-field-name") || control.name || control.id;
           if (ownerName && !newErrors[ownerName]) {
             newErrors[ownerName] = control.validationMessage || t("validation.required");
           }
@@ -1214,7 +1209,7 @@ export function GenericForm({
       // Parse ASP.NET RFC 7807/9110 and standard API validation errors into field-level errors
       const parsed = parseApiValidationError(
         error,
-        fields.map((f) => f.name)
+        fields.map((f) => f.name),
       );
       if (parsed.hasFieldErrors) {
         setErrors((prev) => ({ ...prev, ...parsed.fieldErrors }));
@@ -1224,7 +1219,7 @@ export function GenericForm({
         }
       }
       setServerError(
-        parsed.summaryMessage || (error instanceof Error ? error.message : String(error))
+        parsed.summaryMessage || (error instanceof Error ? error.message : String(error)),
       );
     } finally {
       setLoading(false);
@@ -1434,7 +1429,8 @@ export function GenericForm({
             // Boolean, not the number itself — a bare `maxLength &&` would
             // render a literal 0 into the form when a caller passes 0.
             const counted = Boolean(
-              field.maxLength && (!field.type || field.type === "text" || field.type === "textarea")
+              field.maxLength &&
+              (!field.type || field.type === "text" || field.type === "textarea"),
             );
 
             return field.type === "hidden" ? (
@@ -1451,7 +1447,7 @@ export function GenericForm({
                 className={cn(
                   "relative",
                   getFieldSpacing(),
-                  gridded && field.colSpan === 2 && "sm:col-span-2"
+                  gridded && field.colSpan === 2 && "sm:col-span-2",
                 )}
               >
                 {/* Switch and checkbox label themselves on their own row.
@@ -1475,7 +1471,7 @@ export function GenericForm({
                           getLabelClasses(),
                           "text-start",
                           invalid && "text-nx-danger",
-                          fieldDisabled && "text-nx-ink-3"
+                          fieldDisabled && "text-nx-ink-3",
                         )}
                       >
                         {field.label}
@@ -1687,7 +1683,7 @@ export function GenericForm({
                       handleChange(
                         field.name,
                         next.en,
-                        field.pairedName ? { [field.pairedName]: next.ar } : undefined
+                        field.pairedName ? { [field.pairedName]: next.ar } : undefined,
                       )
                     }
                     disabled={fieldDisabled || inert}
@@ -1723,7 +1719,7 @@ export function GenericForm({
                     className={cn(
                       getInputClasses("min-h-20"),
                       "text-start",
-                      invalid && "border-nx-danger"
+                      invalid && "border-nx-danger",
                     )}
                     placeholder={field.placeholder}
                     rows={field.rows || 4}
@@ -1761,7 +1757,7 @@ export function GenericForm({
                       className={cn(
                         "text-start",
                         invalid && "text-nx-danger",
-                        fieldDisabled && "text-nx-ink-3"
+                        fieldDisabled && "text-nx-ink-3",
                       )}
                     >
                       {field.label}
@@ -1799,7 +1795,7 @@ export function GenericForm({
                       className={cn(
                         "cursor-pointer text-start",
                         inert && "cursor-not-allowed text-nx-ink-3",
-                        invalid && "text-nx-danger"
+                        invalid && "text-nx-danger",
                       )}
                     >
                       {field.label}
@@ -1879,7 +1875,7 @@ export function GenericForm({
                     className={cn(
                       getInputClasses(getInputHeight()),
                       invalid &&
-                        "[&_[role=combobox]]:border-nx-danger [&_[role=combobox]]:focus-visible:shadow-[inset_0_0_0_1px_var(--nx-danger),0_0_0_3px_color-mix(in_srgb,var(--nx-danger)_18%,transparent)]"
+                        "[&_[role=combobox]]:border-nx-danger [&_[role=combobox]]:focus-visible:shadow-[inset_0_0_0_1px_var(--nx-danger),0_0_0_3px_color-mix(in_srgb,var(--nx-danger)_18%,transparent)]",
                     )}
                     placeholder={field.placeholder}
                     disabled={inert}
@@ -1898,7 +1894,7 @@ export function GenericForm({
                     aria-describedby={describedBy}
                     className={cn(
                       getInputClasses(getInputHeight()),
-                      invalid && "ring-1 ring-nx-danger rounded-nx-control"
+                      invalid && "ring-1 ring-nx-danger rounded-nx-control",
                     )}
                     accept={field.accept || "image/*"}
                     maxSize={field.maxSize}
@@ -1921,7 +1917,7 @@ export function GenericForm({
                     className={cn(
                       getInputClasses(getInputHeight()),
                       "text-start",
-                      invalid && "border-nx-danger"
+                      invalid && "border-nx-danger",
                     )}
                     accept={field.accept}
                     multiple={field.multiple}
@@ -1945,7 +1941,7 @@ export function GenericForm({
                       className={cn(
                         getInputClasses(getInputHeight()),
                         "text-start",
-                        invalid && "border-nx-danger"
+                        invalid && "border-nx-danger",
                       )}
                       placeholder={field.placeholder}
                       disabled={fieldDisabled}
@@ -1973,7 +1969,7 @@ export function GenericForm({
                       className={cn(
                         getInputClasses(getInputHeight()),
                         "text-start",
-                        invalid && "border-nx-danger"
+                        invalid && "border-nx-danger",
                       )}
                       placeholder={field.placeholder}
                       disabled={fieldDisabled}
@@ -2000,7 +1996,7 @@ export function GenericForm({
                       className={cn(
                         getInputClasses(getInputHeight()),
                         "text-start",
-                        invalid && "border-nx-danger"
+                        invalid && "border-nx-danger",
                       )}
                       placeholder={field.placeholder}
                       min={field.min}
@@ -2105,7 +2101,7 @@ export function GenericForm({
             className={cn(
               "flex flex-col-reverse sm:flex-row sm:justify-end",
               getGridGap(),
-              getSeparatorSpacing()
+              getSeparatorSpacing(),
             )}
           >
             <Button

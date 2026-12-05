@@ -47,7 +47,7 @@ describe("PartyPicker Component", () => {
 
   it("renders trigger placeholder when no party is selected", () => {
     renderWithClient(
-      <PartyPicker value={null} onSelect={vi.fn()} placeholder="Select a contact..." />
+      <PartyPicker value={null} onSelect={vi.fn()} placeholder="Select a contact..." />,
     );
 
     expect(screen.getByText("Select a contact...")).toBeInTheDocument();
@@ -192,7 +192,7 @@ describe("PartyPicker Component", () => {
           displayName: "Tariq Aziz",
         }}
         onSelect={onSelect}
-      />
+      />,
     );
 
     const clearBtn = screen.getByTitle("party.picker.clearSelection");
@@ -258,7 +258,7 @@ describe("PartyPicker Component", () => {
           legalName: "Fallback Legal Entity LLC",
         }}
         onSelect={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByText("Fallback Legal Entity LLC")).toBeInTheDocument();

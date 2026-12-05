@@ -7,11 +7,7 @@
 import type { SovereignPreferencesSlice } from "../../domain/entities/SovereignAccountWorkstationEntities";
 
 /** Supported brand accent hue identifiers. */
-export type AccentHue =
-  | "signal-lime"
-  | "electric-emerald"
-  | "ocean-blue"
-  | "amber-gold";
+export type AccentHue = "signal-lime" | "electric-emerald" | "ocean-blue" | "amber-gold";
 
 /** Supported workstation UI density presets. */
 export type UiDensity = "comfortable" | "compact";
@@ -150,9 +146,7 @@ export function applyTimezoneDom(next: string): void {
 export function applyToastPositionDom(next: ToastPosition): void {
   if (typeof window !== "undefined") {
     localStorage.setItem("scr_pref_toast_position", next);
-    window.dispatchEvent(
-      new CustomEvent("scripe:toast-position-changed", { detail: next })
-    );
+    window.dispatchEvent(new CustomEvent("scripe:toast-position-changed", { detail: next }));
   }
 }
 
@@ -192,7 +186,7 @@ export interface ErgonomicsHydrationSetters {
 /** Synchronizes loaded database preference fields into React state and DOM attributes. */
 export function hydrateErgonomicsFromPreferences(
   preferences: SovereignPreferencesSlice,
-  setters: ErgonomicsHydrationSetters
+  setters: ErgonomicsHydrationSetters,
 ): void {
   const hue = preferences.clubAccentHue;
   if (

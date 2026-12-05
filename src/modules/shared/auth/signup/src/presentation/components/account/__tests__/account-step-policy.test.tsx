@@ -146,7 +146,7 @@ describe("Signup AccountStep dynamic PasswordPolicy integration", () => {
     render(
       <SignupThemeProvider>
         <AccountStep wizard={wizard} />
-      </SignupThemeProvider>
+      </SignupThemeProvider>,
     );
 
     expect(screen.getByText(/common\.passwordPolicy\.minLength min=14/)).toBeInTheDocument();
@@ -174,7 +174,7 @@ describe("Signup AccountStep dynamic PasswordPolicy integration", () => {
     render(
       <SignupThemeProvider>
         <AccountStep wizard={wizard} />
-      </SignupThemeProvider>
+      </SignupThemeProvider>,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "common.passwordPolicy.retryPolicy" }));

@@ -41,7 +41,7 @@ const Separator = React.forwardRef<
         "shrink-0 bg-nx-line",
         axis === "horizontal" ? "h-px w-full" : "h-full w-px",
         resolveRhythm(settings.spacingSize, axis),
-        className
+        className,
       )}
       {...props}
     />

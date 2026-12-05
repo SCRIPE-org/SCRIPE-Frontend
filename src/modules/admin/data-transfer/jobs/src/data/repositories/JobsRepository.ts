@@ -3,10 +3,7 @@ import {
   DataTransferJob,
   type DataTransferArtifactKind,
 } from "../../domain/entities/DataTransferJob";
-import type {
-  IJobsRepository,
-  JobsQueryParams,
-} from "../../domain/interfaces/IJobsRepository";
+import type { IJobsRepository, JobsQueryParams } from "../../domain/interfaces/IJobsRepository";
 import type { IJobsService } from "../../domain/interfaces/IJobsService";
 import { DataTransferJobMapper } from "../mappers/DataTransferJobMapper";
 import type { DataTransferJobModel } from "../models/DataTransferJobModel";
@@ -22,7 +19,7 @@ export class JobsRepository implements IJobsRepository {
    */
   async getJobs(
     params?: JobsQueryParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<PagedResult<DataTransferJob>> {
     const rawResponse = await this.service.fetchJobs(params, signal);
     const pagedModels =
@@ -93,7 +90,7 @@ export class JobsRepository implements IJobsRepository {
   async downloadArtifact(
     jobId: string,
     artifactKind: DataTransferArtifactKind,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<Blob> {
     return this.service.fetchArtifactBlob(jobId, artifactKind, signal);
   }

@@ -5,10 +5,7 @@ import type {
   CreateProgramPayload,
   SportTaxonomyItem,
 } from "../../domain/entities/AcademyProgram";
-import type {
-  AcademyProgramModel,
-  SportTaxonomyItemModel,
-} from "../models/AcademyProgramModel";
+import type { AcademyProgramModel, SportTaxonomyItemModel } from "../models/AcademyProgramModel";
 import { ACADEMY_PROGRAMS_ENDPOINTS } from "./academy-programs.endpoints";
 
 export class AcademyProgramsService implements IAcademyProgramsService {
@@ -18,7 +15,7 @@ export class AcademyProgramsService implements IAcademyProgramsService {
     sportId?: string,
     isPublishedOnly?: boolean,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ): Promise<AcademyProgram[]> {
     const url = ACADEMY_PROGRAMS_ENDPOINTS.LIST(sportId, isPublishedOnly, sortBy, sortDirection);
     return await this.api.get<AcademyProgramModel[]>(url);

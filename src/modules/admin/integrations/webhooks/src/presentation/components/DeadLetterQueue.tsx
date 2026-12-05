@@ -305,7 +305,7 @@ export function DeadLetterQueue({
                         tabIndex={page >= totalPages ? -1 : undefined}
                         className={cn(
                           "h-7",
-                          page >= totalPages && "pointer-events-none opacity-50"
+                          page >= totalPages && "pointer-events-none opacity-50",
                         )}
                         onClick={(e) => {
                           e.preventDefault();

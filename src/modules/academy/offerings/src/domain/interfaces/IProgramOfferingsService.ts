@@ -8,7 +8,7 @@ export interface IProgramOfferingsService {
   getOfferings(
     branchId?: string,
     seasonId?: string,
-    programId?: string
+    programId?: string,
   ): Promise<ProgramOffering[]>;
   createOffering(payload: CreateOfferingPayload): Promise<ProgramOffering>;
   getBranches?(): Promise<BranchSummary[]>;

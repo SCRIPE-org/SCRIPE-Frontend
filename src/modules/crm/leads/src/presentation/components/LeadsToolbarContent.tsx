@@ -39,10 +39,7 @@ export function LeadsToolbarContent({
   hideStatusFilter = false,
 }: LeadsToolbarContentProps) {
   return (
-    <div
-      className="flex flex-nowrap items-center gap-1.5 min-w-0"
-      dir={isRtl ? "rtl" : "ltr"}
-    >
+    <div className="flex flex-nowrap items-center gap-1.5 min-w-0" dir={isRtl ? "rtl" : "ltr"}>
       {onSearchChange && (
         <div className="relative flex-1 min-w-[160px] max-w-sm">
           <Search className="absolute start-3 top-1/2 -translate-y-1/2 size-3.5 text-nx-ink-3 pointer-events-none" />
@@ -70,17 +67,26 @@ export function LeadsToolbarContent({
       <div className="2xl:hidden shrink-0">
         <Popover>
           <PopoverTrigger asChild>
-            <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5 px-2.5 text-xs border-nx-line">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8 gap-1.5 px-2.5 text-xs border-nx-line"
+            >
               <Filter className="size-3.5" aria-hidden="true" />
               <span>{t("crm.actions.filters", { defaultValue: "Filters" })}</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-64 p-3 space-y-2">
-            <p className="text-xs font-semibold text-nx-ink">{t("crmLeads.actions.filterPipelineLabel")}</p>
+            <p className="text-xs font-semibold text-nx-ink">
+              {t("crmLeads.actions.filterPipelineLabel")}
+            </p>
             <PipelineSelector
               pipelines={leadWorkflows}
               value={matchedLeadWorkflow?.id ?? ""}
-              onChange={(id) => { if (id) onSelectPipeline(id); }}
+              onChange={(id) => {
+                if (id) onSelectPipeline(id);
+              }}
               entityType="lead"
               placeholder={t("crmLeads.actions.allPipelines")}
               ariaLabel={t("crmLeads.actions.filterPipelineLabel")}
@@ -93,7 +99,9 @@ export function LeadsToolbarContent({
         <PipelineSelector
           pipelines={leadWorkflows}
           value={matchedLeadWorkflow?.id ?? ""}
-          onChange={(id) => { if (id) onSelectPipeline(id); }}
+          onChange={(id) => {
+            if (id) onSelectPipeline(id);
+          }}
           entityType="lead"
           placeholder={t("crmLeads.actions.allPipelines")}
           ariaLabel={t("crmLeads.actions.filterPipelineLabel")}
@@ -116,7 +124,7 @@ export function LeadsToolbarContent({
                   "h-7 px-2.5 text-xs font-medium rounded-nx-md transition-colors select-none whitespace-nowrap",
                   isSelected
                     ? "border-nx-accent bg-nx-accent-wash text-nx-accent font-semibold"
-                    : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink"
+                    : "border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink",
                 )}
               >
                 {item.label}

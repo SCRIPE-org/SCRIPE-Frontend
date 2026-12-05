@@ -47,7 +47,7 @@ function formatDateTime(value: string, locale: string, timeZone: string): string
 
 function formatMoney(amount: number, currencyCode: string, locale: string): string {
   return new Intl.NumberFormat(locale, { style: "currency", currency: currencyCode }).format(
-    amount
+    amount,
   );
 }
 
@@ -75,7 +75,7 @@ export function BookingSummaryActions({
 }: BookingSummaryActionsProps) {
   const candidate = state.selectedCandidate;
   const [remaining, setRemaining] = useState(() =>
-    state.hold ? remainingHoldSeconds(state.hold.expiresAtUtc) : 0
+    state.hold ? remainingHoldSeconds(state.hold.expiresAtUtc) : 0,
   );
   const [overrideAmount, setOverrideAmount] = useState("");
   const [overrideReason, setOverrideReason] = useState("");

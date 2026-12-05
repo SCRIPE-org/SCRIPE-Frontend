@@ -41,7 +41,7 @@ export interface IApiKeyDetailService {
   getChartData(id: string, params: ChartParams): Promise<ApiKeyChartDataPoint[]>;
   getActivity(
     id: string,
-    params: ActivityParams
+    params: ActivityParams,
   ): Promise<{ items: ApiKeyActivityEntry[]; totalCount: number }>;
   deletePermanently(id: string): Promise<void>;
 }

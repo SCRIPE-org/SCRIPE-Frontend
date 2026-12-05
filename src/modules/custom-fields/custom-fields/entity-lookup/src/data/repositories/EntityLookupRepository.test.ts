@@ -60,7 +60,7 @@ describe("EntityLookupRepository", () => {
     // A repository that caught and returned null here would erase the whole forbidden/missing/
     // invalid distinction one layer above where it was computed.
     await expect(
-      new EntityLookupRepository(service).resolve("hrms.staff-member", "id")
+      new EntityLookupRepository(service).resolve("hrms.staff-member", "id"),
     ).rejects.toBe(failure);
   });
 });

@@ -82,7 +82,7 @@ export function getCustomizationContainer(): CustomizationContainer {
       tenantSettingsRepository: new TenantSettingsRepository(tenantSettingsService),
       menuRepository: new MenuRepository(new MenuService(apiService)),
       themeMarketplaceRepository: new ThemeMarketplaceRepository(
-        new ThemeMarketplaceService(apiService)
+        new ThemeMarketplaceService(apiService),
       ),
       themeBundleRepository: new ThemeBundleRepository(new ThemeBundleService(apiService)),
     };

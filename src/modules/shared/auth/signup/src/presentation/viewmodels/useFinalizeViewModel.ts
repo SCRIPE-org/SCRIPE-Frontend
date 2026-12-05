@@ -134,7 +134,7 @@ export function useFinalizeViewModel() {
       setMustChangePassword,
       setRequireMfaEnrollment,
       setDefaultRedirectPath,
-    ]
+    ],
   );
 
   // ── Polling loop: 3s → 10s after 60s; degrade copy after 2 min (G7/U13) ──
@@ -220,7 +220,7 @@ export function useFinalizeViewModel() {
       const interval = elapsed >= SLOW_AFTER_MS ? SLOW_POLL_MS : FAST_POLL_MS;
       timerRef.current = setTimeout(poll, interval);
     },
-    [signupRepository, completeSession]
+    [signupRepository, completeSession],
   );
 
   useEffect(() => {

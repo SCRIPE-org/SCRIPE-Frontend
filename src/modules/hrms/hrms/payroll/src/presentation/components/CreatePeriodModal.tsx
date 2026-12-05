@@ -114,9 +114,7 @@ export function CreatePeriodModal({ isOpen, onClose, onSubmit }: Props) {
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-nx-ink-2">
-              {t("hrms.payroll.notes")}
-            </Label>
+            <Label className="text-xs font-medium text-nx-ink-2">{t("hrms.payroll.notes")}</Label>
             <Input
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -125,21 +123,11 @@ export function CreatePeriodModal({ isOpen, onClose, onSubmit }: Props) {
           </div>
 
           <DialogFooter className="pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-              disabled={isSubmitting}
-            >
+            <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
               {t("hrms.payroll.cancel")}
             </Button>
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-            >
-              {isSubmitting
-                ? t("hrms.payroll.creating")
-                : t("hrms.payroll.save")}
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? t("hrms.payroll.creating") : t("hrms.payroll.save")}
             </Button>
           </DialogFooter>
         </form>

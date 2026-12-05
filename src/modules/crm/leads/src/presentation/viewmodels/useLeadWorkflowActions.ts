@@ -16,7 +16,13 @@ import type {
 
 import { stageKeyToLeadStatus, toLeadStageKey } from "../utils/leadTransitionHelpers";
 
-const STANDARD_LEAD_STATUSES = new Set(["New", "Working", "Qualified", "Converted", "Disqualified"]);
+const STANDARD_LEAD_STATUSES = new Set([
+  "New",
+  "Working",
+  "Qualified",
+  "Converted",
+  "Disqualified",
+]);
 
 /** Manages lead qualification, party linking, conversion, and stage-transition modals and handlers. */
 export function useLeadWorkflowActions(
@@ -25,7 +31,12 @@ export function useLeadWorkflowActions(
   pageSize: number,
   search: string,
   statusFilter: LeadStatus | undefined,
-  loadLeads: (page?: number, searchQuery?: string, status?: LeadStatus, size?: number) => Promise<void>,
+  loadLeads: (
+    page?: number,
+    searchQuery?: string,
+    status?: LeadStatus,
+    size?: number,
+  ) => Promise<void>,
   setStateItemsAndError: (items: CrmLead[], error: string | null) => void,
   setStateError: (error: string | null) => void,
   setIsSubmitting: (val: boolean) => void,
@@ -33,7 +44,8 @@ export function useLeadWorkflowActions(
 ) {
   const { t } = useI18n();
   const [isQualifyOpen, setIsQualifyOpen] = useState(false);
-  const [qualifyDefaultDecision, setQualifyDefaultDecision] = useState<QualificationDecision>("Qualified");
+  const [qualifyDefaultDecision, setQualifyDefaultDecision] =
+    useState<QualificationDecision>("Qualified");
   const [isLinkPartyOpen, setIsLinkPartyOpen] = useState(false);
   const [isConvertOpen, setIsConvertOpen] = useState(false);
   const [activeLead, setActiveLead] = useState<CrmLead | null>(null);
@@ -107,19 +119,28 @@ export function useLeadWorkflowActions(
         .getState()
         .getActiveWorkflow("lead")
         ?.stages?.find((s) => s.stageKey.toLowerCase() === toKey.toLowerCase());
-      const resolvedStatus = stageKeyToLeadStatus(toKey, matchedStage?.labelEn || newStatus, lead.status);
+      const resolvedStatus = stageKeyToLeadStatus(
+        toKey,
+        matchedStage?.labelEn || newStatus,
+        lead.status,
+      );
       if (lead.status === resolvedStatus && fromKey === toKey) return true;
 
-      const evalResult = useCrmWorkflowsStore.getState().evaluateTransition("lead", fromKey, toKey, {
-        hasVerifiedParty: Boolean(lead.organizationPartyId || lead.personPartyId || lead.verifiedPartyId),
-        partyId: lead.verifiedPartyId || lead.organizationPartyId || lead.personPartyId || null,
-        estimatedAmount: lead.estimatedValue ?? null,
-        estimatedValue: lead.estimatedValue ?? null,
-        targetCloseDate: null,
-        disqualificationReason: lead.disqualificationReason ?? null,
-        qualificationNotes: (lead as unknown as { qualificationNotes?: string }).qualificationNotes ?? null,
-        fields: (lead as unknown as { customFields?: Record<string, unknown> }).customFields,
-      });
+      const evalResult = useCrmWorkflowsStore
+        .getState()
+        .evaluateTransition("lead", fromKey, toKey, {
+          hasVerifiedParty: Boolean(
+            lead.organizationPartyId || lead.personPartyId || lead.verifiedPartyId,
+          ),
+          partyId: lead.verifiedPartyId || lead.organizationPartyId || lead.personPartyId || null,
+          estimatedAmount: lead.estimatedValue ?? null,
+          estimatedValue: lead.estimatedValue ?? null,
+          targetCloseDate: null,
+          disqualificationReason: lead.disqualificationReason ?? null,
+          qualificationNotes:
+            (lead as unknown as { qualificationNotes?: string }).qualificationNotes ?? null,
+          fields: (lead as unknown as { customFields?: Record<string, unknown> }).customFields,
+        });
 
       if (!evalResult.allowed) {
         const msg = evalResult.reason || t("crmLeads.detail.transitionBlockedTitle");
@@ -142,7 +163,10 @@ export function useLeadWorkflowActions(
       try {
         const container = getCrmContainer();
         const isCustomStage = !STANDARD_LEAD_STATUSES.has(resolvedStatus);
-        if (typeof container.leadRepository.moveLeadStage === "function" && (isCustomStage || evalResult.shouldTriggerDealConversion || lead.status !== "Converted")) {
+        if (
+          typeof container.leadRepository.moveLeadStage === "function" &&
+          (isCustomStage || evalResult.shouldTriggerDealConversion || lead.status !== "Converted")
+        ) {
           const moved = await container.leadRepository.moveLeadStage({
             leadId: lead.id,
             targetStageKey: toKey,
@@ -156,7 +180,9 @@ export function useLeadWorkflowActions(
           await container.leadRepository.updateLead({
             leadId: lead.id,
             markWorking: resolvedStatus === "Working",
-            targetStatus: (STANDARD_LEAD_STATUSES.has(resolvedStatus) ? resolvedStatus : "Working") as LeadStatus,
+            targetStatus: (STANDARD_LEAD_STATUSES.has(resolvedStatus)
+              ? resolvedStatus
+              : "Working") as LeadStatus,
             expectedRowVersion: lead.rowVersion,
           });
           if (evalResult.shouldTriggerDealConversion) {
@@ -176,11 +202,27 @@ export function useLeadWorkflowActions(
         return false;
       }
     },
-    [items, page, pageSize, search, statusFilter, loadLeads, openConvertDialog, setStateError, setStateItemsAndError, setSubmitError, t],
+    [
+      items,
+      page,
+      pageSize,
+      search,
+      statusFilter,
+      loadLeads,
+      openConvertDialog,
+      setStateError,
+      setStateItemsAndError,
+      setSubmitError,
+      t,
+    ],
   );
 
   const runDialogMutation = useCallback(
-    async <T,>(op: () => Promise<T>, closeDialog: () => void, fallbackError: string): Promise<T | null> => {
+    async <T>(
+      op: () => Promise<T>,
+      closeDialog: () => void,
+      fallbackError: string,
+    ): Promise<T | null> => {
       setIsSubmitting(true);
       setSubmitError(null);
       try {
@@ -242,11 +284,22 @@ export function useLeadWorkflowActions(
   );
 
   return {
-    isQualifyOpen, qualifyDefaultDecision, isLinkPartyOpen, isConvertOpen, activeLead, setActiveLead,
+    isQualifyOpen,
+    qualifyDefaultDecision,
+    isLinkPartyOpen,
+    isConvertOpen,
+    activeLead,
+    setActiveLead,
     setIsQualifyOpen: handleSetIsQualifyOpen,
     setIsLinkPartyOpen: handleSetIsLinkPartyOpen,
     setIsConvertOpen: handleSetIsConvertOpen,
-    openQualifyDialog, openLinkPartyDialog, openConvertDialog,
-    handleUpdateLeadStatus, handleQualifyLead, handleLinkParty, handleConvertLead, lookupCandidateParties,
+    openQualifyDialog,
+    openLinkPartyDialog,
+    openConvertDialog,
+    handleUpdateLeadStatus,
+    handleQualifyLead,
+    handleLinkParty,
+    handleConvertLead,
+    lookupCandidateParties,
   };
 }

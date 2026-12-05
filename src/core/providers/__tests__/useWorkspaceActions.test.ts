@@ -33,10 +33,13 @@ vi.mock("@core/providers/navigation-provider", () => ({
 
 import { useWorkspaceActions } from "../hooks/useWorkspaceActions";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
-import { WorkspaceGroup, type WorkspaceGroupData } from "@core/navigation/domain/entities/WorkspaceGroup";
+import {
+  WorkspaceGroup,
+  type WorkspaceGroupData,
+} from "@core/navigation/domain/entities/WorkspaceGroup";
 
 function makeWorkspaceGroup(
-  overrides: Partial<WorkspaceGroupData> & { workspaceKey: string }
+  overrides: Partial<WorkspaceGroupData> & { workspaceKey: string },
 ): WorkspaceGroup {
   return new WorkspaceGroup({
     workspaceId: overrides.workspaceId ?? `ws-${overrides.workspaceKey}`,
@@ -78,7 +81,7 @@ describe("useWorkspaceActions", () => {
         routesLoaded: true,
         routesError: null,
       },
-      true
+      true,
     );
     mockCanAccessPage.mockReturnValue(true);
     mockFetchWorkspaceMenu.mockResolvedValue(undefined);
@@ -106,7 +109,7 @@ describe("useWorkspaceActions", () => {
       () =>
         new Promise<void>((resolve) => {
           resolveMenu = resolve;
-        })
+        }),
     );
 
     const { result } = renderHook(() => useWorkspaceActions());
@@ -180,7 +183,7 @@ describe("useWorkspaceActions", () => {
             });
             resolve();
           };
-        })
+        }),
     );
 
     const { result } = renderHook(() => useWorkspaceActions());
@@ -201,9 +204,7 @@ describe("useWorkspaceActions", () => {
 
     expect(mockPush).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith("/hrms/employment-records");
-    expect(useNavigationStore.getState().transitionTargetRoute).toBe(
-      "/hrms/employment-records"
-    );
+    expect(useNavigationStore.getState().transitionTargetRoute).toBe("/hrms/employment-records");
   });
 
   it("cleans up transition state cleanly and stops progress when zero authorized routes remain on /hub", async () => {

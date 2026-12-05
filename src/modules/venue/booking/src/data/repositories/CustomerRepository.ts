@@ -14,11 +14,7 @@ export class CustomerRepository implements ICustomerRepository {
   search(query: string): Promise<CustomerSummary[]> {
     return this.service.search(query);
   }
-  searchPaged(
-    query?: string,
-    page?: number,
-    pageSize?: number
-  ): Promise<PagedCustomerResult> {
+  searchPaged(query?: string, page?: number, pageSize?: number): Promise<PagedCustomerResult> {
     return this.service.searchPaged(query, page, pageSize);
   }
   getById(id: string): Promise<CustomerSummary> {
@@ -28,7 +24,7 @@ export class CustomerRepository implements ICustomerRepository {
     displayName: string,
     type?: "Person" | "Organization",
     phone?: string,
-    options?: CustomerCreateOptions
+    options?: CustomerCreateOptions,
   ): Promise<CustomerSummary> {
     return this.service.create(displayName, type, phone, options);
   }

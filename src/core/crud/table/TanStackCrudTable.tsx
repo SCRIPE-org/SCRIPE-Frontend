@@ -13,14 +13,7 @@ import {
   type SortingState,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "@core/ui/table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@core/ui/table";
 import { Checkbox } from "@core/ui/checkbox";
 import { Button } from "@core/ui/button";
 import { Skeleton } from "@core/ui/skeleton";
@@ -107,24 +100,21 @@ function getPinnedCellStyle(pinEntry?: PinnedOffsetEntry): React.CSSProperties |
     : { insetInlineEnd: `${pinEntry.offsetPx}px` };
 }
 
-function getPinnedCellClasses(
-  pinEntry?: PinnedOffsetEntry,
-  isHeader = false
-): string | undefined {
+function getPinnedCellClasses(pinEntry?: PinnedOffsetEntry, isHeader = false): string | undefined {
   if (!pinEntry) return undefined;
   if (pinEntry.edge === "left") {
     return cn(
       "sticky",
       pinEntry.offsetPx === 0 && "start-0",
       pinEntry.isBoundary ? "border-e border-nx-line-hi" : "border-e border-nx-line",
-      isHeader ? "z-20 bg-nx-surface" : "z-raised bg-nx-surface"
+      isHeader ? "z-20 bg-nx-surface" : "z-raised bg-nx-surface",
     );
   }
   return cn(
     "sticky",
     pinEntry.offsetPx === 0 && "end-0",
     pinEntry.isBoundary ? "border-s border-nx-line-hi" : "border-s border-nx-line",
-    isHeader ? "z-20 bg-nx-surface" : "z-raised bg-nx-surface"
+    isHeader ? "z-20 bg-nx-surface" : "z-raised bg-nx-surface",
   );
 }
 
@@ -136,8 +126,7 @@ function getStickyActionsClasses(options: {
   return cn(
     "sticky end-0 bg-nx-surface",
     options.isHeader ? "z-20" : "z-raised",
-    (options.hasHorizontalOverflow || options.hasRightPinned) &&
-      "border-s border-nx-line"
+    (options.hasHorizontalOverflow || options.hasRightPinned) && "border-s border-nx-line",
   );
 }
 
@@ -265,7 +254,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       }
       onDensityChange?.(next);
     },
-    [density, onDensityChange, setPersistedDensity]
+    [density, onDensityChange, setPersistedDensity],
   );
 
   // Column width resizing state (controlled or persisted/uncontrolled)
@@ -280,7 +269,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       }
       onColumnWidthsChange?.(nextMap);
     },
-    [columnWidths, effectiveColumnWidths, onColumnWidthsChange, setPersistedColumnSizing]
+    [columnWidths, effectiveColumnWidths, onColumnWidthsChange, setPersistedColumnSizing],
   );
 
   const resetSingleColumnWidth = useCallback(
@@ -293,7 +282,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       }
       onColumnWidthsChange?.(nextMap);
     },
-    [columnWidths, effectiveColumnWidths, onColumnWidthsChange, setPersistedColumnSizing]
+    [columnWidths, effectiveColumnWidths, onColumnWidthsChange, setPersistedColumnSizing],
   );
 
   // Group-by state (controlled or uncontrolled)
@@ -309,7 +298,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       setCollapsedGroups({});
       onGroupByChange?.(nextKey);
     },
-    [groupBy, onGroupByChange]
+    [groupBy, onGroupByChange],
   );
 
   // Expandable row detail state (controlled or uncontrolled)
@@ -328,7 +317,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       }
       onExpandedRowIdsChange?.(next);
     },
-    [effectiveExpandedIds, expandedRowIds, onExpandedRowIdsChange]
+    [effectiveExpandedIds, expandedRowIds, onExpandedRowIdsChange],
   );
 
   const tableStyle = overrideTableStyle || settings.tableStyle;
@@ -368,7 +357,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
         onSearch(nextValue);
       }
     },
-    [onSearch, searchDebounceMs]
+    [onSearch, searchDebounceMs],
   );
 
   const handleClearSearch = useCallback(() => {
@@ -385,19 +374,19 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     }
     const query = searchTerm.toLowerCase();
     return (data || []).filter((item) =>
-      Object.values(item).some((value) => String(value).toLowerCase().includes(query))
+      Object.values(item).some((value) => String(value).toLowerCase().includes(query)),
     );
   }, [data, onSearch, searchTerm]);
 
   // Apply persisted column order cleanly before building TanStack column definitions
   const orderedColumns = useMemo(
     () => applyColumnOrder(columns, preferences.columnOrder),
-    [columns, preferences.columnOrder]
+    [columns, preferences.columnOrder],
   );
 
   const manualResponsiveShowSet = useMemo(
     () => new Set(manualResponsiveShow),
-    [manualResponsiveShow]
+    [manualResponsiveShow],
   );
 
   const customActionRendererProp = renderActions ?? renderRowActionButtons;
@@ -405,10 +394,10 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     Boolean(customActionRendererProp) ||
     Boolean(
       actions &&
-        actions.length > 0 &&
-        (loading ||
-          filteredData.length === 0 ||
-          filteredData.some((item) => actions.some((action) => !action.show || action.show(item))))
+      actions.length > 0 &&
+      (loading ||
+        filteredData.length === 0 ||
+        filteredData.some((item) => actions.some((action) => !action.show || action.show(item)))),
     );
   const reservedResponsiveWidthPx =
     (hasSelection ? 44 : 0) +
@@ -432,7 +421,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       containerWidth,
       manualResponsiveShowSet,
       reservedResponsiveWidthPx,
-    ]
+    ],
   );
 
   const tableColumns = useMemo<ColumnDef<TItem>[]>(() => {
@@ -456,7 +445,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
 
   const normalizedControlledSortColumn = useMemo(
     () => resolveSortColumnKey(orderedColumns, sortColumn),
-    [orderedColumns, sortColumn]
+    [orderedColumns, sortColumn],
   );
   const controlledTableSortColumn =
     normalizedControlledSortColumn &&
@@ -468,7 +457,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   const [sorting, setSorting] = useState<SortingState>(() =>
     controlledTableSortColumn
       ? [{ id: controlledTableSortColumn, desc: sortDirection === "desc" }]
-      : []
+      : [],
   );
   const [prevSortColumn, setPrevSortColumn] = useState(controlledTableSortColumn);
   const [prevSortDirection, setPrevSortDirection] = useState(sortDirection);
@@ -480,14 +469,14 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       setSorting(
         controlledTableSortColumn
           ? [{ id: controlledTableSortColumn, desc: sortDirection === "desc" }]
-          : []
+          : [],
       );
     }
   }
 
   const handleSortingChange = useCallback((updaterOrValue: any) => {
     setSorting((prev) =>
-      typeof updaterOrValue === "function" ? updaterOrValue(prev) : updaterOrValue
+      typeof updaterOrValue === "function" ? updaterOrValue(prev) : updaterOrValue,
     );
   }, []);
 
@@ -511,17 +500,17 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   const visibleLeafColumns = table.getVisibleLeafColumns();
   const visibleDataColumns = useMemo(
     () => orderedColumns.filter((col) => effectiveVisibility[col.key] !== false),
-    [orderedColumns, effectiveVisibility]
+    [orderedColumns, effectiveVisibility],
   );
 
   const sortableColumns = useMemo(
     () => orderedColumns.filter((col) => Boolean(col.sortable)),
-    [orderedColumns]
+    [orderedColumns],
   );
 
   const groupableColumns = useMemo(
     () => orderedColumns.filter((col) => Boolean(col.groupable)),
-    [orderedColumns]
+    [orderedColumns],
   );
 
   // Determine actions column visibility (hides Actions completely when all actions return show() === false)
@@ -530,10 +519,10 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     Boolean(customActionRenderer) ||
     Boolean(
       actions &&
-        actions.length > 0 &&
-        (loading ||
-          rows.length === 0 ||
-          rows.some((r) => actions.some((action) => !action.show || action.show(r.original))))
+      actions.length > 0 &&
+      (loading ||
+        rows.length === 0 ||
+        rows.some((r) => actions.some((action) => !action.show || action.show(r.original)))),
     );
 
   // Compute cumulative sticky offsets for pinned columns, checkbox, expand toggle, and actions
@@ -558,7 +547,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       customActionRenderer,
       effectiveColumnWidths,
       measuredWidths,
-    ]
+    ],
   );
 
   // Track horizontal scroll overflow across LTR and RTL scrollLeft models
@@ -689,14 +678,14 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
         return prev.filter((k) => k !== columnId);
       });
     },
-    [columns, setPersistedVisibility]
+    [columns, setPersistedVisibility],
   );
 
   const handleReorderColumns = useCallback(
     (nextOrder: string[]) => {
       setPersistedColumnOrder(nextOrder);
     },
-    [setPersistedColumnOrder]
+    [setPersistedColumnOrder],
   );
 
   const handleResetColumns = useCallback(() => {
@@ -720,7 +709,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       const rectWidth = thEl ? Math.round(thEl.getBoundingClientRect().width) : 0;
       const startWidth =
         effectiveColumnWidths[col.key] ??
-        (rectWidth > 0 ? rectWidth : parseCssWidthPx(col.width) ?? col.minWidth ?? 160);
+        (rectWidth > 0 ? rectWidth : (parseCssWidthPx(col.width) ?? col.minWidth ?? 160));
 
       const handleMove = (clientX: number) => {
         const rawDelta = clientX - startX;
@@ -745,7 +734,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       window.addEventListener("pointerup", cleanup);
       window.addEventListener("pointercancel", cleanup);
     },
-    [applyColumnWidth, direction, effectiveColumnWidths]
+    [applyColumnWidth, direction, effectiveColumnWidths],
   );
 
   // Virtualizer for large pages (opt-in via `enableVirtualization`)
@@ -760,8 +749,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   });
 
   const virtualItems = shouldVirtualize ? rowVirtualizer.getVirtualItems() : [];
-  const virtualPaddingTop =
-    shouldVirtualize && virtualItems.length > 0 ? virtualItems[0].start : 0;
+  const virtualPaddingTop = shouldVirtualize && virtualItems.length > 0 ? virtualItems[0].start : 0;
   const virtualPaddingBottom =
     shouldVirtualize && virtualItems.length > 0
       ? Math.max(0, rowVirtualizer.getTotalSize() - virtualItems[virtualItems.length - 1].end)
@@ -770,12 +758,12 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   const rawActiveSortColumn = sortColumn !== undefined ? sortColumn : sorting[0]?.id;
   const resolvedActiveSortColumn = useMemo(
     () => resolveSortColumnKey(columns, rawActiveSortColumn),
-    [columns, rawActiveSortColumn]
+    [columns, rawActiveSortColumn],
   );
   const resolvedActiveSortDirection: "asc" | "desc" | undefined =
     sortColumn !== undefined
       ? sortColumn
-        ? sortDirection ?? "asc"
+        ? (sortDirection ?? "asc")
         : undefined
       : sorting[0]
         ? sorting[0].desc
@@ -804,7 +792,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
 
       setSorting([{ id: columnId, desc: nextDirection === "desc" }]);
     },
-    [onSortChange, onSort, sortColumn]
+    [onSortChange, onSort, sortColumn],
   );
 
   // Trigger sort with unified support for onSortChange, onSort, and client-side sorting
@@ -832,7 +820,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
 
       toggleHandler?.(event);
     },
-    [onSortChange, onSort, resolvedActiveSortColumn, resolvedActiveSortDirection, sortColumn]
+    [onSortChange, onSort, resolvedActiveSortColumn, resolvedActiveSortDirection, sortColumn],
   );
 
   const navigateRowHref = useCallback(
@@ -851,14 +839,11 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
         window.location.assign(safeHref);
       }
     },
-    [router]
+    [router],
   );
 
   // Selection calculations & unified toggle emitters
-  const rowIdsInOrder = useMemo(
-    () => rows.map((r) => String(r.original.id ?? r.id)),
-    [rows]
-  );
+  const rowIdsInOrder = useMemo(() => rows.map((r) => String(r.original.id ?? r.id)), [rows]);
   const allSelected =
     rowIdsInOrder.length > 0 &&
     effectiveSelectedIds.length >= rowIdsInOrder.length &&
@@ -875,7 +860,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
         onSelectionChange(checked ? rowIdsInOrder : []);
       }
     },
-    [onSelectAll, onSelectionChange, rowIdsInOrder]
+    [onSelectAll, onSelectionChange, rowIdsInOrder],
   );
 
   const handleToggleOne = useCallback(
@@ -890,7 +875,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
         onSelectionChange(next);
       }
     },
-    [onSelectItem, onSelectionChange, effectiveSelectedIds]
+    [onSelectItem, onSelectionChange, effectiveSelectedIds],
   );
 
   const resolvedClearSelection = useMemo(
@@ -901,7 +886,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
             onSelectionChange([]);
           }
         : undefined),
-    [onClearSelection, onSelectionChange]
+    [onClearSelection, onSelectionChange],
   );
 
   const getRowClasses = (isRowSelected: boolean, isClickable: boolean) => {
@@ -913,7 +898,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       "data-[state=selected]:bg-nx-accent-wash",
       isRowSelected && "bg-nx-accent-wash",
       isClickable && "cursor-pointer",
-      getTableHoverEffectClasses(effectType, intensity)
+      getTableHoverEffectClasses(effectType, intensity),
     );
   };
 
@@ -926,8 +911,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
       defaultValue: hasActiveFilters ? "No matching records" : "No records found",
     });
 
-  const resolvedEmptyNode =
-    emptyState ||
+  const resolvedEmptyNode = emptyState ||
     (typeof emptyMessage === "string" ? (
       <EmptyState bare icon={Inbox} title={emptyMessage} />
     ) : (
@@ -960,7 +944,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
   // Normalize pagination (supports pagination object or flat props)
   const rawPagination: TanStackCrudTablePagination | undefined = hidePagination
     ? undefined
-    : pagination ??
+    : (pagination ??
       (onPageChange
         ? {
             currentPage: currentPage ?? page ?? 1,
@@ -968,13 +952,13 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
             itemsCount: totalCount ?? filteredData.length,
             pagesCount: Math.max(
               1,
-              Math.ceil((totalCount ?? filteredData.length) / (pageSize ?? 10))
+              Math.ceil((totalCount ?? filteredData.length) / (pageSize ?? 10)),
             ),
             onPageChange,
             onPageSizeChange,
             pageSizeOptions,
           }
-        : undefined);
+        : undefined));
 
   const renderRowActionControl = (rowItem: TItem) => {
     if (customActionRenderer) {
@@ -1011,7 +995,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
               title={action.tooltip}
               className={cn(
                 action.variant === "destructive" && "text-nx-danger focus:text-nx-danger",
-                action.className
+                action.className,
               )}
             >
               {action.loading ? (
@@ -1069,7 +1053,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
           : undefined;
         return userPrefValue !== undefined ? userPrefValue !== false : !col.defaultHidden;
       }),
-    [orderedColumns, preferences.columnVisibility]
+    [orderedColumns, preferences.columnVisibility],
   );
 
   const totalColSpan =
@@ -1088,7 +1072,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     return buildRowGroups(
       rows,
       activeGroupBy,
-      t("crud.table.ungrouped", { defaultValue: "Ungrouped" })
+      t("crud.table.ungrouped", { defaultValue: "Ungrouped" }),
     );
   }, [activeGroupBy, loading, rows, t]);
 
@@ -1183,7 +1167,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                 cellCheckDensityClass,
                 claimFirstCellRail(),
                 pinLayout.selectionStartOffset !== undefined &&
-                  "sticky start-0 z-raised border-e border-nx-line bg-nx-surface"
+                  "sticky start-0 z-raised border-e border-nx-line bg-nx-surface",
               )}
             >
               <Checkbox
@@ -1209,7 +1193,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                 cellDensityClass,
                 claimFirstCellRail(),
                 pinLayout.expandStartOffset !== undefined &&
-                  "sticky z-raised border-e border-nx-line bg-nx-surface"
+                  "sticky z-raised border-e border-nx-line bg-nx-surface",
               )}
             >
               {canExpand && (
@@ -1282,7 +1266,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                   (isNumeric || typeof rawValue === "number") && "tabular-nums",
                   claimFirstCellRail(),
                   colCfg?.className,
-                  getPinnedCellClasses(pinEntry, false)
+                  getPinnedCellClasses(pinEntry, false),
                 )}
               >
                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -1304,7 +1288,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                   getStickyActionsClasses({
                     hasRightPinned: pinLayout.hasRightPinned,
                     hasHorizontalOverflow,
-                  })
+                  }),
               )}
             >
               <div data-stop-row-click="true" className="inline-flex justify-end">
@@ -1340,10 +1324,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
     >
       {/* Optional Inline Error Banner */}
       {error && (
-        <Alert
-          variant="destructive"
-          className="flex flex-wrap items-center justify-between gap-3"
-        >
+        <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <AlertDescription className="text-sm">{error}</AlertDescription>
@@ -1392,9 +1373,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
             showSortButton={showSortButton}
             groupableColumns={groupableColumns}
             groupBy={activeGroupBy}
-            onGroupByChange={
-              groupableColumns.length > 0 ? handleGroupByChange : onGroupByChange
-            }
+            onGroupByChange={groupableColumns.length > 0 ? handleGroupByChange : onGroupByChange}
             showColumnToggle={showColumnToggle}
             onToggleColumnVisibility={handleToggleColumnVisibility}
             onReorderColumns={handleReorderColumns}
@@ -1489,13 +1468,11 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                           "w-12 text-center text-[13px] font-medium text-nx-ink-2",
                           headCheckDensityClass,
                           pinLayout.selectionStartOffset !== undefined &&
-                            "sticky start-0 z-20 border-e border-nx-line bg-nx-surface"
+                            "sticky start-0 z-20 border-e border-nx-line bg-nx-surface",
                         )}
                       >
                         <Checkbox
-                          checked={
-                            allSelected ? true : someSelected ? "indeterminate" : false
-                          }
+                          checked={allSelected ? true : someSelected ? "indeterminate" : false}
                           onCheckedChange={(checked) => handleToggleAll(Boolean(checked))}
                           aria-label={t("table.selectAll", {
                             defaultValue: "Select all rows",
@@ -1515,7 +1492,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                           "w-10 text-center text-[13px] font-medium text-nx-ink-2",
                           headDensityClass,
                           pinLayout.expandStartOffset !== undefined &&
-                            "sticky z-20 border-e border-nx-line bg-nx-surface"
+                            "sticky z-20 border-e border-nx-line bg-nx-surface",
                         )}
                       >
                         <span className="sr-only">
@@ -1582,7 +1559,8 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                         effectiveHeadMinWidth ??
                         colCfg?.minWidth ??
                         160;
-                      const minW = effectiveHeadMinWidth ?? colCfg?.minWidth ?? DEFAULT_MIN_COLUMN_WIDTH;
+                      const minW =
+                        effectiveHeadMinWidth ?? colCfg?.minWidth ?? DEFAULT_MIN_COLUMN_WIDTH;
                       const maxW = Math.max(minW, colCfg?.maxWidth ?? DEFAULT_MAX_COLUMN_WIDTH);
 
                       return (
@@ -1619,13 +1597,10 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                             canSort &&
                               "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-nx-accent",
                             colCfg?.className,
-                            getPinnedCellClasses(pinEntry, true)
+                            getPinnedCellClasses(pinEntry, true),
                           )}
                         >
-                          {flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
+                          {flexRender(header.column.columnDef.header, header.getContext())}
 
                           {isResizable && colCfg && (
                             // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
@@ -1648,7 +1623,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                                 startColumnResize(
                                   colCfg,
                                   e.clientX,
-                                  headerCellRefs.current[colCfg.key]
+                                  headerCellRefs.current[colCfg.key],
                                 );
                               }}
                               onDoubleClick={(e) => {
@@ -1705,7 +1680,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                               isHeader: true,
                               hasRightPinned: pinLayout.hasRightPinned,
                               hasHorizontalOverflow,
-                            })
+                            }),
                         )}
                       >
                         {t("table.actions", { defaultValue: "Actions" })}
@@ -1718,10 +1693,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
               <TableBody>
                 {loading ? (
                   Array.from({ length: 5 }).map((_, rIdx) => (
-                    <TableRow
-                      key={`skeleton-${rIdx}`}
-                      className={getRowClasses(false, false)}
-                    >
+                    <TableRow key={`skeleton-${rIdx}`} className={getRowClasses(false, false)}>
                       {hasSelection && (
                         <TableCell className={cn("w-12 text-center", cellDensityClass)}>
                           <Skeleton className="mx-auto size-4 rounded-nx-sm" />
@@ -1748,7 +1720,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                             className={cn(
                               cellDensityClass,
                               colCfg?.className,
-                              getPinnedCellClasses(pinEntry, false)
+                              getPinnedCellClasses(pinEntry, false),
                             )}
                           >
                             <Skeleton className="h-4 w-full max-w-[160px] rounded-nx-sm" />
@@ -1769,7 +1741,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                               getStickyActionsClasses({
                                 hasRightPinned: pinLayout.hasRightPinned,
                                 hasHorizontalOverflow,
-                              })
+                              }),
                           )}
                         >
                           <Skeleton className="ms-auto h-7 w-7 rounded-nx-md" />
@@ -1779,10 +1751,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                   ))
                 ) : rows.length === 0 ? (
                   <TableRow>
-                    <TableCell
-                      colSpan={totalColSpan}
-                      className="h-32 text-center text-nx-ink-3"
-                    >
+                    <TableCell colSpan={totalColSpan} className="h-32 text-center text-nx-ink-3">
                       {resolvedEmptyNode}
                     </TableCell>
                   </TableRow>
@@ -1852,10 +1821,9 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                       </tr>
                     )}
 
-                    {(shouldVirtualize
-                      ? virtualItems.map((vItem) => rows[vItem.index])
-                      : rows
-                    ).map((row) => (row ? renderDataRow(row) : null))}
+                    {(shouldVirtualize ? virtualItems.map((vItem) => rows[vItem.index]) : rows).map(
+                      (row) => (row ? renderDataRow(row) : null),
+                    )}
 
                     {virtualPaddingBottom > 0 && (
                       <tr aria-hidden="true">
@@ -1878,16 +1846,11 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
 
         {/* Fused Bottom Footer inside `[data-scripe-grid-surface]` */}
         {rawPagination && (
-          <DataGridFooter
-            pagination={rawPagination}
-            fallbackItemCount={filteredData.length}
-          />
+          <DataGridFooter pagination={rawPagination} fallbackItemCount={filteredData.length} />
         )}
       </div>
     </div>
   );
 }
 
-export const TanStackCrudTable = memo(
-  TanStackCrudTableInner
-) as typeof TanStackCrudTableInner;
+export const TanStackCrudTable = memo(TanStackCrudTableInner) as typeof TanStackCrudTableInner;

@@ -49,7 +49,7 @@ export function DsrView() {
       };
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, getConfigBase]
+    [t, getConfigBase],
   );
 
   return (

@@ -33,7 +33,7 @@ export interface IAnalyticsRepository {
     sortBy?: string,
     sortDesc?: boolean,
     minScore?: number,
-    maxScore?: number
+    maxScore?: number,
   ): Promise<TenantHealthScoresResponse>;
   getHealthById(tenantId: string): Promise<TenantHealthScore>;
   getReportPreferences(): Promise<ReportPreference>;

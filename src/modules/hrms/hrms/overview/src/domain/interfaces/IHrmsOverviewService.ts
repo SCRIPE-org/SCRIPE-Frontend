@@ -14,14 +14,13 @@ export interface IHrmsOverviewService {
     search?: string,
     branchId?: string,
     departmentId?: string,
-    status?: string
+    status?: string,
   ): Promise<PagedResultDto<WorkforceCensusItemDto>>;
 
   getExpiringContracts(
     page?: number,
     pageSize?: number,
     daysAhead?: number,
-    branchId?: string
+    branchId?: string,
   ): Promise<PagedResultDto<ExpiringContractItemDto>>;
 }
-

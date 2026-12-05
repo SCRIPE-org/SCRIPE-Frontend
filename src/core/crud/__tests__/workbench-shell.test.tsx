@@ -1,6 +1,14 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, within, waitFor, renderHook, act } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  within,
+  waitFor,
+  renderHook,
+  act,
+} from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Coins, Handshake, BarChart3, Target, Eye } from "lucide-react";
@@ -58,7 +66,8 @@ vi.mock("@core/providers/i18n-provider", () => ({
       if (!params) return template;
       return template.replace(/\{\{(\w+)\}\}|\{(\w+)\}/g, (match, doubleKey, singleKey) => {
         const paramKey = doubleKey ?? singleKey;
-        return Object.prototype.hasOwnProperty.call(params, paramKey) && params[paramKey] !== undefined
+        return Object.prototype.hasOwnProperty.call(params, paramKey) &&
+          params[paramKey] !== undefined
           ? String(params[paramKey])
           : match;
       });
@@ -166,9 +175,9 @@ describe("Wave A4 Unified Workbench Shell & Server-Sort Propagation", () => {
             initialPageSize: 10,
             initialSortBy: "createdAt",
             initialSortDirection: "desc",
-          }
+          },
         ),
-      { wrapper }
+      { wrapper },
     );
 
     await waitFor(() => {
@@ -246,7 +255,7 @@ describe("Wave A4 Unified Workbench Shell & Server-Sort Propagation", () => {
             { key: "amount", label: "Value", sortable: true, numeric: true },
           ],
         }}
-      />
+      />,
     );
 
     const amountHeader = screen.getByRole("columnheader", { name: /value/i });
@@ -271,7 +280,7 @@ describe("Wave A4 Unified Workbench Shell & Server-Sort Propagation", () => {
             { key: "amount", label: "Value", sortable: true, numeric: true },
           ],
         }}
-      />
+      />,
     );
 
     const latestProps = capturedTableProps[capturedTableProps.length - 1];
@@ -287,14 +296,14 @@ describe("Wave A4 Unified Workbench Shell & Server-Sort Propagation", () => {
         pathname: "/crm/leads",
         entityName: "Lead",
         title: "Leads",
-      })
+      }),
     ).toBe("/crm/leads:Lead");
 
     expect(
       resolveCrudTableId({
         pathname: "/crm/leads",
         title: "Leads",
-      })
+      }),
     ).toBe("/crm/leads:Leads");
 
     expect(
@@ -303,7 +312,7 @@ describe("Wave A4 Unified Workbench Shell & Server-Sort Propagation", () => {
         pathname: "/crm/leads",
         entityName: "Lead",
         title: "Leads",
-      })
+      }),
     ).toBe("custom-leads-grid");
 
     const { rerender } = render(
@@ -316,10 +325,10 @@ describe("Wave A4 Unified Workbench Shell & Server-Sort Propagation", () => {
           entityName: "Opportunity",
           columns: [{ key: "name", label: "Opportunity" }],
         }}
-      />
+      />,
     );
     expect(capturedTableProps[capturedTableProps.length - 1].tableId).toBe(
-      "/crm/opportunities:Opportunity"
+      "/crm/opportunities:Opportunity",
     );
 
     rerender(
@@ -332,7 +341,7 @@ describe("Wave A4 Unified Workbench Shell & Server-Sort Propagation", () => {
           tableId: "explicit-opps-table",
           columns: [{ key: "name", label: "Opportunity" }],
         }}
-      />
+      />,
     );
     expect(capturedTableProps[capturedTableProps.length - 1].tableId).toBe("explicit-opps-table");
   });
@@ -376,7 +385,7 @@ describe("Wave A4 Unified Workbench Shell & Server-Sort Propagation", () => {
             </div>
           ),
         }}
-      />
+      />,
     );
 
     const latestProps = capturedTableProps[capturedTableProps.length - 1];
@@ -390,10 +399,10 @@ describe("Wave A4 Unified Workbench Shell & Server-Sort Propagation", () => {
         name: "Venue Booking Platform",
         account: "Arena Group",
         amount: 25000,
-      })
+      }),
     ).toBe("/crm/opportunities/opp-2");
     expect(getRowHref).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "opp-2", name: "Venue Booking Platform" })
+      expect.objectContaining({ id: "opp-2", name: "Venue Booking Platform" }),
     );
     expect(typeof latestProps.onRowClick).toBe("function");
 
@@ -402,7 +411,7 @@ describe("Wave A4 Unified Workbench Shell & Server-Sort Propagation", () => {
     fireEvent.click(row);
 
     expect(onRowClick).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "opp-2", name: "Venue Booking Platform" })
+      expect.objectContaining({ id: "opp-2", name: "Venue Booking Platform" }),
     );
 
     const drawer = await screen.findByTestId("crud-detail-drawer");
@@ -421,7 +430,7 @@ describe("Wave A4 Unified Workbench Shell & Server-Sort Propagation", () => {
     fireEvent.click(activityItem);
     await waitFor(() => {
       expect(onDuplicate).toHaveBeenCalledWith(
-        expect.objectContaining({ id: "opp-2", name: "Venue Booking Platform" })
+        expect.objectContaining({ id: "opp-2", name: "Venue Booking Platform" }),
       );
     });
 
@@ -431,7 +440,7 @@ describe("Wave A4 Unified Workbench Shell & Server-Sort Propagation", () => {
     fireEvent.click(editBtn);
 
     expect(openEditModal).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "opp-2", name: "Venue Booking Platform" })
+      expect.objectContaining({ id: "opp-2", name: "Venue Booking Platform" }),
     );
     await waitFor(() => {
       expect(screen.queryByTestId("crud-detail-drawer")).not.toBeInTheDocument();
@@ -477,7 +486,7 @@ describe("Wave A4 Unified Workbench Shell & Server-Sort Propagation", () => {
           activeSavedViewId: "all",
           viewModes: ["Table", "Kanban"],
         }}
-      />
+      />,
     );
 
     // Starts collapsed when defaultSummaryCollapsed: true -> Summary v toggle lives on underline bar
@@ -557,7 +566,7 @@ describe("Wave A4 Unified Workbench Shell & Server-Sort Propagation", () => {
           viewModes: ["Table", "Kanban"],
           columns: [{ key: "name", label: "Invoice #" }],
         }}
-      />
+      />,
     );
 
     // Custom summaryContent starts collapsed under Summary v on underline bar
@@ -600,7 +609,7 @@ describe("Wave A4 Unified Workbench Shell & Server-Sort Propagation", () => {
           subtitleKey: "Hierarchy",
           columns: [{ key: "name", label: "Tenant" }],
         }}
-      />
+      />,
     );
     expect(screen.queryByTestId("tenant-summary-metrics")).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId("crud-summary-toggle"));

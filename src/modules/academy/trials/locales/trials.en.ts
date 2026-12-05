@@ -1,7 +1,8 @@
 export const en = {
   academyTrials: {
     title: "Trials & Evaluations",
-    subtitle: "Manage technical assessments, trial bookings, coach evaluations, and placement decisions.",
+    subtitle:
+      "Manage technical assessments, trial bookings, coach evaluations, and placement decisions.",
     scheduleTrial: "Schedule Trial",
     filterByOffering: "Filter by Offering",
     allOfferings: "All Offerings",
@@ -60,7 +61,8 @@ export const en = {
     kpiAcceptanceRate: "Acceptance Rate",
     breadcrumbOverview: "Academy Overview",
     pageTitle: "Skill Trials & Evaluations",
-    pageSubtitle: "Manage trial assessments, coach rubric scoring, and admission decisions across sports.",
+    pageSubtitle:
+      "Manage trial assessments, coach rubric scoring, and admission decisions across sports.",
     inQueueBadge: "In Queue",
     clearBadge: "Clear",
     pendingDesc: "Trial intakes awaiting technical session",
@@ -91,7 +93,8 @@ export const en = {
     legendScheduled: "Scheduled",
     legendPending: "Pending Intake",
     noTrialSelected: "No Trial Selected",
-    selectTrialHint: "Select an athlete from the queue to inspect their rubric score, history, and admission decision.",
+    selectTrialHint:
+      "Select an athlete from the queue to inspect their rubric score, history, and admission decision.",
     proceedToEnrollment: "Proceed to Enrollment",
     rescheduleSession: "Schedule Follow-up",
     trialIntakeRegistered: "Trial Intake Registered",
@@ -110,7 +113,8 @@ export const en = {
     selectOfferingPlaceholder: "Select offering...",
     sessionDateLabel: "Session Date",
     startTimeLabel: "Start Time",
-    scheduleModalDesc: "Create a controlled trial evaluation slot backed by live athlete and offering catalogs.",
+    scheduleModalDesc:
+      "Create a controlled trial evaluation slot backed by live athlete and offering catalogs.",
     admissionDecisionLabel: "Admission Decision",
     decisionApproved: "Approved",
     decisionWaitlisted: "Waitlisted",

@@ -30,7 +30,7 @@ export function useLogsViewModel(installationId: string) {
         page,
         PAGE_SIZE,
         sortBy,
-        sortBy ? sortDirection : undefined
+        sortBy ? sortDirection : undefined,
       ),
     enabled: !!installationId,
     staleTime: 30_000,

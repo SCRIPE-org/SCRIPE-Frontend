@@ -34,7 +34,7 @@ export interface AcademyProgramsViewModelState {
 
 export function useAcademyProgramsViewModel(
   repositoryArg?: IAcademyProgramsRepository,
-  fetchOfferingsOverride?: () => Promise<ProgramOfferingSummary[]>
+  fetchOfferingsOverride?: () => Promise<ProgramOfferingSummary[]>,
 ) {
   const locator = useAcademyServiceLocator();
   const repository = repositoryArg ?? locator.programsRepository;
@@ -98,11 +98,7 @@ export function useAcademyProgramsViewModel(
   }, [canView, fetchOfferingsOverride, locator.offeringsRepository, repositoryArg]);
 
   const loadData = useCallback(
-    async (
-      sportId?: string,
-      targetSortBy = sortBy,
-      targetSortDirection = sortDirection
-    ) => {
+    async (sportId?: string, targetSortBy = sortBy, targetSortDirection = sortDirection) => {
       if (!canView) {
         setState((prev) => ({ ...prev, stage: "ready", programs: [], sports: [] }));
         return;
@@ -157,8 +153,7 @@ export function useAcademyProgramsViewModel(
           });
         }
       } catch (err: unknown) {
-        const msg =
-          err instanceof Error ? err.message : tRef.current("academyPrograms.loadFailed");
+        const msg = err instanceof Error ? err.message : tRef.current("academyPrograms.loadFailed");
         setState((prev) => ({ ...prev, stage: "error", errorMessage: msg }));
         toastRef.current.error({
           title: tRef.current("academyPrograms.loadFailed"),
@@ -166,7 +161,7 @@ export function useAcademyProgramsViewModel(
         });
       }
     },
-    [canView, repository, sortBy, sortDirection]
+    [canView, repository, sortBy, sortDirection],
   );
 
   const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
@@ -183,7 +178,7 @@ export function useAcademyProgramsViewModel(
     (sportId?: string) => {
       void loadData(sportId);
     },
-    [loadData]
+    [loadData],
   );
 
   const openCreateDialog = useCallback(() => {
@@ -213,8 +208,7 @@ export function useAcademyProgramsViewModel(
         });
         return true;
       } catch (err: unknown) {
-        const msg =
-          err instanceof Error ? err.message : t("academyPrograms.createFailed");
+        const msg = err instanceof Error ? err.message : t("academyPrograms.createFailed");
         setState((prev) => ({ ...prev, submitting: false, errorMessage: msg }));
         toast.error({
           title: t("academyPrograms.createFailed"),
@@ -223,7 +217,7 @@ export function useAcademyProgramsViewModel(
         return false;
       }
     },
-    [canCreate, repository, t, toast]
+    [canCreate, repository, t, toast],
   );
 
   const publishProgram = useCallback(
@@ -249,8 +243,7 @@ export function useAcademyProgramsViewModel(
         });
         return true;
       } catch (err: unknown) {
-        const msg =
-          err instanceof Error ? err.message : t("academyPrograms.publishFailed");
+        const msg = err instanceof Error ? err.message : t("academyPrograms.publishFailed");
         setState((prev) => ({
           ...prev,
           submitting: false,
@@ -264,7 +257,7 @@ export function useAcademyProgramsViewModel(
         return false;
       }
     },
-    [canPublish, repository, t, toast]
+    [canPublish, repository, t, toast],
   );
 
   const requestPublishProgram = useCallback(
@@ -279,10 +272,10 @@ export function useAcademyProgramsViewModel(
           description: t("academyPrograms.publishConfirm"),
           confirmButtonText: t("academyPrograms.publish"),
           variant: "default",
-        }
+        },
       );
     },
-    [canPublish, publishConfirmation, publishProgram, t]
+    [canPublish, publishConfirmation, publishProgram, t],
   );
 
   const filteredPrograms = useMemo(() => {
@@ -295,13 +288,9 @@ export function useAcademyProgramsViewModel(
         return false;
       }
       if (query) {
-        const matches = [
-          p.nameEn,
-          p.nameAr,
-          p.code,
-          p.descriptionEn,
-          p.descriptionAr,
-        ].some((val) => val?.toLowerCase().includes(query));
+        const matches = [p.nameEn, p.nameAr, p.code, p.descriptionEn, p.descriptionAr].some((val) =>
+          val?.toLowerCase().includes(query),
+        );
         if (!matches) return false;
       }
       return true;
@@ -323,7 +312,7 @@ export function useAcademyProgramsViewModel(
       onPageSizeChange: () => {},
       pageSizeOptions: [10, 25, 50],
     }),
-    [filteredPrograms.length]
+    [filteredPrograms.length],
   );
 
   const reload = useCallback(async () => {
@@ -362,8 +351,7 @@ export function useAcademyProgramsViewModel(
     setSelectedItems,
     pagination,
     isCreateModalOpen: state.isCreateOpen,
-    setIsCreateModalOpen: (open: boolean) =>
-      open ? openCreateDialog() : closeCreateDialog(),
+    setIsCreateModalOpen: (open: boolean) => (open ? openCreateDialog() : closeCreateDialog()),
     isEditModalOpen: false,
     setIsEditModalOpen: () => {},
     viewModalOpen: false,

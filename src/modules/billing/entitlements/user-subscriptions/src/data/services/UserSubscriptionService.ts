@@ -26,7 +26,7 @@ export class UserSubscriptionService implements IUserSubscriptionService {
   constructor(private readonly api: IApiService) {}
 
   async getAll(
-    params: PaginationParams & { planId?: string; status?: string }
+    params: PaginationParams & { planId?: string; status?: string },
   ): Promise<PagedResult<UserSubscriptionListModel>> {
     const url = buildUrl(USER_SUBSCRIPTIONS_ENDPOINTS.LIST, {
       page: params.page,
@@ -69,7 +69,7 @@ export class UserSubscriptionService implements IUserSubscriptionService {
 
   async changePlan(
     id: string,
-    data: { newTenantPlanId: string; billingCycle: string; reason?: string }
+    data: { newTenantPlanId: string; billingCycle: string; reason?: string },
   ): Promise<{ id: string }> {
     return this.api.post<{ id: string }>(USER_SUBSCRIPTIONS_ENDPOINTS.CHANGE_PLAN(id), data);
   }

@@ -54,7 +54,7 @@ export function TenantSettingsEditDialog({
   const [activeTab, setActiveTab] = useState<EditSection>(
     initialSection === "audit" && !canEditPlatformManagedFields
       ? "security"
-      : initialSection || "security"
+      : initialSection || "security",
   );
   const [formData, setFormData] = useState<TenantSettingsModel>({
     ...settings,
@@ -81,7 +81,7 @@ export function TenantSettingsEditDialog({
       });
       if (initialSection) {
         setActiveTab(
-          initialSection === "audit" && !canEditPlatformManagedFields ? "security" : initialSection
+          initialSection === "audit" && !canEditPlatformManagedFields ? "security" : initialSection,
         );
       }
     }
@@ -109,8 +109,7 @@ export function TenantSettingsEditDialog({
       request.identityProviderMode =
         formData.identityProviderMode === "custom" ? "custom" : "inherit";
       request.authenticationMode = normalizeTenantAuthenticationMode(formData.authenticationMode);
-      request.allowOwnerBreakGlassLocalLogin =
-        formData.allowOwnerBreakGlassLocalLogin !== false;
+      request.allowOwnerBreakGlassLocalLogin = formData.allowOwnerBreakGlassLocalLogin !== false;
     } else if (activeTab === "audit" && canEditPlatformManagedFields) {
       request.auditRetentionDays = formData.auditRetentionDays;
       request.auditEnabled = formData.auditEnabled;

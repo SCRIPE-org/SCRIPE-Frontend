@@ -9,7 +9,7 @@ vi.mock("@modules/venue/di", () => ({ getVenueContainer: vi.fn(), venueContainer
 const t = (key: string, values?: Record<string, string | number>) =>
   Object.entries(values ?? {}).reduce(
     (message, [name, value]) => message.replace(`{{${name}}}`, String(value)),
-    key
+    key,
   );
 
 describe("BookingChangeResourceDialog candidate authority", () => {
@@ -190,7 +190,7 @@ describe("BookingChangeResourceDialog candidate authority", () => {
         disabled={false}
         t={t}
         onConfirmChangeResource={onConfirm}
-      />
+      />,
     );
 
     await waitFor(() => {

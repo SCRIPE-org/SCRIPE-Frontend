@@ -79,7 +79,11 @@ function createWrapper() {
   );
 }
 
-function makeJob(idx: number, kind: "Import" | "Export", status: "Running" | "Completed" = "Completed") {
+function makeJob(
+  idx: number,
+  kind: "Import" | "Export",
+  status: "Running" | "Completed" = "Completed",
+) {
   return new DataTransferJob({
     jobId: `00000000-0000-4000-8000-${String(idx).padStart(12, "0")}`,
     kind,
@@ -143,11 +147,9 @@ describe("useJobsViewModel Wave 2 Portal coverage", () => {
 
   it("fetches multi-page jobs and computes accurate filtered totalCount, pagesCount, and KPIs when kindFilter is active", async () => {
     const page1 = Array.from({ length: 100 }, (_, i) =>
-      makeJob(i + 1, i % 2 === 0 ? "Import" : "Export")
+      makeJob(i + 1, i % 2 === 0 ? "Import" : "Export"),
     );
-    const page2 = Array.from({ length: 10 }, (_, i) =>
-      makeJob(101 + i, "Import")
-    );
+    const page2 = Array.from({ length: 10 }, (_, i) => makeJob(101 + i, "Import"));
 
     const getJobs = vi.fn(async ({ page: reqPage }: { page?: number }) => {
       if (reqPage === 2) {
@@ -200,11 +202,11 @@ describe("useJobsViewModel Wave 2 Portal coverage", () => {
     await waitFor(() => expect(result.current.totalCount).toBe(60));
     expect(getJobs).toHaveBeenCalledWith(
       expect.objectContaining({ page: 1, pageSize: 100 }),
-      expect.anything()
+      expect.anything(),
     );
     expect(getJobs).toHaveBeenCalledWith(
       expect.objectContaining({ page: 2, pageSize: 100 }),
-      expect.anything()
+      expect.anything(),
     );
     expect(result.current.jobs).toHaveLength(20);
     expect(result.current.pagesCount).toBe(3);
@@ -214,9 +216,7 @@ describe("useJobsViewModel Wave 2 Portal coverage", () => {
       result.current.setPage(3);
     });
     expect(result.current.jobs).toHaveLength(20);
-    expect(result.current.jobs.slice(-10).map((j) => j.jobId)).toEqual(
-      page2.map((j) => j.jobId)
-    );
+    expect(result.current.jobs.slice(-10).map((j) => j.jobId)).toEqual(page2.map((j) => j.jobId));
   });
 
   it("captures cancelled job via mutation variable even if dialog state clears before resolution", async () => {
@@ -226,7 +226,7 @@ describe("useJobsViewModel Wave 2 Portal coverage", () => {
       () =>
         new Promise<DataTransferJob>((res) => {
           resolveCancel = res;
-        })
+        }),
     );
 
     setDataTransferContainer({

@@ -31,7 +31,11 @@ export interface ResourceWorkspaceItem {
 }
 
 export type CourtReadinessState =
-  "Ready" | "Pricing Activating" | "Setup Required" | "Unavailable" | "Active";
+  | "Ready"
+  | "Pricing Activating"
+  | "Setup Required"
+  | "Unavailable"
+  | "Active";
 
 export interface CourtMissingAction {
   id: string;

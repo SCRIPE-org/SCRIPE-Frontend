@@ -3,7 +3,7 @@ import { V1 } from "@/core/config/api-endpoints/_shared";
 export const PAYROLL_ENDPOINTS = {
   // Periods
   PERIODS: `${V1}/payroll-periods`,
-  
+
   // Runs
   RUNS: `${V1}/payroll-runs`,
   RUN_BY_ID: (id: string) => `${V1}/payroll-runs/${id}`,

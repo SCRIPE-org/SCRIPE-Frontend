@@ -29,7 +29,7 @@ export class CrmWorkflowRepository implements ICrmWorkflowRepository {
   /** Saves or creates a CRM workflow pipeline definition and returns the mapped entity. */
   async savePipeline(
     pipelineId: string,
-    input: UpdateDefaultPipelineInput & { entityType?: string; isActive?: boolean }
+    input: UpdateDefaultPipelineInput & { entityType?: string; isActive?: boolean },
   ): Promise<CrmWorkflowEntity> {
     const dto = await this.service.savePipeline(pipelineId, input);
     return CrmWorkflowMapper.toEntity(dto);
@@ -50,7 +50,7 @@ export class CrmWorkflowRepository implements ICrmWorkflowRepository {
   async replacePipelineStage(
     pipelineId: string,
     stageKeyToRemove: string,
-    replacementStageKey: string
+    replacementStageKey: string,
   ): Promise<{ migratedRecordCount: number }> {
     return this.service.replacePipelineStage(pipelineId, stageKeyToRemove, replacementStageKey);
   }

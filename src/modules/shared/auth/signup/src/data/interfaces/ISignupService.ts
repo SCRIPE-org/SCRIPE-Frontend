@@ -45,7 +45,7 @@ export interface ISignupService {
   getEditions(
     categoryKey: string | null,
     currency: string | undefined,
-    lang: string
+    lang: string,
   ): Promise<PublicEditionDto[]>;
 
   /**
@@ -110,7 +110,7 @@ export interface ISignupService {
    * the `business_type` answer (categoryId is optional and ignored by the scorer).
    */
   getAdaptiveRecommendation(
-    request: SignupRecommendationRequest
+    request: SignupRecommendationRequest,
   ): Promise<OnboardingRecommendationDto>;
 
   /** Onboarding Intelligence Engine — scores collected answers and returns recommended edition. */

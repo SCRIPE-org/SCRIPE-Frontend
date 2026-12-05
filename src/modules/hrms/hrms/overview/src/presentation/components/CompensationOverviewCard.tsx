@@ -29,7 +29,8 @@ export const CompensationOverviewCard: React.FC<CompensationOverviewCardProps> =
               {t("hrms.overview.compRestrictedTitle") || "Remuneration Baseline Distribution"}
             </h3>
             <p className="text-xs text-nx-ink-3">
-              {t("hrms.overview.compRestrictedNotice") || "Confidential financial information restricted to authorized compensation managers."}
+              {t("hrms.overview.compRestrictedNotice") ||
+                "Confidential financial information restricted to authorized compensation managers."}
             </p>
           </div>
         </div>
@@ -56,7 +57,8 @@ export const CompensationOverviewCard: React.FC<CompensationOverviewCardProps> =
                 {t("hrms.overview.compTitle") || "Compensation Baseline & Wage Basis Distribution"}
               </h3>
               <p className="text-xs text-nx-ink-3">
-                {t("hrms.overview.compSubtitle") || "Distribution of active operational rates. Distinct wage bases are not arbitrarily converted or summed."}
+                {t("hrms.overview.compSubtitle") ||
+                  "Distribution of active operational rates. Distinct wage bases are not arbitrarily converted or summed."}
               </p>
             </div>
           </div>
@@ -99,7 +101,9 @@ export const CompensationOverviewCard: React.FC<CompensationOverviewCardProps> =
               <span className="font-mono text-2xl font-bold text-nx-ink">
                 {compensation.dailyHeadcount ?? 0}
               </span>
-              <span className="text-xs text-nx-ink-3">{t("hrms.overview.headcount") || "employees"}</span>
+              <span className="text-xs text-nx-ink-3">
+                {t("hrms.overview.headcount") || "employees"}
+              </span>
             </div>
             <p className="text-[10px] text-nx-ink-3 mt-1">Paid on daily rate</p>
           </div>
@@ -114,7 +118,9 @@ export const CompensationOverviewCard: React.FC<CompensationOverviewCardProps> =
               <span className="font-mono text-2xl font-bold text-nx-ink">
                 {compensation.hourlyHeadcount ?? 0}
               </span>
-              <span className="text-xs text-nx-ink-3">{t("hrms.overview.headcount") || "employees"}</span>
+              <span className="text-xs text-nx-ink-3">
+                {t("hrms.overview.headcount") || "employees"}
+              </span>
             </div>
             <p className="text-[10px] text-nx-ink-3 mt-1">Paid on hourly rate</p>
           </div>
@@ -135,7 +141,9 @@ export const CompensationOverviewCard: React.FC<CompensationOverviewCardProps> =
               <span className="font-mono text-2xl font-bold text-warning">
                 {compensation.unassignedHeadcount ?? 0}
               </span>
-              <span className="text-xs text-nx-ink-3">{t("hrms.overview.headcount") || "employees"}</span>
+              <span className="text-xs text-nx-ink-3">
+                {t("hrms.overview.headcount") || "employees"}
+              </span>
               <ChevronRight className="h-3.5 w-3.5 text-nx-ink-3 group-hover:text-warning transition-colors ms-auto" />
             </div>
             <p className="text-[10px] text-nx-ink-3 mt-1">Requires rate registration</p>
@@ -147,7 +155,8 @@ export const CompensationOverviewCard: React.FC<CompensationOverviewCardProps> =
       <div className="mt-3 pt-3 border-t border-nx-line flex items-center gap-2 text-xs text-nx-ink-3">
         <Info className="h-4 w-4 shrink-0 text-primary" />
         <span className="text-[11px]">
-          {t("hrms.overview.comparableNotice") || "Only comparable monthly base rates are summed into the baseline. Daily and hourly employees are reported by discrete headcount to prevent false aggregated cost projections."}
+          {t("hrms.overview.comparableNotice") ||
+            "Only comparable monthly base rates are summed into the baseline. Daily and hourly employees are reported by discrete headcount to prevent false aggregated cost projections."}
         </span>
       </div>
     </Card>

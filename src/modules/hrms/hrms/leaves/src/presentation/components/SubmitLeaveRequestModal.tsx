@@ -6,13 +6,7 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Badge } from "@core/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { LeaveType } from "../../domain/entities/LeaveType";
 import type {
@@ -60,7 +54,7 @@ export function SubmitLeaveRequestModal({
 
   const selectedLeaveType = useMemo(
     () => activeLeaveTypes.find((lt) => lt.id === leaveTypeId) ?? activeLeaveTypes[0],
-    [activeLeaveTypes, leaveTypeId]
+    [activeLeaveTypes, leaveTypeId],
   );
 
   const [scheduleCalc, setScheduleCalc] = useState<CalculateWorkingDaysResponse | null>(null);
@@ -108,19 +102,19 @@ export function SubmitLeaveRequestModal({
 
   const isAttachmentMissing = Boolean(
     selectedLeaveType?.requiresAttachment &&
-      !attachmentFileName.trim() &&
-      !attachmentMediaId.trim()
+    !attachmentFileName.trim() &&
+    !attachmentMediaId.trim(),
   );
 
   const isValid = Boolean(
     staffMemberId.trim() &&
-      selectedLeaveType &&
-      startDate &&
-      endDate &&
-      startDate <= endDate &&
-      effectiveTotalDays > 0 &&
-      reason.trim() &&
-      !isAttachmentMissing
+    selectedLeaveType &&
+    startDate &&
+    endDate &&
+    startDate <= endDate &&
+    effectiveTotalDays > 0 &&
+    reason.trim() &&
+    !isAttachmentMissing,
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -146,9 +140,7 @@ export function SubmitLeaveRequestModal({
           <DialogTitle className="text-lg font-semibold text-nx-ink">
             {t("leaves.modals.submitRequest.title")}
           </DialogTitle>
-          <p className="text-xs text-nx-ink-3">
-            {t("leaves.modals.submitRequest.description")}
-          </p>
+          <p className="text-xs text-nx-ink-3">{t("leaves.modals.submitRequest.description")}</p>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
@@ -278,21 +270,31 @@ export function SubmitLeaveRequestModal({
                   {t("leaves.scheduleAware.breakdownTitle")}
                 </span>
                 <Badge className="border-primary/20 bg-primary/10 text-[10px] text-primary">
-                  {t("leaves.scheduleAware.chargeableDays", { count: scheduleCalc.workingDaysCount })}
+                  {t("leaves.scheduleAware.chargeableDays", {
+                    count: scheduleCalc.workingDaysCount,
+                  })}
                 </Badge>
               </div>
               <div className="grid grid-cols-3 gap-2 text-center text-[11px] pt-1 border-t border-nx-line">
                 <div className="rounded bg-nx-surface p-1">
-                  <span className="block text-nx-ink-3">{t("leaves.scheduleAware.calendarDays")}</span>
-                  <span className="font-mono font-bold text-nx-ink">{scheduleCalc.calendarDays}</span>
+                  <span className="block text-nx-ink-3">
+                    {t("leaves.scheduleAware.calendarDays")}
+                  </span>
+                  <span className="font-mono font-bold text-nx-ink">
+                    {scheduleCalc.calendarDays}
+                  </span>
                 </div>
                 <div className="rounded bg-nx-surface p-1">
                   <span className="block text-nx-ink-3">{t("leaves.scheduleAware.restDays")}</span>
-                  <span className="font-mono font-bold text-nx-ink">{scheduleCalc.restDaysCount}</span>
+                  <span className="font-mono font-bold text-nx-ink">
+                    {scheduleCalc.restDaysCount}
+                  </span>
                 </div>
                 <div className="rounded bg-nx-surface p-1">
                   <span className="block text-nx-ink-3">{t("leaves.scheduleAware.holidays")}</span>
-                  <span className="font-mono font-bold text-nx-ink">{scheduleCalc.holidaysCount}</span>
+                  <span className="font-mono font-bold text-nx-ink">
+                    {scheduleCalc.holidaysCount}
+                  </span>
                 </div>
               </div>
               {scheduleCalc.requiresReview && (
@@ -358,7 +360,7 @@ export function SubmitLeaveRequestModal({
             <Button
               type="submit"
               disabled={isLoading || !isValid}
- className="text-xs font-semibold"
+              className="text-xs font-semibold"
             >
               {isLoading ? t("common.saving") : t("leaves.modals.submitRequest.submit")}
             </Button>

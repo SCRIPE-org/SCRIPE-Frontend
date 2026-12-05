@@ -34,8 +34,8 @@ describe("Area C — Studio & cross-window postMessage security", () => {
           source: fakeIframeWin,
           data: {},
         }),
-        iframeEl
-      )
+        iframeEl,
+      ),
     ).toBe(true);
 
     expect(
@@ -45,8 +45,8 @@ describe("Area C — Studio & cross-window postMessage security", () => {
           source: otherWin,
           data: {},
         }),
-        iframeEl
-      )
+        iframeEl,
+      ),
     ).toBe(false);
 
     expect(
@@ -56,8 +56,8 @@ describe("Area C — Studio & cross-window postMessage security", () => {
           source: fakeIframeWin,
           data: {},
         }),
-        iframeEl
-      )
+        iframeEl,
+      ),
     ).toBe(false);
 
     expect(
@@ -66,8 +66,8 @@ describe("Area C — Studio & cross-window postMessage security", () => {
           origin: window.location.origin,
           source: window.parent,
           data: {},
-        })
-      )
+        }),
+      ),
     ).toBe(true);
 
     expect(
@@ -76,44 +76,46 @@ describe("Area C — Studio & cross-window postMessage security", () => {
           origin: window.location.origin,
           source: otherWin,
           data: {},
-        })
-      )
+        }),
+      ),
     ).toBe(false);
   });
 
   it("validates studio theme, draft update, and dashboard settings schemas strictly", () => {
-    expect(parseStudioThemeMessage({ type: "SCRIPE_STUDIO_SET_THEME", theme: "dark" })).toBe("dark");
+    expect(parseStudioThemeMessage({ type: "SCRIPE_STUDIO_SET_THEME", theme: "dark" })).toBe(
+      "dark",
+    );
     expect(
-      parseStudioThemeMessage({ type: "SCRIPE_STUDIO_SET_THEME", theme: "evil<script>" })
+      parseStudioThemeMessage({ type: "SCRIPE_STUDIO_SET_THEME", theme: "evil<script>" }),
     ).toBeNull();
 
     expect(
       parseStudioDraftUpdateMessage({
         type: "SCRIPE_STUDIO_DRAFT_UPDATE",
         payload: { loginBrandingJson: "{}", activeAuthPage: "login" },
-      })
+      }),
     ).toEqual({ loginBrandingJson: "{}", activeAuthPage: "login" });
 
     expect(
       parseStudioDraftUpdateMessage({
         type: "SCRIPE_STUDIO_DRAFT_UPDATE",
         payload: { activeAuthPage: "../admin" },
-      })
+      }),
     ).toBeNull();
 
     expect(
       parseStudioDraftUpdateMessage({
         type: "SCRIPE_STUDIO_DRAFT_UPDATE",
         payload: { loginBrandingJson: { nested: "bad" } },
-      })
+      }),
     ).toBeNull();
 
     const validKeys = new Set(["layoutTemplate", "colorTheme"]);
     const parsedSettings = parseDashboardSettingsUpdateMessage(
       JSON.parse(
-        '{"type":"DASHBOARD_SETTINGS_UPDATE","settings":{"colorTheme":"dark","__proto__":{"polluted":true},"evil":"x"}}'
+        '{"type":"DASHBOARD_SETTINGS_UPDATE","settings":{"colorTheme":"dark","__proto__":{"polluted":true},"evil":"x"}}',
       ),
-      validKeys
+      validKeys,
     );
     expect(parsedSettings).toEqual({ colorTheme: "dark" });
     expect(Object.hasOwn(parsedSettings!, "__proto__")).toBe(false);
@@ -133,7 +135,7 @@ describe("Area C — Studio & cross-window postMessage security", () => {
             type: "SCRIPE_STUDIO_DRAFT_UPDATE",
             payload: { loginBrandingJson: '{"companyName":"Pwned"}' },
           },
-        })
+        }),
       );
       window.dispatchEvent(
         new MessageEvent("message", {
@@ -143,7 +145,7 @@ describe("Area C — Studio & cross-window postMessage security", () => {
             type: "SCRIPE_STUDIO_DRAFT_UPDATE",
             payload: { loginBrandingJson: '{"companyName":"WrongSource"}' },
           },
-        })
+        }),
       );
     });
     expect(preview.current.previewOverrides).toBeNull();
@@ -157,7 +159,7 @@ describe("Area C — Studio & cross-window postMessage security", () => {
             type: "SCRIPE_STUDIO_DRAFT_UPDATE",
             payload: { loginBrandingJson: '{"companyName":"Valid"}' },
           },
-        })
+        }),
       );
     });
     expect(preview.current.previewOverrides).toEqual({
@@ -176,7 +178,7 @@ describe("Area C — Studio & cross-window postMessage security", () => {
           origin: window.location.origin,
           source: unrelatedWindow,
           data: { type: STUDIO_MSG.PREVIEW_READY },
-        })
+        }),
       );
     });
     expect(bridge.current.isPreviewReady).toBe(false);
@@ -187,7 +189,7 @@ describe("Area C — Studio & cross-window postMessage security", () => {
           origin: window.location.origin,
           source: childWindow,
           data: { type: STUDIO_MSG.PREVIEW_READY },
-        })
+        }),
       );
     });
     expect(bridge.current.isPreviewReady).toBe(true);
@@ -202,12 +204,12 @@ describe("Area C — Studio & cross-window postMessage security", () => {
 
     vi.stubEnv("NODE_ENV", "production");
     expect(validateExternalPluginOriginUrl("https://plugin.scripe.app/ui")?.origin).toBe(
-      "https://plugin.scripe.app"
+      "https://plugin.scripe.app",
     );
     expect(validateExternalPluginOriginUrl("http://plugin.scripe.app/ui")).toBeNull();
     expect(validateExternalPluginOriginUrl("javascript:alert(1)")).toBeNull();
     expect(
-      validateExternalPluginOriginUrl(window.location.origin, { allowSameOrigin: false })
+      validateExternalPluginOriginUrl(window.location.origin, { allowSameOrigin: false }),
     ).toBeNull();
 
     expect(isSafeFederationIdentifier("booking_widget_v2")).toBe(true);

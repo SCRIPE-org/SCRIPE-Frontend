@@ -186,13 +186,13 @@ export function getVenueContainer(): VenueContainer {
   const facilityResourceProfileService: IFacilityResourceProfileService =
     new FacilityResourceProfileService(venueApi);
   const schedulableResourceService: ISchedulableResourceService = new SchedulableResourceService(
-    venueApi
+    venueApi,
   );
   const availabilityService: IAvailabilityService = new AvailabilityService(venueApi);
   const bookingService: IBookingService = new BookingService(venueApi);
   const customerPickerService: ICustomerPickerService = new CustomerPickerService(partyKernelApi);
   const operationsCalendarService: IOperationsCalendarService = new OperationsCalendarService(
-    venueApi
+    venueApi,
   );
   const booking360Service: IBooking360Service = new Booking360Service(venueApi);
   const venueAttentionService: IVenueAttentionService = new VenueAttentionService(venueApi);
@@ -205,7 +205,7 @@ export function getVenueContainer(): VenueContainer {
     venueProfileRepository: new VenueProfileRepository(venueProfileService),
     facilityRepository: new FacilityRepository(facilityService),
     facilityResourceProfileRepository: new FacilityResourceProfileRepository(
-      facilityResourceProfileService
+      facilityResourceProfileService,
     ),
     schedulableResourceRepository: new SchedulableResourceRepository(schedulableResourceService),
     availabilityRepository: new AvailabilityRepository(availabilityService),

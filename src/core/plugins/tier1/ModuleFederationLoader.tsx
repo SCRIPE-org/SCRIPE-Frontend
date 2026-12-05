@@ -100,14 +100,15 @@ export function ModuleFederationLoader({
 async function loadFederatedModule(
   remoteEntryUrl: string,
   scope: string,
-  module: string
+  module: string,
 ): Promise<ComponentType<{ installationId: string }>> {
   // Load the remote entry script into the browser
   await loadScript(remoteEntryUrl);
 
   // Access the module federation container on window
   const container = (window as unknown as Record<string, unknown>)[scope] as
-    FederationContainer | undefined;
+    | FederationContainer
+    | undefined;
   if (!container) throw new Error(`Remote container "${scope}" not found on window`);
 
   // G12 Fix: __webpack_share_scopes__ is a webpack-only global.

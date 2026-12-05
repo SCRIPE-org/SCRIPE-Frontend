@@ -270,7 +270,7 @@ export class PayrollRun {
 
   constructor(
     private readonly data: PayrollRunModel,
-    employees: PayrollEmployeeSummaryModel[] = []
+    employees: PayrollEmployeeSummaryModel[] = [],
   ) {
     this._employees = employees.map((e) => new PayrollEmployeeSummary(e));
   }
@@ -331,7 +331,9 @@ export class PayrollRun {
     return this.data.paymentReportedAtUtc;
   }
   get isPaymentReported(): boolean {
-    return this.data.paymentStatus === "PaymentReported" || this.data.paymentStatus === "Reconciled";
+    return (
+      this.data.paymentStatus === "PaymentReported" || this.data.paymentStatus === "Reconciled"
+    );
   }
 
   get isDraft(): boolean {

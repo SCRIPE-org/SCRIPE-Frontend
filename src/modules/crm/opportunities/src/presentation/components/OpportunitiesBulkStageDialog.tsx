@@ -38,7 +38,7 @@ export function OpportunitiesBulkStageDialog({
   const { t, language } = useI18n();
   const isRtl = language === "ar";
   const openStages = stages.filter(
-    (s) => s.stageKey !== "default.closed_won" && s.stageKey !== "default.closed_lost"
+    (s) => s.stageKey !== "default.closed_won" && s.stageKey !== "default.closed_lost",
   );
   const [targetStageKey, setTargetStageKey] = useState<string>(openStages[0]?.stageKey ?? "");
   const effectiveTarget = targetStageKey || openStages[0]?.stageKey || "";
@@ -56,7 +56,11 @@ export function OpportunitiesBulkStageDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             <ArrowRight className="size-4 text-nx-accent" aria-hidden="true" />
-            <span>{t("crmOpportunities.bulk.stageTitle", { defaultValue: "Change Stage for Selected Opportunities" })}</span>
+            <span>
+              {t("crmOpportunities.bulk.stageTitle", {
+                defaultValue: "Change Stage for Selected Opportunities",
+              })}
+            </span>
           </DialogTitle>
           <DialogDescription className="text-xs">
             {t("crmOpportunities.bulk.stageDescription", {

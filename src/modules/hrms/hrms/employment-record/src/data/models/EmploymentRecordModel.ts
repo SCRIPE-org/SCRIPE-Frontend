@@ -49,7 +49,7 @@ export class EmploymentRecordModel {
     public readonly createdAt: string,
     public readonly modifiedAt?: string,
     public readonly staffMemberCode?: string | null,
-    public readonly staffMemberName?: string | null
+    public readonly staffMemberName?: string | null,
   ) {}
 
   /**
@@ -65,7 +65,7 @@ export class EmploymentRecordModel {
       json.createdAt,
       json.modifiedAt,
       json.staffMemberCode ?? null,
-      json.staffMemberName ?? null
+      json.staffMemberName ?? null,
     );
   }
 

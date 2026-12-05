@@ -6,7 +6,7 @@
  * - English formats (20,000.50 -> 20000.50)
  */
 export function parseLocalizedNumber(
-  value: string | number | undefined | null
+  value: string | number | undefined | null,
 ): number | undefined {
   if (value === undefined || value === null || value === "") return undefined;
   if (typeof value === "number") return value;

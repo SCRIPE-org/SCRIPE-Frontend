@@ -34,7 +34,7 @@ export class SignupContentService implements ISignupContentService {
   async createTrustMark(data: CreateTrustMarkParams): Promise<string> {
     const result = await this.api.post<{ id: string }>(
       SIGNUP_CONTENT_ENDPOINTS.CREATE_TRUST_MARK,
-      data
+      data,
     );
     return result.id;
   }
@@ -56,7 +56,7 @@ export class SignupContentService implements ISignupContentService {
   async createCustomerLogo(data: CreateCustomerLogoParams): Promise<string> {
     const result = await this.api.post<{ id: string }>(
       SIGNUP_CONTENT_ENDPOINTS.CREATE_CUSTOMER_LOGO,
-      data
+      data,
     );
     return result.id;
   }

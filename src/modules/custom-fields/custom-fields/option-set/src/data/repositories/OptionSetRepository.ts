@@ -108,7 +108,7 @@ export class OptionSetRepository implements IOptionSetRepository {
 
   async rebind(
     fieldVersionId: string,
-    optionSetVersionId: string
+    optionSetVersionId: string,
   ): Promise<OptionSetBindingOutcome> {
     const model = await this.service.rebind(fieldVersionId, { optionSetVersionId });
     return OptionSetMapper.bindingResultToOutcome(model);
@@ -138,7 +138,7 @@ export class OptionSetRepository implements IOptionSetRepository {
       throw new Error(
         `Option "${item.key}" cannot be saved with status Deleted. ` +
           "Deleting an option requires a per-value remap-or-blank decision that this UI does not " +
-          "make; deactivate it instead."
+          "make; deactivate it instead.",
       );
     }
 

@@ -69,11 +69,8 @@ export function useOptionSetViewModel(selectedSetId: string | null) {
     isError: isSetsError,
     refetch: refetchSets,
   } = useQuery({
-    queryKey: sortBy
-      ? [...optionSetsQueryKey(), sortBy, sortDirection]
-      : optionSetsQueryKey(),
-    queryFn: () =>
-      optionSetRepository.getAll(sortBy ? { sortBy, sortDirection } : undefined),
+    queryKey: sortBy ? [...optionSetsQueryKey(), sortBy, sortDirection] : optionSetsQueryKey(),
+    queryFn: () => optionSetRepository.getAll(sortBy ? { sortBy, sortDirection } : undefined),
     enabled: canView,
   });
 
@@ -118,7 +115,7 @@ export function useOptionSetViewModel(selectedSetId: string | null) {
     (optionSetId: string) => {
       queryClient.invalidateQueries({ queryKey: optionSetDetailQueryKey(optionSetId) });
     },
-    [queryClient]
+    [queryClient],
   );
 
   const invalidateAll = useCallback(() => {
@@ -128,41 +125,41 @@ export function useOptionSetViewModel(selectedSetId: string | null) {
   const refuseUpdate = useCallback(
     (set: OptionSet): OptionSetRefusal | null =>
       checkUpdateRefusal(set, canUpdate, isPlatformContext),
-    [canUpdate, isPlatformContext]
+    [canUpdate, isPlatformContext],
   );
 
   const refuseDelete = useCallback(
     (set: OptionSet): OptionSetRefusal | null =>
       checkDeleteRefusal(set, canDelete, isPlatformContext),
-    [canDelete, isPlatformContext]
+    [canDelete, isPlatformContext],
   );
 
   const refuseCreateVersion = useCallback(
     (set: OptionSet): OptionSetRefusal | null =>
       checkCreateVersionRefusal(set, canCreate, isPlatformContext),
-    [canCreate, isPlatformContext]
+    [canCreate, isPlatformContext],
   );
 
   const refusePublish = useCallback(
     (set: OptionSet, version: OptionSetVersion): OptionSetRefusal | null =>
       checkPublishRefusal(set, version, canPublish, isPlatformContext),
-    [canPublish, isPlatformContext]
+    [canPublish, isPlatformContext],
   );
 
   const canUpdateSet = useCallback((set: OptionSet) => refuseUpdate(set) === null, [refuseUpdate]);
   const canDeleteSet = useCallback((set: OptionSet) => refuseDelete(set) === null, [refuseDelete]);
   const canCreateVersionFor = useCallback(
     (set: OptionSet) => refuseCreateVersion(set) === null,
-    [refuseCreateVersion]
+    [refuseCreateVersion],
   );
   const canPublishVersion = useCallback(
     (set: OptionSet, version: OptionSetVersion) => refusePublish(set, version) === null,
-    [refusePublish]
+    [refusePublish],
   );
 
   const describeRefusal = useCallback(
     (refusal: OptionSetRefusal) => t(refusal.messageKey, refusal.params),
-    [t]
+    [t],
   );
 
   const {
@@ -206,7 +203,7 @@ export function useOptionSetViewModel(selectedSetId: string | null) {
 
   const editingSet = useMemo(
     () => (editingId ? (sets.find((set) => set.id === editingId) ?? null) : null),
-    [editingId, sets]
+    [editingId, sets],
   );
 
   return {

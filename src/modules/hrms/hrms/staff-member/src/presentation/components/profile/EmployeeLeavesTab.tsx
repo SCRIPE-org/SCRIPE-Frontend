@@ -106,25 +106,18 @@ export function EmployeeLeavesTab({ vm }: EmployeeLeavesTabProps) {
         ),
       },
     ],
-    [language, locale, t]
+    [language, locale, t],
   );
 
   return (
-    <div
-      role="tabpanel"
-      id="panel-leaves"
-      aria-labelledby="tab-leaves"
-      className="space-y-6"
-    >
+    <div role="tabpanel" id="panel-leaves" aria-labelledby="tab-leaves" className="space-y-6">
       {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-bold text-nx-ink">
             {t("staffMember.leavesSection.title")}
           </h2>
-          <p className="text-xs text-nx-ink-3">
-            {t("staffMember.leavesSection.subtitle")}
-          </p>
+          <p className="text-xs text-nx-ink-3">{t("staffMember.leavesSection.subtitle")}</p>
         </div>
         <div className="flex items-center gap-2">
           <Button
@@ -140,7 +133,7 @@ export function EmployeeLeavesTab({ vm }: EmployeeLeavesTabProps) {
           <Button
             size="sm"
             onClick={() => vm.setIsSubmitLeaveOpen(true)}
- className="font-medium gap-1.5"
+            className="font-medium gap-1.5"
           >
             <Plus className="h-4 w-4" />
             {t("staffMember.leavesSection.requestLeave")}
@@ -230,7 +223,10 @@ export function EmployeeLeavesTab({ vm }: EmployeeLeavesTabProps) {
             {t("staffMember.leavesSection.noBalanceTitle")}
           </h3>
           <p className="mx-auto mt-1 max-w-sm text-xs text-nx-ink-3">
-            {t("staffMember.leavesSection.noBalanceDesc").replace("{year}", String(new Date().getFullYear()))}
+            {t("staffMember.leavesSection.noBalanceDesc").replace(
+              "{year}",
+              String(new Date().getFullYear()),
+            )}
           </p>
         </Card>
       )}

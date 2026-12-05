@@ -92,7 +92,7 @@ describe("useBooking360ViewModel", () => {
     const value = container();
     vi.mocked(getVenueContainer).mockReturnValue(value as never);
     const { result } = renderHook(() =>
-      useBooking360ViewModel("reservation-1", true, true, true, true, true)
+      useBooking360ViewModel("reservation-1", true, true, true, true, true),
     );
 
     await waitFor(() => {
@@ -121,7 +121,7 @@ describe("useBooking360ViewModel", () => {
     });
     vi.mocked(getVenueContainer).mockReturnValue(value as never);
     const { result } = renderHook(() =>
-      useBooking360ViewModel("reservation-1", true, true, true, true, true)
+      useBooking360ViewModel("reservation-1", true, true, true, true, true),
     );
 
     await waitFor(() => {
@@ -141,7 +141,7 @@ describe("useBooking360ViewModel", () => {
     });
     vi.mocked(getVenueContainer).mockReturnValue(value as never);
     const { result } = renderHook(() =>
-      useBooking360ViewModel("reservation-1", true, true, true, true, true)
+      useBooking360ViewModel("reservation-1", true, true, true, true, true),
     );
 
     await waitFor(() => {
@@ -161,7 +161,7 @@ describe("useBooking360ViewModel", () => {
       () =>
         new Promise<void>((resolve) => {
           resolveConfirm = resolve;
-        })
+        }),
     );
     const getById = vi
       .fn()
@@ -170,7 +170,7 @@ describe("useBooking360ViewModel", () => {
     const value = container({ booking360Repository: { getById }, bookingRepository: { confirm } });
     vi.mocked(getVenueContainer).mockReturnValue(value as never);
     const { result } = renderHook(() =>
-      useBooking360ViewModel("reservation-1", true, true, true, true, true)
+      useBooking360ViewModel("reservation-1", true, true, true, true, true),
     );
     await waitFor(() => {
       expect(result.current.state.stage).toBe("ready");
@@ -191,7 +191,7 @@ describe("useBooking360ViewModel", () => {
         offeringId: "offering-1",
         resourceId: "resource-1",
         partyId: "payer-1",
-      })
+      }),
     );
     expect(confirm).toHaveBeenCalledWith("reservation-1", expect.any(String), "quote-1");
   });
@@ -203,7 +203,7 @@ describe("useBooking360ViewModel", () => {
       .mockResolvedValueOnce({ id: "quote-1" });
     vi.mocked(getVenueContainer).mockReturnValue(value as never);
     const { result } = renderHook(() =>
-      useBooking360ViewModel("reservation-1", true, true, true, true, true)
+      useBooking360ViewModel("reservation-1", true, true, true, true, true),
     );
     await waitFor(() => {
       expect(result.current.state.stage).toBe("ready");
@@ -233,7 +233,7 @@ describe("useBooking360ViewModel", () => {
       .mockResolvedValueOnce({ id: "quote-after-expiry" });
     vi.mocked(getVenueContainer).mockReturnValue(value as never);
     const { result } = renderHook(() =>
-      useBooking360ViewModel("reservation-1", true, true, true, true, true)
+      useBooking360ViewModel("reservation-1", true, true, true, true, true),
     );
     await waitFor(() => {
       expect(result.current.state.stage).toBe("ready");
@@ -268,7 +268,7 @@ describe("useBooking360ViewModel", () => {
     });
     vi.mocked(getVenueContainer).mockReturnValue(value as never);
     const { result } = renderHook(() =>
-      useBooking360ViewModel("reservation-1", true, true, true, true, true)
+      useBooking360ViewModel("reservation-1", true, true, true, true, true),
     );
     await waitFor(() => {
       expect(result.current.state.stage).toBe("ready");
@@ -296,7 +296,7 @@ describe("useBooking360ViewModel", () => {
     });
     vi.mocked(getVenueContainer).mockReturnValue(value as never);
     const { result } = renderHook(() =>
-      useBooking360ViewModel("reservation-1", true, true, true, true, true)
+      useBooking360ViewModel("reservation-1", true, true, true, true, true),
     );
     await waitFor(() => {
       expect(result.current.state.stage).toBe("ready");
@@ -325,7 +325,7 @@ describe("useBooking360ViewModel", () => {
     });
     vi.mocked(getVenueContainer).mockReturnValue(value as never);
     const { result } = renderHook(() =>
-      useBooking360ViewModel("reservation-1", true, true, true, true, true)
+      useBooking360ViewModel("reservation-1", true, true, true, true, true),
     );
     await waitFor(() => {
       expect(result.current.state.stage).toBe("ready");
@@ -346,7 +346,7 @@ describe("useBooking360ViewModel", () => {
       () =>
         new Promise<void>((resolve) => {
           resolveAction = resolve;
-        })
+        }),
     );
     const confirmed = { ...detail, status: "Confirmed" as const, activeHold: null };
     const checkedIn = {
@@ -370,7 +370,7 @@ describe("useBooking360ViewModel", () => {
     });
     vi.mocked(getVenueContainer).mockReturnValue(value as never);
     const { result } = renderHook(() =>
-      useBooking360ViewModel("reservation-1", true, true, true, true, true)
+      useBooking360ViewModel("reservation-1", true, true, true, true, true),
     );
     await waitFor(() => {
       expect(result.current.state.stage).toBe("ready");
@@ -411,10 +411,10 @@ describe("useBooking360ViewModel", () => {
       container({
         booking360Repository: { getById },
         bookingRepository,
-      }) as never
+      }) as never,
     );
     const { result } = renderHook(() =>
-      useBooking360ViewModel("reservation-1", true, true, true, true, true)
+      useBooking360ViewModel("reservation-1", true, true, true, true, true),
     );
     await waitFor(() => {
       expect(result.current.state.stage).toBe("ready");
@@ -446,10 +446,10 @@ describe("useBooking360ViewModel", () => {
       container({
         booking360Repository: { getById },
         bookingRepository: { ...container().bookingRepository, checkIn },
-      }) as never
+      }) as never,
     );
     const { result } = renderHook(() =>
-      useBooking360ViewModel("reservation-1", true, true, true, true, true)
+      useBooking360ViewModel("reservation-1", true, true, true, true, true),
     );
     await waitFor(() => {
       expect(result.current.state.stage).toBe("ready");
@@ -476,10 +476,10 @@ describe("useBooking360ViewModel", () => {
       container({
         booking360Repository: { getById: vi.fn().mockResolvedValue(confirmed) },
         bookingRepository: noShowRepository,
-      }) as never
+      }) as never,
     );
     const noShow = renderHook(() =>
-      useBooking360ViewModel("reservation-1", true, true, true, true, true)
+      useBooking360ViewModel("reservation-1", true, true, true, true, true),
     );
     await waitFor(() => {
       expect(noShow.result.current.state.stage).toBe("ready");
@@ -502,10 +502,10 @@ describe("useBooking360ViewModel", () => {
           getById: vi.fn().mockResolvedValueOnce(checkedIn).mockResolvedValue(completed),
         },
         bookingRepository: completeRepository,
-      }) as never
+      }) as never,
     );
     const completion = renderHook(() =>
-      useBooking360ViewModel("reservation-1", true, true, true, true, true)
+      useBooking360ViewModel("reservation-1", true, true, true, true, true),
     );
     await waitFor(() => {
       expect(completion.result.current.state.stage).toBe("ready");
@@ -527,11 +527,11 @@ describe("useBooking360ViewModel", () => {
       container({
         booking360Repository: { getById },
         bookingRepository: repo,
-      }) as never
+      }) as never,
     );
 
     const { result } = renderHook(() =>
-      useBooking360ViewModel("reservation-1", true, true, true, true, true)
+      useBooking360ViewModel("reservation-1", true, true, true, true, true),
     );
     await waitFor(() => expect(result.current.state.stage).toBe("ready"));
 
@@ -549,7 +549,7 @@ describe("useBooking360ViewModel", () => {
     expect(repo.cancel).toHaveBeenCalledWith(
       "reservation-1",
       expect.any(String),
-      "Customer request"
+      "Customer request",
     );
     expect(result.current.state.reservation?.status).toBe("Cancelled");
     expect(result.current.state.operationalFeedback).toEqual({
@@ -576,11 +576,11 @@ describe("useBooking360ViewModel", () => {
       const bookingRepository = { ...container().bookingRepository, [method]: mutate };
       const getById = vi.fn().mockResolvedValueOnce(confirmed).mockResolvedValue(terminal);
       vi.mocked(getVenueContainer).mockReturnValue(
-        container({ booking360Repository: { getById }, bookingRepository }) as never
+        container({ booking360Repository: { getById }, bookingRepository }) as never,
       );
 
       const { result } = renderHook(() =>
-        useBooking360ViewModel("reservation-1", true, true, true, true, true)
+        useBooking360ViewModel("reservation-1", true, true, true, true, true),
       );
       await waitFor(() => expect(result.current.state.stage).toBe("ready"));
       const invoke = (reason: string) =>
@@ -599,7 +599,7 @@ describe("useBooking360ViewModel", () => {
         "Updated customer request",
       ]);
       expect(result.current.state.reservation?.status).toBe(terminalStatus);
-    }
+    },
   );
 
   it("executes reschedule with selected resource and slot, reloading detail", async () => {
@@ -615,11 +615,11 @@ describe("useBooking360ViewModel", () => {
       container({
         booking360Repository: { getById },
         bookingRepository: repo,
-      }) as never
+      }) as never,
     );
 
     const { result } = renderHook(() =>
-      useBooking360ViewModel("reservation-1", true, true, true, true, true)
+      useBooking360ViewModel("reservation-1", true, true, true, true, true),
     );
     await waitFor(() => expect(result.current.state.stage).toBe("ready"));
 
@@ -655,11 +655,11 @@ describe("useBooking360ViewModel", () => {
       container({
         booking360Repository: { getById },
         bookingRepository: repo,
-      }) as never
+      }) as never,
     );
 
     const { result } = renderHook(() =>
-      useBooking360ViewModel("reservation-1", true, true, true, true, true)
+      useBooking360ViewModel("reservation-1", true, true, true, true, true),
     );
     await waitFor(() => expect(result.current.state.stage).toBe("ready"));
 

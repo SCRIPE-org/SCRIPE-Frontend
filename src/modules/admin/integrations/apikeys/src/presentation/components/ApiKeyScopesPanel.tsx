@@ -72,7 +72,7 @@ export function ApiKeyScopesPanel({
     const label = `${resolveBilingualLabel(
       p.nameEn || p.code,
       p.nameAr || p.nameEn || p.code,
-      language
+      language,
     )} (${p.code})`;
     return (
       label.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -154,7 +154,7 @@ export function ApiKeyScopesPanel({
                     const label = `${resolveBilingualLabel(
                       p.nameEn || p.code,
                       p.nameAr || p.nameEn || p.code,
-                      language
+                      language,
                     )} (${p.code})`;
 
                     return (
@@ -188,7 +188,7 @@ export function ApiKeyScopesPanel({
                               {resolveBilingualLabel(
                                 p.descriptionEn,
                                 p.descriptionAr || p.descriptionEn,
-                                language
+                                language,
                               )}
                             </p>
                           )}

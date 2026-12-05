@@ -64,7 +64,12 @@ export interface OptionSetItemRuleRow {
  * `optionSet.items.validation` (see `optionSetItemIssueMessageKey`).
  */
 export type OptionSetItemIssueCode =
-  "keyRequired" | "labelEnRequired" | "duplicateKey" | "keyTooLong" | "labelTooLong" | "atLeastOne";
+  | "keyRequired"
+  | "labelEnRequired"
+  | "duplicateKey"
+  | "keyTooLong"
+  | "labelTooLong"
+  | "atLeastOne";
 
 /**
  * Documentation for module export
@@ -157,7 +162,7 @@ export function toOptionSetItemInputs(rows: readonly OptionSetItemRuleRow[]): Op
  * and the server validates every item it receives.
  */
 export function collectOptionSetItemIssues(
-  rows: readonly OptionSetItemRuleRow[]
+  rows: readonly OptionSetItemRuleRow[],
 ): OptionSetItemIssue[] {
   // Not merely "the list is empty" -- the backend refuses to publish an itemless version, because
   // binding a field to one would deactivate every set-owned option that field currently shows.

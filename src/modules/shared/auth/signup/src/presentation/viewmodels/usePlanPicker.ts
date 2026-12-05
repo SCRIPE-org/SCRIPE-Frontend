@@ -92,7 +92,7 @@ export function usePlanPicker({
     queryFn: () =>
       authContainer.signupRepository.getCategories(
         devCurrencyOverride ? currency : undefined,
-        language
+        language,
       ),
     staleTime: 10 * 60 * 1000,
     retry: false,
@@ -105,7 +105,7 @@ export function usePlanPicker({
         .slice()
         .sort((a, b) => a.sortOrder - b.sortOrder)
         .map((c) => ({ slug: c.key, label: c.displayName })),
-    [categories]
+    [categories],
   );
 
   const activeIndustry = useMemo(() => {
@@ -127,7 +127,7 @@ export function usePlanPicker({
       authContainer.signupRepository.getEditions(
         activeIndustry,
         devCurrencyOverride ? currency : undefined,
-        language
+        language,
       ),
     staleTime: 5 * 60 * 1000,
     retry: false,
@@ -165,7 +165,7 @@ export function usePlanPicker({
         e.id,
         recommendedEditionId,
         e.name,
-        recommendation?.recommendedEditionName
+        recommendation?.recommendedEditionName,
       ),
     }));
   }, [rawEditions, recommendedEditionId, recommendation]);
@@ -178,7 +178,7 @@ export function usePlanPicker({
   // ── Comparison matrix — built from the active vertical's editions. ───────────
   const comparisonCategories = useMemo(
     () => buildComparisonCategories(editions, language),
-    [editions, language]
+    [editions, language],
   );
 
   // ── Q3 priorities — the first multi-select answer that isn't business_type. ──
@@ -225,6 +225,6 @@ export function usePlanPicker({
       editions,
       comparisonCategories,
       priorityKeys,
-    ]
+    ],
   );
 }

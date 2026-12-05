@@ -1,7 +1,8 @@
 export const en = {
   leaves: {
     title: "Leaves & Holidays",
-    subtitle: "Manage annual leave balances, leave categories, public holidays, and employee leave requests",
+    subtitle:
+      "Manage annual leave balances, leave categories, public holidays, and employee leave requests",
     common: {
       days: "days",
     },
@@ -139,11 +140,13 @@ export const en = {
         lowBalance: "Low Balances (<5d)",
       },
       upcomingTitle: "Upcoming Approved Leaves (Attendance Reconciliation)",
-      upcomingSubtitle: "Leaves scheduled to reflect as 'On Leave' on attendance registers upon shift reconciliation.",
+      upcomingSubtitle:
+        "Leaves scheduled to reflect as 'On Leave' on attendance registers upon shift reconciliation.",
       daysAhead: "Lookahead Period",
       noUpcoming: "No approved leaves found in the selected lookahead window.",
       utilizationAuditTitle: "Leave Balance Utilization & Audit Register",
-      utilizationAuditSubtitle: "Consolidated ledger across staff members with balance status and exit settlement capabilities.",
+      utilizationAuditSubtitle:
+        "Consolidated ledger across staff members with balance status and exit settlement capabilities.",
       status: "Health",
       flagReview: "Action Needed",
       flagOk: "Balanced",
@@ -202,7 +205,8 @@ export const en = {
       },
       submitRequest: {
         title: "Submit Leave Request",
-        description: "Submit an employee leave request with automatic conflict and balance validation.",
+        description:
+          "Submit an employee leave request with automatic conflict and balance validation.",
         staffMember: "Employee",
         selectStaff: "Select Employee...",
         leaveType: "Leave Type",
@@ -222,13 +226,17 @@ export const en = {
       },
       decision: {
         approveTitle: "Approve Leave Request",
-        approveDescription: "Confirm approval of the leave request. If applicable, balance will be debited.",
+        approveDescription:
+          "Confirm approval of the leave request. If applicable, balance will be debited.",
         rejectTitle: "Reject Leave Request",
         rejectDescription: "Reject the leave request with a documented justification.",
         cancelTitle: "Cancel Leave Request",
-        cancelDescription: "Cancel the leave request. Any previously deducted balance days will be refunded.",
-        balanceDebitWarning: "Approving will atomically debit {days} days from the employee's annual leave balance.",
-        balanceRefundNotice: "Cancelling will refund {days} days back to the employee's annual leave balance.",
+        cancelDescription:
+          "Cancel the leave request. Any previously deducted balance days will be refunded.",
+        balanceDebitWarning:
+          "Approving will atomically debit {days} days from the employee's annual leave balance.",
+        balanceRefundNotice:
+          "Cancelling will refund {days} days back to the employee's annual leave balance.",
         notesOptional: "Approval Notes (Optional)",
         reasonRequired: "Reason (Mandatory)",
         approvalNotesPlaceholder: "Add any approval notes or special conditions...",
@@ -236,13 +244,16 @@ export const en = {
       },
       carryover: {
         title: "Execute Annual Leave Carryover",
-        description: "Transfer unused leave balances from the prior year up to the organizational policy cap.",
+        description:
+          "Transfer unused leave balances from the prior year up to the organizational policy cap.",
         fromYear: "From Year",
         toYear: "To Year",
         maxCap: "Maximum Carryover Cap (Days)",
-        capHint: "Days within the cap roll to the next year. Excess balances are preserved as outstanding entitlements requiring settlement under Law 14/2025 Art. 125.",
+        capHint:
+          "Days within the cap roll to the next year. Excess balances are preserved as outstanding entitlements requiring settlement under Law 14/2025 Art. 125.",
         warningTitle: "Irreversible Year-End Rollover",
-        warningBody: "This operation will calculate opening balances for the destination year and log auditable Carryover balance movements.",
+        warningBody:
+          "This operation will calculate opening balances for the destination year and log auditable Carryover balance movements.",
       },
       settlement: {
         title: "Record Leave Balance Settlement",
@@ -252,7 +263,8 @@ export const en = {
         notes: "Settlement Reason / Reference",
         notesPlaceholder: "Document exit agreement, clearance ticket, or separation reference...",
         invariantTitle: "Compliance Invariant",
-        invariantText: "This operation records a non-monetary leave debit in the HRMS ledger only. It does not compute cash, indemnities, or payroll compensations.",
+        invariantText:
+          "This operation records a non-monetary leave debit in the HRMS ledger only. It does not compute cash, indemnities, or payroll compensations.",
       },
     },
   },

@@ -63,7 +63,6 @@ export interface AdminProfileDto {
   rowVersion?: string | null;
 }
 
-
 /**
  * Interface defining property specifications, keys types, and structural contract rules for active session dto.
  */

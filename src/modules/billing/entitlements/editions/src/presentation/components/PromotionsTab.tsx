@@ -177,7 +177,7 @@ export function PromotionsTab({
                       onValueChange={(v: string | string[]) =>
                         vm.setField(
                           "type",
-                          (typeof v === "string" ? v : v[0]) as "Percentage" | "FixedAmount"
+                          (typeof v === "string" ? v : v[0]) as "Percentage" | "FixedAmount",
                         )
                       }
                     />
@@ -438,7 +438,10 @@ function PromotionCard({
                 </Badge>
               )}
               {promo.hasReachedLimit && (
-                <Badge variant="outline" className="border-warning/30 text-[10px] text-nx-warning-strong">
+                <Badge
+                  variant="outline"
+                  className="border-warning/30 text-[10px] text-nx-warning-strong"
+                >
                   {t("entitlements.promotions.limitReached")}
                 </Badge>
               )}

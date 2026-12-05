@@ -32,7 +32,9 @@ export const AuthMethodsPosture = memo(function AuthMethodsPosture({
   const { t } = useI18n();
 
   return (
-    <Card className={`flex h-full flex-col border-nx-line bg-nx-surface text-nx-ink ${cardClasses || ""}`}>
+    <Card
+      className={`flex h-full flex-col border-nx-line bg-nx-surface text-nx-ink ${cardClasses || ""}`}
+    >
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -103,9 +105,7 @@ export const AuthMethodsPosture = memo(function AuthMethodsPosture({
                   </div>
                 )}
 
-                <p className="text-[11px] leading-relaxed text-nx-ink-2">
-                  {method.details}
-                </p>
+                <p className="text-[11px] leading-relaxed text-nx-ink-2">{method.details}</p>
               </div>
             );
           })}

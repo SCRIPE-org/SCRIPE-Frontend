@@ -41,7 +41,7 @@ export class VenueProfileModel {
     public readonly description?: string,
     public readonly modifiedAt?: string,
     public readonly siteName?: string,
-    public readonly rowVersion?: string
+    public readonly rowVersion?: string,
   ) {}
 
   static fromJson(json: VenueProfileJson): VenueProfileModel {
@@ -55,7 +55,7 @@ export class VenueProfileModel {
       json.description,
       json.modifiedAt,
       json.siteName,
-      json.rowVersion
+      json.rowVersion,
     );
   }
 

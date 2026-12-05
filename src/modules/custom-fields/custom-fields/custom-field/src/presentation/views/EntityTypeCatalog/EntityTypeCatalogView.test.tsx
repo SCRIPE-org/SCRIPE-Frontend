@@ -81,7 +81,7 @@ function mountWith(rows: ReturnType<typeof entityTypeJson>[]) {
   });
   vi.mocked(getCustomFieldsContainer).mockReturnValue({
     customFieldRepository: new CustomFieldRepository(
-      new CustomFieldService({ get: apiGet } as unknown as IApiService)
+      new CustomFieldService({ get: apiGet } as unknown as IApiService),
     ),
   } as never);
   return render(<EntityTypeCatalogView />, { wrapper });
@@ -134,7 +134,7 @@ describe("EntityTypeCatalogView", () => {
       expect(
         screen.getByRole("columnheader", {
           name: `customField.entityTypeCatalog.columns.${column}`,
-        })
+        }),
       ).toBeInTheDocument();
     }
   });
@@ -218,15 +218,15 @@ describe("EntityTypeCatalogView", () => {
     });
     vi.mocked(getCustomFieldsContainer).mockReturnValue({
       customFieldRepository: new CustomFieldRepository(
-        new CustomFieldService({ get: apiGet } as unknown as IApiService)
+        new CustomFieldService({ get: apiGet } as unknown as IApiService),
       ),
     } as never);
     render(<EntityTypeCatalogView />, { wrapper });
 
     await waitFor(() =>
       expect(screen.getByRole("alert")).toHaveTextContent(
-        "customField.entityTypeCatalog.loadFailed"
-      )
+        "customField.entityTypeCatalog.loadFailed",
+      ),
     );
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
@@ -234,7 +234,7 @@ describe("EntityTypeCatalogView", () => {
   it("shows the empty state, not an empty table, when the registry returns nothing", async () => {
     mountWith([]);
     await waitFor(() =>
-      expect(screen.getByText("customField.entityTypeCatalog.empty")).toBeInTheDocument()
+      expect(screen.getByText("customField.entityTypeCatalog.empty")).toBeInTheDocument(),
     );
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
@@ -245,7 +245,7 @@ describe("EntityTypeCatalogView", () => {
     await screen.findByRole("table");
     expect(screen.getByRole("link", { name: /common\.back/ })).toHaveAttribute(
       "href",
-      "/custom-fields"
+      "/custom-fields",
     );
   });
 });

@@ -148,7 +148,7 @@ export function useTenantPermissionsDialog({
     queryFn: async () => {
       appLogger.debug(
         "[ViewModel] Fetching grouped permissions via Repository, parentTenantId:",
-        parentTenantId
+        parentTenantId,
       );
 
       if (parentTenantId) {
@@ -175,7 +175,7 @@ export function useTenantPermissionsDialog({
     queryFn: async () => {
       appLogger.debug(
         "[ViewModel] Fetching tenant's current permissions via Repository:",
-        tenantId
+        tenantId,
       );
       return identityContainer.tenantRepository.getTenantPermissions(tenantId);
     },

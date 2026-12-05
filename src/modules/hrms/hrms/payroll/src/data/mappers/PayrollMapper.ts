@@ -28,7 +28,8 @@ export class PayrollMapper {
 
   static toRunEntity(model: PayrollRunModel | PayrollRunDetailModel): PayrollRun {
     const m = model as any;
-    const rawEmployees = "employees" in model && Array.isArray(model.employees) ? model.employees : [];
+    const rawEmployees =
+      "employees" in model && Array.isArray(model.employees) ? model.employees : [];
     const employees: PayrollEmployeeSummaryModel[] = rawEmployees.map((e: any) => ({
       id: e.id,
       staffMemberId: e.staffMemberId,
@@ -67,7 +68,7 @@ export class PayrollMapper {
         paymentReportedAtUtc: m.paymentReportedAtUtc,
         notes: m.notes,
       },
-      employees
+      employees,
     );
   }
 

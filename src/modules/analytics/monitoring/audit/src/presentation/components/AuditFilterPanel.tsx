@@ -135,7 +135,7 @@ const EVENT_TYPE_GROUPS: { key: string; members: AuditEventType[] }[] = [
 
 const GROUPED_EVENT_TYPES = new Set<AuditEventType>(EVENT_TYPE_GROUPS.flatMap((g) => g.members));
 const UNGROUPED_EVENT_TYPES = Object.values(AuditEventType).filter(
-  (type) => !GROUPED_EVENT_TYPES.has(type)
+  (type) => !GROUPED_EVENT_TYPES.has(type),
 );
 
 const ENTITY_TYPES = Object.values(EntityType);

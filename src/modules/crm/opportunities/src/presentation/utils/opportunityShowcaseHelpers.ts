@@ -4,7 +4,11 @@ import type { CrudStatusTabItem, StatGridItem } from "@core/crud/components/gene
 import type { CellStatusDotTone } from "@core/crud/cells";
 import { resolveIntlLocale } from "@core/common/utils";
 import { BarChart3, Briefcase, Coins, Target } from "lucide-react";
-import type { CrmOpportunity, OpportunityStatus, PipelineStageConfig } from "../../domain/entities/OpportunityEntity";
+import type {
+  CrmOpportunity,
+  OpportunityStatus,
+  PipelineStageConfig,
+} from "../../domain/entities/OpportunityEntity";
 
 /** Client-refinable attribute filters surfaced in the Opportunities Filters Sheet. */
 export interface OpportunityDrawerFilters {
@@ -60,7 +64,7 @@ const DEFAULT_STAGE_PROBABILITIES: Record<string, number> = {
 /** Resolves display win probability (0..100) from pipeline stage config or status fallback. */
 export function resolveOpportunityProbability(
   opp: Pick<CrmOpportunity, "stageKey" | "status">,
-  stageProbMap?: ReadonlyMap<string, number>
+  stageProbMap?: ReadonlyMap<string, number>,
 ): number {
   if (opp.status === "Won") return 100;
   if (opp.status === "Lost") return 0;
@@ -105,8 +109,16 @@ export function buildOpportunitiesKpiItems(params: {
     else if (opp.status === "Lost") lostCount += 1;
     else openDealsCount += 1;
 
-    if (opp.status === "Open" && opp.estimatedAmount != null && !opp.maskedFieldKeys?.includes("estimatedAmount")) {
-      const converted = convertAmount(Number(opp.estimatedAmount), opp.currencyCode || "SAR", baseCurrency);
+    if (
+      opp.status === "Open" &&
+      opp.estimatedAmount != null &&
+      !opp.maskedFieldKeys?.includes("estimatedAmount")
+    ) {
+      const converted = convertAmount(
+        Number(opp.estimatedAmount),
+        opp.currencyCode || "SAR",
+        baseCurrency,
+      );
       openPipelineSum += converted;
       const prob = stageProbMap.get(opp.stageKey) ?? 50;
       weightedSum += converted * (prob / 100);
@@ -182,7 +194,7 @@ export function buildOpportunitiesStatusTabs(params: {
 export function countActiveOpportunityFilters(
   stageFilter: string | undefined,
   statusFilter: OpportunityStatus | undefined,
-  drawerFilters: OpportunityDrawerFilters
+  drawerFilters: OpportunityDrawerFilters,
 ): number {
   return (
     (stageFilter ? 1 : 0) +
@@ -197,7 +209,7 @@ export function countActiveOpportunityFilters(
 /** Applies drawer attribute filters (amount bounds, source, close window) cleanly on fetched rows. */
 export function filterOpportunitiesLocally(
   items: readonly CrmOpportunity[],
-  filters: OpportunityDrawerFilters
+  filters: OpportunityDrawerFilters,
 ): CrmOpportunity[] {
   const { minAmount, maxAmount, source, closeWindow } = filters;
   if (minAmount === undefined && maxAmount === undefined && !source && !closeWindow) {
@@ -206,8 +218,10 @@ export function filterOpportunitiesLocally(
   const now = new Date();
   const next30 = new Date(now.getTime() + 30 * 86_400_000);
   return items.filter((opp) => {
-    if (minAmount !== undefined && (opp.estimatedAmount == null || opp.estimatedAmount < minAmount)) return false;
-    if (maxAmount !== undefined && (opp.estimatedAmount == null || opp.estimatedAmount > maxAmount)) return false;
+    if (minAmount !== undefined && (opp.estimatedAmount == null || opp.estimatedAmount < minAmount))
+      return false;
+    if (maxAmount !== undefined && (opp.estimatedAmount == null || opp.estimatedAmount > maxAmount))
+      return false;
     if (source && (opp.directCreateSource || "") !== source) return false;
     if (closeWindow) {
       if (!opp.targetCloseDate) return false;
@@ -217,7 +231,10 @@ export function filterOpportunitiesLocally(
       if (closeWindow === "next_30" && !(closeDate >= now && closeDate <= next30)) return false;
       if (
         closeWindow === "this_month" &&
-        !(closeDate.getUTCFullYear() === now.getUTCFullYear() && closeDate.getUTCMonth() === now.getUTCMonth())
+        !(
+          closeDate.getUTCFullYear() === now.getUTCFullYear() &&
+          closeDate.getUTCMonth() === now.getUTCMonth()
+        )
       ) {
         return false;
       }

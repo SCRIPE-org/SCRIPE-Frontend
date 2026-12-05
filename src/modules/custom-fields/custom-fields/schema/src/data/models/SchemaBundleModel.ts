@@ -280,7 +280,7 @@ export class SchemaBundleModel {
       entityTypeKey: json.entityTypeKey ?? null,
       groups: (json.groups ?? []).map((group) => SchemaGroupModel.fromJson(group)),
       definitions: (json.definitions ?? []).map((definition) =>
-        SchemaDefinitionModel.fromJson(definition)
+        SchemaDefinitionModel.fromJson(definition),
       ),
     });
   }

@@ -23,7 +23,7 @@ describe("OperationalReportsModal CWE-1236 CSV neutralization", () => {
     const OriginalBlob = globalThis.Blob;
     vi.spyOn(globalThis, "Blob").mockImplementation(function (
       parts?: BlobPart[],
-      options?: BlobPropertyBag
+      options?: BlobPropertyBag,
     ) {
       lastBlobText = (parts || []).map((p) => String(p)).join("");
       return new OriginalBlob(parts, options);
@@ -52,7 +52,7 @@ describe("OperationalReportsModal CWE-1236 CSV neutralization", () => {
               fullName: 'Alice "Cmd", +cmd|calc',
               jobTitle: "\u202E=1+1",
               jobGradeName: "-2+3",
-              homeBranchName: "@HYPERLINK(\"http://evil\")",
+              homeBranchName: '@HYPERLINK("http://evil")',
               primaryDepartmentName: "IT",
               primaryDepartmentNameEn: "IT",
               primaryDepartmentNameAr: "IT",
@@ -91,7 +91,7 @@ describe("OperationalReportsModal CWE-1236 CSV neutralization", () => {
         contractsDaysAhead={60}
         onDaysAheadChange={() => {}}
         onContractsPageChange={() => {}}
-      />
+      />,
     );
 
     const exportBtn = screen.getByRole("button", { name: /exportCsv/i });

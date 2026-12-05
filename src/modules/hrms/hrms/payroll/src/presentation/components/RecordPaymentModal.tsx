@@ -17,13 +17,7 @@ interface Props {
   runNumber?: string;
 }
 
-export function RecordPaymentModal({
-  isOpen,
-  onClose,
-  onSubmit,
-  isLoading,
-  runNumber,
-}: Props) {
+export function RecordPaymentModal({ isOpen, onClose, onSubmit, isLoading, runNumber }: Props) {
   const { t } = useI18n();
   const [referenceNumber, setReferenceNumber] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("BankTransfer");
@@ -85,7 +79,9 @@ export function RecordPaymentModal({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                <SelectItem value="BankTransfer">{t("hrms.payroll.paymentMethodBankTransfer")}</SelectItem>
+                <SelectItem value="BankTransfer">
+                  {t("hrms.payroll.paymentMethodBankTransfer")}
+                </SelectItem>
                 <SelectItem value="Cheque">{t("hrms.payroll.paymentMethodCheque")}</SelectItem>
                 <SelectItem value="Cash">{t("hrms.payroll.paymentMethodCash")}</SelectItem>
                 <SelectItem value="InstaPay">{t("hrms.payroll.paymentMethodInstaPay")}</SelectItem>
@@ -119,7 +115,7 @@ export function RecordPaymentModal({
             <Button
               type="submit"
               disabled={isLoading || !referenceNumber.trim()}
- className="font-medium"
+              className="font-medium"
             >
               {isLoading ? "Saving..." : t("hrms.payroll.save")}
             </Button>
@@ -129,4 +125,3 @@ export function RecordPaymentModal({
     </Dialog>
   );
 }
-

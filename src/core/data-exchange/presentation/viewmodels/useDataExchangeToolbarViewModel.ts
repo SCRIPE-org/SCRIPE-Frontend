@@ -57,7 +57,7 @@ export function useDataExchangeToolbarViewModel({
   const canViewJobs = hasPermission(DATA_TRANSFER_PERMISSIONS.DATATRANSFER_JOBS_VIEW);
   const canManageJobs = hasPermission(DATA_TRANSFER_PERMISSIONS.DATATRANSFER_JOBS_MANAGE);
   const canExecuteMultiSheet = hasPermission(
-    DATA_TRANSFER_PERMISSIONS.DATATRANSFER_MIGRATIONS_EXECUTE
+    DATA_TRANSFER_PERMISSIONS.DATATRANSFER_MIGRATIONS_EXECUTE,
   );
 
   const [descriptorEntry, setDescriptorEntry] = useState<{
@@ -88,7 +88,7 @@ export function useDataExchangeToolbarViewModel({
         if (cancelled) return;
 
         const exists = (entities ?? []).some(
-          (e) => e.entityKey.toLowerCase() === requestedEntityKey.toLowerCase()
+          (e) => e.entityKey.toLowerCase() === requestedEntityKey.toLowerCase(),
         );
         if (!exists) {
           setDescriptorEntry(null);
@@ -134,15 +134,15 @@ export function useDataExchangeToolbarViewModel({
 
   const showImport = Boolean(
     effectiveDescriptor &&
-      canManageJobs &&
-      effectiveDescriptor.canImport &&
-      effectiveDescriptor.isImportFeatureEnabled
+    canManageJobs &&
+    effectiveDescriptor.canImport &&
+    effectiveDescriptor.isImportFeatureEnabled,
   );
   const showExport = Boolean(
     effectiveDescriptor &&
-      canManageJobs &&
-      effectiveDescriptor.canExport &&
-      effectiveDescriptor.isExportFeatureEnabled
+    canManageJobs &&
+    effectiveDescriptor.canExport &&
+    effectiveDescriptor.isExportFeatureEnabled,
   );
 
   const descriptorMultiSheetKeys =
@@ -156,12 +156,12 @@ export function useDataExchangeToolbarViewModel({
 
   const showMultiSheet = Boolean(
     showImport &&
-      enableMultiSheetMigration !== false &&
-      canExecuteMultiSheet &&
-      resolvedMultiSheetKeys.length > 1
+    enableMultiSheetMigration !== false &&
+    canExecuteMultiSheet &&
+    resolvedMultiSheetKeys.length > 1,
   );
   const showTemplate = Boolean(
-    effectiveDescriptor && (effectiveDescriptor.canImport || effectiveDescriptor.canExport)
+    effectiveDescriptor && (effectiveDescriptor.canImport || effectiveDescriptor.canExport),
   );
   const isVisible = Boolean(effectiveDescriptor && (showImport || showExport || showTemplate));
 
@@ -196,7 +196,7 @@ export function useDataExchangeToolbarViewModel({
             title: t("dataExchange.errors.templateDownloadFailed"),
             description: getStudioErrorMessage(
               err,
-              t("dataExchange.errors.templateDownloadFailed")
+              t("dataExchange.errors.templateDownloadFailed"),
             ),
           });
         }
@@ -204,7 +204,7 @@ export function useDataExchangeToolbarViewModel({
         setIsDownloadingTemplate(false);
       }
     },
-    [entityKey, language, t]
+    [entityKey, language, t],
   );
 
   return {

@@ -8,12 +8,7 @@
 "use client";
 
 import { useMemo } from "react";
-import {
-  GenericCrudView,
-  CellIdentity,
-  CellNumeric,
-  CellStatusDot,
-} from "@core/crud";
+import { GenericCrudView, CellIdentity, CellNumeric, CellStatusDot } from "@core/crud";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
 import {
   useUserGroupsViewModel,
@@ -22,14 +17,7 @@ import {
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermissions } from "@core/hooks/use-permission";
 import { resolveBilingualLabel } from "@core/common/utils";
-import {
-  Eye,
-  Pencil,
-  Trash2,
-  ShieldCheck,
-  ShieldAlert,
-  UserCheck,
-} from "lucide-react";
+import { Eye, Pencil, Trash2, ShieldCheck, ShieldAlert, UserCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { CascadeDeleteDialog } from "../components/CascadeDeleteDialog";
 import { CascadeStatusDialog } from "../components/CascadeStatusDialog";
@@ -143,11 +131,12 @@ export function UserGroupsView() {
       getActions: (
         _vmInstance: any,
         tFn: any,
-        handleDeleteFn: any
+        handleDeleteFn: any,
       ): CrudAction<UserGroupListItem>[] => [
         {
           label: tFn("common.view"),
-          onClick: (item: UserGroupListItem) => router.push(`/user-groups/${encodeURIComponent(item.id)}`),
+          onClick: (item: UserGroupListItem) =>
+            router.push(`/user-groups/${encodeURIComponent(item.id)}`),
           variant: "ghost" as const,
           icon: <Eye className="h-4 w-4" aria-hidden="true" />,
         },
@@ -202,7 +191,7 @@ export function UserGroupsView() {
         },
       ],
     }),
-    [t, language, configBase, router, vm, triggerStatus, triggerDelete]
+    [t, language, configBase, router, vm, triggerStatus, triggerDelete],
   );
 
   return (

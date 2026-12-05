@@ -93,7 +93,9 @@ export function PatReviewGenerateModal({
               {t("profile.integrations.networkPerimeterLabel")}:
             </span>
             <span className="font-mono text-nx-ink" dir="ltr">
-              {cidrs.length > 0 ? cidrs.join(", ") : t("profile.integrations.cidrUnrestrictedBadge")}
+              {cidrs.length > 0
+                ? cidrs.join(", ")
+                : t("profile.integrations.cidrUnrestrictedBadge")}
             </span>
           </div>
 

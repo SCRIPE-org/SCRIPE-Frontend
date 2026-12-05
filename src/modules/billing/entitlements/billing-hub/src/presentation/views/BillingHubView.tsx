@@ -14,35 +14,35 @@ import dynamic from "next/dynamic";
 
 const BillingDashboardView = dynamic(
   () => import("@modules/entitlements/billing").then((m) => ({ default: m.BillingDashboardView })),
-  { ssr: false }
+  { ssr: false },
 );
 const SubscriptionsOverviewView = dynamic(
   () =>
     import("@modules/entitlements/subscriptions").then((m) => ({
       default: m.SubscriptionsOverviewView,
     })),
-  { ssr: false }
+  { ssr: false },
 );
 const ConnectOnboardingView = dynamic(
   () =>
     import("@modules/entitlements/stripe-connect").then((m) => ({
       default: m.ConnectOnboardingView,
     })),
-  { ssr: false }
+  { ssr: false },
 );
 const TenantPlanComparisonView = dynamic(
   () =>
     import("@modules/entitlements/tenant-plans").then((m) => ({
       default: m.TenantPlanComparisonView,
     })),
-  { ssr: false }
+  { ssr: false },
 );
 const TenantPaymentGatewaysView = dynamic(
   () =>
     import("@modules/entitlements/tenant-gateways").then((m) => ({
       default: m.TenantPaymentGatewaysView,
     })),
-  { ssr: false }
+  { ssr: false },
 );
 
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
@@ -80,7 +80,7 @@ export function BillingHubView() {
               variant="pill"
               className={cn(
                 "grid w-full sm:w-auto",
-                isPlatformContext ? "grid-cols-3" : "grid-cols-5"
+                isPlatformContext ? "grid-cols-3" : "grid-cols-5",
               )}
             >
               <TabsTrigger value="overview" className="gap-1.5 text-xs font-bold">

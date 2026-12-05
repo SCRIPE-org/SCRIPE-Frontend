@@ -223,7 +223,7 @@ function sanitizeDomWithPurify(
   input: string,
   allowedTags: string[],
   allowedAttr: string[],
-  allowInlineIconSvg: boolean
+  allowInlineIconSvg: boolean,
 ): string {
   if (!input || typeof input !== "string") return "";
   if (typeof window === "undefined" || !DOMPurify.isSupported) return "";

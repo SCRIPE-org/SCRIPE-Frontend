@@ -204,10 +204,10 @@ export function useAdminSettingsSync() {
             detail: {
               message: `Settings payload too large (${Math.round(payloadSize / 1024)}KB / ${MAX_PAYLOAD_BYTES / 1000}KB limit). Some settings may not be saved.`,
             },
-          })
+          }),
         );
         appLogger.error(
-          `Admin settings payload exceeds ${MAX_PAYLOAD_BYTES}B limit: ${payloadSize}B`
+          `Admin settings payload exceeds ${MAX_PAYLOAD_BYTES}B limit: ${payloadSize}B`,
         );
         return;
       }
@@ -288,7 +288,7 @@ export function useAdminSettingsSync() {
                       message: `Updated from another session: ${overriddenFields.join(", ")}`,
                       fields: overriddenFields,
                     },
-                  })
+                  }),
                 );
               }
 
@@ -302,7 +302,7 @@ export function useAdminSettingsSync() {
         }
       }
     },
-    [isAuthenticated, mustChangePassword, requireMfaEnrollment]
+    [isAuthenticated, mustChangePassword, requireMfaEnrollment],
   );
 
   // ── Listen for SettingsProvider changes ──
@@ -398,7 +398,7 @@ export function useAdminSettingsSync() {
         // JWT is missing/expired — store principal+tenant-bound payload for deferred flush on next login.
         stageDeferredAdminSettingsFlush(latestPayload.current);
         appLogger.warn(
-          "beforeunload: JWT expired — payload stored for deferred flush on next login"
+          "beforeunload: JWT expired — payload stored for deferred flush on next login",
         );
       }
 

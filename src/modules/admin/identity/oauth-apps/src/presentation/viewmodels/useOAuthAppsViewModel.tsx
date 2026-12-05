@@ -253,7 +253,7 @@ export function useOAuthAppsViewModel() {
         canDelete: "oauth_apps.delete",
       },
     }),
-    [t, oauthAppRepository]
+    [t, oauthAppRepository],
   );
 
   // ============ List Grid Config ============
@@ -371,7 +371,7 @@ export function useOAuthAppsViewModel() {
     getActions: (
       _vmInstance: any,
       tFn: any,
-      handleDeleteFn: any
+      handleDeleteFn: any,
     ): CrudAction<OAuthAppListItem>[] => [
       {
         label: tFn("oauthApps.regenerateSecret"),

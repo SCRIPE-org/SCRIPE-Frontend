@@ -64,7 +64,7 @@ export const KanbanCardStageMoveMenu = memo(function KanbanCardStageMoveMenu({
           }}
           className={cn(
             "h-7 w-7 p-0 text-nx-ink-3 hover:text-nx-ink",
-            isOverlayCard && "border border-nx-line bg-nx-surface shadow-nx-sm"
+            isOverlayCard && "border border-nx-line bg-nx-surface shadow-nx-sm",
           )}
         >
           <ArrowLeftRight className="size-3.5" aria-hidden="true" />

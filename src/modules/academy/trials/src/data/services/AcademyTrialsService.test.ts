@@ -1,7 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { AcademyTrialsService } from "./AcademyTrialsService";
 import type { IApiService } from "@core/interfaces/api.interface";
-import type { RequestTrialPayload, SubmitEvaluationPayload, DecideTrialPayload } from "../../domain/entities/AcademyTrial";
+import type {
+  RequestTrialPayload,
+  SubmitEvaluationPayload,
+  DecideTrialPayload,
+} from "../../domain/entities/AcademyTrial";
 
 describe("AcademyTrialsService", () => {
   let service: AcademyTrialsService;
@@ -29,29 +33,36 @@ describe("AcademyTrialsService", () => {
       sportId: "11111111-1111-1111-1111-111111111111",
       sportCode: "FOOTBALL",
       criteria: [
-        { key: "ball_control", labelEn: "Ball Control", labelAr: "التحكم بالكرة", weightPercent: 30 }
-      ]
+        {
+          key: "ball_control",
+          labelEn: "Ball Control",
+          labelAr: "التحكم بالكرة",
+          weightPercent: 30,
+        },
+      ],
     };
     mockApi.get.mockResolvedValue(mockRubric);
 
     const res = await service.getActiveRubric("11111111-1111-1111-1111-111111111111", "FOOTBALL");
 
     expect(mockApi.get).toHaveBeenCalledWith(
-      expect.stringContaining("/academy/trials/rubric?sportId=11111111-1111-1111-1111-111111111111&sportCode=FOOTBALL")
+      expect.stringContaining(
+        "/academy/trials/rubric?sportId=11111111-1111-1111-1111-111111111111&sportCode=FOOTBALL",
+      ),
     );
     expect(res).toEqual(mockRubric);
   });
 
   it("fetches trials with optional filters including branchId", async () => {
-    const mockTrials = [
-      { id: "tr1", athleteId: "ath1", offeringId: "off1", status: "Scheduled" }
-    ];
+    const mockTrials = [{ id: "tr1", athleteId: "ath1", offeringId: "off1", status: "Scheduled" }];
     mockApi.get.mockResolvedValue(mockTrials);
 
     const res = await service.getTrials("off1", "ath1", "Scheduled", "br-1");
 
     expect(mockApi.get).toHaveBeenCalledWith(
-      expect.stringContaining("/academy/trials?offeringId=off1&athleteId=ath1&branchId=br-1&status=Scheduled")
+      expect.stringContaining(
+        "/academy/trials?offeringId=off1&athleteId=ath1&branchId=br-1&status=Scheduled",
+      ),
     );
     expect(res).toEqual(mockTrials);
   });
@@ -61,7 +72,7 @@ describe("AcademyTrialsService", () => {
       athleteId: "ath1",
       offeringId: "off1",
       scheduledDate: "2026-11-01",
-      scheduledTime: "16:00"
+      scheduledTime: "16:00",
     };
     const created = { id: "tr-new", ...payload, status: "Scheduled" };
     mockApi.post.mockResolvedValue(created);
@@ -72,7 +83,7 @@ describe("AcademyTrialsService", () => {
       expect.stringContaining("/academy/trials"),
       payload,
       undefined,
-      { idempotencyKey: "idem-tr-1" }
+      { idempotencyKey: "idem-tr-1" },
     );
     expect(res.id).toBe("tr-new");
     expect(res.status).toBe("Scheduled");
@@ -83,7 +94,7 @@ describe("AcademyTrialsService", () => {
       technicalRecommendation: "Recommended for Intermediate",
       recommendedLevel: "Intermediate",
       technicalScore: 8,
-      technicalNotes: "Good stamina"
+      technicalNotes: "Good stamina",
     };
     const evaluated = { id: "tr1", status: "Evaluated", ...payload };
     mockApi.post.mockResolvedValue(evaluated);
@@ -94,7 +105,7 @@ describe("AcademyTrialsService", () => {
       expect.stringContaining("/academy/trials/tr%2F1/evaluation"),
       payload,
       undefined,
-      { idempotencyKey: "idem-tr-2" }
+      { idempotencyKey: "idem-tr-2" },
     );
     expect(res.status).toBe("Evaluated");
     expect(res.technicalScore).toBe(8);
@@ -104,9 +115,13 @@ describe("AcademyTrialsService", () => {
     const payload: DecideTrialPayload = {
       approved: true,
       waitlisted: false,
-      adminDecisionNotes: "Approved for full term"
+      adminDecisionNotes: "Approved for full term",
     };
-    const accepted = { id: "tr1", status: "Accepted", adminDecisionNotes: "Approved for full term" };
+    const accepted = {
+      id: "tr1",
+      status: "Accepted",
+      adminDecisionNotes: "Approved for full term",
+    };
     mockApi.post.mockResolvedValue(accepted);
 
     const res = await service.decideTrial("tr/1", payload, "idem-tr-3");
@@ -115,7 +130,7 @@ describe("AcademyTrialsService", () => {
       expect.stringContaining("/academy/trials/tr%2F1/decision"),
       payload,
       undefined,
-      { idempotencyKey: "idem-tr-3" }
+      { idempotencyKey: "idem-tr-3" },
     );
     expect(res.status).toBe("Accepted");
   });

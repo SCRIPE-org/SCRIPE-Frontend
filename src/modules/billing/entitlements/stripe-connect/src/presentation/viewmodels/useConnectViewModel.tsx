@@ -20,14 +20,7 @@ import {
   type CellStatusDotTone,
 } from "@core/crud";
 import type { ConnectAccountListItem } from "../../domain/entities/ConnectAccount";
-import {
-  ExternalLink,
-  RefreshCw,
-  Pencil,
-  Eye,
-  CheckCircle2,
-  XCircle,
-} from "lucide-react";
+import { ExternalLink, RefreshCw, Pencil, Eye, CheckCircle2, XCircle } from "lucide-react";
 
 const STATUS_TONE: Record<string, CellStatusDotTone> = {
   Complete: "success",
@@ -67,7 +60,7 @@ export function useConnectViewModel() {
         };
       },
     },
-    { initialPageSize: 20 }
+    { initialPageSize: 20 },
   );
 
   // ── Custom State ────────────────────────────────────────────────────────
@@ -263,7 +256,7 @@ export function useConnectViewModel() {
       ],
       getActions: (
         _vmInstance: unknown,
-        tFn: (key: string) => string
+        tFn: (key: string) => string,
       ): CrudAction<ConnectAccountListItem>[] => [
         {
           label: tFn("common.view"),

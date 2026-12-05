@@ -46,10 +46,13 @@ function queryPostgresUat(sql: string): string {
   }
   const env = { ...process.env, PGPASSWORD: pgPassword };
   const normalizedSql = sql.replace(/\r?\n/g, " ").replace(/"/g, '\\"');
-  return execSync(`"${psqlPath}" -h ${dbHost} -p ${dbPort} -U ${dbUser} -d ${dbName} -c "${normalizedSql}"`, {
-    encoding: "utf8",
-    env,
-  });
+  return execSync(
+    `"${psqlPath}" -h ${dbHost} -p ${dbPort} -U ${dbUser} -d ${dbName} -c "${normalizedSql}"`,
+    {
+      encoding: "utf8",
+      env,
+    },
+  );
 }
 
 test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough", () => {
@@ -76,7 +79,7 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     filename: string,
     screenName: string,
     dimension: string,
-    notes = ""
+    notes = "",
   ): Promise<string> {
     if (!fs.existsSync(evidenceDir)) {
       fs.mkdirSync(evidenceDir, { recursive: true });
@@ -94,7 +97,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
       notes,
     });
 
-    console.log(`[Evidence #${captureCounter - 1}] Saved: ${filename} (${screenName} - ${dimension})`);
+    console.log(
+      `[Evidence #${captureCounter - 1}] Saved: ${filename} (${screenName} - ${dimension})`,
+    );
     return filePath;
   }
 
@@ -162,18 +167,24 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
 
     // 2. Fetch sample court and reservation IDs
     const sampleCourtOut = queryPostgresUat(
-      "SELECT id FROM venue.schedulable_resources WHERE is_deleted = false AND is_active = true LIMIT 1;"
+      "SELECT id FROM venue.schedulable_resources WHERE is_deleted = false AND is_active = true LIMIT 1;",
     );
-    const courtMatch = sampleCourtOut.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+    const courtMatch = sampleCourtOut.match(
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+    );
     sampleCourtId = courtMatch ? courtMatch[0] : "593e5d70-be4e-424a-8e95-beea42dcbcc9";
 
     const sampleResOut = queryPostgresUat(
-      "SELECT id FROM venue.reservations WHERE is_deleted = false LIMIT 1;"
+      "SELECT id FROM venue.reservations WHERE is_deleted = false LIMIT 1;",
     );
-    const resMatch = sampleResOut.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+    const resMatch = sampleResOut.match(
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+    );
     sampleReservationId = resMatch ? resMatch[0] : "13655e44-5b9e-485e-824c-62566d8c3c12";
 
-    console.log(`[Resolved Fixtures] Sample Court ID: ${sampleCourtId}, Sample Reservation ID: ${sampleReservationId}`);
+    console.log(
+      `[Resolved Fixtures] Sample Court ID: ${sampleCourtId}, Sample Reservation ID: ${sampleReservationId}`,
+    );
 
     // 3. Initialize single authenticated browser context
     sharedContext = await browser.newContext({
@@ -224,10 +235,20 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await navigateTo(page, "/venue");
 
     await setDarkMode(page);
-    await captureEvidence(page, "01_venue_overview_desktop_dark.png", "Venue Overview", "Desktop Dark");
+    await captureEvidence(
+      page,
+      "01_venue_overview_desktop_dark.png",
+      "Venue Overview",
+      "Desktop Dark",
+    );
 
     await setLightMode(page);
-    await captureEvidence(page, "01_venue_overview_desktop_light.png", "Venue Overview", "Desktop Light");
+    await captureEvidence(
+      page,
+      "01_venue_overview_desktop_light.png",
+      "Venue Overview",
+      "Desktop Light",
+    );
 
     await setArabicRtl(page);
     await page.reload();
@@ -239,7 +260,12 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
     await page.waitForLoadState("networkidle");
-    await captureEvidence(page, "01_venue_overview_mobile.png", "Venue Overview", "Mobile (390x844)");
+    await captureEvidence(
+      page,
+      "01_venue_overview_mobile.png",
+      "Venue Overview",
+      "Mobile (390x844)",
+    );
 
     await page.setViewportSize({ width: 1440, height: 900 });
   });
@@ -250,22 +276,42 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await navigateTo(page, "/venue/calendar");
 
     await setDarkMode(page);
-    await captureEvidence(page, "02_operations_calendar_desktop_dark.png", "Operations Calendar", "Desktop Dark");
+    await captureEvidence(
+      page,
+      "02_operations_calendar_desktop_dark.png",
+      "Operations Calendar",
+      "Desktop Dark",
+    );
 
     await setLightMode(page);
-    await captureEvidence(page, "02_operations_calendar_desktop_light.png", "Operations Calendar", "Desktop Light");
+    await captureEvidence(
+      page,
+      "02_operations_calendar_desktop_light.png",
+      "Operations Calendar",
+      "Desktop Light",
+    );
 
     await setArabicRtl(page);
     await page.reload();
     await page.waitForLoadState("networkidle");
-    await captureEvidence(page, "02_operations_calendar_rtl_arabic.png", "Operations Calendar", "Arabic RTL");
+    await captureEvidence(
+      page,
+      "02_operations_calendar_rtl_arabic.png",
+      "Operations Calendar",
+      "Arabic RTL",
+    );
 
     await setEnglishLtr(page);
     await setDarkMode(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
     await page.waitForLoadState("networkidle");
-    await captureEvidence(page, "02_operations_calendar_mobile.png", "Operations Calendar", "Mobile (390x844)");
+    await captureEvidence(
+      page,
+      "02_operations_calendar_mobile.png",
+      "Operations Calendar",
+      "Mobile (390x844)",
+    );
 
     await page.setViewportSize({ width: 1440, height: 900 });
   });
@@ -275,7 +321,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await page.setViewportSize({ width: 1440, height: 900 });
     await navigateTo(page, "/venue/calendar");
 
-    const newBookingBtn = page.locator("button:has-text('+ New Booking'), button:has-text('حجز جديد')").first();
+    const newBookingBtn = page
+      .locator("button:has-text('+ New Booking'), button:has-text('حجز جديد')")
+      .first();
     await expect(newBookingBtn).toBeVisible({ timeout: 20_000 });
     await newBookingBtn.click();
 
@@ -284,10 +332,20 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await page.waitForTimeout(600);
 
     await setDarkMode(page);
-    await captureEvidence(page, "03_booking_drawer_modal_desktop_dark.png", "Booking Creation Modal", "Desktop Dark");
+    await captureEvidence(
+      page,
+      "03_booking_drawer_modal_desktop_dark.png",
+      "Booking Creation Modal",
+      "Desktop Dark",
+    );
 
     await setLightMode(page);
-    await captureEvidence(page, "03_booking_drawer_modal_desktop_light.png", "Booking Creation Modal", "Desktop Light");
+    await captureEvidence(
+      page,
+      "03_booking_drawer_modal_desktop_light.png",
+      "Booking Creation Modal",
+      "Desktop Light",
+    );
 
     // Close modal before switching language to ensure clean full RTL render
     await page.keyboard.press("Escape");
@@ -297,14 +355,23 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await page.reload();
     await page.waitForLoadState("networkidle");
 
-    const newBookingBtnAr = page.locator("button:has-text('+ حجز جديد'), button:has-text('حجز جديد'), button:has-text('+ New Booking')").first();
+    const newBookingBtnAr = page
+      .locator(
+        "button:has-text('+ حجز جديد'), button:has-text('حجز جديد'), button:has-text('+ New Booking')",
+      )
+      .first();
     await expect(newBookingBtnAr).toBeVisible({ timeout: 20_000 });
     await newBookingBtnAr.click();
 
     const modalAr = page.locator("[role='dialog']").first();
     await expect(modalAr).toBeVisible({ timeout: 10_000 });
     await page.waitForTimeout(600);
-    await captureEvidence(page, "03_booking_drawer_modal_rtl_arabic.png", "Booking Creation Modal", "Arabic RTL");
+    await captureEvidence(
+      page,
+      "03_booking_drawer_modal_rtl_arabic.png",
+      "Booking Creation Modal",
+      "Arabic RTL",
+    );
 
     // Close modal
     await page.keyboard.press("Escape");
@@ -317,11 +384,18 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await page.reload();
     await page.waitForLoadState("networkidle");
 
-    const mobNewBookingBtn = page.locator("button:has-text('+ New Booking'), button:has-text('حجز جديد')").first();
+    const mobNewBookingBtn = page
+      .locator("button:has-text('+ New Booking'), button:has-text('حجز جديد')")
+      .first();
     if (await mobNewBookingBtn.isVisible()) {
       await mobNewBookingBtn.click();
       await page.waitForTimeout(600);
-      await captureEvidence(page, "03_booking_drawer_modal_mobile.png", "Booking Creation Modal", "Mobile (390x844)");
+      await captureEvidence(
+        page,
+        "03_booking_drawer_modal_mobile.png",
+        "Booking Creation Modal",
+        "Mobile (390x844)",
+      );
       await page.keyboard.press("Escape");
     }
 
@@ -334,10 +408,20 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await navigateTo(page, "/venue/resources");
 
     await setDarkMode(page);
-    await captureEvidence(page, "04_courts_spaces_desktop_dark.png", "Courts & Spaces", "Desktop Dark");
+    await captureEvidence(
+      page,
+      "04_courts_spaces_desktop_dark.png",
+      "Courts & Spaces",
+      "Desktop Dark",
+    );
 
     await setLightMode(page);
-    await captureEvidence(page, "04_courts_spaces_desktop_light.png", "Courts & Spaces", "Desktop Light");
+    await captureEvidence(
+      page,
+      "04_courts_spaces_desktop_light.png",
+      "Courts & Spaces",
+      "Desktop Light",
+    );
 
     await setArabicRtl(page);
     await page.reload();
@@ -349,7 +433,12 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
     await page.waitForLoadState("networkidle");
-    await captureEvidence(page, "04_courts_spaces_mobile.png", "Courts & Spaces", "Mobile (390x844)");
+    await captureEvidence(
+      page,
+      "04_courts_spaces_mobile.png",
+      "Courts & Spaces",
+      "Mobile (390x844)",
+    );
 
     await page.setViewportSize({ width: 1440, height: 900 });
   });
@@ -374,22 +463,42 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await navigateTo(page, targetUrl);
 
     await setDarkMode(page);
-    await captureEvidence(page, "05_court_detail_desktop_dark.png", "Court Detail View", "Desktop Dark");
+    await captureEvidence(
+      page,
+      "05_court_detail_desktop_dark.png",
+      "Court Detail View",
+      "Desktop Dark",
+    );
 
     await setLightMode(page);
-    await captureEvidence(page, "05_court_detail_desktop_light.png", "Court Detail View", "Desktop Light");
+    await captureEvidence(
+      page,
+      "05_court_detail_desktop_light.png",
+      "Court Detail View",
+      "Desktop Light",
+    );
 
     await setArabicRtl(page);
     await page.reload();
     await page.waitForLoadState("networkidle");
-    await captureEvidence(page, "05_court_detail_rtl_arabic.png", "Court Detail View", "Arabic RTL");
+    await captureEvidence(
+      page,
+      "05_court_detail_rtl_arabic.png",
+      "Court Detail View",
+      "Arabic RTL",
+    );
 
     await setEnglishLtr(page);
     await setDarkMode(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
     await page.waitForLoadState("networkidle");
-    await captureEvidence(page, "05_court_detail_mobile.png", "Court Detail View", "Mobile (390x844)");
+    await captureEvidence(
+      page,
+      "05_court_detail_mobile.png",
+      "Court Detail View",
+      "Mobile (390x844)",
+    );
 
     await page.setViewportSize({ width: 1440, height: 900 });
   });
@@ -427,15 +536,30 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await navigateTo(page, "/venue/customers");
 
     await setDarkMode(page);
-    await captureEvidence(page, "07_customers_directory_desktop_dark.png", "Customers Directory", "Desktop Dark");
+    await captureEvidence(
+      page,
+      "07_customers_directory_desktop_dark.png",
+      "Customers Directory",
+      "Desktop Dark",
+    );
 
     await setLightMode(page);
-    await captureEvidence(page, "07_customers_directory_desktop_light.png", "Customers Directory", "Desktop Light");
+    await captureEvidence(
+      page,
+      "07_customers_directory_desktop_light.png",
+      "Customers Directory",
+      "Desktop Light",
+    );
 
     await setArabicRtl(page);
     await page.reload();
     await page.waitForLoadState("networkidle");
-    await captureEvidence(page, "07_customers_directory_rtl_arabic.png", "Customers Directory", "Arabic RTL");
+    await captureEvidence(
+      page,
+      "07_customers_directory_rtl_arabic.png",
+      "Customers Directory",
+      "Arabic RTL",
+    );
 
     // Open Customer Details Drawer
     await setEnglishLtr(page);
@@ -443,11 +567,18 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await page.reload();
     await page.waitForLoadState("networkidle");
 
-    const customerRow = page.locator("table tbody tr, [data-testid*='customer-item'], div.cursor-pointer").first();
+    const customerRow = page
+      .locator("table tbody tr, [data-testid*='customer-item'], div.cursor-pointer")
+      .first();
     if (await customerRow.isVisible()) {
       await customerRow.click();
       await page.waitForTimeout(600);
-      await captureEvidence(page, "07_customer_details_drawer_desktop_dark.png", "Customer Details Drawer", "Drawer Open");
+      await captureEvidence(
+        page,
+        "07_customer_details_drawer_desktop_dark.png",
+        "Customer Details Drawer",
+        "Drawer Open",
+      );
       await page.keyboard.press("Escape");
     }
 
@@ -455,7 +586,12 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
     await page.waitForLoadState("networkidle");
-    await captureEvidence(page, "07_customers_directory_mobile.png", "Customers Directory", "Mobile (390x844)");
+    await captureEvidence(
+      page,
+      "07_customers_directory_mobile.png",
+      "Customers Directory",
+      "Mobile (390x844)",
+    );
 
     await page.setViewportSize({ width: 1440, height: 900 });
   });
@@ -466,22 +602,42 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await navigateTo(page, "/venue/money");
 
     await setDarkMode(page);
-    await captureEvidence(page, "08_money_payments_desktop_dark.png", "Money & Payments", "Desktop Dark");
+    await captureEvidence(
+      page,
+      "08_money_payments_desktop_dark.png",
+      "Money & Payments",
+      "Desktop Dark",
+    );
 
     await setLightMode(page);
-    await captureEvidence(page, "08_money_payments_desktop_light.png", "Money & Payments", "Desktop Light");
+    await captureEvidence(
+      page,
+      "08_money_payments_desktop_light.png",
+      "Money & Payments",
+      "Desktop Light",
+    );
 
     await setArabicRtl(page);
     await page.reload();
     await page.waitForLoadState("networkidle");
-    await captureEvidence(page, "08_money_payments_rtl_arabic.png", "Money & Payments", "Arabic RTL");
+    await captureEvidence(
+      page,
+      "08_money_payments_rtl_arabic.png",
+      "Money & Payments",
+      "Arabic RTL",
+    );
 
     await setEnglishLtr(page);
     await setDarkMode(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
     await page.waitForLoadState("networkidle");
-    await captureEvidence(page, "08_money_payments_mobile.png", "Money & Payments", "Mobile (390x844)");
+    await captureEvidence(
+      page,
+      "08_money_payments_mobile.png",
+      "Money & Payments",
+      "Mobile (390x844)",
+    );
 
     await page.setViewportSize({ width: 1440, height: 900 });
   });
@@ -492,22 +648,42 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await navigateTo(page, "/venue/facilities");
 
     await setDarkMode(page);
-    await captureEvidence(page, "09_facilities_branches_desktop_dark.png", "Branches & Facilities", "Desktop Dark");
+    await captureEvidence(
+      page,
+      "09_facilities_branches_desktop_dark.png",
+      "Branches & Facilities",
+      "Desktop Dark",
+    );
 
     await setLightMode(page);
-    await captureEvidence(page, "09_facilities_branches_desktop_light.png", "Branches & Facilities", "Desktop Light");
+    await captureEvidence(
+      page,
+      "09_facilities_branches_desktop_light.png",
+      "Branches & Facilities",
+      "Desktop Light",
+    );
 
     await setArabicRtl(page);
     await page.reload();
     await page.waitForLoadState("networkidle");
-    await captureEvidence(page, "09_facilities_branches_rtl_arabic.png", "Branches & Facilities", "Arabic RTL");
+    await captureEvidence(
+      page,
+      "09_facilities_branches_rtl_arabic.png",
+      "Branches & Facilities",
+      "Arabic RTL",
+    );
 
     await setEnglishLtr(page);
     await setDarkMode(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
     await page.waitForLoadState("networkidle");
-    await captureEvidence(page, "09_facilities_branches_mobile.png", "Branches & Facilities", "Mobile (390x844)");
+    await captureEvidence(
+      page,
+      "09_facilities_branches_mobile.png",
+      "Branches & Facilities",
+      "Mobile (390x844)",
+    );
 
     await page.setViewportSize({ width: 1440, height: 900 });
   });
@@ -518,10 +694,20 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await navigateTo(page, "/venue/settings");
 
     await setDarkMode(page);
-    await captureEvidence(page, "10_venue_settings_desktop_dark.png", "Venue Settings", "Desktop Dark");
+    await captureEvidence(
+      page,
+      "10_venue_settings_desktop_dark.png",
+      "Venue Settings",
+      "Desktop Dark",
+    );
 
     await setLightMode(page);
-    await captureEvidence(page, "10_venue_settings_desktop_light.png", "Venue Settings", "Desktop Light");
+    await captureEvidence(
+      page,
+      "10_venue_settings_desktop_light.png",
+      "Venue Settings",
+      "Desktop Light",
+    );
 
     await setArabicRtl(page);
     await page.reload();
@@ -533,7 +719,12 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
     await page.waitForLoadState("networkidle");
-    await captureEvidence(page, "10_venue_settings_mobile.png", "Venue Settings", "Mobile (390x844)");
+    await captureEvidence(
+      page,
+      "10_venue_settings_mobile.png",
+      "Venue Settings",
+      "Mobile (390x844)",
+    );
 
     await page.setViewportSize({ width: 1440, height: 900 });
   });
@@ -548,7 +739,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await navigateTo(page, "/venue/resources");
 
     const addCourtBtn = page
-      .locator("button:has-text('Add Court'), button:has-text('+ Add Court / Space'), button:has-text('إضافة ملعب')")
+      .locator(
+        "button:has-text('Add Court'), button:has-text('+ Add Court / Space'), button:has-text('إضافة ملعب')",
+      )
       .first();
     await expect(addCourtBtn).toBeVisible({ timeout: 15_000 });
     await addCourtBtn.click();
@@ -562,7 +755,7 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
       "11_interactive_state_add_court_wizard_modal.png",
       "Add Court Wizard",
       "Modal Open State",
-      "Interactive multi-step wizard for court topology setup"
+      "Interactive multi-step wizard for court topology setup",
     );
 
     await page.keyboard.press("Escape");
@@ -574,7 +767,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await page.setViewportSize({ width: 1440, height: 900 });
     await navigateTo(page, "/venue/calendar");
 
-    const newBookingBtn = page.locator("button:has-text('+ New Booking'), button:has-text('حجز جديد')").first();
+    const newBookingBtn = page
+      .locator("button:has-text('+ New Booking'), button:has-text('حجز جديد')")
+      .first();
     await expect(newBookingBtn).toBeVisible({ timeout: 15_000 });
     await newBookingBtn.click();
 
@@ -592,7 +787,7 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
       "12_interactive_state_booking_modal_empty_validation.png",
       "Booking Modal",
       "Validation / Unselected State",
-      "Shows required field indicators and stepper boundaries"
+      "Shows required field indicators and stepper boundaries",
     );
 
     await page.keyboard.press("Escape");
@@ -604,7 +799,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await page.setViewportSize({ width: 1440, height: 900 });
     await navigateTo(page, "/venue/resources");
 
-    const searchInput = page.locator("input[placeholder*='Search'], input[placeholder*='بحث']").first();
+    const searchInput = page
+      .locator("input[placeholder*='Search'], input[placeholder*='بحث']")
+      .first();
     if (await searchInput.isVisible()) {
       await searchInput.fill("Arena");
       await page.waitForTimeout(500);
@@ -615,7 +812,7 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
       "13_interactive_state_court_filter_active.png",
       "Courts & Spaces",
       "Active Search Filter",
-      "Resources list filtered in real time"
+      "Resources list filtered in real time",
     );
   });
 
@@ -625,7 +822,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await navigateTo(page, "/venue/facilities");
 
     const addFacilityBtn = page
-      .locator("button:has-text('Add Facility'), button:has-text('+ Add Facility'), button:has-text('إضافة منشأة')")
+      .locator(
+        "button:has-text('Add Facility'), button:has-text('+ Add Facility'), button:has-text('إضافة منشأة')",
+      )
       .first();
     if (await addFacilityBtn.isVisible()) {
       await addFacilityBtn.click();
@@ -638,7 +837,7 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
         "14_interactive_state_add_facility_modal.png",
         "Branches & Facilities",
         "Add Facility Dialog",
-        "Dialog for creating physical facility campuses"
+        "Dialog for creating physical facility campuses",
       );
 
       await page.keyboard.press("Escape");
@@ -661,7 +860,7 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
       "15_interactive_state_accessibility_keyboard_focus.png",
       "Venue Shell",
       "Keyboard Focus Rings",
-      "Verifies WCAG keyboard focus visibility & styling"
+      "Verifies WCAG keyboard focus visibility & styling",
     );
   });
 
@@ -676,7 +875,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await navigateTo(page, "/venue/resources");
 
     const addCourtBtn = page
-      .locator("button:has-text('Add Court'), button:has-text('+ Add Court / Space'), button:has-text('إضافة ملعب')")
+      .locator(
+        "button:has-text('Add Court'), button:has-text('+ Add Court / Space'), button:has-text('إضافة ملعب')",
+      )
       .first();
     await expect(addCourtBtn).toBeVisible({ timeout: 15_000 });
     await addCourtBtn.click();
@@ -685,7 +886,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await expect(dialog).toBeVisible({ timeout: 10_000 });
 
     // Step 1: WHERE
-    const nextStep1Btn = dialog.locator("button:has-text('Next Step'), button:has-text('التالي')").first();
+    const nextStep1Btn = dialog
+      .locator("button:has-text('Next Step'), button:has-text('التالي')")
+      .first();
     await expect(nextStep1Btn).toBeEnabled({ timeout: 5_000 });
     await nextStep1Btn.click();
     await page.waitForTimeout(500);
@@ -697,12 +900,16 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
       await page.waitForTimeout(300);
     }
 
-    const courtNameInput = dialog.locator("input[placeholder*='Padel Court 1'], input[placeholder*='Name']").first();
+    const courtNameInput = dialog
+      .locator("input[placeholder*='Padel Court 1'], input[placeholder*='Name']")
+      .first();
     await expect(courtNameInput).toBeVisible({ timeout: 5_000 });
     await courtNameInput.fill(newCourtName);
 
     // Step 2 -> Click Next
-    const nextStep2Btn = dialog.locator("button:has-text('Next Step'), button:has-text('التالي')").first();
+    const nextStep2Btn = dialog
+      .locator("button:has-text('Next Step'), button:has-text('التالي')")
+      .first();
     await expect(nextStep2Btn).toBeEnabled({ timeout: 5_000 });
     await nextStep2Btn.click();
     await page.waitForTimeout(500);
@@ -718,19 +925,26 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
       "18_workflow_A_court_creation_wizard.png",
       "Workflow A",
       "Court Creation Wizard Complete",
-      `Creating court: ${newCourtName}`
+      `Creating court: ${newCourtName}`,
     );
 
     // Complete Setup & Publish
     const finishBtn = dialog
-      .locator("button:has-text('Complete Setup & Publish'), button:has-text('إكمال الإعداد ونشر الملاعب')")
+      .locator(
+        "button:has-text('Complete Setup & Publish'), button:has-text('إكمال الإعداد ونشر الملاعب')",
+      )
       .first();
     await expect(finishBtn).toBeEnabled({ timeout: 5_000 });
     await finishBtn.click();
 
     // Verify Ready heading or wizard completion
-    const readyHeading = dialog.locator("h3:has-text('Your Venue is Ready!'), h3:has-text('جاهز للاستخدام')").first();
-    const isReady = await readyHeading.waitFor({ state: "visible", timeout: 20_000 }).then(() => true).catch(() => false);
+    const readyHeading = dialog
+      .locator("h3:has-text('Your Venue is Ready!'), h3:has-text('جاهز للاستخدام')")
+      .first();
+    const isReady = await readyHeading
+      .waitFor({ state: "visible", timeout: 20_000 })
+      .then(() => true)
+      .catch(() => false);
     if (isReady) {
       console.log("[Workflow A] Wizard completed with Ready state.");
     } else {
@@ -750,12 +964,14 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
 
     // Physical DB Persistence Verification in PostgreSQL
     const dbCourtCheck = queryPostgresUat(
-      `SELECT id, name, is_active FROM venue.schedulable_resources WHERE name = '${newCourtName}' AND is_deleted = false;`
+      `SELECT id, name, is_active FROM venue.schedulable_resources WHERE name = '${newCourtName}' AND is_deleted = false;`,
     );
     console.log("[Workflow A DB Check Result]:\n", dbCourtCheck);
     expect(dbCourtCheck).toContain(newCourtName);
 
-    const match = dbCourtCheck.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+    const match = dbCourtCheck.match(
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+    );
     if (match) {
       createdCourtId = match[0];
       console.log(`[Workflow A] Persisted Court UUID in DB: ${createdCourtId}`);
@@ -771,12 +987,14 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
         "19_workflow_A_court_persisted_details.png",
         "Workflow A",
         "Persisted Court Detail View",
-        `Court ${newCourtName} (${createdCourtId}) details successfully persisted and inspected`
+        `Court ${newCourtName} (${createdCourtId}) details successfully persisted and inspected`,
       );
     } else {
       await page.goto("/venue/resources");
       await page.waitForLoadState("networkidle");
-      const searchInput = page.locator("input[placeholder*='Search'], input[placeholder*='بحث']").first();
+      const searchInput = page
+        .locator("input[placeholder*='Search'], input[placeholder*='بحث']")
+        .first();
       if (await searchInput.isVisible()) {
         await searchInput.fill(newCourtName);
         await page.waitForTimeout(500);
@@ -786,14 +1004,16 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
         const detailLink = courtCard.locator("a[href*='/venue/resources/']").first();
         if (await detailLink.isVisible()) {
           await detailLink.click();
-          await page.waitForURL((url) => url.pathname.includes("/venue/resources/"), { timeout: 15_000 });
+          await page.waitForURL((url) => url.pathname.includes("/venue/resources/"), {
+            timeout: 15_000,
+          });
           await page.waitForLoadState("networkidle");
           await captureEvidence(
             page,
             "19_workflow_A_court_persisted_details.png",
             "Workflow A",
             "Persisted Court Detail View",
-            `Court ${newCourtName} details successfully persisted and inspected`
+            `Court ${newCourtName} details successfully persisted and inspected`,
           );
         }
       }
@@ -806,7 +1026,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await page.setViewportSize({ width: 1440, height: 900 });
     await navigateTo(page, "/venue/calendar");
 
-    const newBookingBtn = page.locator("button:has-text('+ New Booking'), button:has-text('حجز جديد')").first();
+    const newBookingBtn = page
+      .locator("button:has-text('+ New Booking'), button:has-text('حجز جديد')")
+      .first();
     await expect(newBookingBtn).toBeVisible({ timeout: 20_000 });
     await expect(newBookingBtn).toBeEnabled({ timeout: 35_000 });
     await newBookingBtn.click();
@@ -834,7 +1056,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     if (await timeSelectTrigger.isVisible()) {
       await timeSelectTrigger.click();
       await page.waitForTimeout(300);
-      const option14 = page.locator("[role='option']:has-text('14:00'), [data-value='14:00']").first();
+      const option14 = page
+        .locator("[role='option']:has-text('14:00'), [data-value='14:00']")
+        .first();
       if (await option14.isVisible()) {
         await option14.click();
       } else {
@@ -849,7 +1073,7 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
       "20_workflow_B_available_slot_selection.png",
       "Workflow B",
       "Slot Selection in Modal",
-      "Selecting operational slot and resource"
+      "Selecting operational slot and resource",
     );
 
     // Step 1 -> Next Step
@@ -859,7 +1083,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await page.waitForTimeout(500);
 
     // Step 2: Customer Selection
-    const customerSearchInput = modal.locator("input[placeholder*='Search customer'], input[placeholder*='بحث']").first();
+    const customerSearchInput = modal
+      .locator("input[placeholder*='Search customer'], input[placeholder*='بحث']")
+      .first();
     await expect(customerSearchInput).toBeVisible({ timeout: 10_000 });
     await customerSearchInput.fill("Farouk");
     await page.waitForTimeout(1000);
@@ -870,7 +1096,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await page.waitForTimeout(800);
 
     // Step 3: Confirmation
-    const confirmBtn = modal.locator("button:has-text('Confirm Booking'), button:has-text('تأكيد الحجز')").first();
+    const confirmBtn = modal
+      .locator("button:has-text('Confirm Booking'), button:has-text('تأكيد الحجز')")
+      .first();
     await expect(confirmBtn).toBeVisible({ timeout: 20_000 });
     await expect(confirmBtn).toBeEnabled({ timeout: 25_000 });
     await confirmBtn.click();
@@ -890,12 +1118,12 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
       "21_workflow_B_booking_created_calendar.png",
       "Workflow B",
       "Booking Confirmation Card",
-      `Reservation URL Parameter: ${createdReservationId}`
+      `Reservation URL Parameter: ${createdReservationId}`,
     );
 
     // Verify physical persistence in PostgreSQL
     const dbResCheck = queryPostgresUat(
-      "SELECT id, reservation_number, status FROM venue.reservations ORDER BY created_at DESC LIMIT 1;"
+      "SELECT id, reservation_number, status FROM venue.reservations ORDER BY created_at DESC LIMIT 1;",
     );
     console.log("[Workflow B DB Check Result]:\n", dbResCheck);
     expect(dbResCheck).toContain("RES-");
@@ -903,7 +1131,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
 
   test("Workflow C: Open Booking 360 and Inspect Operational and Financial Statuses", async () => {
     const targetReservationToken = createdReservationId || sampleReservationId;
-    console.log(`[Workflow C] Inspecting Booking 360 for reservation: ${targetReservationToken}...`);
+    console.log(
+      `[Workflow C] Inspecting Booking 360 for reservation: ${targetReservationToken}...`,
+    );
 
     await setEnglishLtr(page);
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -917,7 +1147,7 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
       "22_workflow_C_booking_360_operational_financial.png",
       "Workflow C",
       "Booking 360 Operational Details",
-      `Inspecting reservation status, pricing snapshot, timeslot, and guest token`
+      `Inspecting reservation status, pricing snapshot, timeslot, and guest token`,
     );
   });
 
@@ -927,7 +1157,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await page.setViewportSize({ width: 1440, height: 900 });
     await navigateTo(page, "/venue/customers");
 
-    const searchInput = page.locator("input[placeholder*='Search'], input[placeholder*='بحث']").first();
+    const searchInput = page
+      .locator("input[placeholder*='Search'], input[placeholder*='بحث']")
+      .first();
     if (await searchInput.isVisible()) {
       await searchInput.fill("Farouk");
       await page.waitForTimeout(600);
@@ -938,7 +1170,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await customerCard.click();
     await page.waitForTimeout(800);
 
-    const drawer = page.locator("[role='dialog'], [data-testid*='detail-sheet'], div.fixed").first();
+    const drawer = page
+      .locator("[role='dialog'], [data-testid*='detail-sheet'], div.fixed")
+      .first();
     await expect(drawer).toBeVisible({ timeout: 10_000 });
 
     await captureEvidence(
@@ -946,7 +1180,7 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
       "23_workflow_D_customer_search_history.png",
       "Workflow D",
       "Customer Details & Booking History",
-      "Customer record with profile, contact info, and reservation history"
+      "Customer record with profile, contact info, and reservation history",
     );
 
     await page.keyboard.press("Escape");
@@ -966,11 +1200,13 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
         "24_workflow_E_money_receivables_linked_reservation.png",
         "Workflow E",
         "Money Overview with Linked Reservation",
-        "Financial view with drilldown link to Booking 360"
+        "Financial view with drilldown link to Booking 360",
       );
 
       await reservationLink.click();
-      await page.waitForURL((url) => url.pathname.includes("/venue/bookings/"), { timeout: 15_000 });
+      await page.waitForURL((url) => url.pathname.includes("/venue/bookings/"), {
+        timeout: 15_000,
+      });
       await page.waitForLoadState("networkidle");
     } else {
       await captureEvidence(
@@ -978,7 +1214,7 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
         "24_workflow_E_money_receivables_linked_reservation.png",
         "Workflow E",
         "Money Ledger Overview",
-        "Authoritative financial receivables and payment summary"
+        "Authoritative financial receivables and payment summary",
       );
     }
   });
@@ -989,11 +1225,17 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
     await page.setViewportSize({ width: 1440, height: 900 });
     await navigateTo(page, "/venue/facilities");
 
-    const facilityList = page.locator("[data-testid*='facility'], div:has-text('Main Stadium'), div:has-text('Facility'), div:has-text('Branch'), main").first();
+    const facilityList = page
+      .locator(
+        "[data-testid*='facility'], div:has-text('Main Stadium'), div:has-text('Facility'), div:has-text('Branch'), main",
+      )
+      .first();
     await expect(facilityList).toBeVisible({ timeout: 15_000 });
 
     await navigateTo(page, "/venue/settings");
-    const settingsHeader = page.locator("h1:has-text('Settings'), h2:has-text('Settings'), h1:has-text('الإعدادات')").first();
+    const settingsHeader = page
+      .locator("h1:has-text('Settings'), h2:has-text('Settings'), h1:has-text('الإعدادات')")
+      .first();
     await expect(settingsHeader).toBeVisible({ timeout: 15_000 });
 
     await captureEvidence(
@@ -1001,12 +1243,16 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
       "25_workflow_F_facilities_and_settings_inspection.png",
       "Workflow F",
       "Venue Settings & Facilities",
-      "Branch profile, operating timezone, and cancellation policy"
+      "Branch profile, operating timezone, and cancellation policy",
     );
   });
 
-  test("Workflow G: Verify Primary Workflows Under Operator Permissions (Booking Desk)", async ({ browser }) => {
-    console.log("[Workflow G] Verifying Booking Desk operator persona (ahly.booking@scripe-dev.local)...");
+  test("Workflow G: Verify Primary Workflows Under Operator Permissions (Booking Desk)", async ({
+    browser,
+  }) => {
+    console.log(
+      "[Workflow G] Verifying Booking Desk operator persona (ahly.booking@scripe-dev.local)...",
+    );
     const bookingContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const bookingPage = await bookingContext.newPage();
 
@@ -1045,7 +1291,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
 
     // Verify Booking Desk operator can access calendar and view bookings
     const newBookingBtn = bookingPage
-      .locator("button:has-text('New Booking'), button:has-text('+ New Booking'), button:has-text('حجز جديد')")
+      .locator(
+        "button:has-text('New Booking'), button:has-text('+ New Booking'), button:has-text('حجز جديد')",
+      )
       .first();
     await newBookingBtn.waitFor({ state: "visible", timeout: 20_000 }).catch(() => {});
 
@@ -1059,7 +1307,7 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
       "26_workflow_G_operator_permissions_booking_desk.png",
       "Workflow G",
       "Booking Desk Operator Session",
-      "Booking desk operator accesses calendar; settings actions reflect role boundaries"
+      "Booking desk operator accesses calendar; settings actions reflect role boundaries",
     );
 
     await bookingContext.close();
@@ -1070,7 +1318,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
       await sharedContext.close().catch(() => {});
     }
 
-    console.log(`[TEST COMPLETE] Captured ${evidenceEntries.length} total screenshot evidence items.`);
+    console.log(
+      `[TEST COMPLETE] Captured ${evidenceEntries.length} total screenshot evidence items.`,
+    );
 
     // Generate INDEX.md inside evidence directory
     const indexFilePath = path.join(evidenceDir, "INDEX.md");
@@ -1079,7 +1329,9 @@ test.describe("SCRIPE Venue: Final Visual Acceptance & Operational Walkthrough",
       const existingContent = fs.readFileSync(indexFilePath, "utf8");
       const lines = existingContent.split("\n");
       for (const line of lines) {
-        const match = line.match(/^\|\s*(\d+)\s*\|\s*\*\*([^*]+)\*\*\s*\|\s*([^|]+)\s*\|\s*`([^`]+)`\s*\|\s*\[([^\]]+)\]\([^)]+\)\s*\|\s*([^|]+)\s*\|/);
+        const match = line.match(
+          /^\|\s*(\d+)\s*\|\s*\*\*([^*]+)\*\*\s*\|\s*([^|]+)\s*\|\s*`([^`]+)`\s*\|\s*\[([^\]]+)\]\([^)]+\)\s*\|\s*([^|]+)\s*\|/,
+        );
         if (match) {
           const filename = match[5].trim();
           if (!allEntries.some((e) => e.filename === filename)) {

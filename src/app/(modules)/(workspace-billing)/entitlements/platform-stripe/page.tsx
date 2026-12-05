@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const PlatformStripeDashboardView = dynamic(() =>
   import("@modules/entitlements/platform-stripe").then((m) => ({
     default: m.PlatformStripeDashboardView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

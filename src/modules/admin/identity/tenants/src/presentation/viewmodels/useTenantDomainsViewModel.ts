@@ -85,7 +85,7 @@ export function useTenantDomainsViewModel({ tenantId }: UseTenantDomainsViewMode
           } else if (wasVerified && !updated?.isVerified) {
             toast.warning(
               t("tenant.domainsDnsRevertedInvalid") ||
-                "DNS records are no longer detected. Domain status set to invalid configuration."
+                "DNS records are no longer detected. Domain status set to invalid configuration.",
             );
           } else {
             toast.info(t("tenant.domainsDnsNotConfiguredYet"));
@@ -95,7 +95,7 @@ export function useTenantDomainsViewModel({ tenantId }: UseTenantDomainsViewMode
           if (wasVerified && !updated?.isVerified) {
             toast.warning(
               t("tenant.domainsDnsRevertedInvalid") ||
-                "DNS records are no longer detected. Domain status set to invalid configuration."
+                "DNS records are no longer detected. Domain status set to invalid configuration.",
             );
           } else if (!wasVerified && updated?.isVerified) {
             toast.success(t("tenant.domainsVerifiedSuccess"));
@@ -117,7 +117,7 @@ export function useTenantDomainsViewModel({ tenantId }: UseTenantDomainsViewMode
         });
       }
     },
-    [tenantId, tenantRepository, t]
+    [tenantId, tenantRepository, t],
   );
 
   // ── In-place Domain Cache Synchronization ────────────────
@@ -140,7 +140,7 @@ export function useTenantDomainsViewModel({ tenantId }: UseTenantDomainsViewMode
         setIsInitialLoading(false);
       }
     },
-    [tenantId, tenantRepository, t]
+    [tenantId, tenantRepository, t],
   );
 
   // Initial load
@@ -190,7 +190,7 @@ export function useTenantDomainsViewModel({ tenantId }: UseTenantDomainsViewMode
   // Only trigger when pending status changes, preventing timer resets on every tick
   const hasPendingDomains = useMemo(
     () => domains.some((d) => d.isCustom && !d.isVerified),
-    [domains]
+    [domains],
   );
 
   useEffect(() => {
@@ -272,7 +272,7 @@ export function useTenantDomainsViewModel({ tenantId }: UseTenantDomainsViewMode
         toast.success(t("tenant.domainsAddedSuccess"));
         await fetchDomains(true);
         const added = domainsRef.current.find(
-          (d) => d.domain.toLowerCase() === domain.trim().toLowerCase()
+          (d) => d.domain.toLowerCase() === domain.trim().toLowerCase(),
         );
         if (added) {
           verifySingleDomain(added.id, { silent: true });
@@ -284,7 +284,7 @@ export function useTenantDomainsViewModel({ tenantId }: UseTenantDomainsViewMode
         setIsAdding(false);
       }
     },
-    [tenantId, tenantRepository, fetchDomains, verifySingleDomain, t]
+    [tenantId, tenantRepository, fetchDomains, verifySingleDomain, t],
   );
 
   /**
@@ -296,7 +296,7 @@ export function useTenantDomainsViewModel({ tenantId }: UseTenantDomainsViewMode
         domain: string;
         redirectTo?: string | null;
         redirectStatusCode?: number | null;
-      }>
+      }>,
     ) => {
       if (!entries.length) return;
       setIsAdding(true);
@@ -307,18 +307,18 @@ export function useTenantDomainsViewModel({ tenantId }: UseTenantDomainsViewMode
             tenantId,
             entry.domain.trim(),
             entry.redirectTo,
-            entry.redirectStatusCode
+            entry.redirectStatusCode,
           );
           successCount++;
         }
         toast.success(
           successCount > 1
             ? t("tenant.domainsBatchAddedSuccess", { count: successCount })
-            : t("tenant.domainsAddedSuccess")
+            : t("tenant.domainsAddedSuccess"),
         );
         await fetchDomains(true);
         const customList = domainsRef.current.filter((d) =>
-          entries.some((e) => e.domain.toLowerCase() === d.domain.toLowerCase())
+          entries.some((e) => e.domain.toLowerCase() === d.domain.toLowerCase()),
         );
         for (const d of customList) {
           verifySingleDomain(d.id, { silent: true });
@@ -330,7 +330,7 @@ export function useTenantDomainsViewModel({ tenantId }: UseTenantDomainsViewMode
         setIsAdding(false);
       }
     },
-    [tenantId, tenantRepository, fetchDomains, verifySingleDomain, t]
+    [tenantId, tenantRepository, fetchDomains, verifySingleDomain, t],
   );
 
   const updateDomainRedirect = useCallback(
@@ -347,14 +347,14 @@ export function useTenantDomainsViewModel({ tenantId }: UseTenantDomainsViewMode
         setIsUpdatingRedirect(false);
       }
     },
-    [tenantId, tenantRepository, fetchDomains, t]
+    [tenantId, tenantRepository, fetchDomains, t],
   );
 
   const verifyDomain = useCallback(
     async (domainId: string) => {
       return verifySingleDomain(domainId, { silent: false });
     },
-    [verifySingleDomain]
+    [verifySingleDomain],
   );
 
   const setDomainPrimary = useCallback(
@@ -367,7 +367,7 @@ export function useTenantDomainsViewModel({ tenantId }: UseTenantDomainsViewMode
         toast.error(t("tenant.domainsPrimaryFailed"));
       }
     },
-    [tenantId, tenantRepository, fetchDomains, t]
+    [tenantId, tenantRepository, fetchDomains, t],
   );
 
   const removeDomain = useCallback(
@@ -385,7 +385,7 @@ export function useTenantDomainsViewModel({ tenantId }: UseTenantDomainsViewMode
         setRemovingId(null);
       }
     },
-    [tenantId, tenantRepository, fetchDomains, t]
+    [tenantId, tenantRepository, fetchDomains, t],
   );
 
   const refresh = useCallback(() => fetchDomains(true), [fetchDomains]);
@@ -398,11 +398,11 @@ export function useTenantDomainsViewModel({ tenantId }: UseTenantDomainsViewMode
 
   const isDomainVerifying = useCallback(
     (domainId: string) => Boolean(verifyingIds[domainId]),
-    [verifyingIds]
+    [verifyingIds],
   );
   const verifyingId = useMemo(
     () => Object.keys(verifyingIds).find((k) => verifyingIds[k]) || null,
-    [verifyingIds]
+    [verifyingIds],
   );
 
   return {

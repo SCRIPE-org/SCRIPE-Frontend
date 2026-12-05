@@ -94,7 +94,9 @@ export function AccountPlanView() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-nx-ink">{t("profile.plan.title")}</h1>
+          <h1 className="text-xl font-bold tracking-tight text-nx-ink">
+            {t("profile.plan.title")}
+          </h1>
           <p className="text-xs text-nx-ink-3 mt-1">{t("profile.plan.description")}</p>
         </div>
         {requestNotice && (

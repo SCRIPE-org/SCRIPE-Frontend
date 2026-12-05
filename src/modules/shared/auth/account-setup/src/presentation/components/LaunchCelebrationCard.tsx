@@ -142,9 +142,7 @@ export function LaunchCelebrationCard({
         </div>
 
         {/* Security Notice */}
-        <p className="text-center text-xs text-nx-ink-2">
-          {t("auth.accountSetup.securityNotice")}
-        </p>
+        <p className="text-center text-xs text-nx-ink-2">{t("auth.accountSetup.securityNotice")}</p>
 
         {/* Launch Workspace CTA */}
         <Button

@@ -131,7 +131,10 @@ export function HealthHeader({
               <span>{currentRangeLabel}</span>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-40 border-nx-line bg-nx-surface text-nx-ink">
+          <DropdownMenuContent
+            align="end"
+            className="w-40 border-nx-line bg-nx-surface text-nx-ink"
+          >
             {ranges.map((range) => (
               <DropdownMenuItem
                 key={range.key}

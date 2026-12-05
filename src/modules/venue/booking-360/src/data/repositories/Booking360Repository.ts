@@ -23,7 +23,7 @@ export class Booking360Repository implements IBooking360Repository {
 
   generateGuestAccess(
     reservationId: string,
-    durationMinutes?: number
+    durationMinutes?: number,
   ): Promise<GenerateGuestAccessResult> {
     return this.service.generateGuestAccess(reservationId, durationMinutes);
   }

@@ -44,7 +44,7 @@ export function BrandingGroup() {
           </Preview>
         ),
       })),
-    [t]
+    [t],
   );
 
   const sizeOptions = useMemo<ChoiceOption<LogoSize>[]>(
@@ -58,7 +58,7 @@ export function BrandingGroup() {
           </Preview>
         ),
       })),
-    [t]
+    [t],
   );
 
   const animationOptions = useMemo<ChoiceOption<LogoAnimation>[]>(
@@ -73,7 +73,7 @@ export function BrandingGroup() {
           </Preview>
         ),
       })),
-    [t]
+    [t],
   );
 
   return (

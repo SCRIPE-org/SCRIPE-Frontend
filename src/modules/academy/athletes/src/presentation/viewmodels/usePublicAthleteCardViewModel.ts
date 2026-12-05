@@ -12,7 +12,7 @@ import type { AthleteCard } from "../../domain/entities/AcademyAthlete";
  */
 export function usePublicAthleteCardViewModel(
   token: string | undefined,
-  repositoryOverride?: IAcademyAthletesRepository
+  repositoryOverride?: IAcademyAthletesRepository,
 ) {
   const locator = useAcademyServiceLocator();
   const repository = repositoryOverride ?? locator.athletesRepository;
@@ -39,18 +39,21 @@ export function usePublicAthleteCardViewModel(
       } catch (err) {
         if ((err as { name?: string })?.name === "AbortError") return;
         setCardData(null);
-        const status = (err as { status?: number; response?: { status?: number } })?.response?.status ??
+        const status =
+          (err as { status?: number; response?: { status?: number } })?.response?.status ??
           (err as { status?: number })?.status;
         if (status === 404) {
           setError(t("academyAthletes.cardInvalidOrExpired"));
         } else {
-          setError(err instanceof Error ? err.message : t("academyAthletes.cardVerificationFailed"));
+          setError(
+            err instanceof Error ? err.message : t("academyAthletes.cardVerificationFailed"),
+          );
         }
       } finally {
         setLoading(false);
       }
     },
-    [token, repository, t]
+    [token, repository, t],
   );
 
   useEffect(() => {

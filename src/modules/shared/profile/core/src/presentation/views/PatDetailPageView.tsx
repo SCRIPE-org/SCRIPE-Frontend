@@ -28,7 +28,10 @@ import { PatOneTimeSecretBanner } from "../sections/integrations/PatOneTimeSecre
 import { PatDetailReadonlyPanel } from "../sections/integrations/PatDetailReadonlyPanel";
 import { PatQuickStartSnippetsCard } from "../sections/integrations/PatQuickStartSnippetsCard";
 import { PatMetadataConfigCard } from "../sections/integrations/PatMetadataConfigCard";
-import { PatCidrAllowlistCard, parseCidrEntries } from "../sections/integrations/PatCidrAllowlistCard";
+import {
+  PatCidrAllowlistCard,
+  parseCidrEntries,
+} from "../sections/integrations/PatCidrAllowlistCard";
 import { PatPermissionStudioCard } from "../sections/integrations/PatPermissionStudioCard";
 import { PatSecretAndConfirmModals } from "../sections/integrations/PatSecretAndConfirmModals";
 import { isSudoCancelledError } from "../utils/sudoElevation";
@@ -88,7 +91,10 @@ export function PatDetailPageView({ tokenId }: PatDetailPageViewProps) {
   const token = personalTokens.find((item) => item.id === decodedId);
 
   if (
-    (isLoadingIntegrations && personalTokens.length === 0 && !isIntegrationsDisabled && !isIntegrationsError) ||
+    (isLoadingIntegrations &&
+      personalTokens.length === 0 &&
+      !isIntegrationsDisabled &&
+      !isIntegrationsError) ||
     (isRedirectingAfterRevoke && !token)
   ) {
     return <PatDetailPageSkeleton />;
@@ -109,10 +115,14 @@ export function PatDetailPageView({ tokenId }: PatDetailPageViewProps) {
   if (!token) {
     return (
       <div className="space-y-4">
-        <h1 className="text-lg font-bold text-nx-ink">{t("profile.integrations.tokenNotFoundTitle")}</h1>
+        <h1 className="text-lg font-bold text-nx-ink">
+          {t("profile.integrations.tokenNotFoundTitle")}
+        </h1>
         <p className="text-xs text-nx-ink-3">{t("profile.integrations.tokenNotFoundDesc")}</p>
         <Button type="button" variant="outline" size="sm" asChild className="text-xs">
-          <Link href="/account/integrations">{t("profile.integrations.backToIntegrationsBtn")}</Link>
+          <Link href="/account/integrations">
+            {t("profile.integrations.backToIntegrationsBtn")}
+          </Link>
         </Button>
       </div>
     );
@@ -125,7 +135,10 @@ export function PatDetailPageView({ tokenId }: PatDetailPageViewProps) {
 
   const beginEdit = () => {
     const remainingDays = token.expiresAt
-      ? Math.min(365, Math.max(1, Math.round((token.expiresAt.getTime() - Date.now()) / 86_400_000)))
+      ? Math.min(
+          365,
+          Math.max(1, Math.round((token.expiresAt.getTime() - Date.now()) / 86_400_000)),
+        )
       : 90;
     setEditName(token.name);
     setEditDesc(token.description ?? "");
@@ -139,9 +152,11 @@ export function PatDetailPageView({ tokenId }: PatDetailPageViewProps) {
   const handleSaveEdit = async () => {
     setEditError(null);
     if (!editName.trim()) return setEditError(t("profile.integrations.tokenNameRequiredError"));
-    if (editScopes.length === 0) return setEditError(t("profile.integrations.tokenScopesRequiredError"));
+    if (editScopes.length === 0)
+      return setEditError(t("profile.integrations.tokenScopesRequiredError"));
     const { entries, invalidEntry } = parseCidrEntries(editCidrs);
-    if (invalidEntry) return setEditError(t("profile.integrations.invalidCidrError", { cidr: invalidEntry }));
+    if (invalidEntry)
+      return setEditError(t("profile.integrations.invalidCidrError", { cidr: invalidEntry }));
     try {
       await updateToken(token.id, {
         name: editName.trim(),
@@ -213,16 +228,45 @@ export function PatDetailPageView({ tokenId }: PatDetailPageViewProps) {
 
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
           {!isEditing && (
-            <Button type="button" variant="outline" size="sm" data-testid="edit-pat-policy-btn" onClick={beginEdit} className="h-8 text-xs gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-testid="edit-pat-policy-btn"
+              onClick={beginEdit}
+              className="h-8 text-xs gap-1.5"
+            >
               <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t("profile.integrations.editPolicyBtn")}</span>
             </Button>
           )}
-          <Button type="button" variant="outline" size="sm" data-testid={`roll-pat-btn-${token.id}`} onClick={() => { setActionError(null); setPendingRollOpen(true); }} disabled={isRollingToken} className="h-8 text-xs gap-1.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid={`roll-pat-btn-${token.id}`}
+            onClick={() => {
+              setActionError(null);
+              setPendingRollOpen(true);
+            }}
+            disabled={isRollingToken}
+            className="h-8 text-xs gap-1.5"
+          >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t("profile.integrations.rollTokenBtn")}</span>
           </Button>
-          <Button type="button" variant="outline" size="sm" data-testid={`revoke-pat-btn-${token.id}`} onClick={() => { setActionError(null); setPendingRevokeOpen(true); }} disabled={isRevokingToken} className="h-8 text-xs border-destructive/30 text-destructive hover:bg-destructive/10 gap-1.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid={`revoke-pat-btn-${token.id}`}
+            onClick={() => {
+              setActionError(null);
+              setPendingRevokeOpen(true);
+            }}
+            disabled={isRevokingToken}
+            className="h-8 text-xs border-destructive/30 text-destructive hover:bg-destructive/10 gap-1.5"
+          >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t("profile.integrations.revokeBtn")}</span>
           </Button>
@@ -231,48 +275,111 @@ export function PatDetailPageView({ tokenId }: PatDetailPageViewProps) {
 
       <PatOneTimeSecretBanner
         t={t}
-        receipt={pendingSecretReceipt?.tokenId === token.id || !pendingSecretReceipt?.tokenId ? pendingSecretReceipt : null}
+        receipt={
+          pendingSecretReceipt?.tokenId === token.id || !pendingSecretReceipt?.tokenId
+            ? pendingSecretReceipt
+            : null
+        }
         onDismiss={clearCreatedTokenSecret}
       />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="border border-nx-line bg-nx-surface">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs text-nx-ink-3">{t("profile.integrations.expiresAt")}</CardDescription>
-            <p className="text-sm font-mono font-semibold text-nx-ink">{token.expiresAt ? token.expiresAt.toISOString().slice(0, 10) : "—"}</p>
+            <CardDescription className="text-xs text-nx-ink-3">
+              {t("profile.integrations.expiresAt")}
+            </CardDescription>
+            <p className="text-sm font-mono font-semibold text-nx-ink">
+              {token.expiresAt ? token.expiresAt.toISOString().slice(0, 10) : "—"}
+            </p>
           </CardHeader>
         </Card>
         <Card className="border border-nx-line bg-nx-surface">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs text-nx-ink-3">{t("profile.integrations.lastUsed")}</CardDescription>
-            <p className="text-sm font-mono font-semibold text-nx-ink">{token.lastUsedAt ? token.lastUsedAt.toISOString().slice(0, 10) : t("profile.integrations.neverUsed")}</p>
+            <CardDescription className="text-xs text-nx-ink-3">
+              {t("profile.integrations.lastUsed")}
+            </CardDescription>
+            <p className="text-sm font-mono font-semibold text-nx-ink">
+              {token.lastUsedAt
+                ? token.lastUsedAt.toISOString().slice(0, 10)
+                : t("profile.integrations.neverUsed")}
+            </p>
           </CardHeader>
         </Card>
         <Card className="border border-nx-line bg-nx-surface">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs text-nx-ink-3">{t("profile.integrations.rateLimitCeilingLabel")}</CardDescription>
-            <p className="text-sm font-mono font-semibold text-nx-ink">{token.rateLimitPerMinute != null ? `${token.rateLimitPerMinute} rpm` : "—"}</p>
+            <CardDescription className="text-xs text-nx-ink-3">
+              {t("profile.integrations.rateLimitCeilingLabel")}
+            </CardDescription>
+            <p className="text-sm font-mono font-semibold text-nx-ink">
+              {token.rateLimitPerMinute != null ? `${token.rateLimitPerMinute} rpm` : "—"}
+            </p>
           </CardHeader>
         </Card>
       </div>
 
       {isEditing ? (
         <div className="space-y-5">
-          <PatMetadataConfigCard t={t} language={language} tokenName={editName} description={editDesc} expiresInDays={editDays} isPlatformAdmin={isPlatformAdmin} ownerScopeLabel={ownerScopeLabel} onTokenNameChange={setEditName} onDescriptionChange={setEditDesc} onExpiresInDaysChange={setEditDays} />
-          <PatCidrAllowlistCard t={t} cidrAllowlistRaw={editCidrs} currentClientIp={security?.currentClientIp} onCidrAllowlistChange={setEditCidrs} />
-          <PatPermissionStudioCard t={t} language={language} scopeCatalog={scopeCatalog} selectedScopes={editScopes} onChangeSelectedScopes={setEditScopes} />
+          <PatMetadataConfigCard
+            t={t}
+            language={language}
+            tokenName={editName}
+            description={editDesc}
+            expiresInDays={editDays}
+            isPlatformAdmin={isPlatformAdmin}
+            ownerScopeLabel={ownerScopeLabel}
+            onTokenNameChange={setEditName}
+            onDescriptionChange={setEditDesc}
+            onExpiresInDaysChange={setEditDays}
+          />
+          <PatCidrAllowlistCard
+            t={t}
+            cidrAllowlistRaw={editCidrs}
+            currentClientIp={security?.currentClientIp}
+            onCidrAllowlistChange={setEditCidrs}
+          />
+          <PatPermissionStudioCard
+            t={t}
+            language={language}
+            scopeCatalog={scopeCatalog}
+            selectedScopes={editScopes}
+            onChangeSelectedScopes={setEditScopes}
+          />
           {editError && <p className="text-xs text-destructive font-medium">{editError}</p>}
           <div className="flex items-center justify-end gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => setIsEditing(false)} disabled={isUpdatingToken} className="text-xs">{t("profile.common.cancel")}</Button>
-            <Button type="button" size="sm" data-testid="save-pat-policy-btn" onClick={() => void handleSaveEdit()} disabled={isUpdatingToken} className="text-xs font-semibold bg-nx-accent-fill text-nx-on-fill gap-1.5">
-              {isUpdatingToken && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setIsEditing(false)}
+              disabled={isUpdatingToken}
+              className="text-xs"
+            >
+              {t("profile.common.cancel")}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              data-testid="save-pat-policy-btn"
+              onClick={() => void handleSaveEdit()}
+              disabled={isUpdatingToken}
+              className="text-xs font-semibold bg-nx-accent-fill text-nx-on-fill gap-1.5"
+            >
+              {isUpdatingToken && (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              )}
               <span>{t("profile.common.saveChanges")}</span>
             </Button>
           </div>
         </div>
       ) : (
         <div className="space-y-5">
-          <PatDetailReadonlyPanel t={t} language={language} token={token} fallbackCatalog={scopeCatalog} />
+          <PatDetailReadonlyPanel
+            t={t}
+            language={language}
+            token={token}
+            fallbackCatalog={scopeCatalog}
+          />
           <PatQuickStartSnippetsCard t={t} tokenPrefix={token.prefix} />
         </div>
       )}
@@ -284,9 +391,15 @@ export function PatDetailPageView({ tokenId }: PatDetailPageViewProps) {
         isRollingToken={isRollingToken}
         isRevokingToken={isRevokingToken}
         actionError={actionError}
-        onCloseRoll={() => { setPendingRollOpen(false); setActionError(null); }}
+        onCloseRoll={() => {
+          setPendingRollOpen(false);
+          setActionError(null);
+        }}
         onConfirmRoll={() => void handleConfirmRoll()}
-        onCloseRevoke={() => { setPendingRevokeOpen(false); setActionError(null); }}
+        onCloseRevoke={() => {
+          setPendingRevokeOpen(false);
+          setActionError(null);
+        }}
         onConfirmRevoke={() => void handleConfirmRevoke()}
       />
     </div>

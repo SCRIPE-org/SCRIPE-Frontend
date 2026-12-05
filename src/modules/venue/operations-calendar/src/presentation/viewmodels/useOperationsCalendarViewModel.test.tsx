@@ -101,8 +101,8 @@ describe("useOperationsCalendarViewModel", () => {
     expect(result.current.state.day).toBeNull();
     await waitFor(() =>
       expect(container.operationsCalendarRepository.getDay).toHaveBeenLastCalledWith(
-        expect.objectContaining({ dateLocal: "2026-09-10" })
-      )
+        expect.objectContaining({ dateLocal: "2026-09-10" }),
+      ),
     );
 
     act(() => result.current.previousDay());
@@ -145,11 +145,11 @@ describe("useOperationsCalendarViewModel", () => {
     await waitFor(() => expect(result.current.state.stage).toBe("ready"));
 
     act(() =>
-      result.current.createFromSlot(result.current.visibleResources[0], "2026-09-09T07:30:00Z")
+      result.current.createFromSlot(result.current.visibleResources[0], "2026-09-09T07:30:00Z"),
     );
 
     expect(push).toHaveBeenCalledWith(
-      "/venue/bookings/new?facilityId=facility-1&resourceId=resource-1&date=2026-09-09&startTime=10%3A30&durationMinutes=60"
+      "/venue/bookings/new?facilityId=facility-1&resourceId=resource-1&date=2026-09-09&startTime=10%3A30&durationMinutes=60",
     );
     expect(container.bookingRepository).not.toHaveProperty("createDraft");
   });

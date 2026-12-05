@@ -51,7 +51,7 @@ export function useStaffAssignmentViewModel() {
         await staffAssignmentRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   return { vm };

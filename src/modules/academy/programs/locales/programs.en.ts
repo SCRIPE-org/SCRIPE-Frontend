@@ -62,8 +62,7 @@ export const en = {
     saving: "Saving...",
     publishing: "Publishing...",
     createTitle: "Create Sports Program",
-    createDescription:
-      "Define a multi-sport training curriculum with canonical sport taxonomy.",
+    createDescription: "Define a multi-sport training curriculum with canonical sport taxonomy.",
     descriptionEn: "Description (English)",
     descriptionAr: "Description (Arabic)",
     descriptionPlaceholder: "Program overview and training methodology...",

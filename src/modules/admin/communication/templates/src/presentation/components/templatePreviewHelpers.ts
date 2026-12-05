@@ -52,7 +52,7 @@ const ARABIC_SCRIPT_RE = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
  */
 export function resolvePreviewLangDir(
   explicitLanguage: string | undefined,
-  text: string
+  text: string,
 ): { lang: string; dir: "rtl" | "ltr" } {
   if (explicitLanguage) {
     return { lang: explicitLanguage, dir: RTL_LANGS.has(explicitLanguage) ? "rtl" : "ltr" };
@@ -137,7 +137,8 @@ export function composePreviewDocument({
     ? sanitizeHtml(previewLang)
     : "en";
 
-  const bodyBackground = sanitizeCssDeclarationValue(designVariables?.backgroundColor) || skin.surface;
+  const bodyBackground =
+    sanitizeCssDeclarationValue(designVariables?.backgroundColor) || skin.surface;
   const bodyColor = sanitizeCssDeclarationValue(designVariables?.textColor) || skin.text;
   const bodyFontFamily =
     sanitizeCssDeclarationValue(designVariables?.fontFamily) ||

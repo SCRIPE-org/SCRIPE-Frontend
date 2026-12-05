@@ -117,7 +117,7 @@ export function AccountLifecycleCard({
         return;
       }
       setDeactivateError(
-        err instanceof Error && err.message ? err.message : t("profile.common.error")
+        err instanceof Error && err.message ? err.message : t("profile.common.error"),
       );
     } finally {
       setIsDeactivating(false);
@@ -133,7 +133,10 @@ export function AccountLifecycleCard({
         <CardHeader className="pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <FileJson className="h-4 w-4 text-nx-accent" style={{ minWidth: 16, minHeight: 16 }} />
+              <FileJson
+                className="h-4 w-4 text-nx-accent"
+                style={{ minWidth: 16, minHeight: 16 }}
+              />
               <CardTitle className="text-base font-bold text-nx-ink">
                 {t("profile.lifecycle.title")}
               </CardTitle>
@@ -142,7 +145,10 @@ export function AccountLifecycleCard({
               {t("profile.lifecycle.subtitle")}
             </CardDescription>
           </div>
-          <Badge variant="outline" className="border-nx-line text-nx-ink-2 text-[10px] font-mono w-fit">
+          <Badge
+            variant="outline"
+            className="border-nx-line text-nx-ink-2 text-[10px] font-mono w-fit"
+          >
             {t("profile.lifecycle.complianceBadge")}
           </Badge>
         </CardHeader>
@@ -197,10 +203,16 @@ export function AccountLifecycleCard({
             <div className="space-y-1.5 min-w-0">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="text-xs font-bold text-nx-ink flex items-center gap-1.5">
-                  <AlertTriangle className="h-3.5 w-3.5 text-destructive shrink-0" style={{ minWidth: 14, minHeight: 14 }} />
+                  <AlertTriangle
+                    className="h-3.5 w-3.5 text-destructive shrink-0"
+                    style={{ minWidth: 14, minHeight: 14 }}
+                  />
                   <span>{t("profile.lifecycle.deactivateTitle")}</span>
                 </span>
-                <Badge variant="outline" className="border-destructive/40 text-destructive text-[10px]">
+                <Badge
+                  variant="outline"
+                  className="border-destructive/40 text-destructive text-[10px]"
+                >
                   {t("profile.lifecycle.sudoProtectedBadge")}
                 </Badge>
               </div>

@@ -9,7 +9,7 @@ import type {
 /** Extracts target stage key from DnD `over` metadata or swimlane/stage IDs. */
 export function extractTargetStageKey<TItem>(
   over: DragOverEvent["over"] | DragEndEvent["over"],
-  stages: WorkflowKanbanStageConfig<TItem>[]
+  stages: WorkflowKanbanStageConfig<TItem>[],
 ): string | null {
   if (!over) return null;
   const current = over.data.current;
@@ -28,7 +28,7 @@ export function extractTargetStageKey<TItem>(
 export function groupItemsByStage<TItem>(
   stages: WorkflowKanbanStageConfig<TItem>[],
   items: TItem[],
-  getStageKey: (item: TItem) => string
+  getStageKey: (item: TItem) => string,
 ): Map<string, TItem[]> {
   const map = new Map<string, TItem[]>();
   for (const stage of stages) map.set(stage.stageKey, []);
@@ -52,7 +52,7 @@ export function computeKanbanSwimlanes<TItem>(
   swimlaneMode: SwimlaneMode,
   configuredSwimlanes: WorkflowKanbanSwimlane<TItem>[] | undefined,
   swimlaneField: string | ((item: TItem) => string) | undefined,
-  items: TItem[]
+  items: TItem[],
 ): WorkflowKanbanSwimlane<TItem>[] {
   if (swimlaneMode === "none") return [];
   if (configuredSwimlanes && configuredSwimlanes.length > 0) return configuredSwimlanes;
@@ -83,7 +83,7 @@ export interface ExecuteWorkflowStageTransitionParams<TItem> {
   onMoveItem?: (
     item: TItem,
     targetStageKey: string,
-    evalResult?: DropEvaluationResult
+    evalResult?: DropEvaluationResult,
   ) => void | Promise<void>;
   setLocalError: (error: string | null) => void;
   t: (key: string, params?: Record<string, any>) => string;
@@ -114,7 +114,7 @@ export function executeWorkflowStageTransition<TItem>({
       evalResult.reason ||
         t("crud.kanban.transitionBlocked", {
           defaultValue: "Transition is not permitted by workflow rules.",
-        })
+        }),
     );
     return;
   }

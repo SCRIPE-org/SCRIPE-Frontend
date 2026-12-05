@@ -26,11 +26,11 @@ export class OverrideService implements IOverrideService {
   async setOverride(
     tenantId: string,
     featureId: string,
-    data: { value: string; reason?: string }
+    data: { value: string; reason?: string },
   ): Promise<{ id: string }> {
     return this.api.put<{ id: string }>(
       OVERRIDES_ENDPOINTS.SET_OVERRIDE(tenantId, featureId),
-      data
+      data,
     );
   }
 

@@ -135,7 +135,7 @@ function FeaturesGrid({ tenantId }: { tenantId: string }) {
   const safeCurrentPage = Math.min(page, totalPages);
   const paginated = useMemo(
     () => filtered.slice((safeCurrentPage - 1) * ITEMS_PER_PAGE, safeCurrentPage * ITEMS_PER_PAGE),
-    [filtered, safeCurrentPage]
+    [filtered, safeCurrentPage],
   );
 
   const handleSearch = (val: string) => {
@@ -190,7 +190,7 @@ function FeaturesGrid({ tenantId }: { tenantId: string }) {
               key={feature.featureId || feature.key}
               className={cn(
                 "flex items-start gap-3 rounded-nx-lg border border-nx-line bg-nx-surface p-4",
-                "transition-colors duration-nx-micro ease-nx-enter hover:border-nx-line-hi motion-reduce:transition-none"
+                "transition-colors duration-nx-micro ease-nx-enter hover:border-nx-line-hi motion-reduce:transition-none",
               )}
             >
               <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-nx-md bg-nx-accent-wash">
@@ -259,7 +259,7 @@ function FeaturesGrid({ tenantId }: { tenantId: string }) {
                   tabIndex={safeCurrentPage >= totalPages ? -1 : undefined}
                   className={cn(
                     "h-8",
-                    safeCurrentPage >= totalPages && "pointer-events-none opacity-50"
+                    safeCurrentPage >= totalPages && "pointer-events-none opacity-50",
                   )}
                   onClick={(e) => {
                     e.preventDefault();
@@ -291,7 +291,7 @@ const OverridesViewLazy = dynamic(
         <LoadingSpinner size="sm" showText={false} />
       </div>
     ),
-  }
+  },
 );
 
 function LazyOverridesView({ tenantId }: { tenantId: string }) {

@@ -50,7 +50,7 @@ export function useEmployeeDirectoryViewModel() {
   const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
   const [homeBranchId, setHomeBranchId] = useState(() => searchParams.get("homeBranchId") ?? "");
   const [primaryDepartmentId, setPrimaryDepartmentId] = useState(
-    () => searchParams.get("primaryDepartmentId") ?? ""
+    () => searchParams.get("primaryDepartmentId") ?? "",
   );
   const [status, setStatus] = useState(() => normalizeStatusFilter(searchParams.get("status")));
   const [page, setPage] = useState(1);
@@ -193,7 +193,11 @@ export function useEmployeeDirectoryViewModel() {
     // Data & Queries
     employees: (employeesQuery.data?.items ?? []).map((emp) => {
       let enriched = emp;
-      if ((!emp.homeBranchName || emp.homeBranchName === "—") && emp.homeBranchId && branchOptionsQuery.data) {
+      if (
+        (!emp.homeBranchName || emp.homeBranchName === "—") &&
+        emp.homeBranchId &&
+        branchOptionsQuery.data
+      ) {
         const branch = branchOptionsQuery.data.find((b) => b.id === emp.homeBranchId);
         if (branch) {
           enriched = enriched.copyWith({ homeBranchName: branch.name });

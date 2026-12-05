@@ -92,7 +92,7 @@ export interface ITenantService {
    */
   getTenantPermissionsGrouped(
     tenantId: string,
-    search?: string
+    search?: string,
   ): Promise<PermissionModuleGroupJson[]>;
   /**
    * Update permissions for a tenant
@@ -138,7 +138,7 @@ export interface ITenantService {
   getAvailableEditions(
     page?: number,
     pageSize?: number,
-    search?: string
+    search?: string,
   ): Promise<PagedEditionResult>;
 
   /**
@@ -168,7 +168,7 @@ export interface ITenantService {
    */
   validatePromoCode(
     editionId: string,
-    promoCode: string
+    promoCode: string,
   ): Promise<{
     isValid: boolean;
     errorCode?: string;
@@ -188,7 +188,7 @@ export interface ITenantService {
     endDate?: string,
     currency?: string,
     promoCode?: string,
-    promotionId?: string
+    promotionId?: string,
   ): Promise<{ id: string }>;
 
   /**
@@ -200,7 +200,7 @@ export interface ITenantService {
     type?: string,
     currency?: string,
     promoCode?: string,
-    promotionId?: string
+    promotionId?: string,
   ): Promise<void>;
 
   /** Renew (extend) the current subscription period */
@@ -215,7 +215,7 @@ export interface ITenantService {
     reason: string,
     useFallback?: boolean,
     refundType?: string,
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ): Promise<string>;
 
   /** Resume a previously suspended subscription */
@@ -227,7 +227,7 @@ export interface ITenantService {
     reason?: string,
     useFallback?: boolean,
     refundType?: string,
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ): Promise<string>;
   /** Re-sync tenant permissions from current edition (data backfill) */
   resyncPermissions(tenantId: string): Promise<void>;
@@ -264,14 +264,14 @@ export interface ITenantService {
     tenantId: string,
     domain: string,
     redirectTo?: string | null,
-    redirectStatusCode?: number | null
+    redirectStatusCode?: number | null,
   ): Promise<void>;
   /** Update custom domain redirect settings */
   updateDomain(
     tenantId: string,
     domainId: string,
     redirectTo?: string | null,
-    redirectStatusCode?: number | null
+    redirectStatusCode?: number | null,
   ): Promise<void>;
   /** Verify DNS for a custom domain */
   verifyDomain(tenantId: string, domainId: string): Promise<TenantDomainJson>;
@@ -281,10 +281,20 @@ export interface ITenantService {
   removeDomain(tenantId: string, domainId: string): Promise<void>;
 
   // ── Platform-Admin Tenant-Scoped Identity Providers ───────
-  getIdentityProviders(tenantId: string, params?: TenantIdentityProviderListParams): Promise<TenantIdentityProviderPagedDto>;
+  getIdentityProviders(
+    tenantId: string,
+    params?: TenantIdentityProviderListParams,
+  ): Promise<TenantIdentityProviderPagedDto>;
   getIdentityProviderById(tenantId: string, id: string): Promise<TenantIdentityProviderDetailDto>;
-  createIdentityProvider(tenantId: string, payload: CreateTenantIdentityProviderDto): Promise<{ id: string }>;
-  updateIdentityProvider(tenantId: string, id: string, payload: UpdateTenantIdentityProviderDto): Promise<void>;
+  createIdentityProvider(
+    tenantId: string,
+    payload: CreateTenantIdentityProviderDto,
+  ): Promise<{ id: string }>;
+  updateIdentityProvider(
+    tenantId: string,
+    id: string,
+    payload: UpdateTenantIdentityProviderDto,
+  ): Promise<void>;
   deleteIdentityProvider(tenantId: string, id: string): Promise<void>;
   testIdentityProviderConnection(tenantId: string, id: string): Promise<TenantIdpTestConnectionDto>;
 }

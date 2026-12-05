@@ -103,7 +103,10 @@ describe("CRM Phase C DTO Alignment & Multi-Currency Kanban Overhaul", () => {
     const oppService = new CrmOpportunityService(mockApi as unknown as IApiService);
     const leadService = new CrmLeadService(mockApi as unknown as IApiService);
 
-    mockApi.post.mockResolvedValueOnce({ success: true, data: { id: "opp-1", stageKey: "default.negotiation" } });
+    mockApi.post.mockResolvedValueOnce({
+      success: true,
+      data: { id: "opp-1", stageKey: "default.negotiation" },
+    });
     await oppService.moveStage({
       opportunityId: "opp-1",
       targetStageKey: "default.negotiation",
@@ -189,16 +192,58 @@ describe("CRM Phase C DTO Alignment & Multi-Currency Kanban Overhaul", () => {
 
     const emptyDrop = vi.fn();
     const { rerender } = render(
-      <KanbanStageValueSummary stageKey="default.discovery" items={[]} allItems={[]} onDropStage={emptyDrop} />,
+      <KanbanStageValueSummary
+        stageKey="default.discovery"
+        items={[]}
+        allItems={[]}
+        onDropStage={emptyDrop}
+      />,
     );
     expect(screen.getByTestId("kanban-stage-value-default.discovery").textContent).toBe("SAR 0");
 
     const items: CrmOpportunity[] = [
-      { id: "opp-a", title: "USD Deal", pipelineId: "wf-deal-default", stageId: "stg-prop", stageKey: "default.proposal", stageLabelEnSnapshot: "Proposal", pipelineVersionSnapshot: 1, status: "Open", statusName: "Open", dealKind: "NewBusiness", estimatedAmount: 1000, currencyCode: "USD", maskedFieldKeys: [], rowVersion: "v1", createdAt: "2026-11-01T00:00:00Z" },
-      { id: "opp-b", title: "SAR Deal", pipelineId: "wf-deal-default", stageId: "stg-prop", stageKey: "default.proposal", stageLabelEnSnapshot: "Proposal", pipelineVersionSnapshot: 1, status: "Open", statusName: "Open", dealKind: "NewBusiness", estimatedAmount: 500, currencyCode: "SAR", maskedFieldKeys: [], rowVersion: "v1", createdAt: "2026-11-01T00:00:00Z" },
+      {
+        id: "opp-a",
+        title: "USD Deal",
+        pipelineId: "wf-deal-default",
+        stageId: "stg-prop",
+        stageKey: "default.proposal",
+        stageLabelEnSnapshot: "Proposal",
+        pipelineVersionSnapshot: 1,
+        status: "Open",
+        statusName: "Open",
+        dealKind: "NewBusiness",
+        estimatedAmount: 1000,
+        currencyCode: "USD",
+        maskedFieldKeys: [],
+        rowVersion: "v1",
+        createdAt: "2026-11-01T00:00:00Z",
+      },
+      {
+        id: "opp-b",
+        title: "SAR Deal",
+        pipelineId: "wf-deal-default",
+        stageId: "stg-prop",
+        stageKey: "default.proposal",
+        stageLabelEnSnapshot: "Proposal",
+        pipelineVersionSnapshot: 1,
+        status: "Open",
+        statusName: "Open",
+        dealKind: "NewBusiness",
+        estimatedAmount: 500,
+        currencyCode: "SAR",
+        maskedFieldKeys: [],
+        rowVersion: "v1",
+        createdAt: "2026-11-01T00:00:00Z",
+      },
     ];
     rerender(
-      <KanbanStageValueSummary stageKey="default.proposal" items={items} allItems={items} onDropStage={emptyDrop} />,
+      <KanbanStageValueSummary
+        stageKey="default.proposal"
+        items={items}
+        allItems={items}
+        onDropStage={emptyDrop}
+      />,
     );
     expect(screen.getByTestId("kanban-stage-value-default.proposal").textContent).toBe("SAR 4,250");
   });

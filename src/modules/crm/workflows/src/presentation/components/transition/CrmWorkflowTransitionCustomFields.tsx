@@ -31,7 +31,9 @@ export function CrmWorkflowTransitionCustomFields({
 }: CrmWorkflowTransitionCustomFieldsProps) {
   const { t, language } = useI18n();
   const isRtl = language === "ar";
-  const customErrors = errors.customFields as Record<string, { message?: string } | undefined> | undefined;
+  const customErrors = errors.customFields as
+    | Record<string, { message?: string } | undefined>
+    | undefined;
 
   if (customFields.length === 0) return null;
 
@@ -71,7 +73,10 @@ export function CrmWorkflowTransitionCustomFields({
                         checked={Boolean(field.value)}
                         onCheckedChange={(checked) => field.onChange(Boolean(checked))}
                       />
-                      <Label htmlFor={`cf-${cf.key}`} className="text-xs font-semibold text-nx-ink cursor-pointer">
+                      <Label
+                        htmlFor={`cf-${cf.key}`}
+                        className="text-xs font-semibold text-nx-ink cursor-pointer"
+                      >
                         {label} {cf.isRequired && <span className="text-destructive">*</span>}
                       </Label>
                     </div>
@@ -82,7 +87,9 @@ export function CrmWorkflowTransitionCustomFields({
                   return (
                     <Select value={String(field.value ?? "")} onValueChange={field.onChange}>
                       <SelectTrigger className="h-8 text-xs border-nx-line bg-nx-surface">
-                        <SelectValue placeholder={t("crm.transitionDialog.selectOptionPlaceholder")} />
+                        <SelectValue
+                          placeholder={t("crm.transitionDialog.selectOptionPlaceholder")}
+                        />
                       </SelectTrigger>
                       <SelectContent>
                         {(cf.options ?? []).map((opt) => (
@@ -98,7 +105,11 @@ export function CrmWorkflowTransitionCustomFields({
                 if (cf.valueType === "EntityReference" || cf.valueType === "UserReference") {
                   return (
                     <CrmEntitySearchSelect
-                      entityKind={cf.valueType === "UserReference" ? "user" : cf.referenceEntityKind ?? "party"}
+                      entityKind={
+                        cf.valueType === "UserReference"
+                          ? "user"
+                          : (cf.referenceEntityKind ?? "party")
+                      }
                       value={field.value ? String(field.value) : ""}
                       onChange={(val: string) => field.onChange(val)}
                       required={cf.isRequired}
@@ -119,10 +130,14 @@ export function CrmWorkflowTransitionCustomFields({
                   <Input
                     type={inputType}
                     step={inputType === "number" ? "any" : undefined}
-                    value={field.value === undefined || field.value === null ? "" : String(field.value)}
+                    value={
+                      field.value === undefined || field.value === null ? "" : String(field.value)
+                    }
                     onChange={(e) =>
                       field.onChange(
-                        inputType === "number" && e.target.value !== "" ? Number(e.target.value) : e.target.value
+                        inputType === "number" && e.target.value !== ""
+                          ? Number(e.target.value)
+                          : e.target.value,
                       )
                     }
                     className="h-8 text-xs border-nx-line bg-nx-surface"

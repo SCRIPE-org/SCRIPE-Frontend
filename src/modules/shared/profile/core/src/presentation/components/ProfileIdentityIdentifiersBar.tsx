@@ -40,19 +40,31 @@ export function ProfileIdentityIdentifiersBar({
       <div className="rounded-xl border border-nx-line bg-nx-ground p-3.5 flex flex-wrap items-center justify-between gap-3 min-w-0">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <Mail className="h-3.5 w-3.5 text-nx-accent shrink-0" style={{ minWidth: 14, minHeight: 14 }} />
+            <Mail
+              className="h-3.5 w-3.5 text-nx-accent shrink-0"
+              style={{ minWidth: 14, minHeight: 14 }}
+            />
             <span className="text-xs font-medium text-nx-ink-2">{t("profile.email")}</span>
             {profile.isEmailVerified ? (
-              <Badge variant="outline" className="border-success/30 text-success text-[10px] py-0 px-1.5">
+              <Badge
+                variant="outline"
+                className="border-success/30 text-success text-[10px] py-0 px-1.5"
+              >
                 {t("profile.verified")}
               </Badge>
             ) : (
-              <Badge variant="outline" className="border-warning/30 text-warning text-[10px] py-0 px-1.5">
+              <Badge
+                variant="outline"
+                className="border-warning/30 text-warning text-[10px] py-0 px-1.5"
+              >
                 {t("profile.unverified")}
               </Badge>
             )}
           </div>
-          <p className="text-sm font-mono font-semibold text-nx-ink truncate" data-testid="dossier-email-value">
+          <p
+            className="text-sm font-mono font-semibold text-nx-ink truncate"
+            data-testid="dossier-email-value"
+          >
             <bdi dir="ltr">{profile.email}</bdi>
           </p>
         </div>
@@ -87,13 +99,22 @@ export function ProfileIdentityIdentifiersBar({
       <div className="rounded-xl border border-nx-line bg-nx-ground p-3.5 flex flex-wrap items-center justify-between gap-3 min-w-0">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <AtSign className="h-3.5 w-3.5 text-nx-accent shrink-0" style={{ minWidth: 14, minHeight: 14 }} />
+            <AtSign
+              className="h-3.5 w-3.5 text-nx-accent shrink-0"
+              style={{ minWidth: 14, minHeight: 14 }}
+            />
             <span className="text-xs font-medium text-nx-ink-2">{t("profile.username")}</span>
-            <Badge variant="outline" className="border-nx-line text-nx-ink-3 text-[10px] py-0 px-1.5">
+            <Badge
+              variant="outline"
+              className="border-nx-line text-nx-ink-3 text-[10px] py-0 px-1.5"
+            >
               {t("profile.stepUpProtectedBadge")}
             </Badge>
           </div>
-          <p className="text-sm font-mono font-semibold text-nx-ink truncate" data-testid="dossier-username-value">
+          <p
+            className="text-sm font-mono font-semibold text-nx-ink truncate"
+            data-testid="dossier-username-value"
+          >
             <bdi dir="ltr">@{profile.username}</bdi>
           </p>
         </div>

@@ -57,8 +57,8 @@ export function IntegrationsTelemetryStrip({
   const showPatCard = !patQuota || patQuota.isEnabled !== false;
   const isHourlyLimited = Boolean(
     showRateLimitCard &&
-      rateLimitTelemetry?.hourlyLimit != null &&
-      rateLimitTelemetry?.hourlyRemaining != null
+    rateLimitTelemetry?.hourlyLimit != null &&
+    rateLimitTelemetry?.hourlyRemaining != null,
   );
 
   const remainingPct =
@@ -66,7 +66,8 @@ export function IntegrationsTelemetryStrip({
     (rateLimitTelemetry?.hourlyLimit &&
     rateLimitTelemetry.hourlyLimit > 0 &&
     rateLimitTelemetry.hourlyRemaining != null
-      ? Math.round((rateLimitTelemetry.hourlyRemaining / rateLimitTelemetry.hourlyLimit) * 1000) / 10
+      ? Math.round((rateLimitTelemetry.hourlyRemaining / rateLimitTelemetry.hourlyLimit) * 1000) /
+        10
       : null);
 
   const patQuotaRemaining =
@@ -128,10 +129,7 @@ export function IntegrationsTelemetryStrip({
               )}
             </p>
           </CardHeader>
-          <CardContent
-            data-testid="integrations-rate-limit-hint"
-            className="text-xs text-nx-ink-2"
-          >
+          <CardContent data-testid="integrations-rate-limit-hint" className="text-xs text-nx-ink-2">
             {t("profile.integrations.rateLimitActiveSummary", {
               pct: remainingPct ?? 100,
               rpm: rateLimitTelemetry.requestsPerMinuteLimit ?? 0,

@@ -55,7 +55,10 @@ export function computeWeightedRubricScore(scores: RubricCriterionScorePayload[]
   if (!scores.length) return null;
   const totalWeight = scores.reduce((acc, item) => acc + item.weightPercent, 0);
   if (totalWeight <= 0) return null;
-  const weightedSum = scores.reduce((acc, item) => acc + (item.score * item.weightPercent) / totalWeight, 0);
+  const weightedSum = scores.reduce(
+    (acc, item) => acc + (item.score * item.weightPercent) / totalWeight,
+    0,
+  );
   return Math.round(weightedSum * 100) / 100;
 }
 
@@ -147,16 +150,15 @@ export function TrialRubricScorer({
               </Badge>
             )}
           </div>
-          {canEvaluate && !isScoring && (trial.status === "Scheduled" || trial.status === "Attended" || trial.status === "Requested") && (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => setIsScoring(true)}
-            >
-              {t("academyTrials.scoreTrial")}
-            </Button>
-          )}
+          {canEvaluate &&
+            !isScoring &&
+            (trial.status === "Scheduled" ||
+              trial.status === "Attended" ||
+              trial.status === "Requested") && (
+              <Button type="button" size="sm" variant="outline" onClick={() => setIsScoring(true)}>
+                {t("academyTrials.scoreTrial")}
+              </Button>
+            )}
         </div>
 
         {loadingRubric ? (
@@ -202,7 +204,9 @@ export function TrialRubricScorer({
                                 setScoresByKey((prev) => ({ ...prev, [crit.key]: step }))
                               }
                               className={`min-h-[36px] px-0 font-mono tabular-nums text-xs ${
-                                active ? "bg-nx-accent-fill text-nx-on-fill border-nx-accent-fill" : ""
+                                active
+                                  ? "bg-nx-accent-fill text-nx-on-fill border-nx-accent-fill"
+                                  : ""
                               }`}
                             >
                               {step}
@@ -224,9 +228,15 @@ export function TrialRubricScorer({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Advance to Squad">{t("academyTrials.recAdvance")}</SelectItem>
-                    <SelectItem value="Recommend Waitlist">{t("academyTrials.recWaitlist")}</SelectItem>
-                    <SelectItem value="Needs Foundation">{t("academyTrials.recFoundation")}</SelectItem>
+                    <SelectItem value="Advance to Squad">
+                      {t("academyTrials.recAdvance")}
+                    </SelectItem>
+                    <SelectItem value="Recommend Waitlist">
+                      {t("academyTrials.recWaitlist")}
+                    </SelectItem>
+                    <SelectItem value="Needs Foundation">
+                      {t("academyTrials.recFoundation")}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -238,7 +248,9 @@ export function TrialRubricScorer({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Beginner">{t("academyTrials.levelBeginner")}</SelectItem>
-                    <SelectItem value="Intermediate">{t("academyTrials.levelIntermediate")}</SelectItem>
+                    <SelectItem value="Intermediate">
+                      {t("academyTrials.levelIntermediate")}
+                    </SelectItem>
                     <SelectItem value="Advanced">{t("academyTrials.levelAdvanced")}</SelectItem>
                     <SelectItem value="Elite">{t("academyTrials.levelElite")}</SelectItem>
                   </SelectContent>
@@ -266,7 +278,12 @@ export function TrialRubricScorer({
                 <span className="text-xs text-nx-ink-3 font-mono">/ 10.0</span>
               </div>
               <div className="flex items-center gap-2">
-                <Button type="button" variant="outline" size="sm" onClick={() => setIsScoring(false)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsScoring(false)}
+                >
                   {t("academyTrials.cancel")}
                 </Button>
                 <Button
@@ -290,49 +307,69 @@ export function TrialRubricScorer({
               <div className="col-span-2 text-end">{t("academyTrials.colWeighted")}</div>
             </div>
 
-            {isEvaluated && snapshot?.criteria && snapshot.criteria.length > 0 ? (
-              snapshot.criteria.map((crit) => (
-                <div
-                  key={crit.key}
-                  className="grid grid-cols-12 py-2.5 px-4 items-center"
-                  data-testid={`rubric-row-${crit.key}`}
-                >
-                  <div className="col-span-6 font-medium text-nx-ink">
-                    {preferredName(crit.labelEn || crit.label, crit.labelAr || crit.label, language)}
+            {isEvaluated && snapshot?.criteria && snapshot.criteria.length > 0
+              ? snapshot.criteria.map((crit) => (
+                  <div
+                    key={crit.key}
+                    className="grid grid-cols-12 py-2.5 px-4 items-center"
+                    data-testid={`rubric-row-${crit.key}`}
+                  >
+                    <div className="col-span-6 font-medium text-nx-ink">
+                      {preferredName(
+                        crit.labelEn || crit.label,
+                        crit.labelAr || crit.label,
+                        language,
+                      )}
+                    </div>
+                    <div
+                      className="col-span-2 text-center font-mono tabular-nums font-semibold text-primary"
+                      data-testid={`rubric-score-${crit.key}`}
+                    >
+                      {crit.score} / 10
+                    </div>
+                    <div
+                      className="col-span-2 text-center font-mono tabular-nums text-nx-ink-2"
+                      data-testid={`rubric-weight-${crit.key}`}
+                    >
+                      {crit.weight}%
+                    </div>
+                    <div
+                      className="col-span-2 text-end font-mono tabular-nums font-semibold text-nx-ink"
+                      data-testid={`rubric-weighted-${crit.key}`}
+                    >
+                      {Number(crit.weightedScore).toFixed(2)}
+                    </div>
                   </div>
-                  <div className="col-span-2 text-center font-mono tabular-nums font-semibold text-primary" data-testid={`rubric-score-${crit.key}`}>
-                    {crit.score} / 10
+                ))
+              : criteria.map((crit) => (
+                  <div
+                    key={crit.key}
+                    className="grid grid-cols-12 py-2.5 px-4 items-center text-nx-ink-2"
+                    data-testid={`rubric-row-${crit.key}`}
+                  >
+                    <div className="col-span-6 font-medium text-nx-ink">
+                      {preferredName(crit.labelEn, crit.labelAr, language)}
+                    </div>
+                    <div
+                      className="col-span-2 text-center font-mono tabular-nums"
+                      data-testid={`rubric-score-${crit.key}`}
+                    >
+                      —
+                    </div>
+                    <div
+                      className="col-span-2 text-center font-mono tabular-nums"
+                      data-testid={`rubric-weight-${crit.key}`}
+                    >
+                      {crit.weightPercent}%
+                    </div>
+                    <div
+                      className="col-span-2 text-end font-mono tabular-nums"
+                      data-testid={`rubric-weighted-${crit.key}`}
+                    >
+                      —
+                    </div>
                   </div>
-                  <div className="col-span-2 text-center font-mono tabular-nums text-nx-ink-2" data-testid={`rubric-weight-${crit.key}`}>
-                    {crit.weight}%
-                  </div>
-                  <div className="col-span-2 text-end font-mono tabular-nums font-semibold text-nx-ink" data-testid={`rubric-weighted-${crit.key}`}>
-                    {Number(crit.weightedScore).toFixed(2)}
-                  </div>
-                </div>
-              ))
-            ) : (
-              criteria.map((crit) => (
-                <div
-                  key={crit.key}
-                  className="grid grid-cols-12 py-2.5 px-4 items-center text-nx-ink-2"
-                  data-testid={`rubric-row-${crit.key}`}
-                >
-                  <div className="col-span-6 font-medium text-nx-ink">
-                    {preferredName(crit.labelEn, crit.labelAr, language)}
-                  </div>
-                  <div className="col-span-2 text-center font-mono tabular-nums" data-testid={`rubric-score-${crit.key}`}>
-                    —
-                  </div>
-                  <div className="col-span-2 text-center font-mono tabular-nums" data-testid={`rubric-weight-${crit.key}`}>
-                    {crit.weightPercent}%
-                  </div>
-                  <div className="col-span-2 text-end font-mono tabular-nums" data-testid={`rubric-weighted-${crit.key}`}>
-                    —
-                  </div>
-                </div>
-              ))
-            )}
+                ))}
           </div>
         )}
       </Card>
@@ -341,9 +378,7 @@ export function TrialRubricScorer({
       <Card className="border-nx-line bg-nx-accent-wash p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-nx-ink-2">
-              {t("academyTrials.overallScoreLabel")}
-            </span>
+            <span className="text-xs text-nx-ink-2">{t("academyTrials.overallScoreLabel")}</span>
             {isLegacy && (
               <Badge variant="outline" data-testid="legacy-score-badge" className="text-[10px]">
                 {t("academyTrials.legacyScore")}
@@ -351,7 +386,10 @@ export function TrialRubricScorer({
             )}
           </div>
           <div className="flex items-baseline gap-1.5 mt-1" dir="ltr">
-            <span className="font-mono tabular-nums text-2xl font-bold text-nx-ink" data-testid="trial-overall-score">
+            <span
+              className="font-mono tabular-nums text-2xl font-bold text-nx-ink"
+              data-testid="trial-overall-score"
+            >
               {isEvaluated
                 ? Number(trial.overallScore).toFixed(2)
                 : isLegacy
@@ -369,11 +407,13 @@ export function TrialRubricScorer({
               <span>{trial.technicalRecommendation}</span>
             </Badge>
           )}
-          {canDecide && onOpenDecision && (trial.status === "Evaluated" || trial.status === "Attended") && (
-            <Button type="button" size="sm" variant="outline" onClick={onOpenDecision}>
-              {t("academyTrials.recordDecision")}
-            </Button>
-          )}
+          {canDecide &&
+            onOpenDecision &&
+            (trial.status === "Evaluated" || trial.status === "Attended") && (
+              <Button type="button" size="sm" variant="outline" onClick={onOpenDecision}>
+                {t("academyTrials.recordDecision")}
+              </Button>
+            )}
         </div>
       </Card>
     </div>

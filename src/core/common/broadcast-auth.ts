@@ -80,7 +80,7 @@ class AuthBroadcastService {
 
   private isCompatibleTenantAndPrincipal(
     scope: AuthBroadcastScope | undefined,
-    allowCentralOverride = false
+    allowCentralOverride = false,
   ): boolean {
     if (!this.isMatchingOrigin(scope)) return false;
     if (allowCentralOverride && scope?.logoutScope === "central") return true;
@@ -103,11 +103,7 @@ class AuthBroadcastService {
     const currentTenantId = currentTenantIdRaw === "platform" ? null : currentTenantIdRaw;
     const currentTenantCode = appState.tenantCode?.toUpperCase() ?? null;
 
-    if (
-      scope.tenantId &&
-      currentTenantId &&
-      scope.tenantId !== currentTenantId
-    ) {
+    if (scope.tenantId && currentTenantId && scope.tenantId !== currentTenantId) {
       return false;
     }
 
@@ -119,11 +115,7 @@ class AuthBroadcastService {
       return false;
     }
 
-    if (
-      scope.principalId &&
-      currentPrincipalId &&
-      scope.principalId !== currentPrincipalId
-    ) {
+    if (scope.principalId && currentPrincipalId && scope.principalId !== currentPrincipalId) {
       return false;
     }
 
@@ -260,7 +252,7 @@ class AuthBroadcastService {
   broadcastTokenRefreshed(
     accessToken: string,
     expiresAt?: number,
-    scope?: AuthBroadcastScope
+    scope?: AuthBroadcastScope,
   ): void {
     this.post({
       type: "TOKEN_REFRESHED",

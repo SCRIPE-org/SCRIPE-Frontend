@@ -6,7 +6,7 @@ import type {
   UpdateTrainingGroupPayload,
   AssignAthletePayload,
   TransferAthletePayload,
-  AssignCoachPayload
+  AssignCoachPayload,
 } from "../../domain/entities/TrainingGroup";
 
 describe("TrainingGroupsService", () => {
@@ -25,7 +25,7 @@ describe("TrainingGroupsService", () => {
       post: vi.fn(),
       put: vi.fn(),
       patch: vi.fn(),
-      delete: vi.fn()
+      delete: vi.fn(),
     };
     service = new TrainingGroupsService(mockApi as unknown as IApiService);
   });
@@ -37,7 +37,7 @@ describe("TrainingGroupsService", () => {
     const result = await service.getGroups("offering-123", "branch-456", "Active");
 
     expect(mockApi.get).toHaveBeenCalledWith(
-      "/v1/academy/groups?offeringId=offering-123&branchId=branch-456&status=Active"
+      "/v1/academy/groups?offeringId=offering-123&branchId=branch-456&status=Active",
     );
     expect(result).toEqual(mockGroups);
   });
@@ -49,7 +49,7 @@ describe("TrainingGroupsService", () => {
       nameAr: "فريق الأسود",
       code: "LION-A",
       maxCapacity: 12,
-      minCapacity: 4
+      minCapacity: 4,
     };
     const mockCreated = { id: "grp-new", ...payload };
     vi.mocked(mockApi.post).mockResolvedValue(mockCreated);
@@ -68,7 +68,7 @@ describe("TrainingGroupsService", () => {
       nameAr: "فريق الأسود المعدل",
       minCapacity: 4,
       maxCapacity: 15,
-      status: "Active"
+      status: "Active",
     };
     const mockUpdated = { id: "grp-1", ...payload };
     vi.mocked(mockApi.put).mockResolvedValue(mockUpdated);
@@ -103,16 +103,21 @@ describe("TrainingGroupsService", () => {
     const payload: AssignAthletePayload = {
       enrollmentId: "enr-1",
       startDate: "2026-11-15",
-      ageOverrideJustification: "Exceptional technical proficiency approved by Technical Director"
+      ageOverrideJustification: "Exceptional technical proficiency approved by Technical Director",
     };
     const mockMembership = { id: "mem-1", groupId: "grp-1", enrollmentId: "enr-1" };
     vi.mocked(mockApi.post).mockResolvedValue(mockMembership);
 
     const result = await service.assignAthlete("grp-1", payload, "idem-grp-3");
 
-    expect(mockApi.post).toHaveBeenCalledWith("/v1/academy/groups/grp-1/memberships", payload, undefined, {
-      idempotencyKey: "idem-grp-3",
-    });
+    expect(mockApi.post).toHaveBeenCalledWith(
+      "/v1/academy/groups/grp-1/memberships",
+      payload,
+      undefined,
+      {
+        idempotencyKey: "idem-grp-3",
+      },
+    );
     expect(result).toEqual(mockMembership);
   });
 
@@ -121,7 +126,7 @@ describe("TrainingGroupsService", () => {
       targetGroupId: "grp-2",
       reason: "Performance advancement",
       effectiveDate: "2026-11-15",
-      ageOverrideJustification: "Playing up based on evaluation"
+      ageOverrideJustification: "Playing up based on evaluation",
     };
     const mockNewMembership = { id: "mem-2", groupId: "grp-2" };
     vi.mocked(mockApi.post).mockResolvedValue(mockNewMembership);
@@ -132,7 +137,7 @@ describe("TrainingGroupsService", () => {
       "/v1/academy/groups/grp-1/memberships/mem-1/transfer",
       payload,
       undefined,
-      { idempotencyKey: "idem-grp-4" }
+      { idempotencyKey: "idem-grp-4" },
     );
     expect(result).toEqual(mockNewMembership);
   });
@@ -140,16 +145,21 @@ describe("TrainingGroupsService", () => {
   it("assigns coach to group via POST", async () => {
     const payload: AssignCoachPayload = {
       staffMemberId: "staff-1",
-      role: "HeadCoach"
+      role: "HeadCoach",
     };
     const mockCoach = { id: "coach-1", groupId: "grp-1", ...payload };
     vi.mocked(mockApi.post).mockResolvedValue(mockCoach);
 
     const result = await service.assignCoach("grp-1", payload, "idem-grp-5");
 
-    expect(mockApi.post).toHaveBeenCalledWith("/v1/academy/groups/grp-1/coaches", payload, undefined, {
-      idempotencyKey: "idem-grp-5",
-    });
+    expect(mockApi.post).toHaveBeenCalledWith(
+      "/v1/academy/groups/grp-1/coaches",
+      payload,
+      undefined,
+      {
+        idempotencyKey: "idem-grp-5",
+      },
+    );
     expect(result).toEqual(mockCoach);
   });
 
@@ -163,14 +173,16 @@ describe("TrainingGroupsService", () => {
         sportNameEn: "Football",
         sportNameAr: "كرة القدم",
         qualificationLevel: "UEFA-A",
-        licenseExpiryDate: "2027-12-31"
-      }
+        licenseExpiryDate: "2027-12-31",
+      },
     ];
     vi.mocked(mockApi.get).mockResolvedValue(mockCoaches);
 
     const result = await service.getAvailableCoaches("sport-1", "branch-1");
 
-    expect(mockApi.get).toHaveBeenCalledWith("/v1/academy/groups/available-coaches?sportId=sport-1&branchId=branch-1");
+    expect(mockApi.get).toHaveBeenCalledWith(
+      "/v1/academy/groups/available-coaches?sportId=sport-1&branchId=branch-1",
+    );
     expect(result).toEqual(mockCoaches);
   });
 });

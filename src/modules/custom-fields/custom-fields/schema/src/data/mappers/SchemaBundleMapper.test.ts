@@ -80,7 +80,7 @@ function keysOf(value: object): string[] {
 describe("SchemaBundleMapper round trip", () => {
   it("returns byte-identical JSON after json -> entity -> json", () => {
     const roundTripped = SchemaBundleMapper.toModel(
-      SchemaBundleMapper.fromJsonToEntity(BUNDLE)
+      SchemaBundleMapper.fromJsonToEntity(BUNDLE),
     ).toJson();
 
     expect(roundTripped).toEqual(BUNDLE);
@@ -183,7 +183,7 @@ describe("SchemaBundleMapper null and absence handling", () => {
     } as unknown as SchemaBundleJson;
 
     const emitted = SchemaBundleMapper.toModel(
-      SchemaBundleMapper.fromJsonToEntity(withOmissions)
+      SchemaBundleMapper.fromJsonToEntity(withOmissions),
     ).toJson();
 
     expect(emitted.groups[0].labelAr).toBeNull();
@@ -200,7 +200,7 @@ describe("SchemaBundleMapper null and absence handling", () => {
     // undefined properties entirely, which would silently shorten the file.
     expect(JSON.parse(JSON.stringify(emitted)).definitions[0]).toHaveProperty(
       "validatorKind",
-      null
+      null,
     );
   });
 
@@ -226,7 +226,7 @@ describe("SchemaBundle entity behaviour", () => {
     // Deterministic: the bundle exists to be diffed, so the same schema must produce the same
     // filename on every export rather than piling up clock-stamped copies.
     expect(scoped.suggestedFileName()).toBe(
-      SchemaBundleMapper.fromJsonToEntity(BUNDLE).suggestedFileName()
+      SchemaBundleMapper.fromJsonToEntity(BUNDLE).suggestedFileName(),
     );
     expect(scoped.isScoped).toBe(true);
     expect(unscoped.isScoped).toBe(false);
@@ -245,7 +245,7 @@ describe("SchemaBundle entity behaviour", () => {
 
   it("counts what is in the bundle", () => {
     const bundle = SchemaBundleMapper.toEntity(
-      SchemaBundleModel.fromJson({ ...BUNDLE, definitions: [DEFINITION, DEFINITION] })
+      SchemaBundleModel.fromJson({ ...BUNDLE, definitions: [DEFINITION, DEFINITION] }),
     );
 
     expect(bundle.definitionCount).toBe(2);

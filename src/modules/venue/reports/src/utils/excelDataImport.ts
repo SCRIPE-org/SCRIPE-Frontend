@@ -251,13 +251,13 @@ export function validateImportRows(
   type: ImportType,
   table: ParsedTableData,
   mapping: Record<string, string>,
-  existingEntities: Array<{ id: string; name: string }> = []
+  existingEntities: Array<{ id: string; name: string }> = [],
 ): ValidationReport {
   const schema = IMPORT_SCHEMAS[type];
   const validatedRows: ValidatedRow[] = [];
 
   const existingNamesLower = new Map<string, string>(
-    existingEntities.map((e) => [e.name.toLowerCase().trim(), e.id])
+    existingEntities.map((e) => [e.name.toLowerCase().trim(), e.id]),
   );
   const seenInFile = new Set<string>();
 

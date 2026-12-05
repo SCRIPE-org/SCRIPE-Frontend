@@ -76,7 +76,7 @@ export function EmailHtmlBlockView({ node, deleteNode, selected }: NodeViewProps
       e.stopPropagation();
       deleteNode();
     },
-    [deleteNode]
+    [deleteNode],
   );
 
   return (
@@ -90,7 +90,7 @@ export function EmailHtmlBlockView({ node, deleteNode, selected }: NodeViewProps
           ? "border-nx-accent shadow-[inset_0_0_0_1px_var(--nx-accent)]"
           : hovered
             ? "border-nx-line-hi"
-            : "border-nx-line"
+            : "border-nx-line",
       )}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -100,7 +100,7 @@ export function EmailHtmlBlockView({ node, deleteNode, selected }: NodeViewProps
       <div
         className={cn(
           "flex items-center gap-1.5 rounded-t-nx-md px-2 py-1 text-xs font-medium",
-          "border-b border-nx-line bg-nx-raised text-nx-ink-2"
+          "border-b border-nx-line bg-nx-raised text-nx-ink-2",
         )}
       >
         <GripVertical className="h-3 w-3 cursor-grab text-nx-ink-3" aria-hidden="true" />
@@ -121,7 +121,7 @@ export function EmailHtmlBlockView({ node, deleteNode, selected }: NodeViewProps
             "h-5 w-5 p-0 opacity-0 transition-opacity duration-nx-micro ease-nx-enter motion-reduce:transition-none",
             "hover:bg-destructive/10 hover:text-destructive",
             "focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100",
-            selected && "opacity-100"
+            selected && "opacity-100",
           )}
           onClick={handleDelete}
           aria-label={t("editorBlocks.block.remove")}

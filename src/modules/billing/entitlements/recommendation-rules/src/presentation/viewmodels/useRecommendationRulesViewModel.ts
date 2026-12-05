@@ -65,7 +65,7 @@ export function useRecommendationRulesViewModel() {
         await recommendationRuleRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   return vm;

@@ -117,7 +117,7 @@ type RecordedRequest = {
 
 type RouteHandler = (
   req: RecordedRequest,
-  config: InternalAxiosRequestConfig
+  config: InternalAxiosRequestConfig,
 ) => { status: number; data: unknown };
 
 function readHeader(config: InternalAxiosRequestConfig, name: string): string | null {
@@ -165,7 +165,7 @@ function createRealApiWithAdapter(handler: RouteHandler) {
         AxiosError.ERR_BAD_REQUEST,
         config,
         undefined,
-        response
+        response,
       );
     }
     return response;
@@ -216,8 +216,10 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
         }
         if (req.url === "/v1/auth/passkeys") return { status: 200, data: [] };
         if (req.url === "/v1/account/security") return { status: 200, data: {} };
-        if (req.url === "/v1/auth/admin/password-policy") return { status: 200, data: { minLength: 12 } };
-        if (req.url === "/v1/account/plan") return { status: 200, data: { quotas: [], entitledFeatures: [] } };
+        if (req.url === "/v1/auth/admin/password-policy")
+          return { status: 200, data: { minLength: 12 } };
+        if (req.url === "/v1/account/plan")
+          return { status: 200, data: { quotas: [], entitledFeatures: [] } };
         return { status: 200, data: {} };
       }
 
@@ -443,7 +445,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
 
     await waitFor(() => {
       const cached = dossierClient.getQueryData<{ isAvailableForOperations: boolean }>(
-        dossierKeys.profile()
+        dossierKeys.profile(),
       );
       expect(cached?.isAvailableForOperations).toBe(true);
     });
@@ -454,13 +456,15 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
     render(
       <SessionsWrapper>
         <AccountSessionsView />
-      </SessionsWrapper>
+      </SessionsWrapper>,
     );
-    await waitFor(() => expect(screen.getByText(/Safari on macOS Workstation/i)).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText(/Safari on macOS Workstation/i)).toBeInTheDocument(),
+    );
 
     const revokeButtons = screen.getAllByRole("button");
     const terminateBtn = revokeButtons.find((btn) =>
-      btn.textContent?.includes("profile.sessions.revokeSessionBtn")
+      btn.textContent?.includes("profile.sessions.revokeSessionBtn"),
     );
     expect(terminateBtn).toBeDefined();
     fireEvent.click(terminateBtn!);
@@ -479,7 +483,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
     render(
       <PlanWrapper>
         <AccountPlanView />
-      </PlanWrapper>
+      </PlanWrapper>,
     );
     const upgradeBtn = await screen.findByRole("button", {
       name: /profile\.plan\.requestUpgradeBtn/i,
@@ -513,7 +517,10 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
           },
         };
       }
-      if (req.url === "/v1/account/profile" || (req.url === "/v1/account/dossier" && req.method === "GET")) {
+      if (
+        req.url === "/v1/account/profile" ||
+        (req.url === "/v1/account/dossier" && req.method === "GET")
+      ) {
         return {
           status: 200,
           data: {
@@ -598,7 +605,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
       <Wrapper>
         <AccountDossierView />
         <SudoVerificationModal />
-      </Wrapper>
+      </Wrapper>,
     );
 
     const openBtn = await screen.findByTestId("open-deactivate-account-btn");
@@ -630,7 +637,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
       expect(useAppStore.getState().isAuthenticated).toBe(false);
       expect(secureTokenService.getAccessToken()).toBeNull();
       expect(broadcastLogoutSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ principalType: "admin", logoutScope: "app" })
+        expect.objectContaining({ principalType: "admin", logoutScope: "app" }),
       );
       expect(mockReplace).toHaveBeenCalledWith("/login");
     });
@@ -667,7 +674,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
     render(
       <Wrapper>
         <AccountPlanView />
-      </Wrapper>
+      </Wrapper>,
     );
     await waitFor(() => {
       expect(mockReplace).toHaveBeenCalledWith("/account/security?mfa_enroll=1");
@@ -681,7 +688,7 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
     render(
       <PlatformWrapper>
         <AccountPlanView />
-      </PlatformWrapper>
+      </PlatformWrapper>,
     );
     await waitFor(() => {
       expect(mockReplace).toHaveBeenCalledWith("/account/dossier");

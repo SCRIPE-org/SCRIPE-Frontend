@@ -86,7 +86,7 @@ export function WorkspacesStep({ vm, totalSteps = 5, showStepDots = true }: Work
           ? t("auth.resetAllWorkspaces")
           : t("auth.resetSelectedWorkspaces").replace(
               "{{count}}",
-              String(vm.selectedWorkspaces.length)
+              String(vm.selectedWorkspaces.length),
             )}
       </Button>
     </div>

@@ -37,7 +37,10 @@ export class EmploymentContractRepository implements IEmploymentContractReposito
     return EmploymentContractMapper.toDomain(dto);
   }
 
-  async update(id: string, data: UpdateEmploymentContractDraftRequestDto): Promise<EmploymentContract> {
+  async update(
+    id: string,
+    data: UpdateEmploymentContractDraftRequestDto,
+  ): Promise<EmploymentContract> {
     const dto = await this.service.update(id, data);
     return EmploymentContractMapper.toDomain(dto);
   }

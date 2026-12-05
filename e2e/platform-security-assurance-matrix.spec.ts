@@ -21,7 +21,9 @@ async function attachCspViolationMonitor(page: Page): Promise<void> {
     window.__cspViolations = [];
     document.addEventListener("securitypolicyviolation", (e) => {
       if (e.disposition === "enforce" && e.blockedURI !== "eval") {
-        window.__cspViolations?.push(`${e.violatedDirective}:${e.blockedURI}:${e.sourceFile || ""}`);
+        window.__cspViolations?.push(
+          `${e.violatedDirective}:${e.blockedURI}:${e.sourceFile || ""}`,
+        );
       }
     });
   });
@@ -37,7 +39,7 @@ async function waitForSettled(page: Page, allowLogin = false): Promise<void> {
         : Boolean(document.querySelector("main, #hub-content, #nexus-content, aside"));
     },
     allowLogin,
-    { timeout: 30_000 }
+    { timeout: 30_000 },
   );
 }
 
@@ -45,7 +47,7 @@ async function apiLogin(
   request: APIRequestContext,
   identifier: string,
   password: string,
-  isPlatformAdmin = false
+  isPlatformAdmin = false,
 ) {
   const res = await request.post(`${API_BASE}/api/v1/auth/admin/login`, {
     data: { identifier, password, isPlatformAdmin },
@@ -82,7 +84,9 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
     expect([302, 307, 308]).toContain(redirectRes.status());
     expect(redirectRes.headers()["cache-control"]).toContain("no-store");
 
-    await page.context().addCookies([{ name: "scr_auth_state", value: "1", domain: "localhost", path: "/" }]);
+    await page
+      .context()
+      .addCookies([{ name: "scr_auth_state", value: "1", domain: "localhost", path: "/" }]);
     for (const previewRoute of ["/studio-preview", "/dashboard-preview"]) {
       const ph = (await page.goto(previewRoute, { waitUntil: "domcontentloaded" }))!.headers();
       expect(ph["x-frame-options"]).toBe("SAMEORIGIN");
@@ -98,7 +102,7 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
           iframe.onload = () => resolve(Boolean(iframe.contentDocument?.body));
           iframe.onerror = () => resolve(false);
           document.body.appendChild(iframe);
-        })
+        }),
     );
     expect(frameLoaded).toBe(true);
     expect(await page.evaluate(() => window.__cspViolations ?? [])).toEqual([]);
@@ -121,7 +125,9 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
     page,
   }) => {
     await attachCspViolationMonitor(page);
-    await page.context().addCookies([{ name: "scr_auth_state", value: "1", domain: "localhost", path: "/" }]);
+    await page
+      .context()
+      .addCookies([{ name: "scr_auth_state", value: "1", domain: "localhost", path: "/" }]);
 
     for (const previewPath of ["/studio-preview", "/dashboard-preview"]) {
       await page.goto(previewPath, { waitUntil: "domcontentloaded" });
@@ -137,7 +143,10 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
               customCss: "body { background: url(javascript:alert(1)); }",
             },
           },
-          { type: "DASHBOARD_LAYOUT_UPDATE", payload: { title: '<svg onload="window.__xssExecuted=true"></svg>' } },
+          {
+            type: "DASHBOARD_LAYOUT_UPDATE",
+            payload: { title: '<svg onload="window.__xssExecuted=true"></svg>' },
+          },
         ];
         for (const data of forgedPayloads) {
           for (const origin of ["https://evil.attacker.example", window.location.origin]) {
@@ -187,7 +196,8 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
 
     let settingsPutCount = 0;
     page.on("request", (req) => {
-      if (req.url().includes("/api/v1/admin/settings") && req.method() === "PUT") settingsPutCount++;
+      if (req.url().includes("/api/v1/admin/settings") && req.method() === "PUT")
+        settingsPutCount++;
     });
     await page.evaluate(() => {
       localStorage.setItem(
@@ -197,14 +207,14 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
           userId: "00000000-0000-0000-0000-999999999999",
           tenantId: "00000000-0000-0000-0000-888888888888",
           payload: { theme: "dark" },
-        })
+        }),
       );
     });
 
     await page.locator("#identifier").fill(CITY_ADMIN);
     await page.locator("#password").fill(getDevAdminPassword());
     const loginResPromise = page.waitForResponse(
-      (r) => r.url().includes("/api/v1/auth/admin/login") && r.request().method() === "POST"
+      (r) => r.url().includes("/api/v1/auth/admin/login") && r.request().method() === "POST",
     );
     await page.locator("form button[type='submit']").first().click();
     const loginRes = await loginResPromise;
@@ -222,14 +232,19 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
     }, CITY_TENANT_ID);
 
     const userMenu = page
-      .locator("nav button[aria-haspopup='menu'], aside button[aria-haspopup='menu'], header button[aria-haspopup='menu']")
+      .locator(
+        "nav button[aria-haspopup='menu'], aside button[aria-haspopup='menu'], header button[aria-haspopup='menu']",
+      )
       .last();
     await expect(userMenu).toBeVisible({ timeout: 15_000 });
     await userMenu.click();
     const logoutPromise = page.waitForResponse(
-      (r) => r.url().includes("/api/v1/auth/admin/logout") && r.request().method() === "POST"
+      (r) => r.url().includes("/api/v1/auth/admin/logout") && r.request().method() === "POST",
     );
-    await page.getByRole("menuitem", { name: /sign out|logout|تسجيل الخروج/i }).first().click();
+    await page
+      .getByRole("menuitem", { name: /sign out|logout|تسجيل الخروج/i })
+      .first()
+      .click();
     expect((await logoutPromise).ok()).toBeTruthy();
     await page.waitForURL((u) => u.pathname.includes("/login"), { timeout: 25_000 });
 
@@ -252,23 +267,38 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
   }) => {
     const pwd = getDevAdminPassword();
     expect((await request.get(`${API_BASE}/api/v1/customization/resolve`)).status()).toBe(400);
-    for (const d of ["scripe.admin.scripe.org", "ahly.admin.scripe.org", "city.admin.scripe.org", "ahly.localhost"]) {
-      expect((await request.get(`${API_BASE}/api/v1/customization/resolve?domain=${d}`)).status()).toBe(200);
+    for (const d of [
+      "scripe.admin.scripe.org",
+      "ahly.admin.scripe.org",
+      "city.admin.scripe.org",
+      "ahly.localhost",
+    ]) {
+      expect(
+        (await request.get(`${API_BASE}/api/v1/customization/resolve?domain=${d}`)).status(),
+      ).toBe(200);
     }
 
-    const falconResolve = await request.get(`${API_BASE}/api/v1/customization/resolve?domain=falcon.admin.scripe.org`);
+    const falconResolve = await request.get(
+      `${API_BASE}/api/v1/customization/resolve?domain=falcon.admin.scripe.org`,
+    );
     expect(falconResolve.status()).toBe(200);
     expect(JSON.stringify(await falconResolve.json())).toMatch(/custom|falcon/i);
 
     for (const unknownDomain of ["unknown-club.admin.scripe.org", "unverified.club.com"]) {
-      const r = await request.get(`${API_BASE}/api/v1/customization/resolve?domain=${unknownDomain}`);
+      const r = await request.get(
+        `${API_BASE}/api/v1/customization/resolve?domain=${unknownDomain}`,
+      );
       expect(r.status()).toBe(404);
       expect(JSON.stringify(await r.json())).not.toMatch(/StatusReason|StackTrace/i);
     }
 
     for (const sqli of ["' OR '1'='1", "'; DROP TABLE tenants;--", "ahly' UNION SELECT NULL--"]) {
-      const r1 = await request.get(`${API_BASE}/api/v1/customization/resolve?domain=${encodeURIComponent(sqli)}`);
-      const r2 = await request.get(`${API_BASE}/api/v1/auth/oidc/providers/admin?tenantId=${encodeURIComponent(sqli)}`);
+      const r1 = await request.get(
+        `${API_BASE}/api/v1/customization/resolve?domain=${encodeURIComponent(sqli)}`,
+      );
+      const r2 = await request.get(
+        `${API_BASE}/api/v1/auth/oidc/providers/admin?tenantId=${encodeURIComponent(sqli)}`,
+      );
       expect([400, 404]).toContain(r1.status());
       expect([400, 404]).toContain(r2.status());
     }
@@ -278,21 +308,53 @@ test.describe.serial("Platform Security Assurance & Adversarial Regression Matri
 
     const auditorLogin = await apiLogin(request, AHLY_AUDITOR, pwd);
     expect(auditorLogin.status).toBe(200);
-    expect((await request.get(`${API_BASE}/api/v1/tenants`, { headers: { Authorization: `Bearer ${auditorLogin.token}` } })).status()).toBe(403);
+    expect(
+      (
+        await request.get(`${API_BASE}/api/v1/tenants`, {
+          headers: { Authorization: `Bearer ${auditorLogin.token}` },
+        })
+      ).status(),
+    ).toBe(403);
 
     const cityLogin = await apiLogin(request, CITY_ADMIN, pwd);
     expect(cityLogin.status).toBe(200);
-    expect((await request.get(`${API_BASE}/api/v1/admins`, { headers: { Authorization: `Bearer ${cityLogin.token}`, "X-Tenant-Context": AHLY_TENANT_ID } })).status()).toBe(403);
-    expect((await request.get(`${API_BASE}/api/v1/admins?page=-5&pageSize=-10`, { headers: { Authorization: `Bearer ${cityLogin.token}` } })).status()).toBe(200);
+    expect(
+      (
+        await request.get(`${API_BASE}/api/v1/admins`, {
+          headers: {
+            Authorization: `Bearer ${cityLogin.token}`,
+            "X-Tenant-Context": AHLY_TENANT_ID,
+          },
+        })
+      ).status(),
+    ).toBe(403);
+    expect(
+      (
+        await request.get(`${API_BASE}/api/v1/admins?page=-5&pageSize=-10`, {
+          headers: { Authorization: `Bearer ${cityLogin.token}` },
+        })
+      ).status(),
+    ).toBe(200);
 
     const superLogin = await apiLogin(request, PLATFORM_ADMIN, pwd, true);
     expect(superLogin.status).toBe(200);
-    expect((await request.get(`${API_BASE}/api/v1/tenants?page=1&pageSize=5`, { headers: { Authorization: `Bearer ${superLogin.token}` } })).status()).toBe(200);
+    expect(
+      (
+        await request.get(`${API_BASE}/api/v1/tenants?page=1&pageSize=5`, {
+          headers: { Authorization: `Bearer ${superLogin.token}` },
+        })
+      ).status(),
+    ).toBe(200);
 
     let saw429 = false;
     for (let i = 0; i < 16; i++) {
-      const burst = await request.post(`${API_BASE}/api/v1/auth/passkeys/authentication/begin`, { data: { email: `rl-${i}@scripe-dev.local` } });
-      if (burst.status() === 429) { saw429 = true; break; }
+      const burst = await request.post(`${API_BASE}/api/v1/auth/passkeys/authentication/begin`, {
+        data: { email: `rl-${i}@scripe-dev.local` },
+      });
+      if (burst.status() === 429) {
+        saw429 = true;
+        break;
+      }
     }
     expect(saw429).toBe(true);
   });

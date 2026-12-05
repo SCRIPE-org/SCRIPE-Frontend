@@ -67,7 +67,7 @@ export function isVercelPreviewEnvironment(): boolean {
  */
 export function isFrameablePreviewPath(pathname: string): boolean {
   return PREVIEW_FRAMEABLE_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
 }
 
@@ -222,7 +222,7 @@ export function buildCommonSecurityHeaders(options: {
  */
 export function applyPageSecurityHeaders<T extends { headers: Headers }>(
   response: T,
-  options: PageSecurityHeaderOptions
+  options: PageSecurityHeaderOptions,
 ): T {
   const allowSelfFraming = isFrameablePreviewPath(options.pathname);
   const frameAncestorsMode = allowSelfFraming ? "SAMEORIGIN" : "DENY";
@@ -243,10 +243,7 @@ export function applyPageSecurityHeaders<T extends { headers: Headers }>(
     response.headers.set(header.key, header.value);
   }
 
-  response.headers.set(
-    "Cache-Control",
-    "private, no-store, no-cache, max-age=0, must-revalidate"
-  );
+  response.headers.set("Cache-Control", "private, no-store, no-cache, max-age=0, must-revalidate");
   response.headers.set("Pragma", "no-cache");
 
   return response;

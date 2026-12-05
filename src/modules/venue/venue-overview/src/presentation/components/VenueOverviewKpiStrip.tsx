@@ -89,7 +89,7 @@ export function VenueOverviewKpiStrip({ kpis, attentionCount, t }: Props) {
           <Card
             className={cn(
               "border-nx-line bg-nx-surface transition-all duration-nx-micro",
-              attentionCount > 0 && "border-warning/30 bg-warning/10 hover:border-warning/50"
+              attentionCount > 0 && "border-warning/30 bg-warning/10 hover:border-warning/50",
             )}
           >
             <CardContent className="flex items-center gap-3.5 p-4">
@@ -98,7 +98,7 @@ export function VenueOverviewKpiStrip({ kpis, attentionCount, t }: Props) {
                   "flex size-11 shrink-0 items-center justify-center rounded-nx-md border transition-colors",
                   attentionCount > 0
                     ? "border-warning/30 bg-warning/15 text-warning"
-                    : "bg-nx-surfaceSubtle border-nx-line text-nx-ink-2"
+                    : "bg-nx-surfaceSubtle border-nx-line text-nx-ink-2",
                 )}
               >
                 <ShieldAlert className="size-5" aria-hidden="true" />

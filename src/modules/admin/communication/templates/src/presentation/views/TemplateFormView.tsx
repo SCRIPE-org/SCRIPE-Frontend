@@ -27,24 +27,24 @@ import dynamic from "next/dynamic";
 const RichTextEditor = dynamic(
   () =>
     import("@core/ui/rich-text-editor/RichTextEditor").then((m) => ({ default: m.RichTextEditor })),
-  { ssr: false }
+  { ssr: false },
 );
 const PlaceholderSchemaBuilder = dynamic(
   () =>
     import("../components/PlaceholderSchemaBuilder").then((m) => ({
       default: m.PlaceholderSchemaBuilder,
     })),
-  { ssr: false }
+  { ssr: false },
 );
 const DesignVariablesPanel = dynamic(
   () =>
     import("../components/DesignVariablesPanel").then((m) => ({ default: m.DesignVariablesPanel })),
-  { ssr: false }
+  { ssr: false },
 );
 const TemplateLivePreview = dynamic(
   () =>
     import("../components/TemplateLivePreview").then((m) => ({ default: m.TemplateLivePreview })),
-  { ssr: false }
+  { ssr: false },
 );
 
 /**

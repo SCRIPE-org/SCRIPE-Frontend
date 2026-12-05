@@ -79,14 +79,26 @@ export class SovereignAccountRepository implements ISovereignAccountRepository {
   async getDossier(): Promise<SovereignDossierSlice> {
     return mapDossierSlice(await this.api.get<unknown>(PROFILE_ENDPOINTS.ACCOUNT.DOSSIER));
   }
-  async sendEmailVerification(payload?: SendEmailVerificationPayload): Promise<SendEmailVerificationResponse> {
-    return this.api.post<SendEmailVerificationResponse>(PROFILE_ENDPOINTS.ACCOUNT.SEND_EMAIL_VERIFICATION, payload ?? {});
+  async sendEmailVerification(
+    payload?: SendEmailVerificationPayload,
+  ): Promise<SendEmailVerificationResponse> {
+    return this.api.post<SendEmailVerificationResponse>(
+      PROFILE_ENDPOINTS.ACCOUNT.SEND_EMAIL_VERIFICATION,
+      payload ?? {},
+    );
   }
   async exportAccountData(): Promise<Record<string, unknown>> {
     return this.api.post<Record<string, unknown>>(PROFILE_ENDPOINTS.ACCOUNT.EXPORT_DOSSIER, {});
   }
-  async deactivateAccount(data?: { sudoCode?: string; sudoToken?: string }): Promise<{ deactivated?: boolean; message?: string }> {
-    return this.postWithOptionalSudo(PROFILE_ENDPOINTS.ACCOUNT.DEACTIVATE_ACCOUNT, data?.sudoCode ? { sudoCode: data.sudoCode } : {}, data?.sudoToken);
+  async deactivateAccount(data?: {
+    sudoCode?: string;
+    sudoToken?: string;
+  }): Promise<{ deactivated?: boolean; message?: string }> {
+    return this.postWithOptionalSudo(
+      PROFILE_ENDPOINTS.ACCOUNT.DEACTIVATE_ACCOUNT,
+      data?.sudoCode ? { sudoCode: data.sudoCode } : {},
+      data?.sudoToken,
+    );
   }
 
   async getSecurity(): Promise<SovereignSecuritySlice> {
@@ -94,7 +106,7 @@ export class SovereignAccountRepository implements ISovereignAccountRepository {
   }
 
   async updateSecurityPosture(
-    data: Parameters<ISovereignAccountRepository["updateSecurityPosture"]>[0]
+    data: Parameters<ISovereignAccountRepository["updateSecurityPosture"]>[0],
   ): Promise<void> {
     await this.api.put(PROFILE_ENDPOINTS.ACCOUNT.SECURITY, buildSecurityPosturePayload(data));
   }
@@ -104,7 +116,7 @@ export class SovereignAccountRepository implements ISovereignAccountRepository {
   }
 
   async pingSession(
-    sessionId: string
+    sessionId: string,
   ): Promise<{ sessionId: string; rttMilliseconds: number; status: string }> {
     return this.api.post(PROFILE_ENDPOINTS.ACCOUNT.PING_SESSION(sessionId), {});
   }
@@ -114,11 +126,11 @@ export class SovereignAccountRepository implements ISovereignAccountRepository {
   }
 
   async createDelegation(
-    data: Parameters<ISovereignAccountRepository["createDelegation"]>[0]
+    data: Parameters<ISovereignAccountRepository["createDelegation"]>[0],
   ): Promise<AdminDelegationItem> {
     const res = await this.api.post<unknown>(
       PROFILE_ENDPOINTS.ACCOUNT.DELEGATIONS,
-      buildCreateDelegationPayload(data)
+      buildCreateDelegationPayload(data),
     );
     return mapCreatedDelegation(res, data);
   }
@@ -142,7 +154,7 @@ export class SovereignAccountRepository implements ISovereignAccountRepository {
   }
 
   async getActivity(
-    countOrQuery: number | SovereignActivityQuery = 30
+    countOrQuery: number | SovereignActivityQuery = 30,
   ): Promise<SovereignActivitySlice> {
     const queryParams = buildActivityQueryParams(countOrQuery);
     const url = buildUrl(PROFILE_ENDPOINTS.ACCOUNT.ACTIVITY, queryParams);
@@ -154,7 +166,7 @@ export class SovereignAccountRepository implements ISovereignAccountRepository {
   }
 
   async updatePreferences(
-    data: Partial<SovereignPreferencesSlice>
+    data: Partial<SovereignPreferencesSlice>,
   ): Promise<SovereignPreferencesSlice> {
     await this.api.put(PROFILE_ENDPOINTS.ACCOUNT.PREFERENCES, buildPreferencesUpdatePayload(data));
     return this.getPreferences();
@@ -162,12 +174,12 @@ export class SovereignAccountRepository implements ISovereignAccountRepository {
 
   async getNotifications(): Promise<SovereignNotificationsSlice> {
     return mapNotificationsSlice(
-      await this.api.get<unknown>(PROFILE_ENDPOINTS.ACCOUNT.NOTIFICATIONS)
+      await this.api.get<unknown>(PROFILE_ENDPOINTS.ACCOUNT.NOTIFICATIONS),
     );
   }
 
   async updateNotifications(
-    data: Partial<SovereignNotificationsSlice>
+    data: Partial<SovereignNotificationsSlice>,
   ): Promise<SovereignNotificationsSlice> {
     const current = await this.getNotifications();
     const resolvedRowVersion = data.rowVersion ?? current.rowVersion;
@@ -208,23 +220,23 @@ export class SovereignAccountRepository implements ISovereignAccountRepository {
     requestType: string,
     targetCode: string,
     notes: string = "",
-    sudoToken?: string
+    sudoToken?: string,
   ): Promise<void> {
     await this.postWithOptionalSudo(
       PROFILE_ENDPOINTS.ACCOUNT.PLAN_REQUEST,
       { actionType: requestType, targetCode, notes },
-      sudoToken
+      sudoToken,
     );
   }
 
   async getIntegrations(): Promise<SovereignIntegrationsSlice> {
     return mapIntegrationsSlice(
-      await this.api.get<unknown>(PROFILE_ENDPOINTS.ACCOUNT.INTEGRATIONS)
+      await this.api.get<unknown>(PROFILE_ENDPOINTS.ACCOUNT.INTEGRATIONS),
     );
   }
 
   async createIntegrationItem(
-    data: Parameters<ISovereignAccountRepository["createIntegrationItem"]>[0]
+    data: Parameters<ISovereignAccountRepository["createIntegrationItem"]>[0],
   ) {
     const trimmedDesc = data.description?.trim();
     const res = await this.api.post<IntegrationSecretResponse>(
@@ -236,7 +248,7 @@ export class SovereignAccountRepository implements ISovereignAccountRepository {
         expiresInDays: data.expiresInDays ?? 90,
         ...(trimmedDesc ? { description: trimmedDesc } : {}),
         ...(data.allowedCidrs ? { allowedCidrs: data.allowedCidrs } : {}),
-      }
+      },
     );
     return {
       id: String(res?.id ?? ""),
@@ -248,7 +260,7 @@ export class SovereignAccountRepository implements ISovereignAccountRepository {
 
   async updatePersonalAccessToken(
     id: string,
-    data: Parameters<ISovereignAccountRepository["updatePersonalAccessToken"]>[1]
+    data: Parameters<ISovereignAccountRepository["updatePersonalAccessToken"]>[1],
   ) {
     const res = await this.api.put<unknown>(PROFILE_ENDPOINTS.INTEGRATION_PAT_UPDATE(id), {
       name: data.name,
@@ -264,7 +276,7 @@ export class SovereignAccountRepository implements ISovereignAccountRepository {
   async rollPersonalAccessToken(id: string) {
     const res = await this.api.post<IntegrationSecretResponse>(
       PROFILE_ENDPOINTS.INTEGRATION_PAT_ROLL(id),
-      {}
+      {},
     );
     return {
       id: String(res?.id ?? id),

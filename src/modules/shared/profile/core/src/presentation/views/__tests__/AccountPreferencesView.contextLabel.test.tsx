@@ -101,7 +101,8 @@ vi.mock("@core/providers/navigation-provider", () => ({
 vi.mock("@core/di", () => ({
   getCoreContainer: () => ({
     navigationRepository: {
-      fetchLandingTargetCatalog: (...args: unknown[]) => mockState.fetchLandingTargetCatalog(...args),
+      fetchLandingTargetCatalog: (...args: unknown[]) =>
+        mockState.fetchLandingTargetCatalog(...args),
       setWorkspaceStartPage: (...args: unknown[]) => mockState.setWorkspaceStartPage(...args),
       resetWorkspaceStartPage: (...args: unknown[]) => mockState.resetWorkspaceStartPage(...args),
     },
@@ -199,10 +200,10 @@ describe("AccountPreferencesView — startup active context label resolution", (
     render(<AccountPreferencesView />);
 
     expect(screen.getByTestId("startup-active-context-badge")).toHaveTextContent(
-      "profile.preferences.startupContextPlatform"
+      "profile.preferences.startupContextPlatform",
     );
     expect(screen.getByTestId("account-scope-banner-context")).toHaveTextContent(
-      "profile.preferences.startupContextPlatform"
+      "profile.preferences.startupContextPlatform",
     );
     expect(screen.getByTestId("scope-banner-superadmin-note")).toBeInTheDocument();
   });
@@ -234,9 +235,7 @@ describe("AccountPreferencesView — startup active context label resolution", (
     rerender(<AccountPreferencesView />);
 
     const impersonatedBadge = screen.getByTestId("startup-active-context-badge");
-    expect(impersonatedBadge).toHaveTextContent(
-      "Al-Ahly Sports Academy / أكاديمية الأهلي الرياضية"
-    );
+    expect(impersonatedBadge).toHaveTextContent("Al-Ahly Sports Academy / أكاديمية الأهلي الرياضية");
     expect(impersonatedBadge).not.toHaveTextContent("Organization");
   });
 
@@ -264,7 +263,7 @@ describe("AccountPreferencesView — startup active context label resolution", (
 
     const { rerender } = render(<AccountPreferencesView />);
     expect(screen.getByTestId("startup-active-context-badge")).toHaveTextContent(
-      "Al-Ahly Drilled-Down Tenant"
+      "Al-Ahly Drilled-Down Tenant",
     );
 
     // Without currentTenant and principalContext.activeTenantName, use clubAffiliation over "Organization"
@@ -284,7 +283,7 @@ describe("AccountPreferencesView — startup active context label resolution", (
     };
     rerender(<AccountPreferencesView />);
     expect(screen.getByTestId("startup-active-context-badge")).toHaveTextContent(
-      "Al-Ahly Club Affiliation"
+      "Al-Ahly Club Affiliation",
     );
 
     // Without currentTenant or accountContext tenant fields, explicit non-fallback activeTenantName works cleanly
@@ -292,7 +291,7 @@ describe("AccountPreferencesView — startup active context label resolution", (
     mockState.activeTenantName = "  SCRIPE Technologies SAE  ";
     rerender(<AccountPreferencesView />);
     expect(screen.getByTestId("startup-active-context-badge")).toHaveTextContent(
-      "SCRIPE Technologies SAE"
+      "SCRIPE Technologies SAE",
     );
   });
 
@@ -334,7 +333,7 @@ describe("AccountPreferencesView — startup active context label resolution", (
     };
     rerender(<AccountPreferencesView />);
     expect(screen.getByTestId("startup-active-context-badge")).toHaveTextContent(
-      "profile.preferences.startupContextTenant"
+      "profile.preferences.startupContextTenant",
     );
   });
 
@@ -391,7 +390,7 @@ describe("AccountPreferencesView — startup active context label resolution", (
             breadcrumbAr: ["عمليات العملاء", "العملاء المحتملون"],
           },
         ],
-      })
+      }),
     );
 
     const queryClient = new QueryClient({
@@ -401,7 +400,7 @@ describe("AccountPreferencesView — startup active context label resolution", (
     render(
       <QueryClientProvider client={queryClient}>
         <AccountPreferencesView />
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     await waitFor(() => {
@@ -529,7 +528,7 @@ describe("AccountPreferencesView — startup active context label resolution", (
             breadcrumbAr: ["الجدولة"],
           },
         ],
-      })
+      }),
     );
 
     const queryClient = new QueryClient({
@@ -539,7 +538,7 @@ describe("AccountPreferencesView — startup active context label resolution", (
     render(
       <QueryClientProvider client={queryClient}>
         <AccountPreferencesView />
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     await waitFor(() => {

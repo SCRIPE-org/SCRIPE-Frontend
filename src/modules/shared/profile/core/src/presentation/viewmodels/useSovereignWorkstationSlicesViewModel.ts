@@ -79,8 +79,7 @@ export function useSovereignNotificationsSlice() {
     onSuccess: () => qc.invalidateQueries({ queryKey: sovereignAccountKeys.notifications() }),
   });
   const markReadMutation = useMutation({
-    mutationFn: (id: string) =>
-      container.sovereignAccountRepository.markNotificationAsRead(id),
+    mutationFn: (id: string) => container.sovereignAccountRepository.markNotificationAsRead(id),
     onSuccess: () => qc.invalidateQueries({ queryKey: sovereignAccountKeys.notifications() }),
   });
   const markAllReadMutation = useMutation({
@@ -181,7 +180,7 @@ export function useSovereignIntegrationsSlice() {
   });
   const createMutation = useMutation({
     mutationFn: (
-      data: Parameters<typeof container.sovereignAccountRepository.createIntegrationItem>[0]
+      data: Parameters<typeof container.sovereignAccountRepository.createIntegrationItem>[0],
     ) => container.sovereignAccountRepository.createIntegrationItem(data),
     onSuccess: () => qc.invalidateQueries({ queryKey: sovereignAccountKeys.integrations() }),
   });
@@ -195,9 +194,7 @@ export function useSovereignIntegrationsSlice() {
       payload,
     }: {
       id: string;
-      payload: Parameters<
-        typeof container.sovereignAccountRepository.updatePersonalAccessToken
-      >[1];
+      payload: Parameters<typeof container.sovereignAccountRepository.updatePersonalAccessToken>[1];
     }) => container.sovereignAccountRepository.updatePersonalAccessToken(id, payload),
     onSuccess: () => qc.invalidateQueries({ queryKey: sovereignAccountKeys.integrations() }),
   });
@@ -229,14 +226,12 @@ export function useAccountIntegrationsSliceViewModel() {
     integrationsError: error instanceof Error ? error.message : null,
     refetchIntegrations: refetch,
     createIntegrationItem: (
-      payload: Parameters<typeof container.sovereignAccountRepository.createIntegrationItem>[0]
+      payload: Parameters<typeof container.sovereignAccountRepository.createIntegrationItem>[0],
     ) => createMutation.mutateAsync(payload),
     isCreatingItem: createMutation.isPending,
     updatePersonalAccessToken: (
       id: string,
-      payload: Parameters<
-        typeof container.sovereignAccountRepository.updatePersonalAccessToken
-      >[1]
+      payload: Parameters<typeof container.sovereignAccountRepository.updatePersonalAccessToken>[1],
     ) => updatePatMutation.mutateAsync({ id, payload }),
     isUpdatingPat: updatePatMutation.isPending,
     rollPersonalAccessToken: (id: string) => rollPatMutation.mutateAsync(id),

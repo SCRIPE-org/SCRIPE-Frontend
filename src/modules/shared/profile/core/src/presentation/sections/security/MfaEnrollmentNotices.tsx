@@ -33,7 +33,9 @@ export function MfaLockedControlsNotice({ t }: MfaEnrollmentNoticeProps) {
     <Alert variant="default" data-testid="mfa-enroll-locked-controls-notice">
       <Lock className="h-4 w-4" aria-hidden="true" />
       <AlertDescription className="space-y-1 text-xs">
-        <p className="font-semibold text-nx-ink">{t("profile.security.mfaEnrollLockedControlsTitle")}</p>
+        <p className="font-semibold text-nx-ink">
+          {t("profile.security.mfaEnrollLockedControlsTitle")}
+        </p>
         <p className="text-nx-ink-2">{t("profile.security.mfaEnrollLockedControlsDesc")}</p>
       </AlertDescription>
     </Alert>

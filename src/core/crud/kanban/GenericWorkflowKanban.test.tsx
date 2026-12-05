@@ -99,7 +99,7 @@ describe("GenericWorkflowKanban", () => {
     render(<GenericWorkflowKanban config={config} items={mockItems} />);
 
     expect(
-      screen.getByText("Transition rejected by Four-Eyes separation of duties.")
+      screen.getByText("Transition rejected by Four-Eyes separation of duties."),
     ).toBeInTheDocument();
 
     const dismissBtn = screen.getByRole("button", { name: /dismiss error/i });
@@ -143,10 +143,22 @@ describe("GenericWorkflowKanban", () => {
     expect(screen.getByText("3 Cards")).toBeInTheDocument();
 
     // Verify data-testid and data-stage-key attributes on all columns
-    expect(screen.getByTestId("kanban-column-discovery")).toHaveAttribute("data-stage-key", "discovery");
-    expect(screen.getByTestId("kanban-column-qualification")).toHaveAttribute("data-stage-key", "qualification");
-    expect(screen.getByTestId("kanban-column-closed_won")).toHaveAttribute("data-stage-key", "closed_won");
-    expect(screen.getByTestId("kanban-column-closed_lost")).toHaveAttribute("data-stage-key", "closed_lost");
+    expect(screen.getByTestId("kanban-column-discovery")).toHaveAttribute(
+      "data-stage-key",
+      "discovery",
+    );
+    expect(screen.getByTestId("kanban-column-qualification")).toHaveAttribute(
+      "data-stage-key",
+      "qualification",
+    );
+    expect(screen.getByTestId("kanban-column-closed_won")).toHaveAttribute(
+      "data-stage-key",
+      "closed_won",
+    );
+    expect(screen.getByTestId("kanban-column-closed_lost")).toHaveAttribute(
+      "data-stage-key",
+      "closed_lost",
+    );
   });
 
   it("renders swimlanes with scoped collapse/expand buttons and stage columns", () => {
@@ -165,7 +177,9 @@ describe("GenericWorkflowKanban", () => {
     expect(screen.getByText("Enterprise Deals")).toBeInTheDocument();
     expect(screen.getByText("SMB Deals")).toBeInTheDocument();
 
-    const collapseEnterpriseBtn = screen.getByRole("button", { name: /collapse enterprise deals/i });
+    const collapseEnterpriseBtn = screen.getByRole("button", {
+      name: /collapse enterprise deals/i,
+    });
     expect(collapseEnterpriseBtn).toBeInTheDocument();
     fireEvent.click(collapseEnterpriseBtn);
 
@@ -189,7 +203,7 @@ describe("GenericWorkflowKanban", () => {
             Delete {item.title}
           </button>
         )}
-      />
+      />,
     );
 
     expect(screen.queryByRole("button", { name: /^drag /i })).toBeNull();
@@ -225,7 +239,7 @@ describe("GenericWorkflowKanban", () => {
         config={config}
         items={[]}
         emptyState={<div data-testid="kanban-custom-empty">No matching deals</div>}
-      />
+      />,
     );
 
     expect(screen.getByTestId("kanban-custom-empty")).toBeInTheDocument();
@@ -234,7 +248,7 @@ describe("GenericWorkflowKanban", () => {
     fireEvent.click(collapseCol);
     expect(screen.getByRole("button", { name: "Expand Discovery" })).toHaveAttribute(
       "aria-expanded",
-      "false"
+      "false",
     );
   });
 
@@ -279,7 +293,7 @@ describe("GenericWorkflowKanban", () => {
           onToggleSelectItem,
         }}
         items={workItems}
-      />
+      />,
     );
 
     const cards = screen.getAllByTestId("kanban-sortable-card");
@@ -339,7 +353,7 @@ describe("GenericWorkflowKanban", () => {
           enableKeyboardMove: true,
         }}
         items={workItems}
-      />
+      />,
     );
 
     const moveTrigger = screen.getByTestId("kanban-card-move-trigger-item-1");
@@ -362,7 +376,7 @@ describe("GenericWorkflowKanban", () => {
     expect(onMoveItem).toHaveBeenCalledWith(
       workItems[0],
       "review",
-      expect.objectContaining({ state: "allowed_screen_required", actionLabel: "Review Form" })
+      expect.objectContaining({ state: "allowed_screen_required", actionLabel: "Review Form" }),
     );
 
     rerender(
@@ -375,7 +389,7 @@ describe("GenericWorkflowKanban", () => {
           enableKeyboardMove: false,
         }}
         items={workItems}
-      />
+      />,
     );
 
     expect(screen.queryByTestId("kanban-card-move-trigger-item-1")).toBeNull();
@@ -399,7 +413,7 @@ describe("GenericWorkflowKanban", () => {
           onToggleSelectItem: vi.fn(),
         }}
         items={workItems}
-      />
+      />,
     );
 
     const card = screen.getByTestId("kanban-sortable-card");
@@ -430,7 +444,7 @@ describe("GenericWorkflowKanban", () => {
           onMoveItem,
         }}
         items={workItems}
-      />
+      />,
     );
 
     expect(screen.queryByTestId("kanban-toolbar")).toBeNull();
@@ -444,7 +458,7 @@ describe("GenericWorkflowKanban", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("kanban-error-alert")).toHaveTextContent(
-        "Workflow gate rejected move"
+        "Workflow gate rejected move",
       );
     });
 
@@ -460,7 +474,7 @@ describe("GenericWorkflowKanban", () => {
         }}
         items={[]}
         emptyState={<div data-testid="single-empty-panel">No workflow stages</div>}
-      />
+      />,
     );
 
     expect(screen.getAllByTestId("single-empty-panel")).toHaveLength(1);
@@ -487,7 +501,7 @@ describe("GenericWorkflowKanban", () => {
           ),
         }}
         items={[]}
-      />
+      />,
     );
 
     expect(screen.getByTestId("header-extra-action-backlog")).toBeInTheDocument();
@@ -506,9 +520,7 @@ describe("GenericWorkflowKanban", () => {
       { stageKey: "backlog", label: "Backlog", category: "todo" },
       { stageKey: "done", label: "Done", category: "done" },
     ];
-    const workItems: TestItem[] = [
-      { id: "rec-1", title: "Inspection Check", stageKey: "backlog" },
-    ];
+    const workItems: TestItem[] = [{ id: "rec-1", title: "Inspection Check", stageKey: "backlog" }];
 
     const { rerender } = render(
       <GenericWorkflowKanban
@@ -519,12 +531,10 @@ describe("GenericWorkflowKanban", () => {
           onToggleSelectItem: vi.fn(),
           onMoveItem,
           onAddItemToStage: vi.fn(),
-          renderCard: (item) => (
-            <div data-testid={`custom-work-card-${item.id}`}>{item.title}</div>
-          ),
+          renderCard: (item) => <div data-testid={`custom-work-card-${item.id}`}>{item.title}</div>,
         }}
         items={workItems}
-      />
+      />,
     );
 
     const customEl = screen.getByTestId("custom-work-card-rec-1");
@@ -541,7 +551,7 @@ describe("GenericWorkflowKanban", () => {
     expect(onMoveItem).toHaveBeenCalledWith(
       workItems[0],
       "done",
-      expect.objectContaining({ state: "allowed_instant" })
+      expect.objectContaining({ state: "allowed_instant" }),
     );
 
     rerender(
@@ -552,12 +562,10 @@ describe("GenericWorkflowKanban", () => {
           isReadOnly: true,
           onMoveItem,
           onAddItemToStage: vi.fn(),
-          renderCard: (item) => (
-            <div data-testid={`custom-work-card-${item.id}`}>{item.title}</div>
-          ),
+          renderCard: (item) => <div data-testid={`custom-work-card-${item.id}`}>{item.title}</div>,
         }}
         items={workItems}
-      />
+      />,
     );
 
     expect(screen.queryByTestId("kanban-card-move-trigger-rec-1")).toBeNull();

@@ -83,7 +83,7 @@ export class CustomizationService implements ICustomizationService {
 
   async getAuditLog(page: number = 1, pageSize: number = 20): Promise<AuditLogPagedResultJson> {
     return this.apiService.get<AuditLogPagedResultJson>(
-      `${BRANDING_ENDPOINTS.TENANTS.AUDIT_LOG}?page=${page}&pageSize=${pageSize}`
+      `${BRANDING_ENDPOINTS.TENANTS.AUDIT_LOG}?page=${page}&pageSize=${pageSize}`,
     );
   }
 

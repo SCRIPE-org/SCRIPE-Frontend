@@ -21,11 +21,7 @@ interface NewPasswordStepProps {
  * Unified new-password creation step backed by `<PasswordWithPolicyField>` and
  * server-driven `PasswordPolicyModel` (never hardcoded length rules).
  */
-export function NewPasswordStep({
-  vm,
-  totalSteps = 5,
-  showStepDots = true,
-}: NewPasswordStepProps) {
+export function NewPasswordStep({ vm, totalSteps = 5, showStepDots = true }: NewPasswordStepProps) {
   const { t } = useI18n();
 
   const resolveError = (err: string) => {
@@ -69,11 +65,11 @@ export function NewPasswordStep({
             {vm.selectedWorkspaces.length === 1
               ? t("auth.resetPasswordFor").replace(
                   "{{workspace}}",
-                  vm.selectedWorkspaces[0].tenantName
+                  vm.selectedWorkspaces[0].tenantName,
                 )
               : t("auth.resetPasswordForCount").replace(
                   "{{count}}",
-                  String(vm.selectedWorkspaces.length)
+                  String(vm.selectedWorkspaces.length),
                 )}
           </p>
         )}

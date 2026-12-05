@@ -128,7 +128,7 @@ export class AdminMapper {
       entity.data.groupNamesAr,
       entity.isAccountActivated,
       entity.mustChangePassword,
-      entity.isProtected
+      entity.isProtected,
     );
   }
 
@@ -163,7 +163,7 @@ export class AdminMapper {
       request.notes,
       request.tenantId,
       request.roleIds,
-      request.userGroupIds
+      request.userGroupIds,
     );
   }
 
@@ -177,7 +177,7 @@ export class AdminMapper {
       request.phoneNumber,
       request.email,
       request.notes,
-      request.isActive
+      request.isActive,
     );
   }
 

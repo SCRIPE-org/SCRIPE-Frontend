@@ -196,7 +196,7 @@ export function BundleDetailModal({
                   "focus-visible:shadow-nx-focus focus-visible:outline-none",
                   applyMode === "replace"
                     ? "border-nx-accent bg-nx-accent-wash hover:bg-nx-accent-wash"
-                    : "border-nx-line hover:border-nx-line-hi hover:bg-transparent"
+                    : "border-nx-line hover:border-nx-line-hi hover:bg-transparent",
                 )}
                 onClick={() => setApplyMode("replace")}
               >
@@ -219,7 +219,7 @@ export function BundleDetailModal({
                   "focus-visible:shadow-nx-focus focus-visible:outline-none",
                   applyMode === "merge"
                     ? "border-nx-accent bg-nx-accent-wash hover:bg-nx-accent-wash"
-                    : "border-nx-line hover:border-nx-line-hi hover:bg-transparent"
+                    : "border-nx-line hover:border-nx-line-hi hover:bg-transparent",
                 )}
                 onClick={() => setApplyMode("merge")}
               >

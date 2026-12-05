@@ -72,7 +72,10 @@ export function GovernanceBreakGlassSection({
           {hasStandingRoot ? (
             <Shield className="h-4 w-4 text-nx-accent" style={{ minWidth: 16, minHeight: 16 }} />
           ) : (
-            <AlertTriangle className="h-4 w-4 text-warning" style={{ minWidth: 16, minHeight: 16 }} />
+            <AlertTriangle
+              className="h-4 w-4 text-warning"
+              style={{ minWidth: 16, minHeight: 16 }}
+            />
           )}
           <CardTitle className="text-base font-bold text-nx-ink">
             {hasStandingRoot
@@ -107,7 +110,10 @@ export function GovernanceBreakGlassSection({
             {onTicketChange && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2 space-y-1.5">
-                  <Label htmlFor="break-glass-ticket-input" className="text-xs font-semibold text-nx-ink">
+                  <Label
+                    htmlFor="break-glass-ticket-input"
+                    className="text-xs font-semibold text-nx-ink"
+                  >
                     {t("profile.governance.breakGlassTicketLabel")}
                   </Label>
                   <Input
@@ -158,7 +164,10 @@ export function GovernanceBreakGlassSection({
                     {t("profile.governance.breakGlassScopesLabel")}
                   </Label>
                   {selectedScopes.length > 0 && (
-                    <Badge variant="outline" className="text-[10px] font-mono border-nx-line text-nx-ink-2">
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] font-mono border-nx-line text-nx-ink-2"
+                    >
                       {selectedScopes.length} / 15
                     </Badge>
                   )}

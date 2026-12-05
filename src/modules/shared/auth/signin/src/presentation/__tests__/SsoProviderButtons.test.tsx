@@ -78,11 +78,13 @@ describe("SsoProviderButtons smart adaptive layout & resilience", () => {
   it("renders a single provider full-width (minmax(0, 1fr)) with full localized label and no colored dot", () => {
     const { container } = render(
       <SsoProviderButtons
-        providers={[makeProvider({ id: "g", name: "Google", slug: "google", buttonColor: "#4285F4" })]}
+        providers={[
+          makeProvider({ id: "g", name: "Google", slug: "google", buttonColor: "#4285F4" }),
+        ]}
         isLoading={false}
         error={null}
         onProviderClick={vi.fn()}
-      />
+      />,
     );
 
     const grid = screen.getByTestId("sso-provider-buttons-grid");
@@ -113,7 +115,7 @@ describe("SsoProviderButtons smart adaptive layout & resilience", () => {
         isLoading={false}
         error={null}
         onProviderClick={vi.fn()}
-      />
+      />,
     );
 
     const grid = screen.getByTestId("sso-provider-buttons-grid");
@@ -145,7 +147,7 @@ describe("SsoProviderButtons smart adaptive layout & resilience", () => {
         isLoading={false}
         error={null}
         onProviderClick={onProviderClick}
-      />
+      />,
     );
 
     const grid = screen.getByTestId("sso-provider-buttons-grid");
@@ -185,7 +187,7 @@ describe("SsoProviderButtons smart adaptive layout & resilience", () => {
         isLoading={false}
         error={null}
         onProviderClick={vi.fn()}
-      />
+      />,
     );
 
     const grid = screen.getByTestId("sso-provider-buttons-grid");
@@ -209,14 +211,14 @@ describe("SsoProviderButtons smart adaptive layout & resilience", () => {
         discoveryError="auth.sso.discoveryRateLimited"
         onRetryProviders={onRetry}
         onProviderClick={vi.fn()}
-      />
+      />,
     );
 
     const alerts = screen.getAllByRole("alert");
     expect(alerts.length).toBe(2);
     expect(screen.getByText("auth.sso.callbackErrorGeneric")).toBeInTheDocument();
     expect(screen.getByTestId("sso-discovery-error")).toHaveTextContent(
-      "auth.sso.discoveryRateLimited"
+      "auth.sso.discoveryRateLimited",
     );
 
     fireEvent.click(screen.getByRole("button", { name: /auth\.sso\.retryProviders/i }));
@@ -254,7 +256,7 @@ describe("SsoProviderButtons smart adaptive layout & resilience", () => {
         isLoading={false}
         error={null}
         onProviderClick={vi.fn()}
-      />
+      />,
     );
 
     const btn = screen.getByRole("button", { name: "Sign in with Google" });
@@ -270,8 +272,18 @@ describe("SsoProviderButtons smart adaptive layout & resilience", () => {
     render(
       <SsoProviderButtons
         providers={[
-          makeProvider({ id: "g", name: "Google", slug: "google", buttonLabel: "Sign in with Google" }),
-          makeProvider({ id: "m", name: "Microsoft", slug: "microsoft", buttonLabel: "Sign in with Microsoft" }),
+          makeProvider({
+            id: "g",
+            name: "Google",
+            slug: "google",
+            buttonLabel: "Sign in with Google",
+          }),
+          makeProvider({
+            id: "m",
+            name: "Microsoft",
+            slug: "microsoft",
+            buttonLabel: "Sign in with Microsoft",
+          }),
           makeProvider({
             id: "a",
             name: "Al Ahly SC Enterprise SSO",
@@ -283,7 +295,7 @@ describe("SsoProviderButtons smart adaptive layout & resilience", () => {
         isLoading={false}
         error={null}
         onProviderClick={vi.fn()}
-      />
+      />,
     );
 
     const grid = screen.getByTestId("sso-provider-buttons-grid");
@@ -305,7 +317,7 @@ describe("SsoProviderButtons smart adaptive layout & resilience", () => {
         disabled={false}
         hasError={false}
         t={(key) => key}
-      />
+      />,
     );
 
     const input = document.getElementById("password") as HTMLInputElement;
@@ -321,7 +333,7 @@ describe("SsoProviderButtons smart adaptive layout & resilience", () => {
 
   it("isolates parenthetical Arabic company names inside <bdi> and syncs NxThemeSwitcher with html.dark", () => {
     const { container } = render(
-      <div>{formatBidiCompanyName("Arab Contractors FC (نادي المقاولون العرب)")}</div>
+      <div>{formatBidiCompanyName("Arab Contractors FC (نادي المقاولون العرب)")}</div>,
     );
     const bdi = container.querySelector("bdi");
     expect(bdi).not.toBeNull();

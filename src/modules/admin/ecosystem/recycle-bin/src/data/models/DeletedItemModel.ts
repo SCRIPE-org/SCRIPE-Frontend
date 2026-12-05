@@ -48,7 +48,7 @@ export class DeletedItemModel {
     public readonly email?: string,
     public readonly tenantName?: string,
     public readonly deletedAt?: string,
-    public readonly deletedByName?: string
+    public readonly deletedByName?: string,
   ) {}
 
   /**
@@ -63,7 +63,7 @@ export class DeletedItemModel {
       json.email,
       json.tenantName,
       json.deletedAt,
-      json.deletedByName
+      json.deletedByName,
     );
   }
 

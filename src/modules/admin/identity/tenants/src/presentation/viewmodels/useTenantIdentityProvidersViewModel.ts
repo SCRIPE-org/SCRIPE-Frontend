@@ -27,7 +27,10 @@ import type {
 import { buildTenantIdpToggleUpdatePayload } from "../utils/tenantIdentityProvider.helpers";
 
 function isSudoCancelledError(err: unknown): boolean {
-  return err instanceof Error && /sudo verification was cancelled|sudo session (locked|reset)/i.test(err.message);
+  return (
+    err instanceof Error &&
+    /sudo verification was cancelled|sudo session (locked|reset)/i.test(err.message)
+  );
 }
 
 /** TanStack Query key factory for tenant-scoped identity providers. */
@@ -53,7 +56,7 @@ export interface UseTenantIdentityProvidersViewModelReturn {
   openEditDialog: (id: string) => Promise<void>;
   closeDialog: () => void;
   saveProvider: (
-    payload: CreateTenantIdentityProviderPayload | UpdateTenantIdentityProviderPayload
+    payload: CreateTenantIdentityProviderPayload | UpdateTenantIdentityProviderPayload,
   ) => Promise<void>;
   isSaving: boolean;
   toggleActive: (provider: TenantIdentityProviderListItem, nextActive: boolean) => Promise<void>;
@@ -72,7 +75,7 @@ export interface UseTenantIdentityProvidersViewModelReturn {
  * and connectivity testing for a tenant's scoped identity providers.
  */
 export function useTenantIdentityProvidersViewModel(
-  tenantId: string
+  tenantId: string,
 ): UseTenantIdentityProvidersViewModelReturn {
   const { t } = useI18n();
   const { toast } = useEnhancedToast();
@@ -119,18 +122,22 @@ export function useTenantIdentityProvidersViewModel(
       try {
         const detail = await identityContainer.tenantRepository.getIdentityProviderById(
           tenantId,
-          id
+          id,
         );
         setEditingProvider(detail);
         setDialogOpen(true);
       } catch (err) {
         if (isSudoCancelledError(err)) return;
-        toast({ title: t("common.error"), description: err instanceof Error ? err.message : t("tenant.idpLoadError"), variant: "destructive" });
+        toast({
+          title: t("common.error"),
+          description: err instanceof Error ? err.message : t("tenant.idpLoadError"),
+          variant: "destructive",
+        });
       } finally {
         setIsLoadingDetail(false);
       }
     },
-    [tenantId, toast, t]
+    [tenantId, toast, t],
   );
 
   const closeDialog = useCallback(() => {
@@ -177,7 +184,7 @@ export function useTenantIdentityProvidersViewModel(
         await createMutation.mutateAsync(payload);
       }
     },
-    [editingProvider, createMutation, updateMutation]
+    [editingProvider, createMutation, updateMutation],
   );
 
   const toggleActive = useCallback(
@@ -190,7 +197,7 @@ export function useTenantIdentityProvidersViewModel(
         queryClient.setQueryData<PagedResult<TenantIdentityProviderListItem>>(listQueryKey, {
           ...previous,
           items: previous.items.map((item) =>
-            item.id === provider.id ? { ...item, isActive: nextActive } : item
+            item.id === provider.id ? { ...item, isActive: nextActive } : item,
           ),
         });
       }
@@ -198,12 +205,12 @@ export function useTenantIdentityProvidersViewModel(
       try {
         const detail = await identityContainer.tenantRepository.getIdentityProviderById(
           tenantId,
-          provider.id
+          provider.id,
         );
         await identityContainer.tenantRepository.updateIdentityProvider(
           tenantId,
           provider.id,
-          buildTenantIdpToggleUpdatePayload(detail, nextActive)
+          buildTenantIdpToggleUpdatePayload(detail, nextActive),
         );
         toast({
           title: t("common.success"),
@@ -215,13 +222,17 @@ export function useTenantIdentityProvidersViewModel(
       } catch (err) {
         if (previous) queryClient.setQueryData(listQueryKey, previous);
         if (!isSudoCancelledError(err)) {
-          toast({ title: t("common.error"), description: err instanceof Error ? err.message : t("tenant.idpToggleFailed"), variant: "destructive" });
+          toast({
+            title: t("common.error"),
+            description: err instanceof Error ? err.message : t("tenant.idpToggleFailed"),
+            variant: "destructive",
+          });
         }
       } finally {
         setTogglingId(null);
       }
     },
-    [queryClient, listQueryKey, tenantId, toast, t, invalidateList]
+    [queryClient, listQueryKey, tenantId, toast, t, invalidateList],
   );
 
   const testConnection = useCallback(
@@ -230,25 +241,34 @@ export function useTenantIdentityProvidersViewModel(
       try {
         const result = await identityContainer.tenantRepository.testIdentityProviderConnection(
           tenantId,
-          id
+          id,
         );
         setTestResults((prev) => ({ ...prev, [id]: result }));
         toast({
-          title: result.isSuccess ? t("tenant.idpTestSuccessTitle") : t("tenant.idpTestFailedTitle"),
+          title: result.isSuccess
+            ? t("tenant.idpTestSuccessTitle")
+            : t("tenant.idpTestFailedTitle"),
           description: result.message,
           variant: result.isSuccess ? "default" : "destructive",
         });
       } catch (err) {
         if (!isSudoCancelledError(err)) {
           const message = err instanceof Error ? err.message : t("tenant.idpTestFailedTitle");
-          setTestResults((prev) => ({ ...prev, [id]: { isSuccess: false, message, discoveredIssuer: null, discoveredEndpoints: [] } }));
-          toast({ title: t("tenant.idpTestFailedTitle"), description: message, variant: "destructive" });
+          setTestResults((prev) => ({
+            ...prev,
+            [id]: { isSuccess: false, message, discoveredIssuer: null, discoveredEndpoints: [] },
+          }));
+          toast({
+            title: t("tenant.idpTestFailedTitle"),
+            description: message,
+            variant: "destructive",
+          });
         }
       } finally {
         setTestingId(null);
       }
     },
-    [tenantId, toast, t]
+    [tenantId, toast, t],
   );
 
   const deleteMutation = useMutation({

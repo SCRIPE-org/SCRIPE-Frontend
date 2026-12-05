@@ -3,13 +3,7 @@
 import React from "react";
 import { Filter, RotateCcw } from "lucide-react";
 import { Button } from "@core/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
 
 const FILTER_STATUSES = [
@@ -48,10 +42,7 @@ export function JobsFilterToolbar({
   const { t } = useI18n();
 
   return (
-    <div
-      className="flex flex-wrap items-center gap-2"
-      data-testid="jobs-filter-toolbar"
-    >
+    <div className="flex flex-wrap items-center gap-2" data-testid="jobs-filter-toolbar">
       <Filter className="h-4 w-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
 
       <Select value={statusFilter} onValueChange={onStatusFilterChange}>
@@ -63,9 +54,7 @@ export function JobsFilterToolbar({
           <SelectValue placeholder={t("adminDataTransferJobs.filters.allStatuses")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">
-            {t("adminDataTransferJobs.filters.allStatuses")}
-          </SelectItem>
+          <SelectItem value="all">{t("adminDataTransferJobs.filters.allStatuses")}</SelectItem>
           {FILTER_STATUSES.map((status) => (
             <SelectItem key={status} value={status}>
               {t(`adminDataTransferJobs.statuses.${status}`, { defaultValue: status })}
@@ -83,9 +72,7 @@ export function JobsFilterToolbar({
           <SelectValue placeholder={t("adminDataTransferJobs.filters.allKinds")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">
-            {t("adminDataTransferJobs.filters.allKinds")}
-          </SelectItem>
+          <SelectItem value="all">{t("adminDataTransferJobs.filters.allKinds")}</SelectItem>
           {FILTER_KINDS.map((kind) => (
             <SelectItem key={kind} value={kind}>
               {t(`adminDataTransferJobs.kinds.${kind}`, { defaultValue: kind })}

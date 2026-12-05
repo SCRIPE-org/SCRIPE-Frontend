@@ -46,7 +46,7 @@ export class ConnectRepository implements IConnectRepository {
   }
 
   async createAccount(
-    tenantId: string
+    tenantId: string,
   ): Promise<{ accountId: string; onboardingUrl: string; status: string }> {
     const result = await this.service.createAccount(tenantId);
     return {
@@ -122,7 +122,7 @@ export class ConnectRepository implements IConnectRepository {
       toDate?: string;
       sortBy?: string;
       sortDirection?: "asc" | "desc";
-    }
+    },
   ): Promise<PagedResult<Commission>> {
     const result = await this.service.getTenantCommissions(tenantId, params);
     return {

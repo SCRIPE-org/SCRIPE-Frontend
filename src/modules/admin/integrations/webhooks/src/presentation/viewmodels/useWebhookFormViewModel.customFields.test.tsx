@@ -50,7 +50,7 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 function registerFakeCustomFieldsExtension(
-  overrides: Partial<CustomFieldsExtensionApi> = {}
+  overrides: Partial<CustomFieldsExtensionApi> = {},
 ): CustomFieldsExtensionApi {
   const fake: CustomFieldsExtensionApi = {
     getFormFields: vi.fn().mockResolvedValue([]),
@@ -139,8 +139,8 @@ describe("useWebhookFormViewModel + custom fields", () => {
     await waitFor(() =>
       expect(extension.getFormFields).toHaveBeenCalledWith(
         WEBHOOK_ENTITY_TYPE_KEY,
-        "existing-webhook-id"
-      )
+        "existing-webhook-id",
+      ),
     );
   });
 
@@ -168,7 +168,7 @@ describe("useWebhookFormViewModel + custom fields", () => {
       priority: "High",
     });
     expect(mockSuccessToast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "webhooks.created" })
+      expect.objectContaining({ title: "webhooks.created" }),
     );
   });
 
@@ -196,10 +196,10 @@ describe("useWebhookFormViewModel + custom fields", () => {
     expect(extension.saveValues).toHaveBeenCalledWith(
       WEBHOOK_ENTITY_TYPE_KEY,
       "existing-webhook-id",
-      { priority: "High" }
+      { priority: "High" },
     );
     expect(mockSuccessToast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "webhooks.updated" })
+      expect.objectContaining({ title: "webhooks.updated" }),
     );
   });
 
@@ -231,7 +231,7 @@ describe("useWebhookFormViewModel + custom fields", () => {
     expect(onSuccess).not.toHaveBeenCalled();
     expect(mockSuccessToast).not.toHaveBeenCalled();
     expect(mockErrorToast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "webhooks.customFieldsSaveError" })
+      expect.objectContaining({ title: "webhooks.customFieldsSaveError" }),
     );
   });
 
@@ -281,7 +281,7 @@ describe("useWebhookFormViewModel + custom fields", () => {
     // SPECIFIC D5 message reached the toast, not the generic
     // "customFieldsSaveError" fallback every other save failure gets.
     expect(mockErrorToast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "customField.values.selectInvalidOption" })
+      expect.objectContaining({ title: "customField.values.selectInvalidOption" }),
     );
   });
 

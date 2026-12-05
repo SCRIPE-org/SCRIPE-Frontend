@@ -4,7 +4,8 @@ import { AcademyReportsView } from "@modules/academy/analytics-reports/src/prese
 
 export const metadata: Metadata = {
   title: "Academy Dashboards & Reports",
-  description: "Operational analytics, unique athlete metrics, training group fill rate, and governed exports.",
+  description:
+    "Operational analytics, unique athlete metrics, training group fill rate, and governed exports.",
 };
 
 export default function ReportsPage() {

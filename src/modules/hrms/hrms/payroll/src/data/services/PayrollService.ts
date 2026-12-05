@@ -52,7 +52,7 @@ export class PayrollService implements IPayrollService {
     };
     const res = await this.api.post<string | { id: string }>(
       PAYROLL_ENDPOINTS.GENERATE_DRAFT_RUN,
-      payload
+      payload,
     );
     return typeof res === "string" ? res : res.id;
   }
@@ -63,37 +63,35 @@ export class PayrollService implements IPayrollService {
     };
     const res = await this.api.post<string | { id: string }>(
       PAYROLL_ENDPOINTS.RECALCULATE_RUN(id),
-      payload
+      payload,
     );
     return typeof res === "string" ? res : res.id;
   }
 
-  async finalizeRun(id: string, request: FinalizePayrollRunRequest): Promise<PayrollRunDetailModel> {
+  async finalizeRun(
+    id: string,
+    request: FinalizePayrollRunRequest,
+  ): Promise<PayrollRunDetailModel> {
     return this.api.post<PayrollRunDetailModel>(PAYROLL_ENDPOINTS.FINALIZE_RUN(id), request);
   }
 
   async recordPaymentReference(
     id: string,
-    request: RecordPayrollPaymentReferenceRequest
+    request: RecordPayrollPaymentReferenceRequest,
   ): Promise<PayrollRunDetailModel> {
     return this.api.post<PayrollRunDetailModel>(PAYROLL_ENDPOINTS.RECORD_PAYMENT(id), request);
   }
 
   async getEmployeeBreakdown(
     runId: string,
-    employeeResultId: string
+    employeeResultId: string,
   ): Promise<PayrollEmployeeDetailModel> {
     return this.api.get<PayrollEmployeeDetailModel>(
-      PAYROLL_ENDPOINTS.EMPLOYEE_BREAKDOWN(runId, employeeResultId)
+      PAYROLL_ENDPOINTS.EMPLOYEE_BREAKDOWN(runId, employeeResultId),
     );
   }
 
-  async getPayslip(
-    runId: string,
-    employeeResultId: string
-  ): Promise<EmployeePayslipModel> {
-    return this.api.get<EmployeePayslipModel>(
-      PAYROLL_ENDPOINTS.PAYSLIP(runId, employeeResultId)
-    );
+  async getPayslip(runId: string, employeeResultId: string): Promise<EmployeePayslipModel> {
+    return this.api.get<EmployeePayslipModel>(PAYROLL_ENDPOINTS.PAYSLIP(runId, employeeResultId));
   }
 }

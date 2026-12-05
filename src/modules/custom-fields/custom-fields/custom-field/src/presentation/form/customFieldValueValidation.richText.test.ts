@@ -52,8 +52,8 @@ describe("validateRichTextCustomFieldValue", () => {
       validateRichTextCustomFieldValue(
         { name: "cf_note", label: "Note", type: "text" },
         { notHtml: true },
-        t
-      )
+        t,
+      ),
     ).toBeNull();
     // And specifically not the pre-existing `"richtext"` member, whose contract is
     // a BARE STRING. Admitting it here would refuse every value that member's own
@@ -62,8 +62,8 @@ describe("validateRichTextCustomFieldValue", () => {
       validateRichTextCustomFieldValue(
         { name: "cf_body", label: "Body", type: "richtext" },
         "<p>a bare string, which is correct for that type</p>",
-        t
-      )
+        t,
+      ),
     ).toBeNull();
   });
 
@@ -74,14 +74,14 @@ describe("validateRichTextCustomFieldValue", () => {
       // be non-null and would be wrong, telling the operator to fill in a field
       // that is full.
       expect(validateRichTextCustomFieldValue(OPTIONAL, "<p>hello</p>", t)).toBe(
-        'customField.values.richTextInvalidShape:{"field":"Notes"}'
+        'customField.values.richTextInvalidShape:{"field":"Notes"}',
       );
     });
 
     it("refuses a number, a boolean and an array, matching Parse's fail-closed set", () => {
       for (const value of [42, true, ["<p>x</p>"], [{ html: "<p>x</p>" }]]) {
         expect(validateRichTextCustomFieldValue(OPTIONAL, value, t)).toBe(
-          'customField.values.richTextInvalidShape:{"field":"Notes"}'
+          'customField.values.richTextInvalidShape:{"field":"Notes"}',
         );
       }
     });
@@ -90,10 +90,10 @@ describe("validateRichTextCustomFieldValue", () => {
       // Mirrors `TryReadStringProperty`, which fails the WHOLE payload for a
       // non-string `html` rather than coercing it and rejecting it late.
       expect(validateRichTextCustomFieldValue(OPTIONAL, { html: 7 }, t)).toBe(
-        'customField.values.richTextInvalidShape:{"field":"Notes"}'
+        'customField.values.richTextInvalidShape:{"field":"Notes"}',
       );
       expect(validateRichTextCustomFieldValue(OPTIONAL, { html: null }, t)).toBe(
-        'customField.values.richTextInvalidShape:{"field":"Notes"}'
+        'customField.values.richTextInvalidShape:{"field":"Notes"}',
       );
     });
 
@@ -106,7 +106,7 @@ describe("validateRichTextCustomFieldValue", () => {
       // which would submit a delete the operator never asked for. Asserted on an
       // optional field so it cannot be confused with the required check.
       expect(validateRichTextCustomFieldValue(OPTIONAL, {}, t)).toBe(
-        'customField.values.richTextInvalidShape:{"field":"Notes"}'
+        'customField.values.richTextInvalidShape:{"field":"Notes"}',
       );
     });
 
@@ -115,7 +115,7 @@ describe("validateRichTextCustomFieldValue", () => {
       // field with no label falls back to the encoded form key, which is ugly but
       // still identifies the field -- better than an empty interpolation.
       expect(
-        validateRichTextCustomFieldValue({ name: "__cf__notes", type: "rich-text" }, 7, t)
+        validateRichTextCustomFieldValue({ name: "__cf__notes", type: "rich-text" }, 7, t),
       ).toBe('customField.values.richTextInvalidShape:{"field":"__cf__notes"}');
     });
   });
@@ -132,10 +132,10 @@ describe("validateRichTextCustomFieldValue", () => {
       // sends the operator looking for corrupt data.
       expect(validateRichTextCustomFieldValue(REQUIRED, null, t)).toBe("validation.required");
       expect(validateRichTextCustomFieldValue(REQUIRED, { html: "" }, t)).toBe(
-        "validation.required"
+        "validation.required",
       );
       expect(validateRichTextCustomFieldValue(REQUIRED, { html: "   \n " }, t)).toBe(
-        "validation.required"
+        "validation.required",
       );
     });
 
@@ -158,7 +158,7 @@ describe("validateRichTextCustomFieldValue", () => {
     it("refuses markup over the cap, and reports the cap in the message", () => {
       const over = "x".repeat(RICH_TEXT_MAX_CHARACTERS + 1);
       expect(validateRichTextCustomFieldValue(OPTIONAL, { html: over }, t)).toBe(
-        `customField.values.richTextTooLong:{"field":"Notes","max":${RICH_TEXT_MAX_CHARACTERS}}`
+        `customField.values.richTextTooLong:{"field":"Notes","max":${RICH_TEXT_MAX_CHARACTERS}}`,
       );
     });
 
@@ -179,7 +179,7 @@ describe("validateRichTextCustomFieldValue", () => {
       expect(html.replace(/<[^>]*>/g, "").length).toBeLessThan(RICH_TEXT_MAX_CHARACTERS);
       expect(html.length).toBeGreaterThan(RICH_TEXT_MAX_CHARACTERS);
       expect(validateRichTextCustomFieldValue(OPTIONAL, { html }, t)).toContain(
-        "customField.values.richTextTooLong"
+        "customField.values.richTextTooLong",
       );
     });
   });
@@ -191,7 +191,7 @@ describe("assertSelectCustomFieldValuesValid -- the rich-text arm", () => {
     // refused this client-side, show ITS message" apart from "the save request
     // failed, show the generic toast".
     expect(() => assertSelectCustomFieldValuesValid([OPTIONAL], { cf_notes: "bare" }, t)).toThrow(
-      CustomFieldValidationError
+      CustomFieldValidationError,
     );
     try {
       assertSelectCustomFieldValuesValid([OPTIONAL], { cf_notes: "bare" }, t);
@@ -207,7 +207,7 @@ describe("assertSelectCustomFieldValuesValid -- the rich-text arm", () => {
     // blank was submitted blank and refused on a round trip -- and on a CREATE,
     // only after the owner record had already been written.
     expect(() => assertSelectCustomFieldValuesValid([REQUIRED], {}, t)).toThrow(
-      CustomFieldValidationError
+      CustomFieldValidationError,
     );
   });
 
@@ -227,8 +227,8 @@ describe("assertSelectCustomFieldValuesValid -- the rich-text arm", () => {
       assertSelectCustomFieldValuesValid(
         [{ ...OPTIONAL, defaultValue: "a stale bare string" }],
         {},
-        t
-      )
+        t,
+      ),
     ).toThrow(CustomFieldValidationError);
   });
 
@@ -244,8 +244,8 @@ describe("assertSelectCustomFieldValuesValid -- the rich-text arm", () => {
           { name: "cf_body", label: "Body", type: "richtext" },
         ],
         { cf_notes: { html: "<p>fine</p>" }, cf_note: "text", cf_body: "<p>bare is fine here</p>" },
-        t
-      )
+        t,
+      ),
     ).not.toThrow();
   });
 });

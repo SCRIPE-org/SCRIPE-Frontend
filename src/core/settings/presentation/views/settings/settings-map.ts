@@ -547,7 +547,7 @@ export const SETTING_ROWS: SettingRowMeta[] = [
 
 /** Row lookup by id — the group panels read their own metadata from here. */
 export const ROW: Record<string, SettingRowMeta> = Object.fromEntries(
-  SETTING_ROWS.map((row) => [row.id, row])
+  SETTING_ROWS.map((row) => [row.id, row]),
 );
 
 /** The DOM anchor a search result scrolls to. */

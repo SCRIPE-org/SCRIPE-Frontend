@@ -9,5 +9,5 @@ import { entitlementsContainer } from "./di";
 
 // Register downloadReceipt helper at runtime to decouple cross-module static dependencies
 registerComponent("downloadReceipt", (tenantId: string) =>
-  entitlementsContainer.subscriptionRepository.downloadReceipt(tenantId)
+  entitlementsContainer.subscriptionRepository.downloadReceipt(tenantId),
 );

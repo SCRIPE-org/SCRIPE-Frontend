@@ -86,7 +86,7 @@ export function useRoleSelectorWithSearch(options: UseRoleSelectorOptions = {}) 
       description: resolveBilingualLabel(
         role.descriptionEn ?? "",
         role.descriptionAr ?? "",
-        language
+        language,
       ),
       priority: role.priority,
       isSystem: role.isSystem,

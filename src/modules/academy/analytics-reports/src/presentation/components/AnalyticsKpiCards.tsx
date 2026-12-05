@@ -55,9 +55,7 @@ export function AnalyticsKpiCards({ metrics, t }: AnalyticsKpiCardsProps) {
       key: "trials",
       label: t("academy.reports.kpi.trialConversion"),
       detail: t("academy.reports.kpi.trialConversionSub"),
-      value: metrics
-        ? `${metrics.trialFunnel.conversionRatePercent.toFixed(1)}%`
-        : undefined,
+      value: metrics ? `${metrics.trialFunnel.conversionRatePercent.toFixed(1)}%` : undefined,
       icon: Filter,
     },
   ];
@@ -76,9 +74,7 @@ export function AnalyticsKpiCards({ metrics, t }: AnalyticsKpiCardsProps) {
               </div>
             </div>
             <div className="mt-3">
-              <div className="text-xs font-medium text-nx-ink-3">
-                {label}
-              </div>
+              <div className="text-xs font-medium text-nx-ink-3">{label}</div>
               <div className="mt-0.5 font-mono text-2xl font-bold text-nx-ink tabular-nums">
                 {value ?? "—"}
               </div>

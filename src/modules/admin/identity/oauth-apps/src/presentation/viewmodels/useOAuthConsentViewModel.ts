@@ -198,11 +198,11 @@ export function useOAuthConsentViewModel(): OAuthConsentViewModelResult {
         operationError(
           decision === "approve" ? "Approve" : "Deny",
           undefined,
-          err instanceof Error ? err.message : t("auth.sso.callbackErrorGeneric")
+          err instanceof Error ? err.message : t("auth.sso.callbackErrorGeneric"),
         );
       }
     },
-    [authRepository, operationError, redirectToLogin, searchParams, t]
+    [authRepository, operationError, redirectToLogin, searchParams, t],
   );
 
   const handleApprove = useCallback(() => {

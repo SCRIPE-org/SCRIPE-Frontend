@@ -1,9 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  checkGroupAgeEligibility,
-  competitionAge,
-  exactAge,
-} from "@modules/academy/shared";
+import { checkGroupAgeEligibility, competitionAge, exactAge } from "@modules/academy/shared";
 
 describe("TrainingGroupDetailView — Age Eligibility & Safeguarding (DEF-003)", () => {
   const seasonReferenceYear = 2026;
@@ -46,14 +42,18 @@ describe("TrainingGroupDetailView — Age Eligibility & Safeguarding (DEF-003)",
         "2012-05-01",
         juniorGroup.minAge,
         juniorGroup.maxAge,
-        juniorGroup.seasonReferenceYear
+        juniorGroup.seasonReferenceYear,
       );
 
       expect(check.isEligible).toBe(false);
       expect(check.isOverAge).toBe(true);
       expect(check.requiresOverride).toBe(false); // Over-age override NEVER permitted
-      expect(check.reasonEn).toContain("Maximum competition age is 12 (Athlete competition age: 14) - Over-age enrollment prohibited");
-      expect(check.reasonAr).toContain("الحد الأقصى لعمر المنافسة هو 12 (عمر المنافسة للاعب: 14) - يمنع تسجيل اللاعبين الأكبر سنًا");
+      expect(check.reasonEn).toContain(
+        "Maximum competition age is 12 (Athlete competition age: 14) - Over-age enrollment prohibited",
+      );
+      expect(check.reasonAr).toContain(
+        "الحد الأقصى لعمر المنافسة هو 12 (عمر المنافسة للاعب: 14) - يمنع تسجيل اللاعبين الأكبر سنًا",
+      );
     });
 
     it("marks under-age athletes as requiring override with bilingual tooltip reasons", () => {
@@ -62,14 +62,18 @@ describe("TrainingGroupDetailView — Age Eligibility & Safeguarding (DEF-003)",
         "2018-05-01",
         juniorGroup.minAge,
         juniorGroup.maxAge,
-        juniorGroup.seasonReferenceYear
+        juniorGroup.seasonReferenceYear,
       );
 
       expect(check.isEligible).toBe(false);
       expect(check.isUnderAge).toBe(true);
       expect(check.requiresOverride).toBe(true); // Playing up allowed with permission
-      expect(check.reasonEn).toContain("Minimum competition age is 10 (Athlete competition age: 8) - Playing-up override required");
-      expect(check.reasonAr).toContain("الحد الأدنى لعمر المنافسة هو 10 (عمر المنافسة للاعب: 8) - يتطلب استثناء تصعيد الفئة");
+      expect(check.reasonEn).toContain(
+        "Minimum competition age is 10 (Athlete competition age: 8) - Playing-up override required",
+      );
+      expect(check.reasonAr).toContain(
+        "الحد الأدنى لعمر المنافسة هو 10 (عمر المنافسة للاعب: 8) - يتطلب استثناء تصعيد الفئة",
+      );
     });
 
     it("marks age-bracket compliant athletes as eligible", () => {
@@ -78,7 +82,7 @@ describe("TrainingGroupDetailView — Age Eligibility & Safeguarding (DEF-003)",
         "2015-05-01",
         juniorGroup.minAge,
         juniorGroup.maxAge,
-        juniorGroup.seasonReferenceYear
+        juniorGroup.seasonReferenceYear,
       );
 
       expect(check.isEligible).toBe(true);
@@ -98,12 +102,12 @@ describe("TrainingGroupDetailView — Age Eligibility & Safeguarding (DEF-003)",
 
       const athletes = [
         { id: "ath-normal", dob: "2015-01-01" }, // age 11
-        { id: "ath-over", dob: "2012-01-01" },   // age 14
-        { id: "ath-under", dob: "2018-01-01" },  // age 8
+        { id: "ath-over", dob: "2012-01-01" }, // age 14
+        { id: "ath-under", dob: "2018-01-01" }, // age 8
       ];
 
       // Case 1: User WITHOUT override permission
-      const userWithoutOverride = athletes.map(a => {
+      const userWithoutOverride = athletes.map((a) => {
         const check = checkGroupAgeEligibility(a.dob, groupMin, groupMax, refYear);
         return {
           id: a.id,
@@ -111,12 +115,12 @@ describe("TrainingGroupDetailView — Age Eligibility & Safeguarding (DEF-003)",
         };
       });
 
-      expect(userWithoutOverride.find(a => a.id === "ath-normal")?.disabled).toBe(false);
-      expect(userWithoutOverride.find(a => a.id === "ath-over")?.disabled).toBe(true);
-      expect(userWithoutOverride.find(a => a.id === "ath-under")?.disabled).toBe(true);
+      expect(userWithoutOverride.find((a) => a.id === "ath-normal")?.disabled).toBe(false);
+      expect(userWithoutOverride.find((a) => a.id === "ath-over")?.disabled).toBe(true);
+      expect(userWithoutOverride.find((a) => a.id === "ath-under")?.disabled).toBe(true);
 
       // Case 2: User WITH override permission
-      const userWithOverride = athletes.map(a => {
+      const userWithOverride = athletes.map((a) => {
         const check = checkGroupAgeEligibility(a.dob, groupMin, groupMax, refYear);
         return {
           id: a.id,
@@ -124,9 +128,9 @@ describe("TrainingGroupDetailView — Age Eligibility & Safeguarding (DEF-003)",
         };
       });
 
-      expect(userWithOverride.find(a => a.id === "ath-normal")?.disabled).toBe(false);
-      expect(userWithOverride.find(a => a.id === "ath-over")?.disabled).toBe(true); // Still disabled! Over-age NEVER allowed
-      expect(userWithOverride.find(a => a.id === "ath-under")?.disabled).toBe(false); // Enabled for playing up!
+      expect(userWithOverride.find((a) => a.id === "ath-normal")?.disabled).toBe(false);
+      expect(userWithOverride.find((a) => a.id === "ath-over")?.disabled).toBe(true); // Still disabled! Over-age NEVER allowed
+      expect(userWithOverride.find((a) => a.id === "ath-under")?.disabled).toBe(false); // Enabled for playing up!
     });
   });
 });

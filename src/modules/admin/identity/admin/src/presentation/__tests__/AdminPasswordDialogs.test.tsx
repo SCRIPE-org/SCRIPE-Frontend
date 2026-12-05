@@ -136,17 +136,23 @@ describe("Admin security recovery dialogs (PWD-02 link-only password reset & PWD
         admin={sampleAdmin}
         onResetPassword={onResetPassword}
         isLoading={false}
-      />
+      />,
     );
 
     expect(document.getElementById("admin-reset-password")).toBeNull();
     expect(screen.queryByText("admin.writePassword")).not.toBeInTheDocument();
     expect(screen.getByText("admin.sendPasswordResetLinkImpactTitle")).toBeInTheDocument();
     expect(screen.getByText("admin.sendPasswordResetLinkImpactDesc")).toBeInTheDocument();
-    expect(screen.getByText(/admin\.sendPasswordResetLinkTargetEmail email=ops@ahly\.club/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/admin\.sendPasswordResetLinkTargetEmail email=ops@ahly\.club/),
+    ).toBeInTheDocument();
 
-    const reasonInput = document.getElementById("admin-reset-password-reason") as HTMLTextAreaElement;
-    fireEvent.change(reasonInput, { target: { value: "  Account locked out after device loss  " } });
+    const reasonInput = document.getElementById(
+      "admin-reset-password-reason",
+    ) as HTMLTextAreaElement;
+    fireEvent.change(reasonInput, {
+      target: { value: "  Account locked out after device loss  " },
+    });
 
     const submitBtn = screen.getByRole("button", { name: "admin.sendPasswordResetLinkCta" });
     expect(submitBtn).toBeEnabled();
@@ -170,7 +176,7 @@ describe("Admin security recovery dialogs (PWD-02 link-only password reset & PWD
         admin={noEmailAdmin}
         onResetPassword={onResetPassword}
         isLoading={false}
-      />
+      />,
     );
 
     expect(screen.getByText("admin.sendPasswordResetLinkNoEmailWarning")).toBeInTheDocument();
@@ -183,7 +189,7 @@ describe("Admin security recovery dialogs (PWD-02 link-only password reset & PWD
         admin={sampleAdmin}
         onResetPassword={onResetPassword}
         isLoading={false}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "admin.sendPasswordResetLinkCta" }));
@@ -202,7 +208,7 @@ describe("Admin security recovery dialogs (PWD-02 link-only password reset & PWD
         admin={sampleAdmin}
         onResetMfa={onResetMfa}
         isLoading={false}
-      />
+      />,
     );
 
     expect(screen.getByText("admin.resetMfaImpactTitle")).toBeInTheDocument();
@@ -250,7 +256,7 @@ describe("Admin security recovery dialogs (PWD-02 link-only password reset & PWD
           queryKey: ["admins", "tenant-1"],
           refreshItems: vi.fn(),
         }),
-      { wrapper: createWrapper() }
+      { wrapper: createWrapper() },
     );
 
     mockAdminRepo.resetPassword.mockResolvedValueOnce(undefined);
@@ -265,7 +271,7 @@ describe("Admin security recovery dialogs (PWD-02 link-only password reset & PWD
     mockAdminRepo.resetMfa.mockRejectedValueOnce(new SudoCancelledError());
     await act(async () => {
       await expect(
-        result.current.handleResetMfa("adm-1", { revokePasskeys: false })
+        result.current.handleResetMfa("adm-1", { revokePasskeys: false }),
       ).rejects.toThrow("Sudo verification was cancelled.");
     });
     expect(mockInfoToast).toHaveBeenCalledWith({

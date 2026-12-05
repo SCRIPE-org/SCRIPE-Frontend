@@ -1,7 +1,4 @@
-import type {
-  AcademySetupSport,
-  SportDiscipline,
-} from "../../domain/entities/AcademySetupSport";
+import type { AcademySetupSport, SportDiscipline } from "../../domain/entities/AcademySetupSport";
 import type {
   AcademySetupSportModel,
   SportDisciplineModel,

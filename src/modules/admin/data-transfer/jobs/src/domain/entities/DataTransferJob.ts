@@ -133,9 +133,7 @@ export class DataTransferJob {
       onboardingMode: changes.onboardingMode ?? this.onboardingMode,
       fileFormat: changes.fileFormat ?? this.fileFormat,
       originalFileName:
-        changes.originalFileName !== undefined
-          ? changes.originalFileName
-          : this.originalFileName,
+        changes.originalFileName !== undefined ? changes.originalFileName : this.originalFileName,
       status: changes.status ?? this.status,
       totalRows: changes.totalRows ?? this.totalRows,
       processedRows: changes.processedRows ?? this.processedRows,
@@ -145,22 +143,13 @@ export class DataTransferJob {
       createdRows: changes.createdRows ?? this.createdRows,
       updatedRows: changes.updatedRows ?? this.updatedRows,
       rejectedRows: changes.rejectedRows ?? this.rejectedRows,
-      errorSummary:
-        changes.errorSummary !== undefined
-          ? changes.errorSummary
-          : this.errorSummary,
-      hasRejectedWorkbook:
-        changes.hasRejectedWorkbook ?? this.hasRejectedWorkbook,
+      errorSummary: changes.errorSummary !== undefined ? changes.errorSummary : this.errorSummary,
+      hasRejectedWorkbook: changes.hasRejectedWorkbook ?? this.hasRejectedWorkbook,
       hasExportWorkbook: changes.hasExportWorkbook ?? this.hasExportWorkbook,
       createdAt: changes.createdAt ?? this.createdAt,
-      startedAtUtc:
-        changes.startedAtUtc !== undefined
-          ? changes.startedAtUtc
-          : this.startedAtUtc,
+      startedAtUtc: changes.startedAtUtc !== undefined ? changes.startedAtUtc : this.startedAtUtc,
       completedAtUtc:
-        changes.completedAtUtc !== undefined
-          ? changes.completedAtUtc
-          : this.completedAtUtc,
+        changes.completedAtUtc !== undefined ? changes.completedAtUtc : this.completedAtUtc,
       expiresAtUtc: changes.expiresAtUtc ?? this.expiresAtUtc,
     });
   }

@@ -24,12 +24,14 @@ export function ContactSplitDetail({
   t,
 }: ContactSplitDetailProps) {
   const isAr = language === "ar";
-  const name = isAr && contact.personLegalNameAr ? contact.personLegalNameAr : contact.personLegalNameEn;
+  const name =
+    isAr && contact.personLegalNameAr ? contact.personLegalNameAr : contact.personLegalNameEn;
   const roleSubtitle =
     [contact.jobTitleSnapshot, contact.departmentName].filter(Boolean).join(" • ") || "—";
-  const accountName = isAr && contact.primaryAccountNameAr
-    ? contact.primaryAccountNameAr
-    : contact.primaryAccountNameEn || t("crmContacts.detail.defaultAccountLabel");
+  const accountName =
+    isAr && contact.primaryAccountNameAr
+      ? contact.primaryAccountNameAr
+      : contact.primaryAccountNameEn || t("crmContacts.detail.defaultAccountLabel");
 
   return (
     <Card className="rounded-nx-lg border border-nx-line bg-nx-surface p-5 space-y-4">

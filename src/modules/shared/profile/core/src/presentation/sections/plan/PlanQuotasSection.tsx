@@ -50,7 +50,10 @@ export function PlanQuotasSection({ t, quotas }: PlanQuotasSectionProps) {
                       &infin; {t("profile.plan.unlimited")}
                     </Badge>
                   ) : (
-                    <span className="text-[11px] font-mono text-nx-ink-2 whitespace-nowrap shrink-0" dir="ltr">
+                    <span
+                      className="text-[11px] font-mono text-nx-ink-2 whitespace-nowrap shrink-0"
+                      dir="ltr"
+                    >
                       {q.used} / {q.limit}
                     </span>
                   )}

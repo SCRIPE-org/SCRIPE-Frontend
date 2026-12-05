@@ -26,7 +26,7 @@ interface AdminTransferDialogProps {
   admin: Admin | null;
   onTransfer: (
     adminId: string,
-    request: import("../../domain/entities/AdminRequests").TransferAdminRequest
+    request: import("../../domain/entities/AdminRequests").TransferAdminRequest,
   ) => Promise<void>;
   isTransferring: boolean;
 }
@@ -99,7 +99,7 @@ export function AdminTransferDialog({
     async (query: string) => {
       return await handleTenantSearch(query);
     },
-    [handleTenantSearch]
+    [handleTenantSearch],
   );
 
   const handleRoleSearchLocal = useCallback(
@@ -108,10 +108,10 @@ export function AdminTransferDialog({
         query,
         targetTenantId,
         isSystemTenantSelected,
-        hasTenantSelected
+        hasTenantSelected,
       );
     },
-    [handleRoleSearch, targetTenantId, isSystemTenantSelected, hasTenantSelected]
+    [handleRoleSearch, targetTenantId, isSystemTenantSelected, hasTenantSelected],
   );
 
   if (!admin) return null;

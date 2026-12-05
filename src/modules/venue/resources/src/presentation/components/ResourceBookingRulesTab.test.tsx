@@ -43,7 +43,7 @@ describe("ResourceBookingRulesTab", () => {
       expect.objectContaining({
         slotDurationMinutes: 90,
         startIncrementMinutes: 90,
-      })
+      }),
     );
   });
 
@@ -61,7 +61,7 @@ describe("ResourceBookingRulesTab", () => {
     expect(mockVm.updateBookingRules).toHaveBeenCalledWith(
       expect.objectContaining({
         allowMultiSlot: true,
-      })
+      }),
     );
   });
 

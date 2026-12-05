@@ -1,4 +1,10 @@
-import { test, expect, type Page, type BrowserContext, type APIRequestContext } from "@playwright/test";
+import {
+  test,
+  expect,
+  type Page,
+  type BrowserContext,
+  type APIRequestContext,
+} from "@playwright/test";
 import { randomUUID } from "crypto";
 import * as path from "path";
 import * as fs from "fs";
@@ -17,12 +23,13 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
  *   Preferences FIFO 0x HTTP 409 conflicts, Emergency Lockdown token revocation.
  */
 
-const API_URL = process.env.E2E_API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:5035";
+const API_URL =
+  process.env.E2E_API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:5035";
 const SCREENSHOT_DIR = path.resolve(
   process.cwd(),
   "e2e-evidence",
   "account-world-uat",
-  "screenshots"
+  "screenshots",
 );
 
 if (!fs.existsSync(SCREENSHOT_DIR)) {
@@ -70,10 +77,9 @@ async function waitForAppSettled(page: Page) {
 async function assertNoForbiddenMockText(page: Page, contextLabel: string) {
   const bodyText = await page.locator("body").innerText();
   for (const mock of FORBIDDEN_MOCK_STRINGS) {
-    expect(
-      bodyText,
-      `Forbidden mock string '${mock}' leaked on ${contextLabel}`
-    ).not.toContain(mock);
+    expect(bodyText, `Forbidden mock string '${mock}' leaked on ${contextLabel}`).not.toContain(
+      mock,
+    );
   }
 }
 
@@ -84,7 +90,7 @@ async function assertNoHorizontalOverflow(page: Page, contextLabel: string) {
   }));
   expect(
     metrics.scrollWidth,
-    `Horizontal overflow detected on ${contextLabel}: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`
+    `Horizontal overflow detected on ${contextLabel}: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`,
   ).toBeLessThanOrEqual(metrics.innerWidth + 4);
 }
 
@@ -118,7 +124,7 @@ async function setLanguageAndReload(page: Page, lang: "en" | "ar") {
 async function captureThemePair(
   page: Page,
   baseName: string,
-  options: { fullPage?: boolean; includeArabic?: boolean; label?: string } = {}
+  options: { fullPage?: boolean; includeArabic?: boolean; label?: string } = {},
 ) {
   const fullPage = options.fullPage ?? true;
   const label = options.label || baseName;
@@ -200,7 +206,7 @@ async function loginViaApi(
   request: APIRequestContext,
   identifier: string,
   password: string,
-  isPlatformAdmin = false
+  isPlatformAdmin = false,
 ) {
   const cacheKey = `${identifier}::${password}::${isPlatformAdmin ? "1" : "0"}`;
   const cached = apiLoginCache.get(cacheKey);
@@ -240,7 +246,7 @@ async function loginViaApi(
 async function createEphemeralTenantAdmin(
   request: APIRequestContext,
   ahlyToken: string,
-  opts: { username: string; email: string; password: string; mustChangePassword: boolean }
+  opts: { username: string; email: string; password: string; mustChangePassword: boolean },
 ): Promise<string> {
   let roleIds: string[] = [];
   const rolesRes = await request.get(`${API_URL}/api/v1/roles/current-tenant`, {
@@ -251,11 +257,13 @@ async function createEphemeralTenantAdmin(
     const list: Array<{ id?: string; name?: string; priority?: number }> = Array.isArray(rolesBody)
       ? rolesBody
       : Array.isArray(rolesBody?.items)
-      ? rolesBody.items
-      : Array.isArray(rolesBody?.data)
-      ? rolesBody.data
-      : [];
-    const assignableRoles = list.filter((r) => (typeof r.priority === "number" ? r.priority > 0 : !/super|owner/i.test(r.name || "")));
+        ? rolesBody.items
+        : Array.isArray(rolesBody?.data)
+          ? rolesBody.data
+          : [];
+    const assignableRoles = list.filter((r) =>
+      typeof r.priority === "number" ? r.priority > 0 : !/super|owner/i.test(r.name || ""),
+    );
     const bookingRole =
       assignableRoles.find((r) => /booking|coordinator|front|coach/i.test(r.name || "")) ??
       assignableRoles[0];
@@ -282,7 +290,7 @@ async function createEphemeralTenantAdmin(
   });
   expect(
     createRes.ok(),
-    `Failed creating ephemeral admin ${opts.username}: ${createRes.status()} ${await createRes.text()}`
+    `Failed creating ephemeral admin ${opts.username}: ${createRes.status()} ${await createRes.text()}`,
   ).toBeTruthy();
   const body = (await createRes.json()) as { id: string };
   expect(body.id).toBeTruthy();
@@ -453,7 +461,10 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
       const { credentials } = await cdp.send("WebAuthn.getCredentials", { authenticatorId });
       expect(credentials.length).toBeGreaterThanOrEqual(1);
 
-      const enrolledRow = page.locator('[data-testid^="passkey-row-"]').filter({ hasText: passkeyLabel }).first();
+      const enrolledRow = page
+        .locator('[data-testid^="passkey-row-"]')
+        .filter({ hasText: passkeyLabel })
+        .first();
       await expect(enrolledRow).toBeVisible({ timeout: 15_000 });
       const enrolledTestId = (await enrolledRow.getAttribute("data-testid")) || "";
       const passkeyId = enrolledTestId.replace("passkey-row-", "");
@@ -468,7 +479,9 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
       const infoTrigger = page.locator("button:has(svg.lucide-info)").first();
       if (await infoTrigger.isVisible()) {
         await infoTrigger.click();
-        await expect(page.locator('[role="dialog"]').first()).toBeVisible({ timeout: 5_000 }).catch(() => {});
+        await expect(page.locator('[role="dialog"]').first())
+          .toBeVisible({ timeout: 5_000 })
+          .catch(() => {});
         await captureThemePair(page, "04_info_popover_security", {
           fullPage: false,
           label: "Security (i) Info Popover",
@@ -484,7 +497,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
           headers: mutationHeaders(apiSession.accessToken, {
             "X-Sudo-Token": "forged.sudo.token.payload",
           }),
-        }
+        },
       );
       expect([401, 403]).toContain(forgedSudoDelete.status());
 
@@ -605,7 +618,9 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     await page.goto("/account/dossier");
     await waitForAppSettled(page);
     await assertNoForbiddenMockText(page, "Tenant /account/dossier");
-    await expect(page.getByTestId("dossier-club-memberships-card")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("dossier-club-memberships-card")).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByTestId("dossier-platform-authority-card")).toHaveCount(0);
     await captureThemePair(page, "09_account_dossier_tenant", {
       includeArabic: true,
@@ -702,7 +717,12 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
 
     // Complete Sudo prompt if triggered
     const sudoModal = page.getByTestId("sudo-verification-modal");
-    if (await sudoModal.waitFor({ state: "visible", timeout: 8_000 }).then(() => true).catch(() => false)) {
+    if (
+      await sudoModal
+        .waitFor({ state: "visible", timeout: 8_000 })
+        .then(() => true)
+        .catch(() => false)
+    ) {
       const pwdTab = page.getByTestId("sudo-tab-password");
       if (await pwdTab.isVisible().catch(() => false)) {
         await pwdTab.click();
@@ -723,12 +743,19 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     // Verify persistence across reload, then Sudo-gated Revoke
     await page.reload();
     await waitForAppSettled(page);
-    await expect(page.getByTestId(`delegation-row-${delegationId}`)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId(`delegation-row-${delegationId}`)).toBeVisible({
+      timeout: 15_000,
+    });
 
     await page.getByTestId(`revoke-delegation-btn-${delegationId}`).click();
     await page.getByTestId("confirm-revoke-delegation-btn").click();
 
-    if (await sudoModal.waitFor({ state: "visible", timeout: 3_000 }).then(() => true).catch(() => false)) {
+    if (
+      await sudoModal
+        .waitFor({ state: "visible", timeout: 3_000 })
+        .then(() => true)
+        .catch(() => false)
+    ) {
       const pwdTab = page.getByTestId("sudo-tab-password");
       if (await pwdTab.isVisible().catch(() => false)) {
         await pwdTab.click();
@@ -747,7 +774,11 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     }
 
     // Break-Glass Non-Escalation Check: tenant non-root admin CANNOT mint privileges via incident string (test past Sudo!)
-    const bookingSession = await loginViaApi(request, "ahly.booking@scripe-dev.local", standardPassword);
+    const bookingSession = await loginViaApi(
+      request,
+      "ahly.booking@scripe-dev.local",
+      standardPassword,
+    );
     const bookingSudoRes = await request.post(`${API_URL}/api/v1/auth/sudo/verify`, {
       headers: mutationHeaders(bookingSession.accessToken),
       data: { method: "password", password: standardPassword },
@@ -909,7 +940,12 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     await page.getByTestId("confirm-create-pat-btn").click();
 
     const sudoModal = page.getByTestId("sudo-verification-modal");
-    if (await sudoModal.waitFor({ state: "visible", timeout: 8_000 }).then(() => true).catch(() => false)) {
+    if (
+      await sudoModal
+        .waitFor({ state: "visible", timeout: 8_000 })
+        .then(() => true)
+        .catch(() => false)
+    ) {
       const pwdTab = page.getByTestId("sudo-tab-password");
       if (await pwdTab.isVisible().catch(() => false)) {
         await pwdTab.click();
@@ -959,7 +995,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     await page.getByTestId("save-pat-policy-btn").click();
     await expect(page.getByTestId("pat-detail-permissions-card")).toBeVisible({ timeout: 15_000 });
     await expect(page.locator("body")).toContainText(
-      "Updated CI telemetry & audit integration policy"
+      "Updated CI telemetry & audit integration policy",
     );
 
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -973,7 +1009,12 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     await expect(page.getByTestId("confirm-roll-pat-btn")).toBeVisible({ timeout: 10_000 });
     await page.getByTestId("confirm-roll-pat-btn").click();
 
-    if (await sudoModal.waitFor({ state: "visible", timeout: 3_000 }).then(() => true).catch(() => false)) {
+    if (
+      await sudoModal
+        .waitFor({ state: "visible", timeout: 3_000 })
+        .then(() => true)
+        .catch(() => false)
+    ) {
       const pwdTab = page.getByTestId("sudo-tab-password");
       if (await pwdTab.isVisible().catch(() => false)) {
         await pwdTab.click();
@@ -993,7 +1034,12 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     await expect(page.getByTestId("confirm-revoke-pat-btn")).toBeVisible({ timeout: 10_000 });
     await page.getByTestId("confirm-revoke-pat-btn").click();
 
-    if (await sudoModal.waitFor({ state: "visible", timeout: 3_000 }).then(() => true).catch(() => false)) {
+    if (
+      await sudoModal
+        .waitFor({ state: "visible", timeout: 3_000 })
+        .then(() => true)
+        .catch(() => false)
+    ) {
       const pwdTab = page.getByTestId("sudo-tab-password");
       if (await pwdTab.isVisible().catch(() => false)) {
         await pwdTab.click();
@@ -1038,7 +1084,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     await expect(page.getByTestId("preferences-save-error-alert")).toHaveCount(0);
     expect(
       conflictResponses,
-      `Detected HTTP 409 conflict(s) during rapid preferences toggles: ${JSON.stringify(conflictResponses)}`
+      `Detected HTTP 409 conflict(s) during rapid preferences toggles: ${JSON.stringify(conflictResponses)}`,
     ).toHaveLength(0);
 
     await page.getByTestId("trigger-smart-test-toast-btn").click();
@@ -1147,7 +1193,12 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
 
       // UpdateAccountSecurityCommand enforces ISovereignSudoProtectedCommand -> auto-opens Sudo modal if not yet elevated
       const lockSudoModal = lockPage.getByTestId("sudo-verification-modal");
-      if (await lockSudoModal.waitFor({ state: "visible", timeout: 8_000 }).then(() => true).catch(() => false)) {
+      if (
+        await lockSudoModal
+          .waitFor({ state: "visible", timeout: 8_000 })
+          .then(() => true)
+          .catch(() => false)
+      ) {
         const pwdTab = lockPage.getByTestId("sudo-tab-password");
         if (await pwdTab.isVisible().catch(() => false)) {
           await pwdTab.click();
@@ -1171,7 +1222,7 @@ test.describe("SCRIPE Sovereign Account World, Passkeys, Sudo & UX Redemption (L
     // Assert zero HTTP >= 500 responses occurred across any page/action in this entire UAT suite
     expect(
       apiErrors,
-      `Observed HTTP >= 500 server error(s): ${JSON.stringify(apiErrors)}`
+      `Observed HTTP >= 500 server error(s): ${JSON.stringify(apiErrors)}`,
     ).toHaveLength(0);
   });
 });

@@ -62,7 +62,7 @@ export function OnboardingStatusCard({
     <span
       className={cn(
         "inline-flex items-center gap-1.5 text-sm font-medium",
-        enabled ? "text-success" : "text-nx-ink-3"
+        enabled ? "text-success" : "text-nx-ink-3",
       )}
     >
       {enabled ? (

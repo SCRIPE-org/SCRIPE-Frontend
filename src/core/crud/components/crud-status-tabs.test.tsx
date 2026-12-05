@@ -99,7 +99,7 @@ describe("CrudStatusTabs", () => {
             +
           </button>
         }
-      />
+      />,
     );
 
     const tablist = screen.getByRole("tablist");
@@ -143,7 +143,7 @@ describe("CrudStatusTabs", () => {
         ]}
         activeKey="first"
         onChange={onChange}
-      />
+      />,
     );
 
     const middleTab = screen.getByRole("tab", { name: "Middle" });

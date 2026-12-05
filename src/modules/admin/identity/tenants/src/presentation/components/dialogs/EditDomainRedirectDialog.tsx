@@ -45,7 +45,7 @@ export interface EditDomainRedirectDialogProps {
   onSave: (
     domainId: string,
     redirectTo?: string | null,
-    redirectStatusCode?: number | null
+    redirectStatusCode?: number | null,
   ) => Promise<void>;
   isSubmitting?: boolean;
 }
@@ -66,10 +66,10 @@ function EditDomainRedirectForm({
   const { t } = useI18n();
 
   const [connectMode, setConnectMode] = useState<"workspace" | "redirect">(
-    domain.isRedirect && domain.redirectTo ? "redirect" : "workspace"
+    domain.isRedirect && domain.redirectTo ? "redirect" : "workspace",
   );
   const [redirectStatusCode, setRedirectStatusCode] = useState<string>(
-    String(domain.redirectStatusCode || 308)
+    String(domain.redirectStatusCode || 308),
   );
   const [targetDomain, setTargetDomain] = useState<string>(domain.redirectTo || "");
 
@@ -107,7 +107,7 @@ function EditDomainRedirectForm({
               "flex cursor-pointer items-start gap-3 rounded-nx-md border p-3.5 transition-colors",
               connectMode === "workspace"
                 ? "bg-nx-accent-wash border-nx-accent"
-                : "border-nx-line bg-nx-surface hover:border-nx-line-hi"
+                : "border-nx-line bg-nx-surface hover:border-nx-line-hi",
             )}
             onClick={() => setConnectMode("workspace")}
           >
@@ -134,7 +134,7 @@ function EditDomainRedirectForm({
               "flex cursor-pointer items-start gap-3 rounded-nx-md border p-3.5 transition-colors",
               connectMode === "redirect"
                 ? "bg-nx-accent-wash border-nx-accent"
-                : "border-nx-line bg-nx-surface hover:border-nx-line-hi"
+                : "border-nx-line bg-nx-surface hover:border-nx-line-hi",
             )}
             onClick={() => setConnectMode("redirect")}
           >

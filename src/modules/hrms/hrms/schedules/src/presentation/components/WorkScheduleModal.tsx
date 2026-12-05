@@ -7,13 +7,7 @@ import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import { Checkbox } from "@core/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@core/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { WorkSchedule } from "../../domain/entities/WorkSchedule";
 
@@ -42,15 +36,7 @@ interface WorkScheduleModalProps {
   error?: string | null;
 }
 
-const DAY_NAMES = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-];
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 const DEFAULT_DAYS = [0, 1, 2, 3, 4, 5, 6].map((dayOfWeek) => {
   const isWeekday = dayOfWeek >= 0 && dayOfWeek <= 4; // Sun-Thu
@@ -149,22 +135,17 @@ export function WorkScheduleModal({
   const handleDayChange = (
     dayOfWeek: number,
     field: "isWorkingDay" | "startTime" | "endTime" | "breakMinutes",
-    value: unknown
+    value: unknown,
   ) => {
     setFormData((prev) => ({
       ...prev,
-      days: prev.days.map((d) =>
-        d.dayOfWeek === dayOfWeek ? { ...d, [field]: value } : d
-      ),
+      days: prev.days.map((d) => (d.dayOfWeek === dayOfWeek ? { ...d, [field]: value } : d)),
     }));
   };
 
   const totalWeeklyHours = formData.days
     .filter((d) => d.isWorkingDay)
-    .reduce(
-      (sum, d) => sum + calculateNetHours(d.startTime, d.endTime, d.breakMinutes),
-      0
-    );
+    .reduce((sum, d) => sum + calculateNetHours(d.startTime, d.endTime, d.breakMinutes), 0);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -178,7 +159,8 @@ export function WorkScheduleModal({
           <DialogTitle className="text-lg font-bold text-nx-ink flex items-center justify-between">
             <span>{editingItem ? t("workSchedules.editTitle") : t("workSchedules.addNew")}</span>
             <span className="text-xs font-mono font-medium text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded">
-              {t("workSchedules.totalLabel")}: {totalWeeklyHours.toFixed(1)} {t("workSchedules.hrsPerWeek")}
+              {t("workSchedules.totalLabel")}: {totalWeeklyHours.toFixed(1)}{" "}
+              {t("workSchedules.hrsPerWeek")}
             </span>
           </DialogTitle>
         </DialogHeader>
@@ -193,13 +175,13 @@ export function WorkScheduleModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <Label className="text-xs font-medium text-nx-ink-2">{t("workSchedules.fields.name")} *</Label>
+              <Label className="text-xs font-medium text-nx-ink-2">
+                {t("workSchedules.fields.name")} *
+              </Label>
               <Input
                 dir="auto"
                 value={formData.name}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, name: e.target.value }))
-                }
+                onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                 placeholder="e.g. Standard Full-Time"
                 required
                 className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
@@ -207,7 +189,9 @@ export function WorkScheduleModal({
             </div>
 
             <div>
-              <Label className="text-xs font-medium text-nx-ink-2">{t("workSchedules.fields.code")} *</Label>
+              <Label className="text-xs font-medium text-nx-ink-2">
+                {t("workSchedules.fields.code")} *
+              </Label>
               <Input
                 dir="ltr"
                 value={formData.code}
@@ -226,13 +210,13 @@ export function WorkScheduleModal({
           </div>
 
           <div>
-            <Label className="text-xs font-medium text-nx-ink-2">{t("workSchedules.fields.description")}</Label>
+            <Label className="text-xs font-medium text-nx-ink-2">
+              {t("workSchedules.fields.description")}
+            </Label>
             <Textarea
               dir="auto"
               value={formData.description}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, description: e.target.value }))
-              }
+              onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
               placeholder="Optional notes or eligibility rules for this schedule"
               rows={2}
               className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
@@ -271,10 +255,7 @@ export function WorkScheduleModal({
                 onChange={(e) =>
                   setFormData((prev) => ({
                     ...prev,
-                    graceEarlyDepartureMinutes: Math.max(
-                      0,
-                      parseInt(e.target.value, 10) || 0
-                    ),
+                    graceEarlyDepartureMinutes: Math.max(0, parseInt(e.target.value, 10) || 0),
                   }))
                 }
                 className="mt-1 border-nx-line bg-nx-surface text-nx-ink font-mono"
@@ -310,8 +291,9 @@ export function WorkScheduleModal({
                 return (
                   <div
                     key={day.dayOfWeek}
-                    className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 text-xs ${day.isWorkingDay ? "bg-nx-surface" : "bg-nx-raised opacity-70"
-                      }`}
+                    className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 text-xs ${
+                      day.isWorkingDay ? "bg-nx-surface" : "bg-nx-raised opacity-70"
+                    }`}
                   >
                     <div className="flex items-center gap-2.5 w-28 shrink-0">
                       <Checkbox
@@ -328,7 +310,9 @@ export function WorkScheduleModal({
                     {day.isWorkingDay ? (
                       <div className="flex items-center gap-2 flex-1 justify-end flex-wrap">
                         <div className="flex items-center gap-1">
-                          <span className="text-[11px] text-nx-ink-3">{t("workSchedules.inLabel")}</span>
+                          <span className="text-[11px] text-nx-ink-3">
+                            {t("workSchedules.inLabel")}
+                          </span>
                           <Input
                             type="time"
                             value={day.startTime}
@@ -340,7 +324,9 @@ export function WorkScheduleModal({
                         </div>
 
                         <div className="flex items-center gap-1">
-                          <span className="text-[11px] text-nx-ink-3">{t("workSchedules.outLabel")}</span>
+                          <span className="text-[11px] text-nx-ink-3">
+                            {t("workSchedules.outLabel")}
+                          </span>
                           <Input
                             type="time"
                             value={day.endTime}
@@ -352,7 +338,9 @@ export function WorkScheduleModal({
                         </div>
 
                         <div className="flex items-center gap-1">
-                          <span className="text-[11px] text-nx-ink-3">{t("workSchedules.breakLabel")}</span>
+                          <span className="text-[11px] text-nx-ink-3">
+                            {t("workSchedules.breakLabel")}
+                          </span>
                           <Input
                             type="number"
                             min={0}
@@ -362,12 +350,14 @@ export function WorkScheduleModal({
                               handleDayChange(
                                 day.dayOfWeek,
                                 "breakMinutes",
-                                parseInt(e.target.value, 10) || 0
+                                parseInt(e.target.value, 10) || 0,
                               )
                             }
                             className="h-7 w-16 text-xs font-mono p-1 border-nx-line bg-nx-surface text-nx-ink"
                           />
-                          <span className="text-[10px] text-nx-ink-3">{t("workSchedules.minShort")}</span>
+                          <span className="text-[10px] text-nx-ink-3">
+                            {t("workSchedules.minShort")}
+                          </span>
                         </div>
 
                         <span className="font-mono font-medium text-primary w-14 text-end">
@@ -375,7 +365,9 @@ export function WorkScheduleModal({
                         </span>
                       </div>
                     ) : (
-                      <span className="text-xs text-nx-ink-3 italic">{t("workSchedules.restDay")}</span>
+                      <span className="text-xs text-nx-ink-3 italic">
+                        {t("workSchedules.restDay")}
+                      </span>
                     )}
                   </div>
                 );
@@ -390,7 +382,9 @@ export function WorkScheduleModal({
                 setFormData((prev) => ({ ...prev, isActive: !!checked }))
               }
             />
-            <span className="text-xs font-medium text-nx-ink">{t("workSchedules.fields.isActive")}</span>
+            <span className="text-xs font-medium text-nx-ink">
+              {t("workSchedules.fields.isActive")}
+            </span>
           </div>
 
           <DialogFooter className="mt-6 flex justify-end gap-2">
@@ -402,11 +396,7 @@ export function WorkScheduleModal({
             >
               {t("workSchedules.cancel")}
             </Button>
-            <Button
-              type="submit"
-              disabled={isSaving}
-              className="font-medium"
-            >
+            <Button type="submit" disabled={isSaving} className="font-medium">
               {isSaving
                 ? t("workSchedules.saving")
                 : editingItem

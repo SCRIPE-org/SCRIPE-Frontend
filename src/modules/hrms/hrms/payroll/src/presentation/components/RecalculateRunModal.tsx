@@ -16,13 +16,7 @@ interface Props {
   onSubmit: (id: string, request: RecalculateDraftPayrollRunRequest) => Promise<unknown>;
 }
 
-export function RecalculateRunModal({
-  runId,
-  runTitle,
-  isOpen,
-  onClose,
-  onSubmit,
-}: Props) {
+export function RecalculateRunModal({ runId, runTitle, isOpen, onClose, onSubmit }: Props) {
   const { t } = useI18n();
 
   const [reason, setReason] = useState<string>("");
@@ -87,18 +81,10 @@ export function RecalculateRunModal({
           </div>
 
           <DialogFooter className="pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-              disabled={isSubmitting}
-            >
+            <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
               {t("hrms.payroll.cancel")}
             </Button>
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-            >
+            <Button type="submit" disabled={isSubmitting}>
               {isSubmitting
                 ? t("hrms.payroll.recalculating")
                 : t("hrms.payroll.confirmRecalculate")}

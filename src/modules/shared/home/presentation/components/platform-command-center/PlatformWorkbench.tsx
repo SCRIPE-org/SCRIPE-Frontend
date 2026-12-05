@@ -138,7 +138,10 @@ export function PlatformWorkbench() {
                     </span>
                   </div>
                 </div>
-                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-nx-ink-3 transition-colors group-hover:text-nx-ink rtl:rotate-180" aria-hidden="true" />
+                <ChevronRight
+                  className="h-3.5 w-3.5 shrink-0 text-nx-ink-3 transition-colors group-hover:text-nx-ink rtl:rotate-180"
+                  aria-hidden="true"
+                />
               </Link>
             );
           })}

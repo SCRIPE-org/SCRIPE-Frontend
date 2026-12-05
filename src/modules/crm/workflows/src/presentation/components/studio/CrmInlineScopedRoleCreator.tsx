@@ -8,10 +8,7 @@ import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import {
-  CRM_PERMISSIONS,
-  type CrmScopedRoleDefinition,
-} from "@modules/crm/shared";
+import { CRM_PERMISSIONS, type CrmScopedRoleDefinition } from "@modules/crm/shared";
 import { useCrmWorkflowGovernanceQuery } from "../../viewmodels/useCrmWorkflowGovernanceQuery";
 
 /** Props for `CrmInlineScopedRoleCreator`. */
@@ -40,7 +37,10 @@ export function CrmInlineScopedRoleCreator({
 
   const handleSave = () => {
     if (!nameEn.trim()) return;
-    const memberNames = membersCsv.split(",").map((m) => m.trim()).filter(Boolean);
+    const memberNames = membersCsv
+      .split(",")
+      .map((m) => m.trim())
+      .filter(Boolean);
     const created = addCrmScopedRole({
       nameEn: nameEn.trim(),
       nameAr: (nameAr || nameEn).trim(),
@@ -88,44 +88,103 @@ export function CrmInlineScopedRoleCreator({
           <ShieldCheck className="w-3.5 h-3.5 text-primary" />
           <span>{t("crmWorkflows.ruleConfig.newDecoupledRoleTitle")}</span>
         </div>
-        <Badge variant="outline" className="text-[10px] font-mono">crm.workflow_roles.manage</Badge>
+        <Badge variant="outline" className="text-[10px] font-mono">
+          crm.workflow_roles.manage
+        </Badge>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <div className="space-y-1">
-          <Label className="text-[10px] text-nx-ink-2">{t("crmWorkflows.ruleConfig.roleNameEnLabel")}</Label>
-          <Input value={nameEn} onChange={(e) => setNameEn(e.target.value)} placeholder={t("crmWorkflows.ruleConfig.roleNameEnPlaceholder")} className="h-7 text-xs" data-testid="inline-crm-role-name-en" />
+          <Label className="text-[10px] text-nx-ink-2">
+            {t("crmWorkflows.ruleConfig.roleNameEnLabel")}
+          </Label>
+          <Input
+            value={nameEn}
+            onChange={(e) => setNameEn(e.target.value)}
+            placeholder={t("crmWorkflows.ruleConfig.roleNameEnPlaceholder")}
+            className="h-7 text-xs"
+            data-testid="inline-crm-role-name-en"
+          />
         </div>
         <div className="space-y-1">
-          <Label className="text-[10px] text-nx-ink-2">{t("crmWorkflows.ruleConfig.roleNameArLabel")}</Label>
-          <Input dir="rtl" value={nameAr} onChange={(e) => setNameAr(e.target.value)} placeholder={t("crmWorkflows.ruleConfig.roleNameArPlaceholder")} className="h-7 text-xs" data-testid="inline-crm-role-name-ar" />
+          <Label className="text-[10px] text-nx-ink-2">
+            {t("crmWorkflows.ruleConfig.roleNameArLabel")}
+          </Label>
+          <Input
+            dir="rtl"
+            value={nameAr}
+            onChange={(e) => setNameAr(e.target.value)}
+            placeholder={t("crmWorkflows.ruleConfig.roleNameArPlaceholder")}
+            className="h-7 text-xs"
+            data-testid="inline-crm-role-name-ar"
+          />
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <div className="space-y-1">
-          <Label className="text-[10px] text-nx-ink-2">{t("crmWorkflows.ruleConfig.queueMembersLabel")}</Label>
-          <Input value={membersCsv} onChange={(e) => setMembersCsv(e.target.value)} className="h-7 text-xs" data-testid="inline-pipeline-role-members" />
+          <Label className="text-[10px] text-nx-ink-2">
+            {t("crmWorkflows.ruleConfig.queueMembersLabel")}
+          </Label>
+          <Input
+            value={membersCsv}
+            onChange={(e) => setMembersCsv(e.target.value)}
+            className="h-7 text-xs"
+            data-testid="inline-pipeline-role-members"
+          />
         </div>
         <div className="space-y-1">
-          <Label className="text-[10px] text-nx-ink-2">{t("crmWorkflows.ruleConfig.maxAuthorityLimitLabel")}</Label>
-          <Input type="number" value={maxLimit} onChange={(e) => setMaxLimit(e.target.value)} className="h-7 text-xs font-mono" data-testid="inline-pipeline-role-limit" />
+          <Label className="text-[10px] text-nx-ink-2">
+            {t("crmWorkflows.ruleConfig.maxAuthorityLimitLabel")}
+          </Label>
+          <Input
+            type="number"
+            value={maxLimit}
+            onChange={(e) => setMaxLimit(e.target.value)}
+            className="h-7 text-xs font-mono"
+            data-testid="inline-pipeline-role-limit"
+          />
         </div>
         <div className="space-y-1">
-          <Label className="text-[10px] text-nx-ink-2">{t("crmWorkflows.ruleConfig.backupRoleLabel")}</Label>
+          <Label className="text-[10px] text-nx-ink-2">
+            {t("crmWorkflows.ruleConfig.backupRoleLabel")}
+          </Label>
           <Select value={backupRoleKey} onValueChange={setBackupRoleKey}>
-            <SelectTrigger className="h-7 text-xs" data-testid="inline-pipeline-role-backup"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-7 text-xs" data-testid="inline-pipeline-role-backup">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none" className="text-xs">{t("crmWorkflows.ruleConfig.noneOption")}</SelectItem>
-              {crmRoles.map((r) => <SelectItem key={r.key} value={r.key} className="text-xs">{isAr ? r.nameAr : r.nameEn}</SelectItem>)}
+              <SelectItem value="none" className="text-xs">
+                {t("crmWorkflows.ruleConfig.noneOption")}
+              </SelectItem>
+              {crmRoles.map((r) => (
+                <SelectItem key={r.key} value={r.key} className="text-xs">
+                  {isAr ? r.nameAr : r.nameEn}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
       </div>
 
       <div className="flex items-center justify-end gap-2 pt-1">
-        <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
-        <Button type="button" size="sm" disabled={!nameEn.trim()} onClick={handleSave} className="h-7 text-xs" data-testid="inline-crm-role-save-btn">
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="h-7 text-xs"
+          onClick={() => setOpen(false)}
+        >
+          {t("common.cancel")}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          disabled={!nameEn.trim()}
+          onClick={handleSave}
+          className="h-7 text-xs"
+          data-testid="inline-crm-role-save-btn"
+        >
           {t("crmWorkflows.ruleConfig.createAndBindRoleBtn")}
         </Button>
       </div>

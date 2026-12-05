@@ -83,7 +83,10 @@ vi.mock("@core/providers/service-provider", () => ({
       getCurrentPrincipal: (...args: unknown[]) => mockGetPrincipal(...args),
       refreshToken: vi.fn().mockResolvedValue({ kind: "err", error: new Error("unauthenticated") }),
       logout: (...args: unknown[]) => mockRepoLogout(...args),
-      buildOidcConsentForm: vi.fn(() => ({ action: "http://localhost:5035/connect/authorize", params: {} })),
+      buildOidcConsentForm: vi.fn(() => ({
+        action: "http://localhost:5035/connect/authorize",
+        params: {},
+      })),
       buildOidcLogoutUrl: vi.fn(() => "http://localhost:5035/oidc/logout"),
     },
     ssoRepository: {
@@ -167,11 +170,11 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     expect(
       isSafeRedirectTarget("https://portal.club.com/crm", {
         allowedOrigins: ["https://portal.club.com"],
-      })
+      }),
     ).toBe(true);
-    expect(
-      isAllowedCentralOrTenantOrigin("https://evil.admin.scripe.org.attacker.com")
-    ).toBe(false);
+    expect(isAllowedCentralOrTenantOrigin("https://evil.admin.scripe.org.attacker.com")).toBe(
+      false,
+    );
     expect(getSafeRedirectPath("javascript:alert(1)", "/overview")).toBe("/overview");
   });
 
@@ -186,11 +189,13 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
       if (urlStr === "/api/auth/session/establish") {
         return new Response(
           JSON.stringify({ type: "admin", accessToken: "custom-dom-jwt", returnPath: "/crm" }),
-          { status: 200 }
+          { status: 200 },
         );
       }
       if (urlStr === "/api/auth/session/refresh") {
-        return new Response(JSON.stringify({ accessToken: "refreshed-custom-jwt" }), { status: 200 });
+        return new Response(JSON.stringify({ accessToken: "refreshed-custom-jwt" }), {
+          status: 200,
+        });
       }
       return new Response(JSON.stringify({ success: true }), { status: 200 });
     });
@@ -202,12 +207,15 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     ).resolveRequestWithCredentials.bind(apiService);
     expect(resolver("/v1/crm/leads")).toBe(false);
 
-    const ssoService = new SsoService({ post: vi.fn(), get: vi.fn() } as unknown as IPublicApiService);
+    const ssoService = new SsoService({
+      post: vi.fn(),
+      get: vi.fn(),
+    } as unknown as IPublicApiService);
     const est = await ssoService.redeemHandoff({ code: "c1", state: "s1" });
     expect(est.accessToken).toBe("custom-dom-jwt");
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/auth/session/establish",
-      expect.objectContaining({ method: "POST", credentials: "same-origin" })
+      expect.objectContaining({ method: "POST", credentials: "same-origin" }),
     );
 
     const authService = new AuthService(apiService);
@@ -215,7 +223,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     expect(refreshed.accessToken).toBe("refreshed-custom-jwt");
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/auth/session/refresh",
-      expect.objectContaining({ method: "POST", credentials: "same-origin" })
+      expect.objectContaining({ method: "POST", credentials: "same-origin" }),
     );
 
     await authService.logout("app");
@@ -225,7 +233,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
         method: "POST",
         credentials: "same-origin",
         body: JSON.stringify({ logoutScope: "app" }),
-      })
+      }),
     );
   });
 
@@ -243,7 +251,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     });
     const buildSamlLoginUrl = vi.fn(
       ({ providerId, returnOrigin, returnPath, targetTenantId, staySignedIn }) =>
-        `https://api.scripe.org/api/v1/auth/saml/login?providerId=${providerId}&returnOrigin=${encodeURIComponent(String(returnOrigin))}&returnPath=${encodeURIComponent(String(returnPath))}&targetTenantId=${encodeURIComponent(String(targetTenantId))}&staySignedIn=${staySignedIn ? "true" : "false"}`
+        `https://api.scripe.org/api/v1/auth/saml/login?providerId=${providerId}&returnOrigin=${encodeURIComponent(String(returnOrigin))}&returnPath=${encodeURIComponent(String(returnPath))}&targetTenantId=${encodeURIComponent(String(targetTenantId))}&staySignedIn=${staySignedIn ? "true" : "false"}`,
     );
     const ssoService = {
       initiateOidcChallenge,
@@ -264,7 +272,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
         returnPath: "/portal/bookings",
         targetTenantId: "enc_ahly",
         staySignedIn: true,
-      })
+      }),
     );
     expect(sessionStorage.getItem("sso_code_verifier")).toBeNull();
     expect(sessionStorage.getItem("sso_state")).toBeNull();
@@ -282,7 +290,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
         returnPath: "/portal/bookings",
         targetTenantId: "enc_ahly",
         staySignedIn: true,
-      })
+      }),
     );
     expect(window.location.href).toContain("returnPath=%2Fportal%2Fbookings");
 
@@ -347,14 +355,14 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     });
     await new Promise((r) => setTimeout(r, 200));
     expect(window.location.href).toBe(
-      "https://ahly.admin.scripe.org/sso/callback?code=next-code&state=next-state&redirect=%2Fvenue%2Fcourts"
+      "https://ahly.admin.scripe.org/sso/callback?code=next-code&state=next-state&redirect=%2Fvenue%2Fcourts",
     );
   });
 
   it("routes unauthenticated /authorize sessions through canonical /connect/authorize so OpenIddict mints consent_ticket (FE-HIGH-07)", async () => {
     vi.stubEnv("NEXT_PUBLIC_API_URL", "https://api.scripe.org/api");
     mockSearchParams = new URLSearchParams(
-      "client_id=app-1&redirect_uri=https%3A%2F%2Frp.example%2Fcb&response_type=code&scope=openid&state=st1&consent_ticket=stale-ticket"
+      "client_id=app-1&redirect_uri=https%3A%2F%2Frp.example%2Fcb&response_type=code&scope=openid&state=st1&consent_ticket=stale-ticket",
     );
 
     renderHook(() => useOAuthConsentViewModel(), {
@@ -379,10 +387,16 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     setBrowserUrl("https://ahly.admin.scripe.org/overview");
     mockRepoLogout.mockResolvedValue(undefined);
     useAppStore.getState().setAuth(
-      { id: "adm-1", tenantId: "t-ahly", username: "ahly_admin", roles: [], permissions: [] } as never,
+      {
+        id: "adm-1",
+        tenantId: "t-ahly",
+        username: "ahly_admin",
+        roles: [],
+        permissions: [],
+      } as never,
       [],
       [],
-      true
+      true,
     );
     useAppStore.getState().setTenantCode("AHLY");
 
@@ -409,14 +423,24 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     const unsub = authBroadcast.onLogout(onLogoutSpy);
 
     useAppStore.getState().setAuth(
-      { id: "adm-1", tenantId: "t-ahly", username: "ahly_admin", roles: [], permissions: [] } as never,
+      {
+        id: "adm-1",
+        tenantId: "t-ahly",
+        username: "ahly_admin",
+        roles: [],
+        permissions: [],
+      } as never,
       [],
       [],
-      true
+      true,
     );
     useAppStore.getState().setTenantCode("AHLY");
     expect(getActivePrincipalKey()).toBe(
-      formatActivePrincipalKey({ principalType: "admin", tenantId: "t-ahly", principalId: "adm-1" })
+      formatActivePrincipalKey({
+        principalType: "admin",
+        tenantId: "t-ahly",
+        principalId: "adm-1",
+      }),
     );
 
     const handleMessage = (
@@ -461,12 +485,14 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
   it("emits scoped logout broadcast from AuthRepository.logout and verifies buildPostAuthEntryUrl order", async () => {
     setBrowserUrl("https://admin.scripe.org/overview");
     syncActivePrincipalKey({ principalType: "admin", tenantId: "t-1", principalId: "adm-9" });
-    useAppStore.getState().setAuth(
-      { id: "adm-9", tenantId: "t-1", username: "nina", roles: [], permissions: [] } as never,
-      [],
-      [],
-      true
-    );
+    useAppStore
+      .getState()
+      .setAuth(
+        { id: "adm-9", tenantId: "t-1", username: "nina", roles: [], permissions: [] } as never,
+        [],
+        [],
+        true,
+      );
     useAppStore.getState().setTenantCode("AHLY");
 
     const svcLogout = vi.fn().mockResolvedValue(undefined);
@@ -487,7 +513,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
         tenantCode: "AHLY",
         principalId: "adm-9",
         logoutScope: "central",
-      })
+      }),
     );
 
     expect(
@@ -496,7 +522,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
         requireMfaEnrollment: false,
         subscriptionStatus: "Active",
         redirect: "/portal/schedule",
-      })
+      }),
     ).toBe("/?redirect=%2Fportal%2Fschedule");
 
     // Verify per-tab principal divergence detection when another tab mutates localStorage["app-storage"]
@@ -505,7 +531,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     vi.mocked(window.localStorage.getItem).mockReturnValueOnce(
       JSON.stringify({
         state: { isAuthenticated: true, user: { id: "adm-other", tenantId: "t-2" } },
-      })
+      }),
     );
     const div = detectPrincipalDivergence({
       storeUser: { id: "adm-1", tenantId: "t-1" },
@@ -536,23 +562,23 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     expect(
       buildVerifiedCrossOriginCallbackUrl("https://api.scripe.org", "c1", "s1", "/portal", [
         "https://api.scripe.org",
-      ])
+      ]),
     ).toBeNull();
     expect(
       buildVerifiedCrossOriginCallbackUrl("https://auth-id.scripe.org", "c1", "s1", "/portal", [
         "https://auth-id.scripe.org",
-      ])
+      ]),
     ).toBeNull();
     expect(
       buildVerifiedCrossOriginCallbackUrl("http://portal.club.com", "c1", "s1", "/portal", [
         "http://portal.club.com",
-      ])
+      ]),
     ).toBeNull();
 
     expect(
       buildVerifiedCrossOriginCallbackUrl("https://portal.club.com", "c1", "s1", "/portal", [
         "https://portal.club.com",
-      ])
+      ]),
     ).toBe("https://portal.club.com/sso/callback?code=c1&state=s1&redirect=%2Fportal");
   });
 
@@ -588,7 +614,9 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
 
     await waitFor(() => expect(result.current.state).toBe("success"));
     await new Promise((r) => setTimeout(r, 250));
-    expect(window.location.href).toBe("https://ahly.admin.scripe.org/?redirect=%2Fportal%2Fbookings");
+    expect(window.location.href).toBe(
+      "https://ahly.admin.scripe.org/?redirect=%2Fportal%2Fbookings",
+    );
 
     // Also verify handleSelectWorkspace completing directly with accessToken (no handoffCode) resolves onto returnOrigin
     setBrowserUrl("https://auth.scripe.org/sso/continue?code=c-ws&state=s-ws");
@@ -636,7 +664,9 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
     });
     await waitFor(() => expect(wsResult.current.state).toBe("success"));
     await new Promise((r) => setTimeout(r, 350));
-    expect(window.location.href).toBe("https://ahly.admin.scripe.org/?redirect=%2Fportal%2Fbookings");
+    expect(window.location.href).toBe(
+      "https://ahly.admin.scripe.org/?redirect=%2Fportal%2Fbookings",
+    );
   });
 
   it("resolves central hybrid-2FA BEFORE custom-domain handoff after workspace selection and bridges post-MFA back to verified custom domain (#227/#228)", async () => {
@@ -724,12 +754,12 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
         returnOrigin: "https://portal.cluba.com",
         returnPath: "/billing?tab=invoices",
         principalType: "admin",
-      }
+      },
     );
     await waitFor(() => expect(result.current.state).toBe("success"));
     await new Promise((r) => setTimeout(r, 200));
     expect(window.location.href).toBe(
-      "https://portal.cluba.com/sso/callback?code=post-mfa-code-1&state=post-mfa-state-1&redirect=%2Fbilling%3Ftab%3Dinvoices"
+      "https://portal.cluba.com/sso/callback?code=post-mfa-code-1&state=post-mfa-state-1&redirect=%2Fbilling%3Ftab%3Dinvoices",
     );
     // Must not establish an admin session on auth.scripe.org when bridging to custom domain
     expect(useAppStore.getState().isAuthenticated).toBe(false);
@@ -768,7 +798,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
         returnOrigin: "https://portal.cluba.com",
         returnPath: "/billing",
         principalType: "user",
-      })
+      }),
     );
     expect(res.handoff).toEqual({
       code: "hf-code-99",
@@ -833,12 +863,12 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
         returnOrigin: "https://portal.cluba.com",
         returnPath: "/portal/passes",
         principalType: "user",
-      }
+      },
     );
     await waitFor(() => expect(result.current.state).toBe("success"));
     await new Promise((r) => setTimeout(r, 200));
     expect(window.location.href).toBe(
-      "https://portal.cluba.com/sso/callback?code=user-post-mfa-code&state=user-post-mfa-state&redirect=%2Fportal%2Fpasses"
+      "https://portal.cluba.com/sso/callback?code=user-post-mfa-code&state=user-post-mfa-state&redirect=%2Fportal%2Fpasses",
     );
     expect(useAppStore.getState().isAuthenticated).toBe(false);
   });
@@ -912,7 +942,7 @@ describe("CentralFederationRoutingAndRelay (Stage 3B-4)", () => {
       "123456",
       undefined,
       "pending-clubb-mfa",
-      false
+      false,
     );
     await waitFor(() => expect(result.current.state).toBe("success"));
   });

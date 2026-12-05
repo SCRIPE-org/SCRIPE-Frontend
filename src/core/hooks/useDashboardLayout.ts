@@ -58,7 +58,8 @@ export function useDashboardLayout({
       if (rawSettings) {
         const parsed = JSON.parse(rawSettings);
         const savedLayout = parsed?.dashboardLayouts?.[layoutKey] as
-          DashboardLayoutState | undefined;
+          | DashboardLayoutState
+          | undefined;
         if (savedLayout && savedLayout.version === version && Array.isArray(savedLayout.widgets)) {
           // Merge with defaultWidgets in case new widgets were introduced
           const existingIds = new Set(savedLayout.widgets.map((w) => w.id));
@@ -84,7 +85,8 @@ export function useDashboardLayout({
         if (rawSettings) {
           const parsed = JSON.parse(rawSettings);
           const savedLayout = parsed?.dashboardLayouts?.[layoutKey] as
-            DashboardLayoutState | undefined;
+            | DashboardLayoutState
+            | undefined;
           if (
             savedLayout &&
             savedLayout.version === version &&
@@ -128,13 +130,13 @@ export function useDashboardLayout({
         window.dispatchEvent(
           new CustomEvent("admin-settings-changed", {
             detail: { field: "dashboardLayouts" },
-          })
+          }),
         );
       } catch {
         /* ignore */
       }
     },
-    [layoutKey, version]
+    [layoutKey, version],
   );
 
   const widgets = layoutState.widgets;
@@ -144,7 +146,7 @@ export function useDashboardLayout({
       const updated = widgets.map((w) => (w.id === id ? { ...w, isVisible: !w.isVisible } : w));
       persistLayout(updated);
     },
-    [widgets, persistLayout]
+    [widgets, persistLayout],
   );
 
   const setWidgetSize = useCallback(
@@ -152,7 +154,7 @@ export function useDashboardLayout({
       const updated = widgets.map((w) => (w.id === id ? { ...w, size } : w));
       persistLayout(updated);
     },
-    [widgets, persistLayout]
+    [widgets, persistLayout],
   );
 
   const reorderWidgets = useCallback(
@@ -175,7 +177,7 @@ export function useDashboardLayout({
 
       persistLayout(reordered);
     },
-    [widgets, persistLayout]
+    [widgets, persistLayout],
   );
 
   const resetToDefault = useCallback(() => {
@@ -191,7 +193,7 @@ export function useDashboardLayout({
       const w = widgets.find((x) => x.id === id);
       return w ? w.isVisible : false;
     },
-    [widgets]
+    [widgets],
   );
 
   const isCustomized = useMemo(() => {

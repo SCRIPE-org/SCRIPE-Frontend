@@ -28,6 +28,6 @@ export function useSessionAuthorizationSync() {
         targetTenantId: targetTenantId ?? null,
       });
     },
-    [queryClient, refreshNavigation]
+    [queryClient, refreshNavigation],
   );
 }

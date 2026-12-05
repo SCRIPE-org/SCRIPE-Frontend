@@ -42,37 +42,37 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 // Lazy-load heavy chart/section components (not above-the-fold)
 const LoginActivityChart = dynamic(
   () => import("../components/LoginActivityChart").then((m) => ({ default: m.LoginActivityChart })),
-  { ssr: false }
+  { ssr: false },
 );
 const EventDistributionChart = dynamic(
   () =>
     import("../components/EventDistributionChart").then((m) => ({
       default: m.EventDistributionChart,
     })),
-  { ssr: false }
+  { ssr: false },
 );
 const RecentChangesSection = dynamic(
   () =>
     import("../components/RecentChangesSection").then((m) => ({ default: m.RecentChangesSection })),
-  { ssr: false }
+  { ssr: false },
 );
 const ReportExportDialog = dynamic(
   () => import("@core/ui/report-export-dialog").then((m) => ({ default: m.ReportExportDialog })),
-  { ssr: false }
+  { ssr: false },
 );
 
 // Lazy-load embedded sub-views
 const AuditView = dynamic(
   () => import("@modules/monitoring/audit").then((m) => ({ default: m.AuditView })),
-  { ssr: false }
+  { ssr: false },
 );
 const SecurityDashboardView = dynamic(
   () => import("@modules/monitoring/security").then((m) => ({ default: m.SecurityDashboardView })),
-  { ssr: false }
+  { ssr: false },
 );
 const TenantAnalyticsView = dynamic(
   () => import("@modules/monitoring/analytics").then((m) => ({ default: m.TenantAnalyticsView })),
-  { ssr: false }
+  { ssr: false },
 );
 
 // A live-status dot reads its state through colour alone — it does not pulse

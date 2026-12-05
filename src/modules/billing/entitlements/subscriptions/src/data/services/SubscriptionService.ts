@@ -35,7 +35,7 @@ export class SubscriptionService implements ISubscriptionService {
 
   async getByTenant(
     tenantId: string,
-    params?: SubscriptionListQueryParams
+    params?: SubscriptionListQueryParams,
   ): Promise<SubscriptionListModel[]> {
     const endpoint = SUBSCRIPTION_ENDPOINTS.LIST_BY_TENANT(tenantId);
     const url = params?.sortBy
@@ -73,7 +73,7 @@ export class SubscriptionService implements ISubscriptionService {
       promoCode?: string;
       promotionId?: string;
       skipPayment?: boolean;
-    }
+    },
   ): Promise<{ id: string }> {
     return this.api.post<{ id: string }>(SUBSCRIPTION_ENDPOINTS.ASSIGN(tenantId), data);
   }
@@ -87,7 +87,7 @@ export class SubscriptionService implements ISubscriptionService {
       currency?: string;
       promoCode?: string;
       promotionId?: string;
-    }
+    },
   ): Promise<void> {
     await this.api.put(SUBSCRIPTION_ENDPOINTS.CHANGE(tenantId), data);
   }
@@ -105,7 +105,7 @@ export class SubscriptionService implements ISubscriptionService {
     reason: string,
     useFallback: boolean = false,
     refundType: string = "None",
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ): Promise<void> {
     await this.api.post(SUBSCRIPTION_ENDPOINTS.SUSPEND(tenantId), {
       reason,
@@ -124,7 +124,7 @@ export class SubscriptionService implements ISubscriptionService {
     reason?: string,
     useFallback: boolean = false,
     refundType: string = "None",
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ): Promise<void> {
     await this.api.post(SUBSCRIPTION_ENDPOINTS.CANCEL(tenantId), {
       reason,
@@ -150,7 +150,7 @@ export class SubscriptionService implements ISubscriptionService {
 
   async getDowngradeImpact(
     tenantId: string,
-    targetEditionId: string
+    targetEditionId: string,
   ): Promise<{
     hasOverflow: boolean;
     overflows: {
@@ -187,7 +187,7 @@ export class SubscriptionService implements ISubscriptionService {
       params.dateFrom,
       params.dateTo,
       params.expiringInDays,
-      params.editionFilter
+      params.editionFilter,
     );
 
     const blob = await this.api.getBlob(endpointPath);

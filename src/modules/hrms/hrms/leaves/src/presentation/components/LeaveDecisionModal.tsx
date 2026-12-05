@@ -63,18 +63,15 @@ export function LeaveDecisionModal({
         {/* Request Context Card */}
         <div className="rounded-lg border border-nx-line bg-nx-raised p-3 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-xs font-bold text-primary">
-              {request.employeeCode}
-            </span>
-            <span className="text-xs font-semibold text-nx-ink">
-              {request.staffFullName}
-            </span>
+            <span className="font-mono text-xs font-bold text-primary">{request.employeeCode}</span>
+            <span className="text-xs font-semibold text-nx-ink">{request.staffFullName}</span>
           </div>
 
           <div className="flex items-center justify-between text-xs text-nx-ink-2">
             <span>{request.leaveTypeNameEn}</span>
             <span className="font-mono font-medium">
-              {request.totalDays} {t("leaves.common.days")} ({request.startDate} → {request.endDate})
+              {request.totalDays} {t("leaves.common.days")} ({request.startDate} → {request.endDate}
+              )
             </span>
           </div>
 
@@ -94,7 +91,9 @@ export function LeaveDecisionModal({
         <form onSubmit={handleConfirm} className="space-y-4 pt-2">
           <div className="space-y-1.5">
             <Label className="text-xs text-nx-ink-2">
-              {isApprove ? t("leaves.modals.decision.notesOptional") : t("leaves.modals.decision.reasonRequired")}
+              {isApprove
+                ? t("leaves.modals.decision.notesOptional")
+                : t("leaves.modals.decision.reasonRequired")}
             </Label>
             <Input
               placeholder={
@@ -131,10 +130,10 @@ export function LeaveDecisionModal({
               {isLoading
                 ? t("common.saving")
                 : isApprove
-                ? t("leaves.actions.approve")
-                : isReject
-                ? t("leaves.actions.reject")
-                : t("leaves.actions.cancelRequest")}
+                  ? t("leaves.actions.approve")
+                  : isReject
+                    ? t("leaves.actions.reject")
+                    : t("leaves.actions.cancelRequest")}
             </Button>
           </DialogFooter>
         </form>

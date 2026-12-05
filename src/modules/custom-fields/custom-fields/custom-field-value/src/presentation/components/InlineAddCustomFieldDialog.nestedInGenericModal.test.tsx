@@ -94,7 +94,7 @@ function renderNested() {
     <GenericModal open title="crud.modal.createTitle" onOpenChange={vi.fn()}>
       <div>host-form-field</div>
       <InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />
-    </GenericModal>
+    </GenericModal>,
   );
 }
 
@@ -120,7 +120,7 @@ describe("InlineAddCustomFieldDialog nested inside GenericModal (real production
     // Add Administrators".
     expect(screen.getByRole("dialog", { name: "crud.modal.createTitle" })).toBeInTheDocument();
     expect(
-      screen.getByRole("dialog", { name: "customField.inlineAdd.dialogTitle" })
+      screen.getByRole("dialog", { name: "customField.inlineAdd.dialogTitle" }),
     ).toBeInTheDocument();
     expect(screen.getByText("host-form-field")).toBeInTheDocument();
   });

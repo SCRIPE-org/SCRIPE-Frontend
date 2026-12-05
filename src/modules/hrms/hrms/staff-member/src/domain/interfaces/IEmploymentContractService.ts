@@ -12,6 +12,9 @@ export interface IEmploymentContractService {
   getExpiring(withinDays?: number): Promise<EmploymentContractResponseDto[]>;
   create(data: CreateEmploymentContractRequestDto): Promise<EmploymentContractResponseDto>;
   renew(data: RenewEmploymentContractRequestDto): Promise<EmploymentContractResponseDto>;
-  update(id: string, data: UpdateEmploymentContractDraftRequestDto): Promise<EmploymentContractResponseDto>;
+  update(
+    id: string,
+    data: UpdateEmploymentContractDraftRequestDto,
+  ): Promise<EmploymentContractResponseDto>;
   terminate(id: string, data: TerminateEmploymentContractRequestDto): Promise<void>;
 }

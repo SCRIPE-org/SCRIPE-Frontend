@@ -99,7 +99,7 @@ export interface INavigationRepository {
    * Never compute pinSortOrder client-side — always use the value returned here.
    */
   toggleWorkspacePin(
-    workspaceKey: string
+    workspaceKey: string,
   ): Promise<{ isPinned: boolean; pinSortOrder: number | null }>;
 
   /**
@@ -129,7 +129,7 @@ export interface INavigationRepository {
   setWorkspaceStartPage(
     workspaceKey: string,
     target: string,
-    rowVersion?: string | null
+    rowVersion?: string | null,
   ): Promise<AdminWorkspaceEntryPreference>;
 
   /**

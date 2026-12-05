@@ -16,9 +16,7 @@ describe("AcademyAnalyticsRepository", () => {
       getExportUrl: vi.fn(),
       downloadExport: vi.fn(),
     };
-    repository = new AcademyAnalyticsRepository(
-      mockService as unknown as IAcademyAnalyticsService
-    );
+    repository = new AcademyAnalyticsRepository(mockService as unknown as IAcademyAnalyticsService);
   });
 
   it("maps metrics and guarantees zero-capacity fill rate is 0.0%", async () => {

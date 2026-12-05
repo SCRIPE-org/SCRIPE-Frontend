@@ -2,7 +2,8 @@ export const en = {
   hrms: {
     overview: {
       pageTitle: "HR Management Overview",
-      pageSubtitle: "Executive pulse, workforce census, operational attention, and attendance snapshot.",
+      pageSubtitle:
+        "Executive pulse, workforce census, operational attention, and attendance snapshot.",
       allBranches: "All Branches",
       actionReports: "Operational Reports",
       workforceTitle: "Workforce Census & Status",
@@ -34,12 +35,14 @@ export const en = {
       noPendingLeaves: "Zero pending leave requests requiring review.",
       manageLeaves: "Review in Leaves",
       unassignedComp: "Unassigned Remuneration",
-      unassignedCompDesc: "Active operational employees with no compensation rate or contract baseline.",
+      unassignedCompDesc:
+        "Active operational employees with no compensation rate or contract baseline.",
       staffNeedRate: "active employees need rate baseline registered.",
       allCovered: "All active employees have an authoritative baseline or contract.",
       viewStaffDirectory: "Open Directory",
       attendanceTitle: "Daily Operational Presence",
-      attendanceSubtitle: "Truthful punch records; approved leave and missing punches separated from absence.",
+      attendanceSubtitle:
+        "Truthful punch records; approved leave and missing punches separated from absence.",
       attPresent: "Present",
       attLate: "Late",
       attApprovedLeave: "Approved Leave",
@@ -47,15 +50,18 @@ export const en = {
       attIncomplete: "Incomplete",
       attScheduled: "Scheduled",
       compTitle: "Compensation Baseline & Wage Basis Distribution",
-      compSubtitle: "Distribution of active operational rates. Distinct wage bases are not arbitrarily converted or summed.",
+      compSubtitle:
+        "Distribution of active operational rates. Distinct wage bases are not arbitrarily converted or summed.",
       compRestrictedTitle: "Remuneration Baseline Distribution",
-      compRestrictedNotice: "Confidential financial information restricted to authorized compensation managers.",
+      compRestrictedNotice:
+        "Confidential financial information restricted to authorized compensation managers.",
       monthlySalaried: "Monthly Salaried",
       dailyWages: "Daily Wage Basis",
       hourlyWages: "Hourly Wage Basis",
       unassignedBasis: "Unassigned Basis",
       headcount: "employees",
-      comparableNotice: "Only comparable monthly base rates are summed into the baseline. Daily and hourly employees are reported by discrete headcount to prevent false aggregated cost projections.",
+      comparableNotice:
+        "Only comparable monthly base rates are summed into the baseline. Daily and hourly employees are reported by discrete headcount to prevent false aggregated cost projections.",
       reportsModalTitle: "HR Operational Reports",
       reportTabCensus: "Workforce Census",
       reportTabContracts: "Expiring Contracts",
@@ -70,7 +76,8 @@ export const en = {
       restDayNotice: "Scheduled Rest Day",
       restDayDefault: "Weekly Rest Day (Weekend)",
       noAttendanceDataTitle: "No Attendance Punches Recorded",
-      noAttendanceDataDesc: "No punch logs or biometric records have been synchronized for this date.",
+      noAttendanceDataDesc:
+        "No punch logs or biometric records have been synchronized for this date.",
       viewAttendance: "Open Daily Attendance Sheet",
       lastUpdated: "Updated",
       exportCsv: "Export CSV",
@@ -79,4 +86,3 @@ export const en = {
     },
   },
 };
-

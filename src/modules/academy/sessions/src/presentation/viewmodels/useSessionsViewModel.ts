@@ -90,15 +90,19 @@ export function useSessionsViewModel(initialGroupId?: string) {
     queryKey: [...keys.list, filters, page, pageSize, sortBy, sortDirection],
     enabled: Boolean(canView && tenantId),
     retry: false,
-    queryFn: ({ signal }) => sessionsRepository.list({
-      page,
-      pageSize,
-      fromUtc: filters.from ? startOfUtcDay(filters.from).toISOString() : undefined,
-      toUtc: filters.through ? afterUtcDay(filters.through) : undefined,
-      groupId: filters.group || undefined,
-      status: filters.status || undefined,
-      ...(sortBy ? { sortBy, sortDirection: sortDirection ?? "asc" } : {}),
-    }, signal),
+    queryFn: ({ signal }) =>
+      sessionsRepository.list(
+        {
+          page,
+          pageSize,
+          fromUtc: filters.from ? startOfUtcDay(filters.from).toISOString() : undefined,
+          toUtc: filters.through ? afterUtcDay(filters.through) : undefined,
+          groupId: filters.group || undefined,
+          status: filters.status || undefined,
+          ...(sortBy ? { sortBy, sortDirection: sortDirection ?? "asc" } : {}),
+        },
+        signal,
+      ),
   });
   const groups = useQuery({
     queryKey: [...keys.groups, "all"],
@@ -119,7 +123,11 @@ export function useSessionsViewModel(initialGroupId?: string) {
     setFilters(candidate);
   }
 
-  function setFilter<K extends keyof FilterInput>(key: K, value: FilterInput[K], applyImmediately = false) {
+  function setFilter<K extends keyof FilterInput>(
+    key: K,
+    value: FilterInput[K],
+    applyImmediately = false,
+  ) {
     const next = { ...input, [key]: value };
     setInput(next);
     if (applyImmediately) {
@@ -201,9 +209,10 @@ export function useSaveSession(initial?: TrainingSession) {
   const toast = useEnhancedToast();
   const { copy } = useSessionsCopy();
   return useMutation({
-    mutationFn: (schedule: SessionSchedule) => initial
-      ? sessionsRepository.reschedule(initial.id, initial.version, schedule)
-      : sessionsRepository.create(schedule),
+    mutationFn: (schedule: SessionSchedule) =>
+      initial
+        ? sessionsRepository.reschedule(initial.id, initial.version, schedule)
+        : sessionsRepository.create(schedule),
     onSuccess: (saved) => {
       queryClient.setQueryData(keys.detail(saved.id), saved);
       void queryClient.invalidateQueries({ queryKey: keys.list, exact: false, refetchType: "all" });
@@ -227,7 +236,8 @@ export function useTransitionSession(initial: TrainingSession, action: SessionAc
     cancel: "cancelled",
   };
   return useMutation({
-    mutationFn: (reason?: string) => sessionsRepository.transition(initial.id, action, initial.version, reason),
+    mutationFn: (reason?: string) =>
+      sessionsRepository.transition(initial.id, action, initial.version, reason),
     onSuccess: (saved) => {
       queryClient.setQueryData(keys.detail(saved.id), saved);
       void queryClient.invalidateQueries({ queryKey: keys.list, exact: false, refetchType: "all" });
@@ -239,7 +249,10 @@ export function useTransitionSession(initial: TrainingSession, action: SessionAc
   });
 }
 
-export function sessionErrorKey(error: unknown, operation: "read" | "create" | "update" | "transition"): SessionCopyKey {
+export function sessionErrorKey(
+  error: unknown,
+  operation: "read" | "create" | "update" | "transition",
+): SessionCopyKey {
   if (error instanceof SessionRequestError) {
     if (error.kind === "conflict" && operation === "create") return "createConflict";
     if (error.kind === "invalid" && operation === "transition") return "invalidAction";

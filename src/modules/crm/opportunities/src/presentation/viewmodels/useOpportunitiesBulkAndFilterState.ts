@@ -16,12 +16,24 @@ function escapeCsvCell(raw: unknown): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-function exportOpportunitiesCsv(items: readonly CrmOpportunity[], selectedIds: readonly string[]): void {
+function exportOpportunitiesCsv(
+  items: readonly CrmOpportunity[],
+  selectedIds: readonly string[],
+): void {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   const idSet = new Set(selectedIds);
   const selected = items.filter((item) => idSet.has(item.id));
   if (selected.length === 0) return;
-  const headers = ["Title", "Stage", "Status", "Amount", "Currency", "CloseDate", "Owner", "Source"];
+  const headers = [
+    "Title",
+    "Stage",
+    "Status",
+    "Amount",
+    "Currency",
+    "CloseDate",
+    "Owner",
+    "Source",
+  ];
   const rows = selected.map((o) => [
     escapeCsvCell(o.title),
     escapeCsvCell(o.stageLabelEnSnapshot || o.stageKey),
@@ -42,7 +54,14 @@ function exportOpportunitiesCsv(items: readonly CrmOpportunity[], selectedIds: r
   URL.revokeObjectURL(url);
 }
 
-const DEFAULT_SOURCES = ["ManualDirect", "LeadConversion", "InboundWeb", "Partner", "Referral", "Outbound"];
+const DEFAULT_SOURCES = [
+  "ManualDirect",
+  "LeadConversion",
+  "InboundWeb",
+  "Partner",
+  "Referral",
+  "Outbound",
+];
 
 /** Coordinates Opportunities right-side attribute filter state and bulk selection mutations. */
 export function useOpportunitiesBulkAndFilterState(params: {
@@ -57,8 +76,15 @@ export function useOpportunitiesBulkAndFilterState(params: {
   t: (key: string, params?: Record<string, string | number>) => string;
 }) {
   const {
-    items, totalCount, stageFilter, statusFilter, onStageFilterChange,
-    onStatusFilterChange, setSelectedItems, refresh, t,
+    items,
+    totalCount,
+    stageFilter,
+    statusFilter,
+    onStageFilterChange,
+    onStatusFilterChange,
+    setSelectedItems,
+    refresh,
+    t,
   } = params;
   const toast = useEnhancedToast();
   const [drawerFilters, setDrawerFilters] = useState<OpportunityDrawerFilters>({});
@@ -67,7 +93,10 @@ export function useOpportunitiesBulkAndFilterState(params: {
   const [bulkStageIds, setBulkStageIds] = useState<string[] | null>(null);
   const [isBulkSubmitting, setIsBulkSubmitting] = useState(false);
 
-  const filteredItems = useMemo(() => filterOpportunitiesLocally(items, drawerFilters), [items, drawerFilters]);
+  const filteredItems = useMemo(
+    () => filterOpportunitiesLocally(items, drawerFilters),
+    [items, drawerFilters],
+  );
   const hasLocalFilter =
     drawerFilters.minAmount !== undefined ||
     drawerFilters.maxAmount !== undefined ||
@@ -77,7 +106,7 @@ export function useOpportunitiesBulkAndFilterState(params: {
 
   const activeFilterCount = useMemo(
     () => countActiveOpportunityFilters(stageFilter, statusFilter, drawerFilters),
-    [stageFilter, statusFilter, drawerFilters]
+    [stageFilter, statusFilter, drawerFilters],
   );
 
   const availableSources = useMemo(() => {
@@ -93,7 +122,7 @@ export function useOpportunitiesBulkAndFilterState(params: {
       onStageFilterChange(nextStage);
       setDrawerFilters(nextFilters);
     },
-    [onStageFilterChange]
+    [onStageFilterChange],
   );
 
   const handleResetDrawerFilters = useCallback(() => {
@@ -111,7 +140,12 @@ export function useOpportunitiesBulkAndFilterState(params: {
       for (const id of bulkAssignIds) {
         const opp = items.find((o) => o.id === id);
         try {
-          await repo.assignOwner({ opportunityId: id, ownerUserId, ownerTeamId, expectedRowVersion: opp?.rowVersion });
+          await repo.assignOwner({
+            opportunityId: id,
+            ownerUserId,
+            ownerTeamId,
+            expectedRowVersion: opp?.rowVersion,
+          });
           successCount += 1;
         } catch {
           // Continue applying remaining items cleanly
@@ -119,15 +153,24 @@ export function useOpportunitiesBulkAndFilterState(params: {
       }
       setIsBulkSubmitting(false);
       if (successCount > 0) {
-        toast.success(t("crmOpportunities.bulk.assignSuccess", { count: successCount, defaultValue: `Updated owner on ${successCount} opportunities.` }));
+        toast.success(
+          t("crmOpportunities.bulk.assignSuccess", {
+            count: successCount,
+            defaultValue: `Updated owner on ${successCount} opportunities.`,
+          }),
+        );
         setSelectedItems([]);
         await refresh();
       } else {
-        toast.error(t("crmOpportunities.bulk.partialError", { defaultValue: "Some selected opportunities could not be updated." }));
+        toast.error(
+          t("crmOpportunities.bulk.partialError", {
+            defaultValue: "Some selected opportunities could not be updated.",
+          }),
+        );
       }
       return successCount > 0;
     },
-    [bulkAssignIds, items, refresh, setSelectedItems, t, toast]
+    [bulkAssignIds, items, refresh, setSelectedItems, t, toast],
   );
 
   const handleBulkStageSubmit = useCallback(
@@ -140,7 +183,11 @@ export function useOpportunitiesBulkAndFilterState(params: {
         const opp = items.find((o) => o.id === id);
         if (opp && opp.status !== "Open") continue;
         try {
-          await repo.moveStage({ opportunityId: id, targetStageKey, expectedRowVersion: opp?.rowVersion });
+          await repo.moveStage({
+            opportunityId: id,
+            targetStageKey,
+            expectedRowVersion: opp?.rowVersion,
+          });
           successCount += 1;
         } catch {
           // Continue applying remaining items cleanly
@@ -148,22 +195,31 @@ export function useOpportunitiesBulkAndFilterState(params: {
       }
       setIsBulkSubmitting(false);
       if (successCount > 0) {
-        toast.success(t("crmOpportunities.bulk.stageSuccess", { count: successCount, defaultValue: `Updated stage on ${successCount} opportunities.` }));
+        toast.success(
+          t("crmOpportunities.bulk.stageSuccess", {
+            count: successCount,
+            defaultValue: `Updated stage on ${successCount} opportunities.`,
+          }),
+        );
         setSelectedItems([]);
         await refresh();
       } else {
-        toast.error(t("crmOpportunities.bulk.partialError", { defaultValue: "Some selected opportunities could not be updated." }));
+        toast.error(
+          t("crmOpportunities.bulk.partialError", {
+            defaultValue: "Some selected opportunities could not be updated.",
+          }),
+        );
       }
       return successCount > 0;
     },
-    [bulkStageIds, items, refresh, setSelectedItems, t, toast]
+    [bulkStageIds, items, refresh, setSelectedItems, t, toast],
   );
 
   const handleExportSelected = useCallback(
     async (selectedIds: string[]) => {
       exportOpportunitiesCsv(filteredItems, selectedIds);
     },
-    [filteredItems]
+    [filteredItems],
   );
 
   return {

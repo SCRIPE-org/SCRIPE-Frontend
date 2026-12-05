@@ -15,11 +15,7 @@ export interface PreferencesSyncPillProps {
 /**
  * Continuous auto-save telemetry status pill showing queued, saving, saved, or error states.
  */
-export function PreferencesSyncPill({
-  t,
-  syncStatus,
-  pendingCount,
-}: PreferencesSyncPillProps) {
+export function PreferencesSyncPill({ t, syncStatus, pendingCount }: PreferencesSyncPillProps) {
   return (
     <div className="flex items-center gap-2 shrink-0" data-testid="preferences-sync-pill">
       {syncStatus === "saving" && (

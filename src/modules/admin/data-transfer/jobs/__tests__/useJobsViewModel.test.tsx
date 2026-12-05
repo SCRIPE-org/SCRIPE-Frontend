@@ -13,15 +13,25 @@ import { useJobsViewModel } from "../src/presentation/viewmodels/useJobsViewMode
 let mockLang: "en" | "ar" = "en";
 
 vi.mock("@core/providers/i18n-provider", () => ({
-  useI18n: () => ({ direction: mockLang === "ar" ? "rtl" : "ltr", language: mockLang, t: (key: string) => key }),
+  useI18n: () => ({
+    direction: mockLang === "ar" ? "rtl" : "ltr",
+    language: mockLang,
+    t: (key: string) => key,
+  }),
 }));
 
 vi.mock("@core/providers/settings-provider", () => ({
-  useSettings: () => ({ inputStyle: "bordered", fontSize: "default", buttonStyle: "rounded", borderRadius: "md" }),
+  useSettings: () => ({
+    inputStyle: "bordered",
+    fontSize: "default",
+    buttonStyle: "rounded",
+    borderRadius: "md",
+  }),
 }));
 
 vi.mock("@core/store/useAppStore", () => ({
-  useAppStore: (selector: (s: { tenantCode: string }) => string) => selector({ tenantCode: "ahly-sc" }),
+  useAppStore: (selector: (s: { tenantCode: string }) => string) =>
+    selector({ tenantCode: "ahly-sc" }),
 }));
 
 function makeJob(id: string, entityKey: string): DataTransferJob {
@@ -53,14 +63,25 @@ function makeCatalogEntity(
   entityKey: string,
   displayNameEn: string,
   displayNameAr: string,
-  canImport = true
+  canImport = true,
 ): DataExchangeEntitySummaryDto {
   return {
-    entityKey, owningModule: "Academy", displayNameEn, displayNameAr,
-    descriptionEn: `${displayNameEn} description`, descriptionAr: `${displayNameAr} وصف`,
-    supportsBulkAutoCreateLookup: false, supportsIdentityOnboardingModes: false,
-    supportedModes: ["Insert", "Upsert"], parentEntityKeys: [], remainingQuotaSlots: 25, quotaMaxLimit: 100,
-    isImportFeatureEnabled: canImport, isExportFeatureEnabled: true, canImport, canExport: true,
+    entityKey,
+    owningModule: "Academy",
+    displayNameEn,
+    displayNameAr,
+    descriptionEn: `${displayNameEn} description`,
+    descriptionAr: `${displayNameAr} وصف`,
+    supportsBulkAutoCreateLookup: false,
+    supportsIdentityOnboardingModes: false,
+    supportedModes: ["Insert", "Upsert"],
+    parentEntityKeys: [],
+    remainingQuotaSlots: 25,
+    quotaMaxLimit: 100,
+    isImportFeatureEnabled: canImport,
+    isExportFeatureEnabled: true,
+    canImport,
+    canExport: true,
   };
 }
 
@@ -68,7 +89,8 @@ function createWrapper() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, retryDelay: 0 }, mutations: { retry: false } },
   });
-  return ({ children }: { children: React.ReactNode }) => React.createElement(QueryClientProvider, { client }, children);
+  return ({ children }: { children: React.ReactNode }) =>
+    React.createElement(QueryClientProvider, { client }, children);
 }
 
 function makeContainer(options: {
@@ -77,9 +99,16 @@ function makeContainer(options: {
 }): IDataTransferContainer {
   return {
     entitiesRepository: {} as IDataTransferContainer["entitiesRepository"],
-    jobsRepository: { getJobs: vi.fn(options.getJobs), getJobById: vi.fn(), cancelJob: vi.fn(), downloadArtifact: vi.fn() },
+    jobsRepository: {
+      getJobs: vi.fn(options.getJobs),
+      getJobById: vi.fn(),
+      cancelJob: vi.fn(),
+      downloadArtifact: vi.fn(),
+    },
     presetsRepository: {} as IDataTransferContainer["presetsRepository"],
-    dataExchangeRepository: { listEntities: vi.fn(options.listEntities) } as unknown as IDataExchangeRepository,
+    dataExchangeRepository: {
+      listEntities: vi.fn(options.listEntities),
+    } as unknown as IDataExchangeRepository,
   };
 }
 
@@ -109,7 +138,7 @@ describe("useJobsViewModel & StudioEntityPickerDialog", () => {
           makeCatalogEntity("academy.athlete", "Academy Athletes", "رياضيو الأكاديمية", true),
           makeCatalogEntity("audit.readonly", "Read-Only Audit", "سجل تدقيق", false),
         ],
-      })
+      }),
     );
 
     const { result } = renderHook(() => useJobsViewModel(), {
@@ -148,7 +177,7 @@ describe("useJobsViewModel & StudioEntityPickerDialog", () => {
             resolveJobs = resolve;
           }),
         listEntities: async () => [],
-      })
+      }),
     );
 
     const { result } = renderHook(() => useJobsViewModel(), {
@@ -193,7 +222,7 @@ describe("useJobsViewModel & StudioEntityPickerDialog", () => {
       makeContainer({
         getJobs: async () => Promise.reject(new Error("API offline")),
         listEntities: async () => [],
-      })
+      }),
     );
     const { result: errResult } = renderHook(() => useJobsViewModel(), {
       wrapper: createWrapper(),
@@ -219,7 +248,7 @@ describe("useJobsViewModel & StudioEntityPickerDialog", () => {
         entities={[]}
         isLoading={false}
         onConfirm={onConfirm}
-      />
+      />,
     );
 
     expect(screen.getByText("adminDataTransferJobs.studioPicker.emptyTitle")).toBeInTheDocument();
@@ -242,7 +271,7 @@ describe("useJobsViewModel & StudioEntityPickerDialog", () => {
         ]}
         isLoading={false}
         onConfirm={onConfirm}
-      />
+      />,
     );
 
     const confirmBtn = screen.getByTestId("jobs-studio-picker-confirm");
@@ -263,24 +292,36 @@ describe("useJobsViewModel & StudioEntityPickerDialog", () => {
 
     const { rerender } = render(
       <StudioEntityPickerDialog
-        open={true} onOpenChange={vi.fn()} entities={entities}
-        isLoading={false} defaultEntityKey="academy.athlete" onConfirm={onConfirm}
-      />
+        open={true}
+        onOpenChange={vi.fn()}
+        entities={entities}
+        isLoading={false}
+        defaultEntityKey="academy.athlete"
+        onConfirm={onConfirm}
+      />,
     );
     fireEvent.click(screen.getByTestId("jobs-studio-entity-select"));
     fireEvent.click(screen.getByText("Party Persons"));
 
     rerender(
       <StudioEntityPickerDialog
-        open={false} onOpenChange={vi.fn()} entities={entities}
-        isLoading={false} defaultEntityKey="academy.athlete" onConfirm={onConfirm}
-      />
+        open={false}
+        onOpenChange={vi.fn()}
+        entities={entities}
+        isLoading={false}
+        defaultEntityKey="academy.athlete"
+        onConfirm={onConfirm}
+      />,
     );
     rerender(
       <StudioEntityPickerDialog
-        open={true} onOpenChange={vi.fn()} entities={entities}
-        isLoading={false} defaultEntityKey="academy.athlete" onConfirm={onConfirm}
-      />
+        open={true}
+        onOpenChange={vi.fn()}
+        entities={entities}
+        isLoading={false}
+        defaultEntityKey="academy.athlete"
+        onConfirm={onConfirm}
+      />,
     );
     fireEvent.click(screen.getByTestId("jobs-studio-picker-confirm"));
     expect(onConfirm).toHaveBeenCalledWith("academy.athlete");

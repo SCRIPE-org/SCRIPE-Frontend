@@ -52,56 +52,56 @@ export const ContactPointListView = React.memo(function ContactPointListView() {
   ];
 
   const columns: DataGridColumn<ContactPoint>[] = [
-      {
-        key: "partyId",
-        label: t("contactPoint.columns.partyId"),
-        sortable: true,
-        priority: "secondary",
-        render: (value: string) => (
-          <span className="font-mono text-xs" title={value}>
-            {shortId(value)}
-          </span>
-        ),
-      },
-      {
-        key: "type",
-        label: t("contactPoint.columns.type"),
-        sortable: true,
-        priority: "core",
-        render: (value: string) => (
-          <CellStatusDot
-            label={t(`contactPoint.types.${value}`) || value}
-            tone={TYPE_STATUS_TONE[value] ?? "neutral"}
-          />
-        ),
-      },
-      {
-        key: "value",
-        label: t("contactPoint.columns.value"),
-        sortable: true,
-        locked: true,
-        priority: "core",
-      },
-      {
-        key: "isPrimary",
-        label: t("contactPoint.columns.isPrimary"),
-        sortable: true,
-        priority: "core",
-        render: (value: boolean) => (
-          <CellStatusDot
-            label={value ? t("contactPoint.badges.primary") : t("contactPoint.badges.secondary")}
-            tone={value ? "success" : "neutral"}
-          />
-        ),
-      },
-      {
-        key: "createdAt",
-        label: t("contactPoint.columns.createdAt"),
-        priority: "detail",
-        render: (value: string) => (
-          <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
-        ),
-      },
+    {
+      key: "partyId",
+      label: t("contactPoint.columns.partyId"),
+      sortable: true,
+      priority: "secondary",
+      render: (value: string) => (
+        <span className="font-mono text-xs" title={value}>
+          {shortId(value)}
+        </span>
+      ),
+    },
+    {
+      key: "type",
+      label: t("contactPoint.columns.type"),
+      sortable: true,
+      priority: "core",
+      render: (value: string) => (
+        <CellStatusDot
+          label={t(`contactPoint.types.${value}`) || value}
+          tone={TYPE_STATUS_TONE[value] ?? "neutral"}
+        />
+      ),
+    },
+    {
+      key: "value",
+      label: t("contactPoint.columns.value"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+    },
+    {
+      key: "isPrimary",
+      label: t("contactPoint.columns.isPrimary"),
+      sortable: true,
+      priority: "core",
+      render: (value: boolean) => (
+        <CellStatusDot
+          label={value ? t("contactPoint.badges.primary") : t("contactPoint.badges.secondary")}
+          tone={value ? "success" : "neutral"}
+        />
+      ),
+    },
+    {
+      key: "createdAt",
+      label: t("contactPoint.columns.createdAt"),
+      priority: "detail",
+      render: (value: string) => (
+        <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+      ),
+    },
   ];
 
   const config: CrudConfig<ContactPoint> = {

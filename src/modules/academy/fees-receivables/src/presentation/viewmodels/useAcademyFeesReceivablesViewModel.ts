@@ -10,7 +10,7 @@ import type { IAcademyFinanceRepository } from "../../domain/interfaces/IAcademy
 import type {
   AcademyFeeReceivableItem,
   AcademyFeesSummaryByCurrency,
-  FeesReceivablesFilters
+  FeesReceivablesFilters,
 } from "../../domain/entities/AcademyReceivable";
 
 /**
@@ -47,55 +47,59 @@ export function useAcademyFeesReceivablesViewModel(repositoryOverride?: IAcademy
   const [exporting, setExporting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchReceivables = useCallback(async (filters?: FeesReceivablesFilters) => {
-    if (!canView || !tenantId) {
-      setItems([]);
-      setSummaries([]);
-      setTotalCount(0);
-      return;
-    }
+  const fetchReceivables = useCallback(
+    async (filters?: FeesReceivablesFilters) => {
+      if (!canView || !tenantId) {
+        setItems([]);
+        setSummaries([]);
+        setTotalCount(0);
+        return;
+      }
 
-    setLoading(true);
-    setError(null);
-    const effectivePage = Math.max(1, filters?.page ?? page);
-    const effectivePageSize = Math.min(100, Math.max(1, filters?.pageSize ?? pageSize));
+      setLoading(true);
+      setError(null);
+      const effectivePage = Math.max(1, filters?.page ?? page);
+      const effectivePageSize = Math.min(100, Math.max(1, filters?.pageSize ?? pageSize));
 
-    try {
-      const data = await repository.getFeesReceivables({
-        branchId: filters?.branchId ?? (branchFilter || undefined),
-        programId: filters?.programId ?? (programFilter || undefined),
-        billingStatus: filters?.billingStatus ?? (statusFilter || undefined),
-        currencyCode: filters?.currencyCode ?? (currencyFilter || undefined),
-        overdueOnly: filters?.overdueOnly !== undefined ? filters.overdueOnly : overdueOnly || undefined,
-        page: effectivePage,
-        pageSize: effectivePageSize
-      });
+      try {
+        const data = await repository.getFeesReceivables({
+          branchId: filters?.branchId ?? (branchFilter || undefined),
+          programId: filters?.programId ?? (programFilter || undefined),
+          billingStatus: filters?.billingStatus ?? (statusFilter || undefined),
+          currencyCode: filters?.currencyCode ?? (currencyFilter || undefined),
+          overdueOnly:
+            filters?.overdueOnly !== undefined ? filters.overdueOnly : overdueOnly || undefined,
+          page: effectivePage,
+          pageSize: effectivePageSize,
+        });
 
-      setItems(data.items);
-      setSummaries(data.summaries);
-      setTotalCount(data.totalCount);
-      setAsOfUtc(data.asOfUtc);
-      setBlockedCapabilities(data.blockedCapabilities);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : t("academy.feesReceivables.loadError");
-      setError(msg);
-      toastRef.current.error(t("academy.feesReceivables.loadError"), { description: msg });
-    } finally {
-      setLoading(false);
-    }
-  }, [
-    canView,
-    tenantId,
-    repository,
-    branchFilter,
-    programFilter,
-    statusFilter,
-    currencyFilter,
-    overdueOnly,
-    page,
-    pageSize,
-    t
-  ]);
+        setItems(data.items);
+        setSummaries(data.summaries);
+        setTotalCount(data.totalCount);
+        setAsOfUtc(data.asOfUtc);
+        setBlockedCapabilities(data.blockedCapabilities);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t("academy.feesReceivables.loadError");
+        setError(msg);
+        toastRef.current.error(t("academy.feesReceivables.loadError"), { description: msg });
+      } finally {
+        setLoading(false);
+      }
+    },
+    [
+      canView,
+      tenantId,
+      repository,
+      branchFilter,
+      programFilter,
+      statusFilter,
+      currencyFilter,
+      overdueOnly,
+      page,
+      pageSize,
+      t,
+    ],
+  );
 
   const handleExportCsv = useCallback(async () => {
     if (!canView || !tenantId || exporting) return;
@@ -106,9 +110,12 @@ export function useAcademyFeesReceivablesViewModel(repositoryOverride?: IAcademy
         programId: programFilter || undefined,
         billingStatus: statusFilter || undefined,
         currencyCode: currencyFilter || undefined,
-        overdueOnly: overdueOnly || undefined
+        overdueOnly: overdueOnly || undefined,
       });
-      downloadBlobFile(blob, `academy_fees_receivables_${new Date().toISOString().slice(0, 10)}.csv`);
+      downloadBlobFile(
+        blob,
+        `academy_fees_receivables_${new Date().toISOString().slice(0, 10)}.csv`,
+      );
       toastRef.current.success(t("academy.feesReceivables.exportSuccess"));
     } catch (err) {
       const msg = err instanceof Error ? err.message : t("academy.feesReceivables.exportError");
@@ -126,14 +133,17 @@ export function useAcademyFeesReceivablesViewModel(repositoryOverride?: IAcademy
     statusFilter,
     currencyFilter,
     overdueOnly,
-    t
+    t,
   ]);
 
-  const notifyFinanceOwnedAction = useCallback((messageKey: string) => {
-    toastRef.current.info(t("academy.feesReceivables.financeSystemOfRecord"), {
-      description: t(messageKey)
-    });
-  }, [t]);
+  const notifyFinanceOwnedAction = useCallback(
+    (messageKey: string) => {
+      toastRef.current.info(t("academy.feesReceivables.financeSystemOfRecord"), {
+        description: t(messageKey),
+      });
+    },
+    [t],
+  );
 
   useEffect(() => {
     setSelectedItem(null);
@@ -217,6 +227,6 @@ export function useAcademyFeesReceivablesViewModel(repositoryOverride?: IAcademy
     setSearchQuery,
     fetchReceivables,
     handleExportCsv,
-    notifyFinanceOwnedAction
+    notifyFinanceOwnedAction,
   };
 }

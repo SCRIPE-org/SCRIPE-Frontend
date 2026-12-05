@@ -125,8 +125,16 @@ export function useClickToBookSubmission({
       );
 
       const holdValid =
-        Number.isFinite(Date.parse(hold.expiresAtUtc)) && Date.parse(hold.expiresAtUtc) > Date.now();
-      return { intent, draft, hold, holdValid, resource: selectedResource, customer: selectedCustomer };
+        Number.isFinite(Date.parse(hold.expiresAtUtc)) &&
+        Date.parse(hold.expiresAtUtc) > Date.now();
+      return {
+        intent,
+        draft,
+        hold,
+        holdValid,
+        resource: selectedResource,
+        customer: selectedCustomer,
+      };
     },
     [
       bookingRepository,

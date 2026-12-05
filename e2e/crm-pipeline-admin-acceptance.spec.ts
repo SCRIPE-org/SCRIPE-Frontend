@@ -29,7 +29,7 @@ test.describe("CRM Pipeline Administration Acceptance (SCRIPE-746)", () => {
         res.url().includes("/crm/opportunities") &&
         res.request().method() === "GET" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await page.goto("/crm/opportunities");
     await oppsInitialResponse;
@@ -77,7 +77,7 @@ test.describe("CRM Pipeline Administration Acceptance (SCRIPE-746)", () => {
 
     // Verify pre-proposal rule warning alert is shown
     await expect(
-      adminDialog.getByText(/At least one pre-proposal stage.*must precede Proposal/i)
+      adminDialog.getByText(/At least one pre-proposal stage.*must precede Proposal/i),
     ).toBeVisible({ timeout: 5_000 });
 
     // Restore ordering: Discovery -> 1, Proposal -> 4
@@ -97,7 +97,7 @@ test.describe("CRM Pipeline Administration Acceptance (SCRIPE-746)", () => {
         res.url().includes("/crm/pipelines/default") &&
         res.request().method() === "PUT" &&
         res.status() === 200,
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
 
     await saveBtn.click();
@@ -108,7 +108,7 @@ test.describe("CRM Pipeline Administration Acceptance (SCRIPE-746)", () => {
 
     // 10. Verify dynamic Kanban stage reflection: column title is "Discovery & Scope" with 15% badge
     await expect(
-      discoveryCol.getByRole("heading", { name: "Discovery & Scope", exact: true })
+      discoveryCol.getByRole("heading", { name: "Discovery & Scope", exact: true }),
     ).toBeVisible({ timeout: 10_000 });
     await expect(discoveryCol.getByText("15%")).toBeVisible({ timeout: 5_000 });
 
@@ -118,7 +118,7 @@ test.describe("CRM Pipeline Administration Acceptance (SCRIPE-746)", () => {
         res.url().includes("/crm/opportunities") &&
         res.request().method() === "GET" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await page.reload();
     await oppsReloadResponse;
@@ -131,7 +131,7 @@ test.describe("CRM Pipeline Administration Acceptance (SCRIPE-746)", () => {
     const discoveryColReloaded = page.getByTestId("kanban-column-default.discovery");
     await expect(discoveryColReloaded).toBeVisible({ timeout: 15_000 });
     await expect(
-      discoveryColReloaded.getByRole("heading", { name: "Discovery & Scope", exact: true })
+      discoveryColReloaded.getByRole("heading", { name: "Discovery & Scope", exact: true }),
     ).toBeVisible({
       timeout: 15_000,
     });
@@ -143,7 +143,7 @@ test.describe("CRM Pipeline Administration Acceptance (SCRIPE-746)", () => {
 
     const discoveryRowRestore = page.getByTestId("stage-config-row-default.discovery");
     const discoveryLabelRestore = discoveryRowRestore.locator(
-      'input[placeholder="Stage label (EN)"]'
+      'input[placeholder="Stage label (EN)"]',
     );
     const discoveryProbRestore = discoveryRowRestore.locator('input[type="number"]').nth(1);
 
@@ -155,7 +155,7 @@ test.describe("CRM Pipeline Administration Acceptance (SCRIPE-746)", () => {
         res.url().includes("/crm/pipelines/default") &&
         res.request().method() === "PUT" &&
         res.status() === 200,
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
 
     const saveBtnRestore = adminDialog.getByRole("button", { name: /save pipeline/i });
@@ -165,7 +165,7 @@ test.describe("CRM Pipeline Administration Acceptance (SCRIPE-746)", () => {
 
     // Verify Kanban reflects restored default label
     await expect(
-      discoveryColReloaded.getByRole("heading", { name: "Discovery", exact: true })
+      discoveryColReloaded.getByRole("heading", { name: "Discovery", exact: true }),
     ).toBeVisible({ timeout: 10_000 });
   });
 });

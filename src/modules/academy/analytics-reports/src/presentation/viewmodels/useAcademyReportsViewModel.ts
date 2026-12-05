@@ -5,11 +5,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useAcademyServiceLocator } from "@modules/academy/di";
-import {
-  ACADEMY_PERMISSIONS,
-  downloadBlobFile,
-  useAcademyScope,
-} from "@modules/academy/shared";
+import { ACADEMY_PERMISSIONS, downloadBlobFile, useAcademyScope } from "@modules/academy/shared";
 import type { IAcademyAnalyticsRepository } from "../../domain/interfaces/IAcademyAnalyticsRepository";
 import type {
   AcademyOperationalMetrics,
@@ -18,9 +14,7 @@ import type {
 
 const EMPTY_FILTERS: AnalyticsFilterParams = {};
 
-export function useAcademyReportsViewModel(
-  repositoryOverride?: IAcademyAnalyticsRepository
-) {
+export function useAcademyReportsViewModel(repositoryOverride?: IAcademyAnalyticsRepository) {
   const { t } = useI18n();
   const locator = useAcademyServiceLocator();
   const repository = repositoryOverride ?? locator.analyticsRepository;
@@ -56,19 +50,15 @@ export function useAcademyReportsViewModel(
   const requestSequence = useRef(0);
 
   const metrics =
-    metricsState && scopeKey && metricsState.scopeKey === scopeKey
-      ? metricsState.data
-      : null;
+    metricsState && scopeKey && metricsState.scopeKey === scopeKey ? metricsState.data : null;
   const error =
-    errorState && scopeKey && errorState.scopeKey === scopeKey
-      ? errorState.message
-      : null;
+    errorState && scopeKey && errorState.scopeKey === scopeKey ? errorState.message : null;
   const appliedFilters = useMemo(
     () =>
       appliedFiltersState && scopeKey && appliedFiltersState.scopeKey === scopeKey
         ? appliedFiltersState.filters
         : EMPTY_FILTERS,
-    [appliedFiltersState, scopeKey]
+    [appliedFiltersState, scopeKey],
   );
 
   const [isExportDialogOpen, setIsExportDialogOpen] = useState<boolean>(false);
@@ -81,7 +71,7 @@ export function useAcademyReportsViewModel(
       groups: canExportGroups,
       trials: canExportTrials,
     }),
-    [canExportAthletes, canExportEnrollments, canExportGroups, canExportTrials]
+    [canExportAthletes, canExportEnrollments, canExportGroups, canExportTrials],
   );
 
   const loadMetrics = useCallback(
@@ -108,14 +98,13 @@ export function useAcademyReportsViewModel(
         setAppliedFiltersState({ scopeKey, filters: normalizedFilters });
       } catch (err) {
         if (requestId !== requestSequence.current) return;
-        const msg =
-          err instanceof Error ? err.message : "Failed to load operational metrics.";
+        const msg = err instanceof Error ? err.message : "Failed to load operational metrics.";
         setErrorState({ scopeKey, message: msg });
       } finally {
         if (requestId === requestSequence.current) setLoading(false);
       }
     },
-    [repository, canView, tenantId, scopeKey]
+    [repository, canView, tenantId, scopeKey],
   );
 
   const fetchMetrics = useCallback(
@@ -125,10 +114,10 @@ export function useAcademyReportsViewModel(
           branchId: branchFilter,
           programId: programFilter,
           seasonId: seasonFilter,
-        }
+        },
       );
     },
-    [loadMetrics, branchFilter, programFilter, seasonFilter]
+    [loadMetrics, branchFilter, programFilter, seasonFilter],
   );
 
   const handleDownloadExport = useCallback(
@@ -154,15 +143,13 @@ export function useAcademyReportsViewModel(
         setIsExportDialogOpen(false);
       } catch (err) {
         const msg =
-          err instanceof Error
-            ? err.message
-            : t("academy.reports.exportDialog.exportFailed");
+          err instanceof Error ? err.message : t("academy.reports.exportDialog.exportFailed");
         toast.error(msg);
       } finally {
         setExporting(false);
       }
     },
-    [repository, appliedFilters, canView, tenantId, datasetPermissions, toast, t]
+    [repository, appliedFilters, canView, tenantId, datasetPermissions, toast, t],
   );
 
   useEffect(() => {

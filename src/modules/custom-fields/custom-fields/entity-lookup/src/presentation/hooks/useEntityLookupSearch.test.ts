@@ -105,7 +105,7 @@ describe("useEntityLookupSearch", () => {
 
     const { result } = renderHook(
       () => useEntityLookupSearch({ entityTypeKey: "identity.admin" }),
-      { wrapper: strictModeWrapper, reactStrictMode: true }
+      { wrapper: strictModeWrapper, reactStrictMode: true },
     );
 
     await act(async () => {
@@ -119,7 +119,7 @@ describe("useEntityLookupSearch", () => {
 
   it("typing five characters fires ONE request, not five", async () => {
     const { result } = renderHook(() =>
-      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" })
+      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" }),
     );
     // Let the mount-time first page settle so it is not counted against the debounce.
     await waitFor(() => expect(result.current.isLoading).toBe(false));
@@ -154,7 +154,7 @@ describe("useEntityLookupSearch", () => {
       .mockImplementationOnce(() => Promise.resolve(page(["newer"])));
 
     const { result } = renderHook(() =>
-      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" })
+      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" }),
     );
 
     act(() => result.current.setQuery("ali"));
@@ -178,7 +178,7 @@ describe("useEntityLookupSearch", () => {
       .mockImplementationOnce(() => Promise.resolve(page(["newer"])));
 
     const { result } = renderHook(() =>
-      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" })
+      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" }),
     );
 
     act(() => result.current.setQuery("ali"));
@@ -205,7 +205,7 @@ describe("useEntityLookupSearch", () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     const { unmount } = renderHook(() =>
-      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" })
+      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" }),
     );
     await waitFor(() => expect(search).toHaveBeenCalledTimes(1));
 
@@ -228,7 +228,7 @@ describe("useEntityLookupSearch", () => {
       .mockResolvedValueOnce(page(["c", "d"], false));
 
     const { result } = renderHook(() =>
-      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" })
+      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" }),
     );
     await waitFor(() => expect(result.current.items).toHaveLength(2));
     expect(result.current.hasNextPage).toBe(true);
@@ -245,7 +245,7 @@ describe("useEntityLookupSearch", () => {
     search.mockResolvedValue(page(["a"], false, true));
 
     const { result } = renderHook(() =>
-      useEntityLookupSearch({ entityTypeKey: "organization.branch" })
+      useEntityLookupSearch({ entityTypeKey: "organization.branch" }),
     );
 
     await waitFor(() => expect(result.current.items).toHaveLength(1));
@@ -257,7 +257,7 @@ describe("useEntityLookupSearch", () => {
     search.mockResolvedValue(page(["a"], false));
 
     const { result } = renderHook(() =>
-      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" })
+      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" }),
     );
     await waitFor(() => expect(result.current.items).toHaveLength(1));
 
@@ -281,7 +281,7 @@ describe("useEntityLookupSearch", () => {
       .mockImplementationOnce(() => thirdResponse.promise);
 
     const { result } = renderHook(() =>
-      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" })
+      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" }),
     );
     await waitFor(() => expect(result.current.items).toHaveLength(2));
     act(() => result.current.loadMore());
@@ -320,7 +320,7 @@ describe("useEntityLookupSearch", () => {
     const { result, rerender } = renderHook(
       (props: { enabled: boolean }) =>
         useEntityLookupSearch({ entityTypeKey: "hrms.staff-member", enabled: props.enabled }),
-      { initialProps: { enabled: false } }
+      { initialProps: { enabled: false } },
     );
 
     await act(async () => {
@@ -347,7 +347,7 @@ describe("useEntityLookupSearch", () => {
     const { result, rerender } = renderHook(
       (props: { enabled: boolean }) =>
         useEntityLookupSearch({ entityTypeKey: "hrms.staff-member", enabled: props.enabled }),
-      { initialProps: { enabled: false } }
+      { initialProps: { enabled: false } },
     );
 
     rerender({ enabled: true });
@@ -359,7 +359,7 @@ describe("useEntityLookupSearch", () => {
 
     rerender({ enabled: true });
     await waitFor(() =>
-      expect(result.current.items.map((entry) => entry.id)).toEqual(["reopened"])
+      expect(result.current.items.map((entry) => entry.id)).toEqual(["reopened"]),
     );
 
     await act(async () => {
@@ -376,7 +376,7 @@ describe("useEntityLookupSearch", () => {
     search.mockRejectedValue(forbidden);
 
     const { result } = renderHook(() =>
-      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" })
+      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" }),
     );
 
     // `items: []` with `error: null` means "no matches". A failure must not be able to produce that
@@ -389,7 +389,7 @@ describe("useEntityLookupSearch", () => {
     search.mockResolvedValue(page(["a"], false));
 
     const { result } = renderHook(() =>
-      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" })
+      useEntityLookupSearch({ entityTypeKey: "hrms.staff-member" }),
     );
     await waitFor(() => expect(result.current.items).toHaveLength(1));
 
@@ -431,7 +431,7 @@ describe("useEntityLookupSearch", () => {
 
     const { result, rerender } = renderHook(
       (props: { key: string }) => useEntityLookupSearch({ entityTypeKey: props.key }),
-      { initialProps: { key: "hrms.staff-member" } }
+      { initialProps: { key: "hrms.staff-member" } },
     );
     await waitFor(() => expect(result.current.items).toHaveLength(1));
     act(() => result.current.setQuery("ali"));

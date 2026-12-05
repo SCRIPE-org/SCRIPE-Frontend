@@ -35,10 +35,15 @@ const LEAD_SOURCE_KEY_MAP: Record<string, string> = {
 };
 
 /** Formats a raw CRM lead source identifier into a localized display label. */
-export function formatLeadSourceLabel(src: string | undefined | null, t: (k: string) => string): string {
+export function formatLeadSourceLabel(
+  src: string | undefined | null,
+  t: (k: string) => string,
+): string {
   if (!src) return t("crmLeads.sources.direct");
   const norm = src.toLowerCase().replace(/[^a-z0-9]/g, "");
-  const mappedKey = Object.hasOwn(LEAD_SOURCE_KEY_MAP, norm) ? LEAD_SOURCE_KEY_MAP[norm] : undefined;
+  const mappedKey = Object.hasOwn(LEAD_SOURCE_KEY_MAP, norm)
+    ? LEAD_SOURCE_KEY_MAP[norm]
+    : undefined;
   return mappedKey ? t(mappedKey) : src;
 }
 
@@ -73,7 +78,9 @@ export function renderLeadsCardGridItemCard(
           <LeadStatusBadge status={lead.status} />
         </div>
         <div className="text-xs text-nx-ink-2 space-y-1">
-          <div dir="auto" className="font-medium text-nx-ink-2">{lead.companyName || lead.fullName || "—"}</div>
+          <div dir="auto" className="font-medium text-nx-ink-2">
+            {lead.companyName || lead.fullName || "—"}
+          </div>
           {lead.email && (
             <div dir="ltr" className="text-nx-ink-3 flex items-center gap-1.5">
               <Mail className="size-3" />
@@ -92,17 +99,27 @@ export function renderLeadsCardGridItemCard(
               emphasize
               className="w-auto"
             />
-            {autoConvertToBase && (lead.currency || "SAR").toUpperCase() !== baseCurrency && showOriginalCurrencyBadge && (
-              <span className="text-[11px] text-nx-ink-2 tabular-nums">
-                (≈ {baseCurrency} {Math.round(convertAmount(lead.estimatedValue, lead.currency || "SAR", baseCurrency)).toLocaleString()})
-              </span>
-            )}
+            {autoConvertToBase &&
+              (lead.currency || "SAR").toUpperCase() !== baseCurrency &&
+              showOriginalCurrencyBadge && (
+                <span className="text-[11px] text-nx-ink-2 tabular-nums">
+                  (≈ {baseCurrency}{" "}
+                  {Math.round(
+                    convertAmount(lead.estimatedValue, lead.currency || "SAR", baseCurrency),
+                  ).toLocaleString()}
+                  )
+                </span>
+              )}
           </div>
         )}
       </div>
       <div className="border-t border-nx-line pt-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs text-nx-ink-3 shrink-0">{formatLeadSourceLabel(lead.source, t)}</span>
-        <div className="flex flex-wrap items-center gap-1.5 [&_div]:flex [&_div]:flex-wrap [&_div]:gap-1.5">{actions}</div>
+        <span className="text-xs text-nx-ink-3 shrink-0">
+          {formatLeadSourceLabel(lead.source, t)}
+        </span>
+        <div className="flex flex-wrap items-center gap-1.5 [&_div]:flex [&_div]:flex-wrap [&_div]:gap-1.5">
+          {actions}
+        </div>
       </div>
     </div>
   );
@@ -118,8 +135,12 @@ export function renderLeadsSplitDetailCard(
     <Card className="rounded-nx-lg border-nx-line bg-nx-surface p-5 space-y-5 text-nx-ink">
       <div className="flex items-start justify-between border-b border-nx-line pb-4">
         <div>
-          <h3 dir="auto" className="text-lg font-bold text-nx-ink">{lead.title}</h3>
-          <p dir="auto" className="text-xs text-nx-ink-3 mt-1">{lead.companyName || lead.fullName || "—"}</p>
+          <h3 dir="auto" className="text-lg font-bold text-nx-ink">
+            {lead.title}
+          </h3>
+          <p dir="auto" className="text-xs text-nx-ink-3 mt-1">
+            {lead.companyName || lead.fullName || "—"}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <LeadStatusBadge status={lead.status} />
@@ -150,12 +171,16 @@ export function renderLeadsSplitDetailCard(
         </div>
         <div className="space-y-1">
           <span className="text-nx-ink-3">{t("crmLeads.dialog.phoneLabel")}</span>
-          <div className="font-medium text-nx-ink tabular-nums" dir="ltr">{lead.phone || "—"}</div>
+          <div className="font-medium text-nx-ink tabular-nums" dir="ltr">
+            {lead.phone || "—"}
+          </div>
         </div>
       </div>
       {lead.notes && (
         <div className="rounded-nx-md bg-nx-raised border border-nx-line p-3 text-xs">
-          <span className="font-semibold text-nx-ink block mb-1">{t("crmLeads.dialog.notesLabel")}</span>
+          <span className="font-semibold text-nx-ink block mb-1">
+            {t("crmLeads.dialog.notesLabel")}
+          </span>
           <p className="text-nx-ink-2 whitespace-pre-wrap">{lead.notes}</p>
         </div>
       )}

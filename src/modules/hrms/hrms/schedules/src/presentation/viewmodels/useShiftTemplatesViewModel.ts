@@ -57,8 +57,7 @@ export function useShiftTemplatesViewModel() {
       setItems(res.items);
       setTotalCount(res.totalCount);
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Failed to load shift templates";
+      const message = err instanceof Error ? err.message : "Failed to load shift templates";
       setError(message);
     } finally {
       setIsLoading(false);
@@ -112,12 +111,13 @@ export function useShiftTemplatesViewModel() {
       setIsModalOpen(false);
       toastSuccess({
         title: t("common.success"),
-        description: editingItem ? t("shiftTemplates.updateShift") : t("shiftTemplates.createShift"),
+        description: editingItem
+          ? t("shiftTemplates.updateShift")
+          : t("shiftTemplates.createShift"),
       });
       await loadData();
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Failed to save shift template";
+      const message = err instanceof Error ? err.message : "Failed to save shift template";
       setSaveError(message);
       toastError(message);
     } finally {
@@ -137,8 +137,7 @@ export function useShiftTemplatesViewModel() {
       });
       await loadData();
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Failed to delete shift template";
+      const message = err instanceof Error ? err.message : "Failed to delete shift template";
       setError(message);
       toastError(message);
     } finally {

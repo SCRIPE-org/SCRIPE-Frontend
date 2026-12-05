@@ -122,16 +122,16 @@ describe("GenericCrudView + entityTypeKey", () => {
     fireEvent.click(screen.getByText("common.save"));
 
     await waitFor(() =>
-      expect(vm.createItem).toHaveBeenCalledWith(expect.objectContaining({ firstName: "Jane" }))
+      expect(vm.createItem).toHaveBeenCalledWith(expect.objectContaining({ firstName: "Jane" })),
     );
     // The namespaced custom-field key must NOT leak into the entity's own create payload.
     expect(vm.createItem).not.toHaveBeenCalledWith(
-      expect.objectContaining({ __cf__nationality: expect.anything() })
+      expect.objectContaining({ __cf__nationality: expect.anything() }),
     );
     await waitFor(() =>
       expect(extension.saveValues).toHaveBeenCalledWith("party.person", "new-record-id", {
         nationality: "Egyptian",
-      })
+      }),
     );
     // The wrapper must confirm success itself, sequenced AFTER saveValues
     // settles — not rely solely on the viewmodel's own onCreateSuccess, which
@@ -193,18 +193,18 @@ describe("GenericCrudView + entityTypeKey", () => {
     await waitFor(() =>
       expect(vm.updateItem).toHaveBeenCalledWith(
         "existing-record-id",
-        expect.objectContaining({ firstName: "Janet" })
-      )
+        expect.objectContaining({ firstName: "Janet" }),
+      ),
     );
     // The namespaced custom-field key must NOT leak into the entity's own update payload.
     expect(vm.updateItem).not.toHaveBeenCalledWith(
       "existing-record-id",
-      expect.objectContaining({ __cf__nationality: expect.anything() })
+      expect.objectContaining({ __cf__nationality: expect.anything() }),
     );
     await waitFor(() =>
       expect(extension.saveValues).toHaveBeenCalledWith("party.person", "existing-record-id", {
         nationality: "Egyptian",
-      })
+      }),
     );
     // Same sequencing requirement as create: confirm (toast + close) only
     // after saveValues has actually settled, not driven by the viewmodel's
@@ -215,7 +215,7 @@ describe("GenericCrudView + entityTypeKey", () => {
   it("does not confirm success (no toast, edit modal stays open) when saveValues fails after updateItem succeeds", async () => {
     const extension = registerFakeCustomFieldsExtension();
     vi.mocked(extension.saveValues).mockRejectedValueOnce(
-      new Error("Custom field values could not be saved")
+      new Error("Custom field values could not be saved"),
     );
     const vm = makeViewModel({
       isCreateModalOpen: false,
@@ -275,7 +275,7 @@ describe("GenericCrudView + entityTypeKey", () => {
     await waitFor(() =>
       expect(extension.saveValues).toHaveBeenCalledWith("party.person", "existing-record-id", {
         nationality: null,
-      })
+      }),
     );
   });
 
@@ -306,8 +306,8 @@ describe("GenericCrudView + entityTypeKey", () => {
     // so the outermost one is the server-error banner.
     await waitFor(() =>
       expect(screen.getAllByRole("alert")[0]).toHaveTextContent(
-        /create response did not return an id/i
-      )
+        /create response did not return an id/i,
+      ),
     );
     expect(extension.saveValues).not.toHaveBeenCalled();
   });
@@ -315,7 +315,7 @@ describe("GenericCrudView + entityTypeKey", () => {
   it("keeps the create modal open and does not swallow the error when saveValues fails after createItem succeeds", async () => {
     const extension = registerFakeCustomFieldsExtension();
     vi.mocked(extension.saveValues).mockRejectedValueOnce(
-      new Error("Custom field values could not be saved")
+      new Error("Custom field values could not be saved"),
     );
     const vm = makeViewModel();
     const config: CrudConfig<{ id: string }> = {
@@ -435,7 +435,7 @@ describe("GenericCrudView + entityTypeKey", () => {
     // guarantees is that a THIRD call exists, keyed on the view item's own
     // id — before the fix, no call anywhere used "viewed-record-id".
     await waitFor(() =>
-      expect(extension.getFormFields).toHaveBeenCalledWith("party.person", "viewed-record-id")
+      expect(extension.getFormFields).toHaveBeenCalledWith("party.person", "viewed-record-id"),
     );
   });
 
@@ -462,8 +462,8 @@ describe("GenericCrudView + entityTypeKey", () => {
 
       await waitFor(() =>
         expect(
-          screen.getByLabelText(/admin\.deferCustomFieldsToSetup|Complete custom fields/i)
-        ).toBeInTheDocument()
+          screen.getByLabelText(/admin\.deferCustomFieldsToSetup|Complete custom fields/i),
+        ).toBeInTheDocument(),
       );
       expect(screen.getByLabelText("Nationality")).toBeInTheDocument();
     });
@@ -489,7 +489,7 @@ describe("GenericCrudView + entityTypeKey", () => {
       });
 
       const deferSwitch = await screen.findByLabelText(
-        /admin\.deferCustomFieldsToSetup|Complete custom fields/i
+        /admin\.deferCustomFieldsToSetup|Complete custom fields/i,
       );
       expect(screen.getByLabelText("Nationality")).toBeInTheDocument();
 
@@ -505,12 +505,12 @@ describe("GenericCrudView + entityTypeKey", () => {
 
       await waitFor(() =>
         expect(vm.createItem).toHaveBeenCalledWith(
-          expect.objectContaining({ firstName: "Bob", sendSetupEmail: true })
-        )
+          expect.objectContaining({ firstName: "Bob", sendSetupEmail: true }),
+        ),
       );
       // deferCustomFieldsToSetup must be deleted from entityData
       expect(vm.createItem).not.toHaveBeenCalledWith(
-        expect.objectContaining({ deferCustomFieldsToSetup: expect.anything() })
+        expect.objectContaining({ deferCustomFieldsToSetup: expect.anything() }),
       );
       // And saveValues must not be called because custom fields were deferred
       expect(extension.saveValues).not.toHaveBeenCalled();
@@ -544,8 +544,8 @@ describe("GenericCrudView + entityTypeKey", () => {
 
       await waitFor(() =>
         expect(
-          screen.getByLabelText(/admin\.deferCustomFieldsToSetup|Complete custom fields/i)
-        ).toBeInTheDocument()
+          screen.getByLabelText(/admin\.deferCustomFieldsToSetup|Complete custom fields/i),
+        ).toBeInTheDocument(),
       );
 
       fireEvent.change(screen.getByLabelText("First Name"), { target: { value: "AdminUser" } });
@@ -553,8 +553,8 @@ describe("GenericCrudView + entityTypeKey", () => {
 
       await waitFor(() =>
         expect(vm.createItem).toHaveBeenCalledWith(
-          expect.objectContaining({ firstName: "AdminUser", sendSetupEmail: true })
-        )
+          expect.objectContaining({ firstName: "AdminUser", sendSetupEmail: true }),
+        ),
       );
       expect(extension.saveValues).not.toHaveBeenCalled();
       await waitFor(() => expect(vm.confirmCreateSuccess).toHaveBeenCalled());
@@ -606,8 +606,8 @@ describe("GenericCrudView + entityTypeKey", () => {
       await waitFor(() =>
         expect(vm.updateItem).toHaveBeenCalledWith(
           "edit-1",
-          expect.objectContaining({ firstName: "Alice Updated" })
-        )
+          expect.objectContaining({ firstName: "Alice Updated" }),
+        ),
       );
       await waitFor(() => expect(vm.confirmUpdateSuccess).toHaveBeenCalled());
     });
@@ -634,7 +634,7 @@ describe("GenericCrudView + entityTypeKey", () => {
 
       const sendEmailSwitch = await screen.findByLabelText("Send setup email");
       expect(
-        screen.getByLabelText(/admin\.deferCustomFieldsToSetup|Complete custom fields/i)
+        screen.getByLabelText(/admin\.deferCustomFieldsToSetup|Complete custom fields/i),
       ).toBeInTheDocument();
 
       // Toggle sendSetupEmail off
@@ -643,8 +643,8 @@ describe("GenericCrudView + entityTypeKey", () => {
       // Defer switch is hidden
       await waitFor(() =>
         expect(
-          screen.queryByLabelText(/admin\.deferCustomFieldsToSetup|Complete custom fields/i)
-        ).not.toBeInTheDocument()
+          screen.queryByLabelText(/admin\.deferCustomFieldsToSetup|Complete custom fields/i),
+        ).not.toBeInTheDocument(),
       );
       // Custom fields remain visible
       expect(screen.getByLabelText("Nationality")).toBeInTheDocument();
@@ -686,7 +686,7 @@ describe("GenericCrudView + entityTypeKey", () => {
       await waitFor(() => expect(screen.getByLabelText("First Name")).toBeInTheDocument());
       // Defer switch must not be in document
       expect(
-        screen.queryByLabelText(/admin\.deferCustomFieldsToSetup|Complete custom fields/i)
+        screen.queryByLabelText(/admin\.deferCustomFieldsToSetup|Complete custom fields/i),
       ).not.toBeInTheDocument();
     });
   });
@@ -756,7 +756,10 @@ describe("GenericCrudView + dynamic custom-field table columns", () => {
 
     // Dependent bulk fetch: keyed on the current page's row ids.
     await waitFor(() =>
-      expect(extension.getBulkColumnValues).toHaveBeenCalledWith("party.person", ["row-1", "row-2"])
+      expect(extension.getBulkColumnValues).toHaveBeenCalledWith("party.person", [
+        "row-1",
+        "row-2",
+      ]),
     );
 
     // GenericTable renders both a desktop <table> and a mobile card list at
@@ -807,7 +810,7 @@ describe("GenericCrudView + dynamic custom-field table columns", () => {
     expect(
       within(table)
         .getAllByRole("columnheader")
-        .map((cell) => cell.textContent)
+        .map((cell) => cell.textContent),
     ).toEqual(["Id", "First Name"]);
   });
 });
@@ -825,7 +828,7 @@ describe("GenericCrudView + field-level security on custom-field columns (Tier 1
 
   function registerColumns(
     columns: Array<{ key: string; labelEn: string }>,
-    valuesByOwnerId: Record<string, Record<string, unknown>>
+    valuesByOwnerId: Record<string, Record<string, unknown>>,
   ): CustomFieldsExtensionApi {
     const fake: CustomFieldsExtensionApi = {
       getFormFields: vi.fn().mockResolvedValue([]),
@@ -884,7 +887,7 @@ describe("GenericCrudView + field-level security on custom-field columns (Tier 1
         { key: "salary", labelEn: "Salary" },
         { key: "shirt_size", labelEn: "Shirt Size" },
       ],
-      { "row-1": { salary: "99000", shirt_size: "M" } }
+      { "row-1": { salary: "99000", shirt_size: "M" } },
     );
 
     await act(async () => {
@@ -902,8 +905,8 @@ describe("GenericCrudView + field-level security on custom-field columns (Tier 1
       expect(
         within(table)
           .getAllByRole("columnheader")
-          .map((cell) => cell.textContent)
-      ).toContain("Shirt Size")
+          .map((cell) => cell.textContent),
+      ).toContain("Shirt Size"),
     );
     return within(table)
       .getAllByRole("columnheader")

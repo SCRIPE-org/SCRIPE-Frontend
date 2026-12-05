@@ -136,7 +136,10 @@ export class LeaveService implements ILeaveService {
     return LeaveBalanceModel.fromJson(json);
   }
 
-  async getLeaveMovements(staffMemberId: string, year?: number): Promise<LeaveBalanceMovementModel[]> {
+  async getLeaveMovements(
+    staffMemberId: string,
+    year?: number,
+  ): Promise<LeaveBalanceMovementModel[]> {
     const url = buildUrl(LEAVE_ENDPOINTS.STAFF_MOVEMENTS(staffMemberId), { year });
     const response = await this.api.get<LeaveBalanceMovementJson[]>(url);
     return (response || []).map((json) => LeaveBalanceMovementModel.fromJson(json));
@@ -145,7 +148,7 @@ export class LeaveService implements ILeaveService {
   async adjustBalance(
     staffMemberId: string,
     year: number,
-    payload: AdjustBalancePayload
+    payload: AdjustBalancePayload,
   ): Promise<LeaveBalanceMovementModel> {
     const url = buildUrl(LEAVE_ENDPOINTS.ADJUST_BALANCE(staffMemberId), { year });
     const json = await this.api.post<LeaveBalanceMovementJson>(url, payload);
@@ -155,7 +158,7 @@ export class LeaveService implements ILeaveService {
   async setOpeningBalance(
     staffMemberId: string,
     year: number,
-    payload: SetOpeningBalancePayload
+    payload: SetOpeningBalancePayload,
   ): Promise<LeaveBalanceModel> {
     const url = buildUrl(LEAVE_ENDPOINTS.SET_OPENING(staffMemberId), { year });
     const json = await this.api.post<LeaveBalanceJson>(url, payload);
@@ -165,7 +168,7 @@ export class LeaveService implements ILeaveService {
   async calculateEntitlement(
     staffMemberId: string,
     year: number,
-    payload: CalculateEntitlementPayload
+    payload: CalculateEntitlementPayload,
   ): Promise<LeaveBalanceModel> {
     const url = buildUrl(LEAVE_ENDPOINTS.CALCULATE_ENTITLEMENT(staffMemberId), { year });
     const json = await this.api.post<LeaveBalanceJson>(url, payload);
@@ -175,7 +178,7 @@ export class LeaveService implements ILeaveService {
   async previewEntitlement(
     staffMemberId: string,
     year: number,
-    payload: CalculateEntitlementPayload
+    payload: CalculateEntitlementPayload,
   ): Promise<AnnualLeaveCalculationPreviewModel> {
     const url = buildUrl(LEAVE_ENDPOINTS.PREVIEW_ENTITLEMENT(staffMemberId), { year });
     const json = await this.api.post<AnnualLeaveCalculationPreviewJson>(url, payload);
@@ -217,25 +220,42 @@ export class LeaveService implements ILeaveService {
     return LeaveRequestModel.fromJson(json);
   }
 
-  async approveLeaveRequest(id: string, payload: ApproveLeaveRequestPayload): Promise<LeaveRequestModel> {
-    const json = await this.api.post<LeaveRequestJson>(LEAVE_ENDPOINTS.APPROVE_REQUEST(id), payload);
+  async approveLeaveRequest(
+    id: string,
+    payload: ApproveLeaveRequestPayload,
+  ): Promise<LeaveRequestModel> {
+    const json = await this.api.post<LeaveRequestJson>(
+      LEAVE_ENDPOINTS.APPROVE_REQUEST(id),
+      payload,
+    );
     return LeaveRequestModel.fromJson(json);
   }
 
-  async rejectLeaveRequest(id: string, payload: RejectLeaveRequestPayload): Promise<LeaveRequestModel> {
+  async rejectLeaveRequest(
+    id: string,
+    payload: RejectLeaveRequestPayload,
+  ): Promise<LeaveRequestModel> {
     const json = await this.api.post<LeaveRequestJson>(LEAVE_ENDPOINTS.REJECT_REQUEST(id), payload);
     return LeaveRequestModel.fromJson(json);
   }
 
-  async cancelLeaveRequest(id: string, payload: CancelLeaveRequestPayload): Promise<LeaveRequestModel> {
+  async cancelLeaveRequest(
+    id: string,
+    payload: CancelLeaveRequestPayload,
+  ): Promise<LeaveRequestModel> {
     const json = await this.api.post<LeaveRequestJson>(LEAVE_ENDPOINTS.CANCEL_REQUEST(id), payload);
     return LeaveRequestModel.fromJson(json);
   }
 
   // ── Sprint 03: Calculation, Reconciliation, Carryover, Settlement & Reports ──
 
-  async calculateWorkingDays(payload: CalculateWorkingDaysRequest): Promise<CalculateWorkingDaysResponse> {
-    const raw = await this.api.post<Record<string, any>>(LEAVE_ENDPOINTS.CALCULATE_WORKING_DAYS, payload);
+  async calculateWorkingDays(
+    payload: CalculateWorkingDaysRequest,
+  ): Promise<CalculateWorkingDaysResponse> {
+    const raw = await this.api.post<Record<string, any>>(
+      LEAVE_ENDPOINTS.CALCULATE_WORKING_DAYS,
+      payload,
+    );
     const items = Array.isArray(raw.breakdown)
       ? raw.breakdown
       : Array.isArray(raw.breakdowns)
@@ -287,7 +307,9 @@ export class LeaveService implements ILeaveService {
     };
   }
 
-  async recordSettlement(payload: RecordLeaveSettlementRequest): Promise<RecordLeaveSettlementResponse> {
+  async recordSettlement(
+    payload: RecordLeaveSettlementRequest,
+  ): Promise<RecordLeaveSettlementResponse> {
     const leaveYear = payload.leaveYear ?? payload.year;
     const settledDays = payload.settledDays ?? payload.daysToSettle;
     const reason = (payload.reason ?? payload.notes ?? "").trim() || "Annual leave settlement";
@@ -311,7 +333,10 @@ export class LeaveService implements ILeaveService {
     };
   }
 
-  async getSummaryReport(year: number, branchId?: string): Promise<LeaveBalancesSummaryReportResponse> {
+  async getSummaryReport(
+    year: number,
+    branchId?: string,
+  ): Promise<LeaveBalancesSummaryReportResponse> {
     const url = buildUrl(LEAVE_ENDPOINTS.REPORTS_SUMMARY, { year, branchId });
     const raw = await this.api.get<Record<string, any>>(url);
     const rawItems = Array.isArray(raw.items) ? raw.items : [];
@@ -322,12 +347,9 @@ export class LeaveService implements ILeaveService {
       totalEntitledDays: raw.totalEntitledDays ?? 0,
       totalUsedDays: raw.totalUsedDays ?? 0,
       totalRemainingDays: raw.totalRemainingDays ?? 0,
-      averageUtilizationRate:
-        raw.averageUtilizationRate ?? raw.averageUtilizationPercentage ?? 0,
-      balancesRequiringReviewCount:
-        raw.balancesRequiringReviewCount ?? raw.needsReviewCount ?? 0,
-      staffWithLowBalanceCount:
-        raw.staffWithLowBalanceCount ?? raw.lowBalanceCount ?? 0,
+      averageUtilizationRate: raw.averageUtilizationRate ?? raw.averageUtilizationPercentage ?? 0,
+      balancesRequiringReviewCount: raw.balancesRequiringReviewCount ?? raw.needsReviewCount ?? 0,
+      staffWithLowBalanceCount: raw.staffWithLowBalanceCount ?? raw.lowBalanceCount ?? 0,
       items: rawItems.map((item: Record<string, any>) => ({
         staffMemberId: item.staffMemberId,
         employeeCode: item.employeeCode ?? "",
@@ -344,7 +366,10 @@ export class LeaveService implements ILeaveService {
     };
   }
 
-  async getUpcomingApprovedLeaves(daysAhead?: number, branchId?: string): Promise<UpcomingApprovedLeaveItem[]> {
+  async getUpcomingApprovedLeaves(
+    daysAhead?: number,
+    branchId?: string,
+  ): Promise<UpcomingApprovedLeaveItem[]> {
     const horizon = daysAhead && daysAhead > 0 ? daysAhead : 30;
     const today = new Date();
     const end = new Date(today.getTime() + horizon * 24 * 60 * 60 * 1000);

@@ -200,65 +200,63 @@ describe("HRMS Phase 04 Sprint 01: Leaves & Balances Presentation & Domain Gates
 
   describe("Bilingual Locale Parity (EN / AR)", () => {
     it("ensures key structure parity for leaves top level", () => {
-      expect(Object.keys(leavesEn.leaves).sort()).toEqual(
-        Object.keys(leavesAr.leaves).sort()
-      );
+      expect(Object.keys(leavesEn.leaves).sort()).toEqual(Object.keys(leavesAr.leaves).sort());
     });
 
     it("ensures key structure parity for tabs and actions", () => {
       expect(Object.keys(leavesEn.leaves.tabs).sort()).toEqual(
-        Object.keys(leavesAr.leaves.tabs).sort()
+        Object.keys(leavesAr.leaves.tabs).sort(),
       );
       expect(Object.keys(leavesEn.leaves.actions).sort()).toEqual(
-        Object.keys(leavesAr.leaves.actions).sort()
+        Object.keys(leavesAr.leaves.actions).sort(),
       );
     });
 
     it("ensures key structure parity for balances, types, and holidays columns", () => {
       expect(Object.keys(leavesEn.leaves.balances.columns).sort()).toEqual(
-        Object.keys(leavesAr.leaves.balances.columns).sort()
+        Object.keys(leavesAr.leaves.balances.columns).sort(),
       );
       expect(Object.keys(leavesEn.leaves.types.columns).sort()).toEqual(
-        Object.keys(leavesAr.leaves.types.columns).sort()
+        Object.keys(leavesAr.leaves.types.columns).sort(),
       );
       expect(Object.keys(leavesEn.leaves.holidays.columns).sort()).toEqual(
-        Object.keys(leavesAr.leaves.holidays.columns).sort()
+        Object.keys(leavesAr.leaves.holidays.columns).sort(),
       );
     });
 
     it("ensures key structure parity for all modal dialogs", () => {
       expect(Object.keys(leavesEn.leaves.modals).sort()).toEqual(
-        Object.keys(leavesAr.leaves.modals).sort()
+        Object.keys(leavesAr.leaves.modals).sort(),
       );
       expect(Object.keys(leavesEn.leaves.modals.adjust).sort()).toEqual(
-        Object.keys(leavesAr.leaves.modals.adjust).sort()
+        Object.keys(leavesAr.leaves.modals.adjust).sort(),
       );
       expect(Object.keys(leavesEn.leaves.modals.opening).sort()).toEqual(
-        Object.keys(leavesAr.leaves.modals.opening).sort()
+        Object.keys(leavesAr.leaves.modals.opening).sort(),
       );
       expect(Object.keys(leavesEn.leaves.modals.entitlement).sort()).toEqual(
-        Object.keys(leavesAr.leaves.modals.entitlement).sort()
+        Object.keys(leavesAr.leaves.modals.entitlement).sort(),
       );
       expect(Object.keys(leavesEn.leaves.modals.leaveType).sort()).toEqual(
-        Object.keys(leavesAr.leaves.modals.leaveType).sort()
+        Object.keys(leavesAr.leaves.modals.leaveType).sort(),
       );
       expect(Object.keys(leavesEn.leaves.modals.holiday).sort()).toEqual(
-        Object.keys(leavesAr.leaves.modals.holiday).sort()
+        Object.keys(leavesAr.leaves.modals.holiday).sort(),
       );
       expect(Object.keys(leavesEn.leaves.modals.submitRequest).sort()).toEqual(
-        Object.keys(leavesAr.leaves.modals.submitRequest).sort()
+        Object.keys(leavesAr.leaves.modals.submitRequest).sort(),
       );
       expect(Object.keys(leavesEn.leaves.modals.decision).sort()).toEqual(
-        Object.keys(leavesAr.leaves.modals.decision).sort()
+        Object.keys(leavesAr.leaves.modals.decision).sort(),
       );
     });
 
     it("ensures key structure parity for leave requests columns and statuses", () => {
       expect(Object.keys(leavesEn.leaves.requests.columns).sort()).toEqual(
-        Object.keys(leavesAr.leaves.requests.columns).sort()
+        Object.keys(leavesAr.leaves.requests.columns).sort(),
       );
       expect(Object.keys(leavesEn.leaves.requests.status).sort()).toEqual(
-        Object.keys(leavesAr.leaves.requests.status).sort()
+        Object.keys(leavesAr.leaves.requests.status).sort(),
       );
     });
   });
@@ -407,7 +405,9 @@ describe("HRMS Phase 04 Sprint 01: Leaves & Balances Presentation & Domain Gates
       expect(settlementResponse.notes).toContain("clearance");
       expect((settlementResponse as unknown as Record<string, unknown>).cashAmount).toBeUndefined();
       expect((settlementResponse as unknown as Record<string, unknown>).currency).toBeUndefined();
-      expect((settlementResponse as unknown as Record<string, unknown>).payrollCompensation).toBeUndefined();
+      expect(
+        (settlementResponse as unknown as Record<string, unknown>).payrollCompensation,
+      ).toBeUndefined();
     });
 
     it("verifies annual carryover execution response structure", () => {
@@ -476,26 +476,24 @@ describe("HRMS Phase 04 Sprint 01: Leaves & Balances Presentation & Domain Gates
     it("ensures key structure parity for Sprint 03 locale additions", () => {
       // scheduleAware
       expect(Object.keys(leavesEn.leaves.scheduleAware).sort()).toEqual(
-        Object.keys(leavesAr.leaves.scheduleAware).sort()
+        Object.keys(leavesAr.leaves.scheduleAware).sort(),
       );
 
       // reports & reports.metrics
       expect(Object.keys(leavesEn.leaves.reports).sort()).toEqual(
-        Object.keys(leavesAr.leaves.reports).sort()
+        Object.keys(leavesAr.leaves.reports).sort(),
       );
       expect(Object.keys(leavesEn.leaves.reports.metrics).sort()).toEqual(
-        Object.keys(leavesAr.leaves.reports.metrics).sort()
+        Object.keys(leavesAr.leaves.reports.metrics).sort(),
       );
 
       // modals carryover & settlement
       expect(Object.keys(leavesEn.leaves.modals.carryover).sort()).toEqual(
-        Object.keys(leavesAr.leaves.modals.carryover).sort()
+        Object.keys(leavesAr.leaves.modals.carryover).sort(),
       );
       expect(Object.keys(leavesEn.leaves.modals.settlement).sort()).toEqual(
-        Object.keys(leavesAr.leaves.modals.settlement).sort()
+        Object.keys(leavesAr.leaves.modals.settlement).sort(),
       );
     });
   });
 });
-
-

@@ -23,7 +23,7 @@ describe("StatCard and StatGrid", () => {
         featured
         active
         onClick={onClick}
-      />
+      />,
     );
 
     const cardEl = container.firstElementChild as HTMLElement;
@@ -46,7 +46,7 @@ describe("StatCard and StatGrid", () => {
           { id: "4", label: "Overdue", value: 5, tone: "danger" },
           { id: "5", label: "Rate", value: "80%", tone: "info" },
         ]}
-      />
+      />,
     );
 
     const grid = container.firstElementChild as HTMLElement;
@@ -61,7 +61,7 @@ describe("StatCard and StatGrid", () => {
       <div>
         <StatCard label="Employees" value={42} href="/hrms/employees" />
         <StatCard label="Blocked" value={0} href="javascript:alert(1)" />
-      </div>
+      </div>,
     );
 
     const safeLink = screen.getByRole("link", { name: "Employees" });

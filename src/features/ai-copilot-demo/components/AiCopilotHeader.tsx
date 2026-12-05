@@ -1,23 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  Maximize2,
-  Minimize2,
-  RotateCcw,
-  ShieldCheck,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { Maximize2, Minimize2, RotateCcw, ShieldCheck, Sparkles, X } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@core/ui/avatar";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@core/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
 import { useCopilotI18n } from "../localization/useCopilotI18n";
 import type { ScenarioId } from "../types";
 
@@ -68,9 +56,7 @@ export function AiCopilotHeader({
                 {tc("trigger.demoTag")}
               </Badge>
             </div>
-            <p className="truncate text-[11px] text-nx-ink-3">
-              {tc("header.subtitle")}
-            </p>
+            <p className="truncate text-[11px] text-nx-ink-3">{tc("header.subtitle")}</p>
           </div>
         </div>
 

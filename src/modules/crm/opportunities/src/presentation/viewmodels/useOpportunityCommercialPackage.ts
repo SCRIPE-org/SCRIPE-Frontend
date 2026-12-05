@@ -28,7 +28,7 @@ function buildStorageKey(tenantId: string, userId: string, opportunityId: string
 function readScopedPackage(
   tenantId: string,
   userId: string,
-  opportunityId: string
+  opportunityId: string,
 ): CrmDealCommercialPackage | null {
   const key = buildStorageKey(tenantId, userId, opportunityId);
   const inMemory = PACKAGE_MEMORY_CACHE.get(key);
@@ -49,7 +49,7 @@ function writeScopedPackage(
   tenantId: string,
   userId: string,
   opportunityId: string,
-  pkg: CrmDealCommercialPackage
+  pkg: CrmDealCommercialPackage,
 ): CrmDealCommercialPackage {
   const key = buildStorageKey(tenantId, userId, opportunityId);
   PACKAGE_MEMORY_CACHE.set(key, pkg);
@@ -70,7 +70,13 @@ function writeScopedPackage(
 export function useOpportunityCommercialPackage(opportunityId: string) {
   const safeQueryClient = useSafeQueryClient();
   const { tenantId, userId } = useCrmTenantScope();
-  const queryKey = ["crm", tenantId, userId, "opportunity-commercial-package", opportunityId] as const;
+  const queryKey = [
+    "crm",
+    tenantId,
+    userId,
+    "opportunity-commercial-package",
+    opportunityId,
+  ] as const;
 
   const packageQuery = useQuery<CrmDealCommercialPackage | null>(
     {
@@ -79,7 +85,7 @@ export function useOpportunityCommercialPackage(opportunityId: string) {
       initialData: () => readScopedPackage(tenantId, userId, opportunityId),
       staleTime: Infinity,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const packageMutation = useMutation(
@@ -90,14 +96,14 @@ export function useOpportunityCommercialPackage(opportunityId: string) {
         safeQueryClient.setQueryData(queryKey, saved);
       },
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const savePackage = useCallback(
     (
       updater:
         | CrmDealCommercialPackage
-        | ((prev: CrmDealCommercialPackage | null) => CrmDealCommercialPackage)
+        | ((prev: CrmDealCommercialPackage | null) => CrmDealCommercialPackage),
     ) => {
       const latest = readScopedPackage(tenantId, userId, opportunityId);
       const next = typeof updater === "function" ? updater(latest) : updater;
@@ -105,7 +111,7 @@ export function useOpportunityCommercialPackage(opportunityId: string) {
       safeQueryClient.setQueryData(queryKey, next);
       packageMutation.mutate(next);
     },
-    [opportunityId, packageMutation, queryKey, safeQueryClient, tenantId, userId]
+    [opportunityId, packageMutation, queryKey, safeQueryClient, tenantId, userId],
   );
 
   return {

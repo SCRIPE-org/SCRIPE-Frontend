@@ -71,7 +71,7 @@ export interface VariablePickerProps {
  */
 export function resolveVariableLabel(
   t: (key: string, params?: Record<string, string | number>) => string,
-  variable: VariableDefinition
+  variable: VariableDefinition,
 ): string {
   return variable.labelKey ? t(variable.labelKey) : variable.label;
 }
@@ -354,7 +354,7 @@ export function VariablePicker({ variables, onInsert }: VariablePickerProps) {
         // The rendered name too, or the Arabic build would show names nobody
         // could search for.
         resolveVariableLabel(t, v).toLowerCase().includes(q) ||
-        v.sample.toLowerCase().includes(q)
+        v.sample.toLowerCase().includes(q),
     );
   }, [variables, search, t]);
 

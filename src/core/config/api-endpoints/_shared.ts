@@ -6,7 +6,7 @@ export const V1 = "/v1";
  */
 export function buildUrl(
   baseUrl: string,
-  params?: Record<string, string | number | boolean | undefined | null>
+  params?: Record<string, string | number | boolean | undefined | null>,
 ): string {
   if (!params) return baseUrl;
 

@@ -107,12 +107,10 @@ describe("GenericCrudView customActions tooltip & searchPlaceholder wiring", () 
             placeholder: "Fallback config placeholder",
           },
         }}
-      />
+      />,
     );
 
-    expect(
-      screen.getByPlaceholderText("Filter entities by module or key...")
-    ).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Filter entities by module or key...")).toBeInTheDocument();
 
     rerender(
       <GenericCrudView<SampleRow>
@@ -131,12 +129,10 @@ describe("GenericCrudView customActions tooltip & searchPlaceholder wiring", () 
             placeholder: "Fallback config placeholder",
           },
         }}
-      />
+      />,
     );
 
-    expect(
-      screen.getByPlaceholderText("Fallback config placeholder")
-    ).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Fallback config placeholder")).toBeInTheDocument();
   });
 
   it("wraps customActions with Tooltip when action.tooltip is set and preserves focusability when disabled", () => {
@@ -170,7 +166,7 @@ describe("GenericCrudView customActions tooltip & searchPlaceholder wiring", () 
             },
           ],
         }}
-      />
+      />,
     );
 
     const enabledBtn = screen.getByRole("button", { name: "Launch Studio" });
@@ -188,9 +184,7 @@ describe("GenericCrudView customActions tooltip & searchPlaceholder wiring", () 
     expect(focusWrapper).toHaveAttribute("data-state", "closed");
 
     fireEvent.focus(focusWrapper as HTMLElement);
-    expect(
-      screen.getAllByText("Quota exhausted for this entity").length
-    ).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("Quota exhausted for this entity").length).toBeGreaterThanOrEqual(1);
 
     const plainBtn = screen.getByRole("button", { name: "Plain Action" });
     expect(plainBtn).not.toHaveAttribute("data-state");

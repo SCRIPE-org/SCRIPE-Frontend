@@ -15,9 +15,7 @@ export function useHiddenCustomFieldColumns<TItem extends { id?: string; activit
 ): DataGridColumn<TItem>[] {
   const ownerIds = useMemo(
     () =>
-      items
-        .map((item) => String(item.id ?? item.activityId ?? ""))
-        .filter((id) => id.length > 0),
+      items.map((item) => String(item.id ?? item.activityId ?? "")).filter((id) => id.length > 0),
     [items],
   );
 

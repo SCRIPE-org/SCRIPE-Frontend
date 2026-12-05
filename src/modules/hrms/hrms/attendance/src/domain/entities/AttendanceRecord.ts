@@ -63,43 +63,118 @@ export interface AttendanceRecordData {
 export class AttendanceRecord {
   constructor(private readonly data: AttendanceRecordData) {}
 
-  get id() { return this.data.id; }
-  get staffMemberId() { return this.data.staffMemberId; }
-  get staffMemberName() { return this.data.staffMemberName; }
-  get employeeCode() { return this.data.employeeCode; }
-  get homeBranchId() { return this.data.homeBranchId; }
-  get homeBranchName() { return this.data.homeBranchName; }
-  get date() { return this.data.date; }
-  get checkInTime() { return this.data.checkInTime; }
-  get checkOutTime() { return this.data.checkOutTime; }
-  get totalWorkedHours() { return this.data.totalWorkedHours; }
-  get source() { return this.data.source; }
-  get status() { return this.data.status; }
-  get shiftOrScheduleName() { return this.data.shiftOrScheduleName ?? this.data.shiftTemplateName ?? this.data.workScheduleName ?? "—"; }
-  get timezone() { return this.data.timezone; }
-  get notes() { return this.data.notes; }
-  get isManuallyCorrected() { return this.data.isManuallyCorrected; }
-  get createdAt() { return this.data.createdAt; }
-  get modifiedAt() { return this.data.modifiedAt; }
+  get id() {
+    return this.data.id;
+  }
+  get staffMemberId() {
+    return this.data.staffMemberId;
+  }
+  get staffMemberName() {
+    return this.data.staffMemberName;
+  }
+  get employeeCode() {
+    return this.data.employeeCode;
+  }
+  get homeBranchId() {
+    return this.data.homeBranchId;
+  }
+  get homeBranchName() {
+    return this.data.homeBranchName;
+  }
+  get date() {
+    return this.data.date;
+  }
+  get checkInTime() {
+    return this.data.checkInTime;
+  }
+  get checkOutTime() {
+    return this.data.checkOutTime;
+  }
+  get totalWorkedHours() {
+    return this.data.totalWorkedHours;
+  }
+  get source() {
+    return this.data.source;
+  }
+  get status() {
+    return this.data.status;
+  }
+  get shiftOrScheduleName() {
+    return (
+      this.data.shiftOrScheduleName ??
+      this.data.shiftTemplateName ??
+      this.data.workScheduleName ??
+      "—"
+    );
+  }
+  get timezone() {
+    return this.data.timezone;
+  }
+  get notes() {
+    return this.data.notes;
+  }
+  get isManuallyCorrected() {
+    return this.data.isManuallyCorrected;
+  }
+  get createdAt() {
+    return this.data.createdAt;
+  }
+  get modifiedAt() {
+    return this.data.modifiedAt;
+  }
 
   // Sprint 3 getters
-  get lateMinutes() { return this.data.lateMinutes ?? 0; }
-  get earlyDepartureMinutes() { return this.data.earlyDepartureMinutes ?? 0; }
-  get isLateWithinGrace() { return !!this.data.isLateWithinGrace; }
-  get isLateExceedingGrace() { return !!this.data.isLateExceedingGrace; }
-  get isEarlyDepartureWithinGrace() { return !!this.data.isEarlyDepartureWithinGrace; }
-  get isEarlyDepartureExceedingGrace() { return !!this.data.isEarlyDepartureExceedingGrace; }
-  get recordedOvertimeMinutes() { return this.data.recordedOvertimeMinutes ?? 0; }
-  get approvedOvertimeMinutes() { return this.data.approvedOvertimeMinutes ?? 0; }
-  get isOvertimeApproved() { return !!this.data.isOvertimeApproved; }
-  get overtimeApprovedByUserId() { return this.data.overtimeApprovedByUserId; }
-  get overtimeApprovedAt() { return this.data.overtimeApprovedAt; }
-  get overtimeApprovalNotes() { return this.data.overtimeApprovalNotes; }
-  get isConfirmedAbsence() { return !!this.data.isConfirmedAbsence; }
-  get confirmedAbsenceReason() { return this.data.confirmedAbsenceReason; }
-  get confirmedAbsenceByUserId() { return this.data.confirmedAbsenceByUserId; }
-  get confirmedAbsenceAt() { return this.data.confirmedAbsenceAt; }
-  get corrections() { return this.data.corrections ?? []; }
+  get lateMinutes() {
+    return this.data.lateMinutes ?? 0;
+  }
+  get earlyDepartureMinutes() {
+    return this.data.earlyDepartureMinutes ?? 0;
+  }
+  get isLateWithinGrace() {
+    return !!this.data.isLateWithinGrace;
+  }
+  get isLateExceedingGrace() {
+    return !!this.data.isLateExceedingGrace;
+  }
+  get isEarlyDepartureWithinGrace() {
+    return !!this.data.isEarlyDepartureWithinGrace;
+  }
+  get isEarlyDepartureExceedingGrace() {
+    return !!this.data.isEarlyDepartureExceedingGrace;
+  }
+  get recordedOvertimeMinutes() {
+    return this.data.recordedOvertimeMinutes ?? 0;
+  }
+  get approvedOvertimeMinutes() {
+    return this.data.approvedOvertimeMinutes ?? 0;
+  }
+  get isOvertimeApproved() {
+    return !!this.data.isOvertimeApproved;
+  }
+  get overtimeApprovedByUserId() {
+    return this.data.overtimeApprovedByUserId;
+  }
+  get overtimeApprovedAt() {
+    return this.data.overtimeApprovedAt;
+  }
+  get overtimeApprovalNotes() {
+    return this.data.overtimeApprovalNotes;
+  }
+  get isConfirmedAbsence() {
+    return !!this.data.isConfirmedAbsence;
+  }
+  get confirmedAbsenceReason() {
+    return this.data.confirmedAbsenceReason;
+  }
+  get confirmedAbsenceByUserId() {
+    return this.data.confirmedAbsenceByUserId;
+  }
+  get confirmedAbsenceAt() {
+    return this.data.confirmedAbsenceAt;
+  }
+  get corrections() {
+    return this.data.corrections ?? [];
+  }
 
   get statusLabel(): string {
     if (this.data.isConfirmedAbsence) return "Confirmed Absence";

@@ -117,7 +117,7 @@ export function ThemeMarketplacePanel({
               "relative h-auto flex-1 rounded-none px-3 py-2.5 text-xs font-medium transition-colors duration-nx-micro ease-nx-enter hover:bg-transparent motion-reduce:transition-none",
               mp.activeTab === tab
                 ? "text-nx-accent hover:text-nx-accent"
-                : "text-nx-ink-3 hover:text-nx-ink"
+                : "text-nx-ink-3 hover:text-nx-ink",
             )}
           >
             {tab === "browse" && t("studio.marketplace.tabBrowse")}
@@ -164,7 +164,7 @@ export function ThemeMarketplacePanel({
               "flex h-8 w-8 items-center justify-center rounded-nx-control border p-0 transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
               showFilters
                 ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                : "border-nx-line text-nx-ink-3 hover:text-nx-ink"
+                : "border-nx-line text-nx-ink-3 hover:text-nx-ink",
             )}
           >
             <Filter className="h-3.5 w-3.5" />
@@ -179,7 +179,7 @@ export function ThemeMarketplacePanel({
                 "flex h-8 w-8 items-center justify-center rounded-none p-0 transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                 mp.viewMode === "grid"
                   ? "bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                  : "text-nx-ink-3 hover:text-nx-ink"
+                  : "text-nx-ink-3 hover:text-nx-ink",
               )}
             >
               <Grid3X3 className="h-3.5 w-3.5" />
@@ -193,7 +193,7 @@ export function ThemeMarketplacePanel({
                 "flex h-8 w-8 items-center justify-center rounded-none p-0 transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                 mp.viewMode === "list"
                   ? "bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                  : "text-nx-ink-3 hover:text-nx-ink"
+                  : "text-nx-ink-3 hover:text-nx-ink",
               )}
             >
               <List className="h-3.5 w-3.5" />
@@ -220,10 +220,7 @@ export function ThemeMarketplacePanel({
                   ))}
                 </SelectContent>
               </Select>
-              <Select
-                value={mp.filters.sortBy}
-                onValueChange={(v) => mp.setFilters({ sortBy: v })}
-              >
+              <Select value={mp.filters.sortBy} onValueChange={(v) => mp.setFilters({ sortBy: v })}>
                 <SelectTrigger className="h-7 flex-1 text-xs">
                   <SelectValue />
                 </SelectTrigger>
@@ -269,7 +266,7 @@ export function ThemeMarketplacePanel({
                     "flex h-auto items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-normal transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                     mp.filters[key as keyof typeof mp.filters]
                       ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                      : "border-nx-line text-nx-ink-3 hover:text-nx-ink"
+                      : "border-nx-line text-nx-ink-3 hover:text-nx-ink",
                   )}
                 >
                   <Icon className="h-3 w-3" />
@@ -322,7 +319,7 @@ export function ThemeMarketplacePanel({
         {!mp.isLoading && mp.themes.length > 0 && (
           <div
             className={cn(
-              mp.viewMode === "grid" ? "grid grid-cols-2 gap-2" : "flex flex-col gap-2"
+              mp.viewMode === "grid" ? "grid grid-cols-2 gap-2" : "flex flex-col gap-2",
             )}
           >
             {mp.themes.map((theme) => (
@@ -422,7 +419,7 @@ function ThemeCard({
             : theme.isApplied
               ? "border-[color:color-mix(in_srgb,var(--nx-accent)_40%,transparent)] bg-[color:color-mix(in_srgb,var(--nx-accent)_5%,transparent)]"
               : "border-nx-line hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] hover:bg-nx-hover",
-          theme.deprecationNotice && "opacity-60"
+          theme.deprecationNotice && "opacity-60",
         )}
         onClick={onPreview}
       >
@@ -468,7 +465,7 @@ function ThemeCard({
             <Heart
               className={cn(
                 "h-3 w-3",
-                theme.isFavorited ? "fill-destructive text-destructive" : "text-nx-ink-3"
+                theme.isFavorited ? "fill-destructive text-destructive" : "text-nx-ink-3",
               )}
             />
           </Button>
@@ -485,7 +482,7 @@ function ThemeCard({
               "flex h-6 w-6 items-center justify-center rounded-nx-control p-0 transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
               isPreviewing
                 ? "bg-[color:color-mix(in_srgb,var(--nx-accent)_20%,transparent)] text-nx-accent hover:bg-[color:color-mix(in_srgb,var(--nx-accent)_25%,transparent)] hover:text-nx-accent"
-                : "text-nx-ink-3 hover:bg-nx-hover"
+                : "text-nx-ink-3 hover:bg-nx-hover",
             )}
           >
             <Eye className="h-3 w-3" />
@@ -533,7 +530,7 @@ function ThemeCard({
           : theme.isApplied
             ? "border-[color:color-mix(in_srgb,var(--nx-accent)_40%,transparent)] ring-1 ring-[color:color-mix(in_srgb,var(--nx-accent)_20%,transparent)]"
             : "border-nx-line hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)]",
-        theme.deprecationNotice && "opacity-60"
+        theme.deprecationNotice && "opacity-60",
       )}
       onClick={onPreview}
     >
@@ -584,15 +581,23 @@ function ThemeCard({
           <Heart
             className={cn(
               "h-3 w-3",
-              theme.isFavorited ? "fill-destructive text-destructive" : "text-[var(--scripe-white)]"
+              theme.isFavorited
+                ? "fill-destructive text-destructive"
+                : "text-[var(--scripe-white)]",
             )}
           />
         </Button>
         {/* Feature icons */}
         <div className="absolute bottom-1.5 start-1.5 flex gap-1">
-          {theme.hasDarkMode && <Moon className="h-3 w-3 text-[color:color-mix(in_srgb,var(--scripe-white)_80%,transparent)]" />}
-          {theme.hasAccessibilityPreset && <ShieldCheck className="h-3 w-3 text-[color:color-mix(in_srgb,var(--scripe-white)_80%,transparent)]" />}
-          {theme.hasContentBlocks && <Blocks className="h-3 w-3 text-[color:color-mix(in_srgb,var(--scripe-white)_80%,transparent)]" />}
+          {theme.hasDarkMode && (
+            <Moon className="h-3 w-3 text-[color:color-mix(in_srgb,var(--scripe-white)_80%,transparent)]" />
+          )}
+          {theme.hasAccessibilityPreset && (
+            <ShieldCheck className="h-3 w-3 text-[color:color-mix(in_srgb,var(--scripe-white)_80%,transparent)]" />
+          )}
+          {theme.hasContentBlocks && (
+            <Blocks className="h-3 w-3 text-[color:color-mix(in_srgb,var(--scripe-white)_80%,transparent)]" />
+          )}
         </div>
       </div>
 
@@ -676,7 +681,7 @@ function ThemeCard({
                 "flex h-6 flex-1 items-center justify-center gap-1 rounded-nx-control border p-0 text-[9px] font-normal transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                 isPreviewing
                   ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                  : "border-nx-line text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink"
+                  : "border-nx-line text-nx-ink-3 hover:bg-nx-hover hover:text-nx-ink",
               )}
             >
               <Eye className="h-3 w-3" />{" "}

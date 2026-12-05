@@ -97,7 +97,7 @@ export {
  */
 export function resolveRegistryTypeName(
   type: RegistryNamedType,
-  language: string
+  language: string,
 ): string | undefined {
   const active = language === "ar" ? type?.displayNameAr : type?.displayNameEn;
   const other = language === "ar" ? type?.displayNameEn : type?.displayNameAr;
@@ -164,7 +164,7 @@ export const CustomFieldListView = React.memo(function CustomFieldListView() {
     () => () => {
       if (entityTypeDeferRef.current !== null) clearTimeout(entityTypeDeferRef.current);
     },
-    []
+    [],
   );
 
   const handleEntityTypeChange = useCallback((value: unknown) => {
@@ -207,7 +207,7 @@ export const CustomFieldListView = React.memo(function CustomFieldListView() {
   const valueTypeOptions = useMemo(
     () =>
       ALL_VALUE_TYPES.map((type) => ({ value: type, label: t(VALUE_TYPE_CATALOG[type].labelKey) })),
-    [t]
+    [t],
   );
   const validatorKindOptions = useMemo(
     () => [
@@ -217,7 +217,7 @@ export const CustomFieldListView = React.memo(function CustomFieldListView() {
         label: t(VALIDATOR_KIND_CATALOG[kind].labelKey),
       })),
     ],
-    [t]
+    [t],
   );
 
   const validatorParamFields = useMemo(
@@ -238,14 +238,14 @@ export const CustomFieldListView = React.memo(function CustomFieldListView() {
             form.valueType === "Text" && form.validatorKind === kind,
         };
       }),
-    [t]
+    [t],
   );
 
   const isTenantKeyInitialized = isPlatformContext || Boolean(keyStatus?.isInitialized);
 
   const classificationFields = useMemo(
     () => buildClassificationFields(t, isTenantKeyInitialized),
-    [t, isTenantKeyInitialized]
+    [t, isTenantKeyInitialized],
   );
 
   const {
@@ -297,7 +297,7 @@ export const CustomFieldListView = React.memo(function CustomFieldListView() {
         requireEntityType: false,
       }),
     }),
-    [t, fieldGroupOptions, isFieldGroupsLoading, isFieldGroupsError, canViewFieldGroups]
+    [t, fieldGroupOptions, isFieldGroupsLoading, isFieldGroupsError, canViewFieldGroups],
   );
 
   const scopeField = useMemo(
@@ -305,14 +305,14 @@ export const CustomFieldListView = React.memo(function CustomFieldListView() {
       ...buildCustomFieldScopeField({ t, isPlatformContext }),
       section: t("customField.formSections.governance"),
     }),
-    [t, isPlatformContext]
+    [t, isPlatformContext],
   );
   const valueTypeLabelOf = useMemo(
     () => (value: string) =>
       VALUE_TYPE_CATALOG[value as CustomFieldValueTypeName]
         ? t(VALUE_TYPE_CATALOG[value as CustomFieldValueTypeName].labelKey)
         : value,
-    [t]
+    [t],
   );
 
   const bindableSets = subFeatures.optionSetBinding.bindableSets;
@@ -324,12 +324,12 @@ export const CustomFieldListView = React.memo(function CustomFieldListView() {
           ? `${set.displayLabel(language)} (${t("customField.optionSetBinding.platformOwned")})`
           : set.displayLabel(language),
       })),
-    [bindableSets, language, t]
+    [bindableSets, language, t],
   );
 
   const columns = useMemo(
     () => buildCustomFieldColumns({ t, language, isPlatformContext, valueTypeLabelOf }),
-    [t, language, isPlatformContext, valueTypeLabelOf]
+    [t, language, isPlatformContext, valueTypeLabelOf],
   );
 
   const config: CrudConfig<CustomField> = useMemo(
@@ -472,7 +472,7 @@ export const CustomFieldListView = React.memo(function CustomFieldListView() {
             Boolean(
               (VALUE_TYPE_CATALOG[form.valueType as CustomFieldValueTypeName]?.hasOptions ??
                 false) &&
-              (form.optionsSource === "custom" || !form.optionsSource)
+              (form.optionsSource === "custom" || !form.optionsSource),
             ),
         },
         ...buildCreateLayoutFields({ fieldGroupField, classificationFields, t, scopeField }),
@@ -604,7 +604,7 @@ export const CustomFieldListView = React.memo(function CustomFieldListView() {
       vm.error,
       vm.items,
       vm.refresh,
-    ]
+    ],
   );
 
   const items = vm.items as CustomField[] | undefined;
@@ -614,7 +614,7 @@ export const CustomFieldListView = React.memo(function CustomFieldListView() {
       const row = items?.find((item) => item.id === fieldId);
       return row ? row.labelEn || row.key : "";
     },
-    [items]
+    [items],
   );
 
   const itemCount = items?.length ?? 0;
@@ -641,10 +641,7 @@ export const CustomFieldListView = React.memo(function CustomFieldListView() {
     return (
       <>
         <div className="space-y-6">
-          <PageHeader
-            title={t("customField.title")}
-            description={t("customField.description")}
-          />
+          <PageHeader title={t("customField.title")} description={t("customField.description")} />
           {config.customHeaderContent}
           <CustomFieldListLoadErrorAlert
             title={t("customField.loadFailedTitle")}
@@ -662,10 +659,7 @@ export const CustomFieldListView = React.memo(function CustomFieldListView() {
     return (
       <>
         <div className="space-y-6">
-          <PageHeader
-            title={t("customField.title")}
-            description={t("customField.description")}
-          />
+          <PageHeader title={t("customField.title")} description={t("customField.description")} />
           {config.customHeaderContent}
           <div className="flex min-h-[16rem] items-center justify-center rounded-nx-lg border border-nx-line bg-nx-surface p-8">
             <LoadingSpinner showText={true} />

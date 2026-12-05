@@ -158,7 +158,7 @@ describe("useEntityLookupAvailableTypes", () => {
     // this list. Two requests per modal open is the thing the cache exists to prevent.
     const { result } = renderHook(
       () => [useEntityLookupAvailableTypes(), useEntityLookupAvailableTypes()] as const,
-      { wrapper: sharedWrapper }
+      { wrapper: sharedWrapper },
     );
 
     await waitFor(() => expect(result.current[0].isLoading).toBe(false));

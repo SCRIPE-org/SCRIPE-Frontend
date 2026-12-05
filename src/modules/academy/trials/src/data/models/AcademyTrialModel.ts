@@ -1,7 +1,4 @@
-import type {
-  AcademyTrial,
-  RubricCriterionScorePayload,
-} from "../../domain/entities/AcademyTrial";
+import type { AcademyTrial, RubricCriterionScorePayload } from "../../domain/entities/AcademyTrial";
 
 /**
  * Wire DTO models for Academy trials, live sport rubrics, and evaluation scores.

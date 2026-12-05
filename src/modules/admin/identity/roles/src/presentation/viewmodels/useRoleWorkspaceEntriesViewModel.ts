@@ -3,10 +3,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@core/common/query-keys";
-import type {
-  LandingTargetCatalog,
-  LandingTargetScopeMode,
-} from "@core/navigation";
+import type { LandingTargetCatalog, LandingTargetScopeMode } from "@core/navigation";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { identityContainer } from "@modules/identity/di";
 import type { PermissionModuleGroup } from "@modules/identity/permissions";
@@ -43,29 +40,22 @@ export function useRoleWorkspaceEntriesViewModel({
   const { roleRepository } = identityContainer;
   const storeContextKey = useNavigationStore((s) => s.contextKey);
 
-  const [draftRules, setDraftRules] = useState<DraftRoleWorkspaceEntryRule[]>(
-    [],
-  );
+  const [draftRules, setDraftRules] = useState<DraftRoleWorkspaceEntryRule[]>([]);
   const [isEntriesDirty, setIsEntriesDirty] = useState(false);
-  const [initializedForRoleId, setInitializedForRoleId] = useState<
-    string | null
-  >(null);
+  const [initializedForRoleId, setInitializedForRoleId] = useState<string | null>(null);
 
   const roleTenantId = role?.tenantId ?? "";
   const isSystemRole = Boolean(role?.isSystem);
   const roleRowVersion = role?.rowVersion ?? null;
-  const scopeMode: LandingTargetScopeMode = roleTenantId
-    ? "tenant_role"
-    : "platform_role";
+  const scopeMode: LandingTargetScopeMode = roleTenantId ? "tenant_role" : "platform_role";
   const resolvedContextKey =
     storeContextKey || (roleTenantId ? `tenant:${roleTenantId}` : "platform");
 
-  const { catalog, isLoading: isCatalogLoading } =
-    useRoleLandingCatalogViewModel(
-      scopeMode,
-      resolvedContextKey,
-      Boolean(roleId) && !roleLoading,
-    );
+  const { catalog, isLoading: isCatalogLoading } = useRoleLandingCatalogViewModel(
+    scopeMode,
+    resolvedContextKey,
+    Boolean(roleId) && !roleLoading,
+  );
 
   const { data: persistedPolicies, isLoading: entriesLoading } = useQuery<
     RoleWorkspaceEntryPolicy[]
@@ -81,14 +71,12 @@ export function useRoleWorkspaceEntriesViewModel({
     if (!roleId || entriesLoading || initializedForRoleId === roleId) return;
     if (!persistedPolicies) return;
 
-    const initialDrafts: DraftRoleWorkspaceEntryRule[] = persistedPolicies.map(
-      (policy) => ({
-        workspaceKey: policy.workspaceKey,
-        target: policy.target,
-        isEnforced: policy.isEnforced,
-        persistedIsStale: policy.isStale,
-      }),
-    );
+    const initialDrafts: DraftRoleWorkspaceEntryRule[] = persistedPolicies.map((policy) => ({
+      workspaceKey: policy.workspaceKey,
+      target: policy.target,
+      isEnforced: policy.isEnforced,
+      persistedIsStale: policy.isStale,
+    }));
 
     queueMicrotask(() => {
       setDraftRules(initialDrafts);
@@ -104,9 +92,7 @@ export function useRoleWorkspaceEntriesViewModel({
     moduleGroups,
   );
 
-  const usedWorkspaceKeys = new Set(
-    draftRules.map((rule) => rule.workspaceKey.toLowerCase()),
-  );
+  const usedWorkspaceKeys = new Set(draftRules.map((rule) => rule.workspaceKey.toLowerCase()));
   const availableWorkspacesForNewRule = eligibleWorkspaces.filter(
     (ws) => !usedWorkspaceKeys.has(ws.workspaceKey.trim().toLowerCase()),
   );
@@ -132,13 +118,7 @@ export function useRoleWorkspaceEntriesViewModel({
       },
     ]);
     setIsEntriesDirty(true);
-  }, [
-    isSystemRole,
-    availableWorkspacesForNewRule,
-    catalog,
-    selectedPermissionCodes,
-    scopeMode,
-  ]);
+  }, [isSystemRole, availableWorkspacesForNewRule, catalog, selectedPermissionCodes, scopeMode]);
 
   const updateRuleWorkspace = useCallback(
     (index: number, nextWorkspaceKey: string) => {
@@ -173,9 +153,7 @@ export function useRoleWorkspaceEntriesViewModel({
       if (isSystemRole) return;
       setDraftRules((prev) =>
         prev.map((rule, idx) =>
-          idx === index
-            ? { ...rule, target: nextTarget, persistedIsStale: false }
-            : rule,
+          idx === index ? { ...rule, target: nextTarget, persistedIsStale: false } : rule,
         ),
       );
       setIsEntriesDirty(true);
@@ -187,9 +165,7 @@ export function useRoleWorkspaceEntriesViewModel({
     (index: number, nextEnforced: boolean) => {
       if (isSystemRole) return;
       setDraftRules((prev) =>
-        prev.map((rule, idx) =>
-          idx === index ? { ...rule, isEnforced: nextEnforced } : rule,
-        ),
+        prev.map((rule, idx) => (idx === index ? { ...rule, isEnforced: nextEnforced } : rule)),
       );
       setIsEntriesDirty(true);
     },
@@ -206,9 +182,7 @@ export function useRoleWorkspaceEntriesViewModel({
   );
 
   const hasIncompleteDraftRule = draftRules.some(
-    (rule) =>
-      !rule.workspaceKey.trim() ||
-      !rule.target.trim().toLowerCase().startsWith("menu:"),
+    (rule) => !rule.workspaceKey.trim() || !rule.target.trim().toLowerCase().startsWith("menu:"),
   );
 
   const saveWorkspaceEntries = useCallback(
@@ -223,30 +197,24 @@ export function useRoleWorkspaceEntriesViewModel({
           target: rule.target,
           isEnforced: rule.isEnforced,
         })),
-        effectiveRowVersion
+        effectiveRowVersion,
       );
-    setDraftRules(
-      saved.map((policy) => ({
-        workspaceKey: policy.workspaceKey,
-        target: policy.target,
-        isEnforced: policy.isEnforced,
-        persistedIsStale: policy.isStale,
-      })),
-    );
-    setIsEntriesDirty(false);
-    await queryClient.invalidateQueries({
-      queryKey: qk.roles.workspaceEntries(roleId),
-    });
-    await queryClient.invalidateQueries({ queryKey: qk.navigation.all });
-  }, [
-    roleId,
-    isEntriesDirty,
-    isSystemRole,
-    roleRepository,
-    draftRules,
-    roleRowVersion,
-    queryClient,
-  ]);
+      setDraftRules(
+        saved.map((policy) => ({
+          workspaceKey: policy.workspaceKey,
+          target: policy.target,
+          isEnforced: policy.isEnforced,
+          persistedIsStale: policy.isStale,
+        })),
+      );
+      setIsEntriesDirty(false);
+      await queryClient.invalidateQueries({
+        queryKey: qk.roles.workspaceEntries(roleId),
+      });
+      await queryClient.invalidateQueries({ queryKey: qk.navigation.all });
+    },
+    [roleId, isEntriesDirty, isSystemRole, roleRepository, draftRules, roleRowVersion, queryClient],
+  );
 
   return {
     rules: draftRules,

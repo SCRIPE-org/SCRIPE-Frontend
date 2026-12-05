@@ -12,11 +12,46 @@ const mockPipeline = {
   version: 2,
   rowVersion: "rv-1",
   stages: [
-    { stageKey: "default.discovery", labelEn: "Discovery", labelAr: "استكشاف", sortOrder: 1, winProbabilityPercent: 10, requiredExitFields: [] },
-    { stageKey: "default.qualification", labelEn: "Qualification", labelAr: "تأهيل", sortOrder: 2, winProbabilityPercent: 25, requiredExitFields: [] },
-    { stageKey: "default.solution_fit", labelEn: "Solution Fit", labelAr: "ملاءمة الحل", sortOrder: 3, winProbabilityPercent: 50, requiredExitFields: ["solutionFitConfirmed"] },
-    { stageKey: "default.proposal", labelEn: "Proposal", labelAr: "عرض السعر", sortOrder: 4, winProbabilityPercent: 75, requiredExitFields: ["partyId", "estimatedAmount"] },
-    { stageKey: "default.negotiation", labelEn: "Negotiation", labelAr: "تفاوض", sortOrder: 5, winProbabilityPercent: 90, requiredExitFields: ["partyId", "targetCloseDate"] },
+    {
+      stageKey: "default.discovery",
+      labelEn: "Discovery",
+      labelAr: "استكشاف",
+      sortOrder: 1,
+      winProbabilityPercent: 10,
+      requiredExitFields: [],
+    },
+    {
+      stageKey: "default.qualification",
+      labelEn: "Qualification",
+      labelAr: "تأهيل",
+      sortOrder: 2,
+      winProbabilityPercent: 25,
+      requiredExitFields: [],
+    },
+    {
+      stageKey: "default.solution_fit",
+      labelEn: "Solution Fit",
+      labelAr: "ملاءمة الحل",
+      sortOrder: 3,
+      winProbabilityPercent: 50,
+      requiredExitFields: ["solutionFitConfirmed"],
+    },
+    {
+      stageKey: "default.proposal",
+      labelEn: "Proposal",
+      labelAr: "عرض السعر",
+      sortOrder: 4,
+      winProbabilityPercent: 75,
+      requiredExitFields: ["partyId", "estimatedAmount"],
+    },
+    {
+      stageKey: "default.negotiation",
+      labelEn: "Negotiation",
+      labelAr: "تفاوض",
+      sortOrder: 5,
+      winProbabilityPercent: 90,
+      requiredExitFields: ["partyId", "targetCloseDate"],
+    },
   ],
 };
 
@@ -150,7 +185,7 @@ describe("PipelineManagementView — Pipelines Directory & Full-Screen 2D Workfl
 
     await waitFor(() => {
       expect(
-        screen.getByTestId("inspector-default.proposal-exit-field-custom:cfo_budget_signoff")
+        screen.getByTestId("inspector-default.proposal-exit-field-custom:cfo_budget_signoff"),
       ).toBeDefined();
     });
   });
@@ -169,17 +204,11 @@ describe("PipelineManagementView — Pipelines Directory & Full-Screen 2D Workfl
 
     // Select Qualified stage in Leads workflow and verify Lead Exit Field labels map to translation keys (not raw camelCase)
     fireEvent.click(screen.getByTestId("canvas-node-lead.qualified"));
+    expect(screen.getByText("crmWorkflows.pipelinesPage.exitFieldLeadPhoneOrEmail")).toBeDefined();
+    expect(screen.getByText("crmWorkflows.pipelinesPage.exitFieldLeadSource")).toBeDefined();
+    expect(screen.getByText("crmWorkflows.pipelinesPage.exitFieldLeadBantNotes")).toBeDefined();
     expect(
-      screen.getByText("crmWorkflows.pipelinesPage.exitFieldLeadPhoneOrEmail")
-    ).toBeDefined();
-    expect(
-      screen.getByText("crmWorkflows.pipelinesPage.exitFieldLeadSource")
-    ).toBeDefined();
-    expect(
-      screen.getByText("crmWorkflows.pipelinesPage.exitFieldLeadBantNotes")
-    ).toBeDefined();
-    expect(
-      screen.getByText("crmWorkflows.pipelinesPage.exitFieldLeadAccountOrContact")
+      screen.getByText("crmWorkflows.pipelinesPage.exitFieldLeadAccountOrContact"),
     ).toBeDefined();
 
     // Add a new custom status dynamically (6th stage)
@@ -197,12 +226,8 @@ describe("PipelineManagementView — Pipelines Directory & Full-Screen 2D Workfl
     fireEvent.click(screen.getByTestId("crm-toolbar-add-rule"));
     expect(screen.getByTestId("transition-rule-card-restrict")).toBeDefined();
     expect(screen.getByTestId("workflow-rule-catalog-modal")).toBeDefined();
-    expect(
-      screen.getByText("crmWorkflows.pipelinesPage.exitFieldLeadPhoneOrEmail")
-    ).toBeDefined();
-    expect(
-      screen.getByText("crmWorkflows.pipelinesPage.exitFieldLeadSource")
-    ).toBeDefined();
+    expect(screen.getByText("crmWorkflows.pipelinesPage.exitFieldLeadPhoneOrEmail")).toBeDefined();
+    expect(screen.getByText("crmWorkflows.pipelinesPage.exitFieldLeadSource")).toBeDefined();
 
     // Clicking Discard / Close exits Studio back to the list page
     fireEvent.click(screen.getByTestId("studio-discard-close-btn"));
@@ -377,11 +402,46 @@ describe("PipelineManagementView — Pipelines Directory & Full-Screen 2D Workfl
         version: 1,
         rowVersion: "rv-1",
         stages: [
-          { stageKey: "default.discovery", labelEn: "Discovery", labelAr: "استكشاف", sortOrder: 1, winProbabilityPercent: 50, requiresVerifiedParty: false },
-          { stageKey: "default.qualification", labelEn: "Qualification", labelAr: "تأهيل", sortOrder: 2, winProbabilityPercent: 50, requiresVerifiedParty: false },
-          { stageKey: "default.solution_fit", labelEn: "Solution Fit", labelAr: "ملاءمة الحل", sortOrder: 3, winProbabilityPercent: 50, requiresVerifiedParty: false },
-          { stageKey: "default.proposal", labelEn: "Proposal", labelAr: "عرض السعر", sortOrder: 4, winProbabilityPercent: 50, requiresVerifiedParty: true },
-          { stageKey: "default.negotiation", labelEn: "Negotiation", labelAr: "تفاوض", sortOrder: 5, winProbabilityPercent: 50, requiresVerifiedParty: true },
+          {
+            stageKey: "default.discovery",
+            labelEn: "Discovery",
+            labelAr: "استكشاف",
+            sortOrder: 1,
+            winProbabilityPercent: 50,
+            requiresVerifiedParty: false,
+          },
+          {
+            stageKey: "default.qualification",
+            labelEn: "Qualification",
+            labelAr: "تأهيل",
+            sortOrder: 2,
+            winProbabilityPercent: 50,
+            requiresVerifiedParty: false,
+          },
+          {
+            stageKey: "default.solution_fit",
+            labelEn: "Solution Fit",
+            labelAr: "ملاءمة الحل",
+            sortOrder: 3,
+            winProbabilityPercent: 50,
+            requiresVerifiedParty: false,
+          },
+          {
+            stageKey: "default.proposal",
+            labelEn: "Proposal",
+            labelAr: "عرض السعر",
+            sortOrder: 4,
+            winProbabilityPercent: 50,
+            requiresVerifiedParty: true,
+          },
+          {
+            stageKey: "default.negotiation",
+            labelEn: "Negotiation",
+            labelAr: "تفاوض",
+            sortOrder: 5,
+            winProbabilityPercent: 50,
+            requiresVerifiedParty: true,
+          },
         ],
       },
     ]);
@@ -401,18 +461,36 @@ describe("PipelineManagementView — Pipelines Directory & Full-Screen 2D Workfl
 
     // 1. Verify all 8 Jira perimeter ports on selected stage node (3 top, 3 bottom, 1 left, 1 right)
     fireEvent.click(screen.getByTestId("canvas-node-default.discovery"));
-    for (const portId of ["top-1", "top-2", "top-3", "right-1", "bottom-1", "bottom-2", "bottom-3", "left-1"]) {
+    for (const portId of [
+      "top-1",
+      "top-2",
+      "top-3",
+      "right-1",
+      "bottom-1",
+      "bottom-2",
+      "bottom-3",
+      "left-1",
+    ]) {
       expect(screen.getByTestId(`node-port-default.discovery-${portId}`)).toBeDefined();
     }
 
     // 2. Drag wire from Discovery top-3 and drop on empty canvas space -> should NOT open Add Transition modal
-    fireEvent.pointerDown(screen.getByTestId("node-port-default.discovery-top-3"), { clientX: 251, clientY: 64 });
-    fireEvent.pointerMove(screen.getByTestId("crm-2d-graph-surface"), { clientX: 20, clientY: 520 });
+    fireEvent.pointerDown(screen.getByTestId("node-port-default.discovery-top-3"), {
+      clientX: 251,
+      clientY: 64,
+    });
+    fireEvent.pointerMove(screen.getByTestId("crm-2d-graph-surface"), {
+      clientX: 20,
+      clientY: 520,
+    });
     fireEvent.pointerUp(screen.getByTestId("crm-2d-graph-surface"), { clientX: 20, clientY: 520 });
     expect(screen.queryByTestId("add-transition-modal")).toBeNull();
 
     // 3. Drag wire from Discovery top-3 and drop directly onto Solution Fit node body -> opens Add Transition pre-filled with Move to Solution Fit
-    fireEvent.pointerDown(screen.getByTestId("node-port-default.discovery-top-3"), { clientX: 251, clientY: 64 });
+    fireEvent.pointerDown(screen.getByTestId("node-port-default.discovery-top-3"), {
+      clientX: 251,
+      clientY: 64,
+    });
     fireEvent.pointerUp(screen.getByTestId("canvas-node-default.solution_fit"));
     expect(screen.getByTestId("add-transition-modal")).toBeDefined();
     fireEvent.click(screen.getByTestId("new-transition-submit-btn"));
@@ -421,7 +499,10 @@ describe("PipelineManagementView — Pipelines Directory & Full-Screen 2D Workfl
     });
 
     // 4. Drag wire from Discovery right-1 and drop onto Proposal top-1 port -> creates another outgoing transition from Discovery
-    fireEvent.pointerDown(screen.getByTestId("node-port-default.discovery-right-1"), { clientX: 298, clientY: 116 });
+    fireEvent.pointerDown(screen.getByTestId("node-port-default.discovery-right-1"), {
+      clientX: 298,
+      clientY: 116,
+    });
     fireEvent.pointerUp(screen.getByTestId("node-port-default.proposal-top-1"));
     expect(screen.getByTestId("add-transition-modal")).toBeDefined();
     fireEvent.click(screen.getByTestId("new-transition-submit-btn"));
@@ -438,7 +519,9 @@ describe("PipelineManagementView — Pipelines Directory & Full-Screen 2D Workfl
     // 6. Open Add Status modal, verify [x] Allow transitions from any status checkbox is checked by default, and create a new status
     fireEvent.click(screen.getByTestId("crm-toolbar-add-status"));
     expect(screen.getByTestId("new-stage-allow-from-any")).toBeDefined();
-    fireEvent.change(screen.getByTestId("new-status-label-en-input"), { target: { value: "Legal Review" } });
+    fireEvent.change(screen.getByTestId("new-status-label-en-input"), {
+      target: { value: "Legal Review" },
+    });
     fireEvent.click(screen.getByTestId("new-status-submit-btn"));
 
     // 7. Verify floating Any pill renders on the new status and clicking Any opens Transition Inspector
@@ -449,7 +532,10 @@ describe("PipelineManagementView — Pipelines Directory & Full-Screen 2D Workfl
 
     // 8. Dragging from the floating Any pill onto another stage node opens Add Transition modal with From = Any status (*)
     fireEvent.pointerDown(anyPill, { clientX: 928, clientY: 378 });
-    fireEvent.pointerUp(screen.getByTestId("canvas-node-default.negotiation"), { clientX: 500, clientY: 390 });
+    fireEvent.pointerUp(screen.getByTestId("canvas-node-default.negotiation"), {
+      clientX: 500,
+      clientY: 390,
+    });
     expect(screen.getByTestId("add-transition-modal")).toBeDefined();
     fireEvent.click(screen.getByTestId("new-transition-submit-btn"));
 
@@ -457,21 +543,117 @@ describe("PipelineManagementView — Pipelines Directory & Full-Screen 2D Workfl
     const { buildWorkflowCanvasEdges } = await import("../utils/crmWorkflowEdgeBuilder");
     const builtEdges = buildWorkflowCanvasEdges({
       stages: [
-        { stageKey: "s1", labelEn: "S1", labelAr: "S1", probability: 10, slaDays: 5, order: 1, isTerminalWon: false, isTerminalLost: false, requiredExitFields: [], x: 240, y: 110 },
-        { stageKey: "s2", labelEn: "S2", labelAr: "S2", probability: 25, slaDays: 5, order: 2, isTerminalWon: false, isTerminalLost: false, requiredExitFields: [], x: 700, y: 110 },
-        { stageKey: "s3", labelEn: "S3", labelAr: "S3", probability: 50, slaDays: 5, order: 3, isTerminalWon: false, isTerminalLost: false, requiredExitFields: [], x: 700, y: 410 },
+        {
+          stageKey: "s1",
+          labelEn: "S1",
+          labelAr: "S1",
+          probability: 10,
+          slaDays: 5,
+          order: 1,
+          isTerminalWon: false,
+          isTerminalLost: false,
+          requiredExitFields: [],
+          x: 240,
+          y: 110,
+        },
+        {
+          stageKey: "s2",
+          labelEn: "S2",
+          labelAr: "S2",
+          probability: 25,
+          slaDays: 5,
+          order: 2,
+          isTerminalWon: false,
+          isTerminalLost: false,
+          requiredExitFields: [],
+          x: 700,
+          y: 110,
+        },
+        {
+          stageKey: "s3",
+          labelEn: "S3",
+          labelAr: "S3",
+          probability: 50,
+          slaDays: 5,
+          order: 3,
+          isTerminalWon: false,
+          isTerminalLost: false,
+          requiredExitFields: [],
+          x: 700,
+          y: 410,
+        },
       ],
-      firstStage: { stageKey: "s1", labelEn: "S1", labelAr: "S1", probability: 10, slaDays: 5, order: 1, isTerminalWon: false, isTerminalLost: false, requiredExitFields: [], x: 240, y: 110 },
+      firstStage: {
+        stageKey: "s1",
+        labelEn: "S1",
+        labelAr: "S1",
+        probability: 10,
+        slaDays: 5,
+        order: 1,
+        isTerminalWon: false,
+        isTerminalLost: false,
+        requiredExitFields: [],
+        x: 240,
+        y: 110,
+      },
       transitions: [
-        { id: "e12", nameEn: "1 to 2", nameAr: "1-2", fromStageKey: "s1", toStageKey: "s2", requiredFields: [] },
-        { id: "e21", nameEn: "2 to 1", nameAr: "2-1", fromStageKey: "s2", toStageKey: "s1", direction: "backward", requiredFields: [] },
-        { id: "eAny3", nameEn: "Any to 3", nameAr: "3", fromStageKey: "*", toStageKey: "s3", direction: "global", requiredFields: [] },
+        {
+          id: "e12",
+          nameEn: "1 to 2",
+          nameAr: "1-2",
+          fromStageKey: "s1",
+          toStageKey: "s2",
+          requiredFields: [],
+        },
+        {
+          id: "e21",
+          nameEn: "2 to 1",
+          nameAr: "2-1",
+          fromStageKey: "s2",
+          toStageKey: "s1",
+          direction: "backward",
+          requiredFields: [],
+        },
+        {
+          id: "eAny3",
+          nameEn: "Any to 3",
+          nameAr: "3",
+          fromStageKey: "*",
+          toStageKey: "s3",
+          direction: "global",
+          requiredFields: [],
+        },
       ],
       directTransitions: [
-        { id: "e12", nameEn: "1 to 2", nameAr: "1-2", fromStageKey: "s1", toStageKey: "s2", requiredFields: [] },
-        { id: "e21", nameEn: "2 to 1", nameAr: "2-1", fromStageKey: "s2", toStageKey: "s1", direction: "backward", requiredFields: [] },
+        {
+          id: "e12",
+          nameEn: "1 to 2",
+          nameAr: "1-2",
+          fromStageKey: "s1",
+          toStageKey: "s2",
+          requiredFields: [],
+        },
+        {
+          id: "e21",
+          nameEn: "2 to 1",
+          nameAr: "2-1",
+          fromStageKey: "s2",
+          toStageKey: "s1",
+          direction: "backward",
+          requiredFields: [],
+        },
       ],
-      wildcardTransitions: [{ id: "eAny3", nameEn: "Any to 3", nameAr: "3", fromStageKey: "*", toStageKey: "s3", direction: "global", requiredFields: [] }],
+      wildcardTransitions: [
+        {
+          id: "eAny3",
+          nameEn: "Any to 3",
+          nameAr: "3",
+          fromStageKey: "*",
+          toStageKey: "s3",
+          direction: "global",
+          requiredFields: [],
+        },
+      ],
       selectedTransitionId: null,
       isAr: false,
       showGlobalWires: true,
@@ -545,5 +727,3 @@ describe("PipelineManagementView — Pipelines Directory & Full-Screen 2D Workfl
     expect(screen.getByTestId("pipelines-access-denied")).toBeDefined();
   });
 });
-
-

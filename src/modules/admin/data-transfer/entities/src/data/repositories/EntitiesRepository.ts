@@ -26,7 +26,7 @@ export class EntitiesRepository implements IEntitiesRepository {
    */
   async getDescriptor(
     entityKey: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeDescriptorResponseDto> {
     return this.service.fetchDescriptor(entityKey, signal);
   }
@@ -34,10 +34,7 @@ export class EntitiesRepository implements IEntitiesRepository {
   /**
    * Downloads a template workbook blob.
    */
-  async downloadTemplate(
-    params: DownloadTemplateParams,
-    signal?: AbortSignal
-  ): Promise<Blob> {
+  async downloadTemplate(params: DownloadTemplateParams, signal?: AbortSignal): Promise<Blob> {
     return this.service.fetchTemplateBlob(params, signal);
   }
 }

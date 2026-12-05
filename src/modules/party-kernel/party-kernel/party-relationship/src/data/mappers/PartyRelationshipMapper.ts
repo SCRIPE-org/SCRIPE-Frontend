@@ -42,7 +42,7 @@ export class PartyRelationshipMapper {
       entity.targetPartyId,
       entity.relationshipType,
       entity.createdAt,
-      entity.modifiedAt
+      entity.modifiedAt,
     );
   }
 

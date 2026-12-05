@@ -129,7 +129,7 @@ export function PageHeader({
       aria-label={metaLabel}
       className={cn(
         "-ms-px -mt-px grid min-w-0 flex-1 grid-cols-2",
-        META_COLS[meta!.length] ?? "sm:grid-cols-4"
+        META_COLS[meta!.length] ?? "sm:grid-cols-4",
       )}
     >
       {meta!.map((entry) => (
@@ -152,7 +152,7 @@ export function PageHeader({
       <div
         className={cn(
           "flex flex-wrap",
-          compact ? "items-center justify-between gap-x-3 gap-y-2" : "items-start gap-x-4 gap-y-3"
+          compact ? "items-center justify-between gap-x-3 gap-y-2" : "items-start gap-x-4 gap-y-3",
         )}
       >
         {Icon && (
@@ -161,7 +161,7 @@ export function PageHeader({
           <div
             className={cn(
               "grid shrink-0 place-items-center rounded-nx-md border border-nx-line bg-nx-accent-wash text-nx-accent",
-              compact ? "h-9 w-9" : "h-12 w-12"
+              compact ? "h-9 w-9" : "h-12 w-12",
             )}
             aria-hidden="true"
           >
@@ -182,7 +182,7 @@ export function PageHeader({
                 "max-w-[80ch] text-pretty",
                 compact
                   ? "mt-0.5 text-xs leading-snug text-nx-ink-3"
-                  : "mt-1.5 text-sm leading-relaxed text-nx-ink-2"
+                  : "mt-1.5 text-sm leading-relaxed text-nx-ink-2",
               )}
             >
               {description}
@@ -196,7 +196,7 @@ export function PageHeader({
               "flex shrink-0 flex-wrap items-center gap-2",
               compact
                 ? "ms-auto w-auto justify-end"
-                : "w-full justify-start sm:ms-auto sm:w-auto sm:justify-end"
+                : "w-full justify-start sm:ms-auto sm:w-auto sm:justify-end",
             )}
           >
             {actions}
@@ -238,7 +238,7 @@ export function PageHeader({
                   aria-hidden="true"
                   className={cn(
                     "h-4 w-4 transition-transform duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                    !isMetaCollapsed && "rotate-180"
+                    !isMetaCollapsed && "rotate-180",
                   )}
                 />
               </Button>

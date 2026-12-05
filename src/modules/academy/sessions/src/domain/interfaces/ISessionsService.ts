@@ -25,13 +25,13 @@ export interface ISessionsService {
     id: string,
     expectedVersion: string,
     schedule: SessionSchedule,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<TrainingSessionData>;
   transition(
     id: string,
     action: SessionAction,
     expectedVersion: string,
     reason?: string,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<TrainingSessionData>;
 }

@@ -31,7 +31,9 @@ export function useLeaveManagementViewModel() {
   const { success: toastSuccess, error: toastError } = useEnhancedToast();
   const repo = hrmsContainer.leaveRepository;
 
-  const [activeTab, setActiveTab] = useState<"balances" | "requests" | "types" | "holidays" | "reports">("balances");
+  const [activeTab, setActiveTab] = useState<
+    "balances" | "requests" | "types" | "holidays" | "reports"
+  >("balances");
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [page, setPage] = useState<number>(1);
@@ -54,7 +56,9 @@ export function useLeaveManagementViewModel() {
   const [editingHoliday, setEditingHoliday] = useState<PublicHoliday | null>(null);
 
   const [submitRequestModalOpen, setSubmitRequestModalOpen] = useState<boolean>(false);
-  const [decisionModalAction, setDecisionModalAction] = useState<"approve" | "reject" | "cancel" | null>(null);
+  const [decisionModalAction, setDecisionModalAction] = useState<
+    "approve" | "reject" | "cancel" | null
+  >(null);
   const [decisionModalRequest, setDecisionModalRequest] = useState<LeaveRequest | null>(null);
 
   // Sprint 03 Modal & Report States
@@ -135,8 +139,15 @@ export function useLeaveManagementViewModel() {
   });
 
   const upcomingLeavesQuery = useQuery({
-    queryKey: ["hrms", tenantScope, "leave-reports-upcoming", upcomingDaysFilter, reportBranchFilter],
-    queryFn: () => repo.getUpcomingApprovedLeaves(upcomingDaysFilter, reportBranchFilter || undefined),
+    queryKey: [
+      "hrms",
+      tenantScope,
+      "leave-reports-upcoming",
+      upcomingDaysFilter,
+      reportBranchFilter,
+    ],
+    queryFn: () =>
+      repo.getUpcomingApprovedLeaves(upcomingDaysFilter, reportBranchFilter || undefined),
     enabled: activeTab === "reports",
   });
 
@@ -214,7 +225,7 @@ export function useLeaveManagementViewModel() {
   const previewEntitlement = async (
     staffMemberId: string,
     year: number,
-    payload: CalculateEntitlementPayload
+    payload: CalculateEntitlementPayload,
   ): Promise<AnnualLeaveCalculationPreviewModel> => {
     return repo.previewEntitlement(staffMemberId, year, payload);
   };
@@ -513,8 +524,7 @@ export function useLeaveManagementViewModel() {
         createLeaveTypeMutation.mutate(data);
       }
     },
-    isSavingLeaveType:
-      createLeaveTypeMutation.isPending || updateLeaveTypeMutation.isPending,
+    isSavingLeaveType: createLeaveTypeMutation.isPending || updateLeaveTypeMutation.isPending,
 
     seedDefaultTypes: () => seedDefaultTypesMutation.mutate(),
     isSeedingDefaults: seedDefaultTypesMutation.isPending,
@@ -526,8 +536,7 @@ export function useLeaveManagementViewModel() {
         createHolidayMutation.mutate(data);
       }
     },
-    isSavingHoliday:
-      createHolidayMutation.isPending || updateHolidayMutation.isPending,
+    isSavingHoliday: createHolidayMutation.isPending || updateHolidayMutation.isPending,
 
     deleteHoliday: (id: string) => deleteHolidayMutation.mutate(id),
     isDeletingHoliday: deleteHolidayMutation.isPending,
@@ -581,9 +590,11 @@ export function useLeaveManagementViewModel() {
     isLoadingSummaryReport: summaryReportQuery.isLoading,
     upcomingLeaves: upcomingLeavesQuery.data || [],
     isLoadingUpcomingLeaves: upcomingLeavesQuery.isLoading,
-    executeCarryover: (payload: ExecuteCarryoverRequest) => executeCarryoverMutation.mutate(payload),
+    executeCarryover: (payload: ExecuteCarryoverRequest) =>
+      executeCarryoverMutation.mutate(payload),
     isExecutingCarryover: executeCarryoverMutation.isPending,
-    recordSettlement: (payload: RecordLeaveSettlementRequest) => recordSettlementMutation.mutate(payload),
+    recordSettlement: (payload: RecordLeaveSettlementRequest) =>
+      recordSettlementMutation.mutate(payload),
     isRecordingSettlement: recordSettlementMutation.isPending,
     calculateWorkingDays: (params: { staffMemberId: string; startDate: string; endDate: string }) =>
       repo.calculateWorkingDays(params),

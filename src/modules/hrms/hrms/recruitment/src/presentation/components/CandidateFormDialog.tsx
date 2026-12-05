@@ -16,13 +16,7 @@ import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { PhoneInput } from "@core/ui/phone-input";
 import { Textarea } from "@core/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
@@ -76,21 +70,15 @@ function CandidateFormInner({
   const [fullName, setFullName] = useState(candidate?.fullName ?? "");
   const [email, setEmail] = useState(candidate?.email ?? "");
   const [phone, setPhone] = useState(candidate?.phone ?? "");
-  const [jobDefinitionId, setJobDefinitionId] = useState(
-    candidate?.jobDefinitionId ?? ""
-  );
-  const [appliedJobTitle, setAppliedJobTitle] = useState(
-    candidate?.appliedJobTitle ?? ""
-  );
+  const [jobDefinitionId, setJobDefinitionId] = useState(candidate?.jobDefinitionId ?? "");
+  const [appliedJobTitle, setAppliedJobTitle] = useState(candidate?.appliedJobTitle ?? "");
   const [jobGradeId, setJobGradeId] = useState(candidate?.jobGradeId ?? "");
-  const [intendedBranchId, setIntendedBranchId] = useState(
-    candidate?.intendedBranchId ?? ""
-  );
+  const [intendedBranchId, setIntendedBranchId] = useState(candidate?.intendedBranchId ?? "");
   const [intendedDepartmentId, setIntendedDepartmentId] = useState(
-    candidate?.intendedDepartmentId ?? ""
+    candidate?.intendedDepartmentId ?? "",
   );
   const [applicationDate, setApplicationDate] = useState(() =>
-    toDateInputValue(candidate?.applicationDate)
+    toDateInputValue(candidate?.applicationDate),
   );
   const [source, setSource] = useState(candidate?.source ?? "Direct");
   const [notes, setNotes] = useState(candidate?.notes ?? "");
@@ -147,9 +135,7 @@ function CandidateFormInner({
       });
       onClose();
     } catch (err: unknown) {
-      setErrorMessage(
-        err instanceof Error ? err.message : "Failed to save candidate."
-      );
+      setErrorMessage(err instanceof Error ? err.message : "Failed to save candidate.");
     }
   };
 
@@ -165,8 +151,7 @@ function CandidateFormInner({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5 sm:col-span-2">
             <Label className="text-xs font-medium text-nx-ink-2">
-              {t("recruitment.form.fullName")}{" "}
-              <span className="text-destructive">*</span>
+              {t("recruitment.form.fullName")} <span className="text-destructive">*</span>
             </Label>
             <Input
               value={fullName}
@@ -211,9 +196,7 @@ function CandidateFormInner({
             </Label>
             <Select
               value={jobDefinitionId || NONE_VALUE}
-              onValueChange={(val) =>
-                setJobDefinitionId(val === NONE_VALUE ? "" : val)
-              }
+              onValueChange={(val) => setJobDefinitionId(val === NONE_VALUE ? "" : val)}
             >
               <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink">
                 <SelectValue placeholder={t("recruitment.form.selectJobPosition")} />
@@ -313,8 +296,7 @@ function CandidateFormInner({
 
           <div className="space-y-1.5">
             <Label className="text-xs font-medium text-nx-ink-2">
-              {t("recruitment.form.applicationDate")}{" "}
-              <span className="text-destructive">*</span>
+              {t("recruitment.form.applicationDate")} <span className="text-destructive">*</span>
             </Label>
             <Input
               type="date"
@@ -351,11 +333,7 @@ function CandidateFormInner({
         >
           {t("recruitment.cancelButton")}
         </Button>
-        <Button
-          type="submit"
-          disabled={isSubmitting}
- className="font-medium"
-        >
+        <Button type="submit" disabled={isSubmitting} className="font-medium">
           {isSubmitting
             ? t("recruitment.saving")
             : isEditing
@@ -386,9 +364,7 @@ export function CandidateFormDialog({
       <DialogContent className="max-w-2xl p-0 flex flex-col max-h-[90vh] sm:max-h-[85vh] border-nx-line bg-nx-surface text-nx-ink overflow-hidden">
         <DialogHeader className="px-6 pt-6 pb-2 shrink-0">
           <DialogTitle className="text-xl font-semibold text-nx-ink">
-            {isEditing
-              ? t("recruitment.form.editTitle")
-              : t("recruitment.form.createTitle")}
+            {isEditing ? t("recruitment.form.editTitle") : t("recruitment.form.createTitle")}
           </DialogTitle>
           <DialogDescription className="text-sm text-nx-ink-3">
             {isEditing

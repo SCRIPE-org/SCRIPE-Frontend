@@ -7,17 +7,13 @@ import { AUTH_CORE_ENDPOINTS } from "../../../../core/data/services/auth-core.en
 import { PasskeyPrompt } from "../components/PasskeyPrompt";
 import { CredentialsForm } from "../components/CredentialsForm";
 
-const {
-  mockBeginPasskeyAuth,
-  mockVerifyPasskeyAuth,
-  mockAssertPasskey,
-  mockIsWebAuthnAvailable,
-} = vi.hoisted(() => ({
-  mockBeginPasskeyAuth: vi.fn(),
-  mockVerifyPasskeyAuth: vi.fn(),
-  mockAssertPasskey: vi.fn(),
-  mockIsWebAuthnAvailable: vi.fn(),
-}));
+const { mockBeginPasskeyAuth, mockVerifyPasskeyAuth, mockAssertPasskey, mockIsWebAuthnAvailable } =
+  vi.hoisted(() => ({
+    mockBeginPasskeyAuth: vi.fn(),
+    mockVerifyPasskeyAuth: vi.fn(),
+    mockAssertPasskey: vi.fn(),
+    mockIsWebAuthnAvailable: vi.fn(),
+  }));
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({
@@ -105,7 +101,7 @@ describe("Passkey Sign-In Contract & Components", () => {
         challengeToken: "signed-challenge-tok-999",
         clientExtensionResults: { credProps: { rk: true } },
         tenantId: "tenant-1",
-      })
+      }),
     );
     expect(verified.mustChangePassword).toBe(true);
     expect(verified.accessToken).toBe("jwt-access");
@@ -142,7 +138,7 @@ describe("Passkey Sign-In Contract & Components", () => {
         isRTL={false}
         tenantId="tenant-1"
         identifier="founder@scripe.test"
-      />
+      />,
     );
 
     const submitBtn = screen.getByTestId("passkey-authenticate-btn");
@@ -186,7 +182,7 @@ describe("Passkey Sign-In Contract & Components", () => {
         togglePasswordVisibility={vi.fn()}
         handleLogin={vi.fn()}
         onSwitchToPasskey={onSwitchToPasskey}
-      />
+      />,
     );
 
     const passkeyChip = screen.getByTestId("login-passkey-chip");
@@ -225,7 +221,7 @@ describe("Passkey Sign-In Contract & Components", () => {
         onBack={vi.fn()}
         isRTL={false}
         tenantId="tenant-1"
-      />
+      />,
     );
 
     fireEvent.click(screen.getByTestId("passkey-authenticate-btn"));

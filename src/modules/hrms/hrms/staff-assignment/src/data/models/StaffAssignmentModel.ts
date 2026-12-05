@@ -47,7 +47,7 @@ export class StaffAssignmentModel {
     public readonly validFrom: Date,
     public readonly validTo: Date,
     public readonly createdAt: string,
-    public readonly modifiedAt?: string
+    public readonly modifiedAt?: string,
   ) {}
 
   /**
@@ -62,7 +62,7 @@ export class StaffAssignmentModel {
       json.validFrom,
       json.validTo,
       json.createdAt,
-      json.modifiedAt
+      json.modifiedAt,
     );
   }
 

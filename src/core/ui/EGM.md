@@ -1,9 +1,11 @@
 # @core/ui Blueprint
 
 ## System Overview
+
 Canonical Nexus design-system UI library (`@core/ui/*`) providing Radix-backed accessible primitives, flat-matte KPI/credential cards, row-detail drawers, authenticated shell layout, rich text editing, and theme-aware toast feedback.
 
 ## Local Interface & Invariants
+
 - **Credential & Action Primitives**:
   - `QrPassCard` (`./qr-pass-card.tsx`): validates `VALID_QR_PNG_DATA_URI_REGEX` (`data:image/png;base64,...`), renders permanent `bg-white` scanner quiet zone, guards `publicUrl` via `isSafeExternalOrRelativeUrl`, and leaves `footerTokenPreview` optional (`null` by default for public verification passes).
   - `WhatsAppShareButton`, `sanitizeWhatsAppPhone` (`./whatsapp-share-button.tsx`): strips non-digits and opens `https://wa.me/...` with `noopener,noreferrer`.
@@ -14,6 +16,7 @@ Canonical Nexus design-system UI library (`@core/ui/*`) providing Radix-backed a
 - **Core Primitives (root `src/core/ui/*.tsx`)**: `accordion`, `alert`, `alert-dialog`, `avatar`, `badge`, `breadcrumb`, `button`, `card`, `chart`, `checkbox`, `code-editor-field`, `collapsible`, `collapsible-section`, `command`, `confirmation-dialog`, `context-menu`, `country-flag`, `creatable-combobox`, `currency-display-toggle`, `custom-calendar`, `date-picker`, `detail-row`, `dialog`, `drawer`, `dropdown-menu`, `empty-state`, `enhanced-toast`, `enhanced-toaster`, `error-boundary`, `error-message`, `export-interval-select`, `form`, `grouped-combobox`, `hover-card`, `image-upload-field`, `image-uploader`, `input`, `input-otp`, `label`, `loading-spinner`, `logo`, `matrix-cell`, `menubar`, `module-error-boundary`, `page-header`, `pagination`, `popover`, `progress`, `radio-group`, `scroll-area`, `search-select`, `select`, `separator`, `sheet`, `skeleton`, `slider`, `sonner`, `status-badge`, `switch`, `table`, `tabs`, `textarea`, `timezone-picker`, `tooltip`, `view-mode-switch`.
 
 ## Subdirectories & System Boundaries
+
 - **charts**: [./charts/EGM.md](./charts/EGM.md) - `GenericChart` Chart.js bridge and tooltip primitives alongside Recharts (`@core/ui/chart`).
 - **forms**: [./forms/EGM.md](./forms/EGM.md) - `GenericForm`, `WeeklySchedulePicker`, and `BilingualOptionsEditor`.
 - **layout**: [./layout/EGM.md](./layout/EGM.md) - `NexusLayout`, `DashboardLayout`, `AuthenticatedShellFrame`, and direction-aware rail/topbar controls.
@@ -25,13 +28,16 @@ Canonical Nexus design-system UI library (`@core/ui/*`) providing Radix-backed a
 - **tokens**: [./tokens/EGM.md](./tokens/EGM.md) - `BRAND_TOKENS`, `DARK_THEME`, and `LIGHT_THEME`.
 
 ## Global Invariants
+
 - **Single UI Authority (`FE-019`/`FE-027`)**: Module views compose `@core/ui/*` primitives and never roll local button/card/dialog/QR/stat duplicates.
 - **Tailwind 3.4.17 & `FE-037` Contrast**: All primitives use semantic `nx-*` surface/ink/border tokens without `nx-*/<alpha>` modifiers or Tailwind v4 utilities, preserving WCAG AA contrast in Light, Dark, and RTL modes.
 
 ## Global Side Effects
+
 - Renders Radix portals, prints via `window.print()`, opens external `noopener,noreferrer` links (`wa.me`, public QR pass), and manages toast/notification subscriptions.
 
 ## System Verification
+
 - Run: `pnpm --dir SCRIPE-Frontend exec vitest run src/core/ui/`
 - Run: `scripe arch-check --target frontend`
 - Run: `scripe build frontend`

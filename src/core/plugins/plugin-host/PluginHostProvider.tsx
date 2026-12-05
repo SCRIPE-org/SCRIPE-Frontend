@@ -17,7 +17,7 @@ interface PluginHostContextValue {
   createBridgeFor: (
     installationId: string,
     frontendUrl: string,
-    iframeRef: React.RefObject<HTMLIFrameElement | null>
+    iframeRef: React.RefObject<HTMLIFrameElement | null>,
   ) => PluginBridge;
   syncTheme: (bridge: PluginBridge, theme: PluginTheme) => void;
   mountRelays: (bridge: PluginBridge, installationId: string) => () => void;
@@ -45,11 +45,11 @@ export function PluginHostProvider({ children, getPluginToken }: PluginHostProvi
     (
       installationId: string,
       frontendUrl: string,
-      iframeRef: React.RefObject<HTMLIFrameElement | null>
+      iframeRef: React.RefObject<HTMLIFrameElement | null>,
     ) => {
       return new PluginBridge(frontendUrl, iframeRef);
     },
-    []
+    [],
   );
 
   const syncTheme = useCallback((bridge: PluginBridge, theme: PluginTheme) => {
@@ -77,7 +77,7 @@ export function PluginHostProvider({ children, getPluginToken }: PluginHostProvi
         authRelay?.unmount();
       };
     },
-    [router, toastHandlers, getPluginToken]
+    [router, toastHandlers, getPluginToken],
   );
 
   return (

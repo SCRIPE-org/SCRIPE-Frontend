@@ -80,7 +80,9 @@ export const SecurityAttentionPanel = memo(function SecurityAttentionPanel({
   const { t } = useI18n();
 
   return (
-    <Card className={`flex h-full flex-col border-nx-line bg-nx-surface text-nx-ink ${cardClasses || ""}`}>
+    <Card
+      className={`flex h-full flex-col border-nx-line bg-nx-surface text-nx-ink ${cardClasses || ""}`}
+    >
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -155,9 +157,7 @@ export const SecurityAttentionPanel = memo(function SecurityAttentionPanel({
                       </Badge>
                     </div>
 
-                    <p className="mt-0.5 line-clamp-2 text-xs text-nx-ink-2">
-                      {sig.description}
-                    </p>
+                    <p className="mt-0.5 line-clamp-2 text-xs text-nx-ink-2">{sig.description}</p>
 
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-nx-ink-3">
                       {sig.ipAddress && (

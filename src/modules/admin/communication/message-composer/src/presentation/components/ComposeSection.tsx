@@ -190,7 +190,7 @@ function RecipientSearchInput({
                     variant="ghost"
                     className={cn(
                       "flex h-auto w-full items-center justify-between rounded-none px-3 py-2 text-start text-sm font-normal hover:bg-nx-hover focus-visible:bg-nx-hover focus-visible:outline-none",
-                      idx === activeIndex && "bg-nx-hover"
+                      idx === activeIndex && "bg-nx-hover",
                     )}
                     onMouseEnter={() => setActiveIndex(idx)}
                     onClick={() => {
@@ -397,7 +397,7 @@ export function ComposeSection(vm: ComposeSectionProps) {
             <span
               className={cn(
                 "text-xs tabular-nums",
-                vm.subject.length > SUBJECT_MAX ? "text-destructive" : "text-nx-ink-3"
+                vm.subject.length > SUBJECT_MAX ? "text-destructive" : "text-nx-ink-3",
               )}
             >
               {vm.subject.length}/{SUBJECT_MAX}
@@ -412,7 +412,7 @@ export function ComposeSection(vm: ComposeSectionProps) {
               maxLength={SUBJECT_MAX}
               className={cn(
                 "flex-1",
-                vm.fieldErrors.subject && "border-destructive focus-visible:ring-destructive"
+                vm.fieldErrors.subject && "border-destructive focus-visible:ring-destructive",
               )}
             />
             <Popover>

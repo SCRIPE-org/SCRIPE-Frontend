@@ -13,7 +13,10 @@ const { guestPortalServiceMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("@modules/venue/di", () => ({
-  getVenueContainer: vi.fn(() => ({ guestPortalService: guestPortalServiceMock, guestPortalRepository: guestPortalServiceMock })),
+  getVenueContainer: vi.fn(() => ({
+    guestPortalService: guestPortalServiceMock,
+    guestPortalRepository: guestPortalServiceMock,
+  })),
 }));
 
 // Mock i18n
@@ -139,11 +142,11 @@ describe("GuestBookingPortalView", () => {
     await waitFor(() => {
       expect(cancelSpy).toHaveBeenCalledWith(
         "Cancelled by guest via self-service portal",
-        expect.any(String)
+        expect.any(String),
       );
       expect(guestPortalServiceMock.getBooking).toHaveBeenCalledOnce();
       expect(
-        screen.getByText("Your reservation has been cancelled successfully.")
+        screen.getByText("Your reservation has been cancelled successfully."),
       ).toBeInTheDocument();
     });
   });

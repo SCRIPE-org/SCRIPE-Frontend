@@ -22,7 +22,7 @@ export class GuestPortalRepository implements IGuestPortalRepository {
 
   async cancelBooking(
     reason: string,
-    idempotencyKey: string
+    idempotencyKey: string,
   ): Promise<CancelGuestReservationResponse> {
     const res = await this.service.cancelBooking(reason, idempotencyKey);
     return GuestPortalMapper.toCancellationResponse(res as any);

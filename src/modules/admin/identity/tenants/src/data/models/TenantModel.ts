@@ -53,7 +53,7 @@ export class TenantModel {
     public readonly adminEmail?: string,
     public readonly countryCode?: string,
     public readonly timeZone?: string,
-    public readonly tenantKind?: string
+    public readonly tenantKind?: string,
   ) {}
   static fromJson(json: TenantJson): TenantModel {
     return new TenantModel(
@@ -80,7 +80,7 @@ export class TenantModel {
       json.adminEmail,
       json.countryCode,
       json.timeZone,
-      json.tenantKind
+      json.tenantKind,
     );
   }
   toJson(): TenantJson {
@@ -129,7 +129,7 @@ export class TenantTreeNodeModel {
     public readonly suspensionType?: string,
     public readonly suspensionReason?: string,
     public readonly subscriptionStatus?: string,
-    public readonly tenantKind?: string
+    public readonly tenantKind?: string,
   ) {}
   static fromJson(json: TenantTreeNodeJson): TenantTreeNodeModel {
     return new TenantTreeNodeModel(
@@ -147,7 +147,7 @@ export class TenantTreeNodeModel {
       json.suspensionType,
       json.suspensionReason,
       json.subscriptionStatus,
-      json.tenantKind
+      json.tenantKind,
     );
   }
   toJson(): TenantTreeNodeJson {
@@ -195,7 +195,7 @@ export class CreateTenantModel {
     public readonly adminLastName?: string,
     public readonly adminPhoneNumber?: string,
     public readonly adminPhone?: string,
-    public readonly adminCustomFieldValues?: Record<string, unknown>
+    public readonly adminCustomFieldValues?: Record<string, unknown>,
   ) {}
   toJson(): CreateTenantJson {
     return {
@@ -231,7 +231,7 @@ export class UpdateTenantModel {
     public readonly name?: string,
     public readonly description?: string,
     public readonly isActive?: boolean,
-    public readonly address?: string
+    public readonly address?: string,
   ) {}
   toJson(): UpdateTenantJson {
     return {

@@ -39,7 +39,7 @@ describe("Slider", () => {
 
   it("does not put the aria-label on the Root -- it must land on the Thumb specifically", () => {
     const { container } = render(
-      <Slider aria-label="Rating" value={[3]} min={1} max={5} step={1} />
+      <Slider aria-label="Rating" value={[3]} min={1} max={5} step={1} />,
     );
     // The Root is the outer <span> Radix renders for SliderPrimitive.Root --
     // it must NOT carry the consumer's aria-label (that would be the old,
@@ -76,17 +76,17 @@ describe("Slider", () => {
   // where the control means something else ("3 of 5 stars", "Medium").
   it("gives the Thumb a REAL aria-valuetext when one is passed", () => {
     render(
-      <Slider aria-label="Rating" aria-valuetext="3 of 5 stars" value={[3]} min={1} max={5} />
+      <Slider aria-label="Rating" aria-valuetext="3 of 5 stars" value={[3]} min={1} max={5} />,
     );
     expect(screen.getByRole("slider", { name: "Rating" })).toHaveAttribute(
       "aria-valuetext",
-      "3 of 5 stars"
+      "3 of 5 stars",
     );
   });
 
   it("does not leave aria-valuetext on the Root -- it must land on the Thumb specifically", () => {
     const { container } = render(
-      <Slider aria-label="Rating" aria-valuetext="3 of 5 stars" value={[3]} min={1} max={5} />
+      <Slider aria-label="Rating" aria-valuetext="3 of 5 stars" value={[3]} min={1} max={5} />,
     );
     expect(container.firstElementChild).not.toHaveAttribute("aria-valuetext");
     expect(container.querySelectorAll('[aria-valuetext="3 of 5 stars"]')).toHaveLength(1);

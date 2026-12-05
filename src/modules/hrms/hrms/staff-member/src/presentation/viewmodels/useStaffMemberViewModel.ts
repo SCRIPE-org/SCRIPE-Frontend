@@ -52,7 +52,7 @@ export function useStaffMemberViewModel() {
         await staffMemberRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   // Linked User Account picker (F-86): identityUserId is now a server-select

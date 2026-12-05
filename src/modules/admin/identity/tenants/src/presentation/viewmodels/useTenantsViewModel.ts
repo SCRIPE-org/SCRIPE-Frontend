@@ -105,7 +105,7 @@ export function useTenantsViewModel() {
         : "/tenants/create";
       router.push(url);
     },
-    [router]
+    [router],
   );
 
   const handleOpenEdit = useCallback((node: TenantTreeNode) => {
@@ -145,7 +145,7 @@ export function useTenantsViewModel() {
         setIsSaving(false);
       }
     },
-    [editingNode, editForm, tenantRepository, queryClient, t, toastSuccess, toastError]
+    [editingNode, editForm, tenantRepository, queryClient, t, toastSuccess, toastError],
   );
 
   const handleOpenDelete = useCallback((node: TenantTreeNode) => {
@@ -173,7 +173,7 @@ export function useTenantsViewModel() {
         setIsDeleting(false);
       }
     },
-    [tenantToDelete, tenantRepository, queryClient, t, toastSuccess, toastError]
+    [tenantToDelete, tenantRepository, queryClient, t, toastSuccess, toastError],
   );
 
   return {

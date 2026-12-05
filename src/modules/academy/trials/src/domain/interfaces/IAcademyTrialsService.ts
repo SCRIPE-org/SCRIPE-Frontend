@@ -3,7 +3,7 @@ import type {
   TrialRubric,
   RequestTrialPayload,
   SubmitEvaluationPayload,
-  DecideTrialPayload
+  DecideTrialPayload,
 } from "../entities/AcademyTrial";
 
 /**
@@ -11,13 +11,22 @@ import type {
  */
 export interface IAcademyTrialsService {
   getActiveRubric(sportId?: string, sportCode?: string): Promise<TrialRubric>;
-  getTrials(offeringId?: string, athleteId?: string, status?: string, branchId?: string): Promise<AcademyTrial[]>;
+  getTrials(
+    offeringId?: string,
+    athleteId?: string,
+    status?: string,
+    branchId?: string,
+  ): Promise<AcademyTrial[]>;
   getTrialById(id: string): Promise<AcademyTrial>;
   requestTrial(payload: RequestTrialPayload, idempotencyKey?: string): Promise<AcademyTrial>;
   submitEvaluation(
     trialId: string,
     payload: SubmitEvaluationPayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<AcademyTrial>;
-  decideTrial(trialId: string, payload: DecideTrialPayload, idempotencyKey?: string): Promise<AcademyTrial>;
+  decideTrial(
+    trialId: string,
+    payload: DecideTrialPayload,
+    idempotencyKey?: string,
+  ): Promise<AcademyTrial>;
 }

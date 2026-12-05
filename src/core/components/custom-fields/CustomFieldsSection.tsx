@@ -10,7 +10,7 @@ import { CustomFieldsSection as DefaultSection } from "@/modules/custom-fields/c
 export type { CustomFieldsSectionProps };
 
 export const CustomFieldsSection = React.memo(function CustomFieldsSection(
-  props: CustomFieldsSectionProps
+  props: CustomFieldsSectionProps,
 ) {
   const api = getCustomFieldsExtension();
   const Section = api?.Section ?? DefaultSection;

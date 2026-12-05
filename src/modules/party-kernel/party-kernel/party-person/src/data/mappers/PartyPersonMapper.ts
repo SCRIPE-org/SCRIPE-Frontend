@@ -48,7 +48,7 @@ export class PartyPersonMapper {
       entity.dateOfBirth,
       entity.givenName,
       entity.middleNames,
-      entity.familyName
+      entity.familyName,
     );
   }
 

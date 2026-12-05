@@ -83,7 +83,7 @@ describe("useNavigationStore v4 — single-pass bootstrap, migration & recent wo
         previousWorkspaceKey: null,
         routesLoadedAt: 123456,
       },
-      useNavigationStore.getState()
+      useNavigationStore.getState(),
     );
 
     expect(mergedLegacy.routesLoaded).toBe(false);
@@ -123,7 +123,7 @@ describe("useNavigationStore v4 — single-pass bootstrap, migration & recent wo
           fallbackReason: null,
         },
       },
-      "tenant-1:sales.rep"
+      "tenant-1:sales.rep",
     );
 
     const state = useNavigationStore.getState();
@@ -177,7 +177,7 @@ describe("useNavigationStore v4 — single-pass bootstrap, migration & recent wo
           fallbackReason: null,
         },
       },
-      "tenant-1:admin"
+      "tenant-1:admin",
     );
 
     expect(useNavigationStore.getState().activeWorkspaceKey).toBeNull();

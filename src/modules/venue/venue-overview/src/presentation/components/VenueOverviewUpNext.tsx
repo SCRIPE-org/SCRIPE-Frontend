@@ -5,14 +5,7 @@ import { ArrowUpRight, Clock, ExternalLink } from "lucide-react";
 import { CellAvatar, CellStatusDot, type CellStatusDotTone } from "@core/crud/cells";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@core/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import type { Booking360Status } from "@modules/venue";
 import type { VenueOverviewUpNextItem } from "../../domain/entities/VenueOverview";
 import { resolveSportIcon } from "@modules/venue";
@@ -149,11 +142,7 @@ export function VenueOverviewUpNext({ items, t }: Props) {
 
                     {/* Customer */}
                     <TableCell className="whitespace-nowrap">
-                      <CellAvatar
-                        name={customerLabel}
-                        size="sm"
-                        className="max-w-[180px]"
-                      />
+                      <CellAvatar name={customerLabel} size="sm" className="max-w-[180px]" />
                     </TableCell>
 
                     {/* Resource */}

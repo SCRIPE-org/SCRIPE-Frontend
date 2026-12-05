@@ -138,14 +138,20 @@ export function JobsSplitDetail({
 
         <div className="rounded-nx-control border border-nx-line bg-nx-raised p-3 text-xs">
           <p className="text-nx-ink-3">{t("adminDataTransferJobs.detail.createdUpdatedRows")}</p>
-          <p dir="ltr" className="mt-1 font-mono text-sm font-semibold text-nx-ink tabular-nums w-fit">
+          <p
+            dir="ltr"
+            className="mt-1 font-mono text-sm font-semibold text-nx-ink tabular-nums w-fit"
+          >
             {job.createdRows.toLocaleString()} / {job.updatedRows.toLocaleString()}
           </p>
         </div>
 
         <div className="rounded-nx-control border border-nx-line bg-nx-raised p-3 text-xs">
           <p className="text-nx-ink-3">{t("adminDataTransferJobs.detail.validRows")}</p>
-          <p dir="ltr" className="mt-1 font-mono text-sm font-semibold text-nx-ink tabular-nums w-fit">
+          <p
+            dir="ltr"
+            className="mt-1 font-mono text-sm font-semibold text-nx-ink tabular-nums w-fit"
+          >
             {job.validRows.toLocaleString()}
           </p>
         </div>

@@ -5,7 +5,7 @@ import type {
   TrialRubric,
   RequestTrialPayload,
   SubmitEvaluationPayload,
-  DecideTrialPayload
+  DecideTrialPayload,
 } from "../../domain/entities/AcademyTrial";
 import { ACADEMY_TRIALS_ENDPOINTS } from "./academy-trials.endpoints";
 
@@ -24,7 +24,12 @@ export class AcademyTrialsService implements IAcademyTrialsService {
     return await this.api.get<TrialRubric>(url);
   }
 
-  async getTrials(offeringId?: string, athleteId?: string, status?: string, branchId?: string): Promise<AcademyTrial[]> {
+  async getTrials(
+    offeringId?: string,
+    athleteId?: string,
+    status?: string,
+    branchId?: string,
+  ): Promise<AcademyTrial[]> {
     const url = ACADEMY_TRIALS_ENDPOINTS.LIST(offeringId, athleteId, status, branchId);
     return await this.api.get<AcademyTrial[]>(url);
   }
@@ -44,7 +49,7 @@ export class AcademyTrialsService implements IAcademyTrialsService {
   async submitEvaluation(
     trialId: string,
     payload: SubmitEvaluationPayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<AcademyTrial> {
     const url = ACADEMY_TRIALS_ENDPOINTS.EVALUATE(trialId);
     return await this.api.post<AcademyTrial>(url, payload, undefined, {
@@ -55,7 +60,7 @@ export class AcademyTrialsService implements IAcademyTrialsService {
   async decideTrial(
     trialId: string,
     payload: DecideTrialPayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<AcademyTrial> {
     const url = ACADEMY_TRIALS_ENDPOINTS.DECIDE(trialId);
     return await this.api.post<AcademyTrial>(url, payload, undefined, {

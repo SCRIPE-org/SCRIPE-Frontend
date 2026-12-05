@@ -110,7 +110,7 @@ export interface EstablishDispatchPlan {
 
 function stripEnvelopeKeys(
   payload: Record<string, unknown>,
-  extraKeys: readonly string[] = []
+  extraKeys: readonly string[] = [],
 ): Record<string, unknown> {
   const clone = { ...payload };
   delete clone.mode;
@@ -122,7 +122,10 @@ function stripEnvelopeKeys(
   return clone;
 }
 
-function readSafeTargetId(payload: Record<string, unknown>, keys: readonly string[]): string | null {
+function readSafeTargetId(
+  payload: Record<string, unknown>,
+  keys: readonly string[],
+): string | null {
   for (const key of keys) {
     const raw = payload[key];
     if (typeof raw === "string") {
@@ -142,7 +145,7 @@ function readSafeTargetId(payload: Record<string, unknown>, keys: readonly strin
 export function resolveSessionEstablishPlan(
   payload: Record<string, unknown> | null,
   request: NextRequest,
-  ctx: ValidatedRelayContext
+  ctx: ValidatedRelayContext,
 ): { ok: true; plan: EstablishDispatchPlan } | { ok: false; response: NextResponse } {
   if (!payload) {
     return { ok: false, response: noStoreJson({ error: "invalid_json_body" }, 400) };
@@ -258,7 +261,7 @@ export function resolveSessionEstablishPlan(
 
   const cleanBody = stripEnvelopeKeys(
     payload,
-    mode === "admin-2fa" || mode === "user-2fa" ? ["principalType"] : []
+    mode === "admin-2fa" || mode === "user-2fa" ? ["principalType"] : [],
   );
 
   if (staticSpec.requiresRefreshInjection) {

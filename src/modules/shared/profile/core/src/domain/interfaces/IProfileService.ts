@@ -23,7 +23,7 @@ export interface IProfileService {
   getPasswordPolicy(): Promise<PasswordPolicyDto>;
   changePassword(
     data: ChangePasswordRequest,
-    sudoToken?: string
+    sudoToken?: string,
   ): Promise<ChangePasswordSessionResult | void>;
   getSessions(): Promise<ActiveSession[]>;
   revokeSession(tokenId: string, sudoToken?: string): Promise<void>;
@@ -36,7 +36,7 @@ export interface IProfileService {
   getExternalLogins(): Promise<ExternalLogin[]>;
   initiateExternalLoginLink(
     data: InitiateExternalLoginLinkRequest,
-    sudoToken?: string
+    sudoToken?: string,
   ): Promise<InitiateExternalLoginLinkResponse>;
   unlinkExternalLogin(externalLoginId: string, sudoToken?: string): Promise<void>;
 }

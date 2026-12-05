@@ -193,7 +193,7 @@ describe("ReceivablesView", () => {
     const searchInput = screen.getByPlaceholderText("Search invoice # or payer...");
     fireEvent.change(searchInput, { target: { value: "does-not-exist" } });
     expect(screen.getAllByText("No receivables match your filters").length).toBeGreaterThanOrEqual(
-      1
+      1,
     );
 
     // Inline X button clears search query immediately
@@ -203,7 +203,7 @@ describe("ReceivablesView", () => {
     // Also verify empty state Reset Filters button works
     fireEvent.change(searchInput, { target: { value: "does-not-exist" } });
     expect(screen.getAllByText("No receivables match your filters").length).toBeGreaterThanOrEqual(
-      1
+      1,
     );
     fireEvent.click(screen.getAllByRole("button", { name: "Reset Filters" })[0]);
     expect(screen.getAllByText("INV-EGP-1").length).toBeGreaterThanOrEqual(1);
@@ -222,7 +222,7 @@ describe("ReceivablesView", () => {
 
   it("hides Record Payment CTA when payment creation permission is missing", async () => {
     vi.mocked(usePermission).mockImplementation(
-      (perm) => perm === VENUE_PERMISSIONS.FINANCE_RECEIVABLES_VIEW
+      (perm) => perm === VENUE_PERMISSIONS.FINANCE_RECEIVABLES_VIEW,
     );
     vi.mocked(getVenueContainer).mockReturnValue({
       moneyRepository: {

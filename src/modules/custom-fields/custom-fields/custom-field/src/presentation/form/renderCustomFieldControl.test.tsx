@@ -74,7 +74,7 @@ describe("renderCustomFieldControl", () => {
           value: "",
           onChange,
         })}
-      </>
+      </>,
     );
     const input = screen.getByLabelText("Nickname");
     fireEvent.change(input, { target: { value: "a" } });
@@ -89,7 +89,7 @@ describe("renderCustomFieldControl", () => {
           value: 5,
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
     expect(screen.getByLabelText("Score")).toHaveAttribute("type", "number");
   });
@@ -103,7 +103,7 @@ describe("renderCustomFieldControl", () => {
           value: false,
           onChange,
         })}
-      </>
+      </>,
     );
     fireEvent.click(screen.getByRole("switch", { name: "Active" }));
     expect(onChange).toHaveBeenCalledWith(true);
@@ -126,7 +126,7 @@ describe("renderCustomFieldControl", () => {
           onChange,
           isViewMode: true,
         })}
-      </>
+      </>,
     );
     const control = screen.getByRole("switch", { name: "Active" });
     expect(control).toHaveAttribute("aria-readonly", "true");
@@ -150,7 +150,7 @@ describe("renderCustomFieldControl", () => {
           onChange: vi.fn(),
           isViewMode: true,
         })}
-      </>
+      </>,
     );
     expect(screen.getByLabelText("Nickname")).toBeDisabled();
   });
@@ -163,7 +163,7 @@ describe("renderCustomFieldControl", () => {
           value: "",
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
     // The discriminating check: the VISIBLE trigger's real, computed
     // accessible name -- not `getByLabelText`, which the pre-plan analysis's
@@ -197,7 +197,7 @@ describe("renderCustomFieldControl", () => {
           value: "",
           onChange,
         })}
-      </>
+      </>,
     );
     // Scoped to `input` -- see the comment in the previous test for why a
     // bare `getByLabelText("Start Date")` is now ambiguous (by design).
@@ -214,7 +214,7 @@ describe("renderCustomFieldControl", () => {
           value: "",
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
     expect(screen.getByRole("combobox", { name: "cf_nolabel_date" })).toBeInTheDocument();
   });
@@ -233,7 +233,7 @@ describe("renderCustomFieldControl", () => {
           onChange,
           isViewMode: true,
         })}
-      </>
+      </>,
     );
     // The DatePicker's trigger div has aria-disabled="true" and tabindex="-1"
     // when disabled. Query by role and aria-disabled.
@@ -266,7 +266,7 @@ describe("renderCustomFieldControl", () => {
           value: "",
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
     // GenericSelect's trigger is a role="combobox" DIV, not a labellable HTML
     // form element (input/select/textarea/etc.), so the sibling <label
@@ -282,7 +282,7 @@ describe("renderCustomFieldControl", () => {
     // passes with it (verified locally before this fix landed).
     expect(screen.getByText("Priority", { selector: "label" })).toHaveAttribute(
       "for",
-      "cf_priority"
+      "cf_priority",
     );
     const trigger = screen.getByRole("combobox", { name: "Priority" });
     expect(trigger).toHaveAttribute("id", "cf_priority");
@@ -303,7 +303,7 @@ describe("renderCustomFieldControl", () => {
           value: "",
           onChange,
         })}
-      </>
+      </>,
     );
     fireEvent.click(screen.getByRole("combobox"));
     fireEvent.click(screen.getByRole("option", { name: "Medium" }));
@@ -331,7 +331,7 @@ describe("renderCustomFieldControl", () => {
           value: "",
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
     expect(screen.getByRole("combobox", { name: "cf_priority" })).toBeInTheDocument();
   });
@@ -350,7 +350,7 @@ describe("renderCustomFieldControl", () => {
           onChange,
           isViewMode: true,
         })}
-      </>
+      </>,
     );
     const trigger = screen.getByRole("combobox");
     expect(trigger).toHaveAttribute("aria-disabled", "true");
@@ -396,7 +396,7 @@ describe("renderCustomFieldControl", () => {
 
     it("returns null for non-select fc.type (not this function's concern)", () => {
       expect(
-        validateSelectCustomFieldValue({ name: "cf_x", type: "text", label: "X" }, "anything", t)
+        validateSelectCustomFieldValue({ name: "cf_x", type: "text", label: "X" }, "anything", t),
       ).toBeNull();
     });
 
@@ -470,7 +470,7 @@ describe("renderCustomFieldControl", () => {
     it(`rejects more than ${MULTI_SELECT_MAX_SELECTIONS} selections, checked BEFORE membership`, () => {
       const tooMany = Array.from(
         { length: MULTI_SELECT_MAX_SELECTIONS + 1 },
-        (_, i) => `Bogus-${i}`
+        (_, i) => `Bogus-${i}`,
       );
       const message = validateSelectCustomFieldValue(COLOR_FIELD, tooMany, t);
       expect(message).toContain("customField.values.multiSelectTooManySelections");
@@ -499,8 +499,8 @@ describe("renderCustomFieldControl", () => {
         validateSelectCustomFieldValue(
           fc,
           manyOptions.map((o) => o.value),
-          t
-        )
+          t,
+        ),
       ).toBeNull();
     });
 
@@ -546,8 +546,8 @@ describe("renderCustomFieldControl", () => {
         assertSelectCustomFieldValuesValid(
           fieldConfigs,
           { cf_priority: "Low", cf_colors: ["Red", "Blue"] },
-          t
-        )
+          t,
+        ),
       ).not.toThrow();
     });
 
@@ -556,8 +556,8 @@ describe("renderCustomFieldControl", () => {
         assertSelectCustomFieldValuesValid(
           fieldConfigs,
           { cf_priority: "Low", cf_colors: ["Red", "Purple"] },
-          t
-        )
+          t,
+        ),
       ).toThrow(CustomFieldValidationError);
     });
 
@@ -566,14 +566,14 @@ describe("renderCustomFieldControl", () => {
         assertSelectCustomFieldValuesValid(
           fieldConfigs,
           { cf_priority: "Urgent", cf_colors: ["Red"] },
-          t
-        )
+          t,
+        ),
       ).toThrow(CustomFieldValidationError);
     });
 
     it("does not throw for an untouched multi-select field (no value, no defaultValue)", () => {
       expect(() =>
-        assertSelectCustomFieldValuesValid(fieldConfigs, { cf_priority: "Low" }, t)
+        assertSelectCustomFieldValuesValid(fieldConfigs, { cf_priority: "Low" }, t),
       ).not.toThrow();
     });
   });
@@ -589,7 +589,7 @@ describe("renderCustomFieldControl", () => {
             value: "",
             onChange,
           })}
-        </>
+        </>,
       );
       const control = screen.getByLabelText("Bio");
       expect(control.tagName).toBe("TEXTAREA");
@@ -606,7 +606,7 @@ describe("renderCustomFieldControl", () => {
             onChange: vi.fn(),
             isViewMode: true,
           })}
-        </>
+        </>,
       );
       expect(screen.getByLabelText("Bio")).toBeDisabled();
     });
@@ -638,7 +638,7 @@ describe("renderCustomFieldControl", () => {
             value: ["Red"],
             onChange: vi.fn(),
           })}
-        </>
+        </>,
       );
       const trigger = screen.getByRole("combobox", { name: "Colors" });
       // A destroyed-to-string value ("Red") would leave GenericSelect's own
@@ -658,7 +658,7 @@ describe("renderCustomFieldControl", () => {
             value: [],
             onChange,
           })}
-        </>
+        </>,
       );
       fireEvent.click(screen.getByRole("combobox", { name: "Colors" }));
       fireEvent.click(screen.getByRole("option", { name: "Blue" }));
@@ -674,8 +674,8 @@ describe("renderCustomFieldControl", () => {
               value: "",
               onChange: vi.fn(),
             })}
-          </>
-        )
+          </>,
+        ),
       ).not.toThrow();
     });
 
@@ -688,7 +688,7 @@ describe("renderCustomFieldControl", () => {
             onChange: vi.fn(),
             isViewMode: true,
           })}
-        </>
+        </>,
       );
       expect(screen.getByRole("combobox")).toHaveAttribute("aria-disabled", "true");
     });
@@ -710,7 +710,7 @@ describe("renderCustomFieldControl", () => {
 
     it("wraps the control in a labelled group and gives the instant picker a real accessible name", () => {
       render(
-        <>{renderCustomFieldControl({ fc: MEETING_FIELD, value: null, onChange: vi.fn() })}</>
+        <>{renderCustomFieldControl({ fc: MEETING_FIELD, value: null, onChange: vi.fn() })}</>,
       );
       expect(screen.getByRole("group", { name: "Meeting" })).toBeInTheDocument();
       expect(screen.getByRole("combobox", { name: "Meeting" })).toBeInTheDocument();
@@ -718,11 +718,11 @@ describe("renderCustomFieldControl", () => {
 
     it("renders a datetime-local input", () => {
       render(
-        <>{renderCustomFieldControl({ fc: MEETING_FIELD, value: null, onChange: vi.fn() })}</>
+        <>{renderCustomFieldControl({ fc: MEETING_FIELD, value: null, onChange: vi.fn() })}</>,
       );
       expect(screen.getByLabelText("Meeting", { selector: "input" })).toHaveAttribute(
         "type",
-        "datetime-local"
+        "datetime-local",
       );
     });
 
@@ -739,10 +739,10 @@ describe("renderCustomFieldControl", () => {
             value: { value: "2026-08-18T10:30", timeZoneId: "Africa/Cairo" },
             onChange: vi.fn(),
           })}
-        </>
+        </>,
       );
       expect(screen.getByLabelText("Meeting", { selector: "input" })).toHaveValue(
-        "2026-08-18T10:30"
+        "2026-08-18T10:30",
       );
     });
 
@@ -768,7 +768,7 @@ describe("renderCustomFieldControl", () => {
             value: { value: "2026-08-18T10:30", timeZoneId: "Africa/Cairo" },
             onChange,
           })}
-        </>
+        </>,
       );
       fireEvent.change(screen.getByLabelText("Meeting", { selector: "input" }), {
         target: { value: "2026-08-19T09:00" },
@@ -788,7 +788,7 @@ describe("renderCustomFieldControl", () => {
             value: { value: "2026-08-18T10:30", timeZoneId: "Africa/Cairo" },
             onChange,
           })}
-        </>
+        </>,
       );
       fireEvent.change(screen.getByLabelText("Meeting", { selector: "input" }), {
         target: { value: "" },
@@ -811,7 +811,7 @@ describe("renderCustomFieldControl", () => {
             value: "",
             onChange,
           })}
-        </>
+        </>,
       );
       const input = screen.getByLabelText("Contact Email");
       expect(input).toHaveAttribute("type", "email");
@@ -828,7 +828,7 @@ describe("renderCustomFieldControl", () => {
             onChange: vi.fn(),
             isViewMode: true,
           })}
-        </>
+        </>,
       );
       expect(screen.getByLabelText("Contact Email")).toBeDisabled();
     });
@@ -845,7 +845,7 @@ describe("renderCustomFieldControl", () => {
             value: "",
             onChange,
           })}
-        </>
+        </>,
       );
       const input = screen.getByLabelText("Website");
       expect(input).toHaveAttribute("type", "url");
@@ -862,7 +862,7 @@ describe("renderCustomFieldControl", () => {
             onChange: vi.fn(),
             isViewMode: true,
           })}
-        </>
+        </>,
       );
       expect(screen.getByLabelText("Website")).toBeDisabled();
     });
@@ -884,7 +884,7 @@ describe("renderCustomFieldControl", () => {
             value: "",
             onChange: vi.fn(),
           })}
-        </>
+        </>,
       );
       const input = screen.getByRole("textbox", { name: "Phone" });
       expect(input).toBeInTheDocument();
@@ -900,7 +900,7 @@ describe("renderCustomFieldControl", () => {
             value: "",
             onChange,
           })}
-        </>
+        </>,
       );
       const input = screen.getByRole("textbox", { name: "Phone" });
       fireEvent.change(input, { target: { value: "+201234567890" } });
@@ -915,7 +915,7 @@ describe("renderCustomFieldControl", () => {
             value: "",
             onChange: vi.fn(),
           })}
-        </>
+        </>,
       );
       expect(screen.getByRole("textbox", { name: "cf_phone_nolabel" })).toBeInTheDocument();
     });
@@ -929,7 +929,7 @@ describe("renderCustomFieldControl", () => {
             onChange: vi.fn(),
             isViewMode: true,
           })}
-        </>
+        </>,
       );
       expect(screen.getByRole("textbox", { name: "Phone" })).toBeDisabled();
     });
@@ -949,7 +949,7 @@ describe("renderCustomFieldControl", () => {
             value: null,
             onChange: vi.fn(),
           })}
-        </>
+        </>,
       );
       expect(screen.getByRole("slider", { name: "Rating" })).toBeInTheDocument();
     });
@@ -963,7 +963,7 @@ describe("renderCustomFieldControl", () => {
             value: 2,
             onChange,
           })}
-        </>
+        </>,
       );
       const thumb = screen.getByRole("slider", { name: "Rating" });
       thumb.focus();
@@ -980,7 +980,7 @@ describe("renderCustomFieldControl", () => {
             value: null,
             onChange,
           })}
-        </>
+        </>,
       );
       expect(screen.getByRole("slider", { name: "Rating" })).toHaveAttribute("aria-valuenow", "1");
       expect(onChange).not.toHaveBeenCalled();
@@ -994,7 +994,7 @@ describe("renderCustomFieldControl", () => {
             value: 4,
             onChange: vi.fn(),
           })}
-        </>
+        </>,
       );
       const thumb = screen.getByRole("slider", { name: "Rating" });
       expect(thumb).toHaveAttribute("aria-valuemin", "1");
@@ -1011,7 +1011,7 @@ describe("renderCustomFieldControl", () => {
             onChange: vi.fn(),
             isViewMode: true,
           })}
-        </>
+        </>,
       );
       expect(screen.getByRole("slider", { name: "Rating" })).toHaveAttribute("data-disabled");
     });
@@ -1049,7 +1049,7 @@ describe("renderCustomFieldControl", () => {
             value: { amount: "50", currencyCode: "USD" },
             onChange,
           })}
-        </>
+        </>,
       );
       fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "100" } });
       expect(onChange).toHaveBeenCalledWith({ amount: "100", currencyCode: "USD" });
@@ -1064,7 +1064,7 @@ describe("renderCustomFieldControl", () => {
             value: { amount: "5", currencyCode: "" },
             onChange,
           })}
-        </>
+        </>,
       );
       fireEvent.change(screen.getByRole("combobox"), { target: { value: "usd" } });
       expect(onChange).toHaveBeenCalledWith({ amount: "5", currencyCode: "USD" });
@@ -1079,7 +1079,7 @@ describe("renderCustomFieldControl", () => {
             value: { amount: "50", currencyCode: "" },
             onChange,
           })}
-        </>
+        </>,
       );
       fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "" } });
       expect(onChange).toHaveBeenCalledWith(null);
@@ -1094,7 +1094,7 @@ describe("renderCustomFieldControl", () => {
             onChange: vi.fn(),
             isViewMode: true,
           })}
-        </>
+        </>,
       );
       expect(screen.getByRole("spinbutton")).toBeDisabled();
       expect(screen.getByRole("combobox")).toBeDisabled();
@@ -1134,7 +1134,7 @@ describe("renderCustomFieldControl", () => {
             onChange: vi.fn(),
             isViewMode: true,
           })}
-        </>
+        </>,
       );
       expect(screen.getByRole("spinbutton", { name: "Setup Buffer" })).toBeDisabled();
     });
@@ -1151,7 +1151,7 @@ describe("renderCustomFieldControl", () => {
             value: "",
             onChange,
           })}
-        </>
+        </>,
       );
       // input[type=time] has NO ARIA role mapping at all -- confirmed
       // directly against aria-query's own elementRoles table (date/time/
@@ -1180,7 +1180,7 @@ describe("renderCustomFieldControl", () => {
             value: "",
             onChange: vi.fn(),
           })}
-        </>
+        </>,
       );
       expect(screen.getByLabelText("cf_time_nolabel")).toBeInTheDocument();
     });
@@ -1194,7 +1194,7 @@ describe("renderCustomFieldControl", () => {
             onChange: vi.fn(),
             isViewMode: true,
           })}
-        </>
+        </>,
       );
       expect(screen.getByLabelText("Kickoff")).toBeDisabled();
     });
@@ -1206,7 +1206,7 @@ describe("renderCustomFieldControl", () => {
 
     it("renders a real, accessibly-named picker trigger (aria-labelledby, not <Label htmlFor> -- verified, not re-solved)", () => {
       render(
-        <>{renderCustomFieldControl({ fc: COLOR_FIELD, value: "#3b82f6", onChange: vi.fn() })}</>
+        <>{renderCustomFieldControl({ fc: COLOR_FIELD, value: "#3b82f6", onChange: vi.fn() })}</>,
       );
       // ColorPickerField's own accessible-name mechanism is aria-labelledby,
       // concatenating the field label and the live hex-value text -- R5's
@@ -1222,7 +1222,7 @@ describe("renderCustomFieldControl", () => {
 
     it("uses THIS module's own i18n namespace for the picker's internal copy, never the rich-text-editor's editorBlocks.color.*", () => {
       render(
-        <>{renderCustomFieldControl({ fc: COLOR_FIELD, value: "#3b82f6", onChange: vi.fn() })}</>
+        <>{renderCustomFieldControl({ fc: COLOR_FIELD, value: "#3b82f6", onChange: vi.fn() })}</>,
       );
       fireEvent.click(screen.getByRole("button", { name: "Team Color #3b82f6" }));
       // This file's own top-of-file `t` mock returns the bare key
@@ -1232,10 +1232,10 @@ describe("renderCustomFieldControl", () => {
       // prefix reached ColorPickerField, not left at its
       // "editorBlocks.color" default.
       expect(
-        screen.queryAllByRole("button", { name: "customField.color.swatch" }).length
+        screen.queryAllByRole("button", { name: "customField.color.swatch" }).length,
       ).toBeGreaterThan(0);
       expect(
-        screen.queryByRole("button", { name: "editorBlocks.color.swatch" })
+        screen.queryByRole("button", { name: "editorBlocks.color.swatch" }),
       ).not.toBeInTheDocument();
     });
 
@@ -1257,7 +1257,7 @@ describe("renderCustomFieldControl", () => {
             onChange: vi.fn(),
             isViewMode: true,
           })}
-        </>
+        </>,
       );
       expect(screen.getByRole("button", { name: "Team Color #3b82f6" })).toBeDisabled();
     });
@@ -1325,7 +1325,7 @@ describe("renderCustomFieldControl completeness against VALUE_TYPE_CATALOG (Fina
           // by design, since it's the same fix under test.
           expect(screen.getByLabelText(valueType, { selector: "input" })).toHaveAttribute(
             "type",
-            "date"
+            "date",
           );
           expect(screen.getByRole("combobox", { name: valueType })).toBeInTheDocument();
           break;
@@ -1373,7 +1373,7 @@ describe("renderCustomFieldControl completeness against VALUE_TYPE_CATALOG (Fina
           // the same reason as the "date" case above.
           expect(screen.getByLabelText(valueType, { selector: "input" })).toHaveAttribute(
             "type",
-            "datetime-local"
+            "datetime-local",
           );
           expect(screen.getByRole("group", { name: valueType })).toBeInTheDocument();
           break;
@@ -1481,7 +1481,7 @@ describe("renderCustomFieldControl completeness against VALUE_TYPE_CATALOG (Fina
           const trigger = screen.getByRole("combobox", { name: valueType });
           expect(trigger).toHaveAttribute("aria-disabled", "true");
           expect(
-            screen.getByText("customField.entityReference.noTargetConfigured")
+            screen.getByText("customField.entityReference.noTargetConfigured"),
           ).toBeInTheDocument();
           break;
         }
@@ -1514,7 +1514,7 @@ describe("renderCustomFieldControl completeness against VALUE_TYPE_CATALOG (Fina
             expect(screen.getByText("customField.mediaReference.noImage")).toBeInTheDocument();
           } else {
             expect(
-              screen.queryByText("customField.mediaReference.imagesOnly")
+              screen.queryByText("customField.mediaReference.imagesOnly"),
             ).not.toBeInTheDocument();
             expect(screen.getByText("customField.mediaReference.noFile")).toBeInTheDocument();
           }
@@ -1546,12 +1546,12 @@ describe("renderCustomFieldControl completeness against VALUE_TYPE_CATALOG (Fina
             `renderCustomFieldControl completeness gate has no assertion strategy for ` +
               `fieldConfigType "${entry.fieldConfigType}" (value type "${valueType}"). Add a ` +
               `renderCustomFieldControl.tsx branch for it AND a matching case here before this ` +
-              `catalog entry can be considered wired.`
+              `catalog entry can be considered wired.`,
           );
       }
 
       unmount();
-    }
+    },
   );
 });
 
@@ -1585,13 +1585,13 @@ describe("renderCustomFieldControl -- entity-reference branch (Wave 4)", () => {
           value: { entityTypeKey: "hrms.staff-member", entityId: "ENC-1" },
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
 
     const trigger = screen.getByRole("combobox", { name: "Assignee" });
     expect(trigger).not.toHaveAttribute("aria-disabled", "true");
     expect(
-      screen.queryByText("customField.entityReference.noTargetConfigured")
+      screen.queryByText("customField.entityReference.noTargetConfigured"),
     ).not.toBeInTheDocument();
   });
 
@@ -1600,7 +1600,7 @@ describe("renderCustomFieldControl -- entity-reference branch (Wave 4)", () => {
 
     expect(screen.getByRole("combobox", { name: "Assignee" })).toHaveAttribute(
       "aria-disabled",
-      "true"
+      "true",
     );
     expect(screen.getByText("customField.entityReference.noTargetConfigured")).toBeInTheDocument();
   });
@@ -1635,12 +1635,12 @@ describe("renderCustomFieldControl -- entity-reference branch (Wave 4)", () => {
           onChange: vi.fn(),
           isViewMode: true,
         })}
-      </>
+      </>,
     );
 
     expect(screen.getByRole("combobox", { name: "Assignee" })).toHaveAttribute(
       "aria-disabled",
-      "true"
+      "true",
     );
   });
 
@@ -1652,7 +1652,7 @@ describe("renderCustomFieldControl -- entity-reference branch (Wave 4)", () => {
           value: null,
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
 
     expect(screen.getByRole("combobox", { name: "cf_unlabelled" })).toBeInTheDocument();
@@ -1694,7 +1694,7 @@ describe("renderCustomFieldControl -- media branches (Wave 3.4)", () => {
           value: null,
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
     expect(screen.getByText("customField.mediaReference.imagesOnly")).toBeInTheDocument();
     unmount();
@@ -1706,7 +1706,7 @@ describe("renderCustomFieldControl -- media branches (Wave 3.4)", () => {
           value: null,
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
     expect(screen.queryByText("customField.mediaReference.imagesOnly")).not.toBeInTheDocument();
   });
@@ -1725,7 +1725,7 @@ describe("renderCustomFieldControl -- media branches (Wave 3.4)", () => {
           value: "data:image/png;base64,AAAA",
           onChange,
         })}
-      </>
+      </>,
     );
     expect(screen.getByText("customField.mediaReference.noFile")).toBeInTheDocument();
     expect(screen.queryByText("customField.mediaReference.fileAttached")).not.toBeInTheDocument();
@@ -1744,7 +1744,7 @@ describe("renderCustomFieldControl -- media branches (Wave 3.4)", () => {
           value: { html: "<p>not a file</p>" },
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
     expect(screen.getByText("customField.mediaReference.noFile")).toBeInTheDocument();
     unmount();
@@ -1756,7 +1756,7 @@ describe("renderCustomFieldControl -- media branches (Wave 3.4)", () => {
           value: STORED,
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
     // A reference envelope on a rich-text field renders an EMPTY editor -- and
     // specifically not the encrypted id, which is what `String(value)` or a
@@ -1784,7 +1784,7 @@ describe("renderCustomFieldControl -- media branches (Wave 3.4)", () => {
           value: null,
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
     expect(screen.getByText("customField.mediaReference.attachUnavailable")).toBeInTheDocument();
     unmount();
@@ -1796,7 +1796,7 @@ describe("renderCustomFieldControl -- media branches (Wave 3.4)", () => {
           value: null,
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
     expect(screen.getByText("customField.mediaReference.notConfigured")).toBeInTheDocument();
   });
@@ -1813,7 +1813,7 @@ describe("renderCustomFieldControl -- media branches (Wave 3.4)", () => {
           value: STORED,
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
     expect(screen.getByText("customField.mediaReference.attachUnavailable")).toBeInTheDocument();
     expect(screen.getByText("customField.mediaReference.fileAttached")).toBeInTheDocument();
@@ -1832,10 +1832,10 @@ describe("renderCustomFieldControl -- media branches (Wave 3.4)", () => {
           value: STORED,
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
     expect(
-      screen.getByRole("button", { name: "customField.mediaReference.clear" })
+      screen.getByRole("button", { name: "customField.mediaReference.clear" }),
     ).toBeInTheDocument();
     unmount();
 
@@ -1847,10 +1847,10 @@ describe("renderCustomFieldControl -- media branches (Wave 3.4)", () => {
           onChange: vi.fn(),
           isViewMode: true,
         })}
-      </>
+      </>,
     );
     expect(
-      screen.queryByRole("button", { name: "customField.mediaReference.clear" })
+      screen.queryByRole("button", { name: "customField.mediaReference.clear" }),
     ).not.toBeInTheDocument();
   });
 });
@@ -1868,7 +1868,7 @@ describe("renderCustomFieldControl -- rich-text branch (Wave 3.4)", () => {
           value: { html: "<p>Two-footed tackle drill</p>" },
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
     const editor = screen.getByRole("textbox", { name: "Notes" });
     expect(editor.textContent).toContain("Two-footed tackle drill");
@@ -1888,7 +1888,7 @@ describe("renderCustomFieldControl -- rich-text branch (Wave 3.4)", () => {
           value: "<p>stale bare string</p>",
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
     const editor = screen.getByRole("textbox", { name: "Notes" });
     expect(editor.textContent).not.toContain("stale bare string");
@@ -1912,7 +1912,7 @@ describe("renderCustomFieldControl -- rich-text branch (Wave 3.4)", () => {
           value: null,
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
     expect(document.querySelector('[data-placeholder="Session takeaways"]')).not.toBeNull();
     expect(document.querySelector('[data-placeholder="editor.placeholder"]')).toBeNull();
@@ -1929,11 +1929,11 @@ describe("renderCustomFieldControl -- rich-text branch (Wave 3.4)", () => {
           value: { html: "<p>x</p>" },
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
     expect(screen.getByRole("textbox", { name: "Notes" })).toHaveAttribute(
       "contenteditable",
-      "true"
+      "true",
     );
     expect(screen.getAllByRole("button").length).toBeGreaterThan(0);
     unmount();
@@ -1946,11 +1946,11 @@ describe("renderCustomFieldControl -- rich-text branch (Wave 3.4)", () => {
           onChange: vi.fn(),
           isViewMode: true,
         })}
-      </>
+      </>,
     );
     expect(screen.getByRole("textbox", { name: "Notes" })).toHaveAttribute(
       "contenteditable",
-      "false"
+      "false",
     );
     expect(screen.queryAllByRole("button")).toHaveLength(0);
   });

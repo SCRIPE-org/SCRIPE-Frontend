@@ -47,9 +47,7 @@ export interface SchemaImportDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-function outcomeStatusTone(
-  outcome: SchemaImportGroupOutcome
-): CellStatusDotTone {
+function outcomeStatusTone(outcome: SchemaImportGroupOutcome): CellStatusDotTone {
   if (outcome === "Created") return "success";
   if (outcome === "Skipped") return "warning";
   return "danger";
@@ -69,7 +67,7 @@ export function SchemaImportDialog({ open, onOpenChange }: SchemaImportDialogPro
       if (!next) vm.reset();
       onOpenChange(next);
     },
-    [onOpenChange, vm]
+    [onOpenChange, vm],
   );
 
   const handleFiles = React.useCallback(
@@ -77,7 +75,7 @@ export function SchemaImportDialog({ open, onOpenChange }: SchemaImportDialogPro
       const file = files?.[0];
       if (file) void vm.pickFile(file);
     },
-    [vm]
+    [vm],
   );
 
   const outcomeLabel = React.useCallback(
@@ -86,7 +84,7 @@ export function SchemaImportDialog({ open, onOpenChange }: SchemaImportDialogPro
       if (outcome === "Skipped") return t("schemaImport.outcome.skipped");
       return t("schemaImport.outcome.failed");
     },
-    [t]
+    [t],
   );
 
   const result = vm.result;

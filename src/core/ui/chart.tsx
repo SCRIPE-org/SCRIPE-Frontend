@@ -237,7 +237,7 @@ export interface ChartTooltipContentProps {
     name: unknown,
     item: ChartPayloadItem,
     index: number,
-    payload: unknown
+    payload: unknown,
   ): React.ReactNode;
   /** Pins every swatch to one colour instead of the series colour. */
   color?: string;
@@ -283,7 +283,7 @@ const ChartTooltipContent = React.forwardRef<HTMLDivElement, ChartTooltipContent
       nameKey,
       labelKey,
     },
-    ref
+    ref,
   ) => {
     const { config } = useChart();
 
@@ -329,7 +329,7 @@ const ChartTooltipContent = React.forwardRef<HTMLDivElement, ChartTooltipContent
           // A tooltip genuinely floats, so it is one of the few things in the
           // system allowed a shadow. Hairline + popover surface, nothing else.
           "min-w-36 rounded-nx-md border border-nx-line bg-nx-popover px-3 py-2 text-xs text-nx-ink shadow-nx-popover",
-          className
+          className,
         )}
       >
         {/* The header is the context (a date, a bucket); a hairline separates
@@ -349,7 +349,7 @@ const ChartTooltipContent = React.forwardRef<HTMLDivElement, ChartTooltipContent
                 key={`${key}-${index}`}
                 className={cn(
                   "flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-nx-ink-3",
-                  indicator === "dot" && "items-center"
+                  indicator === "dot" && "items-center",
                 )}
               >
                 {formatter && item?.value !== undefined && item.name ? (
@@ -383,7 +383,7 @@ const ChartTooltipContent = React.forwardRef<HTMLDivElement, ChartTooltipContent
                     <div
                       className={cn(
                         "flex flex-1 justify-between gap-4 leading-none",
-                        nestLabel ? "items-end" : "items-center"
+                        nestLabel ? "items-end" : "items-center",
                       )}
                     >
                       <div className="grid gap-1.5">
@@ -406,7 +406,7 @@ const ChartTooltipContent = React.forwardRef<HTMLDivElement, ChartTooltipContent
         </div>
       </div>
     );
-  }
+  },
 );
 ChartTooltipContent.displayName = "ChartTooltip";
 
@@ -436,7 +436,7 @@ const ChartLegendContent = React.forwardRef<HTMLDivElement, ChartLegendContentPr
           // wraps rather than clipping when a chart narrows.
           "flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-nx-ink-2",
           verticalAlign === "top" ? "pb-3" : "pt-3",
-          className
+          className,
         )}
       >
         {payload.map((item, index) => {
@@ -463,7 +463,7 @@ const ChartLegendContent = React.forwardRef<HTMLDivElement, ChartLegendContentPr
         })}
       </div>
     );
-  }
+  },
 );
 ChartLegendContent.displayName = "ChartLegend";
 

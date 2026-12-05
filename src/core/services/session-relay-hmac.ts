@@ -38,7 +38,7 @@ export function methodNotAllowedResponse(): NextResponse {
         Allow: "POST",
         ...SECURITY_RESPONSE_HEADERS,
       },
-    }
+    },
   );
 }
 
@@ -53,7 +53,12 @@ const VALID_IP_RE = /^[\da-fA-F.:]+$/;
 
 function isPrivateOrLoopbackIp(ip: string): boolean {
   const lower = ip.toLowerCase();
-  if (lower === "::1" || lower.startsWith("fe80:") || lower.startsWith("fc") || lower.startsWith("fd")) {
+  if (
+    lower === "::1" ||
+    lower.startsWith("fe80:") ||
+    lower.startsWith("fc") ||
+    lower.startsWith("fd")
+  ) {
     return true;
   }
   const v4 = lower.startsWith("::ffff:") ? lower.slice(7) : lower;
@@ -150,7 +155,7 @@ function isKnownPlaceholderOrDevSecret(secret: string): boolean {
 }
 
 export function validateRelayRequest(
-  request: NextRequest
+  request: NextRequest,
 ): { ok: true; ctx: ValidatedRelayContext } | { ok: false; response: NextResponse } {
   const secFetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
   if (secFetchSite && secFetchSite !== "same-origin") {
@@ -183,7 +188,11 @@ export function validateRelayRequest(
 
   const isProd = process.env.NODE_ENV === "production";
   const hmacSecret = process.env.SCRIPE_SESSION_RELAY_HMAC_SECRET?.trim() ?? "";
-  if (!hmacSecret || hmacSecret.length < 32 || (isProd && isKnownPlaceholderOrDevSecret(hmacSecret))) {
+  if (
+    !hmacSecret ||
+    hmacSecret.length < 32 ||
+    (isProd && isKnownPlaceholderOrDevSecret(hmacSecret))
+  ) {
     return {
       ok: false,
       response: noStoreJson({ error: "session_relay_not_configured" }, 503),
@@ -241,9 +250,7 @@ export function buildSignedRelayHeaders(params: {
   const nonce = randomBytes(16).toString("hex");
   const ts = Math.floor(Date.now() / 1000).toString();
   const canonical = `${method}\n${params.canonicalPath}\n${bodySha256}\n${nonce}\n${ts}\n${params.ctx.clientIp}`;
-  const sig = createHmac("sha256", params.ctx.hmacSecret)
-    .update(canonical, "utf8")
-    .digest("hex");
+  const sig = createHmac("sha256", params.ctx.hmacSecret).update(canonical, "utf8").digest("hex");
 
   const headers: Record<string, string> = {
     ...(method !== "GET" || params.bodyJson.length > 0
@@ -269,14 +276,14 @@ export function buildSignedRelayHeaders(params: {
 
   if (params.forwardAuth || params.authorization) {
     const auth = sanitizeHeaderValue(
-      params.authorization ?? params.request.headers.get("authorization")
+      params.authorization ?? params.request.headers.get("authorization"),
     );
     if (auth) headers.Authorization = auth;
   }
 
   if (params.forwardSudo || params.sudoToken) {
     const sudo = sanitizeHeaderValue(
-      params.sudoToken ?? params.request.headers.get("x-sudo-token")
+      params.sudoToken ?? params.request.headers.get("x-sudo-token"),
     );
     if (sudo) headers["X-Sudo-Token"] = sudo;
   }

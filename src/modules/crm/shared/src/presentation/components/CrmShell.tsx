@@ -53,12 +53,7 @@ const TAB_ROUTES: Record<CrmTabId, string> = {
  * Shared operational shell for all CRM module routes providing responsive mobile tab navigation
  * and tenant-scoped preference synchronization without adding above-the-fold desktop chrome.
  */
-export function CrmShell({
-  activeTab,
-  onTabChange,
-  children,
-  className,
-}: CrmShellProps) {
+export function CrmShell({ activeTab, onTabChange, children, className }: CrmShellProps) {
   const router = useRouter();
   const { t, language } = useI18n();
   const isRtl = language === "ar";
@@ -136,7 +131,7 @@ export function CrmShell({
                     "relative inline-flex shrink-0 select-none items-center gap-1 rounded-nx-md px-1.5 py-1 text-[11px] font-semibold transition-all duration-nx-micro h-auto",
                     isActive
                       ? "border-nx-line border bg-nx-surface font-bold text-nx-ink"
-                      : "hover:bg-nx-surface text-nx-ink-2 hover:text-nx-ink"
+                      : "hover:bg-nx-surface text-nx-ink-2 hover:text-nx-ink",
                   )}
                 >
                   <Icon

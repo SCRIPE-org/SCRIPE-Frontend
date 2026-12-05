@@ -5,10 +5,7 @@ import "@testing-library/jest-dom/vitest";
 import { I18nProvider } from "@core/providers/i18n-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import { TanStackCrudTable } from "./TanStackCrudTable";
-import {
-  isInteractiveEventTarget,
-  resolveEffectiveColumnVisibility,
-} from "./dataGridUtils";
+import { isInteractiveEventTarget, resolveEffectiveColumnVisibility } from "./dataGridUtils";
 import type { DataGridColumn } from "./types";
 
 const mockRouterPush = vi.fn();
@@ -111,7 +108,7 @@ describe("DataGrid Responsive Workbench", () => {
           columns={OPP_COLUMNS}
           onSearch={vi.fn()}
         />
-      </I18nProvider>
+      </I18nProvider>,
     );
 
     const colsTrigger = screen.getByTestId("datagrid-columns-trigger");
@@ -135,7 +132,7 @@ describe("DataGrid Responsive Workbench", () => {
     // Hide `Owner` and move `Close date` up
     fireEvent.click(screen.getByRole("checkbox", { name: "Owner" }));
     expect(screen.getByTestId("datagrid-columns-hidden-count")).toHaveTextContent(
-      "2 hidden in this layout"
+      "2 hidden in this layout",
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Move Close date up" }));
@@ -162,7 +159,7 @@ describe("DataGrid Responsive Workbench", () => {
           columns={OPP_COLUMNS}
           onSearch={vi.fn()}
         />
-      </I18nProvider>
+      </I18nProvider>,
     );
 
     const table = screen.getByRole("table");
@@ -191,14 +188,14 @@ describe("DataGrid Responsive Workbench", () => {
           sortDirection="asc"
           onSortChange={onSortChange}
         />
-      </I18nProvider>
+      </I18nProvider>,
     );
 
     const table = screen.getByRole("table");
     // Active sorted header carries aria-sort="ascending"
     expect(within(table).getByRole("columnheader", { name: /Opportunity/i })).toHaveAttribute(
       "aria-sort",
-      "ascending"
+      "ascending",
     );
 
     // Header click flips asc -> desc via onSortChange
@@ -239,7 +236,7 @@ describe("DataGrid Responsive Workbench", () => {
           bulkActions={[{ label: "Assign", onClick: vi.fn() }]}
           onClearSelection={onClearSelection}
         />
-      </I18nProvider>
+      </I18nProvider>,
     );
 
     expect(screen.getByTestId("datagrid-applied-filters")).toHaveTextContent("Stage: Proposal");
@@ -292,7 +289,7 @@ describe("DataGrid Responsive Workbench", () => {
           bulkActions={[{ label: "Assign", onClick: vi.fn() }]}
           onClearSelection={onClearSelection}
         />
-      </I18nProvider>
+      </I18nProvider>,
     );
 
     const bulkBar = screen.getByTestId("datagrid-bulk-bar");
@@ -324,7 +321,7 @@ describe("DataGrid Responsive Workbench", () => {
             getRowHref={(item) => `/crm/opportunities/${item.id}`}
             actions={[{ label: "Inspect", onClick: vi.fn() }]}
           />
-        </I18nProvider>
+        </I18nProvider>,
       );
 
       const table = screen.getByRole("table");
@@ -350,7 +347,7 @@ describe("DataGrid Responsive Workbench", () => {
       expect(openSpy).toHaveBeenCalledWith(
         "/crm/opportunities/opp-1",
         "_blank",
-        "noopener,noreferrer"
+        "noopener,noreferrer",
       );
 
       // Keyboard Enter on row invokes onRowClick
@@ -381,7 +378,7 @@ describe("DataGrid Responsive Workbench", () => {
               item.id === "opp-1" ? "/crm/opportunities/opp-1" : `${"java"}script:alert(1)`
             }
           />
-        </I18nProvider>
+        </I18nProvider>,
       );
 
       const cleanTable = screen.getByRole("table");
@@ -437,7 +434,7 @@ describe("DataGrid Responsive Workbench", () => {
           columnOrder: OPP_COLUMNS.map((c) => c.key),
           columnSizing: {},
           density: "comfortable",
-        })
+        }),
       );
 
       const { container, rerender } = render(
@@ -448,12 +445,12 @@ describe("DataGrid Responsive Workbench", () => {
             columns={OPP_COLUMNS}
             enableResponsiveColumns
           />
-        </I18nProvider>
+        </I18nProvider>,
       );
 
       const table = screen.getByRole("table");
       const desktopWrap = container.querySelector(
-        "[data-scripe-grid-surface] > div.md\\:block"
+        "[data-scripe-grid-surface] > div.md\\:block",
       ) as HTMLElement;
 
       // 1440+: shows core + secondary + non-hidden detail (`Account`)
@@ -469,7 +466,9 @@ describe("DataGrid Responsive Workbench", () => {
       act(() => {
         resizeCallback?.([] as ResizeObserverEntry[], {} as ResizeObserver);
       });
-      expect(within(table).queryByRole("columnheader", { name: "Account" })).not.toBeInTheDocument();
+      expect(
+        within(table).queryByRole("columnheader", { name: "Account" }),
+      ).not.toBeInTheDocument();
       expect(within(table).getByRole("columnheader", { name: "Probability" })).toBeInTheDocument();
 
       // 768–1023: shows top 4 core cols, hides secondary (`Probability`, `Owner`) & detail (`Account`)
@@ -480,7 +479,7 @@ describe("DataGrid Responsive Workbench", () => {
       expect(within(table).getByRole("columnheader", { name: "Opportunity" })).toBeInTheDocument();
       expect(within(table).getByRole("columnheader", { name: "Close date" })).toBeInTheDocument();
       expect(
-        within(table).queryByRole("columnheader", { name: "Probability" })
+        within(table).queryByRole("columnheader", { name: "Probability" }),
       ).not.toBeInTheDocument();
 
       // Persisted localStorage visibility was NOT overwritten during resize!
@@ -506,7 +505,7 @@ describe("DataGrid Responsive Workbench", () => {
             enableResponsiveColumns
             enableDensityToggle={false}
           />
-        </I18nProvider>
+        </I18nProvider>,
       );
       expect(container.firstElementChild).toHaveAttribute("dir", "rtl");
       expect(screen.getByTestId("datagrid-columns-trigger")).toHaveTextContent("الأعمدة");
@@ -515,7 +514,9 @@ describe("DataGrid Responsive Workbench", () => {
       // Density option is omitted when enableDensityToggle is false, and mobile View options chevrons rotate in RTL
       fireEvent.click(screen.getByTestId("datagrid-mobile-more-trigger"));
       const rtlSheet = screen.getByRole("dialog");
-      expect(within(rtlSheet).queryByRole("button", { name: /كثافة الجدول/i })).not.toBeInTheDocument();
+      expect(
+        within(rtlSheet).queryByRole("button", { name: /كثافة الجدول/i }),
+      ).not.toBeInTheDocument();
       const sortOptionBtn = within(rtlSheet).getByRole("button", { name: /الترتيب حسب/i });
       const chevronSvg = sortOptionBtn.querySelectorAll("svg")[1];
       expect(chevronSvg).toHaveClass("rtl:rotate-180");
@@ -542,11 +543,38 @@ describe("DataGrid Responsive Workbench", () => {
 
     try {
       const CRM_LIKE_COLS: DataGridColumn<OppItem>[] = [
-        { key: "name", label: "Deal Title", locked: true, sortable: true, priority: "core", minWidth: 250 },
+        {
+          key: "name",
+          label: "Deal Title",
+          locked: true,
+          sortable: true,
+          priority: "core",
+          minWidth: 250,
+        },
         { key: "stage", label: "Stage", sortable: true, priority: "core", minWidth: 110 },
-        { key: "status", label: "Status", sortable: true, priority: "core", minWidth: 90, render: () => "Open" },
-        { key: "amount", label: "Estimated Amount", numeric: true, sortable: true, priority: "core", minWidth: 115 },
-        { key: "closeDate", label: "Target Close", sortable: true, priority: "secondary", minWidth: 115 },
+        {
+          key: "status",
+          label: "Status",
+          sortable: true,
+          priority: "core",
+          minWidth: 90,
+          render: () => "Open",
+        },
+        {
+          key: "amount",
+          label: "Estimated Amount",
+          numeric: true,
+          sortable: true,
+          priority: "core",
+          minWidth: 115,
+        },
+        {
+          key: "closeDate",
+          label: "Target Close",
+          sortable: true,
+          priority: "secondary",
+          minWidth: 115,
+        },
         { key: "owner", label: "Owner", priority: "secondary", minWidth: 130 },
       ];
 
@@ -566,7 +594,7 @@ describe("DataGrid Responsive Workbench", () => {
             sortDirection="desc"
             onSortChange={vi.fn()}
           />
-        </I18nProvider>
+        </I18nProvider>,
       );
 
       // Search input keeps protected min-w-[140px] flex-1 max-w-sm
@@ -575,9 +603,7 @@ describe("DataGrid Responsive Workbench", () => {
 
       // Columns panel uses enlarged max-h-[340px] list height
       fireEvent.click(screen.getByTestId("datagrid-columns-trigger"));
-      const colList = screen
-        .getByTestId("columns-panel-row-name")
-        .parentElement as HTMLElement;
+      const colList = screen.getByTestId("columns-panel-row-name").parentElement as HTMLElement;
       expect(colList).toHaveClass("max-h-[340px]");
       fireEvent.keyDown(document.body, { key: "Escape" });
 
@@ -590,13 +616,13 @@ describe("DataGrid Responsive Workbench", () => {
       expect(amountSortRow).toHaveClass("bg-nx-accent-wash", "text-nx-accent");
       expect(within(amountSortRow).getByRole("button", { name: /Descending/i })).toHaveAttribute(
         "aria-pressed",
-        "true"
+        "true",
       );
       fireEvent.keyDown(document.body, { key: "Escape" });
 
       // Simulate constrained 614px tablet container width
       const desktopWrap = container.querySelector(
-        "[data-scripe-grid-surface] > div.md\\:block"
+        "[data-scripe-grid-surface] > div.md\\:block",
       ) as HTMLElement;
       Object.defineProperty(desktopWrap, "clientWidth", { value: 614, configurable: true });
       act(() => {
@@ -608,25 +634,57 @@ describe("DataGrid Responsive Workbench", () => {
       const table = screen.getByRole("table");
       // Locked primary + numeric currency column + stage stay visible while `Status`, `Target Close`, `Owner` trim away to prevent horizontal overflow
       expect(within(table).getByRole("columnheader", { name: "Deal Title" })).toBeInTheDocument();
-      expect(within(table).getByRole("columnheader", { name: "Estimated Amount" })).toBeInTheDocument();
-      expect(within(table).queryByRole("columnheader", { name: "Target Close" })).not.toBeInTheDocument();
+      expect(
+        within(table).getByRole("columnheader", { name: "Estimated Amount" }),
+      ).toBeInTheDocument();
+      expect(
+        within(table).queryByRole("columnheader", { name: "Target Close" }),
+      ).not.toBeInTheDocument();
       expect(within(table).queryByRole("columnheader", { name: "Status" })).not.toBeInTheDocument();
 
       // Primary header & cell clamp hardcoded minWidth: 250 down to 144px on narrow container and allow truncation
       const dealHead = within(table).getByRole("columnheader", { name: "Deal Title" });
       expect(dealHead.style.minWidth).toBe("144px");
-      const firstRowCell = within(table).getByText("Academy Expansion").closest("td") as HTMLElement;
+      const firstRowCell = within(table)
+        .getByText("Academy Expansion")
+        .closest("td") as HTMLElement;
       expect(firstRowCell.style.minWidth).toBe("144px");
       expect(firstRowCell).toHaveClass("min-w-0", "[&>*]:!min-w-0");
 
       // Direct budget check on 7-column Opportunities layout at 1126px (`+32px` cell padding overhead trims `ownerUserId` so scrollWidth <= clientWidth)
       const laptopCols: DataGridColumn<Record<string, unknown>>[] = [
-        { key: "title", label: "Deal Title", locked: true, sortable: true, priority: "core", minWidth: 165 },
+        {
+          key: "title",
+          label: "Deal Title",
+          locked: true,
+          sortable: true,
+          priority: "core",
+          minWidth: 165,
+        },
         { key: "stageKey", label: "Stage", sortable: true, priority: "core", minWidth: 110 },
-        { key: "estimatedAmount", label: "Estimated Amount", numeric: true, sortable: true, priority: "core", minWidth: 115 },
+        {
+          key: "estimatedAmount",
+          label: "Estimated Amount",
+          numeric: true,
+          sortable: true,
+          priority: "core",
+          minWidth: 115,
+        },
         { key: "status", label: "Status", sortable: true, priority: "secondary", minWidth: 90 },
-        { key: "probability", label: "Probability", sortable: true, priority: "secondary", minWidth: 115 },
-        { key: "targetCloseDate", label: "Target Close", sortable: true, priority: "secondary", minWidth: 115 },
+        {
+          key: "probability",
+          label: "Probability",
+          sortable: true,
+          priority: "secondary",
+          minWidth: 115,
+        },
+        {
+          key: "targetCloseDate",
+          label: "Target Close",
+          sortable: true,
+          priority: "secondary",
+          minWidth: 115,
+        },
         { key: "ownerUserId", label: "Owner", priority: "secondary", minWidth: 130 },
       ];
       const laptopVis = resolveEffectiveColumnVisibility({
@@ -649,7 +707,7 @@ describe("DataGrid Responsive Workbench", () => {
       // Primary title wrapper allows multi-line wrapping (`break-words`) rather than hard single-line `truncate`
       expect(within(mobileCard).getByText("Academy Expansion")).toHaveClass(
         "break-words",
-        "line-clamp-2"
+        "line-clamp-2",
       );
 
       // Verify empty Line 2 spacer is omitted when no subtitle column exists (only status + date + actions)
@@ -666,10 +724,10 @@ describe("DataGrid Responsive Workbench", () => {
             ]}
             actions={[{ label: "Inspect", onClick: vi.fn() }]}
           />
-        </I18nProvider>
+        </I18nProvider>,
       );
       const compactCard = within(screen.getByTestId("datagrid-mobile-list")).getByTestId(
-        "mobile-row-card-opp-1"
+        "mobile-row-card-opp-1",
       );
       // Status column is NOT pushed into Line 2; Actions sits on Line 3 with Target Close (`15 Dec 2026`)
       expect(compactCard).not.toHaveTextContent("QualifiedActive");
@@ -692,14 +750,20 @@ describe("DataGrid Responsive Workbench", () => {
             { key: "name", label: "Deal Title", locked: true, priority: "core", minWidth: 220 },
             { key: "account", label: "Account", priority: "detail", minWidth: 200 },
             { key: "stage", label: "Stage", priority: "core", minWidth: 160 },
-            { key: "amount", label: "Estimated Amount", numeric: true, priority: "core", minWidth: 180 },
+            {
+              key: "amount",
+              label: "Estimated Amount",
+              numeric: true,
+              priority: "core",
+              minWidth: 180,
+            },
             { key: "closeDate", label: "Target Close", priority: "secondary", minWidth: 180 },
             { key: "probability", label: "Probability", priority: "secondary", minWidth: 180 },
             { key: "owner", label: "Owner", priority: "secondary", minWidth: 180 },
           ]}
           enableResponsiveColumns
         />
-      </I18nProvider>
+      </I18nProvider>,
     );
 
     const table = screen.getByRole("table");

@@ -111,8 +111,7 @@ export function AcademyOverviewView() {
   }
 
   const nearFullGroups =
-    metrics?.groupCapacityUtilization.groups.filter((g) => g.fillRatePercent >= 90)
-      .length ?? 0;
+    metrics?.groupCapacityUtilization.groups.filter((g) => g.fillRatePercent >= 90).length ?? 0;
   const totalGroupsCap = metrics?.groupCapacityUtilization.totalCapacity ?? 0;
   const totalGroupsEnrolled = metrics?.groupCapacityUtilization.totalActiveMembers ?? 0;
   const overallUtilization =
@@ -123,10 +122,8 @@ export function AcademyOverviewView() {
   const completedSessions = metrics?.sessionMetrics?.totalCompletedSessions ?? 0;
   const scheduledSessionsCount =
     metrics?.sessionMetrics?.totalScheduledSessions ?? todaySessions.length;
-  const overdueItemsCount =
-    metrics?.financialReceivables.totalOverdueCount ?? 0;
-  const pendingReceivablesCount =
-    metrics?.financialReceivables.totalPendingCount ?? 0;
+  const overdueItemsCount = metrics?.financialReceivables.totalOverdueCount ?? 0;
+  const pendingReceivablesCount = metrics?.financialReceivables.totalPendingCount ?? 0;
   const primarySummary = metrics?.financialReceivables.summariesByCurrency[0];
   const receivablesCurrency = primarySummary?.currencyCode || "SAR";
   const receivablesAmountFormatted = primarySummary
@@ -261,9 +258,7 @@ export function AcademyOverviewView() {
     },
   ];
 
-  const visibleWorkflows = workflows.filter(
-    (wf) => !wf.permission || has(wf.permission)
-  );
+  const visibleWorkflows = workflows.filter((wf) => !wf.permission || has(wf.permission));
 
   return (
     <AcademyWorkspaceGate routePattern="/academy">
@@ -393,9 +388,7 @@ export function AcademyOverviewView() {
               <h2 className="text-sm font-bold tracking-tight text-nx-ink">
                 {t("academyOverview.attention.title")}
               </h2>
-              <Badge variant="accent">
-                {attentionItems.length}
-              </Badge>
+              <Badge variant="accent">{attentionItems.length}</Badge>
             </div>
             <Link
               href="/academy/attendance"
@@ -425,9 +418,7 @@ export function AcademyOverviewView() {
                       <p className="truncate text-xs font-bold text-nx-ink transition-colors group-hover:text-nx-accent">
                         {item.title}
                       </p>
-                      <p className="truncate text-xs text-nx-ink-2 tabular-nums">
-                        {item.count}
-                      </p>
+                      <p className="truncate text-xs text-nx-ink-2 tabular-nums">{item.count}</p>
                     </div>
                   </div>
                   <ArrowRight
@@ -485,7 +476,7 @@ export function AcademyOverviewView() {
                           {formatSessionTime(
                             session.data.startUtc,
                             session.data.timeZoneId || "UTC",
-                            language === "ar" ? "ar" : "en"
+                            language === "ar" ? "ar" : "en",
                           )}
                         </div>
                         <div className="col-span-4 flex items-center gap-1.5 truncate text-xs font-bold text-nx-ink">
@@ -605,9 +596,7 @@ export function AcademyOverviewView() {
                           <p className="truncate text-xs font-bold text-nx-ink transition-colors group-hover:text-nx-accent">
                             {qa.title}
                           </p>
-                          <p className="truncate text-xs text-nx-ink-2">
-                            {qa.desc}
-                          </p>
+                          <p className="truncate text-xs text-nx-ink-2">{qa.desc}</p>
                         </div>
                       </div>
                       <ArrowRight

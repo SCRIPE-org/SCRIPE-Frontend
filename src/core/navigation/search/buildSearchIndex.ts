@@ -63,7 +63,7 @@ function humanizeSegmentEn(segment: string): string {
 
 function resolveSegmentTitle(
   segment: string,
-  t: (key: string) => string
+  t: (key: string) => string,
 ): { localized: string; humanizedEn: string } {
   const humanizedEn = humanizeSegmentEn(segment);
   const routeSegKey = `nav.routeSegments.${segment}`;
@@ -83,7 +83,7 @@ function resolveSegmentTitle(
 
 function buildRouteDisplayInfo(
   route: string,
-  t: (key: string) => string
+  t: (key: string) => string,
 ): { titleSegments: string[]; searchKeywords: string[] } {
   const segments = normalizeRoutePath(route)
     .split("/")
@@ -151,7 +151,7 @@ export function buildSearchIndex({
       workspace.menuItems.length > 0 ? workspace.menuItems : (cachedNav?.menuItems ?? []);
 
     const workspaceDescriptors = descriptorEntries.filter(
-      (d) => d.accessState === "authorized" && d.workspaceKey === workspace.workspaceKey
+      (d) => d.accessState === "authorized" && d.workspaceKey === workspace.workspaceKey,
     );
 
     const workspaceHref =
@@ -191,7 +191,7 @@ export function buildSearchIndex({
       rootId: string,
       localizedParents: string[],
       enParents: string[],
-      arParents: string[]
+      arParents: string[],
     ) => {
       for (const node of nodes) {
         const nodeLabel = node.getLocalizedName(language);
@@ -276,13 +276,9 @@ export function buildSearchIndex({
 export function filterQuickJumpItems(
   items: SearchableItem[],
   rawQuery: string,
-  limit = 6
+  limit = 6,
 ): SearchableItem[] {
-  const tokens = rawQuery
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean);
+  const tokens = rawQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (tokens.length === 0) return [];
 
   const results: SearchableItem[] = [];
@@ -293,7 +289,8 @@ export function filterQuickJumpItems(
     const normalizedHref = normalizeRoutePath(item.href);
     if (seenHrefs.has(normalizedHref)) continue;
 
-    const haystack = `${item.searchValue} ${item.titleSegments.join(" ")} ${item.groupName}`.toLowerCase();
+    const haystack =
+      `${item.searchValue} ${item.titleSegments.join(" ")} ${item.groupName}`.toLowerCase();
     if (tokens.every((token) => haystack.includes(token))) {
       seenHrefs.add(normalizedHref);
       results.push(item);

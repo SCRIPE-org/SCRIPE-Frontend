@@ -6,11 +6,7 @@ import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { cn } from "@core/common/utils";
 import type { CrmPipelineOverview, CrmStageKey } from "../../domain/entities/OverviewEntity";
-import {
-  STAGE_COLOR_PALETTE,
-  resolveDefaultStageColor,
-  useCrmCurrency,
-} from "@modules/crm/shared";
+import { STAGE_COLOR_PALETTE, resolveDefaultStageColor, useCrmCurrency } from "@modules/crm/shared";
 import { useCrmWorkflowsStore } from "@modules/crm";
 
 /** Props for `CrmPipelineOverviewStrip`. */
@@ -39,7 +35,7 @@ export function CrmPipelineOverviewStrip({
   const convertedTotal = convertAmount(
     pipeline?.totalPipelineValue ?? 0,
     sourceCurrency,
-    displayCurrency
+    displayCurrency,
   );
 
   const getStageDisplayName = (stageKey: string, fallbackName: string) => {
@@ -76,7 +72,7 @@ export function CrmPipelineOverviewStrip({
     const match = workflows.find(
       (wf) =>
         wf.id === (pipeline as { id?: string }).id ||
-        wf.nameEn?.toLowerCase() === pipeline.name?.toLowerCase()
+        wf.nameEn?.toLowerCase() === pipeline.name?.toLowerCase(),
     );
     return match?.nameAr || pipeline.name;
   };
@@ -85,7 +81,7 @@ export function CrmPipelineOverviewStrip({
     <Card
       className={cn(
         "rounded-nx-lg border border-nx-line bg-nx-surface p-3.5 sm:p-4 space-y-3",
-        className
+        className,
       )}
       dir={isRtl ? "rtl" : "ltr"}
     >
@@ -93,13 +89,9 @@ export function CrmPipelineOverviewStrip({
         <div className="space-y-0.5">
           <h2 className="text-sm font-bold text-nx-ink flex items-center gap-2">
             <span>{t("crm.pipeline.title")}</span>
-            <span className="text-xs font-medium text-nx-ink-3">
-              ({getPipelineDisplayName()})
-            </span>
+            <span className="text-xs font-medium text-nx-ink-3">({getPipelineDisplayName()})</span>
           </h2>
-          <p className="text-xs text-nx-ink-2">
-            {t("crm.pipeline.subtitle")}
-          </p>
+          <p className="text-xs text-nx-ink-2">{t("crm.pipeline.subtitle")}</p>
         </div>
         <div className="flex items-center gap-2 self-end sm:self-auto text-xs">
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-nx-sm bg-nx-raised border border-nx-line text-nx-ink-2 tabular-nums">
@@ -144,7 +136,7 @@ export function CrmPipelineOverviewStrip({
                 colorMeta.headerBorderClass,
                 isSelected
                   ? "border-nx-accent bg-nx-raised ring-1 ring-nx-accent"
-                  : cn("hover:border-nx-line-hi hover:bg-nx-raised", colorMeta.borderClass)
+                  : cn("hover:border-nx-line-hi hover:bg-nx-raised", colorMeta.borderClass),
               )}
             >
               <div className="flex items-center justify-between w-full">
@@ -160,7 +152,14 @@ export function CrmPipelineOverviewStrip({
                     <Lock className="size-3 text-nx-warning-strong" aria-hidden="true" />
                   </span>
                 ) : (
-                  <span className={cn("text-[11px] tabular-nums px-1.5 py-0.5 rounded border", colorMeta.badgeClass)}>#{idx + 1}</span>
+                  <span
+                    className={cn(
+                      "text-[11px] tabular-nums px-1.5 py-0.5 rounded border",
+                      colorMeta.badgeClass,
+                    )}
+                  >
+                    #{idx + 1}
+                  </span>
                 )}
               </div>
 
@@ -180,9 +179,7 @@ export function CrmPipelineOverviewStrip({
               {isProposalOrAfter && (
                 <div className="mt-1.5 pt-1 border-t border-nx-line flex items-center gap-1 text-[11px] text-nx-warning-strong font-medium w-full">
                   <ShieldCheck className="size-3 shrink-0" />
-                  <span className="truncate">
-                    {t("crm.pipeline.partyGate")}
-                  </span>
+                  <span className="truncate">{t("crm.pipeline.partyGate")}</span>
                 </div>
               )}
             </Button>

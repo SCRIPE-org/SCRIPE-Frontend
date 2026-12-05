@@ -71,7 +71,7 @@ export function UsersView() {
         requiredPermission: SYSTEM_PERMISSIONS.USERS_DELETE,
       },
     ],
-    [t, handleBulkActivate, handleBulkDeactivate, handleBulkDelete]
+    [t, handleBulkActivate, handleBulkDeactivate, handleBulkDelete],
   );
 
   // ============ Config ============
@@ -219,7 +219,7 @@ export function UsersView() {
       hideAddButton: true,
       dataExchange: { entityKey: "identity.user" },
     }),
-    [t, configBase, bulkActions, handleToggleActive, handleUnlock, isTogglingActive]
+    [t, configBase, bulkActions, handleToggleActive, handleUnlock, isTogglingActive],
   );
 
   return <GenericCrudView<UsersEntity> config={config} viewModel={vm} />;

@@ -134,13 +134,13 @@ export function useConvertValueTypeViewModel() {
           t("customField.convertValueType.toast.applied", {
             converted: res.converted,
             examined: res.examined,
-          })
+          }),
         );
       } else {
         toast.warning(
           t("customField.convertValueType.toast.refused", {
             refusals: res.totalRefusals,
-          })
+          }),
         );
       }
     },
@@ -171,7 +171,7 @@ export function useConvertValueTypeViewModel() {
             restored: res.restored,
             snapshotsFound: res.snapshotsFound,
             skipped,
-          })
+          }),
         );
         return;
       }
@@ -179,7 +179,7 @@ export function useConvertValueTypeViewModel() {
       toast.success(
         t("customField.convertValueType.toast.rollbackSuccess", {
           restored: res.restored,
-        })
+        }),
       );
     },
     onError: (err: Error) => {
@@ -200,7 +200,7 @@ export function useConvertValueTypeViewModel() {
       if (!canUpdate) return;
       await rollbackMutation.mutateAsync(jobRunId);
     },
-    [canUpdate, rollbackMutation]
+    [canUpdate, rollbackMutation],
   );
 
   return {

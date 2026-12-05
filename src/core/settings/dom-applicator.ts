@@ -144,7 +144,7 @@ export function applySettingsToDOM(settings: Settings): void {
     root.style.setProperty("--spacing-unit", SPACING_MAP[settings.spacingSize] || "1rem");
     root.style.setProperty(
       "--shadow-intensity",
-      SHADOW_MAP[settings.shadowIntensity] || "0 4px 6px -1px rgb(0 0 0 / 0.1)"
+      SHADOW_MAP[settings.shadowIntensity] || "0 4px 6px -1px rgb(0 0 0 / 0.1)",
     );
   });
 }

@@ -36,14 +36,14 @@ export function useSiteViewModel() {
       },
       create: async (data) => {
         const id = await siteRepository.create(
-          data as unknown as { name: string; address?: string; timeZone?: string }
+          data as unknown as { name: string; address?: string; timeZone?: string },
         );
         return { id } as unknown as Site;
       },
       update: async (id, data) => {
         await siteRepository.update(
           id,
-          data as unknown as { name: string; address?: string; timeZone?: string }
+          data as unknown as { name: string; address?: string; timeZone?: string },
         );
         return { id } as unknown as Site;
       },
@@ -51,7 +51,7 @@ export function useSiteViewModel() {
         await siteRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   return { vm };

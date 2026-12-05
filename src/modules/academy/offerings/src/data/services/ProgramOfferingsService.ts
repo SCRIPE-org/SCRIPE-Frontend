@@ -5,23 +5,20 @@ import type {
   CreateOfferingPayload,
   BranchSummary,
 } from "../../domain/entities/ProgramOffering";
-import type {
-  ProgramOfferingModel,
-  RawBranchItemModel,
-} from "../models/ProgramOfferingModel";
+import type { ProgramOfferingModel, RawBranchItemModel } from "../models/ProgramOfferingModel";
 import { ProgramOfferingMapper } from "../mappers/ProgramOfferingMapper";
 import { PROGRAM_OFFERINGS_ENDPOINTS } from "./program-offerings.endpoints";
 
 export class ProgramOfferingsService implements IProgramOfferingsService {
   constructor(
     private readonly api: IApiService,
-    private readonly orgApi?: IApiService
+    private readonly orgApi?: IApiService,
   ) {}
 
   async getOfferings(
     branchId?: string,
     seasonId?: string,
-    programId?: string
+    programId?: string,
   ): Promise<ProgramOffering[]> {
     const url = PROGRAM_OFFERINGS_ENDPOINTS.LIST(branchId, seasonId, programId);
     return await this.api.get<ProgramOfferingModel[]>(url);
@@ -36,9 +33,9 @@ export class ProgramOfferingsService implements IProgramOfferingsService {
     if (!this.orgApi) {
       throw new Error("Organization branch API client is not configured.");
     }
-    const res = await this.orgApi.get<
-      { items?: RawBranchItemModel[] } | RawBranchItemModel[]
-    >(PROGRAM_OFFERINGS_ENDPOINTS.BRANCHES());
+    const res = await this.orgApi.get<{ items?: RawBranchItemModel[] } | RawBranchItemModel[]>(
+      PROGRAM_OFFERINGS_ENDPOINTS.BRANCHES(),
+    );
     const items = Array.isArray(res) ? res : (res?.items ?? []);
     return items
       .map(ProgramOfferingMapper.toBranchSummary)

@@ -40,7 +40,7 @@ describe("StaffDocumentRepository fail-closed security", () => {
     await expect(repo.getDownloadUrl("enc-doc-1")).rejects.toThrow("unsafe");
     await expect(repo.downloadBlob("enc-doc-1")).resolves.toBeInstanceOf(Blob);
     expect(svc.downloadBlob).toHaveBeenCalledWith(
-      expect.stringContaining("/api/v1/downloads/session/ok-session")
+      expect.stringContaining("/api/v1/downloads/session/ok-session"),
     );
   });
 });

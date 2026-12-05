@@ -15,4 +15,3 @@ export const COMPENSATION_COMPONENT_ENDPOINTS = {
   REVISE: (id: string) => `${V1}/compensation-components/${id}/revise`,
   CANCEL: (id: string) => `${V1}/compensation-components/${id}/cancel`,
 } as const;
-

@@ -1,8 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import {
-  DataExchangeRepository,
-  clearAllDataExchangeCaches,
-} from "../DataExchangeRepository";
+import { DataExchangeRepository, clearAllDataExchangeCaches } from "../DataExchangeRepository";
 import type { IDataExchangeService } from "../../../domain/interfaces/IDataExchangeService";
 
 function createMockService(): IDataExchangeService {
@@ -179,7 +176,10 @@ describe("DataExchangeRepository hardening", () => {
   it("derives dynamic artifact extension (.csv, .tsv, .xlsx) from Blob MIME type", async () => {
     const createObjectUrlSpy = vi.fn(() => "blob:mock-url");
     const revokeSpy = vi.fn();
-    Object.defineProperty(URL, "createObjectURL", { value: createObjectUrlSpy, configurable: true });
+    Object.defineProperty(URL, "createObjectURL", {
+      value: createObjectUrlSpy,
+      configurable: true,
+    });
     Object.defineProperty(URL, "revokeObjectURL", { value: revokeSpy, configurable: true });
 
     const createdAnchors: HTMLAnchorElement[] = [];

@@ -23,13 +23,13 @@ export function useRecruitmentDirectoryViewModel() {
   const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
   const [status, setStatus] = useState(() => searchParams.get("status") ?? "");
   const [intendedBranchId, setIntendedBranchId] = useState(
-    () => searchParams.get("intendedBranchId") ?? ""
+    () => searchParams.get("intendedBranchId") ?? "",
   );
   const [intendedDepartmentId, setIntendedDepartmentId] = useState(
-    () => searchParams.get("intendedDepartmentId") ?? ""
+    () => searchParams.get("intendedDepartmentId") ?? "",
   );
   const [jobDefinitionId, setJobDefinitionId] = useState(
-    () => searchParams.get("jobDefinitionId") ?? ""
+    () => searchParams.get("jobDefinitionId") ?? "",
   );
   const [source, setSource] = useState(() => searchParams.get("source") ?? "");
   const [page, setPage] = useState(1);
@@ -83,7 +83,14 @@ export function useRecruitmentDirectoryViewModel() {
   });
 
   const departmentOptionsQuery = useQuery<OptionItem[]>({
-    queryKey: ["hrms", tenantScope, "options", "departments", intendedBranchId, "recruitment-filter"],
+    queryKey: [
+      "hrms",
+      tenantScope,
+      "options",
+      "departments",
+      intendedBranchId,
+      "recruitment-filter",
+    ],
     queryFn: () => staffRepo.getDepartmentOptions(intendedBranchId || undefined, false),
     staleTime: 5 * 60 * 1000,
   });
@@ -126,7 +133,9 @@ export function useRecruitmentDirectoryViewModel() {
 
   const updateStatusMutation = useMutation({
     mutationFn: ({ id, status: nextStatus }: { id: string; status: string }) =>
-      recruitmentRepo.updateStatus(id, { status: nextStatus as import("../../domain/entities/Candidate").CandidateStatus }),
+      recruitmentRepo.updateStatus(id, {
+        status: nextStatus as import("../../domain/entities/Candidate").CandidateStatus,
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["candidates", tenantScope] });
     },
@@ -183,8 +192,7 @@ export function useRecruitmentDirectoryViewModel() {
     pipelineSummary,
     isLoading: candidatesQuery.isLoading,
     isFetching: candidatesQuery.isFetching,
-    error:
-      candidatesQuery.error instanceof Error ? candidatesQuery.error.message : null,
+    error: candidatesQuery.error instanceof Error ? candidatesQuery.error.message : null,
 
     search,
     setSearch: (val: string) => {
@@ -218,8 +226,7 @@ export function useRecruitmentDirectoryViewModel() {
 
     branchOptions: branchOptionsQuery.data ?? [],
     departmentOptions: departmentOptionsQuery.data ?? [],
-    loadBranchDepartments: (branchId: string) =>
-      staffRepo.getDepartmentOptions(branchId, true),
+    loadBranchDepartments: (branchId: string) => staffRepo.getDepartmentOptions(branchId, true),
     jobDefinitionOptions: jobDefinitionOptionsQuery.data ?? [],
     jobGradeOptions: jobGradeOptionsQuery.data ?? [],
 

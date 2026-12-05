@@ -18,7 +18,7 @@ const {
 } = vi.hoisted(() => ({
   mockSearchParamsRef: {
     current: new URLSearchParams(
-      "client_id=test-client&redirect_uri=javascript:alert(document.domain)//&response_type=code&scope=openid&state=xyz&consent_ticket=signed-ticket"
+      "client_id=test-client&redirect_uri=javascript:alert(document.domain)//&response_type=code&scope=openid&state=xyz&consent_ticket=signed-ticket",
     ),
   },
   mockRouterReplace: vi.fn(),
@@ -114,7 +114,7 @@ describe("useOAuthConsentViewModel (SEC-03)", () => {
           consent_ticket: "signed-ticket",
           decision,
         },
-      })
+      }),
     );
   });
 
@@ -122,7 +122,7 @@ describe("useOAuthConsentViewModel (SEC-03)", () => {
     vi.useFakeTimers();
     const initialHref = window.location.href;
     mockSearchParamsRef.current = new URLSearchParams(
-      "client_id=test-client&redirect_uri=javascript:alert(document.domain)//&response_type=code&scope=openid&state=s1&consent_ticket=signed-ticket"
+      "client_id=test-client&redirect_uri=javascript:alert(document.domain)//&response_type=code&scope=openid&state=s1&consent_ticket=signed-ticket",
     );
 
     const { result } = renderHook(() => useOAuthConsentViewModel(), {
@@ -138,10 +138,7 @@ describe("useOAuthConsentViewModel (SEC-03)", () => {
       result.current.handleDeny();
     });
 
-    expect(mockBuildOidcConsentForm).toHaveBeenCalledWith(
-      mockSearchParamsRef.current,
-      "deny"
-    );
+    expect(mockBuildOidcConsentForm).toHaveBeenCalledWith(mockSearchParamsRef.current, "deny");
     expect(result.current.formAction).toBe("http://localhost:5035/connect/authorize");
     expect(result.current.formParams.decision).toBe("deny");
     expect(window.location.href).toBe(initialHref);
@@ -158,7 +155,7 @@ describe("useOAuthConsentViewModel (SEC-03)", () => {
     vi.useFakeTimers();
     const initialHref = window.location.href;
     mockSearchParamsRef.current = new URLSearchParams(
-      "client_id=test-client&redirect_uri=https://evil.example/phish&response_type=code&scope=openid&consent_ticket=signed-ticket"
+      "client_id=test-client&redirect_uri=https://evil.example/phish&response_type=code&scope=openid&consent_ticket=signed-ticket",
     );
 
     const { result } = renderHook(() => useOAuthConsentViewModel(), {
@@ -174,10 +171,7 @@ describe("useOAuthConsentViewModel (SEC-03)", () => {
       result.current.handleDeny();
     });
 
-    expect(mockBuildOidcConsentForm).toHaveBeenCalledWith(
-      mockSearchParamsRef.current,
-      "deny"
-    );
+    expect(mockBuildOidcConsentForm).toHaveBeenCalledWith(mockSearchParamsRef.current, "deny");
     expect(window.location.href).toBe(initialHref);
 
     act(() => {
@@ -190,7 +184,7 @@ describe("useOAuthConsentViewModel (SEC-03)", () => {
   it("redirects to /login (never to attacker redirect_uri) when access token is missing on handleDeny", () => {
     mockGetAccessToken.mockReturnValue(null);
     mockSearchParamsRef.current = new URLSearchParams(
-      "client_id=test-client&redirect_uri=javascript:alert(1)&response_type=code"
+      "client_id=test-client&redirect_uri=javascript:alert(1)&response_type=code",
     );
 
     const { result } = renderHook(() => useOAuthConsentViewModel(), {
@@ -219,10 +213,7 @@ describe("useOAuthConsentViewModel (SEC-03)", () => {
       result.current.handleApprove();
     });
 
-    expect(mockBuildOidcConsentForm).toHaveBeenCalledWith(
-      mockSearchParamsRef.current,
-      "approve"
-    );
+    expect(mockBuildOidcConsentForm).toHaveBeenCalledWith(mockSearchParamsRef.current, "approve");
     expect(result.current.formParams.decision).toBe("approve");
     act(() => {
       vi.runAllTimers();
@@ -234,7 +225,7 @@ describe("useOAuthConsentViewModel (SEC-03)", () => {
   it("strips consent_ticket from redirect param when missing token triggers login redirect", () => {
     mockGetAccessToken.mockReturnValue(null);
     mockSearchParamsRef.current = new URLSearchParams(
-      "client_id=test-client&response_type=code&scope=openid&consent_ticket=stale-ticket"
+      "client_id=test-client&response_type=code&scope=openid&consent_ticket=stale-ticket",
     );
 
     const { result } = renderHook(() => useOAuthConsentViewModel(), {
@@ -255,7 +246,7 @@ describe("useOAuthConsentViewModel (SEC-03)", () => {
   it("revokes session and navigates via backend /oidc/logout on handleSwitchAccount without reusing consent_ticket", async () => {
     mockApiLogout.mockResolvedValueOnce(undefined);
     mockBuildOidcLogoutUrl.mockReturnValueOnce(
-      "http://localhost:5035/oidc/logout?returnUrl=%2Fconnect%2Fauthorize%3Fclient_id%3Dtest-client"
+      "http://localhost:5035/oidc/logout?returnUrl=%2Fconnect%2Fauthorize%3Fclient_id%3Dtest-client",
     );
 
     const originalLocation = window.location;
@@ -288,7 +279,7 @@ describe("useOAuthConsentViewModel (SEC-03)", () => {
       expect(mockLogout).toHaveBeenCalled();
       expect(mockBuildOidcLogoutUrl).toHaveBeenCalledWith(mockSearchParamsRef.current);
       expect(assignedHref).toBe(
-        "http://localhost:5035/oidc/logout?returnUrl=%2Fconnect%2Fauthorize%3Fclient_id%3Dtest-client"
+        "http://localhost:5035/oidc/logout?returnUrl=%2Fconnect%2Fauthorize%3Fclient_id%3Dtest-client",
       );
       expect(mockRouterReplace).not.toHaveBeenCalled();
     } finally {

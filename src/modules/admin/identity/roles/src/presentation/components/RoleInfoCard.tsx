@@ -48,9 +48,11 @@ export function RoleInfoCard({
   const cachedWorkspaces = useNavigationStore((s) => s.workspaces);
   const storeContextKey = useNavigationStore((s) => s.contextKey);
   const scopeMode: LandingTargetScopeMode = role?.tenantId ? "tenant_role" : "platform_role";
-  const resolvedContextKey = storeContextKey || (role?.tenantId ? `tenant:${role.tenantId}` : "platform");
+  const resolvedContextKey =
+    storeContextKey || (role?.tenantId ? `tenant:${role.tenantId}` : "platform");
   const isMenuTarget = Boolean(
-    role?.defaultLandingTarget && role.defaultLandingTarget.trim().toLowerCase().startsWith("menu:")
+    role?.defaultLandingTarget &&
+    role.defaultLandingTarget.trim().toLowerCase().startsWith("menu:"),
   );
   const { catalog } = useRoleLandingCatalogViewModel(scopeMode, resolvedContextKey, isMenuTarget);
   const rawPct = totalCount > 0 ? (selectedCount / totalCount) * 100 : 0;
@@ -81,11 +83,7 @@ export function RoleInfoCard({
             {t("roles.roleDetails")}
           </CardTitle>
           {role?.isPermissionLocked && (
-            <Badge
-              variant="secondary"
-              data-testid="role-locked-badge"
-              className="gap-1 text-xs"
-            >
+            <Badge variant="secondary" data-testid="role-locked-badge" className="gap-1 text-xs">
               <Lock className="h-3 w-3" aria-hidden="true" />
               {t("roles.lockedBadge")}
             </Badge>

@@ -74,7 +74,7 @@ export function useMessageTemplatesViewModel() {
         await repo.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   // ─── Clone ─────────────────────────────────────────────────
@@ -126,7 +126,7 @@ export function useMessageTemplatesViewModel() {
         sampleData,
       });
     },
-    [previewMutation]
+    [previewMutation],
   );
 
   // ─── Config (NO JSX — columns defined in View) ─────────────
@@ -245,7 +245,7 @@ export function useMessageTemplatesViewModel() {
         await repo.delete(id);
       },
     }),
-    [t, repo]
+    [t, repo],
   );
 
   return {

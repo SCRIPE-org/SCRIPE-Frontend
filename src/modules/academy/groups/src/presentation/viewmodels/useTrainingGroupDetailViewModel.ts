@@ -18,7 +18,7 @@ import type {
   AssignAthletePayload,
   TransferAthletePayload,
   AssignCoachPayload,
-  UpdateTrainingGroupPayload
+  UpdateTrainingGroupPayload,
 } from "../../domain/entities/TrainingGroup";
 
 /**
@@ -60,7 +60,7 @@ export function useTrainingGroupDetailViewModel(repositoryOverride?: ITrainingGr
       try {
         const [groupData, rosterData] = await Promise.all([
           repository.getGroupById(groupId),
-          repository.getRoster(groupId, activeOnly)
+          repository.getRoster(groupId, activeOnly),
         ]);
         setGroup(groupData);
         setRoster(rosterData);
@@ -72,7 +72,7 @@ export function useTrainingGroupDetailViewModel(repositoryOverride?: ITrainingGr
         setLoading(false);
       }
     },
-    [canView, tenantId, repository, t]
+    [canView, tenantId, repository, t],
   );
 
   const loadEligibleEnrollments = useCallback(
@@ -81,9 +81,13 @@ export function useTrainingGroupDetailViewModel(repositoryOverride?: ITrainingGr
       setLoadingSelectors(true);
       try {
         const data = await locator.enrollmentsRepository.getEnrollments(offeringId);
-        const activeRosterIds = new Set(roster.filter((r) => r.status === "Active").map((r) => r.enrollmentId));
+        const activeRosterIds = new Set(
+          roster.filter((r) => r.status === "Active").map((r) => r.enrollmentId),
+        );
         setAvailableEnrollments(
-          ((data ?? []) as unknown as AcademyEnrollmentSummary[]).filter((e) => !activeRosterIds.has(e.id))
+          ((data ?? []) as unknown as AcademyEnrollmentSummary[]).filter(
+            (e) => !activeRosterIds.has(e.id),
+          ),
         );
       } catch (err) {
         const msg = err instanceof Error ? err.message : t("academyGroups.loadError");
@@ -92,7 +96,7 @@ export function useTrainingGroupDetailViewModel(repositoryOverride?: ITrainingGr
         setLoadingSelectors(false);
       }
     },
-    [canView, tenantId, locator.enrollmentsRepository, roster, t]
+    [canView, tenantId, locator.enrollmentsRepository, roster, t],
   );
 
   const loadTransferTargets = useCallback(
@@ -101,7 +105,9 @@ export function useTrainingGroupDetailViewModel(repositoryOverride?: ITrainingGr
       setLoadingSelectors(true);
       try {
         const data = await repository.getGroups(offeringId);
-        setOtherGroups((data ?? []).filter((g) => g.id !== currentGroupId && g.status === "Active"));
+        setOtherGroups(
+          (data ?? []).filter((g) => g.id !== currentGroupId && g.status === "Active"),
+        );
       } catch (err) {
         const msg = err instanceof Error ? err.message : t("academyGroups.loadError");
         toastRef.current.error(t("academyGroups.loadError"), { description: msg });
@@ -109,7 +115,7 @@ export function useTrainingGroupDetailViewModel(repositoryOverride?: ITrainingGr
         setLoadingSelectors(false);
       }
     },
-    [canView, tenantId, repository, t]
+    [canView, tenantId, repository, t],
   );
 
   const loadAvailableCoaches = useCallback(
@@ -118,7 +124,9 @@ export function useTrainingGroupDetailViewModel(repositoryOverride?: ITrainingGr
       setLoadingSelectors(true);
       try {
         const data = await repository.getAvailableCoaches(sportId, branchId);
-        const assignedIds = new Set((group?.coaches ?? []).filter((c) => c.isActive).map((c) => c.staffMemberId));
+        const assignedIds = new Set(
+          (group?.coaches ?? []).filter((c) => c.isActive).map((c) => c.staffMemberId),
+        );
         setAvailableCoaches((data ?? []).filter((c) => !assignedIds.has(c.staffMemberId)));
       } catch (err) {
         const msg = err instanceof Error ? err.message : t("academyGroups.loadError");
@@ -127,7 +135,7 @@ export function useTrainingGroupDetailViewModel(repositoryOverride?: ITrainingGr
         setLoadingSelectors(false);
       }
     },
-    [canView, tenantId, repository, group?.coaches, t]
+    [canView, tenantId, repository, group?.coaches, t],
   );
 
   const updateGroup = useCallback(
@@ -148,7 +156,7 @@ export function useTrainingGroupDetailViewModel(repositoryOverride?: ITrainingGr
         setLoading(false);
       }
     },
-    [repository, t]
+    [repository, t],
   );
 
   const assignAthlete = useCallback(
@@ -168,7 +176,7 @@ export function useTrainingGroupDetailViewModel(repositoryOverride?: ITrainingGr
         setLoading(false);
       }
     },
-    [repository, loadGroupDetails, t]
+    [repository, loadGroupDetails, t],
   );
 
   const removeAthlete = useCallback(
@@ -188,7 +196,7 @@ export function useTrainingGroupDetailViewModel(repositoryOverride?: ITrainingGr
         setLoading(false);
       }
     },
-    [repository, loadGroupDetails, t]
+    [repository, loadGroupDetails, t],
   );
 
   const transferAthlete = useCallback(
@@ -208,7 +216,7 @@ export function useTrainingGroupDetailViewModel(repositoryOverride?: ITrainingGr
         setLoading(false);
       }
     },
-    [repository, loadGroupDetails, t]
+    [repository, loadGroupDetails, t],
   );
 
   const assignCoach = useCallback(
@@ -228,7 +236,7 @@ export function useTrainingGroupDetailViewModel(repositoryOverride?: ITrainingGr
         setLoading(false);
       }
     },
-    [repository, loadGroupDetails, t]
+    [repository, loadGroupDetails, t],
   );
 
   const removeCoach = useCallback(
@@ -248,7 +256,7 @@ export function useTrainingGroupDetailViewModel(repositoryOverride?: ITrainingGr
         setLoading(false);
       }
     },
-    [repository, loadGroupDetails, t]
+    [repository, loadGroupDetails, t],
   );
 
   useEffect(() => {
@@ -286,6 +294,6 @@ export function useTrainingGroupDetailViewModel(repositoryOverride?: ITrainingGr
     removeAthlete,
     transferAthlete,
     assignCoach,
-    removeCoach
+    removeCoach,
   };
 }

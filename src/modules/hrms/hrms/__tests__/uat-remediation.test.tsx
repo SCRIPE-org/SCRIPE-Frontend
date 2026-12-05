@@ -12,8 +12,14 @@ import { CompensationTab } from "../staff-member/src/presentation/components/Com
 import { CreateCompensationComponentModal } from "../staff-member/src/presentation/components/CreateCompensationComponentModal";
 import { RegisterCompensationModal } from "../staff-member/src/presentation/components/RegisterCompensationModal";
 import { StaffCompensationSummary } from "../staff-member/src/domain/entities/CompensationRecord";
-import { CompensationComponent, CompensationComponentsSummary } from "../staff-member/src/domain/entities/CompensationComponent";
-import { validatePositiveMonetaryAmount, getValidationErrorText } from "../shared/validation/egyptValidation";
+import {
+  CompensationComponent,
+  CompensationComponentsSummary,
+} from "../staff-member/src/domain/entities/CompensationComponent";
+import {
+  validatePositiveMonetaryAmount,
+  getValidationErrorText,
+} from "../shared/validation/egyptValidation";
 
 let mockLang: "en" | "ar" = "ar";
 
@@ -32,7 +38,7 @@ function lookupKey(obj: Record<string, unknown>, path: string): string | undefin
 function translateTest(
   key: string,
   fallbackOrParams?: string | Record<string, string>,
-  params?: Record<string, string>
+  params?: Record<string, string>,
 ): string {
   const recDict = mockLang === "ar" ? recruitmentAr : recruitmentEn;
   const staffDict = mockLang === "ar" ? staffAr : staffEn;
@@ -40,7 +46,8 @@ function translateTest(
     lookupKey(recDict as unknown as Record<string, unknown>, key) ??
     lookupKey(staffDict as unknown as Record<string, unknown>, key) ??
     (typeof fallbackOrParams === "string" ? fallbackOrParams : key);
-  const vars = typeof fallbackOrParams === "object" && fallbackOrParams !== null ? fallbackOrParams : params;
+  const vars =
+    typeof fallbackOrParams === "object" && fallbackOrParams !== null ? fallbackOrParams : params;
   if (vars) {
     for (const [k, v] of Object.entries(vars)) {
       template = template.replace(`{${k}}`, String(v));
@@ -118,7 +125,8 @@ describe("HRMS Manual UAT Remediation Regression Suite (UAT-002..UAT-012)", () =
     const rescheduled = RecruitmentMapper.toActivityEntity({
       id: "act-2",
       activityType: "InterviewRescheduled",
-      description: "Interview Round #1 (HR) rescheduled from 2026-11-30 10:00 UTC to 2026-12-01 12:00 UTC.",
+      description:
+        "Interview Round #1 (HR) rescheduled from 2026-11-30 10:00 UTC to 2026-12-01 12:00 UTC.",
       previousStatus: "InterviewScheduled",
       newStatus: "InterviewScheduled",
       details: "ضغط عمل",
@@ -134,7 +142,7 @@ describe("HRMS Manual UAT Remediation Regression Suite (UAT-002..UAT-012)", () =
     });
 
     const { container } = render(
-      <CandidateHistoryTab activities={[created, rescheduled, converted]} />
+      <CandidateHistoryTab activities={[created, rescheduled, converted]} />,
     );
 
     const text = container.textContent ?? "";
@@ -253,7 +261,7 @@ describe("HRMS Manual UAT Remediation Regression Suite (UAT-002..UAT-012)", () =
         onReviseComponent={vi.fn()}
         onCancelComponent={vi.fn()}
         onRefresh={vi.fn()}
-      />
+      />,
     );
 
     const text = container.textContent ?? "";
@@ -275,7 +283,7 @@ describe("HRMS Manual UAT Remediation Regression Suite (UAT-002..UAT-012)", () =
         onClose={vi.fn()}
         staffMemberId="staff-4"
         onSubmit={onRegister}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByText("تسجيل الأجر"));
@@ -301,7 +309,9 @@ describe("HRMS Manual UAT Remediation Regression Suite (UAT-002..UAT-012)", () =
 
     const onUpdate = vi
       .fn()
-      .mockRejectedValue(new Error("FinalizedPayrollSnapshotLocked: Cannot edit after finalized payroll."));
+      .mockRejectedValue(
+        new Error("FinalizedPayrollSnapshotLocked: Cannot edit after finalized payroll."),
+      );
     const onSwitchToRevise = vi.fn();
 
     render(
@@ -314,7 +324,7 @@ describe("HRMS Manual UAT Remediation Regression Suite (UAT-002..UAT-012)", () =
         onSubmit={vi.fn()}
         onUpdate={onUpdate}
         onSwitchToRevise={onSwitchToRevise}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByText("حفظ التعديلات"));

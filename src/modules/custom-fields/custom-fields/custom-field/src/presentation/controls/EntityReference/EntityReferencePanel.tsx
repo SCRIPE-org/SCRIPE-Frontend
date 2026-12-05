@@ -126,7 +126,10 @@ export function EntityReferencePanel({
         <CommandList>{renderBody()}</CommandList>
 
         {mayHaveMoreResults && (
-          <p className="border-t border-nx-line px-3 py-2 text-xs text-muted-foreground" role="status">
+          <p
+            className="border-t border-nx-line px-3 py-2 text-xs text-muted-foreground"
+            role="status"
+          >
             {t(`${I18N}.boundedResultsHint`)}
           </p>
         )}

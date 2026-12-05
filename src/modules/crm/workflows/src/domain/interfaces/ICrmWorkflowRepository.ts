@@ -8,13 +8,13 @@ export interface ICrmWorkflowRepository {
   getPipelines(entityType?: string): Promise<CrmWorkflowEntity[]>;
   savePipeline(
     pipelineId: string,
-    input: UpdateDefaultPipelineInput & { entityType?: string; isActive?: boolean }
+    input: UpdateDefaultPipelineInput & { entityType?: string; isActive?: boolean },
   ): Promise<CrmWorkflowEntity>;
   activatePipeline(pipelineId: string): Promise<CrmWorkflowEntity>;
   deletePipeline(pipelineId: string): Promise<boolean>;
   replacePipelineStage(
     pipelineId: string,
     stageKeyToRemove: string,
-    replacementStageKey: string
+    replacementStageKey: string,
   ): Promise<{ migratedRecordCount: number }>;
 }

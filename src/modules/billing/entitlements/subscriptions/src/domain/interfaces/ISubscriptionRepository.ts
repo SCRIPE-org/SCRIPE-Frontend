@@ -19,7 +19,7 @@ export interface ISubscriptionRepository {
   getAll(params?: SubscriptionListQueryParams): Promise<GlobalSubscriptionItem[]>;
   getByTenant(
     tenantId: string,
-    params?: SubscriptionListQueryParams
+    params?: SubscriptionListQueryParams,
   ): Promise<SubscriptionListItem[]>;
   getById(id: string): Promise<Subscription>;
   getCurrentTenantSubscription(): Promise<Subscription | null>;
@@ -42,7 +42,7 @@ export interface ISubscriptionRepository {
       currency?: string;
       promotionId?: string;
       skipPayment?: boolean;
-    }
+    },
   ): Promise<string>;
   change(
     tenantId: string,
@@ -52,7 +52,7 @@ export interface ISubscriptionRepository {
       promoCode?: string;
       currency?: string;
       promotionId?: string;
-    }
+    },
   ): Promise<void>;
   renew(tenantId: string, type: string): Promise<void>;
   convertTrial(tenantId: string, type: string): Promise<void>;
@@ -61,7 +61,7 @@ export interface ISubscriptionRepository {
     reason: string,
     useFallback?: boolean,
     refundType?: string,
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ): Promise<void>;
   resume(tenantId: string, type?: string): Promise<void>;
   cancel(
@@ -69,7 +69,7 @@ export interface ISubscriptionRepository {
     reason?: string,
     useFallback?: boolean,
     refundType?: string,
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ): Promise<void>;
   resync(tenantId: string): Promise<void>;
   revoke(id: string): Promise<void>;

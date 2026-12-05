@@ -21,19 +21,19 @@ export interface IMoneyService {
   getInvoices(
     page?: number,
     pageSize?: number,
-    filter?: MoneyListFilter
+    filter?: MoneyListFilter,
   ): Promise<MoneyPage<MoneyInvoice>>;
   getPayments(
     page?: number,
     pageSize?: number,
-    filter?: MoneyListFilter
+    filter?: MoneyListFilter,
   ): Promise<MoneyPage<MoneyPayment>>;
   recordPayment(input: RecordManualPaymentInput): Promise<MoneyPayment>;
   allocatePayment(
     paymentId: string,
     invoiceId: string,
     amount: number,
-    idempotencyKey: string
+    idempotencyKey: string,
   ): Promise<void>;
   issueReceipt(paymentId: string, idempotencyKey: string): Promise<void>;
   refundPayment(paymentId: string, input: RefundPaymentInput): Promise<void>;

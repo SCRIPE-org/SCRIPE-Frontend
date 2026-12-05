@@ -34,7 +34,7 @@ export class FieldGroupMapper {
       entity.labelEn,
       entity.sortOrder,
       entity.isGlobal,
-      entity.labelAr
+      entity.labelAr,
     );
   }
 

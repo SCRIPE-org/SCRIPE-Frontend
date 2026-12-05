@@ -225,7 +225,7 @@ export class OAuthAppListItem {
 export class RegenerateSecretResult {
   constructor(
     public readonly clientId: string,
-    public readonly newClientSecret: string
+    public readonly newClientSecret: string,
   ) {}
 }
 // ─── Create Response ────────────────────────────────────────────
@@ -237,7 +237,7 @@ export class CreateOAuthAppResponse {
   constructor(
     public readonly id: string,
     public readonly clientId: string,
-    public readonly clientSecret: string | null
+    public readonly clientSecret: string | null,
   ) {}
 }
 // ─── List Response ──────────────────────────────────────────────

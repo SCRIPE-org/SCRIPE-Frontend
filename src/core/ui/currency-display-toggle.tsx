@@ -108,7 +108,7 @@ export function CurrencyDisplayToggle({ className }: CurrencyDisplayToggleProps)
             <Check
               className={cn(
                 "h-3.5 w-3.5 text-nx-accent",
-                displayMode === "native" ? "visible" : "invisible"
+                displayMode === "native" ? "visible" : "invisible",
               )}
               aria-hidden="true"
             />

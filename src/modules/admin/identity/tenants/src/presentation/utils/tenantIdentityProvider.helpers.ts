@@ -40,7 +40,7 @@ export interface TenantIdpFormState {
 
 /** Builds initial dialog form state from an existing provider detail or sensible defaults. */
 export function buildInitialTenantIdpFormState(
-  provider: TenantIdentityProviderDetail | null
+  provider: TenantIdentityProviderDetail | null,
 ): TenantIdpFormState {
   if (!provider) {
     return {
@@ -109,7 +109,7 @@ export function toTenantIdpSlug(name: string): string {
 /** Converts dialog form state into a create/update domain payload. */
 export function buildTenantIdpSavePayload(
   form: TenantIdpFormState,
-  rowVersion?: string | null
+  rowVersion?: string | null,
 ): CreateTenantIdentityProviderPayload | UpdateTenantIdentityProviderPayload {
   return {
     name: form.name,
@@ -142,7 +142,7 @@ export function buildTenantIdpSavePayload(
 /** Builds a full update payload preserving existing secret & settings while toggling `isActive`. */
 export function buildTenantIdpToggleUpdatePayload(
   detail: TenantIdentityProviderDetail,
-  nextActive: boolean
+  nextActive: boolean,
 ): UpdateTenantIdentityProviderPayload {
   return {
     name: detail.name,

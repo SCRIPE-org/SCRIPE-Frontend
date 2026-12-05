@@ -53,10 +53,14 @@ describe("crmTransitionTypes dynamic schema and dialog flags", () => {
         requiredExitFields: [],
       },
     });
-    expect(deriveTransitionDialogFlags(doneLeadNoConvert, { id: "l-1" }, "lead").isLeadConvert).toBe(false);
+    expect(
+      deriveTransitionDialogFlags(doneLeadNoConvert, { id: "l-1" }, "lead").isLeadConvert,
+    ).toBe(false);
 
     const convertLead = makeEval({ shouldTriggerDealConversion: true });
-    expect(deriveTransitionDialogFlags(convertLead, { id: "l-1" }, "lead").isLeadConvert).toBe(true);
+    expect(deriveTransitionDialogFlags(convertLead, { id: "l-1" }, "lead").isLeadConvert).toBe(
+      true,
+    );
   });
 
   it("renders and validates solutionFitConfirmed, primaryContactRole, and qualificationNotes dynamically", () => {
@@ -73,7 +77,12 @@ describe("crmTransitionTypes dynamic schema and dialog flags", () => {
     expect(flags.requireQualificationNotes).toBe(false);
 
     const schema = buildTransitionSchema({ flags, entityType: "deal", t });
-    expect(schema.safeParse({ solutionFitConfirmed: false, primaryContactRole: "" }).success).toBe(false);
-    expect(schema.safeParse({ solutionFitConfirmed: true, primaryContactRole: "Decision Maker" }).success).toBe(true);
+    expect(schema.safeParse({ solutionFitConfirmed: false, primaryContactRole: "" }).success).toBe(
+      false,
+    );
+    expect(
+      schema.safeParse({ solutionFitConfirmed: true, primaryContactRole: "Decision Maker" })
+        .success,
+    ).toBe(true);
   });
 });

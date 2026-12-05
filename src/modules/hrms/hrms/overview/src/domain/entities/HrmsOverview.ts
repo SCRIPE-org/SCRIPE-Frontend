@@ -229,4 +229,3 @@ export class ExpiringContractItem {
     return this.data.status;
   }
 }
-

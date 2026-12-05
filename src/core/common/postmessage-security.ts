@@ -39,7 +39,7 @@ export function isTrustedSameOriginParentMessage(event: MessageEvent): boolean {
  */
 export function isTrustedSameOriginIframeMessage(
   event: MessageEvent,
-  iframe: HTMLIFrameElement | null
+  iframe: HTMLIFrameElement | null,
 ): boolean {
   if (typeof window === "undefined" || !iframe?.contentWindow) return false;
   if (event.origin !== window.location.origin) return false;
@@ -114,7 +114,7 @@ export function parseStudioDraftUpdateMessage(data: unknown): ValidStudioDraftPa
  */
 export function parseDashboardSettingsUpdateMessage(
   data: unknown,
-  validKeys: ReadonlySet<string>
+  validKeys: ReadonlySet<string>,
 ): Record<string, unknown> | null {
   if (!isPlainRecord(data) || data.type !== "DASHBOARD_SETTINGS_UPDATE") return null;
   if (!isPlainRecord(data.settings)) return null;
@@ -161,7 +161,7 @@ export function isSafeInternalRoutePath(rawPath: unknown): string | null {
  */
 export function validateExternalPluginOriginUrl(
   rawUrl: unknown,
-  options?: { allowSameOrigin?: boolean; isDev?: boolean }
+  options?: { allowSameOrigin?: boolean; isDev?: boolean },
 ): URL | null {
   if (typeof rawUrl !== "string") return null;
   const cleaned = stripAsciiControlChars(rawUrl).trim();

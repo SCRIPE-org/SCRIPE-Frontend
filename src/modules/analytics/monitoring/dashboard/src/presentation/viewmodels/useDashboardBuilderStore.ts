@@ -177,7 +177,7 @@ export const useDashboardBuilderStore = create<DashboardBuilderState>((set, get)
       widgets: state.widgets.map((w) =>
         w.id === id
           ? { ...w, ...updates, props: updates.props ? { ...w.props, ...updates.props } : w.props }
-          : w
+          : w,
       ),
     });
   },
@@ -205,7 +205,7 @@ export const useDashboardBuilderStore = create<DashboardBuilderState>((set, get)
     set({
       ...history,
       widgets: state.widgets.map((w) =>
-        w.id === id ? { ...w, zIndex: Math.max(0, w.zIndex + delta) } : w
+        w.id === id ? { ...w, zIndex: Math.max(0, w.zIndex + delta) } : w,
       ),
     });
   },

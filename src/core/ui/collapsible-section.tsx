@@ -66,7 +66,7 @@ export function CollapsibleSection({
           "transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
           "hover:bg-nx-hover",
           "focus-visible:shadow-nx-focus focus-visible:outline-none",
-          "disabled:cursor-not-allowed disabled:text-nx-ink-3 disabled:hover:bg-transparent"
+          "disabled:cursor-not-allowed disabled:text-nx-ink-3 disabled:hover:bg-transparent",
         )}
         disabled={isLocked}
         dir="auto"
@@ -94,7 +94,7 @@ export function CollapsibleSection({
           className={cn(
             "h-3 w-3 shrink-0 text-nx-ink-3",
             "transition-transform duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-            isOpen && "rotate-180"
+            isOpen && "rotate-180",
           )}
         />
       </button>

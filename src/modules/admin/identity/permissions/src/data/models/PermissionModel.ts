@@ -53,7 +53,7 @@ export class PermissionModel {
     public readonly descriptionAr?: string,
     public readonly nameEn?: string,
     public readonly nameAr?: string,
-    public readonly platformOnly?: boolean
+    public readonly platformOnly?: boolean,
   ) {}
 
   /**
@@ -73,7 +73,7 @@ export class PermissionModel {
       json.descriptionAr,
       json.nameEn,
       json.nameAr,
-      json.platformOnly
+      json.platformOnly,
     );
   }
 

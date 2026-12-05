@@ -28,7 +28,11 @@ let mockRouteDescriptors = new Map<
   string,
   {
     route: string;
-    accessState: "authorized" | "tenant_context_required" | "platform_context_required" | "feature_disabled";
+    accessState:
+      | "authorized"
+      | "tenant_context_required"
+      | "platform_context_required"
+      | "feature_disabled";
     workspaceKey?: string | null;
     requiresTenantContext: boolean;
   }
@@ -221,7 +225,7 @@ describe("NexusSearchPalette — unlocked workspaces, unhydrated routes & <bdi> 
     ];
   });
 
-  it("indexes unlocked workspaces + unhydrated routeDescriptors, omits locked workspaces, and isolates routes in <bdi dir=\"ltr\">", () => {
+  it('indexes unlocked workspaces + unhydrated routeDescriptors, omits locked workspaces, and isolates routes in <bdi dir="ltr">', () => {
     const onOpenChange = vi.fn();
     render(<NexusSearchPalette open={true} onOpenChange={onOpenChange} />);
 
@@ -351,7 +355,9 @@ describe("NexusSearchPalette — unlocked workspaces, unhydrated routes & <bdi> 
     const onOpenChange = vi.fn();
     const { rerender } = render(<NexusSearchPalette open={true} onOpenChange={onOpenChange} />);
 
-    const setAction = screen.getByText("Set as Venue Ops start page").closest("[cmdk-item]") as HTMLElement;
+    const setAction = screen
+      .getByText("Set as Venue Ops start page")
+      .closest("[cmdk-item]") as HTMLElement;
     fireEvent.click(setAction);
 
     await waitFor(() => {
@@ -360,7 +366,9 @@ describe("NexusSearchPalette — unlocked workspaces, unhydrated routes & <bdi> 
     expect(onOpenChange).toHaveBeenCalledWith(false);
 
     // Manage start pages routes cleanly to /account/preferences
-    const manageAction = screen.getByText("Manage start pages").closest("[cmdk-item]") as HTMLElement;
+    const manageAction = screen
+      .getByText("Manage start pages")
+      .closest("[cmdk-item]") as HTMLElement;
     fireEvent.click(manageAction);
     expect(mockPush).toHaveBeenCalledWith("/account/preferences");
 

@@ -105,7 +105,7 @@ export function ResponsiveTabs({ tabs, activeTab, onTabChange, className }: Resp
                 "[&_svg]:pointer-events-none [&_svg]:shrink-0",
                 isActive
                   ? "bg-nx-surface text-nx-ink shadow-[inset_0_0_0_1px_var(--nx-line-hi)]"
-                  : "text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
+                  : "text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink",
               )}
             >
               {tab.icon}

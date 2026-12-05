@@ -8,13 +8,7 @@ import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import { Badge } from "@core/ui/badge";
 import { Checkbox } from "@core/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@core/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
 import { TanStackCrudTable, type DataGridColumn } from "@core/crud";
 import { useI18n } from "@core/providers/i18n-provider";
 import type {
@@ -28,7 +22,7 @@ function CsvPreviewWorkbench({ rows }: { rows: CsvPreviewResult["rows"] }) {
   const { t } = useI18n();
   const data = useMemo<CsvPreviewTableRow[]>(
     () => rows.map((row) => ({ ...row, id: String(row.rowIndex) })),
-    [rows]
+    [rows],
   );
   const columns = useMemo<DataGridColumn<CsvPreviewTableRow>[]>(
     () => [
@@ -92,7 +86,7 @@ function CsvPreviewWorkbench({ rows }: { rows: CsvPreviewResult["rows"] }) {
         ),
       },
     ],
-    [t]
+    [t],
   );
 
   return (
@@ -117,7 +111,7 @@ interface CsvImportModalProps {
   onExecuteImport: (
     content: string,
     timezone: string,
-    overwrite: boolean
+    overwrite: boolean,
   ) => Promise<CsvImportExecutionResult>;
   preview: CsvPreviewResult | null;
   isPreviewing: boolean;
@@ -208,9 +202,7 @@ export function CsvImportModal({
                 </div>
                 <div className="rounded-lg border border-nx-line bg-nx-surface p-2">
                   <div className="text-xs text-nx-ink-3">{t("attendance.csvModal.updated")}</div>
-                  <div className="font-mono text-lg font-bold text-info">
-                    {result.updatedCount}
-                  </div>
+                  <div className="font-mono text-lg font-bold text-info">{result.updatedCount}</div>
                 </div>
                 <div className="rounded-lg border border-nx-line bg-nx-surface p-2">
                   <div className="text-xs text-nx-ink-3">{t("attendance.csvModal.skipped")}</div>
@@ -249,10 +241,7 @@ export function CsvImportModal({
                       checked={overwrite}
                       onCheckedChange={(checked) => setOverwrite(Boolean(checked))}
                     />
-                    <Label
-                      htmlFor="overwrite-cb"
-                      className="text-xs text-nx-ink-2 cursor-pointer"
-                    >
+                    <Label htmlFor="overwrite-cb" className="text-xs text-nx-ink-2 cursor-pointer">
                       {t("attendance.csvModal.overwriteLabel")}
                     </Label>
                   </div>
@@ -277,7 +266,9 @@ export function CsvImportModal({
                   className="border-nx-line bg-nx-raised text-nx-ink hover:bg-nx-raised"
                 >
                   <UploadCloud className="me-1.5 h-3.5 w-3.5 text-primary" />
-                  {isPreviewing ? t("attendance.csvModal.validating") : t("attendance.csvModal.previewBtn")}
+                  {isPreviewing
+                    ? t("attendance.csvModal.validating")
+                    : t("attendance.csvModal.previewBtn")}
                 </Button>
               </div>
 
@@ -285,25 +276,31 @@ export function CsvImportModal({
                 <div className="space-y-3 pt-2">
                   <div className="grid grid-cols-4 gap-2">
                     <div className="rounded-lg border border-nx-line bg-nx-raised p-2 text-center">
-                      <span className="text-[11px] text-nx-ink-3">{t("attendance.csvModal.total")}</span>
-                      <p className="font-mono text-sm font-bold text-nx-ink">
-                        {preview.totalRows}
-                      </p>
+                      <span className="text-[11px] text-nx-ink-3">
+                        {t("attendance.csvModal.total")}
+                      </span>
+                      <p className="font-mono text-sm font-bold text-nx-ink">{preview.totalRows}</p>
                     </div>
                     <div className="rounded-lg border border-success/20 bg-success/10 p-2 text-center">
-                      <span className="text-[11px] text-success">{t("attendance.csvModal.valid")}</span>
+                      <span className="text-[11px] text-success">
+                        {t("attendance.csvModal.valid")}
+                      </span>
                       <p className="font-mono text-sm font-bold text-success">
                         {preview.validRows}
                       </p>
                     </div>
                     <div className="rounded-lg border border-warning/20 bg-warning/10 p-2 text-center">
-                      <span className="text-[11px] text-warning">{t("attendance.csvModal.duplicates")}</span>
+                      <span className="text-[11px] text-warning">
+                        {t("attendance.csvModal.duplicates")}
+                      </span>
                       <p className="font-mono text-sm font-bold text-warning">
                         {preview.duplicateRows}
                       </p>
                     </div>
                     <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-2 text-center">
-                      <span className="text-[11px] text-destructive">{t("attendance.csvModal.conflictsInvalid")}</span>
+                      <span className="text-[11px] text-destructive">
+                        {t("attendance.csvModal.conflictsInvalid")}
+                      </span>
                       <p className="font-mono text-sm font-bold text-destructive">
                         {preview.invalidRows + preview.conflictRows}
                       </p>
@@ -330,9 +327,11 @@ export function CsvImportModal({
                 type="button"
                 onClick={handleExecute}
                 disabled={!preview || preview.validRows === 0 || isImporting}
- className="font-medium"
+                className="font-medium"
               >
-                {isImporting ? t("attendance.csvModal.importing") : t("attendance.csvModal.executeBtn")}
+                {isImporting
+                  ? t("attendance.csvModal.importing")
+                  : t("attendance.csvModal.executeBtn")}
               </Button>
             )}
           </DialogFooter>

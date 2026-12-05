@@ -80,9 +80,9 @@ export function CatalogView({ vm, t, language }: CatalogViewProps) {
   const modules = useMemo(
     () =>
       [...new Set([...CANONICAL_MODULES, ...items.map((feature) => feature.module)])].sort(
-        (left, right) => left.localeCompare(right)
+        (left, right) => left.localeCompare(right),
       ),
-    [items]
+    [items],
   );
 
   const filteredFeatures = useMemo(() => {

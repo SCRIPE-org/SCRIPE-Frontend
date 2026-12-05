@@ -30,50 +30,48 @@ export const CertificationListView = React.memo(function CertificationListView()
   const locale = resolveIntlLocale(language);
 
   const columns: DataGridColumn<Certification>[] = [
-      {
-        key: "name",
-        label: t("certification.fields.name"),
-        sortable: true,
-        locked: true,
-        priority: "core",
-        render: (value: string, row: Certification) => (
-          <CellIdentity primary={value} secondary={row.issuer} />
-        ),
-      },
-      {
-        key: "issuer",
-        label: t("certification.fields.issuer"),
-        sortable: true,
-        priority: "secondary",
-      },
-      {
-        key: "staffMemberId",
-        label: t("certification.fields.staffMemberId"),
-        sortable: true,
-        priority: "secondary",
-      },
-      {
-        key: "issuedOn",
-        label: t("certification.fields.issuedOn"),
-        priority: "secondary",
-        render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
-        sortable: true,
-      },
-      {
-        key: "expiresOn",
-        label: t("certification.fields.expiresOn"),
-        priority: "core",
-        render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
-        sortable: true,
-      },
-      {
-        key: "createdAt",
-        label: t("common.createdAt"),
-        priority: "detail",
-        render: (value: string) => (
-          <CellDate value={value} format="medium" locale={locale} muted />
-        ),
-      },
+    {
+      key: "name",
+      label: t("certification.fields.name"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+      render: (value: string, row: Certification) => (
+        <CellIdentity primary={value} secondary={row.issuer} />
+      ),
+    },
+    {
+      key: "issuer",
+      label: t("certification.fields.issuer"),
+      sortable: true,
+      priority: "secondary",
+    },
+    {
+      key: "staffMemberId",
+      label: t("certification.fields.staffMemberId"),
+      sortable: true,
+      priority: "secondary",
+    },
+    {
+      key: "issuedOn",
+      label: t("certification.fields.issuedOn"),
+      priority: "secondary",
+      render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
+      sortable: true,
+    },
+    {
+      key: "expiresOn",
+      label: t("certification.fields.expiresOn"),
+      priority: "core",
+      render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
+      sortable: true,
+    },
+    {
+      key: "createdAt",
+      label: t("common.createdAt"),
+      priority: "detail",
+      render: (value: string) => <CellDate value={value} format="medium" locale={locale} muted />,
+    },
   ];
 
   const config: CrudConfig<Certification> = {

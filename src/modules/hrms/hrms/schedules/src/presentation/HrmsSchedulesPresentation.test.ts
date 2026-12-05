@@ -21,13 +21,62 @@ describe("HRMS Phase 03 Sprint 01: Schedules & Shifts Presentation & Domain Gate
         graceLateMinutes: 15,
         graceEarlyDepartureMinutes: 10,
         days: [
-          { dayOfWeek: 0, isWorkingDay: true, startTime: "09:00:00", endTime: "17:00:00", breakMinutes: 60, expectedHours: 7 },
-          { dayOfWeek: 1, isWorkingDay: true, startTime: "09:00:00", endTime: "17:00:00", breakMinutes: 60, expectedHours: 7 },
-          { dayOfWeek: 2, isWorkingDay: true, startTime: "09:00:00", endTime: "17:00:00", breakMinutes: 60, expectedHours: 7 },
-          { dayOfWeek: 3, isWorkingDay: true, startTime: "09:00:00", endTime: "17:00:00", breakMinutes: 60, expectedHours: 7 },
-          { dayOfWeek: 4, isWorkingDay: true, startTime: "09:00:00", endTime: "17:00:00", breakMinutes: 60, expectedHours: 7 },
-          { dayOfWeek: 5, isWorkingDay: false, startTime: null, endTime: null, breakMinutes: 0, expectedHours: 0 },
-          { dayOfWeek: 6, isWorkingDay: false, startTime: null, endTime: null, breakMinutes: 0, expectedHours: 0 },
+          {
+            dayOfWeek: 0,
+            isWorkingDay: true,
+            startTime: "09:00:00",
+            endTime: "17:00:00",
+            breakMinutes: 60,
+            expectedHours: 7,
+          },
+          {
+            dayOfWeek: 1,
+            isWorkingDay: true,
+            startTime: "09:00:00",
+            endTime: "17:00:00",
+            breakMinutes: 60,
+            expectedHours: 7,
+          },
+          {
+            dayOfWeek: 2,
+            isWorkingDay: true,
+            startTime: "09:00:00",
+            endTime: "17:00:00",
+            breakMinutes: 60,
+            expectedHours: 7,
+          },
+          {
+            dayOfWeek: 3,
+            isWorkingDay: true,
+            startTime: "09:00:00",
+            endTime: "17:00:00",
+            breakMinutes: 60,
+            expectedHours: 7,
+          },
+          {
+            dayOfWeek: 4,
+            isWorkingDay: true,
+            startTime: "09:00:00",
+            endTime: "17:00:00",
+            breakMinutes: 60,
+            expectedHours: 7,
+          },
+          {
+            dayOfWeek: 5,
+            isWorkingDay: false,
+            startTime: null,
+            endTime: null,
+            breakMinutes: 0,
+            expectedHours: 0,
+          },
+          {
+            dayOfWeek: 6,
+            isWorkingDay: false,
+            startTime: null,
+            endTime: null,
+            breakMinutes: 0,
+            expectedHours: 0,
+          },
         ],
         createdAt: "2026-03-01T00:00:00Z",
         modifiedAt: null,
@@ -188,19 +237,19 @@ describe("HRMS Phase 03 Sprint 01: Schedules & Shifts Presentation & Domain Gate
   describe("Bilingual Locale Parity (EN / AR)", () => {
     it("ensures key structure parity for workSchedules (EN / AR)", () => {
       expect(Object.keys(schedulesEn.workSchedules.fields).sort()).toEqual(
-        Object.keys(schedulesAr.workSchedules.fields).sort()
+        Object.keys(schedulesAr.workSchedules.fields).sort(),
       );
       expect(Object.keys(schedulesEn.workSchedules.daysOfWeek).sort()).toEqual(
-        Object.keys(schedulesAr.workSchedules.daysOfWeek).sort()
+        Object.keys(schedulesAr.workSchedules.daysOfWeek).sort(),
       );
       expect(Object.keys(schedulesEn.workSchedules.shortDaysOfWeek).sort()).toEqual(
-        Object.keys(schedulesAr.workSchedules.shortDaysOfWeek).sort()
+        Object.keys(schedulesAr.workSchedules.shortDaysOfWeek).sort(),
       );
     });
 
     it("ensures key structure parity for shiftTemplates (EN / AR)", () => {
       expect(Object.keys(schedulesEn.shiftTemplates.fields).sort()).toEqual(
-        Object.keys(schedulesAr.shiftTemplates.fields).sort()
+        Object.keys(schedulesAr.shiftTemplates.fields).sort(),
       );
       expect(schedulesAr.shiftTemplates.fields.name).toBeTruthy();
       expect(schedulesAr.shiftTemplates.fields.isOvernight).toBeTruthy();

@@ -26,14 +26,18 @@ describe("ExternalLocationsService", () => {
 
   it("fetches locations with optional branch filter", async () => {
     const mockLocations = [
-      { id: "loc1", nameEn: "Community Pitch", availabilityDisclaimer: "Externally managed - availability unverified" },
+      {
+        id: "loc1",
+        nameEn: "Community Pitch",
+        availabilityDisclaimer: "Externally managed - availability unverified",
+      },
     ];
     mockApi.get.mockResolvedValue(mockLocations);
 
     const res = await service.getLocations("b1");
 
     expect(mockApi.get).toHaveBeenCalledWith(
-      expect.stringContaining("/academy/locations?branchId=b1")
+      expect.stringContaining("/academy/locations?branchId=b1"),
     );
     expect(res).toEqual(mockLocations);
   });
@@ -56,7 +60,7 @@ describe("ExternalLocationsService", () => {
 
     expect(mockApi.post).toHaveBeenCalledWith(
       expect.stringContaining("/academy/locations"),
-      payload
+      payload,
     );
     expect(res.availabilityDisclaimer).toBe("Externally managed - availability unverified");
   });

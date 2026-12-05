@@ -114,7 +114,7 @@ export function useDsrViewModel() {
       },
       // "create" is intercepted by onCreateClick — this stub is never called
       create: async () => ({}) as DataSubjectRequest,
-    }
+    },
   );
 
   // ── Custom Fields ─────────────────────────────────────────────────────────────
@@ -155,13 +155,13 @@ export function useDsrViewModel() {
       if (Object.keys(decoded).length === 0) return;
       await getCustomFieldsExtension()?.saveValues(DSR_ENTITY_TYPE_KEY, ownerId, decoded);
     },
-    [dsrFieldConfigs, customFieldValues, t]
+    [dsrFieldConfigs, customFieldValues, t],
   );
 
   // ── Mutations ─────────────────────────────────────────────────────────────────
   const invalidate = useCallback(
     () => queryClient.invalidateQueries({ queryKey: ["compliance", "dsr"] }),
-    [queryClient]
+    [queryClient],
   );
 
   // No onSuccess here — success side effects (invalidate, toast) only fire
@@ -229,7 +229,7 @@ export function useDsrViewModel() {
       success({ title: t("compliance.dsrSubmitted") });
       setCustomFieldValues({});
     },
-    [submitMutation, saveCustomFieldValues, invalidate, success, t, toastError]
+    [submitMutation, saveCustomFieldValues, invalidate, success, t, toastError],
   );
 
   const handleReview = useCallback(
@@ -237,14 +237,14 @@ export function useDsrViewModel() {
       await reviewMutation.mutateAsync({ id, data: { isApproved: approved, resolution } });
       setReviewDsr(null);
     },
-    [reviewMutation]
+    [reviewMutation],
   );
 
   const handleCancel = useCallback(
     async (dsr: DataSubjectRequest) => {
       await cancelMutation.mutateAsync(dsr.id);
     },
-    [cancelMutation]
+    [cancelMutation],
   );
 
   // ── GenericCrudView config ────────────────────────────────────────────────────
@@ -389,7 +389,7 @@ export function useDsrViewModel() {
       canCancel,
       handleCancel,
       setSubmitOpen,
-    ]
+    ],
   );
 
   return {

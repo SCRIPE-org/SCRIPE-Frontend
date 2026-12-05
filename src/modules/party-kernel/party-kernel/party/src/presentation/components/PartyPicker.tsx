@@ -512,7 +512,10 @@ export const PartyPicker = React.memo(function PartyPicker({
                       </div>
 
                       {isSelected ? (
-                        <Check className="ms-2 h-4 w-4 shrink-0 text-nx-accent" aria-hidden="true" />
+                        <Check
+                          className="ms-2 h-4 w-4 shrink-0 text-nx-accent"
+                          aria-hidden="true"
+                        />
                       ) : (
                         <span
                           aria-hidden="true"

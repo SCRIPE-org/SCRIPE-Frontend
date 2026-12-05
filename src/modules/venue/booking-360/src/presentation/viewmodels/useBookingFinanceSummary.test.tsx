@@ -145,7 +145,7 @@ describe("useBookingFinanceSummary", () => {
     };
     vi.mocked(getVenueContainer).mockReturnValue({ moneyRepository } as never);
     const { result } = renderHook(() =>
-      useBookingFinanceSummary("reservation-500-unallocated", true)
+      useBookingFinanceSummary("reservation-500-unallocated", true),
     );
 
     await waitFor(() => expect(result.current.loading).toBe(false));

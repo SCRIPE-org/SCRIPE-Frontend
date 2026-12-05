@@ -21,7 +21,7 @@ export class PasswordResetService implements IPasswordResetService {
   async requestReset(
     email: string,
     method: PasswordResetMethod = "otp",
-    tenantId?: string | null
+    tenantId?: string | null,
   ): Promise<{ sent?: boolean; retryAfterSeconds?: number } | void> {
     const request: RequestPasswordResetDto = {
       email,
@@ -30,14 +30,14 @@ export class PasswordResetService implements IPasswordResetService {
     };
     return this.api.post<{ sent?: boolean; retryAfterSeconds?: number } | void>(
       AUTH_CORE_ENDPOINTS.ADMIN_REQUEST_PASSWORD_RESET,
-      request
+      request,
     );
   }
 
   async verifyOtp(
     email: string,
     code: string,
-    options?: { method?: PasswordResetMethod; tenantId?: string | null }
+    options?: { method?: PasswordResetMethod; tenantId?: string | null },
   ): Promise<VerifyOtpServiceResponse> {
     const request: VerifyResetOtpDto = {
       email,
@@ -47,7 +47,7 @@ export class PasswordResetService implements IPasswordResetService {
     };
     const response = await this.api.post<VerifyResetOtpResponseDto>(
       AUTH_CORE_ENDPOINTS.ADMIN_VERIFY_RESET_OTP,
-      request
+      request,
     );
     return {
       isValid: response?.isValid,

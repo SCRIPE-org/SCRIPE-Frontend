@@ -1,14 +1,7 @@
 "use client";
 
 import React, { memo } from "react";
-import {
-  Clock,
-  Download,
-  FileDown,
-  FileWarning,
-  MoreHorizontal,
-  XCircle,
-} from "lucide-react";
+import { Clock, Download, FileDown, FileWarning, MoreHorizontal, XCircle } from "lucide-react";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
@@ -76,7 +69,7 @@ export const JobExecutionCard = memo(function JobExecutionCard({
     <Card
       className={cn(
         "group relative flex flex-col justify-between gap-4 rounded-nx-lg border border-nx-line bg-nx-surface p-5 hover:border-nx-line-hi transition-colors",
-        className
+        className,
       )}
     >
       {/* Header: Localized Title + Status Badge + Monospace Job ID + ⋯ Dropdown */}
@@ -85,7 +78,9 @@ export const JobExecutionCard = memo(function JobExecutionCard({
           <div className="flex items-center gap-2">
             <JobStatusBadge
               status={job.status}
-              label={t(`adminDataTransferJobs.statuses.${job.status}`, { defaultValue: job.status })}
+              label={t(`adminDataTransferJobs.statuses.${job.status}`, {
+                defaultValue: job.status,
+              })}
             />
             <Badge variant="outline" className="text-[10px] font-mono py-0 px-1.5 uppercase">
               {t(`adminDataTransferJobs.kinds.${job.kind}`, { defaultValue: job.kind })}
@@ -179,9 +174,7 @@ export const JobExecutionCard = memo(function JobExecutionCard({
         <div className="space-y-1">
           <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-nx-ink-2">
             <span>{t("adminDataTransferJobs.columns.progress")}</span>
-            <span className="font-semibold text-nx-ink">
-              {Math.round(job.progressPercent)}%
-            </span>
+            <span className="font-semibold text-nx-ink">{Math.round(job.progressPercent)}%</span>
           </div>
           <Progress
             value={Math.min(100, Math.max(0, job.progressPercent))}
@@ -195,7 +188,8 @@ export const JobExecutionCard = memo(function JobExecutionCard({
           <div>
             <span className="text-nx-ink-3">{t("adminDataTransferJobs.columns.rowsSummary")}:</span>
             <p dir="ltr" className="font-mono font-medium text-nx-ink w-fit tabular-nums">
-              {job.processedRows.toLocaleString()} / {job.totalRows ? job.totalRows.toLocaleString() : "—"}
+              {job.processedRows.toLocaleString()} /{" "}
+              {job.totalRows ? job.totalRows.toLocaleString() : "—"}
             </p>
           </div>
           <div>

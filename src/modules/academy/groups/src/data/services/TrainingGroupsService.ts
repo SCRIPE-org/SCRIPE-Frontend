@@ -10,7 +10,7 @@ import type {
   UpdateTrainingGroupPayload,
   AssignAthletePayload,
   TransferAthletePayload,
-  AssignCoachPayload
+  AssignCoachPayload,
 } from "../../domain/entities/TrainingGroup";
 import { TRAINING_GROUPS_ENDPOINTS } from "./training-groups.endpoints";
 
@@ -29,7 +29,7 @@ export class TrainingGroupsService implements ITrainingGroupsService {
     branchId?: string,
     status?: string,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ): Promise<TrainingGroup[]> {
     const url = TRAINING_GROUPS_ENDPOINTS.LIST(offeringId, branchId, status, sortBy, sortDirection);
     return await this.api.get<TrainingGroup[]>(url);
@@ -40,14 +40,21 @@ export class TrainingGroupsService implements ITrainingGroupsService {
     return await this.api.get<TrainingGroup>(url);
   }
 
-  async createGroup(payload: CreateTrainingGroupPayload, idempotencyKey?: string): Promise<TrainingGroup> {
+  async createGroup(
+    payload: CreateTrainingGroupPayload,
+    idempotencyKey?: string,
+  ): Promise<TrainingGroup> {
     const url = TRAINING_GROUPS_ENDPOINTS.CREATE();
     return await this.api.post<TrainingGroup>(url, payload, undefined, {
       idempotencyKey: nextIdempotencyKey(idempotencyKey),
     });
   }
 
-  async updateGroup(id: string, payload: UpdateTrainingGroupPayload, idempotencyKey?: string): Promise<TrainingGroup> {
+  async updateGroup(
+    id: string,
+    payload: UpdateTrainingGroupPayload,
+    idempotencyKey?: string,
+  ): Promise<TrainingGroup> {
     const url = TRAINING_GROUPS_ENDPOINTS.UPDATE(id);
     return await this.api.put<TrainingGroup>(url, payload, undefined, {
       idempotencyKey: nextIdempotencyKey(idempotencyKey),
@@ -72,7 +79,7 @@ export class TrainingGroupsService implements ITrainingGroupsService {
   async assignAthlete(
     groupId: string,
     payload: AssignAthletePayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<GroupMembership> {
     const url = TRAINING_GROUPS_ENDPOINTS.ASSIGN_ATHLETE(groupId);
     return await this.api.post<GroupMembership>(url, payload, undefined, {
@@ -84,7 +91,7 @@ export class TrainingGroupsService implements ITrainingGroupsService {
     groupId: string,
     membershipId: string,
     reason?: string,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<void> {
     const url = TRAINING_GROUPS_ENDPOINTS.REMOVE_ATHLETE(groupId, membershipId, reason);
     await this.api.delete<void>(url, undefined, {
@@ -96,7 +103,7 @@ export class TrainingGroupsService implements ITrainingGroupsService {
     groupId: string,
     membershipId: string,
     payload: TransferAthletePayload,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ): Promise<GroupMembership> {
     const url = TRAINING_GROUPS_ENDPOINTS.TRANSFER_ATHLETE(groupId, membershipId);
     return await this.api.post<GroupMembership>(url, payload, undefined, {
@@ -104,7 +111,11 @@ export class TrainingGroupsService implements ITrainingGroupsService {
     });
   }
 
-  async assignCoach(groupId: string, payload: AssignCoachPayload, idempotencyKey?: string): Promise<GroupCoach> {
+  async assignCoach(
+    groupId: string,
+    payload: AssignCoachPayload,
+    idempotencyKey?: string,
+  ): Promise<GroupCoach> {
     const url = TRAINING_GROUPS_ENDPOINTS.ASSIGN_COACH(groupId);
     return await this.api.post<GroupCoach>(url, payload, undefined, {
       idempotencyKey: nextIdempotencyKey(idempotencyKey),

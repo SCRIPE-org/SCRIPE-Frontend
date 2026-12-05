@@ -190,7 +190,9 @@ describe("LeadsView Component", () => {
     try {
       const { useCrmClientPrefsStore } = await import("@modules/crm");
       useCrmClientPrefsStore.getState().setDefaultDealViewMode("Table");
-    } catch { /* noop */ }
+    } catch {
+      /* noop */
+    }
   });
 
   it("renders the Leads View shell, header, and search bar", async () => {
@@ -236,7 +238,7 @@ describe("LeadsView Component", () => {
       expect(within(leadsTable).getByText("+966501112233")).toHaveAttribute("dir", "ltr");
       expect(screen.getByRole("group", { name: /view mode switcher/i })).toHaveClass(
         "flex-wrap",
-        "max-w-full"
+        "max-w-full",
       );
     } finally {
       window.innerWidth = prevWidth;
@@ -473,10 +475,14 @@ describe("LeadsView Component", () => {
       .fn()
       .mockRejectedValueOnce(
         new Error(
-          "Cannot revert lead from Converted because the linked deal 'Riyadh Arena Deal' has already progressed to stage 'Proposal' (Open)."
-        )
+          "Cannot revert lead from Converted because the linked deal 'Riyadh Arena Deal' has already progressed to stage 'Proposal' (Open).",
+        ),
       )
-      .mockResolvedValueOnce({ ...convertedLead, status: "Qualified", convertedOpportunityId: undefined });
+      .mockResolvedValueOnce({
+        ...convertedLead,
+        status: "Qualified",
+        convertedOpportunityId: undefined,
+      });
 
     setCrmContainer({
       overviewService: {} as any,
@@ -528,7 +534,7 @@ describe("LeadsView Component", () => {
     await waitFor(() => {
       expect(screen.getByTestId("leads-transition-error-banner")).toBeDefined();
       expect(
-        screen.getByText(/Cannot revert lead from Converted because the linked deal/i)
+        screen.getByText(/Cannot revert lead from Converted because the linked deal/i),
       ).toBeDefined();
     });
 
@@ -545,7 +551,7 @@ describe("LeadsView Component", () => {
         expect.objectContaining({
           leadId: "lead-conv-1",
           targetStatus: "Qualified",
-        })
+        }),
       );
     });
   });

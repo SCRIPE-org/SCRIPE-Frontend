@@ -28,7 +28,7 @@ describe("MoneyService", () => {
       "/v1/finance/recorded-payments",
       expect.objectContaining({ payerPartyId: "payer-1", amount: 100 }),
       undefined,
-      { idempotencyKey: "payment-1" }
+      { idempotencyKey: "payment-1" },
     );
     expect(api.post).toHaveBeenCalledWith(
       "/v1/finance/recorded-payments/payment-1/allocations",
@@ -37,7 +37,7 @@ describe("MoneyService", () => {
         amount: 100,
       },
       undefined,
-      { idempotencyKey: "allocation-1" }
+      { idempotencyKey: "allocation-1" },
     );
   });
 
@@ -48,7 +48,7 @@ describe("MoneyService", () => {
     await service.getInvoices(1, 50, { reservationId: "reservation-1" });
 
     expect(api.get).toHaveBeenCalledWith(
-      "/v1/finance/customer-invoices?page=1&pageSize=50&reservationId=reservation-1"
+      "/v1/finance/customer-invoices?page=1&pageSize=50&reservationId=reservation-1",
     );
   });
 
@@ -60,10 +60,10 @@ describe("MoneyService", () => {
     await service.getPayments(1, 50, { sortBy: "amount", sortDirection: "asc" });
 
     expect(api.get).toHaveBeenCalledWith(
-      "/v1/finance/customer-invoices?page=2&pageSize=25&sortBy=outstandingAmount&sortDirection=desc"
+      "/v1/finance/customer-invoices?page=2&pageSize=25&sortBy=outstandingAmount&sortDirection=desc",
     );
     expect(api.get).toHaveBeenCalledWith(
-      "/v1/finance/recorded-payments?page=1&pageSize=50&sortBy=amount&sortDirection=asc"
+      "/v1/finance/recorded-payments?page=1&pageSize=50&sortBy=amount&sortDirection=asc",
     );
   });
 
@@ -88,7 +88,7 @@ describe("MoneyService", () => {
         externalReference: "REF-1",
       },
       undefined,
-      { idempotencyKey: "refund-1" }
+      { idempotencyKey: "refund-1" },
     );
   });
 

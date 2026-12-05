@@ -29,7 +29,8 @@ describe("QrPassCard, WhatsAppShareButton & PrintActionButton", () => {
   });
 
   it("validates strict PNG base64 regex and renders quiet-zone container", () => {
-    const validUri = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    const validUri =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
     expect(isValidQrPngDataUri(validUri)).toBe(true);
     expect(isValidQrPngDataUri("data:image/svg+xml,<svg onload=alert(1)></svg>")).toBe(false);
     expect(isValidQrPngDataUri("javascript:alert(1)")).toBe(false);
@@ -44,7 +45,7 @@ describe("QrPassCard, WhatsAppShareButton & PrintActionButton", () => {
         publicUrl="/academy/card/tok123"
         whatsappPhone="+966 50 123 4567"
         whatsappMessage="Pass link"
-      />
+      />,
     );
 
     const img = screen.getByAltText("QR pass for ATH-00001");
@@ -60,7 +61,7 @@ describe("QrPassCard, WhatsAppShareButton & PrintActionButton", () => {
         credentialId="ATH-00001"
         qrCodeDataUri="data:image/svg+xml;base64,PHN2Zz48L3N2Zz4="
         showActions={false}
-      />
+      />,
     );
 
     expect(screen.queryByRole("img")).toBeNull();
@@ -71,7 +72,7 @@ describe("QrPassCard, WhatsAppShareButton & PrintActionButton", () => {
     const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
 
     const { rerender } = render(
-      <WhatsAppShareButton phone="+966-50-111-2222" message="Hello Pass" />
+      <WhatsAppShareButton phone="+966-50-111-2222" message="Hello Pass" />,
     );
 
     const btn = screen.getByRole("button", { name: /Share via WhatsApp/i });
@@ -79,7 +80,7 @@ describe("QrPassCard, WhatsAppShareButton & PrintActionButton", () => {
     expect(openSpy).toHaveBeenCalledWith(
       "https://wa.me/966501112222?text=Hello%20Pass",
       "_blank",
-      "noopener,noreferrer"
+      "noopener,noreferrer",
     );
 
     rerender(<WhatsAppShareButton phone={null} message="Hello Pass" />);

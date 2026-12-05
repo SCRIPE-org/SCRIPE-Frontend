@@ -82,7 +82,7 @@ interface BuilderState {
     components: CanvasComponent[],
     gridRows: number,
     background: CanvasBackground,
-    pageComps?: Record<string, CanvasComponent[]>
+    pageComps?: Record<string, CanvasComponent[]>,
   ) => void;
 
   /** Switch active auth page — saves current, loads target */
@@ -163,7 +163,7 @@ interface BuilderState {
   loadTemplate: (
     components: CanvasComponent[],
     gridRows: number,
-    background: CanvasBackground
+    background: CanvasBackground,
   ) => void;
 
   // Saved templates management
@@ -382,7 +382,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       components: state.components.map((c) =>
         c.id === id
           ? { ...c, ...updates, props: updates.props ? { ...c.props, ...updates.props } : c.props }
-          : c
+          : c,
       ),
     });
   },
@@ -409,7 +409,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
     // Direct update — no history push during continuous drag
     set({
       components: state.components.map((c) =>
-        c.id === id ? { ...c, x: Math.max(0, finalX), y: Math.max(0, finalY) } : c
+        c.id === id ? { ...c, x: Math.max(0, finalX), y: Math.max(0, finalY) } : c,
       ),
     });
   },
@@ -433,7 +433,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
               width: Math.max(minW, state.snapToGrid ? snapToGridValue(width) : width),
               height: Math.max(minH, state.snapToGrid ? snapToGridValue(height) : height),
             }
-          : c
+          : c,
       ),
     });
   },
@@ -496,7 +496,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
     set({
       ...history,
       components: state.components.map((c) =>
-        c.id === id ? { ...c, zIndex: Math.max(0, c.zIndex + delta) } : c
+        c.id === id ? { ...c, zIndex: Math.max(0, c.zIndex + delta) } : c,
       ),
     });
   },

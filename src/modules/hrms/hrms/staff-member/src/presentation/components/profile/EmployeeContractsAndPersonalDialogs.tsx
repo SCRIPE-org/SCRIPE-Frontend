@@ -39,20 +39,8 @@ import { Label } from "@core/ui/label";
 import { Badge } from "@core/ui/badge";
 import { Card } from "@core/ui/card";
 import { Checkbox } from "@core/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@core/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { isEgyptianNationality } from "@core/common/egypt-validation";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -94,16 +82,31 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
                     vm.setCreateContractForm((prev) => ({ ...prev, contractType: val }))
                   }
                 >
-                  <SelectTrigger id="contract-type" className="mt-1 border-nx-line bg-nx-surface text-nx-ink">
+                  <SelectTrigger
+                    id="contract-type"
+                    className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                    <SelectItem value="FixedTerm">{t("staffMember.contracts.types.fixedTerm")}</SelectItem>
-                    <SelectItem value="IndefiniteTerm">{t("staffMember.contracts.types.indefiniteTerm")}</SelectItem>
-                    <SelectItem value="Probationary">{t("staffMember.contracts.types.probationary")}</SelectItem>
-                    <SelectItem value="Temporary">{t("staffMember.contracts.types.temporary")}</SelectItem>
-                    <SelectItem value="Consultancy">{t("staffMember.contracts.types.consultancy")}</SelectItem>
-                    <SelectItem value="Internship">{t("staffMember.contracts.types.internship")}</SelectItem>
+                    <SelectItem value="FixedTerm">
+                      {t("staffMember.contracts.types.fixedTerm")}
+                    </SelectItem>
+                    <SelectItem value="IndefiniteTerm">
+                      {t("staffMember.contracts.types.indefiniteTerm")}
+                    </SelectItem>
+                    <SelectItem value="Probationary">
+                      {t("staffMember.contracts.types.probationary")}
+                    </SelectItem>
+                    <SelectItem value="Temporary">
+                      {t("staffMember.contracts.types.temporary")}
+                    </SelectItem>
+                    <SelectItem value="Consultancy">
+                      {t("staffMember.contracts.types.consultancy")}
+                    </SelectItem>
+                    <SelectItem value="Internship">
+                      {t("staffMember.contracts.types.internship")}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -117,7 +120,10 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
                   placeholder="Auto-generated if left blank"
                   value={vm.createContractForm.contractNumber}
                   onChange={(e) =>
-                    vm.setCreateContractForm((prev) => ({ ...prev, contractNumber: e.target.value }))
+                    vm.setCreateContractForm((prev) => ({
+                      ...prev,
+                      contractNumber: e.target.value,
+                    }))
                   }
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink font-mono"
                 />
@@ -143,7 +149,8 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
 
               <div>
                 <Label htmlFor="contract-end" className="text-xs font-medium text-nx-ink-2">
-                  {t("staffMember.contracts.fields.endDate")} {vm.createContractForm.contractType === "IndefiniteTerm" ? "(N/A)" : "*"}
+                  {t("staffMember.contracts.fields.endDate")}{" "}
+                  {vm.createContractForm.contractType === "IndefiniteTerm" ? "(N/A)" : "*"}
                 </Label>
                 <Input
                   id="contract-end"
@@ -183,7 +190,10 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
                   placeholder="e.g. SCRIPE Sports Academy LLC"
                   value={vm.createContractForm.legalEmployerName}
                   onChange={(e) =>
-                    vm.setCreateContractForm((prev) => ({ ...prev, legalEmployerName: e.target.value }))
+                    vm.setCreateContractForm((prev) => ({
+                      ...prev,
+                      legalEmployerName: e.target.value,
+                    }))
                   }
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
                 />
@@ -277,7 +287,10 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
                     vm.setCreateContractForm((prev) => ({ ...prev, currency: val }))
                   }
                 >
-                  <SelectTrigger id="contract-currency" className="mt-1 border-nx-line bg-nx-surface text-nx-ink">
+                  <SelectTrigger
+                    id="contract-currency"
+                    className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
@@ -320,7 +333,7 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
               type="button"
               disabled={vm.isSubmittingContract || !vm.createContractForm.startDate}
               onClick={vm.handleCreateContract}
- className="font-medium"
+              className="font-medium"
             >
               {vm.isSubmittingContract ? "..." : t("staffMember.contracts.newContract")}
             </Button>
@@ -347,11 +360,24 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
 
           {vm.selectedContract && (
             <div className="rounded-lg border border-nx-line bg-nx-raised p-3 text-xs space-y-1">
-              <span className="font-semibold text-nx-ink block">{t("staffMember.contracts.priorAgreement")}</span>
+              <span className="font-semibold text-nx-ink block">
+                {t("staffMember.contracts.priorAgreement")}
+              </span>
               <div className="flex flex-wrap gap-x-4 text-nx-ink-2">
-                <span>{t("staffMember.contracts.fields.contractNumber")}: <strong className="text-nx-ink">{vm.selectedContract.contractNumber}</strong></span>
-                <span>{t("staffMember.contracts.fields.contractType")}: {vm.selectedContract.contractType}</span>
-                <span>{t("staffMember.contracts.priorEnd")}: {vm.selectedContract.endDate ? new Date(vm.selectedContract.endDate).toLocaleDateString() : t("staffMember.contracts.indefinite")}</span>
+                <span>
+                  {t("staffMember.contracts.fields.contractNumber")}:{" "}
+                  <strong className="text-nx-ink">{vm.selectedContract.contractNumber}</strong>
+                </span>
+                <span>
+                  {t("staffMember.contracts.fields.contractType")}:{" "}
+                  {vm.selectedContract.contractType}
+                </span>
+                <span>
+                  {t("staffMember.contracts.priorEnd")}:{" "}
+                  {vm.selectedContract.endDate
+                    ? new Date(vm.selectedContract.endDate).toLocaleDateString()
+                    : t("staffMember.contracts.indefinite")}
+                </span>
               </div>
             </div>
           )}
@@ -384,16 +410,31 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
                     vm.setRenewContractForm((prev) => ({ ...prev, contractType: val }))
                   }
                 >
-                  <SelectTrigger id="renew-type" className="mt-1 border-nx-line bg-nx-surface text-nx-ink">
+                  <SelectTrigger
+                    id="renew-type"
+                    className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                    <SelectItem value="FixedTerm">{t("staffMember.contracts.types.fixedTerm")}</SelectItem>
-                    <SelectItem value="IndefiniteTerm">{t("staffMember.contracts.types.indefiniteTerm")}</SelectItem>
-                    <SelectItem value="Probationary">{t("staffMember.contracts.types.probationary")}</SelectItem>
-                    <SelectItem value="Temporary">{t("staffMember.contracts.types.temporary")}</SelectItem>
-                    <SelectItem value="Consultancy">{t("staffMember.contracts.types.consultancy")}</SelectItem>
-                    <SelectItem value="Internship">{t("staffMember.contracts.types.internship")}</SelectItem>
+                    <SelectItem value="FixedTerm">
+                      {t("staffMember.contracts.types.fixedTerm")}
+                    </SelectItem>
+                    <SelectItem value="IndefiniteTerm">
+                      {t("staffMember.contracts.types.indefiniteTerm")}
+                    </SelectItem>
+                    <SelectItem value="Probationary">
+                      {t("staffMember.contracts.types.probationary")}
+                    </SelectItem>
+                    <SelectItem value="Temporary">
+                      {t("staffMember.contracts.types.temporary")}
+                    </SelectItem>
+                    <SelectItem value="Consultancy">
+                      {t("staffMember.contracts.types.consultancy")}
+                    </SelectItem>
+                    <SelectItem value="Internship">
+                      {t("staffMember.contracts.types.internship")}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -433,7 +474,8 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
 
               <div>
                 <Label htmlFor="renew-end" className="text-xs font-medium text-nx-ink-2">
-                  {t("staffMember.contracts.fields.endDate")} {vm.renewContractForm.contractType === "IndefiniteTerm" ? "(N/A)" : "*"}
+                  {t("staffMember.contracts.fields.endDate")}{" "}
+                  {vm.renewContractForm.contractType === "IndefiniteTerm" ? "(N/A)" : "*"}
                 </Label>
                 <Input
                   id="renew-end"
@@ -496,7 +538,10 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
                     vm.setRenewContractForm((prev) => ({ ...prev, currency: val }))
                   }
                 >
-                  <SelectTrigger id="renew-currency" className="mt-1 border-nx-line bg-nx-surface text-nx-ink">
+                  <SelectTrigger
+                    id="renew-currency"
+                    className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
@@ -584,7 +629,7 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
                 !vm.renewContractForm.amendmentReason.trim()
               }
               onClick={vm.handleRenewContract}
- className="font-medium"
+              className="font-medium"
             >
               {vm.isSubmittingContract ? "..." : t("staffMember.contracts.renewAmend")}
             </Button>
@@ -611,7 +656,10 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
 
           {vm.selectedContract && (
             <p className="text-xs text-nx-ink-3">
-              {t("staffMember.contracts.terminatePrompt").replace("{number}", vm.selectedContract.contractNumber)}
+              {t("staffMember.contracts.terminatePrompt").replace(
+                "{number}",
+                vm.selectedContract.contractNumber,
+              )}
             </p>
           )}
 
@@ -704,17 +752,23 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <Label htmlFor="pers-dob" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.dateOfBirth")}</Label>
+                <Label htmlFor="pers-dob" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.dateOfBirth")}
+                </Label>
                 <Input
                   id="pers-dob"
                   type="date"
                   value={vm.editPersonalForm.dateOfBirth}
-                  onChange={(e) => vm.setEditPersonalForm((p) => ({ ...p, dateOfBirth: e.target.value }))}
+                  onChange={(e) =>
+                    vm.setEditPersonalForm((p) => ({ ...p, dateOfBirth: e.target.value }))
+                  }
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
                 />
               </div>
               <div>
-                <Label htmlFor="pers-gender" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.gender")}</Label>
+                <Label htmlFor="pers-gender" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.gender")}
+                </Label>
                 <Select
                   value={vm.editPersonalForm.gender}
                   onValueChange={(val) => vm.setEditPersonalForm((p) => ({ ...p, gender: val }))}
@@ -723,53 +777,89 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
                     <SelectValue placeholder={t("staffMember.profile.selectGender")} />
                   </SelectTrigger>
                   <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                    <SelectItem value="Male">{t("staffMember.profile.genderOptions.Male")}</SelectItem>
-                    <SelectItem value="Female">{t("staffMember.profile.genderOptions.Female")}</SelectItem>
-                    <SelectItem value="Other">{t("staffMember.profile.genderOptions.Other")}</SelectItem>
+                    <SelectItem value="Male">
+                      {t("staffMember.profile.genderOptions.Male")}
+                    </SelectItem>
+                    <SelectItem value="Female">
+                      {t("staffMember.profile.genderOptions.Female")}
+                    </SelectItem>
+                    <SelectItem value="Other">
+                      {t("staffMember.profile.genderOptions.Other")}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label htmlFor="pers-nationality" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.nationality")}</Label>
+                <Label htmlFor="pers-nationality" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.nationality")}
+                </Label>
                 <Input
                   id="pers-nationality"
                   value={vm.editPersonalForm.nationality}
-                  onChange={(e) => vm.setEditPersonalForm((p) => ({ ...p, nationality: e.target.value }))}
+                  onChange={(e) =>
+                    vm.setEditPersonalForm((p) => ({ ...p, nationality: e.target.value }))
+                  }
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
                 />
               </div>
               <div>
-                <Label htmlFor="pers-marital" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.maritalStatus")}</Label>
+                <Label htmlFor="pers-marital" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.maritalStatus")}
+                </Label>
                 <Select
                   value={vm.editPersonalForm.maritalStatus}
-                  onValueChange={(val) => vm.setEditPersonalForm((p) => ({ ...p, maritalStatus: val }))}
+                  onValueChange={(val) =>
+                    vm.setEditPersonalForm((p) => ({ ...p, maritalStatus: val }))
+                  }
                 >
                   <SelectTrigger className="mt-1 border-nx-line bg-nx-surface text-nx-ink">
                     <SelectValue placeholder={t("staffMember.profile.selectMaritalStatus")} />
                   </SelectTrigger>
                   <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                    <SelectItem value="Single">{t("staffMember.profile.marital.Single")}</SelectItem>
-                    <SelectItem value="Married">{t("staffMember.profile.marital.Married")}</SelectItem>
-                    <SelectItem value="Divorced">{t("staffMember.profile.marital.Divorced")}</SelectItem>
-                    <SelectItem value="Widowed">{t("staffMember.profile.marital.Widowed")}</SelectItem>
+                    <SelectItem value="Single">
+                      {t("staffMember.profile.marital.Single")}
+                    </SelectItem>
+                    <SelectItem value="Married">
+                      {t("staffMember.profile.marital.Married")}
+                    </SelectItem>
+                    <SelectItem value="Divorced">
+                      {t("staffMember.profile.marital.Divorced")}
+                    </SelectItem>
+                    <SelectItem value="Widowed">
+                      {t("staffMember.profile.marital.Widowed")}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="sm:col-span-2">
-                <Label htmlFor="pers-military" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.militaryStatus")}</Label>
+                <Label htmlFor="pers-military" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.militaryStatus")}
+                </Label>
                 <Select
                   value={vm.editPersonalForm.militaryStatus}
-                  onValueChange={(val) => vm.setEditPersonalForm((p) => ({ ...p, militaryStatus: val }))}
+                  onValueChange={(val) =>
+                    vm.setEditPersonalForm((p) => ({ ...p, militaryStatus: val }))
+                  }
                 >
                   <SelectTrigger className="mt-1 border-nx-line bg-nx-surface text-nx-ink">
                     <SelectValue placeholder={t("staffMember.profile.selectMilitaryStatus")} />
                   </SelectTrigger>
                   <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                    <SelectItem value="NotApplicable">{t("staffMember.profile.military.NotApplicable")}</SelectItem>
-                    <SelectItem value="Completed">{t("staffMember.profile.military.Completed")}</SelectItem>
-                    <SelectItem value="Exempt">{t("staffMember.profile.military.Exempt")}</SelectItem>
-                    <SelectItem value="Postponed">{t("staffMember.profile.military.Postponed")}</SelectItem>
-                    <SelectItem value="CurrentlyServing">{t("staffMember.profile.military.CurrentlyServing")}</SelectItem>
+                    <SelectItem value="NotApplicable">
+                      {t("staffMember.profile.military.NotApplicable")}
+                    </SelectItem>
+                    <SelectItem value="Completed">
+                      {t("staffMember.profile.military.Completed")}
+                    </SelectItem>
+                    <SelectItem value="Exempt">
+                      {t("staffMember.profile.military.Exempt")}
+                    </SelectItem>
+                    <SelectItem value="Postponed">
+                      {t("staffMember.profile.military.Postponed")}
+                    </SelectItem>
+                    <SelectItem value="CurrentlyServing">
+                      {t("staffMember.profile.military.CurrentlyServing")}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -781,14 +871,22 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <Label htmlFor="pers-nid" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.nationalId")}</Label>
+                <Label htmlFor="pers-nid" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.nationalId")}
+                </Label>
                 <Input
                   id="pers-nid"
                   maxLength={isEgyptianNationality(vm.editPersonalForm.nationality) ? 14 : 50}
                   dir="ltr"
-                  placeholder={vm.personalRecord?.isMasked && vm.personalRecord.nationalId ? vm.personalRecord.nationalId : "2900101..."}
+                  placeholder={
+                    vm.personalRecord?.isMasked && vm.personalRecord.nationalId
+                      ? vm.personalRecord.nationalId
+                      : "2900101..."
+                  }
                   value={vm.editPersonalForm.nationalId}
-                  onChange={(e) => vm.setEditPersonalForm((p) => ({ ...p, nationalId: e.target.value }))}
+                  onChange={(e) =>
+                    vm.setEditPersonalForm((p) => ({ ...p, nationalId: e.target.value }))
+                  }
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink font-mono text-start"
                 />
                 {vm.personalRecord?.isMasked && vm.personalRecord.nationalId && (
@@ -798,20 +896,34 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
                 )}
               </div>
               <div>
-                <Label htmlFor="pers-soc-ins" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.socialInsuranceNumber")}</Label>
+                <Label htmlFor="pers-soc-ins" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.socialInsuranceNumber")}
+                </Label>
                 <Input
                   id="pers-soc-ins"
-                  placeholder={vm.personalRecord?.isMasked && vm.personalRecord.socialInsuranceNumber ? vm.personalRecord.socialInsuranceNumber : "e.g. 12345678"}
+                  placeholder={
+                    vm.personalRecord?.isMasked && vm.personalRecord.socialInsuranceNumber
+                      ? vm.personalRecord.socialInsuranceNumber
+                      : "e.g. 12345678"
+                  }
                   value={vm.editPersonalForm.socialInsuranceNumber}
-                  onChange={(e) => vm.setEditPersonalForm((p) => ({ ...p, socialInsuranceNumber: e.target.value }))}
+                  onChange={(e) =>
+                    vm.setEditPersonalForm((p) => ({ ...p, socialInsuranceNumber: e.target.value }))
+                  }
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink font-mono"
                 />
               </div>
               <div>
-                <Label htmlFor="pers-tax-id" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.taxNumber")}</Label>
+                <Label htmlFor="pers-tax-id" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.taxNumber")}
+                </Label>
                 <Input
                   id="pers-tax-id"
-                  placeholder={vm.personalRecord?.isMasked && vm.personalRecord.taxId ? vm.personalRecord.taxId : "e.g. 98765432"}
+                  placeholder={
+                    vm.personalRecord?.isMasked && vm.personalRecord.taxId
+                      ? vm.personalRecord.taxId
+                      : "e.g. 98765432"
+                  }
                   value={vm.editPersonalForm.taxId}
                   onChange={(e) => vm.setEditPersonalForm((p) => ({ ...p, taxId: e.target.value }))}
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink font-mono"
@@ -825,42 +937,64 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <Label htmlFor="pers-bank" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.bankName")}</Label>
+                <Label htmlFor="pers-bank" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.bankName")}
+                </Label>
                 <Input
                   id="pers-bank"
                   placeholder="e.g. National Bank of Egypt (NBE)"
                   value={vm.editPersonalForm.bankName}
-                  onChange={(e) => vm.setEditPersonalForm((p) => ({ ...p, bankName: e.target.value }))}
+                  onChange={(e) =>
+                    vm.setEditPersonalForm((p) => ({ ...p, bankName: e.target.value }))
+                  }
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
                 />
               </div>
               <div>
-                <Label htmlFor="pers-acct" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.accountNumber")}</Label>
+                <Label htmlFor="pers-acct" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.accountNumber")}
+                </Label>
                 <Input
                   id="pers-acct"
-                  placeholder={vm.personalRecord?.isMasked && vm.personalRecord.bankAccountNumber ? vm.personalRecord.bankAccountNumber : "e.g. 12345678901234"}
+                  placeholder={
+                    vm.personalRecord?.isMasked && vm.personalRecord.bankAccountNumber
+                      ? vm.personalRecord.bankAccountNumber
+                      : "e.g. 12345678901234"
+                  }
                   value={vm.editPersonalForm.bankAccountNumber}
-                  onChange={(e) => vm.setEditPersonalForm((p) => ({ ...p, bankAccountNumber: e.target.value }))}
+                  onChange={(e) =>
+                    vm.setEditPersonalForm((p) => ({ ...p, bankAccountNumber: e.target.value }))
+                  }
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink font-mono"
                 />
               </div>
               <div>
-                <Label htmlFor="pers-iban" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.iban")}</Label>
+                <Label htmlFor="pers-iban" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.iban")}
+                </Label>
                 <Input
                   id="pers-iban"
-                  placeholder={vm.personalRecord?.isMasked && vm.personalRecord.iban ? vm.personalRecord.iban : "e.g. EG120000..."}
+                  placeholder={
+                    vm.personalRecord?.isMasked && vm.personalRecord.iban
+                      ? vm.personalRecord.iban
+                      : "e.g. EG120000..."
+                  }
                   value={vm.editPersonalForm.iban}
                   onChange={(e) => vm.setEditPersonalForm((p) => ({ ...p, iban: e.target.value }))}
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink font-mono"
                 />
               </div>
               <div>
-                <Label htmlFor="pers-swift" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.swift")}</Label>
+                <Label htmlFor="pers-swift" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.swift")}
+                </Label>
                 <Input
                   id="pers-swift"
                   placeholder="e.g. NBEGEGCX"
                   value={vm.editPersonalForm.swiftCode}
-                  onChange={(e) => vm.setEditPersonalForm((p) => ({ ...p, swiftCode: e.target.value }))}
+                  onChange={(e) =>
+                    vm.setEditPersonalForm((p) => ({ ...p, swiftCode: e.target.value }))
+                  }
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink font-mono"
                 />
               </div>
@@ -872,44 +1006,66 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <Label htmlFor="pers-emg-name" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.contactName")}</Label>
+                <Label htmlFor="pers-emg-name" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.contactName")}
+                </Label>
                 <Input
                   id="pers-emg-name"
                   value={vm.editPersonalForm.emergencyContactName}
-                  onChange={(e) => vm.setEditPersonalForm((p) => ({ ...p, emergencyContactName: e.target.value }))}
+                  onChange={(e) =>
+                    vm.setEditPersonalForm((p) => ({ ...p, emergencyContactName: e.target.value }))
+                  }
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
                 />
               </div>
               <div>
-                <Label htmlFor="pers-emg-rel" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.relationship")}</Label>
+                <Label htmlFor="pers-emg-rel" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.relationship")}
+                </Label>
                 <Input
                   id="pers-emg-rel"
                   placeholder="e.g. Spouse, Parent, Sibling"
                   value={vm.editPersonalForm.emergencyContactRelationship}
-                  onChange={(e) => vm.setEditPersonalForm((p) => ({ ...p, emergencyContactRelationship: e.target.value }))}
+                  onChange={(e) =>
+                    vm.setEditPersonalForm((p) => ({
+                      ...p,
+                      emergencyContactRelationship: e.target.value,
+                    }))
+                  }
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
                 />
               </div>
               <div>
-                <Label htmlFor="pers-emg-phone" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.contactPhone")}</Label>
+                <Label htmlFor="pers-emg-phone" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.contactPhone")}
+                </Label>
                 <div className="mt-1">
                   <PhoneInput
                     id="pers-emg-phone"
                     defaultCountry="EG"
                     value={vm.editPersonalForm.emergencyContactPhone}
-                    onChange={(val) => vm.setEditPersonalForm((p) => ({ ...p, emergencyContactPhone: val }))}
+                    onChange={(val) =>
+                      vm.setEditPersonalForm((p) => ({ ...p, emergencyContactPhone: val }))
+                    }
                     placeholder="+20 100 123 4567"
                   />
                 </div>
               </div>
               <div>
-                <Label htmlFor="pers-dependents" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.dependentsCount")}</Label>
+                <Label htmlFor="pers-dependents" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.dependentsCount")}
+                </Label>
                 <Input
                   id="pers-dependents"
                   type="number"
                   min={0}
                   value={vm.editPersonalForm.dependentsCount}
-                  onChange={(e) => vm.setEditPersonalForm((p) => ({ ...p, dependentsCount: Number(e.target.value) }))}
+                  onChange={(e) =>
+                    vm.setEditPersonalForm((p) => ({
+                      ...p,
+                      dependentsCount: Number(e.target.value),
+                    }))
+                  }
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink font-mono"
                 />
               </div>
@@ -921,40 +1077,65 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <Label htmlFor="pers-fitness-status" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.fitnessStatus")}</Label>
+                <Label htmlFor="pers-fitness-status" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.fitnessStatus")}
+                </Label>
                 <Select
                   value={vm.editPersonalForm.medicalFitnessStatus}
-                  onValueChange={(val) => vm.setEditPersonalForm((p) => ({ ...p, medicalFitnessStatus: val }))}
+                  onValueChange={(val) =>
+                    vm.setEditPersonalForm((p) => ({ ...p, medicalFitnessStatus: val }))
+                  }
                 >
                   <SelectTrigger className="mt-1 border-nx-line bg-nx-surface text-nx-ink">
                     <SelectValue placeholder={t("staffMember.profile.selectFitnessStatus")} />
                   </SelectTrigger>
                   <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                    <SelectItem value="Fit">{t("staffMember.profile.fitnessStatusOptions.Fit")}</SelectItem>
-                    <SelectItem value="FitWithRestrictions">{t("staffMember.profile.fitnessStatusOptions.FitWithRestrictions")}</SelectItem>
-                    <SelectItem value="Unfit">{t("staffMember.profile.fitnessStatusOptions.Unfit")}</SelectItem>
-                    <SelectItem value="UnderReview">{t("staffMember.profile.fitnessStatusOptions.UnderReview")}</SelectItem>
-                    <SelectItem value="NotSpecified">{t("staffMember.profile.fitnessStatusOptions.NotSpecified")}</SelectItem>
+                    <SelectItem value="Fit">
+                      {t("staffMember.profile.fitnessStatusOptions.Fit")}
+                    </SelectItem>
+                    <SelectItem value="FitWithRestrictions">
+                      {t("staffMember.profile.fitnessStatusOptions.FitWithRestrictions")}
+                    </SelectItem>
+                    <SelectItem value="Unfit">
+                      {t("staffMember.profile.fitnessStatusOptions.Unfit")}
+                    </SelectItem>
+                    <SelectItem value="UnderReview">
+                      {t("staffMember.profile.fitnessStatusOptions.UnderReview")}
+                    </SelectItem>
+                    <SelectItem value="NotSpecified">
+                      {t("staffMember.profile.fitnessStatusOptions.NotSpecified")}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <Label htmlFor="pers-cert-exp" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.fitnessCertExpiry")}</Label>
+                <Label htmlFor="pers-cert-exp" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.fitnessCertExpiry")}
+                </Label>
                 <Input
                   id="pers-cert-exp"
                   type="date"
                   value={vm.editPersonalForm.medicalCertificateExpiryDate}
-                  onChange={(e) => vm.setEditPersonalForm((p) => ({ ...p, medicalCertificateExpiryDate: e.target.value }))}
+                  onChange={(e) =>
+                    vm.setEditPersonalForm((p) => ({
+                      ...p,
+                      medicalCertificateExpiryDate: e.target.value,
+                    }))
+                  }
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
                 />
               </div>
               <div className="sm:col-span-2">
-                <Label htmlFor="pers-restrictions" className="text-xs font-medium text-nx-ink-2">{t("staffMember.profile.occupationalRestrictions")}</Label>
+                <Label htmlFor="pers-restrictions" className="text-xs font-medium text-nx-ink-2">
+                  {t("staffMember.profile.occupationalRestrictions")}
+                </Label>
                 <Input
                   id="pers-restrictions"
                   placeholder="e.g. No heavy lifting > 15kg, indoor duties only"
                   value={vm.editPersonalForm.medicalRestrictions}
-                  onChange={(e) => vm.setEditPersonalForm((p) => ({ ...p, medicalRestrictions: e.target.value }))}
+                  onChange={(e) =>
+                    vm.setEditPersonalForm((p) => ({ ...p, medicalRestrictions: e.target.value }))
+                  }
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
                 />
               </div>
@@ -974,7 +1155,7 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
               type="button"
               disabled={vm.isSavingPersonal}
               onClick={vm.handleSavePersonal}
- className="font-medium"
+              className="font-medium"
             >
               {vm.isSavingPersonal ? "..." : t("staffMember.profile.savePersonalButton")}
             </Button>
@@ -1012,16 +1193,36 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
                   <SelectValue placeholder={t("staffMember.documentsSection.selectDocumentType")} />
                 </SelectTrigger>
                 <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
-                  <SelectItem value="NationalId">{t("staffMember.documentsSection.types.NationalId")}</SelectItem>
-                  <SelectItem value="Passport">{t("staffMember.documentsSection.types.Passport")}</SelectItem>
-                  <SelectItem value="EducationalDegree">{t("staffMember.documentsSection.types.EducationalDegree")}</SelectItem>
-                  <SelectItem value="Contract">{t("staffMember.documentsSection.types.Contract")}</SelectItem>
-                  <SelectItem value="WorkPermit">{t("staffMember.documentsSection.types.WorkPermit")}</SelectItem>
-                  <SelectItem value="MedicalFitness">{t("staffMember.documentsSection.types.MedicalFitness")}</SelectItem>
-                  <SelectItem value="CriminalRecordCheck">{t("staffMember.documentsSection.types.CriminalRecordCheck")}</SelectItem>
-                  <SelectItem value="SocialInsuranceForm">{t("staffMember.documentsSection.types.SocialInsuranceForm")}</SelectItem>
-                  <SelectItem value="TaxDocument">{t("staffMember.documentsSection.types.TaxDocument")}</SelectItem>
-                  <SelectItem value="Other">{t("staffMember.documentsSection.types.Other")}</SelectItem>
+                  <SelectItem value="NationalId">
+                    {t("staffMember.documentsSection.types.NationalId")}
+                  </SelectItem>
+                  <SelectItem value="Passport">
+                    {t("staffMember.documentsSection.types.Passport")}
+                  </SelectItem>
+                  <SelectItem value="EducationalDegree">
+                    {t("staffMember.documentsSection.types.EducationalDegree")}
+                  </SelectItem>
+                  <SelectItem value="Contract">
+                    {t("staffMember.documentsSection.types.Contract")}
+                  </SelectItem>
+                  <SelectItem value="WorkPermit">
+                    {t("staffMember.documentsSection.types.WorkPermit")}
+                  </SelectItem>
+                  <SelectItem value="MedicalFitness">
+                    {t("staffMember.documentsSection.types.MedicalFitness")}
+                  </SelectItem>
+                  <SelectItem value="CriminalRecordCheck">
+                    {t("staffMember.documentsSection.types.CriminalRecordCheck")}
+                  </SelectItem>
+                  <SelectItem value="SocialInsuranceForm">
+                    {t("staffMember.documentsSection.types.SocialInsuranceForm")}
+                  </SelectItem>
+                  <SelectItem value="TaxDocument">
+                    {t("staffMember.documentsSection.types.TaxDocument")}
+                  </SelectItem>
+                  <SelectItem value="Other">
+                    {t("staffMember.documentsSection.types.Other")}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -1065,7 +1266,9 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
                   dir="ltr"
                   placeholder="doc-..."
                   value={vm.uploadDocForm.documentMediaId}
-                  onChange={(e) => vm.setUploadDocForm((p) => ({ ...p, documentMediaId: e.target.value }))}
+                  onChange={(e) =>
+                    vm.setUploadDocForm((p) => ({ ...p, documentMediaId: e.target.value }))
+                  }
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink font-mono text-start"
                 />
               </div>
@@ -1080,7 +1283,9 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
                   id="doc-issue-date"
                   type="date"
                   value={vm.uploadDocForm.issueDate}
-                  onChange={(e) => vm.setUploadDocForm((p) => ({ ...p, issueDate: e.target.value }))}
+                  onChange={(e) =>
+                    vm.setUploadDocForm((p) => ({ ...p, issueDate: e.target.value }))
+                  }
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
                 />
               </div>
@@ -1092,7 +1297,9 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
                   id="doc-expiry-date"
                   type="date"
                   value={vm.uploadDocForm.expiryDate}
-                  onChange={(e) => vm.setUploadDocForm((p) => ({ ...p, expiryDate: e.target.value }))}
+                  onChange={(e) =>
+                    vm.setUploadDocForm((p) => ({ ...p, expiryDate: e.target.value }))
+                  }
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
                 />
               </div>
@@ -1106,7 +1313,10 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
                   vm.setUploadDocForm((p) => ({ ...p, isConfidential: Boolean(checked) }))
                 }
               />
-              <Label htmlFor="doc-confidential" className="text-xs font-medium text-nx-ink cursor-pointer">
+              <Label
+                htmlFor="doc-confidential"
+                className="text-xs font-medium text-nx-ink cursor-pointer"
+              >
                 {t("staffMember.documentsSection.confidentialDesc")}
               </Label>
             </div>
@@ -1123,9 +1333,13 @@ export function EmployeeContractsAndPersonalDialogs({ vm }: Props) {
             </Button>
             <Button
               type="button"
-              disabled={vm.isSubmittingDoc || !vm.uploadDocForm.title.trim() || !vm.uploadDocForm.fileName.trim()}
+              disabled={
+                vm.isSubmittingDoc ||
+                !vm.uploadDocForm.title.trim() ||
+                !vm.uploadDocForm.fileName.trim()
+              }
               onClick={vm.handleCreateDocument}
- className="font-medium"
+              className="font-medium"
             >
               {vm.isSubmittingDoc
                 ? t("staffMember.documentsSection.uploading")

@@ -102,14 +102,11 @@ describe("useAcademyReportsViewModel", () => {
       .mockReturnValueOnce(tenantBRequest);
 
     const analyticsRepository = repository(getOperationalMetrics);
-    const { result, rerender } = renderHook(() =>
-      useAcademyReportsViewModel(analyticsRepository)
-    );
+    const { result, rerender } = renderHook(() => useAcademyReportsViewModel(analyticsRepository));
     await waitFor(() =>
       expect(
-        (result.current.metrics?.metadata as unknown as { scope: string } | undefined)
-          ?.scope
-      ).toBe("tenant-a")
+        (result.current.metrics?.metadata as unknown as { scope: string } | undefined)?.scope,
+      ).toBe("tenant-a"),
     );
 
     mockScope = ["tenant-b", "user-1"];
@@ -128,7 +125,7 @@ describe("useAcademyReportsViewModel", () => {
 
   it("enforces datasetPermissions[dataset] inside handleDownloadExport", async () => {
     mockUsePermission.mockImplementation(
-      (perm: string) => perm !== ACADEMY_PERMISSIONS.ACADEMY_TRIALS_VIEW
+      (perm: string) => perm !== ACADEMY_PERMISSIONS.ACADEMY_TRIALS_VIEW,
     );
     const getOperationalMetrics = vi.fn().mockResolvedValue(metrics("tenant-a"));
     const analyticsRepository = repository(getOperationalMetrics);
@@ -170,7 +167,7 @@ describe("useAcademyReportsViewModel", () => {
       await result.current.fetchMetrics();
     });
     expect(getOperationalMetrics).toHaveBeenLastCalledWith(
-      expect.objectContaining({ branchId: "branch-final" })
+      expect.objectContaining({ branchId: "branch-final" }),
     );
   });
 

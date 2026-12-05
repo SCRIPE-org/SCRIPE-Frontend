@@ -7,5 +7,6 @@ export const SESSIONS_ENDPOINTS = {
   LIST: BASE,
   BY_ID: (id: string) => BASE + "/" + encodeURIComponent(id),
   GROUP_CONTEXT: (id: string) => BASE + "/groups/" + encodeURIComponent(id) + "/context",
-  TRANSITION: (id: string, action: SessionAction) => BASE + "/" + encodeURIComponent(id) + "/" + action,
+  TRANSITION: (id: string, action: SessionAction) =>
+    BASE + "/" + encodeURIComponent(id) + "/" + action,
 } as const;

@@ -16,14 +16,14 @@ export class LogsRepository implements ILogsRepository {
     page: number,
     pageSize: number,
     sortBy?: string,
-    sortDirection?: "asc" | "desc"
+    sortDirection?: "asc" | "desc",
   ): Promise<PagedResult<PluginExecutionLog>> {
     const result = await this.service.getLogs(
       installationId,
       page,
       pageSize,
       sortBy,
-      sortDirection
+      sortDirection,
     );
     return {
       ...result,

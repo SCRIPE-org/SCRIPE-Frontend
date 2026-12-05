@@ -18,12 +18,7 @@ interface RevenueTrendCardProps {
 /**
  * Commercial Value vs Collected time-series bar chart card.
  */
-export function RevenueTrendCard({
-  trendBuckets,
-  loading,
-  error,
-  onRetry,
-}: RevenueTrendCardProps) {
+export function RevenueTrendCard({ trendBuckets, loading, error, onRetry }: RevenueTrendCardProps) {
   const { t, language } = useI18n();
   const maxVal =
     trendBuckets.length > 0

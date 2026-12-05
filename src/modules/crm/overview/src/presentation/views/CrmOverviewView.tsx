@@ -55,7 +55,11 @@ export function CrmOverviewView() {
       <CrmSectionHeader
         title={t("crm.title")}
         subtitle={t("crm.subtitle")}
-        badge={activePipeline ? `${activePipeline.totalDeals} ${t("crm.pipeline.dealsCount")}` : undefined}
+        badge={
+          activePipeline
+            ? `${activePipeline.totalDeals} ${t("crm.pipeline.dealsCount")}`
+            : undefined
+        }
         actions={
           <div className="flex items-center gap-2">
             <PipelineSelector
@@ -80,9 +84,7 @@ export function CrmOverviewView() {
         }
       />
 
-      {state.stage === "loading" && !state.data && (
-        <CrmOverviewSkeleton />
-      )}
+      {state.stage === "loading" && !state.data && <CrmOverviewSkeleton />}
 
       {state.stage === "failed" && (
         <Alert variant="destructive" className="max-w-xl mx-auto my-6" dir={isRtl ? "rtl" : "ltr"}>

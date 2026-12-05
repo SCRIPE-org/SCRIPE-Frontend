@@ -62,7 +62,7 @@ export function useWorkspaceStartPagesViewModel(activeContextKey: string) {
         toast.success(
           t("profile.preferences.workspaceEntrySaveSuccess", {
             workspace: workspaceLabel || normalizedKey,
-          })
+          }),
         );
       } catch (err) {
         const message =
@@ -74,7 +74,7 @@ export function useWorkspaceStartPagesViewModel(activeContextKey: string) {
         setMutatingWorkspaceKey(null);
       }
     },
-    [syncAfterMutation, t]
+    [syncAfterMutation, t],
   );
 
   const resetWorkspaceStartPage = useCallback(
@@ -88,7 +88,7 @@ export function useWorkspaceStartPagesViewModel(activeContextKey: string) {
         toast.success(
           t("profile.preferences.workspaceEntryResetSuccess", {
             workspace: workspaceLabel || normalizedKey,
-          })
+          }),
         );
       } catch (err) {
         const message =
@@ -100,7 +100,7 @@ export function useWorkspaceStartPagesViewModel(activeContextKey: string) {
         setMutatingWorkspaceKey(null);
       }
     },
-    [syncAfterMutation, t]
+    [syncAfterMutation, t],
   );
 
   return {

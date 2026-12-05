@@ -53,21 +53,51 @@ export function EmployeeProfileView({ id }: EmployeeProfileViewProps) {
   const canManageComponents = usePermission(HRMS_PERMISSIONS.COMPENSATION_COMPONENT_MANAGE);
 
   useBreadcrumbOverride(
-    vm.employee
-      ? vm.employee.displayName
-      : t("staffMember.profile.employeeDetails")
+    vm.employee ? vm.employee.displayName : t("staffMember.profile.employeeDetails"),
   );
 
   const profileTabs = [
-    { id: "overview", labelKey: "staffMember.tabs.overview", defaultLabel: "Overview", icon: UserCheck },
-    { id: "employment", labelKey: "staffMember.tabs.employment", defaultLabel: "Employment", icon: Briefcase },
+    {
+      id: "overview",
+      labelKey: "staffMember.tabs.overview",
+      defaultLabel: "Overview",
+      icon: UserCheck,
+    },
+    {
+      id: "employment",
+      labelKey: "staffMember.tabs.employment",
+      defaultLabel: "Employment",
+      icon: Briefcase,
+    },
     { id: "history", labelKey: "staffMember.tabs.history", defaultLabel: "History", icon: History },
-    { id: "contracts", labelKey: "staffMember.tabs.contracts", defaultLabel: "Contracts", icon: FileText },
-    { id: "personal", labelKey: "staffMember.tabs.personal", defaultLabel: "Personal Details", icon: User },
-    { id: "documents", labelKey: "staffMember.tabs.documents", defaultLabel: "Documents", icon: FolderArchive },
+    {
+      id: "contracts",
+      labelKey: "staffMember.tabs.contracts",
+      defaultLabel: "Contracts",
+      icon: FileText,
+    },
+    {
+      id: "personal",
+      labelKey: "staffMember.tabs.personal",
+      defaultLabel: "Personal Details",
+      icon: User,
+    },
+    {
+      id: "documents",
+      labelKey: "staffMember.tabs.documents",
+      defaultLabel: "Documents",
+      icon: FolderArchive,
+    },
     { id: "leaves", labelKey: "staffMember.tabs.leaves", defaultLabel: "Leaves", icon: Calendar },
     ...(canViewCompensation
-      ? [{ id: "compensation", labelKey: "staffMember.tabs.compensation", defaultLabel: "Compensation", icon: Banknote }]
+      ? [
+          {
+            id: "compensation",
+            labelKey: "staffMember.tabs.compensation",
+            defaultLabel: "Compensation",
+            icon: Banknote,
+          },
+        ]
       : []),
   ];
 
@@ -163,10 +193,7 @@ export function EmployeeProfileView({ id }: EmployeeProfileViewProps) {
   const localizedPrimaryDepartment =
     employee.primaryDepartmentId ||
     (employee.primaryDepartmentName && employee.primaryDepartmentName !== "—")
-      ? employee.getPrimaryDepartmentDisplayName(
-          language,
-          t("staffMember.profile.unassigned")
-        )
+      ? employee.getPrimaryDepartmentDisplayName(language, t("staffMember.profile.unassigned"))
       : t("staffMember.profile.unassigned");
 
   return (
@@ -182,10 +209,7 @@ export function EmployeeProfileView({ id }: EmployeeProfileViewProps) {
           {t("staffMember.profile.backToEmployees")}
         </Button>
 
-        <Button
-          onClick={vm.openEditModal}
- className="font-medium gap-2"
-        >
+        <Button onClick={vm.openEditModal} className="font-medium gap-2">
           <Edit3 className="h-4 w-4" />
           {t("staffMember.profile.editProfile")}
         </Button>
@@ -225,9 +249,7 @@ export function EmployeeProfileView({ id }: EmployeeProfileViewProps) {
               <span className="text-[10px] font-semibold uppercase tracking-wider text-nx-ink-3">
                 {t("staffMember.fields.primaryDepartment")}
               </span>
-              <p className="font-medium text-nx-ink text-sm">
-                {localizedPrimaryDepartment}
-              </p>
+              <p className="font-medium text-nx-ink text-sm">{localizedPrimaryDepartment}</p>
             </div>
           </div>
         </div>
@@ -278,9 +300,7 @@ export function EmployeeProfileView({ id }: EmployeeProfileViewProps) {
         officialJobPositionTitle={officialJobPositionTitle}
       />
 
-      {vm.activeTab === "history" && (
-        <EmployeeHistoryTab vm={vm} dateLocale={dateLocale} />
-      )}
+      {vm.activeTab === "history" && <EmployeeHistoryTab vm={vm} dateLocale={dateLocale} />}
 
       <EmployeeContractsTab vm={vm} />
       <EmployeePersonalAndDocsTabs vm={vm} />
@@ -288,11 +308,7 @@ export function EmployeeProfileView({ id }: EmployeeProfileViewProps) {
       {vm.activeTab === "leaves" && <EmployeeLeavesTab vm={vm} />}
 
       {vm.activeTab === "compensation" && canViewCompensation && (
-        <div
-          role="tabpanel"
-          id="panel-compensation"
-          aria-labelledby="tab-compensation"
-        >
+        <div role="tabpanel" id="panel-compensation" aria-labelledby="tab-compensation">
           <CompensationTab
             summary={vm.compensationSummary}
             componentsSummary={vm.compensationComponentsSummary}

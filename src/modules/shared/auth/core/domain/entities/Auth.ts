@@ -67,7 +67,7 @@ export class LoginRequest {
   get isValid(): boolean {
     const validationResults = validateForm(
       { identifier: this.identifier, password: this.password },
-      VALIDATION_SETS.LOGIN_FORM
+      VALIDATION_SETS.LOGIN_FORM,
     );
     return Object.values(validationResults).every((result) => result.isValid);
   }

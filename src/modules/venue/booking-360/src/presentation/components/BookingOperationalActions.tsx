@@ -114,7 +114,7 @@ export function BookingOperationalActions(props: Props) {
   const confirmed = props.status === "Confirmed";
   const checkedIn = props.status === "CheckedIn";
   const cancellable = ["Draft", "Requested", "Held", "PendingApproval", "Confirmed"].includes(
-    props.status
+    props.status,
   );
   const hasAction =
     (confirmed &&
@@ -341,7 +341,7 @@ export function BookingOperationalActions(props: Props) {
                             reasonTooLong
                               ? "booking360.noShow.reasonTooLong"
                               : "booking360.noShow.reasonRequired",
-                            { max: NO_SHOW_REASON_MAX_LENGTH }
+                            { max: NO_SHOW_REASON_MAX_LENGTH },
                           )}
                         </p>
                       ) : (

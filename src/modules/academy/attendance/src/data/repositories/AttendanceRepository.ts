@@ -1,9 +1,19 @@
 import { TrainingSession, type SessionListFilters } from "@modules/academy/shared";
-import { AttendanceRequestError, type AttendanceCorrection, type BulkAttendanceIntent } from "../../domain/entities/Attendance";
+import {
+  AttendanceRequestError,
+  type AttendanceCorrection,
+  type BulkAttendanceIntent,
+} from "../../domain/entities/Attendance";
 import type { IAttendanceRepository } from "../../domain/interfaces/IAttendanceRepository";
 import type { IAttendanceService } from "../../domain/interfaces/IAttendanceService";
 
-const failures = { 403: "forbidden", 404: "notFound", 409: "conflict", 400: "invalid", 422: "invalid" } as const;
+const failures = {
+  403: "forbidden",
+  404: "notFound",
+  409: "conflict",
+  400: "invalid",
+  422: "invalid",
+} as const;
 
 /**
  * Repository for Academy session attendance queue, register, and corrections.
@@ -32,7 +42,7 @@ export class AttendanceRepository implements IAttendanceRepository {
     sessionId: string,
     athleteId: string,
     correction: AttendanceCorrection,
-    idempotencyKey?: string
+    idempotencyKey?: string,
   ) {
     return this.request(this.service.correct(sessionId, athleteId, correction, idempotencyKey));
   }
@@ -45,7 +55,11 @@ export class AttendanceRepository implements IAttendanceRepository {
     try {
       return await request;
     } catch (error) {
-      const failure = error as { code?: string; status?: number; response?: { status?: number } } | null;
+      const failure = error as {
+        code?: string;
+        status?: number;
+        response?: { status?: number };
+      } | null;
       if (failure?.code === "ERR_CANCELED") throw error;
       const status = failure?.response?.status ?? failure?.status;
       throw new AttendanceRequestError(failures[status as keyof typeof failures] ?? "unavailable");

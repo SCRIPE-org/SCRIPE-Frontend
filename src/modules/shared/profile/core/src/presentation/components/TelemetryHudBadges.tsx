@@ -53,7 +53,14 @@ export function TelemetryHudBadges({
       >
         <div className="relative h-9 w-9 flex items-center justify-center shrink-0">
           <svg className="h-9 w-9 -rotate-90" viewBox="0 0 36 36">
-            <circle cx="18" cy="18" r={radius} fill="none" stroke="var(--nx-line)" strokeWidth="3" />
+            <circle
+              cx="18"
+              cy="18"
+              r={radius}
+              fill="none"
+              stroke="var(--nx-line)"
+              strokeWidth="3"
+            />
             <circle
               cx="18"
               cy="18"
@@ -74,7 +81,11 @@ export function TelemetryHudBadges({
           <span className="text-[11px] font-semibold text-nx-ink leading-tight">
             {t("profile.hud.securityPosture")}
           </span>
-          <span className={securityScore >= 75 ? "text-[10px] text-success" : "text-[10px] text-warning"}>
+          <span
+            className={
+              securityScore >= 75 ? "text-[10px] text-success" : "text-[10px] text-warning"
+            }
+          >
             {securityScore >= 75 ? t("profile.hud.hardened") : t("profile.hud.needsAttention")}
           </span>
         </div>
@@ -99,7 +110,9 @@ export function TelemetryHudBadges({
             </span>
             <span className="text-[10px] text-nx-ink-3 font-mono">
               {effectiveSudoActive && remainingSeconds > 0
-                ? t("profile.hud.sudoCountdown", { time: formatSudoRemainingTime(remainingSeconds) })
+                ? t("profile.hud.sudoCountdown", {
+                    time: formatSudoRemainingTime(remainingSeconds),
+                  })
                 : t("profile.sudo.idleStatus")}
             </span>
           </div>
@@ -121,7 +134,10 @@ export function TelemetryHudBadges({
       </div>
 
       <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-nx-line bg-nx-raised shrink-0 whitespace-nowrap">
-        <Monitor className="h-4 w-4 text-nx-accent shrink-0" style={{ minWidth: 16, minHeight: 16 }} />
+        <Monitor
+          className="h-4 w-4 text-nx-accent shrink-0"
+          style={{ minWidth: 16, minHeight: 16 }}
+        />
         <div className="flex flex-col">
           <div className="flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />

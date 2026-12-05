@@ -80,7 +80,7 @@ export class UserGroupService {
   }
 
   async getCurrentTenantGroups(
-    params: Omit<UserGroupServiceListParams, "tenantId">
+    params: Omit<UserGroupServiceListParams, "tenantId">,
   ): Promise<UserGroupListResult> {
     const url = buildUrl(USER_GROUPS_ENDPOINTS.CURRENT_TENANT, {
       page: params.page,
@@ -119,7 +119,7 @@ export class UserGroupService {
   }
 
   async createInCurrentTenant(
-    request: Omit<CreateUserGroupRequest, "tenantId">
+    request: Omit<CreateUserGroupRequest, "tenantId">,
   ): Promise<{ id: string }> {
     return this.api.post<{ id: string }>(USER_GROUPS_ENDPOINTS.CREATE_IN_CURRENT_TENANT, request);
   }
@@ -166,7 +166,7 @@ export class UserGroupService {
   async bulkActivate(ids: string[], cascadeAdmins?: boolean): Promise<number> {
     const response = await this.api.post<{ affectedRows?: number } | number | null>(
       USER_GROUPS_ENDPOINTS.BULK.ACTIVATE,
-      { ids, cascadeAdmins }
+      { ids, cascadeAdmins },
     );
     if (typeof response === "number") return response;
     return response?.affectedRows ?? ids.length;
@@ -175,7 +175,7 @@ export class UserGroupService {
   async bulkDeactivate(ids: string[], cascadeAdmins?: boolean): Promise<number> {
     const response = await this.api.post<{ affectedRows?: number } | number | null>(
       USER_GROUPS_ENDPOINTS.BULK.DEACTIVATE,
-      { ids, cascadeAdmins }
+      { ids, cascadeAdmins },
     );
     if (typeof response === "number") return response;
     return response?.affectedRows ?? ids.length;
@@ -184,7 +184,7 @@ export class UserGroupService {
   async bulkDelete(ids: string[], cascadeAdmins?: boolean): Promise<number> {
     const response = await this.api.post<{ affectedRows?: number } | number | null>(
       USER_GROUPS_ENDPOINTS.BULK.DELETE,
-      { ids, cascadeAdmins }
+      { ids, cascadeAdmins },
     );
     if (typeof response === "number") return response;
     return response?.affectedRows ?? ids.length;

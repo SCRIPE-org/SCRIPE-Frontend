@@ -29,7 +29,7 @@ describe("looksLikeSchemaBundlePayload", () => {
         entityTypeKey: null,
         groups: [],
         definitions: [],
-      })
+      }),
     ).toBe(true);
   });
 
@@ -52,7 +52,7 @@ describe("looksLikeSchemaBundlePayload", () => {
 
   it("rejects a bundle whose groups/definitions are the wrong type", () => {
     expect(
-      looksLikeSchemaBundlePayload({ formatVersion: 1, groups: "nope", definitions: [] })
+      looksLikeSchemaBundlePayload({ formatVersion: 1, groups: "nope", definitions: [] }),
     ).toBe(false);
   });
 });
@@ -117,7 +117,7 @@ describe("ImportSchemaBundleResultModel / SchemaImportMapper — the result mapp
 
   it("reports isEmpty for a bundle that named zero groups", () => {
     const entity = SchemaImportMapper.toEntity(
-      ImportSchemaBundleResultModel.fromJson({ groups: [] })
+      ImportSchemaBundleResultModel.fromJson({ groups: [] }),
     );
 
     expect(entity.isEmpty).toBe(true);
@@ -126,7 +126,7 @@ describe("ImportSchemaBundleResultModel / SchemaImportMapper — the result mapp
 
   it("guards a response missing the groups array entirely", () => {
     const entity = SchemaImportMapper.toEntity(
-      ImportSchemaBundleResultModel.fromJson({} as ImportSchemaBundleResponseJson)
+      ImportSchemaBundleResultModel.fromJson({} as ImportSchemaBundleResponseJson),
     );
 
     expect(entity.groups).toEqual([]);
@@ -141,7 +141,7 @@ describe("SchemaImportMapper — the error direction", () => {
         errorCode: TOO_MANY_ROWS_ERROR_CODE,
         message: "This file has more than 10000 groups and fields combined.",
         errors: null,
-      })
+      }),
     );
     expect(tooManyRows.isTooManyRows).toBe(true);
 
@@ -151,12 +151,12 @@ describe("SchemaImportMapper — the error direction", () => {
         errorCode: "VALIDATION_INVALID_FORMAT",
         message: "This bundle was exported in a format this app does not understand.",
         errors: null,
-      })
+      }),
     );
     expect(malformed.isTooManyRows).toBe(false);
 
     const transport = SchemaImportMapper.toError(
-      ImportSchemaBundleFailureModel.fromUnknown("Network Error")
+      ImportSchemaBundleFailureModel.fromUnknown("Network Error"),
     );
     expect(transport.errorCode).toBe(UNKNOWN_ERROR_CODE);
     expect(transport.isTooManyRows).toBe(false);
@@ -165,7 +165,7 @@ describe("SchemaImportMapper — the error direction", () => {
 
   it("is an Error, so it survives being thrown and caught by type", () => {
     const error = SchemaImportMapper.toError(
-      ImportSchemaBundleFailureModel.fromUnknown("Network Error")
+      ImportSchemaBundleFailureModel.fromUnknown("Network Error"),
     );
 
     expect(error).toBeInstanceOf(Error);

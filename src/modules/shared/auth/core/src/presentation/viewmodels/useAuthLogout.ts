@@ -68,7 +68,7 @@ export function useAuthLogout() {
         router.push(redirectUrl);
       }
     },
-    [router]
+    [router],
   );
 
   const mutation = useMutation({
@@ -110,7 +110,7 @@ export function useAuthLogout() {
         // Error notification, local cleanup, and redirect handled in onError
       }
     },
-    [mutation]
+    [mutation],
   );
 
   const handleLogout = useCallback(
@@ -122,7 +122,7 @@ export function useAuthLogout() {
         // Error notification, local cleanup, and redirect handled in onError
       }
     },
-    [mutation]
+    [mutation],
   );
 
   return {

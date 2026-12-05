@@ -60,7 +60,15 @@ export function useDepartmentsViewModel() {
   }, [tenantId]);
 
   const departmentsQuery = useQuery<DepartmentPagedResult>({
-    queryKey: ["organization-departments", tenantScope, page, pageSize, search, branchId, statusFilter],
+    queryKey: [
+      "organization-departments",
+      tenantScope,
+      page,
+      pageSize,
+      search,
+      branchId,
+      statusFilter,
+    ],
     queryFn: () =>
       repo.getAll({
         page,
@@ -93,7 +101,9 @@ export function useDepartmentsViewModel() {
   const invalidateDepartments = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["organization-departments", tenantScope] }),
-      queryClient.invalidateQueries({ queryKey: ["organization-departments-options", tenantScope] }),
+      queryClient.invalidateQueries({
+        queryKey: ["organization-departments-options", tenantScope],
+      }),
       queryClient.invalidateQueries({ queryKey: ["organization-department", tenantScope] }),
       queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "options", "departments"] }),
     ]);

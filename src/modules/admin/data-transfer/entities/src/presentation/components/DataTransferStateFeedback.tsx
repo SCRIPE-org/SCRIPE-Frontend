@@ -85,14 +85,7 @@ export function DataTransferEmptyState({
   const { t } = useI18n();
 
   if (isTenantRequired) {
-    return (
-      <EmptyState
-        bare
-        icon={Building2}
-        title={tenantTitle}
-        description={tenantDescription}
-      />
-    );
+    return <EmptyState bare icon={Building2} title={tenantTitle} description={tenantDescription} />;
   }
 
   if (errorMessage) {
@@ -148,12 +141,7 @@ export function DataTransferEmptyState({
 
   return (
     <div data-testid={`${testIdPrefix}-unfiltered-empty-state`}>
-      <EmptyState
-        bare
-        icon={Layers}
-        title={unfilteredTitle}
-        description={unfilteredDescription}
-      />
+      <EmptyState bare icon={Layers} title={unfilteredTitle} description={unfilteredDescription} />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const UserSubscriptionsView = dynamic(() =>
   import("@modules/entitlements/user-subscriptions").then((m) => ({
     default: m.UserSubscriptionsView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

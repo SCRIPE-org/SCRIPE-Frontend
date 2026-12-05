@@ -140,7 +140,7 @@ export function buildMultiSheetXlsxBuffer(sheets: XlsxSheetInput[]): Buffer {
     `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>`,
     ...sheets.map(
       (_, idx) =>
-        `<Override PartName="/xl/worksheets/sheet${idx + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`
+        `<Override PartName="/xl/worksheets/sheet${idx + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`,
     ),
     `</Types>`,
   ].join("");
@@ -157,8 +157,7 @@ export function buildMultiSheetXlsxBuffer(sheets: XlsxSheetInput[]): Buffer {
     `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">`,
     `<sheets>`,
     ...sheets.map(
-      (s, idx) =>
-        `<sheet name="${escapeXml(s.name)}" sheetId="${idx + 1}" r:id="rId${idx + 1}"/>`
+      (s, idx) => `<sheet name="${escapeXml(s.name)}" sheetId="${idx + 1}" r:id="rId${idx + 1}"/>`,
     ),
     `</sheets>`,
     `</workbook>`,
@@ -169,7 +168,7 @@ export function buildMultiSheetXlsxBuffer(sheets: XlsxSheetInput[]): Buffer {
     `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`,
     ...sheets.map(
       (_, idx) =>
-        `<Relationship Id="rId${idx + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${idx + 1}.xml"/>`
+        `<Relationship Id="rId${idx + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${idx + 1}.xml"/>`,
     ),
     `</Relationships>`,
   ].join("");

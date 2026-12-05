@@ -18,7 +18,12 @@ import type {
  * Tabs available in the party profile workspace
  */
 export type PartyProfileTab =
-  "overview" | "contacts" | "representatives" | "relationships" | "roles" | "history";
+  | "overview"
+  | "contacts"
+  | "representatives"
+  | "relationships"
+  | "roles"
+  | "history";
 
 /**
  * Payload for updating a Party's profile and subtype attributes.
@@ -105,7 +110,7 @@ export function usePartyProfileViewModel(partyId: string) {
       Array.from(otherIds).map(async (id) => {
         const party = await partyRepository.getById(id);
         return { id, displayName: party.displayName, type: party.type };
-      })
+      }),
     ).then((results) => {
       if (cancelled) return;
       const nextMap: Record<string, { displayName: string; type: string }> = {};
@@ -201,7 +206,7 @@ export function usePartyProfileViewModel(partyId: string) {
         typedErr.details?.statusCode === 409 ||
         typedErr.details?.errorCode === "ENTITY_CONCURRENCY_CONFLICT" ||
         /changed after it was read|modified by another|concurrency|conflict/i.test(
-          err.message || ""
+          err.message || "",
         );
       if (isConflict) {
         queryClient.invalidateQueries({ queryKey: ["party-profile", partyId] });
@@ -402,7 +407,7 @@ export function usePartyProfileViewModel(partyId: string) {
     handleUpdateName: (
       param: string | UpdatePartyProfilePayload,
       maybeDisplayName?: string,
-      options?: Omit<UpdatePartyProfilePayload, "displayName">
+      options?: Omit<UpdatePartyProfilePayload, "displayName">,
     ) => {
       if (typeof param === "string" && typeof maybeDisplayName === "string") {
         return updateNameMutation.mutateAsync({

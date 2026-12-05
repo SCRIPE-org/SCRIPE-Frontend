@@ -18,8 +18,14 @@ import type { LeaveBalance } from "../../../../leaves/src/domain/entities/LeaveB
 import type { LeaveRequest } from "../../../../leaves/src/domain/entities/LeaveRequest";
 import type { LeaveType } from "../../../../leaves/src/domain/entities/LeaveType";
 import type { CreateLeaveRequestPayload } from "../../../../leaves/src/domain/interfaces/ILeaveService";
-import type { StaffCompensationSummary, RegisterCompensationRequestDto } from "../../domain/entities/CompensationRecord";
-import type { CompensationComponentsSummary, CreateCompensationComponentRequestDto } from "../../domain/entities/CompensationComponent";
+import type {
+  StaffCompensationSummary,
+  RegisterCompensationRequestDto,
+} from "../../domain/entities/CompensationRecord";
+import type {
+  CompensationComponentsSummary,
+  CreateCompensationComponentRequestDto,
+} from "../../domain/entities/CompensationComponent";
 import type {
   UpdateCompensationComponentRequestDto,
   ReviseCompensationComponentRequestDto,
@@ -67,18 +73,29 @@ export function useEmployeeProfileViewModel(id: string) {
   const [error, setError] = useState<string | null>(null);
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<"overview" | "employment" | "history" | "contracts" | "personal" | "documents" | "leaves" | "compensation">("overview");
+  const [activeTab, setActiveTab] = useState<
+    | "overview"
+    | "employment"
+    | "history"
+    | "contracts"
+    | "personal"
+    | "documents"
+    | "leaves"
+    | "compensation"
+  >("overview");
 
   // Compensation State (Phase 05 Sprint 01)
-  const [compensationSummary, setCompensationSummary] = useState<StaffCompensationSummary | null>(null);
+  const [compensationSummary, setCompensationSummary] = useState<StaffCompensationSummary | null>(
+    null,
+  );
   const [isLoadingCompensation, setIsLoadingCompensation] = useState(false);
   const [compensationError, setCompensationError] = useState<string | null>(null);
 
   // Compensation Components State (Phase 05 Sprint 02)
-  const [compensationComponentsSummary, setCompensationComponentsSummary] = useState<CompensationComponentsSummary | null>(null);
+  const [compensationComponentsSummary, setCompensationComponentsSummary] =
+    useState<CompensationComponentsSummary | null>(null);
   const [isLoadingComponents, setIsLoadingComponents] = useState(false);
   const [componentsError, setComponentsError] = useState<string | null>(null);
-
 
   // History State
   const [history, setHistory] = useState<EmploymentLifecycleChange[]>([]);
@@ -261,7 +278,7 @@ export function useEmployeeProfileViewModel(id: string) {
     loadEmployee();
   }, [loadEmployee]);
 
-    useEffect(() => {
+  useEffect(() => {
     if (activeTab === "history") {
       loadHistory();
     }
@@ -314,12 +331,20 @@ export function useEmployeeProfileViewModel(id: string) {
     if (!employee) return;
     const updates: Record<string, unknown> = {};
 
-    if ((!employee.homeBranchName || employee.homeBranchName === "—") && employee.homeBranchId && branches.length > 0) {
+    if (
+      (!employee.homeBranchName || employee.homeBranchName === "—") &&
+      employee.homeBranchId &&
+      branches.length > 0
+    ) {
       const b = branches.find((item) => item.id === employee.homeBranchId);
       if (b) updates.homeBranchName = b.name;
     }
 
-    if ((!employee.primaryDepartmentName || employee.primaryDepartmentName === "—") && employee.primaryDepartmentId && departments.length > 0) {
+    if (
+      (!employee.primaryDepartmentName || employee.primaryDepartmentName === "—") &&
+      employee.primaryDepartmentId &&
+      departments.length > 0
+    ) {
       const d = departments.find((item) => item.id === employee.primaryDepartmentId);
       if (d) {
         updates.primaryDepartmentName = d.name;
@@ -328,17 +353,29 @@ export function useEmployeeProfileViewModel(id: string) {
       }
     }
 
-    if ((!employee.jobTitle || employee.jobTitle === "—") && employee.jobDefinitionId && jobDefinitions.length > 0) {
+    if (
+      (!employee.jobTitle || employee.jobTitle === "—") &&
+      employee.jobDefinitionId &&
+      jobDefinitions.length > 0
+    ) {
       const jd = jobDefinitions.find((item) => item.id === employee.jobDefinitionId);
       if (jd) updates.jobTitle = jd.name;
     }
 
-    if ((!employee.jobGradeLabel || employee.jobGradeLabel === "—") && employee.jobGradeId && jobGrades.length > 0) {
+    if (
+      (!employee.jobGradeLabel || employee.jobGradeLabel === "—") &&
+      employee.jobGradeId &&
+      jobGrades.length > 0
+    ) {
       const jg = jobGrades.find((item) => item.id === employee.jobGradeId);
       if (jg) updates.jobGradeLabel = jg.name;
     }
 
-    if ((!employee.directManagerName || employee.directManagerName === "—") && employee.directManagerId && managers.length > 0) {
+    if (
+      (!employee.directManagerName || employee.directManagerName === "—") &&
+      employee.directManagerId &&
+      managers.length > 0
+    ) {
       const mgr = managers.find((item) => item.id === employee.directManagerId);
       if (mgr) updates.directManagerName = mgr.name;
     }
@@ -454,9 +491,7 @@ export function useEmployeeProfileViewModel(id: string) {
 
     if (!formData.fullName.trim() && (!formData.firstName.trim() || !formData.lastName.trim())) {
       setSaveError(
-        language === "ar"
-          ? "الاسم القانوني الكامل مطلوب."
-          : "Full Legal Name is required."
+        language === "ar" ? "الاسم القانوني الكامل مطلوب." : "Full Legal Name is required.",
       );
       return;
     }
@@ -476,7 +511,7 @@ export function useEmployeeProfileViewModel(id: string) {
       const updatedLastName = formData.lastName.trim() || null;
 
       const filteredAdditionalDepartmentIds = formData.additionalDepartmentIds.filter(
-        (deptId) => deptId !== formData.primaryDepartmentId
+        (deptId) => deptId !== formData.primaryDepartmentId,
       );
 
       await repo.update(employee.id, {
@@ -526,45 +561,53 @@ export function useEmployeeProfileViewModel(id: string) {
                     hireDate: formData.hireDate ? new Date(formData.hireDate).toISOString() : null,
                     homeBranchId: formData.homeBranchId || null,
                     homeBranchName: formData.homeBranchId
-                      ? selectedBranch?.name ?? item.homeBranchName
+                      ? (selectedBranch?.name ?? item.homeBranchName)
                       : null,
                     primaryDepartmentId: formData.primaryDepartmentId || null,
                     primaryDepartmentName: formData.primaryDepartmentId
-                      ? selectedDept?.name ?? item.primaryDepartmentName
+                      ? (selectedDept?.name ?? item.primaryDepartmentName)
                       : null,
                     primaryDepartmentNameEn: formData.primaryDepartmentId
-                      ? selectedDept?.nameEn ?? selectedDept?.name ?? item.primaryDepartmentNameEn
+                      ? (selectedDept?.nameEn ?? selectedDept?.name ?? item.primaryDepartmentNameEn)
                       : null,
                     primaryDepartmentNameAr: formData.primaryDepartmentId
-                      ? selectedDept?.nameAr ?? item.primaryDepartmentNameAr
+                      ? (selectedDept?.nameAr ?? item.primaryDepartmentNameAr)
                       : null,
                     additionalDepartmentIds: filteredAdditionalDepartmentIds,
                     additionalDepartmentNames: selectedAdditionalDeptNames,
                     jobDefinitionId: formData.jobDefinitionId || null,
                     jobTitle: formData.jobDefinitionId
-                      ? selectedJobDef?.name ?? item.jobTitle
+                      ? (selectedJobDef?.name ?? item.jobTitle)
                       : null,
                     jobGradeId: formData.jobGradeId || null,
                     jobGradeLabel: formData.jobGradeId
-                      ? selectedGrade?.name ?? item.jobGradeLabel
+                      ? (selectedGrade?.name ?? item.jobGradeLabel)
                       : null,
                     directManagerId: formData.directManagerId || null,
                     directManagerName: formData.directManagerId
-                      ? selectedMgr?.name ?? item.directManagerName
+                      ? (selectedMgr?.name ?? item.directManagerName)
                       : null,
                     status: formData.status,
                     isActive: formData.status === "Active",
                   })
-                : item
+                : item,
             ),
           };
-        }
+        },
       );
 
       // 2. Invalidate all ["employees"] queries so background refetch confirms server persistence
-      await queryClient.invalidateQueries({ queryKey: ["employees", tenantScope], refetchType: "all" });
-      await queryClient.invalidateQueries({ queryKey: ["hrms-overview", tenantScope], refetchType: "all" });
-      await queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "options", "managers"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["employees", tenantScope],
+        refetchType: "all",
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["hrms-overview", tenantScope],
+        refetchType: "all",
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["hrms", tenantScope, "options", "managers"],
+      });
 
       setIsEditOpen(false);
       await loadEmployee();
@@ -586,7 +629,7 @@ export function useEmployeeProfileViewModel(id: string) {
     setActionError(null);
     try {
       const filteredTransferAdditionalIds = transferForm.newAdditionalDepartmentIds.filter(
-        (deptId) => deptId !== transferForm.newPrimaryDepartmentId
+        (deptId) => deptId !== transferForm.newPrimaryDepartmentId,
       );
       await repo.transfer(employee.id, {
         newHomeBranchId: transferForm.newHomeBranchId,
@@ -597,8 +640,14 @@ export function useEmployeeProfileViewModel(id: string) {
         notes: transferForm.notes.trim() || null,
       });
       setIsTransferOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ["employees", tenantScope], refetchType: "all" });
-      await queryClient.invalidateQueries({ queryKey: ["hrms-overview", tenantScope], refetchType: "all" });
+      await queryClient.invalidateQueries({
+        queryKey: ["employees", tenantScope],
+        refetchType: "all",
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["hrms-overview", tenantScope],
+        refetchType: "all",
+      });
       await loadEmployee();
       if (activeTab === "history") await loadHistory();
     } catch (err: unknown) {
@@ -623,7 +672,10 @@ export function useEmployeeProfileViewModel(id: string) {
         notes: jobChangeForm.notes.trim() || null,
       });
       setIsJobChangeOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ["employees", tenantScope], refetchType: "all" });
+      await queryClient.invalidateQueries({
+        queryKey: ["employees", tenantScope],
+        refetchType: "all",
+      });
       await loadEmployee();
       if (activeTab === "history") await loadHistory();
     } catch (err: unknown) {
@@ -645,8 +697,13 @@ export function useEmployeeProfileViewModel(id: string) {
         notes: managerChangeForm.notes.trim() || null,
       });
       setIsManagerChangeOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ["employees", tenantScope], refetchType: "all" });
-      await queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "options", "managers"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["employees", tenantScope],
+        refetchType: "all",
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["hrms", tenantScope, "options", "managers"],
+      });
       await loadEmployee();
       if (activeTab === "history") await loadHistory();
     } catch (err: unknown) {
@@ -673,7 +730,10 @@ export function useEmployeeProfileViewModel(id: string) {
         notes: probationForm.notes.trim() || null,
       });
       setIsProbationOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ["employees", tenantScope], refetchType: "all" });
+      await queryClient.invalidateQueries({
+        queryKey: ["employees", tenantScope],
+        refetchType: "all",
+      });
       await loadEmployee();
       if (activeTab === "history") await loadHistory();
     } catch (err: unknown) {
@@ -697,8 +757,13 @@ export function useEmployeeProfileViewModel(id: string) {
         terminationNotes: terminateForm.terminationNotes.trim() || null,
       });
       setIsTerminateOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ["employees", tenantScope], refetchType: "all" });
-      await queryClient.invalidateQueries({ queryKey: ["hrms", tenantScope, "options", "managers"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["employees", tenantScope],
+        refetchType: "all",
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["hrms", tenantScope, "options", "managers"],
+      });
       await loadEmployee();
       if (activeTab === "history") await loadHistory();
     } catch (err: unknown) {
@@ -775,7 +840,7 @@ export function useEmployeeProfileViewModel(id: string) {
     }
     const salaryValidation = validatePositiveMonetaryAmount(
       createContractForm.baseSalary === "" ? null : createContractForm.baseSalary,
-      { allowEmpty: true }
+      { allowEmpty: true },
     );
     if (!salaryValidation.isValid) {
       setContractActionError(getValidationErrorText(salaryValidation, language));
@@ -789,21 +854,28 @@ export function useEmployeeProfileViewModel(id: string) {
         contractNumber: createContractForm.contractNumber.trim() || null,
         contractType: createContractForm.contractType,
         startDate: new Date(createContractForm.startDate).toISOString(),
-        endDate: createContractForm.endDate ? new Date(createContractForm.endDate).toISOString() : null,
-        signedDate: createContractForm.signedDate ? new Date(createContractForm.signedDate).toISOString() : null,
+        endDate: createContractForm.endDate
+          ? new Date(createContractForm.endDate).toISOString()
+          : null,
+        signedDate: createContractForm.signedDate
+          ? new Date(createContractForm.signedDate).toISOString()
+          : null,
         jobTitle: createContractForm.jobTitle.trim() || null,
         jobGradeId: createContractForm.jobGradeId || null,
         legalEmployerName: createContractForm.legalEmployerName.trim() || null,
         workingHoursPerWeek: Number(createContractForm.workingHoursPerWeek) || 40,
         noticePeriodDays: Number(createContractForm.noticePeriodDays) || 30,
-        baseSalary: createContractForm.baseSalary !== "" ? Number(createContractForm.baseSalary) : null,
+        baseSalary:
+          createContractForm.baseSalary !== "" ? Number(createContractForm.baseSalary) : null,
         currency: createContractForm.currency || "EGP",
         notes: createContractForm.notes.trim() || null,
       });
       setIsCreateContractOpen(false);
       await loadContracts();
     } catch (err: unknown) {
-      setContractActionError(err instanceof Error ? err.message : "Failed to create employment contract");
+      setContractActionError(
+        err instanceof Error ? err.message : "Failed to create employment contract",
+      );
     } finally {
       setIsSubmittingContract(false);
     }
@@ -817,13 +889,15 @@ export function useEmployeeProfileViewModel(id: string) {
     }
     if (!renewContractForm.amendmentReason.trim()) {
       setContractActionError(
-        language === "ar" ? "سبب التعديل / التجديد مطلوب." : "Amendment / renewal reason is required."
+        language === "ar"
+          ? "سبب التعديل / التجديد مطلوب."
+          : "Amendment / renewal reason is required.",
       );
       return;
     }
     const renewSalaryValidation = validatePositiveMonetaryAmount(
       renewContractForm.baseSalary === "" ? null : renewContractForm.baseSalary,
-      { allowEmpty: true }
+      { allowEmpty: true },
     );
     if (!renewSalaryValidation.isValid) {
       setContractActionError(getValidationErrorText(renewSalaryValidation, language));
@@ -837,14 +911,19 @@ export function useEmployeeProfileViewModel(id: string) {
         contractNumber: renewContractForm.contractNumber.trim() || null,
         contractType: renewContractForm.contractType,
         startDate: new Date(renewContractForm.startDate).toISOString(),
-        endDate: renewContractForm.endDate ? new Date(renewContractForm.endDate).toISOString() : null,
-        signedDate: renewContractForm.signedDate ? new Date(renewContractForm.signedDate).toISOString() : null,
+        endDate: renewContractForm.endDate
+          ? new Date(renewContractForm.endDate).toISOString()
+          : null,
+        signedDate: renewContractForm.signedDate
+          ? new Date(renewContractForm.signedDate).toISOString()
+          : null,
         jobTitle: renewContractForm.jobTitle.trim() || null,
         jobGradeId: renewContractForm.jobGradeId || null,
         legalEmployerName: renewContractForm.legalEmployerName.trim() || null,
         workingHoursPerWeek: Number(renewContractForm.workingHoursPerWeek) || 40,
         noticePeriodDays: Number(renewContractForm.noticePeriodDays) || 30,
-        baseSalary: renewContractForm.baseSalary !== "" ? Number(renewContractForm.baseSalary) : null,
+        baseSalary:
+          renewContractForm.baseSalary !== "" ? Number(renewContractForm.baseSalary) : null,
         currency: renewContractForm.currency || "EGP",
         notes: renewContractForm.notes.trim() || null,
         amendmentReason: renewContractForm.amendmentReason.trim(),
@@ -852,7 +931,9 @@ export function useEmployeeProfileViewModel(id: string) {
       setIsRenewContractOpen(false);
       await loadContracts();
     } catch (err: unknown) {
-      setContractActionError(err instanceof Error ? err.message : "Failed to renew employment contract");
+      setContractActionError(
+        err instanceof Error ? err.message : "Failed to renew employment contract",
+      );
     } finally {
       setIsSubmittingContract(false);
     }
@@ -874,7 +955,9 @@ export function useEmployeeProfileViewModel(id: string) {
       setIsTerminateContractOpen(false);
       await loadContracts();
     } catch (err: unknown) {
-      setContractActionError(err instanceof Error ? err.message : "Failed to terminate employment contract");
+      setContractActionError(
+        err instanceof Error ? err.message : "Failed to terminate employment contract",
+      );
     } finally {
       setIsSubmittingContract(false);
     }
@@ -945,7 +1028,9 @@ export function useEmployeeProfileViewModel(id: string) {
       iban: masked ? "" : personalRecord?.iban || "",
       swiftCode: personalRecord?.swiftCode || "",
       medicalFitnessStatus: personalRecord?.medicalFitnessStatus || "Fit",
-      medicalCertificateExpiryDate: personalRecord?.medicalCertificateExpiryDate ? personalRecord.medicalCertificateExpiryDate.split("T")[0] : "",
+      medicalCertificateExpiryDate: personalRecord?.medicalCertificateExpiryDate
+        ? personalRecord.medicalCertificateExpiryDate.split("T")[0]
+        : "",
       medicalRestrictions: personalRecord?.medicalRestrictions || "",
       notes: personalRecord?.notes || "",
     });
@@ -966,7 +1051,7 @@ export function useEmployeeProfileViewModel(id: string) {
       setPersonalSaveError(
         language === "ar"
           ? "لا يمكن حفظ رموز الإخفاء (*) ضمن البيانات الحساسة."
-          : "Masked placeholder characters (*) cannot be saved as sensitive values."
+          : "Masked placeholder characters (*) cannot be saved as sensitive values.",
       );
       return;
     }
@@ -974,7 +1059,7 @@ export function useEmployeeProfileViewModel(id: string) {
     const nidInput = editPersonalForm.nationalId.trim() || null;
     const nidValidation = validateHrmsNationalId(
       nidInput,
-      editPersonalForm.nationality.trim() || null
+      editPersonalForm.nationality.trim() || null,
     );
     if (!nidValidation.isValid) {
       setPersonalSaveError(getValidationErrorText(nidValidation, language));
@@ -982,7 +1067,7 @@ export function useEmployeeProfileViewModel(id: string) {
     }
 
     const emergencyPhoneValidation = validateHrmsPhone(
-      editPersonalForm.emergencyContactPhone.trim() || null
+      editPersonalForm.emergencyContactPhone.trim() || null,
     );
     if (!emergencyPhoneValidation.isValid) {
       setPersonalSaveError(getValidationErrorText(emergencyPhoneValidation, language));
@@ -992,7 +1077,9 @@ export function useEmployeeProfileViewModel(id: string) {
     setIsSavingPersonal(true);
     try {
       const updated = await personalRecordRepo.upsert(id, {
-        dateOfBirth: editPersonalForm.dateOfBirth ? new Date(editPersonalForm.dateOfBirth).toISOString() : null,
+        dateOfBirth: editPersonalForm.dateOfBirth
+          ? new Date(editPersonalForm.dateOfBirth).toISOString()
+          : null,
         gender: editPersonalForm.gender.trim() || null,
         nationality: editPersonalForm.nationality.trim() || null,
         maritalStatus: editPersonalForm.maritalStatus.trim() || null,
@@ -1009,14 +1096,18 @@ export function useEmployeeProfileViewModel(id: string) {
         iban: editPersonalForm.iban.trim() || null,
         swiftCode: editPersonalForm.swiftCode.trim() || null,
         medicalFitnessStatus: editPersonalForm.medicalFitnessStatus,
-        medicalCertificateExpiryDate: editPersonalForm.medicalCertificateExpiryDate ? new Date(editPersonalForm.medicalCertificateExpiryDate).toISOString() : null,
+        medicalCertificateExpiryDate: editPersonalForm.medicalCertificateExpiryDate
+          ? new Date(editPersonalForm.medicalCertificateExpiryDate).toISOString()
+          : null,
         medicalRestrictions: editPersonalForm.medicalRestrictions.trim() || null,
         notes: editPersonalForm.notes.trim() || null,
       });
       setPersonalRecord(updated);
       setIsEditPersonalOpen(false);
     } catch (err: unknown) {
-      setPersonalSaveError(err instanceof Error ? err.message : "Failed to update personal records");
+      setPersonalSaveError(
+        err instanceof Error ? err.message : "Failed to update personal records",
+      );
     } finally {
       setIsSavingPersonal(false);
     }
@@ -1090,7 +1181,9 @@ export function useEmployeeProfileViewModel(id: string) {
         fileSize: uploadDocForm.fileSize || null,
         mimeType: uploadDocForm.mimeType || "application/pdf",
         issueDate: uploadDocForm.issueDate ? new Date(uploadDocForm.issueDate).toISOString() : null,
-        expiryDate: uploadDocForm.expiryDate ? new Date(uploadDocForm.expiryDate).toISOString() : null,
+        expiryDate: uploadDocForm.expiryDate
+          ? new Date(uploadDocForm.expiryDate).toISOString()
+          : null,
         isConfidential: uploadDocForm.isConfidential,
         notes: uploadDocForm.notes.trim() || null,
       });
@@ -1166,7 +1259,9 @@ export function useEmployeeProfileViewModel(id: string) {
       const year = new Date().getFullYear();
       const [bal, reqs, types] = await Promise.all([
         leaveRepo.getStaffLeaveBalance(id, year).catch(() => null),
-        leaveRepo.getLeaveRequests({ staffMemberId: id, pageSize: 50 }).catch(() => ({ items: [] })),
+        leaveRepo
+          .getLeaveRequests({ staffMemberId: id, pageSize: 50 })
+          .catch(() => ({ items: [] })),
         leaveRepo.getLeaveTypes().catch(() => []),
       ]);
       setLeaveBalance(bal);
@@ -1207,7 +1302,9 @@ export function useEmployeeProfileViewModel(id: string) {
       const summary = await compensationRepo.getStaffCompensation(id);
       setCompensationSummary(summary);
     } catch (err: unknown) {
-      setCompensationError(err instanceof Error ? err.message : "Failed to load compensation records");
+      setCompensationError(
+        err instanceof Error ? err.message : "Failed to load compensation records",
+      );
     } finally {
       setIsLoadingCompensation(false);
     }
@@ -1226,7 +1323,9 @@ export function useEmployeeProfileViewModel(id: string) {
       const summary = await compensationComponentRepo.getStaffComponentsSummary(id);
       setCompensationComponentsSummary(summary);
     } catch (err: unknown) {
-      setComponentsError(err instanceof Error ? err.message : "Failed to load compensation components");
+      setComponentsError(
+        err instanceof Error ? err.message : "Failed to load compensation components",
+      );
     } finally {
       setIsLoadingComponents(false);
     }
@@ -1239,7 +1338,7 @@ export function useEmployeeProfileViewModel(id: string) {
 
   const updateCompensationComponent = async (
     componentId: string,
-    data: UpdateCompensationComponentRequestDto
+    data: UpdateCompensationComponentRequestDto,
   ) => {
     await compensationComponentRepo.update(componentId, data);
     await loadCompensationComponents();
@@ -1247,7 +1346,7 @@ export function useEmployeeProfileViewModel(id: string) {
 
   const reviseCompensationComponent = async (
     componentId: string,
-    data: ReviseCompensationComponentRequestDto
+    data: ReviseCompensationComponentRequestDto,
   ) => {
     await compensationComponentRepo.revise(componentId, data);
     await loadCompensationComponents();
@@ -1270,7 +1369,14 @@ export function useEmployeeProfileViewModel(id: string) {
       loadCompensation();
       loadCompensationComponents();
     }
-  }, [activeTab, loadPersonalRecord, loadDocuments, loadLeaves, loadCompensation, loadCompensationComponents]);
+  }, [
+    activeTab,
+    loadPersonalRecord,
+    loadDocuments,
+    loadLeaves,
+    loadCompensation,
+    loadCompensationComponents,
+  ]);
 
   return {
     employee,

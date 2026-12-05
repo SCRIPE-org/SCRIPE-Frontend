@@ -17,7 +17,7 @@ function publicInstanceOf(service: ApiService): AxiosInstance {
 function responseFor(
   status: number,
   config: AxiosResponse["config"],
-  data: unknown = { ok: true }
+  data: unknown = { ok: true },
 ): AxiosResponse {
   return {
     data,
@@ -46,7 +46,7 @@ describe("ApiService mutation intent", () => {
     await expect(
       service.post("/v1/example", { value: 1 }, undefined, {
         idempotencyKey: "  intent-key-padded  ",
-      })
+      }),
     ).resolves.toEqual({ ok: true });
 
     expect(requests).toHaveLength(1);
@@ -59,7 +59,7 @@ describe("ApiService mutation intent", () => {
     const axiosInstance = instanceOf(service);
     vi.spyOn(
       service as unknown as { getRetryDelay(attempt: number): number },
-      "getRetryDelay"
+      "getRetryDelay",
     ).mockReturnValue(0);
 
     axiosInstance.defaults.adapter = async (config) => {
@@ -71,7 +71,7 @@ describe("ApiService mutation intent", () => {
           AxiosError.ERR_BAD_RESPONSE,
           config,
           undefined,
-          response
+          response,
         );
       }
       return response;
@@ -80,7 +80,7 @@ describe("ApiService mutation intent", () => {
     await expect(
       service.postWithRetry("/v1/example", { value: 1 }, undefined, {
         idempotencyKey: "intent-key-1",
-      })
+      }),
     ).resolves.toEqual({ ok: true });
 
     expect(requests).toHaveLength(2);
@@ -100,7 +100,7 @@ describe("ApiService mutation intent", () => {
     const axiosInstance = instanceOf(service);
     vi.spyOn(
       service as unknown as { getRetryDelay(attempt: number): number },
-      "getRetryDelay"
+      "getRetryDelay",
     ).mockReturnValue(0);
 
     axiosInstance.defaults.adapter = async (config) => {
@@ -111,7 +111,7 @@ describe("ApiService mutation intent", () => {
         AxiosError.ERR_BAD_RESPONSE,
         config,
         undefined,
-        response
+        response,
       );
     };
 
@@ -129,7 +129,7 @@ describe("ApiService mutation intent", () => {
       const axiosInstance = instanceOf(service);
       vi.spyOn(
         service as unknown as { getRetryDelay(attempt: number): number },
-        "getRetryDelay"
+        "getRetryDelay",
       ).mockReturnValue(0);
 
       axiosInstance.defaults.adapter = async (config) => {
@@ -140,17 +140,17 @@ describe("ApiService mutation intent", () => {
           AxiosError.ERR_BAD_RESPONSE,
           config,
           undefined,
-          response
+          response,
         );
       };
 
       await expect(
-        service.postWithRetry("/v1/example", { value: 1 }, undefined, { idempotencyKey })
+        service.postWithRetry("/v1/example", { value: 1 }, undefined, { idempotencyKey }),
       ).rejects.toMatchObject({ status: 503 });
 
       expect(requests).toHaveLength(1);
       expect(AxiosHeaders.from(requests[0].headers).get("Idempotency-Key")).toBeFalsy();
-    }
+    },
   );
 
   it("retries a network failure only when the same durable intent key is supplied", async () => {
@@ -159,7 +159,7 @@ describe("ApiService mutation intent", () => {
     const axiosInstance = instanceOf(service);
     vi.spyOn(
       service as unknown as { getRetryDelay(attempt: number): number },
-      "getRetryDelay"
+      "getRetryDelay",
     ).mockReturnValue(0);
 
     axiosInstance.defaults.adapter = async (config) => {
@@ -173,7 +173,7 @@ describe("ApiService mutation intent", () => {
     await expect(
       service.postWithRetry("/v1/example", { value: 1 }, undefined, {
         idempotencyKey: "intent-key-network",
-      })
+      }),
     ).resolves.toEqual({ ok: true });
 
     expect(requests).toHaveLength(2);
@@ -202,7 +202,7 @@ describe("ApiService mutation intent", () => {
           config.signal?.addEventListener?.(
             "abort",
             () => reject(new AxiosError("canceled", AxiosError.ERR_CANCELED, config)),
-            { once: true }
+            { once: true },
           );
         });
       }
@@ -217,7 +217,7 @@ describe("ApiService mutation intent", () => {
       "/v1/example",
       { value: 1 },
       controller.signal,
-      intent
+      intent,
     );
 
     await firstAttemptStarted;
@@ -226,7 +226,9 @@ describe("ApiService mutation intent", () => {
     expect(logError).not.toHaveBeenCalled();
     expect(requests).toHaveLength(1);
 
-    await expect(service.postWithRetry("/v1/example", { value: 1 }, undefined, intent)).resolves.toEqual({
+    await expect(
+      service.postWithRetry("/v1/example", { value: 1 }, undefined, intent),
+    ).resolves.toEqual({
       ok: true,
     });
 
@@ -253,7 +255,7 @@ describe("ApiService mutation intent", () => {
         config.signal?.addEventListener?.(
           "abort",
           () => reject(new AxiosError("canceled", AxiosError.ERR_CANCELED, config)),
-          { once: true }
+          { once: true },
         );
       });
     };
@@ -303,7 +305,7 @@ describe("ApiService mutation intent", () => {
         config.signal?.addEventListener?.(
           "abort",
           () => reject(new AxiosError("canceled", AxiosError.ERR_CANCELED, config)),
-          { once: true }
+          { once: true },
         );
       });
     };
@@ -334,14 +336,14 @@ describe("ApiService mutation intent", () => {
           AxiosError.ERR_BAD_REQUEST,
           config,
           undefined,
-          response
+          response,
         );
       }
       return response;
     };
 
     await expect(
-      service.post("/v1/example", { value: 1 }, undefined, { idempotencyKey: "intent-key-2" })
+      service.post("/v1/example", { value: 1 }, undefined, { idempotencyKey: "intent-key-2" }),
     ).resolves.toEqual({ ok: true });
 
     expect(refresh).toHaveBeenCalledOnce();
@@ -373,16 +375,16 @@ describe("ApiService mutation intent", () => {
         AxiosError.ERR_BAD_REQUEST,
         config,
         undefined,
-        response
+        response,
       );
     };
 
     const intent = { idempotencyKey: "intent-key-conflict" };
     await expect(
-      service.postWithRetry("/v1/example", { value: 1 }, undefined, intent)
+      service.postWithRetry("/v1/example", { value: 1 }, undefined, intent),
     ).resolves.toEqual({ id: "created" });
     await expect(
-      service.postWithRetry("/v1/example", { value: 2 }, undefined, intent)
+      service.postWithRetry("/v1/example", { value: 2 }, undefined, intent),
     ).rejects.toMatchObject({
       status: 409,
       details: { code: "IDEMPOTENCY_KEY_REUSE" },
@@ -390,7 +392,7 @@ describe("ApiService mutation intent", () => {
 
     expect(requests).toHaveLength(2);
     expect(
-      requests.map((request) => AxiosHeaders.from(request.headers).get("Idempotency-Key"))
+      requests.map((request) => AxiosHeaders.from(request.headers).get("Idempotency-Key")),
     ).toEqual(["intent-key-conflict", "intent-key-conflict"]);
   });
 
@@ -412,13 +414,13 @@ describe("ApiService mutation intent", () => {
         AxiosError.ERR_BAD_REQUEST,
         config,
         undefined,
-        response
+        response,
       );
     };
 
     const intent = { idempotencyKey: "secret-key-1" };
     await expect(
-      service.post("/v1/auth/refresh-token", { refreshToken: "rt-123" }, undefined, intent)
+      service.post("/v1/auth/refresh-token", { refreshToken: "rt-123" }, undefined, intent),
     ).rejects.toMatchObject({
       status: 409,
       details: {

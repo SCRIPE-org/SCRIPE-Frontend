@@ -39,7 +39,7 @@ export function TopbarContextPill({
   const pillClasses = cn(
     "inline-flex max-w-[100px] items-center gap-1.5 rounded-full border px-2 py-1 text-[11px] font-semibold tracking-wide whitespace-nowrap shrink-0 sm:max-w-[160px] sm:px-3",
     CONTROL_MOTION,
-    toneClasses
+    toneClasses,
   );
 
   const dot = <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-info" />;
@@ -56,7 +56,7 @@ export function TopbarContextPill({
         className={cn(
           "inline-flex h-8 max-w-[100px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap !rounded-full border px-2 py-1 text-[11px] font-semibold tracking-wide hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink sm:h-7 sm:max-w-[160px] sm:gap-1.5 sm:px-2.5",
           CONTROL_MOTION,
-          toneClasses
+          toneClasses,
         )}
       >
         {dot}

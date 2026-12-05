@@ -1,7 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { AcademyAthletesService } from "./AcademyAthletesService";
 import type { IApiService } from "@core/interfaces/api.interface";
-import type { RegisterChildAthletePayload, RegisterAdultAthletePayload, LinkSiblingAthletePayload } from "../../domain/entities/AcademyAthlete";
+import type {
+  RegisterChildAthletePayload,
+  RegisterAdultAthletePayload,
+  LinkSiblingAthletePayload,
+} from "../../domain/entities/AcademyAthlete";
 
 describe("AcademyAthletesService", () => {
   let service: AcademyAthletesService;
@@ -35,7 +39,7 @@ describe("AcademyAthletesService", () => {
     const res = await service.getAthletes("branch-1", "sport-1", "messi");
 
     expect(mockApi.get).toHaveBeenCalledWith(
-      expect.stringContaining("/academy/athletes?branchId=branch-1&sportId=sport-1&search=messi")
+      expect.stringContaining("/academy/athletes?branchId=branch-1&sportId=sport-1&search=messi"),
     );
     expect(res).toEqual(mockAthletes);
   });
@@ -54,10 +58,16 @@ describe("AcademyAthletesService", () => {
       medicalClearanceSigned: true,
       guardianConsentSigned: true,
       initialSportId: "11111111-1111-1111-1111-111111111111",
-      initialSkillLevel: "Beginner"
+      initialSkillLevel: "Beginner",
     };
 
-    const created = { id: "ath-new", ...payload, isMinor: true, status: "Active", participations: [] };
+    const created = {
+      id: "ath-new",
+      ...payload,
+      isMinor: true,
+      status: "Active",
+      participations: [],
+    };
     mockApi.post.mockResolvedValue(created);
 
     const res = await service.registerChild(payload, "idem-child-1");
@@ -66,7 +76,7 @@ describe("AcademyAthletesService", () => {
       expect.stringContaining("/academy/athletes/child"),
       payload,
       undefined,
-      { idempotencyKey: "idem-child-1" }
+      { idempotencyKey: "idem-child-1" },
     );
     expect(res.id).toBe("ath-new");
     expect(res.isMinor).toBe(true);
@@ -83,10 +93,17 @@ describe("AcademyAthletesService", () => {
       phoneNumber: "+966500000002",
       medicalClearanceSigned: true,
       initialSportId: "11111111-1111-1111-1111-111111111111",
-      initialSkillLevel: "Elite"
+      initialSkillLevel: "Elite",
     };
 
-    const created = { id: "ath-adult", ...payload, isMinor: false, guardianPartyId: null, status: "Active", participations: [] };
+    const created = {
+      id: "ath-adult",
+      ...payload,
+      isMinor: false,
+      guardianPartyId: null,
+      status: "Active",
+      participations: [],
+    };
     mockApi.post.mockResolvedValue(created);
 
     const res = await service.registerAdult(payload, "idem-adult-1");
@@ -95,7 +112,7 @@ describe("AcademyAthletesService", () => {
       expect.stringContaining("/academy/athletes/adult"),
       payload,
       undefined,
-      { idempotencyKey: "idem-adult-1" }
+      { idempotencyKey: "idem-adult-1" },
     );
     expect(res.isMinor).toBe(false);
   });
@@ -113,10 +130,16 @@ describe("AcademyAthletesService", () => {
       guardianPhone: "+966500000001",
       guardianRelationship: "Father",
       medicalClearanceSigned: true,
-      guardianConsentSigned: true
+      guardianConsentSigned: true,
     };
 
-    const created = { id: "ath-sibling", ...payload, isMinor: true, status: "Active", participations: [] };
+    const created = {
+      id: "ath-sibling",
+      ...payload,
+      isMinor: true,
+      status: "Active",
+      participations: [],
+    };
     mockApi.post.mockResolvedValue(created);
 
     const res = await service.linkSibling(payload, "idem-sib-1");
@@ -125,21 +148,27 @@ describe("AcademyAthletesService", () => {
       expect.stringContaining("/academy/athletes/sibling"),
       payload,
       undefined,
-      { idempotencyKey: "idem-sib-1" }
+      { idempotencyKey: "idem-sib-1" },
     );
     expect(res.guardianPartyId).toBe("guard-uuid-123");
   });
 
   it("searches guardians via GET /guardians", async () => {
     const mockGuardians = [
-      { guardianPartyId: "g1", guardianName: "Jorge Messi", guardianPhone: "+966500000001", guardianRelationship: "Father", enrolledAthletesCount: 2 }
+      {
+        guardianPartyId: "g1",
+        guardianName: "Jorge Messi",
+        guardianPhone: "+966500000001",
+        guardianRelationship: "Father",
+        enrolledAthletesCount: 2,
+      },
     ];
     mockApi.get.mockResolvedValue(mockGuardians);
 
     const res = await service.searchGuardians("Messi", "branch-1");
 
     expect(mockApi.get).toHaveBeenCalledWith(
-      expect.stringContaining("/academy/athletes/guardians?query=Messi&branchId=branch-1")
+      expect.stringContaining("/academy/athletes/guardians?query=Messi&branchId=branch-1"),
     );
     expect(res).toEqual(mockGuardians);
   });
@@ -149,14 +178,14 @@ describe("AcademyAthletesService", () => {
       membershipNumber: "ATH-00001",
       cardToken: "token-123",
       cardUrl: "/academy/card/token-123",
-      qrCodeDataUri: "data:image/png;base64,abc"
+      qrCodeDataUri: "data:image/png;base64,abc",
     };
     mockApi.get.mockResolvedValue(mockQr);
 
     const res = await service.getAthleteQr("ath/1");
 
     expect(mockApi.get).toHaveBeenCalledWith(
-      expect.stringContaining("/academy/athletes/ath%2F1/qr")
+      expect.stringContaining("/academy/athletes/ath%2F1/qr"),
     );
     expect(res).toEqual(mockQr);
 
@@ -167,7 +196,7 @@ describe("AcademyAthletesService", () => {
       expect.stringContaining("/academy/athletes/ath%2F1/qr/rotate"),
       {},
       undefined,
-      { idempotencyKey: "idem-rot-1" }
+      { idempotencyKey: "idem-rot-1" },
     );
     expect(rotated.cardToken).toBe("token-456");
   });
@@ -187,7 +216,7 @@ describe("AcademyAthletesService", () => {
       status: "Active",
       intakeDate: "2026-11-10",
       cardToken: "token-123",
-      qrCodeDataUri: "data:image/png;base64,publicQr"
+      qrCodeDataUri: "data:image/png;base64,publicQr",
     };
     mockApi.getPublic.mockResolvedValue(mockCard);
 
@@ -196,7 +225,7 @@ describe("AcademyAthletesService", () => {
     expect(mockApi.getPublic).toHaveBeenCalledWith(
       expect.stringContaining("/academy/athletes/card/token%2B123"),
       undefined,
-      undefined
+      undefined,
     );
     expect(res).toEqual(mockCard);
   });
@@ -207,7 +236,7 @@ describe("AcademyAthletesService", () => {
     await service.getAthletes("branch-1", undefined, undefined, "firstNameEn", "desc");
 
     expect(mockApi.get).toHaveBeenCalledWith(
-      expect.stringContaining("sortBy=firstNameEn&sortDirection=desc")
+      expect.stringContaining("sortBy=firstNameEn&sortDirection=desc"),
     );
   });
 });

@@ -27,7 +27,7 @@ export interface PaymentsViewModelMessages {
  */
 function getIntentKey(
   keyRef: { current: { fingerprint: string; key: string } | null },
-  fingerprint: string
+  fingerprint: string,
 ): string {
   if (keyRef.current?.fingerprint !== fingerprint) {
     keyRef.current = { fingerprint, key: crypto.randomUUID() };
@@ -108,7 +108,7 @@ export function usePaymentsViewModel({
         setError(caught instanceof Error ? caught.message : messages.fallbackError);
       }
     },
-    [messages.fallbackError, moneyRepository]
+    [messages.fallbackError, moneyRepository],
   );
 
   useEffect(() => {
@@ -137,7 +137,7 @@ export function usePaymentsViewModel({
           value: invoice.id,
           label: `${invoice.invoiceNumber} — ${invoice.currencyCode} ${invoice.outstandingAmount}`,
         })),
-    [invoices]
+    [invoices],
   );
 
   const selectInvoice = useCallback(
@@ -146,7 +146,7 @@ export function usePaymentsViewModel({
       const invoice = invoices?.find((item) => item.id === invoiceId);
       setAmount(invoice ? String(invoice.outstandingAmount) : "");
     },
-    [invoices]
+    [invoices],
   );
 
   const submit = useCallback(async () => {
@@ -199,7 +199,7 @@ export function usePaymentsViewModel({
           payment.id,
           selectedInvoice.id,
           numericAmount,
-          allocationKey
+          allocationKey,
         );
       } catch {
         recoveryError = messages.allocationPending(payment.paymentNumber);
@@ -208,7 +208,7 @@ export function usePaymentsViewModel({
         try {
           await moneyRepository.issueReceipt(
             payment.id,
-            getIntentKey(receiptIntentKeyRef, payment.id)
+            getIntentKey(receiptIntentKeyRef, payment.id),
           );
         } catch {
           recoveryError = messages.receiptPending(payment.paymentNumber);
@@ -253,7 +253,7 @@ export function usePaymentsViewModel({
           value: invoice.id,
           label: `${invoice.invoiceNumber} — ${invoice.currencyCode} ${invoice.effectiveTotalAmount}`,
         })),
-    [invoices, refundCurrencyCode]
+    [invoices, refundCurrencyCode],
   );
 
   const beginRefund = useCallback(
@@ -263,7 +263,7 @@ export function usePaymentsViewModel({
         (invoice) =>
           (preferredInvoiceId && invoice.id === preferredInvoiceId) ||
           (invoice.reservationId === payment.reservationId &&
-            invoice.currencyCode === payment.currencyCode)
+            invoice.currencyCode === payment.currencyCode),
       );
       setRefundInvoiceId(preferredInvoiceId ?? matchingInvoice?.id ?? "");
       setRefundAmount(String(payment.amount));
@@ -272,7 +272,7 @@ export function usePaymentsViewModel({
       setError(null);
       setNotice(null);
     },
-    [invoices]
+    [invoices],
   );
 
   const submitRefund = useCallback(async () => {
@@ -335,13 +335,13 @@ export function usePaymentsViewModel({
       (invoices ?? [])
         .filter(
           (invoice) =>
-            invoice.currencyCode === allocatingCurrencyCode && invoice.outstandingAmount > 0
+            invoice.currencyCode === allocatingCurrencyCode && invoice.outstandingAmount > 0,
         )
         .map((invoice) => ({
           value: invoice.id,
           label: `${invoice.invoiceNumber} — ${invoice.currencyCode} ${invoice.outstandingAmount}`,
         })),
-    [invoices, allocatingCurrencyCode]
+    [invoices, allocatingCurrencyCode],
   );
 
   const beginAllocate = useCallback(
@@ -351,24 +351,24 @@ export function usePaymentsViewModel({
         (invoice) =>
           invoice.reservationId === payment.reservationId &&
           invoice.currencyCode === payment.currencyCode &&
-          invoice.outstandingAmount > 0
+          invoice.outstandingAmount > 0,
       );
       const defaultInvoice =
         matchingInvoice ??
         invoices?.find(
           (invoice) =>
-            invoice.currencyCode === payment.currencyCode && invoice.outstandingAmount > 0
+            invoice.currencyCode === payment.currencyCode && invoice.outstandingAmount > 0,
         );
       setAllocationInvoiceId(defaultInvoice?.id ?? "");
       const maxAllocatable = Math.min(
         payment.unallocatedAmount,
-        defaultInvoice?.outstandingAmount ?? payment.unallocatedAmount
+        defaultInvoice?.outstandingAmount ?? payment.unallocatedAmount,
       );
       setAllocationAmount(maxAllocatable > 0 ? String(maxAllocatable) : "");
       setError(null);
       setNotice(null);
     },
-    [invoices]
+    [invoices],
   );
 
   const cancelAllocate = useCallback(() => {
@@ -409,13 +409,13 @@ export function usePaymentsViewModel({
         allocatingPayment.id,
         allocationInvoiceId,
         numericAmount,
-        getIntentKey(allocationIntentKeyRef, allocationFingerprint)
+        getIntentKey(allocationIntentKeyRef, allocationFingerprint),
       );
       if (canIssueReceipt) {
         try {
           await moneyRepository.issueReceipt(
             allocatingPayment.id,
-            getIntentKey(receiptIntentKeyRef, allocatingPayment.id)
+            getIntentKey(receiptIntentKeyRef, allocatingPayment.id),
           );
         } catch {
           setError(messages.receiptPending(allocatingPayment.paymentNumber));
@@ -456,7 +456,7 @@ export function usePaymentsViewModel({
         setTimelineLoading(false);
       }
     },
-    [messages.fallbackError, moneyRepository]
+    [messages.fallbackError, moneyRepository],
   );
 
   const filteredPayments = useMemo(() => {
@@ -469,7 +469,7 @@ export function usePaymentsViewModel({
     const now = new Date();
     if (paymentDateFilter === "today") {
       const startOfDay = new Date(
-        Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+        Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
       ).getTime();
       return list.filter((p) => new Date(p.recordedAtUtc).getTime() >= startOfDay);
     }

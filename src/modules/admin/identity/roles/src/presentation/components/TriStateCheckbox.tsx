@@ -49,7 +49,7 @@ export function TriStateCheckbox({
       aria-label={label}
       className={cn(
         "data-[state=indeterminate]:border-nx-accent data-[state=indeterminate]:bg-nx-accent-wash data-[state=indeterminate]:text-nx-accent data-[state=indeterminate]:[&_svg]:hidden",
-        className
+        className,
       )}
     />
   );

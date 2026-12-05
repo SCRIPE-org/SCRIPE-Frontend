@@ -23,7 +23,7 @@ vi.mock("@core/providers/i18n-provider", async () => {
           duration?: number;
           amount?: number;
           currency?: string;
-        }
+        },
       ) => {
         const dict: Record<string, string> = {
           "operationsCalendar.clickToBook.stepper.courtAndTime": "Court & Time",
@@ -243,7 +243,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         instantUtc="2026-10-09T10:00:00.000Z"
         timeZoneId="Africa/Cairo"
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     // Context summary appears at top
@@ -252,7 +252,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
 
     // Directly renders Customer search (Step 1)
     expect(
-      screen.getByPlaceholderText("Search customer by name, phone or email...")
+      screen.getByPlaceholderText("Search customer by name, phone or email..."),
     ).toBeInTheDocument();
   });
 
@@ -266,7 +266,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         timeZoneId="Africa/Cairo"
         resources={[mockResource]}
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     // Renders Court selection in Step 0
@@ -277,7 +277,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
     fireEvent.click(screen.getByText("Next"));
     await waitFor(() => {
       expect(
-        screen.getByPlaceholderText("Search customer by name, phone or email...")
+        screen.getByPlaceholderText("Search customer by name, phone or email..."),
       ).toBeInTheDocument();
     });
   });
@@ -300,7 +300,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         timeZoneId="Africa/Cairo"
         resources={[singleSlotResource]}
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     // Only 60 min is rendered (no multi-slot options)
@@ -327,7 +327,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         timeZoneId="Africa/Cairo"
         resources={[multiSlotResource]}
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     // Multiple legal multiples are rendered in select
@@ -355,7 +355,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         timeZoneId="Africa/Cairo"
         resources={[ninetyMinResource]}
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     // Only 90 min is displayed
@@ -377,7 +377,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         instantUtc="2026-10-09T10:00:00.000Z"
         timeZoneId="Africa/Cairo"
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     const input = screen.getByPlaceholderText("Search customer by name, phone or email...");
@@ -404,7 +404,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         instantUtc="2026-10-09T10:00:00.000Z"
         timeZoneId="Africa/Cairo"
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     // Open Quick Add form
@@ -420,7 +420,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         "Tamer Hosny",
         "Person",
         undefined,
-        expect.objectContaining({ idempotencyKey: expect.any(String) })
+        expect.objectContaining({ idempotencyKey: expect.any(String) }),
       );
       // Advances to Step 2 with Pricing Summary
       expect(screen.getByText("Pricing Summary")).toBeInTheDocument();
@@ -441,7 +441,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         instantUtc="2026-10-09T10:00:00.000Z"
         timeZoneId="Africa/Cairo"
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     // Search for existing
@@ -458,7 +458,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
 
     // Duplicate warning banner appears
     expect(
-      screen.getByText(/A customer with similar details already exists: Ahmed Salah/i)
+      screen.getByText(/A customer with similar details already exists: Ahmed Salah/i),
     ).toBeInTheDocument();
     expect(mockCustomerRepository.create).not.toHaveBeenCalled();
   });
@@ -478,7 +478,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         instantUtc="2026-10-09T10:00:00.000Z"
         timeZoneId="Africa/Cairo"
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByText("+ New Customer"));
@@ -495,7 +495,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
 
   it("7. Quote failure shows actionable retry and disables confirmation (no fake numbers)", async () => {
     mockCommercialPricingRepository.calculateQuote.mockRejectedValue(
-      new Error("Catalog service unavailable")
+      new Error("Catalog service unavailable"),
     );
     mockCustomerRepository.create.mockResolvedValue({
       id: "cust-1",
@@ -511,7 +511,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         instantUtc="2026-10-09T10:00:00.000Z"
         timeZoneId="Africa/Cairo"
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByText("+ New Customer"));
@@ -534,7 +534,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
       type: "Person",
     });
     mockBookingRepository.createDraft.mockRejectedValue(
-      new Error("409 Conflict: Slot has overlap")
+      new Error("409 Conflict: Slot has overlap"),
     );
 
     render(
@@ -545,7 +545,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         instantUtc="2026-10-09T10:00:00.000Z"
         timeZoneId="Africa/Cairo"
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByText("+ New Customer"));
@@ -560,7 +560,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
     await waitFor(() => {
       expect(screen.getByText("This time is no longer available")).toBeInTheDocument();
       expect(
-        screen.getByText("Another booking was created for this court and time window.")
+        screen.getByText("Another booking was created for this court and time window."),
       ).toBeInTheDocument();
     });
   });
@@ -582,7 +582,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         instantUtc="2026-10-09T10:00:00.000Z"
         timeZoneId="Africa/Cairo"
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByText("+ New Customer"));
@@ -623,7 +623,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         instantUtc="2026-10-09T10:00:00.000Z"
         timeZoneId="Africa/Cairo"
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByText("+ New Customer"));
@@ -665,7 +665,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         instantUtc="2026-10-09T10:00:00.000Z"
         timeZoneId="Africa/Cairo"
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByText("+ New Customer"));
@@ -715,7 +715,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         instantUtc="2026-10-09T10:00:00.000Z"
         timeZoneId="Africa/Cairo"
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByText("+ New Customer"));
@@ -735,7 +735,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
 
     await waitFor(() => {
       expect(
-        screen.getAllByText("This time is no longer reserved. Please check availability again.")
+        screen.getAllByText("This time is no longer reserved. Please check availability again."),
       ).toHaveLength(2);
       expect(screen.getByRole("button", { name: "Check Availability Again" })).toBeInTheDocument();
     });
@@ -753,7 +753,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         resources={[mockResource]}
         timeZoneId="Africa/Cairo"
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     // We are on Step 0: Court & Time
@@ -766,8 +766,8 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
     await waitFor(() => {
       expect(
         screen.getByText(
-          "This time slot is not available (occupied, closed, or maintenance). Please select another time."
-        )
+          "This time slot is not available (occupied, closed, or maintenance). Please select another time.",
+        ),
       ).toBeInTheDocument();
     });
     expect(screen.getByText("Court & Time")).toBeInTheDocument();
@@ -782,7 +782,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
 
     // Simulate concurrent reservation conflict
     mockBookingRepository.confirm.mockRejectedValue(
-      new Error("HTTP 409 Conflict: Slot is already booked by another user")
+      new Error("HTTP 409 Conflict: Slot is already booked by another user"),
     );
 
     const onFindSlots = vi.fn();
@@ -795,7 +795,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         timeZoneId="Africa/Cairo"
         onSuccess={vi.fn()}
         onFindSlots={onFindSlots}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByText("+ New Customer"));
@@ -842,7 +842,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         instantUtc="2026-10-09T10:00:00.000Z"
         timeZoneId="Africa/Cairo"
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     // Create customer to advance to Step 2
@@ -875,7 +875,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         expect.objectContaining({
           adjustmentAmount: -70,
           reason: "VIP discount",
-        })
+        }),
       );
       // New total rendered
       expect(screen.getByText("500 EGP")).toBeInTheDocument();
@@ -897,7 +897,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
           resources={[mockResource]}
           timeZoneId="Africa/Cairo"
           onSuccess={vi.fn()}
-        />
+        />,
       );
 
       // Step 0 Court & Time is rendered
@@ -934,7 +934,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         resources={[mockResource]}
         timeZoneId="Africa/Cairo"
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     const searchInput = screen.getByPlaceholderText("Search customer by name, phone or email...");
@@ -955,7 +955,7 @@ describe("ClickToBookModal — Gate 4 Booking Closure", () => {
         resources={[mockResource]}
         timeZoneId="Africa/Cairo"
         onSuccess={vi.fn()}
-      />
+      />,
     );
 
     const timeInput = screen.getByRole("combobox", { name: "Start Time" });

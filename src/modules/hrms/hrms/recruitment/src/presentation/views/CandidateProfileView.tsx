@@ -58,9 +58,7 @@ export function CandidateProfileView({ candidateId }: CandidateProfileViewProps)
   const canViewInterviews = usePermission(HRMS_PERMISSIONS.INTERVIEW_VIEW);
   const canManageInterviews = usePermission(HRMS_PERMISSIONS.INTERVIEW_MANAGE);
 
-  useBreadcrumbOverride(
-    vm.candidate ? vm.candidate.fullName : t("recruitment.profile.title")
-  );
+  useBreadcrumbOverride(vm.candidate ? vm.candidate.fullName : t("recruitment.profile.title"));
 
   const formatDate = (iso?: string | null) => {
     if (!iso) return "—";
@@ -122,10 +120,9 @@ export function CandidateProfileView({ candidateId }: CandidateProfileViewProps)
   const { candidate } = vm;
   const localizedDepartment = candidate.getLocalizedDepartmentName(
     language,
-    t("recruitment.unassigned")
+    t("recruitment.unassigned"),
   );
-  const deletingDocument =
-    candidate.documents.find((d) => d.id === vm.deletingDocId) ?? null;
+  const deletingDocument = candidate.documents.find((d) => d.id === vm.deletingDocId) ?? null;
 
   return (
     <div className="space-y-6">
@@ -175,10 +172,7 @@ export function CandidateProfileView({ candidateId }: CandidateProfileViewProps)
           )}
 
           {canConvert && candidate.canConvert && (
-            <Button
-              onClick={vm.openConvertDialog}
- className="font-medium gap-2"
-            >
+            <Button onClick={vm.openConvertDialog} className="font-medium gap-2">
               <UserPlus className="h-4 w-4" />
               {t("recruitment.profile.convertToEmployee")}
             </Button>
@@ -186,10 +180,8 @@ export function CandidateProfileView({ candidateId }: CandidateProfileViewProps)
 
           {candidate.convertedStaffMemberId && (
             <Button
-              onClick={() =>
-                vm.navigateToEmployee(candidate.convertedStaffMemberId!)
-              }
- className="font-medium gap-2"
+              onClick={() => vm.navigateToEmployee(candidate.convertedStaffMemberId!)}
+              className="font-medium gap-2"
             >
               <UserCheck className="h-4 w-4" />
               {t("recruitment.profile.viewEmployeeProfile")}
@@ -265,10 +257,7 @@ export function CandidateProfileView({ candidateId }: CandidateProfileViewProps)
                 {candidate.phone && (
                   <>
                     <span>•</span>
-                    <span
-                      className="inline-flex items-center gap-1 font-mono"
-                      dir="ltr"
-                    >
+                    <span className="inline-flex items-center gap-1 font-mono" dir="ltr">
                       <Phone className="h-3.5 w-3.5" />
                       {candidate.phone}
                     </span>
@@ -342,19 +331,15 @@ export function CandidateProfileView({ candidateId }: CandidateProfileViewProps)
                     </h3>
                     <p className="text-sm text-nx-ink-2 mt-0.5">
                       {t("recruitment.profile.convertedBannerDesc", {
-                        code:
-                          candidate.convertedEmployeeCode ||
-                          candidate.convertedStaffMemberId,
+                        code: candidate.convertedEmployeeCode || candidate.convertedStaffMemberId,
                       })}
                     </p>
                   </div>
                 </div>
                 <Button
                   size="sm"
-                  onClick={() =>
-                    vm.navigateToEmployee(candidate.convertedStaffMemberId!)
-                  }
- className="font-medium gap-1.5 shrink-0"
+                  onClick={() => vm.navigateToEmployee(candidate.convertedStaffMemberId!)}
+                  className="font-medium gap-1.5 shrink-0"
                 >
                   {t("recruitment.profile.viewEmployeeProfile")}
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" />
@@ -382,9 +367,7 @@ export function CandidateProfileView({ candidateId }: CandidateProfileViewProps)
                     {t("recruitment.profile.overview.source")}
                   </span>
                   <span className="font-medium text-nx-ink">
-                    {candidate.source
-                      ? t(`recruitment.source.${candidate.source}`)
-                      : "—"}
+                    {candidate.source ? t(`recruitment.source.${candidate.source}`) : "—"}
                   </span>
                 </div>
                 <div>
@@ -423,17 +406,13 @@ export function CandidateProfileView({ candidateId }: CandidateProfileViewProps)
                   <span className="text-xs text-nx-ink-3 block">
                     {t("recruitment.profile.overview.branch")}
                   </span>
-                  <span className="font-medium text-nx-ink">
-                    {candidate.intendedBranchName}
-                  </span>
+                  <span className="font-medium text-nx-ink">{candidate.intendedBranchName}</span>
                 </div>
                 <div>
                   <span className="text-xs text-nx-ink-3 block">
                     {t("recruitment.profile.overview.department")}
                   </span>
-                  <span className="font-medium text-nx-ink">
-                    {localizedDepartment}
-                  </span>
+                  <span className="font-medium text-nx-ink">{localizedDepartment}</span>
                 </div>
                 <div>
                   <span className="text-xs text-nx-ink-3 block">
@@ -455,9 +434,7 @@ export function CandidateProfileView({ candidateId }: CandidateProfileViewProps)
                   <span className="text-xs text-nx-ink-3 block">
                     {t("recruitment.profile.overview.jobGrade")}
                   </span>
-                  <span className="font-medium text-nx-ink">
-                    {candidate.jobGradeLabel}
-                  </span>
+                  <span className="font-medium text-nx-ink">{candidate.jobGradeLabel}</span>
                 </div>
               </div>
             </Card>
@@ -609,9 +586,7 @@ export function CandidateProfileView({ candidateId }: CandidateProfileViewProps)
           <Textarea
             value={vm.cancelReason}
             onChange={(e) => vm.setCancelReason(e.target.value)}
-            placeholder={t(
-              "recruitment.profile.interviews.cancelReasonPlaceholder"
-            )}
+            placeholder={t("recruitment.profile.interviews.cancelReasonPlaceholder")}
             rows={2}
             dir="auto"
             className="border-nx-line bg-nx-surface text-nx-ink focus:border-nx-line-hi"

@@ -45,7 +45,7 @@ export function classifyPatScopeAccess(actionOrCode: string): PatScopeAccessTier
 /** Resolves bilingual display name (`nameAr` / `nameEn`) with clean humanized fallback. */
 export function getLocalizedPatScopeName(
   scope: Pick<PatScopeOption, "code" | "displayName" | "nameEn" | "nameAr">,
-  language: string
+  language: string,
 ): string {
   const isArabic = language.toLowerCase().startsWith("ar");
   const candidate = isArabic
@@ -60,7 +60,7 @@ export function getLocalizedPatScopeName(
 /** Resolves bilingual explanation (`descriptionAr` / `descriptionEn`). */
 export function getLocalizedPatScopeDescription(
   scope: Pick<PatScopeOption, "descriptionEn" | "descriptionAr">,
-  language: string
+  language: string,
 ): string {
   const isArabic = language.toLowerCase().startsWith("ar");
   return (isArabic ? scope.descriptionAr || scope.descriptionEn : scope.descriptionEn) || "";
@@ -112,7 +112,7 @@ export function buildPatQuickPresets(scopeCatalog: PatScopeOption[]): PatQuickPr
       (s) =>
         s.moduleKey.toLowerCase().includes("analytics") ||
         s.moduleKey.toLowerCase().includes("compliance") ||
-        s.code.toLowerCase().includes("audit.view")
+        s.code.toLowerCase().includes("audit.view"),
     )
     .map((s) => s.code);
 
@@ -120,7 +120,7 @@ export function buildPatQuickPresets(scopeCatalog: PatScopeOption[]): PatQuickPr
     .filter(
       (s) =>
         s.moduleKey.toLowerCase() === "venue" &&
-        classifyPatScopeAccess(s.action || s.code) === "read"
+        classifyPatScopeAccess(s.action || s.code) === "read",
     )
     .slice(0, 8)
     .map((s) => s.code);

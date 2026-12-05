@@ -39,9 +39,7 @@ const DEFAULT_SEARCH_DEBOUNCE_MS = 250;
  * ViewModel hook managing state, server queries, forensic drawer state, and CSV export
  * for the Account Activity console view.
  */
-export function useAccountActivityConsoleViewModel(
-  options?: AccountActivityConsoleOptions
-) {
+export function useAccountActivityConsoleViewModel(options?: AccountActivityConsoleOptions) {
   const { t } = useI18n();
   const pageSize = options?.initialPageSize ?? DEFAULT_PAGE_SIZE;
   const searchDebounceMs = options?.searchDebounceMs ?? DEFAULT_SEARCH_DEBOUNCE_MS;
@@ -49,17 +47,14 @@ export function useAccountActivityConsoleViewModel(
   const [searchInput, setSearchInputState] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [categoryFilter, setCategoryFilterState] = useState<string>("ALL");
-  const [outcomeFilter, setOutcomeFilterState] =
-    useState<ActivityOutcomeFilter>("ALL");
+  const [outcomeFilter, setOutcomeFilterState] = useState<ActivityOutcomeFilter>("ALL");
   const [datePreset, setDatePresetState] = useState<DateRangePreset>("ALL");
   const [presetAnchorMs, setPresetAnchorMs] = useState<number>(() => Date.now());
   const [customFromLocal, setCustomFromLocalState] = useState("");
   const [customToLocal, setCustomToLocalState] = useState("");
   const [page, setPage] = useState(1);
 
-  const [selectedEntry, setSelectedEntry] = useState<SecurityAuditEntry | null>(
-    null
-  );
+  const [selectedEntry, setSelectedEntry] = useState<SecurityAuditEntry | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   useEffect(() => {
@@ -72,12 +67,7 @@ export function useAccountActivityConsoleViewModel(
     return () => clearTimeout(handle);
   }, [searchInput, debouncedSearch, searchDebounceMs]);
 
-  const dateBounds = computeDateBounds(
-    datePreset,
-    customFromLocal,
-    customToLocal,
-    presetAnchorMs
-  );
+  const dateBounds = computeDateBounds(datePreset, customFromLocal, customToLocal, presetAnchorMs);
 
   const query: SovereignActivityQuery = {
     ...(debouncedSearch ? { search: debouncedSearch } : {}),
@@ -100,8 +90,7 @@ export function useAccountActivityConsoleViewModel(
 
   const entries = activity?.entries ?? [];
   const totalEntries = activity?.totalEntries ?? entries.length;
-  const hasMore =
-    activity?.hasMore ?? page * (activity?.pageSize ?? pageSize) < totalEntries;
+  const hasMore = activity?.hasMore ?? page * (activity?.pageSize ?? pageSize) < totalEntries;
   const knownCategories = buildKnownActivityCategories(entries);
 
   const setSearchInput = (value: string) => {
@@ -157,9 +146,7 @@ export function useAccountActivityConsoleViewModel(
   };
 
   const inspectEntry = (entry: SovereignAuditEntry) => {
-    setSelectedEntry(
-      toForensicEntry(entry, t("profile.activity.defaultActor"))
-    );
+    setSelectedEntry(toForensicEntry(entry, t("profile.activity.defaultActor")));
     setIsDrawerOpen(true);
   };
 

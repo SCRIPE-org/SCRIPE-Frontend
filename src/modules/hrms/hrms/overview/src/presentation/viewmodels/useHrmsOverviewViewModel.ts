@@ -31,14 +31,16 @@ export function useHrmsOverviewViewModel() {
   const [activeReportTab, setActiveReportTab] = useState<"workforce" | "contracts">("workforce");
 
   // Workforce Census Report
-  const [workforceCensus, setWorkforceCensus] = useState<PagedResultDto<WorkforceCensusItem> | null>(null);
+  const [workforceCensus, setWorkforceCensus] =
+    useState<PagedResultDto<WorkforceCensusItem> | null>(null);
   const [isLoadingCensus, setIsLoadingCensus] = useState(false);
   const [censusPage, setCensusPage] = useState(1);
   const [censusSearch, setCensusSearch] = useState("");
   const [censusStatus, setCensusStatus] = useState<string>("");
 
   // Expiring Contracts Report
-  const [expiringContracts, setExpiringContracts] = useState<PagedResultDto<ExpiringContractItem> | null>(null);
+  const [expiringContracts, setExpiringContracts] =
+    useState<PagedResultDto<ExpiringContractItem> | null>(null);
   const [isLoadingContracts, setIsLoadingContracts] = useState(false);
   const [contractsPage, setContractsPage] = useState(1);
   const [contractsDaysAhead, setContractsDaysAhead] = useState(60);
@@ -97,7 +99,7 @@ export function useHrmsOverviewViewModel() {
           search || undefined,
           selectedBranchId || undefined,
           undefined,
-          status || undefined
+          status || undefined,
         );
         setWorkforceCensus(data);
         setCensusPage(page);
@@ -107,7 +109,7 @@ export function useHrmsOverviewViewModel() {
         setIsLoadingCensus(false);
       }
     },
-    [repo, selectedBranchId, censusSearch, censusStatus]
+    [repo, selectedBranchId, censusSearch, censusStatus],
   );
 
   // Load Expiring Contracts Report
@@ -119,7 +121,7 @@ export function useHrmsOverviewViewModel() {
           page,
           15,
           daysAhead,
-          selectedBranchId || undefined
+          selectedBranchId || undefined,
         );
         setExpiringContracts(data);
         setContractsPage(page);
@@ -129,7 +131,7 @@ export function useHrmsOverviewViewModel() {
         setIsLoadingContracts(false);
       }
     },
-    [repo, selectedBranchId, contractsDaysAhead]
+    [repo, selectedBranchId, contractsDaysAhead],
   );
 
   useEffect(() => {
@@ -140,7 +142,14 @@ export function useHrmsOverviewViewModel() {
         loadExpiringContracts(contractsPage);
       }
     }
-  }, [isReportsModalOpen, activeReportTab, loadWorkforceCensus, loadExpiringContracts, censusPage, contractsPage]);
+  }, [
+    isReportsModalOpen,
+    activeReportTab,
+    loadWorkforceCensus,
+    loadExpiringContracts,
+    censusPage,
+    contractsPage,
+  ]);
 
   return {
     overview,
@@ -179,4 +188,3 @@ export function useHrmsOverviewViewModel() {
     loadExpiringContracts,
   };
 }
-

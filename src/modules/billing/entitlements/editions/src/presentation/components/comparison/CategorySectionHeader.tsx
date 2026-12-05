@@ -36,9 +36,7 @@ export function CategorySectionHeader({ label, category, colSpan }: CategorySect
       <TableHead scope="rowgroup" colSpan={colSpan} className="h-auto px-4 py-2.5">
         <div className="flex items-center gap-2 text-nx-ink-2">
           {icon}
-          <span className="text-xs font-semibold leading-none tracking-wide">
-            {label}
-          </span>
+          <span className="text-xs font-semibold leading-none tracking-wide">{label}</span>
         </div>
       </TableHead>
     </TableRow>

@@ -11,7 +11,7 @@ import { AccountStatusBadge } from "../components/AccountStatusBadge";
 /** Builds column definitions for the CRM Accounts `GenericCrudView` table. */
 export function useAccountsCrudColumns(
   language: string,
-  t: (key: string) => string
+  t: (key: string) => string,
 ): DataGridColumn<CrmAccount>[] {
   const router = useRouter();
 
@@ -96,7 +96,12 @@ export function useAccountsCrudColumns(
         align: "end",
         minWidth: 105,
         render: (_val, account: CrmAccount) => (
-          <CellNumeric value={account.activeOpportunitiesCount} format="number" align="end" emphasize />
+          <CellNumeric
+            value={account.activeOpportunitiesCount}
+            format="number"
+            align="end"
+            emphasize
+          />
         ),
       },
       {
@@ -115,6 +120,6 @@ export function useAccountsCrudColumns(
         ),
       },
     ],
-    [language, t, router]
+    [language, t, router],
   );
 }

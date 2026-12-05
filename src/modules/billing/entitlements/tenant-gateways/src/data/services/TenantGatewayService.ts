@@ -24,7 +24,7 @@ export class TenantGatewayService implements ITenantGatewayService {
   async verifyGateway(gatewayType: string): Promise<{ isVerified: boolean }> {
     return this.api.post<{ isVerified: boolean }>(
       TENANT_GATEWAYS_ENDPOINTS.VERIFY(gatewayType),
-      {}
+      {},
     );
   }
 

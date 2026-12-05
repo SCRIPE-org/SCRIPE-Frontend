@@ -91,18 +91,14 @@ export function GuestBookingFinancialCard({
           >
             <span
               className={`block text-[11px] font-semibold uppercase tracking-wider ${
-                financialSummary.outstandingAmount > 0
-                  ? "text-warning"
-                  : "text-nx-ink-3"
+                financialSummary.outstandingAmount > 0 ? "text-warning" : "text-nx-ink-3"
               }`}
             >
               {t("guestPortal.finance.outstandingAmount")}
             </span>
             <span
               className={`mt-1 block text-sm font-bold sm:text-base ${
-                financialSummary.outstandingAmount > 0
-                  ? "text-warning"
-                  : "text-nx-ink-3"
+                financialSummary.outstandingAmount > 0 ? "text-warning" : "text-nx-ink-3"
               }`}
             >
               {formatCurrency(financialSummary.outstandingAmount)}

@@ -1,6 +1,6 @@
 import type {
   AcademyFeesReceivablesResponse,
-  FeesReceivablesFilters
+  FeesReceivablesFilters,
 } from "../entities/AcademyReceivable";
 
 /**

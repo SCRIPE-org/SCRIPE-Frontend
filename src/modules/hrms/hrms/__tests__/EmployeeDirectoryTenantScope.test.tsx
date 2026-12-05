@@ -39,10 +39,11 @@ describe("useEmployeeDirectoryViewModel tenant cache isolation", () => {
       defaultOptions: { queries: { retry: false } },
     });
 
-    queryClient.setQueryData(
-      ["employees", "tenant-a", 1, 20, "", "", "", "", "firstName", "asc"],
-      { items: [{ id: "emp-a1" }], totalCount: 1, totalPages: 1 }
-    );
+    queryClient.setQueryData(["employees", "tenant-a", 1, 20, "", "", "", "", "firstName", "asc"], {
+      items: [{ id: "emp-a1" }],
+      totalCount: 1,
+      totalPages: 1,
+    });
 
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>

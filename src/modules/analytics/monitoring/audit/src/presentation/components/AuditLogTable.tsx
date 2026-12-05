@@ -78,7 +78,7 @@ function getActionTone(eventType: string): CellStatusDotTone {
 
 function getSeverityMeta(
   log: AuditLogEntry,
-  successLabel: string
+  successLabel: string,
 ): { tone: CellStatusDotTone; label: string } {
   if (!log.isSuccess) {
     if (
@@ -153,7 +153,7 @@ export const AuditLogTable = memo(function AuditLogTable({
           <span
             className={cn(
               "inline-flex items-center whitespace-nowrap rounded-nx-sm px-2 py-0.5 text-xs font-medium",
-              log.tenantId ? "bg-nx-raised text-nx-ink-2" : "bg-nx-accent-wash text-nx-accent"
+              log.tenantId ? "bg-nx-raised text-nx-ink-2" : "bg-nx-accent-wash text-nx-accent",
             )}
           >
             {log.tenantId ? `Tenant #${log.tenantId.slice(0, 6)}` : "Platform"}
@@ -170,7 +170,7 @@ export const AuditLogTable = memo(function AuditLogTable({
           <span
             className={cn(
               "inline-flex items-center whitespace-nowrap rounded-nx-sm px-2 py-0.5 text-xs font-medium",
-              ACTION_CHIP_CLASSES[getActionTone(log.eventType)]
+              ACTION_CHIP_CLASSES[getActionTone(log.eventType)],
             )}
           >
             {log.eventType}

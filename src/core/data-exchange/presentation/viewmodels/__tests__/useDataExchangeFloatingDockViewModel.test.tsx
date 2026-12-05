@@ -125,7 +125,7 @@ describe("useDataExchangeFloatingDockViewModel", () => {
 
     // Tick 2: completed -> invalidates dataTransfer + module query keys + toast with count=10
     getJobMock.mockResolvedValueOnce(
-      makeJob({ status: "Completed", processedRows: 10, committedRows: 10 })
+      makeJob({ status: "Completed", processedRows: 10, committedRows: 10 }),
     );
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2000);
@@ -138,7 +138,7 @@ describe("useDataExchangeFloatingDockViewModel", () => {
     expect(toastSuccessMock).toHaveBeenCalledWith(
       expect.objectContaining({
         description: expect.stringContaining('"count":10'),
-      })
+      }),
     );
   });
 
@@ -146,10 +146,9 @@ describe("useDataExchangeFloatingDockViewModel", () => {
     mockJobs = [makeJob({ id: "abcdef12-9999", kind: "Export", fileFormat: "tsv" })];
     getJobMock.mockRejectedValue(Object.assign(new Error("Not Found"), { status: 404 }));
 
-    const { result, rerender } = renderHook(
-      () => useDataExchangeFloatingDockViewModel(),
-      { wrapper }
-    );
+    const { result, rerender } = renderHook(() => useDataExchangeFloatingDockViewModel(), {
+      wrapper,
+    });
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2000);
@@ -168,7 +167,7 @@ describe("useDataExchangeFloatingDockViewModel", () => {
       () =>
         new Promise<void>((resolve) => {
           resolveDl = resolve;
-        })
+        }),
     );
     act(() => {
       void result.current.handleDownload("abcdef12-9999", "export");
@@ -177,7 +176,7 @@ describe("useDataExchangeFloatingDockViewModel", () => {
     expect(downloadArtifactFileMock).toHaveBeenCalledWith(
       "abcdef12-9999",
       "export",
-      "crm.lead-export-abcdef12.tsv"
+      "crm.lead-export-abcdef12.tsv",
     );
 
     await act(async () => {

@@ -64,9 +64,7 @@ export function DossierAuthoritySection({
               <p className="text-sm font-bold text-nx-ink">
                 {controlPlaneLabel || t("profile.rail.globalControlPlane")}
               </p>
-              <p className="text-xs text-nx-ink-3">
-                {t("profile.dossier.platformAuthorityScope")}
-              </p>
+              <p className="text-xs text-nx-ink-3">{t("profile.dossier.platformAuthorityScope")}</p>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
               {isSolePrimaryOwner && (

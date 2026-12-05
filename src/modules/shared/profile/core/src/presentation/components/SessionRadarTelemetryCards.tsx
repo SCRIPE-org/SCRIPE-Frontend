@@ -10,10 +10,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Monitor, Trash2 } from "lucide-react";
-import type {
-  PositionedRadarNode,
-  UnlocatedRadarNode,
-} from "../utils/session-radar.utils";
+import type { PositionedRadarNode, UnlocatedRadarNode } from "../utils/session-radar.utils";
 
 interface SessionRadarTelemetryCardsProps {
   unlocatedNodes: UnlocatedRadarNode[];
@@ -94,7 +91,8 @@ export function SessionRadarTelemetryCards({
                 </Badge>
               </div>
               <p className="text-[11px] font-mono text-nx-ink-3 mt-0.5">
-                {activeNode.cityLabel} ({activeNode.lat.toFixed(2)}°N, {activeNode.lon.toFixed(2)}°E) • IP {activeNode.ipAddress}
+                {activeNode.cityLabel} ({activeNode.lat.toFixed(2)}°N, {activeNode.lon.toFixed(2)}
+                °E) • IP {activeNode.ipAddress}
               </p>
             </div>
           </div>

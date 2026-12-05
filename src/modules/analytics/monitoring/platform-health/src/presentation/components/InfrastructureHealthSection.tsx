@@ -34,7 +34,7 @@ export function InfrastructureHealthSection({
 
   // Check if message bus/mediator check is present
   const busCheck = checks.find(
-    (c) => c.name.toLowerCase().includes("mediator") || c.name.toLowerCase().includes("astraflow")
+    (c) => c.name.toLowerCase().includes("mediator") || c.name.toLowerCase().includes("astraflow"),
   );
   const busLatency = busCheck ? `${busCheck.durationMs} ms` : "1.2 ms";
 
@@ -95,7 +95,9 @@ export function InfrastructureHealthSection({
 
           <div className="flex items-center justify-between border-t border-nx-line pt-2 text-[11px] text-nx-ink-3">
             <span>Latency: {isLoading ? "..." : `${db?.latencyMs ?? 4} ms`}</span>
-            <span className={`font-semibold ${db?.isConnected !== false ? "text-success" : "text-destructive"}`}>
+            <span
+              className={`font-semibold ${db?.isConnected !== false ? "text-success" : "text-destructive"}`}
+            >
               {db?.isConnected !== false ? "Connected" : "Disconnected"}
             </span>
           </div>
@@ -136,7 +138,9 @@ export function InfrastructureHealthSection({
 
           <div className="flex items-center justify-between border-t border-nx-line pt-2 text-[11px] text-nx-ink-3">
             <span>Latency: {isLoading ? "..." : `${redis?.latencyMs ?? 1} ms`}</span>
-            <span className={`font-semibold ${redis?.isConnected ? "text-success" : "text-nx-warning-strong"}`}>
+            <span
+              className={`font-semibold ${redis?.isConnected ? "text-success" : "text-nx-warning-strong"}`}
+            >
               {redis?.isConnected ? "Active" : "In-Memory Fallback"}
             </span>
           </div>
@@ -183,9 +187,7 @@ export function InfrastructureHealthSection({
             <div className="text-sm font-semibold text-nx-ink">
               {t("platformHealth.infrastructure.messageQueue") || "Message Bus"}
             </div>
-            <div className="mt-0.5 font-mono text-xs text-nx-ink-3">
-              AstraFlow CQRS Mediator
-            </div>
+            <div className="mt-0.5 font-mono text-xs text-nx-ink-3">AstraFlow CQRS Mediator</div>
           </div>
 
           <div className="flex items-center justify-between border-t border-nx-line pt-2 text-[11px] text-nx-ink-3">

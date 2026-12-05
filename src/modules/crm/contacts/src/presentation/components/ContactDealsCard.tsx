@@ -27,7 +27,7 @@ export function ContactDealsCard({
   const isAr = language === "ar";
   const influencedTotal = opportunities.reduce(
     (sum, o) => sum + (Number(o.estimatedAmount) || 0),
-    0
+    0,
   );
   const currency = opportunities[0]?.currencyCode || "SAR";
 
@@ -69,7 +69,9 @@ export function ContactDealsCard({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => (onViewAllOpportunities ? onViewAllOpportunities() : onSelectOpportunity(""))}
+            onClick={() =>
+              onViewAllOpportunities ? onViewAllOpportunities() : onSelectOpportunity("")
+            }
             className="h-7 text-xs gap-1.5 border-nx-line hover:border-nx-accent"
           >
             <Briefcase className="size-3 text-nx-accent" />
@@ -85,12 +87,19 @@ export function ContactDealsCard({
               onClick={() => onSelectOpportunity(opp.id)}
             >
               <div>
-                <span className="text-xs font-semibold text-nx-ink block hover:text-nx-accent">{opp.title}</span>
+                <span className="text-xs font-semibold text-nx-ink block hover:text-nx-accent">
+                  {opp.title}
+                </span>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <Badge variant="outline" className="border-nx-line bg-nx-raised text-[10px] py-0 px-1.5 text-nx-ink-2">
+                  <Badge
+                    variant="outline"
+                    className="border-nx-line bg-nx-raised text-[10px] py-0 px-1.5 text-nx-ink-2"
+                  >
                     {isAr && opp.stageLabelAr ? opp.stageLabelAr : opp.stageLabelEn}
                   </Badge>
-                  <span className="text-[10px] text-nx-ink-3 uppercase font-medium">{t(`crmContacts.statuses.${opp.status}`)}</span>
+                  <span className="text-[10px] text-nx-ink-3 uppercase font-medium">
+                    {t(`crmContacts.statuses.${opp.status}`)}
+                  </span>
                 </div>
               </div>
               <div className="text-end">

@@ -1,7 +1,8 @@
 export const en = {
   academyAthletes: {
     title: "Athletes & Multi-Sport Families",
-    subtitle: "Governed child & adult athlete intake, sibling linking, multi-sport tracking, and youth safeguarding protection.",
+    subtitle:
+      "Governed child & adult athlete intake, sibling linking, multi-sport tracking, and youth safeguarding protection.",
     intakeAthlete: "New Athlete Intake",
     filterBySport: "Filter by Sport",
     allSports: "All Sports",
@@ -56,7 +57,8 @@ export const en = {
     addParticipationError: "Failed to add sport participation",
     rotateQr: "Rotate QR Pass",
     rotateQrConfirmTitle: "Rotate Digital QR Pass",
-    rotateQrConfirmDesc: "Rotating generates a new cryptographic token and immediately invalidates the previous pass.",
+    rotateQrConfirmDesc:
+      "Rotating generates a new cryptographic token and immediately invalidates the previous pass.",
     rotateQrSuccess: "QR pass rotated. Prior pass is now invalid.",
     rotateQrError: "Failed to rotate QR pass",
     confirm: "Confirm",
@@ -66,13 +68,15 @@ export const en = {
     cardVerifying: "Verifying cryptographic athlete token...",
     cardVerificationFailed: "Verification Failed",
     cardInvalidOrExpired: "Invalid or expired digital athlete pass. Verification failed.",
-    cardInactiveHint: "This pass reference is inactive, revoked, or invalid. Contact your academy administration.",
+    cardInactiveHint:
+      "This pass reference is inactive, revoked, or invalid. Contact your academy administration.",
     cardRetry: "Retry Verification",
     cardHome: "SCRIPE Home",
     cardVerifiedBanner: "Verified Academy Athlete",
     cardStatusPrefix: "Status",
     cardSafeguardingTitle: "Minor Safeguarding & Privacy Assurance",
-    cardSafeguardingBody: "This public pass presents only verified athletic credentials. National IDs, residential data, medical alerts, and guardian identities remain strictly redacted.",
+    cardSafeguardingBody:
+      "This public pass presents only verified athletic credentials. National IDs, residential data, medical alerts, and guardian identities remain strictly redacted.",
     colAthlete: "Athlete",
     colMembership: "Membership #",
     colAgeGroup: "Category",

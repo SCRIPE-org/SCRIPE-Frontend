@@ -1,7 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
-import { resolveDefaultStageColor, type CrmStageColorToken, type CrmWorkflowDefinition } from "@modules/crm";
+import {
+  resolveDefaultStageColor,
+  type CrmStageColorToken,
+  type CrmWorkflowDefinition,
+} from "@modules/crm";
 import type { PipelineDefinition } from "../../domain/entities/OpportunityEntity";
 
 /** Normalized opportunity stage descriptor for detail stepper rendering. */
@@ -15,11 +19,36 @@ export interface ResolvedDetailStage {
 }
 
 const DEFAULT_STAGE_STEPS = [
-  { key: "default.discovery", labelKey: "crmOpportunities.stages.discovery", order: 1, requiresParty: false },
-  { key: "default.qualification", labelKey: "crmOpportunities.stages.qualification", order: 2, requiresParty: false },
-  { key: "default.solution_fit", labelKey: "crmOpportunities.stages.solutionFit", order: 3, requiresParty: false },
-  { key: "default.proposal", labelKey: "crmOpportunities.stages.proposal", order: 4, requiresParty: true },
-  { key: "default.negotiation", labelKey: "crmOpportunities.stages.negotiation", order: 5, requiresParty: true },
+  {
+    key: "default.discovery",
+    labelKey: "crmOpportunities.stages.discovery",
+    order: 1,
+    requiresParty: false,
+  },
+  {
+    key: "default.qualification",
+    labelKey: "crmOpportunities.stages.qualification",
+    order: 2,
+    requiresParty: false,
+  },
+  {
+    key: "default.solution_fit",
+    labelKey: "crmOpportunities.stages.solutionFit",
+    order: 3,
+    requiresParty: false,
+  },
+  {
+    key: "default.proposal",
+    labelKey: "crmOpportunities.stages.proposal",
+    order: 4,
+    requiresParty: true,
+  },
+  {
+    key: "default.negotiation",
+    labelKey: "crmOpportunities.stages.negotiation",
+    order: 5,
+    requiresParty: true,
+  },
 ];
 
 /** Resolves ordered opportunity detail stepper stages from workflow or pipeline definitions. */
@@ -38,7 +67,7 @@ export function useOpportunityDetailStages({
     const sourceStages =
       activeDealWorkflow?.stages && activeDealWorkflow.stages.length >= 2
         ? activeDealWorkflow.stages
-        : pipeline?.stages ?? [];
+        : (pipeline?.stages ?? []);
 
     const baseStages: ResolvedDetailStage[] =
       sourceStages.length > 0
@@ -55,7 +84,12 @@ export function useOpportunityDetailStages({
                 key: s.stageKey,
                 label: isRtl && s.labelAr ? s.labelAr : s.labelEn,
                 order: s.sortOrder,
-                color: resolveDefaultStageColor(s.stageKey, rawStage.category, s.sortOrder, rawStage.color),
+                color: resolveDefaultStageColor(
+                  s.stageKey,
+                  rawStage.category,
+                  s.sortOrder,
+                  rawStage.color,
+                ),
                 customColorHex: rawStage.customColorHex || rawStage.properties?.customColorHex,
                 requiresParty:
                   s.stageKey !== "terminal-lost" &&

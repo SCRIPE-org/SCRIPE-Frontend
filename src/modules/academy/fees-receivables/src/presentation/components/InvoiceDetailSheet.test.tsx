@@ -77,9 +77,16 @@ describe("InvoiceDetailPanel and billing status presentation", () => {
   });
 
   it("renders Invoiced badge and Record Payment CTA for active issued invoices", () => {
-    render(<InvoiceDetailPanel item={makeReceivable({ billingStatus: "Issued" })} onNotifyAction={vi.fn()} />);
+    render(
+      <InvoiceDetailPanel
+        item={makeReceivable({ billingStatus: "Issued" })}
+        onNotifyAction={vi.fn()}
+      />,
+    );
 
-    const invoicedBadges = screen.getAllByText("Invoiced").filter((el) => el.classList.contains("badge"));
+    const invoicedBadges = screen
+      .getAllByText("Invoiced")
+      .filter((el) => el.classList.contains("badge"));
     expect(invoicedBadges).toHaveLength(1);
     expect(screen.queryByText("Unbilled")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Record Payment" })).toBeInTheDocument();

@@ -30,7 +30,7 @@ export function ConvertDialog({ vm, editionsVm }: SubscriptionEditionDialogProps
 
   // Get the current trial subscription's edition billing controls
   const activeSubEditionId = vm.items?.find(
-    (s: SubscriptionListItem) => s.status === "Active" || s.status === "Trialing"
+    (s: SubscriptionListItem) => s.status === "Active" || s.status === "Trialing",
   )?.editionId;
   const selectedEd = activeSubEditionId
     ? ((editionsVm.allEditionsForSelect ?? []).find((ed) => ed.id === activeSubEditionId) ?? null)

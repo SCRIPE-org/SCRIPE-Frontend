@@ -37,16 +37,16 @@ export class AcademyAnalyticsMapper {
       multiSportAthletesCount: model.multiSportAthletesCount ?? 0,
       enrollmentsByStatus: model.enrollmentsByStatus ?? {},
       enrollmentsBySport: (model.enrollmentsBySport ?? []).map(
-        AcademyAnalyticsMapper.toSportMetric
+        AcademyAnalyticsMapper.toSportMetric,
       ),
       enrollmentsByProgram: (model.enrollmentsByProgram ?? []).map(
-        AcademyAnalyticsMapper.toProgramMetric
+        AcademyAnalyticsMapper.toProgramMetric,
       ),
       enrollmentsByBranch: (model.enrollmentsByBranch ?? []).map(
-        AcademyAnalyticsMapper.toBranchMetric
+        AcademyAnalyticsMapper.toBranchMetric,
       ),
       enrollmentsBySeason: (model.enrollmentsBySeason ?? []).map(
-        AcademyAnalyticsMapper.toSeasonMetric
+        AcademyAnalyticsMapper.toSeasonMetric,
       ),
       groupCapacityUtilization: {
         totalGroups: model.groupCapacityUtilization?.totalGroups ?? 0,
@@ -54,7 +54,7 @@ export class AcademyAnalyticsMapper {
         totalActiveMembers: model.groupCapacityUtilization?.totalActiveMembers ?? 0,
         averageFillRatePercent: model.groupCapacityUtilization?.averageFillRatePercent ?? 0,
         groups: (model.groupCapacityUtilization?.groups ?? []).map(
-          AcademyAnalyticsMapper.toGroupDetailMetric
+          AcademyAnalyticsMapper.toGroupDetailMetric,
         ),
       },
       trialFunnel: {
@@ -77,8 +77,7 @@ export class AcademyAnalyticsMapper {
       sessionMetrics: {
         attendanceRatePercent: model.sessionMetrics?.attendanceRatePercent ?? null,
         coachSessionWorkloadHours: model.sessionMetrics?.coachSessionWorkloadHours ?? null,
-        sessionUtilizationRatePercent:
-          model.sessionMetrics?.sessionUtilizationRatePercent ?? null,
+        sessionUtilizationRatePercent: model.sessionMetrics?.sessionUtilizationRatePercent ?? null,
         totalScheduledSessions: model.sessionMetrics?.totalScheduledSessions ?? 0,
         totalCompletedSessions: model.sessionMetrics?.totalCompletedSessions ?? 0,
         status: model.sessionMetrics?.status ?? "Computed",

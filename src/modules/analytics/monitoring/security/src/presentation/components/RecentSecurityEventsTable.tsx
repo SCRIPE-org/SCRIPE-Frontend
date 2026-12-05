@@ -48,7 +48,9 @@ export const RecentSecurityEventsTable = memo(function RecentSecurityEventsTable
   const { t } = useI18n();
 
   return (
-    <Card className={cn("flex h-full flex-col border-nx-line bg-nx-surface text-nx-ink", cardClasses)}>
+    <Card
+      className={cn("flex h-full flex-col border-nx-line bg-nx-surface text-nx-ink", cardClasses)}
+    >
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -123,11 +125,19 @@ export const RecentSecurityEventsTable = memo(function RecentSecurityEventsTable
                       }}
                     >
                       <TableCell className="py-2.5">
-                        <CellDate value={event.timestamp} format="datetime" muted className="text-xs" />
+                        <CellDate
+                          value={event.timestamp}
+                          format="datetime"
+                          muted
+                          className="text-xs"
+                        />
                       </TableCell>
 
                       <TableCell className="py-2.5">
-                        <Badge variant={badgeVariant} className="border-nx-line px-2 py-0.5 text-xs">
+                        <Badge
+                          variant={badgeVariant}
+                          className="border-nx-line px-2 py-0.5 text-xs"
+                        >
                           {event.eventType}
                         </Badge>
                       </TableCell>

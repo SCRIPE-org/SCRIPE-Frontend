@@ -46,12 +46,17 @@ export function KanbanCard({
   const { baseCurrency, autoConvertToBase, convertAmount } = useCrmCurrency();
   const activeDealWorkflow = useCrmWorkflowsStore((s) => s.getActiveWorkflow("deal"));
 
-  const matchedStage = activeDealWorkflow?.stages.find((st) => st.stageKey === opportunity.stageKey);
+  const matchedStage = activeDealWorkflow?.stages.find(
+    (st) => st.stageKey === opportunity.stageKey,
+  );
   const effectiveSlaDays = slaTargetDays ?? matchedStage?.slaDays ?? 0;
   const stageTimestamp = opportunity.enteredStageAtUtc || opportunity.createdAt;
   const createdMs = stageTimestamp ? new Date(stageTimestamp).getTime() : NaN;
-  const ageDays = !isNaN(createdMs) ? Math.max(0, Math.floor((Date.now() - createdMs) / (1000 * 60 * 60 * 24))) : 0;
-  const isRotting = opportunity.status === "Open" && effectiveSlaDays > 0 && ageDays > effectiveSlaDays;
+  const ageDays = !isNaN(createdMs)
+    ? Math.max(0, Math.floor((Date.now() - createdMs) / (1000 * 60 * 60 * 24)))
+    : 0;
+  const isRotting =
+    opportunity.status === "Open" && effectiveSlaDays > 0 && ageDays > effectiveSlaDays;
 
   const isMasked = opportunity.maskedFieldKeys?.includes("estimatedAmount");
   const currencyCode = opportunity.currencyCode || "SAR";
@@ -76,7 +81,10 @@ export function KanbanCard({
       ? opportunity.targetCloseDate
       : null;
 
-  const accountLabel = opportunity.accountDisplayName || opportunity.partyDisplayName || opportunity.primaryContactName;
+  const accountLabel =
+    opportunity.accountDisplayName ||
+    opportunity.partyDisplayName ||
+    opportunity.primaryContactName;
   const winPct = matchedStage?.winProbabilityPercent;
   const canMoveBackward = currentStageIndex > 0;
   const canMoveForward = currentStageIndex < totalStages - 1;
@@ -90,12 +98,18 @@ export function KanbanCard({
       handleCardClick();
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
-      if (isRtl) { if (canMoveBackward) onMoveBackward?.(opportunity); }
-      else { if (canMoveForward) onMoveForward?.(opportunity); }
+      if (isRtl) {
+        if (canMoveBackward) onMoveBackward?.(opportunity);
+      } else {
+        if (canMoveForward) onMoveForward?.(opportunity);
+      }
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
-      if (isRtl) { if (canMoveForward) onMoveForward?.(opportunity); }
-      else { if (canMoveBackward) onMoveBackward?.(opportunity); }
+      if (isRtl) {
+        if (canMoveForward) onMoveForward?.(opportunity);
+      } else {
+        if (canMoveBackward) onMoveBackward?.(opportunity);
+      }
     }
   };
 
@@ -120,18 +134,24 @@ export function KanbanCard({
             : "p-3 space-y-2",
         "bg-nx-surface border border-nx-line hover:border-nx-line-hi transition-colors",
         "rounded-nx-lg focus:outline-none focus:ring-1 focus:ring-nx-accent shadow-none",
-        isDragging && "opacity-40 scale-[0.98]"
+        isDragging && "opacity-40 scale-[0.98]",
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <h4 className="text-[13px] font-semibold text-nx-ink group-hover:text-nx-accent transition-colors line-clamp-2 text-start leading-snug" title={opportunity.title}>
+        <h4
+          className="text-[13px] font-semibold text-nx-ink group-hover:text-nx-accent transition-colors line-clamp-2 text-start leading-snug"
+          title={opportunity.title}
+        >
           {opportunity.title}
         </h4>
         {isRotting ? (
           <Badge
             variant="outline"
             data-testid="kanban-card-rotting-badge"
-            title={t("crmOpportunities.kanban.rottingTooltip", { ageDays, slaDays: effectiveSlaDays })}
+            title={t("crmOpportunities.kanban.rottingTooltip", {
+              ageDays,
+              slaDays: effectiveSlaDays,
+            })}
             className="shrink-0 text-[11px] px-1.5 py-0 font-semibold border-destructive/40 text-destructive bg-destructive/10 inline-flex items-center gap-0.5"
           >
             <Flame className="size-3" />
@@ -153,7 +173,11 @@ export function KanbanCard({
             {formattedAmount}
           </span>
           {convertedInBase !== null && (
-            <span data-testid="kanban-card-converted-amount" dir="ltr" className="text-[11px] font-medium text-nx-ink-3 tabular-nums block">
+            <span
+              data-testid="kanban-card-converted-amount"
+              dir="ltr"
+              className="text-[11px] font-medium text-nx-ink-3 tabular-nums block"
+            >
               ≈ {baseCurrency} {convertedInBase.toLocaleString(intlLocale)}
             </span>
           )}
@@ -168,11 +192,18 @@ export function KanbanCard({
       </div>
 
       {cardDensity === "Executive" && (
-        <div data-testid="kanban-card-executive-strip" className="flex items-center justify-between gap-1 text-[11px] text-nx-ink-3 tabular-nums">
-          <span>{t("crmOpportunities.kanban.slaPrefix", { defaultValue: "SLA" })}: {ageDays}d{effectiveSlaDays > 0 ? ` / ${effectiveSlaDays}d` : ""}</span>
+        <div
+          data-testid="kanban-card-executive-strip"
+          className="flex items-center justify-between gap-1 text-[11px] text-nx-ink-3 tabular-nums"
+        >
+          <span>
+            {t("crmOpportunities.kanban.slaPrefix", { defaultValue: "SLA" })}: {ageDays}d
+            {effectiveSlaDays > 0 ? ` / ${effectiveSlaDays}d` : ""}
+          </span>
           <span>
             {t(`crmOpportunities.dealKind.${opportunity.dealKind}`, {
-              defaultValue: opportunity.dealKind === "NewBusiness" ? "New Business" : opportunity.dealKind,
+              defaultValue:
+                opportunity.dealKind === "NewBusiness" ? "New Business" : opportunity.dealKind,
             })}
           </span>
         </div>
@@ -206,7 +237,9 @@ export function KanbanCard({
             disabled={!canMoveBackward}
             onClick={() => onMoveBackward?.(opportunity)}
             onPointerDown={(e) => e.stopPropagation()}
-            aria-label={t("crmOpportunities.kanban.moveBackward", { defaultValue: "Move backward" })}
+            aria-label={t("crmOpportunities.kanban.moveBackward", {
+              defaultValue: "Move backward",
+            })}
             className="size-6 p-0 text-nx-ink-3 hover:text-nx-ink hover:bg-nx-raised rounded disabled:opacity-30"
           >
             {isRtl ? <ChevronRight className="size-3.5" /> : <ChevronLeft className="size-3.5" />}

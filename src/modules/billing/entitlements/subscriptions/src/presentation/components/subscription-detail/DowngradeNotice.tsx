@@ -25,7 +25,9 @@ export function DowngradeNotice({ sub, t }: DowngradeNoticeProps) {
       <CardContent className="flex items-center gap-3 py-4">
         <AlertTriangle className="h-5 w-5 shrink-0 text-nx-warning-strong" aria-hidden="true" />
         <div className="text-sm">
-          <span className="font-medium text-nx-warning-strong">{t("entSubscriptions.downgraded")}</span>
+          <span className="font-medium text-nx-warning-strong">
+            {t("entSubscriptions.downgraded")}
+          </span>
           {sub.downgradedFromEditionName && (
             <span className="text-nx-ink-2">
               {" · "}

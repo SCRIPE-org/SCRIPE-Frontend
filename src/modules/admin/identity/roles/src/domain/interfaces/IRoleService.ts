@@ -59,7 +59,7 @@ export interface IRoleService {
   getCurrentTenantRoles(params: CurrentTenantRoleListParams): Promise<RoleListResult>;
   getCurrentTenantAvailablePermissions(category?: string): Promise<PermissionModel[]>;
   getCurrentTenantAvailablePermissionsGrouped(
-    search?: string
+    search?: string,
   ): Promise<PermissionModuleGroupJson[]>;
   getById(id: string): Promise<RoleModel>;
   create(json: CreateRoleJson): Promise<{ id: string }>;
@@ -73,19 +73,19 @@ export interface IRoleService {
   /** GET /Tenants/{id}/permissions/grouped — backend groups by Module → Category */
   getTenantPermissionsGrouped(
     tenantId: string,
-    search?: string
+    search?: string,
   ): Promise<PermissionModuleGroupJson[]>;
 
   getAdminCount(roleId: string): Promise<number>;
   clone(
     id: string,
-    json: { nameEn: string; nameAr: string; descriptionEn?: string; descriptionAr?: string }
+    json: { nameEn: string; nameAr: string; descriptionEn?: string; descriptionAr?: string },
   ): Promise<{ id: string }>;
   bulkDelete(ids: string[]): Promise<number>;
   getRoleWorkspaceEntries(roleId: string): Promise<RoleWorkspaceEntryPolicyDto[]>;
   upsertRoleWorkspaceEntries(
     roleId: string,
-    body: UpsertRoleWorkspaceEntriesRequestDto
+    body: UpsertRoleWorkspaceEntriesRequestDto,
   ): Promise<RoleWorkspaceEntryPolicyDto[]>;
   deleteRoleWorkspaceEntry(roleId: string, workspaceKey: string): Promise<void>;
 }

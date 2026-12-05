@@ -49,103 +49,104 @@ function CrudSplitPaneSectionInner<TItem = any>({
     <div dir={direction} className="grid grid-cols-1 gap-4 lg:grid-cols-12">
       {/* Left List Pane */}
       <div className="min-w-0 space-y-2 rounded-nx-lg border border-nx-line bg-nx-surface p-3 lg:col-span-5 max-h-[calc(100dvh-260px)] overflow-y-auto">
-        {loading ? (
-          [0, 1, 2, 3, 4].map((i) => (
-            <div
-              key={`split-skeleton-${i}`}
-              className="rounded-nx-md border border-nx-line bg-nx-raised p-3 space-y-1.5"
-            >
-              <Skeleton className="h-4 w-40" />
-              <Skeleton className="h-3 w-24" />
-            </div>
-          ))
-        ) : items.length === 0 ? (
-          emptyState || <EmptyState bare icon={Inbox} title={resolvedEmptyLabel} />
-        ) : (
-          items.map((row: any, idx) => {
-            const rowKey = String(row?.id ?? idx);
-            const isCurrent = Boolean(selectedRow && String(row?.id) === String(selectedRow?.id));
-            const primaryCol = columns[0];
-            const secondaryCol = columns[1];
-            const itemLabel = getItemDisplayName
-              ? getItemDisplayName(row)
-              : String(
-                  (primaryCol ? row?.[primaryCol.key] : undefined) ??
-                    row?.name ??
-                    row?.title ??
-                    row?.id ??
-                    `${resolvedDefaultTitle} ${idx + 1}`
-                );
-
-            if (renderSplitListItem) {
-              return (
-                <div key={rowKey} className="relative rounded-nx-md">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    aria-pressed={isCurrent}
-                    aria-label={itemLabel}
-                    onClick={() => onSelectId(String(row?.id))}
-                    className="absolute inset-0 z-0 h-auto w-full rounded-nx-md p-0 text-start hover:bg-transparent active:shadow-none focus-visible:outline-none focus-visible:shadow-nx-focus"
-                  />
-                  <div className="relative z-10 pointer-events-none [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_input]:pointer-events-auto [&_select]:pointer-events-auto">
-                    {renderSplitListItem(row, isCurrent, idx)}
-                  </div>
-                </div>
-              );
-            }
-
-            const primaryRaw = primaryCol ? row[primaryCol.key] : row?.id;
-            const secondaryRaw = secondaryCol ? row[secondaryCol.key] : undefined;
-
-            return (
+        {loading
+          ? [0, 1, 2, 3, 4].map((i) => (
               <div
-                key={rowKey}
-                className={cn(
-                  "relative w-full rounded-nx-md border p-3 text-start transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                  isCurrent
-                    ? "border-nx-accent bg-nx-accent-wash before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-nx-accent"
-                    : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover"
-                )}
+                key={`split-skeleton-${i}`}
+                className="rounded-nx-md border border-nx-line bg-nx-raised p-3 space-y-1.5"
               >
-                <Button
-                  type="button"
-                  variant="ghost"
-                  aria-pressed={isCurrent}
-                  aria-label={itemLabel}
-                  onClick={() => onSelectId(String(row?.id))}
-                  className="absolute inset-0 z-0 h-auto w-full rounded-nx-md p-0 text-start hover:bg-transparent active:shadow-none focus-visible:outline-none focus-visible:shadow-nx-focus"
-                />
-                <div className="relative z-10 pointer-events-none flex min-w-0 flex-col items-start [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="h-3 w-24" />
+              </div>
+            ))
+          : items.length === 0
+            ? emptyState || <EmptyState bare icon={Inbox} title={resolvedEmptyLabel} />
+            : items.map((row: any, idx) => {
+                const rowKey = String(row?.id ?? idx);
+                const isCurrent = Boolean(
+                  selectedRow && String(row?.id) === String(selectedRow?.id),
+                );
+                const primaryCol = columns[0];
+                const secondaryCol = columns[1];
+                const itemLabel = getItemDisplayName
+                  ? getItemDisplayName(row)
+                  : String(
+                      (primaryCol ? row?.[primaryCol.key] : undefined) ??
+                        row?.name ??
+                        row?.title ??
+                        row?.id ??
+                        `${resolvedDefaultTitle} ${idx + 1}`,
+                    );
+
+                if (renderSplitListItem) {
+                  return (
+                    <div key={rowKey} className="relative rounded-nx-md">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        aria-pressed={isCurrent}
+                        aria-label={itemLabel}
+                        onClick={() => onSelectId(String(row?.id))}
+                        className="absolute inset-0 z-0 h-auto w-full rounded-nx-md p-0 text-start hover:bg-transparent active:shadow-none focus-visible:outline-none focus-visible:shadow-nx-focus"
+                      />
+                      <div className="relative z-10 pointer-events-none [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_input]:pointer-events-auto [&_select]:pointer-events-auto">
+                        {renderSplitListItem(row, isCurrent, idx)}
+                      </div>
+                    </div>
+                  );
+                }
+
+                const primaryRaw = primaryCol ? row[primaryCol.key] : row?.id;
+                const secondaryRaw = secondaryCol ? row[secondaryCol.key] : undefined;
+
+                return (
                   <div
+                    key={rowKey}
                     className={cn(
-                      "w-full truncate text-sm font-medium text-nx-ink",
-                      (primaryCol?.numeric || typeof primaryRaw === "number") && "tabular-nums"
+                      "relative w-full rounded-nx-md border p-3 text-start transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
+                      isCurrent
+                        ? "border-nx-accent bg-nx-accent-wash before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-nx-accent"
+                        : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover",
                     )}
                   >
-                    {primaryCol?.render
-                      ? primaryCol.render(primaryRaw, row, idx)
-                      : primaryCol
-                        ? String(primaryRaw ?? row?.id ?? `#${idx + 1}`)
-                        : String(row?.id ?? `#${idx + 1}`)}
-                  </div>
-                  {secondaryCol && (
-                    <div
-                      className={cn(
-                        "mt-0.5 w-full truncate text-xs text-nx-ink-3",
-                        (secondaryCol.numeric || typeof secondaryRaw === "number") && "tabular-nums"
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      aria-pressed={isCurrent}
+                      aria-label={itemLabel}
+                      onClick={() => onSelectId(String(row?.id))}
+                      className="absolute inset-0 z-0 h-auto w-full rounded-nx-md p-0 text-start hover:bg-transparent active:shadow-none focus-visible:outline-none focus-visible:shadow-nx-focus"
+                    />
+                    <div className="relative z-10 pointer-events-none flex min-w-0 flex-col items-start [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+                      <div
+                        className={cn(
+                          "w-full truncate text-sm font-medium text-nx-ink",
+                          (primaryCol?.numeric || typeof primaryRaw === "number") && "tabular-nums",
+                        )}
+                      >
+                        {primaryCol?.render
+                          ? primaryCol.render(primaryRaw, row, idx)
+                          : primaryCol
+                            ? String(primaryRaw ?? row?.id ?? `#${idx + 1}`)
+                            : String(row?.id ?? `#${idx + 1}`)}
+                      </div>
+                      {secondaryCol && (
+                        <div
+                          className={cn(
+                            "mt-0.5 w-full truncate text-xs text-nx-ink-3",
+                            (secondaryCol.numeric || typeof secondaryRaw === "number") &&
+                              "tabular-nums",
+                          )}
+                        >
+                          {secondaryCol.render
+                            ? secondaryCol.render(secondaryRaw, row, idx)
+                            : String(secondaryRaw ?? "")}
+                        </div>
                       )}
-                    >
-                      {secondaryCol.render
-                        ? secondaryCol.render(secondaryRaw, row, idx)
-                        : String(secondaryRaw ?? "")}
                     </div>
-                  )}
-                </div>
-              </div>
-            );
-          })
-        )}
+                  </div>
+                );
+              })}
       </div>
 
       {/* Right Detail Pane */}
@@ -172,7 +173,7 @@ function CrudSplitPaneSectionInner<TItem = any>({
           renderSplitDetail ? (
             renderSplitDetail(
               selectedRow,
-              renderRowActionButtons ? renderRowActionButtons(selectedRow) : null
+              renderRowActionButtons ? renderRowActionButtons(selectedRow) : null,
             )
           ) : (
             <div className="space-y-4">
@@ -198,7 +199,7 @@ function CrudSplitPaneSectionInner<TItem = any>({
                           "mt-1 break-words font-medium text-nx-ink",
                           (col.numeric || typeof detailRaw === "number") && "tabular-nums",
                           col.align === "end" && "text-end",
-                          col.align === "center" && "text-center"
+                          col.align === "center" && "text-center",
                         )}
                       >
                         {col.render
@@ -220,5 +221,5 @@ function CrudSplitPaneSectionInner<TItem = any>({
 }
 
 export const CrudSplitPaneSection = memo(
-  CrudSplitPaneSectionInner
+  CrudSplitPaneSectionInner,
 ) as typeof CrudSplitPaneSectionInner;

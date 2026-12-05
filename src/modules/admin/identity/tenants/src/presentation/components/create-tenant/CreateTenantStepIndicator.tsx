@@ -121,7 +121,7 @@ export function CreateTenantStepIndicator({
                     // Upcoming reads quiet through its own tokens. The old
                     // opacity-50 dimmed the whole chip, which the design bar
                     // bans — opacity math over tokens is not a colour.
-                    state === "upcoming" && "border border-transparent"
+                    state === "upcoming" && "border border-transparent",
                   )}
                 >
                   <span
@@ -131,7 +131,7 @@ export function CreateTenantStepIndicator({
                       state === "current" && "bg-nx-accent-fill text-nx-on-fill",
                       state === "done" && "bg-success/15 text-success",
                       state === "error" && "bg-destructive/15 text-destructive",
-                      state === "upcoming" && "bg-nx-raised text-nx-ink-3"
+                      state === "upcoming" && "bg-nx-raised text-nx-ink-3",
                     )}
                   >
                     {state === "done" ? (
@@ -150,7 +150,7 @@ export function CreateTenantStepIndicator({
                           ? "text-nx-accent"
                           : state === "error"
                             ? "text-nx-danger"
-                            : "text-nx-ink-3"
+                            : "text-nx-ink-3",
                       )}
                     >
                       {t("common.step")} {step.id}
@@ -162,7 +162,7 @@ export function CreateTenantStepIndicator({
                           ? "text-nx-ink"
                           : state === "upcoming"
                             ? "text-nx-ink-3"
-                            : "text-nx-ink-2"
+                            : "text-nx-ink-2",
                       )}
                     >
                       {stepLabels[step.id]}
@@ -176,7 +176,7 @@ export function CreateTenantStepIndicator({
                   <span
                     className={cn(
                       "h-px flex-1 transition-colors duration-nx-standard ease-nx-enter motion-reduce:transition-none",
-                      step.id < currentStep ? "bg-success" : "bg-nx-line"
+                      step.id < currentStep ? "bg-success" : "bg-nx-line",
                     )}
                   />
                 </li>

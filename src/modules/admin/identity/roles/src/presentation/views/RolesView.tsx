@@ -60,7 +60,7 @@ export function RolesView() {
   const primaryCatalogQuery = useRoleLandingCatalogViewModel(
     primaryScopeMode,
     resolvedContextKey,
-    true
+    true,
   );
   const editingScopeMode: LandingTargetScopeMode = viewModel.editingItem?.tenantId
     ? "tenant_role"
@@ -70,7 +70,7 @@ export function RolesView() {
   const secondaryCatalogQuery = useRoleLandingCatalogViewModel(
     editingScopeMode,
     resolvedContextKey,
-    needsSecondaryCatalog
+    needsSecondaryCatalog,
   );
 
   // Assign to Group dialog state
@@ -116,9 +116,7 @@ export function RolesView() {
       isTenantRole: isTenantContext,
     }),
     editFields: (role) => {
-      const roleScopeMode: LandingTargetScopeMode = role.tenantId
-        ? "tenant_role"
-        : "platform_role";
+      const roleScopeMode: LandingTargetScopeMode = role.tenantId ? "tenant_role" : "platform_role";
       const matchedCatalogQuery =
         roleScopeMode === primaryScopeMode ? primaryCatalogQuery : secondaryCatalogQuery;
       return getRoleEditFields(t, {
@@ -156,7 +154,7 @@ export function RolesView() {
                   nameEn: cloneName,
                   nameAr: cloneNameAr,
                 },
-                role.id
+                role.id,
               );
             } catch {
               // Toast handled inside cloneMutation.onError

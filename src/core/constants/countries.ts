@@ -407,7 +407,7 @@ export const COUNTRIES: readonly Country[] = [
 ] as const;
 
 export const COUNTRY_MAP: ReadonlyMap<string, Country> = new Map(
-  COUNTRIES.map((c) => [c.code.toUpperCase(), c])
+  COUNTRIES.map((c) => [c.code.toUpperCase(), c]),
 );
 
 /** Gets a country definition by ISO 3166-1 alpha-2 code */

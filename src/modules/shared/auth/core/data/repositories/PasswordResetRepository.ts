@@ -14,7 +14,7 @@ export class PasswordResetRepository implements IPasswordResetRepository {
   requestReset(
     email: string,
     method: PasswordResetMethod = "otp",
-    tenantId?: string | null
+    tenantId?: string | null,
   ): Promise<{ sent?: boolean; retryAfterSeconds?: number } | void> {
     return this.service.requestReset(email, method, tenantId);
   }
@@ -22,15 +22,13 @@ export class PasswordResetRepository implements IPasswordResetRepository {
   async verifyOtp(
     email: string,
     code: string,
-    options?: { method?: PasswordResetMethod; tenantId?: string | null }
+    options?: { method?: PasswordResetMethod; tenantId?: string | null },
   ): Promise<VerifyOtpResult> {
     const result = await this.service.verifyOtp(email, code, options);
     return {
       isValid: result.isValid ?? true,
       workspaces: result.workspaces as ResetWorkspaceOption[] | undefined,
-      passwordPolicy: result.passwordPolicy
-        ? mapPasswordPolicyDto(result.passwordPolicy)
-        : null,
+      passwordPolicy: result.passwordPolicy ? mapPasswordPolicyDto(result.passwordPolicy) : null,
       resetGrantToken: result.resetGrantToken ?? null,
     };
   }

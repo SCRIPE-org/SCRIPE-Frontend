@@ -25,7 +25,7 @@ export class LogsMapper {
     const validated = safeParseApiResponse(
       PluginExecutionLogModelSchema,
       model,
-      "PluginExecutionLog"
+      "PluginExecutionLog",
     );
     return new PluginExecutionLog({
       id: validated.id,

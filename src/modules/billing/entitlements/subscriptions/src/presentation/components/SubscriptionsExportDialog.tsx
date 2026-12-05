@@ -206,7 +206,7 @@ export function SubscriptionsExportDialog({
     if (datePreset === "custom") {
       if (customDateFrom || customDateTo)
         activeFilters.push(
-          `${te("dateRange")}: ${customDateFrom || "..."} → ${customDateTo || "..."}`
+          `${te("dateRange")}: ${customDateFrom || "..."} → ${customDateTo || "..."}`,
         );
     } else {
       const opt = DATE_PRESET_OPTIONS.find((o) => o.value === datePreset);

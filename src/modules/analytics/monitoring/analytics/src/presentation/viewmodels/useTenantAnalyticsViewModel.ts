@@ -474,7 +474,7 @@ export function useTenantAnalyticsViewModel() {
         count,
         percentage: total > 0 ? Math.round((count / total) * 100) : 0,
         amountUsd: amount,
-      })
+      }),
     );
 
     return items.sort((a, b) => b.count - a.count);
@@ -497,7 +497,7 @@ export function useTenantAnalyticsViewModel() {
     return CORE_CAPABILITIES.map((cap) => {
       // Find matching group in feature groups
       const foundGroup = featureGroups.find(
-        (g) => g.module.toLowerCase() === cap.key.toLowerCase()
+        (g) => g.module.toLowerCase() === cap.key.toLowerCase(),
       );
       const featureCount = foundGroup
         ? foundGroup.categories.reduce((acc, c) => acc + c.features.length, 0)

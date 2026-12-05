@@ -17,13 +17,7 @@ interface Props {
   isLoading: boolean;
 }
 
-export function PublicHolidayModal({
-  holiday,
-  isOpen,
-  onClose,
-  onSubmit,
-  isLoading,
-}: Props) {
+export function PublicHolidayModal({ holiday, isOpen, onClose, onSubmit, isLoading }: Props) {
   const { t } = useI18n();
 
   const [nameEn, setNameEn] = useState<string>("");
@@ -151,7 +145,7 @@ export function PublicHolidayModal({
             <Button
               type="submit"
               disabled={isLoading || !nameEn.trim() || !date.trim()}
- className="font-medium"
+              className="font-medium"
             >
               {isLoading ? t("common.saving") : t("leaves.actions.save")}
             </Button>

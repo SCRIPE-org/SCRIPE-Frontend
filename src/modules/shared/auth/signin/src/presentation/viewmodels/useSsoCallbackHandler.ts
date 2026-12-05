@@ -99,7 +99,7 @@ export function useSsoCallbackHandler(kind: SsoCallbackKind) {
         router.replace(targetUrl);
       }
     },
-    [router]
+    [router],
   );
 
   const buildDeps = useCallback(
@@ -115,7 +115,16 @@ export function useSsoCallbackHandler(kind: SsoCallbackKind) {
       operationSuccess,
       t,
     }),
-    [operationSuccess, queryClient, refreshNavigation, setAuth, setMustChangePassword, setRequireMfaEnrollment, setSubscriptionInfo, t]
+    [
+      operationSuccess,
+      queryClient,
+      refreshNavigation,
+      setAuth,
+      setMustChangePassword,
+      setRequireMfaEnrollment,
+      setSubscriptionInfo,
+      t,
+    ],
   );
 
   const handleSelectWorkspace = async (workspace: WorkspaceChoice) => {
@@ -126,7 +135,7 @@ export function useSsoCallbackHandler(kind: SsoCallbackKind) {
       const targetTenantId = workspace.isPlatformAdmin ? "" : workspace.tenantId;
       const result = await servicesRef.current.ssoRepository.completeWorkspaceSelection(
         workspaceData.token,
-        targetTenantId
+        targetTenantId,
       );
       const returnOrigin =
         result.returnOrigin !== undefined
@@ -159,7 +168,7 @@ export function useSsoCallbackHandler(kind: SsoCallbackKind) {
         result.handoffCode,
         result.handoffState,
         returnPath,
-        result.returnOrigin ? [result.returnOrigin] : undefined
+        result.returnOrigin ? [result.returnOrigin] : undefined,
       );
       if (crossOrigin) {
         setState("success");
@@ -180,11 +189,14 @@ export function useSsoCallbackHandler(kind: SsoCallbackKind) {
             returnOrigin,
           },
           buildDeps(),
-          { setState, setErrorInfo, redirectTo: navigateToTarget }
+          { setState, setErrorInfo, redirectTo: navigateToTarget },
         );
       } else {
         setState("error");
-        setErrorInfo({ title: t("auth.sso.callbackError"), message: t("auth.sso.unsupportedAccountType") });
+        setErrorInfo({
+          title: t("auth.sso.callbackError"),
+          message: t("auth.sso.unsupportedAccountType"),
+        });
       }
     } catch (err: unknown) {
       setSelectionError(err instanceof Error ? err.message : t("auth.sso.callbackErrorGeneric"));
@@ -254,11 +266,17 @@ export function useSsoCallbackHandler(kind: SsoCallbackKind) {
       }) => {
         setWorkspaceData(data);
         setWorkspaceEmail(data.email || "");
-        setHandoffContext({ returnOrigin: data.returnOrigin ?? null, returnPath: data.returnPath ?? null });
+        setHandoffContext({
+          returnOrigin: data.returnOrigin ?? null,
+          returnPath: data.returnPath ?? null,
+        });
       },
       setTwoFactorPending: (data: SsoTwoFactorPendingData) => {
         setTwoFactorPending(data);
-        setHandoffContext({ returnOrigin: data.returnOrigin ?? null, returnPath: data.returnPath ?? null });
+        setHandoffContext({
+          returnOrigin: data.returnOrigin ?? null,
+          returnPath: data.returnPath ?? null,
+        });
         setTwoFactorCode("");
         setTwoFactorError("");
       },

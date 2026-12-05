@@ -39,20 +39,8 @@ import { Label } from "@core/ui/label";
 import { Badge } from "@core/ui/badge";
 import { Card } from "@core/ui/card";
 import { Checkbox } from "@core/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@core/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { BranchDepartmentSelector } from "@core/ui/forms/branch-department-selector";
 import { isEgyptianNationality } from "@core/common/egypt-validation";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -91,9 +79,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
               <Input
                 id="edit-full-name"
                 value={vm.formData.fullName}
-                onChange={(e) =>
-                  vm.setFormData((prev) => ({ ...prev, fullName: e.target.value }))
-                }
+                onChange={(e) => vm.setFormData((prev) => ({ ...prev, fullName: e.target.value }))}
                 placeholder="e.g. أحمد محمد عبد الرحمن السيد / Layla Haddad"
                 required
                 dir="auto"
@@ -111,9 +97,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
                   id="edit-email"
                   type="email"
                   value={vm.formData.email}
-                  onChange={(e) =>
-                    vm.setFormData((prev) => ({ ...prev, email: e.target.value }))
-                  }
+                  onChange={(e) => vm.setFormData((prev) => ({ ...prev, email: e.target.value }))}
                   placeholder="name@company.com"
                   dir="ltr"
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink text-start"
@@ -128,9 +112,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
                     id="edit-phone"
                     defaultCountry="EG"
                     value={vm.formData.phone}
-                    onChange={(val) =>
-                      vm.setFormData((prev) => ({ ...prev, phone: val }))
-                    }
+                    onChange={(val) => vm.setFormData((prev) => ({ ...prev, phone: val }))}
                     placeholder="+20 100 000 0000"
                   />
                 </div>
@@ -145,9 +127,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
                 id="edit-hire-date"
                 type="date"
                 value={vm.formData.hireDate}
-                onChange={(e) =>
-                  vm.setFormData((prev) => ({ ...prev, hireDate: e.target.value }))
-                }
+                onChange={(e) => vm.setFormData((prev) => ({ ...prev, hireDate: e.target.value }))}
                 className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
               />
             </div>
@@ -198,11 +178,12 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
                           <Checkbox
                             id={`dept-${dept.id}`}
                             checked={checked}
-                            onCheckedChange={() =>
-                              vm.handleAdditionalDepartmentToggle(dept.id)
-                            }
+                            onCheckedChange={() => vm.handleAdditionalDepartmentToggle(dept.id)}
                           />
-                          <Label htmlFor={`dept-${dept.id}`} className="cursor-pointer font-normal text-nx-ink">
+                          <Label
+                            htmlFor={`dept-${dept.id}`}
+                            className="cursor-pointer font-normal text-nx-ink"
+                          >
                             {language === "ar"
                               ? dept.nameAr || dept.nameEn || dept.name
                               : dept.nameEn || dept.name || dept.nameAr}
@@ -244,9 +225,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
                 </Label>
                 <Select
                   value={vm.formData.jobGradeId}
-                  onValueChange={(val) =>
-                    vm.setFormData((prev) => ({ ...prev, jobGradeId: val }))
-                  }
+                  onValueChange={(val) => vm.setFormData((prev) => ({ ...prev, jobGradeId: val }))}
                 >
                   <SelectTrigger className="mt-1 border-nx-line bg-nx-surface text-nx-ink">
                     <SelectValue placeholder={t("staffMember.profile.selectGrade")} />
@@ -292,9 +271,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
                 </Label>
                 <Select
                   value={vm.formData.status}
-                  onValueChange={(val) =>
-                    vm.setFormData((prev) => ({ ...prev, status: val }))
-                  }
+                  onValueChange={(val) => vm.setFormData((prev) => ({ ...prev, status: val }))}
                 >
                   <SelectTrigger className="mt-1 border-nx-line bg-nx-surface text-nx-ink">
                     <SelectValue placeholder={t("staffMember.profile.status")} />
@@ -323,11 +300,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
               >
                 {t("staffMember.profile.cancel")}
               </Button>
-              <Button
-                type="submit"
-                disabled={vm.isSaving}
- className="font-medium"
-              >
+              <Button type="submit" disabled={vm.isSaving} className="font-medium">
                 {vm.isSaving
                   ? t("staffMember.profile.saving")
                   : t("staffMember.profile.saveChanges")}
@@ -427,7 +400,10 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="transfer-effective-date" className="text-xs font-medium text-nx-ink-2">
+                <Label
+                  htmlFor="transfer-effective-date"
+                  className="text-xs font-medium text-nx-ink-2"
+                >
                   {t("staffMember.profile.transferEffectiveDate")} *
                 </Label>
                 <Input
@@ -464,9 +440,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
                 id="transfer-notes"
                 placeholder={t("staffMember.profile.transferNotesPlaceholder")}
                 value={vm.transferForm.notes}
-                onChange={(e) =>
-                  vm.setTransferForm((prev) => ({ ...prev, notes: e.target.value }))
-                }
+                onChange={(e) => vm.setTransferForm((prev) => ({ ...prev, notes: e.target.value }))}
                 className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
               />
             </div>
@@ -485,7 +459,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
               type="button"
               disabled={vm.isSubmittingAction || !vm.transferForm.newHomeBranchId}
               onClick={vm.handleExecuteTransfer}
- className="font-medium"
+              className="font-medium"
             >
               {vm.isSubmittingAction
                 ? t("staffMember.profile.transferProcessing")
@@ -514,7 +488,9 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
 
           <div className="space-y-4">
             <div>
-              <Label htmlFor="job-change-title" className="text-xs font-medium text-nx-ink-2">New Job Title</Label>
+              <Label htmlFor="job-change-title" className="text-xs font-medium text-nx-ink-2">
+                New Job Title
+              </Label>
               <Input
                 id="job-change-title"
                 placeholder={employee.jobTitle || "Job Title"}
@@ -578,14 +554,19 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
                   vm.setJobChangeForm((prev) => ({ ...prev, isPromotion: !!checked }))
                 }
               />
-              <Label htmlFor="is-promotion" className="text-xs font-medium text-nx-ink cursor-pointer">
+              <Label
+                htmlFor="is-promotion"
+                className="text-xs font-medium text-nx-ink cursor-pointer"
+              >
                 Classify as Official Promotion Event
               </Label>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="job-effective-date" className="text-xs font-medium text-nx-ink-2">Effective Date *</Label>
+                <Label htmlFor="job-effective-date" className="text-xs font-medium text-nx-ink-2">
+                  Effective Date *
+                </Label>
                 <Input
                   id="job-effective-date"
                   type="date"
@@ -597,7 +578,9 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
                 />
               </div>
               <div>
-                <Label htmlFor="job-change-reason" className="text-xs font-medium text-nx-ink-2">Reason</Label>
+                <Label htmlFor="job-change-reason" className="text-xs font-medium text-nx-ink-2">
+                  Reason
+                </Label>
                 <Input
                   id="job-change-reason"
                   placeholder="e.g. Annual Appraisal / Promotion"
@@ -611,7 +594,9 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
             </div>
 
             <div>
-              <Label htmlFor="job-change-notes" className="text-xs font-medium text-nx-ink-2">Notes</Label>
+              <Label htmlFor="job-change-notes" className="text-xs font-medium text-nx-ink-2">
+                Notes
+              </Label>
               <Input
                 id="job-change-notes"
                 placeholder="Details..."
@@ -637,7 +622,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
               type="button"
               disabled={vm.isSubmittingAction}
               onClick={vm.handleExecuteJobChange}
- className="font-medium"
+              className="font-medium"
             >
               {vm.isSubmittingAction ? "Processing..." : "Update Position"}
             </Button>
@@ -686,7 +671,9 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="mgr-effective-date" className="text-xs font-medium text-nx-ink-2">Effective Date *</Label>
+                <Label htmlFor="mgr-effective-date" className="text-xs font-medium text-nx-ink-2">
+                  Effective Date *
+                </Label>
                 <Input
                   id="mgr-effective-date"
                   type="date"
@@ -698,7 +685,9 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
                 />
               </div>
               <div>
-                <Label htmlFor="mgr-change-reason" className="text-xs font-medium text-nx-ink-2">Reason</Label>
+                <Label htmlFor="mgr-change-reason" className="text-xs font-medium text-nx-ink-2">
+                  Reason
+                </Label>
                 <Input
                   id="mgr-change-reason"
                   placeholder="e.g. Reorganization"
@@ -712,7 +701,9 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
             </div>
 
             <div>
-              <Label htmlFor="mgr-change-notes" className="text-xs font-medium text-nx-ink-2">Notes</Label>
+              <Label htmlFor="mgr-change-notes" className="text-xs font-medium text-nx-ink-2">
+                Notes
+              </Label>
               <Input
                 id="mgr-change-notes"
                 placeholder="Details..."
@@ -738,7 +729,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
               type="button"
               disabled={vm.isSubmittingAction}
               onClick={vm.handleExecuteManagerChange}
- className="font-medium"
+              className="font-medium"
             >
               {vm.isSubmittingAction ? "Processing..." : "Assign Manager"}
             </Button>
@@ -785,13 +776,21 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
 
             {vm.probationForm.outcome === "Extended" && (
               <div>
-                <Label htmlFor="probation-extended-date" className="text-xs font-medium text-nx-ink-2">New Probation End Date *</Label>
+                <Label
+                  htmlFor="probation-extended-date"
+                  className="text-xs font-medium text-nx-ink-2"
+                >
+                  New Probation End Date *
+                </Label>
                 <Input
                   id="probation-extended-date"
                   type="date"
                   value={vm.probationForm.newProbationEndDate}
                   onChange={(e) =>
-                    vm.setProbationForm((prev) => ({ ...prev, newProbationEndDate: e.target.value }))
+                    vm.setProbationForm((prev) => ({
+                      ...prev,
+                      newProbationEndDate: e.target.value,
+                    }))
                   }
                   required
                   className="mt-1 border-nx-line bg-nx-surface text-nx-ink"
@@ -800,7 +799,9 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
             )}
 
             <div>
-              <Label htmlFor="probation-notes" className="text-xs font-medium text-nx-ink-2">Evaluation Notes & Justification</Label>
+              <Label htmlFor="probation-notes" className="text-xs font-medium text-nx-ink-2">
+                Evaluation Notes & Justification
+              </Label>
               <Input
                 id="probation-notes"
                 placeholder="Review summary..."
@@ -826,7 +827,7 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
               type="button"
               disabled={vm.isSubmittingAction}
               onClick={vm.handleExecuteProbation}
- className="font-medium"
+              className="font-medium"
             >
               {vm.isSubmittingAction ? "Processing..." : "Save Evaluation"}
             </Button>
@@ -853,7 +854,9 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
 
           <div className="space-y-4">
             <div>
-              <Label htmlFor="terminate-date" className="text-xs font-medium text-nx-ink-2">Termination Date *</Label>
+              <Label htmlFor="terminate-date" className="text-xs font-medium text-nx-ink-2">
+                Termination Date *
+              </Label>
               <Input
                 id="terminate-date"
                 type="date"
@@ -890,7 +893,9 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
             </div>
 
             <div>
-              <Label htmlFor="terminate-notes" className="text-xs font-medium text-nx-ink-2">Termination Notes</Label>
+              <Label htmlFor="terminate-notes" className="text-xs font-medium text-nx-ink-2">
+                Termination Notes
+              </Label>
               <Input
                 id="terminate-notes"
                 placeholder="Exit documentation, handover notes..."
@@ -925,7 +930,6 @@ export function EmployeeLifecycleDialogs({ vm }: Props) {
       </Dialog>
 
       {/* ── CONTRACT ACTION DIALOGS ────────────────────────────── */}
-
     </>
   );
 }

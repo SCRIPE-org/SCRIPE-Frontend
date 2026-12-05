@@ -6,10 +6,7 @@ import { Plus } from "lucide-react";
 import { useCrudI18n } from "../hooks/useCrudI18n";
 import { KanbanMobileStageCard } from "./KanbanMobileStageCard";
 import { KanbanMoveStageSheet } from "./KanbanMoveStageSheet";
-import {
-  KanbanMobileStageHeader,
-  KanbanStagePickerSheet,
-} from "./KanbanStagePickerSheet";
+import { KanbanMobileStageHeader, KanbanStagePickerSheet } from "./KanbanStagePickerSheet";
 import { KanbanBoardStatusBar } from "./GenericWorkflowKanbanToolbar";
 import type { CrudColumn } from "../components/generic-crud-view";
 import type { CardDensity, DropEvaluationResult, WorkflowKanbanStageConfig } from "./types";

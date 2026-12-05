@@ -59,7 +59,7 @@ function CandidateCard({
               {t(
                 candidate.isAvailable
                   ? "booking.availability.available"
-                  : "booking.availability.unavailable"
+                  : "booking.availability.unavailable",
               )}
             </Badge>
           </div>
