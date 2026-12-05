@@ -1,3 +1,12 @@
 # Gitleaks ignore list for verified non-secret false positives in PR commits
 # Validation translation key string ("validation.egyptNationalId.length14") in src/core/common/egypt-validation.ts:245
 94c563c98d294f4d730b2fc9c1c741df2f91d9d3:src/core/common/egypt-validation.ts:generic-api-key:245
+
+# Synthetic local UAT Playwright script mock JWTs (sub: 11111111-..., username: uat.tenantadmin) in commit 7f694f1
+7f694f12b542dc2cb778637db929f2d2a3aa81db:scripts/capture-batch02-screenshots.js:jwt:18
+7f694f12b542dc2cb778637db929f2d2a3aa81db:scripts/capture-pilot01-screenshots.js:jwt:18
+7f694f12b542dc2cb778637db929f2d2a3aa81db:scripts/capture_batch02_baseline.js:jwt:5
+7f694f12b542dc2cb778637db929f2d2a3aa81db:scripts/capture-batch03-baseline.js:jwt:16
+7f694f12b542dc2cb778637db929f2d2a3aa81db:scripts/capture-gap-analysis.js:jwt:16
+7f694f12b542dc2cb778637db929f2d2a3aa81db:scripts/verify-programs-fixtures.js:jwt:12
+7f694f12b542dc2cb778637db929f2d2a3aa81db:scripts/verify-batch02-workflows.js:jwt:3
