@@ -29,7 +29,7 @@ const source = readFileSync(resolve(here, "useAdminsViewModel.ts"), "utf-8");
 
 describe("useAdminsViewModel create/update contract", () => {
   it("opts into deferSuccessEffects as the real trailing option to useCrudViewModel", () => {
-    expect(source).toMatch(/\},\s*\{\s*deferSuccessEffects:\s*true\s*\}\s*\)/);
+    expect(source).toMatch(/\},\s*\{\s*deferSuccessEffects:\s*true\s*\},?\s*\)/);
   });
 
   it("create returns the created id instead of an empty object", () => {

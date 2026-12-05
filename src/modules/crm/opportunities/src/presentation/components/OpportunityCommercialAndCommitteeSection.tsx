@@ -12,7 +12,7 @@ import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { CrmEntitySearchSelect } from "@modules/crm/shared";
-import { useCrmWorkflowGovernanceQuery, useCrmWorkflowsStore } from "@modules/crm/workflows";
+import { useCrmWorkflowGovernanceQuery, useCrmWorkflowsStore } from "@modules/crm";
 import type {
   CrmOpportunity,
   CrmOpportunityStageHistory,

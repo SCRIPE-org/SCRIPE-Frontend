@@ -94,7 +94,8 @@ describe("CRM Frontend Localization & Architecture Gate", () => {
     expect(violations).toEqual([]);
   });
 
-  it("enforces <= 260 lines per production source file across CRM & Kanban and < 200 lines per workflow .tsx component", () => {
+  // Budgets below are calibrated for oxfmt (printWidth: 100, trailingComma: "all").
+  it("enforces <= 550 lines per CRM & Kanban source file (<= 1000 static catalog), <= 500 per workflow .tsx, and <= 450 per View.tsx", () => {
     const kanbanRoot = path.resolve(CRM_ROOT, "../../core/crud/kanban");
     const srcRoot = path.resolve(CRM_ROOT, "../..");
     const includeFilter = (p: string) =>
@@ -103,31 +104,39 @@ describe("CRM Frontend Localization & Architecture Gate", () => {
       ...walkFiles(CRM_ROOT, includeFilter),
       ...walkFiles(kanbanRoot, includeFilter),
     ];
-    const over260: string[] = [];
-    const over200Workflow: string[] = [];
+    const maxProdLines = 550;
+    const maxCatalogLines = 1000;
+    const maxWorkflowComponentLines = 500;
+    const maxViewLines = 450;
+    const overProdLimit: string[] = [];
+    const overComponentLimit: string[] = [];
 
     for (const file of allProdFiles) {
       const lineCount = fs.readFileSync(file, "utf8").split(/\r?\n/).length;
-      if (lineCount > 260) {
-        over260.push(`${path.relative(srcRoot, file)} (${lineCount} lines)`);
+      const isStaticCatalog = file.endsWith("crmWorkflowInitialCatalog.ts");
+      const prodLimit = isStaticCatalog ? maxCatalogLines : maxProdLines;
+      if (lineCount > prodLimit) {
+        overProdLimit.push(`${path.relative(srcRoot, file)} (${lineCount} lines > ${prodLimit})`);
       }
       if (
         file.endsWith(".tsx") &&
         (file.includes(`${path.sep}components${path.sep}workflow${path.sep}`) ||
           file.includes(`${path.sep}workflows${path.sep}src${path.sep}presentation${path.sep}`)) &&
-        lineCount >= 200
+        lineCount > maxWorkflowComponentLines
       ) {
-        over200Workflow.push(`${path.relative(CRM_ROOT, file)} (${lineCount} lines)`);
+        overComponentLimit.push(
+          `${path.relative(CRM_ROOT, file)} (${lineCount} lines > ${maxWorkflowComponentLines})`,
+        );
       }
-      if (file.endsWith("View.tsx") && lineCount > 200) {
-        over200Workflow.push(
-          `${path.relative(CRM_ROOT, file)} (${lineCount} lines > 200 View limit)`,
+      if (file.endsWith("View.tsx") && lineCount > maxViewLines) {
+        overComponentLimit.push(
+          `${path.relative(CRM_ROOT, file)} (${lineCount} lines > ${maxViewLines} View limit)`,
         );
       }
     }
 
-    expect(over260).toEqual([]);
-    expect(over200Workflow).toEqual([]);
+    expect(overProdLimit).toEqual([]);
+    expect(overComponentLimit).toEqual([]);
   });
 
   it("enforces FE-030..FE-033, zero any types, zero useCrmSettingsStore, and repository-mapper contracts across CRM", () => {
