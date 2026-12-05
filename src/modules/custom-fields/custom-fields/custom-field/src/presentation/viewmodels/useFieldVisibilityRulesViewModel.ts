@@ -68,7 +68,7 @@ export function buildFieldVisibilityExpressionJson(condition: {
       visibleWhen,
     },
     null,
-    2
+    2,
   );
 }
 
@@ -235,7 +235,7 @@ export function useFieldVisibilityRulesViewModel() {
         return false;
       }
     },
-    [canCreate, createMutation, t]
+    [canCreate, createMutation, t],
   );
 
   const updateRule = useCallback(
@@ -251,7 +251,7 @@ export function useFieldVisibilityRulesViewModel() {
         return false;
       }
     },
-    [canUpdate, updateMutation, t]
+    [canUpdate, updateMutation, t],
   );
 
   const deleteRule = useCallback(
@@ -267,7 +267,7 @@ export function useFieldVisibilityRulesViewModel() {
         return false;
       }
     },
-    [canDelete, deleteMutation, t]
+    [canDelete, deleteMutation, t],
   );
 
   return {

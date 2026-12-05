@@ -46,9 +46,9 @@ const translations: Record<string, string> = {
   "userGroups.restrictionsTab.removeField": "Remove {{field}}",
   "userGroups.restrictionsTab.requiredBadge": "Required",
   "userGroups.restrictionsTab.requiredFieldAlert":
-    "Field \"{{field}}\" is required, so restricting it will be rejected on save. Make it optional first or remove it here.",
+    'Field "{{field}}" is required, so restricting it will be rejected on save. Make it optional first or remove it here.',
   "userGroups.restrictionsTab.duplicateField":
-    "Field \"{{field}}\" is already restricted for this resource.",
+    'Field "{{field}}" is already restricted for this resource.',
   "userGroups.restrictionsTab.suggestionsTruncated": "Showing first set of suggestions.",
   "userGroups.restrictionsTab.suggestionsUnavailable": "Suggestions unavailable.",
   "userGroups.restrictionsTab.suggestionsNotConfigured":
@@ -79,10 +79,7 @@ vi.mock("../viewmodels/useSetRestrictionsViewModel", () => ({
 }));
 
 vi.mock("@core/hooks/use-restrictable-custom-field-keys", () => ({
-  useRestrictableCustomFieldKeys: (
-    resource: string | undefined,
-    args?: { enabled?: boolean }
-  ) => {
+  useRestrictableCustomFieldKeys: (resource: string | undefined, args?: { enabled?: boolean }) => {
     mockCustomFieldKeys.lastRequestedResource.push(resource);
     mockCustomFieldKeys.lastEnabledFlag.push(Boolean(args?.enabled));
     return {
@@ -110,7 +107,11 @@ vi.mock("@core/crud/components/generic-modal", () => ({
     open ? (
       <dialog open aria-label={title}>
         <h2>{title}</h2>
-        <button type="button" data-testid="modal-dismiss-trigger" onClick={() => onOpenChange?.(false)}>
+        <button
+          type="button"
+          data-testid="modal-dismiss-trigger"
+          onClick={() => onOpenChange?.(false)}
+        >
           Dismiss
         </button>
         {children}
@@ -174,27 +175,31 @@ describe("restriction-resource-label & SetRestrictionsDialog", () => {
 
   it("formats dotted resource labels cleanly via i18n or fallback without leaking raw nav.* keys", () => {
     expect(
-      resolveRestrictableResource("crm.opportunities.view", mockVmState.availablePermissions)
+      resolveRestrictableResource("crm.opportunities.view", mockVmState.availablePermissions),
     ).toBe("crm.opportunities");
+    expect(resolveRestrictableResource("crm.opportunities", mockVmState.availablePermissions)).toBe(
+      "crm.opportunities",
+    );
     expect(
-      resolveRestrictableResource("crm.opportunities", mockVmState.availablePermissions)
-    ).toBe("crm.opportunities");
-    expect(
-      formatRestrictableResourceLabel("crm.opportunities", translate, mockVmState.availablePermissions)
+      formatRestrictableResourceLabel(
+        "crm.opportunities",
+        translate,
+        mockVmState.availablePermissions,
+      ),
     ).toBe("Opportunities");
     expect(
       formatRestrictableResourceLabel(
         "finance.payment_batches",
         translate,
-        mockVmState.availablePermissions
-      )
+        mockVmState.availablePermissions,
+      ),
     ).toBe("Finance · Payment Batches");
     expect(
       formatRestrictableResourceLabel(
         "finance.payments",
         (k) => k,
-        mockVmState.availablePermissions
-      )
+        mockVmState.availablePermissions,
+      ),
     ).toBe("Finance · Payments");
   });
 
@@ -211,7 +216,7 @@ describe("restriction-resource-label & SetRestrictionsDialog", () => {
         onOpenChange={vi.fn()}
         currentRestrictions={initialRestrictions}
         onSubmit={onSubmit}
-      />
+      />,
     );
 
     // Passes canonical dotted resource to custom-fields suggestion hook
@@ -223,23 +228,23 @@ describe("restriction-resource-label & SetRestrictionsDialog", () => {
     fireEvent.change(oppInput, { target: { value: "INTERNALNOTES" } });
     fireEvent.click(screen.getByTestId("restriction-field-add-crm.opportunities"));
     expect(
-      screen.getByText('Field "INTERNALNOTES" is already restricted for this resource.')
+      screen.getByText('Field "INTERNALNOTES" is already restricted for this resource.'),
     ).toBeTruthy();
 
     // Add required field via suggestion button and verify warning alert
     fireEvent.click(screen.getByTestId("restriction-suggestion-crm.opportunities-estimatedAmount"));
     expect(
       screen.getByText(
-        'Field "estimatedAmount" is required, so restricting it will be rejected on save. Make it optional first or remove it here.'
-      )
+        'Field "estimatedAmount" is required, so restricting it will be rejected on save. Make it optional first or remove it here.',
+      ),
     ).toBeTruthy();
 
     // Independent row draft input (admins row stays independent)
     const adminInput = screen.getByTestId("restriction-field-input-admins") as HTMLInputElement;
     fireEvent.change(adminInput, { target: { value: "salary" } });
-    expect((screen.getByTestId("restriction-field-input-crm.opportunities") as HTMLInputElement).value).toBe(
-      "INTERNALNOTES"
-    );
+    expect(
+      (screen.getByTestId("restriction-field-input-crm.opportunities") as HTMLInputElement).value,
+    ).toBe("INTERNALNOTES");
     fireEvent.keyDown(adminInput, { key: "Enter" });
 
     // Submit updated array while keeping original caller prop intact
@@ -264,11 +269,9 @@ describe("restriction-resource-label & SetRestrictionsDialog", () => {
       <SetRestrictionsDialog
         open
         onOpenChange={vi.fn()}
-        currentRestrictions={[
-          { permissionCode: "crm.opportunities.view", restrictedFields: [] },
-        ]}
+        currentRestrictions={[{ permissionCode: "crm.opportunities.view", restrictedFields: [] }]}
         onSubmit={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByText("Showing first set of suggestions.")).toBeTruthy();
@@ -289,16 +292,20 @@ describe("restriction-resource-label & SetRestrictionsDialog", () => {
       <SetRestrictionsDialog
         open
         onOpenChange={onOpenChange}
-        currentRestrictions={[{ permissionCode: "crm.opportunities", restrictedFields: ["internalNotes"] }]}
+        currentRestrictions={[
+          { permissionCode: "crm.opportunities", restrictedFields: ["internalNotes"] },
+        ]}
         onSubmit={onSubmit}
-      />
+      />,
     );
 
     // Bounded scroll container + pinned footer exist for viewport overflow protection
     expect(screen.getByTestId("restrictions-list-scroll")).toBeTruthy();
     expect(screen.getByTestId("set-restrictions-footer")).toBeTruthy();
 
-    const oppInput = screen.getByTestId("restriction-field-input-crm.opportunities") as HTMLInputElement;
+    const oppInput = screen.getByTestId(
+      "restriction-field-input-crm.opportunities",
+    ) as HTMLInputElement;
     fireEvent.change(oppInput, { target: { value: "phone, email, INTERNALNOTES" } });
     fireEvent.blur(oppInput);
     expect(oppInput.value).toBe("");
@@ -306,7 +313,9 @@ describe("restriction-resource-label & SetRestrictionsDialog", () => {
     // Live role="alert" triggers for uncommitted required field in comma-separated draft
     fireEvent.change(oppInput, { target: { value: "estimatedAmount, ssn" } });
     const alerts = screen.getAllByRole("alert");
-    expect(alerts.some((el) => el.textContent?.includes('Field "estimatedAmount" is required'))).toBe(true);
+    expect(
+      alerts.some((el) => el.textContent?.includes('Field "estimatedAmount" is required')),
+    ).toBe(true);
 
     // Save flushes uncommitted draft before calling async onSubmit; Sudo rejection keeps dialog open
     fireEvent.click(screen.getByTestId("save-restrictions-button"));
@@ -339,11 +348,13 @@ describe("restriction-resource-label & SetRestrictionsDialog", () => {
         onOpenChange={vi.fn()}
         currentRestrictions={[{ permissionCode: "finance.payments", restrictedFields: [] }]}
         onSubmit={vi.fn()}
-      />
+      />,
     );
 
     expect(
-      screen.getByText("No custom-field schema is registered for this resource yet. Type any exact API field key directly.")
+      screen.getByText(
+        "No custom-field schema is registered for this resource yet. Type any exact API field key directly.",
+      ),
     ).toBeTruthy();
     expect(screen.queryByText("Suggestions unavailable.")).toBeNull();
 
@@ -356,7 +367,7 @@ describe("restriction-resource-label & SetRestrictionsDialog", () => {
           currentRestrictions={[{ permissionCode: "finance.payments", restrictedFields: [] }]}
           onSubmit={vi.fn()}
         />
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     expect(screen.getByText("Suggestions unavailable.")).toBeTruthy();

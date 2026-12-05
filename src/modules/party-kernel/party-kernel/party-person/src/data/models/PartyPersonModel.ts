@@ -55,7 +55,7 @@ export class PartyPersonModel {
     public readonly dateOfBirth?: string,
     public readonly givenName?: string,
     public readonly middleNames?: string,
-    public readonly familyName?: string
+    public readonly familyName?: string,
   ) {}
 
   /**
@@ -74,7 +74,7 @@ export class PartyPersonModel {
       json.dateOfBirth ?? undefined,
       json.givenName ?? json.firstName ?? undefined,
       json.middleNames ?? undefined,
-      json.familyName ?? json.lastName ?? undefined
+      json.familyName ?? json.lastName ?? undefined,
     );
   }
 

@@ -39,7 +39,7 @@ export interface IdentityChangeVerificationModalProps {
   currentValue: string;
   onOpenChange: (open: boolean) => void;
   onSendOtp?: (
-    payload?: SendEmailVerificationPayload
+    payload?: SendEmailVerificationPayload,
   ) => Promise<SendEmailVerificationResponse | unknown>;
   onVerifyStepUp?: (params: {
     method: IdentityStepUpMethod;
@@ -118,12 +118,17 @@ export function IdentityChangeVerificationModal({
   };
 
   const handleStep1Continue = async () => {
-    if (allowedFactors.length === 0) return setStepError(t("profile.identityModal.noSudoFactorsError"));
+    if (allowedFactors.length === 0)
+      return setStepError(t("profile.identityModal.noSudoFactorsError"));
     if (effectiveMethod !== "passkey" && !sudoCredential.trim()) return;
     setStepError(null);
     setIsSubmitting(true);
     try {
-      if (onVerifyStepUp) await onVerifyStepUp({ method: effectiveMethod, credential: sudoCredential.trim() || undefined });
+      if (onVerifyStepUp)
+        await onVerifyStepUp({
+          method: effectiveMethod,
+          credential: sudoCredential.trim() || undefined,
+        });
       else if (effectiveMethod === "passkey") await verifyWithPasskey();
       else if (effectiveMethod === "totp") await verifyWithTotp(sudoCredential.trim());
       else await verifyWithPassword(sudoCredential);
@@ -140,12 +145,16 @@ export function IdentityChangeVerificationModal({
     const trimmed = newValue.trim();
     if (!trimmed) return;
     const cleanValue = isEmail ? trimmed : trimmed.replace(/^@/, "");
-    if (isEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanValue)) return setStepError(t("profile.identityModal.invalidEmailError"));
-    if (!isEmail && cleanValue.length < 3) return setStepError(t("profile.identityModal.invalidUsernameError"));
+    if (isEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanValue))
+      return setStepError(t("profile.identityModal.invalidEmailError"));
+    if (!isEmail && cleanValue.length < 3)
+      return setStepError(t("profile.identityModal.invalidUsernameError"));
     setStepError(null);
     setIsSubmitting(true);
     try {
-      const res = (await onSendOtp?.({ targetEmail: isEmail ? cleanValue : undefined, mode })) as SendEmailVerificationResponse | undefined;
+      const res = (await onSendOtp?.({ targetEmail: isEmail ? cleanValue : undefined, mode })) as
+        | SendEmailVerificationResponse
+        | undefined;
       if (res && (res.sent === false || res.success === false)) {
         return setStepError(res.message?.trim() || t("profile.identityModal.otpSendFailedError"));
       }
@@ -175,20 +184,30 @@ export function IdentityChangeVerificationModal({
   };
 
   const step1Disabled =
-    isSubmitting || isLoadingStatus || allowedFactors.length === 0 || (effectiveMethod !== "passkey" && !sudoCredential.trim());
+    isSubmitting ||
+    isLoadingStatus ||
+    allowedFactors.length === 0 ||
+    (effectiveMethod !== "passkey" && !sudoCredential.trim());
   const TitleIcon = isEmail ? Mail : AtSign;
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent data-testid="identity-change-modal" className="sm:max-w-lg border border-nx-line bg-nx-surface text-nx-ink">
+      <DialogContent
+        data-testid="identity-change-modal"
+        className="sm:max-w-lg border border-nx-line bg-nx-surface text-nx-ink"
+      >
         <DialogHeader>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-nx-accent/30 bg-nx-accent-wash text-nx-accent">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/30 bg-nx-accent-wash text-nx-accent">
                 <TitleIcon className="h-4 w-4" style={{ minWidth: 16, minHeight: 16 }} />
               </div>
               <DialogTitle className="text-base font-bold text-nx-ink">
-                {t(isEmail ? "profile.identityModal.changeEmailTitle" : "profile.identityModal.changeUsernameTitle")}
+                {t(
+                  isEmail
+                    ? "profile.identityModal.changeEmailTitle"
+                    : "profile.identityModal.changeUsernameTitle",
+                )}
               </DialogTitle>
             </div>
             <Badge className="bg-nx-accent-fill text-nx-on-fill text-[10px] font-bold">
@@ -196,7 +215,11 @@ export function IdentityChangeVerificationModal({
             </Badge>
           </div>
           <DialogDescription className="text-xs text-nx-ink-2 pt-1">
-            {t(isEmail ? "profile.identityModal.changeEmailSubtitle" : "profile.identityModal.changeUsernameSubtitle")}
+            {t(
+              isEmail
+                ? "profile.identityModal.changeEmailSubtitle"
+                : "profile.identityModal.changeUsernameSubtitle",
+            )}
           </DialogDescription>
         </DialogHeader>
 
@@ -212,7 +235,9 @@ export function IdentityChangeVerificationModal({
           ) : allowedFactors.length === 0 ? (
             <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" aria-hidden="true" />
-              <AlertDescription className="text-xs">{t("profile.identityModal.noSudoFactorsError")}</AlertDescription>
+              <AlertDescription className="text-xs">
+                {t("profile.identityModal.noSudoFactorsError")}
+              </AlertDescription>
             </Alert>
           ) : (
             <IdentityChangeStep1
@@ -263,23 +288,59 @@ export function IdentityChangeVerificationModal({
         )}
 
         <DialogFooter className="flex items-center justify-between gap-2 pt-2">
-          <Button type="button" variant="outline" size="sm" disabled={isSubmitting} onClick={() => handleClose(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isSubmitting}
+            onClick={() => handleClose(false)}
+          >
             {t("profile.cancel")}
           </Button>
           {step === 1 && (
-            <Button type="button" size="sm" data-testid="identity-step-1-next-btn" disabled={step1Disabled} loading={isSubmitting} onClick={() => void handleStep1Continue()} className="bg-nx-accent-fill text-nx-on-fill font-semibold gap-1.5">
+            <Button
+              type="button"
+              size="sm"
+              data-testid="identity-step-1-next-btn"
+              disabled={step1Disabled}
+              loading={isSubmitting}
+              onClick={() => void handleStep1Continue()}
+              className="bg-nx-accent-fill text-nx-on-fill font-semibold gap-1.5"
+            >
               <span>{t("profile.identityModal.verifyStepUpBtn")}</span>
-              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" style={{ minWidth: 14, minHeight: 14 }} />
+              <ArrowRight
+                className="h-3.5 w-3.5 rtl:rotate-180"
+                style={{ minWidth: 14, minHeight: 14 }}
+              />
             </Button>
           )}
           {step === 2 && (
-            <Button type="button" size="sm" data-testid="identity-step-2-send-otp-btn" disabled={isSubmitting || !newValue.trim()} loading={isSubmitting} onClick={() => void handleStep2DispatchOtp()} className="bg-nx-accent-fill text-nx-on-fill font-semibold gap-1.5">
+            <Button
+              type="button"
+              size="sm"
+              data-testid="identity-step-2-send-otp-btn"
+              disabled={isSubmitting || !newValue.trim()}
+              loading={isSubmitting}
+              onClick={() => void handleStep2DispatchOtp()}
+              className="bg-nx-accent-fill text-nx-on-fill font-semibold gap-1.5"
+            >
               <span>{t("profile.identityModal.sendOtpBtn")}</span>
-              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" style={{ minWidth: 14, minHeight: 14 }} />
+              <ArrowRight
+                className="h-3.5 w-3.5 rtl:rotate-180"
+                style={{ minWidth: 14, minHeight: 14 }}
+              />
             </Button>
           )}
           {step === 3 && (
-            <Button type="button" size="sm" data-testid="identity-step-3-commit-btn" disabled={isSubmitting || otpCode.trim().length < 6} loading={isSubmitting} onClick={() => void handleStep3Commit()} className="bg-nx-accent-fill text-nx-on-fill font-semibold gap-1.5">
+            <Button
+              type="button"
+              size="sm"
+              data-testid="identity-step-3-commit-btn"
+              disabled={isSubmitting || otpCode.trim().length < 6}
+              loading={isSubmitting}
+              onClick={() => void handleStep3Commit()}
+              className="bg-nx-accent-fill text-nx-on-fill font-semibold gap-1.5"
+            >
               <CheckCircle2 className="h-3.5 w-3.5" style={{ minWidth: 14, minHeight: 14 }} />
               <span>{t("profile.identityModal.confirmAndCommitBtn")}</span>
             </Button>

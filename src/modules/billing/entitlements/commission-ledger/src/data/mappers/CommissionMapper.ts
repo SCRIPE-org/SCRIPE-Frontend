@@ -43,7 +43,7 @@ export class CommissionMapper {
     const validated = safeParseApiResponse(
       CommissionLedgerEntrySchema,
       model,
-      "CommissionLedgerEntry"
+      "CommissionLedgerEntry",
     );
 
     const data: CommissionLedgerEntryData = {

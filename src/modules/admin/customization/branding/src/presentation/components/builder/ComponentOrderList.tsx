@@ -110,7 +110,7 @@ function SortableLayerItem({
         isSelected
           ? "border border-nx-accent bg-nx-accent-wash"
           : "border border-transparent hover:bg-nx-hover",
-        !component.visible && "opacity-50"
+        !component.visible && "opacity-50",
       )}
     >
       {/* Drag handle */}
@@ -132,7 +132,7 @@ function SortableLayerItem({
       <div
         className={cn(
           "flex h-5 w-5 shrink-0 items-center justify-center rounded-nx-sm",
-          isSelected ? "bg-nx-accent-wash text-nx-accent" : "bg-nx-raised text-nx-ink-2"
+          isSelected ? "bg-nx-accent-wash text-nx-accent" : "bg-nx-raised text-nx-ink-2",
         )}
       >
         <Icon className="h-3 w-3" aria-hidden="true" />
@@ -154,7 +154,7 @@ function SortableLayerItem({
           "h-auto w-auto rounded-nx-sm p-0.5 opacity-0 transition-colors duration-nx-micro ease-nx-enter hover:bg-transparent focus-visible:opacity-100 focus-visible:shadow-nx-focus focus-visible:outline-none group-hover:opacity-100 motion-reduce:transition-none",
           component.visible
             ? "text-nx-ink-3 hover:text-nx-ink"
-            : "text-nx-ink-3 opacity-100 hover:text-nx-ink"
+            : "text-nx-ink-3 opacity-100 hover:text-nx-ink",
         )}
         title={visibilityLabel}
         aria-label={visibilityLabel}

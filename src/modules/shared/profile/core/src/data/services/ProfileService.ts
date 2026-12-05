@@ -48,7 +48,7 @@ export class ProfileService implements IProfileService {
    */
   async changePassword(
     data: ChangePasswordRequest,
-    sudoToken?: string
+    sudoToken?: string,
   ): Promise<ChangePasswordSessionResult | void> {
     const me = await this.api.get<{ adminId?: string; id?: string }>(PROFILE_ENDPOINTS.DOSSIER);
     const adminId = (me?.adminId ?? me?.id ?? "").trim();
@@ -64,7 +64,7 @@ export class ProfileService implements IProfileService {
           id: adminId,
           ...data,
         },
-        { includeAuth: true, sudoToken }
+        { includeAuth: true, sudoToken },
       );
     }
     if (sudoToken) {
@@ -72,12 +72,12 @@ export class ProfileService implements IProfileService {
         PROFILE_ENDPOINTS.CHANGE_PASSWORD(adminId),
         data,
         undefined,
-        { headers: { "X-Sudo-Token": sudoToken } }
+        { headers: { "X-Sudo-Token": sudoToken } },
       );
     }
     return this.api.post<ChangePasswordSessionResult | void>(
       PROFILE_ENDPOINTS.CHANGE_PASSWORD(adminId),
-      data
+      data,
     );
   }
 
@@ -106,7 +106,7 @@ export class ProfileService implements IProfileService {
         {
           mode: "revoke-other-sessions",
         },
-        { includeAuth: true, sudoToken }
+        { includeAuth: true, sudoToken },
       );
     }
     if (sudoToken) {
@@ -114,7 +114,7 @@ export class ProfileService implements IProfileService {
         PROFILE_ENDPOINTS.REVOKE_ALL_SESSIONS,
         {},
         undefined,
-        { headers: { "X-Sudo-Token": sudoToken } }
+        { headers: { "X-Sudo-Token": sudoToken } },
       );
     }
     return this.api.post<{ revokedCount: number }>(PROFILE_ENDPOINTS.REVOKE_ALL_SESSIONS, {});
@@ -135,7 +135,7 @@ export class ProfileService implements IProfileService {
   async regenerateBackupCodes(twoFactorCode: string): Promise<string[]> {
     const res = await this.api.post<{ backupCodes: string[] }>(
       PROFILE_ENDPOINTS.BACKUP_CODES_REGENERATE,
-      { code: twoFactorCode }
+      { code: twoFactorCode },
     );
     return res?.backupCodes ?? [];
   }
@@ -151,19 +151,19 @@ export class ProfileService implements IProfileService {
 
   async initiateExternalLoginLink(
     data: InitiateExternalLoginLinkRequest,
-    sudoToken?: string
+    sudoToken?: string,
   ): Promise<InitiateExternalLoginLinkResponse> {
     if (sudoToken) {
       return this.api.post<InitiateExternalLoginLinkResponse>(
         PROFILE_ENDPOINTS.INITIATE_EXTERNAL_LOGIN_LINK,
         data,
         undefined,
-        { headers: { "X-Sudo-Token": sudoToken } }
+        { headers: { "X-Sudo-Token": sudoToken } },
       );
     }
     return this.api.post<InitiateExternalLoginLinkResponse>(
       PROFILE_ENDPOINTS.INITIATE_EXTERNAL_LOGIN_LINK,
-      data
+      data,
     );
   }
 
@@ -172,7 +172,7 @@ export class ProfileService implements IProfileService {
       return this.api.delete<void>(
         PROFILE_ENDPOINTS.UNLINK_EXTERNAL_LOGIN(externalLoginId),
         undefined,
-        { headers: { "X-Sudo-Token": sudoToken } }
+        { headers: { "X-Sudo-Token": sudoToken } },
       );
     }
     return this.api.delete<void>(PROFILE_ENDPOINTS.UNLINK_EXTERNAL_LOGIN(externalLoginId));

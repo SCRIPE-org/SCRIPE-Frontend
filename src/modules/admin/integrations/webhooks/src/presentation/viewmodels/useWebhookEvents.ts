@@ -17,7 +17,7 @@ import type { WebhookEventType } from "../../domain/entities/Webhook";
  */
 export function useWebhookEvents(
   selectedEvents: string[],
-  setSelectedEvents: React.Dispatch<React.SetStateAction<string[]>>
+  setSelectedEvents: React.Dispatch<React.SetStateAction<string[]>>,
 ) {
   const { webhookRepository } = integrationsContainer;
 
@@ -35,7 +35,7 @@ export function useWebhookEvents(
       acc[evt.category].push(evt);
       return acc;
     },
-    {} as Record<string, WebhookEventType[]>
+    {} as Record<string, WebhookEventType[]>,
   );
 
   const eventsByCategory = eventSearchTerm.trim()
@@ -45,18 +45,18 @@ export function useWebhookEvents(
           const filtered = events.filter(
             (e) =>
               e.key.toLowerCase().includes(term) ||
-              (e.description?.toLowerCase().includes(term) ?? false)
+              (e.description?.toLowerCase().includes(term) ?? false),
           );
           if (filtered.length > 0) acc[category] = filtered;
           return acc;
         },
-        {} as Record<string, WebhookEventType[]>
+        {} as Record<string, WebhookEventType[]>,
       )
     : allEventsByCategory;
 
   const toggleEvent = (eventKey: string) => {
     setSelectedEvents((prev) =>
-      prev.includes(eventKey) ? prev.filter((k) => k !== eventKey) : [...prev, eventKey]
+      prev.includes(eventKey) ? prev.filter((k) => k !== eventKey) : [...prev, eventKey],
     );
   };
 

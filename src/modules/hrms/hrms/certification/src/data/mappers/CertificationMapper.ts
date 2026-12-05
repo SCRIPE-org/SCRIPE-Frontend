@@ -40,7 +40,7 @@ export class CertificationMapper {
       entity.issuedOn,
       entity.expiresOn,
       entity.createdAt,
-      entity.modifiedAt
+      entity.modifiedAt,
     );
   }
 

@@ -26,7 +26,7 @@ export interface UserSearchDto {
  */
 export interface IUserSubscriptionService {
   getAll(
-    params: PaginationParams & { planId?: string; status?: string }
+    params: PaginationParams & { planId?: string; status?: string },
   ): Promise<PagedResult<UserSubscriptionListModel>>;
   getById(id: string): Promise<UserSubscriptionModel>;
   getCurrentSubscription(): Promise<UserSubscriptionModel | null>;
@@ -37,7 +37,7 @@ export interface IUserSubscriptionService {
   renew(id: string): Promise<void>;
   changePlan(
     id: string,
-    data: { newTenantPlanId: string; billingCycle: string; reason?: string }
+    data: { newTenantPlanId: string; billingCycle: string; reason?: string },
   ): Promise<{ id: string }>;
   /** Search users by name or email for the Create form user combobox. */
   searchUsers(query: string): Promise<UserSearchDto[]>;

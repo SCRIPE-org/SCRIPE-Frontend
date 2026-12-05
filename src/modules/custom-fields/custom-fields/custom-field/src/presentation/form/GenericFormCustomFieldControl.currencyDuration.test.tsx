@@ -98,7 +98,7 @@ describe("GenericForm + the REAL CurrencyCustomFieldControl", () => {
         initialValues={{ [CURRENCY_FIELD.name]: { amount: 150.75, currencyCode: "USD" } }}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(screen.getByRole("group", { name: "Price" })).toBeInTheDocument();
@@ -112,7 +112,7 @@ describe("GenericForm + the REAL CurrencyCustomFieldControl", () => {
 
   it("renders exactly one label for the field, and the group carries the field's name", () => {
     const { container } = render(
-      <GenericForm fields={[CURRENCY_FIELD]} onSubmit={async () => {}} onCancel={() => {}} />
+      <GenericForm fields={[CURRENCY_FIELD]} onSubmit={async () => {}} onCancel={() => {}} />,
     );
 
     expect(container.querySelectorAll(`label[for="${CURRENCY_FIELD.name}"]`)).toHaveLength(1);
@@ -233,13 +233,13 @@ describe("GenericForm + the REAL CurrencyCustomFieldControl", () => {
         initialValues={{ [CURRENCY_FIELD.name]: { amount: "", currencyCode: "USD" } }}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
 
     await waitFor(() =>
-      expect(screen.getByRole("spinbutton", { name: AMOUNT_NAME })).toBeInvalid()
+      expect(screen.getByRole("spinbutton", { name: AMOUNT_NAME })).toBeInvalid(),
     );
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -266,7 +266,7 @@ describe("GenericForm + the REAL CurrencyCustomFieldControl", () => {
 
   it("offers the supported currencies as suggestions without constraining the value", () => {
     const { container } = render(
-      <GenericForm fields={[CURRENCY_FIELD]} onSubmit={async () => {}} onCancel={() => {}} />
+      <GenericForm fields={[CURRENCY_FIELD]} onSubmit={async () => {}} onCancel={() => {}} />,
     );
 
     const code = screen.getByRole("combobox", { name: CODE_NAME });
@@ -311,7 +311,7 @@ describe("GenericForm + the REAL CurrencyCustomFieldControl", () => {
         fields={[{ ...CURRENCY_FIELD, description: "Ex-VAT, per session." }]}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     const hostHintId = `${CURRENCY_FIELD.name}-hint`;
@@ -333,7 +333,7 @@ describe("GenericForm + the REAL CurrencyCustomFieldControl", () => {
     render(<GenericForm fields={[CURRENCY_FIELD]} onSubmit={async () => {}} onCancel={() => {}} />);
 
     expect(
-      screen.getByRole("spinbutton", { name: AMOUNT_NAME }).getAttribute("aria-describedby")
+      screen.getByRole("spinbutton", { name: AMOUNT_NAME }).getAttribute("aria-describedby"),
     ).toBe(`${CURRENCY_FIELD.name}-pair-hint`);
   });
 
@@ -356,7 +356,7 @@ describe("GenericForm + the REAL CurrencyCustomFieldControl", () => {
         onChange={vi.fn()}
         invalid
         describedBy="host-error-node"
-      />
+      />,
     );
 
     for (const input of [
@@ -376,7 +376,7 @@ describe("GenericForm + the REAL CurrencyCustomFieldControl", () => {
         onSubmit={async () => {}}
         onCancel={() => {}}
         readOnly
-      />
+      />,
     );
 
     expect(screen.getByRole("spinbutton", { name: AMOUNT_NAME })).toBeDisabled();
@@ -395,7 +395,7 @@ describe("GenericForm + the REAL DurationCustomFieldControl", () => {
         initialValues={{ [DURATION_FIELD.name]: 90 }}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     const input = screen.getByRole("spinbutton", { name: "Session Length" });
@@ -410,7 +410,7 @@ describe("GenericForm + the REAL DurationCustomFieldControl", () => {
     // twice, because its accessible name comes from a native <Label htmlFor> and
     // the accname computation concatenates every matching label.
     const { container } = render(
-      <GenericForm fields={[DURATION_FIELD]} onSubmit={async () => {}} onCancel={() => {}} />
+      <GenericForm fields={[DURATION_FIELD]} onSubmit={async () => {}} onCancel={() => {}} />,
     );
 
     expect(container.querySelectorAll(`label[for="${DURATION_FIELD.name}"]`)).toHaveLength(1);
@@ -500,7 +500,7 @@ describe("GenericForm + the REAL DurationCustomFieldControl", () => {
         fields={[{ ...DURATION_FIELD, description: "Excluding warm-up." }]}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     const hostHintId = `${DURATION_FIELD.name}-hint`;
@@ -509,7 +509,7 @@ describe("GenericForm + the REAL DurationCustomFieldControl", () => {
       screen
         .getByRole("spinbutton", { name: "Session Length" })
         .getAttribute("aria-describedby")
-        ?.split(" ")
+        ?.split(" "),
     ).toEqual([hostHintId, unitId]);
     expect(document.getElementById(hostHintId)).toBeInTheDocument();
     expect(document.getElementById(unitId)).toBeInTheDocument();
@@ -526,13 +526,13 @@ describe("GenericForm + the REAL DurationCustomFieldControl", () => {
         fields={[{ ...DURATION_FIELD, required: true }]}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
 
     await waitFor(() =>
-      expect(screen.getByRole("spinbutton", { name: "Session Length" })).toBeInvalid()
+      expect(screen.getByRole("spinbutton", { name: "Session Length" })).toBeInvalid(),
     );
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -548,7 +548,7 @@ describe("GenericForm + the REAL DurationCustomFieldControl", () => {
         onChange={vi.fn()}
         invalid
         describedBy="host-error-node"
-      />
+      />,
     );
 
     const input = screen.getByRole("spinbutton", { name: "Session Length" });
@@ -567,7 +567,7 @@ describe("GenericForm + the REAL DurationCustomFieldControl", () => {
         onSubmit={async () => {}}
         onCancel={() => {}}
         readOnly
-      />
+      />,
     );
 
     expect(screen.getByRole("spinbutton", { name: "Session Length" })).toBeDisabled();
@@ -585,7 +585,7 @@ describe("GenericForm + both real controls, and the reference control, in one fo
         fields={[CURRENCY_FIELD, DURATION_FIELD]}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(screen.getByRole("group", { name: "Price" })).toBeInTheDocument();

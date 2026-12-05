@@ -2,19 +2,12 @@
 
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Badge } from "@core/ui/badge";
-import {
-  FileText,
-  Phone,
-  Users,
-  CheckCircle2,
-  Mail,
-  Building2,
-  Calendar,
-} from "lucide-react";
-import type { CrudColumn } from "@core/crud/components/generic-crud-view";
+import { FileText, Phone, Users, CheckCircle2, Mail, Building2, Calendar } from "lucide-react";
+import { CellAvatar, CellDate, CellIdentity, CellStatusDot } from "@core/crud/cells";
+import type { DataGridColumn } from "@core/crud/table/types";
 import type { CrmActivity, SalesActivityKind } from "../../domain/entities/CrmActivityEntity";
 import type { ExecutionDeskAccountSummary } from "../utils/activitiesExecutionDeskHelpers";
+import { isActivityWorkItemDone } from "../utils/activitiesFilteringHelpers";
 
 function getActivityKindIcon(kind: SalesActivityKind) {
   switch (kind) {
@@ -36,134 +29,135 @@ function getActivityKindIcon(kind: SalesActivityKind) {
 export function useActivitiesCrudColumns(
   language: string,
   t: (key: string) => string,
-  accountsMap: Map<string, ExecutionDeskAccountSummary>
-): CrudColumn<CrmActivity>[] {
+  accountsMap: Map<string, ExecutionDeskAccountSummary>,
+): DataGridColumn<CrmActivity>[] {
   const router = useRouter();
   const isAr = language === "ar";
 
-  return useMemo<CrudColumn<CrmActivity>[]>(
+  return useMemo<DataGridColumn<CrmActivity>[]>(
     () => [
       {
         key: "summary",
         label: t("crmActivities.table.activity"),
+        locked: true,
         sortable: true,
+        priority: "core",
+        minWidth: 240,
         render: (_val, activity: CrmActivity) => {
           const Icon = getActivityKindIcon(activity.activityKind);
           const kindLabel = t(`crmActivities.kinds.${activity.activityKind}`);
+          const secondary = activity.bodyText ? `${kindLabel} · ${activity.bodyText}` : kindLabel;
 
           return (
-            <div className="flex items-start gap-2.5">
-              <div className="size-7 rounded-nx-md bg-nx-raised border border-nx-line flex items-center justify-center shrink-0 mt-0.5">
-                <Icon className="size-3.5 text-nx-accent" />
-              </div>
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="font-semibold text-xs text-nx-ink block line-clamp-1">
-                    {activity.summary}
-                  </span>
-                  <Badge
-                    variant="outline"
-                    className="border-nx-line bg-nx-raised text-[9px] py-0 px-1 font-mono text-nx-ink-2"
-                  >
-                    {kindLabel}
-                  </Badge>
+            <CellIdentity
+              leading={
+                <div className="size-7 rounded-nx-md bg-nx-raised border border-nx-line flex items-center justify-center shrink-0">
+                  <Icon className="size-3.5 text-nx-accent" aria-hidden="true" />
                 </div>
-                {activity.bodyText && (
-                  <p className="text-[11px] text-nx-ink-3 line-clamp-1 max-w-sm">
-                    {activity.bodyText}
-                  </p>
-                )}
-              </div>
-            </div>
+              }
+              primary={activity.summary}
+              secondary={secondary}
+            />
           );
         },
       },
       {
         key: "accountId",
         label: t("crmActivities.table.account"),
+        priority: "core",
+        groupable: true,
+        minWidth: 160,
         render: (_val, activity: CrmActivity) => {
-          const account = activity.accountId ? accountsMap.get(activity.accountId) : undefined;
+          if (!activity.accountId) {
+            return <span className="text-nx-ink-3 text-xs">—</span>;
+          }
+          const account = accountsMap.get(activity.accountId);
           const accountName = account
             ? isAr && account.nameAr
               ? account.nameAr
               : account.nameEn
-            : activity.accountId
-            ? t("crmActivities.table.accountRef")
-            : t("crmActivities.table.noAccount");
-
-          if (!activity.accountId) {
-            return <span className="text-nx-ink-3 text-xs">—</span>;
-          }
+            : t("crmActivities.table.accountRef");
 
           return (
-            <div
-              className="flex items-center gap-1.5 cursor-pointer hover:text-nx-accent transition-colors"
+            <CellIdentity
+              leading={
+                <Building2 className="size-3.5 text-nx-accent shrink-0" aria-hidden="true" />
+              }
+              primary={accountName}
               onClick={() => router.push(`/crm/accounts/${activity.accountId}`)}
-            >
-              <Building2 className="size-3 text-nx-accent shrink-0" />
-              <span className="text-xs font-medium text-nx-ink hover:text-nx-accent truncate max-w-[170px]">
-                {accountName}
-              </span>
-            </div>
+            />
           );
         },
       },
       {
         key: "actorDisplaySnapshot",
         label: t("crmActivities.table.actor"),
+        sortable: true,
+        priority: "secondary",
+        groupable: true,
+        minWidth: 140,
         render: (_val, activity: CrmActivity) => (
-          <span className="text-xs text-nx-ink font-medium">
-            {activity.actorDisplaySnapshot}
-          </span>
+          <CellAvatar name={activity.actorDisplaySnapshot} size="sm" />
         ),
       },
       {
         key: "workItemStatus",
         label: t("crmActivities.table.followUp"),
+        priority: "core",
+        groupable: true,
+        minWidth: 130,
         render: (_val, activity: CrmActivity) => {
           if (!activity.workItemStatus) {
             return (
-              <span className="text-[11px] text-nx-ink-3">
-                {t("crmActivities.table.noFollowUp")}
-              </span>
+              <CellStatusDot
+                variant="inline"
+                tone="neutral"
+                label={t("crmActivities.table.noFollowUp")}
+              />
             );
           }
-
+          const isDone = isActivityWorkItemDone(activity.workItemStatus);
           return (
-            <div className="flex items-center gap-1.5">
-              <Badge
-                variant="outline"
-                className="border-nx-line bg-nx-raised text-[10px] font-mono text-nx-ink-2"
-              >
-                {activity.workItemStatus}
-              </Badge>
-            </div>
+            <CellStatusDot
+              variant="pill"
+              tone={isDone ? "success" : "info"}
+              label={activity.workItemStatus}
+            />
           );
         },
+      },
+      {
+        key: "activityKind",
+        label: t("crmActivities.form.activityType"),
+        sortable: true,
+        priority: "detail",
+        defaultHidden: true,
+        groupable: true,
+        minWidth: 120,
+        render: (_val, activity: CrmActivity) => (
+          <CellStatusDot
+            variant="pill"
+            tone="neutral"
+            label={t(`crmActivities.kinds.${activity.activityKind}`)}
+          />
+        ),
       },
       {
         key: "occurredAtUtc",
         label: t("crmActivities.table.occurredAt"),
         sortable: true,
-        render: (_val, activity: CrmActivity) => {
-          const dateStr = activity.occurredAtUtc;
-          const formatted = dateStr
-            ? new Date(dateStr).toLocaleDateString(isAr ? "ar-SA" : "en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })
-            : "—";
-
-          return (
-            <div className="flex items-center gap-1 text-[11px] text-nx-ink-3 font-mono">
-              <Calendar className="size-3" />
-              <span>{formatted}</span>
-            </div>
-          );
-        },
+        priority: "detail",
+        minWidth: 120,
+        render: (_val, activity: CrmActivity) => (
+          <CellDate
+            value={activity.occurredAtUtc}
+            format="medium"
+            muted
+            leadingIcon={<Calendar className="size-3.5" />}
+          />
+        ),
       },
     ],
-    [t, accountsMap, router, isAr]
+    [t, accountsMap, router, isAr],
   );
 }

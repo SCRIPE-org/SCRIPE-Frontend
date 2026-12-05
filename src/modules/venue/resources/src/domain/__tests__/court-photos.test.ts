@@ -15,7 +15,10 @@ describe("court-photos domain utilities", () => {
   });
 
   it("extracts photos array from first-class photoMetadata", () => {
-    const metadata = JSON.stringify(["https://media.scripe.org/img1.png", "https://media.scripe.org/img2.png"]);
+    const metadata = JSON.stringify([
+      "https://media.scripe.org/img1.png",
+      "https://media.scripe.org/img2.png",
+    ]);
     expect(extractCourtPhotos(metadata, "Some description")).toEqual([
       "https://media.scripe.org/img1.png",
       "https://media.scripe.org/img2.png",
@@ -23,7 +26,8 @@ describe("court-photos domain utilities", () => {
   });
 
   it("falls back to legacy description comment when photoMetadata is absent", () => {
-    const desc = 'Championship Court\n\n<!-- court-photos: ["https://media.scripe.org/img1.png", "https://media.scripe.org/img2.png"] -->';
+    const desc =
+      'Championship Court\n\n<!-- court-photos: ["https://media.scripe.org/img1.png", "https://media.scripe.org/img2.png"] -->';
     expect(extractCourtPhotos(null, desc)).toEqual([
       "https://media.scripe.org/img1.png",
       "https://media.scripe.org/img2.png",
@@ -31,7 +35,8 @@ describe("court-photos domain utilities", () => {
   });
 
   it("extracts clean bio by removing legacy metadata comment", () => {
-    const desc = 'Championship Court with panoramic glass.\n\n<!-- court-photos: ["https://media.scripe.org/img1.png"] -->';
+    const desc =
+      'Championship Court with panoramic glass.\n\n<!-- court-photos: ["https://media.scripe.org/img1.png"] -->';
     expect(extractCourtBio(desc)).toBe("Championship Court with panoramic glass.");
   });
 

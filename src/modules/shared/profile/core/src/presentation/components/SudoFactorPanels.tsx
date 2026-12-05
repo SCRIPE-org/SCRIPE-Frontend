@@ -79,9 +79,7 @@ export function SudoFactorPanels({
                 onClick={() => onSelectFactor(factor)}
                 className={cn(
                   "h-8 text-xs font-medium gap-1.5",
-                  active
-                    ? "bg-nx-accent-fill text-nx-on-fill"
-                    : "text-nx-ink-2 hover:text-nx-ink"
+                  active ? "bg-nx-accent-fill text-nx-on-fill" : "text-nx-ink-2 hover:text-nx-ink",
                 )}
               >
                 {factor === "passkey" && (
@@ -97,8 +95,8 @@ export function SudoFactorPanels({
                   {factor === "passkey"
                     ? t("profile.sudo.methodPasskey")
                     : factor === "totp"
-                    ? t("profile.sudo.methodTotp")
-                    : t("profile.sudo.methodPassword")}
+                      ? t("profile.sudo.methodTotp")
+                      : t("profile.sudo.methodPassword")}
                 </span>
               </Button>
             );
@@ -111,7 +109,7 @@ export function SudoFactorPanels({
           data-testid="sudo-panel-passkey"
           className="py-5 px-4 rounded-nx-lg border border-nx-line bg-nx-raised flex flex-col items-center text-center space-y-3"
         >
-          <div className="h-14 w-14 rounded-2xl bg-nx-accent-wash border border-nx-accent/30 flex items-center justify-center text-nx-accent">
+          <div className="h-14 w-14 rounded-2xl bg-nx-accent-wash border border-primary/30 flex items-center justify-center text-nx-accent">
             {isSubmitting ? (
               <Loader2 className="h-7 w-7 animate-spin" aria-hidden="true" />
             ) : (
@@ -119,9 +117,7 @@ export function SudoFactorPanels({
             )}
           </div>
           <p className="text-xs text-nx-ink-2 max-w-xs leading-relaxed">
-            {isSubmitting
-              ? t("profile.sudo.promptSensor")
-              : t("profile.sudo.clickToAuthenticate")}
+            {isSubmitting ? t("profile.sudo.promptSensor") : t("profile.sudo.clickToAuthenticate")}
           </p>
         </div>
       )}

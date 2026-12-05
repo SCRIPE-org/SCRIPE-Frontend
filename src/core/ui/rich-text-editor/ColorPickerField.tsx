@@ -169,7 +169,7 @@ export function ColorPickerField({
                     // pointer and made the next target land somewhere else.
                     value === c
                       ? "border-nx-accent shadow-[inset_0_0_0_1px_var(--nx-accent)]"
-                      : "border-nx-line hover:border-nx-line-hi"
+                      : "border-nx-line hover:border-nx-line-hi",
                   )}
                   style={{ backgroundColor: c }}
                   onClick={() => onChange(c)}

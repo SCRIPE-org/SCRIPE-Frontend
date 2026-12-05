@@ -37,11 +37,11 @@ export function useAccountSetupTokenLoader({
 }: UseAccountSetupTokenLoaderParams) {
   const { accountSetupRepository } = useServices();
   const [pageState, setPageState] = useState<PageState>(
-    !token && !isResolvingToken ? "invalid" : "loading"
+    !token && !isResolvingToken ? "invalid" : "loading",
   );
   const [tokenData, setTokenData] = useState<SetupTokenInfo | null>(null);
   const [errorMessage, setErrorMessage] = useState<string>(
-    !token && !isResolvingToken ? missingTokenMessage : ""
+    !token && !isResolvingToken ? missingTokenMessage : "",
   );
   const [customFields, setCustomFields] = useState<SetupCustomField[]>([]);
   const [isLoadingCustomFields, setIsLoadingCustomFields] = useState(false);
@@ -116,7 +116,16 @@ export function useAccountSetupTokenLoader({
     return () => {
       cancelled = true;
     };
-  }, [accountSetupRepository, invalidTokenMessage, isResolvingToken, missingTokenMessage, onProfileHydrated, reloadNonce, token, validationFailedMessage]);
+  }, [
+    accountSetupRepository,
+    invalidTokenMessage,
+    isResolvingToken,
+    missingTokenMessage,
+    onProfileHydrated,
+    reloadNonce,
+    token,
+    validationFailedMessage,
+  ]);
 
   return {
     pageState,

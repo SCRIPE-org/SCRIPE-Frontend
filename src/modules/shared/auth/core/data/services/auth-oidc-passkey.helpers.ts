@@ -66,7 +66,7 @@ export function resolveOidcBackendOrigin(): string {
 /** Filters URL search parameters down to allowlisted OIDC authorize parameters. */
 export function buildAllowedOidcQueryString(
   searchParams: URLSearchParams,
-  excludeConsentTicket = true
+  excludeConsentTicket = true,
 ): string {
   const authorizeParams = new URLSearchParams();
   searchParams.forEach((value, key) => {
@@ -81,7 +81,7 @@ export function buildAllowedOidcQueryString(
 /** Builds the OIDC consent form action and hidden inputs for `/connect/authorize`. */
 export function buildOidcConsentFormPayload(
   searchParams: URLSearchParams,
-  decision: "approve" | "deny" = "approve"
+  decision: "approve" | "deny" = "approve",
 ): { action: string; params: Record<string, string> } {
   const baseHost = resolveOidcBackendOrigin();
   const action = `${baseHost}${AUTH_CORE_ENDPOINTS.OIDC.AUTHORIZE}`;
@@ -99,7 +99,7 @@ export function buildOidcConsentFormPayload(
 
 /** Normalizes flat or wrapped WebAuthn authentication challenge options from the backend. */
 export function normalizePasskeyAuthBeginOptions(
-  raw: Record<string, unknown> | null | undefined
+  raw: Record<string, unknown> | null | undefined,
 ): PasskeyAuthBeginOptions {
   const wrapped = (raw?.options as Record<string, unknown> | undefined) ?? undefined;
   const challengeRaw = raw?.challenge ?? wrapped?.challenge ?? "";
@@ -143,7 +143,7 @@ export function normalizePasskeyAuthBeginOptions(
 
 /** Converts client WebAuthn base64url assertion fields into standard padded Base64 for the backend. */
 export function buildVerifyPasskeyAuthBackendRequest(
-  data: VerifyPasskeyAuthRequestData
+  data: VerifyPasskeyAuthRequestData,
 ): Record<string, unknown> {
   const toBase64 = (base64url: string) => {
     const base64 = base64url.replace(/-/g, "+").replace(/_/g, "/");

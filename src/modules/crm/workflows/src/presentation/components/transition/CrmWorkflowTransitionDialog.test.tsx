@@ -18,14 +18,22 @@ vi.mock("../../../../di", () => ({
   getCrmContainer: () => ({
     entityLookup: {
       searchEntities: vi.fn().mockResolvedValue([
-        { id: "enc_party_1", partyId: "enc_party_1", kind: "party", label: "Al-Ahli Club", isVerified: true },
+        {
+          id: "enc_party_1",
+          partyId: "enc_party_1",
+          kind: "party",
+          label: "Al-Ahli Club",
+          isVerified: true,
+        },
       ]),
       quickCreateEntity: vi.fn(),
     },
   }),
 }));
 
-function makeEvalResult(overrides: Partial<EvaluatedWorkflowTransition> = {}): EvaluatedWorkflowTransition {
+function makeEvalResult(
+  overrides: Partial<EvaluatedWorkflowTransition> = {},
+): EvaluatedWorkflowTransition {
   return {
     allowed: true,
     status: "allowed_screen_required",
@@ -42,7 +50,11 @@ function makeEvalResult(overrides: Partial<EvaluatedWorkflowTransition> = {}): E
     requiredFields: ["estimatedAmount"],
     missingFields: ["estimatedAmount"],
     promptFields: [],
-    matchedTransition: { id: "tr-1", nameEn: "Advance", nameAr: "تقدم" } as EvaluatedWorkflowTransition["matchedTransition"],
+    matchedTransition: {
+      id: "tr-1",
+      nameEn: "Advance",
+      nameAr: "تقدم",
+    } as EvaluatedWorkflowTransition["matchedTransition"],
     matchedTransitions: [],
     ...overrides,
   };
@@ -64,10 +76,12 @@ describe("CrmWorkflowTransitionDialog", () => {
         toStageKey="default.qualification"
         evalResult={makeEvalResult()}
         onSubmit={vi.fn()}
-      />
+      />,
     );
 
-    const amountInputA = document.querySelector('input[name="estimatedAmount"]') as HTMLInputElement;
+    const amountInputA = document.querySelector(
+      'input[name="estimatedAmount"]',
+    ) as HTMLInputElement;
     expect(amountInputA.value).toBe("20000");
 
     rerender(
@@ -80,7 +94,7 @@ describe("CrmWorkflowTransitionDialog", () => {
         toStageKey="default.qualification"
         evalResult={makeEvalResult()}
         onSubmit={vi.fn()}
-      />
+      />,
     );
 
     rerender(
@@ -93,11 +107,13 @@ describe("CrmWorkflowTransitionDialog", () => {
         toStageKey="default.qualification"
         evalResult={makeEvalResult()}
         onSubmit={vi.fn()}
-      />
+      />,
     );
 
     await waitFor(() => {
-      const amountInputB = document.querySelector('input[name="estimatedAmount"]') as HTMLInputElement;
+      const amountInputB = document.querySelector(
+        'input[name="estimatedAmount"]',
+      ) as HTMLInputElement;
       expect(amountInputB.value).toBe("5500");
     });
   });
@@ -114,14 +130,21 @@ describe("CrmWorkflowTransitionDialog", () => {
         toStageKey="default.proposal"
         evalResult={makeEvalResult({
           requiresVerifiedParty: true,
-          requiredFields: ["partyId", "contactId", "accountId", "ownerUserId", "discountPercent", "custom:legal_approved"],
+          requiredFields: [
+            "partyId",
+            "contactId",
+            "accountId",
+            "ownerUserId",
+            "discountPercent",
+            "custom:legal_approved",
+          ],
           promptFields: ["nextStepSummary"],
         })}
         customFieldsCatalog={[
           { key: "legal_approved", labelEn: "Legal Approved", valueType: "Text", isRequired: true },
         ]}
         onSubmit={onSubmit}
-      />
+      />,
     );
 
     expect(screen.getByTestId("crm-transition-party-select")).toBeInTheDocument();
@@ -135,7 +158,9 @@ describe("CrmWorkflowTransitionDialog", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Discount must be between 0 and 100%")).toBeInTheDocument();
-      expect(screen.getByText("This custom field is required for this transition")).toBeInTheDocument();
+      expect(
+        screen.getByText("This custom field is required for this transition"),
+      ).toBeInTheDocument();
     });
     expect(onSubmit).not.toHaveBeenCalled();
   });

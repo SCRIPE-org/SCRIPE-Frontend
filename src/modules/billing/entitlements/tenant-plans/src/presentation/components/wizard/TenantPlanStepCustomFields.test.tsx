@@ -53,7 +53,7 @@ const PRIORITY_FIELD = {
 };
 
 function renderStep(
-  overrides: Partial<React.ComponentProps<typeof TenantPlanStepCustomFields>> = {}
+  overrides: Partial<React.ComponentProps<typeof TenantPlanStepCustomFields>> = {},
 ) {
   return render(
     <TenantPlanStepCustomFields
@@ -65,7 +65,7 @@ function renderStep(
       entityDisplayName="Tenant Plan"
       t={(key) => key}
       {...overrides}
-    />
+    />,
   );
 }
 
@@ -117,7 +117,7 @@ describe("TenantPlanStepCustomFields", () => {
     // renderCustomFieldControl.tsx's Date branch.
     expect(screen.getByLabelText("Start Date", { selector: "input" })).toHaveAttribute(
       "type",
-      "date"
+      "date",
     );
     expect(screen.getByLabelText("Count")).toHaveAttribute("type", "number");
   });
@@ -189,7 +189,7 @@ describe("TenantPlanStepCustomFields", () => {
         onFieldCreated={vi.fn()}
         entityDisplayName="Tenant Plan"
         t={(key) => key}
-      />
+      />,
     );
 
     expect(screen.getByLabelText("Referral Code")).toBeInTheDocument();

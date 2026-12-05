@@ -43,7 +43,7 @@ export function useLandingTargetCatalog({
       enabled: canFetch,
       staleTime: 60_000,
     },
-    resolvedClient
+    resolvedClient,
   );
 
   return {

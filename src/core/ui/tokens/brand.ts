@@ -128,8 +128,7 @@ export const DARK_THEME = {
   cyan: "#C6FF00",
   success: "#61D49A",
   error: "#FF6B6B",
-  gradientPage:
-    "radial-gradient(140% 90% at 25% 25%, #1F242B 0%, #15181C 45%, #0B0D10 100%)",
+  gradientPage: "radial-gradient(140% 90% at 25% 25%, #1F242B 0%, #15181C 45%, #0B0D10 100%)",
   gradientCta: "linear-gradient(135deg, #C6FF00 0%, #C6FF00 100%)",
   shadowCard: "0 25px 50px -12px rgba(11,13,16,.55)",
 } as const;

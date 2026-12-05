@@ -224,7 +224,7 @@ describe("Editions scope guards & localized detail view", () => {
         id: "22222222-2222-4222-8222-222222222222",
         name: "internal-custom",
         scope: "Internal",
-      })
+      }),
     );
     expect((internalByScope as any).scope).toBe("Internal");
     expect((internalByScope as any).isInternal).toBe(true);
@@ -234,7 +234,7 @@ describe("Editions scope guards & localized detail view", () => {
         id: "33333333-3333-4333-8333-333333333333",
         name: "scripe-internal",
         scope: undefined,
-      })
+      }),
     );
     expect((internalByName as any).isInternal).toBe(true);
 
@@ -251,7 +251,7 @@ describe("Editions scope guards & localized detail view", () => {
         displayNameEn: "SCRIPE Internal",
         isSystem: false,
         scope: "Internal",
-      })
+      }),
     );
     const commercialEdition = EditionMapper.toEntity(
       makeEditionModel({
@@ -259,32 +259,34 @@ describe("Editions scope guards & localized detail view", () => {
         name: "pro-club",
         isSystem: false,
         scope: "Commercial",
-      })
+      }),
     );
 
     mockEditionsVm.items = [internalEdition, commercialEdition];
     render(<EditionsView />);
 
     expect(
-      screen.queryByRole("button", { name: `${internalEdition.id}:common.edit` })
+      screen.queryByRole("button", { name: `${internalEdition.id}:common.edit` }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: `${internalEdition.id}:common.delete` })
+      screen.queryByRole("button", { name: `${internalEdition.id}:common.delete` }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: `${internalEdition.id}:common.view` })
+      screen.getByRole("button", { name: `${internalEdition.id}:common.view` }),
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole("button", { name: `${commercialEdition.id}:common.edit` })
+      screen.getByRole("button", { name: `${commercialEdition.id}:common.edit` }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: `${commercialEdition.id}:common.delete` })
+      screen.getByRole("button", { name: `${commercialEdition.id}:common.delete` }),
     ).toBeInTheDocument();
   });
 
   it("EditionDetailView uses localized editSettings key for Commercial editions and hides commercial tabs/actions for Internal editions", () => {
-    const commercial = EditionMapper.toEntity(makeEditionModel({ scope: "Commercial", isFree: false }));
+    const commercial = EditionMapper.toEntity(
+      makeEditionModel({ scope: "Commercial", isFree: false }),
+    );
     mockDetailVm.edition = commercial;
     mockDetailVm.hasUnsavedChanges = true;
 
@@ -302,7 +304,7 @@ describe("Editions scope guards & localized detail view", () => {
         name: "scripe-internal",
         scope: "Internal",
         isFree: false,
-      })
+      }),
     );
     mockDetailVm.edition = internal;
 
@@ -324,7 +326,7 @@ describe("Editions scope guards & localized detail view", () => {
         id: "22222222-2222-4222-8222-222222222222",
         name: "scripe-internal",
         scope: "Internal",
-      })
+      }),
     );
 
     mockEditWizardVm.edition = internal;
@@ -333,11 +335,11 @@ describe("Editions scope guards & localized detail view", () => {
     const { rerender } = render(<EditionEditWizardView editionId={internal.id} />);
     expect(screen.queryByRole("button", { name: "common.saveChanges" })).not.toBeInTheDocument();
     expect(
-      screen.getByText("entitlements.editions.wizard.internalLockedTitle")
+      screen.getByText("entitlements.editions.wizard.internalLockedTitle"),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /common\.back/ })).toHaveAttribute(
       "href",
-      `/entitlements/editions/${internal.id}`
+      `/entitlements/editions/${internal.id}`,
     );
 
     mockEditWizardVm.edition = commercial;
@@ -370,7 +372,7 @@ describe("Editions scope guards & localized detail view", () => {
 
   it("FeaturesTab in readOnly mode hides removeFeature Trash2 buttons and disables mutation controls", async () => {
     const actualMod = await vi.importActual<typeof import("../components/FeaturesTab")>(
-      "../components/FeaturesTab"
+      "../components/FeaturesTab",
     );
     const RealFeaturesTab = actualMod.FeaturesTab;
     const internal = EditionMapper.toEntity(
@@ -392,7 +394,7 @@ describe("Editions scope guards & localized detail view", () => {
             valueType: "Numeric",
           },
         ],
-      })
+      }),
     );
 
     const moduleGroups: any[] = [
@@ -458,7 +460,7 @@ describe("Editions scope guards & localized detail view", () => {
 
   it("FeaturesTab formats compound PascalCase module names like CatalogPricing -> Catalog & Pricing", async () => {
     const actualMod = await vi.importActual<typeof import("../components/FeaturesTab")>(
-      "../components/FeaturesTab"
+      "../components/FeaturesTab",
     );
     const RealFeaturesTab = actualMod.FeaturesTab;
     const edition = EditionMapper.toEntity(makeEditionModel({ scope: "Internal", features: [] }));
@@ -467,7 +469,9 @@ describe("Editions scope guards & localized detail view", () => {
       <RealFeaturesTab
         edition={edition}
         readOnly={true}
-        moduleGroups={[{ module: "CatalogPricing", categories: [{ category: "Core", features: [] }] }] as any}
+        moduleGroups={
+          [{ module: "CatalogPricing", categories: [{ category: "Core", features: [] }] }] as any
+        }
         getEffectiveValue={() => "false"}
         getEffectiveLabel={() => ({ en: "", ar: "" })}
         getEffectiveHighlight={() => ({ isHighlight: false, highlightOrder: 0 })}
@@ -483,7 +487,7 @@ describe("Editions scope guards & localized detail view", () => {
         toggleModule={vi.fn()}
         expandAll={vi.fn()}
         collapseAll={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByText("Catalog & Pricing")).toBeInTheDocument();
@@ -496,7 +500,7 @@ describe("Editions scope guards & localized detail view", () => {
         id: "22222222-2222-4222-8222-222222222222",
         name: "scripe-internal",
         scope: "Internal",
-      })
+      }),
     );
     mockEditWizardVm.edition = internal;
 
@@ -511,7 +515,7 @@ describe("Editions scope guards & localized detail view", () => {
 
   it("VersionsTab in readOnly mode hides Draft Publish and Pending Cancel actions", async () => {
     const actualMod = await vi.importActual<typeof import("../components/VersionsTab")>(
-      "../components/VersionsTab"
+      "../components/VersionsTab",
     );
     const RealVersionsTab = actualMod.VersionsTab;
 
@@ -535,13 +539,13 @@ describe("Editions scope guards & localized detail view", () => {
     const { rerender } = render(<RealVersionsTab editionId="ed-int-1" readOnly={true} />);
 
     expect(
-      screen.queryByRole("button", { name: /entitlements\.editions\.versions\.publish/ })
+      screen.queryByRole("button", { name: /entitlements\.editions\.versions\.publish/ }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /common\.cancel/ })).not.toBeInTheDocument();
 
     rerender(<RealVersionsTab editionId="ed-int-1" readOnly={false} />);
     expect(
-      screen.getByRole("button", { name: /entitlements\.editions\.versions\.publish/ })
+      screen.getByRole("button", { name: /entitlements\.editions\.versions\.publish/ }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /common\.cancel/ })).toBeInTheDocument();
   });

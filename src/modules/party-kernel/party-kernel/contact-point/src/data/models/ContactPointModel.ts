@@ -45,7 +45,7 @@ export class ContactPointModel {
     public readonly value: string,
     public readonly isPrimary: boolean,
     public readonly createdAt: string,
-    public readonly modifiedAt?: string
+    public readonly modifiedAt?: string,
   ) {}
 
   /**
@@ -59,7 +59,7 @@ export class ContactPointModel {
       json.value,
       json.isPrimary,
       json.createdAt,
-      json.modifiedAt
+      json.modifiedAt,
     );
   }
 

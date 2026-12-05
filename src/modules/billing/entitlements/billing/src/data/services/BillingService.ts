@@ -76,14 +76,14 @@ export class BillingService implements IBillingService {
       sendToEmail?: string;
       tenantName?: string;
       gatewayOverride?: string;
-    }
+    },
   ): Promise<CheckoutSessionResponseModel> {
     return this.api.post<CheckoutSessionResponseModel>(BILLING_ENDPOINTS.CHECKOUT(tenantId), data);
   }
 
   async createBillingPortal(
     tenantId: string,
-    returnUrl: string
+    returnUrl: string,
   ): Promise<BillingPortalResponseModel> {
     return this.api.post<BillingPortalResponseModel>(BILLING_ENDPOINTS.PORTAL(tenantId), {
       returnUrl,
@@ -107,7 +107,7 @@ export class BillingService implements IBillingService {
 
   async createPaymentLink(
     tenantId: string,
-    data: CreatePaymentLinkRequestModel
+    data: CreatePaymentLinkRequestModel,
   ): Promise<PaymentLinkResponseModel> {
     return this.api.post<PaymentLinkResponseModel>(BILLING_ENDPOINTS.PAYMENT_LINK(tenantId), data);
   }
@@ -136,7 +136,7 @@ export class BillingService implements IBillingService {
 
   async toggleGatewayStatus(
     gateway: string,
-    enabled: boolean
+    enabled: boolean,
   ): Promise<{ success: boolean; message: string; enabled: boolean }> {
     return this.api.post(BILLING_ENDPOINTS.GATEWAYS.TOGGLE(gateway), { enabled });
   }

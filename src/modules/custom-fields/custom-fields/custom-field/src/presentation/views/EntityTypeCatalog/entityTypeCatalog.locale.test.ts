@@ -114,7 +114,7 @@ describe("customField.entityTypeCatalog en/ar key parity", () => {
     const enCatalog = en.customField.entityTypeCatalog;
     const arCatalog = ar.customField.entityTypeCatalog;
     expect(Object.keys(arCatalog.agreement).sort()).toEqual(
-      Object.keys(enCatalog.agreement).sort()
+      Object.keys(enCatalog.agreement).sort(),
     );
     expect(Object.keys(arCatalog.stats).sort()).toEqual(Object.keys(enCatalog.stats).sort());
     expect(Object.keys(arCatalog.columns).sort()).toEqual(Object.keys(enCatalog.columns).sort());

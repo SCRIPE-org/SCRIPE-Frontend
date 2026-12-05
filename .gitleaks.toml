@@ -15,17 +15,9 @@ keywords = ["scr_pat_"]
 
 [[rules.allowlists]]
 description = "Ignore synthetic test, mock, and example scr_pat_ placeholders"
-regexes = [
-  '''scr_pat_(?:example|test|mock|placeholder|xxxx)[A-Za-z0-9_-]*''',
-]
+regexes = ['''scr_pat_(?:example|test|mock|placeholder|xxxx)[A-Za-z0-9_-]*''']
 
 [allowlist]
 description = "Targeted allowlist for generated doc exports and explicit mock placeholder tokens"
-paths = [
-  '''docs-export/.*''',
-  '''.*\.example(\..+)?$''',
-]
-regexes = [
-  '''impersonation_refresh_token_here.*''',
-  '''original_restored_refresh_token.*''',
-]
+paths = ['''docs-export/.*''', '''.*\.example(\..+)?$''']
+regexes = ['''impersonation_refresh_token_here.*''', '''original_restored_refresh_token.*''']

@@ -22,7 +22,7 @@ const labelVariants = cva(
     "inline-flex items-center gap-1.5 font-medium leading-none text-nx-ink-2",
     // a label for an inert control goes inert too — the ink-3 token, never
     // opacity math over whatever surface the form happens to sit on
-    "peer-disabled:cursor-not-allowed peer-disabled:text-nx-ink-3"
+    "peer-disabled:cursor-not-allowed peer-disabled:text-nx-ink-3",
   ),
   {
     variants: {
@@ -38,7 +38,7 @@ const labelVariants = cva(
     defaultVariants: {
       fontSize: "default",
     },
-  }
+  },
 );
 
 // Unknown/legacy stored values fall back to default — cva would otherwise
@@ -62,7 +62,7 @@ const Label = React.forwardRef<
       ref={ref}
       className={cn(
         labelVariants({ fontSize: fontSize ?? resolveFontSize(settings.fontSize) }),
-        className
+        className,
       )}
       {...props}
     />

@@ -50,14 +50,13 @@ export function KanbanStageValueSummary({
       onDrop={(e) => {
         e.preventDefault();
         const oppId =
-          e.dataTransfer.getData("text/plain") ||
-          e.dataTransfer.getData("application/json");
+          e.dataTransfer.getData("text/plain") || e.dataTransfer.getData("application/json");
         const opp = allItems.find((item) => item.id === oppId);
         if (opp) {
           onDropStage(opp, stageKey);
         }
       }}
-      className="flex items-center justify-between text-[11px] font-mono text-nx-ink-3 pt-0.5 tabular-nums"
+      className="flex items-center justify-between text-xs font-medium text-nx-ink-2 pt-0.5 tabular-nums"
     >
       <span>{formattedTotal}</span>
     </div>

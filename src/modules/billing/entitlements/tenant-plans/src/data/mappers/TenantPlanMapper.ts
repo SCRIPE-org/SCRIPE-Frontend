@@ -152,7 +152,7 @@ export class TenantPlanMapper {
           featureValueType: f.featureValueType ?? f.valueType ?? "Boolean",
           value: f.value ?? "",
           overrideLabel: f.overrideLabel ?? f.category,
-        })
+        }),
       ),
       prices: validated.prices ?? [],
       versions: validated.versions ?? [],
@@ -197,7 +197,7 @@ export class TenantPlanMapper {
 
   // ── Feature Definition Mappers ──
   static toFeatureDefinitionEntity(
-    model: TenantFeatureDefinitionModel | TenantFeatureDefinitionListModel
+    model: TenantFeatureDefinitionModel | TenantFeatureDefinitionListModel,
   ): TenantFeatureDefinition {
     const data: TenantFeatureDefinitionData = {
       id: model.id,
@@ -223,7 +223,7 @@ export class TenantPlanMapper {
    * Preserves the category structure — zero client-side groupBy needed.
    */
   static toFeatureDefinitionCategoryGroupList(
-    models: TenantFeatureDefinitionCategoryGroupModel[]
+    models: TenantFeatureDefinitionCategoryGroupModel[],
   ): import("../../domain/entities/TenantPlan").TenantFeatureDefinitionCategoryGroup[] {
     return models.map((group) => ({
       category: group.category,
@@ -233,7 +233,7 @@ export class TenantPlanMapper {
 
   // ── Promotion Mappers ──
   static toPromotionEntity(
-    model: TenantPlanPromotionModel | TenantPlanPromotionListModel
+    model: TenantPlanPromotionModel | TenantPlanPromotionListModel,
   ): TenantPlanPromotion {
     const data: TenantPlanPromotionData = {
       id: model.id,

@@ -539,7 +539,7 @@ function DirectionCompass() {
               "focus-visible:shadow-nx-focus",
               selected
                 ? "border-nx-line-hi bg-nx-accent-wash text-nx-accent shadow-[inset_0_0_0_1px_var(--nx-accent)]"
-                : "border-nx-line bg-nx-surface text-nx-ink-3 hover:border-nx-line-hi hover:bg-nx-hover"
+                : "border-nx-line bg-nx-surface text-nx-ink-3 hover:border-nx-line-hi hover:bg-nx-hover",
             )}
           >
             <Icon aria-hidden className="h-4 w-4" />
@@ -586,7 +586,7 @@ export function AppearanceGroup() {
           </span>
         ),
       })),
-    [t]
+    [t],
   );
 
   const colorOptions = useMemo<ChoiceOption<ColorTheme>[]>(
@@ -596,7 +596,7 @@ export function AppearanceGroup() {
         label: t(`settings.colors.${color.value}`),
         sample: <Swatch className={color.swatch} />,
       })),
-    [t]
+    [t],
   );
 
   const lightBgOptions = useMemo<ChoiceOption<LightBackgroundTheme>[]>(
@@ -606,7 +606,7 @@ export function AppearanceGroup() {
         label: t(`settings.lightBg.${bg.value}`),
         sample: <Band className={bg.swatch} />,
       })),
-    [t]
+    [t],
   );
 
   const darkBgOptions = useMemo<ChoiceOption<DarkBackgroundTheme>[]>(
@@ -616,7 +616,7 @@ export function AppearanceGroup() {
         label: t(`settings.darkBg.${bg.labelKey}`),
         sample: <Band className={bg.swatch} />,
       })),
-    [t]
+    [t],
   );
 
   const modeOptions = useMemo<ChoiceOption<BackgroundMode>[]>(
@@ -634,7 +634,7 @@ export function AppearanceGroup() {
         sample: <Wand2 aria-hidden className="h-5 w-5 text-nx-ink-2" />,
       },
     ],
-    [t]
+    [t],
   );
 
   const lightGradientOptions = useMemo<ChoiceOption<LightGradientTheme>[]>(
@@ -644,7 +644,7 @@ export function AppearanceGroup() {
         label: t(`settings.lightGradient.${gradient.value}`),
         sample: <SplitBand from={gradient.from} to={gradient.to} />,
       })),
-    [t]
+    [t],
   );
 
   const darkGradientOptions = useMemo<ChoiceOption<DarkGradientTheme>[]>(
@@ -654,7 +654,7 @@ export function AppearanceGroup() {
         label: t(`settings.darkGradient.${gradient.value}`),
         sample: <SplitBand from={gradient.from} to={gradient.to} />,
       })),
-    [t]
+    [t],
   );
 
   const gradientMode = settings.backgroundMode === "gradient";
@@ -765,7 +765,7 @@ export function AppearanceGroup() {
               className={cn(
                 "mt-2 rounded-nx-sm text-sm font-medium text-nx-accent outline-none",
                 "transition-opacity duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                "hover:opacity-80 focus-visible:shadow-nx-focus"
+                "hover:opacity-80 focus-visible:shadow-nx-focus",
               )}
             >
               {t("settings.switchToGradient")}
@@ -848,7 +848,7 @@ export function AppearanceGroup() {
                 className={cn(
                   "rounded-nx-sm text-sm font-medium text-nx-danger outline-none",
                   "transition-opacity duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                  "hover:opacity-80 focus-visible:shadow-nx-focus"
+                  "hover:opacity-80 focus-visible:shadow-nx-focus",
                 )}
               >
                 {t("settings.gradient.clearCustom")}
@@ -885,7 +885,7 @@ function ColorField({
             "h-10 w-10 cursor-pointer rounded-nx-sm border border-nx-line bg-nx-surface outline-none",
             "transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
             "hover:border-nx-line-hi focus-visible:shadow-nx-focus",
-            "[&::-webkit-color-swatch-wrapper]:p-1 [&::-webkit-color-swatch]:rounded-[4px] [&::-webkit-color-swatch]:border-0"
+            "[&::-webkit-color-swatch-wrapper]:p-1 [&::-webkit-color-swatch]:rounded-[4px] [&::-webkit-color-swatch]:border-0",
           )}
         />
         <input
@@ -896,7 +896,7 @@ function ColorField({
           className={cn(
             "h-10 min-w-0 flex-1 rounded-nx-control border border-nx-line bg-nx-surface px-3 font-mono text-sm text-nx-ink outline-none",
             "transition-[border-color,box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-            "placeholder:text-nx-ink-3 hover:border-nx-line-hi focus-visible:shadow-nx-focus"
+            "placeholder:text-nx-ink-3 hover:border-nx-line-hi focus-visible:shadow-nx-focus",
           )}
         />
       </div>

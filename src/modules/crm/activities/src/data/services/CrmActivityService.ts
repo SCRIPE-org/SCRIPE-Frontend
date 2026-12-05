@@ -32,12 +32,19 @@ export class CrmActivityService implements ICrmActivityService {
     if (filter.opportunityId) queryParams.opportunityId = filter.opportunityId;
     if (filter.activityKind) queryParams.activityKind = filter.activityKind;
     if (filter.includeAllVisible) queryParams.includeAllVisible = filter.includeAllVisible;
+    if (filter.sortBy) queryParams.sortBy = filter.sortBy;
+    if (filter.sortBy && filter.sortDirection) queryParams.sortDirection = filter.sortDirection;
 
     const response = await this.api.get<
       ApiSuccessResponse<PagedActivitiesResult> | PagedActivitiesResult
     >(CRM_ACTIVITY_ENDPOINTS.ACTIVITIES, queryParams);
 
-    if (response && typeof response === "object" && "data" in response && (response as ApiSuccessResponse<PagedActivitiesResult>).data) {
+    if (
+      response &&
+      typeof response === "object" &&
+      "data" in response &&
+      (response as ApiSuccessResponse<PagedActivitiesResult>).data
+    ) {
       return (response as ApiSuccessResponse<PagedActivitiesResult>).data;
     }
     return response as PagedActivitiesResult;
@@ -50,11 +57,17 @@ export class CrmActivityService implements ICrmActivityService {
       summary: stripHtmlTags(payload.summary).trim(),
       bodyText: payload.bodyText ? stripHtmlTags(payload.bodyText).trim() : payload.bodyText,
     };
-    const response = await this.api.post<
-      ApiSuccessResponse<CrmActivity> | CrmActivity
-    >(CRM_ACTIVITY_ENDPOINTS.ACTIVITIES, sanitized);
+    const response = await this.api.post<ApiSuccessResponse<CrmActivity> | CrmActivity>(
+      CRM_ACTIVITY_ENDPOINTS.ACTIVITIES,
+      sanitized,
+    );
 
-    if (response && typeof response === "object" && "data" in response && (response as ApiSuccessResponse<CrmActivity>).data) {
+    if (
+      response &&
+      typeof response === "object" &&
+      "data" in response &&
+      (response as ApiSuccessResponse<CrmActivity>).data
+    ) {
       return (response as ApiSuccessResponse<CrmActivity>).data;
     }
     return response as CrmActivity;
@@ -63,13 +76,18 @@ export class CrmActivityService implements ICrmActivityService {
   /** Creates a linked follow-up work item for the specified sales activity. */
   async createFollowUp(
     activityId: string,
-    payload: CreateActivityFollowUpPayload
+    payload: CreateActivityFollowUpPayload,
   ): Promise<FollowUpCreatedResponse> {
     const response = await this.api.post<
       ApiSuccessResponse<FollowUpCreatedResponse> | FollowUpCreatedResponse
     >(CRM_ACTIVITY_ENDPOINTS.FOLLOW_UP(activityId), payload);
 
-    if (response && typeof response === "object" && "data" in response && (response as ApiSuccessResponse<FollowUpCreatedResponse>).data) {
+    if (
+      response &&
+      typeof response === "object" &&
+      "data" in response &&
+      (response as ApiSuccessResponse<FollowUpCreatedResponse>).data
+    ) {
       return (response as ApiSuccessResponse<FollowUpCreatedResponse>).data;
     }
     return response as FollowUpCreatedResponse;
@@ -86,7 +104,7 @@ export class CrmActivityService implements ICrmActivityService {
       isActive?: boolean;
     }
     const response = await this.api.get<ApiSuccessResponse<WorkItemSnapshot> | WorkItemSnapshot>(
-      CRM_ACTIVITY_ENDPOINTS.WORK_ITEM_BY_ID(workItemId)
+      CRM_ACTIVITY_ENDPOINTS.WORK_ITEM_BY_ID(workItemId),
     );
     const existing: WorkItemSnapshot =
       response && typeof response === "object" && "data" in response && response.data

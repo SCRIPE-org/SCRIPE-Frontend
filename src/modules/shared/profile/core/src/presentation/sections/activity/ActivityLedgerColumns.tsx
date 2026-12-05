@@ -1,6 +1,7 @@
 "use client";
 
 import type { CrudColumn } from "@core/crud/components/generic-crud-view";
+import { CellDate, CellStatusDot } from "@core/crud";
 import { Card } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
@@ -10,7 +11,7 @@ import type { ActivityTranslateFn } from "./ActivityFilterToolbarSection";
 import { ChevronRight, Clock, Code, FileText, Globe, Hash, ShieldCheck } from "lucide-react";
 
 /**
- * Formats an ISO-8601 UTC audit timestamp for consistent monospace ledger display.
+ * Formats an ISO-8601 UTC audit timestamp for consistent tabular ledger display.
  */
 export function formatActivityTimestampUtc(timestampUtc: string): string {
   const parsed = new Date(timestampUtc);
@@ -21,17 +22,20 @@ export function formatActivityTimestampUtc(timestampUtc: string): string {
 /**
  * Builds GenericCrudView column definitions for the SOC2 Account Activity ledger.
  */
-export function createActivityLedgerColumns(t: ActivityTranslateFn): CrudColumn<SovereignAuditEntry>[] {
+export function createActivityLedgerColumns(
+  t: ActivityTranslateFn,
+): CrudColumn<SovereignAuditEntry>[] {
   return [
     {
       key: "eventType",
       label: t("profile.activity.sectionTitle"),
+      priority: "core",
       render: (_value, entry) => {
         const ok = isEntrySuccess(entry);
         return (
           <div className="flex items-start gap-3 min-w-0">
             <div
-              className={`p-1.5 rounded-lg border shrink-0 mt-0.5 ${
+              className={`p-1.5 rounded-nx-sm border shrink-0 mt-0.5 ${
                 ok
                   ? "border-success/20 bg-success/10 text-success"
                   : "border-destructive/20 bg-destructive/10 text-destructive"
@@ -40,10 +44,13 @@ export function createActivityLedgerColumns(t: ActivityTranslateFn): CrudColumn<
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             </div>
             <div className="min-w-0 space-y-1">
-              <p className="text-xs font-bold text-nx-ink truncate">{entry.eventType}</p>
+              <p className="text-xs font-semibold text-nx-ink truncate">{entry.eventType}</p>
               <div className="flex items-center gap-1.5 flex-wrap">
                 {entry.category && (
-                  <Badge variant="outline" className="text-[10px] py-0 px-1.5 border-nx-line text-nx-ink-2">
+                  <Badge
+                    variant="outline"
+                    className="text-xs py-0 px-1.5 border-nx-line text-nx-ink-2"
+                  >
                     {entry.category}
                   </Badge>
                 )}
@@ -51,7 +58,7 @@ export function createActivityLedgerColumns(t: ActivityTranslateFn): CrudColumn<
                   <Badge
                     data-testid={`activity-correlation-${entry.id}`}
                     variant="outline"
-                    className="font-mono text-[10px] py-0 px-1.5 border-nx-line text-nx-ink-3 gap-1"
+                    className="text-xs py-0 px-1.5 border-nx-line text-nx-ink-3 gap-1 tabular-nums"
                   >
                     <Hash className="h-2.5 w-2.5" aria-hidden="true" />
                     <bdi>{entry.correlationId}</bdi>
@@ -66,26 +73,30 @@ export function createActivityLedgerColumns(t: ActivityTranslateFn): CrudColumn<
     {
       key: "outcome",
       label: t("common.status"),
+      priority: "core",
       render: (_value, entry) => {
         const ok = isEntrySuccess(entry);
         return (
-          <Badge
-            variant="outline"
-            className={`text-[10px] py-0.5 px-2 ${
-              ok ? "border-success/30 text-success" : "border-destructive/30 text-destructive"
-            }`}
-          >
-            {entry.outcome || (ok ? t("profile.audit.statusSuccess") : t("profile.audit.statusFailure"))}
-          </Badge>
+          <CellStatusDot
+            tone={ok ? "success" : "danger"}
+            label={
+              entry.outcome ||
+              (ok ? t("profile.audit.statusSuccess") : t("profile.audit.statusFailure"))
+            }
+          />
         );
       },
     },
     {
       key: "ipAddress",
       label: t("profile.audit.networkIp"),
+      priority: "detail",
       hideOnMobile: true,
       render: (_value, entry) => (
-        <span className="inline-flex items-center gap-1.5 text-xs font-mono text-nx-ink-2" dir="ltr">
+        <span
+          className="inline-flex items-center gap-1.5 text-xs tabular-nums text-nx-ink-2"
+          dir="ltr"
+        >
           <Globe className="h-3 w-3 text-nx-ink-3 shrink-0" aria-hidden="true" />
           <bdi>{entry.ipAddress || "—"}</bdi>
         </span>
@@ -94,12 +105,8 @@ export function createActivityLedgerColumns(t: ActivityTranslateFn): CrudColumn<
     {
       key: "timestampUtc",
       label: t("profile.audit.timestamp"),
-      render: (_value, entry) => (
-        <span className="inline-flex items-center gap-1.5 text-xs font-mono text-nx-ink-3" dir="ltr">
-          <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
-          <bdi>{formatActivityTimestampUtc(entry.timestampUtc)}</bdi>
-        </span>
-      ),
+      priority: "secondary",
+      render: (_value, entry) => <CellDate value={entry.timestampUtc} format="datetime" muted />,
     },
   ];
 }
@@ -132,17 +139,16 @@ export function ActivityEntryCard({ entry, t, onInspect }: ActivityEntryCardProp
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-bold text-nx-ink truncate">{entry.eventType}</span>
-            <Badge
-              variant="outline"
-              className={`text-[10px] py-0 px-1.5 ${
-                ok ? "border-success/30 text-success" : "border-destructive/30 text-destructive"
-              }`}
-            >
-              {entry.outcome || (ok ? t("profile.audit.statusSuccess") : t("profile.audit.statusFailure"))}
-            </Badge>
+            <span className="text-xs font-semibold text-nx-ink truncate">{entry.eventType}</span>
+            <CellStatusDot
+              tone={ok ? "success" : "danger"}
+              label={
+                entry.outcome ||
+                (ok ? t("profile.audit.statusSuccess") : t("profile.audit.statusFailure"))
+              }
+            />
             {entry.category && (
-              <Badge variant="outline" className="text-[10px] py-0 px-1.5 border-nx-line text-nx-ink-2">
+              <Badge variant="outline" className="text-xs py-0 px-1.5 border-nx-line text-nx-ink-2">
                 {entry.category}
               </Badge>
             )}
@@ -150,14 +156,17 @@ export function ActivityEntryCard({ entry, t, onInspect }: ActivityEntryCardProp
               <Badge
                 data-testid={`activity-correlation-${entry.id}`}
                 variant="outline"
-                className="font-mono text-[10px] py-0 px-1.5 border-nx-line text-nx-ink-3 gap-1"
+                className="text-xs py-0 px-1.5 border-nx-line text-nx-ink-3 gap-1 tabular-nums"
               >
                 <Hash className="h-2.5 w-2.5" aria-hidden="true" />
                 <bdi>{entry.correlationId}</bdi>
               </Badge>
             )}
           </div>
-          <div className="flex items-center gap-3 mt-1.5 text-[11px] text-nx-ink-3 font-mono flex-wrap" dir="ltr">
+          <div
+            className="flex items-center gap-3 mt-1.5 text-xs text-nx-ink-3 tabular-nums flex-wrap"
+            dir="ltr"
+          >
             <span className="flex items-center gap-1">
               <Clock className="h-3 w-3" aria-hidden="true" />
               <bdi>{formatActivityTimestampUtc(entry.timestampUtc)}</bdi>

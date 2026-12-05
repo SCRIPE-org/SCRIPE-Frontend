@@ -55,7 +55,7 @@ export function FacilityQuickCreateDialog({
   const [venueProfileQuickCreateOpen, setVenueProfileQuickCreateOpen] = useState(false);
 
   const [errors, setErrors] = useState<{ venueProfileId?: string; code?: string; name?: string }>(
-    {}
+    {},
   );
 
   const loadVenueProfiles = useCallback(async () => {
@@ -173,7 +173,7 @@ export function FacilityQuickCreateDialog({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="hover:text-nx-accent/80 h-6 px-1.5 text-xs text-nx-accent"
+                      className="hover:text-nx-accent hover:opacity-80 h-6 px-1.5 text-xs text-nx-accent"
                       onClick={() => setVenueProfileQuickCreateOpen(true)}
                     >
                       <Plus className="mr-1 size-3" />

@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const CommissionLedgerView = dynamic(() =>
   import("@modules/entitlements/commission-ledger").then((m) => ({
     default: m.CommissionLedgerView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

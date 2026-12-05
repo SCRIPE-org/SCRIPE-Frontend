@@ -52,18 +52,18 @@ export class DataExchangeService implements IDataExchangeService {
     return this.apiService.get<DataExchangeEntitySummaryDto[]>(
       DATA_EXCHANGE_ENDPOINTS.ENTITIES,
       undefined,
-      signal
+      signal,
     );
   }
 
   async getEntityDescriptor(
     entityKey: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeDescriptorResponseDto> {
     return this.apiService.get<DataExchangeDescriptorResponseDto>(
       DATA_EXCHANGE_ENDPOINTS.DESCRIPTOR(entityKey),
       undefined,
-      signal
+      signal,
     );
   }
 
@@ -74,9 +74,7 @@ export class DataExchangeService implements IDataExchangeService {
       locale: params.locale ?? "en",
       multiSheet: params.multiSheet ?? false,
       entityKeys:
-        params.entityKeys && params.entityKeys.length > 0
-          ? params.entityKeys.join(",")
-          : undefined,
+        params.entityKeys && params.entityKeys.length > 0 ? params.entityKeys.join(",") : undefined,
     });
     return this.apiService.getBlob(url, signal);
   }
@@ -85,7 +83,7 @@ export class DataExchangeService implements IDataExchangeService {
     entityKey: string,
     file: File,
     multiSheet: boolean,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeInspectResponseDto> {
     const formData = new FormData();
     formData.append("entityKey", entityKey);
@@ -95,31 +93,31 @@ export class DataExchangeService implements IDataExchangeService {
     return this.postIdempotent<DataExchangeInspectResponseDto>(
       DATA_EXCHANGE_ENDPOINTS.INSPECT,
       formData,
-      signal
+      signal,
     );
   }
 
   async dryRun(
     request: DataExchangeDryRunRequestDto,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeDryRunResponseDto> {
     return this.apiService.post<DataExchangeDryRunResponseDto>(
       DATA_EXCHANGE_ENDPOINTS.DRY_RUN,
       request,
-      signal
+      signal,
     );
   }
 
   async executeImport(
     request: DataExchangeExecuteImportRequestDto,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeExecuteImportResponseDto> {
     // Single-shot post only: ExecuteDataExchangeImportCommand implements IContainsSecretsInResponse
     return this.apiService.post<DataExchangeExecuteImportResponseDto>(
       DATA_EXCHANGE_ENDPOINTS.IMPORT,
       request,
       signal,
-      { idempotencyKey: createIdempotencyKey() }
+      { idempotencyKey: createIdempotencyKey() },
     );
   }
 
@@ -129,12 +127,12 @@ export class DataExchangeService implements IDataExchangeService {
 
   async enqueueExport(
     request: DataExchangeExportRequestDto,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataTransferJobDto> {
     return this.postIdempotent<DataTransferJobDto>(
       DATA_EXCHANGE_ENDPOINTS.EXPORT_JOBS,
       request,
-      signal
+      signal,
     );
   }
 
@@ -142,29 +140,29 @@ export class DataExchangeService implements IDataExchangeService {
     return this.postIdempotent<DataTransferJobDto>(
       DATA_EXCHANGE_ENDPOINTS.CANCEL_JOB(jobId),
       {},
-      signal
+      signal,
     );
   }
 
   async listPresets(
     entityKey?: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeSavedPresetDto[]> {
     return this.apiService.get<DataExchangeSavedPresetDto[]>(
       DATA_EXCHANGE_ENDPOINTS.PRESETS,
       entityKey ? { entityKey } : undefined,
-      signal
+      signal,
     );
   }
 
   async savePreset(
     request: SaveMappingPresetRequestDto,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeSavedPresetDto> {
     return this.postIdempotent<DataExchangeSavedPresetDto>(
       DATA_EXCHANGE_ENDPOINTS.PRESETS,
       request,
-      signal
+      signal,
     );
   }
 
@@ -178,12 +176,12 @@ export class DataExchangeService implements IDataExchangeService {
     page: number,
     pageSize: number,
     entityKey?: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<PagedResult<DataTransferJobDto>> {
     return this.apiService.get<PagedResult<DataTransferJobDto>>(
       DATA_EXCHANGE_ENDPOINTS.JOBS,
       entityKey ? { page, pageSize, entityKey } : { page, pageSize },
-      signal
+      signal,
     );
   }
 
@@ -191,18 +189,18 @@ export class DataExchangeService implements IDataExchangeService {
     return this.apiService.get<DataTransferJobDto>(
       DATA_EXCHANGE_ENDPOINTS.JOB_BY_ID(jobId),
       undefined,
-      signal
+      signal,
     );
   }
 
   async downloadArtifact(
     jobId: string,
     artifactKind: DataExchangeArtifactKind,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<Blob> {
     return this.apiService.getBlob(
       DATA_EXCHANGE_ENDPOINTS.DOWNLOAD_ARTIFACT(jobId, artifactKind),
-      signal
+      signal,
     );
   }
 }

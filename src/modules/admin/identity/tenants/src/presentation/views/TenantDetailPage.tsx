@@ -21,15 +21,15 @@ import { useTenantDetailViewModel } from "../viewmodels/useTenantDetailViewModel
 // Lazy-load heavy sub-sections
 const TenantHeader = dynamic(
   () => import("../components/TenantHeader").then((m) => ({ default: m.TenantHeader })),
-  { ssr: false }
+  { ssr: false },
 );
 const TenantStats = dynamic(
   () => import("../components/TenantStats").then((m) => ({ default: m.TenantStats })),
-  { ssr: false }
+  { ssr: false },
 );
 const TenantTabs = dynamic(
   () => import("../components/TenantTabs").then((m) => ({ default: m.TenantTabs })),
-  { ssr: false }
+  { ssr: false },
 );
 
 interface TenantDetailPageProps {

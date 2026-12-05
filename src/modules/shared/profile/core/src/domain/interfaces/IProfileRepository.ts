@@ -28,7 +28,6 @@ export interface UpdateProfileRequest {
   verificationOtpCode?: string;
 }
 
-
 /**
  * Interface defining property specifications, keys types, and structural contract rules for change password request.
  */
@@ -93,7 +92,7 @@ export interface IProfileRepository {
   // Password
   changePassword(
     data: ChangePasswordRequest,
-    sudoToken?: string
+    sudoToken?: string,
   ): Promise<ChangePasswordSessionResult | void>;
 
   // Sessions
@@ -114,7 +113,7 @@ export interface IProfileRepository {
   getExternalLogins(): Promise<ExternalLogin[]>;
   initiateExternalLoginLink(
     data: InitiateExternalLoginLinkRequest,
-    sudoToken?: string
+    sudoToken?: string,
   ): Promise<InitiateExternalLoginLinkResponse>;
   unlinkExternalLogin(externalLoginId: string, sudoToken?: string): Promise<void>;
   forceChangePassword(data: ForceChangePasswordRequest): Promise<ForceChangePasswordResult>;

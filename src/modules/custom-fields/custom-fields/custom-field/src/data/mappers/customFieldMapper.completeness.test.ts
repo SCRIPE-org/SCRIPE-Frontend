@@ -73,7 +73,7 @@ describe("CustomFieldMapper round-trip completeness", () => {
       if (key in EXPECTED_ABSENT) continue;
       expect(
         (entity as unknown as Record<string, unknown>)[key],
-        `${key} was dropped between the API JSON and the entity`
+        `${key} was dropped between the API JSON and the entity`,
       ).toEqual(value);
     }
   });
@@ -88,7 +88,7 @@ describe("CustomFieldMapper round-trip completeness", () => {
       if (key in EXPECTED_ABSENT) continue;
       expect(
         (roundTripped as unknown as Record<string, unknown>)[key],
-        `${key} was lost on the entity -> model -> entity round trip`
+        `${key} was lost on the entity -> model -> entity round trip`,
       ).toEqual((entity as unknown as Record<string, unknown>)[key]);
     }
   });
@@ -122,7 +122,7 @@ describe("CustomFieldMapper round-trip completeness", () => {
     // drop anywhere on the JSON -> model -> entity path turns every unrelated edit of a pinned
     // reference field into a silent unpin.
     expect(CustomFieldMapper.fromJsonToEntity(FULL_JSON).referenceTargetEntityTypeKey).toBe(
-      "hrms.staff-member"
+      "hrms.staff-member",
     );
   });
 
@@ -134,7 +134,8 @@ describe("CustomFieldMapper round-trip completeness", () => {
     void referenceTargetEntityTypeKey;
 
     expect(
-      CustomFieldMapper.fromJsonToEntity(withoutPin as CustomFieldJson).referenceTargetEntityTypeKey
+      CustomFieldMapper.fromJsonToEntity(withoutPin as CustomFieldJson)
+        .referenceTargetEntityTypeKey,
     ).toBeUndefined();
   });
 
@@ -195,7 +196,7 @@ describe("CustomFieldMapper round-trip completeness", () => {
       false,
       0,
       true,
-      "2026-08-20T10:00:00Z"
+      "2026-08-20T10:00:00Z",
     );
 
     const entity = CustomFieldMapper.toEntity(minimal);
@@ -243,7 +244,7 @@ describe("CustomFieldMapper round-trip completeness", () => {
     const unpopulated = declared.filter((k) => read(k as string) === undefined);
     expect(
       unpopulated,
-      "these CustomFieldData keys were not populated from a full detail JSON"
+      "these CustomFieldData keys were not populated from a full detail JSON",
     ).toEqual([]);
   });
 });

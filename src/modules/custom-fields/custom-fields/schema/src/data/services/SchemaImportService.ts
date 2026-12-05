@@ -64,7 +64,7 @@ export class SchemaImportService implements ISchemaImportService {
     try {
       const response = await this.api.post<ImportSchemaBundleResponseJson>(
         SCHEMA_IMPORT_ENDPOINTS.IMPORT,
-        bundle
+        bundle,
       );
       return ImportSchemaBundleResultModel.fromJson(response);
     } catch (error) {

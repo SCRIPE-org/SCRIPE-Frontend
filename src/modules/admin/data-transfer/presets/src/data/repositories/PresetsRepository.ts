@@ -13,10 +13,7 @@ export class PresetsRepository implements IPresetsRepository {
   /**
    * Retrieves and maps saved presets.
    */
-  async getPresets(
-    entityKey?: string,
-    signal?: AbortSignal
-  ): Promise<DataExchangePreset[]> {
+  async getPresets(entityKey?: string, signal?: AbortSignal): Promise<DataExchangePreset[]> {
     const models = await this.service.fetchPresets(entityKey, signal);
     return models.map((m) => DataExchangePresetMapper.toDomain(m));
   }
@@ -26,7 +23,7 @@ export class PresetsRepository implements IPresetsRepository {
    */
   async savePreset(
     request: SaveMappingPresetRequestDto,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangePreset> {
     const model = await this.service.persistPreset(request, signal);
     return DataExchangePresetMapper.toDomain(model);

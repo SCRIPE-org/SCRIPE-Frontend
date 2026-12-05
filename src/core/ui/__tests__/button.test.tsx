@@ -27,7 +27,7 @@ describe("Button", () => {
     render(
       <Button isLoading onClick={onClick}>
         Submitting
-      </Button>
+      </Button>,
     );
 
     const btn = screen.getByRole("button", { name: /Submitting/ });
@@ -44,7 +44,7 @@ describe("Button", () => {
     render(
       <Button asChild loading onClick={onClick}>
         <a href="#dashboard">Open Dashboard</a>
-      </Button>
+      </Button>,
     );
 
     const link = screen.getByRole("link", { name: "Open Dashboard" });
@@ -62,7 +62,7 @@ describe("Button", () => {
       <Button asChild isLoading>
         <span>First</span>
         <span>Second</span>
-      </Button>
+      </Button>,
     );
 
     const btn = screen.getByRole("button");

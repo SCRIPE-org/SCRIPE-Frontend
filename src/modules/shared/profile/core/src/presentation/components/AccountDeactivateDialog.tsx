@@ -65,7 +65,10 @@ export function AccountDeactivateDialog({
       >
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <ShieldAlert className="h-5 w-5 text-destructive" style={{ minWidth: 20, minHeight: 20 }} />
+            <ShieldAlert
+              className="h-5 w-5 text-destructive"
+              style={{ minWidth: 20, minHeight: 20 }}
+            />
             <DialogTitle className="text-base font-bold text-nx-ink">
               {t("profile.lifecycle.modalTitle")}
             </DialogTitle>
@@ -92,7 +95,10 @@ export function AccountDeactivateDialog({
 
         <div className="space-y-3 py-1">
           <div className="space-y-1.5">
-            <Label htmlFor="deactivate-confirm-username" className="text-xs font-semibold text-nx-ink">
+            <Label
+              htmlFor="deactivate-confirm-username"
+              className="text-xs font-semibold text-nx-ink"
+            >
               {t("profile.lifecycle.confirmUsernameLabel", { username })}
             </Label>
             <Input

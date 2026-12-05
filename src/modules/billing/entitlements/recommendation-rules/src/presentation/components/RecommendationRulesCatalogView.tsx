@@ -9,14 +9,14 @@
 import { useMemo } from "react";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
-import { Badge, type BadgeProps } from "@core/ui/badge";
+import { CellIdentity, CellStatusDot, CellNumeric, type CellStatusDotTone } from "@core/crud";
 import type { RecommendationRule } from "../../domain/entities/RecommendationRule";
 import { Pencil, Trash2 } from "lucide-react";
 
-const TIER_BADGE_VARIANT: Record<number, BadgeProps["variant"]> = {
-  0: "secondary",
+const TIER_TONE: Record<number, CellStatusDotTone> = {
+  0: "neutral",
   1: "info",
-  2: "default",
+  2: "accent",
   3: "warning",
 };
 
@@ -45,6 +45,9 @@ export function RecommendationRulesCatalogView({ vm, t }: RecommendationRulesCat
       titleKey: "entitlements.onboarding.rules.title",
       subtitleKey: "entitlements.onboarding.rules.description",
       resource: "onboarding_rules",
+      integratedToolbar: true,
+      enableColumnResizing: true,
+      enableDensityToggle: true,
       stickyActions: true,
       // Registered in the backend's EntitlementsEntityTypeCatalog -- must match
       // exactly. Create/edit both route through GenericCrudView's own modal
@@ -55,24 +58,26 @@ export function RecommendationRulesCatalogView({ vm, t }: RecommendationRulesCat
         {
           key: "name",
           label: t("entitlements.onboarding.rules.name"),
-          render: (value: unknown) => (
-            <span className="font-mono text-xs text-nx-ink-2">{String(value ?? "")}</span>
-          ),
+          priority: "core",
+          render: (value: unknown) => <CellIdentity primary={String(value ?? "")} />,
         },
         {
           key: "conditionJson",
           label: t("entitlements.onboarding.rules.condition"),
+          priority: "detail",
           render: (value: unknown) => (
-            <code className="rounded-nx-sm bg-nx-raised px-1.5 py-0.5 font-mono text-xs text-nx-ink-2">
+            <span className="inline-block max-w-[240px] truncate rounded-nx-sm bg-nx-raised px-1.5 py-0.5 text-xs text-nx-ink-2">
               {String(value ?? "").length > 40
                 ? String(value ?? "").slice(0, 40) + "…"
                 : String(value ?? "")}
-            </code>
+            </span>
           ),
         },
         {
           key: "recommendedTierLevel",
           label: t("entitlements.onboarding.rules.tier"),
+          priority: "core",
+          groupable: true,
           render: (value: unknown) => {
             const level = value as number | undefined;
             if (level === undefined || level === null)
@@ -85,31 +90,38 @@ export function RecommendationRulesCatalogView({ vm, t }: RecommendationRulesCat
             };
             const labelKey = tierLabelKeys[level];
             return (
-              <Badge variant={TIER_BADGE_VARIANT[level] ?? "secondary"}>
-                {labelKey ? t(labelKey) : "—"}
-              </Badge>
+              <CellStatusDot
+                tone={TIER_TONE[level] ?? "neutral"}
+                label={labelKey ? t(labelKey) : "—"}
+              />
             );
           },
         },
         {
           key: "scoreBonus",
           label: t("entitlements.onboarding.rules.scoreBonus"),
+          priority: "secondary",
+          numeric: true,
+          align: "end",
           render: (value: unknown) => (
-            <span className="font-mono text-sm font-semibold tabular-nums text-nx-ink">
-              +{String(value ?? 0)}
-            </span>
+            <CellNumeric value={Number(value ?? 0)} prefix="+" emphasize />
           ),
         },
         {
           key: "priority",
           label: t("entitlements.onboarding.rules.priority"),
+          priority: "secondary",
+          numeric: true,
+          align: "end",
+          render: (value: unknown) => <CellNumeric value={value as number} />,
         },
         {
           key: "isSystem",
           label: t("entitlements.onboarding.rules.isSystem"),
+          priority: "detail",
           render: (value: unknown) =>
             value ? (
-              <Badge variant="default">{t("entitlements.onboarding.rules.isSystem")}</Badge>
+              <CellStatusDot tone="accent" label={t("entitlements.onboarding.rules.isSystem")} />
             ) : null,
         },
       ],
@@ -243,7 +255,7 @@ export function RecommendationRulesCatalogView({ vm, t }: RecommendationRulesCat
         },
       ],
     }),
-    [t, vmActions]
+    [t, vmActions],
   );
 
   return <GenericCrudView viewModel={vm} config={config} />;

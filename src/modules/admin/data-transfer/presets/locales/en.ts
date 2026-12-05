@@ -4,7 +4,8 @@
 export const en = {
   adminDataTransferPresets: {
     title: "Saved Mapping Presets",
-    subtitle: "Enterprise column mapping templates persisted across tenant import workflows for repeatable automated data intake.",
+    subtitle:
+      "Enterprise column mapping templates persisted across tenant import workflows for repeatable automated data intake.",
     searchPlaceholder: "Search presets by name, entity, or mode...",
     empty: {
       title: "No mapping presets found",
@@ -56,7 +57,8 @@ export const en = {
     },
     deleteDialog: {
       title: "Delete Mapping Preset",
-      description: "Are you sure you want to delete preset \"{name}\"? Users will need to manually map columns for future imports of {entityKey}.",
+      description:
+        'Are you sure you want to delete preset "{name}"? Users will need to manually map columns for future imports of {entityKey}.',
       confirm: "Delete Preset",
       deleting: "Deleting preset...",
       success: "Preset deleted successfully.",
@@ -68,8 +70,10 @@ export const en = {
     },
     tenantRequired: {
       title: "Tenant Workspace Required",
-      description: "Saved column mapping presets belong to an active tenant workspace. Select or impersonate a tenant before managing presets.",
-      switchHint: "Use the Tenant Workspace switcher in the top header bar or click Select Tenant Workspace to enter a tenant context in place.",
+      description:
+        "Saved column mapping presets belong to an active tenant workspace. Select or impersonate a tenant before managing presets.",
+      switchHint:
+        "Use the Tenant Workspace switcher in the top header bar or click Select Tenant Workspace to enter a tenant context in place.",
       goToTenants: "Select Tenant Workspace",
       retry: "Check Context Again",
     },
@@ -80,13 +84,15 @@ export const en = {
     },
     studioPicker: {
       title: "Select Target Entity for New Preset",
-      description: "Choose which tenant-enabled entity you want to configure a saved column mapping preset for in Import Studio.",
+      description:
+        "Choose which tenant-enabled entity you want to configure a saved column mapping preset for in Import Studio.",
       entityLabel: "Target Entity",
       entityPlaceholder: "Choose an importable entity...",
       confirm: "Open Import Studio",
       loadingCatalog: "Loading tenant entity catalog...",
       emptyTitle: "No Importable Entities Available",
-      emptyDescription: "No entities currently permit importing for your active tenant edition or permission role.",
+      emptyDescription:
+        "No entities currently permit importing for your active tenant edition or permission role.",
       noImportableActionTooltip: "No importable entities are available for this tenant or role.",
     },
     detail: {

@@ -6,10 +6,27 @@ import { Zap, ClipboardList } from "lucide-react";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import type { CrudColumn } from "@core/crud/components/generic-crud-view";
+import {
+  CellIdentity,
+  CellStatusDot,
+  CellNumeric,
+  CellDate,
+  type CellStatusDotTone,
+} from "@core/crud";
 import { CommissionLedgerEntry } from "../../domain/entities/CommissionLedgerEntry";
 import { CommissionInvoice } from "../../domain/entities/CommissionInvoice";
 import { useI18n } from "@core/providers/i18n-provider";
-import { formatDateTimeUtc, formatDateUtc } from "@core/common/utils";
+import { formatDateUtc } from "@core/common/utils";
+
+const STATUS_TONE: Record<string, CellStatusDotTone> = {
+  Collected: "success",
+  Paid: "success",
+  Pending: "warning",
+  Overdue: "danger",
+  Failed: "danger",
+  Refunded: "danger",
+  Waived: "neutral",
+};
 
 /**
  * React hook/ViewModel orchestrating state and data flows for commission ledger view model.
@@ -102,23 +119,28 @@ export function useCommissionLedgerViewModel() {
     {
       key: "tenantId",
       label: t("entitlements.commissionLedger.tenantId"),
+      priority: "core",
+      render: (_value, item) => <CellIdentity primary={item.tenantId} />,
     },
     {
       key: "gateway",
       label: t("entitlements.commissionLedger.gateway"),
+      priority: "secondary",
+      groupable: true,
       render: (_value, item) => item.displayGateway,
     },
     {
       key: "collectionMethod",
       label: t("entitlements.commissionLedger.collectionMethod"),
+      priority: "secondary",
       render: (_value, item) =>
         item.isInstant ? (
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 text-xs text-nx-ink-2">
             <Zap aria-hidden="true" className="h-3.5 w-3.5" />
             {t("entitlements.commissionLedger.collectionMethodInstant")}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 text-xs text-nx-ink-2">
             <ClipboardList aria-hidden="true" className="h-3.5 w-3.5" />
             {t("entitlements.commissionLedger.collectionMethodPostBilling")}
           </span>
@@ -127,27 +149,68 @@ export function useCommissionLedgerViewModel() {
     {
       key: "grossAmount",
       label: t("entitlements.commissionLedger.grossAmount"),
-      render: (value, item) => `${(value as number).toFixed(2)} ${item.currency}`,
+      priority: "core",
+      numeric: true,
+      align: "end",
+      render: (value, item) => (
+        <CellNumeric
+          value={value as number}
+          format="currency"
+          currency={item.currency}
+          minimumFractionDigits={2}
+          maximumFractionDigits={2}
+        />
+      ),
     },
     {
       key: "commissionAmount",
       label: t("entitlements.commissionLedger.commission"),
-      render: (value, item) =>
-        `${(value as number).toFixed(2)} ${item.currency} (${item.commissionRateDisplay})`,
+      priority: "secondary",
+      numeric: true,
+      align: "end",
+      render: (value, item) => (
+        <CellNumeric
+          value={value as number}
+          format="currency"
+          currency={item.currency}
+          minimumFractionDigits={2}
+          maximumFractionDigits={2}
+          suffix={`(${item.commissionRateDisplay})`}
+          tone="muted"
+        />
+      ),
     },
     {
       key: "netAmount",
       label: t("entitlements.commissionLedger.netAmount"),
-      render: (value, item) => `${(value as number).toFixed(2)} ${item.currency}`,
+      priority: "core",
+      numeric: true,
+      align: "end",
+      render: (value, item) => (
+        <CellNumeric
+          value={value as number}
+          format="currency"
+          currency={item.currency}
+          minimumFractionDigits={2}
+          maximumFractionDigits={2}
+          emphasize
+        />
+      ),
     },
     {
       key: "status",
       label: t("entitlements.commissionLedger.status"),
+      priority: "core",
+      groupable: true,
+      render: (value) => (
+        <CellStatusDot tone={STATUS_TONE[String(value)] ?? "neutral"} label={String(value ?? "")} />
+      ),
     },
     {
       key: "createdAt",
       label: t("entitlements.commissionLedger.date"),
-      render: (value) => formatDateTimeUtc(value as string),
+      priority: "detail",
+      render: (value) => <CellDate value={value as string} format="datetime" muted />,
     },
   ];
 
@@ -155,25 +218,50 @@ export function useCommissionLedgerViewModel() {
     {
       key: "invoiceNumber",
       label: t("entitlements.commissionLedger.invoiceNumber"),
+      priority: "core",
+      render: (value) => <CellIdentity primary={String(value ?? "")} />,
     },
     {
       key: "periodStart",
       label: t("entitlements.commissionLedger.period"),
-      render: (value, item) => `${formatDateUtc(value)} - ${formatDateUtc(item.periodEnd)}`,
+      priority: "secondary",
+      render: (value, item) => (
+        <span className="text-xs text-nx-ink-2 tabular-nums">
+          {`${formatDateUtc(value)} - ${formatDateUtc(item.periodEnd)}`}
+        </span>
+      ),
     },
     {
       key: "totalCommission",
       label: t("entitlements.commissionLedger.total"),
-      render: (value, item) => `${value} ${item.currency}`,
+      priority: "core",
+      numeric: true,
+      align: "end",
+      render: (value, item) => (
+        <CellNumeric
+          value={value as number}
+          format="currency"
+          currency={item.currency}
+          minimumFractionDigits={2}
+          maximumFractionDigits={2}
+          emphasize
+        />
+      ),
     },
     {
       key: "status",
       label: t("entitlements.commissionLedger.status"),
+      priority: "core",
+      groupable: true,
+      render: (value) => (
+        <CellStatusDot tone={STATUS_TONE[String(value)] ?? "neutral"} label={String(value ?? "")} />
+      ),
     },
     {
       key: "actions",
       label: t("entitlements.commissionLedger.actions"),
-      render: (value, item) => item.id, // Handled by view actions normally
+      priority: "core",
+      render: (_value, item) => item.id,
     },
   ];
 

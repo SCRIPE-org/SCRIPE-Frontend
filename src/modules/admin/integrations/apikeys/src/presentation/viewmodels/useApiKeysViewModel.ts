@@ -118,7 +118,7 @@ export function useApiKeysViewModel() {
         }
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   // Configuration for GenericCrudView
@@ -206,7 +206,7 @@ export function useApiKeysViewModel() {
         canDelete: "apikeys.delete",
       },
     }),
-    [t, language, apiKeyRepository, permissions]
+    [t, language, apiKeyRepository, permissions],
   );
 
   return {

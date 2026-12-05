@@ -72,7 +72,9 @@ export function DisableTwoFactorModal({
       onOpenChange(false);
     } catch (err) {
       if (isSudoCancelledError(err)) return;
-      setLocalError(err instanceof Error ? err.message : t("profile.security.twoFactor.disable.failed"));
+      setLocalError(
+        err instanceof Error ? err.message : t("profile.security.twoFactor.disable.failed"),
+      );
     }
   };
 

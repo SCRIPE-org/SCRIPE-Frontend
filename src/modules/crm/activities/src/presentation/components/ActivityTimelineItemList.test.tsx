@@ -82,7 +82,7 @@ describe("ActivityTimelineItemList Component", () => {
         items={sampleActivities}
         canFollowUp={true}
         onSelectForFollowUp={handleFollowUp}
-      />
+      />,
     );
 
     expect(screen.getByText("Executive discussion on stadium naming rights")).toBeInTheDocument();
@@ -97,7 +97,7 @@ describe("ActivityTimelineItemList Component", () => {
         items={sampleActivities}
         canFollowUp={false}
         onSelectForFollowUp={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByTestId("communication-delivery-badge")).toHaveTextContent("Delivery: Sent");
@@ -110,10 +110,12 @@ describe("ActivityTimelineItemList Component", () => {
         items={sampleActivities}
         canFollowUp={true}
         onSelectForFollowUp={vi.fn()}
-      />
+      />,
     );
 
-    expect(screen.getByText("Confidential interaction details are restricted.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Confidential interaction details are restricted."),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Masked private details")).not.toBeInTheDocument();
   });
 
@@ -124,7 +126,7 @@ describe("ActivityTimelineItemList Component", () => {
         items={sampleActivities}
         canFollowUp={true}
         onSelectForFollowUp={handleFollowUp}
-      />
+      />,
     );
 
     const followUpButtons = screen.getAllByRole("button", { name: /Schedule Follow-up/i });

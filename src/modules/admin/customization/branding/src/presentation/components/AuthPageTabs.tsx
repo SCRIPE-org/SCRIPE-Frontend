@@ -52,7 +52,7 @@ export function AuthPageTabs({ activePageId, onPageChange }: AuthPageTabsProps) 
               "flex h-auto items-center gap-1.5 whitespace-nowrap rounded-nx-control px-3 py-1.5 text-xs font-medium transition-[color,background-color,box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
               isActive
                 ? "bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill hover:text-nx-on-fill"
-                : "text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
+                : "text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink",
             )}
           >
             {Icon && <Icon className="h-3.5 w-3.5" aria-hidden="true" />}

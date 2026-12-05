@@ -122,7 +122,11 @@ export function ModulesLoadingSkeleton({ variant = "default" }: ModulesLoadingSk
           <Card>
             <CardContent className="space-y-4 pt-6">
               <Skeleton shape="title" className="w-36" />
-              <SectionState isLoading skeletonType="rows" skeletonRows={variant === "table" ? 6 : 5}>
+              <SectionState
+                isLoading
+                skeletonType="rows"
+                skeletonRows={variant === "table" ? 6 : 5}
+              >
                 {null}
               </SectionState>
             </CardContent>

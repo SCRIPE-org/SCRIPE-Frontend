@@ -11,7 +11,10 @@ import {
   PanelCollapseIcon,
   PanelCollapseIconRTL,
 } from "@core/ui/layout/shared/nav-icons";
-import { TopbarContextPill, type TopbarContextPillProps } from "@core/ui/layout/shared/topbar-context-pill";
+import {
+  TopbarContextPill,
+  type TopbarContextPillProps,
+} from "@core/ui/layout/shared/topbar-context-pill";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
 import { usePathname, useRouter } from "next/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -76,7 +79,7 @@ export interface TopbarBreadcrumbsProps {
 
 function findFirstLeafRoute(
   item: MenuItem,
-  canAccessPage: (path: string) => boolean
+  canAccessPage: (path: string) => boolean,
 ): string | null {
   const findAccessible = (curr: MenuItem): string | null => {
     if (curr.href && curr.href !== "#" && canAccessPage(curr.href)) return curr.href;
@@ -166,15 +169,14 @@ export function resolveWorkspaceStartTarget({
 
   if (!route) {
     const configured = isPlatformContext
-      ? (activeWorkspace.platformHomeRoute?.trim() || activeWorkspace.homeRoute?.trim() || null)
-      : (activeWorkspace.homeRoute?.trim() || null);
+      ? activeWorkspace.platformHomeRoute?.trim() || activeWorkspace.homeRoute?.trim() || null
+      : activeWorkspace.homeRoute?.trim() || null;
     if (configured && isNavAccessible(configured)) {
       route = configured;
     }
   }
 
-  const menuPool =
-    rootMenuItems.length > 0 ? rootMenuItems : (activeWorkspace.menuItems ?? []);
+  const menuPool = rootMenuItems.length > 0 ? rootMenuItems : (activeWorkspace.menuItems ?? []);
 
   if (!route) {
     for (const item of menuPool) {
@@ -189,7 +191,7 @@ export function resolveWorkspaceStartTarget({
   if (!route && workspaceRouteMap) {
     const lowerKey = activeWorkspace.workspaceKey.toLowerCase();
     const mapEntry = Object.entries(workspaceRouteMap).find(
-      ([key]) => key.toLowerCase() === lowerKey
+      ([key]) => key.toLowerCase() === lowerKey,
     );
     const mapRoute = mapEntry?.[1]?.find((r) => Boolean(r && r !== "/" && isNavAccessible(r)));
     if (mapRoute) {
@@ -221,15 +223,13 @@ export function resolveWorkspaceStartTarget({
         resolveBilingualLabel(
           matchedMenuItem.nameEn || matchedMenuItem.nameAr,
           matchedMenuItem.nameAr || matchedMenuItem.nameEn,
-          language
+          language,
         ) || null;
     }
   }
 
   if (!pageLabel && normalizedRoute !== "/" && normalizedRoute !== "/hub") {
-    const segments = normalizedRoute
-      .split("/")
-      .filter((s) => s.length > 0 && !s.startsWith("["));
+    const segments = normalizedRoute.split("/").filter((s) => s.length > 0 && !s.startsWith("["));
     const tail = segments[segments.length - 1];
     if (tail) {
       const segKey = `nav.routeSegments.${tail}`;
@@ -257,7 +257,7 @@ const PAGE_TOOLTIP_TOKEN = "__SCRIPE_PAGE_BDI__";
 export function renderBidiWorkspaceStartTooltip(
   t: (key: string, params?: Record<string, string | number>) => string,
   workspace: string,
-  page: string
+  page: string,
 ): React.ReactNode {
   const template = t("chrome.workspaceStartPageTooltip", {
     workspace: WS_TOOLTIP_TOKEN,
@@ -335,7 +335,7 @@ export function TopbarBreadcrumbs({
   const normWs = (workspaceName || "").trim().toLowerCase();
   const normRoot = (activeRootName || "").trim().toLowerCase();
   const showActiveRoot = Boolean(
-    activeRootName && activeRootItem && normRoot && normRoot !== normWs
+    activeRootName && activeRootItem && normRoot && normRoot !== normWs,
   );
   const normDisplay = (displayPageName || "").trim().toLowerCase();
 
@@ -369,7 +369,7 @@ export function TopbarBreadcrumbs({
     <nav aria-label={t("nav.breadcrumb")} className="min-w-0 flex-1 overflow-hidden">
       <ol className="flex min-w-0 items-center gap-1 text-[13px] sm:gap-1.5">
         {/* ── Level 1: Workspace ── */}
-        <li className="flex min-w-0 shrink-0 items-center gap-0.5">
+        <li className="flex min-w-0 max-w-[112px] sm:max-w-[155px] xl:max-w-[175px] shrink-0 items-center gap-0.5">
           {(() => {
             const level1Button = (
               <Button
@@ -383,10 +383,10 @@ export function TopbarBreadcrumbs({
                   router.push(startTarget.route);
                 }}
                 className={cn(
-                  "h-auto min-w-0 cursor-pointer whitespace-nowrap rounded-nx-sm px-1.5 py-0.5 duration-nx-micro hover:bg-nx-raised hover:text-nx-ink",
+                  "h-auto min-w-0 max-w-full cursor-pointer whitespace-nowrap rounded-nx-sm px-1.5 py-0.5 duration-nx-micro hover:bg-nx-raised hover:text-nx-ink",
                   isWorkspaceCurrent ? "font-semibold text-nx-ink" : "font-medium text-nx-ink-3",
                   CONTROL_MOTION,
-                  FOCUS_RING
+                  FOCUS_RING,
                 )}
               >
                 <span className="truncate">{workspaceName}</span>
@@ -418,7 +418,7 @@ export function TopbarBreadcrumbs({
                 className={cn(
                   "flex h-8 w-8 cursor-pointer items-center justify-center rounded-nx-sm p-0 text-nx-ink-3 duration-nx-micro hover:bg-nx-raised hover:text-nx-ink",
                   CONTROL_MOTION,
-                  FOCUS_RING
+                  FOCUS_RING,
                 )}
               >
                 <ChevronDown size={12} aria-hidden="true" />
@@ -447,7 +447,7 @@ export function TopbarBreadcrumbs({
                     disabled={ws.isLocked}
                     className={cn(
                       "flex cursor-pointer items-center gap-2.5 rounded-nx-sm px-3 py-2 text-sm transition-colors duration-nx-micro motion-reduce:transition-none",
-                      isActive && "bg-nx-accent-wash font-semibold text-nx-accent"
+                      isActive && "bg-nx-accent-wash font-semibold text-nx-accent",
                     )}
                   >
                     <div
@@ -484,10 +484,14 @@ export function TopbarBreadcrumbs({
         {/* ── Level 2: Root Active Group (Deduplicated against workspace name) ── */}
         {showActiveRoot && activeRootItem && (
           <>
-            <li role="presentation" aria-hidden="true" className="inline-flex shrink-0 items-center">
+            <li
+              role="presentation"
+              aria-hidden="true"
+              className="hidden lg:inline-flex shrink-0 items-center"
+            >
               <BreadcrumbSep isRTL={isRTL} />
             </li>
-            <li className="flex min-w-0 shrink items-center gap-0.5">
+            <li className="hidden lg:flex min-w-0 max-w-[130px] xl:max-w-[160px] shrink items-center gap-0.5">
               <Button
                 type="button"
                 variant="ghost"
@@ -504,7 +508,7 @@ export function TopbarBreadcrumbs({
                   "h-auto min-w-0 max-w-full cursor-pointer whitespace-nowrap rounded-nx-sm px-1.5 py-0.5 duration-nx-micro hover:bg-nx-raised hover:text-nx-ink",
                   isActiveRootCurrent ? "font-semibold text-nx-ink" : "font-medium text-nx-ink-2",
                   CONTROL_MOTION,
-                  FOCUS_RING
+                  FOCUS_RING,
                 )}
               >
                 <span className="truncate">{activeRootName}</span>
@@ -519,7 +523,7 @@ export function TopbarBreadcrumbs({
                     className={cn(
                       "flex h-8 w-8 cursor-pointer items-center justify-center rounded-nx-sm p-0 text-nx-ink-2 duration-nx-micro hover:bg-nx-raised hover:text-nx-ink",
                       CONTROL_MOTION,
-                      FOCUS_RING
+                      FOCUS_RING,
                     )}
                   >
                     <ChevronDown size={12} aria-hidden="true" />
@@ -551,7 +555,7 @@ export function TopbarBreadcrumbs({
                         }}
                         className={cn(
                           "flex cursor-pointer items-center gap-2 rounded-nx-sm px-3 py-1.5 text-sm transition-colors duration-nx-micro motion-reduce:transition-none",
-                          isActive && "bg-nx-accent-wash font-semibold text-nx-accent"
+                          isActive && "bg-nx-accent-wash font-semibold text-nx-accent",
                         )}
                       >
                         <span className="flex-1 truncate">{label}</span>
@@ -569,15 +573,24 @@ export function TopbarBreadcrumbs({
           const isLastIntermediate = idx === filteredIntermediates.length - 1 && !showDisplayPage;
           return (
             <React.Fragment key={`${seg}-${idx}`}>
-              <li role="presentation" aria-hidden="true" className="inline-flex shrink-0 items-center">
+              <li
+                role="presentation"
+                aria-hidden="true"
+                className="hidden md:inline-flex shrink-0 items-center"
+              >
                 <BreadcrumbSep isRTL={isRTL} />
               </li>
-              <li className={cn("min-w-0 shrink", isLastIntermediate && "max-w-[120px] sm:shrink-0 sm:max-w-[240px]")}>
+              <li
+                className={cn(
+                  "hidden md:block min-w-0 shrink",
+                  isLastIntermediate && "max-w-[120px] xl:shrink-0 sm:max-w-[240px]",
+                )}
+              >
                 <span
                   aria-current={isLastIntermediate ? "page" : undefined}
                   className={cn(
                     "block truncate px-1.5 py-0.5",
-                    isLastIntermediate ? "font-semibold text-nx-ink" : "font-medium text-nx-ink-2"
+                    isLastIntermediate ? "font-semibold text-nx-ink" : "font-medium text-nx-ink-2",
                   )}
                 >
                   {seg}
@@ -590,10 +603,14 @@ export function TopbarBreadcrumbs({
         {/* ── Leaf Level: Active Page / Entity Name (Deduplicated against previous segment) ── */}
         {showDisplayPage && (
           <>
-            <li role="presentation" aria-hidden="true" className="inline-flex shrink-0 items-center">
+            <li
+              role="presentation"
+              aria-hidden="true"
+              className="inline-flex shrink-0 items-center"
+            >
               <BreadcrumbSep isRTL={isRTL} />
             </li>
-            <li className="min-w-0 shrink max-w-[120px] sm:shrink-0 sm:max-w-[240px]">
+            <li className="min-w-0 shrink max-w-[120px] sm:max-w-[240px] xl:shrink-0">
               <span
                 aria-current="page"
                 className="block truncate px-1.5 py-0.5 font-semibold tracking-[-0.2px] text-nx-ink duration-nx-standard animate-in fade-in motion-reduce:animate-none"
@@ -647,7 +664,7 @@ export function TopbarPanelToggle({
       typeof window !== "undefined" && typeof window.matchMedia === "function"
         ? window.matchMedia("(max-width: 1023px)").matches
         : false,
-    () => false
+    () => false,
   );
 
   const isExpanded = isMobileViewport ? Boolean(isMobileMenuOpen) : !isPanelCollapsed;
@@ -684,8 +701,8 @@ export function TopbarPanelToggle({
               "border border-nx-line bg-transparent text-nx-ink-2",
               CONTROL_MOTION,
               "duration-nx-micro hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink",
-              !hasSubmenu ? "flex md:hidden" : collapsible ? "flex" : "flex lg:hidden",
-              FOCUS_RING
+              !hasSubmenu ? "flex lg:hidden" : collapsible ? "flex" : "flex lg:hidden",
+              FOCUS_RING,
             )}
           >
             {renderPanelIcon()}
@@ -711,7 +728,7 @@ export interface TopbarSearchButtonProps {
 export function TopbarSearchButton({ onOpenSearch, placeholder }: TopbarSearchButtonProps) {
   return (
     <>
-      {/* Mobile compact icon trigger (<768px) */}
+      {/* Mobile / Tablet / Compact Desktop quick icon trigger (<1280px) */}
       <Button
         onClick={onOpenSearch}
         type="button"
@@ -719,16 +736,16 @@ export function TopbarSearchButton({ onOpenSearch, placeholder }: TopbarSearchBu
         size="icon"
         aria-label={placeholder}
         className={cn(
-          "flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-nx-control border border-nx-line bg-nx-surface p-0 text-nx-ink-2 md:hidden",
+          "flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-nx-control border border-nx-line bg-nx-surface p-0 text-nx-ink-2 xl:hidden",
           CONTROL_MOTION,
           "duration-nx-micro hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink",
-          FOCUS_RING
+          FOCUS_RING,
         )}
       >
         <Search size={15} aria-hidden="true" />
       </Button>
 
-      {/* Desktop search trigger (>=768px) */}
+      {/* Full desktop search trigger (>=1280px) */}
       <Button
         onClick={onOpenSearch}
         type="button"
@@ -737,17 +754,17 @@ export function TopbarSearchButton({ onOpenSearch, placeholder }: TopbarSearchBu
         className={cn(
           // Border and surface live in classes, not inline: an inline `border`
           // shorthand silently beat the hover rule, so the field never lit up.
-          "group hidden h-9 items-center rounded-nx-control border border-nx-line bg-nx-surface duration-nx-micro hover:bg-nx-surface md:flex",
+          "group hidden h-9 items-center rounded-nx-control border border-nx-line bg-nx-surface duration-nx-micro hover:bg-nx-surface xl:flex",
           CONTROL_MOTION,
           "text-nx-ink-3 hover:border-nx-line-hi",
-          FOCUS_RING
+          FOCUS_RING,
         )}
         style={{
           gap: 8,
           padding: "0 12px",
           fontSize: "12px",
           fontWeight: 500,
-          minWidth: 160,
+          minWidth: 148,
           cursor: "pointer",
         }}
       >
@@ -803,7 +820,7 @@ export function TopbarHomeButton({ ariaLabel, tooltip, onClick }: TopbarHomeButt
               "border border-nx-line bg-transparent text-nx-ink-2",
               CONTROL_MOTION,
               "duration-nx-micro hover:border-nx-line-hi hover:bg-nx-raised hover:text-nx-ink",
-              FOCUS_RING
+              FOCUS_RING,
             )}
           >
             <Home size={15} strokeWidth={2} aria-hidden="true" />

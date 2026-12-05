@@ -47,7 +47,7 @@ export class StaffAvailabilityModel {
     public readonly endTime: string,
     public readonly isAvailable: boolean,
     public readonly createdAt: string,
-    public readonly modifiedAt?: string
+    public readonly modifiedAt?: string,
   ) {}
 
   /**
@@ -62,7 +62,7 @@ export class StaffAvailabilityModel {
       json.endTime,
       json.isAvailable,
       json.createdAt,
-      json.modifiedAt
+      json.modifiedAt,
     );
   }
 

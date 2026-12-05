@@ -19,7 +19,12 @@ function useSkeletonRegionLabel() {
 export function GovernancePageSkeleton() {
   const label = useSkeletonRegionLabel();
   return (
-    <output aria-busy="true" aria-label={label} data-testid="governance-skeleton" className="block space-y-5">
+    <output
+      aria-busy="true"
+      aria-label={label}
+      data-testid="governance-skeleton"
+      className="block space-y-5"
+    >
       <div className="space-y-2">
         <Skeleton shape="title" className="h-6 w-60" />
         <Skeleton shape="text" className="h-3.5 w-80" />
@@ -50,7 +55,12 @@ export function GovernancePageSkeleton() {
 export function ActivityPageSkeleton() {
   const label = useSkeletonRegionLabel();
   return (
-    <output aria-busy="true" aria-label={label} data-testid="activity-skeleton" className="block space-y-5">
+    <output
+      aria-busy="true"
+      aria-label={label}
+      data-testid="activity-skeleton"
+      className="block space-y-5"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-2">
           <Skeleton shape="title" className="h-6 w-56" />
@@ -66,7 +76,10 @@ export function ActivityPageSkeleton() {
         </div>
         <div className="space-y-2">
           {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="rounded-xl border border-nx-line bg-nx-ground p-3.5 flex items-center justify-between gap-3">
+            <div
+              key={i}
+              className="rounded-xl border border-nx-line bg-nx-ground p-3.5 flex items-center justify-between gap-3"
+            >
               <div className="space-y-1.5 flex-1">
                 <Skeleton shape="text" className="h-4 w-48" />
                 <Skeleton shape="text" className="h-3 w-72" />
@@ -84,7 +97,12 @@ export function ActivityPageSkeleton() {
 export function PreferencesPageSkeleton() {
   const label = useSkeletonRegionLabel();
   return (
-    <output aria-busy="true" aria-label={label} data-testid="preferences-skeleton" className="block space-y-5">
+    <output
+      aria-busy="true"
+      aria-label={label}
+      data-testid="preferences-skeleton"
+      className="block space-y-5"
+    >
       <div className="flex items-center justify-between gap-3">
         <div className="space-y-2">
           <Skeleton shape="title" className="h-6 w-60" />
@@ -123,7 +141,12 @@ export function PreferencesPageSkeleton() {
 export function NotificationsPageSkeleton() {
   const label = useSkeletonRegionLabel();
   return (
-    <output aria-busy="true" aria-label={label} data-testid="notifications-skeleton" className="block space-y-5">
+    <output
+      aria-busy="true"
+      aria-label={label}
+      data-testid="notifications-skeleton"
+      className="block space-y-5"
+    >
       <div className="flex items-center justify-between gap-3">
         <div className="space-y-2">
           <Skeleton shape="title" className="h-6 w-56" />
@@ -147,7 +170,12 @@ export function NotificationsPageSkeleton() {
 export function PlanPageSkeleton() {
   const label = useSkeletonRegionLabel();
   return (
-    <output aria-busy="true" aria-label={label} data-testid="plan-skeleton" className="block space-y-5">
+    <output
+      aria-busy="true"
+      aria-label={label}
+      data-testid="plan-skeleton"
+      className="block space-y-5"
+    >
       <div className="space-y-2">
         <Skeleton shape="title" className="h-6 w-60" />
         <Skeleton shape="text" className="h-3.5 w-72" />
@@ -173,7 +201,12 @@ export function PlanPageSkeleton() {
 export function IntegrationsPageSkeleton() {
   const label = useSkeletonRegionLabel();
   return (
-    <output aria-busy="true" aria-label={label} data-testid="integrations-skeleton" className="block space-y-5">
+    <output
+      aria-busy="true"
+      aria-label={label}
+      data-testid="integrations-skeleton"
+      className="block space-y-5"
+    >
       <div className="flex items-center justify-between gap-3">
         <div className="space-y-2">
           <Skeleton shape="title" className="h-6 w-56" />
@@ -202,7 +235,12 @@ export function IntegrationsPageSkeleton() {
 export function PatCreatePageSkeleton() {
   const label = useSkeletonRegionLabel();
   return (
-    <output aria-busy="true" aria-label={label} data-testid="pat-create-skeleton" className="block space-y-5">
+    <output
+      aria-busy="true"
+      aria-label={label}
+      data-testid="pat-create-skeleton"
+      className="block space-y-5"
+    >
       <Skeleton shape="text" className="h-4 w-64" />
       <div className="space-y-2">
         <Skeleton shape="title" className="h-6 w-72" />
@@ -237,7 +275,12 @@ export function PatCreatePageSkeleton() {
 export function PatDetailPageSkeleton() {
   const label = useSkeletonRegionLabel();
   return (
-    <output aria-busy="true" aria-label={label} data-testid="pat-detail-skeleton" className="block space-y-5">
+    <output
+      aria-busy="true"
+      aria-label={label}
+      data-testid="pat-detail-skeleton"
+      className="block space-y-5"
+    >
       <Skeleton shape="text" className="h-4 w-56" />
       <div className="flex items-center justify-between gap-3">
         <div className="space-y-2">

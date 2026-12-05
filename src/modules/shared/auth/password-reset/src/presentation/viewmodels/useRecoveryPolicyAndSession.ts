@@ -95,7 +95,11 @@ export function useRecoveryPolicyAndSession(params: {
 
   const purgeClientAndServerSession = useCallback(
     async (callServerLogout: boolean) => {
-      if (callServerLogout || secureTokenService.hasToken() || useAppStore.getState().isAuthenticated) {
+      if (
+        callServerLogout ||
+        secureTokenService.hasToken() ||
+        useAppStore.getState().isAuthenticated
+      ) {
         try {
           await authRepoRef.current.logout();
         } catch {
@@ -108,7 +112,7 @@ export function useRecoveryPolicyAndSession(params: {
       authBroadcast.broadcastLogout();
       setSessionDismissed(true);
     },
-    [queryClient]
+    [queryClient],
   );
 
   const signOutActiveSession = useCallback(async () => {
@@ -131,7 +135,7 @@ export function useRecoveryPolicyAndSession(params: {
     fetchedPolicy;
 
   const targetPolicyTenantId =
-    selectedWorkspaces.length === 1 ? selectedWorkspaces[0].tenantId : tenantId ?? undefined;
+    selectedWorkspaces.length === 1 ? selectedWorkspaces[0].tenantId : (tenantId ?? undefined);
 
   useEffect(() => {
     if (step !== "new-password" || effectivePolicy) return;

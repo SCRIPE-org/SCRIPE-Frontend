@@ -57,10 +57,10 @@ const MATRIX_ROW =
  * it steps to the raised fill instead, the same value that tint resolves to.
  */
 const STICKY_LABEL_COLUMN =
-  "sticky start-0 bg-nx-surface transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none group-hover:bg-nx-raised";
+  "sticky start-0 z-raised border-e border-nx-line bg-nx-surface transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none group-hover:bg-nx-raised";
 
 /** Marketing sub-labels sit under the figure they qualify, never beside it. */
-const CELL_SUBLABEL = "max-w-[120px] text-center text-[10px] leading-tight";
+const CELL_SUBLABEL = "max-w-[120px] text-center text-xs leading-tight";
 
 /**
  * Renders a price in the reader's locale.
@@ -202,7 +202,7 @@ function FeatureMatrixCell({
       {displayLabel ? (
         <div className="flex flex-col items-center gap-0.5">
           <span className="text-sm font-medium text-nx-accent">{displayLabel}</span>
-          <span className="text-[10px] text-nx-ink-3">{value}</span>
+          <span className="text-xs text-nx-ink-3 tabular-nums">{value}</span>
         </div>
       ) : (
         <MatrixCell value={value} />
@@ -380,7 +380,7 @@ export function EditionComparisonView() {
                 ? "max-w-2xl grid-cols-1 md:grid-cols-2"
                 : colCount === 3
                   ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-                  : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+                  : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
           )}
         >
           {editions.map((ed: Edition, idx: number) => (
@@ -412,9 +412,9 @@ export function EditionComparisonView() {
             hairline and the corner radius. */}
         <div className="overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface">
           <Table>
-            <TableHeader>
+            <TableHeader sticky>
               <TableRow className="border-b border-nx-line bg-nx-raised">
-                <TableHead className="sticky start-0 z-raised w-64 bg-nx-raised font-semibold text-nx-ink">
+                <TableHead className="sticky start-0 z-20 w-64 border-e border-nx-line bg-nx-raised font-semibold text-nx-ink">
                   {t("entitlements.editions.feature")}
                 </TableHead>
                 {editions.map((ed: Edition) => (
@@ -448,7 +448,7 @@ export function EditionComparisonView() {
                       key={ed.id}
                       className={cn(
                         "text-center font-semibold tabular-nums",
-                        isHL && comparisonHighlightClasses
+                        isHL && comparisonHighlightClasses,
                       )}
                     >
                       {info?.isContactSales ? (
@@ -484,7 +484,7 @@ export function EditionComparisonView() {
                     key={ed.id}
                     className={cn(
                       "text-center",
-                      ed.id === recommendedEditionId && comparisonHighlightClasses
+                      ed.id === recommendedEditionId && comparisonHighlightClasses,
                     )}
                   >
                     <div className="flex justify-center">
@@ -493,14 +493,14 @@ export function EditionComparisonView() {
                           {ed.trialIsFree
                             ? formatComparisonMessage(
                                 t("entitlements.editions.comparison.trialDaysFree"),
-                                { days: ed.trialDurationDays }
+                                { days: ed.trialDurationDays },
                               )
                             : formatComparisonMessage(
                                 t("entitlements.editions.comparison.trialDaysDiscount"),
                                 {
                                   days: ed.trialDurationDays,
                                   discount: ed.trialDiscountPercent,
-                                }
+                                },
                               )}
                         </span>
                       ) : (
@@ -550,7 +550,7 @@ export function EditionComparisonView() {
                   ? t("entitlements.editions.comparison.hideFeatures")
                   : formatComparisonMessage(
                       t("entitlements.editions.comparison.showAllFeaturesCount"),
-                      { count: totalFeatureCount }
+                      { count: totalFeatureCount },
                     )}
                 {showAllFeatures ? (
                   <ChevronUp aria-hidden="true" className="h-4 w-4" />

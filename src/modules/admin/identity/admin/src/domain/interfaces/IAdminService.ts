@@ -27,6 +27,8 @@ export interface ServiceAdminListParams {
   pageSize: number;
   search?: string;
   isActive?: boolean;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /**
@@ -111,7 +113,7 @@ export interface IAdminService {
   syncRoles(
     adminId: string,
     assignments: SyncRoleAssignmentJson[],
-    scopeTenantId?: string
+    scopeTenantId?: string,
   ): Promise<void>;
 
   /**

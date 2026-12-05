@@ -90,7 +90,7 @@ const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, 
       onKeyDown,
       ...props
     },
-    ref
+    ref,
   ) => {
     const { switchStyle: settingsSwitchStyle } = useSettings();
     const { t } = useI18n();
@@ -153,7 +153,7 @@ const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, 
       "disabled:data-[state=checked]:border-nx-line disabled:data-[state=checked]:bg-nx-raised-2 disabled:data-[state=checked]:shadow-none",
       // inert outranks invalid, exactly as in input.tsx
       "disabled:aria-[invalid=true]:border-nx-line",
-      className
+      className,
     );
 
     const thumbClassName = cn(
@@ -172,7 +172,7 @@ const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, 
       "data-[state=unchecked]:translate-x-0",
       // Physical travel, no rtl: variant — the Root carries dir="ltr" so OFF is
       // always physically left and ON always physically right, in both locales.
-      skin.travel
+      skin.travel,
     );
 
     const rootProps = {
@@ -224,7 +224,7 @@ const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, 
             className={cn(
               LABEL_BASE,
               isOn ? "text-nx-ink-3" : "text-nx-ink",
-              dimmed && "text-nx-ink-3"
+              dimmed && "text-nx-ink-3",
             )}
           >
             {defaultOffLabel}
@@ -237,7 +237,7 @@ const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, 
             className={cn(
               LABEL_BASE,
               isOn ? "text-nx-ink" : "text-nx-ink-3",
-              dimmed && "text-nx-ink-3"
+              dimmed && "text-nx-ink-3",
             )}
           >
             {defaultOnLabel}
@@ -254,7 +254,7 @@ const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, 
         <SwitchPrimitives.Thumb className={thumbClassName} />
       </SwitchPrimitives.Root>
     );
-  }
+  },
 );
 
 Switch.displayName = SwitchPrimitives.Root.displayName;

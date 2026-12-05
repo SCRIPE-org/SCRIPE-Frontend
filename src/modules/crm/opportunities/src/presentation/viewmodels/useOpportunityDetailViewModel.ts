@@ -5,7 +5,10 @@ import { useQuery } from "@tanstack/react-query";
 import { qk } from "@core/common/query-keys";
 import { getCrmContainer } from "@modules/crm/di";
 import { useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
-import { getCustomFieldsExtension, normalizeCustomFieldValuesForSave } from "@core/crud/customFieldsExtension";
+import {
+  getCustomFieldsExtension,
+  normalizeCustomFieldValuesForSave,
+} from "@core/crud/customFieldsExtension";
 import type {
   OpportunityDetailResult,
   MoveOpportunityStageInput,
@@ -36,7 +39,7 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
       enabled: enabled && Boolean(opportunityId),
       staleTime: 30_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const pipelineQuery = useQuery<PipelineDefinition | null>(
@@ -51,7 +54,7 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
       enabled,
       staleTime: 60_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const rolesQuery = useQuery<DealContactRole[]>(
@@ -59,31 +62,45 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
       queryKey: [...qk.crm.opportunityDetail(tenantId, opportunityId), "roles"],
       queryFn: async () => {
         const repo = getCrmContainer().opportunityRepository;
-        return typeof repo?.getContactRoles === "function" ? repo.getContactRoles(opportunityId) : [];
+        return typeof repo?.getContactRoles === "function"
+          ? repo.getContactRoles(opportunityId)
+          : [];
       },
       enabled: enabled && Boolean(opportunityId),
       staleTime: 30_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const fulfillmentQuery = useQuery<boolean>(
     {
-      queryKey: qk.crm.activities(tenantId, { opportunityId, activityKind: "FulfillmentRequested" }),
+      queryKey: qk.crm.activities(tenantId, {
+        opportunityId,
+        activityKind: "FulfillmentRequested",
+      }),
       queryFn: async () => {
         const actRepo = getCrmContainer().activityRepository;
         if (typeof actRepo?.getActivities !== "function") return false;
-        const res = await actRepo.getActivities({ opportunityId, activityKind: "FulfillmentRequested", page: 1, pageSize: 5 });
-        return Boolean((res.items && res.items.length > 0) || (res.totalCount && res.totalCount > 0));
+        const res = await actRepo.getActivities({
+          opportunityId,
+          activityKind: "FulfillmentRequested",
+          page: 1,
+          pageSize: 5,
+        });
+        return Boolean(
+          (res.items && res.items.length > 0) || (res.totalCount && res.totalCount > 0),
+        );
       },
       enabled: enabled && Boolean(opportunityId),
       staleTime: 30_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const invalidateDetail = useCallback(async () => {
-    await safeQueryClient.invalidateQueries({ queryKey: qk.crm.opportunityDetail(tenantId, opportunityId) });
+    await safeQueryClient.invalidateQueries({
+      queryKey: qk.crm.opportunityDetail(tenantId, opportunityId),
+    });
     await safeQueryClient.invalidateQueries({ queryKey: ["crm", "activities", tenantId] });
     await safeQueryClient.invalidateQueries({ queryKey: qk.crm.opportunities(tenantId) });
   }, [opportunityId, safeQueryClient, tenantId]);
@@ -113,20 +130,44 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
         try {
           const normalized = normalizeCustomFieldValuesForSave(input.customFieldValues);
           if (Object.keys(normalized).length > 0) {
-            await getCustomFieldsExtension()?.saveValues("crm.opportunity", input.opportunityId, normalized);
+            await getCustomFieldsExtension()?.saveValues(
+              "crm.opportunity",
+              input.opportunityId,
+              normalized,
+            );
           }
-        } catch { /* non-blocking custom fields write */ }
+        } catch {
+          /* non-blocking custom fields write */
+        }
       }
     }, "Failed to move stage");
 
   const handleCloseOpportunity = (input: CloseOpportunityInput) =>
-    runDetailMutation(() => getCrmContainer().opportunityRepository.closeOpportunity(input).then(() => undefined), "Failed to close opportunity");
+    runDetailMutation(
+      () =>
+        getCrmContainer()
+          .opportunityRepository.closeOpportunity(input)
+          .then(() => undefined),
+      "Failed to close opportunity",
+    );
 
   const handleReopenOpportunity = (input: ReopenOpportunityInput) =>
-    runDetailMutation(() => getCrmContainer().opportunityRepository.reopenOpportunity(input).then(() => undefined), "Failed to reopen opportunity");
+    runDetailMutation(
+      () =>
+        getCrmContainer()
+          .opportunityRepository.reopenOpportunity(input)
+          .then(() => undefined),
+      "Failed to reopen opportunity",
+    );
 
   const handleAssignOwner = (input: AssignOpportunityOwnerInput) =>
-    runDetailMutation(() => getCrmContainer().opportunityRepository.assignOwner(input).then(() => undefined), "Failed to assign owner");
+    runDetailMutation(
+      () =>
+        getCrmContainer()
+          .opportunityRepository.assignOwner(input)
+          .then(() => undefined),
+      "Failed to assign owner",
+    );
 
   const handleRequestFulfillment = async (): Promise<boolean> => {
     const opp = detailQuery.data?.opportunity;
@@ -150,7 +191,9 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
       await invalidateDetail();
       return true;
     } catch (err: unknown) {
-      setSubmitError(err instanceof Error ? err.message : "Failed to dispatch HQ fulfillment handoff.");
+      setSubmitError(
+        err instanceof Error ? err.message : "Failed to dispatch HQ fulfillment handoff.",
+      );
       return false;
     }
   };
@@ -179,7 +222,8 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
     setSubmitError(null);
     try {
       const repo = getCrmContainer().opportunityRepository;
-      if (typeof repo?.removeContactRole === "function") await repo.removeContactRole(opp.id, roleId);
+      if (typeof repo?.removeContactRole === "function")
+        await repo.removeContactRole(opp.id, roleId);
       await invalidateDetail();
     } catch (err: unknown) {
       setSubmitError(err instanceof Error ? err.message : "Unable to remove stakeholder role");

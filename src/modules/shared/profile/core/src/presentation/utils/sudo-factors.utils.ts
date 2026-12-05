@@ -8,7 +8,7 @@ const FACTOR_PRIORITY: SudoFactorMethod[] = ["passkey", "totp", "password"];
 export function computeAllowedFactors(
   policy: string,
   availableMethods: SudoFactorMethod[],
-  allowsPasswordFallback: boolean
+  allowsPasswordFallback: boolean,
 ): SudoFactorMethod[] {
   let base: SudoFactorMethod[] = [];
   if (policy === "PasskeyRequired") {

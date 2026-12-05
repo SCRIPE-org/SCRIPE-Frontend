@@ -36,7 +36,7 @@ interface AppState {
     user: User,
     permissions: PermissionCode[],
     roles: AdminRole[],
-    isFreshLogin?: boolean
+    isFreshLogin?: boolean,
   ) => void;
   beginSessionTransition: () => void;
   logout: () => void;
@@ -48,7 +48,7 @@ interface AppState {
   setSubscriptionInfo: (
     status: string | null,
     gracePhase: string | null,
-    editionName: string | null
+    editionName: string | null,
   ) => void;
 
   // Must Change Password (force password change on first login)
@@ -112,11 +112,7 @@ export const useAppStore = create<AppState>()(
         }
         set(() => {
           const resolvedRoles =
-            roles && roles.length > 0
-              ? roles
-              : Array.isArray(user.roles)
-                ? user.roles
-                : [];
+            roles && roles.length > 0 ? roles : Array.isArray(user.roles) ? user.roles : [];
           const resolvedPermissions = Array.isArray(permissions)
             ? permissions
             : Array.isArray(user.permissions)
@@ -266,6 +262,6 @@ export const useAppStore = create<AppState>()(
           }
         }
       },
-    }
-  )
+    },
+  ),
 );

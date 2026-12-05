@@ -23,7 +23,7 @@ import { TenantTableSection } from "../components/TenantTableSection";
 
 const ReportExportDialog = dynamic(
   () => import("@core/ui/report-export-dialog").then((m) => ({ default: m.ReportExportDialog })),
-  { ssr: false }
+  { ssr: false },
 );
 
 /**

@@ -102,7 +102,7 @@ export function HealthHeader({
           size="sm"
           onClick={() => setAutoRefresh(!autoRefresh)}
           title={autoRefresh ? "Telemetry live stream active (8s)" : "Telemetry stream paused"}
-          className={`h-8.5 cursor-pointer gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold transition-colors ${
+          className={`h-9 cursor-pointer gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold transition-colors ${
             autoRefresh
               ? "border-primary/40 bg-primary/10 text-nx-ink"
               : "text-nx-ink-3 hover:text-nx-ink"
@@ -112,7 +112,7 @@ export function HealthHeader({
             className={`h-2 w-2 rounded-full ${
               autoRefresh
                 ? "animate-pulse bg-primary shadow-[0_0_6px_rgba(198,255,0,0.8)]"
-                : "bg-nx-ink-3/60"
+                : "bg-muted-foreground/60"
             }`}
           />
           <Sparkles className="h-3.5 w-3.5 text-primary" />
@@ -125,13 +125,16 @@ export function HealthHeader({
             <Button
               variant="outline"
               size="sm"
-              className="h-8.5 cursor-pointer gap-2 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:bg-nx-raised"
+              className="h-9 cursor-pointer gap-2 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:bg-nx-raised"
             >
               <Calendar className="h-3.5 w-3.5 text-nx-ink-3" />
               <span>{currentRangeLabel}</span>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-40 border-nx-line bg-nx-surface text-nx-ink">
+          <DropdownMenuContent
+            align="end"
+            className="w-40 border-nx-line bg-nx-surface text-nx-ink"
+          >
             {ranges.map((range) => (
               <DropdownMenuItem
                 key={range.key}
@@ -153,7 +156,7 @@ export function HealthHeader({
           size="sm"
           onClick={() => refetch()}
           disabled={isRefetching}
-          className="h-8.5 cursor-pointer gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:bg-nx-raised"
+          className="h-9 cursor-pointer gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:bg-nx-raised"
         >
           <RotateCw className={`h-3.5 w-3.5 ${isRefetching ? "animate-spin text-primary" : ""}`} />
           <span className="hidden sm:inline">
@@ -169,7 +172,7 @@ export function HealthHeader({
           variant="outline"
           size="sm"
           asChild
-          className="h-8.5 gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:bg-nx-raised"
+          className="h-9 gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:bg-nx-raised"
         >
           <a
             href="/health"

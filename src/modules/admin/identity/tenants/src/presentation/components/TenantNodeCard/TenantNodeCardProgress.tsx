@@ -48,7 +48,7 @@ export function TenantNodeCardProgress({
             <div
               className={cn(
                 "h-full rounded-full transition-[width] duration-nx-standard ease-nx-enter motion-reduce:transition-none",
-                progressColor
+                progressColor,
               )}
               style={{ width: `${progress}%` }}
             />

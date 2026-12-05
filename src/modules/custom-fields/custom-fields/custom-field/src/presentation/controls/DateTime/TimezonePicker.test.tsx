@@ -60,7 +60,7 @@ if (typeof Element.prototype.scrollIntoView !== "function") {
 describe("TimezonePicker", () => {
   it("computes a real accessible name via aria-label", () => {
     render(
-      <TimezonePicker id="tz" value="UTC" onChange={vi.fn()} aria-label="Timezone for Meeting" />
+      <TimezonePicker id="tz" value="UTC" onChange={vi.fn()} aria-label="Timezone for Meeting" />,
     );
     expect(screen.getByRole("combobox", { name: "Timezone for Meeting" })).toBeInTheDocument();
   });
@@ -89,7 +89,7 @@ describe("TimezonePicker", () => {
   // ── The half-filled-state guard: no way to clear the zone to "" ─────────
   it("renders no clear ('x') affordance -- a zone can only be replaced, never blanked", () => {
     render(
-      <TimezonePicker id="tz" value="Africa/Cairo" onChange={vi.fn()} aria-label="Timezone" />
+      <TimezonePicker id="tz" value="Africa/Cairo" onChange={vi.fn()} aria-label="Timezone" />,
     );
     const trigger = screen.getByRole("combobox", { name: "Timezone" });
     // GenericSelect defaults `allowClear` to true, which would otherwise
@@ -111,7 +111,7 @@ describe("TimezonePicker", () => {
         value="Not/ARealZoneButAlreadyStored"
         onChange={vi.fn()}
         aria-label="Timezone"
-      />
+      />,
     );
     fireEvent.click(screen.getByRole("combobox", { name: "Timezone" }));
     // NOT queried by accessible name: this option is also the CURRENTLY
@@ -126,18 +126,18 @@ describe("TimezonePicker", () => {
       .find(
         (el) =>
           el.getAttribute("data-value") ===
-          "Not/ARealZoneButAlreadyStored Not/ARealZoneButAlreadyStored"
+          "Not/ARealZoneButAlreadyStored Not/ARealZoneButAlreadyStored",
       );
     expect(option).toBeInTheDocument();
   });
 
   it("disables the picker when disabled is true", () => {
     render(
-      <TimezonePicker id="tz" value="UTC" onChange={vi.fn()} aria-label="Timezone" disabled />
+      <TimezonePicker id="tz" value="UTC" onChange={vi.fn()} aria-label="Timezone" disabled />,
     );
     expect(screen.getByRole("combobox", { name: "Timezone" })).toHaveAttribute(
       "aria-disabled",
-      "true"
+      "true",
     );
   });
 });

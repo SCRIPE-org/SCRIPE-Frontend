@@ -32,7 +32,7 @@ export function PlatformActivityMap({
   const { enrichedCountries, activeCountries, sortedCountries, countryStyles } = useMapData(
     regionNodes,
     summary,
-    recentActivity
+    recentActivity,
   );
 
   const {

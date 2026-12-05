@@ -12,6 +12,7 @@
 import { useState, memo } from "react";
 import { useEditionPricingViewModel } from "../viewmodels/useEditionPricingViewModel";
 import { useI18n } from "@core/providers/i18n-provider";
+import { CellStatusDot } from "@core/crud";
 import { Card, CardContent, CardHeader, CardTitle } from "@core/ui/card";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
@@ -20,6 +21,7 @@ import { Badge } from "@core/ui/badge";
 import { Skeleton } from "@core/ui/skeleton";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
 import { Slider } from "@core/ui/slider";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@core/ui/table";
 import { Textarea } from "@core/ui/textarea";
 import {
   Dialog,
@@ -357,107 +359,117 @@ export const PricingTab = memo(function PricingTab({
               </div>
             ) : (
               <div className="overflow-hidden rounded-nx-md border border-nx-line">
-                {/* Table Header */}
-                <div className="grid grid-cols-[140px_1fr_1fr_60px] gap-3 border-b border-nx-line bg-nx-raised px-4 py-2.5 text-xs font-medium uppercase tracking-wider text-nx-ink-3">
-                  <span>{t("entitlements.pricing.currency")}</span>
-                  <span>{t("entitlements.pricing.monthly")}</span>
-                  <span>{t("entitlements.pricing.yearly")}</span>
-                  <span />
-                </div>
+                <Table>
+                  <TableHeader sticky>
+                    <TableRow className="border-nx-line">
+                      <TableHead className="w-[150px]">
+                        {t("entitlements.pricing.currency")}
+                      </TableHead>
+                      <TableHead variant="numeric" className="text-start">
+                        {t("entitlements.pricing.monthly")}
+                      </TableHead>
+                      <TableHead variant="numeric" className="text-start">
+                        {t("entitlements.pricing.yearly")}
+                      </TableHead>
+                      <TableHead className="w-[60px]" />
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {vm.overrides.map((row) => {
+                      const info = getCurrencyInfo(row.currency);
+                      const savings = vm.yearlySavingsPercent(row.currency);
 
-                {/* Override Rows */}
-                <div className="divide-y divide-nx-line">
-                  {vm.overrides.map((row) => {
-                    const info = getCurrencyInfo(row.currency);
-                    const savings = vm.yearlySavingsPercent(row.currency);
+                      return (
+                        <TableRow key={row.currency} className="group border-nx-line">
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <span className="text-lg leading-none" aria-hidden="true">
+                                {info?.flag || "FX"}
+                              </span>
+                              <div>
+                                <span className="text-sm font-semibold text-nx-ink">
+                                  {row.currency}
+                                </span>
+                                <p className="text-xs leading-tight text-nx-ink-3">{info?.name}</p>
+                              </div>
+                            </div>
+                          </TableCell>
 
-                    return (
-                      <div
-                        key={row.currency}
-                        className="group grid grid-cols-[140px_1fr_1fr_60px] items-center gap-3 px-4 py-3 transition-colors duration-nx-micro ease-nx-enter hover:bg-nx-hover motion-reduce:transition-none"
-                      >
-                        {/* Currency Label */}
-                        <div className="flex items-center gap-2">
-                          <span className="text-lg leading-none">{info?.flag || "FX"}</span>
-                          <div>
-                            <span className="text-sm font-semibold">{row.currency}</span>
-                            <p className="text-[10px] leading-tight text-nx-ink-3">{info?.name}</p>
-                          </div>
-                        </div>
+                          <TableCell variant="numeric" className="text-start tabular-nums">
+                            <div className="relative">
+                              <span className="absolute start-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-nx-ink-3">
+                                {info?.symbol || "$"}
+                              </span>
+                              <Input
+                                type="number"
+                                value={row.monthlyAmount || ""}
+                                onChange={(e) =>
+                                  vm.updateOverride(
+                                    row.currency,
+                                    "monthly",
+                                    parseLocalizedNumber(e.target.value) ?? 0,
+                                  )
+                                }
+                                aria-label={`${row.currency} ${t("entitlements.pricing.monthly")}`}
+                                className="h-8 ps-8 text-end text-sm tabular-nums"
+                                min={0}
+                                step="0.01"
+                                placeholder="0.00"
+                              />
+                            </div>
+                          </TableCell>
 
-                        {/* Monthly Price */}
-                        <div className="relative">
-                          <span className="absolute start-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-nx-ink-3">
-                            {info?.symbol || "$"}
-                          </span>
-                          <Input
-                            type="number"
-                            value={row.monthlyAmount || ""}
-                            onChange={(e) =>
-                              vm.updateOverride(
-                                row.currency,
-                                "monthly",
-                                parseLocalizedNumber(e.target.value) ?? 0
-                              )
-                            }
-                            aria-label={`${row.currency} ${t("entitlements.pricing.monthly")}`}
-                            className="h-8 ps-8 text-end text-sm tabular-nums"
-                            min={0}
-                            step="0.01"
-                            placeholder="0.00"
-                          />
-                        </div>
+                          <TableCell variant="numeric" className="text-start tabular-nums">
+                            <div className="flex items-center gap-2">
+                              <div className="relative flex-1">
+                                <span className="absolute start-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-nx-ink-3">
+                                  {info?.symbol || "$"}
+                                </span>
+                                <Input
+                                  type="number"
+                                  value={row.yearlyAmount || ""}
+                                  onChange={(e) =>
+                                    vm.updateOverride(
+                                      row.currency,
+                                      "yearly",
+                                      parseLocalizedNumber(e.target.value) ?? 0,
+                                    )
+                                  }
+                                  aria-label={`${row.currency} ${t("entitlements.pricing.yearly")}`}
+                                  className="h-8 ps-8 text-end text-sm tabular-nums"
+                                  min={0}
+                                  step="0.01"
+                                  placeholder="0.00"
+                                />
+                              </div>
+                              {savings > 0 && (
+                                <Badge
+                                  variant="outline"
+                                  className="h-5 shrink-0 border-success/30 bg-success/10 px-1.5 py-0 text-xs tabular-nums text-success"
+                                >
+                                  <TrendingDown className="me-0.5 h-2.5 w-2.5" aria-hidden="true" />
+                                  {savings}%
+                                </Badge>
+                              )}
+                            </div>
+                          </TableCell>
 
-                        {/* Yearly Price + Savings */}
-                        <div className="flex items-center gap-2">
-                          <div className="relative flex-1">
-                            <span className="absolute start-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-nx-ink-3">
-                              {info?.symbol || "$"}
-                            </span>
-                            <Input
-                              type="number"
-                              value={row.yearlyAmount || ""}
-                              onChange={(e) =>
-                                vm.updateOverride(
-                                  row.currency,
-                                  "yearly",
-                                  parseLocalizedNumber(e.target.value) ?? 0
-                                )
-                              }
-                              aria-label={`${row.currency} ${t("entitlements.pricing.yearly")}`}
-                              className="h-8 ps-8 text-end text-sm tabular-nums"
-                              min={0}
-                              step="0.01"
-                              placeholder="0.00"
-                            />
-                          </div>
-                          {savings > 0 && (
-                            <Badge
-                              variant="outline"
-                              className="h-5 shrink-0 border-success/30 bg-success/5 px-1.5 py-0 text-[10px] text-success"
+                          <TableCell className="text-center">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7 text-nx-ink-2 opacity-0 transition-opacity duration-nx-micro ease-nx-enter hover:text-destructive group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none"
+                              onClick={() => vm.removeOverride(row.currency)}
+                              aria-label={`${t("common.remove")} ${row.currency}`}
                             >
-                              <TrendingDown className="me-0.5 h-2.5 w-2.5" aria-hidden="true" />
-                              {savings}%
-                            </Badge>
-                          )}
-                        </div>
-
-                        {/* Delete */}
-                        <div className="flex justify-center">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-nx-ink-2 opacity-0 transition-opacity duration-nx-micro ease-nx-enter hover:text-destructive group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none"
-                            onClick={() => vm.removeOverride(row.currency)}
-                            aria-label={`${t("common.remove")} ${row.currency}`}
-                          >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          </Button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
               </div>
             )}
           </CardContent>
@@ -499,48 +511,57 @@ export const PricingTab = memo(function PricingTab({
 
             {showPreview && (
               <CardContent className="pt-0">
-                <p className="mb-3 text-[11px] text-nx-ink-3">
+                <p className="mb-3 text-xs text-nx-ink-3">
                   {t("entitlements.pricing.previewDesc")}
                 </p>
-                <div className="overflow-hidden rounded-nx-md border border-nx-line">
-                  <div className="grid grid-cols-[110px_1fr_1fr_80px] gap-3 border-b border-nx-line bg-nx-raised px-4 py-2 text-xs font-medium uppercase tracking-wider text-nx-ink-3">
-                    <span>{t("entitlements.pricing.currency")}</span>
-                    <span>{t("entitlements.pricing.monthly")}</span>
-                    <span>{t("entitlements.pricing.yearly")}</span>
-                    <span>{t("entitlements.pricing.source")}</span>
-                  </div>
-                  <div className="max-h-[300px] divide-y divide-nx-line overflow-y-auto">
-                    {vm.preview.map((row) => {
-                      const info = getCurrencyInfo(row.currency);
-                      return (
-                        <div
-                          key={row.currency}
-                          className="grid grid-cols-[110px_1fr_1fr_80px] items-center gap-3 px-4 py-2.5 text-sm"
-                        >
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-base">{info?.flag || "FX"}</span>
-                            <span className="text-xs font-medium">{row.currency}</span>
-                          </div>
-                          <span className="text-xs tabular-nums">
-                            {formatPrice(row.monthlyAmount, row.currency)}
-                          </span>
-                          <span className="text-xs tabular-nums">
-                            {formatPrice(row.yearlyAmount, row.currency)}
-                          </span>
-                          <Badge
-                            variant={row.source === "explicit" ? "default" : "outline"}
-                            className={`h-4 px-1.5 py-0 text-[9px] ${
-                              row.source === "auto" ? "border-info/30 bg-info/5 text-info" : ""
-                            }`}
-                          >
-                            {row.source === "explicit"
-                              ? t("entitlements.pricing.explicit")
-                              : t("entitlements.pricing.autoConverted")}
-                          </Badge>
-                        </div>
-                      );
-                    })}
-                  </div>
+                <div className="max-h-[340px] overflow-auto rounded-nx-md border border-nx-line">
+                  <Table>
+                    <TableHeader sticky>
+                      <TableRow className="border-nx-line">
+                        <TableHead className="w-[120px]">
+                          {t("entitlements.pricing.currency")}
+                        </TableHead>
+                        <TableHead variant="numeric">{t("entitlements.pricing.monthly")}</TableHead>
+                        <TableHead variant="numeric">{t("entitlements.pricing.yearly")}</TableHead>
+                        <TableHead>{t("entitlements.pricing.source")}</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {vm.preview.map((row) => {
+                        const info = getCurrencyInfo(row.currency);
+                        return (
+                          <TableRow key={row.currency} className="border-nx-line">
+                            <TableCell>
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-base" aria-hidden="true">
+                                  {info?.flag || "FX"}
+                                </span>
+                                <span className="text-xs font-medium text-nx-ink">
+                                  {row.currency}
+                                </span>
+                              </div>
+                            </TableCell>
+                            <TableCell variant="numeric" className="text-xs tabular-nums">
+                              {formatPrice(row.monthlyAmount, row.currency)}
+                            </TableCell>
+                            <TableCell variant="numeric" className="text-xs tabular-nums">
+                              {formatPrice(row.yearlyAmount, row.currency)}
+                            </TableCell>
+                            <TableCell>
+                              <CellStatusDot
+                                tone={row.source === "explicit" ? "accent" : "info"}
+                                label={
+                                  row.source === "explicit"
+                                    ? t("entitlements.pricing.explicit")
+                                    : t("entitlements.pricing.autoConverted")
+                                }
+                              />
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
                 </div>
               </CardContent>
             )}

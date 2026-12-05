@@ -65,6 +65,6 @@ export const useCurrencyPreference = create<CurrencyPreferenceState>()(
         displayCurrency: state.displayMode === "always" ? state.displayCurrency : "USD",
         displayMode: state.displayMode === "always" ? ("always" as const) : ("native" as const),
       }),
-    }
-  )
+    },
+  ),
 );

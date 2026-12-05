@@ -45,7 +45,7 @@ export class EntityLookupService implements IEntityLookupService {
     const response = await this.api.get<EntityLookupType[]>(
       ENTITY_LOOKUP_ENDPOINTS.TYPES,
       undefined,
-      signal
+      signal,
     );
     return response ?? [];
   }
@@ -65,7 +65,7 @@ export class EntityLookupService implements IEntityLookupService {
   async search(
     entityTypeKey: string,
     query: EntityLookupSearchQuery,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<PagedResult<EntityLookupItem>> {
     try {
       return await this.api.get<PagedResult<EntityLookupItem>>(
@@ -75,7 +75,7 @@ export class EntityLookupService implements IEntityLookupService {
           page: query.page,
           pageSize: query.pageSize,
         },
-        signal
+        signal,
       );
     } catch (error) {
       throw EntityLookupError.from(error);
@@ -92,13 +92,13 @@ export class EntityLookupService implements IEntityLookupService {
   async resolve(
     entityTypeKey: string,
     encryptedId: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<EntityLookupItem> {
     try {
       return await this.api.get<EntityLookupItem>(
         ENTITY_LOOKUP_ENDPOINTS.RESOLVE(entityTypeKey, encryptedId),
         undefined,
-        signal
+        signal,
       );
     } catch (error) {
       throw EntityLookupError.from(error);

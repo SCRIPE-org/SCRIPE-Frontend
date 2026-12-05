@@ -82,7 +82,7 @@ export function useStageInspectorViewModel({
 
   const allowInboundFromAny = Boolean(
     selectedStage &&
-      incoming.some((tr) => tr.fromStageKey === "*" || tr.fromStageKeys?.includes("*")),
+    incoming.some((tr) => tr.fromStageKey === "*" || tr.fromStageKeys?.includes("*")),
   );
 
   const coreFieldKeys = activeEntity === "lead" ? LEAD_EXIT_FIELD_KEYS : DEAL_EXIT_FIELD_KEYS;
@@ -98,9 +98,7 @@ export function useStageInspectorViewModel({
 
   const handleCreateCustomField = () => {
     if (!selectedStage || !onAddCrmCustomField || !newCfNameEn.trim()) return;
-    const key = (newCfKey.trim() || newCfNameEn.trim())
-      .toLowerCase()
-      .replace(/[^a-z0-9_]+/g, "_");
+    const key = (newCfKey.trim() || newCfNameEn.trim()).toLowerCase().replace(/[^a-z0-9_]+/g, "_");
     onAddCrmCustomField({
       entityTypeKey: activeEntity === "lead" ? "crm.lead" : "crm.opportunity",
       key,

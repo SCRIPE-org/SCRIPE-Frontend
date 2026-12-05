@@ -39,7 +39,7 @@ export interface ICategoriesRepository {
       icon: string;
       description: string;
       sortOrder: number;
-    }>
+    }>,
   ): Promise<void>;
 
   /** Soft-delete a marketplace category by encrypted ID. */

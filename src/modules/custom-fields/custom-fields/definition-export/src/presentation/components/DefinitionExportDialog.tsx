@@ -80,7 +80,7 @@ export function DefinitionExportDialog({ open, onOpenChange }: DefinitionExportD
         label: `${language === "ar" ? item.displayNameAr : item.displayNameEn} (${item.key})`,
       })),
     ],
-    [entityTypes, language, t]
+    [entityTypes, language, t],
   );
 
   const handleOpenChange = React.useCallback(
@@ -90,7 +90,7 @@ export function DefinitionExportDialog({ open, onOpenChange }: DefinitionExportD
       if (!next) vm.reset();
       onOpenChange(next);
     },
-    [onOpenChange, vm]
+    [onOpenChange, vm],
   );
 
   const exported = vm.lastExport;

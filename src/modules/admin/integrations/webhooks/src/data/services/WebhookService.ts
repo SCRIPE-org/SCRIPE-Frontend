@@ -39,7 +39,7 @@ export class WebhookService implements IWebhookService {
   async getAll(params: ServiceWebhookListParams): Promise<WebhookListResponseJson> {
     const url = buildUrl(
       WEBHOOKS_ENDPOINTS.LIST,
-      params as unknown as Record<string, string | number | boolean | null | undefined>
+      params as unknown as Record<string, string | number | boolean | null | undefined>,
     );
     return this.api.get(url);
   }
@@ -75,7 +75,7 @@ export class WebhookService implements IWebhookService {
   // ─── Delivery Logs ────────────────────────────────
 
   async getDeliveryLogs(
-    params: ServiceDeliveryLogParams
+    params: ServiceDeliveryLogParams,
   ): Promise<WebhookDeliveryLogListResponseJson> {
     const { subscriptionId, ...rest } = params;
     const url = buildUrl(WEBHOOKS_ENDPOINTS.DELIVERY_LOGS(subscriptionId), rest);
@@ -95,7 +95,7 @@ export class WebhookService implements IWebhookService {
   }> {
     // Stats are embedded in the subscription detail response
     const detail = await this.api.get<WebhookSubscriptionJson>(
-      WEBHOOKS_ENDPOINTS.BY_ID(subscriptionId)
+      WEBHOOKS_ENDPOINTS.BY_ID(subscriptionId),
     );
     return {
       totalDeliveries: detail.totalDeliveries,
@@ -120,7 +120,7 @@ export class WebhookService implements IWebhookService {
   // ─── Dead Letter Queue ────────────────────────────
 
   async getDeadLetters(
-    params: ServiceDeadLetterParams
+    params: ServiceDeadLetterParams,
   ): Promise<WebhookDeliveryLogListResponseJson> {
     const { subscriptionId, ...rest } = params;
     const url = buildUrl(WEBHOOKS_ENDPOINTS.DEAD_LETTERS(subscriptionId), rest);

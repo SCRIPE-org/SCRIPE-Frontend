@@ -33,17 +33,13 @@ describe("ai-copilot-demo", () => {
 
   it("matches English and Arabic prompts deterministically to the two scripted scenarios", () => {
     expect(matchScenarioFromPrompt(copilotEn.welcome.scenario1Prompt)).toBe(
-      "academy-coach-replacement"
+      "academy-coach-replacement",
     );
     expect(matchScenarioFromPrompt(copilotAr.welcome.scenario1Prompt)).toBe(
-      "academy-coach-replacement"
+      "academy-coach-replacement",
     );
-    expect(matchScenarioFromPrompt(copilotEn.welcome.scenario2Prompt)).toBe(
-      "financial-q3-report"
-    );
-    expect(matchScenarioFromPrompt(copilotAr.welcome.scenario2Prompt)).toBe(
-      "financial-q3-report"
-    );
+    expect(matchScenarioFromPrompt(copilotEn.welcome.scenario2Prompt)).toBe("financial-q3-report");
+    expect(matchScenarioFromPrompt(copilotAr.welcome.scenario2Prompt)).toBe("financial-q3-report");
     expect(matchScenarioFromPrompt("what is the weather in Cairo?")).toBeNull();
   });
 
@@ -55,17 +51,17 @@ describe("ai-copilot-demo", () => {
     expect(expenseTotal).toBe(FINANCIAL_KPIS.totalExpensesEgp);
 
     expect(FINANCIAL_KPIS.totalRevenueEgp - FINANCIAL_KPIS.totalExpensesEgp).toBe(
-      FINANCIAL_KPIS.operatingSurplusEgp
+      FINANCIAL_KPIS.operatingSurplusEgp,
     );
 
     const monthlyRev = Number(
-      MONTHLY_FINANCIAL_SERIES.reduce((sum, m) => sum + m.revenueM, 0).toFixed(2)
+      MONTHLY_FINANCIAL_SERIES.reduce((sum, m) => sum + m.revenueM, 0).toFixed(2),
     );
     const monthlyExp = Number(
-      MONTHLY_FINANCIAL_SERIES.reduce((sum, m) => sum + m.expensesM, 0).toFixed(2)
+      MONTHLY_FINANCIAL_SERIES.reduce((sum, m) => sum + m.expensesM, 0).toFixed(2),
     );
     const monthlySurplus = Number(
-      MONTHLY_FINANCIAL_SERIES.reduce((sum, m) => sum + m.surplusM, 0).toFixed(2)
+      MONTHLY_FINANCIAL_SERIES.reduce((sum, m) => sum + m.surplusM, 0).toFixed(2),
     );
     expect(monthlyRev).toBe(4.85);
     expect(monthlyExp).toBe(3.72);
@@ -91,18 +87,14 @@ describe("ai-copilot-demo", () => {
     expect(copilotEn.header.tenantName).toBe("Arab Contractors FC");
     expect(copilotAr.header.tenantName).toBe("نادي المقاولون العرب");
 
-    expect(
-      SCENARIO_REGISTRY["academy-coach-replacement"].tools.map((t) => t.toolName)
-    ).toEqual([
+    expect(SCENARIO_REGISTRY["academy-coach-replacement"].tools.map((t) => t.toolName)).toEqual([
       "academy.sessions.list",
       "hr.coaches.checkAvailability",
       "venue.pitches.detectConflicts",
       "comms.guardians.stageNotices",
     ]);
 
-    expect(
-      SCENARIO_REGISTRY["financial-q3-report"].tools.map((t) => t.toolName)
-    ).toEqual([
+    expect(SCENARIO_REGISTRY["financial-q3-report"].tools.map((t) => t.toolName)).toEqual([
       "finance.ledger.consolidate",
       "academies.revenue.aggregate",
       "venue.bookings.summarize",

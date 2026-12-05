@@ -5,7 +5,7 @@ import type { CrmDealQuoteLineItem } from "../../domain/models/crm-opportunity-q
 /** Builds baseline quote line items from an opportunity's estimated amount when none are persisted yet. */
 export function buildDefaultQuoteItems(
   estimatedAmount: number | string | null | undefined,
-  t: (key: string) => string
+  t: (key: string) => string,
 ): CrmDealQuoteLineItem[] {
   const base = Number(estimatedAmount) || 100000;
   return [
@@ -29,12 +29,12 @@ export function buildDefaultQuoteItems(
 /** Computes quote gross subtotal, discount, tax, and net grand total safely. */
 export function computeQuoteFinancialTotals(
   quoteItems: readonly CrmDealQuoteLineItem[],
-  taxRateInput: string
+  taxRateInput: string,
 ) {
   const grossSubtotal = quoteItems.reduce((acc, item) => acc + item.quantity * item.unitPrice, 0);
   const netAfterDiscount = quoteItems.reduce(
     (acc, item) => acc + item.quantity * item.unitPrice * (1 - item.discountPct / 100),
-    0
+    0,
   );
   const discountAmount = Math.max(0, grossSubtotal - netAfterDiscount);
   const safeTaxRate = Math.max(0, Math.min(100, Number(taxRateInput) || 0));

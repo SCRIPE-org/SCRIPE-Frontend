@@ -52,7 +52,7 @@ export function EmergencyLockdownDialog({
     } catch (err: unknown) {
       if (isSudoCancelledError(err)) return;
       setLockdownError(
-        err instanceof Error && err.message ? err.message : t("profile.common.error")
+        err instanceof Error && err.message ? err.message : t("profile.common.error"),
       );
     }
   };
@@ -109,7 +109,8 @@ export function EmergencyLockdownDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="lockdown-confirm" className="text-xs font-semibold text-nx-ink">
-              {t("profile.lockdown.typePrompt")} <span className="font-mono text-destructive">{requiredKeyword}</span>:
+              {t("profile.lockdown.typePrompt")}{" "}
+              <span className="font-mono text-destructive">{requiredKeyword}</span>:
             </Label>
             <Input
               id="lockdown-confirm"

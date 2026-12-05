@@ -4,11 +4,7 @@ import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { qk } from "@core/common/query-keys";
 import { getCrmContainer } from "@modules/crm/di";
-import {
-  useCrmCurrency,
-  useCrmTenantScope,
-  useSafeQueryClient,
-} from "@modules/crm/shared";
+import { useCrmCurrency, useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
 import {
   OverviewEntity,
   type CrmOverviewData,
@@ -40,7 +36,7 @@ export interface CrmOverviewState {
 export function useCrmOverviewViewModel(
   searchQuery?: string,
   initialPipelineId: string = "all",
-  isRtl: boolean = false
+  isRtl: boolean = false,
 ) {
   const safeQueryClient = useSafeQueryClient();
   const { tenantId } = useCrmTenantScope();
@@ -56,7 +52,7 @@ export function useCrmOverviewViewModel(
       queryKey: qk.crm.overview(tenantId, searchQuery),
       queryFn: () => getCrmContainer().overviewRepository.getOverview(searchQuery),
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const rawResult = overviewQuery.data;
@@ -121,7 +117,7 @@ export function useCrmOverviewViewModel(
           }, 0);
           return {
             key: st.stageKey as CrmStageKey,
-            name: isRtl ? (st.labelAr || st.labelEn) : st.labelEn,
+            name: isRtl ? st.labelAr || st.labelEn : st.labelEn,
             count: stageDeals.length,
             value: stageValue,
             sortOrder: st.sortOrder,
@@ -134,7 +130,7 @@ export function useCrmOverviewViewModel(
 
         effectivePipeline = {
           id: selectedWf.id,
-          name: isRtl ? (selectedWf.nameAr || selectedWf.nameEn) : selectedWf.nameEn,
+          name: isRtl ? selectedWf.nameAr || selectedWf.nameEn : selectedWf.nameEn,
           stages: stageSummaries,
           totalDeals,
           totalPipelineValue,

@@ -77,7 +77,7 @@ describe("ConvertValueTypeDialog", () => {
         isRollingBack={false}
         onExecuteRollback={vi.fn()}
         lastRollbackResult={null}
-      />
+      />,
     );
 
     expect(screen.getAllByText(/Biography/).length).toBeGreaterThanOrEqual(1);
@@ -109,7 +109,7 @@ describe("ConvertValueTypeDialog", () => {
         isRollingBack={false}
         onExecuteRollback={vi.fn()}
         lastRollbackResult={null}
-      />
+      />,
     );
 
     expect(screen.getByText("customField.convertValueType.kind.lossless")).toBeInTheDocument();
@@ -140,7 +140,7 @@ describe("ConvertValueTypeDialog", () => {
         isRollingBack={false}
         onExecuteRollback={vi.fn()}
         lastRollbackResult={null}
-      />
+      />,
     );
 
     expect(screen.getByText("customField.convertValueType.kind.lossy")).toBeInTheDocument();
@@ -197,11 +197,11 @@ describe("ConvertValueTypeDialog", () => {
         isRollingBack={false}
         onExecuteRollback={vi.fn()}
         lastRollbackResult={null}
-      />
+      />,
     );
 
     expect(
-      screen.getByText("customField.convertValueType.result.refusedTitle")
+      screen.getByText("customField.convertValueType.result.refusedTitle"),
     ).toBeInTheDocument();
     expect(screen.getByText(/ath-101/)).toBeInTheDocument();
     expect(screen.getByText("Value 'invalid' cannot parse as Number")).toBeInTheDocument();
@@ -242,11 +242,11 @@ describe("ConvertValueTypeDialog", () => {
         isRollingBack={false}
         onExecuteRollback={onExecuteRollback}
         lastRollbackResult={null}
-      />
+      />,
     );
 
     expect(
-      screen.getByText("customField.convertValueType.result.appliedTitle")
+      screen.getByText("customField.convertValueType.result.appliedTitle"),
     ).toBeInTheDocument();
 
     const rollbackButton = screen.getByText("customField.convertValueType.rollbackButton");

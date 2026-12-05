@@ -30,10 +30,7 @@ function HomePageResolver() {
   const getRouteDescriptor = useNavigationStore((s) => s.getRouteDescriptor);
 
   const isNavSynced =
-    routesLoaded &&
-    routesError === null &&
-    routesContextKey === contextKey &&
-    !isInitialLoading;
+    routesLoaded && routesError === null && routesContextKey === contextKey && !isInitialLoading;
 
   const hasRedirectedRef = useRef(false);
   const lastRedirectKeyRef = useRef<string>("");
@@ -82,9 +79,7 @@ function HomePageResolver() {
     const rawLanding = landingResolution?.route;
     const safeLanding = rawLanding ? getSafeRedirectPath(rawLanding, "/hub") : "/hub";
     const finalTarget =
-      !safeLanding || safeLanding === "/" || !safeLanding.startsWith("/")
-        ? "/hub"
-        : safeLanding;
+      !safeLanding || safeLanding === "/" || !safeLanding.startsWith("/") ? "/hub" : safeLanding;
 
     hasRedirectedRef.current = true;
     lastRedirectKeyRef.current = resolveKey;
@@ -108,12 +103,7 @@ function HomePageResolver() {
   ]);
 
   if (routesError) {
-    return (
-      <NavigationErrorRecovery
-        error={routesError}
-        onRetry={() => void refreshNavigation()}
-      />
-    );
+    return <NavigationErrorRecovery error={routesError} onRetry={() => void refreshNavigation()} />;
   }
 
   return <ModulesLoadingSkeleton />;

@@ -101,7 +101,7 @@ export function QuickContactLookupDialog({
       onOpenChange(false);
       onSelectContact(partyId);
     },
-    [onOpenChange, onSelectContact]
+    [onOpenChange, onSelectContact],
   );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -165,11 +165,9 @@ export function QuickContactLookupDialog({
                 setHighlightedIndex(-1);
               }}
               onKeyDown={handleKeyDown}
-              placeholder={
-                t("party.picker.searchPlaceholder") || "Search contacts by name..."
-              }
+              placeholder={t("party.picker.searchPlaceholder") || "Search contacts by name..."}
               aria-label={t("party.picker.searchPlaceholder") || "Search contacts by name..."}
-              className="border-nx-line bg-nx-raised/40 h-10 pe-9 ps-9 text-sm text-nx-ink placeholder:text-nx-ink-3 focus-visible:ring-1 focus-visible:ring-nx-accent"
+              className="border-nx-line bg-nx-raised h-10 pe-9 ps-9 text-sm text-nx-ink placeholder:text-nx-ink-3 focus-visible:ring-1 focus-visible:ring-nx-accent"
               role="combobox"
               aria-expanded={open}
               aria-haspopup="listbox"
@@ -235,7 +233,7 @@ export function QuickContactLookupDialog({
         <div
           id="quick-lookup-listbox"
           role="listbox"
-          className="custom-scrollbar max-h-[340px] divide-y divide-nx-line/40 overflow-y-auto p-1.5"
+          className="custom-scrollbar max-h-[340px] divide-y divide-nx-line overflow-y-auto p-1.5"
         >
           {isLoading ? (
             <div className="flex items-center justify-center gap-2.5 p-10 text-xs text-nx-ink-3">
@@ -293,7 +291,7 @@ export function QuickContactLookupDialog({
                     "group flex h-auto w-full items-center justify-between whitespace-normal rounded-xl p-2.5 text-start font-normal transition-colors",
                     isHighlighted
                       ? "border border-nx-accent bg-nx-accent-wash hover:bg-nx-accent-wash"
-                      : "hover:bg-nx-raised/60 border border-transparent"
+                      : "hover:bg-nx-raised border border-transparent",
                   )}
                 >
                   <div className="flex min-w-0 items-center gap-3">
@@ -341,7 +339,7 @@ export function QuickContactLookupDialog({
         </div>
 
         {/* ── Command Footer Hint Bar ────────────────────────────────── */}
-        <div className="flex items-center justify-between border-t border-nx-line bg-nx-raised/40 px-3.5 py-2 text-[11px] text-nx-ink-3">
+        <div className="flex items-center justify-between border-t border-nx-line bg-nx-raised px-3.5 py-2 text-[11px] text-nx-ink-3">
           <span>
             {parties.length} {t("party.directory.totalParties") || "contacts"}
           </span>

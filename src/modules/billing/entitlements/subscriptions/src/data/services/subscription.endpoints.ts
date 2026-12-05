@@ -27,7 +27,7 @@ export const SUBSCRIPTION_ENDPOINTS = {
     dateFrom?: string,
     dateTo?: string,
     expiringInDays?: number,
-    edition?: string
+    edition?: string,
   ) => {
     const params = new URLSearchParams({ format });
     if (status && status !== "all") params.set("status", status);

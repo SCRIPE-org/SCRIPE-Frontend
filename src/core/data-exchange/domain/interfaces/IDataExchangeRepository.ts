@@ -28,7 +28,7 @@ export interface IDataExchangeRepository {
   /** Retrieves dynamic columns, quota telemetry, permissions, and FLS restrictions for an entity. */
   getEntityDescriptor(
     entityKey: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeDescriptorResponseDto>;
 
   /** Downloads a smart bilingual template workbook and saves it to the user's browser. */
@@ -39,19 +39,19 @@ export interface IDataExchangeRepository {
     entityKey: string,
     file: File,
     multiSheet: boolean,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeInspectResponseDto>;
 
   /** Runs non-mutating validation and quota pre-flight checks. */
   dryRun(
     request: DataExchangeDryRunRequestDto,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeDryRunResponseDto>;
 
   /** Executes or enqueues a partial-commit import batch. */
   executeImport(
     request: DataExchangeExecuteImportRequestDto,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeExecuteImportResponseDto>;
 
   /** Exports data and triggers a browser download. */
@@ -60,7 +60,7 @@ export interface IDataExchangeRepository {
   /** Enqueues an export job to execute asynchronously in the background. */
   enqueueExport(
     request: DataExchangeExportRequestDto,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataTransferJobDto>;
 
   /** Requests cancellation of a queued or running job. */
@@ -72,7 +72,7 @@ export interface IDataExchangeRepository {
   /** Saves or updates a column mapping preset. */
   savePreset(
     request: SaveMappingPresetRequestDto,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeSavedPresetDto>;
 
   /** Deletes a saved mapping preset. */
@@ -83,7 +83,7 @@ export interface IDataExchangeRepository {
     page: number,
     pageSize: number,
     entityKey?: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<PagedResult<DataTransferJobDto>>;
 
   /** Fetches the latest state of a single job. */
@@ -94,6 +94,6 @@ export interface IDataExchangeRepository {
     jobId: string,
     artifactKind: DataExchangeArtifactKind,
     suggestedName?: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<void>;
 }

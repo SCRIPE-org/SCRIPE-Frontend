@@ -139,7 +139,7 @@ export function usePreferencesMutationQueue({
 
       return executionPromise;
     },
-    []
+    [],
   );
 
   return {

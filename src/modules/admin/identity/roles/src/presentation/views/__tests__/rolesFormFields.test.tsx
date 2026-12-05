@@ -41,7 +41,7 @@ vi.mock("@core/providers/permission-provider", () => ({
 
 function createTestWorkspace(
   key: string,
-  overrides: Partial<ConstructorParameters<typeof WorkspaceGroup>[0]> = {}
+  overrides: Partial<ConstructorParameters<typeof WorkspaceGroup>[0]> = {},
 ) {
   return new WorkspaceGroup({
     workspaceId: `ws-${key}`,
@@ -109,7 +109,7 @@ describe("Role landing policy — mappers, context constraints, and form enforce
         defaultLandingTarget: "workspace:academy",
         isLandingEnforced: true,
         rowVersion: "AQIDBA==",
-      })
+      }),
     );
 
     expect(entity.defaultLandingTarget).toBe("workspace:academy");
@@ -135,10 +135,17 @@ describe("Role landing policy — mappers, context constraints, and form enforce
 
   it("excludes TenantOnly and Module workspaces for platform roles and keeps Tenant targets for tenant roles", () => {
     const groups = [
-      createTestWorkspace("platform-admin", { workspaceType: "Admin", contextScope: "PlatformOnly" }),
+      createTestWorkspace("platform-admin", {
+        workspaceType: "Admin",
+        contextScope: "PlatformOnly",
+      }),
       createTestWorkspace("tenant-core", { workspaceType: "Admin", contextScope: "TenantOnly" }),
       createTestWorkspace("venue", { workspaceType: "Module", contextScope: "TenantOnly" }),
-      createTestWorkspace("locked-crm", { workspaceType: "Module", contextScope: "TenantOnly", isLocked: true }),
+      createTestWorkspace("locked-crm", {
+        workspaceType: "Module",
+        contextScope: "TenantOnly",
+        isLocked: true,
+      }),
     ];
 
     const platformOpts = buildStructuredLandingTargetOptions({
@@ -186,7 +193,9 @@ describe("Role landing policy — mappers, context constraints, and form enforce
     const onSubmit = vi.fn();
     const fields = getRoleEditFields(t, {
       language: "en",
-      workspaceGroups: [createTestWorkspace("venue", { workspaceType: "Module", contextScope: "Both" })],
+      workspaceGroups: [
+        createTestWorkspace("venue", { workspaceType: "Module", contextScope: "Both" }),
+      ],
       isTenantRole: true,
     });
 
@@ -203,7 +212,7 @@ describe("Role landing policy — mappers, context constraints, and form enforce
         }}
         onSubmit={onSubmit}
         onCancel={vi.fn()}
-      />
+      />,
     );
 
     const targetCombobox = screen.getByRole("combobox", {
@@ -294,7 +303,7 @@ describe("Role landing policy — mappers, context constraints, and form enforce
         }}
         onSubmit={vi.fn()}
         onCancel={vi.fn()}
-      />
+      />,
     );
 
     const targetCombobox = screen.getByRole("combobox", {

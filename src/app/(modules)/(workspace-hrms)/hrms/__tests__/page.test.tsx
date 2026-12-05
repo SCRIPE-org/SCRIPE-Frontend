@@ -65,11 +65,9 @@ describe("/hrms entry page redirector", () => {
 
   it("redirects to hrms effectiveHomeRoute (/hrms/employment-records) instead of hardcoded /hrms/staff-members", async () => {
     mockCanAccessPage.mockImplementation(
-      (route) => route === "/hrms/employment-records" || route === "/hrms"
+      (route) => route === "/hrms/employment-records" || route === "/hrms",
     );
-    mockHasRouteAccess.mockImplementation(
-      (route) => route === "/hrms/employment-records"
-    );
+    mockHasRouteAccess.mockImplementation((route) => route === "/hrms/employment-records");
     mockNavState.current.workspaceGroups = [
       {
         workspaceKey: "hrms",
@@ -97,9 +95,7 @@ describe("/hrms entry page redirector", () => {
   });
 
   it("falls back to first accessible leaf in workspaces.get('hrms') / workspaceRouteMap['hrms'] including /work-items", async () => {
-    mockCanAccessPage.mockImplementation(
-      (route) => route === "/work-items" || route === "/hrms"
-    );
+    mockCanAccessPage.mockImplementation((route) => route === "/work-items" || route === "/hrms");
     mockHasRouteAccess.mockImplementation((route) => route === "/work-items");
     mockNavState.current.workspaceGroups = [
       {

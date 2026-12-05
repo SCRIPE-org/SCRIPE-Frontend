@@ -114,11 +114,7 @@ export interface CopilotStageItem {
   status: "pending" | "active" | "done";
 }
 
-export type CopilotCardType =
-  | "academy-plan"
-  | "financial-summary"
-  | "unsupported"
-  | "mode-preview";
+export type CopilotCardType = "academy-plan" | "financial-summary" | "unsupported" | "mode-preview";
 
 export interface CopilotMessage {
   id: string;

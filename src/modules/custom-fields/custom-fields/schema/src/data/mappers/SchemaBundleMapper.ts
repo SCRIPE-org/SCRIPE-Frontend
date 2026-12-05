@@ -41,7 +41,7 @@ export class SchemaBundleMapper {
       entityTypeKey: model.entityTypeKey,
       groups: model.groups.map((group) => SchemaBundleMapper.groupToData(group)),
       definitions: model.definitions.map((definition) =>
-        SchemaBundleMapper.definitionToData(definition)
+        SchemaBundleMapper.definitionToData(definition),
       ),
     };
     return new SchemaBundle(data);

@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const TenantPlanDetailView = dynamic(() =>
-  import("@modules/entitlements/tenant-plans").then((m) => ({ default: m.TenantPlanDetailView }))
+  import("@modules/entitlements/tenant-plans").then((m) => ({ default: m.TenantPlanDetailView })),
 );
 
 export const metadata: Metadata = {

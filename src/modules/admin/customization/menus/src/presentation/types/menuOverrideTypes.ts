@@ -132,7 +132,7 @@ export function flattenMenuTree(nodes: MenuTreeNode[]): FlattenedMenuItem[] {
 export function buildMenuOverrideRequest(
   menuItemId: string,
   scope: MenuOverrideScope,
-  overrides: Partial<SaveMenuOverrideRequest>
+  overrides: Partial<SaveMenuOverrideRequest>,
 ): SaveMenuOverrideRequest {
   return {
     menuItemId,

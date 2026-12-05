@@ -39,20 +39,27 @@ function resolveDelegationWindow(
   preset: DelegationDurationPreset,
   customStartLocal: string,
   customEndLocal: string,
-  t: (key: string) => string
+  t: (key: string) => string,
 ): { startsAtUtc: string; expiresAtUtc: string } | { error: string } {
   if (preset === "custom") {
     if (!customEndLocal) return { error: t("profile.governance.customRangeRequiredError") };
     const endDate = new Date(customEndLocal);
     const startDate = customStartLocal ? new Date(customStartLocal) : new Date();
-    if (Number.isNaN(endDate.getTime()) || Number.isNaN(startDate.getTime()) || endDate <= startDate) {
+    if (
+      Number.isNaN(endDate.getTime()) ||
+      Number.isNaN(startDate.getTime()) ||
+      endDate <= startDate
+    ) {
       return { error: t("profile.governance.customRangeInvalidError") };
     }
     return { startsAtUtc: startDate.toISOString(), expiresAtUtc: endDate.toISOString() };
   }
   const hours = preset === "3d" ? 72 : preset === "7d" ? 168 : 24;
   const now = new Date();
-  return { startsAtUtc: now.toISOString(), expiresAtUtc: new Date(now.getTime() + hours * 3600 * 1000).toISOString() };
+  return {
+    startsAtUtc: now.toISOString(),
+    expiresAtUtc: new Date(now.getTime() + hours * 3600 * 1000).toISOString(),
+  };
 }
 
 /**
@@ -115,16 +122,23 @@ export function GrantDelegationModal({
   };
 
   const filteredModalScopes = availableScopeCodes.filter((code) =>
-    !scopeSearch.trim() ? true : code.toLowerCase().includes(scopeSearch.trim().toLowerCase())
+    !scopeSearch.trim() ? true : code.toLowerCase().includes(scopeSearch.trim().toLowerCase()),
   );
 
   const handleSubmit = async () => {
     setGrantError(null);
     if (!selectedColleague) return setGrantError(t("profile.governance.selectColleagueError"));
-    if (selectedScopes.length === 0) return setGrantError(t("profile.governance.selectScopesError"));
-    if (!justification.trim()) return setGrantError(t("profile.governance.justificationRequiredError"));
+    if (selectedScopes.length === 0)
+      return setGrantError(t("profile.governance.selectScopesError"));
+    if (!justification.trim())
+      return setGrantError(t("profile.governance.justificationRequiredError"));
 
-    const windowResult = resolveDelegationWindow(durationPreset, customStartLocal, customEndLocal, t);
+    const windowResult = resolveDelegationWindow(
+      durationPreset,
+      customStartLocal,
+      customEndLocal,
+      t,
+    );
     if ("error" in windowResult) return setGrantError(windowResult.error);
 
     try {
@@ -191,7 +205,7 @@ export function GrantDelegationModal({
             onScopeSearchChange={setScopeSearch}
             onToggleScope={(code) =>
               setSelectedScopes((prev) =>
-                prev.includes(code) ? prev.filter((item) => item !== code) : [...prev, code]
+                prev.includes(code) ? prev.filter((item) => item !== code) : [...prev, code],
               )
             }
             onSelectAllScopes={() => setSelectedScopes(availableScopeCodes)}
@@ -221,7 +235,11 @@ export function GrantDelegationModal({
             disabled={isCreatingDelegation}
             className="text-xs font-semibold bg-nx-accent-fill text-nx-on-fill gap-1.5"
           >
-            {isCreatingDelegation ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+            {isCreatingDelegation ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Check className="h-3.5 w-3.5" />
+            )}
             <span>{t("profile.governance.grantDelegationBtn")}</span>
           </Button>
         </DialogFooter>

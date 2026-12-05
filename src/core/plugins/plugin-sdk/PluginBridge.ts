@@ -84,7 +84,7 @@ export class PluginBridge {
   constructor(
     pluginOrigin: string,
     iframeRef: React.RefObject<HTMLIFrameElement | null>,
-    options?: PluginBridgeOptions
+    options?: PluginBridgeOptions,
   ) {
     const parsed = validateExternalPluginOriginUrl(pluginOrigin, { allowSameOrigin: false });
     if (!parsed) {
@@ -129,8 +129,7 @@ export class PluginBridge {
     if (!iframe?.contentWindow || event.source !== iframe.contentWindow) return;
 
     const originMatches =
-      event.origin === this.pluginOrigin ||
-      (!this.sandboxHasSameOrigin && event.origin === "null");
+      event.origin === this.pluginOrigin || (!this.sandboxHasSameOrigin && event.origin === "null");
     if (!originMatches) return;
 
     const message = parsePluginToHostMessage(event.data);

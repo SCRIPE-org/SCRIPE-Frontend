@@ -147,7 +147,7 @@ export function useOAuthAppDetailViewModel(appId?: string) {
       setForm((prev) => ({ ...prev, [field]: value }));
       setIsDirty(true);
     },
-    []
+    [],
   );
 
   // ─── URI helpers ──────────────────────────────
@@ -192,7 +192,7 @@ export function useOAuthAppDetailViewModel(appId?: string) {
     setForm((prev) => ({
       ...prev,
       postLogoutRedirectUris: prev.postLogoutRedirectUris.map((uri, i) =>
-        i === index ? value : uri
+        i === index ? value : uri,
       ),
     }));
     setIsDirty(true);
@@ -331,18 +331,18 @@ export function useOAuthAppDetailViewModel(appId?: string) {
       { value: "confidential", label: t("oauthApps.confidential") },
       { value: "public", label: t("oauthApps.public") },
     ],
-    [t]
+    [t],
   );
 
   // ─── Standard scope/grant chip options ────────
   const standardScopes = useMemo(
     () => ["openid", "profile", "email", "address", "phone", "offline_access"],
-    []
+    [],
   );
 
   const standardGrantTypes = useMemo(
     () => ["authorization_code", "refresh_token", "client_credentials"],
-    []
+    [],
   );
 
   return {

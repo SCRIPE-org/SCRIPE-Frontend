@@ -82,7 +82,7 @@ export function PaymentsView() {
                 ? "money.payments.refund.saved"
                 : model.notice === "allocated"
                   ? "money.payments.allocated"
-                  : "money.payments.saved"
+                  : "money.payments.saved",
             )}
           </AlertDescription>
         </Alert>

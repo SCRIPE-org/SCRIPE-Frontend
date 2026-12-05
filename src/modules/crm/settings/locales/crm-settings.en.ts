@@ -5,7 +5,8 @@ export const en = {
   crm: {
     settings: {
       title: "CRM Module Settings & Multi-Currency Engine",
-      subtitle: "Server-persisted tenant governance, Triple-Value FX conversion, Cross-Module Sports OS integrations, and user workspace personalization",
+      subtitle:
+        "Server-persisted tenant governance, Triple-Value FX conversion, Cross-Module Sports OS integrations, and user workspace personalization",
       savedToast: "CRM module settings and live currency exchange preferences persisted to server.",
       resetToast: "CRM settings restored to factory defaults.",
       openWorkflowStudio: "Open Workflow Studio",
@@ -14,9 +15,11 @@ export const en = {
       saving: "Saving...",
       dismiss: "Dismiss",
       unauthorizedTitle: "Restricted Administration Access",
-      unauthorizedMessage: "You do not have permission (crm.settings.manage) to view or modify tenant CRM governance settings.",
+      unauthorizedMessage:
+        "You do not have permission (crm.settings.manage) to view or modify tenant CRM governance settings.",
       saveFailedTitle: "Failed to Persist Settings",
-      saveConflictMessage: "Settings were modified by another administrator. Please refresh and retry.",
+      saveConflictMessage:
+        "Settings were modified by another administrator. Please refresh and retry.",
       sidebar: {
         controlCenterTitle: "CRM Control Center",
         modulesBadge: "8 Modules",
@@ -37,7 +40,8 @@ export const en = {
       rolesCard: {
         title: "Decoupled CRM Pipeline Roles (Approval Queues), ABAC Principals & Buying Committee",
         badge: "Server-Hydrated • 4-Layer Governance",
-        subtitle: "CRM Pipeline Roles (pipe_role:*) are decoupled from Identity RBAC roles and persisted in backend tenant settings—enabling deal approval queues, monetary limits, and backup delegation.",
+        subtitle:
+          "CRM Pipeline Roles (pipe_role:*) are decoupled from Identity RBAC roles and persisted in backend tenant settings—enabling deal approval queues, monetary limits, and backup delegation.",
         section1Title: "CRM Pipeline Roles & Approval Queues (pipe_role:*)",
         queuesSuffix: "queues",
         membersLabel: "Members:",
@@ -62,11 +66,14 @@ export const en = {
       },
       domains: {
         currency: "Multi-Currency & Triple-Value FX Engine",
-        currencyDesc: "Configure Tenant Base Currency, User Display Override, and live exchange rates synchronized with Core & Entitlements (/api/v1/currency/rates).",
+        currencyDesc:
+          "Configure Tenant Base Currency, User Display Override, and live exchange rates synchronized with Core & Entitlements (/api/v1/currency/rates).",
         governance: "Lead & Deal Governance Policies",
-        governanceDesc: "Control stage gate strictness, duplicate detection, lead auto-assignment, SLA timers, and user workspace personalization.",
+        governanceDesc:
+          "Control stage gate strictness, duplicate detection, lead auto-assignment, SLA timers, and user workspace personalization.",
         integrations: "Cross-Module Sports OS Integrations & Custom Fields Studio",
-        integrationsDesc: "Configure CatalogPricing quotes, Venue/Academy handoffs, WorkManagement tasks, and custom fields bound to workflow gates.",
+        integrationsDesc:
+          "Configure CatalogPricing quotes, Venue/Academy handoffs, WorkManagement tasks, and custom fields bound to workflow gates.",
       },
       currency: {
         baseReportingCurrency: "Effective Reporting Currency (KPIs, Kanban & Reports)",
@@ -75,13 +82,17 @@ export const en = {
         inheritTenantCurrency: "Inherit Tenant Base Currency",
         defaultDealCurrency: "Default Form Currency (New Deals & Leads)",
         allowUserOverride: "Allow Individual Users to Override Display Currency",
-        allowUserOverrideDesc: "When unlocked, operators can switch personal display currency while preserving tenant base reporting.",
+        allowUserOverrideDesc:
+          "When unlocked, operators can switch personal display currency while preserving tenant base reporting.",
         snapshotFxOnCreate: "Triple-Value FX Accounting (Snapshot Rate on Deal Creation)",
-        snapshotFxOnCreateDesc: "Stores Original Deal Currency, Historical Creation FX Rate, and Live Effective Display Value.",
+        snapshotFxOnCreateDesc:
+          "Stores Original Deal Currency, Historical Creation FX Rate, and Live Effective Display Value.",
         autoConvertTitle: "Real-Time Multi-Currency Conversion to Base Currency",
-        autoConvertDesc: "Automatically converts foreign-currency deals (e.g. USD) into the active reporting currency (e.g. EGP or SAR).",
+        autoConvertDesc:
+          "Automatically converts foreign-currency deals (e.g. USD) into the active reporting currency (e.g. EGP or SAR).",
         dualBadgeTitle: "Show Dual Currency Badges (Converted + Original Native)",
-        dualBadgeDesc: "Displays both converted base value and original deal value on cards and tables.",
+        dualBadgeDesc:
+          "Displays both converted base value and original deal value on cards and tables.",
         simulatorTitle: "Live Exchange Rate Simulator & Cross-Rate Verification",
         refreshRates: "Refresh Live Rates",
         dealEntryAmount: "Deal Entry Amount",
@@ -114,7 +125,8 @@ export const en = {
         requirePartyProposal: "Enforce Verified Account / Contact on Proposal & Negotiation",
         requireCloseNotes: "Require Executive Close Notes on Closed Won Deals",
         userWorkspaceTitle: "User Workspace Personalization (Per-User Override Tier)",
-        userWorkspaceSubtitle: "Personal display overrides persisted in crm.crm_user_preferences for your operator profile.",
+        userWorkspaceSubtitle:
+          "Personal display overrides persisted in crm.crm_user_preferences for your operator profile.",
         defaultViewMode: "Default Opportunities View Mode",
         viewKanban: "Kanban Board",
         viewTable: "Executive Table",
@@ -131,13 +143,16 @@ export const en = {
       },
       integrations: {
         catalogPricingTitle: "CatalogPricing & Finance DealWon Handoff",
-        catalogPricingDesc: "Link price quotes to deals and emit DealWon invoice events via Outbox.",
+        catalogPricingDesc:
+          "Link price quotes to deals and emit DealWon invoice events via Outbox.",
         venueAcademyTitle: "Venue Block-Booking & Academy B2B Sponsorship Handoff",
-        venueAcademyDesc: "Enable corporate facility bookings and B2B academy roster handoffs on Won deals.",
+        venueAcademyDesc:
+          "Enable corporate facility bookings and B2B academy roster handoffs on Won deals.",
         workManagementTitle: "WorkManagement Auto-Tasks & SLA Escalation",
         workManagementDesc: "Automatically spawn follow-up tasks on stage entry or SLA breach.",
         partyKernelTitle: "Customer Directory (Accounts & Contacts) Auto-Sync",
-        partyKernelDesc: "Synchronize verified Company (Account) and Person (Contact) records upon Lead Conversion.",
+        partyKernelDesc:
+          "Synchronize verified Company (Account) and Person (Contact) records upon Lead Conversion.",
         customFieldsTitle: "CRM Custom Fields Studio & Workflow Stage Gate Binding",
         createFieldBtn: "Create Custom Field",
         targetEntity: "Target Entity",

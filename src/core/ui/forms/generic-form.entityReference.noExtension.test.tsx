@@ -82,7 +82,7 @@ describe("GenericForm entity-reference field — no extension registered at all"
         initialValues={{ [FIELD.name]: STORED }}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
@@ -100,7 +100,7 @@ describe("GenericForm entity-reference field — no extension registered at all"
         initialValues={{ [FIELD.name]: STORED }}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(container.textContent).not.toContain("ENC-1");
@@ -114,7 +114,7 @@ describe("GenericForm entity-reference field — no extension registered at all"
 
   it("says why the field is inoperable, in an inert region wired to the field's label", () => {
     const { container } = render(
-      <GenericForm fields={[FIELD]} onSubmit={async () => {}} onCancel={() => {}} />
+      <GenericForm fields={[FIELD]} onSubmit={async () => {}} onCancel={() => {}} />,
     );
 
     const region = screen.getByRole("group", { name: "Assignee" });
@@ -134,7 +134,7 @@ describe("GenericForm entity-reference field — no extension registered at all"
         fields={[{ ...FIELD, required: true }]}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
@@ -142,13 +142,13 @@ describe("GenericForm entity-reference field — no extension registered at all"
     await waitFor(() =>
       expect(screen.getByRole("group", { name: "Assignee" })).toHaveAttribute(
         "aria-invalid",
-        "true"
-      )
+        "true",
+      ),
     );
     expect(onSubmit).not.toHaveBeenCalled();
     expect(screen.getByRole("group", { name: "Assignee" })).toHaveAttribute(
       "aria-describedby",
-      `${FIELD.name}-error`
+      `${FIELD.name}-error`,
     );
     expect(document.getElementById(`${FIELD.name}-error`)).toBeInTheDocument();
   });
@@ -168,7 +168,7 @@ describe("GenericForm entity-reference field — no extension registered at all"
         initialValues={{ [FIELD.name]: STORED }}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     const stray = container.querySelector<HTMLInputElement>("input");
@@ -196,7 +196,7 @@ describe("GenericForm entity-reference field — extension registered WITHOUT Fi
     registerCustomFieldsExtension(legacyApi);
 
     const { container } = render(
-      <GenericForm fields={[FIELD]} onSubmit={async () => {}} onCancel={() => {}} />
+      <GenericForm fields={[FIELD]} onSubmit={async () => {}} onCancel={() => {}} />,
     );
 
     expect(container.querySelector("input")).toBeNull();

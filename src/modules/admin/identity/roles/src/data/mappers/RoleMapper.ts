@@ -57,7 +57,7 @@ const RoleModelSchema = z.object({
 /** Normalizes structured role landing policy before sending to Role create/update endpoints. */
 export function normalizeRoleLandingPolicy(
   rawTarget?: string | null,
-  rawEnforced?: boolean
+  rawEnforced?: boolean,
 ): { defaultLandingTarget: string | null; isLandingEnforced: boolean } {
   const trimmed = typeof rawTarget === "string" ? rawTarget.trim().toLowerCase() : "";
   const defaultLandingTarget = !trimmed || trimmed === "default" ? null : trimmed;
@@ -122,8 +122,8 @@ export class RoleMapper {
           p.permissionId,
           p.permissionCode,
           p.scope,
-          p.restrictedFields
-        )
+          p.restrictedFields,
+        ),
     );
 
     return new RoleModel.RoleModel(
@@ -147,7 +147,7 @@ export class RoleMapper {
       entity.isLandingEnforced,
       entity.rowVersion,
       entity.isTenantSuperAdmin,
-      entity.isPermissionLocked
+      entity.isPermissionLocked,
     );
   }
 
@@ -178,7 +178,7 @@ export class RoleMapper {
       request.tenantId,
       request.permissionIds?.length ? request.permissionIds : undefined,
       normalizedLanding?.defaultLandingTarget,
-      normalizedLanding?.isLandingEnforced
+      normalizedLanding?.isLandingEnforced,
     );
   }
 
@@ -201,7 +201,7 @@ export class RoleMapper {
       request.isActive,
       normalizedLanding?.defaultLandingTarget,
       normalizedLanding?.isLandingEnforced,
-      request.rowVersion
+      request.rowVersion,
     );
   }
 
@@ -209,7 +209,7 @@ export class RoleMapper {
    * Map AssignPermissionsRequest to AssignPermissionsModel
    */
   static toAssignPermissionsModel(
-    request: AssignPermissionsRequest
+    request: AssignPermissionsRequest,
   ): RoleModel.AssignPermissionsModel {
     return new RoleModel.AssignPermissionsModel(request.permissions);
   }

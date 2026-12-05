@@ -47,7 +47,7 @@ export class AnalyticsEventModel {
     public readonly subjectEntityTypeKey?: string | null,
     public readonly subjectEntityId?: string | null,
     public readonly value?: number | null,
-    public readonly tenantId?: string | null
+    public readonly tenantId?: string | null,
   ) {}
 
   static fromJson(json: AnalyticsEventJson): AnalyticsEventModel {
@@ -59,7 +59,7 @@ export class AnalyticsEventModel {
       json.subjectEntityTypeKey,
       json.subjectEntityId,
       json.value,
-      json.tenantId
+      json.tenantId,
     );
   }
 }
@@ -72,7 +72,7 @@ export class AnalyticsDailyMetricModel {
     public readonly valueSum: number,
     public readonly lastEventAt: string,
     public readonly valueMin?: number | null,
-    public readonly valueMax?: number | null
+    public readonly valueMax?: number | null,
   ) {}
 
   static fromJson(json: AnalyticsDailyMetricJson): AnalyticsDailyMetricModel {
@@ -83,7 +83,7 @@ export class AnalyticsDailyMetricModel {
       json.valueSum,
       json.lastEventAt,
       json.valueMin,
-      json.valueMax
+      json.valueMax,
     );
   }
 }

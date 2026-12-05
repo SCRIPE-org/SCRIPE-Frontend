@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const ApiKeyDetailView = dynamic(() =>
-  import("@modules/integrations/apikeys").then((m) => ({ default: m.ApiKeyDetailView }))
+  import("@modules/integrations/apikeys").then((m) => ({ default: m.ApiKeyDetailView })),
 );
 
 export const metadata: Metadata = {

@@ -32,19 +32,19 @@ export function CrmSmartTipRibbon({
 
   return (
     <div
-      className="rounded-nx-md border border-nx-line bg-nx-surface px-3 py-1.5 flex items-center justify-between gap-2 text-xs"
+      className="rounded-nx-md border border-nx-line bg-nx-raised px-2.5 py-1 flex items-center justify-between gap-2 text-[11px] leading-tight"
       data-testid="crm-smart-tip-ribbon"
     >
-      <div className="flex items-center gap-2 min-w-0">
-        <Sparkles className="size-3.5 text-nx-accent shrink-0" />
+      <div className="flex items-center gap-1.5 min-w-0">
+        <Sparkles className="size-3 text-nx-accent shrink-0" />
         <span className="text-nx-ink-2 truncate">{t(tipKey)}</span>
       </div>
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="flex items-center gap-1 shrink-0">
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          className="h-6 px-2 text-[11px] text-nx-accent"
+          className="h-5 px-2 text-[11px] text-nx-accent"
           onClick={onOpenGuide}
         >
           {t("crm.toolbar.interactiveTourBtn")}

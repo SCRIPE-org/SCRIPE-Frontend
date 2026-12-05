@@ -37,7 +37,7 @@ export type UseForgotPasswordViewModelReturn = UsePasswordRecoveryViewModelRetur
  * ViewModel hook for `/forgot-password`, delegating to `usePasswordRecoveryViewModel`.
  */
 export function useForgotPasswordViewModel(
-  options?: UseForgotPasswordOptions
+  options?: UseForgotPasswordOptions,
 ): UseForgotPasswordViewModelReturn {
   return usePasswordRecoveryViewModel({
     mode: "forgot",

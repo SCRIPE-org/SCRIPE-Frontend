@@ -10,11 +10,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { normalizeRoutePath } from "@core/config/app-route-manifest";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
-import type {
-  AuthorizedRouteDescriptor,
-  NavigationStoreState,
-  WorkspaceRouteMap,
-} from "./types";
+import type { AuthorizedRouteDescriptor, NavigationStoreState, WorkspaceRouteMap } from "./types";
 import { createRouteSlice } from "./slices/routeSlice";
 import { createWorkspaceSlice } from "./slices/workspaceSlice";
 import { createUiSlice } from "./slices/uiSlice";
@@ -51,7 +47,7 @@ export const useNavigationStore = create<NavigationStoreState>()(
               getItem: () => null,
               setItem: () => {},
               removeItem: () => {},
-            }
+            },
       ),
       partialize: (state): PersistedNavState => ({
         version: NAV_STORE_VERSION,
@@ -101,8 +97,8 @@ export const useNavigationStore = create<NavigationStoreState>()(
           contextKey: persisted.contextKey ?? "",
         };
       },
-    }
-  )
+    },
+  ),
 );
 
 // Convenience selectors

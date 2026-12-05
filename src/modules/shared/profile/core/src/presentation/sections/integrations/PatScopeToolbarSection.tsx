@@ -94,10 +94,7 @@ export function PatScopeToolbarSection({
           />
         </div>
 
-        <Tabs
-          value={tierFilter}
-          onValueChange={(v) => onTierFilterChange(v as PatScopeTierFilter)}
-        >
+        <Tabs value={tierFilter} onValueChange={(v) => onTierFilterChange(v as PatScopeTierFilter)}>
           <TabsList variant="pill" className="h-9 flex-wrap">
             <TabsTrigger value="all" className="text-xs px-2.5">
               {t("profile.integrations.tierTabAll")}
@@ -152,7 +149,7 @@ export function PatScopeToolbarSection({
                     className={
                       isAct
                         ? "h-4 px-1 text-[10px] border-current text-current"
-                        : "h-4 px-1 text-[10px] border-nx-accent/40 text-nx-accent"
+                        : "h-4 px-1 text-[10px] border-primary/40 text-nx-accent"
                     }
                   >
                     {counts.selected}

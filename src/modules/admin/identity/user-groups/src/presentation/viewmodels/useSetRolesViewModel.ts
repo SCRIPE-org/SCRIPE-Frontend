@@ -25,11 +25,7 @@ const EMPTY_RESOLVED_ROLES: never[] = [];
  * React hook/ViewModel orchestrating state and data flows for set roles view model.
  * Manages TanStack Query hooks, platform/tenant role scoping, >100 role resolution, and server search.
  */
-export function useSetRolesViewModel({
-  tenantId,
-  open,
-  currentRoles,
-}: UseSetRolesViewModelProps) {
+export function useSetRolesViewModel({ tenantId, open, currentRoles }: UseSetRolesViewModelProps) {
   const { t, language } = useI18n();
   const { user, isPlatformSuperAdmin } = usePermissions();
   const userTenantId = user?.tenantId ?? null;
@@ -62,7 +58,7 @@ export function useSetRolesViewModel({
         search,
       });
     },
-    [tenantId, usePlatformScope]
+    [tenantId, usePlatformScope],
   );
 
   // Fetch initial page of available roles
@@ -77,7 +73,9 @@ export function useSetRolesViewModel({
   const missingRoleCodes = useMemo(() => {
     if (!rolesData?.items || !currentRoles?.length) return [];
     const fetchedCodes = new Set(rolesData.items.map((r) => r.code));
-    return Array.from(new Set(currentRoles.filter((r) => !fetchedCodes.has(r.code)).map((r) => r.code)));
+    return Array.from(
+      new Set(currentRoles.filter((r) => !fetchedCodes.has(r.code)).map((r) => r.code)),
+    );
   }, [rolesData, currentRoles]);
 
   const { data: resolvedExtraRoles = EMPTY_RESOLVED_ROLES, isLoading: isResolvingExtraRoles } =
@@ -88,7 +86,7 @@ export function useSetRolesViewModel({
           missingRoleCodes.map(async (code) => {
             const page = await fetchRolePage({ pageSize: 10, search: code });
             return page.items.find((r) => r.code === code) ?? null;
-          })
+          }),
         );
         return found.filter((r): r is NonNullable<typeof r> => Boolean(r));
       },
@@ -124,15 +122,15 @@ export function useSetRolesViewModel({
     async (query: string): Promise<GenericSelectOption[]> => {
       const trimmed = query.trim();
       const sourceItems = trimmed
-        ? (await fetchRolePage({ pageSize: 50, search: trimmed })).items ?? []
-        : sortedRolesData?.items ?? [];
+        ? ((await fetchRolePage({ pageSize: 50, search: trimmed })).items ?? [])
+        : (sortedRolesData?.items ?? []);
       return sourceItems.map((role) => ({
         value: role.id,
         label: resolveBilingualLabel(role.nameEn, role.nameAr, language),
         description: role.code,
       }));
     },
-    [fetchRolePage, sortedRolesData, language]
+    [fetchRolePage, sortedRolesData, language],
   );
 
   return {

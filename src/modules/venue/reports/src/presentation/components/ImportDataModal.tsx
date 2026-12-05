@@ -143,7 +143,7 @@ export function ImportDataModal({
         <DialogHeader className="border-b border-nx-line pb-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="bg-nx-accent/10 flex size-9 items-center justify-center rounded-lg text-nx-accent">
+              <div className="bg-nx-accent-wash flex size-9 items-center justify-center rounded-lg text-nx-accent">
                 <FileSpreadsheet className="size-5" />
               </div>
               <div>
@@ -218,12 +218,12 @@ export function ImportDataModal({
                     variant="outline"
                     className={`h-auto min-h-20 w-full justify-start whitespace-normal p-4 text-start transition-all ${
                       importType === "customers"
-                        ? "bg-nx-accent/5 border-nx-accent ring-1 ring-nx-accent"
-                        : "hover:border-nx-line/80 border-nx-line bg-nx-surface"
+                        ? "bg-nx-accent-wash border-nx-accent ring-1 ring-nx-accent"
+                        : "hover:border-nx-line border-nx-line bg-nx-surface"
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="bg-nx-accent/10 flex size-8 items-center justify-center rounded-lg text-nx-accent">
+                      <div className="bg-nx-accent-wash flex size-8 items-center justify-center rounded-lg text-nx-accent">
                         <Users className="size-4" />
                       </div>
                       <div>
@@ -243,12 +243,12 @@ export function ImportDataModal({
                     variant="outline"
                     className={`h-auto min-h-20 w-full justify-start whitespace-normal p-4 text-start transition-all ${
                       importType === "courts"
-                        ? "bg-nx-accent/5 border-nx-accent ring-1 ring-nx-accent"
-                        : "hover:border-nx-line/80 border-nx-line bg-nx-surface"
+                        ? "bg-nx-accent-wash border-nx-accent ring-1 ring-nx-accent"
+                        : "hover:border-nx-line border-nx-line bg-nx-surface"
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="bg-nx-accent/10 flex size-8 items-center justify-center rounded-lg text-nx-accent">
+                      <div className="bg-nx-accent-wash flex size-8 items-center justify-center rounded-lg text-nx-accent">
                         <Layers className="size-4" />
                       </div>
                       <div>
@@ -300,11 +300,11 @@ export function ImportDataModal({
                     onClick={() => {
                       if (importType === "customers") {
                         setPasteContent(
-                          `Name,Type,Email,Phone\nZaid Al-Mansoor,Person,zaid@example.com,+966501234567\nRiyadh Padel Academy,Organization,contact@riyadhpadel.com,+966509876543`
+                          `Name,Type,Email,Phone\nZaid Al-Mansoor,Person,zaid@example.com,+966501234567\nRiyadh Padel Academy,Organization,contact@riyadhpadel.com,+966509876543`,
                         );
                       } else {
                         setPasteContent(
-                          `Name,Category,Capacity\nCourt 1 - Outdoor,Padel,4\nCourt 2 - Indoor Panoramic,Padel,4\nTraining Pitch,Football,10`
+                          `Name,Category,Capacity\nCourt 1 - Outdoor,Padel,4\nCourt 2 - Indoor Panoramic,Padel,4\nTraining Pitch,Football,10`,
                         );
                       }
                     }}
@@ -325,7 +325,7 @@ export function ImportDataModal({
                     type="button"
                     size="sm"
                     onClick={handlePasteSubmit}
-                    className="text-nx-on-fill hover:bg-nx-accent/90 gap-1.5 bg-nx-accent text-xs"
+                    className="text-nx-on-fill hover:bg-nx-accent hover:opacity-90 gap-1.5 bg-nx-accent text-xs"
                   >
                     <span>{t("venueReports.import.parsePasted")}</span>
                     <ArrowRight className="size-3 rtl:rotate-180" />
@@ -377,7 +377,7 @@ export function ImportDataModal({
                           onValueChange={(headerName) =>
                             handleMappingChange(
                               field.key,
-                              headerName === "unmapped" ? "" : headerName
+                              headerName === "unmapped" ? "" : headerName,
                             )
                           }
                         >
@@ -452,11 +452,13 @@ export function ImportDataModal({
               </div>
 
               {/* Preview Table */}
-              <div className="overflow-hidden rounded-nx-lg border border-nx-line">
+              <div className="overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface">
                 <Table>
-                  <TableHeader className="bg-nx-surfaceSubtle/80">
-                    <TableRow>
-                      <TableHead className="w-16">{t("venueReports.import.rowNumber")}</TableHead>
+                  <TableHeader sticky className="bg-nx-raised">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead variant="numeric" className="w-16 text-start">
+                        {t("venueReports.import.rowNumber")}
+                      </TableHead>
                       <TableHead>{t("venueReports.import.status")}</TableHead>
                       <TableHead>{t("venueReports.import.name")}</TableHead>
                       <TableHead>{t("venueReports.import.details")}</TableHead>
@@ -466,7 +468,10 @@ export function ImportDataModal({
                   <TableBody>
                     {validationReport.rows.slice(0, 15).map((row) => (
                       <TableRow key={row.rowNumber}>
-                        <TableCell className="font-mono text-xs text-nx-ink-3">
+                        <TableCell
+                          variant="numeric"
+                          className="text-start font-mono text-xs text-nx-ink-3"
+                        >
                           {row.rowNumber}
                         </TableCell>
                         <TableCell>
@@ -567,11 +572,9 @@ export function ImportDataModal({
                       size="sm"
                       onClick={handleRetryFailedCustomers}
                       disabled={isCommitting}
-                      className="bg-nx-accent text-xs text-nx-on-fill hover:bg-nx-accent/90"
+                      className="bg-nx-accent text-xs text-nx-on-fill hover:bg-nx-accent hover:opacity-90"
                     >
-                      {isCommitting ? (
-                        <Loader2 className="me-1 size-3 animate-spin" />
-                      ) : null}
+                      {isCommitting ? <Loader2 className="me-1 size-3 animate-spin" /> : null}
                       {t("venueReports.import.retryFailedCustomers")}
                     </Button>
                   )}
@@ -616,7 +619,7 @@ export function ImportDataModal({
                 type="button"
                 size="sm"
                 onClick={onExecuteValidation}
-                className="text-nx-on-fill hover:bg-nx-accent/90 gap-1.5 bg-nx-accent text-xs"
+                className="text-nx-on-fill hover:bg-nx-accent hover:opacity-90 gap-1.5 bg-nx-accent text-xs"
               >
                 <span>{t("venueReports.import.validate")}</span>
                 <ArrowRight className="size-3 rtl:rotate-180" />

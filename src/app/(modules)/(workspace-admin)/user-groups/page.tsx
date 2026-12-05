@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const UserGroupsView = dynamic(() =>
   import("@modules/identity/user-groups/src/presentation/views/UserGroupsView").then((m) => ({
     default: m.UserGroupsView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

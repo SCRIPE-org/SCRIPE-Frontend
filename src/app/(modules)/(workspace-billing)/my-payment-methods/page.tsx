@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const TenantPaymentGatewaysView = dynamic(() =>
   import("@modules/entitlements/tenant-gateways").then((m) => ({
     default: m.TenantPaymentGatewaysView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

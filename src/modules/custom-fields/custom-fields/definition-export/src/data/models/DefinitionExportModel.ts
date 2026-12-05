@@ -188,7 +188,7 @@ export class DefinitionExportFileModel {
   static fromResponse(
     blob: Blob,
     entityTypeKey: string | null,
-    requestedAt: Date
+    requestedAt: Date,
   ): DefinitionExportFileModel {
     return new DefinitionExportFileModel({
       entityTypeKey,

@@ -11,11 +11,16 @@ const PSQL_EXE = process.env.PSQL_PATH || "C:\\Program Files\\PostgreSQL\\18\\bi
 const API_BASE = (process.env.E2E_API_URL || "http://localhost:5035").replace(/\/+$/, "");
 const FE_BASE = "http://localhost:3000";
 const CITY_ADMIN = "city.admin@scripe-dev.local";
-const BACKEND_LOCAL_SETTINGS = path.resolve(__dirname, "../../SCRIPE-Backend/src/Host/API/appsettings.local.json");
+const BACKEND_LOCAL_SETTINGS = path.resolve(
+  __dirname,
+  "../../SCRIPE-Backend/src/Host/API/appsettings.local.json",
+);
 
 function loadPgEnv(): Record<string, string> {
   const raw = fs.readFileSync(BACKEND_LOCAL_SETTINGS, "utf8").replace(/^\s*\/\/.*$/gm, "");
-  const conn = (JSON.parse(raw) as { Database?: { ConnectionString?: string } }).Database?.ConnectionString || "";
+  const conn =
+    (JSON.parse(raw) as { Database?: { ConnectionString?: string } }).Database?.ConnectionString ||
+    "";
   const kv: Record<string, string> = {};
   for (const part of conn.split(";")) {
     const idx = part.indexOf("=");
@@ -32,7 +37,10 @@ function loadPgEnv(): Record<string, string> {
 
 function queryPg<T>(pgEnv: Record<string, string>, sql: string): T[] {
   const wrapped = `SELECT COALESCE(json_agg(t), '[]'::json)::text FROM (${sql}) t;`;
-  const out = execFileSync(PSQL_EXE, ["-X", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-c", wrapped], { env: { ...process.env, ...pgEnv }, encoding: "utf8" }).trim();
+  const out = execFileSync(PSQL_EXE, ["-X", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-c", wrapped], {
+    env: { ...process.env, ...pgEnv },
+    encoding: "utf8",
+  }).trim();
   return out ? (JSON.parse(out) as T[]) : [];
 }
 
@@ -52,17 +60,20 @@ function parseCookieHeader(setCookies: string[], cookieName: string): string | n
 }
 
 function getSetCookies(res: { headersArray(): Array<{ name: string; value: string }> }): string[] {
-  return res.headersArray().filter((h) => h.name.toLowerCase() === "set-cookie").map((h) => h.value);
+  return res
+    .headersArray()
+    .filter((h) => h.name.toLowerCase() === "set-cookie")
+    .map((h) => h.value);
 }
 
 async function mintLiveOAuth2HandoffTicket(
   request: APIRequestContext,
   encryptedProviderId: string,
-  browserBindingHash: string
+  browserBindingHash: string,
 ): Promise<{ handoffCode: string; handoffState: string }> {
   const startRes = await request.get(
     `${API_BASE}/api/v1/auth/oidc/start?providerId=${encodeURIComponent(encryptedProviderId)}&returnOrigin=${encodeURIComponent(FE_BASE)}&targetTenantCode=CITY&browserBindingHash=${encodeURIComponent(browserBindingHash)}`,
-    { maxRedirects: 0 }
+    { maxRedirects: 0 },
   );
   expect(startRes.status()).toBe(302);
   expect(startRes.headers()["cache-control"]).toContain("no-store");
@@ -71,14 +82,17 @@ async function mintLiveOAuth2HandoffTicket(
   const txNonce =
     parseCookieHeader(startCookies, "scripe_oidc_tx") ??
     parseCookieHeader(startCookies, "__Host-scripe_oidc_tx");
-  expect(txNonce, `Expected scripe_oidc_tx cookie on /oidc/start (loc=${startRes.headers()["location"]})`).toBeTruthy();
+  expect(
+    txNonce,
+    `Expected scripe_oidc_tx cookie on /oidc/start (loc=${startRes.headers()["location"]})`,
+  ).toBeTruthy();
 
   const state = new URL(startRes.headers()["location"]!).searchParams.get("state");
   expect(state).toBeTruthy();
 
   const cbRes = await request.get(
     `${API_BASE}/api/v1/auth/oidc/callback?code=live-e2e-oauth2-code&state=${encodeURIComponent(state!)}`,
-    { maxRedirects: 0, headers: { Cookie: `scripe_oidc_tx=${encodeURIComponent(txNonce!)}` } }
+    { maxRedirects: 0, headers: { Cookie: `scripe_oidc_tx=${encodeURIComponent(txNonce!)}` } },
   );
   expect(cbRes.status()).toBe(302);
   const redirectLoc = new URL(cbRes.headers()["location"]!);
@@ -122,7 +136,9 @@ test.describe.serial("SSO Login CSRF Binding & Custom-Domain First-Party Session
       parseCookieHeader(setCookies, "scripe_sso_nonce") ??
       parseCookieHeader(setCookies, "__Host-scripe_sso_nonce");
     expect(rawNonce).toMatch(/^[A-Za-z0-9_-]{43}$/);
-    expect(browserBindingHash).toBe(createHash("sha256").update(rawNonce!, "utf8").digest("base64url"));
+    expect(browserBindingHash).toBe(
+      createHash("sha256").update(rawNonce!, "utf8").digest("base64url"),
+    );
 
     const ssoCookiePair = `__Host-scripe_sso_nonce=${rawNonce}; scripe_sso_nonce=${rawNonce}`;
     const missingFetchSite = await request.post(`${FE_BASE}/api/auth/sso/consume-binding`, {
@@ -136,7 +152,9 @@ test.describe.serial("SSO Login CSRF Binding & Custom-Domain First-Party Session
       data: { clear: false },
     });
     expect(preserveRes.status()).toBe(200);
-    expect(((await preserveRes.json()) as { browserBindingNonce: string }).browserBindingNonce).toBe(rawNonce);
+    expect(
+      ((await preserveRes.json()) as { browserBindingNonce: string }).browserBindingNonce,
+    ).toBe(rawNonce);
     expect(getSetCookies(preserveRes).join("; ")).not.toMatch(/Max-Age=0/i);
 
     const clearRes = await request.post(`${FE_BASE}/api/auth/sso/consume-binding`, {
@@ -144,7 +162,9 @@ test.describe.serial("SSO Login CSRF Binding & Custom-Domain First-Party Session
       data: { clear: true },
     });
     expect(clearRes.status()).toBe(200);
-    expect(((await clearRes.json()) as { browserBindingNonce: string }).browserBindingNonce).toBe(rawNonce);
+    expect(((await clearRes.json()) as { browserBindingNonce: string }).browserBindingNonce).toBe(
+      rawNonce,
+    );
     expect(getSetCookies(clearRes).join("; ")).toMatch(/Max-Age=0|Expires=Thu, 01 Jan 1970/i);
   });
 
@@ -159,26 +179,38 @@ test.describe.serial("SSO Login CSRF Binding & Custom-Domain First-Party Session
 
     const missingHashStart = await request.get(
       `${API_BASE}/api/v1/auth/oidc/start?providerId=${encodeURIComponent(targetProvider.id)}&returnOrigin=${encodeURIComponent(FE_BASE)}`,
-      { maxRedirects: 0 }
+      { maxRedirects: 0 },
     );
     expect(missingHashStart.status()).toBe(302);
     expect(missingHashStart.headers()["location"]).toContain("sso_csrf_failed");
 
     const [snap] = queryPg<Record<string, string | null>>(
       pgEnv,
-      `SELECT id::text, protocol, authority, authorization_endpoint, token_endpoint, user_information_endpoint, client_id, client_secret_encrypted, redirect_uri FROM identity.identity_providers WHERE slug = '${targetProvider.slug}' LIMIT 1`
+      `SELECT id::text, protocol, authority, authorization_endpoint, token_endpoint, user_information_endpoint, client_id, client_secret_encrypted, redirect_uri FROM identity.identity_providers WHERE slug = '${targetProvider.slug}' LIMIT 1`,
     );
     expect(snap).toBeTruthy();
 
     const mockIdpServer = http.createServer((req, res) => {
       if (req.url?.startsWith("/token")) {
         res.writeHead(200, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ access_token: "e2e-mock-oauth2-access-token", token_type: "Bearer" }));
+        res.end(
+          JSON.stringify({ access_token: "e2e-mock-oauth2-access-token", token_type: "Bearer" }),
+        );
         return;
       }
       if (req.url?.startsWith("/userinfo")) {
         res.writeHead(200, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ id: "e2e-oauth2-city-admin-sub", sub: "e2e-oauth2-city-admin-sub", oid: "e2e-oauth2-city-admin-sub", email: CITY_ADMIN, email_verified: true, xms_edov: true, name: "City Admin" }));
+        res.end(
+          JSON.stringify({
+            id: "e2e-oauth2-city-admin-sub",
+            sub: "e2e-oauth2-city-admin-sub",
+            oid: "e2e-oauth2-city-admin-sub",
+            email: CITY_ADMIN,
+            email_verified: true,
+            xms_edov: true,
+            name: "City Admin",
+          }),
+        );
         return;
       }
       res.writeHead(404).end();
@@ -193,7 +225,7 @@ test.describe.serial("SSO Login CSRF Binding & Custom-Domain First-Party Session
          INSERT INTO identity.external_logins (id, admin_id, provider_name, provider_key, email, display_name, identity_provider_id, linked_at, is_deleted, is_active, created_at)
          SELECT gen_random_uuid(), a.id, '${targetProvider.slug}', 'e2e-oauth2-city-admin-sub', a.email, 'City Admin', '${snap!.id}', NOW(), false, true, NOW()
          FROM identity.admins a WHERE a.email = '${CITY_ADMIN}' LIMIT 1;
-         UPDATE identity.identity_providers SET protocol = 'oauth2', authorization_endpoint = '${mockBase}/authorize', token_endpoint = '${mockBase}/token', user_information_endpoint = '${mockBase}/userinfo', client_id = COALESCE(NULLIF(client_id, ''), 'e2e-client'), client_secret_encrypted = NULL, redirect_uri = '${API_BASE}/api/v1/auth/oidc/callback' WHERE id = '${snap!.id}';`
+         UPDATE identity.identity_providers SET protocol = 'oauth2', authorization_endpoint = '${mockBase}/authorize', token_endpoint = '${mockBase}/token', user_information_endpoint = '${mockBase}/userinfo', client_id = COALESCE(NULLIF(client_id, ''), 'e2e-client'), client_secret_encrypted = NULL, redirect_uri = '${API_BASE}/api/v1/auth/oidc/callback' WHERE id = '${snap!.id}';`,
       );
 
       const bindRes = await request.post(`${FE_BASE}/api/auth/sso/bind`, {
@@ -204,25 +236,49 @@ test.describe.serial("SSO Login CSRF Binding & Custom-Domain First-Party Session
         parseCookieHeader(getSetCookies(bindRes), "scripe_sso_nonce") ??
         parseCookieHeader(getSetCookies(bindRes), "__Host-scripe_sso_nonce")!;
 
-      const ticket1 = await mintLiveOAuth2HandoffTicket(request, targetProvider.id, browserBindingHash);
+      const ticket1 = await mintLiveOAuth2HandoffTicket(
+        request,
+        targetProvider.id,
+        browserBindingHash,
+      );
       const noOriginRes = await request.post(`${API_BASE}/api/v1/auth/sso/handoff`, {
-        data: { code: ticket1.handoffCode, state: ticket1.handoffState, browserBindingNonce: rawBrowserNonce },
+        data: {
+          code: ticket1.handoffCode,
+          state: ticket1.handoffState,
+          browserBindingNonce: rawBrowserNonce,
+        },
       });
       expect(noOriginRes.status()).toBe(403);
       expect(JSON.stringify(await noOriginRes.json())).toContain("MISSING_CALLER_ORIGIN");
 
-      const ticket2 = await mintLiveOAuth2HandoffTicket(request, targetProvider.id, browserBindingHash);
+      const ticket2 = await mintLiveOAuth2HandoffTicket(
+        request,
+        targetProvider.id,
+        browserBindingHash,
+      );
       const csrfMismatchRes = await request.post(`${API_BASE}/api/v1/auth/sso/handoff`, {
         headers: { Origin: FE_BASE },
-        data: { code: ticket2.handoffCode, state: ticket2.handoffState, browserBindingNonce: "forged-wrong-nonce-value" },
+        data: {
+          code: ticket2.handoffCode,
+          state: ticket2.handoffState,
+          browserBindingNonce: "forged-wrong-nonce-value",
+        },
       });
       expect(csrfMismatchRes.status()).toBe(403);
       expect(JSON.stringify(await csrfMismatchRes.json())).toContain("SSO_LOGIN_CSRF_MISMATCH");
 
-      const ticket3 = await mintLiveOAuth2HandoffTicket(request, targetProvider.id, browserBindingHash);
+      const ticket3 = await mintLiveOAuth2HandoffTicket(
+        request,
+        targetProvider.id,
+        browserBindingHash,
+      );
       const validHandoffRes = await request.post(`${API_BASE}/api/v1/auth/sso/handoff`, {
         headers: { Origin: FE_BASE },
-        data: { code: ticket3.handoffCode, state: ticket3.handoffState, browserBindingNonce: rawBrowserNonce },
+        data: {
+          code: ticket3.handoffCode,
+          state: ticket3.handoffState,
+          browserBindingNonce: rawBrowserNonce,
+        },
       });
       expect(validHandoffRes.status()).toBe(200);
     } finally {
@@ -231,7 +287,7 @@ test.describe.serial("SSO Login CSRF Binding & Custom-Domain First-Party Session
       execPg(
         pgEnv,
         `DELETE FROM identity.external_logins WHERE provider_key = 'e2e-oauth2-city-admin-sub';
-         UPDATE identity.identity_providers SET protocol = ${sqlStr(snap!.protocol)}, authority = ${sqlStr(snap!.authority)}, authorization_endpoint = ${sqlStr(snap!.authorization_endpoint)}, token_endpoint = ${sqlStr(snap!.token_endpoint)}, user_information_endpoint = ${sqlStr(snap!.user_information_endpoint)}, client_id = ${sqlStr(snap!.client_id)}, client_secret_encrypted = ${sqlStr(snap!.client_secret_encrypted)}, redirect_uri = ${sqlStr(snap!.redirect_uri)} WHERE id = '${snap!.id}';`
+         UPDATE identity.identity_providers SET protocol = ${sqlStr(snap!.protocol)}, authority = ${sqlStr(snap!.authority)}, authorization_endpoint = ${sqlStr(snap!.authorization_endpoint)}, token_endpoint = ${sqlStr(snap!.token_endpoint)}, user_information_endpoint = ${sqlStr(snap!.user_information_endpoint)}, client_id = ${sqlStr(snap!.client_id)}, client_secret_encrypted = ${sqlStr(snap!.client_secret_encrypted)}, redirect_uri = ${sqlStr(snap!.redirect_uri)} WHERE id = '${snap!.id}';`,
       );
     }
   });
@@ -244,14 +300,25 @@ test.describe.serial("SSO Login CSRF Binding & Custom-Domain First-Party Session
       data: { mode: "invalid-mode" },
     });
     expect(invalidModeRes.status()).toBe(400);
-    expect(((await invalidModeRes.json()) as { error?: string }).error).toBe("invalid_establish_mode");
+    expect(((await invalidModeRes.json()) as { error?: string }).error).toBe(
+      "invalid_establish_mode",
+    );
 
     const establishRes = await request.post(`${FE_BASE}/api/auth/session/establish`, {
       headers: { Origin: FE_BASE, "Sec-Fetch-Site": "same-origin" },
-      data: { mode: "admin-login", identifier: CITY_ADMIN, password: getDevAdminPassword(), isPlatformAdmin: false },
+      data: {
+        mode: "admin-login",
+        identifier: CITY_ADMIN,
+        password: getDevAdminPassword(),
+        isPlatformAdmin: false,
+      },
     });
     expect(establishRes.status()).toBe(200);
-    const establishJson = (await establishRes.json()) as { data?: { accessToken?: string; refreshToken?: string }; accessToken?: string; refreshToken?: string };
+    const establishJson = (await establishRes.json()) as {
+      data?: { accessToken?: string; refreshToken?: string };
+      accessToken?: string;
+      refreshToken?: string;
+    };
     const unwrapped = establishJson.data ?? establishJson;
     expect(unwrapped.accessToken).toBeTruthy();
     expect(unwrapped.refreshToken).toBeUndefined();

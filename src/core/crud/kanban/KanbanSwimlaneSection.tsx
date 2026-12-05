@@ -30,6 +30,14 @@ export interface KanbanSwimlaneSectionProps<TItem = any> {
   renderCard?: (item: any, actions: React.ReactNode, index: number) => React.ReactNode;
   renderActionButtons?: (item: any) => React.ReactNode;
   renderStageHeaderExtra?: (stage: WorkflowKanbanStageConfig<any>, items: any[]) => React.ReactNode;
+  renderStageActions?: (stage: WorkflowKanbanStageConfig<any>, items: any[]) => React.ReactNode;
+  onAddItemToStage?: (stageKey: string) => void;
+  addItemLabel?: React.ReactNode;
+  selectedIdSet?: Set<string>;
+  onToggleSelectItem?: (id: string, selected: boolean) => void;
+  pendingMoveIdSet?: Set<string>;
+  enableKeyboardMove?: boolean;
+  onMoveToStage?: (item: any, targetStageKey: string) => void;
   columns?: CrudColumn<any>[];
   getItemDisplayName?: (item: any) => string;
   emptyLabel?: string;
@@ -51,6 +59,14 @@ export const KanbanSwimlaneSection = memo(function KanbanSwimlaneSection({
   renderCard,
   renderActionButtons,
   renderStageHeaderExtra,
+  renderStageActions,
+  onAddItemToStage,
+  addItemLabel,
+  selectedIdSet,
+  onToggleSelectItem,
+  pendingMoveIdSet,
+  enableKeyboardMove = true,
+  onMoveToStage,
   columns,
   getItemDisplayName,
   emptyLabel,
@@ -80,7 +96,7 @@ export const KanbanSwimlaneSection = memo(function KanbanSwimlaneSection({
   }, [stages, items, getStageKey]);
 
   return (
-    <div className="flex flex-col gap-2 rounded-nx-lg border border-nx-line bg-nx-raised/20 p-2">
+    <div className="flex flex-col gap-2 rounded-nx-lg border border-nx-line bg-nx-surface p-2">
       {/* Swimlane Header */}
       <div className="flex items-center justify-between border-b border-nx-line pb-2 px-2 select-none">
         <div className="flex items-center gap-2">
@@ -119,7 +135,7 @@ export const KanbanSwimlaneSection = memo(function KanbanSwimlaneSection({
 
       {/* Swimlane Stage Columns */}
       {isExpanded && (
-        <div className="flex items-start gap-3 overflow-x-auto pb-2 pt-1">
+        <div className="flex items-stretch gap-3 overflow-x-auto pb-2 pt-1">
           {stages.map((stage) => {
             const isOverStage =
               overStageKey === stage.stageKey &&
@@ -146,6 +162,15 @@ export const KanbanSwimlaneSection = memo(function KanbanSwimlaneSection({
                 renderCard={renderCard}
                 renderActionButtons={renderActionButtons}
                 renderStageHeaderExtra={renderStageHeaderExtra}
+                renderStageActions={renderStageActions}
+                onAddItemToStage={onAddItemToStage}
+                addItemLabel={addItemLabel}
+                stages={stages}
+                selectedIdSet={selectedIdSet}
+                onToggleSelectItem={onToggleSelectItem}
+                pendingMoveIdSet={pendingMoveIdSet}
+                enableKeyboardMove={enableKeyboardMove}
+                onMoveToStage={onMoveToStage}
                 columns={columns}
                 getItemDisplayName={getItemDisplayName}
                 emptyLabel={emptyLabel}

@@ -8,6 +8,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { cn, unresolveFileUrl } from "@core/common/utils";
 import { useResolvedFileUrl } from "@core/hooks/use-resolved-file-url";
@@ -31,6 +33,7 @@ import Image from "next/image";
 
 interface Props {
   item: IdentityProviderListItem;
+  detailHref?: string;
   onEdit: (item: IdentityProviderListItem) => void;
   onDelete: (item: IdentityProviderListItem) => void;
   onToggleActive: (item: IdentityProviderListItem) => void | Promise<any>;
@@ -57,6 +60,7 @@ function sanitizeBrandColor(color: string | null | undefined): string | null {
  */
 export function IdentityProviderCard({
   item,
+  detailHref,
   onEdit,
   onDelete,
   onToggleActive,
@@ -64,6 +68,7 @@ export function IdentityProviderCard({
   isTesting,
 }: Props) {
   const { t } = useI18n();
+  const router = useRouter();
   const [isToggling, setIsToggling] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   // `item.iconUrl` was already run through the old (now-broken) resolveFileUrl
@@ -116,11 +121,28 @@ export function IdentityProviderCard({
     }
   };
 
+  const handleCardClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!detailHref) return;
+    const target = e.target as HTMLElement | null;
+    if (
+      target?.closest(
+        'button,a,input,select,textarea,[role="button"],[role="switch"],[role="menuitem"],[role="menu"]',
+      )
+    ) {
+      return;
+    }
+    router.push(detailHref);
+  };
+
   return (
     <>
       <Card
         data-testid={`identity-provider-card-${item.slug || item.id}`}
-        className="group relative flex flex-col justify-between rounded-nx-lg border border-nx-line bg-nx-surface p-5 transition-[border-color] duration-nx-micro hover:border-nx-line-hi motion-reduce:transition-none"
+        onClick={handleCardClick}
+        className={cn(
+          "group relative flex flex-col justify-between rounded-nx-lg border border-nx-line bg-nx-surface p-5 transition-[border-color] duration-nx-micro hover:border-nx-line-hi motion-reduce:transition-none",
+          detailHref && "cursor-pointer",
+        )}
       >
         {/* Top Header Row */}
         <div className="flex items-start justify-between gap-2">
@@ -130,7 +152,7 @@ export function IdentityProviderCard({
               className={cn(
                 "flex h-11 w-11 shrink-0 items-center justify-center rounded-nx-md p-1.5",
                 !brandColor &&
-                  "border border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash"
+                  "border border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash",
               )}
               style={
                 brandColor
@@ -161,7 +183,16 @@ export function IdentityProviderCard({
             </div>
             <div className="min-w-0">
               <h4 className="line-clamp-1 text-sm font-semibold tracking-tight text-nx-ink">
-                {item.name}
+                {detailHref ? (
+                  <Link
+                    href={detailHref}
+                    className="hover:underline focus-visible:outline-none focus-visible:underline"
+                  >
+                    {item.name}
+                  </Link>
+                ) : (
+                  item.name
+                )}
               </h4>
               <p className="mt-0.5 truncate font-mono text-[11px] text-nx-ink-3">{item.slug}</p>
             </div>

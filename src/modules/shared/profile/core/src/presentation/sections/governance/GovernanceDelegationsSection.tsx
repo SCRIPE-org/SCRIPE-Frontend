@@ -138,7 +138,8 @@ export function GovernanceDelegationsSection({
                     <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-nx-ink-3">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3 w-3" style={{ minWidth: 12, minHeight: 12 }} />
-                        {formatUtcTimestamp(del.startsAtUtc)} &rarr; {formatUtcTimestamp(del.expiresAtUtc)}
+                        {formatUtcTimestamp(del.startsAtUtc)} &rarr;{" "}
+                        {formatUtcTimestamp(del.expiresAtUtc)}
                       </span>
                     </div>
 

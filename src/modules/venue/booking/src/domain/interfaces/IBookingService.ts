@@ -34,45 +34,45 @@ export interface PagedCustomerReservations {
 export interface IBookingService {
   getOrCreateBusinessIntent(
     fingerprint: string,
-    confirmationFingerprint?: string
+    confirmationFingerprint?: string,
   ): Promise<BookingBusinessIntent>;
   clearBusinessIntent(): void;
   recordBusinessHoldExpiry(
     draftIdempotencyKey: string,
     holdIdempotencyKey: string,
-    expiresAtUtc: string
+    expiresAtUtc: string,
   ): void;
   createDraft(input: CreateBookingDraftInput): Promise<{ id: string }>;
   createHold(reservationId: string, idempotencyKey: string): Promise<BookingHoldResult>;
   confirm(
     reservationId: string,
     idempotencyKey: string,
-    priceQuoteId: string
+    priceQuoteId: string,
   ): Promise<ConfirmBookingResult>;
   checkIn(reservationId: string, idempotencyKey: string): Promise<ReservationLifecycleResult>;
   complete(reservationId: string, idempotencyKey: string): Promise<ReservationLifecycleResult>;
   markNoShow(
     reservationId: string,
     idempotencyKey: string,
-    reason: string
+    reason: string,
   ): Promise<ReservationLifecycleResult>;
   cancel(
     reservationId: string,
     idempotencyKey: string,
-    reason: string
+    reason: string,
   ): Promise<ReservationLifecycleResult>;
   reschedule(
     reservationId: string,
-    input: RescheduleReservationInput
+    input: RescheduleReservationInput,
   ): Promise<ReservationLifecycleResult>;
   changeResource(
     reservationId: string,
-    input: ChangeReservationResourceInput
+    input: ChangeReservationResourceInput,
   ): Promise<ReservationLifecycleResult>;
   getReservation(reservationId: string): Promise<ReservationDetails>;
   getCustomerReservations(
     customerPartyId: string,
     page?: number,
-    pageSize?: number
+    pageSize?: number,
   ): Promise<PagedCustomerReservations>;
 }

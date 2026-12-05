@@ -47,9 +47,7 @@ export function AccordionBlockView({ block }: { block: AccordionBlock }) {
               <span>{item.title}</span>
               <span>{isOpen ? "-" : "+"}</span>
             </Button>
-            {isOpen && (
-              <div className="px-3 pb-3 text-sm text-nx-ink-2">{item.content}</div>
-            )}
+            {isOpen && <div className="px-3 pb-3 text-sm text-nx-ink-2">{item.content}</div>}
           </div>
         );
       })}

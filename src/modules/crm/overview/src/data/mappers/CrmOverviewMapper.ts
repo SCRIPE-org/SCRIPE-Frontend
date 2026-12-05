@@ -10,10 +10,13 @@ import {
   type CrmStageKey,
   type CrmStageSummary,
 } from "../../domain/entities/OverviewEntity";
-import type { CrmOverviewCompositeDto, RawOverviewOpportunityItemDto } from "../models/OverviewModel";
+import type {
+  CrmOverviewCompositeDto,
+  RawOverviewOpportunityItemDto,
+} from "../models/OverviewModel";
 
 function isCompositeDto(
-  dto: CrmOverviewCompositeDto | CrmOverviewData
+  dto: CrmOverviewCompositeDto | CrmOverviewData,
 ): dto is CrmOverviewCompositeDto {
   return "pipelineData" in dto || "opportunitiesData" in dto || "reportData" in dto;
 }
@@ -39,7 +42,7 @@ export class CrmOverviewMapper {
     const primaryBucket = dto.reportData?.currencyBreakdowns?.[0] ?? null;
     const currency = primaryBucket?.currencyCode || items[0]?.currencyCode || "SAR";
     const currencyItems = items.filter(
-      (item) => (item.currencyCode || "SAR").toUpperCase() === currency.toUpperCase()
+      (item) => (item.currencyCode || "SAR").toUpperCase() === currency.toUpperCase(),
     );
     const totalDeals = primaryBucket?.openDealsCount ?? currencyItems.length;
     const totalPipelineValue =
@@ -129,11 +132,46 @@ export class CrmOverviewMapper {
           stages.length > 0
             ? stages
             : [
-                { key: "default.discovery", name: "Discovery", count: 0, value: 0, sortOrder: 1, requiresVerifiedParty: false },
-                { key: "default.qualification", name: "Qualification", count: currencyItems.length, value: totalPipelineValue, sortOrder: 2, requiresVerifiedParty: false },
-                { key: "default.solution_fit", name: "Solution Fit", count: 0, value: 0, sortOrder: 3, requiresVerifiedParty: false },
-                { key: "default.proposal", name: "Proposal", count: 0, value: 0, sortOrder: 4, requiresVerifiedParty: true },
-                { key: "default.negotiation", name: "Negotiation", count: 0, value: 0, sortOrder: 5, requiresVerifiedParty: true },
+                {
+                  key: "default.discovery",
+                  name: "Discovery",
+                  count: 0,
+                  value: 0,
+                  sortOrder: 1,
+                  requiresVerifiedParty: false,
+                },
+                {
+                  key: "default.qualification",
+                  name: "Qualification",
+                  count: currencyItems.length,
+                  value: totalPipelineValue,
+                  sortOrder: 2,
+                  requiresVerifiedParty: false,
+                },
+                {
+                  key: "default.solution_fit",
+                  name: "Solution Fit",
+                  count: 0,
+                  value: 0,
+                  sortOrder: 3,
+                  requiresVerifiedParty: false,
+                },
+                {
+                  key: "default.proposal",
+                  name: "Proposal",
+                  count: 0,
+                  value: 0,
+                  sortOrder: 4,
+                  requiresVerifiedParty: true,
+                },
+                {
+                  key: "default.negotiation",
+                  name: "Negotiation",
+                  count: 0,
+                  value: 0,
+                  sortOrder: 5,
+                  requiresVerifiedParty: true,
+                },
               ],
         totalDeals,
         totalPipelineValue,

@@ -61,7 +61,7 @@ export function useCrmCurrency() {
       enabled: isAuthenticated,
       staleTime: 60_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const serverData = settingsQuery.data;
@@ -71,7 +71,11 @@ export function useCrmCurrency() {
   const serverShowDual = serverData?.effectiveShowDualCurrencyBadges;
 
   const baseCurrency = (serverBase || baseCurrencyPref || "SAR").toUpperCase();
-  const defaultDealCurrency = (serverDefaultDeal || defaultDealCurrencyPref || baseCurrency).toUpperCase();
+  const defaultDealCurrency = (
+    serverDefaultDeal ||
+    defaultDealCurrencyPref ||
+    baseCurrency
+  ).toUpperCase();
   const autoConvertToBase = serverAutoConvert ?? autoConvertPref;
   const showOriginalCurrencyOnConverted = serverShowDual ?? showDualPref;
 
@@ -96,11 +100,13 @@ export function useCrmCurrency() {
         if (typeof repo?.updateUserPreferences === "function") {
           return repo.updateUserPreferences({
             overrideCurrencyCode: normalized,
-            defaultDealViewMode: serverData?.userPreferences?.defaultDealViewMode ?? defaultDealViewMode,
+            defaultDealViewMode:
+              serverData?.userPreferences?.defaultDealViewMode ?? defaultDealViewMode,
             defaultPipelineCode: serverData?.userPreferences?.defaultPipelineCode ?? "default",
             cardDensity: serverData?.userPreferences?.cardDensity ?? "Comfortable",
             dailyDigestEnabled: serverData?.userPreferences?.dailyDigestEnabled ?? true,
-            stageMoveNotificationsEnabled: serverData?.userPreferences?.stageMoveNotificationsEnabled ?? true,
+            stageMoveNotificationsEnabled:
+              serverData?.userPreferences?.stageMoveNotificationsEnabled ?? true,
             rowVersion: serverData?.userPreferences?.rowVersion,
           });
         }
@@ -110,7 +116,7 @@ export function useCrmCurrency() {
         void safeQueryClient.invalidateQueries({ queryKey: qk.crm.settings(tenantId, userId) });
       },
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const { mutate: mutateCurrency } = currencyMutation;
@@ -132,17 +138,17 @@ export function useCrmCurrency() {
         mutateCurrency(normalized);
       }
     },
-    [canManageSettings, isAuthenticated, mutateCurrency, setDisplayCurrencyPrefs]
+    [canManageSettings, isAuthenticated, mutateCurrency, setDisplayCurrencyPrefs],
   );
 
   const setAutoConvertToBase = useCallback(
     (enabled: boolean) => setDisplayCurrencyPrefs({ autoConvertToBase: enabled }),
-    [setDisplayCurrencyPrefs]
+    [setDisplayCurrencyPrefs],
   );
 
   const setShowOriginalCurrencyOnConverted = useCallback(
     (enabled: boolean) => setDisplayCurrencyPrefs({ showOriginalCurrencyOnConverted: enabled }),
-    [setDisplayCurrencyPrefs]
+    [setDisplayCurrencyPrefs],
   );
 
   const convertAmount = useCallback(
@@ -152,25 +158,30 @@ export function useCrmCurrency() {
         ? amount
         : convertCrmCurrencyAmount(amount, fromCurrency || baseCurrency, target, effectiveRates);
     },
-    [baseCurrency, autoConvertToBase, effectiveRates]
+    [baseCurrency, autoConvertToBase, effectiveRates],
   );
 
   const getRate = useCallback(
     (fromCurrency: string, targetCurrency?: string): number =>
-      getCrossExchangeRate(fromCurrency, (targetCurrency || baseCurrency).toUpperCase(), effectiveRates),
-    [baseCurrency, effectiveRates]
+      getCrossExchangeRate(
+        fromCurrency,
+        (targetCurrency || baseCurrency).toUpperCase(),
+        effectiveRates,
+      ),
+    [baseCurrency, effectiveRates],
   );
 
   const formatCrmAmount = useCallback(
     (
       amount: number | null | undefined,
       fromCurrency?: string | null,
-      options?: { showDual?: boolean; forceTargetCurrency?: string }
+      options?: { showDual?: boolean; forceTargetCurrency?: string },
     ): string => {
       const numeric = Number(amount ?? 0);
       const nativeCode = (fromCurrency || baseCurrency).toUpperCase();
       const targetCode = (options?.forceTargetCurrency || baseCurrency).toUpperCase();
-      if (!autoConvertToBase && !options?.forceTargetCurrency) return formatPrice(numeric, nativeCode);
+      if (!autoConvertToBase && !options?.forceTargetCurrency)
+        return formatPrice(numeric, nativeCode);
       const converted = convertCrmCurrencyAmount(numeric, nativeCode, targetCode, effectiveRates);
       const formattedTarget = formatPrice(converted, targetCode);
       const shouldShowDual = options?.showDual ?? showOriginalCurrencyOnConverted;
@@ -178,7 +189,7 @@ export function useCrmCurrency() {
         ? `${formattedTarget} (${formatPrice(numeric, nativeCode)})`
         : formattedTarget;
     },
-    [baseCurrency, autoConvertToBase, showOriginalCurrencyOnConverted, effectiveRates]
+    [baseCurrency, autoConvertToBase, showOriginalCurrencyOnConverted, effectiveRates],
   );
 
   const getConversionPreview = useCallback(
@@ -204,7 +215,7 @@ export function useCrmCurrency() {
         rateSummary: `1 ${from} = ${rate.toFixed(4)} ${baseCurrency}`,
       };
     },
-    [baseCurrency, effectiveRates]
+    [baseCurrency, effectiveRates],
   );
 
   const refreshLiveRates = useCallback(async () => {

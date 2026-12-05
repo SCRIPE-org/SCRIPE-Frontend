@@ -53,7 +53,7 @@ describe("CustomerPickerService", () => {
     const result = await new CustomerPickerService(mockApi).create(
       "Al-Amal Club",
       "Organization",
-      "+966551122334"
+      "+966551122334",
     );
 
     expect(postMock).toHaveBeenCalledWith(
@@ -67,7 +67,7 @@ describe("CustomerPickerService", () => {
         headers: expect.objectContaining({
           "Idempotency-Key": expect.any(String),
         }),
-      })
+      }),
     );
     expect(postMock).toHaveBeenCalledWith(
       "/v1/contact-points",
@@ -82,7 +82,7 @@ describe("CustomerPickerService", () => {
         headers: expect.objectContaining({
           "Idempotency-Key": expect.stringMatching(/:phone$/),
         }),
-      })
+      }),
     );
     expect(result.displayName).toBe("Al-Amal Club");
   });
@@ -106,7 +106,7 @@ describe("CustomerPickerService", () => {
     const result = await new CustomerPickerService(mockApi).create(
       "Sami Al-Harbi",
       "Person",
-      "+966551122334"
+      "+966551122334",
     );
 
     expect(postMock).toHaveBeenCalledWith(
@@ -123,7 +123,7 @@ describe("CustomerPickerService", () => {
         headers: expect.objectContaining({
           "Idempotency-Key": expect.any(String),
         }),
-      })
+      }),
     );
     expect(postMock).toHaveBeenCalledWith(
       "/v1/contact-points",
@@ -138,7 +138,7 @@ describe("CustomerPickerService", () => {
         headers: expect.objectContaining({
           "Idempotency-Key": expect.stringMatching(/:phone$/),
         }),
-      })
+      }),
     );
     expect(result.displayName).toBe("Sami Al-Harbi");
   });
@@ -164,14 +164,14 @@ describe("CustomerPickerService", () => {
       "Riyadh Sports Hub",
       "Organization",
       "+966550000000",
-      { idempotencyKey: callerKey }
+      { idempotencyKey: callerKey },
     );
 
     expect(postMock).toHaveBeenCalledWith(
       "/v1/Parties/organizations",
       expect.anything(),
       undefined,
-      { headers: { "Idempotency-Key": callerKey } }
+      { headers: { "Idempotency-Key": callerKey } },
     );
     expect(postMock).toHaveBeenCalledWith("/v1/contact-points", expect.anything(), undefined, {
       headers: { "Idempotency-Key": `${callerKey}:phone` },
@@ -193,7 +193,7 @@ describe("CustomerPickerService", () => {
 
     const service = new CustomerPickerService(mockApi);
     await expect(service.create("Majid Abdullah", "Person", "+966559998888")).rejects.toThrow(
-      "Customer was created with ID party-p-failed-phone, but saving the phone number failed."
+      "Customer was created with ID party-p-failed-phone, but saving the phone number failed.",
     );
   });
 
@@ -218,7 +218,7 @@ describe("CustomerPickerService", () => {
       "Majid Abdullah",
       "Person",
       "+966559998888",
-      { onContactPointFailure: failureCallback }
+      { onContactPointFailure: failureCallback },
     );
 
     expect(failureCallback).toHaveBeenCalledWith(expect.any(Error), "party-p-callback");
@@ -246,7 +246,7 @@ describe("CustomerPickerService", () => {
       "Layla Ahmed",
       "Person",
       "+201012345678",
-      { idempotencyKey: callerKey, email: "layla@example.com" }
+      { idempotencyKey: callerKey, email: "layla@example.com" },
     );
 
     expect(postMock).toHaveBeenCalledWith(
@@ -260,7 +260,7 @@ describe("CustomerPickerService", () => {
       undefined,
       expect.objectContaining({
         headers: { "Idempotency-Key": `${callerKey}:phone` },
-      })
+      }),
     );
 
     expect(postMock).toHaveBeenCalledWith(
@@ -274,7 +274,7 @@ describe("CustomerPickerService", () => {
       undefined,
       expect.objectContaining({
         headers: { "Idempotency-Key": `${callerKey}:email` },
-      })
+      }),
     );
 
     expect(result.displayName).toBe("Layla Ahmed");

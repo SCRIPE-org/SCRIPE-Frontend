@@ -35,7 +35,7 @@ export function useConfirmedAction<
       setOptions(nextOptions);
       setIsOpen(true);
     },
-    []
+    [],
   );
 
   const execute = useCallback(async () => {

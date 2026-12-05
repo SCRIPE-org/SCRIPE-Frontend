@@ -17,7 +17,14 @@ const QUERY_KEYS = {
   cohort: (months: number) => ["analytics", "cohort", months],
   ltv: () => ["analytics", "ltv"],
   forecast: (months: number) => ["analytics", "forecast", months],
-  healthScores: (page: number, pageSize: number) => ["analytics", "health-scores", page, pageSize],
+  healthScores: (page: number, pageSize: number, sortBy?: string, sortDirection?: string) => [
+    "analytics",
+    "health-scores",
+    page,
+    pageSize,
+    sortBy ?? "",
+    sortDirection ?? "desc",
+  ],
   reportPreferences: () => ["analytics", "report-preferences"],
 };
 
@@ -25,7 +32,13 @@ const QUERY_KEYS = {
  * Exported type defining parameters and fields for analytics tab configurations.
  */
 export type AnalyticsTab =
-  "overview" | "revenue" | "retention" | "ltv" | "forecast" | "health" | "reports";
+  | "overview"
+  | "revenue"
+  | "retention"
+  | "ltv"
+  | "forecast"
+  | "health"
+  | "reports";
 
 /**
  * React hook/ViewModel orchestrating state and data flows for analytics view model.
@@ -41,6 +54,8 @@ export function useAnalyticsViewModel() {
   const [forecastMonths, setForecastMonths] = useState(6);
   const [healthPage, setHealthPage] = useState(1);
   const [healthPageSize, setHealthPageSize] = useState(20);
+  const [healthSortBy, setHealthSortBy] = useState<string | undefined>(undefined);
+  const [healthSortDirection, setHealthSortDirection] = useState<"asc" | "desc">("desc");
 
   // ── Overview ──
   const overviewQuery = useQuery({
@@ -84,8 +99,19 @@ export function useAnalyticsViewModel() {
 
   // ── Health Scores ──
   const healthQuery = useQuery({
-    queryKey: QUERY_KEYS.healthScores(healthPage, healthPageSize),
-    queryFn: () => analyticsRepository.getHealthScores(healthPage, healthPageSize),
+    queryKey: QUERY_KEYS.healthScores(
+      healthPage,
+      healthPageSize,
+      healthSortBy,
+      healthSortDirection,
+    ),
+    queryFn: () =>
+      analyticsRepository.getHealthScores(
+        healthPage,
+        healthPageSize,
+        healthSortBy,
+        healthSortBy ? healthSortDirection === "desc" : undefined,
+      ),
     enabled: activeTab === "health",
     staleTime: 5 * 60 * 1000,
   });
@@ -118,7 +144,7 @@ export function useAnalyticsViewModel() {
     onSuccess: (blob, format) => {
       downloadBlob(
         blob,
-        `analytics-export.${format === "xlsx" ? "xlsx" : format === "pdf" ? "pdf" : "csv"}`
+        `analytics-export.${format === "xlsx" ? "xlsx" : format === "pdf" ? "pdf" : "csv"}`,
       );
     },
   });
@@ -147,11 +173,17 @@ export function useAnalyticsViewModel() {
     setHealthPage(page);
   }, []);
 
+  const handleHealthSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setHealthSortBy(column);
+    setHealthSortDirection(direction);
+    setHealthPage(1);
+  }, []);
+
   const handleExport = useCallback(
     async (format: string) => {
       await exportMutation.mutateAsync(format);
     },
-    [exportMutation]
+    [exportMutation],
   );
 
   const handleGenerateReport = useCallback(async () => {
@@ -165,6 +197,8 @@ export function useAnalyticsViewModel() {
     forecastMonths,
     healthPage,
     healthPageSize,
+    healthSortBy,
+    healthSortDirection,
 
     // Queries
     overview: overviewQuery.data,
@@ -209,6 +243,7 @@ export function useAnalyticsViewModel() {
     handleMonthsChange,
     handleForecastMonthsChange,
     handleHealthPageChange,
+    handleHealthSortChange,
   };
 }
 

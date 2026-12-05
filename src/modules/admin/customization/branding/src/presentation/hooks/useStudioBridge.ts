@@ -50,7 +50,7 @@ export function useStudioBridge() {
         if (lastDraftRef.current && iframeRef.current?.contentWindow) {
           iframeRef.current.contentWindow.postMessage(
             { type: STUDIO_MSG.DRAFT_UPDATE, payload: lastDraftRef.current },
-            window.location.origin
+            window.location.origin,
           );
         }
       }
@@ -68,7 +68,7 @@ export function useStudioBridge() {
       if (!iframeRef.current?.contentWindow) return;
       iframeRef.current.contentWindow.postMessage(
         { type: STUDIO_MSG.DRAFT_UPDATE, payload: draft },
-        window.location.origin
+        window.location.origin,
       );
     });
   }, []);
@@ -87,7 +87,7 @@ export function useStudioBridge() {
       if (lastDraftRef.current && iframeRef.current?.contentWindow) {
         iframeRef.current.contentWindow.postMessage(
           { type: STUDIO_MSG.DRAFT_UPDATE, payload: lastDraftRef.current },
-          window.location.origin
+          window.location.origin,
         );
       }
     }, 300);

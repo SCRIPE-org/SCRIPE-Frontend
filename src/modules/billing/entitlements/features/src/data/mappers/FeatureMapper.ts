@@ -86,7 +86,7 @@ export class FeatureMapper {
     const validated = safeParseApiResponse(
       TenantEffectiveFeatureModelSchema,
       model,
-      "TenantEffectiveFeature"
+      "TenantEffectiveFeature",
     );
 
     const data: TenantEffectiveFeatureData = {

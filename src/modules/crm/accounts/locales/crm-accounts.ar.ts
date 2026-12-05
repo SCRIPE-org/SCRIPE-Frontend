@@ -7,7 +7,8 @@ export const ar = {
       accountsBadge: "حسابات",
       companiesTab: "الشركات والمؤسسات (الحسابات)",
       peopleTab: "الأفراد وصناع القرار (جهات الاتصال)",
-      directoryHint: "الحسابات تمثل الشركات والأندية والجهات الراعية؛ وجهات الاتصال تمثل الأفراد المرتبطين بها.",
+      directoryHint:
+        "الحسابات تمثل الشركات والأندية والجهات الراعية؛ وجهات الاتصال تمثل الأفراد المرتبطين بها.",
     },
     actions: {
       newAccount: "حساب جديد",
@@ -23,6 +24,12 @@ export const ar = {
     searchPlaceholder: "البحث في الحسابات بالاسم أو الفئة...",
     filters: {
       allTiers: "كافة الفئات",
+    },
+    kpi: {
+      totalAccounts: "إجمالي الحسابات",
+      enterpriseTier: "المؤسسات والبلاتيني",
+      linkedContacts: "جهات الاتصال المرتبطة",
+      activeDeals: "الصفقات النشطة",
     },
     empty: {
       title: "لم يتم العثور على حسابات",

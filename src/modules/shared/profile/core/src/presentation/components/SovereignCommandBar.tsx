@@ -62,7 +62,8 @@ export function SovereignCommandBar({
   const [query, setQuery] = useState("");
   const contextVm = useAccountContextSliceViewModel();
 
-  const principalContext = principalContextProp !== undefined ? principalContextProp : contextVm?.principalContext;
+  const principalContext =
+    principalContextProp !== undefined ? principalContextProp : contextVm?.principalContext;
   const featureFlags = featureFlagsProp !== undefined ? featureFlagsProp : contextVm?.featureFlags;
   const isPlatformAdmin = principalContext?.principalKind === "PlatformAdmin";
   const showPlanCommand = !isPlatformAdmin && featureFlags?.planAndQuotasEnabled !== false;
@@ -80,13 +81,62 @@ export function SovereignCommandBar({
   }, [open, onOpenChange]);
 
   const commands = [
-    { id: "dossier", href: "/account/dossier", label: t("profile.rail.dossier"), desc: t("profile.rail.dossierDesc"), category: t("profile.rail.catIdentity"), icon: User },
-    { id: "security", href: "/account/security", label: t("profile.rail.security"), desc: t("profile.rail.securityDesc"), category: t("profile.rail.catSecurity"), icon: ShieldCheck },
-    { id: "sessions", href: "/account/sessions", label: t("profile.rail.sessions"), desc: t("profile.rail.sessionsDesc"), category: t("profile.rail.catSecurity"), icon: Radar },
-    { id: "governance", href: "/account/governance", label: t("profile.rail.governance"), desc: t("profile.rail.governanceDesc"), category: t("profile.rail.catGovernance"), icon: Scale },
-    { id: "activity", href: "/account/activity", label: t("profile.rail.activity"), desc: t("profile.rail.activityDesc"), category: t("profile.rail.catGovernance"), icon: Activity },
-    { id: "preferences", href: "/account/preferences", label: t("profile.rail.preferences"), desc: t("profile.rail.preferencesDesc"), category: t("profile.rail.catWorkstation"), icon: Sliders },
-    { id: "notifications", href: "/account/notifications", label: t("profile.rail.notifications"), desc: t("profile.rail.notificationsDesc"), category: t("profile.rail.catWorkstation"), icon: Bell },
+    {
+      id: "dossier",
+      href: "/account/dossier",
+      label: t("profile.rail.dossier"),
+      desc: t("profile.rail.dossierDesc"),
+      category: t("profile.rail.catIdentity"),
+      icon: User,
+    },
+    {
+      id: "security",
+      href: "/account/security",
+      label: t("profile.rail.security"),
+      desc: t("profile.rail.securityDesc"),
+      category: t("profile.rail.catSecurity"),
+      icon: ShieldCheck,
+    },
+    {
+      id: "sessions",
+      href: "/account/sessions",
+      label: t("profile.rail.sessions"),
+      desc: t("profile.rail.sessionsDesc"),
+      category: t("profile.rail.catSecurity"),
+      icon: Radar,
+    },
+    {
+      id: "governance",
+      href: "/account/governance",
+      label: t("profile.rail.governance"),
+      desc: t("profile.rail.governanceDesc"),
+      category: t("profile.rail.catGovernance"),
+      icon: Scale,
+    },
+    {
+      id: "activity",
+      href: "/account/activity",
+      label: t("profile.rail.activity"),
+      desc: t("profile.rail.activityDesc"),
+      category: t("profile.rail.catGovernance"),
+      icon: Activity,
+    },
+    {
+      id: "preferences",
+      href: "/account/preferences",
+      label: t("profile.rail.preferences"),
+      desc: t("profile.rail.preferencesDesc"),
+      category: t("profile.rail.catWorkstation"),
+      icon: Sliders,
+    },
+    {
+      id: "notifications",
+      href: "/account/notifications",
+      label: t("profile.rail.notifications"),
+      desc: t("profile.rail.notificationsDesc"),
+      category: t("profile.rail.catWorkstation"),
+      icon: Bell,
+    },
     ...(showPlanCommand
       ? [
           {
@@ -120,7 +170,7 @@ export function SovereignCommandBar({
           c.label.toLowerCase().includes(normalizedQuery) ||
           c.desc.toLowerCase().includes(normalizedQuery) ||
           c.category.toLowerCase().includes(normalizedQuery) ||
-          c.id.includes(normalizedQuery)
+          c.id.includes(normalizedQuery),
       )
     : commands;
 
@@ -187,7 +237,10 @@ export function SovereignCommandBar({
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <Badge variant="outline" className="text-[10px] border-nx-line text-nx-ink-3 hidden sm:inline-flex">
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] border-nx-line text-nx-ink-3 hidden sm:inline-flex"
+                  >
                     {item.category}
                   </Badge>
                   <CornerDownLeft className="h-3.5 w-3.5 text-nx-ink-3" />

@@ -80,16 +80,22 @@ export function CreateOpportunityPartyStageFields({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="opp-deal-kind">{t("crmOpportunities.dialogs.create.dealKindLabel")}</Label>
+          <Label htmlFor="opp-deal-kind">
+            {t("crmOpportunities.dialogs.create.dealKindLabel")}
+          </Label>
           <Select
             value={formData.dealKind}
-            onValueChange={(val) => onChangeFormData((prev) => ({ ...prev, dealKind: val as DealKind }))}
+            onValueChange={(val) =>
+              onChangeFormData((prev) => ({ ...prev, dealKind: val as DealKind }))
+            }
           >
             <SelectTrigger id="opp-deal-kind">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="NewBusiness">{t("crmOpportunities.dealKind.newBusiness")}</SelectItem>
+              <SelectItem value="NewBusiness">
+                {t("crmOpportunities.dealKind.newBusiness")}
+              </SelectItem>
               <SelectItem value="Expansion">{t("crmOpportunities.dealKind.expansion")}</SelectItem>
               <SelectItem value="Renewal">{t("crmOpportunities.dealKind.renewal")}</SelectItem>
               <SelectItem value="Services">{t("crmOpportunities.dealKind.services")}</SelectItem>
@@ -121,19 +127,24 @@ export function CreateOpportunityPartyStageFields({
           <p className="text-xs text-nx-warning-strong flex items-center gap-1 mt-1">
             <AlertTriangle className="size-3" />
             {t("crmOpportunities.dialogs.create.partyRequiredHint", {
-              defaultValue: "Advancing to Proposal or Negotiation requires a linked Account or Contact.",
+              defaultValue:
+                "Advancing to Proposal or Negotiation requires a linked Account or Contact.",
             })}
           </p>
         )}
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="opp-close-date">{t("crmOpportunities.dialogs.create.closeDateLabel")}</Label>
+        <Label htmlFor="opp-close-date">
+          {t("crmOpportunities.dialogs.create.closeDateLabel")}
+        </Label>
         <Input
           id="opp-close-date"
           type="date"
           value={formData.targetCloseDate || ""}
-          onChange={(e) => onChangeFormData((prev) => ({ ...prev, targetCloseDate: e.target.value }))}
+          onChange={(e) =>
+            onChangeFormData((prev) => ({ ...prev, targetCloseDate: e.target.value }))
+          }
         />
       </div>
 
@@ -143,7 +154,9 @@ export function CreateOpportunityPartyStageFields({
           id="opp-rationale"
           placeholder={t("crmOpportunities.dialogs.create.rationalePlaceholder")}
           value={formData.directCreateRationale || ""}
-          onChange={(e) => onChangeFormData((prev) => ({ ...prev, directCreateRationale: e.target.value }))}
+          onChange={(e) =>
+            onChangeFormData((prev) => ({ ...prev, directCreateRationale: e.target.value }))
+          }
           rows={2}
         />
       </div>

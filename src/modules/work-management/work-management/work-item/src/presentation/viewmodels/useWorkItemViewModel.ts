@@ -40,6 +40,8 @@ export function useWorkItemViewModel() {
           page: params.page,
           pageSize: params.pageSize,
           search: params.search,
+          sortBy: params.sortBy,
+          sortDirection: params.sortDirection,
         });
         return {
           items: res.items || [],
@@ -53,7 +55,7 @@ export function useWorkItemViewModel() {
       },
       create: async (data) => {
         const id = await workItemRepository.create(
-          nullifyBlankIds(data as Record<string, unknown>)
+          nullifyBlankIds(data as Record<string, unknown>),
         );
         return { id } as unknown as WorkItem;
       },
@@ -65,7 +67,7 @@ export function useWorkItemViewModel() {
         await workItemRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   // Server search backing the "Assigned To" picker (createFields/editFields
@@ -82,7 +84,7 @@ export function useWorkItemViewModel() {
         label: admin.email ? `${admin.displayName} (${admin.email})` : admin.displayName,
       }));
     },
-    [workItemRepository]
+    [workItemRepository],
   );
 
   return { vm, searchAssignableAdmins };

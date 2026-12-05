@@ -2,14 +2,16 @@
 export type CrmStageGateStrictness = "strict" | "advisory" | "custom";
 
 /** Entity type keys supported by CRM custom fields. */
-export type CrmEntityTypeKey =
-  | "crm.opportunity"
-  | "crm.lead"
-  | "crm.account"
-  | "crm.contact";
+export type CrmEntityTypeKey = "crm.opportunity" | "crm.lead" | "crm.account" | "crm.contact";
 
 /** Supported custom field value types. */
-export type CrmCustomFieldValueType = "Text" | "Number" | "Currency" | "Date" | "Select" | "Boolean";
+export type CrmCustomFieldValueType =
+  | "Text"
+  | "Number"
+  | "Currency"
+  | "Date"
+  | "Select"
+  | "Boolean";
 
 /** Custom field definition bound to CRM entities and optional stage exit gates. */
 export interface CrmCustomFieldDefinition {
@@ -123,7 +125,13 @@ export interface CrmSettingsResponseData {
 export interface CrmGovernanceCatalogData {
   defaultScopedRoles: CrmScopedRoleDefinition[];
   defaultBuyingCommitteeRoles: CrmBuyingCommitteeRoleOption[];
-  recordPrincipals: Array<{ key: string; nameEn: string; nameAr: string; descriptionEn: string; descriptionAr: string }>;
+  recordPrincipals: Array<{
+    key: string;
+    nameEn: string;
+    nameAr: string;
+    descriptionEn: string;
+    descriptionAr: string;
+  }>;
   scopedPermissions: Array<{ key: string; labelEn: string; labelAr: string; category: string }>;
 }
 
@@ -141,7 +149,11 @@ export interface CrmAssigneeLookupItem {
 export interface ICrmSettingsRepository {
   getSettings(): Promise<CrmSettingsResponseData>;
   getGovernanceCatalog(): Promise<CrmGovernanceCatalogData>;
-  lookupAssignees(query?: string, kind?: "user" | "team" | "all", limit?: number): Promise<CrmAssigneeLookupItem[]>;
+  lookupAssignees(
+    query?: string,
+    kind?: "user" | "team" | "all",
+    limit?: number,
+  ): Promise<CrmAssigneeLookupItem[]>;
   updateTenantSettings(input: Partial<CrmTenantSettingsPayload>): Promise<CrmSettingsResponseData>;
   updateUserPreferences(input: Partial<CrmUserPreferencePayload>): Promise<CrmSettingsResponseData>;
 }

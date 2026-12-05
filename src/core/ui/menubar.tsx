@@ -60,7 +60,7 @@ const Menubar = React.forwardRef<
         // sits on the plain surface step behind a hairline — no shadow: it is
         // anchored to the page, not floating above it.
         "flex h-10 items-center gap-1 rounded-nx-control border border-nx-line bg-nx-surface p-1",
-        className
+        className,
       )}
       {...props}
     />
@@ -76,7 +76,7 @@ const MenubarTrigger = React.forwardRef<
     ref={ref}
     className={cn(
       "flex h-8 cursor-default select-none items-center rounded-nx-sm px-3 text-sm font-medium text-nx-ink-2 outline-none transition-colors duration-nx-micro ease-nx-enter hover:text-nx-ink focus:bg-nx-hover focus:text-nx-ink focus-visible:shadow-nx-focus data-[state=open]:bg-nx-hover data-[state=open]:text-nx-ink motion-reduce:transition-none",
-      className
+      className,
     )}
     {...props}
   />
@@ -102,7 +102,7 @@ const MenubarSubTrigger = React.forwardRef<
         menuItemClasses,
         "data-[state=open]:bg-nx-hover data-[state=open]:text-nx-ink",
         inset && "ps-8",
-        className
+        className,
       )}
       {...props}
     >
@@ -125,7 +125,7 @@ const MenubarSubContent = React.forwardRef<
       floatingSurfaceClasses,
       floatingScrollClasses,
       menuMotionClasses,
-      className
+      className,
     )}
     {...props}
   />
@@ -145,7 +145,7 @@ const MenubarContent = React.forwardRef<
       collisionPadding = 8,
       ...props
     },
-    ref
+    ref,
   ) => (
     <MenubarPrimitive.Portal>
       <MenubarPrimitive.Content
@@ -159,12 +159,12 @@ const MenubarContent = React.forwardRef<
           floatingSurfaceClasses,
           floatingScrollClasses,
           menuMotionClasses,
-          className
+          className,
         )}
         {...props}
       />
     </MenubarPrimitive.Portal>
-  )
+  ),
 );
 MenubarContent.displayName = MenubarPrimitive.Content.displayName;
 
@@ -183,7 +183,7 @@ const MenubarItem = React.forwardRef<
       menuItemClasses,
       variant === "destructive" && menuItemDestructiveClasses,
       inset && "ps-8",
-      className
+      className,
     )}
     {...props}
   />

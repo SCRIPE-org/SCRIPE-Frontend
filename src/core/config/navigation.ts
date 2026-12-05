@@ -2,6 +2,7 @@
 import {
   LayoutDashboard,
   Users,
+  UserPlus,
   BarChart3,
   Settings,
   User,
@@ -48,6 +49,7 @@ import {
   Paintbrush,
   // ── Phase 3-5 icons (Compliance, Ecosystem, Developer) ──
   Boxes,
+  Network,
   Clock,
   CalendarPlus,
   CalendarDays,
@@ -101,6 +103,7 @@ export const iconMap: Record<string, LucideIcon> = {
   LayoutDashboard: LayoutDashboard,
   LayoutList: LayoutList,
   Users: Users,
+  UserPlus: UserPlus,
   BarChart3: BarChart3,
   Settings: Settings,
   User: User,
@@ -139,6 +142,7 @@ export const iconMap: Record<string, LucideIcon> = {
   ShieldAlert: ShieldAlert,
   // ── Phase 4: Ecosystem ──
   Boxes: Boxes,
+  Network: Network,
   Plug: Plug,
   Link: Link,
   LayoutTemplate: LayoutTemplate,
@@ -256,7 +260,7 @@ export const fallbackNavigation: NavigationItem[] = navigation;
  */
 export const getNavigationItems = (
   t: (key: string, params?: Record<string, string>) => string,
-  navigationItems: NavigationItem[] = fallbackNavigation
+  navigationItems: NavigationItem[] = fallbackNavigation,
 ): NavigationItem[] => {
   const translateItem = (item: NavigationItem): NavigationItem => ({
     ...item,
@@ -285,7 +289,7 @@ export const getNavigationItems = (
 export const isNavigationItemActive = (
   item: NavigationItem,
   pathname: string,
-  allItems?: NavigationItem[]
+  allItems?: NavigationItem[],
 ): boolean => {
   // Exact match for leaf items
   if (item.href && pathname === item.href) return true;
@@ -309,7 +313,7 @@ export const isNavigationItemActive = (
       return item.children.some(
         (child: NavigationItem) =>
           (child.href && isMatchWithFallback(child.href, pathname, allItems)) ||
-          hasActiveChildWithFallback(child, pathname, allItems)
+          hasActiveChildWithFallback(child, pathname, allItems),
       );
     }
   }
@@ -321,7 +325,7 @@ export const isNavigationItemActive = (
  * Flattens nested navigation items into a single array (useful for search)
  */
 export const getFlatNavigationItems = (
-  items: NavigationItem[] = fallbackNavigation
+  items: NavigationItem[] = fallbackNavigation,
 ): NavigationItem[] => {
   const flatItems: NavigationItem[] = [];
 

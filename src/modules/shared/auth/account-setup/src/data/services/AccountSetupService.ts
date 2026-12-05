@@ -37,7 +37,7 @@ export class AccountSetupService implements IAccountSetupService {
       ACCOUNT_SETUP_ENDPOINTS.VALIDATE_TOKEN,
       undefined,
       undefined,
-      { headers: { "X-Setup-Token": token } }
+      { headers: { "X-Setup-Token": token } },
     );
   }
 
@@ -46,7 +46,7 @@ export class AccountSetupService implements IAccountSetupService {
       ACCOUNT_SETUP_ENDPOINTS.CUSTOM_FIELDS,
       undefined,
       undefined,
-      { headers: { "X-Setup-Token": token } }
+      { headers: { "X-Setup-Token": token } },
     );
   }
 
@@ -55,7 +55,7 @@ export class AccountSetupService implements IAccountSetupService {
       ACCOUNT_SETUP_ENDPOINTS.ACTIVATE,
       request,
       undefined,
-      { headers: { "X-Setup-Token": request.token } }
+      { headers: { "X-Setup-Token": request.token } },
     );
   }
 }

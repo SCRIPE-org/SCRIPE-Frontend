@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const InventoryView = dynamic(() =>
-  import("@modules/compliance/inventory").then((m) => ({ default: m.InventoryView }))
+  import("@modules/compliance/inventory").then((m) => ({ default: m.InventoryView })),
 );
 
 export const metadata: Metadata = {

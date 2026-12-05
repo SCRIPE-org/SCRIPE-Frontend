@@ -48,7 +48,7 @@ export function usePartyRoleViewModel() {
         await partyRoleRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   const lookupParties = useCallback(
@@ -63,7 +63,7 @@ export function usePartyRoleViewModel() {
         label: p.displayName || p.fullName || "—",
       }));
     },
-    [partyRepository]
+    [partyRepository],
   );
 
   return { vm, lookupParties };

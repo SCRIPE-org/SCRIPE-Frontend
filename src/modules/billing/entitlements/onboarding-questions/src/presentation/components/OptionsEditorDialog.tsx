@@ -252,7 +252,7 @@ export function OptionsEditorDialog({
                             size="icon"
                             className="h-7 w-7 text-destructive hover:bg-destructive/10"
                             aria-label={t(
-                              "entitlements.onboarding.questions.options.confirmDelete"
+                              "entitlements.onboarding.questions.options.confirmDelete",
                             )}
                           >
                             <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -370,7 +370,7 @@ function OptionForm({ field, onSave, onCancel, isSaving }: OptionFormProps) {
         {field(
           "signalWeight",
           t("entitlements.onboarding.questions.options.signalWeight"),
-          "number"
+          "number",
         )}
       </div>
       <div className="flex items-center justify-end gap-2">

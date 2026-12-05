@@ -88,7 +88,11 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
     await page.waitForLoadState("networkidle");
 
     // Click "+ Add Court / Space"
-    const addCourtBtn = page.locator("button:has-text('Add Court'), button:has-text('+ Add Court / Space'), button:has-text('إضافة ملعب')").first();
+    const addCourtBtn = page
+      .locator(
+        "button:has-text('Add Court'), button:has-text('+ Add Court / Space'), button:has-text('إضافة ملعب')",
+      )
+      .first();
     await expect(addCourtBtn).toBeVisible({ timeout: 15_000 });
     await addCourtBtn.click();
 
@@ -97,7 +101,9 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
     await expect(dialog).toBeVisible({ timeout: 10_000 });
 
     // Step 1: WHERE (Facility Mode)
-    const createNewFacilityBtn = dialog.locator("button:has-text('Create New Facility'), button:has-text('إنشاء منشأة جديدة')").first();
+    const createNewFacilityBtn = dialog
+      .locator("button:has-text('Create New Facility'), button:has-text('إنشاء منشأة جديدة')")
+      .first();
     if (await createNewFacilityBtn.isVisible()) {
       await createNewFacilityBtn.click();
       await page.waitForTimeout(300);
@@ -107,7 +113,9 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
     }
 
     // Step 1 -> Click Next Step
-    const nextStep1Btn = dialog.locator("button:has-text('Next Step'), button:has-text('التالي')").first();
+    const nextStep1Btn = dialog
+      .locator("button:has-text('Next Step'), button:has-text('التالي')")
+      .first();
     await expect(nextStep1Btn).toBeEnabled({ timeout: 5_000 });
     await nextStep1Btn.click();
     await page.waitForTimeout(500);
@@ -121,12 +129,16 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
     }
 
     // Set first court name to unique newCourtName
-    const courtNameInput = dialog.locator("input[placeholder*='Padel Court 1'], input[placeholder*='Name']").first();
+    const courtNameInput = dialog
+      .locator("input[placeholder*='Padel Court 1'], input[placeholder*='Name']")
+      .first();
     await expect(courtNameInput).toBeVisible({ timeout: 5_000 });
     await courtNameInput.fill(newCourtName);
 
     // Delete any secondary courts so we set up exactly our target court cleanly
-    const deleteCourtBtns = dialog.locator("button[aria-label*='Remove court'], button[aria-label*='حذف']");
+    const deleteCourtBtns = dialog.locator(
+      "button[aria-label*='Remove court'], button[aria-label*='حذف']",
+    );
     const count = await deleteCourtBtns.count();
     for (let i = count - 1; i >= 1; i--) {
       try {
@@ -138,7 +150,9 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
     }
 
     // Step 2 -> Click Next Step
-    const nextStep2Btn = dialog.locator("button:has-text('Next Step'), button:has-text('التالي')").first();
+    const nextStep2Btn = dialog
+      .locator("button:has-text('Next Step'), button:has-text('التالي')")
+      .first();
     await expect(nextStep2Btn).toBeEnabled({ timeout: 5_000 });
     await nextStep2Btn.click();
     await page.waitForTimeout(500);
@@ -151,7 +165,9 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
     }
 
     // Slot Duration: 60 minutes
-    const duration60Btn = dialog.locator("button:has-text('60 minutes'), button:has-text('60 دقيقة')").first();
+    const duration60Btn = dialog
+      .locator("button:has-text('60 minutes'), button:has-text('60 دقيقة')")
+      .first();
     if (await duration60Btn.isVisible()) {
       await duration60Btn.click();
     }
@@ -167,12 +183,18 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
     });
 
     // Submit: Complete Setup & Publish
-    const finishBtn = dialog.locator("button:has-text('Complete Setup & Publish'), button:has-text('إكمال الإعداد ونشر الملاعب')").first();
+    const finishBtn = dialog
+      .locator(
+        "button:has-text('Complete Setup & Publish'), button:has-text('إكمال الإعداد ونشر الملاعب')",
+      )
+      .first();
     await expect(finishBtn).toBeEnabled({ timeout: 5_000 });
     await finishBtn.click();
 
     // Step 4: Verify Success Dialog: "Your Venue is Ready!"
-    const readyHeading = dialog.locator("h3:has-text('Your Venue is Ready!'), h3:has-text('جاهز للاستخدام')").first();
+    const readyHeading = dialog
+      .locator("h3:has-text('Your Venue is Ready!'), h3:has-text('جاهز للاستخدام')")
+      .first();
     await expect(readyHeading).toBeVisible({ timeout: 45_000 });
 
     // Capture screenshot of Wizard Step 4 (Ready)
@@ -181,12 +203,16 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
     });
 
     // Click "View Courts & Spaces"
-    const viewCourtsBtn = dialog.locator("button:has-text('View Courts & Spaces'), button:has-text('عرض الملاعب والمساحات')").first();
+    const viewCourtsBtn = dialog
+      .locator("button:has-text('View Courts & Spaces'), button:has-text('عرض الملاعب والمساحات')")
+      .first();
     await viewCourtsBtn.click();
     await page.waitForTimeout(1000);
   });
 
-  test("3. Confirm Court Reaches Ready State in Workspace & View Court Details", async ({ page }) => {
+  test("3. Confirm Court Reaches Ready State in Workspace & View Court Details", async ({
+    page,
+  }) => {
     await page.goto("/login?_tenant=AHLY&redirect=%2Fvenue%2Fresources");
     await page.locator("#identifier").fill(adminEmail);
     await page.locator("#password").fill(adminPassword);
@@ -195,18 +221,26 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
     await page.waitForLoadState("networkidle");
 
     // Search for our new court
-    const searchInput = page.locator("input[placeholder*='Search'], input[placeholder*='بحث']").first();
+    const searchInput = page
+      .locator("input[placeholder*='Search'], input[placeholder*='بحث']")
+      .first();
     if (await searchInput.isVisible()) {
       await searchInput.fill(newCourtName);
       await page.waitForTimeout(500);
     }
 
     // Locate Court Card
-    const courtCard = page.locator(`[data-testid*="court-card"], div:has-text("${newCourtName}")`).first();
+    const courtCard = page
+      .locator(`[data-testid*="court-card"], div:has-text("${newCourtName}")`)
+      .first();
     await expect(courtCard).toBeVisible({ timeout: 15_000 });
 
     // Verify readiness state: "Ready" or "Active"
-    const readyBadge = courtCard.locator("span:has-text('Ready'), span:has-text('Active'), span:has-text('جاهز'), span:has-text('Pricing Activating')").first();
+    const readyBadge = courtCard
+      .locator(
+        "span:has-text('Ready'), span:has-text('Active'), span:has-text('جاهز'), span:has-text('Pricing Activating')",
+      )
+      .first();
     await expect(readyBadge).toBeVisible({ timeout: 10_000 });
     const readinessText = await readyBadge.textContent();
     console.log(`Court ${newCourtName} readiness badge text: ${readinessText}`);
@@ -226,7 +260,9 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
         console.log(`Extracted createdCourtId: ${createdCourtId}`);
       }
       await detailLink.click();
-      await page.waitForURL((url) => url.pathname.includes("/venue/resources/"), { timeout: 15_000 });
+      await page.waitForURL((url) => url.pathname.includes("/venue/resources/"), {
+        timeout: 15_000,
+      });
       await page.waitForLoadState("networkidle");
 
       // Capture screenshot of Court Details
@@ -247,7 +283,9 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
     await page.waitForLoadState("networkidle");
 
     // Open ClickToBookModal
-    const newBookingBtn = page.locator("button:has-text('+ New Booking'), button:has-text('حجز جديد')").first();
+    const newBookingBtn = page
+      .locator("button:has-text('+ New Booking'), button:has-text('حجز جديد')")
+      .first();
     await expect(newBookingBtn).toBeVisible({ timeout: 20_000 });
     await newBookingBtn.click();
 
@@ -275,7 +313,9 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
     if (await timeSelectTrigger.isVisible()) {
       await timeSelectTrigger.click();
       await page.waitForTimeout(300);
-      const option14 = page.locator("[role='option']:has-text('14:00'), [data-value='14:00']").first();
+      const option14 = page
+        .locator("[role='option']:has-text('14:00'), [data-value='14:00']")
+        .first();
       if (await option14.isVisible()) {
         await option14.click();
         await page.waitForTimeout(300);
@@ -290,12 +330,17 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
     await nextBtn.click();
 
     // Step 2: Customer Selection
-    const customerSearchInput = modal.locator("input[placeholder*='Search customer'], input[placeholder*='بحث']").first();
+    const customerSearchInput = modal
+      .locator("input[placeholder*='Search customer'], input[placeholder*='بحث']")
+      .first();
     await expect(customerSearchInput).toBeVisible({ timeout: 10_000 });
     await customerSearchInput.fill("Farouk");
     await page.waitForTimeout(600);
 
-    const customerItem = modal.locator("text=Farouk Abdel-Rahman").or(modal.locator("text=Omar Farouk")).first();
+    const customerItem = modal
+      .locator("text=Farouk Abdel-Rahman")
+      .or(modal.locator("text=Omar Farouk"))
+      .first();
     await expect(customerItem).toBeVisible({ timeout: 15_000 });
     await customerItem.click();
 
@@ -330,7 +375,7 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
   test("5. Physical Database Persistence Verification in SCRIPE_UAT", async () => {
     // Query PostgreSQL SCRIPE_UAT for the newly created reservation
     const dbOutput = queryPostgresUat(
-      "SELECT id, reservation_number, status, resource_id, requested_start_utc, requested_end_utc, tenant_id FROM venue.reservations ORDER BY created_at DESC LIMIT 1;"
+      "SELECT id, reservation_number, status, resource_id, requested_start_utc, requested_end_utc, tenant_id FROM venue.reservations ORDER BY created_at DESC LIMIT 1;",
     );
     console.log("PostgreSQL SCRIPE_UAT venue.reservations query output:\n", dbOutput);
 
@@ -339,7 +384,9 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
     expect(dbOutput).toContain(tenantId);
     expect(dbOutput).toMatch(/\|\s+4\s+\|/); // Status 4 = Confirmed
 
-    const match = dbOutput.match(/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s+\|\s+(RES-[A-Z0-9-]+)/i);
+    const match = dbOutput.match(
+      /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s+\|\s+(RES-[A-Z0-9-]+)/i,
+    );
     expect(match).not.toBeNull();
     if (match) {
       const rawDbId = match[1];
@@ -347,14 +394,18 @@ test.describe("SCRIPE Venue: Owner Manual UAT & First-Time Court Setup", () => {
       if (!createdReservationId) {
         createdReservationId = rawDbId;
       }
-      console.log(`Database persistence VERIFIED: RawDbId=${rawDbId}, Code=${createdReservationCode}, TenantId=${tenantId}`);
+      console.log(
+        `Database persistence VERIFIED: RawDbId=${rawDbId}, Code=${createdReservationCode}, TenantId=${tenantId}`,
+      );
     }
   });
 
   test("6. Booking 360 Operational Detail Page Verification", async ({ page }) => {
     expect(createdReservationId).toBeTruthy();
 
-    await page.goto(`/login?_tenant=AHLY&redirect=%2Fvenue%2Fbookings%2F${encodeURIComponent(createdReservationId)}`);
+    await page.goto(
+      `/login?_tenant=AHLY&redirect=%2Fvenue%2Fbookings%2F${encodeURIComponent(createdReservationId)}`,
+    );
     await page.locator("#identifier").fill(adminEmail);
     await page.locator("#password").fill(adminPassword);
     await page.locator("form button[type='submit']").first().click();

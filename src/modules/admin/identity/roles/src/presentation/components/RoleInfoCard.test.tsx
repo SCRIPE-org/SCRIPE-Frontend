@@ -36,7 +36,7 @@ describe("RoleInfoCard — human-readable landing target formatting", () => {
         isLoading={false}
         selectedCount={5}
         totalCount={20}
-      />
+      />,
     );
 
     expect(screen.queryByText("workspace:contacts")).not.toBeInTheDocument();
@@ -83,11 +83,11 @@ describe("RoleInfoCard — human-readable landing target formatting", () => {
         isLoading={false}
         selectedCount={10}
         totalCount={20}
-      />
+      />,
     );
 
     expect(
-      screen.getByText("roles.landingTargetWorkspacePrefix Venue Operations")
+      screen.getByText("roles.landingTargetWorkspacePrefix Venue Operations"),
     ).toBeInTheDocument();
 
     rerender(
@@ -107,7 +107,7 @@ describe("RoleInfoCard — human-readable landing target formatting", () => {
         isLoading={false}
         selectedCount={3}
         totalCount={20}
-      />
+      />,
     );
 
     expect(screen.queryByText("menu:retired-slug")).not.toBeInTheDocument();
@@ -132,7 +132,7 @@ describe("RoleInfoCard — human-readable landing target formatting", () => {
         isLoading={false}
         selectedCount={90}
         totalCount={10}
-      />
+      />,
     );
 
     const progressbar = screen.getByRole("progressbar");

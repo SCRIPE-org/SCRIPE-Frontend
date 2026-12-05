@@ -41,7 +41,7 @@ export class PartyRoleModel {
     public readonly partyId: string,
     public readonly roleType: string,
     public readonly createdAt: string,
-    public readonly modifiedAt?: string
+    public readonly modifiedAt?: string,
   ) {}
 
   /**
@@ -53,7 +53,7 @@ export class PartyRoleModel {
       json.partyId,
       json.roleType,
       json.createdAt,
-      json.modifiedAt
+      json.modifiedAt,
     );
   }
 

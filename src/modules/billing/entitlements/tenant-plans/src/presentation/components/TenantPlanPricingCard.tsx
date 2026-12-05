@@ -78,7 +78,7 @@ export function TenantPlanPricingCard({
     if (cyclePrices.length > 0) {
       const cheapest = cyclePrices.reduce(
         (min, p) => (p.amount < min.amount ? p : min),
-        cyclePrices[0]
+        cyclePrices[0],
       );
       priceAmount = new Intl.NumberFormat(locale, {
         style: "currency",
@@ -106,7 +106,9 @@ export function TenantPlanPricingCard({
         // The recommended card wears the page's one sanctioned glow, at rest —
         // it does not need a hover cue on top of it. Every other card gets the
         // system's plain hairline-brighten hover; neither card lifts.
-        isRecommended ? "border-nx-accent shadow-nx-glow" : "border-nx-line hover:border-nx-line-hi"
+        isRecommended
+          ? "border-nx-accent shadow-nx-glow"
+          : "border-nx-line hover:border-nx-line-hi",
       )}
     >
       <div className="flex flex-col gap-4 p-6">
@@ -134,7 +136,7 @@ export function TenantPlanPricingCard({
           <span
             className={cn(
               "font-bold tabular-nums tracking-tight text-nx-ink",
-              priceAmount === freeLabel || priceAmount === customLabel ? "text-2xl" : "text-3xl"
+              priceAmount === freeLabel || priceAmount === customLabel ? "text-2xl" : "text-3xl",
             )}
           >
             {priceAmount}
@@ -164,7 +166,9 @@ export function TenantPlanPricingCard({
               <div
                 className={cn(
                   "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
-                  hl.isUnlimited ? "bg-nx-accent-wash text-nx-accent" : "bg-success/10 text-success"
+                  hl.isUnlimited
+                    ? "bg-nx-accent-wash text-nx-accent"
+                    : "bg-success/10 text-success",
                 )}
                 aria-hidden="true"
               >

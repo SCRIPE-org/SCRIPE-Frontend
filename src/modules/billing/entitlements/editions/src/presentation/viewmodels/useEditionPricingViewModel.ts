@@ -192,7 +192,7 @@ export function useEditionPricingViewModel(editionId: string): EditionPricingVie
   const usedCurrencyCodes = useMemo(() => new Set(overrides.map((o) => o.currency)), [overrides]);
   const availableCurrencies = useMemo(
     () => SUPPORTED_CURRENCIES.filter((c) => c.code !== "USD" && !usedCurrencyCodes.has(c.code)),
-    [usedCurrencyCodes]
+    [usedCurrencyCodes],
   );
 
   // ── Add override with auto-suggested price ──
@@ -220,7 +220,7 @@ export function useEditionPricingViewModel(editionId: string): EditionPricingVie
         return next;
       });
     },
-    [exchangeRates, usdMonthly, usdYearly, usdLifetime]
+    [exchangeRates, usdMonthly, usdYearly, usdLifetime],
   );
 
   // ── Remove override ──
@@ -273,7 +273,7 @@ export function useEditionPricingViewModel(editionId: string): EditionPricingVie
         });
       }
     },
-    [addedOverrides, serverDataOthers]
+    [addedOverrides, serverDataOthers],
   );
 
   // ── Live Preview ──
@@ -359,7 +359,7 @@ export function useEditionPricingViewModel(editionId: string): EditionPricingVie
       const monthlyEquiv = monthly * 12;
       return Math.round(((monthlyEquiv - yearly) / monthlyEquiv) * 100);
     },
-    [usdMonthly, usdYearly, overrides, preview]
+    [usdMonthly, usdYearly, overrides, preview],
   );
 
   // ── Discard ──
@@ -488,7 +488,7 @@ export function useEditionPricingViewModel(editionId: string): EditionPricingVie
     (changeNotes?: string) => {
       createVersionWithPricing({ changeNotes });
     },
-    [createVersionWithPricing]
+    [createVersionWithPricing],
   );
 
   return {

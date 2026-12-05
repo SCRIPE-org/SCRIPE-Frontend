@@ -38,10 +38,7 @@ export function isSudoCancelledError(error: unknown): boolean {
 }
 
 export type SudoFactorMethod = "passkey" | "totp" | "password";
-export type MandatorySudoPolicy =
-  | "PasskeyRequired"
-  | "TwoFactorRequired"
-  | "StandardPasswordOrMfa";
+export type MandatorySudoPolicy = "PasskeyRequired" | "TwoFactorRequired" | "StandardPasswordOrMfa";
 
 export interface SudoStatusSnapshot {
   isActive: boolean;
@@ -175,7 +172,7 @@ export const useSudoStore = create<SudoState>((set, get) => ({
       expiresAtUtc: payload.expiresAtUtc,
       methodUsed: payload.methodUsed,
       mandatoryFactorPolicy: normalizePolicy(
-        payload.mandatoryFactorPolicy ?? get().mandatoryFactorPolicy
+        payload.mandatoryFactorPolicy ?? get().mandatoryFactorPolicy,
       ),
       sudoToken: payload.sudoToken,
       modalOpen: false,

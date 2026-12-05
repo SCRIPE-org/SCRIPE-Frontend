@@ -228,7 +228,7 @@ describe("NexusPrimaryRail — /hub navigation & null-workspace shell behavior",
           isLocked={true}
           onClick={onLockedClick}
         />
-      </TooltipProvider>
+      </TooltipProvider>,
     );
 
     const lockedBtn = screen.getByRole("button", { name: "Finance (chrome.section.locked)" });
@@ -239,11 +239,11 @@ describe("NexusPrimaryRail — /hub navigation & null-workspace shell behavior",
     expect(onLockedClick).not.toHaveBeenCalled();
   });
 
-  it("hides fixed primary rail on mobile (<768px) via hidden md:flex so mobile pages reclaim horizontal space", () => {
+  it("hides fixed primary rail on tablet/mobile (<1024px, including <=768px) via hidden lg:flex so pages reclaim horizontal space", () => {
     render(<NexusPrimaryRail onOpenAppLauncher={vi.fn()} />);
 
     const nav = screen.getByRole("navigation", { name: "navigation.primaryNav" });
     expect(nav.className).toContain("hidden");
-    expect(nav.className).toContain("md:flex");
+    expect(nav.className).toContain("lg:flex");
   });
 });

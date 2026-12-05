@@ -28,14 +28,17 @@ export const ar = {
       pageSummaryTitle: "ملخص مستحقات الصفحة",
       partialBadge: "عرض {{filtered}} من أصل {{total}} سجل معتمد",
       completeBadge: "تم تحميل جميع السجلات ({{total}})",
+      invoiceCountSingular: "فاتورة",
       invoicesCount: "فواتير",
-      searchPlaceholder: "البحث برقم الفاتورة أو العميل...",
+      searchPlaceholder: "ابحث برقم الفاتورة أو الدافع...",
+      clearSearch: "مسح البحث",
       noSearchResults: "لا توجد مستحقات تطابق عوامل التصفية",
       clearFilters: "إعادة ضبط التصفية",
       viewBooking: "الحجز",
       unspecifiedCurrency: "عملة غير محددة",
       payer: "الدافع: {{id}}",
       payerLabel: "الدافع",
+      payerUnavailable: "العميل غير متوفر",
       credit: "الرصيد الدائن",
       adjustment: "التسوية",
       statusFilterAriaLabel: "تصفية المستحقات حسب الحالة",
@@ -206,8 +209,7 @@ export const ar = {
         title: "الاستثناءات والإجراءات المالية",
         unallocatedWarning:
           "توجد دفعات غير مخصصة. يرجى تخصيص الدفعات مباشرة لفواتيرها لتجنب تكرار التسجيل.",
-        unallocatedBanner:
-          "توجد {{count}} دفعة غير مخصصة تتطلب تسوية مع رصيد الفواتير.",
+        unallocatedBanner: "توجد {{count}} دفعة غير مخصصة تتطلب تسوية مع رصيد الفواتير.",
         allGood: "لا توجد دفعات غير مخصصة أو أخطاء تسوية.",
       },
     },
@@ -267,8 +269,7 @@ export const ar = {
       allocate: {
         action: "تخصيص",
         title: "تخصيص دفعة غير مخصصة",
-        description:
-          "خصص الأموال المسجلة من الدفعة {payment} لفاتورة قائمة دون تكرار تسجيل الدفعة.",
+        description: "خصص الأموال المسجلة من الدفعة {payment} لفاتورة قائمة دون تكرار تسجيل الدفعة.",
         selectInvoice: "اختر الفاتورة المستهدفة",
         amount: "مبلغ التخصيص",
         saving: "جارٍ تخصيص الدفعة…",

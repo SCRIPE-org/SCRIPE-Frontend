@@ -61,7 +61,7 @@ export const CONTROL_SURFACE = {
 export const CONTROL_DISABLED = cn(
   "disabled:cursor-not-allowed disabled:border-nx-line disabled:bg-nx-raised disabled:text-nx-ink-3 disabled:shadow-none",
   "disabled:data-[state=checked]:border-nx-line disabled:data-[state=checked]:bg-nx-raised-2 disabled:data-[state=checked]:text-nx-ink-3",
-  "disabled:data-[state=indeterminate]:border-nx-line disabled:data-[state=indeterminate]:bg-nx-raised-2 disabled:data-[state=indeterminate]:text-nx-ink-3"
+  "disabled:data-[state=indeterminate]:border-nx-line disabled:data-[state=indeterminate]:bg-nx-raised-2 disabled:data-[state=indeterminate]:text-nx-ink-3",
 );
 
 // 16px is the drawn box; the hit target is 32px. An invisible inset pseudo
@@ -86,7 +86,7 @@ const Checkbox = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root
     // design flip.
     const settings = useSettings();
     const effectiveDesign = resolveControlSurface(
-      design !== "default" ? design : settings.checkboxStyle
+      design !== "default" ? design : settings.checkboxStyle,
     );
 
     return (
@@ -104,7 +104,7 @@ const Checkbox = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root
           "data-[state=indeterminate]:focus-visible:border-nx-on-fill data-[state=indeterminate]:focus-visible:shadow-[inset_0_0_0_1px_var(--nx-on-fill),0_0_0_2px_var(--nx-ground),0_0_0_4px_var(--nx-accent)]",
           "aria-[invalid=true]:border-nx-danger disabled:aria-[invalid=true]:border-nx-line",
           CONTROL_DISABLED,
-          className
+          className,
         )}
         {...props}
       >
@@ -121,7 +121,7 @@ const Checkbox = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root
         </CheckboxPrimitive.Indicator>
       </CheckboxPrimitive.Root>
     );
-  }
+  },
 );
 
 Checkbox.displayName = CheckboxPrimitive.Root.displayName;

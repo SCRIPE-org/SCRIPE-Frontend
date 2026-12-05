@@ -111,7 +111,10 @@ export function PlatformCommandHeader({
               <span>{currentRangeLabel}</span>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-44 border-nx-line-hi bg-nx-popover shadow-nx-popover">
+          <DropdownMenuContent
+            align="end"
+            className="w-44 border-nx-line-hi bg-nx-popover shadow-nx-popover"
+          >
             {ranges.map((r) => (
               <DropdownMenuItem
                 key={r.key}
@@ -161,7 +164,9 @@ export function PlatformCommandHeader({
               ? t("platformCommandCenter.liveStreaming") || "Live · 30s"
               : t("platformCommandCenter.livePaused") || "Paused"}
           </span>
-          {isRefreshing && <RotateCw className="ms-0.5 h-3 w-3 animate-spin text-success motion-reduce:animate-none" />}
+          {isRefreshing && (
+            <RotateCw className="ms-0.5 h-3 w-3 animate-spin text-success motion-reduce:animate-none" />
+          )}
         </Button>
 
         {/* Customize Button */}

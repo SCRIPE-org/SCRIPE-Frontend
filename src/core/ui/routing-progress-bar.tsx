@@ -166,7 +166,7 @@ function RoutingProgressBarInner() {
       className={cn(
         "pointer-events-none fixed inset-x-0 top-0 z-toast h-1",
         "transition-opacity duration-nx-standard ease-nx-enter motion-reduce:transition-none",
-        opacity ? "opacity-100" : "opacity-0"
+        opacity ? "opacity-100" : "opacity-0",
       )}
     >
       {/* Scaled rather than resized: this bar animates on every navigation,
@@ -180,7 +180,7 @@ function RoutingProgressBarInner() {
       <div
         className={cn(
           "h-full w-full origin-left bg-nx-accent rtl:origin-right",
-          "transition-transform duration-nx-standard ease-nx-enter motion-reduce:transition-none"
+          "transition-transform duration-nx-standard ease-nx-enter motion-reduce:transition-none",
         )}
         style={{ transform: `scaleX(${progress / 100})`, willChange: "transform" }}
       />

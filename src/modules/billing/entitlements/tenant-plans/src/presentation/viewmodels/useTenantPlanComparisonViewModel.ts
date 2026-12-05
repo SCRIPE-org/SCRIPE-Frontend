@@ -151,7 +151,7 @@ export function useTenantPlanComparisonViewModel() {
         if (ai !== -1) return -1;
         if (bi !== -1) return 1;
         return a.localeCompare(b);
-      })
+      }),
     );
   }, [plans]);
 
@@ -173,7 +173,7 @@ export function useTenantPlanComparisonViewModel() {
       .filter((f) => f.featureValueType === "Boolean" && f.value === "true")
       .slice(0, 3);
     baseFeatures.forEach((f) =>
-      baseHighlights.push({ label: f.featureDisplayNameEn || f.featureKey })
+      baseHighlights.push({ label: f.featureDisplayNameEn || f.featureKey }),
     );
     highlights.push(baseHighlights);
 

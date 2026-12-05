@@ -70,9 +70,7 @@ export function PermissionRestrictedFieldsEditor({
              the ability to restrict them. A native datalist keeps the input free
              text, needs no new component (none in @core/ui accepts both), and
              stays keyboard- and screen-reader-navigable by construction. */
-          list={
-            availableSuggestions.length > 0 ? "permission-restricted-field-options" : undefined
-          }
+          list={availableSuggestions.length > 0 ? "permission-restricted-field-options" : undefined}
         />
         {availableSuggestions.length > 0 && (
           <datalist id="permission-restricted-field-options">

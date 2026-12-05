@@ -109,7 +109,7 @@ export function LanguageSwitcher({ buttonClassName, contentClassName }: Language
             "transition-[color,background-color,border-color,box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
             "hover:border-nx-line-hi hover:bg-nx-hover",
             "focus-visible:shadow-nx-focus focus-visible:outline-none",
-            buttonClassName
+            buttonClassName,
           )}
         >
           <ActiveFlag className={cn(FLAG_RING, "h-5 w-5")} />

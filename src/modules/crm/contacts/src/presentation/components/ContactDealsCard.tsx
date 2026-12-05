@@ -27,7 +27,7 @@ export function ContactDealsCard({
   const isAr = language === "ar";
   const influencedTotal = opportunities.reduce(
     (sum, o) => sum + (Number(o.estimatedAmount) || 0),
-    0
+    0,
   );
   const currency = opportunities[0]?.currencyCode || "SAR";
 
@@ -47,7 +47,7 @@ export function ContactDealsCard({
       </div>
 
       <div
-        className="rounded-nx-md border border-nx-line bg-nx-raised/40 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+        className="rounded-nx-md border border-nx-line bg-nx-raised px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
         data-testid="contact-buying-committee-summary"
       >
         <div className="flex items-center gap-2">
@@ -69,7 +69,9 @@ export function ContactDealsCard({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => (onViewAllOpportunities ? onViewAllOpportunities() : onSelectOpportunity(""))}
+            onClick={() =>
+              onViewAllOpportunities ? onViewAllOpportunities() : onSelectOpportunity("")
+            }
             className="h-7 text-xs gap-1.5 border-nx-line hover:border-nx-accent"
           >
             <Briefcase className="size-3 text-nx-accent" />
@@ -81,16 +83,23 @@ export function ContactDealsCard({
           {opportunities.map((opp) => (
             <div
               key={opp.id}
-              className="py-2.5 flex items-center justify-between gap-3 hover:bg-nx-raised/30 px-1 rounded-nx-md cursor-pointer transition-colors"
+              className="py-2.5 flex items-center justify-between gap-3 hover:bg-nx-raised px-1 rounded-nx-md cursor-pointer transition-colors"
               onClick={() => onSelectOpportunity(opp.id)}
             >
               <div>
-                <span className="text-xs font-semibold text-nx-ink block hover:text-nx-accent">{opp.title}</span>
+                <span className="text-xs font-semibold text-nx-ink block hover:text-nx-accent">
+                  {opp.title}
+                </span>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <Badge variant="outline" className="border-nx-line bg-nx-raised text-[10px] py-0 px-1.5 text-nx-ink-2">
+                  <Badge
+                    variant="outline"
+                    className="border-nx-line bg-nx-raised text-[10px] py-0 px-1.5 text-nx-ink-2"
+                  >
                     {isAr && opp.stageLabelAr ? opp.stageLabelAr : opp.stageLabelEn}
                   </Badge>
-                  <span className="text-[10px] text-nx-ink-3 uppercase font-medium">{t(`crmContacts.statuses.${opp.status}`)}</span>
+                  <span className="text-[10px] text-nx-ink-3 uppercase font-medium">
+                    {t(`crmContacts.statuses.${opp.status}`)}
+                  </span>
                 </div>
               </div>
               <div className="text-end">

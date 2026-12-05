@@ -166,7 +166,7 @@ describe("usePartyProfileViewModel", () => {
     expect(mockPartyRepo.updatePartyName).toHaveBeenCalledWith(
       "test-p1",
       "Nasser Al-Dawsari Updated",
-      { type: "Person", fullName: undefined }
+      { type: "Person", fullName: undefined },
     );
 
     await act(async () => {
@@ -260,7 +260,7 @@ describe("usePartyProfileViewModel", () => {
     });
 
     const conflictErr = new Error(
-      "The person record has been modified by another user or process. Please refresh and try again."
+      "The person record has been modified by another user or process. Please refresh and try again.",
     ) as Error & { status?: number; details?: { statusCode?: number; errorCode?: string } };
     conflictErr.status = 409;
     conflictErr.details = { statusCode: 409, errorCode: "ENTITY_CONCURRENCY_CONFLICT" };
@@ -275,7 +275,7 @@ describe("usePartyProfileViewModel", () => {
           displayName: "Nasser Conflict",
           fullName: "Nasser Conflict Full",
         });
-      })
+      }),
     ).rejects.toThrow("The person record has been modified by another user or process");
 
     expect(mockPartyRepo.updatePartyName).toHaveBeenCalledWith("test-p1", "Nasser Conflict", {
@@ -288,7 +288,7 @@ describe("usePartyProfileViewModel", () => {
     expect(mockShowError).toHaveBeenCalledWith(
       expect.objectContaining({
         title: "party.toast.concurrencyConflict",
-      })
+      }),
     );
   });
 });

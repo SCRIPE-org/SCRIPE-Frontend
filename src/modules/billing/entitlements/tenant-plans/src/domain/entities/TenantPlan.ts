@@ -247,7 +247,7 @@ export class TenantPlan {
     if (this.prices.length === 0) return "Free";
     const cheapest = this.prices.reduce(
       (min, p) => (p.amount < min.amount ? p : min),
-      this.prices[0]
+      this.prices[0],
     );
     return new Intl.NumberFormat("en-US", {
       style: "currency",

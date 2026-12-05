@@ -86,7 +86,7 @@ describe("FieldVersionHistoryDrawer", () => {
         onCreateDraft={vi.fn()}
         onPublish={vi.fn()}
         onDiscard={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByText(/Jersey Number/)).toBeInTheDocument();
@@ -110,7 +110,7 @@ describe("FieldVersionHistoryDrawer", () => {
         onCreateDraft={vi.fn()}
         onPublish={onPublish}
         onDiscard={vi.fn()}
-      />
+      />,
     );
 
     const publishBtn = screen.getByRole("button", { name: /publish/i });
@@ -134,7 +134,7 @@ describe("FieldVersionHistoryDrawer", () => {
         onCreateDraft={vi.fn()}
         onPublish={vi.fn()}
         onDiscard={onDiscard}
-      />
+      />,
     );
 
     const discardBtn = screen.getByRole("button", { name: /discard/i });
@@ -177,7 +177,7 @@ describe("FieldVersionHistoryDrawer", () => {
         onCreateDraft={onCreateDraft}
         onPublish={vi.fn()}
         onDiscard={vi.fn()}
-      />
+      />,
     );
 
     const createBtn = screen.getByRole("button", { name: /create draft/i });

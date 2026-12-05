@@ -41,17 +41,42 @@ export function ProfileInfoReadonlyGrid({
   const isAr = language === "ar";
 
   const items = [
-    { label: t("profile.firstName"), value: firstName || "—", required: true, mono: false, badge: false },
-    { label: t("profile.lastName"), value: lastName || "—", required: true, mono: false, badge: false },
-    { label: t("profile.phone"), value: phoneNumber || "—", mono: true, required: false, badge: false },
-    { label: t("profile.role"), value: adminTypeName || "SuperAdmin", badge: true, required: false, mono: false },
+    {
+      label: t("profile.firstName"),
+      value: firstName || "—",
+      required: true,
+      mono: false,
+      badge: false,
+    },
+    {
+      label: t("profile.lastName"),
+      value: lastName || "—",
+      required: true,
+      mono: false,
+      badge: false,
+    },
+    {
+      label: t("profile.phone"),
+      value: phoneNumber || "—",
+      mono: true,
+      required: false,
+      badge: false,
+    },
+    {
+      label: t("profile.role"),
+      value: adminTypeName || "SuperAdmin",
+      badge: true,
+      required: false,
+      mono: false,
+    },
     ...customFields.map((field) => ({
       label: isAr && field.labelAr ? field.labelAr : field.labelEn,
       value:
         (customFieldValues[field.key] ??
           (field.currentValue !== null && field.currentValue !== undefined
             ? String(field.currentValue)
-            : "")) || "—",
+            : "")) ||
+        "—",
       required: field.isRequired,
       mono: field.key === "employee_badge_number",
       badge: false,

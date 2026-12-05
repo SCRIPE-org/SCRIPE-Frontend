@@ -7,6 +7,7 @@
 "use client";
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { getHrmsContainer } from "../../../../di";
 import type { Certification } from "../../domain/entities/Certification";
 
@@ -14,10 +15,11 @@ import type { Certification } from "../../domain/entities/Certification";
  * Documentation for module export
  */
 export function useCertificationViewModel() {
+  const tenantScope = useCurrentTenantId() ?? "platform";
   const { certificationRepository } = getHrmsContainer();
 
   const vm = useCrudViewModel(
-    ["certification"],
+    ["certification", tenantScope],
     {
       getAll: async (params) => {
         const res = await certificationRepository.getAll({
@@ -49,7 +51,7 @@ export function useCertificationViewModel() {
         await certificationRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   return { vm };

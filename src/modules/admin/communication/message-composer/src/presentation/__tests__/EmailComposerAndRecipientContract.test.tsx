@@ -115,7 +115,7 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
           email: "to@ahly.com",
           name: "Primary Admin",
           type: "admin",
-        })
+        }),
       );
       result.current.addCcRecipient(
         new EmailRecipient({
@@ -123,7 +123,7 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
           email: "cc@ahly.com",
           name: "CC Admin",
           type: "admin",
-        })
+        }),
       );
       result.current.addBccRecipient(
         new EmailRecipient({
@@ -131,7 +131,7 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
           email: "bcc@ahly.com",
           name: "bcc@ahly.com",
           type: "custom",
-        })
+        }),
       );
       result.current.setSubject("Quarterly Security Bulletin");
       result.current.setBody("<p>Important security notice.</p>");
@@ -153,7 +153,7 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
         subject: "Quarterly Security Bulletin",
         cc: ["cc@ahly.com"],
         bcc: ["bcc@ahly.com"],
-      })
+      }),
     );
   });
 
@@ -169,7 +169,7 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
           email: "to1@ahly.com",
           name: "First To Admin",
           type: "admin",
-        })
+        }),
       );
       result.current.addRecipient(
         new EmailRecipient({
@@ -177,7 +177,7 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
           email: "to2@ahly.com",
           name: "Second To Admin",
           type: "admin",
-        })
+        }),
       );
       result.current.addCcRecipient(
         new EmailRecipient({
@@ -185,7 +185,7 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
           email: "cc@ahly.com",
           name: "CC Admin",
           type: "admin",
-        })
+        }),
       );
       result.current.addBccRecipient(
         new EmailRecipient({
@@ -193,7 +193,7 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
           email: "bcc@ahly.com",
           name: "bcc@ahly.com",
           type: "custom",
-        })
+        }),
       );
       result.current.setSubject("Multi-To Announcement");
       result.current.setBody("<p>Multi-recipient message</p>");
@@ -213,7 +213,7 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
         recipientEmail: "to1@ahly.com",
         cc: ["cc@ahly.com"],
         bcc: ["bcc@ahly.com"],
-      })
+      }),
     );
     expect(mockEmailRepo.send).toHaveBeenNthCalledWith(
       2,
@@ -221,7 +221,7 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
         recipientEmail: "to2@ahly.com",
         cc: undefined,
         bcc: undefined,
-      })
+      }),
     );
   });
 
@@ -254,19 +254,19 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
     });
 
     expect(mockRouterPush).toHaveBeenCalledWith(
-      "/communication/templates/new?subject=Welcome+Aboard&body=%3Cp%3EHello+%7B%7BUserName%7D%7D%3C%2Fp%3E"
+      "/communication/templates/new?subject=Welcome+Aboard&body=%3Cp%3EHello+%7B%7BUserName%7D%7D%3C%2Fp%3E",
     );
   });
 
   it("surfaces backend error messages on send, cancel, and resend failures", async () => {
     mockEmailRepo.send.mockRejectedValueOnce(
-      new Error("Maximum manual emails limit reached for today (50).")
+      new Error("Maximum manual emails limit reached for today (50)."),
     );
     mockEmailRepo.cancelEmail.mockRejectedValueOnce(
-      new Error("Only pending emails can be cancelled.")
+      new Error("Only pending emails can be cancelled."),
     );
     mockEmailRepo.resendEmail.mockRejectedValueOnce(
-      new Error("Maximum retry limit (10) reached for this email.")
+      new Error("Maximum retry limit (10) reached for this email."),
     );
 
     const wrapper = createWrapper();
@@ -279,7 +279,7 @@ describe("Email Composer recipient contract, CC/BCC deduplication, and template 
           email: "to@ahly.com",
           name: "Primary Admin",
           type: "admin",
-        })
+        }),
       );
       result.current.setSubject("Quota Test");
       result.current.setBody("<p>Body</p>");

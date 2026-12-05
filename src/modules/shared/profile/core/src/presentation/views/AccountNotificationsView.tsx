@@ -10,10 +10,7 @@ import {
   useAccountNotificationsSliceViewModel,
   useAccountPreferencesSliceViewModel,
 } from "../viewmodels/useSovereignAccountSlicesViewModel";
-import {
-  isConcurrencyConflictError,
-  resolveProfileSaveErrorMessage,
-} from "../utils/concurrency";
+import { isConcurrencyConflictError, resolveProfileSaveErrorMessage } from "../utils/concurrency";
 import type { NotificationCategoryRuleItem } from "../../domain/entities/SovereignAccountEntities";
 import { NotificationsPageSkeleton } from "../components/AccountSkeletons";
 import { AccountSliceErrorState } from "../components/AccountSliceErrorState";
@@ -69,7 +66,9 @@ export function AccountNotificationsView() {
 
   const rules =
     rulesDraft ??
-    (notifications?.categoryRules?.length ? notifications.categoryRules : DEFAULT_NOTIFICATION_RULES);
+    (notifications?.categoryRules?.length
+      ? notifications.categoryRules
+      : DEFAULT_NOTIFICATION_RULES);
   const quietHours = quietHoursDraft ?? notifications?.quietHoursEnabled ?? false;
   const quietStart = quietStartDraft ?? notifications?.quietHoursStartUtc ?? "22:00";
   const quietEnd = quietEndDraft ?? notifications?.quietHoursEndUtc ?? "07:00";
@@ -78,9 +77,10 @@ export function AccountNotificationsView() {
     setRulesDraft(
       rules.map((r) => {
         if (r.category !== category) return r;
-        if (r.isCriticalLocked && (channel === "inAppEnabled" || channel === "emailEnabled")) return r;
+        if (r.isCriticalLocked && (channel === "inAppEnabled" || channel === "emailEnabled"))
+          return r;
         return { ...r, [channel]: !r[channel] };
-      })
+      }),
     );
   };
 
@@ -120,19 +120,27 @@ export function AccountNotificationsView() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-nx-ink">{t("profile.notifications.title")}</h1>
+          <h1 className="text-xl font-bold tracking-tight text-nx-ink">
+            {t("profile.notifications.title")}
+          </h1>
           <p className="text-xs text-nx-ink-3 mt-1">{t("profile.notifications.description")}</p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           {savedNotice && (
-            <Badge variant="outline" className="border-success/30 text-success bg-success/10 text-xs gap-1">
+            <Badge
+              variant="outline"
+              className="border-success/30 text-success bg-success/10 text-xs gap-1"
+            >
               <CheckCircle2 className="h-3.5 w-3.5" />
               <span>{t("profile.common.saved")}</span>
             </Badge>
           )}
           {vm.testNotificationSent && (
-            <Badge variant="outline" className="border-nx-accent/40 text-nx-accent bg-nx-accent-wash text-xs gap-1">
+            <Badge
+              variant="outline"
+              className="border-primary/40 text-nx-accent bg-nx-accent-wash text-xs gap-1"
+            >
               <CheckCircle2 className="h-3.5 w-3.5" />
               <span>{t("profile.notifications.testSentNotice")}</span>
             </Badge>

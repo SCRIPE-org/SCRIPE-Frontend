@@ -82,7 +82,10 @@ describe("HubPersonalFeedRepository — /account/notifications & /account/activi
     const repo = new HubPersonalFeedRepository(new HubPersonalFeedService(api));
 
     await repo.markNotificationAsRead("notif-42");
-    expect(api.patch).toHaveBeenCalledWith(HOME_FEED_ENDPOINTS.NOTIFICATION_MARK_READ("notif-42"), {});
+    expect(api.patch).toHaveBeenCalledWith(
+      HOME_FEED_ENDPOINTS.NOTIFICATION_MARK_READ("notif-42"),
+      {},
+    );
 
     await repo.markAllNotificationsAsRead();
     expect(api.patch).toHaveBeenCalledWith(HOME_FEED_ENDPOINTS.NOTIFICATION_READ_ALL, {});

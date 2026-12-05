@@ -41,7 +41,7 @@ import { ar as venueOverviewAr } from "./venue-overview/locales/venue-overview.a
 function leafKeys(value: unknown, prefix = ""): string[] {
   if (typeof value !== "object" || value === null) return [prefix];
   return Object.entries(value).flatMap(([key, nested]) =>
-    leafKeys(nested, prefix ? `${prefix}.${key}` : key)
+    leafKeys(nested, prefix ? `${prefix}.${key}` : key),
   );
 }
 

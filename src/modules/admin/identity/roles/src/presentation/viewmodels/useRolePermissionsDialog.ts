@@ -140,9 +140,9 @@ export function useRolePermissionsDialog({
 
   const [search, setSearch] = useState("");
   const [assignments, setAssignments] = useState<Map<string, PermissionAssignmentJson>>(new Map());
-  const [initialSnapshot, setInitialSnapshot] = useState<
-    Map<string, PermissionAssignmentSnapshot>
-  >(new Map());
+  const [initialSnapshot, setInitialSnapshot] = useState<Map<string, PermissionAssignmentSnapshot>>(
+    new Map(),
+  );
   const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set());
   const [expandedGroups, setExpandedGroups] = useState<Record<string, string[]>>({});
   const [bulkScopeValue, setBulkScopeValue] = useState<string>("");
@@ -172,7 +172,7 @@ export function useRolePermissionsDialog({
   const allowAllTenants = !isTenantRole;
   const useCrossTenantEndpoint = Boolean(
     effectiveTenantId &&
-      (isPlatformSuperAdmin || (effectiveTenantId !== userTenantId && canViewTenants))
+    (isPlatformSuperAdmin || (effectiveTenantId !== userTenantId && canViewTenants)),
   );
 
   // ── Fetch available permissions GROUPED from backend ──
@@ -181,12 +181,12 @@ export function useRolePermissionsDialog({
   const { data: rawTenantPermissionGroups = [], isLoading: loadingTenant } = useQuery({
     queryKey: [
       "tenant-permissions-grouped",
-      useCrossTenantEndpoint ? effectiveTenantId : userTenantId ?? "platform",
+      useCrossTenantEndpoint ? effectiveTenantId : (userTenantId ?? "platform"),
     ],
     queryFn: () => {
       if (useCrossTenantEndpoint && effectiveTenantId) {
         return identityContainer.roleRepository.getTenantAvailablePermissionsGrouped(
-          effectiveTenantId
+          effectiveTenantId,
         );
       }
       return identityContainer.roleRepository.getCurrentTenantAvailablePermissionsGrouped();
@@ -203,7 +203,7 @@ export function useRolePermissionsDialog({
           .map((cat) => ({
             ...cat,
             permissions: cat.permissions.filter(
-              (p) => (p as { platformOnly?: boolean }).platformOnly !== true
+              (p) => (p as { platformOnly?: boolean }).platformOnly !== true,
             ),
           }))
           .filter((cat) => cat.permissions.length > 0),
@@ -315,9 +315,7 @@ export function useRolePermissionsDialog({
       }
 
       if (missingCodes.length > 0) {
-        throw new Error(
-          t("roles.permissionsMissingIdsError", { codes: missingCodes.join(", ") })
-        );
+        throw new Error(t("roles.permissionsMissingIdsError", { codes: missingCodes.join(", ") }));
       }
 
       await identityContainer.roleRepository.assignPermissions(roleId, {
@@ -509,7 +507,7 @@ export function useRolePermissionsDialog({
 
   const changesCount = useMemo(
     () => diffPermissionAssignmentSnapshots(assignments, initialSnapshot),
-    [assignments, initialSnapshot]
+    [assignments, initialSnapshot],
   );
 
   const isDirty = changesCount.added > 0 || changesCount.removed > 0 || changesCount.modified > 0;

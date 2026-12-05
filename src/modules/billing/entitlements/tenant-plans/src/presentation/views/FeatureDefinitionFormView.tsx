@@ -283,7 +283,7 @@ export function FeatureDefinitionFormView({
                     !isViewMode && "hover:bg-nx-hover",
                     form.valueType === option.value
                       ? "border-nx-accent bg-nx-accent-wash hover:bg-nx-accent-wash"
-                      : "border-nx-line hover:border-nx-line-hi"
+                      : "border-nx-line hover:border-nx-line-hi",
                   )}
                 >
                   <div className="flex items-center gap-2">
@@ -292,7 +292,7 @@ export function FeatureDefinitionFormView({
                         "flex h-8 w-8 items-center justify-center rounded-nx-control",
                         form.valueType === option.value
                           ? "bg-nx-accent-wash text-nx-accent"
-                          : "bg-nx-raised text-nx-ink-3"
+                          : "bg-nx-raised text-nx-ink-3",
                       )}
                       aria-hidden="true"
                     >

@@ -60,7 +60,10 @@ export function CrmRolesAndPrincipalsSettingsCard({
   const handleAddPipelineRole = () => {
     const cleanEn = nameEn.trim();
     if (!cleanEn) return;
-    const members = membersInput.split(",").map((m) => m.trim()).filter(Boolean);
+    const members = membersInput
+      .split(",")
+      .map((m) => m.trim())
+      .filter(Boolean);
     const maxLimit =
       maxLimitInput.trim() === ""
         ? 250000
@@ -99,13 +102,19 @@ export function CrmRolesAndPrincipalsSettingsCard({
   };
 
   return (
-    <Card className="p-3.5 border-nx-line bg-nx-surface space-y-2.5" data-testid="crm-settings-roles-principals-card">
+    <Card
+      className="p-3.5 border-nx-line bg-nx-surface space-y-2.5"
+      data-testid="crm-settings-roles-principals-card"
+    >
       <div className="flex flex-wrap items-start justify-between gap-2 border-b border-nx-line pb-2">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2 flex-wrap">
             <ShieldCheck className="size-4 text-nx-accent" />
             <h2 className="text-sm font-bold text-nx-ink">{t("crm.settings.rolesCard.title")}</h2>
-            <Badge variant="outline" className="text-[10px] font-mono border-nx-accent/40 text-nx-accent">
+            <Badge
+              variant="outline"
+              className="text-[10px] font-mono border-primary/40 text-nx-accent"
+            >
               {t("crm.settings.rolesCard.badge")}
             </Badge>
           </div>
@@ -114,9 +123,9 @@ export function CrmRolesAndPrincipalsSettingsCard({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div className="lg:col-span-12 rounded-lg border border-nx-line bg-nx-ground/40 p-2.5 space-y-2.5">
+        <div className="lg:col-span-12 rounded-lg border border-nx-line bg-nx-ground p-2.5 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-nx-ink">
+            <span className="text-xs font-semibold text-nx-ink">
               {t("crm.settings.rolesCard.section1Title")}
             </span>
             <Badge variant="outline" className="text-[10px] font-mono">
@@ -131,11 +140,16 @@ export function CrmRolesAndPrincipalsSettingsCard({
                 data-testid={`crm-settings-pipeline-role-${role.key}`}
               >
                 <div className="space-y-0.5 min-w-0 flex-1">
-                  <div className="text-[11px] font-bold text-nx-ink truncate" title={isRtl ? role.nameAr : role.nameEn}>
-                    {isRtl ? (role.nameAr || role.nameEn) : role.nameEn}
+                  <div
+                    className="text-[11px] font-bold text-nx-ink truncate"
+                    title={isRtl ? role.nameAr : role.nameEn}
+                  >
+                    {isRtl ? role.nameAr || role.nameEn : role.nameEn}
                   </div>
                   <div className="flex items-center justify-between gap-2 text-[9px] font-mono text-nx-ink-3 min-w-0">
-                    <span className="text-nx-ink-2 truncate">{role.key.replace(/^pipe_role:/, "")}</span>
+                    <span className="text-nx-ink-2 truncate">
+                      {role.key.replace(/^pipe_role:/, "")}
+                    </span>
                     <span className="shrink-0 text-nx-ink-2">
                       {role.maxApprovalThresholdAmount
                         ? role.maxApprovalThresholdAmount >= 1000
@@ -162,15 +176,52 @@ export function CrmRolesAndPrincipalsSettingsCard({
           </div>
 
           {canManageRoles && (
-            <div className="space-y-1.5 pt-1 border-t border-nx-line/60" data-testid="crm-settings-role-creation-form">
+            <div
+              className="space-y-1.5 pt-1 border-t border-nx-line"
+              data-testid="crm-settings-role-creation-form"
+            >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <Input value={nameEn} onChange={(e) => setNameEn(e.target.value)} placeholder={t("crm.settings.rolesCard.queueNameEnPlaceholder")} className="h-7 text-xs" data-testid="crm-settings-role-name-en" />
-                <Input dir={nameAr ? "rtl" : "auto"} value={nameAr} onChange={(e) => setNameAr(e.target.value)} placeholder={t("crm.settings.rolesCard.queueNameArPlaceholder")} className="h-7 text-xs" data-testid="crm-settings-role-name-ar" />
-                <Input value={membersInput} onChange={(e) => setMembersInput(e.target.value)} placeholder={t("crm.settings.rolesCard.membersPlaceholder")} className="h-7 text-xs" data-testid="crm-settings-role-members-input" />
-                <Input type="number" value={maxLimitInput} onChange={(e) => setMaxLimitInput(e.target.value)} placeholder={t("crm.settings.rolesCard.maxLimitPlaceholder", { currency: baseCurrency })} className="h-7 text-xs font-mono" data-testid="crm-settings-role-limit-input" />
+                <Input
+                  value={nameEn}
+                  onChange={(e) => setNameEn(e.target.value)}
+                  placeholder={t("crm.settings.rolesCard.queueNameEnPlaceholder")}
+                  className="h-7 text-xs"
+                  data-testid="crm-settings-role-name-en"
+                />
+                <Input
+                  dir={nameAr ? "rtl" : "auto"}
+                  value={nameAr}
+                  onChange={(e) => setNameAr(e.target.value)}
+                  placeholder={t("crm.settings.rolesCard.queueNameArPlaceholder")}
+                  className="h-7 text-xs"
+                  data-testid="crm-settings-role-name-ar"
+                />
+                <Input
+                  value={membersInput}
+                  onChange={(e) => setMembersInput(e.target.value)}
+                  placeholder={t("crm.settings.rolesCard.membersPlaceholder")}
+                  className="h-7 text-xs"
+                  data-testid="crm-settings-role-members-input"
+                />
+                <Input
+                  type="number"
+                  value={maxLimitInput}
+                  onChange={(e) => setMaxLimitInput(e.target.value)}
+                  placeholder={t("crm.settings.rolesCard.maxLimitPlaceholder", {
+                    currency: baseCurrency,
+                  })}
+                  className="h-7 text-xs font-mono"
+                  data-testid="crm-settings-role-limit-input"
+                />
               </div>
               <div className="flex justify-end">
-                <Button type="button" size="sm" className="h-7 px-3 text-xs gap-1.5 w-full sm:w-auto" onClick={handleAddPipelineRole} data-testid="crm-settings-save-role-btn">
+                <Button
+                  type="button"
+                  size="sm"
+                  className="h-7 px-3 text-xs gap-1.5 w-full sm:w-auto"
+                  onClick={handleAddPipelineRole}
+                  data-testid="crm-settings-save-role-btn"
+                >
                   <Plus className="size-3.5" />
                   <span>{t("crm.settings.rolesCard.addPipelineRoleBtn")}</span>
                 </Button>
@@ -180,7 +231,7 @@ export function CrmRolesAndPrincipalsSettingsCard({
         </div>
 
         <div className="lg:col-span-12 grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div className="rounded-lg border border-nx-line bg-nx-ground/40 p-2.5 space-y-1.5">
+          <div className="rounded-lg border border-nx-line bg-nx-ground p-2.5 space-y-1.5">
             <div className="flex items-center gap-1.5">
               <UserCheck className="size-3.5 text-info shrink-0" />
               <span className="text-[11px] font-bold uppercase tracking-wider text-nx-ink">
@@ -189,33 +240,67 @@ export function CrmRolesAndPrincipalsSettingsCard({
             </div>
             <div className="space-y-1">
               {recordPrincipals.map((p) => (
-                <div key={p.key} className="rounded border border-nx-line bg-nx-surface px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px] min-w-0">
-                  <span className="font-semibold text-nx-ink">{isRtl ? (p.nameAr || p.nameEn) : p.nameEn}</span>
-                  <Badge variant="outline" className="font-mono text-[9px] shrink-0 px-1.5 py-0">{p.key.replace("principal:", "")}</Badge>
+                <div
+                  key={p.key}
+                  className="rounded border border-nx-line bg-nx-surface px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px] min-w-0"
+                >
+                  <span className="font-semibold text-nx-ink">
+                    {isRtl ? p.nameAr || p.nameEn : p.nameEn}
+                  </span>
+                  <Badge variant="outline" className="font-mono text-[9px] shrink-0 px-1.5 py-0">
+                    {p.key.replace("principal:", "")}
+                  </Badge>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="rounded-lg border border-nx-line bg-nx-ground/40 p-2.5 space-y-2">
+          <div className="rounded-lg border border-nx-line bg-nx-ground p-2.5 space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <Users className="size-3.5 text-nx-accent shrink-0" />
-                <span className="text-[11px] font-bold uppercase tracking-wider text-nx-ink">{t("crm.settings.rolesCard.section3Title")}</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-nx-ink">
+                  {t("crm.settings.rolesCard.section3Title")}
+                </span>
               </div>
-              <Badge variant="outline" className="text-[9px] font-mono">{committeeRoles.length}</Badge>
+              <Badge variant="outline" className="text-[9px] font-mono">
+                {committeeRoles.length}
+              </Badge>
             </div>
             <div className="flex flex-wrap gap-1">
               {committeeRoles.map((r) => (
-                <Badge key={r.key} variant="outline" className="text-[10px] bg-nx-surface">{isRtl ? (r.labelAr || r.labelEn) : r.labelEn}</Badge>
+                <Badge key={r.key} variant="outline" className="text-[10px] bg-nx-surface">
+                  {isRtl ? r.labelAr || r.labelEn : r.labelEn}
+                </Badge>
               ))}
             </div>
             {canManageRoles && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-0.5">
-                <Input value={commNameEn} onChange={(e) => setCommNameEn(e.target.value)} placeholder={t("crm.settings.rolesCard.committeeRoleEnPlaceholder")} className="h-7 text-xs" data-testid="crm-settings-committee-en" />
-                <Input dir={commNameAr ? "rtl" : "auto"} value={commNameAr} onChange={(e) => setCommNameAr(e.target.value)} placeholder={t("crm.settings.rolesCard.committeeRoleArPlaceholder")} className="h-7 text-xs" data-testid="crm-settings-committee-ar" />
-                <Button type="button" size="sm" variant="outline" className="h-7 text-xs" onClick={handleAddCommitteeRole} data-testid="crm-settings-inline-create-committee-btn">
-                  <Plus className="size-3 me-1" />{t("crm.settings.rolesCard.addCommitteeBtn")}
+                <Input
+                  value={commNameEn}
+                  onChange={(e) => setCommNameEn(e.target.value)}
+                  placeholder={t("crm.settings.rolesCard.committeeRoleEnPlaceholder")}
+                  className="h-7 text-xs"
+                  data-testid="crm-settings-committee-en"
+                />
+                <Input
+                  dir={commNameAr ? "rtl" : "auto"}
+                  value={commNameAr}
+                  onChange={(e) => setCommNameAr(e.target.value)}
+                  placeholder={t("crm.settings.rolesCard.committeeRoleArPlaceholder")}
+                  className="h-7 text-xs"
+                  data-testid="crm-settings-committee-ar"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-xs"
+                  onClick={handleAddCommitteeRole}
+                  data-testid="crm-settings-inline-create-committee-btn"
+                >
+                  <Plus className="size-3 me-1" />
+                  {t("crm.settings.rolesCard.addCommitteeBtn")}
                 </Button>
               </div>
             )}

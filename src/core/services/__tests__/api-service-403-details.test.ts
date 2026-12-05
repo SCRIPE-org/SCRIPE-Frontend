@@ -76,7 +76,7 @@ function responseRejectedHandler(service: ApiService): RejectedHandler {
   const rejected = handlers.find((entry) => typeof entry?.rejected === "function")?.rejected;
   if (!rejected) {
     throw new Error(
-      "ApiService registered no response rejection handler — interceptor wiring moved"
+      "ApiService registered no response rejection handler — interceptor wiring moved",
     );
   }
   return rejected;
@@ -209,7 +209,7 @@ describe("ApiService 403 handling", () => {
       // branch condition is `data.errorCode`, not a status-code match.
       const rejection = await rejectionOf(
         handler,
-        forbiddenError({ errorCode: "MUST_CHANGE_PASSWORD", message: "Password change required." })
+        forbiddenError({ errorCode: "MUST_CHANGE_PASSWORD", message: "Password change required." }),
       );
 
       expect(rejection.details).toMatchObject({ errorCode: "MUST_CHANGE_PASSWORD" });
@@ -232,14 +232,14 @@ describe("ApiService 403 handling", () => {
         service.setTenantContext("encrypted-tenant-id");
         sessionStorage.setItem(
           STORAGE_KEYS.tenant_context,
-          JSON.stringify({ id: "encrypted-tenant-id" })
+          JSON.stringify({ id: "encrypted-tenant-id" }),
         );
 
         const rejection = await rejectionOf(
           handler,
           // Real middleware shape: `error` + `message` + `code`, and notably NO `errorCode`, which
           // is what keeps it out of Case 2.
-          forbiddenError({ error: code, message: "You may not switch tenant context.", code: 403 })
+          forbiddenError({ error: code, message: "You may not switch tenant context.", code: 403 }),
         );
 
         expect(service.getTenantContext()).toBeNull();
@@ -252,7 +252,7 @@ describe("ApiService 403 handling", () => {
     it("does not attach `details` — scope fence on the Case 2 change", async () => {
       const rejection = await rejectionOf(
         handler,
-        forbiddenError({ error: "TENANT_CONTEXT_INVALID", message: "Invalid.", code: 403 })
+        forbiddenError({ error: "TENANT_CONTEXT_INVALID", message: "Invalid.", code: 403 }),
       );
 
       // Not an endorsement of the omission: Case 1 and Case 3 drop the body too, and extending the
@@ -275,7 +275,7 @@ describe("ApiService 403 handling", () => {
     it("rejects without hard-redirecting for an `error` field that is not a tenant-context code", async () => {
       const rejection = await rejectionOf(
         handler,
-        forbiddenError({ error: "forbidden", message: "Origin verification required." })
+        forbiddenError({ error: "forbidden", message: "Origin verification required." }),
       );
 
       expect(location.href).not.toBe("/not-authorized");
@@ -304,7 +304,7 @@ describe("ApiService 403 handling", () => {
     it("attaches details for caller error handling", async () => {
       const rejection = await rejectionOf(
         handler,
-        forbiddenError({ message: "No structured code here." })
+        forbiddenError({ message: "No structured code here." }),
       );
 
       expect(rejection.details).toBeDefined();
@@ -321,7 +321,7 @@ describe("ApiService 403 handling", () => {
           error: "TENANT_CONTEXT_OUT_OF_SCOPE",
           errorCode: "AUTH_FORBIDDEN",
           message: "Out of scope.",
-        })
+        }),
       );
 
       // Order matters: a drill-down rejection must clear the context even if a future middleware
@@ -378,7 +378,7 @@ describe("ApiService 403 handling", () => {
 
         expect(mockRequestElevation).toHaveBeenCalledTimes(1);
         expect(mockRequestElevation).toHaveBeenCalledWith(
-          expect.objectContaining({ forceChallenge: true })
+          expect.objectContaining({ forceChallenge: true }),
         );
         expect((rejection as Error & { details?: unknown; status?: number }).details).toBe(body);
         expect((rejection as Error & { details?: unknown; status?: number }).status).toBe(403);
@@ -395,8 +395,9 @@ describe("ApiService 403 handling", () => {
           } | null>;
         }
       ).handlers;
-      const fulfilled = reqHandlers.find((entry) => typeof entry?.fulfilled === "function")
-        ?.fulfilled;
+      const fulfilled = reqHandlers.find(
+        (entry) => typeof entry?.fulfilled === "function",
+      )?.fulfilled;
       expect(fulfilled).toBeDefined();
 
       useSudoStore.getState().markVerified({
@@ -410,7 +411,7 @@ describe("ApiService 403 handling", () => {
         headers: {},
       } as unknown as InternalAxiosRequestConfig);
       expect((normalCfg.headers as Record<string, string>)["X-Sudo-Token"]).toBe(
-        "sudo-jwt-active-123"
+        "sudo-jwt-active-123",
       );
 
       const sudoEndpointCfg = fulfilled!({

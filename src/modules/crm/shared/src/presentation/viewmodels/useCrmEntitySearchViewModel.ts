@@ -11,11 +11,7 @@ import type {
 } from "../../types/crmSharedTypes";
 
 /** Re-exported entity search domain item, kind, and quick-create input types. */
-export type {
-  CrmEntitySearchItem,
-  CrmEntitySearchKind,
-  CrmQuickCreateEntityInput,
-};
+export type { CrmEntitySearchItem, CrmEntitySearchKind, CrmQuickCreateEntityInput };
 
 const EMPTY_OPTIONS: GenericSelectOption[] = [];
 
@@ -33,7 +29,7 @@ export interface UseCrmEntitySearchViewModelOptions {
 function resolveOptionValue(
   item: CrmEntitySearchItem,
   entityKind: CrmEntitySearchKind,
-  valueMode?: "id" | "partyId"
+  valueMode?: "id" | "partyId",
 ): string {
   if (valueMode === "partyId" || (!valueMode && entityKind === "party")) {
     return item.partyId || item.id;
@@ -75,7 +71,9 @@ export function useCrmEntitySearchViewModel({
       const optionValue = resolveOptionValue(
         item,
         entityKind,
-        resolvedValueMode === "id" || resolvedValueMode === "partyId" ? resolvedValueMode : undefined
+        resolvedValueMode === "id" || resolvedValueMode === "partyId"
+          ? resolvedValueMode
+          : undefined,
       );
       const label = (isRtl && item.labelAr ? item.labelAr : item.label) || "";
       return {
@@ -84,7 +82,7 @@ export function useCrmEntitySearchViewModel({
         description: item.description ?? undefined,
       };
     },
-    [entityKind, isRtl, resolvedValueMode]
+    [entityKind, isRtl, resolvedValueMode],
   );
 
   // Preserve initial human-readable label and quick-created records so encrypted IDs never flash.
@@ -121,8 +119,15 @@ export function useCrmEntitySearchViewModel({
           accountId: scopedAccountId || undefined,
           pageSize,
         });
-      } else if (entityKind === "account" && typeof container.accountRepository?.getAccounts === "function") {
-        const res = await container.accountRepository.getAccounts({ page: 1, pageSize, search: query || undefined });
+      } else if (
+        entityKind === "account" &&
+        typeof container.accountRepository?.getAccounts === "function"
+      ) {
+        const res = await container.accountRepository.getAccounts({
+          page: 1,
+          pageSize,
+          search: query || undefined,
+        });
         items = (res.items ?? []).map((a) => ({
           id: a.id,
           partyId: a.partyId,
@@ -130,10 +135,14 @@ export function useCrmEntitySearchViewModel({
           kind: "account" as const,
           label: a.partyLegalNameEn,
           labelAr: a.partyLegalNameAr ?? null,
-          description: [a.commercialTierCode, a.preferredCurrencyCode].filter(Boolean).join(" · ") || null,
+          description:
+            [a.commercialTierCode, a.preferredCurrencyCode].filter(Boolean).join(" · ") || null,
           isVerified: true,
         }));
-      } else if (entityKind === "contact" && typeof container.contactRepository?.getContacts === "function") {
+      } else if (
+        entityKind === "contact" &&
+        typeof container.contactRepository?.getContacts === "function"
+      ) {
         const res = await container.contactRepository.getContacts({
           page: 1,
           pageSize,
@@ -148,14 +157,20 @@ export function useCrmEntitySearchViewModel({
           kind: "contact" as const,
           label: c.personLegalNameEn,
           labelAr: c.personLegalNameAr ?? null,
-          description: [c.jobTitleSnapshot, c.primaryAccountNameEn, c.email || c.phone].filter(Boolean).join(" · ") || null,
+          description:
+            [c.jobTitleSnapshot, c.primaryAccountNameEn, c.email || c.phone]
+              .filter(Boolean)
+              .join(" · ") || null,
           isVerified: Boolean(c.personPartyId),
           email: c.email ?? null,
           phone: c.phone ?? null,
         }));
       }
 
-      const mode = resolvedValueMode === "id" || resolvedValueMode === "partyId" ? resolvedValueMode : undefined;
+      const mode =
+        resolvedValueMode === "id" || resolvedValueMode === "partyId"
+          ? resolvedValueMode
+          : undefined;
       for (const item of items) {
         const optVal = resolveOptionValue(item, entityKind, mode);
         if (optVal) {
@@ -164,7 +179,7 @@ export function useCrmEntitySearchViewModel({
       }
       return items.map(toOption).filter((opt) => Boolean(opt.value && opt.label));
     },
-    [entityKind, scopedAccountId, pageSize, resolvedValueMode, toOption]
+    [entityKind, scopedAccountId, pageSize, resolvedValueMode, toOption],
   );
 
   const getCachedItem = useCallback((val: string): CrmEntitySearchItem | undefined => {
@@ -172,7 +187,9 @@ export function useCrmEntitySearchViewModel({
   }, []);
 
   const handleQuickCreate = useCallback(
-    async (input: CrmQuickCreateEntityInput): Promise<{ value: string; item: CrmEntitySearchItem }> => {
+    async (
+      input: CrmQuickCreateEntityInput,
+    ): Promise<{ value: string; item: CrmEntitySearchItem }> => {
       setIsCreating(true);
       try {
         const container = getCrmContainer();
@@ -182,7 +199,10 @@ export function useCrmEntitySearchViewModel({
           created = await container.entityLookup.quickCreateEntity(input);
         } else {
           const effKind = input.kind === "party" ? (input.entitySubKind ?? "contact") : input.kind;
-          if (effKind === "account" && typeof container.accountRepository?.createAccount === "function") {
+          if (
+            effKind === "account" &&
+            typeof container.accountRepository?.createAccount === "function"
+          ) {
             const acc = await container.accountRepository.createAccount({
               organizationNameEn: input.nameEn.trim(),
               organizationNameAr: input.nameAr?.trim() || undefined,
@@ -195,7 +215,10 @@ export function useCrmEntitySearchViewModel({
               kind: "account",
               label: acc.partyLegalNameEn || input.nameEn.trim(),
               labelAr: acc.partyLegalNameAr ?? null,
-              description: [acc.commercialTierCode, acc.preferredCurrencyCode, input.email].filter(Boolean).join(" · ") || null,
+              description:
+                [acc.commercialTierCode, acc.preferredCurrencyCode, input.email]
+                  .filter(Boolean)
+                  .join(" · ") || null,
               isVerified: true,
             };
           } else if (typeof container.contactRepository?.createContact === "function") {
@@ -215,7 +238,10 @@ export function useCrmEntitySearchViewModel({
               kind: "contact",
               label: contact.personLegalNameEn || input.nameEn.trim(),
               labelAr: contact.personLegalNameAr ?? null,
-              description: [contact.jobTitleSnapshot, contact.email || contact.phone].filter(Boolean).join(" · ") || null,
+              description:
+                [contact.jobTitleSnapshot, contact.email || contact.phone]
+                  .filter(Boolean)
+                  .join(" · ") || null,
               isVerified: Boolean(contact.personPartyId),
             };
           }
@@ -225,7 +251,10 @@ export function useCrmEntitySearchViewModel({
           throw new Error("Quick create repository method unavailable");
         }
 
-        const mode = resolvedValueMode === "id" || resolvedValueMode === "partyId" ? resolvedValueMode : undefined;
+        const mode =
+          resolvedValueMode === "id" || resolvedValueMode === "partyId"
+            ? resolvedValueMode
+            : undefined;
         const optVal = resolveOptionValue(created, entityKind, mode);
         itemByValueRef.current.set(optVal, created);
         const opt = toOption(created);
@@ -236,7 +265,7 @@ export function useCrmEntitySearchViewModel({
         setIsCreating(false);
       }
     },
-    [entityKind, resolvedValueMode, toOption]
+    [entityKind, resolvedValueMode, toOption],
   );
 
   return {

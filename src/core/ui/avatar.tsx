@@ -41,7 +41,7 @@ const avatarVariants = cva(
       size: "default",
       avatarStyle: "default",
     },
-  }
+  },
 );
 
 // Stored settings can hold a legacy avatarStyle the variant map no longer
@@ -65,7 +65,7 @@ const Avatar = React.forwardRef<
     <AvatarPrimitive.Root
       ref={ref}
       className={cn(
-        avatarVariants({ size, avatarStyle: resolveAvatarStyle(settings.avatarStyle), className })
+        avatarVariants({ size, avatarStyle: resolveAvatarStyle(settings.avatarStyle), className }),
       )}
       {...props}
     />
@@ -99,7 +99,7 @@ const AvatarFallback = React.forwardRef<
     // keeps initials a quiet step below the page.
     className={cn(
       "flex h-full w-full items-center justify-center bg-nx-ground font-medium leading-none text-nx-ink-2",
-      className
+      className,
     )}
     {...props}
   />

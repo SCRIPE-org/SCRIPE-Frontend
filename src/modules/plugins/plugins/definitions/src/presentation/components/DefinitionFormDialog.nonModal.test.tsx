@@ -53,7 +53,7 @@ describe("DefinitionFormDialog — non-modal container", () => {
           updateCustomFieldValue={vi.fn()}
           refetchCustomFields={vi.fn().mockResolvedValue(undefined)}
         />
-      </div>
+      </div>,
     );
 
     // If this were still a Radix-default modal={true} Dialog,

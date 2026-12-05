@@ -46,7 +46,7 @@ function unavailableResponseError(): AxiosError {
       headers: {},
       config,
       data: {},
-    }
+    },
   );
 }
 
@@ -68,7 +68,7 @@ describe("ApiService business intent and replay nonce separation", () => {
       mutationConfig({
         "Idempotency-Key": first.headers.get("Idempotency-Key") as string,
         "X-Request-Nonce": first.headers.get("X-Request-Nonce") as string,
-      })
+      }),
     );
 
     expect(first.headers.get("Idempotency-Key")).toBe("booking-confirm-123");
@@ -100,7 +100,7 @@ describe("ApiService business intent and replay nonce separation", () => {
     await expect(
       service.postWithRetry("/v1/operations", {}, undefined, {
         headers: { "Idempotency-Key": "booking-confirm-123" },
-      })
+      }),
     ).resolves.toEqual({ ok: true });
 
     expect(post).toHaveBeenCalledTimes(2);
@@ -132,7 +132,7 @@ describe("ApiService business intent and replay nonce separation", () => {
     await expect(
       service.putWithRetry("/v1/operations/123", {}, undefined, {
         headers: { "Idempotency-Key": "booking-confirm-123" },
-      })
+      }),
     ).resolves.toEqual({ ok: true });
 
     expect(put).toHaveBeenCalledTimes(2);
@@ -165,7 +165,7 @@ describe("ApiService business intent and replay nonce separation", () => {
             headers: {},
             config,
             data: {},
-          }
+          },
         );
       }
 
@@ -181,7 +181,7 @@ describe("ApiService business intent and replay nonce separation", () => {
     await expect(
       service.postWithRetry("/v1/operations", {}, undefined, {
         headers: { "Idempotency-Key": "booking-confirm-123" },
-      })
+      }),
     ).resolves.toEqual({ ok: true });
 
     expect(requests).toHaveLength(2);
@@ -190,7 +190,7 @@ describe("ApiService business intent and replay nonce separation", () => {
       "booking-confirm-123",
     ]);
     expect(requests[1]?.headers.get("X-Request-Nonce")).not.toBe(
-      requests[0]?.headers.get("X-Request-Nonce")
+      requests[0]?.headers.get("X-Request-Nonce"),
     );
   });
 
@@ -215,7 +215,7 @@ describe("ApiService business intent and replay nonce separation", () => {
             headers: {},
             config,
             data: {},
-          }
+          },
         );
       }
 
@@ -231,7 +231,7 @@ describe("ApiService business intent and replay nonce separation", () => {
     await expect(
       service.post("/v1/operations", {}, undefined, {
         headers: { "Idempotency-Key": "booking-confirm-123" },
-      })
+      }),
     ).resolves.toEqual({ ok: true });
 
     expect(refresh).toHaveBeenCalledTimes(1);
@@ -241,7 +241,7 @@ describe("ApiService business intent and replay nonce separation", () => {
       "booking-confirm-123",
     ]);
     expect(requests[1]?.headers.get("X-Request-Nonce")).not.toBe(
-      requests[0]?.headers.get("X-Request-Nonce")
+      requests[0]?.headers.get("X-Request-Nonce"),
     );
   });
 
@@ -274,7 +274,7 @@ describe("ApiService business intent and replay nonce separation", () => {
     await expect(
       service.postWithRetry("/v1/operations", {}, undefined, {
         headers: { "Idempotency-Key": "booking-confirm-123" },
-      })
+      }),
     ).resolves.toEqual({ ok: true });
 
     expect(requests).toHaveLength(2);
@@ -283,7 +283,7 @@ describe("ApiService business intent and replay nonce separation", () => {
       "booking-confirm-123",
     ]);
     expect(requests[1]?.headers.get("X-Request-Nonce")).not.toBe(
-      requests[0]?.headers.get("X-Request-Nonce")
+      requests[0]?.headers.get("X-Request-Nonce"),
     );
   });
 });

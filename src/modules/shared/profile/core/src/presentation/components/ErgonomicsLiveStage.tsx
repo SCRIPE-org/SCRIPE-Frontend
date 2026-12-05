@@ -37,7 +37,10 @@ export function ErgonomicsLiveStage({
       <CardHeader className="pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <Layers className="h-4 w-4 text-nx-accent shrink-0" style={{ minWidth: 16, minHeight: 16 }} />
+            <Layers
+              className="h-4 w-4 text-nx-accent shrink-0"
+              style={{ minWidth: 16, minHeight: 16 }}
+            />
             <CardTitle className="text-sm font-bold text-nx-ink">
               {t("profile.preferences.liveStageTitle")}
             </CardTitle>
@@ -47,7 +50,10 @@ export function ErgonomicsLiveStage({
           </CardDescription>
         </div>
         <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <Badge variant="outline" className="text-[10px] font-mono border-nx-line bg-nx-raised text-nx-ink-2">
+          <Badge
+            variant="outline"
+            className="text-[10px] font-mono border-nx-line bg-nx-raised text-nx-ink-2"
+          >
             {theme.toUpperCase()} &bull; {accentHue.toUpperCase()}
           </Badge>
           <Badge
@@ -101,9 +107,7 @@ export function ErgonomicsLiveStage({
               <span className="text-[10px] text-nx-ink-3 block">
                 {t("profile.preferences.stageMetric1Label")}
               </span>
-              <span className="text-sm font-bold font-mono text-nx-ink">
-                94.8%
-              </span>
+              <span className="text-sm font-bold font-mono text-nx-ink">94.8%</span>
             </div>
 
             <div className="p-2.5 rounded-lg border border-nx-line bg-nx-surface">

@@ -7,10 +7,12 @@ import { usePermissions } from "@core/providers/permission-provider";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { USE_DYNAMIC_NAVIGATION } from "@core/config/navigation";
 import { normalizeRoutePath } from "@core/config/app-route-manifest";
+import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
+import { HrmsOverviewView } from "@/modules/hrms/hrms/overview/src/presentation/views/HrmsOverviewView";
 import type { MenuItem } from "@core/navigation/domain/entities/MenuItem";
 
 const HRMS_CANDIDATE_ROUTES = [
-  "/hrms/staff-members",
+  "/hrms/employees",
   "/hrms/employment-records",
   "/hrms/staff-assignments",
   "/hrms/staff-competencies",
@@ -22,7 +24,7 @@ const HRMS_CANDIDATE_ROUTES = [
 
 function findFirstAccessibleLeaf(
   items: readonly MenuItem[],
-  isAccessible: (route: string) => boolean
+  isAccessible: (route: string) => boolean,
 ): string | null {
   const sorted = [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   for (const item of sorted) {
@@ -44,7 +46,7 @@ function findFirstAccessibleLeaf(
 
 export default function HrmsPage() {
   const router = useRouter();
-  const { canAccessPage } = usePermissions();
+  const { canAccessPage, hasPermission } = usePermissions();
   const routesLoaded = useNavigationStore((s) => s.routesLoaded);
   const routesError = useNavigationStore((s) => s.routesError);
   const workspaceGroups = useNavigationStore((s) => s.workspaceGroups);
@@ -52,8 +54,16 @@ export default function HrmsPage() {
   const workspaceRouteMap = useNavigationStore((s) => s.workspaceRouteMap);
   const hasRouteAccess = useNavigationStore((s) => s.hasRouteAccess);
 
+  const overviewAuthorized =
+    hasPermission(HRMS_PERMISSIONS.HRMS_OVERVIEW_VIEW) &&
+    canAccessPage("/hrms") &&
+    (!USE_DYNAMIC_NAVIGATION || (routesLoaded && hasRouteAccess("/hrms")));
+
   useEffect(() => {
     if (USE_DYNAMIC_NAVIGATION && !routesLoaded && !routesError) {
+      return;
+    }
+    if (overviewAuthorized) {
       return;
     }
 
@@ -67,8 +77,7 @@ export default function HrmsPage() {
       return true;
     };
 
-    const hrmsGroup =
-      workspaceGroups.find((g) => g.workspaceKey.toLowerCase() === "hrms") ?? null;
+    const hrmsGroup = workspaceGroups.find((g) => g.workspaceKey.toLowerCase() === "hrms") ?? null;
 
     let target: string | null = null;
     if (hrmsGroup?.effectiveHomeRoute && isAccessible(hrmsGroup.effectiveHomeRoute)) {
@@ -76,16 +85,13 @@ export default function HrmsPage() {
     }
 
     if (!target) {
-      const hrmsTree =
-        workspaces.get("hrms")?.menuItems ??
-        hrmsGroup?.menuItems ??
-        [];
+      const hrmsTree = workspaces.get("hrms")?.menuItems ?? hrmsGroup?.menuItems ?? [];
       target = findFirstAccessibleLeaf(hrmsTree, isAccessible);
     }
 
     if (!target && workspaceRouteMap) {
       const hrmsRoutesEntry = Object.entries(workspaceRouteMap).find(
-        ([key]) => key.toLowerCase() === "hrms"
+        ([key]) => key.toLowerCase() === "hrms",
       );
       target = hrmsRoutesEntry?.[1]?.find(isAccessible) ?? null;
     }
@@ -98,6 +104,7 @@ export default function HrmsPage() {
   }, [
     canAccessPage,
     hasRouteAccess,
+    overviewAuthorized,
     router,
     routesError,
     routesLoaded,
@@ -105,6 +112,10 @@ export default function HrmsPage() {
     workspaceRouteMap,
     workspaces,
   ]);
+
+  if (overviewAuthorized) {
+    return <HrmsOverviewView />;
+  }
 
   return (
     <div className="flex min-h-[240px] items-center justify-center bg-nx-ground">

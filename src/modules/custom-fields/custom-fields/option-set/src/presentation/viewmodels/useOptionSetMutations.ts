@@ -125,7 +125,7 @@ export function useOptionSetMutations({
       if (!canCreate) {
         reportOptionSetRefusal(
           { reason: "permission", messageKey: "optionSet.permissions.create" },
-          t
+          t,
         );
         return null;
       }
@@ -135,7 +135,7 @@ export function useOptionSetMutations({
         return null;
       }
     },
-    [canCreate, createMutation, t]
+    [canCreate, createMutation, t],
   );
 
   const updateSet = useCallback(
@@ -152,7 +152,7 @@ export function useOptionSetMutations({
         return false;
       }
     },
-    [refuseUpdate, updateMutation, t]
+    [refuseUpdate, updateMutation, t],
   );
 
   const deleteSet = useCallback(
@@ -169,7 +169,7 @@ export function useOptionSetMutations({
         return false;
       }
     },
-    [refuseDelete, deleteMutation, t]
+    [refuseDelete, deleteMutation, t],
   );
 
   const createVersion = useCallback(
@@ -182,7 +182,7 @@ export function useOptionSetMutations({
       if (items.length === 0) {
         reportOptionSetRefusal(
           { reason: "emptyVersion", messageKey: "optionSet.items.validation.atLeastOne" },
-          t
+          t,
         );
         return null;
       }
@@ -192,7 +192,7 @@ export function useOptionSetMutations({
         return null;
       }
     },
-    [refuseCreateVersion, createVersionMutation, t]
+    [refuseCreateVersion, createVersionMutation, t],
   );
 
   const publishVersion = useCallback(
@@ -212,7 +212,7 @@ export function useOptionSetMutations({
         return false;
       }
     },
-    [refusePublish, publishMutation, t]
+    [refusePublish, publishMutation, t],
   );
 
   return {

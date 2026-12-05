@@ -98,7 +98,9 @@ describe("Lead Kanban dynamic status/stage execution", () => {
       ],
     });
 
-    const mockMoveLeadStage = vi.fn().mockResolvedValue({ ...workingLead, status: "Disqualified", stageKey: "lead.disqualified" });
+    const mockMoveLeadStage = vi
+      .fn()
+      .mockResolvedValue({ ...workingLead, status: "Disqualified", stageKey: "lead.disqualified" });
     setCrmContainer({
       overviewService: {} as never,
       overviewRepository: {} as never,
@@ -177,14 +179,18 @@ describe("Lead Kanban dynamic status/stage execution", () => {
       ),
     });
 
-    const missingNotes = useCrmWorkflowsStore.getState().evaluateTransition("lead", "lead.working", "lead.qualified", {
-      qualificationNotes: null,
-    });
+    const missingNotes = useCrmWorkflowsStore
+      .getState()
+      .evaluateTransition("lead", "lead.working", "lead.qualified", {
+        qualificationNotes: null,
+      });
     expect(missingNotes.status).toBe("allowed_screen_required");
 
-    const satisfiedNotes = useCrmWorkflowsStore.getState().evaluateTransition("lead", "lead.working", "lead.qualified", {
-      qualificationNotes: "Confirmed sponsorship budget",
-    });
+    const satisfiedNotes = useCrmWorkflowsStore
+      .getState()
+      .evaluateTransition("lead", "lead.working", "lead.qualified", {
+        qualificationNotes: "Confirmed sponsorship budget",
+      });
     expect(satisfiedNotes.status).toBe("allowed_instant");
   });
 });

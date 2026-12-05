@@ -17,10 +17,7 @@ import { usePatOneTimeSecretStore } from "@core/store/usePatOneTimeSecretStore";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { buildPostAuthEntryUrl } from "@core/common/redirect-safety";
-import {
-  evaluatePasswordPolicy,
-  findFirstPolicyViolation,
-} from "@core/common/password-policy";
+import { evaluatePasswordPolicy, findFirstPolicyViolation } from "@core/common/password-policy";
 import { container } from "@modules/profile/di";
 
 /** ViewModel orchestrating mandatory first-login password rotation without session loss. */
@@ -61,11 +58,7 @@ export function useForceChangePasswordViewModel() {
   const passwordsMatch = newPassword.length > 0 && newPassword === confirmPassword;
   const showMismatch = confirmPassword.length > 0 && newPassword !== confirmPassword;
   const canSubmit =
-    !isSubmitting &&
-    !isPolicyLoading &&
-    policy !== null &&
-    evaluation.allMet &&
-    passwordsMatch;
+    !isSubmitting && !isPolicyLoading && policy !== null && evaluation.allMet && passwordsMatch;
 
   const handleSubmit = useCallback(
     async (e?: FormEvent) => {
@@ -110,7 +103,7 @@ export function useForceChangePasswordViewModel() {
             setSubscriptionInfo(
               refreshRes.value.subscriptionStatus ?? null,
               refreshRes.value.gracePhase ?? null,
-              refreshRes.value.editionName ?? null
+              refreshRes.value.editionName ?? null,
             );
           } else if (
             result?.subscriptionStatus !== undefined ||
@@ -120,7 +113,7 @@ export function useForceChangePasswordViewModel() {
             setSubscriptionInfo(
               result.subscriptionStatus ?? null,
               result.gracePhase ?? null,
-              result.editionName ?? null
+              result.editionName ?? null,
             );
           }
 
@@ -134,12 +127,7 @@ export function useForceChangePasswordViewModel() {
         }
 
         if (resolvedUser) {
-          setAuth(
-            resolvedUser,
-            resolvedUser.permissions ?? [],
-            resolvedUser.roles ?? [],
-            false
-          );
+          setAuth(resolvedUser, resolvedUser.permissions ?? [], resolvedUser.roles ?? [], false);
         }
         const queryRedirect =
           typeof window !== "undefined"
@@ -190,7 +178,7 @@ export function useForceChangePasswordViewModel() {
       operationError,
       router,
       t,
-    ]
+    ],
   );
 
   const handleLogout = useCallback(async () => {

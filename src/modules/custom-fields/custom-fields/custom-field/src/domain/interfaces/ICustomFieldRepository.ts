@@ -44,7 +44,10 @@ export interface ICustomFieldRepository {
     hasPreviousPage: boolean;
   }>;
   getById(id: string): Promise<CustomField>;
-  getEntityTypes(): Promise<EntityTypeInfo[]>;
+  getEntityTypes(params?: {
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
+  }): Promise<EntityTypeInfo[]>;
   create(data: Record<string, unknown>): Promise<string>;
   update(id: string, data: Record<string, unknown>): Promise<void>;
   /** @param force - See ICustomFieldService.delete. */

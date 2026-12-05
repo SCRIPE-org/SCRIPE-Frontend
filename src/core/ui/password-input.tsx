@@ -81,6 +81,6 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
         )}
       </div>
     );
-  }
+  },
 );
 PasswordInput.displayName = "PasswordInput";

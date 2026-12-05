@@ -20,7 +20,7 @@ describe("FacilityResourceProfileService", () => {
     await service.getAll({ page: 1, pageSize: 100, facilityId: "facility-1" });
 
     expect(api.get).toHaveBeenCalledWith(
-      "/v1/facility-resource-profiles?page=1&pageSize=100&facilityId=facility-1"
+      "/v1/facility-resource-profiles?page=1&pageSize=100&facilityId=facility-1",
     );
   });
 

@@ -80,7 +80,7 @@ export function useThemeBundleViewModel() {
       filters.pageSize,
       filters.search,
       filters.bundleType,
-      filters.sortBy
+      filters.sortBy,
     ),
     queryFn: () =>
       themeBundleRepository.getBundles({

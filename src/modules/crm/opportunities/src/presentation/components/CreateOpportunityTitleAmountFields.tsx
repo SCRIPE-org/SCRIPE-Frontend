@@ -26,7 +26,8 @@ export function CreateOpportunityTitleAmountFields({
     <>
       <div className="space-y-1.5">
         <Label htmlFor="opp-title">
-          {t("crmOpportunities.dialogs.create.titleLabel")} <span className="text-destructive">*</span>
+          {t("crmOpportunities.dialogs.create.titleLabel")}{" "}
+          <span className="text-destructive">*</span>
         </Label>
         <Input
           id="opp-title"
@@ -41,7 +42,8 @@ export function CreateOpportunityTitleAmountFields({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <Label htmlFor="opp-amount">
-            {t("crmOpportunities.dialogs.create.amountLabel")} <span className="text-destructive">*</span>
+            {t("crmOpportunities.dialogs.create.amountLabel")}{" "}
+            <span className="text-destructive">*</span>
           </Label>
           <Input
             id="opp-amount"
@@ -51,11 +53,16 @@ export function CreateOpportunityTitleAmountFields({
             placeholder={t("crmOpportunities.dialogs.create.amountPlaceholder")}
             value={formData.estimatedAmount || ""}
             onChange={(e) =>
-              onChangeFormData((prev) => ({ ...prev, estimatedAmount: parseFloat(e.target.value) || 0 }))
+              onChangeFormData((prev) => ({
+                ...prev,
+                estimatedAmount: parseFloat(e.target.value) || 0,
+              }))
             }
             aria-invalid={Boolean(errors.estimatedAmount)}
           />
-          {errors.estimatedAmount && <p className="text-xs text-destructive">{errors.estimatedAmount}</p>}
+          {errors.estimatedAmount && (
+            <p className="text-xs text-destructive">{errors.estimatedAmount}</p>
+          )}
         </div>
 
         <div className="space-y-1.5">

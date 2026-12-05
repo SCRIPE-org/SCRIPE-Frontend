@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const DsrView = dynamic(() =>
-  import("@modules/compliance/dsr").then((m) => ({ default: m.DsrView }))
+  import("@modules/compliance/dsr").then((m) => ({ default: m.DsrView })),
 );
 
 export const metadata: Metadata = {

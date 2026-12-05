@@ -207,7 +207,7 @@ export function clampColSpan(widgetId: TenantWidgetId, span: number): TenantWidg
 export function getEstimatedRowSpan(
   widgetId: TenantWidgetId,
   colSpan: TenantWidgetColSpan,
-  isEditing = false
+  isEditing = false,
 ): number {
   const editOffset = isEditing ? 3 : 0;
 

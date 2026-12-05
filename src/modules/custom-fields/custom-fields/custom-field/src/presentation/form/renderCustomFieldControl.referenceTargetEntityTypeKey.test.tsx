@@ -121,7 +121,7 @@ describe("renderCustomFieldControl -- referenceTargetEntityTypeKey (definition p
           value: null,
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
 
     // The whole point of the pin: an empty field is now operable instead of explaining that it has
@@ -130,7 +130,7 @@ describe("renderCustomFieldControl -- referenceTargetEntityTypeKey (definition p
     expect(lastSearchTarget()).toBe("identity.user");
     expect(screen.getByRole("combobox", { name: "Assignee" })).not.toHaveAttribute(
       "aria-disabled",
-      "true"
+      "true",
     );
     expect(screen.queryByText(NO_TARGET_TEXT)).not.toBeInTheDocument();
   });
@@ -139,13 +139,13 @@ describe("renderCustomFieldControl -- referenceTargetEntityTypeKey (definition p
     // An unpinned EntityReference is a legitimate, permanent configuration (any registered entity
     // type is a legal target), so this fallback is not a transition state to be removed later.
     render(
-      <>{renderCustomFieldControl({ fc: { ...FC }, value: STAFF_VALUE, onChange: vi.fn() })}</>
+      <>{renderCustomFieldControl({ fc: { ...FC }, value: STAFF_VALUE, onChange: vi.fn() })}</>,
     );
 
     expect(lastSearchTarget()).toBe("hrms.staff-member");
     expect(screen.getByRole("combobox", { name: "Assignee" })).not.toHaveAttribute(
       "aria-disabled",
-      "true"
+      "true",
     );
   });
 
@@ -157,7 +157,7 @@ describe("renderCustomFieldControl -- referenceTargetEntityTypeKey (definition p
     expect(lastSearchTarget()).toBeNull();
     expect(screen.getByRole("combobox", { name: "Assignee" })).toHaveAttribute(
       "aria-disabled",
-      "true"
+      "true",
     );
     // Never an empty dropdown -- that reads as "the server returned no records" and sends the
     // operator looking in the wrong place.
@@ -175,7 +175,7 @@ describe("renderCustomFieldControl -- referenceTargetEntityTypeKey (definition p
           value: STAFF_VALUE,
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
 
     expect(lastSearchTarget()).toBe("identity.user");
@@ -192,7 +192,7 @@ describe("renderCustomFieldControl -- referenceTargetEntityTypeKey (definition p
           value: STAFF_VALUE,
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
 
     expect(resolveArgs[resolveArgs.length - 1]).toEqual(STAFF_VALUE);
@@ -217,11 +217,11 @@ describe("renderCustomFieldControl -- referenceTargetEntityTypeKey (definition p
             value: STAFF_VALUE,
             onChange: vi.fn(),
           })}
-        </>
+        </>,
       );
 
       expect(lastSearchTarget()).toBe("hrms.staff-member");
-    }
+    },
   );
 });
 
@@ -243,13 +243,13 @@ describe("renderCustomFieldControl -- UserReference does not depend on the defin
           value: null,
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
 
     expect(lastSearchTarget()).toBe("identity.user");
     expect(screen.getByRole("combobox", { name: "Owner" })).not.toHaveAttribute(
       "aria-disabled",
-      "true"
+      "true",
     );
   });
 
@@ -264,13 +264,13 @@ describe("renderCustomFieldControl -- UserReference does not depend on the defin
           value: userValue,
           onChange: vi.fn(),
         })}
-      </>
+      </>,
     );
 
     expect(lastSearchTarget()).toBe("identity.user");
     expect(screen.getByRole("combobox", { name: "Owner" })).not.toHaveAttribute(
       "aria-disabled",
-      "true"
+      "true",
     );
     expect(screen.getByText("Nadia Rashed")).toBeInTheDocument();
   });

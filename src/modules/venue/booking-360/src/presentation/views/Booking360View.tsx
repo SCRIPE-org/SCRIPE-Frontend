@@ -87,7 +87,7 @@ export const Booking360View = React.memo(function Booking360View({
     canViewCustomer,
     canViewResource,
     canViewProfile,
-    canViewFacility
+    canViewFacility,
   );
   const finance = useBookingFinanceSummary(reservationId, canViewReservation && canViewReceivables);
   const headingRef = React.useRef<HTMLHeadingElement>(null);
@@ -227,7 +227,7 @@ export const Booking360View = React.memo(function Booking360View({
               t(
                 canViewResource
                   ? "booking360.resource.unavailable"
-                  : "booking360.resource.restricted"
+                  : "booking360.resource.restricted",
               )}
           </p>
         </div>
@@ -265,7 +265,9 @@ export const Booking360View = React.memo(function Booking360View({
             <Badge
               data-testid="payment-status-badge"
               className={
-                reservation.status === "Cancelled" && finance.summary && (finance.summary.paidAmount > 0 || finance.summary.refundedAmount > 0)
+                reservation.status === "Cancelled" &&
+                finance.summary &&
+                (finance.summary.paidAmount > 0 || finance.summary.refundedAmount > 0)
                   ? (finance.summary.refundedAmount > 0 && finance.summary.paidAmount === 0) ||
                     (finance.summary.payments.length > 0 &&
                       finance.summary.payments.every((p) => p.status === "Refunded")) ||
@@ -281,13 +283,17 @@ export const Booking360View = React.memo(function Booking360View({
                         : "border border-destructive/30 bg-destructive/10 text-destructive font-semibold"
               }
             >
-              {reservation.status === "Cancelled" && finance.summary && (finance.summary.paidAmount > 0 || finance.summary.refundedAmount > 0)
+              {reservation.status === "Cancelled" &&
+              finance.summary &&
+              (finance.summary.paidAmount > 0 || finance.summary.refundedAmount > 0)
                 ? (finance.summary.refundedAmount > 0 && finance.summary.paidAmount === 0) ||
                   (finance.summary.payments.length > 0 &&
                     finance.summary.payments.every((p) => p.status === "Refunded")) ||
                   finance.summary.refundedAmount >= finance.summary.paidAmount
                   ? t("booking360.commercial.refundedBadge", { defaultValue: "Refunded" })
-                  : t("booking360.commercial.refundRequiredBadge", { defaultValue: "Refund Required" })
+                  : t("booking360.commercial.refundRequiredBadge", {
+                      defaultValue: "Refund Required",
+                    })
                 : t(`booking360.paymentStatus.${paymentStatus}`, { defaultValue: paymentStatus })}
             </Badge>
           </div>
@@ -307,69 +313,71 @@ export const Booking360View = React.memo(function Booking360View({
         finance.summary &&
         finance.summary.paidAmount > 0 &&
         finance.summary.refundedAmount < finance.summary.paidAmount && (
-        <Alert
-          variant="destructive"
-          className="border-destructive/30 bg-destructive/10 text-destructive"
-          data-testid="cancelled-paid-advisory"
-        >
-          <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-2.5">
-              <RotateCcw className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
-              <div>
-                <p className="font-semibold text-destructive">
-                  {finance.summary.payments.some((p) => p.status !== "Refunded")
-                    ? t("booking360.commercial.refundRequiredTitle", {
-                        defaultValue: "Refund Action Required",
-                      })
-                    : t("booking360.cancelledPaid.title")}
-                </p>
-                <p className="mt-1 text-xs text-nx-ink-2">
-                  {finance.summary.payments.some((p) => p.status !== "Refunded")
-                    ? t("booking360.commercial.refundRequiredDescription", {
-                        defaultValue:
-                          "This reservation is cancelled, but has recorded payments totaling {{amount}}. Record a refund in Finance.",
-                        amount: new Intl.NumberFormat(language, {
-                          style: "currency",
-                          currency: finance.summary.currencyCode,
-                        }).format(finance.summary.paidAmount),
-                      })
-                    : t("booking360.cancelledPaid.description", {
-                        amount: new Intl.NumberFormat(language, {
-                          style: "currency",
-                          currency: finance.summary.currencyCode,
-                        }).format(finance.summary.paidAmount),
-                      })}
-                </p>
+          <Alert
+            variant="destructive"
+            className="border-destructive/30 bg-destructive/10 text-destructive"
+            data-testid="cancelled-paid-advisory"
+          >
+            <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-2.5">
+                <RotateCcw className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
+                <div>
+                  <p className="font-semibold text-destructive">
+                    {finance.summary.payments.some((p) => p.status !== "Refunded")
+                      ? t("booking360.commercial.refundRequiredTitle", {
+                          defaultValue: "Refund Action Required",
+                        })
+                      : t("booking360.cancelledPaid.title")}
+                  </p>
+                  <p className="mt-1 text-xs text-nx-ink-2">
+                    {finance.summary.payments.some((p) => p.status !== "Refunded")
+                      ? t("booking360.commercial.refundRequiredDescription", {
+                          defaultValue:
+                            "This reservation is cancelled, but has recorded payments totaling {{amount}}. Record a refund in Finance.",
+                          amount: new Intl.NumberFormat(language, {
+                            style: "currency",
+                            currency: finance.summary.currencyCode,
+                          }).format(finance.summary.paidAmount),
+                        })
+                      : t("booking360.cancelledPaid.description", {
+                          amount: new Intl.NumberFormat(language, {
+                            style: "currency",
+                            currency: finance.summary.currencyCode,
+                          }).format(finance.summary.paidAmount),
+                        })}
+                  </p>
+                </div>
               </div>
+              {(canRefund || canRecordPayment) &&
+                finance.summary.invoiceId &&
+                (() => {
+                  const unrefundedPayment = finance.summary.payments.find(
+                    (p) => p.status !== "Refunded",
+                  );
+                  const refundUrl = unrefundedPayment
+                    ? `/venue/money/payments?action=refund&paymentId=${encodeURIComponent(unrefundedPayment.id)}&invoiceId=${encodeURIComponent(finance.summary.invoiceId)}`
+                    : `/venue/money/payments?invoiceId=${encodeURIComponent(finance.summary.invoiceId)}`;
+                  return (
+                    <Button
+                      asChild
+                      size="sm"
+                      variant="outline"
+                      className="shrink-0 border-destructive/40 text-destructive hover:bg-destructive/10"
+                      data-testid="issue-refund-cta-btn"
+                    >
+                      <Link href={refundUrl}>
+                        {unrefundedPayment
+                          ? t("booking360.commercial.issueRefundCta", {
+                              defaultValue: "Issue Refund",
+                            })
+                          : t("booking360.cancelledPaid.manageRefund")}
+                      </Link>
+                    </Button>
+                  );
+                })()}
             </div>
-            {(canRefund || canRecordPayment) &&
-              finance.summary.invoiceId &&
-              (() => {
-                const unrefundedPayment = finance.summary.payments.find(
-                  (p) => p.status !== "Refunded"
-                );
-                const refundUrl = unrefundedPayment
-                  ? `/venue/money/payments?action=refund&paymentId=${encodeURIComponent(unrefundedPayment.id)}&invoiceId=${encodeURIComponent(finance.summary.invoiceId)}`
-                  : `/venue/money/payments?invoiceId=${encodeURIComponent(finance.summary.invoiceId)}`;
-                return (
-                  <Button
-                    asChild
-                    size="sm"
-                    variant="outline"
-                    className="shrink-0 border-destructive/40 text-destructive hover:bg-destructive/10"
-                    data-testid="issue-refund-cta-btn"
-                  >
-                    <Link href={refundUrl}>
-                      {unrefundedPayment
-                        ? t("booking360.commercial.issueRefundCta", { defaultValue: "Issue Refund" })
-                        : t("booking360.cancelledPaid.manageRefund")}
-                    </Link>
-                  </Button>
-                );
-              })()}
-          </div>
-        </Alert>
-      )}
+          </Alert>
+        )}
 
       {/* Top Prominent Operational Action Banner (Check In, Complete, No Show, Reschedule, Change Court) */}
       <BookingOperationalActions
@@ -395,7 +403,7 @@ export const Booking360View = React.memo(function Booking360View({
           reservation.requestedStartUtc,
           reservation.requestedEndUtc,
           language,
-          timeZoneId
+          timeZoneId,
         )}
         currentStartUtc={reservation.requestedStartUtc}
         currentEndUtc={reservation.requestedEndUtc}
@@ -429,7 +437,7 @@ export const Booking360View = React.memo(function Booking360View({
                         t(
                           canViewResource
                             ? "booking360.resource.unavailable"
-                            : "booking360.resource.restricted"
+                            : "booking360.resource.restricted",
                         )}
                     </span>
                     {vm.state.resource && canViewResource && (
@@ -449,7 +457,7 @@ export const Booking360View = React.memo(function Booking360View({
                       t(
                         canViewProfile && canViewFacility
                           ? "booking360.facility.unavailable"
-                          : "booking360.facility.restricted"
+                          : "booking360.facility.restricted",
                       )}
                   </dd>
                 </div>
@@ -461,7 +469,7 @@ export const Booking360View = React.memo(function Booking360View({
                         reservation.requestedStartUtc,
                         reservation.requestedEndUtc,
                         language,
-                        timeZoneId
+                        timeZoneId,
                       )}
                     </span>
                     {canViewResource && (
@@ -532,10 +540,7 @@ export const Booking360View = React.memo(function Booking360View({
                     </Alert>
                   )}
                   {finance.summary.allocationState === "PendingSynchronization" && (
-                    <Alert
-                      variant="info"
-                      className="border-info/30 bg-info/10 py-2 text-info"
-                    >
+                    <Alert variant="info" className="border-info/30 bg-info/10 py-2 text-info">
                       <div className="flex items-center gap-2">
                         <Clock className="size-4 shrink-0 text-info" />
                         <AlertDescription className="text-xs">
@@ -544,7 +549,7 @@ export const Booking360View = React.memo(function Booking360View({
                       </div>
                     </Alert>
                   )}
-                  <div className="border-nx-line/50 flex items-center justify-between border-b pb-1 text-xs text-nx-ink-2">
+                  <div className="border-nx-line flex items-center justify-between border-b pb-1 text-xs text-nx-ink-2">
                     <span>
                       {t("booking360.commercial.invoice")}:{" "}
                       <strong className="font-mono text-nx-ink" dir="ltr">
@@ -563,7 +568,7 @@ export const Booking360View = React.memo(function Booking360View({
                       {finance.summary.status}
                     </span>
                   </div>
-                  <div className="bg-nx-raised border-nx-line/60 grid gap-4 rounded-nx-md border p-3 text-center sm:grid-cols-3">
+                  <div className="bg-nx-raised border-nx-line grid gap-4 rounded-nx-md border p-3 text-center sm:grid-cols-3">
                     <div>
                       <p className="text-xs font-semibold uppercase text-nx-ink-3">
                         {t("booking360.commercial.total")}
@@ -611,7 +616,7 @@ export const Booking360View = React.memo(function Booking360View({
                     </div>
                   </div>
                   {finance.summary.payments && finance.summary.payments.length > 0 && (
-                    <div className="border-nx-line/40 space-y-1.5 border-t pt-2">
+                    <div className="border-nx-line space-y-1.5 border-t pt-2">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-nx-ink-3">
                         {t("booking360.commercial.recordedPayments")}
                       </p>
@@ -619,7 +624,7 @@ export const Booking360View = React.memo(function Booking360View({
                         {finance.summary.payments.map((p) => (
                           <div
                             key={p.id}
-                            className="bg-nx-raised/60 border-nx-line/30 flex items-center justify-between rounded-md border px-2.5 py-1.5 text-xs text-nx-ink-2"
+                            className="bg-nx-raised border-nx-line flex items-center justify-between rounded-md border px-2.5 py-1.5 text-xs text-nx-ink-2"
                           >
                             <div className="flex items-center gap-2">
                               <span className="font-medium text-nx-ink">
@@ -728,7 +733,9 @@ export const Booking360View = React.memo(function Booking360View({
                       {vm.state.customer.type && (
                         <span className="mt-0.5 inline-block text-[11px] font-medium text-nx-ink-3">
                           {vm.state.customer.type === "Organization"
-                            ? t("booking360.customer.typeOrganization", { defaultValue: "Organization" })
+                            ? t("booking360.customer.typeOrganization", {
+                                defaultValue: "Organization",
+                              })
                             : t("booking360.customer.typePerson", { defaultValue: "Individual" })}
                         </span>
                       )}
@@ -771,7 +778,7 @@ export const Booking360View = React.memo(function Booking360View({
                   </div>
 
                   {/* Party Kernel authoritative identity */}
-                  <div className="flex items-center justify-between rounded-nx-sm border border-nx-line/60 bg-nx-raised px-2.5 py-1.5 text-xs">
+                  <div className="flex items-center justify-between rounded-nx-sm border border-nx-line bg-nx-raised px-2.5 py-1.5 text-xs">
                     <span className="font-medium text-nx-ink-3">
                       {t("booking360.customer.partyKernelId", { defaultValue: "Party Kernel ID" })}:
                     </span>

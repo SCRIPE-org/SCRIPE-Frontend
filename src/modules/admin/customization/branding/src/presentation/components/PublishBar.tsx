@@ -156,7 +156,7 @@ export function PublishBar({
                 "flex h-7 items-center gap-1.5 rounded-nx-sm px-2.5 text-xs font-medium transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
                 isActive
                   ? "bg-nx-surface text-nx-ink shadow-[inset_0_0_0_1px_var(--nx-line-hi)] hover:bg-nx-surface"
-                  : "text-nx-ink-2 hover:bg-transparent hover:text-nx-ink"
+                  : "text-nx-ink-2 hover:bg-transparent hover:text-nx-ink",
               )}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />

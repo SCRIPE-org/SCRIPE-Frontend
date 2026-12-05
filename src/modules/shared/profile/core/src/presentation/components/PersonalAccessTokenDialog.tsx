@@ -20,13 +20,7 @@ import {
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Checkbox } from "@core/ui/checkbox";
 import { KeyRound, Copy, Check, ShieldAlert, CheckCircle2 } from "lucide-react";
 
@@ -63,7 +57,7 @@ export function PersonalAccessTokenDialog({
 
   const handleToggleScope = (scopeId: string) => {
     setSelectedScopes((prev) =>
-      prev.includes(scopeId) ? prev.filter((s) => s !== scopeId) : [...prev, scopeId]
+      prev.includes(scopeId) ? prev.filter((s) => s !== scopeId) : [...prev, scopeId],
     );
   };
 
@@ -102,7 +96,7 @@ export function PersonalAccessTokenDialog({
           <>
             <DialogHeader>
               <div className="flex items-center gap-2 mb-1">
-                <div className="h-8 w-8 rounded-lg bg-nx-accent-wash text-nx-accent border border-nx-accent/20 flex items-center justify-center">
+                <div className="h-8 w-8 rounded-lg bg-nx-accent-wash text-nx-accent border border-primary/20 flex items-center justify-center">
                   <KeyRound className="h-4 w-4" style={{ minWidth: 16, minHeight: 16 }} />
                 </div>
                 <DialogTitle className="text-base font-bold text-nx-ink">
@@ -138,10 +132,18 @@ export function PersonalAccessTokenDialog({
                     <SelectValue placeholder={t("profile.pat.selectExpiry")} />
                   </SelectTrigger>
                   <SelectContent className="bg-nx-surface border-nx-line">
-                    <SelectItem value="30" className="text-xs">{t("profile.pat.expiry30Days")}</SelectItem>
-                    <SelectItem value="60" className="text-xs">{t("profile.pat.expiry60Days")}</SelectItem>
-                    <SelectItem value="90" className="text-xs">{t("profile.pat.expiry90Days")}</SelectItem>
-                    <SelectItem value="365" className="text-xs">{t("profile.pat.expiry365Days")}</SelectItem>
+                    <SelectItem value="30" className="text-xs">
+                      {t("profile.pat.expiry30Days")}
+                    </SelectItem>
+                    <SelectItem value="60" className="text-xs">
+                      {t("profile.pat.expiry60Days")}
+                    </SelectItem>
+                    <SelectItem value="90" className="text-xs">
+                      {t("profile.pat.expiry90Days")}
+                    </SelectItem>
+                    <SelectItem value="365" className="text-xs">
+                      {t("profile.pat.expiry365Days")}
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -178,7 +180,7 @@ export function PersonalAccessTokenDialog({
                 size="sm"
                 onClick={handleGenerate}
                 disabled={!tokenName.trim() || selectedScopes.length === 0}
-                className="text-xs font-semibold bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill/90"
+                className="text-xs font-semibold bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
               >
                 {t("profile.pat.generateBtn")}
               </Button>
@@ -202,7 +204,10 @@ export function PersonalAccessTokenDialog({
 
             <div className="py-4 space-y-4">
               <div className="p-3 rounded-lg border border-warning/30 bg-warning/10 text-warning text-xs flex items-start gap-2">
-                <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" style={{ minWidth: 16, minHeight: 16 }} />
+                <ShieldAlert
+                  className="h-4 w-4 shrink-0 mt-0.5"
+                  style={{ minWidth: 16, minHeight: 16 }}
+                />
                 <p>{t("profile.pat.generatedWarning")}</p>
               </div>
 
@@ -217,14 +222,22 @@ export function PersonalAccessTokenDialog({
                   onClick={handleCopy}
                   className="h-10 px-3 text-xs gap-1.5 shrink-0"
                 >
-                  {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? (
+                    <Check className="h-3.5 w-3.5 text-success" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
                   <span>{copied ? t("profile.common.copied") : t("profile.common.copy")}</span>
                 </Button>
               </div>
             </div>
 
             <DialogFooter>
-              <Button size="sm" onClick={handleClose} className="w-full text-xs font-semibold bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill/90">
+              <Button
+                size="sm"
+                onClick={handleClose}
+                className="w-full text-xs font-semibold bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
+              >
                 {t("profile.common.done")}
               </Button>
             </DialogFooter>

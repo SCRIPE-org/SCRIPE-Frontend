@@ -30,7 +30,7 @@ import { ar } from "../../../../locales/custom-field.ar";
 function leafPaths(node: unknown, prefix = ""): string[] {
   if (typeof node !== "object" || node === null) return [prefix];
   return Object.entries(node as Record<string, unknown>).flatMap(([key, value]) =>
-    leafPaths(value, prefix ? `${prefix}.${key}` : key)
+    leafPaths(value, prefix ? `${prefix}.${key}` : key),
   );
 }
 
@@ -94,10 +94,10 @@ describe("reference target picker copy", () => {
     // Fixed by a permission change vs. fixed by retrying. One string for both sends an admin to the
     // wrong person.
     expect(en.customField.referenceTarget.noneAvailable).not.toBe(
-      en.customField.referenceTarget.loadFailed
+      en.customField.referenceTarget.loadFailed,
     );
     expect(ar.customField.referenceTarget.noneAvailable).not.toBe(
-      ar.customField.referenceTarget.loadFailed
+      ar.customField.referenceTarget.loadFailed,
     );
   });
 
@@ -159,10 +159,10 @@ describe("reference target picker copy", () => {
   it("keeps the definition's own entity type and the reference target distinguishable", () => {
     // Two fields on one form. If the labels match, an admin cannot tell which direction each means.
     expect(en.customField.fields.referenceTargetEntityTypeKey).not.toBe(
-      en.customField.fields.entityTypeKey
+      en.customField.fields.entityTypeKey,
     );
     expect(ar.customField.fields.referenceTargetEntityTypeKey).not.toBe(
-      ar.customField.fields.entityTypeKey
+      ar.customField.fields.entityTypeKey,
     );
   });
 
@@ -171,10 +171,10 @@ describe("reference target picker copy", () => {
     // this block is shown on the definitions screen to whoever configures it. Same subject, different
     // audience, so they must not be the same sentence.
     expect(en.customField.referenceTarget.description).not.toBe(
-      en.customField.entityReference.noTargetConfigured
+      en.customField.entityReference.noTargetConfigured,
     );
     expect(ar.customField.referenceTarget.description).not.toBe(
-      ar.customField.entityReference.noTargetConfigured
+      ar.customField.entityReference.noTargetConfigured,
     );
   });
 });
@@ -217,10 +217,10 @@ describe("entity reference type-selector copy", () => {
     // announce as "Record type". If the two ever stop overlapping, a speech-input user saying what
     // they can see stops matching what the control is called.
     expect(en.customField.entityReference.typeLabelFor).toContain(
-      en.customField.entityReference.typeLabel
+      en.customField.entityReference.typeLabel,
     );
     expect(ar.customField.entityReference.typeLabelFor).toContain(
-      ar.customField.entityReference.typeLabel
+      ar.customField.entityReference.typeLabel,
     );
   });
 
@@ -245,10 +245,10 @@ describe("entity reference type-selector copy", () => {
     // A 200 with an empty list is an authorization outcome; an unmatched filter is the operator's own
     // typing. One sentence for both would tell someone who mistyped that they have no access.
     expect(en.customField.entityReference.noTypesAvailable).not.toBe(
-      en.customField.entityReference.typeNoResults
+      en.customField.entityReference.typeNoResults,
     );
     expect(ar.customField.entityReference.noTypesAvailable).not.toBe(
-      ar.customField.entityReference.typeNoResults
+      ar.customField.entityReference.typeNoResults,
     );
   });
 
@@ -272,7 +272,7 @@ describe("entity reference type-selector copy", () => {
     for (const dictionary of [en, ar]) {
       const block = dictionary.customField.entityReference;
       expect(
-        new Set([block.searchForbidden, block.searchUnavailable, block.searchFailed]).size
+        new Set([block.searchForbidden, block.searchUnavailable, block.searchFailed]).size,
       ).toBe(3);
     }
   });

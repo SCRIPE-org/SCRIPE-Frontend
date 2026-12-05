@@ -28,7 +28,7 @@ const MAX_TRANSIENT_POLL_ERRORS = 5;
 function buildSuggestedArtifactName(
   job: DataTransferJobDto | undefined,
   jobId: string,
-  kind: "export" | "rejected"
+  kind: "export" | "rejected",
 ): string | undefined {
   if (!job) return undefined;
   const safeEntity = (job.entityKey || "data-exchange").replace(/[^a-zA-Z0-9._-]+/g, "_");
@@ -64,14 +64,8 @@ export function useDataExchangeFloatingDockViewModel(): UseDataExchangeFloatingD
   const { direction, language, t } = useI18n();
   const isAr = language === "ar";
   const queryClient = useContext(QueryClientContext) ?? null;
-  const {
-    jobs,
-    isCollapsed,
-    upsertJob,
-    dismissJob,
-    clearFinished,
-    toggleCollapsed,
-  } = useDataExchangeJobsStore();
+  const { jobs, isCollapsed, upsertJob, dismissJob, clearFinished, toggleCollapsed } =
+    useDataExchangeJobsStore();
 
   const [cancellingJobIds, setCancellingJobIds] = useState<Record<string, boolean>>({});
   const [downloadingJobIds, setDownloadingJobIds] = useState<
@@ -91,9 +85,12 @@ export function useDataExchangeFloatingDockViewModel(): UseDataExchangeFloatingD
   }, [t, isAr, upsertJob]);
 
   const activeJobsToPoll = jobs.filter(
-    (j) => !TERMINAL_STATUSES.has(j.status) && !stoppedPollIds.includes(j.id)
+    (j) => !TERMINAL_STATUSES.has(j.status) && !stoppedPollIds.includes(j.id),
   );
-  const activeJobIdsKey = activeJobsToPoll.map((j) => j.id).sort().join(",");
+  const activeJobIdsKey = activeJobsToPoll
+    .map((j) => j.id)
+    .sort()
+    .join(",");
 
   useEffect(() => {
     if (!activeJobIdsKey) return;
@@ -121,7 +118,7 @@ export function useDataExchangeFloatingDockViewModel(): UseDataExchangeFloatingD
               invalidateDataExchangeCompletionQueries(
                 queryClient,
                 latest.entityKey,
-                latest.isMultiSheet
+                latest.isMultiSheet,
               );
             }
 
@@ -131,7 +128,7 @@ export function useDataExchangeFloatingDockViewModel(): UseDataExchangeFloatingD
               const entityLabel = getEntityDisplayName(
                 latest.entityKey,
                 translate,
-                isArRef.current
+                isArRef.current,
               );
               const toastId = "dx-job-" + latest.id;
 
@@ -154,7 +151,7 @@ export function useDataExchangeFloatingDockViewModel(): UseDataExchangeFloatingD
                               title: translate("dataExchange.dock.toastTitleJobFailed"),
                               description: getStudioErrorMessage(
                                 err,
-                                translate("dataExchange.errors.exportFailed")
+                                translate("dataExchange.errors.exportFailed"),
                               ),
                             });
                           }
@@ -188,7 +185,7 @@ export function useDataExchangeFloatingDockViewModel(): UseDataExchangeFloatingD
                           const suggested = buildSuggestedArtifactName(
                             latest,
                             latest.id,
-                            "rejected"
+                            "rejected",
                           );
                           repo
                             .downloadArtifactFile(latest.id, "rejected", suggested)
@@ -199,7 +196,7 @@ export function useDataExchangeFloatingDockViewModel(): UseDataExchangeFloatingD
                                   title: translate("dataExchange.dock.toastTitleJobFailed"),
                                   description: getStudioErrorMessage(
                                     err,
-                                    translate("dataExchange.errors.rejectedDownloadFailed")
+                                    translate("dataExchange.errors.rejectedDownloadFailed"),
                                   ),
                                 });
                               }
@@ -261,7 +258,11 @@ export function useDataExchangeFloatingDockViewModel(): UseDataExchangeFloatingD
       try {
         const updated = await getCoreContainer().dataExchangeRepository.cancelJob(jobId);
         upsertJob(updated);
-        invalidateDataExchangeCompletionQueries(queryClient, updated.entityKey, updated.isMultiSheet);
+        invalidateDataExchangeCompletionQueries(
+          queryClient,
+          updated.entityKey,
+          updated.isMultiSheet,
+        );
         toast.info({
           id: "dx-job-" + jobId,
           title: t("dataExchange.dock.toastTitleJobCancelled"),
@@ -279,7 +280,7 @@ export function useDataExchangeFloatingDockViewModel(): UseDataExchangeFloatingD
         setCancellingJobIds((prev) => ({ ...prev, [jobId]: false }));
       }
     },
-    [jobs, t, isAr, upsertJob, queryClient]
+    [jobs, t, isAr, upsertJob, queryClient],
   );
 
   const handleDownload = useCallback(
@@ -290,7 +291,11 @@ export function useDataExchangeFloatingDockViewModel(): UseDataExchangeFloatingD
       setDownloadingJobIds((prev) => ({ ...prev, [jobId]: kind }));
       try {
         const suggested = buildSuggestedArtifactName(job, jobId, kind);
-        await getCoreContainer().dataExchangeRepository.downloadArtifactFile(jobId, kind, suggested);
+        await getCoreContainer().dataExchangeRepository.downloadArtifactFile(
+          jobId,
+          kind,
+          suggested,
+        );
       } catch (err) {
         if (!isAbortOrInterceptedError(err)) {
           toast.error({
@@ -298,7 +303,7 @@ export function useDataExchangeFloatingDockViewModel(): UseDataExchangeFloatingD
             title: t("dataExchange.dock.toastTitleJobFailed"),
             description: getStudioErrorMessage(
               err,
-              t("dataExchange.dock.toastJobFailed", { entity: entityLabel })
+              t("dataExchange.dock.toastJobFailed", { entity: entityLabel }),
             ),
           });
         }
@@ -306,7 +311,7 @@ export function useDataExchangeFloatingDockViewModel(): UseDataExchangeFloatingD
         setDownloadingJobIds((prev) => ({ ...prev, [jobId]: null }));
       }
     },
-    [jobs, t, isAr]
+    [jobs, t, isAr],
   );
 
   const activeCount = jobs.filter((j) => !TERMINAL_STATUSES.has(j.status)).length;

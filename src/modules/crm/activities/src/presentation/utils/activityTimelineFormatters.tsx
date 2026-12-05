@@ -43,14 +43,38 @@ export function renderActivityKindIcon(kind: SalesActivityKind) {
 export function renderActivityKindBadge(kind: SalesActivityKind, t: (k: string) => string) {
   const kindMap: Record<string, { cls: string; key?: string }> = {
     Note: { cls: "border-info/30 bg-info/10 text-info", key: "crmActivities.kinds.note" },
-    CallLog: { cls: "border-success/30 bg-success/10 text-success", key: "crmActivities.kinds.call" },
-    MeetingLog: { cls: "border-nx-line bg-nx-raised text-nx-ink", key: "crmActivities.kinds.meeting" },
-    FollowUpLinked: { cls: "border-warning-strong/30 bg-warning/10 text-nx-warning-strong", key: "crmActivities.kinds.followup" },
-    CommunicationSent: { cls: "border-info/30 bg-info/10 text-info", key: "crmActivities.kinds.communication" },
-    FulfillmentRequested: { cls: "border-success/30 bg-success/10 text-success", key: "crmActivities.kinds.fulfillment" },
-    StatusChange: { cls: "border-info/30 bg-info/10 text-info", key: "crmActivities.kinds.statusChange" },
-    StageTransition: { cls: "border-info/30 bg-info/10 text-info", key: "crmActivities.kinds.stageTransition" },
-    DocumentGenerated: { cls: "border-nx-line bg-nx-raised text-nx-ink", key: "crmActivities.kinds.documentGenerated" },
+    CallLog: {
+      cls: "border-success/30 bg-success/10 text-success",
+      key: "crmActivities.kinds.call",
+    },
+    MeetingLog: {
+      cls: "border-nx-line bg-nx-raised text-nx-ink",
+      key: "crmActivities.kinds.meeting",
+    },
+    FollowUpLinked: {
+      cls: "border-warning-strong/30 bg-warning/10 text-nx-warning-strong",
+      key: "crmActivities.kinds.followup",
+    },
+    CommunicationSent: {
+      cls: "border-info/30 bg-info/10 text-info",
+      key: "crmActivities.kinds.communication",
+    },
+    FulfillmentRequested: {
+      cls: "border-success/30 bg-success/10 text-success",
+      key: "crmActivities.kinds.fulfillment",
+    },
+    StatusChange: {
+      cls: "border-info/30 bg-info/10 text-info",
+      key: "crmActivities.kinds.statusChange",
+    },
+    StageTransition: {
+      cls: "border-info/30 bg-info/10 text-info",
+      key: "crmActivities.kinds.stageTransition",
+    },
+    DocumentGenerated: {
+      cls: "border-nx-line bg-nx-raised text-nx-ink",
+      key: "crmActivities.kinds.documentGenerated",
+    },
   };
   const cfg = kindMap[kind] ?? { cls: "border-nx-line bg-nx-raised text-nx-ink-3" };
   return (
@@ -78,7 +102,10 @@ export function formatActivityTimestamp(timestamp: string, language: string): st
 }
 
 /** Resolves the localized label for a communication dispatch delivery status. */
-export function getActivityDeliveryStatusLabel(status: string | null | undefined, t: (k: string) => string): string {
+export function getActivityDeliveryStatusLabel(
+  status: string | null | undefined,
+  t: (k: string) => string,
+): string {
   if (!status) return t("crmActivities.timeline.deliveryStatuses.sent");
   const normalized = status.toLowerCase();
   if (normalized === "sent") return t("crmActivities.timeline.deliveryStatuses.sent");
@@ -89,7 +116,10 @@ export function getActivityDeliveryStatusLabel(status: string | null | undefined
 }
 
 /** Resolves the localized label for a linked follow-up work item status. */
-export function getActivityWorkItemStatusLabel(status: string | null | undefined, t: (k: string) => string): string {
+export function getActivityWorkItemStatusLabel(
+  status: string | null | undefined,
+  t: (k: string) => string,
+): string {
   if (!status) return t("crmActivities.timeline.taskStatuses.active");
   const normalized = status.toLowerCase();
   if (normalized === "active") return t("crmActivities.timeline.taskStatuses.active");

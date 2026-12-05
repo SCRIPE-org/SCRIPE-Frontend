@@ -168,7 +168,7 @@ function CheckItem({ check, onFix }: { check: AccessibilityCheck; onFix?: () => 
     <div
       className={cn(
         "flex items-start gap-3 rounded-nx-md border border-nx-line px-3 py-2.5",
-        severity.bgClass
+        severity.bgClass,
       )}
     >
       <Icon className={cn("mt-0.5 h-4 w-4 shrink-0", severity.className)} aria-hidden="true" />

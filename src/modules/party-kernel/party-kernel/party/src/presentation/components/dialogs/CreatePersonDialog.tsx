@@ -76,7 +76,7 @@ export function CreatePersonDialog({
   // TASK 3: Maintain a stable idempotency key for the SAME business intent.
   // Preserved across double-submits, network timeouts, and retries.
   const [idempotencyKey, setIdempotencyKey] = useState<string>(() =>
-    typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : ""
+    typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : "",
   );
   const lastPayloadRef = useRef<string>("");
 
@@ -102,7 +102,7 @@ export function CreatePersonDialog({
     setRetryError(null);
     lastPayloadRef.current = "";
     setIdempotencyKey(
-      typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : ""
+      typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : "",
     );
   };
 
@@ -254,7 +254,7 @@ export function CreatePersonDialog({
       if (rawMessage.includes("QuotaExceeded") || rawMessage.includes("quota")) {
         setError(
           t("party.errors.quotaExceeded") ||
-            "Maximum party profiles limit reached for your tenant subscription. Contact your administrator."
+            "Maximum party profiles limit reached for your tenant subscription. Contact your administrator.",
         );
       } else {
         setError(rawMessage);
@@ -286,7 +286,7 @@ export function CreatePersonDialog({
           </DialogHeader>
 
           <div className="grid gap-4 py-4">
-            <div className="border-nx-line bg-nx-raised/40 space-y-2.5 rounded-lg border p-4">
+            <div className="border-nx-line bg-nx-raised space-y-2.5 rounded-lg border p-4">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-nx-ink-3">Canonical Party ID</span>
                 <span className="font-mono font-semibold text-nx-ink">
@@ -300,13 +300,17 @@ export function CreatePersonDialog({
               {partialSaveState.failedPhone && (
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-nx-ink-3">Pending Phone</span>
-                  <span className="font-mono text-nx-warning-strong">{partialSaveState.failedPhone}</span>
+                  <span className="font-mono text-nx-warning-strong">
+                    {partialSaveState.failedPhone}
+                  </span>
                 </div>
               )}
               {partialSaveState.failedEmail && (
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-nx-ink-3">Pending Email</span>
-                  <span className="font-mono text-nx-warning-strong">{partialSaveState.failedEmail}</span>
+                  <span className="font-mono text-nx-warning-strong">
+                    {partialSaveState.failedEmail}
+                  </span>
                 </div>
               )}
             </div>
@@ -408,7 +412,7 @@ export function CreatePersonDialog({
             </div>
 
             {/* Optional Additional Names Accordion */}
-            <div className="border-nx-line bg-nx-raised/30 rounded-lg border p-3">
+            <div className="border-nx-line bg-nx-raised rounded-lg border p-3">
               <Button
                 type="button"
                 variant="ghost"
@@ -424,7 +428,7 @@ export function CreatePersonDialog({
               </Button>
 
               {showAdditionalNames && (
-                <div className="border-nx-line/60 mt-2 grid gap-3 border-t pt-3">
+                <div className="border-nx-line mt-2 grid gap-3 border-t pt-3">
                   <div className="grid gap-1.5">
                     <Label htmlFor="person-display-name" className="text-xs text-nx-ink-2">
                       {t("party.dialog.displayName")}

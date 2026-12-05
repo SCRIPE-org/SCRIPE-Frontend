@@ -232,7 +232,7 @@ export class ApiService implements IApiService {
         }
 
         const isMutating = ["post", "put", "patch", "delete"].includes(
-          (config.method ?? "").toLowerCase()
+          (config.method ?? "").toLowerCase(),
         );
         const securityHeaders = buildRequestSecurityHeaders({
           tenantContextId: this.tenantContextId,
@@ -249,6 +249,17 @@ export class ApiService implements IApiService {
           appLogger.api(`Tenant context: ${this.tenantContextId}`);
         }
 
+        // Defensive URL normalization: prevent double /api prefix when baseURL already ends with /api
+        if (config.url?.startsWith("/api/")) {
+          const currentBase = (config.baseURL || this.axiosInstance.defaults.baseURL || "").replace(
+            /\/+$/,
+            "",
+          );
+          if (currentBase.endsWith("/api")) {
+            config.url = config.url.replace(/^\/api/, "");
+          }
+        }
+
         // Fix for 415 Unsupported Media Type with FormData
         if (config.data instanceof FormData) {
           // Let browser set Content-Type with boundary
@@ -258,7 +269,7 @@ export class ApiService implements IApiService {
         appLogger.api(`${config.method?.toUpperCase()} ${config.url}`);
         return config;
       },
-      (error) => Promise.reject(error)
+      (error) => Promise.reject(error),
     );
 
     // Response interceptor - capture CSRF token and handle 401
@@ -293,7 +304,7 @@ export class ApiService implements IApiService {
             originalRequest.headers?.Authorization?.toString().replace(/^Bearer\s+/i, "") ?? "";
           if (activeToken && activeToken !== sentToken) {
             appLogger.auth(
-              "Newer token already present in secureTokenService — retrying request immediately"
+              "Newer token already present in secureTokenService — retrying request immediately",
             );
             if (originalRequest.headers) {
               originalRequest.headers.Authorization = `Bearer ${activeToken}`;
@@ -392,7 +403,7 @@ export class ApiService implements IApiService {
               sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
             }
             return Promise.reject(
-              new Error(data.message || translateCore("errors.auth.tenantContextForbidden"))
+              new Error(data.message || translateCore("errors.auth.tenantContextForbidden")),
             );
           }
 
@@ -446,7 +457,7 @@ export class ApiService implements IApiService {
 
           if (data.errorCode) {
             appLogger.warn(
-              `Business-rule 403 (${data.errorCode}) — surfacing inline, not redirecting`
+              `Business-rule 403 (${data.errorCode}) — surfacing inline, not redirecting`,
             );
             // Attach the parsed body as `details`, exactly as every other rejection path in this
             // file does (the generic authenticated path and the public instance's, both below).
@@ -463,7 +474,7 @@ export class ApiService implements IApiService {
             // (EntityLookupError) keyed on `details.errorCode` / `details.statusCode`; with the body
             // dropped, that state was correct code that could not be reached in production.
             const businessError = new Error(
-              data.message || translateCore("errors.auth.forbidden")
+              data.message || translateCore("errors.auth.forbidden"),
             ) as Error & { details?: unknown; status?: number };
             businessError.details = error.response?.data ?? data;
             businessError.status = 403;
@@ -478,7 +489,7 @@ export class ApiService implements IApiService {
           // redirected, same as before.
           appLogger.warn(`API permission denied (403) on ${error.config?.url}`);
           const forbiddenError = new Error(
-            data.message || translateCore("errors.auth.forbidden")
+            data.message || translateCore("errors.auth.forbidden"),
           ) as Error & { details?: unknown; status?: number };
           forbiddenError.details = error.response?.data ?? data;
           forbiddenError.status = 403;
@@ -495,12 +506,23 @@ export class ApiService implements IApiService {
         errObj.status = error.response?.status;
         errObj.code = error.code;
         return Promise.reject(errObj);
-      }
+      },
     );
 
     // Public instance - log requests and add Accept-Language
     this.axiosPublic.interceptors.request.use((config: InternalAxiosRequestConfig) => {
       config.withCredentials = this.resolveRequestWithCredentials(config.url);
+
+      // Defensive URL normalization: prevent double /api prefix when baseURL already ends with /api
+      if (config.url?.startsWith("/api/")) {
+        const currentBase = (config.baseURL || this.axiosPublic.defaults.baseURL || "").replace(
+          /\/+$/,
+          "",
+        );
+        if (currentBase.endsWith("/api")) {
+          config.url = config.url.replace(/^\/api/, "");
+        }
+      }
       // P1.5: Use cached language instead of reading localStorage per request
       config.headers["Accept-Language"] = cachedLanguage;
 
@@ -540,7 +562,7 @@ export class ApiService implements IApiService {
         errObj.details = error.response?.data;
         errObj.status = error.response?.status;
         return Promise.reject(errObj);
-      }
+      },
     );
   }
 
@@ -732,7 +754,7 @@ export class ApiService implements IApiService {
    */
   private async withRetry<T>(
     requestFn: () => Promise<T>,
-    retries: number = this.maxRetries
+    retries: number = this.maxRetries,
   ): Promise<T> {
     let lastError: Error | null = null;
 
@@ -746,7 +768,7 @@ export class ApiService implements IApiService {
           if (attempt < retries) {
             const delay = this.getRetryDelay(attempt);
             appLogger.warn(
-              `Request failed, retrying in ${Math.round(delay)}ms (attempt ${attempt + 1}/${retries})`
+              `Request failed, retrying in ${Math.round(delay)}ms (attempt ${attempt + 1}/${retries})`,
             );
             await this.sleep(delay);
             continue;
@@ -776,7 +798,7 @@ export class ApiService implements IApiService {
     if (options.idempotencyKey?.trim()) return true;
 
     return Object.entries(this.getRequestHeaders(options) ?? {}).some(
-      ([name, value]) => name.toLowerCase() === "idempotency-key" && value.trim().length > 0
+      ([name, value]) => name.toLowerCase() === "idempotency-key" && value.trim().length > 0,
     );
   }
 
@@ -820,7 +842,7 @@ export class ApiService implements IApiService {
   private buildConfig(
     signal?: AbortSignal,
     params?: Record<string, unknown>,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): AxiosRequestConfig {
     const config: AxiosRequestConfig = {};
     if (signal) {
@@ -843,7 +865,7 @@ export class ApiService implements IApiService {
   async get<T>(
     endpoint: string,
     params?: Record<string, unknown>,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<T> {
     const response = await this.axiosInstance.get(endpoint, this.buildConfig(signal, params));
     return this.unwrap<T>(response.data);
@@ -884,12 +906,12 @@ export class ApiService implements IApiService {
     endpoint: string,
     data?: unknown,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T> {
     const response = await this.axiosInstance.post(
       endpoint,
       data,
-      this.buildConfig(signal, undefined, options)
+      this.buildConfig(signal, undefined, options),
     );
     return this.unwrap<T>(response.data);
   }
@@ -898,12 +920,12 @@ export class ApiService implements IApiService {
     endpoint: string,
     data?: unknown,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T> {
     const response = await this.axiosInstance.put(
       endpoint,
       data,
-      this.buildConfig(signal, undefined, options)
+      this.buildConfig(signal, undefined, options),
     );
     return this.unwrap<T>(response.data);
   }
@@ -912,12 +934,12 @@ export class ApiService implements IApiService {
     endpoint: string,
     data?: unknown,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T> {
     const response = await this.axiosInstance.patch(
       endpoint,
       data,
-      this.buildConfig(signal, undefined, options)
+      this.buildConfig(signal, undefined, options),
     );
     return this.unwrap<T>(response.data);
   }
@@ -925,11 +947,11 @@ export class ApiService implements IApiService {
   async delete<T>(
     endpoint: string,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T> {
     const response = await this.axiosInstance.delete(
       endpoint,
-      this.buildConfig(signal, undefined, options)
+      this.buildConfig(signal, undefined, options),
     );
     return this.unwrap<T>(response.data);
   }
@@ -942,11 +964,11 @@ export class ApiService implements IApiService {
     endpoint: string,
     params?: Record<string, unknown>,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T> {
     const response = await this.axiosPublic.get(
       endpoint,
-      this.buildConfig(signal, params, options)
+      this.buildConfig(signal, params, options),
     );
     return this.unwrap<T>(response.data);
   }
@@ -955,12 +977,12 @@ export class ApiService implements IApiService {
     endpoint: string,
     data?: unknown,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T> {
     const response = await this.axiosPublic.post(
       endpoint,
       data,
-      this.buildConfig(signal, undefined, options)
+      this.buildConfig(signal, undefined, options),
     );
     return this.unwrap<T>(response.data);
   }
@@ -976,7 +998,7 @@ export class ApiService implements IApiService {
   async getWithRetry<T>(
     endpoint: string,
     params?: Record<string, unknown>,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<T> {
     return this.withRetry(() => this.get<T>(endpoint, params, signal));
   }
@@ -988,7 +1010,7 @@ export class ApiService implements IApiService {
     endpoint: string,
     data?: unknown,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T> {
     const retries = this.hasExplicitIdempotencyKey(options) ? this.maxRetries : 0;
     return this.withRetry(() => this.post<T>(endpoint, data, signal, options), retries);
@@ -1001,7 +1023,7 @@ export class ApiService implements IApiService {
     endpoint: string,
     data?: unknown,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T> {
     const retries = this.hasExplicitIdempotencyKey(options) ? this.maxRetries : 0;
     return this.withRetry(() => this.put<T>(endpoint, data, signal, options), retries);
@@ -1015,7 +1037,7 @@ export class ApiService implements IApiService {
     endpoint: string,
     data?: unknown,
     refreshEndpoint?: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<T> {
     const response = await this.put<T>(endpoint, data, signal);
 

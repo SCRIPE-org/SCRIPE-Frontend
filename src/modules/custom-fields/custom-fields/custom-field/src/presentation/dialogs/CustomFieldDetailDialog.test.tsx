@@ -61,7 +61,7 @@ function createTestQueryClient() {
 
 function renderDialog(
   props: Partial<React.ComponentProps<typeof CustomFieldDetailDialog>> = {},
-  queryClient = createTestQueryClient()
+  queryClient = createTestQueryClient(),
 ) {
   return render(
     <QueryClientProvider client={queryClient}>
@@ -74,7 +74,7 @@ function renderDialog(
         onEdit={vi.fn()}
         {...props}
       />
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 }
 
@@ -155,7 +155,7 @@ describe("CustomFieldDetailDialog", () => {
         expect(screen.getByRole("heading", { name: /National ID/i })).toBeInTheDocument();
         expect(screen.getByText("Personal Info")).toBeInTheDocument();
       },
-      { timeout: 4000 }
+      { timeout: 4000 },
     );
 
     // Check header labels and key

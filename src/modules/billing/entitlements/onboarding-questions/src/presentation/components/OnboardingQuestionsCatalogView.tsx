@@ -10,6 +10,7 @@
 import { useMemo, useState } from "react";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import { CellIdentity, CellStatusDot, CellNumeric } from "@core/crud";
 import { Badge } from "@core/ui/badge";
 import { Pencil, SlidersHorizontal, Trash2 } from "lucide-react";
 import { OptionsEditorDialog } from "./OptionsEditorDialog";
@@ -37,6 +38,9 @@ export function OnboardingQuestionsCatalogView({
       titleKey: "entitlements.onboarding.questions.title",
       subtitleKey: "entitlements.onboarding.questions.description",
       resource: "onboarding_questions",
+      integratedToolbar: true,
+      enableColumnResizing: true,
+      enableDensityToggle: true,
       stickyActions: true,
       // Registered in the backend's EntitlementsEntityTypeCatalog -- must match
       // exactly. Create/edit both route through GenericCrudView's own modal
@@ -47,18 +51,20 @@ export function OnboardingQuestionsCatalogView({
         {
           key: "key",
           label: t("entitlements.onboarding.questions.key"),
-          render: (value: unknown) => (
-            <span className="font-mono text-xs text-nx-ink-2">{String(value ?? "")}</span>
-          ),
+          priority: "core",
+          render: (value: unknown) => <CellIdentity primary={String(value ?? "")} />,
         },
         {
           key: "labelEn",
           label: t("entitlements.onboarding.questions.label"),
+          priority: "core",
           render: (_val: unknown, q: OnboardingQuestion) => q.getLabel(language),
         },
         {
           key: "questionType",
           label: t("entitlements.onboarding.questions.type"),
+          priority: "secondary",
+          groupable: true,
           render: (value: unknown) => (
             <Badge variant={value === "MultiSelect" ? "default" : "secondary"}>
               {value === "MultiSelect"
@@ -70,13 +76,21 @@ export function OnboardingQuestionsCatalogView({
         {
           key: "sortOrder",
           label: t("entitlements.onboarding.questions.sortOrder"),
+          priority: "secondary",
+          numeric: true,
+          align: "end",
+          render: (value: unknown) => <CellNumeric value={value as number} />,
         },
         {
           key: "isSystem",
           label: t("entitlements.onboarding.questions.isSystem"),
+          priority: "detail",
           render: (value: unknown) =>
             value ? (
-              <Badge variant="default">{t("entitlements.onboarding.questions.isSystem")}</Badge>
+              <CellStatusDot
+                tone="accent"
+                label={t("entitlements.onboarding.questions.isSystem")}
+              />
             ) : null,
         },
       ],
@@ -180,7 +194,7 @@ export function OnboardingQuestionsCatalogView({
     }),
     // setOptionsTarget is stable — intentionally omitted from deps
 
-    [t, language, vm]
+    [t, language, vm],
   );
 
   return (

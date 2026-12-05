@@ -7,6 +7,7 @@
 "use client";
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { getHrmsContainer } from "../../../../di";
 import type { StaffMember } from "../../domain/entities/StaffMember";
 import type { FieldOption } from "@core/ui/forms/generic-form";
@@ -15,10 +16,11 @@ import type { FieldOption } from "@core/ui/forms/generic-form";
  * Documentation for module export
  */
 export function useStaffMemberViewModel() {
+  const tenantScope = useCurrentTenantId() ?? "platform";
   const { staffMemberRepository } = getHrmsContainer();
 
   const vm = useCrudViewModel(
-    ["staffMember"],
+    ["staffMember", tenantScope],
     {
       getAll: async (params) => {
         const res = await staffMemberRepository.getAll({
@@ -50,7 +52,7 @@ export function useStaffMemberViewModel() {
         await staffMemberRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   // Linked User Account picker (F-86): identityUserId is now a server-select

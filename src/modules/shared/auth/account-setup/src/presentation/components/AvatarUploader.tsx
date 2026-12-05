@@ -70,9 +70,7 @@ export function AvatarUploader({
       </div>
 
       <div className="min-w-0 flex-1 space-y-1 text-center sm:text-start">
-        <h4 className="text-sm font-medium text-nx-ink">
-          {t("auth.accountSetup.photoUpload")}
-        </h4>
+        <h4 className="text-sm font-medium text-nx-ink">{t("auth.accountSetup.photoUpload")}</h4>
         <p className="text-xs text-nx-ink-2">{t("auth.accountSetup.photoHint")}</p>
         {error && (
           <p className="flex items-center gap-1 text-xs font-medium text-nx-danger">

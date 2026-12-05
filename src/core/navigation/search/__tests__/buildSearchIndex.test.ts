@@ -5,7 +5,13 @@ import { WorkspaceGroup } from "@core/navigation/domain/entities/WorkspaceGroup"
 import type { AuthorizedRouteDescriptor } from "@core/navigation/domain/interfaces/INavigationRepository";
 import { buildSearchIndex, filterQuickJumpItems } from "../buildSearchIndex";
 
-function makeMenu(id: string, nameEn: string, nameAr: string, href: string, children: MenuItem[] = []) {
+function makeMenu(
+  id: string,
+  nameEn: string,
+  nameAr: string,
+  href: string,
+  children: MenuItem[] = [],
+) {
   return new MenuItem({
     id,
     slug: id,
@@ -216,7 +222,9 @@ describe("buildSearchIndex & filterQuickJumpItems", () => {
 
     const quickJumps = filterQuickJumpItems(items, "venue", 6);
     expect(quickJumps).toHaveLength(6);
-    expect(quickJumps.every((item) => item.kind === "page" && !item.id.startsWith("ws:"))).toBe(true);
+    expect(quickJumps.every((item) => item.kind === "page" && !item.id.startsWith("ws:"))).toBe(
+      true,
+    );
     expect(quickJumps.some((item) => item.href === "/venue")).toBe(false);
   });
 

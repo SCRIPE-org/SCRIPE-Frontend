@@ -4,7 +4,14 @@ import React from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@core/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@core/ui/dialog";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
@@ -81,7 +88,10 @@ export function BoardSettingsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg border-nx-line bg-nx-surface text-nx-ink" data-testid="board-settings-dialog">
+      <DialogContent
+        className="max-w-lg border-nx-line bg-nx-surface text-nx-ink"
+        data-testid="board-settings-dialog"
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-sm font-bold text-nx-ink">
             <SlidersHorizontal className="w-4 h-4 text-nx-accent" />
@@ -98,15 +108,26 @@ export function BoardSettingsDialog({
               <Label className="text-xs font-semibold text-nx-ink">
                 {t("crmOpportunities.boardSettings.swimlanesLabel")}
               </Label>
-              <Select value={config.swimlaneMode} onValueChange={(v) => handleSwimlaneChange(v as KanbanSwimlaneMode)}>
+              <Select
+                value={config.swimlaneMode}
+                onValueChange={(v) => handleSwimlaneChange(v as KanbanSwimlaneMode)}
+              >
                 <SelectTrigger className="h-8 text-xs" data-testid="board-swimlane-select">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none" className="text-xs">{t("crmOpportunities.boardSettings.swimlaneNone")}</SelectItem>
-                  <SelectItem value="assignee" className="text-xs">{t("crmOpportunities.boardSettings.swimlaneAssignee")}</SelectItem>
-                  <SelectItem value="account" className="text-xs">{t("crmOpportunities.boardSettings.swimlaneAccount")}</SelectItem>
-                  <SelectItem value="dealType" className="text-xs">{t("crmOpportunities.boardSettings.swimlaneDealType")}</SelectItem>
+                  <SelectItem value="none" className="text-xs">
+                    {t("crmOpportunities.boardSettings.swimlaneNone")}
+                  </SelectItem>
+                  <SelectItem value="assignee" className="text-xs">
+                    {t("crmOpportunities.boardSettings.swimlaneAssignee")}
+                  </SelectItem>
+                  <SelectItem value="account" className="text-xs">
+                    {t("crmOpportunities.boardSettings.swimlaneAccount")}
+                  </SelectItem>
+                  <SelectItem value="dealType" className="text-xs">
+                    {t("crmOpportunities.boardSettings.swimlaneDealType")}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -123,9 +144,15 @@ export function BoardSettingsDialog({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Compact" className="text-xs">{t("crmOpportunities.boardSettings.densityCompact")}</SelectItem>
-                  <SelectItem value="Standard" className="text-xs">{t("crmOpportunities.boardSettings.densityStandard")}</SelectItem>
-                  <SelectItem value="Executive" className="text-xs">{t("crmOpportunities.boardSettings.densityExecutive")}</SelectItem>
+                  <SelectItem value="Compact" className="text-xs">
+                    {t("crmOpportunities.boardSettings.densityCompact")}
+                  </SelectItem>
+                  <SelectItem value="Standard" className="text-xs">
+                    {t("crmOpportunities.boardSettings.densityStandard")}
+                  </SelectItem>
+                  <SelectItem value="Executive" className="text-xs">
+                    {t("crmOpportunities.boardSettings.densityExecutive")}
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -140,16 +167,30 @@ export function BoardSettingsDialog({
                 ...stages,
                 ...(stages.some((s) => s.stageKey === "terminal-won" || s.stageKey.includes("won"))
                   ? []
-                  : [{ stageKey: "terminal-won", labelEn: t("crmOpportunities.stages.closed_won"), labelAr: t("crmOpportunities.stages.closed_won") }]),
-                ...(stages.some((s) => s.stageKey === "terminal-lost" || s.stageKey.includes("lost"))
+                  : [
+                      {
+                        stageKey: "terminal-won",
+                        labelEn: t("crmOpportunities.stages.closed_won"),
+                        labelAr: t("crmOpportunities.stages.closed_won"),
+                      },
+                    ]),
+                ...(stages.some(
+                  (s) => s.stageKey === "terminal-lost" || s.stageKey.includes("lost"),
+                )
                   ? []
-                  : [{ stageKey: "terminal-lost", labelEn: t("crmOpportunities.stages.closed_lost"), labelAr: t("crmOpportunities.stages.closed_lost") }]),
+                  : [
+                      {
+                        stageKey: "terminal-lost",
+                        labelEn: t("crmOpportunities.stages.closed_lost"),
+                        labelAr: t("crmOpportunities.stages.closed_lost"),
+                      },
+                    ]),
               ].map((st, idx) => {
                 const limit = config.wipLimits[st.stageKey] ?? {};
                 return (
                   <div
                     key={st.stageKey}
-                    className="rounded-md border border-nx-line bg-nx-raised/40 px-3 py-1.5 flex items-center justify-between gap-3"
+                    className="rounded-md border border-nx-line bg-nx-raised px-3 py-1.5 flex items-center justify-between gap-3"
                     data-testid={`board-wip-row-${st.stageKey}`}
                   >
                     <div className="min-w-0 flex items-center gap-2">
@@ -199,7 +240,11 @@ export function BoardSettingsDialog({
         </div>
 
         <DialogFooter>
-          <Button size="sm" onClick={() => onOpenChange(false)} data-testid="board-settings-done-btn">
+          <Button
+            size="sm"
+            onClick={() => onOpenChange(false)}
+            data-testid="board-settings-done-btn"
+          >
             {t("crmOpportunities.boardSettings.doneBtn")}
           </Button>
         </DialogFooter>

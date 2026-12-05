@@ -18,6 +18,8 @@ export interface AdminListParams {
   pageSize: number;
   search?: string;
   isActive?: boolean;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /**
@@ -97,7 +99,7 @@ export interface IAdminRepository {
   syncRoles(
     adminId: string,
     assignments: SyncRoleAssignment[],
-    scopeTenantId?: string
+    scopeTenantId?: string,
   ): Promise<void>;
 
   /**

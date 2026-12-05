@@ -39,6 +39,7 @@ export const en = {
       sortNameAsc: "Name (A-Z)",
       sortNameDesc: "Name (Z-A)",
       sortNewest: "Newest First",
+      sortOldest: "Oldest First",
       newPerson: "New Person",
       newOrganization: "New Organization",
       addPerson: "New Person",
@@ -134,8 +135,7 @@ export const en = {
         "Corporate representative and signatory affiliations are coming soon. Corporate signatory links will activate in an upcoming release.",
       addRepresentative: "Add Representative",
       noRepresentatives: "No representatives linked",
-      noRepresentativesDesc:
-        "No corporate representatives linked to this organization.",
+      noRepresentativesDesc: "No corporate representatives linked to this organization.",
       copyCanonicalId: "Copy Canonical ID",
       corporateIdentity: "Corporate Legal Identity",
       commercialName: "Commercial Trading Name",

@@ -62,7 +62,7 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 function registerFakeCustomFieldsExtension(
-  overrides: Partial<CustomFieldsExtensionApi> = {}
+  overrides: Partial<CustomFieldsExtensionApi> = {},
 ): CustomFieldsExtensionApi {
   const fake: CustomFieldsExtensionApi = {
     getFormFields: vi.fn().mockResolvedValue([]),
@@ -124,7 +124,7 @@ describe("useTemplateFormViewModel + custom fields", () => {
     await waitFor(() => expect(result.current.customFieldConfigs).toEqual([NATIONALITY_FIELD]));
     expect(extension.getFormFields).toHaveBeenCalledWith(
       MESSAGE_TEMPLATE_ENTITY_TYPE_KEY,
-      undefined
+      undefined,
     );
   });
 
@@ -138,8 +138,8 @@ describe("useTemplateFormViewModel + custom fields", () => {
     await waitFor(() =>
       expect(extension.getFormFields).toHaveBeenCalledWith(
         MESSAGE_TEMPLATE_ENTITY_TYPE_KEY,
-        "existing-template-id"
-      )
+        "existing-template-id",
+      ),
     );
   });
 
@@ -165,7 +165,7 @@ describe("useTemplateFormViewModel + custom fields", () => {
     expect(extension.saveValues).toHaveBeenCalledWith(
       MESSAGE_TEMPLATE_ENTITY_TYPE_KEY,
       "new-template-id",
-      { nationality: "Egyptian" }
+      { nationality: "Egyptian" },
     );
     expect(mockRouterPush).toHaveBeenCalledWith("/communication/templates");
   });
@@ -194,7 +194,7 @@ describe("useTemplateFormViewModel + custom fields", () => {
     expect(extension.saveValues).toHaveBeenCalledWith(
       MESSAGE_TEMPLATE_ENTITY_TYPE_KEY,
       "existing-template-id",
-      { nationality: "Egyptian" }
+      { nationality: "Egyptian" },
     );
     expect(mockRouterPush).toHaveBeenCalledWith("/communication/templates");
   });
@@ -221,7 +221,7 @@ describe("useTemplateFormViewModel + custom fields", () => {
     expect(extension.saveValues).toHaveBeenCalledWith(
       MESSAGE_TEMPLATE_ENTITY_TYPE_KEY,
       "new-template-id",
-      { nationality: null }
+      { nationality: null },
     );
   });
 
@@ -248,7 +248,7 @@ describe("useTemplateFormViewModel + custom fields", () => {
     expect(extension.saveValues).toHaveBeenCalled();
     expect(mockRouterPush).not.toHaveBeenCalled();
     expect(mockErrorToast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "messaging.templates.customFieldsSaveError" })
+      expect.objectContaining({ title: "messaging.templates.customFieldsSaveError" }),
     );
   });
 
@@ -289,7 +289,7 @@ describe("useTemplateFormViewModel + custom fields", () => {
     // SPECIFIC D5 message reached the toast, not the generic
     // "customFieldsSaveError" fallback every other save failure gets.
     expect(mockErrorToast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "customField.values.selectInvalidOption" })
+      expect.objectContaining({ title: "customField.values.selectInvalidOption" }),
     );
   });
 
@@ -334,7 +334,7 @@ describe("useTemplateFormViewModel + custom fields", () => {
     expect(extension.saveValues).toHaveBeenCalledWith(
       MESSAGE_TEMPLATE_ENTITY_TYPE_KEY,
       "existing-template-id",
-      { nationality: "Egyptian" }
+      { nationality: "Egyptian" },
     );
   });
 });

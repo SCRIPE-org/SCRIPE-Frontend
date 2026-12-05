@@ -20,7 +20,9 @@ export class CrmActivityRepository implements ICrmActivityRepository {
     const res = await this.service.getActivities(filter);
     return {
       ...res,
-      items: (res.items ?? []).map((item) => CrmActivityMapper.toEntity(item as unknown as CrmSalesActivityDto)),
+      items: (res.items ?? []).map((item) =>
+        CrmActivityMapper.toEntity(item as unknown as CrmSalesActivityDto),
+      ),
     };
   }
 
@@ -33,7 +35,7 @@ export class CrmActivityRepository implements ICrmActivityRepository {
   /** Creates a linked follow-up work item for the given sales activity. */
   createFollowUp(
     activityId: string,
-    payload: CreateActivityFollowUpPayload
+    payload: CreateActivityFollowUpPayload,
   ): Promise<FollowUpCreatedResponse> {
     return this.service.createFollowUp(activityId, payload);
   }

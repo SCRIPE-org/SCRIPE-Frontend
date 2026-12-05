@@ -4,16 +4,20 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { getSavedFacilityId, type Facility } from "@modules/venue";
 import type { getVenueContainer } from "@modules/venue/di";
-import type { CalendarResource, OperationsCalendarState } from "../../domain/entities/OperationsCalendar";
+import type {
+  CalendarResource,
+  OperationsCalendarState,
+} from "../../domain/entities/OperationsCalendar";
 import { localPrefillForInstant } from "./useCalendarLayout";
 
 type VenueContainer = ReturnType<typeof getVenueContainer>;
 
 const PAGE_SIZE = 100;
 
-export function extractCalendarErrorDetails(
-  error: unknown,
-): { errorCode?: string; statusCode?: number } {
+export function extractCalendarErrorDetails(error: unknown): {
+  errorCode?: string;
+  statusCode?: number;
+} {
   return error instanceof Error
     ? ((error as Error & { details?: { errorCode?: string; statusCode?: number } }).details ?? {})
     : {};

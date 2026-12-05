@@ -84,7 +84,10 @@ describe("Role permission assignment Sudo cancellation toast suppression (#508)"
       isAuthenticated: true,
       _hasHydrated: true,
       user: { id: "u-1", username: "admin", tenantId: "t-1", isProtected: false } as never,
-      permissions: [SYSTEM_PERMISSIONS.ROLES_VIEW, SYSTEM_PERMISSIONS.ROLES_MANAGE_PERMISSIONS] as never,
+      permissions: [
+        SYSTEM_PERMISSIONS.ROLES_VIEW,
+        SYSTEM_PERMISSIONS.ROLES_MANAGE_PERMISSIONS,
+      ] as never,
       roles: [],
     });
 
@@ -100,7 +103,9 @@ describe("Role permission assignment Sudo cancellation toast suppression (#508)"
       nameEn: "crm.opportunities.read",
       platformOnly: false,
     });
-    const catalog = [{ module: "CRM", categories: [{ category: "CRM Opportunities", permissions: [perm] }] }];
+    const catalog = [
+      { module: "CRM", categories: [{ category: "CRM Opportunities", permissions: [perm] }] },
+    ];
     mockRoleRepository.getCurrentTenantAvailablePermissionsGrouped.mockResolvedValue(catalog);
     mockRoleRepository.getRolePermissions.mockResolvedValue([]);
     mockRoleRepository.getById.mockResolvedValue(
@@ -117,7 +122,7 @@ describe("Role permission assignment Sudo cancellation toast suppression (#508)"
         permissions: [],
         createdAt: "2026-01-01T00:00:00Z",
         tenantId: "t-1",
-      })
+      }),
     );
   });
 
@@ -144,8 +149,14 @@ describe("Role permission assignment Sudo cancellation toast suppression (#508)"
 
     const role = await mockRoleRepository.getById("role-a");
     const { result: dialogVm } = renderHook(
-      () => useRolePermissionsDialog({ open: true, onOpenChange: onDialogOpenChange, role, tenantId: "t-1" }),
-      { wrapper }
+      () =>
+        useRolePermissionsDialog({
+          open: true,
+          onOpenChange: onDialogOpenChange,
+          role,
+          tenantId: "t-1",
+        }),
+      { wrapper },
     );
     await waitFor(() => expect(dialogVm.current.totalCount).toBe(1));
 

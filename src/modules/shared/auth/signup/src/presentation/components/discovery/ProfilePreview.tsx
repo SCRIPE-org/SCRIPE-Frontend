@@ -27,9 +27,7 @@ import type { OnboardingQuestion } from "../../../domain/entities/OnboardingEnti
 // ═══════════════════════════════════════════════════════════════════════════
 
 function getChipTransition(shouldReduce: boolean) {
-  return shouldReduce
-    ? { duration: 0 }
-    : { duration: 0.2, ease: [0.16, 1, 0.3, 1] as const };
+  return shouldReduce ? { duration: 0 } : { duration: 0.2, ease: [0.16, 1, 0.3, 1] as const };
 }
 
 interface ProfileLine {

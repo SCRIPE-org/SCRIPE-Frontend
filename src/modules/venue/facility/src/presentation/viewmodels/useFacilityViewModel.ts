@@ -24,6 +24,7 @@ export function useFacilityViewModel() {
           page: params.page,
           pageSize: params.pageSize,
           search: params.search,
+          ...(params.sortBy ? { sortBy: params.sortBy, sortDirection: params.sortDirection } : {}),
         });
         return {
           items: res.items || [],
@@ -47,7 +48,7 @@ export function useFacilityViewModel() {
         await facilityRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   // Powers the Venue `server-select` field on the create form.
@@ -66,7 +67,7 @@ export function useFacilityViewModel() {
         label: venueProfile.name,
       }));
     },
-    [venueProfileRepository, canViewVenueProfiles]
+    [venueProfileRepository, canViewVenueProfiles],
   );
 
   // venueProfileId -> venue name, so the table can show a name instead of a

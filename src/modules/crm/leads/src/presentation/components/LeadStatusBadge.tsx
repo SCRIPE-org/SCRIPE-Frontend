@@ -33,7 +33,7 @@ export function LeadStatusBadge({ status, label, className }: LeadStatusBadgePro
       case "Qualified":
         return {
           variant: "outline" as const,
-          cls: "border-nx-accent/30 bg-nx-accent-wash text-nx-accent font-semibold",
+          cls: "border-primary/30 bg-nx-accent-wash text-nx-accent font-semibold",
           text: label || t("crmLeads.status.qualified"),
         };
       case "Converted":

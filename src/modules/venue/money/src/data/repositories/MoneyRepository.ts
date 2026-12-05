@@ -25,14 +25,14 @@ export class MoneyRepository implements IMoneyRepository {
   getInvoices(
     page?: number,
     pageSize?: number,
-    filter?: MoneyListFilter
+    filter?: MoneyListFilter,
   ): Promise<MoneyPage<MoneyInvoice>> {
     return this.service.getInvoices(page, pageSize, filter);
   }
   getPayments(
     page?: number,
     pageSize?: number,
-    filter?: MoneyListFilter
+    filter?: MoneyListFilter,
   ): Promise<MoneyPage<MoneyPayment>> {
     return this.service.getPayments(page, pageSize, filter);
   }
@@ -43,7 +43,7 @@ export class MoneyRepository implements IMoneyRepository {
     paymentId: string,
     invoiceId: string,
     amount: number,
-    idempotencyKey: string
+    idempotencyKey: string,
   ): Promise<void> {
     return this.service.allocatePayment(paymentId, invoiceId, amount, idempotencyKey);
   }

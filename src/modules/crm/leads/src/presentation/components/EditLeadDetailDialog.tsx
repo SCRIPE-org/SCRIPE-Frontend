@@ -104,7 +104,9 @@ export function EditLeadDetailDialog({
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
-            <DialogTitle className="text-base font-bold text-nx-ink font-heading">{t("crmLeads.detail.editDialog.title")}</DialogTitle>
+            <DialogTitle className="text-base font-bold text-nx-ink font-heading">
+              {t("crmLeads.detail.editDialog.title")}
+            </DialogTitle>
             <DialogDescription className="text-xs text-nx-ink-2">
               {t("crmLeads.detail.editDialog.description")}
             </DialogDescription>
@@ -119,36 +121,74 @@ export function EditLeadDetailDialog({
 
           <div className="space-y-3 text-xs">
             <div className="space-y-1">
-              <Label className="font-semibold text-nx-ink">{t("crmLeads.detail.editDialog.leadTitleLabel")} *</Label>
-              <Input value={editTitle} onChange={(e) => setEditTitle(e.target.value)} required className="h-8 text-xs" />
+              <Label className="font-semibold text-nx-ink">
+                {t("crmLeads.detail.editDialog.leadTitleLabel")} *
+              </Label>
+              <Input
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                required
+                className="h-8 text-xs"
+              />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="font-semibold text-nx-ink">{t("crmLeads.dialog.firstNameLabel")}</Label>
-                <Input value={editFirstName} onChange={(e) => setEditFirstName(e.target.value)} className="h-8 text-xs" />
+                <Label className="font-semibold text-nx-ink">
+                  {t("crmLeads.dialog.firstNameLabel")}
+                </Label>
+                <Input
+                  value={editFirstName}
+                  onChange={(e) => setEditFirstName(e.target.value)}
+                  className="h-8 text-xs"
+                />
               </div>
               <div className="space-y-1">
-                <Label className="font-semibold text-nx-ink">{t("crmLeads.dialog.lastNameLabel")}</Label>
-                <Input value={editLastName} onChange={(e) => setEditLastName(e.target.value)} className="h-8 text-xs" />
+                <Label className="font-semibold text-nx-ink">
+                  {t("crmLeads.dialog.lastNameLabel")}
+                </Label>
+                <Input
+                  value={editLastName}
+                  onChange={(e) => setEditLastName(e.target.value)}
+                  className="h-8 text-xs"
+                />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="font-semibold text-nx-ink">{t("crmLeads.dialog.companyLabel")}</Label>
-                <Input value={editCompany} onChange={(e) => setEditCompany(e.target.value)} className="h-8 text-xs" />
+                <Label className="font-semibold text-nx-ink">
+                  {t("crmLeads.dialog.companyLabel")}
+                </Label>
+                <Input
+                  value={editCompany}
+                  onChange={(e) => setEditCompany(e.target.value)}
+                  className="h-8 text-xs"
+                />
               </div>
               <div className="space-y-1">
-                <Label className="font-semibold text-nx-ink">{t("crmLeads.dialog.emailLabel")}</Label>
-                <Input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} className="h-8 text-xs" />
+                <Label className="font-semibold text-nx-ink">
+                  {t("crmLeads.dialog.emailLabel")}
+                </Label>
+                <Input
+                  type="email"
+                  value={editEmail}
+                  onChange={(e) => setEditEmail(e.target.value)}
+                  className="h-8 text-xs"
+                />
               </div>
             </div>
             <div className="space-y-1">
               <Label className="font-semibold text-nx-ink">{t("crmLeads.dialog.phoneLabel")}</Label>
-              <PhoneInput value={editPhone} onChange={(val) => setEditPhone(val || "")} defaultCountry="SA" />
+              <PhoneInput
+                value={editPhone}
+                onChange={(val) => setEditPhone(val || "")}
+                defaultCountry="SA"
+              />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="font-semibold text-nx-ink">{t("crmLeads.dialog.estimatedValueLabel")}</Label>
+                <Label className="font-semibold text-nx-ink">
+                  {t("crmLeads.dialog.estimatedValueLabel")}
+                </Label>
                 <Input
                   type="number"
                   min={0}
@@ -158,7 +198,9 @@ export function EditLeadDetailDialog({
                 />
               </div>
               <div className="space-y-1">
-                <Label className="font-semibold text-nx-ink">{t("crmLeads.dialog.currencyLabel")}</Label>
+                <Label className="font-semibold text-nx-ink">
+                  {t("crmLeads.dialog.currencyLabel")}
+                </Label>
                 <Select value={editCurrency} onValueChange={setEditCurrency}>
                   <SelectTrigger className="h-8 text-xs font-mono">
                     <SelectValue />
@@ -175,7 +217,12 @@ export function EditLeadDetailDialog({
             </div>
             <div className="space-y-1">
               <Label className="font-semibold text-nx-ink">{t("crmLeads.dialog.notesLabel")}</Label>
-              <Textarea value={editNotes} onChange={(e) => setEditNotes(e.target.value)} rows={3} className="text-xs resize-none" />
+              <Textarea
+                value={editNotes}
+                onChange={(e) => setEditNotes(e.target.value)}
+                rows={3}
+                className="text-xs resize-none"
+              />
             </div>
             <div className="pt-2 border-t border-nx-line">
               <CustomFieldsSection
@@ -192,11 +239,25 @@ export function EditLeadDetailDialog({
           </div>
 
           <DialogFooter className="gap-2 pt-2 border-t border-nx-line">
-            <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)} disabled={isSubmitting} className="h-8 text-xs">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => onOpenChange(false)}
+              disabled={isSubmitting}
+              className="h-8 text-xs"
+            >
               {t("crmLeads.actions.cancel")}
             </Button>
-            <Button type="submit" size="sm" disabled={isSubmitting} className="h-8 text-xs font-bold">
-              {isSubmitting ? t("crmLeads.detail.editDialog.saving") : t("crmLeads.detail.editDialog.saveChanges")}
+            <Button
+              type="submit"
+              size="sm"
+              disabled={isSubmitting}
+              className="h-8 text-xs font-bold"
+            >
+              {isSubmitting
+                ? t("crmLeads.detail.editDialog.saving")
+                : t("crmLeads.detail.editDialog.saveChanges")}
             </Button>
           </DialogFooter>
         </form>

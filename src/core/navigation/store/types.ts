@@ -11,7 +11,12 @@ import type {
   RouteAccessState,
 } from "@core/navigation/domain/interfaces/INavigationRepository";
 
-export type { AuthorizedRouteDescriptor, BootstrapNavigationResult, LandingResolution, RouteAccessState };
+export type {
+  AuthorizedRouteDescriptor,
+  BootstrapNavigationResult,
+  LandingResolution,
+  RouteAccessState,
+};
 export type WorkspaceRouteMap = Record<string, string[]>;
 
 export interface SetRouteDataInput {
@@ -65,7 +70,7 @@ export interface WorkspaceSlice {
   toggleWorkspacePinLocal: (
     workspaceKey: string,
     isPinned: boolean,
-    pinSortOrder: number | null
+    pinSortOrder: number | null,
   ) => void;
 
   /**
@@ -82,7 +87,7 @@ export interface WorkspaceSlice {
       effectiveHomeLabelAr?: string | null;
       isEffectiveHomeEnforced?: boolean;
       enforcingRoleName?: string | null;
-    }
+    },
   ) => void;
 }
 

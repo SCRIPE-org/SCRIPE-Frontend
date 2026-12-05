@@ -112,13 +112,13 @@ export function MatrixTable({
   };
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto border-t border-nx-line">
       <Table className={cn("border-collapse text-sm", className)}>
-        <TableHeader className="bg-nx-surface-sunken/60 border-b border-nx-line-hi">
+        <TableHeader className="border-b border-nx-line-hi bg-nx-raised">
           <TableRow className="border-b-0 hover:bg-transparent">
             <TableHead
               scope="col"
-              className="w-full min-w-[200px] px-4 py-2.5 text-start text-xs font-semibold uppercase tracking-wider text-nx-ink-2"
+              className="sticky start-0 z-20 w-full min-w-[200px] border-e border-nx-line bg-nx-raised px-4 py-2.5 text-start text-xs font-semibold text-nx-ink-2"
             >
               {t("roleDetail.resourceCategory")}
             </TableHead>
@@ -131,12 +131,10 @@ export function MatrixTable({
                 <TableHead
                   key={action}
                   scope="col"
-                  className="w-[96px] px-2 py-2.5 text-center align-middle"
+                  className="w-[96px] border-e border-nx-line px-2 py-2.5 text-center align-middle last:border-e-0"
                 >
                   <div className="flex flex-col items-center gap-1.5">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-nx-ink-2">
-                      {label}
-                    </span>
+                    <span className="text-xs font-semibold text-nx-ink-2">{label}</span>
                     <TooltipProvider delayDuration={150}>
                       <Tooltip>
                         <TooltipTrigger asChild>
@@ -169,9 +167,9 @@ export function MatrixTable({
             return (
               <TableRow
                 key={`${row.category}::${row.resource ?? ""}`}
-                className="border-b border-nx-line transition-colors duration-nx-micro ease-nx-enter last:border-b-0 hover:bg-nx-hover motion-reduce:transition-none"
+                className="group border-b border-nx-line transition-colors duration-nx-micro ease-nx-enter last:border-b-0 hover:bg-nx-hover motion-reduce:transition-none"
               >
-                <TableCell className="h-9 px-4 text-start font-normal">
+                <TableCell className="sticky start-0 z-10 h-9 border-e border-nx-line bg-nx-surface px-4 text-start font-normal group-hover:bg-nx-hover">
                   <div className="flex items-center gap-2.5">
                     <TriStateCheckbox
                       total={rowPerms.length}
@@ -181,7 +179,7 @@ export function MatrixTable({
                       label={displayCategory}
                     />
                     <span className="truncate text-sm text-nx-ink">{displayCategory}</span>
-                    <span className="ms-auto shrink-0 text-[11px] tabular-nums text-nx-ink-3">
+                    <span className="ms-auto shrink-0 text-xs tabular-nums text-nx-ink-3">
                       {rowSelected}/{rowPerms.length}
                     </span>
                   </div>
@@ -189,7 +187,7 @@ export function MatrixTable({
                 {row.cells.map((perm, col) => (
                   <TableCell
                     key={coreActions[col]}
-                    className="h-9 px-2 text-center align-middle [&:has([role=checkbox])]:pe-2 [&:has([role=checkbox])]:ps-2"
+                    className="h-9 border-e border-nx-line px-2 text-center align-middle last:border-e-0 [&:has([role=checkbox])]:pe-2 [&:has([role=checkbox])]:ps-2"
                   >
                     {perm ? (
                       <MatrixCell

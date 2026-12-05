@@ -46,7 +46,7 @@ vi.mock("@core/di", () => ({
 
 function makeDescriptor(
   entityKey: string,
-  related: string[] = []
+  related: string[] = [],
 ): DataExchangeDescriptorResponseDto {
   return {
     descriptor: {
@@ -148,7 +148,7 @@ describe("useDataExchangeStudioViewModel", () => {
     getEntityDescriptorMock
       .mockRejectedValueOnce(new Error("Meta temporary outage"))
       .mockImplementation(async (key: string) =>
-        makeDescriptor(key, key === "crm.lead" ? ["crm.lead", "crm.contact"] : [])
+        makeDescriptor(key, key === "crm.lead" ? ["crm.lead", "crm.contact"] : []),
       );
 
     listPresetsMock.mockImplementation(async (key: string) => [
@@ -169,7 +169,7 @@ describe("useDataExchangeStudioViewModel", () => {
           entityKey: "crm.lead",
           initialMultiSheet: true,
         }),
-      { wrapper }
+      { wrapper },
     );
 
     await waitFor(() => {
@@ -195,13 +195,13 @@ describe("useDataExchangeStudioViewModel", () => {
 
     const { result } = renderHook(
       () => useDataExchangeStudioViewModel({ open: true, entityKey: "crm.lead" }),
-      { wrapper }
+      { wrapper },
     );
     await waitFor(() => expect(result.current.primaryDescriptor).not.toBeNull());
 
     await act(async () => {
       await result.current.inspectUploadedFile(
-        new File(["bad"], "payload.exe", { type: "application/octet-stream" })
+        new File(["bad"], "payload.exe", { type: "application/octet-stream" }),
       );
     });
 
@@ -250,7 +250,7 @@ describe("useDataExchangeStudioViewModel", () => {
           entityKey: "crm.lead",
           onImportComplete,
         }),
-      { wrapper }
+      { wrapper },
     );
 
     await act(async () => {

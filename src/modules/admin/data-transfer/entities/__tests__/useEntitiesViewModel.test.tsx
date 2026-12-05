@@ -83,8 +83,8 @@ describe("useEntitiesViewModel", () => {
         () =>
           new Promise<DataExchangeEntity[]>((resolve) => {
             resolveEntities = resolve;
-          })
-      )
+          }),
+      ),
     );
 
     const { result } = renderHook(() => useEntitiesViewModel(), {
@@ -122,7 +122,9 @@ describe("useEntitiesViewModel", () => {
     });
 
     // Error state preserves finite bounds
-    setDataTransferContainer(makeContainer(async () => Promise.reject(new Error("Network failure"))));
+    setDataTransferContainer(
+      makeContainer(async () => Promise.reject(new Error("Network failure"))),
+    );
     const { result: errResult } = renderHook(() => useEntitiesViewModel(), {
       wrapper: createWrapper(),
     });
@@ -144,7 +146,7 @@ describe("useEntitiesViewModel", () => {
         makeEntity("crm.lead"),
         makeEntity("crm.contact"),
         makeEntity("academy.athlete", "Academy"),
-      ])
+      ]),
     );
 
     const { result } = renderHook(() => useEntitiesViewModel(), {

@@ -14,9 +14,12 @@ import { useState, useCallback } from "react";
 import { Shield, Trash2, Pencil, Eye, Users, RefreshCw, Lock } from "lucide-react";
 
 // Generic CRUD imports
-import { GenericCrudView } from "@core/crud/components/generic-crud-view";
-import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
-import { formatUtc } from "@core/common/utils";
+import { GenericCrudView, CellDate } from "@core/crud";
+import type {
+  CrudConfig,
+  CrudAction,
+  CrudColumnPriority,
+} from "@core/crud/components/generic-crud-view";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { useI18n } from "@core/providers/i18n-provider";
@@ -76,11 +79,25 @@ export function TenantRolesTab({ tenantId, tenantName }: TenantRolesTabProps) {
   }, []);
 
   // Build CrudConfig from ViewModel data
+  const columnPriorityMap: Record<string, CrudColumnPriority> = {
+    code: "core",
+    name: "core",
+    description: "detail",
+    priority: "secondary",
+    groups: "secondary",
+    createdAt: "detail",
+  };
+
   const config: CrudConfig<Role> = {
+    tableId: "admin.tenant-roles",
     titleKey: "",
     subtitleKey: "",
+    integratedToolbar: true,
+    getRowHref: (role) => `/roles/${encodeURIComponent(role.id)}`,
     columns: vm.columns.map((col) => ({
       ...col,
+      priority: columnPriorityMap[col.key] ?? "secondary",
+      numeric: col.key === "priority",
       render:
         col.key === "code"
           ? (value: string) => (
@@ -134,7 +151,7 @@ export function TenantRolesTab({ tenantId, tenantName }: TenantRolesTabProps) {
                       );
                     }
                   : col.key === "createdAt"
-                    ? (value: string) => (value ? formatUtc(value, "MMM d, yyyy") : "-")
+                    ? (value: string) => <CellDate value={value} format="medium" muted />
                     : undefined,
     })),
     createFields: vm.createFields,

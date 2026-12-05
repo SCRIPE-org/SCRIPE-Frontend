@@ -100,7 +100,7 @@ export function useMenuCustomizeViewModel() {
   }, [canCustomize, canCustomizeTenant]);
 
   const [scope, setScope] = useState<MenuOverrideScope>(
-    availableScopes[0] ?? MenuOverrideScope.User
+    availableScopes[0] ?? MenuOverrideScope.User,
   );
 
   // ── Selected item ───────────────────────────────────────────────────
@@ -123,7 +123,7 @@ export function useMenuCustomizeViewModel() {
   // ── Effective tree (overrides applied) ──────────────────────────────
   const effectiveTree: EffectiveTreeNode[] = useMemo(
     () => computeEffectiveTree(menuTree, scope),
-    [menuTree, scope]
+    [menuTree, scope],
   );
 
   // ── Auto-expand all on first load (both trees) ────────────────────
@@ -217,7 +217,7 @@ export function useMenuCustomizeViewModel() {
       }
       return null;
     },
-    [menuTree]
+    [menuTree],
   );
 
   // ── Selected node ──────────────────────────────────────────────────
@@ -269,7 +269,7 @@ export function useMenuCustomizeViewModel() {
       collect(menuTree);
       return ids;
     },
-    [menuTree]
+    [menuTree],
   );
 
   // ── Parent picker options (excluding self + descendants) ────────────
@@ -311,7 +311,7 @@ export function useMenuCustomizeViewModel() {
       };
       saveMutation.mutate(request);
     },
-    [selectedItemId, scope, saveMutation]
+    [selectedItemId, scope, saveMutation],
   );
 
   // ── Delete override mutation ────────────────────────────────────────
@@ -331,7 +331,7 @@ export function useMenuCustomizeViewModel() {
     (overrideId: string) => {
       deleteMutation.mutate(overrideId);
     },
-    [deleteMutation]
+    [deleteMutation],
   );
 
   // ── Active overrides list ───────────────────────────────────────────
@@ -401,7 +401,7 @@ export function useMenuCustomizeViewModel() {
     function locate(
       nodeId: string,
       nodes: MenuTreeNode[] = menuTree,
-      parentId?: string
+      parentId?: string,
     ): { siblings: MenuTreeNode[]; parentId?: string } | null {
       for (const node of nodes) {
         if (node.id === nodeId) return { siblings: nodes, parentId };
@@ -410,7 +410,7 @@ export function useMenuCustomizeViewModel() {
       }
       return null;
     },
-    [menuTree]
+    [menuTree],
   );
 
   const handleDragStart = useCallback((node: MenuTreeNode) => {
@@ -438,7 +438,7 @@ export function useMenuCustomizeViewModel() {
       }
       setDropTarget({ nodeId, position });
     },
-    [draggedNode, getDescendantIds]
+    [draggedNode, getDescendantIds],
   );
 
   const handleDragLeave = useCallback(() => {
@@ -472,7 +472,7 @@ export function useMenuCustomizeViewModel() {
       const findSiblingsInTree = (
         id: string,
         nodes: AnyNode[],
-        parentId?: string
+        parentId?: string,
       ): { siblings: AnyNode[]; parentId?: string } | null => {
         for (const n of nodes) {
           if (n.id === id) return { siblings: nodes, parentId };
@@ -577,7 +577,7 @@ export function useMenuCustomizeViewModel() {
 
       handleDragEnd();
     },
-    [draggedNode, effectiveTree, scope, saveMutation, handleDragEnd]
+    [draggedNode, effectiveTree, scope, saveMutation, handleDragEnd],
   );
 
   /** Drop at root level — save override with no parent */

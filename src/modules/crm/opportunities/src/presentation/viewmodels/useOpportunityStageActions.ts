@@ -4,7 +4,10 @@ import { useCallback } from "react";
 import { qk } from "@core/common/query-keys";
 import { getCrmContainer } from "@modules/crm/di";
 import { useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
-import { getCustomFieldsExtension, normalizeCustomFieldValuesForSave } from "@core/crud/customFieldsExtension";
+import {
+  getCustomFieldsExtension,
+  normalizeCustomFieldValuesForSave,
+} from "@core/crud/customFieldsExtension";
 import type {
   CrmOpportunity,
   CreateOpportunityInput,
@@ -21,7 +24,11 @@ export function useOpportunityStageActions(
   effectivePipelineStages: PipelineStageConfig[],
   onRequestCloseOutcome: (opp: CrmOpportunity, outcome: OpportunityStatus) => void,
   onRequestTransitionScreen: (opp: CrmOpportunity, targetStageKey?: string) => void,
-  updateItemStageOptimistic: (oppId: string, newStageKey: string, fullItem?: CrmOpportunity) => void,
+  updateItemStageOptimistic: (
+    oppId: string,
+    newStageKey: string,
+    fullItem?: CrmOpportunity,
+  ) => void,
   setIsSubmitting: (val: boolean) => void,
   setSubmitError: (val: string | null) => void,
 ) {
@@ -40,13 +47,23 @@ export function useOpportunityStageActions(
       try {
         const repo = getCrmContainer().opportunityRepository;
         const created = await repo.createOpportunity(input);
-        if (created?.id && input.customFieldValues && Object.keys(input.customFieldValues).length > 0) {
+        if (
+          created?.id &&
+          input.customFieldValues &&
+          Object.keys(input.customFieldValues).length > 0
+        ) {
           try {
             const normalized = normalizeCustomFieldValuesForSave(input.customFieldValues);
             if (Object.keys(normalized).length > 0) {
-              await getCustomFieldsExtension()?.saveValues("crm.opportunity", created.id, normalized);
+              await getCustomFieldsExtension()?.saveValues(
+                "crm.opportunity",
+                created.id,
+                normalized,
+              );
             }
-          } catch { /* non-blocking custom field write */ }
+          } catch {
+            /* non-blocking custom field write */
+          }
         }
         await invalidateDealCaches();
         await fetchOpportunities(1);
@@ -68,13 +85,23 @@ export function useOpportunityStageActions(
       try {
         const repo = getCrmContainer().opportunityRepository;
         await repo.moveStage(input);
-        if (input.opportunityId && input.customFieldValues && Object.keys(input.customFieldValues).length > 0) {
+        if (
+          input.opportunityId &&
+          input.customFieldValues &&
+          Object.keys(input.customFieldValues).length > 0
+        ) {
           try {
             const normalized = normalizeCustomFieldValuesForSave(input.customFieldValues);
             if (Object.keys(normalized).length > 0) {
-              await getCustomFieldsExtension()?.saveValues("crm.opportunity", input.opportunityId, normalized);
+              await getCustomFieldsExtension()?.saveValues(
+                "crm.opportunity",
+                input.opportunityId,
+                normalized,
+              );
             }
-          } catch { /* non-blocking custom field write */ }
+          } catch {
+            /* non-blocking custom field write */
+          }
         }
         await invalidateDealCaches();
         await fetchOpportunities(currentPage);
@@ -90,13 +117,34 @@ export function useOpportunityStageActions(
   );
 
   const handleMoveStageOptimistic = useCallback(
-    async (opportunity: CrmOpportunity, targetStageKey: string, overrideReason?: string): Promise<boolean> => {
+    async (
+      opportunity: CrmOpportunity,
+      targetStageKey: string,
+      overrideReason?: string,
+    ): Promise<boolean> => {
       if (opportunity.stageKey === targetStageKey) return true;
-      const decision = evaluateOptimisticDealStageMove(opportunity, targetStageKey, effectivePipelineStages, overrideReason);
-      if (decision.status === "close_won") { onRequestCloseOutcome(opportunity, "Won"); return false; }
-      if (decision.status === "close_lost") { onRequestCloseOutcome(opportunity, "Lost"); return false; }
-      if (decision.status === "blocked") { setSubmitError(decision.errorReason || "Transition restricted."); return false; }
-      if (decision.status === "needs_modal") { onRequestTransitionScreen(opportunity, targetStageKey); return false; }
+      const decision = evaluateOptimisticDealStageMove(
+        opportunity,
+        targetStageKey,
+        effectivePipelineStages,
+        overrideReason,
+      );
+      if (decision.status === "close_won") {
+        onRequestCloseOutcome(opportunity, "Won");
+        return false;
+      }
+      if (decision.status === "close_lost") {
+        onRequestCloseOutcome(opportunity, "Lost");
+        return false;
+      }
+      if (decision.status === "blocked") {
+        setSubmitError(decision.errorReason || "Transition restricted.");
+        return false;
+      }
+      if (decision.status === "needs_modal") {
+        onRequestTransitionScreen(opportunity, targetStageKey);
+        return false;
+      }
 
       setSubmitError(null);
       updateItemStageOptimistic(opportunity.id, targetStageKey);
@@ -120,7 +168,16 @@ export function useOpportunityStageActions(
         return false;
       }
     },
-    [currentPage, effectivePipelineStages, fetchOpportunities, invalidateDealCaches, onRequestCloseOutcome, onRequestTransitionScreen, setSubmitError, updateItemStageOptimistic],
+    [
+      currentPage,
+      effectivePipelineStages,
+      fetchOpportunities,
+      invalidateDealCaches,
+      onRequestCloseOutcome,
+      onRequestTransitionScreen,
+      setSubmitError,
+      updateItemStageOptimistic,
+    ],
   );
 
   return {

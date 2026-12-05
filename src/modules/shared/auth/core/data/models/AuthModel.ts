@@ -121,7 +121,7 @@ export class LoginRequestModel {
     public readonly deviceInfo?: string,
     public readonly isPlatformAdmin: boolean = false,
     public readonly staySignedIn: boolean = false,
-    public readonly breakGlass: boolean = false
+    public readonly breakGlass: boolean = false,
   ) {}
 
   static fromJson(json: LoginRequestJson): LoginRequestModel {
@@ -132,7 +132,7 @@ export class LoginRequestModel {
       json.deviceInfo,
       json.isPlatformAdmin ?? false,
       json.staySignedIn ?? false,
-      json.breakGlass ?? false
+      json.breakGlass ?? false,
     );
   }
 
@@ -168,7 +168,7 @@ export class LoginResponseModel {
     public readonly lastWorkspaceKey: string | null = null,
     public readonly twoFactorPendingToken: string | null = null,
     public readonly staySignedIn: boolean = false,
-    public readonly requireMfaEnrollment: boolean = false
+    public readonly requireMfaEnrollment: boolean = false,
   ) {}
 
   static fromJson(json: LoginResponseJson): LoginResponseModel {
@@ -187,7 +187,7 @@ export class LoginResponseModel {
       json.lastWorkspaceKey ?? null,
       json.twoFactorPendingToken ?? null,
       json.staySignedIn ?? false,
-      json.requireMfaEnrollment ?? false
+      json.requireMfaEnrollment ?? false,
     );
   }
 

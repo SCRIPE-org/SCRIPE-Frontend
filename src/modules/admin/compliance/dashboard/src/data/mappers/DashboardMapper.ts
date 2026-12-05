@@ -40,7 +40,7 @@ export class DashboardMapper {
         name: r.name ?? "",
         isActive: r.isActive ?? false,
         tenantsUsingCount: r.tenantsUsingCount ?? 0,
-      })
+      }),
     );
 
     const data: DashboardData = {

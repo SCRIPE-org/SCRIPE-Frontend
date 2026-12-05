@@ -25,7 +25,7 @@ export type OptionSetTableCommit =
  */
 export function diffDraftFields(
   current: OptionSetItemDraft,
-  next: OptionSetDraftItem
+  next: OptionSetDraftItem,
 ): OptionSetItemDraftChanges | null {
   const changes: OptionSetItemDraftChanges = {};
 
@@ -44,7 +44,7 @@ export function diffDraftFields(
  */
 export function diffTableCommit(
   current: readonly OptionSetItemDraft[],
-  next: readonly OptionSetDraftItem[]
+  next: readonly OptionSetDraftItem[],
 ): OptionSetTableCommit {
   if (next.length > current.length) return { kind: "add" };
 

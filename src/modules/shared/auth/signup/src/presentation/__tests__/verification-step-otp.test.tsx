@@ -61,7 +61,7 @@ describe("Signup VerificationStep OTP standardization", () => {
     render(
       <SignupThemeProvider>
         <VerificationStep wizard={mockWizard} />
-      </SignupThemeProvider>
+      </SignupThemeProvider>,
     );
 
     const input = screen.getByTestId("otp-field-signup-otp");

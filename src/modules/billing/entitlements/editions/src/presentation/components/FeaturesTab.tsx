@@ -68,7 +68,7 @@ interface FeaturesTabProps {
   setLocalHighlight: (
     featureName: string,
     field: "isHighlight" | "highlightOrder",
-    value: boolean | number
+    value: boolean | number,
   ) => void;
   removeFeature: (featureId: string) => void;
   isRemovingFeature: (featureId: string) => boolean;
@@ -242,7 +242,7 @@ export function FeaturesTab({
                       {categoryFeatures.map((feature) => {
                         const value = getEffectiveValue(feature);
                         const serverFeature = edition.features.find(
-                          (ef) => ef.featureName === feature.name
+                          (ef) => ef.featureName === feature.name,
                         );
                         const isModified = serverFeature
                           ? serverFeature.value !== value
@@ -337,7 +337,7 @@ export function FeaturesTab({
                               (() => {
                                 const highlight = getEffectiveHighlight(feature.name);
                                 const serverHighlight = edition.features.find(
-                                  (ef) => ef.featureName === feature.name
+                                  (ef) => ef.featureName === feature.name,
                                 );
                                 const isHighlightModified =
                                   highlight.isHighlight !==
@@ -368,7 +368,7 @@ export function FeaturesTab({
                                             setLocalLabel(feature.name, "en", e.target.value)
                                           }
                                           placeholder={t(
-                                            "entitlements.editions.englishLabelPlaceholder"
+                                            "entitlements.editions.englishLabelPlaceholder",
                                           )}
                                           className="h-8 text-sm"
                                         />
@@ -385,7 +385,7 @@ export function FeaturesTab({
                                             setLocalLabel(feature.name, "ar", e.target.value)
                                           }
                                           placeholder={t(
-                                            "entitlements.editions.arabicLabelPlaceholder"
+                                            "entitlements.editions.arabicLabelPlaceholder",
                                           )}
                                           className="h-8 text-sm"
                                         />
@@ -443,7 +443,7 @@ export function FeaturesTab({
                                               setLocalHighlight(
                                                 feature.name,
                                                 "isHighlight",
-                                                checked
+                                                checked,
                                               )
                                             }
                                             id={`highlight-${feature.id}`}
@@ -466,7 +466,7 @@ export function FeaturesTab({
                                                 setLocalHighlight(
                                                   feature.name,
                                                   "highlightOrder",
-                                                  parseInt(e.target.value) || 0
+                                                  parseInt(e.target.value) || 0,
                                                 )
                                               }
                                               className="h-7 w-16 text-center text-xs"

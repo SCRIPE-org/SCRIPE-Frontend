@@ -20,12 +20,7 @@ export interface DynamicIconProps {
  * Resolves a dynamic Lucide icon name string to its SVG icon component with a
  * `LayoutDashboard` fallback when the icon name is unknown or missing.
  */
-export function DynamicIcon({
-  name,
-  size = 18,
-  strokeWidth = 1.8,
-  className,
-}: DynamicIconProps) {
+export function DynamicIcon({ name, size = 18, strokeWidth = 1.8, className }: DynamicIconProps) {
   const PascalName = name?.replace(/(^|[-_])(\w)/g, (_, __, c: string) => c.toUpperCase());
   const registry = LucideIcons as unknown as Record<
     string,

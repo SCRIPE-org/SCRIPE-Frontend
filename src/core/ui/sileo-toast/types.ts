@@ -14,11 +14,7 @@ export type SileoPosition =
 /**
  * Direction-agnostic logical positions auto-resolved to physical coordinates via layout direction.
  */
-export type SileoLogicalPosition =
-  | "top-end"
-  | "top-start"
-  | "bottom-end"
-  | "bottom-start";
+export type SileoLogicalPosition = "top-end" | "top-start" | "bottom-end" | "bottom-start";
 
 export type SileoAnyPosition = SileoPosition | SileoLogicalPosition;
 

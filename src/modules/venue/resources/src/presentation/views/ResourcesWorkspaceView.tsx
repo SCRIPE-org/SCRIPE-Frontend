@@ -95,7 +95,7 @@ export function ResourcesWorkspaceView() {
           <Button
             size="sm"
             onClick={() => setSetupWizardOpen(true)}
-            className="gap-1.5 rounded-xl bg-nx-accent-fill text-xs font-bold text-nx-on-fill hover:bg-nx-accent-fill/90"
+            className="gap-1.5 rounded-xl bg-nx-accent-fill text-xs font-bold text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
           >
             <Plus className="size-4" aria-hidden="true" />
             <span>{t("resources.addCourt", { defaultValue: "+ Add Court / Space" })}</span>
@@ -123,9 +123,7 @@ export function ResourcesWorkspaceView() {
               {t("resources.metrics.active", { defaultValue: "Active & Bookable" })}
             </p>
             <div className="mt-0.5 flex items-center gap-1.5">
-              <p className="text-xl font-bold text-success">
-                {vm.metrics.activeSpaces}
-              </p>
+              <p className="text-xl font-bold text-success">{vm.metrics.activeSpaces}</p>
               <span className="rounded-full bg-success/10 px-1.5 py-0.5 text-[10px] font-bold text-success">
                 {t("resources.metrics.ready", { defaultValue: "Ready" })}
               </span>
@@ -136,9 +134,7 @@ export function ResourcesWorkspaceView() {
               {t("resources.metrics.setupRequired", { defaultValue: "Setup Required" })}
             </p>
             <div className="mt-0.5 flex items-center gap-1.5">
-              <p className="text-xl font-bold text-nx-warning-strong">
-                {vm.metrics.setupRequired}
-              </p>
+              <p className="text-xl font-bold text-nx-warning-strong">{vm.metrics.setupRequired}</p>
               {vm.metrics.setupRequired > 0 && (
                 <span className="rounded-full bg-warning/10 px-1.5 py-0.5 text-[10px] font-bold text-nx-warning-strong">
                   {t("resources.metrics.actionNeeded", { defaultValue: "Action needed" })}
@@ -219,7 +215,10 @@ export function ResourcesWorkspaceView() {
                 value: "all",
                 label: t("resources.filters.allStatuses", { defaultValue: "All Statuses" }),
               },
-              { value: "active", label: t("resources.filters.active", { defaultValue: "Active & Bookable" }) },
+              {
+                value: "active",
+                label: t("resources.filters.active", { defaultValue: "Active & Bookable" }),
+              },
               {
                 value: "setup-required",
                 label: t("resources.filters.setupRequired", { defaultValue: "Setup Required" }),
@@ -235,14 +234,17 @@ export function ResourcesWorkspaceView() {
         </div>
 
         {/* Row 2: Active Quick-Filter Badges (Wrapped, zero horizontal scroll) with Clear Action */}
-        {(selectedCategory !== "__all_categories__" || selectedStatus !== "all" || vm.selectedFacilityId || vm.searchQuery) && (
-          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-nx-line/60 text-xs">
+        {(selectedCategory !== "__all_categories__" ||
+          selectedStatus !== "all" ||
+          vm.selectedFacilityId ||
+          vm.searchQuery) && (
+          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-nx-line text-xs">
             <span className="text-[11px] font-semibold text-nx-ink-3">
               {t("resources.filters.activeFilters", { defaultValue: "Active Filters:" })}
             </span>
 
             {selectedCategory !== "__all_categories__" && (
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-nx-accent/15 px-2 py-0.5 text-[11px] font-bold text-nx-accent border border-nx-accent/30">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-nx-accent-wash px-2 py-0.5 text-[11px] font-bold text-nx-accent border border-primary/30">
                 {categories.find((c) => c.value === selectedCategory)?.label || selectedCategory}
                 <Button
                   type="button"
@@ -250,7 +252,9 @@ export function ResourcesWorkspaceView() {
                   size="icon"
                   onClick={() => setSelectedCategory("__all_categories__")}
                   className="h-auto w-auto p-0 hover:bg-transparent hover:opacity-75"
-                  aria-label={t("resources.filters.removeCategory", { defaultValue: "Remove category filter" })}
+                  aria-label={t("resources.filters.removeCategory", {
+                    defaultValue: "Remove category filter",
+                  })}
                 >
                   ×
                 </Button>
@@ -268,7 +272,9 @@ export function ResourcesWorkspaceView() {
                   size="icon"
                   onClick={() => setSelectedStatus("all")}
                   className="h-auto w-auto p-0 hover:bg-transparent hover:opacity-75"
-                  aria-label={t("resources.filters.removeStatus", { defaultValue: "Remove status filter" })}
+                  aria-label={t("resources.filters.removeStatus", {
+                    defaultValue: "Remove status filter",
+                  })}
                 >
                   ×
                 </Button>
@@ -285,7 +291,9 @@ export function ResourcesWorkspaceView() {
                   size="icon"
                   onClick={() => vm.setSelectedFacilityId("")}
                   className="h-auto w-auto p-0 hover:bg-transparent hover:opacity-75"
-                  aria-label={t("resources.filters.removeFacility", { defaultValue: "Remove facility filter" })}
+                  aria-label={t("resources.filters.removeFacility", {
+                    defaultValue: "Remove facility filter",
+                  })}
                 >
                   ×
                 </Button>
@@ -301,7 +309,9 @@ export function ResourcesWorkspaceView() {
                   size="icon"
                   onClick={() => vm.setSearchQuery("")}
                   className="h-auto w-auto p-0 hover:bg-transparent hover:opacity-75"
-                  aria-label={t("resources.filters.removeSearch", { defaultValue: "Remove search filter" })}
+                  aria-label={t("resources.filters.removeSearch", {
+                    defaultValue: "Remove search filter",
+                  })}
                 >
                   ×
                 </Button>
@@ -343,7 +353,7 @@ export function ResourcesWorkspaceView() {
           action={
             <Button
               onClick={() => setSetupWizardOpen(true)}
-              className="gap-2 bg-nx-accent-fill font-bold text-nx-on-fill hover:bg-nx-accent-fill/90"
+              className="gap-2 bg-nx-accent-fill font-bold text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
             >
               <Sparkles className="size-4" aria-hidden="true" />
               <span>{t("resources.empty.action", { defaultValue: "Start Setup Journey" })}</span>
@@ -358,7 +368,12 @@ export function ResourcesWorkspaceView() {
         /* Courts Grid + Add New Empty Card */
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
           {displayedItems.map((item) => (
-            <ResourceCard key={item.id} item={item} onDelete={vm.deleteResource} onDeleted={vm.refresh} />
+            <ResourceCard
+              key={item.id}
+              item={item}
+              onDelete={vm.deleteResource}
+              onDeleted={vm.refresh}
+            />
           ))}
 
           {/* Add New Court / Space Empty Card */}
@@ -366,9 +381,9 @@ export function ResourcesWorkspaceView() {
             type="button"
             onClick={() => setSetupWizardOpen(true)}
             variant="outline"
-            className="border-nx-line bg-nx-raised/30 group flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-all hover:border-nx-accent/60 hover:bg-nx-accent/5"
+            className="border-nx-line bg-nx-raised group flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-all hover:border-primary/60 hover:bg-nx-accent-wash"
           >
-            <div className="mb-2.5 flex size-11 items-center justify-center rounded-full bg-nx-accent/15 text-nx-ink transition-transform group-hover:scale-110 dark:text-nx-accent">
+            <div className="mb-2.5 flex size-11 items-center justify-center rounded-full bg-nx-accent-wash text-nx-ink transition-transform group-hover:scale-110 dark:text-nx-accent">
               <Plus className="size-5" />
             </div>
             <span className="text-xs font-bold text-nx-ink transition-colors group-hover:text-primary">

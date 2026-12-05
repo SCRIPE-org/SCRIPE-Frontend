@@ -42,7 +42,10 @@ export function PlatformRecommendedActions({
           className="group flex items-center gap-1 text-xs font-semibold text-nx-ink-3 transition-colors hover:text-nx-accent"
         >
           <span>{t("platformCommandCenter.recommendedActions.viewAll") || "View all"}</span>
-          <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
+          <ChevronRight
+            className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+            aria-hidden="true"
+          />
         </Link>
       </div>
 
@@ -57,10 +60,10 @@ export function PlatformRecommendedActions({
           actions.map((action) => {
             const rankColor =
               action.severity === "critical"
-                 ? "bg-destructive/10 text-destructive border-destructive/20"
-                 : action.severity === "warning"
-                   ? "bg-warning/10 text-warning border-warning/20"
-                   : "bg-info/10 text-info border-info/20";
+                ? "bg-destructive/10 text-destructive border-destructive/20"
+                : action.severity === "warning"
+                  ? "bg-warning/10 text-warning border-warning/20"
+                  : "bg-info/10 text-info border-info/20";
 
             return (
               <div key={action.id} className="flex items-center justify-between gap-3 px-2 py-2.5">

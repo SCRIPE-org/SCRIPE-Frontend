@@ -93,6 +93,7 @@ export const ar = {
       loading: "جارٍ استرجاع البيانات المعتمدة...",
       invoiceNumber: "رقم الفاتورة",
       payer: "العميل / المدين",
+      payerUnavailable: "العميل غير متوفر",
       issuedDate: "التاريخ",
       total: "الإجمالي",
       paid: "المسدد",

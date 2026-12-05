@@ -510,7 +510,7 @@ export function usePlatformCommandCenterViewModel() {
 
     // 3. If modules degraded: recommend reviewing degraded services
     const degradedCount = (health?.modules ?? []).filter(
-      (m) => m.status !== "Healthy" || !m.isActive
+      (m) => m.status !== "Healthy" || !m.isActive,
     ).length;
     if (degradedCount > 0) {
       items.push({

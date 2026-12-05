@@ -76,7 +76,7 @@ const COLORS = new OptionSet({
 });
 
 function renderDialog(
-  overrides: Partial<React.ComponentProps<typeof OptionSetBindingDialog>> = {}
+  overrides: Partial<React.ComponentProps<typeof OptionSetBindingDialog>> = {},
 ) {
   const onAttach = vi.fn(async () => true);
   const onDetach = vi.fn(async () => true);
@@ -102,7 +102,7 @@ function renderDialog(
       isAttaching={false}
       isDetaching={false}
       {...overrides}
-    />
+    />,
   );
 
   return { onAttach, onDetach, onOpenChange };
@@ -129,7 +129,7 @@ describe("current binding state", () => {
     renderDialog({ boundSet: SIZES });
 
     expect(
-      screen.getByText('customField.optionSetBinding.currentlyBound:{"set":"Sizes"}')
+      screen.getByText('customField.optionSetBinding.currentlyBound:{"set":"Sizes"}'),
     ).toBeInTheDocument();
   });
 });
@@ -140,10 +140,10 @@ describe("the action offered depends on binding state, never both at once", () =
 
     expect(screen.getByText("customField.optionSetBinding.attach.description")).toBeInTheDocument();
     expect(
-      screen.queryByText("customField.optionSetBinding.switch.description")
+      screen.queryByText("customField.optionSetBinding.switch.description"),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "customField.optionSetBinding.detach.action" })
+      screen.queryByRole("button", { name: "customField.optionSetBinding.detach.action" }),
     ).not.toBeInTheDocument();
   });
 
@@ -152,10 +152,10 @@ describe("the action offered depends on binding state, never both at once", () =
 
     expect(screen.getByText("customField.optionSetBinding.switch.description")).toBeInTheDocument();
     expect(
-      screen.queryByText("customField.optionSetBinding.attach.description")
+      screen.queryByText("customField.optionSetBinding.attach.description"),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "customField.optionSetBinding.detach.action" })
+      screen.getByRole("button", { name: "customField.optionSetBinding.detach.action" }),
     ).toBeInTheDocument();
   });
 });
@@ -170,10 +170,10 @@ describe("the permission gate", () => {
 
     expect(screen.getByText("customField.optionSetBinding.permissionNote")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "customField.optionSetBinding.switch.action" })
+      screen.getByRole("button", { name: "customField.optionSetBinding.switch.action" }),
     ).toBeDisabled();
     expect(
-      screen.getByRole("button", { name: "customField.optionSetBinding.detach.action" })
+      screen.getByRole("button", { name: "customField.optionSetBinding.detach.action" }),
     ).toBeDisabled();
   });
 
@@ -191,7 +191,7 @@ describe("attach requires a chosen DIFFERENT set", () => {
     renderDialog({ boundSet: null });
 
     expect(
-      screen.getByRole("button", { name: "customField.optionSetBinding.attach.action" })
+      screen.getByRole("button", { name: "customField.optionSetBinding.attach.action" }),
     ).toBeDisabled();
   });
 
@@ -200,7 +200,7 @@ describe("attach requires a chosen DIFFERENT set", () => {
     pickSizes();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "customField.optionSetBinding.attach.action" })
+      screen.getByRole("button", { name: "customField.optionSetBinding.attach.action" }),
     );
 
     expect(onAttach).toHaveBeenCalledWith("osv-1");
@@ -211,7 +211,7 @@ describe("attach requires a chosen DIFFERENT set", () => {
     // The dialog pre-selects the current binding on open, so no extra pick is needed here.
 
     expect(
-      screen.getByRole("button", { name: "customField.optionSetBinding.switch.action" })
+      screen.getByRole("button", { name: "customField.optionSetBinding.switch.action" }),
     ).toBeDisabled();
   });
 
@@ -220,7 +220,7 @@ describe("attach requires a chosen DIFFERENT set", () => {
     pickColors();
 
     expect(
-      screen.getByRole("button", { name: "customField.optionSetBinding.switch.action" })
+      screen.getByRole("button", { name: "customField.optionSetBinding.switch.action" }),
     ).toBeEnabled();
   });
 
@@ -228,7 +228,7 @@ describe("attach requires a chosen DIFFERENT set", () => {
     const { onDetach } = renderDialog({ boundSet: SIZES });
 
     fireEvent.click(
-      screen.getByRole("button", { name: "customField.optionSetBinding.detach.action" })
+      screen.getByRole("button", { name: "customField.optionSetBinding.detach.action" }),
     );
 
     expect(onDetach).toHaveBeenCalledWith();

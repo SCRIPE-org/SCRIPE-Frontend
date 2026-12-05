@@ -94,11 +94,11 @@ export function MenusView() {
       const countRecursive = (nodes: MenuTreeNode[]): number =>
         nodes.reduce(
           (sum, n) => sum + (n.workspaceId === workspaceId ? 1 : 0) + countRecursive(n.children),
-          0
+          0,
         );
       return countRecursive(menuTree);
     },
-    [menuTree]
+    [menuTree],
   );
 
   // ── Auto-scroll when dragging near edges ───────────────────────────
@@ -159,7 +159,7 @@ export function MenusView() {
       e.preventDefault();
       handleDropAtRoot();
     },
-    [handleDropAtRoot]
+    [handleDropAtRoot],
   );
 
   const showRootDropZone = vm.draggedNode != null;
@@ -348,7 +348,7 @@ export function MenusView() {
                     "mt-3 rounded-nx-lg border-2 border-dashed border-nx-line px-3 py-4",
                     "text-center text-sm text-nx-ink-3",
                     "transition-[color,background-color,border-color] duration-nx-standard ease-nx-enter motion-reduce:transition-none",
-                    "hover:border-info hover:bg-info/10 hover:text-info"
+                    "hover:border-info hover:bg-info/10 hover:text-info",
                   )}
                 >
                   <ArrowDownToLine className="me-2 inline-block h-4 w-4" aria-hidden="true" />
@@ -430,7 +430,7 @@ function WorkspaceFilterTab({
           ? accentColor
             ? "border-transparent text-nx-on-fill"
             : "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill"
-          : "border-nx-line bg-transparent text-nx-ink-2 hover:border-nx-line-hi hover:bg-transparent hover:text-nx-ink"
+          : "border-nx-line bg-transparent text-nx-ink-2 hover:border-nx-line-hi hover:bg-transparent hover:text-nx-ink",
       )}
       style={
         isActive && accentColor ? { background: accentColor, borderColor: accentColor } : undefined
@@ -443,7 +443,7 @@ function WorkspaceFilterTab({
           "rounded-full px-1.5 py-0.5 text-xs leading-none",
           isActive
             ? "bg-[color:color-mix(in_srgb,var(--nx-on-fill)_20%,transparent)] text-nx-on-fill"
-            : "bg-nx-raised-2 text-nx-ink-3"
+            : "bg-nx-raised-2 text-nx-ink-3",
         )}
       >
         {count}
@@ -500,7 +500,7 @@ function WorkspaceOverviewPanel({
                     "group flex h-auto items-center justify-between rounded-nx-lg border border-nx-line px-4 py-3 font-normal",
                     "bg-nx-raised text-start transition-[color,background-color,border-color] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                     "hover:border-nx-line-hi hover:bg-nx-raised-2",
-                    "focus-visible:shadow-nx-focus focus-visible:outline-none"
+                    "focus-visible:shadow-nx-focus focus-visible:outline-none",
                   )}
                 >
                   <div className="flex items-center gap-3">

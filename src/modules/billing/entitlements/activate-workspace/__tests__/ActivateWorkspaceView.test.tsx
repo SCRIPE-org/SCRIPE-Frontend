@@ -35,7 +35,7 @@ const {
     (selector: (state: typeof mockAppState) => unknown) => selector(mockAppState),
     {
       getState: () => mockAppState,
-    }
+    },
   );
 
   const mockUseQuery = vi.fn((args: { queryKey: string[] }) => {

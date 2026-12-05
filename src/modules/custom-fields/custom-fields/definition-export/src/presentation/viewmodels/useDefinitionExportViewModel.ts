@@ -119,7 +119,7 @@ export function useDefinitionExportViewModel() {
   const exportMutation = useMutation({
     mutationFn: async (scope: string) => {
       const exported = await definitionExportRepository.exportDefinitions(
-        scope.length > 0 ? scope : null
+        scope.length > 0 ? scope : null,
       );
 
       // NO FILE FOR A PAYLOAD THAT IS NOT A WORKBOOK. Zero bytes, or a body announcing itself as
@@ -212,7 +212,7 @@ export function useDefinitionExportViewModel() {
    */
   const isRowCapRefused = useMemo(
     () => error instanceof DefinitionExportError && error.isRowCapRefusal,
-    [error]
+    [error],
   );
 
   const errorMessage = useMemo(() => (error instanceof Error ? error.message : null), [error]);

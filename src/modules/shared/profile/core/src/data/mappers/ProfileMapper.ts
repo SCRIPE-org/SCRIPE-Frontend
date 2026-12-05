@@ -53,17 +53,16 @@ export const ProfileMapper = {
               isCurrent: a.isPrimary ?? false,
             }))
           : dto.clubMemberships && dto.clubMemberships.length > 0
-          ? dto.clubMemberships.map((m) => ({
-              id: m.tenantId,
-              name: m.tenantName ?? m.clubName ?? m.tenantId,
-              isCurrent: Boolean(m.isPrimary),
-            }))
-          : []),
+            ? dto.clubMemberships.map((m) => ({
+                id: m.tenantId,
+                name: m.tenantName ?? m.clubName ?? m.tenantId,
+                isCurrent: Boolean(m.isPrimary),
+              }))
+            : []),
       customFields: dto.customFields ?? [],
       rowVersion: dto.rowVersion ?? undefined,
     };
   },
-
 
   toActiveSession(dto: ActiveSessionDto): ActiveSession {
     return {

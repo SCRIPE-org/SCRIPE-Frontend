@@ -100,7 +100,7 @@ describe("Magic-link URL security & Signin recovery context continuity", () => {
     window.history.replaceState(
       {},
       "",
-      "/magic-link?_tenant=ahly&redirect=%2Fcrm#token=secret-magic-frag"
+      "/magic-link?_tenant=ahly&redirect=%2Fcrm#token=secret-magic-frag",
     );
     mockSearchParams = new URLSearchParams("_tenant=ahly&redirect=%2Fcrm");
     mockVerifyMagicLink.mockResolvedValueOnce({
@@ -167,16 +167,16 @@ describe("Magic-link URL security & Signin recovery context continuity", () => {
           isLoading={false}
           onResendSetupEmail={vi.fn()}
         />
-      </>
+      </>,
     );
 
     expect(screen.getByTestId("login-reset-success-banner")).toHaveTextContent(
-      "auth.resetPasswordBannerTitle"
+      "auth.resetPasswordBannerTitle",
     );
     const forgotLink = screen.getByRole("link", { name: "auth.forgotPassword" });
     expect(forgotLink).toHaveAttribute(
       "href",
-      "/forgot-password?email=admin%40ahly.club&_tenant=AHLY"
+      "/forgot-password?email=admin%40ahly.club&_tenant=AHLY",
     );
 
     expect(screen.getByText("auth.accountSetup.activationRequiredTitle")).toBeInTheDocument();
@@ -190,7 +190,7 @@ describe("Magic-link URL security & Signin recovery context continuity", () => {
     mockVerifyMagicLink.mockReturnValueOnce(
       new Promise((resolve) => {
         resolveVerify = resolve;
-      })
+      }),
     );
 
     const { result } = renderHook(() => useMagicLinkCallbackViewModel(), {

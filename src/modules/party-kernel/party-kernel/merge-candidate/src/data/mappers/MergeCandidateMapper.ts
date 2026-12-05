@@ -40,7 +40,7 @@ export class MergeCandidateMapper {
       entity.reason,
       entity.createdAt,
       entity.modifiedAt,
-      entity.matchScore
+      entity.matchScore,
     );
   }
 

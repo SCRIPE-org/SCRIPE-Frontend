@@ -7,6 +7,7 @@
 "use client";
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { getHrmsContainer } from "../../../../di";
 import type { Qualification } from "../../domain/entities/Qualification";
 
@@ -14,10 +15,11 @@ import type { Qualification } from "../../domain/entities/Qualification";
  * Documentation for module export
  */
 export function useQualificationViewModel() {
+  const tenantScope = useCurrentTenantId() ?? "platform";
   const { qualificationRepository } = getHrmsContainer();
 
   const vm = useCrudViewModel(
-    ["qualification"],
+    ["qualification", tenantScope],
     {
       getAll: async (params) => {
         const res = await qualificationRepository.getAll({
@@ -49,7 +51,7 @@ export function useQualificationViewModel() {
         await qualificationRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   return { vm };

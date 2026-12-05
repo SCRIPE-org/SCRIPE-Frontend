@@ -78,7 +78,7 @@ export class CustomFieldMapper {
       entity.fieldGroupId,
       entity.sensitivity,
       entity.isExportable,
-      entity.referenceTargetEntityTypeKey
+      entity.referenceTargetEntityTypeKey,
     );
   }
 

@@ -35,6 +35,6 @@ describe("CustomFieldMapper valueType", () => {
 
       expect(entity.valueType).toBe(valueType);
       expect(roundTripped.valueType).toBe(valueType);
-    }
+    },
   );
 });

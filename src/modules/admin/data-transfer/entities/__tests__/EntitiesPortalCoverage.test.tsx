@@ -166,9 +166,7 @@ describe("useEntitiesViewModel Wave 2 Portal coverage", () => {
   });
 
   it("surfaces toast error and clears loading flag when downloadTemplate fails", async () => {
-    const downloadTemplate = vi
-      .fn()
-      .mockRejectedValue(new Error("Template endpoint failed"));
+    const downloadTemplate = vi.fn().mockRejectedValue(new Error("Template endpoint failed"));
 
     setDataTransferContainer({
       entitiesRepository: {
@@ -224,9 +222,7 @@ describe("useEntitiesViewModel Wave 2 Portal coverage", () => {
       result.current.setSelectedModule("Identity");
     });
     expect(result.current.hasActiveFilters).toBe(true);
-    expect(result.current.entities.map((e) => e.entityKey)).toEqual([
-      "identity.user",
-    ]);
+    expect(result.current.entities.map((e) => e.entityKey)).toEqual(["identity.user"]);
 
     act(() => {
       result.current.resetFilters();

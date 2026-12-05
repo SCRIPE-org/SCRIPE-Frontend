@@ -43,7 +43,7 @@ export function CreateTenantPermissionPicker({ vm, t }: CreateTenantPermissionPi
       else next.add(permId);
       updateField("availablePermissionIds", Array.from(next));
     },
-    [selected, updateField]
+    [selected, updateField],
   );
 
   const toggleAll = useCallback(() => {
@@ -52,7 +52,7 @@ export function CreateTenantPermissionPicker({ vm, t }: CreateTenantPermissionPi
     } else {
       updateField(
         "availablePermissionIds",
-        creationPermissions.map((p) => p.id)
+        creationPermissions.map((p) => p.id),
       );
     }
   }, [selected, creationPermissions, updateField]);
@@ -65,7 +65,8 @@ export function CreateTenantPermissionPicker({ vm, t }: CreateTenantPermissionPi
             ? `${selected.size} / ${vm.creationPermissions.length} ${t("tenant.permissionsSelected")}`
             : t("tenant.allPermissionsAllowed")}
         </p>
-        <Button variant="link"
+        <Button
+          variant="link"
           type="button"
           className="text-xs text-nx-accent underline-offset-2 hover:underline"
           onClick={toggleAll}

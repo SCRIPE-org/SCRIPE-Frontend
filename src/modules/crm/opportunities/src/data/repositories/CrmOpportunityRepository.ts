@@ -29,7 +29,9 @@ export class CrmOpportunityRepository implements ICrmOpportunityRepository {
     const res = await this.service.getOpportunities(params);
     return {
       ...res,
-      items: (res.items ?? []).map((dto) => CrmOpportunityMapper.toEntity(dto as unknown as CrmOpportunityDto).data),
+      items: (res.items ?? []).map(
+        (dto) => CrmOpportunityMapper.toEntity(dto as unknown as CrmOpportunityDto).data,
+      ),
     };
   }
 
@@ -38,7 +40,8 @@ export class CrmOpportunityRepository implements ICrmOpportunityRepository {
     const res = await this.service.getOpportunityById(id);
     return {
       ...res,
-      opportunity: CrmOpportunityMapper.toEntity(res.opportunity as unknown as CrmOpportunityDto).data,
+      opportunity: CrmOpportunityMapper.toEntity(res.opportunity as unknown as CrmOpportunityDto)
+        .data,
     };
   }
 
@@ -80,7 +83,9 @@ export class CrmOpportunityRepository implements ICrmOpportunityRepository {
 
   /** Retrieves buying-committee stakeholder roles attached to an Opportunity. */
   getContactRoles(opportunityId: string): Promise<DealContactRole[]> {
-    return this.service.getContactRoles ? this.service.getContactRoles(opportunityId) : Promise.resolve([]);
+    return this.service.getContactRoles
+      ? this.service.getContactRoles(opportunityId)
+      : Promise.resolve([]);
   }
 
   /** Adds a buying-committee contact role to an Opportunity. */

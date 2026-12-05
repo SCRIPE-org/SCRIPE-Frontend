@@ -28,7 +28,7 @@ export const NEXUS_TOPBAR_H = 56;
 export function getSecondaryMenuItems(
   workspaceKey: string | null | undefined,
   activeRootItem: Pick<MenuItem, "children"> | null | undefined,
-  rootMenuItems: MenuItem[] = []
+  rootMenuItems: MenuItem[] = [],
 ): MenuItem[] {
   if (activeRootItem?.children && activeRootItem.children.length > 0) {
     return activeRootItem.children;
@@ -45,7 +45,7 @@ export function getSecondaryMenuItems(
 export function hasSecondarySubmenu(
   workspaceKey: string | null | undefined,
   activeRootItem: Pick<MenuItem, "children"> | null | undefined,
-  rootMenuItems: MenuItem[] = []
+  rootMenuItems: MenuItem[] = [],
 ): boolean {
   return getSecondaryMenuItems(workspaceKey, activeRootItem, rootMenuItems).length > 0;
 }

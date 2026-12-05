@@ -77,7 +77,7 @@ export function useSubTenantsViewModel({
       const url = `/tenants/create?parentId=${encodeURIComponent(targetParentId)}`;
       router.push(url);
     },
-    [parentId, router]
+    [parentId, router],
   );
 
   const handleOpenEdit = useCallback((node: TenantTreeNode) => {
@@ -117,7 +117,7 @@ export function useSubTenantsViewModel({
         setIsSaving(false);
       }
     },
-    [editingNode, editForm, tenantRepository, queryClient, t, toastSuccess, toastError]
+    [editingNode, editForm, tenantRepository, queryClient, t, toastSuccess, toastError],
   );
 
   const handleOpenDelete = useCallback((node: TenantTreeNode) => {
@@ -145,7 +145,7 @@ export function useSubTenantsViewModel({
         setIsDeleting(false);
       }
     },
-    [tenantToDelete, tenantRepository, queryClient, t, toastSuccess, toastError]
+    [tenantToDelete, tenantRepository, queryClient, t, toastSuccess, toastError],
   );
 
   return {

@@ -7,7 +7,7 @@ import type { OptionSetRefusal } from "./optionSetRefusalTypes";
  */
 export function checkOwnershipRefusal(
   set: OptionSet,
-  isPlatformContext: boolean
+  isPlatformContext: boolean,
 ): OptionSetRefusal | null {
   if (set.isPlatformOwned && !isPlatformContext) {
     return { reason: "platformOwned", messageKey: "optionSet.refusals.platformOwned" };
@@ -20,7 +20,7 @@ export function checkOwnershipRefusal(
  */
 export function checkSetLevelRefusal(
   set: OptionSet,
-  isPlatformContext: boolean
+  isPlatformContext: boolean,
 ): OptionSetRefusal | null {
   if (!set.isContentEditable) {
     return { reason: "systemManaged", messageKey: "optionSet.refusals.systemManaged" };
@@ -34,7 +34,7 @@ export function checkSetLevelRefusal(
 export function checkUpdateRefusal(
   set: OptionSet,
   canUpdate: boolean,
-  isPlatformContext: boolean
+  isPlatformContext: boolean,
 ): OptionSetRefusal | null {
   if (!canUpdate) {
     return { reason: "permission", messageKey: "optionSet.permissions.update" };
@@ -48,7 +48,7 @@ export function checkUpdateRefusal(
 export function checkDeleteRefusal(
   set: OptionSet,
   canDelete: boolean,
-  isPlatformContext: boolean
+  isPlatformContext: boolean,
 ): OptionSetRefusal | null {
   if (!canDelete) {
     return { reason: "permission", messageKey: "optionSet.permissions.delete" };
@@ -62,7 +62,7 @@ export function checkDeleteRefusal(
 export function checkCreateVersionRefusal(
   set: OptionSet,
   canCreate: boolean,
-  isPlatformContext: boolean
+  isPlatformContext: boolean,
 ): OptionSetRefusal | null {
   if (!canCreate) {
     return { reason: "permission", messageKey: "optionSet.permissions.create" };
@@ -77,7 +77,7 @@ export function checkPublishRefusal(
   set: OptionSet,
   version: OptionSetVersion,
   canPublish: boolean,
-  isPlatformContext: boolean
+  isPlatformContext: boolean,
 ): OptionSetRefusal | null {
   if (!canPublish) {
     return { reason: "permission", messageKey: "optionSet.permissions.publish" };

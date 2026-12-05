@@ -52,7 +52,7 @@ export interface TemplateFormValues {
  */
 export function buildInitialTemplateFormValues(
   mode: TemplateFormMode,
-  searchParams?: { get(name: string): string | null } | null
+  searchParams?: { get(name: string): string | null } | null,
 ): TemplateFormValues {
   const channelParam = searchParams?.get("channel");
   const initialChannel: TemplateFormValues["channel"] =
@@ -87,7 +87,7 @@ export function buildInitialTemplateFormValues(
 export function mergeDesignForSave(
   current: DesignVariables,
   originalRaw: Partial<DesignVariables> | null,
-  initial: DesignVariables | null
+  initial: DesignVariables | null,
 ): DesignVariables | Partial<DesignVariables> {
   if (originalRaw === null) return current;
   const merged: Partial<DesignVariables> = { ...originalRaw };

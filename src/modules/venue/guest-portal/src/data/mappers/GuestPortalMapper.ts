@@ -37,7 +37,9 @@ export class GuestPortalMapper {
     };
   }
 
-  static toCancellationResponse(dto: GuestCancellationResponseJson): CancelGuestReservationResponse {
+  static toCancellationResponse(
+    dto: GuestCancellationResponseJson,
+  ): CancelGuestReservationResponse {
     return {
       reservationNumber: dto.reservationNumber,
       status: dto.status,

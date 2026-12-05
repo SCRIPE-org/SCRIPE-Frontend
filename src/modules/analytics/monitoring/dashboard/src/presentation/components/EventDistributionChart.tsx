@@ -66,7 +66,7 @@ export const EventDistributionChart = memo(function EventDistributionChart({
         value: item.count,
         fill: colors[index % colors.length],
       })),
-    [data, colors]
+    [data, colors],
   );
 
   const totalEvents = useMemo(() => data.reduce((sum, item) => sum + item.count, 0), [data]);

@@ -52,8 +52,8 @@ describe("useVenueReportsViewModel customer import retry", () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     act(() =>
       result.current.handleFileSelect(
-        "Name,Type\nCompleted Customer,Person\nRetry Customer,Person"
-      )
+        "Name,Type\nCompleted Customer,Person\nRetry Customer,Person",
+      ),
     );
     await waitFor(() => expect(result.current.parsedTable).not.toBeNull());
     act(() => result.current.executeValidation());

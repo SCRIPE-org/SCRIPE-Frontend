@@ -33,7 +33,7 @@ export class EntityLookupRepository implements IEntityLookupRepository {
   async search(
     entityTypeKey: string,
     query: EntityLookupSearchQuery,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<PagedResult<EntityLookupItem>> {
     const result = await this.service.search(entityTypeKey, query, signal);
     return {
@@ -46,7 +46,7 @@ export class EntityLookupRepository implements IEntityLookupRepository {
   async resolve(
     entityTypeKey: string,
     encryptedId: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<EntityLookupItem> {
     const item = await this.service.resolve(entityTypeKey, encryptedId, signal);
     return EntityLookupMapper.toEntity(item);

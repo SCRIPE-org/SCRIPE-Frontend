@@ -2,22 +2,11 @@
 
 import Image from "next/image";
 import { useI18n } from "@core/providers/i18n-provider";
-import {
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@core/ui/dialog";
+import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
-import {
-  Copy,
-  AlertCircle,
-  Loader2,
-  KeyRound,
-  Check,
-} from "lucide-react";
+import { Copy, AlertCircle, Loader2, KeyRound, Check } from "lucide-react";
 
 /** Re-exported Step 3 backup codes confirmation panel. */
 export { TwoFactorBackupStep } from "./TwoFactorBackupStepPanel";
@@ -100,7 +89,11 @@ export function TwoFactorScanStep({
               onClick={onCopyKey}
               className="h-9 px-3 text-xs gap-1.5 shrink-0"
             >
-              {copiedKey ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedKey ? (
+                <Check className="h-3.5 w-3.5 text-success" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
               <span>{copiedKey ? t("profile.common.copied") : t("profile.common.copy")}</span>
             </Button>
           </div>
@@ -184,7 +177,14 @@ export function TwoFactorVerifyStep({
       </div>
 
       <DialogFooter className="gap-2 sm:gap-0">
-        <Button type="button" variant="outline" size="sm" onClick={onBack} disabled={isConfirming} className="text-xs">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={onBack}
+          disabled={isConfirming}
+          className="text-xs"
+        >
           {t("profile.common.back")}
         </Button>
         <Button

@@ -7,8 +7,10 @@
 "use client";
 
 import React from "react";
+import { CellDate, CellIdentity } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
 import { useCertificationViewModel } from "../viewmodels/useCertificationViewModel";
 import type { Certification } from "../../domain/entities/Certification";
@@ -27,45 +29,65 @@ export const CertificationListView = React.memo(function CertificationListView()
   const { t, language } = useI18n();
   const locale = resolveIntlLocale(language);
 
+  const columns: DataGridColumn<Certification>[] = [
+    {
+      key: "name",
+      label: t("certification.fields.name"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+      render: (value: string, row: Certification) => (
+        <CellIdentity primary={value} secondary={row.issuer} />
+      ),
+    },
+    {
+      key: "issuer",
+      label: t("certification.fields.issuer"),
+      sortable: true,
+      priority: "secondary",
+    },
+    {
+      key: "staffMemberId",
+      label: t("certification.fields.staffMemberId"),
+      sortable: true,
+      priority: "secondary",
+    },
+    {
+      key: "issuedOn",
+      label: t("certification.fields.issuedOn"),
+      priority: "secondary",
+      render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
+      sortable: true,
+    },
+    {
+      key: "expiresOn",
+      label: t("certification.fields.expiresOn"),
+      priority: "core",
+      render: (value: string) => <CellDate value={value} format="medium" locale={locale} />,
+      sortable: true,
+    },
+    {
+      key: "createdAt",
+      label: t("common.createdAt"),
+      priority: "detail",
+      render: (value: string) => <CellDate value={value} format="medium" locale={locale} muted />,
+    },
+  ];
+
   const config: CrudConfig<Certification> = {
     titleKey: "certification.title",
     subtitleKey: "certification.description",
     resource: "certifications",
     entityTypeKey: "hrms.certification",
-    columns: [
-      {
-        key: "name",
-        label: t("certification.fields.name"),
-        sortable: true,
-      },
-      {
-        key: "issuer",
-        label: t("certification.fields.issuer"),
-        sortable: true,
-      },
-      {
-        key: "staffMemberId",
-        label: t("certification.fields.staffMemberId"),
-        sortable: true,
-      },
-      {
-        key: "issuedOn",
-        label: t("certification.fields.issuedOn"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
-        sortable: true,
-      },
-      {
-        key: "expiresOn",
-        label: t("certification.fields.expiresOn"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
-        sortable: true,
-      },
-      {
-        key: "createdAt",
-        label: t("common.createdAt"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
-      },
-    ],
+    tableId: "hrms.certifications",
+    layoutPreset: "operational-split",
+    defaultSummaryCollapsed: true,
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    kpiCollapsible: true,
+    statusTabsVariant: "underline",
+    enableDensityToggle: true,
+    columns,
     createFields: [
       {
         name: "staffMemberId",
@@ -171,8 +193,7 @@ export const CertificationListView = React.memo(function CertificationListView()
         requiredPermission: HRMS_PERMISSIONS.CERTIFICATION_DELETE,
       },
     ],
-    // F-85: opts this list into real server-side sort (see StaffMemberListView
-    // for the full rationale). Unset, a column click stays client-side-only.
+    // Opts this list into real server-side sort (see EmployeeDirectoryView).
     customTableProps: {
       sortColumn: vm.sortBy,
       sortDirection: vm.sortDirection,

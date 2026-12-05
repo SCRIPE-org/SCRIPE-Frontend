@@ -6,14 +6,8 @@ import {
   INITIAL_ACADEMY_SESSIONS,
   INITIAL_PROPOSED_ACTIONS,
 } from "../mock-data/academy-scenario.data";
-import {
-  INITIAL_MONITOR_ALERTS,
-  QUICK_QUERIES,
-} from "../mock-data/mode-views.data";
-import {
-  SCENARIO_REGISTRY,
-  matchScenarioFromPrompt,
-} from "../scenarios/scenario-registry";
+import { INITIAL_MONITOR_ALERTS, QUICK_QUERIES } from "../mock-data/mode-views.data";
+import { SCENARIO_REGISTRY, matchScenarioFromPrompt } from "../scenarios/scenario-registry";
 import type {
   CopilotMessage,
   CopilotMode,
@@ -87,10 +81,9 @@ export function useAiCopilotDemo() {
   const [isExecutivePreviewOpen, setIsExecutivePreviewOpen] = useState(false);
 
   // Monitor mode interactive state
-  const [monitorSeverityFilter, setMonitorSeverityFilter] =
-    useState<MonitorSeverityFilter>("all");
+  const [monitorSeverityFilter, setMonitorSeverityFilter] = useState<MonitorSeverityFilter>("all");
   const [acknowledgedAlertIds, setAcknowledgedAlertIds] = useState<string[]>(() =>
-    INITIAL_MONITOR_ALERTS.filter((a) => a.isResolvedByDefault).map((a) => a.id)
+    INITIAL_MONITOR_ALERTS.filter((a) => a.isResolvedByDefault).map((a) => a.id),
   );
 
   const timersRef = useRef<number[]>([]);
@@ -127,7 +120,7 @@ export function useAiCopilotDemo() {
       stepIntervalMs: number,
       targetSteps: number,
       token: number,
-      onComplete?: () => void
+      onComplete?: () => void,
     ) => {
       const chunks = splitStreamChunks(fullText, targetSteps);
       let cursor = 0;
@@ -146,8 +139,8 @@ export function useAiCopilotDemo() {
                   text: finished ? fullText : partial,
                   isStreaming: !finished,
                 }
-              : m
-          )
+              : m,
+          ),
         );
 
         if (finished) {
@@ -159,7 +152,7 @@ export function useAiCopilotDemo() {
 
       scheduleTimer(tick, stepIntervalMs);
     },
-    [scheduleTimer]
+    [scheduleTimer],
   );
 
   const resetScenarioInteractiveState = useCallback(() => {
@@ -175,7 +168,7 @@ export function useAiCopilotDemo() {
     setIsExecutivePreviewOpen(false);
     setMonitorSeverityFilter("all");
     setAcknowledgedAlertIds(
-      INITIAL_MONITOR_ALERTS.filter((a) => a.isResolvedByDefault).map((a) => a.id)
+      INITIAL_MONITOR_ALERTS.filter((a) => a.isResolvedByDefault).map((a) => a.id),
     );
   }, []);
 
@@ -222,7 +215,7 @@ export function useAiCopilotDemo() {
       setActiveMode(def.defaultMode);
       setInputValue(tc(def.promptKey));
     },
-    [tc]
+    [tc],
   );
 
   const startScenario = useCallback(
@@ -313,7 +306,7 @@ export function useAiCopilotDemo() {
                 return { ...item, status: "running" };
               }
               return item;
-            })
+            }),
           );
 
           const nextTool = def.tools[idx + 1];
@@ -326,7 +319,7 @@ export function useAiCopilotDemo() {
               if (itemIdx <= idx) return { ...item, status: "done" };
               if (itemIdx === idx + 1) return { ...item, status: "active" };
               return item;
-            })
+            }),
           );
 
           // Final tool completed -> stream executive summary text, then reveal rich card
@@ -344,7 +337,7 @@ export function useAiCopilotDemo() {
             };
             setMessages((prev) => [
               ...prev.map((m) =>
-                m.id === ackId ? { ...m, text: ackFullText, isStreaming: false } : m
+                m.id === ackId ? { ...m, text: ackFullText, isStreaming: false } : m,
               ),
               resultMsg,
             ]);
@@ -367,7 +360,7 @@ export function useAiCopilotDemo() {
       scheduleTimer,
       streamTextIntoMessage,
       tc,
-    ]
+    ],
   );
 
   const sendMessage = useCallback(
@@ -410,7 +403,7 @@ export function useAiCopilotDemo() {
         },
       ]);
     },
-    [clearPendingTimers, inputValue, isRunning, language, startScenario, tc]
+    [clearPendingTimers, inputValue, isRunning, language, startScenario, tc],
   );
 
   // Scenario 1 interactive controls
@@ -424,13 +417,13 @@ export function useAiCopilotDemo() {
           selectedReplacementId: replacementId,
           status: resolvedStatus,
         };
-      })
+      }),
     );
   }, []);
 
   const toggleProposedAction = useCallback((actionId: ProposedActionItem["id"]) => {
     setProposedActions((prev) =>
-      prev.map((item) => (item.id === actionId ? { ...item, enabled: !item.enabled } : item))
+      prev.map((item) => (item.id === actionId ? { ...item, enabled: !item.enabled } : item)),
     );
   }, []);
 
@@ -497,7 +490,7 @@ export function useAiCopilotDemo() {
           labelKey: t.labelKey,
           findingKey: t.findingKey,
           status: idx === 0 ? "running" : "pending",
-        }))
+        })),
       );
 
       const elapsedIntervalId = window.setInterval(() => {
@@ -535,7 +528,7 @@ export function useAiCopilotDemo() {
               if (itemIdx === idx) return { ...item, status: "done", durationMs: tool.delayMs };
               if (itemIdx === idx + 1) return { ...item, status: "running" };
               return item;
-            })
+            }),
           );
           const nextTool = queryDef.tools[idx + 1];
           if (nextTool) {
@@ -555,12 +548,12 @@ export function useAiCopilotDemo() {
         }, stepFinishAt);
       });
     },
-    [clearPendingTimers, isRunning, language, scheduleTimer, streamTextIntoMessage, tc]
+    [clearPendingTimers, isRunning, language, scheduleTimer, streamTextIntoMessage, tc],
   );
 
   const toggleAcknowledgeAlert = useCallback((alertId: string) => {
     setAcknowledgedAlertIds((prev) =>
-      prev.includes(alertId) ? prev.filter((id) => id !== alertId) : [...prev, alertId]
+      prev.includes(alertId) ? prev.filter((id) => id !== alertId) : [...prev, alertId],
     );
   }, []);
 
@@ -572,7 +565,7 @@ export function useAiCopilotDemo() {
       }
       setActiveMode(alert.targetMode);
     },
-    [startScenario]
+    [startScenario],
   );
 
   return {

@@ -228,7 +228,7 @@ describe("mapValueToFieldConfig — visibility rules (Wave 5 row 5.3)", () => {
     // An EDIT form does not seed every field into form state before first interaction. Without the
     // fallback, an untouched operand reads as absent and hides a field that should be showing.
     const config = mapValueToFieldConfig(ruled, "en", (fieldKey) =>
-      fieldKey === "status" ? "terminated" : null
+      fieldKey === "status" ? "terminated" : null,
     );
 
     expect(config.isVisible!({})).toBe(true);
@@ -267,7 +267,7 @@ describe("mapValueToFieldConfig — referenceTargetEntityTypeKey (Wave 4 follow-
   it("carries the definition pin through, so an EMPTY reference field can still offer records", () => {
     const config = mapValueToFieldConfig(
       { ...reference, referenceTargetEntityTypeKey: "hrms.staff-member" },
-      "en"
+      "en",
     );
 
     expect(config.type).toBe("entity-reference");
@@ -280,7 +280,7 @@ describe("mapValueToFieldConfig — referenceTargetEntityTypeKey (Wave 4 follow-
     expect(mapValueToFieldConfig(reference, "en").referenceTargetEntityTypeKey).toBeUndefined();
     expect(
       mapValueToFieldConfig({ ...reference, referenceTargetEntityTypeKey: null }, "en")
-        .referenceTargetEntityTypeKey
+        .referenceTargetEntityTypeKey,
     ).toBeUndefined();
   });
 
@@ -295,7 +295,7 @@ describe("mapValueToFieldConfig — referenceTargetEntityTypeKey (Wave 4 follow-
         valueType: "UserReference",
         referenceTargetEntityTypeKey: "identity.user",
       },
-      "en"
+      "en",
     );
 
     expect(config.type).toBe("entity-reference");

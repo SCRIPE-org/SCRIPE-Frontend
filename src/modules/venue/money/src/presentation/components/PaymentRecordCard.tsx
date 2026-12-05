@@ -57,7 +57,9 @@ export function PaymentRecordCard({ canRecord, model }: PaymentRecordCardProps) 
               />
               {model.selectedInvoice?.reservationId && (
                 <div className="mt-1 flex items-center gap-1.5 text-xs text-nx-ink-2">
-                  <span>{t("money.payments.linkedBooking", { defaultValue: "Linked Booking" })}:</span>
+                  <span>
+                    {t("money.payments.linkedBooking", { defaultValue: "Linked Booking" })}:
+                  </span>
                   <Link
                     href={`/venue/bookings/${encodeURIComponent(model.selectedInvoice.reservationId)}`}
                     className="inline-flex items-center gap-1 font-medium text-nx-accent hover:underline"
@@ -98,7 +100,7 @@ export function PaymentRecordCard({ canRecord, model }: PaymentRecordCardProps) 
                   value={model.method}
                   onValueChange={(value: string | string[]) =>
                     model.setMethod(
-                      (Array.isArray(value) ? value[0] : value) as typeof model.method
+                      (Array.isArray(value) ? value[0] : value) as typeof model.method,
                     )
                   }
                 />

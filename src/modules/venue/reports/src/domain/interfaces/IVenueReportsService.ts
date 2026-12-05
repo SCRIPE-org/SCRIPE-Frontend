@@ -5,5 +5,7 @@ export interface IVenueReportsService {
     page?: number;
     pageSize?: number;
     resourceId?: string;
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
   }): Promise<{ items: BookingReportDto[] }>;
 }

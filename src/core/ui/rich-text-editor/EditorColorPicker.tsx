@@ -97,7 +97,7 @@ export function EditorColorPicker({
                   // every other surface in the system gives.
                   selected
                     ? "border-nx-accent ring-2 ring-nx-accent ring-offset-1 ring-offset-nx-popover"
-                    : "border-nx-line hover:border-nx-line-hi"
+                    : "border-nx-line hover:border-nx-line-hi",
                 )}
                 style={{ backgroundColor: swatch.value }}
                 onClick={() => onSelect(swatch.value)}

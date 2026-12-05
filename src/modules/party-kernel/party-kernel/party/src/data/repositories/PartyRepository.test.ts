@@ -89,7 +89,7 @@ describe("PartyRepository", () => {
       contactPointRepo as unknown as IContactPointRepository,
       roleRepo as unknown as IPartyRoleRepository,
       relationshipRepo as unknown as IPartyRelationshipRepository,
-      mergeCandidateRepo as unknown as IMergeCandidateRepository
+      mergeCandidateRepo as unknown as IMergeCandidateRepository,
     );
   });
 
@@ -143,7 +143,7 @@ describe("PartyRepository", () => {
           middleNames: null,
           familyName: null,
         },
-        expect.any(String)
+        expect.any(String),
       );
       expect(contactPointRepo.create).toHaveBeenCalledWith({
         partyId: "person-party-1",
@@ -163,7 +163,7 @@ describe("PartyRepository", () => {
       await expect(
         repository.createPerson({
           fullName: "   ",
-        })
+        }),
       ).rejects.toThrow("Full name is required");
 
       expect(partyService.createPerson).not.toHaveBeenCalled();
@@ -188,7 +188,7 @@ describe("PartyRepository", () => {
           legalName: "Riyadh Sports Hub LLC",
           displayName: "Riyadh Sports Hub",
         },
-        expect.any(String)
+        expect.any(String),
       );
       expect(contactPointRepo.create).toHaveBeenCalledWith({
         partyId: "org-party-200",
@@ -205,7 +205,7 @@ describe("PartyRepository", () => {
         repository.createOrganization({
           displayName: "Riyadh Sports Hub",
           legalName: "Riyadh Sports Hub LLC",
-        })
+        }),
       ).rejects.toThrow("Organization quota exceeded");
 
       expect(partyService.create).not.toHaveBeenCalled();
@@ -215,7 +215,7 @@ describe("PartyRepository", () => {
   describe("getProfile", () => {
     it("assembles composite PartyProfile across sub-repositories", async () => {
       partyService.getById.mockResolvedValue(
-        new PartyModel("p-1", "Person", "Tariq Aziz", "2026-02-01T10:00:00Z")
+        new PartyModel("p-1", "Person", "Tariq Aziz", "2026-02-01T10:00:00Z"),
       );
       partyService.getProfile.mockResolvedValue({
         id: "p-1",
@@ -323,7 +323,7 @@ describe("PartyRepository", () => {
           fullName: "Dr. Fatima Zahra",
           displayName: "Fatima Zahra",
         }),
-        expect.any(String)
+        expect.any(String),
       );
     });
 
@@ -342,7 +342,7 @@ describe("PartyRepository", () => {
           legalName: "Riyadh Falcons Sports Academy LLC",
           displayName: "Riyadh Falcons",
         },
-        expect.any(String)
+        expect.any(String),
       );
     });
 
@@ -351,7 +351,7 @@ describe("PartyRepository", () => {
         repository.create({
           type: "Organization",
           displayName: "Unnamed Org Display Only",
-        })
+        }),
       ).rejects.toThrow("Organization creation requires legalName");
 
       expect(partyService.create).not.toHaveBeenCalled();
@@ -363,7 +363,7 @@ describe("PartyRepository", () => {
         repository.create({
           type: "Person",
           displayName: "Unnamed Person Display Only",
-        })
+        }),
       ).rejects.toThrow("Person creation requires fullName");
 
       expect(partyService.create).not.toHaveBeenCalled();
@@ -384,7 +384,7 @@ describe("PartyRepository", () => {
         expect.objectContaining({
           fullName: "Ali Mansoor",
         }),
-        stableKey
+        stableKey,
       );
     });
 
@@ -407,7 +407,7 @@ describe("PartyRepository", () => {
           type: "Phone",
           value: "+966551122334",
         }),
-        "intent-uuid-456:phone"
+        "intent-uuid-456:phone",
       );
       expect(contactPointRepo.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -415,7 +415,7 @@ describe("PartyRepository", () => {
           type: "Email",
           value: "yousef@harbi.sa",
         }),
-        "intent-uuid-456:email"
+        "intent-uuid-456:email",
       );
     });
 
@@ -546,7 +546,7 @@ describe("PartyRepository", () => {
           value: "+966509998877",
           isPrimary: true,
         },
-        undefined
+        undefined,
       );
       expect(partyService.createPerson).not.toHaveBeenCalled();
       expect(partyService.createOrganization).not.toHaveBeenCalled();
@@ -570,7 +570,7 @@ describe("PartyRepository", () => {
           value: "info@example.com",
           isPrimary: true,
         },
-        "retry-key-abc:email"
+        "retry-key-abc:email",
       );
     });
   });
@@ -633,7 +633,7 @@ describe("PartyRepository", () => {
           dateOfBirth: "2014-05-15",
           isMinor: true,
         }),
-        expect.any(String)
+        expect.any(String),
       );
 
       partyService.updatePerson.mockResolvedValue(undefined);
@@ -681,7 +681,7 @@ describe("PartyRepository", () => {
           legalName: "Al-Nassr Academy LLC",
           displayName: "Al-Nassr Academy",
         },
-        expect.any(String)
+        expect.any(String),
       );
       expect(partyService.updateOrganization).toHaveBeenCalledWith("org-tax-1", {
         legalName: "Al-Nassr Academy LLC",
@@ -708,7 +708,7 @@ describe("PartyRepository", () => {
 
     it("passes partyId filter to sub-repositories in getProfile for >100 contact scale (C1.1)", async () => {
       partyService.getById.mockResolvedValue(
-        new PartyModel("p-scale-150", "Person", "Scale Person", "2026-03-01T00:00:00Z")
+        new PartyModel("p-scale-150", "Person", "Scale Person", "2026-03-01T00:00:00Z"),
       );
       partyService.getProfile.mockResolvedValue({
         id: "p-scale-150",
@@ -725,19 +725,19 @@ describe("PartyRepository", () => {
       await repository.getProfile("p-scale-150");
 
       expect(personRepo.getAll).toHaveBeenCalledWith(
-        expect.objectContaining({ partyId: "p-scale-150" })
+        expect.objectContaining({ partyId: "p-scale-150" }),
       );
       expect(contactPointRepo.getAll).toHaveBeenCalledWith(
-        expect.objectContaining({ partyId: "p-scale-150" })
+        expect.objectContaining({ partyId: "p-scale-150" }),
       );
       expect(roleRepo.getAll).toHaveBeenCalledWith(
-        expect.objectContaining({ partyId: "p-scale-150" })
+        expect.objectContaining({ partyId: "p-scale-150" }),
       );
       expect(relationshipRepo.getAll).toHaveBeenCalledWith(
-        expect.objectContaining({ partyId: "p-scale-150" })
+        expect.objectContaining({ partyId: "p-scale-150" }),
       );
       expect(mergeCandidateRepo.getAll).toHaveBeenCalledWith(
-        expect.objectContaining({ partyId: "p-scale-150" })
+        expect.objectContaining({ partyId: "p-scale-150" }),
       );
     });
   });

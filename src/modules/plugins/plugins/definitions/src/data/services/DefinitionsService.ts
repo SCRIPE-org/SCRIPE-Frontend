@@ -1,4 +1,5 @@
 import type { IApiService } from "@core/interfaces/api.interface";
+import { buildUrl } from "@/core/config/api-endpoints/_shared";
 import type { IDefinitionsService } from "../../domain/interfaces/IDefinitionsService";
 import type { PluginDefinitionModel } from "@modules/plugins/core";
 import { DEFINITIONS_ENDPOINTS } from "./definitions.endpoints";
@@ -14,8 +15,17 @@ import type {
 export class DefinitionsService implements IDefinitionsService {
   constructor(private readonly api: IApiService) {}
 
-  getAll(): Promise<PluginDefinitionModel[]> {
-    return this.api.get<PluginDefinitionModel[]>(DEFINITIONS_ENDPOINTS.DEFINITIONS);
+  getAll(params?: {
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
+  }): Promise<PluginDefinitionModel[]> {
+    const url = params?.sortBy
+      ? buildUrl(DEFINITIONS_ENDPOINTS.DEFINITIONS, {
+          sortBy: params.sortBy,
+          sortDirection: params.sortDirection,
+        })
+      : DEFINITIONS_ENDPOINTS.DEFINITIONS;
+    return this.api.get<PluginDefinitionModel[]>(url);
   }
 
   getById(id: string): Promise<PluginDefinitionModel> {

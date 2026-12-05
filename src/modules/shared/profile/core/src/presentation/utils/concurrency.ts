@@ -26,7 +26,7 @@ export function isConcurrencyConflictError(error: unknown): boolean {
 export function invalidateOnConcurrencyConflict(
   queryClient: QueryClient,
   queryKey: QueryKey,
-  error: unknown
+  error: unknown,
 ): boolean {
   if (!isConcurrencyConflictError(error)) return false;
   void queryClient.invalidateQueries({ queryKey });
@@ -81,10 +81,7 @@ function extractBackendErrorDetail(error: unknown): string | null {
  * Resolves a localized user-facing error message for profile/account save mutations,
  * prioritizing explicit optimistic-concurrency conflict guidance on HTTP 409.
  */
-export function resolveProfileSaveErrorMessage(
-  error: unknown,
-  t: (key: string) => string
-): string {
+export function resolveProfileSaveErrorMessage(error: unknown, t: (key: string) => string): string {
   if (isConcurrencyConflictError(error)) {
     return t("profile.common.concurrencyConflict");
   }

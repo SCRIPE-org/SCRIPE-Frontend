@@ -136,7 +136,7 @@ export function detectPrincipalDivergence(params: {
   const mismatchWithPersisted = Boolean(persistedKey && persistedKey !== tabKey);
   const mismatchWithStore = Boolean(storeKey && storeKey !== tabKey);
   const clearedExternally = Boolean(
-    persistedKey === null && storeKey !== null && isPersistedAppStoreClearedOrLoggedOut()
+    persistedKey === null && storeKey !== null && isPersistedAppStoreClearedOrLoggedOut(),
   );
 
   return {

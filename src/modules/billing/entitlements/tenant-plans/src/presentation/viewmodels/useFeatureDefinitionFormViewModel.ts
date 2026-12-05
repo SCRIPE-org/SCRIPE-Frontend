@@ -51,7 +51,7 @@ export function useFeatureDefinitionFormViewModel(featureId?: string) {
   // editing an existing record (definitions merged with their stored values).
   const customFieldsQuery = useCustomFieldsFormFields(
     TENANT_FEATURE_DEFINITION_ENTITY_TYPE_KEY,
-    isEditMode ? featureId : undefined
+    isEditMode ? featureId : undefined,
   );
 
   // Keyed by the field's namespaced name (e.g. "__cf__nationality"), holding
@@ -95,10 +95,10 @@ export function useFeatureDefinitionFormViewModel(featureId?: string) {
       await getCustomFieldsExtension()?.saveValues(
         TENANT_FEATURE_DEFINITION_ENTITY_TYPE_KEY,
         ownerId,
-        decoded
+        decoded,
       );
     },
-    [fieldConfigs, customFieldValues, t]
+    [fieldConfigs, customFieldValues, t],
   );
 
   // ── Load existing feature via GET by ID ──
@@ -156,7 +156,7 @@ export function useFeatureDefinitionFormViewModel(featureId?: string) {
     <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
       setForm((prev) => ({ ...prev, [key]: value }));
     },
-    []
+    [],
   );
 
   // ── Validation ──
@@ -257,12 +257,12 @@ export function useFeatureDefinitionFormViewModel(featureId?: string) {
         title: t(
           isEditMode
             ? "entitlements.featureDefinitions.updated"
-            : "entitlements.featureDefinitions.created"
+            : "entitlements.featureDefinitions.created",
         ),
         description: t(
           isEditMode
             ? "entitlements.featureDefinitions.updatedDesc"
-            : "entitlements.featureDefinitions.createdDesc"
+            : "entitlements.featureDefinitions.createdDesc",
         ),
       });
       router.push("/entitlements/tenant-feature-definitions");

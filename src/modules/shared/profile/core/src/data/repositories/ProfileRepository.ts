@@ -45,7 +45,7 @@ export class ProfileRepository implements IProfileRepository {
 
   constructor(
     private readonly api: IApiService,
-    profileService?: IProfileService
+    profileService?: IProfileService,
   ) {
     this.profileService = profileService ?? new ProfileService(api);
   }
@@ -83,7 +83,7 @@ export class ProfileRepository implements IProfileRepository {
 
   async changePassword(
     data: ChangePasswordRequest,
-    sudoToken?: string
+    sudoToken?: string,
   ): Promise<ChangePasswordSessionResult | void> {
     return this.profileService.changePassword(
       {
@@ -91,7 +91,7 @@ export class ProfileRepository implements IProfileRepository {
         newPassword: data.newPassword,
         twoFactorCode: data.twoFactorCode,
       },
-      sudoToken
+      sudoToken,
     );
   }
 
@@ -119,7 +119,7 @@ export class ProfileRepository implements IProfileRepository {
         {
           mode: "revoke-other-sessions",
         },
-        { includeAuth: true, sudoToken }
+        { includeAuth: true, sudoToken },
       );
     }
     if (sudoToken) {
@@ -127,7 +127,7 @@ export class ProfileRepository implements IProfileRepository {
         PROFILE_ENDPOINTS.REVOKE_ALL_SESSIONS,
         {},
         undefined,
-        { headers: { "X-Sudo-Token": sudoToken } }
+        { headers: { "X-Sudo-Token": sudoToken } },
       );
     }
     return await this.api.post<{ revokedCount: number }>(PROFILE_ENDPOINTS.REVOKE_ALL_SESSIONS);
@@ -138,7 +138,7 @@ export class ProfileRepository implements IProfileRepository {
   async regenerateBackupCodes(twoFactorCode: string): Promise<string[]> {
     const result = await this.api.post<{ backupCodes: string[] }>(
       PROFILE_ENDPOINTS.BACKUP_CODES_REGENERATE,
-      { code: twoFactorCode }
+      { code: twoFactorCode },
     );
     return result?.backupCodes ?? [];
   }
@@ -181,7 +181,7 @@ export class ProfileRepository implements IProfileRepository {
 
   async initiateExternalLoginLink(
     data: InitiateExternalLoginLinkRequest,
-    sudoToken?: string
+    sudoToken?: string,
   ): Promise<InitiateExternalLoginLinkResponse> {
     const options = sudoToken ? { headers: { "X-Sudo-Token": sudoToken } } : undefined;
     const dto = options
@@ -189,11 +189,11 @@ export class ProfileRepository implements IProfileRepository {
           PROFILE_ENDPOINTS.INITIATE_EXTERNAL_LOGIN_LINK,
           data,
           undefined,
-          options
+          options,
         )
       : await this.api.post<InitiateExternalLoginLinkResultDto>(
           PROFILE_ENDPOINTS.INITIATE_EXTERNAL_LOGIN_LINK,
-          data
+          data,
         );
     return {
       authorizationUrl: dto.authorizationUrl,
@@ -204,11 +204,9 @@ export class ProfileRepository implements IProfileRepository {
 
   async unlinkExternalLogin(externalLoginId: string, sudoToken?: string): Promise<void> {
     if (sudoToken) {
-      await this.api.delete(
-        PROFILE_ENDPOINTS.UNLINK_EXTERNAL_LOGIN(externalLoginId),
-        undefined,
-        { headers: { "X-Sudo-Token": sudoToken } }
-      );
+      await this.api.delete(PROFILE_ENDPOINTS.UNLINK_EXTERNAL_LOGIN(externalLoginId), undefined, {
+        headers: { "X-Sudo-Token": sudoToken },
+      });
       return;
     }
     await this.api.delete(PROFILE_ENDPOINTS.UNLINK_EXTERNAL_LOGIN(externalLoginId));
@@ -221,11 +219,11 @@ export class ProfileRepository implements IProfileRepository {
           {
             mode: "force-change-password",
             ...data,
-          }
+          },
         )
       : await this.api.post<ForceChangePasswordResult>(
           PROFILE_ENDPOINTS.FORCE_CHANGE_PASSWORD,
-          data
+          data,
         );
     if (result?.accessToken) {
       secureTokenService.setAccessToken(result.accessToken);

@@ -196,7 +196,7 @@ export function EditionPricingCard({
             "flex min-h-10 w-full items-center justify-center gap-2 rounded-nx-control border px-4 py-2 text-sm font-medium",
             ctaIsPrimary
               ? "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill"
-              : "border-nx-line bg-nx-raised text-nx-ink"
+              : "border-nx-line bg-nx-raised text-nx-ink",
           )}
         >
           {/* The block looks like a CTA but cannot be actioned here, so the

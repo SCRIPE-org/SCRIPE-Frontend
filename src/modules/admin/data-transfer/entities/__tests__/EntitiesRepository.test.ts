@@ -70,7 +70,7 @@ describe("EntitiesRepository", () => {
         entityKey: "CrmDeal",
         format: "csv",
       },
-      undefined
+      undefined,
     );
     expect(blob).toBeInstanceOf(Blob);
   });

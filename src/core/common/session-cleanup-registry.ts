@@ -111,8 +111,8 @@ export function purgeDynamicBrowserCaches(): void {
           Promise.all(
             keys
               .filter((key) => key !== ALLOWED_STATIC_SW_CACHE)
-              .map((key) => window.caches.delete(key))
-          )
+              .map((key) => window.caches.delete(key)),
+          ),
         )
         .catch(() => undefined);
     }
@@ -149,7 +149,7 @@ export function writeAuthStateHintCookie(active: boolean): void {
  */
 export function resolveTenantScopedStorageKey(
   baseKey: string,
-  explicitTenantScope?: string | null
+  explicitTenantScope?: string | null,
 ): string {
   if (explicitTenantScope && explicitTenantScope.trim().length > 0) {
     return `${baseKey}:${explicitTenantScope.trim()}`;

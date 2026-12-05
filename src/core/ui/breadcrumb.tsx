@@ -32,18 +32,18 @@ const BreadcrumbList = React.forwardRef<HTMLOListElement, React.ComponentPropsWi
       ref={ref}
       className={cn(
         "flex flex-wrap items-center gap-1.5 break-words text-sm text-nx-ink-3 sm:gap-2.5",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  ),
 );
 BreadcrumbList.displayName = "BreadcrumbList";
 
 const BreadcrumbItem = React.forwardRef<HTMLLIElement, React.ComponentPropsWithoutRef<"li">>(
   ({ className, ...props }, ref) => (
     <li ref={ref} className={cn("inline-flex items-center gap-1.5", className)} {...props} />
-  )
+  ),
 );
 BreadcrumbItem.displayName = "BreadcrumbItem";
 
@@ -64,7 +64,7 @@ const BreadcrumbLink = React.forwardRef<
       ref={ref}
       className={cn(
         "rounded-nx-sm text-nx-ink-2 transition-colors duration-nx-micro ease-nx-enter hover:text-nx-ink focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
-        className
+        className,
       )}
       {...props}
     />
@@ -84,7 +84,7 @@ const BreadcrumbPage = React.forwardRef<HTMLSpanElement, React.ComponentPropsWit
       className={cn("font-medium text-nx-ink", className)}
       {...props}
     />
-  )
+  ),
 );
 BreadcrumbPage.displayName = "BreadcrumbPage";
 

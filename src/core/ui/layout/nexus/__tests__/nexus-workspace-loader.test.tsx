@@ -28,7 +28,7 @@ describe("NexusWorkspaceLoader", () => {
 
   it("does not render into DOM when show is false on mount", () => {
     const { container } = render(
-      <NexusWorkspaceLoader show={false} workspaceName="Academy" workspaceAbbr="AC" />
+      <NexusWorkspaceLoader show={false} workspaceName="Academy" workspaceAbbr="AC" />,
     );
 
     expect(container.firstChild).toBeNull();
@@ -58,7 +58,7 @@ describe("NexusWorkspaceLoader", () => {
         workspaceName="Academy"
         workspaceAbbr="AC"
         onExited={onExited}
-      />
+      />,
     );
 
     // Settle to visible
@@ -76,7 +76,7 @@ describe("NexusWorkspaceLoader", () => {
         workspaceName="Academy"
         workspaceAbbr="AC"
         onExited={onExited}
-      />
+      />,
     );
 
     // Immediately transitions to exiting with pointer-events-none and opacity-0
@@ -103,7 +103,7 @@ describe("NexusWorkspaceLoader", () => {
         workspaceName="Academy"
         workspaceAbbr="AC"
         onExited={onExited}
-      />
+      />,
     );
 
     act(() => {
@@ -117,7 +117,7 @@ describe("NexusWorkspaceLoader", () => {
         workspaceName="Academy"
         workspaceAbbr="AC"
         onExited={onExited}
-      />
+      />,
     );
 
     expect(screen.getByTestId("nexus-workspace-loader")).toBeInTheDocument();
@@ -129,7 +129,7 @@ describe("NexusWorkspaceLoader", () => {
         workspaceName="Academy"
         workspaceAbbr="AC"
         onExited={onExited}
-      />
+      />,
     );
 
     // Advance remaining exit time

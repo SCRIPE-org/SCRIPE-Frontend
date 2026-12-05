@@ -40,7 +40,7 @@ export function TwoFactorStatus({
     <div
       className={cn(
         "rounded-nx-lg border p-5 transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-        isEnabled ? "border-success/20 bg-success/5" : "border-nx-line bg-nx-raised"
+        isEnabled ? "border-success/20 bg-success/5" : "border-nx-line bg-nx-raised",
       )}
     >
       <div className="flex items-start justify-between gap-3">
@@ -101,7 +101,7 @@ export function TwoFactorStatus({
             <div
               className={cn(
                 "h-full rounded-full transition-[width] duration-nx-panel ease-nx-enter motion-reduce:transition-none",
-                percentage > 50 ? "bg-success" : percentage > 20 ? "bg-warning" : "bg-destructive"
+                percentage > 50 ? "bg-success" : percentage > 20 ? "bg-warning" : "bg-destructive",
               )}
               style={{ width: `${percentage}%` }}
             />

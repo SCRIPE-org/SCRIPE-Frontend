@@ -54,7 +54,7 @@ export function useResourcePricingViewModel({
   const [currencyCode, setCurrencyCode] = useState("");
   const [unitPrice, setUnitPrice] = useState("");
   const [effectiveFromUtc, setEffectiveFromUtc] = useState(() =>
-    new Date().toISOString().slice(0, 16)
+    new Date().toISOString().slice(0, 16),
   );
   const [minDuration, setMinDuration] = useState("");
   const [maxDuration, setMaxDuration] = useState("");
@@ -77,7 +77,7 @@ export function useResourcePricingViewModel({
         commercialPricingRepository.getTaxCategories(),
       ]);
       const eligible = page.items.filter(
-        (resource) => resource.isPublished && !resource.isComposite
+        (resource) => resource.isPublished && !resource.isComposite,
       );
       setResources(eligible);
       setTaxCategories(taxes);
@@ -114,7 +114,7 @@ export function useResourcePricingViewModel({
         setConfigurationLoading(false);
       }
     },
-    [commercialPricingRepository, messages.fallbackError]
+    [commercialPricingRepository, messages.fallbackError],
   );
 
   useEffect(() => {
@@ -131,7 +131,7 @@ export function useResourcePricingViewModel({
   const selectedResource = resources.find((resource) => resource.id === selectedResourceId);
   const resourceOptions = useMemo(
     () => resources.map((resource) => ({ value: resource.id, label: resource.name })),
-    [resources]
+    [resources],
   );
   const taxCategoryOptions = useMemo(
     () => [
@@ -141,7 +141,7 @@ export function useResourcePricingViewModel({
         label: `${tax.name} (${tax.ratePercentage * 100}%)`,
       })),
     ],
-    [taxCategories]
+    [taxCategories],
   );
 
   const save = useCallback(async () => {
@@ -244,7 +244,7 @@ export function useResourcePricingViewModel({
         isInclusive: newTaxInclusive,
       });
       setTaxCategories((current) =>
-        [...current, created].sort((left, right) => left.name.localeCompare(right.name))
+        [...current, created].sort((left, right) => left.name.localeCompare(right.name)),
       );
       setTaxCategoryId(created.id);
       setNewTaxName("");

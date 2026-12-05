@@ -67,8 +67,10 @@ export const DEFAULT_SETTINGS_SCOPED_ROLES: CrmScopedRoleDefinition[] = [
     key: "pipe_role:deal_desk",
     nameEn: "Deal Desk Approver",
     nameAr: "معتمد مكتب الصفقات",
-    descriptionEn: "First-line commercial deal desk queue approving standard discounts and mid-tier deal transitions.",
-    descriptionAr: "مكتب مراجعة واعتماد الصفقات التجارية للخصومات القياسية وانتقالات المراحل المتوسطة.",
+    descriptionEn:
+      "First-line commercial deal desk queue approving standard discounts and mid-tier deal transitions.",
+    descriptionAr:
+      "مكتب مراجعة واعتماد الصفقات التجارية للخصومات القياسية وانتقالات المراحل المتوسطة.",
     memberNames: [],
     maxApprovalThresholdAmount: 250000,
     backupRoleKey: "pipe_role:commercial_director",
@@ -85,8 +87,10 @@ export const DEFAULT_SETTINGS_SCOPED_ROLES: CrmScopedRoleDefinition[] = [
     key: "pipe_role:commercial_director",
     nameEn: "Commercial Director Sign-Off",
     nameAr: "اعتماد المدير التجاري",
-    descriptionEn: "Executive commercial sign-off queue for enterprise sponsorships and high-value stage gates.",
-    descriptionAr: "اعتماد المدير التجاري للصفقات المؤسسية والرعايات الكبرى وبوابات المراحل الحرجة.",
+    descriptionEn:
+      "Executive commercial sign-off queue for enterprise sponsorships and high-value stage gates.",
+    descriptionAr:
+      "اعتماد المدير التجاري للصفقات المؤسسية والرعايات الكبرى وبوابات المراحل الحرجة.",
     memberNames: [],
     maxApprovalThresholdAmount: 1000000,
     backupRoleKey: "pipe_role:sponsorship_board",
@@ -104,7 +108,8 @@ export const DEFAULT_SETTINGS_SCOPED_ROLES: CrmScopedRoleDefinition[] = [
     key: "pipe_role:finance_gatekeeper",
     nameEn: "Finance & Credit Gatekeeper",
     nameAr: "مراقب المالية والائتمان",
-    descriptionEn: "Verifies customer creditworthiness, multi-year payment schedules, and deep discount approvals (>15%).",
+    descriptionEn:
+      "Verifies customer creditworthiness, multi-year payment schedules, and deep discount approvals (>15%).",
     descriptionAr: "يتحقق من الجدارة الائتمانية وجداول الدفع واعتماد الخصومات الكبرى (>15%).",
     memberNames: [],
     maxApprovalThresholdAmount: 500000,
@@ -122,7 +127,8 @@ export const DEFAULT_SETTINGS_SCOPED_ROLES: CrmScopedRoleDefinition[] = [
     key: "pipe_role:sponsorship_board",
     nameEn: "Sponsorship & Board Committee",
     nameAr: "لجنة الرعايات ومجلس الإدارة",
-    descriptionEn: "Top-tier executive approval committee for strategic multi-year club & federation partnerships.",
+    descriptionEn:
+      "Top-tier executive approval committee for strategic multi-year club & federation partnerships.",
     descriptionAr: "اللجنة العليا لاعتماد شراكات الرعاية الاستراتيجية طويلة الأجل للأندية والاتحادات.",
     memberNames: [],
     maxApprovalThresholdAmount: null,
@@ -165,7 +171,8 @@ export const DEFAULT_RECORD_PRINCIPALS = [
     key: "principal:record.four_eyes",
     nameEn: "Four-Eyes Reviewer (Not Previous Mover)",
     nameAr: "مراجع الرقابة الثنائية (غير المنفذ السابق)",
-    descriptionEn: "Enforces separation of duties: cannot be the same user who executed the previous transition.",
+    descriptionEn:
+      "Enforces separation of duties: cannot be the same user who executed the previous transition.",
     descriptionAr: "يفرض مبدأ الفصل في المهام: يجب أن يكون مختلفاً عن منفذ المرحلة السابقة.",
   },
 ];
@@ -173,23 +180,42 @@ export const DEFAULT_RECORD_PRINCIPALS = [
 /** Default customer buying committee roles. */
 export const DEFAULT_SETTINGS_BUYING_COMMITTEE_ROLES: CrmBuyingCommitteeRoleOption[] = [
   { key: "DecisionMaker", labelEn: "Decision Maker", labelAr: "صانع القرار", isSystem: true },
-  { key: "EconomicBuyer", labelEn: "Economic Buyer / CFO", labelAr: "المشتري المالي / المدير المالي", isSystem: true },
-  { key: "TechnicalEvaluator", labelEn: "Technical / Sporting Evaluator", labelAr: "المقيّم الفني / الرياضي", isSystem: true },
-  { key: "LegalProcurement", labelEn: "Legal & Procurement", labelAr: "الشؤون القانونية والمشتريات", isSystem: true },
-  { key: "InternalChampion", labelEn: "Internal Champion", labelAr: "الداعم الداخلي", isSystem: true },
+  {
+    key: "EconomicBuyer",
+    labelEn: "Economic Buyer / CFO",
+    labelAr: "المشتري المالي / المدير المالي",
+    isSystem: true,
+  },
+  {
+    key: "TechnicalEvaluator",
+    labelEn: "Technical / Sporting Evaluator",
+    labelAr: "المقيّم الفني / الرياضي",
+    isSystem: true,
+  },
+  {
+    key: "LegalProcurement",
+    labelEn: "Legal & Procurement",
+    labelAr: "الشؤون القانونية والمشتريات",
+    isSystem: true,
+  },
+  {
+    key: "InternalChampion",
+    labelEn: "Internal Champion",
+    labelAr: "الداعم الداخلي",
+    isSystem: true,
+  },
 ];
 
 /** Parses server `CustomFieldsConfigJson` while respecting authoritative empty arrays. */
 export function parseCustomGovernanceConfigJson(
   customFieldsConfigJson: string | null | undefined,
-  fallback?: Partial<ParsedGovernanceConfig>
+  fallback?: Partial<ParsedGovernanceConfig>,
 ): ParsedGovernanceConfig {
   let customFields = fallback?.customFields ?? DEFAULT_CRM_CUSTOM_FIELDS;
   let crmRoles = fallback?.crmRoles ?? DEFAULT_SETTINGS_SCOPED_ROLES;
   let buyingCommitteeRoles =
     fallback?.buyingCommitteeRoles ?? DEFAULT_SETTINGS_BUYING_COMMITTEE_ROLES;
-  let configuredLossReasons =
-    fallback?.configuredLossReasons ?? DEFAULT_CONFIGURED_LOSS_REASONS;
+  let configuredLossReasons = fallback?.configuredLossReasons ?? DEFAULT_CONFIGURED_LOSS_REASONS;
   let configuredActivityTypes =
     fallback?.configuredActivityTypes ?? DEFAULT_CONFIGURED_ACTIVITY_TYPES;
 

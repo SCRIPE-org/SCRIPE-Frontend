@@ -105,7 +105,10 @@ export function PasskeyManagementView() {
               border: "1px solid rgba(198,255,0,0.3)",
             }}
           >
-            <Fingerprint className="h-5 w-5" style={{ color: "var(--sx-accent, var(--nx-accent))" }} />
+            <Fingerprint
+              className="h-5 w-5"
+              style={{ color: "var(--sx-accent, var(--nx-accent))" }}
+            />
           </div>
           <div>
             <h3
@@ -383,7 +386,11 @@ export function PasskeyManagementView() {
                     title={t("auth.passkey.rename") || "Rename"}
                     aria-label={t("auth.passkey.rename") || "Rename"}
                   >
-                    <Pencil className="h-3.5 w-3.5" style={{ color: "var(--sx-text-mute)" }} aria-hidden="true" />
+                    <Pencil
+                      className="h-3.5 w-3.5"
+                      style={{ color: "var(--sx-text-mute)" }}
+                      aria-hidden="true"
+                    />
                   </Button>
                   <Button
                     type="button"

@@ -38,7 +38,7 @@ export class ContactPointMapper {
       entity.value,
       entity.isPrimary,
       entity.createdAt,
-      entity.modifiedAt
+      entity.modifiedAt,
     );
   }
 

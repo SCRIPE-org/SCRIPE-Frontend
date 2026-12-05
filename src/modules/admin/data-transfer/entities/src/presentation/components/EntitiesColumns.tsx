@@ -24,6 +24,7 @@ export function createEntitiesColumns({
       key: "entity",
       label: t("dataTransferEntities.columns.entity"),
       sortable: true,
+      priority: "core",
       render: (_value: unknown, entity: DataExchangeEntity) => (
         <div className="flex flex-col gap-0.5">
           <span className="font-semibold text-nx-ink text-sm">
@@ -39,6 +40,7 @@ export function createEntitiesColumns({
       key: "owningModule",
       label: t("dataTransferEntities.columns.owningModule"),
       sortable: true,
+      priority: "core",
       render: (value: unknown) => (
         <Badge variant="outline" className="font-medium text-xs">
           {resolveModuleDisplayName(String(value ?? ""), t)}
@@ -48,10 +50,11 @@ export function createEntitiesColumns({
     {
       key: "supportedModes",
       label: t("dataTransferEntities.columns.supportedModes"),
+      priority: "secondary",
       render: (_value: unknown, entity: DataExchangeEntity) => (
         <div className="flex flex-wrap gap-1">
           {entity.supportedModes.map((mode) => (
-            <Badge key={mode} variant="secondary" className="text-[10px] px-1.5 py-0.5">
+            <Badge key={mode} variant="secondary" className="text-xs px-1.5 py-0.5">
               {t(`dataTransferEntities.modes.${mode}`, { defaultValue: mode })}
             </Badge>
           ))}
@@ -61,6 +64,8 @@ export function createEntitiesColumns({
     {
       key: "quota",
       label: t("dataTransferEntities.columns.quota"),
+      priority: "secondary",
+      numeric: true,
       render: (_value: unknown, entity: DataExchangeEntity) => {
         if (typeof entity.remainingQuotaSlots !== "number") {
           return (
@@ -73,7 +78,7 @@ export function createEntitiesColumns({
         return (
           <Badge
             variant={isExhausted ? "danger" : "info"}
-            className="text-[10px] font-mono tabular-nums px-1.5 py-0.5"
+            className="text-xs font-mono tabular-nums px-1.5 py-0.5"
           >
             {isExhausted
               ? t("dataTransferEntities.quota.exhausted")
@@ -127,9 +132,9 @@ export function createEntitiesActions({
       show: (entity) =>
         Boolean(
           entity.canImport &&
-            entity.isImportFeatureEnabled &&
-            entity.relatedMultiSheetEntityKeys &&
-            entity.relatedMultiSheetEntityKeys.length > 1
+          entity.isImportFeatureEnabled &&
+          entity.relatedMultiSheetEntityKeys &&
+          entity.relatedMultiSheetEntityKeys.length > 1,
         ),
       onClick: (entity) => onLaunchMultiSheet(entity),
     },

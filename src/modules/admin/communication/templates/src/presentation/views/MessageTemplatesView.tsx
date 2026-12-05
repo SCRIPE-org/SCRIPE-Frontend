@@ -3,7 +3,7 @@
 
 import { useMemo, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { GenericCrudView } from "@core/crud/components/generic-crud-view";
+import { GenericCrudView, CellDate, CellStatusDot } from "@core/crud";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
 import { useMessageTemplatesViewModel } from "../viewmodels/useMessageTemplatesViewModel";
 import { PreviewDialog } from "../components/PreviewDialog";
@@ -80,7 +80,7 @@ export function MessageTemplatesView() {
       URL.revokeObjectURL(url);
       success({ title: t("messaging.templates.exportSuccess") });
     },
-    [success, t]
+    [success, t],
   );
 
   const handleImportClick = useCallback(() => {
@@ -114,7 +114,7 @@ export function MessageTemplatesView() {
       // Reset so same file can be re-imported
       e.target.value = "";
     },
-    [router, toastError, t]
+    [router, toastError, t],
   );
 
   // Navigate to full-page form instead of opening modal
@@ -126,13 +126,14 @@ export function MessageTemplatesView() {
     (item: MessageTemplate) => {
       router.push(`/communication/templates/${item.id}/edit`);
     },
-    [router]
+    [router],
   );
 
   // Columns with JSX render functions defined in View (not ViewModel)
   const config: CrudConfig<MessageTemplate> = useMemo(
     () => ({
       ...configBase,
+      integratedToolbar: true,
       stickyActions: true,
       createFields: [], // No modal form — we navigate to full-page form
       // Override: navigate to full-page form instead of modal
@@ -142,10 +143,12 @@ export function MessageTemplatesView() {
           key: "key",
           label: t("messaging.templates.key"),
           sortable: true,
+          priority: "core",
         },
         {
           key: "category",
           label: t("messaging.templates.category"),
+          priority: "secondary",
           render: (value: TemplateCategory | undefined) => {
             if (!value)
               return (
@@ -163,25 +166,31 @@ export function MessageTemplatesView() {
         {
           key: "channel",
           label: t("messaging.templates.channel"),
+          priority: "core",
         },
         {
           key: "language",
           label: t("messaging.templates.language"),
+          priority: "secondary",
         },
         {
           key: "isActive",
           label: t("common.status"),
+          priority: "core",
           render: (value: boolean) => (
-            <Badge variant={value ? "success" : "secondary"}>
-              {value ? t("common.active") : t("common.inactive")}
-            </Badge>
+            <CellStatusDot
+              label={value ? t("common.active") : t("common.inactive")}
+              tone={value ? "success" : "neutral"}
+            />
           ),
         },
         {
           key: "usageCount",
           label: t("messaging.templates.usage"),
+          priority: "secondary",
+          numeric: true,
           render: (value: number | undefined, item: MessageTemplate) => (
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center justify-end gap-1.5 tabular-nums">
               <BarChart3 className="h-3.5 w-3.5 text-nx-ink-3" aria-hidden="true" />
               <span className="font-medium">{value ?? 0}</span>
               {item.lastUsedAt && (
@@ -195,8 +204,9 @@ export function MessageTemplatesView() {
         {
           key: "version",
           label: t("messaging.templates.version"),
+          priority: "detail",
           render: (value: number) => (
-            <Badge variant="outline" className="font-mono text-xs">
+            <Badge variant="outline" className="font-mono text-xs tabular-nums">
               v{value}
             </Badge>
           ),
@@ -204,7 +214,8 @@ export function MessageTemplatesView() {
         {
           key: "createdAt",
           label: t("common.createdAt"),
-          render: (value: string) => (value ? formatUtc(value, "MMM d, yyyy") : "-"),
+          priority: "detail",
+          render: (value: string) => <CellDate value={value} format="medium" muted />,
         },
       ],
       getActions: (_vm: any, _t: any, handleDelete?: any): CrudAction<MessageTemplate>[] => [
@@ -248,7 +259,7 @@ export function MessageTemplatesView() {
       handleEdit,
       handleCreateClick,
       handleExport,
-    ]
+    ],
   );
 
   return (

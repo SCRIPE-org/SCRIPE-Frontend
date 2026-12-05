@@ -1,7 +1,10 @@
 "use client";
 
 import React from "react";
-import { Analytics, type BeforeSendEvent as AnalyticsBeforeSendEvent } from "@vercel/analytics/next";
+import {
+  Analytics,
+  type BeforeSendEvent as AnalyticsBeforeSendEvent,
+} from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 /**
@@ -18,8 +21,7 @@ const BLOCKED_TELEMETRY_PATH_PREFIXES = [
   "/connect/",
 ] as const;
 
-const UUID_SEGMENT_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_SEGMENT_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const ENCRYPTED_ID_SEGMENT_PATTERN = /^[A-Za-z0-9_-]{20,}$/;
 
@@ -29,7 +31,7 @@ const ENCRYPTED_ID_SEGMENT_PATTERN = /^[A-Za-z0-9_-]{20,}$/;
  * rather than implicit platform environment detection (`VERCEL === "1"`).
  */
 export function isVercelTelemetryEnabled(
-  envFlag: string | undefined = process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS
+  envFlag: string | undefined = process.env.NEXT_PUBLIC_ENABLE_VERCEL_ANALYTICS,
 ): boolean {
   return envFlag === "true";
 }
@@ -75,7 +77,7 @@ export function sanitizeTelemetryUrl(rawUrl: string): string | null {
 }
 
 function handleAnalyticsBeforeSend(
-  event: AnalyticsBeforeSendEvent
+  event: AnalyticsBeforeSendEvent,
 ): AnalyticsBeforeSendEvent | null {
   const safeUrl = sanitizeTelemetryUrl(event.url);
   if (!safeUrl) {
@@ -89,11 +91,7 @@ function handleAnalyticsBeforeSend(
  * Enforces explicit opt-in and strips query/fragment tokens and dynamic entity identifiers
  * before any event leaves the browser.
  */
-export function TelemetryGate({
-  enabledOverride,
-}: {
-  enabledOverride?: boolean;
-}): React.ReactNode {
+export function TelemetryGate({ enabledOverride }: { enabledOverride?: boolean }): React.ReactNode {
   const enabled = enabledOverride ?? isVercelTelemetryEnabled();
   if (!enabled) {
     return null;

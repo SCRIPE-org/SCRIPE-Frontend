@@ -3,13 +3,7 @@
 import React from "react";
 import { Filter, RotateCcw } from "lucide-react";
 import { Button } from "@core/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { useI18n } from "@core/providers/i18n-provider";
 import { resolveModuleDisplayName } from "../utils/module-display-name";
 
@@ -36,10 +30,7 @@ export function EntitiesFilterToolbar({
   const { t } = useI18n();
 
   return (
-    <div
-      className="flex flex-wrap items-center gap-2"
-      data-testid="entities-filter-toolbar"
-    >
+    <div className="flex flex-wrap items-center gap-2" data-testid="entities-filter-toolbar">
       <Filter className="h-4 w-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
       <Select value={selectedModule} onValueChange={onModuleChange}>
         <SelectTrigger
@@ -50,9 +41,7 @@ export function EntitiesFilterToolbar({
           <SelectValue placeholder={t("dataTransferEntities.filterModule")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">
-            {t("dataTransferEntities.filterModule")}
-          </SelectItem>
+          <SelectItem value="all">{t("dataTransferEntities.filterModule")}</SelectItem>
           {availableModules.map((mod) => (
             <SelectItem key={mod} value={mod}>
               {resolveModuleDisplayName(mod, t)}

@@ -1,10 +1,4 @@
-import {
-  test,
-  expect,
-  type Page,
-  type APIRequestContext,
-  type Response,
-} from "@playwright/test";
+import { test, expect, type Page, type APIRequestContext, type Response } from "@playwright/test";
 import { randomUUID } from "crypto";
 import * as fs from "fs";
 import * as path from "path";
@@ -194,7 +188,7 @@ async function loginViaApi(
   request: APIRequestContext,
   identifier: string,
   password: string,
-  options: { isPlatformAdmin?: boolean; tenantId?: string; skipCache?: boolean } = {}
+  options: { isPlatformAdmin?: boolean; tenantId?: string; skipCache?: boolean } = {},
 ): Promise<ApiLoginResult> {
   const isPlatformAdmin = options.isPlatformAdmin ?? false;
   const cacheKey = `${identifier}::${isPlatformAdmin ? "1" : "0"}::${options.tenantId ?? ""}`;
@@ -237,7 +231,7 @@ async function loginViaUi(
   page: Page,
   identifier: string,
   password: string,
-  loginUrl = "http://localhost:3000/login"
+  loginUrl = "http://localhost:3000/login",
 ): Promise<string> {
   await page.goto(loginUrl);
   await waitForAppSettled(page);
@@ -254,7 +248,7 @@ async function loginViaUi(
       (res) =>
         res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
         res.request().method() === "POST",
-      { timeout: 25_000 }
+      { timeout: 25_000 },
     );
     await submitBtn.click();
     const loginRes = await loginResPromise;
@@ -284,7 +278,7 @@ async function assertNoHorizontalOverflow(page: Page, contextLabel: string) {
   }));
   expect(
     metrics.scrollWidth,
-    `Horizontal overflow on ${contextLabel}: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`
+    `Horizontal overflow on ${contextLabel}: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`,
   ).toBeLessThanOrEqual(metrics.innerWidth + 4);
 }
 
@@ -346,7 +340,7 @@ async function readLatestSignupOtpFromLogs(email: string, timeoutMs = 20_000): P
   const escaped = normalizedEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const codePattern = new RegExp(
     `(?:\\[DEV EMAIL(?: FALLBACK)?\\])[^\\r\\n]*?To:\\s*${escaped}\\b[^\\r\\n]*?Verification Code:\\s*(\\d{6})`,
-    "i"
+    "i",
   );
 
   const deadline = Date.now() + timeoutMs;
@@ -449,7 +443,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       // Confirm real subtitle copy (no raw i18n keys) & SCRIPE card displays Internal badge
       await expect(page.locator("body")).toContainText(
         /Manage tenant workspaces, hierarchical sub-tenants, and active edition assignments\./i,
-        { timeout: 20_000 }
+        { timeout: 20_000 },
       );
       await expect(page.locator("body")).not.toContainText(/tenant\.listDescription/);
 
@@ -473,7 +467,9 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
         await page.waitForTimeout(300);
       }
 
-      const scripeCard = scripeHeaderBtn.locator("xpath=ancestor::div[contains(@class,'group/card')]").first();
+      const scripeCard = scripeHeaderBtn
+        .locator("xpath=ancestor::div[contains(@class,'group/card')]")
+        .first();
       const viewDetailsBtn = scripeCard.getByRole("button", { name: /View Tenant Details/i });
       const editBtn = scripeCard.getByRole("button", { name: /^Edit$/i });
       await expect(viewDetailsBtn).toBeVisible({ timeout: 10_000 });
@@ -501,13 +497,15 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
 
       const updatePromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/tenants/") &&
-          res.request().method() === "PUT",
-        { timeout: 25_000 }
+          res.url().toLowerCase().includes("/api/v1/tenants/") && res.request().method() === "PUT",
+        { timeout: 25_000 },
       );
       await dialog.getByRole("button", { name: /Save/i }).click();
       const updateRes = await updatePromise;
-      expect(updateRes.ok(), `Tenant description update failed: ${updateRes.status()}`).toBeTruthy();
+      expect(
+        updateRes.ok(),
+        `Tenant description update failed: ${updateRes.status()}`,
+      ).toBeTruthy();
       await expect(dialog).toBeHidden({ timeout: 10_000 });
 
       await page.reload();
@@ -526,12 +524,14 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       await reloadedCard.getByRole("button", { name: /^Edit$/i }).click();
       const restoreDialog = page.getByRole("dialog");
       await expect(restoreDialog).toBeVisible({ timeout: 10_000 });
-      await restoreDialog.locator("textarea").first().fill(initialDesc || originalScripeDescription);
+      await restoreDialog
+        .locator("textarea")
+        .first()
+        .fill(initialDesc || originalScripeDescription);
       const restorePromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/tenants/") &&
-          res.request().method() === "PUT",
-        { timeout: 25_000 }
+          res.url().toLowerCase().includes("/api/v1/tenants/") && res.request().method() === "PUT",
+        { timeout: 25_000 },
       );
       await restoreDialog.getByRole("button", { name: /Save/i }).click();
       const restoreRes = await restorePromise;
@@ -573,12 +573,14 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
         await expect(page.getByRole("button", { name: forbiddenBtn })).toHaveCount(0);
       }
       await expect(
-        page.getByRole("button", { name: /Re-?sync Permissions/i }).first()
+        page.getByRole("button", { name: /Re-?sync Permissions/i }).first(),
       ).toBeVisible();
 
       // Verify ∞ No Expiry badge (no full-width 100% progress bar) & zero header overlap
       await expect(page.getByText(/∞\s*No Expiry/i).first()).toBeVisible();
-      await expect(page.locator("#nexus-content div.bg-nx-raised > div.rounded-full[style*='width']")).toHaveCount(0);
+      await expect(
+        page.locator("#nexus-content div.bg-nx-raised > div.rounded-full[style*='width']"),
+      ).toHaveCount(0);
       await waitForToastCleared(page);
 
       const editHeaderBtn = page.getByRole("button", { name: /^Edit$/i }).first();
@@ -599,9 +601,11 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       const arDetailText = await page.locator("#nexus-content").innerText();
       expect(
         arDetailText,
-        "Arabic tenant detail dates must be localized cleanly without raw English month abbreviations"
+        "Arabic tenant detail dates must be localized cleanly without raw English month abbreviations",
       ).not.toMatch(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/);
-      await expect(page.locator("#nexus-content div.bg-nx-raised > div.rounded-full[style*='width']")).toHaveCount(0);
+      await expect(
+        page.locator("#nexus-content div.bg-nx-raised > div.rounded-full[style*='width']"),
+      ).toHaveCount(0);
       await waitForToastCleared(page);
       await safeScreenshot(page, "03-platform-tenant-scripe-detail-ar-rtl.png", true);
       await setLanguageAndReload(page, "en");
@@ -610,7 +614,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       const deleteRes = await sendSkippingRateLimit(() =>
         request.delete(`${API_URL}/api/v1/tenants/${scripeEncryptedId}`, {
           headers: mutationHeaders(superadminToken),
-        })
+        }),
       );
       expect(deleteRes.status(), "DELETE on internal SCRIPE tenant must return 403").toBe(403);
 
@@ -625,7 +629,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
             countryCode: "US",
             timeZone: "Africa/Cairo",
           },
-        })
+        }),
       );
       expect(putCountryRes.status(), "Changing countryCode on SCRIPE must return 403").toBe(403);
 
@@ -640,7 +644,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
             countryCode: "EG",
             timeZone: "UTC",
           },
-        })
+        }),
       );
       expect(putTzRes.status(), "Changing timeZone on SCRIPE must return 403").toBe(403);
 
@@ -701,9 +705,8 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       // 2. /entitlements/editions — inspect live GET /api/v1/editions payload + row actions
       const editionsApiPromise = page.waitForResponse(
         (res) =>
-          res.url().toLowerCase().includes("/api/v1/editions") &&
-          res.request().method() === "GET",
-        { timeout: 25_000 }
+          res.url().toLowerCase().includes("/api/v1/editions") && res.request().method() === "GET",
+        { timeout: 25_000 },
       );
       await page.goto("http://localhost:3000/entitlements/editions");
       const editionsApiRes = await editionsApiPromise;
@@ -712,7 +715,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
         items?: Array<{ id: string; name: string; scope?: string; isFree?: boolean }>;
       };
       const internalItem = (editionsPayload.items ?? []).find(
-        (e) => e.name === SCRIPE_EDITION_NAME
+        (e) => e.name === SCRIPE_EDITION_NAME,
       );
       expect(internalItem, "GET /api/v1/editions must include scripe-internal").toBeTruthy();
       expect(internalItem!.scope).toBe("Internal");
@@ -734,7 +737,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       await expect(page.locator("body")).toContainText(/SCRIPE Internal/i, { timeout: 20_000 });
       await expect(page.getByTestId("edition-features-readonly-alert")).toBeVisible();
       await expect(page.getByTestId("edition-features-readonly-alert")).toContainText(
-        /Read-Only System Configuration/i
+        /Read-Only System Configuration/i,
       );
       await expect(page.locator("#nexus-content")).toContainText(/Catalog & Pricing/);
       await expect(page.locator("#nexus-content")).not.toContainText(/CatalogPricing/);
@@ -761,7 +764,9 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       }
 
       // Switch to Version History tab and verify Publish / Cancel buttons hidden
-      const versionsTabBtn = page.getByRole("button", { name: /Version History|Versions/i }).first();
+      const versionsTabBtn = page
+        .getByRole("button", { name: /Version History|Versions/i })
+        .first();
       await expect(versionsTabBtn).toBeVisible();
       await versionsTabBtn.click();
       await page.waitForTimeout(300);
@@ -769,7 +774,10 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       await expect(page.getByRole("button", { name: /^Cancel$/i })).toHaveCount(0);
 
       // Switch back to Features tab for crisp detail screenshot
-      await page.getByRole("button", { name: /^Features$/i }).first().click();
+      await page
+        .getByRole("button", { name: /^Features$/i })
+        .first()
+        .click();
       await page.waitForTimeout(300);
       await safeScreenshot(page, "06-entitlements-editions-scripe-internal-detail-en.png", true);
 
@@ -785,7 +793,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       await safeScreenshot(
         page,
         "07-entitlements-editions-scripe-internal-edit-locked-en.png",
-        true
+        true,
       );
 
       monitor.assertClean("QA-02 Entitlements Subscriptions & Editions Guards");
@@ -808,10 +816,9 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
 
     try {
       const resolvePromise = subPage
-        .waitForResponse(
-          (res) => res.url().includes("/api/v1/customization/resolve") && res.ok(),
-          { timeout: 15_000 }
-        )
+        .waitForResponse((res) => res.url().includes("/api/v1/customization/resolve") && res.ok(), {
+          timeout: 15_000,
+        })
         .catch(() => null);
       await subPage.goto("http://scripe.localhost:3000/login");
       const resolveRes = await resolvePromise;
@@ -835,7 +842,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
         subPage,
         SCRIPE_ADMIN_USERNAME,
         password,
-        "http://scripe.localhost:3000/login"
+        "http://scripe.localhost:3000/login",
       );
       expect(subPage.url()).not.toContain("/login");
 
@@ -858,16 +865,15 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
     try {
       const queryResolvePromise = page
         .waitForResponse(
-          (res) =>
-            res.url().toLowerCase().includes("/api/v1/customization/resolve") && res.ok(),
-          { timeout: 15_000 }
+          (res) => res.url().toLowerCase().includes("/api/v1/customization/resolve") && res.ok(),
+          { timeout: 15_000 },
         )
         .catch(() => null);
       await loginViaUi(
         page,
         SCRIPE_ADMIN_EMAIL,
         password,
-        "http://localhost:3000/login?_tenant=SCRIPE"
+        "http://localhost:3000/login?_tenant=SCRIPE",
       );
       const queryResolveRes = await queryResolvePromise;
       if (queryResolveRes) {
@@ -894,14 +900,19 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       await expect(page.locator("body")).toContainText(/\bEGP\b/, { timeout: 20_000 });
       const firstRoleCard = page.locator("[data-testid^='crm-settings-pipeline-role-']").first();
       await expect(firstRoleCard).toBeVisible({ timeout: 15_000 });
-      const roleCardsText = await page.locator("[data-testid^='crm-settings-pipeline-role-']").allInnerTexts();
+      const roleCardsText = await page
+        .locator("[data-testid^='crm-settings-pipeline-role-']")
+        .allInnerTexts();
       expect(roleCardsText.join(" ")).toMatch(/EGP/i);
       expect(roleCardsText.join(" ")).not.toContain("$");
       expect(roleCardsText.join(" ")).not.toContain("pipe_role:");
       await expect(page.locator("#nexus-content")).not.toContainText(/1\. CRM Pipeline Roles/i);
       await expect(page.locator("#nexus-content")).not.toContainText(/1\. Multi-Currency/i);
       await expect(
-        page.locator("div.lg\\:col-span-12").filter({ hasText: /CRM Pipeline Roles & Approval Queues/i }).first()
+        page
+          .locator("div.lg\\:col-span-12")
+          .filter({ hasText: /CRM Pipeline Roles & Approval Queues/i })
+          .first(),
       ).toBeVisible();
       await safeScreenshot(page, "09-scripe-workspace-crm-settings-egp-en.png", true);
 
@@ -911,7 +922,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       await setTheme(page, "dark");
       await expect(page.locator("body")).toContainText(
         /Nile Sporting Ventures|Egyptian Federation of Padel|Pyramids Sports Academy|Red Sea Resorts|Gezira Heritage/i,
-        { timeout: 20_000 }
+        { timeout: 20_000 },
       );
       await expect(page.locator("body")).toContainText(/\bEGP\b/);
       const dealRows = page.locator("tbody tr");
@@ -919,12 +930,17 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       expect(rowCount).toBeGreaterThanOrEqual(2);
       const accountNamesInRows = new Set<string>();
       for (let i = 0; i < rowCount; i++) {
-        const accountText = await dealRows.nth(i).locator("td").nth(4).innerText().catch(() => "");
+        const accountText = await dealRows
+          .nth(i)
+          .locator("td")
+          .nth(4)
+          .innerText()
+          .catch(() => "");
         if (accountText.trim()) accountNamesInRows.add(accountText.trim());
       }
       expect(
         accountNamesInRows.size,
-        `CRM Opportunities must display multiple DISTINCT club accounts (saw: ${Array.from(accountNamesInRows).join(", ")})`
+        `CRM Opportunities must display multiple DISTINCT club accounts (saw: ${Array.from(accountNamesInRows).join(", ")})`,
       ).toBeGreaterThanOrEqual(2);
       await assertNoHorizontalOverflow(page, "SCRIPE CRM Opportunities (1440x900)");
       await safeScreenshot(page, "10-scripe-workspace-crm-opportunities-egp-en.png", true);
@@ -934,7 +950,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       await waitForAppSettled(page);
       await expect(page.locator("body")).toContainText(
         /Cairo Padel Collective|Maadi FC|Egyptian Federation of Padel/i,
-        { timeout: 20_000 }
+        { timeout: 20_000 },
       );
 
       // Venue Facilities (SCRIPE Demo Arena)
@@ -1004,8 +1020,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
           | Array<{ id?: string; priority?: number; name?: string }>
           | { items?: Array<{ id?: string; priority?: number; name?: string }> };
         const list = Array.isArray(rolesBody) ? rolesBody : (rolesBody.items ?? []);
-        const role =
-          list.find((r) => typeof r.priority === "number" && r.priority > 0) ?? list[0];
+        const role = list.find((r) => typeof r.priority === "number" && r.priority > 0) ?? list[0];
         if (role?.id) roleIds = [role.id];
       }
 
@@ -1029,7 +1044,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       });
       expect(
         createRes.ok(),
-        `Failed creating disposable admin: ${createRes.status()}`
+        `Failed creating disposable admin: ${createRes.status()}`,
       ).toBeTruthy();
       const createdBody = (await createRes.json()) as { id: string };
       createdId = createdBody.id;
@@ -1038,7 +1053,9 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       // Sign in via UI -> verify redirect to /change-password
       await clearBrowserSession(page);
       await loginViaUi(page, mcpEmail, password, "http://localhost:3000/login");
-      await page.waitForURL((url) => url.pathname.includes("/change-password"), { timeout: 20_000 });
+      await page.waitForURL((url) => url.pathname.includes("/change-password"), {
+        timeout: 20_000,
+      });
       await waitForAppSettled(page);
       await setTheme(page, "dark");
 
@@ -1088,14 +1105,16 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       // Snapshot httpOnly refresh cookie before logout so we can verify server-side DB revocation
       // Runtime BrandingSettings.RefreshTokenCookie resolves to "${CookiePrefix}_refresh_token" ("scripe_refresh_token")
       const isRefreshCookieName = (name: string) =>
-        name === "scripe_refresh_token" || name === "scr_refresh_token" || name.endsWith("_refresh_token");
+        name === "scripe_refresh_token" ||
+        name === "scr_refresh_token" ||
+        name.endsWith("_refresh_token");
       const cookiesBeforeLogout = await context.cookies();
       const preLogoutRefreshCookie = cookiesBeforeLogout.find(
-        (c) => isRefreshCookieName(c.name) && c.value.length > 0
+        (c) => isRefreshCookieName(c.name) && c.value.length > 0,
       );
       expect(
         preLogoutRefreshCookie,
-        `Refresh token cookie must exist before logout (found: ${cookiesBeforeLogout.map((c) => c.name).join(", ")})`
+        `Refresh token cookie must exist before logout (found: ${cookiesBeforeLogout.map((c) => c.name).join(", ")})`,
       ).toBeTruthy();
 
       // Click [data-testid="force-change-logout"] and verify real logout + cookie/refresh revocation
@@ -1104,13 +1123,13 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
           res.request().method() === "POST" &&
           res.url().toLowerCase().includes("/api/v1/auth/") &&
           res.url().toLowerCase().includes("/logout"),
-        { timeout: 25_000 }
+        { timeout: 25_000 },
       );
       await page.getByTestId("force-change-logout").click();
       const logoutRes = await logoutResPromise;
       expect(
         logoutRes.status(),
-        `Logout endpoint ${logoutRes.url()} must return 2xx`
+        `Logout endpoint ${logoutRes.url()} must return 2xx`,
       ).toBeGreaterThanOrEqual(200);
       expect(logoutRes.status()).toBeLessThan(300);
 
@@ -1120,7 +1139,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       // Verify auth refresh cookies are cleared across all browser origins/paths
       const cookiesAfterLogout = await context.cookies();
       const refreshCookie = cookiesAfterLogout.find(
-        (c) => isRefreshCookieName(c.name) && c.value.length > 0
+        (c) => isRefreshCookieName(c.name) && c.value.length > 0,
       );
       expect(refreshCookie, "Refresh token cookie must be cleared on logout").toBeUndefined();
 
@@ -1137,7 +1156,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
         });
         expect(
           replayRefreshRes.status(),
-          "Replaying revoked refresh token after logout must fail with 401"
+          "Replaying revoked refresh token after logout must fail with 401",
         ).toBe(401);
       }
 
@@ -1181,11 +1200,11 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
     }>;
     expect(
       publicEditions.some((e) => e.name === SCRIPE_EDITION_NAME || e.scope === "Internal"),
-      "scripe-internal must NEVER appear in GET /api/v1/auth/signup/editions"
+      "scripe-internal must NEVER appear in GET /api/v1/auth/signup/editions",
     ).toBe(false);
 
     const asciiSubRes = await request.get(
-      `${API_URL}/api/v1/auth/signup/check-subdomain?subdomain=scripe`
+      `${API_URL}/api/v1/auth/signup/check-subdomain?subdomain=scripe`,
     );
     expect(asciiSubRes.ok()).toBeTruthy();
     const asciiSubJson = (await asciiSubRes.json()) as {
@@ -1196,7 +1215,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
     expect(["reserved", "taken"]).toContain(asciiSubJson.reason);
 
     const unicodeSubRes = await request.get(
-      `${API_URL}/api/v1/auth/signup/check-subdomain?subdomain=${encodeURIComponent("ｓｃｒｉｐｅ")}`
+      `${API_URL}/api/v1/auth/signup/check-subdomain?subdomain=${encodeURIComponent("ｓｃｒｉｐｅ")}`,
     );
     expect(unicodeSubRes.ok()).toBeTruthy();
     const unicodeSubJson = (await unicodeSubRes.json()) as {
@@ -1215,7 +1234,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
           phoneNumber: "+201055501234",
           tenantCode: SCRIPE_TENANT_CODE,
         },
-      })
+      }),
     );
     const regFakeRes = await sendSkippingRateLimit(() =>
       request.post(`${API_URL}/api/v1/auth/user/register`, {
@@ -1226,7 +1245,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
           phoneNumber: "+201055501235",
           tenantCode: SCRIPE_TENANT_CODE,
         },
-      })
+      }),
     );
     expect(regExistingRes.status()).toBe(regFakeRes.status());
     expect(regExistingRes.status()).toBeGreaterThanOrEqual(400);
@@ -1246,7 +1265,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
         .waitForResponse(
           (res) =>
             res.url().includes("/api/v1/auth/signup/editions") && res.request().method() === "GET",
-          { timeout: 25_000 }
+          { timeout: 25_000 },
         )
         .catch(() => null);
 
@@ -1275,12 +1294,14 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       }
       await waitForAppSettled(signupPage);
 
-      await expect(signupPage.locator("body")).not.toContainText(/SCRIPE Internal|scripe-internal/i);
+      await expect(signupPage.locator("body")).not.toContainText(
+        /SCRIPE Internal|scripe-internal/i,
+      );
       await expect(
         signupPage
           .locator("button")
           .filter({ hasText: /Get started free|Start Free|Start for free|Create free/i })
-          .first()
+          .first(),
       ).toBeVisible({ timeout: 20_000 });
       await setTheme(signupPage, "dark");
       await signupPage.waitForTimeout(500);
@@ -1302,7 +1323,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
         platformPage,
         PLATFORM_SUPERADMIN_EMAIL,
         password,
-        "http://localhost:3000/login"
+        "http://localhost:3000/login",
       );
       await resetLanguageCookie(platformPage, "en");
       await setTheme(platformPage, "dark");
@@ -1337,8 +1358,8 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       };
       expect(
         (subsJson.items ?? []).some(
-          (s) => s.tenantId === scripeEncryptedId || s.editionName === SCRIPE_EDITION_NAME
-        )
+          (s) => s.tenantId === scripeEncryptedId || s.editionName === SCRIPE_EDITION_NAME,
+        ),
       ).toBe(false);
 
       if (connectRes.ok()) {
@@ -1370,7 +1391,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
         timeout: 15_000,
       });
       await expect(platformPage.getByTestId("analytics-internal-exclusion-notice")).toContainText(
-        /Commercial metrics exclude internal platform workspaces/i
+        /Commercial metrics exclude internal platform workspaces/i,
       );
       await safeScreenshot(platformPage, "17-platform-analytics-kpi-exclusion-en.png", true);
 
@@ -1396,7 +1417,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
         mobilePage,
         SCRIPE_ADMIN_EMAIL,
         password,
-        "http://localhost:3000/login?_tenant=SCRIPE"
+        "http://localhost:3000/login?_tenant=SCRIPE",
       );
       await resetLanguageCookie(mobilePage, "en");
       await setTheme(mobilePage, "dark");
@@ -1425,7 +1446,9 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
 
       await safeScreenshot(mobilePage, "13-scripe-mobile-390x844-en.png", true);
 
-      const mobileMenuToggle = mobilePage.locator("[data-nexus-topbar] button[aria-expanded]").first();
+      const mobileMenuToggle = mobilePage
+        .locator("[data-nexus-topbar] button[aria-expanded]")
+        .first();
       await expect(mobileMenuToggle).toBeVisible();
       await mobileMenuToggle.click();
       await expect(mobileMenuToggle).toHaveAttribute("aria-expanded", "true");
@@ -1488,7 +1511,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
           (res) =>
             res.url().toLowerCase().includes("/api/v1/auth/signup/send-otp") &&
             res.request().method() === "POST",
-          { timeout: 25_000 }
+          { timeout: 25_000 },
         );
         await signupPage.locator("form button[type='submit']").first().click();
         const sendOtpRes = await sendOtpPromise;
@@ -1507,7 +1530,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
         (res) =>
           res.url().toLowerCase().includes("/api/v1/auth/signup/verify-otp") &&
           res.request().method() === "POST",
-        { timeout: 25_000 }
+        { timeout: 25_000 },
       );
       await signupPage.locator("#signup-otp").fill(otpCode);
       const verifyOtpRes = await verifyOtpPromise;
@@ -1519,7 +1542,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
           (res) =>
             res.url().toLowerCase().includes("/api/v1/auth/signup/check-subdomain") &&
             res.url().toLowerCase().includes("scripe-test-org"),
-          { timeout: 10_000 }
+          { timeout: 10_000 },
         )
         .catch(() => null);
       await signupPage.locator("#signup-workspace").fill("SCRIPE Test Org");
@@ -1539,7 +1562,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
         (res) =>
           res.url().toLowerCase().includes("/api/v1/auth/signup/check-subdomain") &&
           res.url().toLowerCase().includes("subdomain=scripe"),
-        { timeout: 25_000 }
+        { timeout: 25_000 },
       );
       await signupPage.locator("#signup-subdomain").fill("scripe");
       const subCheckRes = await subCheckPromise;
@@ -1569,7 +1592,7 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
         subPage,
         SCRIPE_ADMIN_USERNAME,
         password,
-        "http://scripe.localhost:3000/login"
+        "http://scripe.localhost:3000/login",
       );
       expect(subPage.url()).not.toContain("/login");
 
@@ -1577,11 +1600,11 @@ test.describe("SCRIPE Internal Sovereign Tenant — Live Unmocked QA Suite", () 
       const subRefreshCookie = cookiesBeforeReload.find(
         (c) =>
           (c.name === "scripe_refresh_token" || c.name.endsWith("_refresh_token")) &&
-          c.value.length > 0
+          c.value.length > 0,
       );
       expect(
         subRefreshCookie,
-        `Subdomain login must persist refresh cookie across *.localhost (found: ${cookiesBeforeReload.map((c) => `${c.name}@${c.domain}`).join(", ")})`
+        `Subdomain login must persist refresh cookie across *.localhost (found: ${cookiesBeforeReload.map((c) => `${c.name}@${c.domain}`).join(", ")})`,
       ).toBeTruthy();
 
       await subPage.reload();

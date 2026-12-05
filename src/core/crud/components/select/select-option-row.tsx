@@ -51,6 +51,7 @@ export function SelectOptionRow({
       // cmdk matches on `value`; the label is what the user actually types.
       value={`${option.label} ${option.value}`}
       disabled={option.disabled}
+      title={option.disabled ? option.description || option.label : undefined}
       onSelect={() => {
         if (option.disabled) return;
         onSelect(option);
@@ -111,7 +112,7 @@ export function SelectOptionRow({
                 "h-3.5 w-3.5 transition-transform duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                 // The glyph points along the writing direction when closed and
                 // down when open, in both locales.
-                expanded ? "rotate-90" : "rtl:rotate-180"
+                expanded ? "rotate-90" : "rtl:rotate-180",
               )}
             />
           </button>

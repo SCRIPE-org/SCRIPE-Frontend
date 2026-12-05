@@ -119,7 +119,7 @@ describe("TenantSettingsEditDialog (BAM-03, SEC-07)", () => {
         settings={buildSettings({ identityProviderMode: "inherit" })}
         onSave={onSave}
         isSaving={false}
-      />
+      />,
     );
 
     expect(screen.getByText("tenant.identityProviderMode")).toBeInTheDocument();
@@ -137,7 +137,7 @@ describe("TenantSettingsEditDialog (BAM-03, SEC-07)", () => {
         passwordMinLength: 10,
         loginLockoutThreshold: 5,
         loginLockoutMinutes: 15,
-      })
+      }),
     );
   });
 
@@ -150,11 +150,13 @@ describe("TenantSettingsEditDialog (BAM-03, SEC-07)", () => {
         settings={buildSettings()}
         onSave={vi.fn()}
         isSaving={false}
-      />
+      />,
     );
 
     const minLenInput = document.getElementById("dialog-password-min-length") as HTMLInputElement;
-    const lockoutThreshold = document.getElementById("dialog-lockout-threshold") as HTMLInputElement;
+    const lockoutThreshold = document.getElementById(
+      "dialog-lockout-threshold",
+    ) as HTMLInputElement;
     const lockoutDuration = document.getElementById("dialog-lockout-duration") as HTMLInputElement;
 
     expect(minLenInput).toHaveAttribute("min", "8");
@@ -176,7 +178,7 @@ describe("TenantSettingsEditDialog (BAM-03, SEC-07)", () => {
         onSave={onSave}
         isSaving={false}
         canEditPlatformManagedFields={false}
-      />
+      />,
     );
 
     const auditTab = screen.getByRole("tab", { name: "tenant.audit" });
@@ -205,10 +207,12 @@ describe("TenantSettingsEditDialog (BAM-03, SEC-07)", () => {
         })}
         onSave={onSave}
         isSaving={false}
-      />
+      />,
     );
 
-    const historyInput = document.getElementById("dialog-password-history-count") as HTMLInputElement;
+    const historyInput = document.getElementById(
+      "dialog-password-history-count",
+    ) as HTMLInputElement;
     const requireLower = document.getElementById("dialog-require-lowercase")!;
     const checkBreached = document.getElementById("dialog-check-breached")!;
 
@@ -225,7 +229,7 @@ describe("TenantSettingsEditDialog (BAM-03, SEC-07)", () => {
         passwordRequireLowercase: true,
         passwordHistoryCount: 10,
         checkBreachedPasswords: false,
-      })
+      }),
     );
   });
 
@@ -242,7 +246,7 @@ describe("TenantSettingsEditDialog (BAM-03, SEC-07)", () => {
         })}
         onSave={onSave}
         isSaving={false}
-      />
+      />,
     );
 
     expect(screen.getByText("tenant.authenticationMode")).toBeInTheDocument();
@@ -264,7 +268,7 @@ describe("TenantSettingsEditDialog (BAM-03, SEC-07)", () => {
       expect.objectContaining({
         authenticationMode: "SsoOnly",
         allowOwnerBreakGlassLocalLogin: false,
-      })
+      }),
     );
   });
 

@@ -22,14 +22,14 @@ export function usePluginHost() {
         plugin.bridge.send(message);
       }
     },
-    [activePlugins]
+    [activePlugins],
   );
 
   const sendTo = useCallback(
     (installationId: string, message: HostToPluginMessage) => {
       activePlugins.get(installationId)?.bridge.send(message);
     },
-    [activePlugins]
+    [activePlugins],
   );
 
   return {

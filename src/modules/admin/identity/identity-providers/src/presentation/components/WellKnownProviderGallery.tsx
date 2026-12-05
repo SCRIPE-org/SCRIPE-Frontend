@@ -531,7 +531,7 @@ export function WellKnownProviderGallery({ onSelect, selectedId }: WellKnownProv
                 "group relative flex h-auto cursor-pointer flex-col items-center gap-2.5 whitespace-normal rounded-nx-md border p-4 text-center font-normal transition-[border-color,background-color,box-shadow] duration-nx-micro motion-reduce:transition-none",
                 isSelected
                   ? "border-nx-accent bg-nx-accent-wash hover:bg-nx-accent-wash"
-                  : "border-nx-line hover:border-[color:color-mix(in_srgb,var(--nx-accent)_40%,transparent)] hover:bg-nx-accent-wash"
+                  : "border-nx-line hover:border-[color:color-mix(in_srgb,var(--nx-accent)_40%,transparent)] hover:bg-nx-accent-wash",
               )}
               aria-pressed={isSelected}
               title={t(`identityProviders.gallery.${tpl.id}.description`)}

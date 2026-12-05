@@ -29,15 +29,27 @@ describe("crmWorkflowEngine & Instant Auto-Drop Engine", () => {
 
     it("evaluates target close date and loss reasons", () => {
       expect(isFieldSatisfiedOnRecord("targetCloseDate", {})).toBe(false);
-      expect(isFieldSatisfiedOnRecord("targetCloseDate", { targetCloseDate: "2026-12-31" })).toBe(true);
+      expect(isFieldSatisfiedOnRecord("targetCloseDate", { targetCloseDate: "2026-12-31" })).toBe(
+        true,
+      );
       expect(isFieldSatisfiedOnRecord("lossReasonCode", {})).toBe(false);
-      expect(isFieldSatisfiedOnRecord("lossReasonCode", { lossReasonCode: "competitor" })).toBe(true);
-      expect(isFieldSatisfiedOnRecord("disqualificationReason", { disqualificationReason: "budget" })).toBe(true);
+      expect(isFieldSatisfiedOnRecord("lossReasonCode", { lossReasonCode: "competitor" })).toBe(
+        true,
+      );
+      expect(
+        isFieldSatisfiedOnRecord("disqualificationReason", { disqualificationReason: "budget" }),
+      ).toBe(true);
     });
 
     it("evaluates custom and generic fields safely", () => {
-      expect(isFieldSatisfiedOnRecord("solutionFitConfirmed", { fields: { solutionFitConfirmed: true } })).toBe(true);
-      expect(isFieldSatisfiedOnRecord("custom:tier", { customFields: { "custom:tier": "Gold" } })).toBe(true);
+      expect(
+        isFieldSatisfiedOnRecord("solutionFitConfirmed", {
+          fields: { solutionFitConfirmed: true },
+        }),
+      ).toBe(true);
+      expect(
+        isFieldSatisfiedOnRecord("custom:tier", { customFields: { "custom:tier": "Gold" } }),
+      ).toBe(true);
       expect(isFieldSatisfiedOnRecord("missingField", {})).toBe(false);
     });
   });
@@ -48,7 +60,7 @@ describe("crmWorkflowEngine & Instant Auto-Drop Engine", () => {
       expect(result.allowed).toBe(true);
       expect(result.status).toBe("allowed_instant");
       expect(result.requiresScreen).toBe(false);
-      expect(result.actionLabel).toBe("⚡ Drop to Move");
+      expect(result.actionLabel).toBe("Drop to Move");
     });
 
     it("allows instant auto-drop from New -> Working", () => {
@@ -85,14 +97,22 @@ describe("crmWorkflowEngine & Instant Auto-Drop Engine", () => {
 
   describe("Deal Workflow Transitions", () => {
     it("allows instant auto-drop from Discovery -> Qualification", () => {
-      const result = evaluateWorkflowTransition(dealWorkflow, "default.discovery", "default.qualification");
+      const result = evaluateWorkflowTransition(
+        dealWorkflow,
+        "default.discovery",
+        "default.qualification",
+      );
       expect(result.allowed).toBe(true);
       expect(result.status).toBe("allowed_instant");
       expect(result.requiresScreen).toBe(false);
     });
 
     it("allows instant auto-drop backward from Qualification -> Discovery without forced dialog", () => {
-      const result = evaluateWorkflowTransition(dealWorkflow, "default.qualification", "default.discovery");
+      const result = evaluateWorkflowTransition(
+        dealWorkflow,
+        "default.qualification",
+        "default.discovery",
+      );
       expect(result.allowed).toBe(true);
       expect(result.status).toBe("allowed_instant");
       expect(result.requiresScreen).toBe(false);
@@ -100,9 +120,14 @@ describe("crmWorkflowEngine & Instant Auto-Drop Engine", () => {
     });
 
     it("requires screen when moving to Proposal with missing party or amount", () => {
-      const result = evaluateWorkflowTransition(dealWorkflow, "default.solution_fit", "default.proposal", {
-        estimatedAmount: 0,
-      });
+      const result = evaluateWorkflowTransition(
+        dealWorkflow,
+        "default.solution_fit",
+        "default.proposal",
+        {
+          estimatedAmount: 0,
+        },
+      );
       expect(result.allowed).toBe(true);
       expect(result.status).toBe("allowed_screen_required");
       expect(result.requiresScreen).toBe(true);
@@ -110,25 +135,38 @@ describe("crmWorkflowEngine & Instant Auto-Drop Engine", () => {
     });
 
     it("allows instant drop to Proposal when party and amount are already satisfied", () => {
-      const result = evaluateWorkflowTransition(dealWorkflow, "default.solution_fit", "default.proposal", {
-        partyId: "org-al-ahly",
-        estimatedAmount: 180000,
-        fields: { solutionFitConfirmed: true },
-      });
+      const result = evaluateWorkflowTransition(
+        dealWorkflow,
+        "default.solution_fit",
+        "default.proposal",
+        {
+          partyId: "org-al-ahly",
+          estimatedAmount: 180000,
+          fields: { solutionFitConfirmed: true },
+        },
+      );
       expect(result.allowed).toBe(true);
       expect(result.status).toBe("allowed_instant");
       expect(result.requiresScreen).toBe(false);
     });
 
     it("blocks restricted transitions that have no edge or wildcard defined", () => {
-      const result = evaluateWorkflowTransition(dealWorkflow, "default.closed_lost", "default.negotiation");
+      const result = evaluateWorkflowTransition(
+        dealWorkflow,
+        "default.closed_lost",
+        "default.negotiation",
+      );
       expect(result.allowed).toBe(false);
       expect(result.status).toBe("blocked");
       expect(result.reason).toContain("No transition is configured");
     });
 
     it("blocks unconnected Solution Fit -> Discovery on canonical wf-deal-default with requiresScreen: false", () => {
-      const result = evaluateWorkflowTransition(dealWorkflow, "default.solution_fit", "default.discovery");
+      const result = evaluateWorkflowTransition(
+        dealWorkflow,
+        "default.solution_fit",
+        "default.discovery",
+      );
       expect(result.allowed).toBe(false);
       expect(result.status).toBe("blocked");
       expect(result.requiresScreen).toBe(false);
@@ -163,7 +201,11 @@ describe("crmWorkflowEngine & Instant Auto-Drop Engine", () => {
           },
         ],
       };
-      const result = evaluateWorkflowTransition(customWf, "default.solution_fit", "default.discovery");
+      const result = evaluateWorkflowTransition(
+        customWf,
+        "default.solution_fit",
+        "default.discovery",
+      );
       expect(result.allowed).toBe(true);
       expect(result.status).toBe("allowed_instant");
       expect(result.requiresScreen).toBe(false);
@@ -185,28 +227,43 @@ describe("crmWorkflowEngine & Instant Auto-Drop Engine", () => {
           },
         ],
       };
-      const result = evaluateWorkflowTransition(customWf, "custom.legal_audit", "default.closed_lost", {
-        lossReasonCode: "TIMING",
-        fields: { closeNotes: "Deferred by board" },
-      });
+      const result = evaluateWorkflowTransition(
+        customWf,
+        "custom.legal_audit",
+        "default.closed_lost",
+        {
+          lossReasonCode: "TIMING",
+          fields: { closeNotes: "Deferred by board" },
+        },
+      );
       expect(result.allowed).toBe(true);
       expect(result.status).toBe("allowed_instant");
     });
 
     it("evaluates Solution Fit -> Proposal as allowed_instant when top-level solutionFitConfirmed, partyId, and amount are satisfied", () => {
-      const partial = evaluateWorkflowTransition(dealWorkflow, "default.solution_fit", "default.proposal", {
-        solutionFitConfirmed: true,
-        partyId: "p-1",
-      });
+      const partial = evaluateWorkflowTransition(
+        dealWorkflow,
+        "default.solution_fit",
+        "default.proposal",
+        {
+          solutionFitConfirmed: true,
+          partyId: "p-1",
+        },
+      );
       expect(partial.allowed).toBe(true);
       expect(partial.requiredFields).not.toContain("solutionFitConfirmed");
       expect(partial.requiredFields).not.toContain("partyId");
 
-      const full = evaluateWorkflowTransition(dealWorkflow, "default.solution_fit", "default.proposal", {
-        solutionFitConfirmed: true,
-        partyId: "p-1",
-        estimatedAmount: 100000,
-      });
+      const full = evaluateWorkflowTransition(
+        dealWorkflow,
+        "default.solution_fit",
+        "default.proposal",
+        {
+          solutionFitConfirmed: true,
+          partyId: "p-1",
+          estimatedAmount: 100000,
+        },
+      );
       expect(full.allowed).toBe(true);
       expect(full.status).toBe("allowed_instant");
       expect(full.requiresScreen).toBe(false);
@@ -221,17 +278,27 @@ describe("crmWorkflowEngine & Instant Auto-Drop Engine", () => {
 
   describe("Bilingual Arabic RTL Parity", () => {
     it("returns localized Arabic actionLabel and reason when locale is ar", () => {
-      const resAr = evaluateWorkflowTransition(dealWorkflow, "default.discovery", "default.qualification", {
-        locale: "ar",
-      });
-      expect(resAr.actionLabel).toBe("⚡ أفلت للنقل");
+      const resAr = evaluateWorkflowTransition(
+        dealWorkflow,
+        "default.discovery",
+        "default.qualification",
+        {
+          locale: "ar",
+        },
+      );
+      expect(resAr.actionLabel).toBe("أفلت للنقل");
       expect(resAr.reason).toBe("الانتقال متاح فوراً.");
     });
 
     it("returns localized Arabic blocked reason when transition is restricted", () => {
-      const resAr = evaluateWorkflowTransition(dealWorkflow, "default.closed_lost", "default.negotiation", {
-        locale: "ar",
-      });
+      const resAr = evaluateWorkflowTransition(
+        dealWorkflow,
+        "default.closed_lost",
+        "default.negotiation",
+        {
+          locale: "ar",
+        },
+      );
       expect(resAr.allowed).toBe(false);
       expect(resAr.actionLabel).toBe("محظور");
       expect(resAr.reason).toContain("لا يوجد انتقال مُعدّ");

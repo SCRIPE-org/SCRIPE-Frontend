@@ -5,7 +5,8 @@ export const en = {
   crm: {
     reports: {
       title: "Commercial Pipeline & Funnel Analytics",
-      subtitle: "Multi-currency isolated buckets + real-time converted base currency valuation and lead conversion funnel analytics",
+      subtitle:
+        "Multi-currency isolated buckets + real-time converted base currency valuation and lead conversion funnel analytics",
       currencyBucketSingular: "Currency Bucket",
       currencyBucketPlural: "Currency Buckets",
       basePrefix: "Base",
@@ -14,7 +15,8 @@ export const en = {
       refresh: "Refresh",
       exportCsvBtn: "Export CSV Summary",
       csvAlertTitle: "Commercial Report Prepared",
-      csvAlertDesc: "Multi-currency pipeline snapshot, weighted stage forecast, and lead conversion funnel exported for currency bucket",
+      csvAlertDesc:
+        "Multi-currency pipeline snapshot, weighted stage forecast, and lead conversion funnel exported for currency bucket",
       loadFailedTitle: "Failed to Load Commercial Analytics",
       retryBtn: "Retry",
       activePipelineLabel: "Active Pipeline",
@@ -34,7 +36,8 @@ export const en = {
       followUpTasksCount: "Follow-up Tasks",
       outboundSentCount: "Outbound Sent",
       velocityTitle: "Pipeline Velocity & Weighted Forecast by Stage",
-      velocitySubtitle: "Strict currency isolation enforced — amounts are never summed across distinct currency codes.",
+      velocitySubtitle:
+        "Strict currency isolation enforced — amounts are never summed across distinct currency codes.",
       workflowCanvasBtn: "Workflow Canvas",
       winProbSuffix: "Win Prob",
       customerVerificationGateBadge: "Customer Verification Gate",

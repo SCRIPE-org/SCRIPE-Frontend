@@ -1,46 +1,98 @@
 "use client";
 
+import { useMemo } from "react";
 import { useLogsViewModel } from "../viewmodels/useLogsViewModel";
 import { Button } from "@core/ui/button";
-import { Skeleton } from "@core/ui/skeleton";
 import { ErrorMessage } from "@core/ui/error-message";
-import { EmptyState } from "@core/ui/empty-state";
-import { Card, CardContent } from "@core/ui/card";
-import { Table, TableBody, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from "@core/ui/pagination";
+  TanStackCrudTable,
+  CellDate,
+  CellNumeric,
+  CellStatusDot,
+  type DataGridColumn,
+} from "@core/crud";
 import { RefreshCw, Activity } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { cn } from "@core/common/utils";
-import { LogRow } from "../components/LogRow";
+import type { PluginExecutionLog } from "../../domain/entities/PluginExecutionLog";
 
 interface PluginLogsViewProps {
   installationId: string;
 }
 
 /**
- * Presentation UI component rendering the plugin logs view.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*).
+ * Presentation UI component rendering the plugin execution logs view via `TanStackCrudTable`.
  */
 export function PluginLogsView({ installationId }: PluginLogsViewProps) {
   const { t } = useI18n();
-  const { logs, isLoading, isError, refetch, page, totalPages, goToPage, totalCount } =
-    useLogsViewModel(installationId);
+  const {
+    logs,
+    isLoading,
+    isError,
+    refetch,
+    page,
+    pageSize,
+    totalPages,
+    goToPage,
+    totalCount,
+    sortBy,
+    sortDirection,
+    handleSortChange,
+  } = useLogsViewModel(installationId);
 
-  if (isLoading) {
-    return (
-      <div className="flex flex-col gap-2 p-4">
-        {Array.from({ length: 8 }).map((_, i) => (
-          <Skeleton key={i} className="h-10 rounded-nx-sm" />
-        ))}
-      </div>
-    );
-  }
+  const columns = useMemo<DataGridColumn<PluginExecutionLog>[]>(
+    () => [
+      {
+        key: "isSuccess",
+        label: t("plugins.logsColStatus"),
+        priority: "core",
+        sortable: true,
+        render: (_value, log) => (
+          <CellStatusDot
+            tone={log.isSuccess ? "success" : "danger"}
+            label={log.isSuccess ? t("plugins.logsStatusOk") : t("plugins.logsStatusFail")}
+          />
+        ),
+      },
+      {
+        key: "endpoint",
+        label: t("plugins.logsColEndpoint"),
+        priority: "core",
+        sortable: true,
+        locked: true,
+        render: (_value, log) => (
+          <div className="flex min-w-0 items-center gap-2">
+            {log.statusCode != null && (
+              <span className="shrink-0 text-xs text-nx-ink-3 tabular-nums" dir="ltr">
+                {log.statusCode}
+              </span>
+            )}
+            <code className="truncate font-mono text-xs text-nx-ink-2" dir="ltr">
+              {log.endpoint}
+            </code>
+          </div>
+        ),
+      },
+      {
+        key: "durationMs",
+        label: t("plugins.logsColDuration"),
+        priority: "secondary",
+        sortable: true,
+        numeric: true,
+        align: "end",
+        render: (_value, log) => (
+          <CellNumeric value={log.durationMs} suffix="ms" tone="muted" align="end" />
+        ),
+      },
+      {
+        key: "executedAt",
+        label: t("plugins.logsColExecutedAt"),
+        priority: "secondary",
+        sortable: true,
+        render: (_value, log) => <CellDate value={log.executedAt} format="datetime" muted />,
+      },
+    ],
+    [t],
+  );
 
   if (isError) {
     return (
@@ -48,85 +100,49 @@ export function PluginLogsView({ installationId }: PluginLogsViewProps) {
     );
   }
 
-  if (logs.length === 0) {
-    return <EmptyState icon={Activity} title={t("plugins.logsEmpty")} className="my-6" />;
-  }
-
   return (
-    <Card>
-      <CardContent className="p-0">
-        <div className="flex items-center justify-between border-b border-nx-line px-4 py-2">
-          <span className="text-xs text-nx-ink-3">
-            {t("plugins.logsTotalExecutions", { count: String(totalCount) })}
-          </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
-            onClick={() => refetch()}
-            aria-label={t("common.refresh")}
-          >
-            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-          </Button>
+    <TanStackCrudTable
+      tableId="plugins.logs"
+      data={logs}
+      columns={columns}
+      loading={isLoading}
+      enableResponsiveColumns
+      enableColumnVisibility
+      enableDensityToggle
+      sortColumn={sortBy}
+      sortDirection={sortDirection}
+      onSortChange={handleSortChange}
+      onRefresh={() => void refetch()}
+      toolbarLeading={
+        <span className="text-xs text-nx-ink-3 tabular-nums">
+          {t("plugins.logsTotalExecutions", { count: String(totalCount) })}
+        </span>
+      }
+      toolbarTrailing={
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7"
+          onClick={() => refetch()}
+          aria-label={t("common.refresh")}
+        >
+          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+        </Button>
+      }
+      pagination={{
+        currentPage: page,
+        pageSize,
+        itemsCount: totalCount,
+        pagesCount: totalPages,
+        onPageChange: goToPage,
+      }}
+      hidePagination={totalPages <= 1}
+      emptyState={
+        <div className="flex flex-col items-center gap-2 py-6 text-center">
+          <Activity className="h-7 w-7 text-nx-ink-3" aria-hidden="true" />
+          <p className="text-sm text-nx-ink-2">{t("plugins.logsEmpty")}</p>
         </div>
-
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("plugins.logsColStatus")}</TableHead>
-              <TableHead>{t("plugins.logsColEndpoint")}</TableHead>
-              <TableHead variant="numeric">{t("plugins.logsColDuration")}</TableHead>
-              <TableHead className="hidden sm:table-cell">
-                {t("plugins.logsColExecutedAt")}
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {logs.map((log) => (
-              <LogRow key={log.id} log={log} />
-            ))}
-          </TableBody>
-        </Table>
-
-        {/* Pagination — composed from the core pagination primitives */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-3 border-t border-nx-line p-4">
-            <Pagination className="mx-0 w-auto">
-              <PaginationContent>
-                <PaginationItem>
-                  <PaginationPrevious
-                    href="#"
-                    aria-disabled={page === 1 || undefined}
-                    tabIndex={page === 1 ? -1 : undefined}
-                    className={cn("h-8", page === 1 && "pointer-events-none opacity-50")}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      goToPage(page - 1);
-                    }}
-                  />
-                </PaginationItem>
-                <PaginationItem>
-                  <span className="px-2 text-xs tabular-nums text-nx-ink-3">
-                    {t("plugins.logsPage", { page: String(page), total: String(totalPages) })}
-                  </span>
-                </PaginationItem>
-                <PaginationItem>
-                  <PaginationNext
-                    href="#"
-                    aria-disabled={page === totalPages || undefined}
-                    tabIndex={page === totalPages ? -1 : undefined}
-                    className={cn("h-8", page === totalPages && "pointer-events-none opacity-50")}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      goToPage(page + 1);
-                    }}
-                  />
-                </PaginationItem>
-              </PaginationContent>
-            </Pagination>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+      }
+    />
   );
 }

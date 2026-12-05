@@ -75,14 +75,14 @@ function createContainer(): AuthContainer {
   const authService = new AuthService(apiService);
   const authRepository = new AuthRepository(authService);
   const tenantResolutionRepository = new TenantResolutionRepository(
-    new TenantResolutionService(publicApiService)
+    new TenantResolutionService(publicApiService),
   );
   const ssoRepository = new SsoRepository(new SsoService(publicApiService));
   const passwordResetRepository = new PasswordResetRepository(
-    new PasswordResetService(publicApiService)
+    new PasswordResetService(publicApiService),
   );
   const accountSetupRepository = new AccountSetupRepository(
-    new AccountSetupService(publicApiService)
+    new AccountSetupService(publicApiService),
   );
   const signupRepository = new SignupRepository(new SignupService(publicApiService));
   const passkeyRepository = new PasskeyRepository(new PasskeyService(apiService));

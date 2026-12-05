@@ -35,7 +35,7 @@ describe("SileoToaster — Component Viewport", () => {
           roundness: 16,
           autopilot: true,
         }),
-      })
+      }),
     );
     const props = mockToaster.mock.calls[0]?.[0];
     expect(props).not.toHaveProperty("theme");
@@ -53,7 +53,7 @@ describe("SileoToaster — Component Viewport", () => {
           roundness: 16,
           autopilot: true,
         }),
-      })
+      }),
     );
   });
 
@@ -67,7 +67,7 @@ describe("SileoToaster — Component Viewport", () => {
             description: expect.stringContaining("text-[#c5ccc6]"),
           }),
         }),
-      })
+      }),
     );
 
     render(<SileoToaster position="top-right" theme="light" />);
@@ -79,7 +79,7 @@ describe("SileoToaster — Component Viewport", () => {
             description: expect.stringContaining("text-[#4b504c]"),
           }),
         }),
-      })
+      }),
     );
   });
 
@@ -95,7 +95,7 @@ describe("SileoToaster — Component Viewport", () => {
             className: "bg-indigo-500 text-white",
           },
         }}
-      />
+      />,
     );
 
     expect(mockToaster).toHaveBeenCalledWith(
@@ -107,7 +107,7 @@ describe("SileoToaster — Component Viewport", () => {
             button: expect.stringContaining("bg-indigo-500"),
           }),
         }),
-      })
+      }),
     );
   });
 

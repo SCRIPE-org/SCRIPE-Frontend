@@ -63,7 +63,9 @@ export function isSafeInlineIconSvg(dataUri: string): boolean {
       for (const attr of Array.from(el.attributes)) {
         const attrName = attr.name.toLowerCase();
         if (!ALLOWED_SVG_ICON_ATTRS.has(attrName)) return false;
-        if (/javascript:|vbscript:|data\s*:\s*text\/html|expression\s*\(|url\s*\(/i.test(attr.value)) {
+        if (
+          /javascript:|vbscript:|data\s*:\s*text\/html|expression\s*\(|url\s*\(/i.test(attr.value)
+        ) {
           return false;
         }
       }

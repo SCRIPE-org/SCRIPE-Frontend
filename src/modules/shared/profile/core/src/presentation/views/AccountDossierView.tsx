@@ -117,7 +117,9 @@ export function AccountDossierView() {
     <div className="space-y-6 min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-nx-ink">{t("profile.dossier.title")}</h1>
+          <h1 className="text-xl font-bold tracking-tight text-nx-ink">
+            {t("profile.dossier.title")}
+          </h1>
           <p className="text-xs text-nx-ink-3 mt-1">{t("profile.dossier.description")}</p>
         </div>
         <div className="flex items-center gap-2">

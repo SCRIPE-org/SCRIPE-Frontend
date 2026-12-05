@@ -34,7 +34,7 @@ export function TenantGetStartedSteps({
               color: "var(--nx-accent)",
             }}
           >
-            <Rocket className="h-4.5 w-4.5" />
+            <Rocket className="h-4 w-4" />
           </div>
           <div className="min-w-0">
             <h3 className="truncate text-sm font-semibold text-nx-ink">
@@ -70,7 +70,7 @@ export function TenantGetStartedSteps({
                   ? "border-nx-accent bg-nx-accent-wash"
                   : isDone
                     ? "border-nx-line bg-nx-raised"
-                    : "border-nx-line bg-transparent hover:border-nx-line-hi hover:bg-nx-raised"
+                    : "border-nx-line bg-transparent hover:border-nx-line-hi hover:bg-nx-raised",
               )}
             >
               <div className="min-w-0">
@@ -82,7 +82,7 @@ export function TenantGetStartedSteps({
                         ? "border-success/40 bg-success/15 text-success"
                         : isCurrent
                           ? "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill"
-                          : "border-nx-line bg-nx-raised text-nx-ink-3"
+                          : "border-nx-line bg-nx-raised text-nx-ink-3",
                     )}
                   >
                     {isDone ? <Check className="h-3 w-3" /> : step.id}

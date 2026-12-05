@@ -109,7 +109,7 @@ describe("VenueOverviewService", () => {
       mockSchedulableResourceRepo as never,
       mockProfileRepo as never,
       mockFacilityRepo as never,
-      mockCustomerRepo as never
+      mockCustomerRepo as never,
     );
 
     const overview = await service.getOverview("facility-1", "2026-09-12");
@@ -178,7 +178,7 @@ describe("VenueOverviewService", () => {
       mockSchedulableResourceRepo as never,
       mockProfileRepo as never,
       mockFacilityRepo as never,
-      failingCustomerRepo as never
+      failingCustomerRepo as never,
     );
 
     const overview = await service.getOverview("facility-1", "2026-09-12");
@@ -199,7 +199,7 @@ describe("VenueOverviewService", () => {
       mockSchedulableResourceRepo as never,
       mockProfileRepo as never,
       noFacilities as never,
-      mockCustomerRepo as never
+      mockCustomerRepo as never,
     );
 
     const overview = await service.getOverview();
@@ -246,7 +246,7 @@ describe("VenueOverviewService", () => {
       selectedResources as never,
       selectedProfiles as never,
       selectedFacilityRepo as never,
-      mockCustomerRepo as never
+      mockCustomerRepo as never,
     );
 
     const overview = await service.getOverview("facility-2", "2026-09-12");
@@ -274,7 +274,7 @@ describe("VenueOverviewService", () => {
       resourceRepo as never,
       mockProfileRepo as never,
       mockFacilityRepo as never,
-      mockCustomerRepo as never
+      mockCustomerRepo as never,
     );
 
     const overview = await service.getOverview("facility-1", "2026-09-12");
@@ -304,7 +304,7 @@ describe("VenueOverviewService", () => {
       mockSchedulableResourceRepo as never,
       mockProfileRepo as never,
       mockFacilityRepo as never,
-      mockCustomerRepo as never
+      mockCustomerRepo as never,
     );
 
     const overview = await service.getOverview("facility-1", "2026-09-12");
@@ -345,7 +345,7 @@ describe("VenueOverviewService", () => {
 
     expect(mockApi.get).toHaveBeenCalledTimes(1);
     expect(mockApi.get).toHaveBeenCalledWith(
-      expect.stringContaining("/v1/venue-overview?facilityId=fac-123&date=2026-09-12")
+      expect.stringContaining("/v1/venue-overview?facilityId=fac-123&date=2026-09-12"),
     );
     expect(overview.stage).toBe("ready");
     expect(overview.facilityName).toBe("Metis Cairo Club");

@@ -18,7 +18,7 @@ export class ApiKeyService implements IApiKeyService {
   }): Promise<{ items: ApiKeyDto[]; totalCount: number }> {
     const url = buildUrl(
       API_KEYS_ENDPOINTS.LIST,
-      params as unknown as Record<string, string | number | boolean | null | undefined>
+      params as unknown as Record<string, string | number | boolean | null | undefined>,
     );
     return this.api.get(url);
   }

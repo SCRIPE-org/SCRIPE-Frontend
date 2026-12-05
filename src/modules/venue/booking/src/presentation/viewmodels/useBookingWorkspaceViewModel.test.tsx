@@ -173,7 +173,7 @@ describe("useBookingWorkspaceViewModel", () => {
 
     await act(async () => {
       await expect(
-        result.current.createCustomer("Mona Hassan", "Person", "synthetic-phone")
+        result.current.createCustomer("Mona Hassan", "Person", "synthetic-phone"),
       ).rejects.toThrow("Network response was lost");
     });
     await act(async () => {
@@ -198,7 +198,7 @@ describe("useBookingWorkspaceViewModel", () => {
         date: "2026-09-10",
         startTime: "10:30",
         durationMinutes: 90,
-      })
+      }),
     );
 
     await waitFor(() => expect(result.current.setupLoading).toBe(false));
@@ -223,7 +223,7 @@ describe("useBookingWorkspaceViewModel", () => {
     const container = makeContainer();
     vi.mocked(getVenueContainer).mockReturnValue(container as never);
     const { result } = renderHook(() =>
-      useBookingWorkspaceViewModel({ durationMinutes: undefined })
+      useBookingWorkspaceViewModel({ durationMinutes: undefined }),
     );
 
     await waitFor(() => expect(result.current.setupLoading).toBe(false));
@@ -283,7 +283,7 @@ describe("useBookingWorkspaceViewModel", () => {
   it("maps a complete availability network failure to a retryable workspace error", async () => {
     const container = makeContainer();
     container.availabilityRepository.search.mockRejectedValue(
-      new Error("Availability service unavailable")
+      new Error("Availability service unavailable"),
     );
     vi.mocked(getVenueContainer).mockReturnValue(container as never);
     const { result } = renderHook(() => useBookingWorkspaceViewModel());
@@ -324,7 +324,7 @@ describe("useBookingWorkspaceViewModel", () => {
   it("preserves a backend validation message when hold creation fails", async () => {
     const container = makeContainer();
     container.bookingRepository.createHold.mockRejectedValue(
-      new Error("Hold duration is outside policy")
+      new Error("Hold duration is outside policy"),
     );
     vi.mocked(getVenueContainer).mockReturnValue(container as never);
     const { result } = renderHook(() => useBookingWorkspaceViewModel());
@@ -361,7 +361,7 @@ describe("useBookingWorkspaceViewModel", () => {
     expect(container.bookingRepository.createDraft).toHaveBeenCalledTimes(1);
     expect(container.bookingRepository.createHold).toHaveBeenCalledTimes(2);
     expect(container.bookingRepository.createHold.mock.calls[1]?.[1]).toBe(
-      container.bookingRepository.createHold.mock.calls[0]?.[1]
+      container.bookingRepository.createHold.mock.calls[0]?.[1],
     );
     expect(result.current.state.stage).toBe("held");
   });
@@ -384,7 +384,7 @@ describe("useBookingWorkspaceViewModel", () => {
 
     expect(container.bookingRepository.createDraft).toHaveBeenCalledTimes(2);
     expect(container.bookingRepository.createDraft.mock.calls[1]?.[0].idempotencyKey).toBe(
-      container.bookingRepository.createDraft.mock.calls[0]?.[0].idempotencyKey
+      container.bookingRepository.createDraft.mock.calls[0]?.[0].idempotencyKey,
     );
     expect(container.bookingRepository.createHold).toHaveBeenCalledTimes(1);
     expect(result.current.state.stage).toBe("held");
@@ -402,7 +402,7 @@ describe("useBookingWorkspaceViewModel", () => {
     expect(container.bookingRepository.createDraft).toHaveBeenCalledTimes(1);
     expect(container.bookingRepository.createHold).toHaveBeenCalledTimes(1);
     expect(container.bookingRepository.createDraft.mock.invocationCallOrder[0]).toBeLessThan(
-      container.bookingRepository.createHold.mock.invocationCallOrder[0]
+      container.bookingRepository.createHold.mock.invocationCallOrder[0],
     );
     expect(result.current.state.stage).toBe("held");
 
@@ -413,7 +413,7 @@ describe("useBookingWorkspaceViewModel", () => {
     expect(container.bookingRepository.confirm).toHaveBeenCalledWith(
       "reservation-1",
       expect.any(String),
-      "quote-1"
+      "quote-1",
     );
     expect(result.current.state.stage).toBe("confirmed");
 
@@ -442,7 +442,7 @@ describe("useBookingWorkspaceViewModel", () => {
 
     expect(container.bookingRepository.confirm).toHaveBeenCalledTimes(2);
     expect(container.bookingRepository.confirm.mock.calls[1]?.[1]).toBe(
-      container.bookingRepository.confirm.mock.calls[0]?.[1]
+      container.bookingRepository.confirm.mock.calls[0]?.[1],
     );
     expect(result.current.state.stage).toBe("confirmed");
   });
@@ -463,7 +463,7 @@ describe("useBookingWorkspaceViewModel", () => {
         adjustmentAmount: -20,
         reason: "approved concession",
         idempotencyKey: expect.any(String),
-      })
+      }),
     );
     expect(result.current.priceQuote?.grandTotal).toBe(230);
   });

@@ -53,7 +53,7 @@ export function VerificationStep({ wizard }: VerificationStepProps) {
   const maskedEmail = wizard.wizardData.email.replace(
     /^(.{2})(.*)(@.*)$/,
     (_, start: string, mid: string, end: string) =>
-      start + "•".repeat(Math.min(mid.length, 5)) + end
+      start + "•".repeat(Math.min(mid.length, 5)) + end,
   );
 
   return (

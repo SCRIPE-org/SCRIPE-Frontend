@@ -100,9 +100,9 @@ export const en = {
       additiveNotice:
         "Field restrictions apply additively across all groups assigned to a member. Restrictions on dotted resources (such as crm.opportunities) apply to read and write actions.",
       alreadyAdded: "This resource already has a restriction entry.",
-      duplicateField: "Field \"{{field}}\" is already restricted for this resource.",
+      duplicateField: 'Field "{{field}}" is already restricted for this resource.',
       requiredFieldAlert:
-        "Field \"{{field}}\" is required, so restricting it will be rejected on save. Make it optional first or remove it here.",
+        'Field "{{field}}" is required, so restricting it will be rejected on save. Make it optional first or remove it here.',
       suggestionsTruncated:
         "Showing the first set of custom field keys for this resource. You can still type any exact field key.",
       suggestionsUnavailable:

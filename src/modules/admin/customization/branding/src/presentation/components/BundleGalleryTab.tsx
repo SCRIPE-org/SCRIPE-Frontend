@@ -48,7 +48,7 @@ export function BundleGalleryTab() {
                 "focus-visible:shadow-nx-focus focus-visible:outline-none",
                 vm.filters.bundleType === opt.value
                   ? "bg-nx-surface text-nx-ink shadow-nx-sm hover:bg-nx-surface"
-                  : "text-nx-ink-2 hover:bg-transparent hover:text-nx-ink"
+                  : "text-nx-ink-2 hover:bg-transparent hover:text-nx-ink",
               )}
             >
               {opt.label}

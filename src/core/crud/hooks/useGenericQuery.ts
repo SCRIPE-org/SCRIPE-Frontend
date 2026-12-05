@@ -7,7 +7,7 @@ export function useGenericQuery<T, TParams = any>(
   fetcher: (params: TParams) => Promise<PaginatedResult<T>>,
   params: TParams,
   enabled: boolean = true,
-  options?: Omit<UseQueryOptions<PaginatedResult<T>>, "queryKey" | "queryFn">
+  options?: Omit<UseQueryOptions<PaginatedResult<T>>, "queryKey" | "queryFn">,
 ) {
   return useQuery({
     queryKey: [...key, params],

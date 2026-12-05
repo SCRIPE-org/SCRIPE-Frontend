@@ -46,7 +46,7 @@ export function useSignupContentViewModel() {
 
   const invalidate = useCallback(
     () => queryClient.invalidateQueries({ queryKey: QUERY_KEY }),
-    [queryClient]
+    [queryClient],
   );
 
   // ── Set Mode ─────────────────────────────────────────────────────────────────
@@ -237,12 +237,12 @@ export function useSignupContentViewModel() {
   // ── Handlers ──────────────────────────────────────────────────────────────────
   const handleSetMode = useCallback(
     (mode: ContentMode) => setModeMutation.mutate(mode),
-    [setModeMutation]
+    [setModeMutation],
   );
 
   const handleUpdateWelcome = useCallback(
     (data: UpdateWelcomeParams) => updateWelcomeMutation.mutate(data),
-    [updateWelcomeMutation]
+    [updateWelcomeMutation],
   );
 
   const handleOpenAddTrustMark = useCallback(() => {
@@ -268,12 +268,12 @@ export function useSignupContentViewModel() {
         createTrustMarkMutation.mutate(data);
       }
     },
-    [editingTrustMark, createTrustMarkMutation, updateTrustMarkMutation]
+    [editingTrustMark, createTrustMarkMutation, updateTrustMarkMutation],
   );
 
   const handleDeleteTrustMark = useCallback(
     (id: string) => deleteTrustMarkMutation.mutate(id),
-    [deleteTrustMarkMutation]
+    [deleteTrustMarkMutation],
   );
 
   const trustMarks = contentQuery.data?.trustMarks;
@@ -288,7 +288,7 @@ export function useSignupContentViewModel() {
       [reordered[idx], reordered[newIdx]] = [reordered[newIdx], reordered[idx]];
       reorderTrustMarksMutation.mutate({ orderedIds: reordered.map((m) => m.id), id });
     },
-    [trustMarks, reorderTrustMarksMutation]
+    [trustMarks, reorderTrustMarksMutation],
   );
 
   const handleOpenAddLogo = useCallback(() => {
@@ -314,12 +314,12 @@ export function useSignupContentViewModel() {
         createCustomerLogoMutation.mutate(data);
       }
     },
-    [editingLogo, createCustomerLogoMutation, updateCustomerLogoMutation]
+    [editingLogo, createCustomerLogoMutation, updateCustomerLogoMutation],
   );
 
   const handleDeleteLogo = useCallback(
     (id: string) => deleteCustomerLogoMutation.mutate(id),
-    [deleteCustomerLogoMutation]
+    [deleteCustomerLogoMutation],
   );
 
   const customerLogos = contentQuery.data?.customerLogos;
@@ -334,7 +334,7 @@ export function useSignupContentViewModel() {
       [reordered[idx], reordered[newIdx]] = [reordered[newIdx], reordered[idx]];
       reorderCustomerLogosMutation.mutate({ orderedIds: reordered.map((l) => l.id), id });
     },
-    [customerLogos, reorderCustomerLogosMutation]
+    [customerLogos, reorderCustomerLogosMutation],
   );
 
   return {

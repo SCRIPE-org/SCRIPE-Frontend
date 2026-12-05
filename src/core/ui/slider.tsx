@@ -45,7 +45,7 @@ const Slider = React.forwardRef<
     className={cn(
       "group relative flex w-full touch-none select-none items-center py-2",
       "data-[disabled]:pointer-events-none",
-      className
+      className,
     )}
     {...props}
   >

@@ -20,12 +20,18 @@ import type {
 /** Maps Role Workspace Entry DTO arrays and upsert payloads to domain entities. */
 export class RoleWorkspaceEntryPolicyMapper {
   static toEntity(
-    dto: RoleWorkspaceEntryPolicyDto | Record<string, unknown>
+    dto: RoleWorkspaceEntryPolicyDto | Record<string, unknown>,
   ): RoleWorkspaceEntryPolicy {
     const raw = (dto ?? {}) as Record<string, unknown>;
-    const workspaceKey = String(raw.workspaceKey ?? "").trim().toLowerCase();
-    const menuItemSlug = String(raw.menuItemSlug ?? "").trim().toLowerCase();
-    const targetRaw = String(raw.target ?? "").trim().toLowerCase();
+    const workspaceKey = String(raw.workspaceKey ?? "")
+      .trim()
+      .toLowerCase();
+    const menuItemSlug = String(raw.menuItemSlug ?? "")
+      .trim()
+      .toLowerCase();
+    const targetRaw = String(raw.target ?? "")
+      .trim()
+      .toLowerCase();
     const target = targetRaw || (menuItemSlug ? `menu:${menuItemSlug}` : "");
     const menuItemNameEn = String(raw.menuItemNameEn ?? menuItemSlug);
     const menuItemNameAr = String(raw.menuItemNameAr ?? menuItemNameEn);
@@ -46,13 +52,13 @@ export class RoleWorkspaceEntryPolicyMapper {
   static toEntityList(rawList: unknown): RoleWorkspaceEntryPolicy[] {
     if (!Array.isArray(rawList)) return [];
     return rawList.map((entry) =>
-      RoleWorkspaceEntryPolicyMapper.toEntity(entry as RoleWorkspaceEntryPolicyDto)
+      RoleWorkspaceEntryPolicyMapper.toEntity(entry as RoleWorkspaceEntryPolicyDto),
     );
   }
 
   static toUpsertRequestDto(
     policies: UpsertRoleWorkspaceEntryInput[],
-    rowVersion?: string | null
+    rowVersion?: string | null,
   ): UpsertRoleWorkspaceEntriesRequestDto {
     return {
       policies: policies.map((p) => ({

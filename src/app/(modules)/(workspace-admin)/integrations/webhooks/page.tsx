@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const WebhooksView = dynamic(() =>
-  import("@modules/integrations/webhooks").then((m) => ({ default: m.WebhooksView }))
+  import("@modules/integrations/webhooks").then((m) => ({ default: m.WebhooksView })),
 );
 
 export const metadata: Metadata = {

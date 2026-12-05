@@ -44,9 +44,12 @@ export function ComparisonColumnHeader({
   return (
     <TableHead
       scope="col"
-      className={cn("min-w-[180px] text-center", highlighted && comparisonHighlightClasses)}
+      className={cn(
+        "min-w-[180px] border-nx-line text-center",
+        highlighted && comparisonHighlightClasses,
+      )}
     >
-      <div className="flex flex-col items-center gap-1.5 py-1">
+      <div className="flex flex-col items-center gap-1.5 py-1 text-center">
         {badgeList.length > 0 && (
           <div className="flex flex-wrap justify-center gap-1">
             {badgeList.map((badge) => (
@@ -55,7 +58,7 @@ export function ComparisonColumnHeader({
           </div>
         )}
         <span className="text-base font-semibold text-nx-ink">{displayName}</span>
-        <span className="text-xs tabular-nums text-nx-ink-3">
+        <span className="text-xs tabular-nums text-nx-ink-2">
           {t("entitlements.editions.comparison.tierLevel", { level: tierLevel })}
         </span>
       </div>

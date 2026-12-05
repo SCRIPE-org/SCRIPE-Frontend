@@ -36,7 +36,7 @@ export interface ImageConversionResult {
  */
 export function validateImageFile(
   file: File,
-  options: { maxSize?: number; allowedTypes?: string[] } = {}
+  options: { maxSize?: number; allowedTypes?: string[] } = {},
 ): ImageValidationResult {
   const {
     maxSize = 5 * 1024 * 1024,
@@ -90,7 +90,7 @@ export function validateImageFile(
  */
 export async function convertFileToBase64(
   file: File,
-  options: ImageConversionOptions = {}
+  options: ImageConversionOptions = {},
 ): Promise<ImageConversionResult> {
   try {
     // Validate the file first
@@ -148,7 +148,7 @@ export async function convertFileToBase64(
  */
 async function convertAndResizeImage(
   file: File,
-  options: ImageConversionOptions
+  options: ImageConversionOptions,
 ): Promise<ImageConversionResult> {
   return new Promise((resolve) => {
     const img = new Image();
@@ -252,7 +252,7 @@ export function extractBase64FromDataUrl(dataUrl: string): string {
  * @returns Promise with image dimensions
  */
 export function getImageDimensions(
-  base64: string
+  base64: string,
 ): Promise<{ width: number; height: number } | null> {
   return new Promise((resolve) => {
     const img = new Image();

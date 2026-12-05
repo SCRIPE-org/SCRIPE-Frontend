@@ -73,7 +73,7 @@ export function useVenueOverviewViewModel(initialFacilityId?: string, initialLoc
       const container = getVenueContainer();
       const overview = await container.venueOverviewService.getOverview(
         facId ?? selectedFacilityIdRef.current,
-        dateStr ?? INITIAL_STATE.localDate
+        dateStr ?? INITIAL_STATE.localDate,
       );
       setState(overview);
 
@@ -123,7 +123,7 @@ export function useVenueOverviewViewModel(initialFacilityId?: string, initialLoc
       setSelectedFacilityId(facId);
       await load(facId);
     },
-    [load]
+    [load],
   );
 
   return {

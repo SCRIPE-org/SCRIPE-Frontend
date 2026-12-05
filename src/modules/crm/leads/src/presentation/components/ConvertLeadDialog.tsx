@@ -14,8 +14,17 @@ import { Button } from "@core/ui/button";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { AlertCircle, ArrowRightCircle } from "lucide-react";
 import { useCrmCurrency, useCrmWorkflowsStore, type CrmEntitySearchItem } from "@modules/crm";
-import type { CrmLead, ConvertLeadInput, ConvertLeadResult, DealKind, LinkPartyToLeadInput } from "../../domain/entities/LeadEntity";
-import { buildLeadConversionStageOptions, buildLeadQuickCreateDefaults } from "../utils/leadTransitionHelpers";
+import type {
+  CrmLead,
+  ConvertLeadInput,
+  ConvertLeadResult,
+  DealKind,
+  LinkPartyToLeadInput,
+} from "../../domain/entities/LeadEntity";
+import {
+  buildLeadConversionStageOptions,
+  buildLeadQuickCreateDefaults,
+} from "../utils/leadTransitionHelpers";
 import { ConvertLeadFormFields } from "./ConvertLeadFormFields";
 import { LeadVerificationStatusBanner } from "./LeadVerificationStatusBanner";
 
@@ -48,7 +57,7 @@ export function ConvertLeadDialog({
     activeDealWorkflow,
     isRtl,
     t("crmLeads.conversion.partyRequiredSuffix"),
-    t("crmLeads.conversion.initialStageSuffix")
+    t("crmLeads.conversion.initialStageSuffix"),
   );
 
   const defaultConversionStageKey = conversionStageOptions[0]?.key || "";
@@ -65,7 +74,8 @@ export function ConvertLeadDialog({
   const [validationError, setValidationError] = useState<string | null>(null);
   const [prevSyncKey, setPrevSyncKey] = useState("");
 
-  const syncKey = open && lead ? `${lead.id}:${lead.rowVersion ?? ""}:${defaultConversionStageKey}` : "";
+  const syncKey =
+    open && lead ? `${lead.id}:${lead.rowVersion ?? ""}:${defaultConversionStageKey}` : "";
   if (syncKey && syncKey !== prevSyncKey && lead) {
     setPrevSyncKey(syncKey);
     setTitle(lead.title || `${lead.companyName || lead.fullName || "New"} Deal`);
@@ -93,18 +103,20 @@ export function ConvertLeadDialog({
 
   const hasVerifiedOrAutoParty = Boolean(
     accountPartyId ||
-      accountId ||
-      contactPartyId ||
-      lead?.verifiedPartyId ||
-      lead?.organizationPartyId ||
-      lead?.personPartyId ||
-      lead?.companyName?.trim() ||
-      lead?.fullName?.trim() ||
-      lead?.firstName?.trim(),
+    accountId ||
+    contactPartyId ||
+    lead?.verifiedPartyId ||
+    lead?.organizationPartyId ||
+    lead?.personPartyId ||
+    lead?.companyName?.trim() ||
+    lead?.fullName?.trim() ||
+    lead?.firstName?.trim(),
   );
 
   const selectedStageMeta = conversionStageOptions.find((s) => s.key === targetStageKey);
-  const lacksPartyForTargetStage = Boolean(selectedStageMeta?.requiresParty && !hasVerifiedOrAutoParty);
+  const lacksPartyForTargetStage = Boolean(
+    selectedStageMeta?.requiresParty && !hasVerifiedOrAutoParty,
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,7 +137,11 @@ export function ConvertLeadDialog({
       accountPartyId !== (lead.organizationPartyId ?? "") ||
       contactPartyId !== (lead.personPartyId ?? "") ||
       accountId !== (lead.accountId ?? "");
-    if (pickedNewLink && onLinkPartyBeforeConvert && (accountPartyId || contactPartyId || accountId)) {
+    if (
+      pickedNewLink &&
+      onLinkPartyBeforeConvert &&
+      (accountPartyId || contactPartyId || accountId)
+    ) {
       const updatedLead = await onLinkPartyBeforeConvert({
         leadId: lead.id,
         organizationPartyId: accountPartyId || undefined,
@@ -152,12 +168,16 @@ export function ConvertLeadDialog({
     if (result) onOpenChange(false);
   };
 
-  const isConvertible = lead?.status === "Qualified" || lead?.status === "New" || lead?.status === "Working";
+  const isConvertible =
+    lead?.status === "Qualified" || lead?.status === "New" || lead?.status === "Working";
   const isQualified = lead?.status === "Qualified";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg bg-nx-surface border-nx-line" dir={isRtl ? "rtl" : "ltr"}>
+      <DialogContent
+        className="sm:max-w-lg bg-nx-surface border-nx-line"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-nx-ink font-heading flex items-center gap-2">
@@ -180,7 +200,9 @@ export function ConvertLeadDialog({
           {(submitError || validationError) && (
             <Alert variant="destructive" className="py-2 px-3">
               <AlertCircle className="size-4" />
-              <AlertDescription className="text-xs">{submitError || validationError}</AlertDescription>
+              <AlertDescription className="text-xs">
+                {submitError || validationError}
+              </AlertDescription>
             </Alert>
           )}
 
@@ -204,7 +226,9 @@ export function ConvertLeadDialog({
             dealKinds={dealKinds}
             accountPartyId={accountPartyId}
             accountId={accountId}
-            initialAccountLabel={lead?.organizationDisplayName || lead?.accountDisplayName || undefined}
+            initialAccountLabel={
+              lead?.organizationDisplayName || lead?.accountDisplayName || undefined
+            }
             accountQuickCreateDefaults={buildLeadQuickCreateDefaults(lead, "account")}
             onAccountChange={(val: string, item?: CrmEntitySearchItem) => {
               setAccountPartyId(val);
@@ -229,9 +253,18 @@ export function ConvertLeadDialog({
             >
               {t("crmLeads.actions.cancel")}
             </Button>
-            <Button type="submit" size="sm" disabled={isSubmitting || !isConvertible} className="h-8 text-xs font-bold gap-1.5">
+            <Button
+              type="submit"
+              size="sm"
+              disabled={isSubmitting || !isConvertible}
+              className="h-8 text-xs font-bold gap-1.5"
+            >
               <ArrowRightCircle className="size-3.5" />
-              <span>{isSubmitting ? t("crmLeads.conversion.converting") : t("crmLeads.conversion.convert")}</span>
+              <span>
+                {isSubmitting
+                  ? t("crmLeads.conversion.converting")
+                  : t("crmLeads.conversion.convert")}
+              </span>
             </Button>
           </DialogFooter>
         </form>

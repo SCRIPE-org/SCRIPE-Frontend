@@ -121,9 +121,7 @@ describe("TenantIdentityProvidersTab (BAM-03)", () => {
   });
 
   it("loads and renders tenant-scoped identity providers with protocol and Trust IdP MFA badges", async () => {
-    renderWithQueryClient(
-      <TenantIdentityProvidersTab tenantId="enc_ahly" tenantName="Al-Ahly" />
-    );
+    renderWithQueryClient(<TenantIdentityProvidersTab tenantId="enc_ahly" tenantName="Al-Ahly" />);
 
     await waitFor(() => {
       expect(screen.getByText("Al-Ahly Okta")).toBeInTheDocument();
@@ -146,9 +144,7 @@ describe("TenantIdentityProvidersTab (BAM-03)", () => {
       discoveredEndpoints: ["authorization_endpoint", "token_endpoint"],
     });
 
-    renderWithQueryClient(
-      <TenantIdentityProvidersTab tenantId="enc_ahly" tenantName="Al-Ahly" />
-    );
+    renderWithQueryClient(<TenantIdentityProvidersTab tenantId="enc_ahly" tenantName="Al-Ahly" />);
 
     await waitFor(() => {
       expect(screen.getByText("Al-Ahly Okta")).toBeInTheDocument();
@@ -166,9 +162,7 @@ describe("TenantIdentityProvidersTab (BAM-03)", () => {
     mockGetIdentityProviderById.mockResolvedValueOnce(sampleDetail);
     mockUpdateIdentityProvider.mockRejectedValueOnce(new Error("Concurrency conflict"));
 
-    renderWithQueryClient(
-      <TenantIdentityProvidersTab tenantId="enc_ahly" tenantName="Al-Ahly" />
-    );
+    renderWithQueryClient(<TenantIdentityProvidersTab tenantId="enc_ahly" tenantName="Al-Ahly" />);
 
     await waitFor(() => {
       expect(screen.getByText("Al-Ahly Okta")).toBeInTheDocument();
@@ -190,7 +184,7 @@ describe("TenantIdentityProvidersTab (BAM-03)", () => {
           clientSecret: null,
           rowVersion: "AAAAAQ==",
           trustIdpMfa: true,
-        })
+        }),
       );
     });
 
@@ -202,16 +196,14 @@ describe("TenantIdentityProvidersTab (BAM-03)", () => {
       expect.objectContaining({
         variant: "destructive",
         description: "Concurrency conflict",
-      })
+      }),
     );
   });
 
   it("opens Create dialog and submits new provider payload", async () => {
     mockCreateIdentityProvider.mockResolvedValueOnce({ id: "idp-new" });
 
-    renderWithQueryClient(
-      <TenantIdentityProvidersTab tenantId="enc_ahly" tenantName="Al-Ahly" />
-    );
+    renderWithQueryClient(<TenantIdentityProvidersTab tenantId="enc_ahly" tenantName="Al-Ahly" />);
 
     await waitFor(() => {
       expect(screen.getByText("Al-Ahly Okta")).toBeInTheDocument();
@@ -237,7 +229,7 @@ describe("TenantIdentityProvidersTab (BAM-03)", () => {
           isActive: true,
           trustIdpMfa: false,
           enabledForAdmins: true,
-        })
+        }),
       );
     });
   });
@@ -270,16 +262,14 @@ describe("TenantIdentityProvidersTab (BAM-03)", () => {
         hasPreviousPage: false,
       });
 
-    renderWithQueryClient(
-      <TenantIdentityProvidersTab tenantId="enc_ahly" tenantName="Al-Ahly" />
-    );
+    renderWithQueryClient(<TenantIdentityProvidersTab tenantId="enc_ahly" tenantName="Al-Ahly" />);
 
     await waitFor(() => {
       expect(screen.getByText("Al-Ahly Okta")).toBeInTheDocument();
     });
 
     const searchInput = screen.getByPlaceholderText(
-      "tenant.idpSearchPlaceholder"
+      "tenant.idpSearchPlaceholder",
     ) as HTMLInputElement;
     searchInput.focus();
     fireEvent.change(searchInput, { target: { value: "nonexistent-idp" } });

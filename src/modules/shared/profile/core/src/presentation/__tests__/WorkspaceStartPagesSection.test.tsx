@@ -144,7 +144,7 @@ const catalog = new LandingTargetCatalog({
 function makeWorkspace(
   key: string,
   nameEn: string,
-  overrides: Partial<ConstructorParameters<typeof WorkspaceGroup>[0]> = {}
+  overrides: Partial<ConstructorParameters<typeof WorkspaceGroup>[0]> = {},
 ) {
   return new WorkspaceGroup({
     workspaceId: `ws-${key}`,
@@ -172,12 +172,12 @@ function makeWorkspace(
 describe("AccountScopeBanner & WorkspaceStartPagesSection", () => {
   it("renders scope banner context in <bdi> and shows Super Admin lock immunity note only for super admins", () => {
     const { rerender } = render(
-      <AccountScopeBanner t={t} activeContextLabel="Al-Ahly SC" isSuperAdmin={false} />
+      <AccountScopeBanner t={t} activeContextLabel="Al-Ahly SC" isSuperAdmin={false} />,
     );
 
-    expect(screen.getByTestId("account-scope-banner-context").querySelector("bdi")).toHaveTextContent(
-      "Al-Ahly SC"
-    );
+    expect(
+      screen.getByTestId("account-scope-banner-context").querySelector("bdi"),
+    ).toHaveTextContent("Al-Ahly SC");
     expect(screen.queryByTestId("scope-banner-superadmin-note")).not.toBeInTheDocument();
 
     rerender(<AccountScopeBanner t={t} activeContextLabel="Platform Control Plane" isSuperAdmin />);
@@ -200,7 +200,7 @@ describe("AccountScopeBanner & WorkspaceStartPagesSection", () => {
         mutatingWorkspaceKey={null}
         onSetWorkspaceStartPage={vi.fn()}
         onResetWorkspaceStartPage={vi.fn()}
-      />
+      />,
     );
 
     expect(container).toBeEmptyDOMElement();
@@ -253,20 +253,20 @@ describe("AccountScopeBanner & WorkspaceStartPagesSection", () => {
         mutatingWorkspaceKey={null}
         onSetWorkspaceStartPage={onSet}
         onResetWorkspaceStartPage={onReset}
-      />
+      />,
     );
 
     expect(screen.getByTestId("workspace-origin-badge-admin")).toHaveTextContent(
-      "profile.preferences.workspaceOriginDefault"
+      "profile.preferences.workspaceOriginDefault",
     );
     expect(screen.getByTestId("workspace-origin-badge-crm")).toHaveTextContent(
-      "profile.preferences.workspaceOriginCustom"
+      "profile.preferences.workspaceOriginCustom",
     );
     expect(screen.getByTestId("workspace-origin-badge-venue")).toHaveTextContent(
-      "profile.preferences.workspaceOriginEnforced:Venue Manager"
+      "profile.preferences.workspaceOriginEnforced:Venue Manager",
     );
     expect(screen.getByTestId("workspace-origin-badge-hrms")).toHaveTextContent(
-      "profile.preferences.workspaceOriginAutoFallback"
+      "profile.preferences.workspaceOriginAutoFallback",
     );
 
     // Enforced row locked for non-SuperAdmin; Default/Auto-fallback rows cannot reset; Custom row CAN change & reset
@@ -316,7 +316,7 @@ describe("AccountScopeBanner & WorkspaceStartPagesSection", () => {
         mutatingWorkspaceKey={null}
         onSetWorkspaceStartPage={vi.fn()}
         onResetWorkspaceStartPage={vi.fn()}
-      />
+      />,
     );
 
     // SuperAdmin overrides role lock on Venue
@@ -347,7 +347,7 @@ describe("AccountScopeBanner & WorkspaceStartPagesSection", () => {
         mutatingWorkspaceKey={null}
         onSetWorkspaceStartPage={vi.fn()}
         onResetWorkspaceStartPage={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByTestId("workspace-start-impersonation-alert")).toBeInTheDocument();

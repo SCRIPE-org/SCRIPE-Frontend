@@ -40,18 +40,18 @@ export class ApiKeyDetailService implements IApiKeyDetailService {
   async getChartData(id: string, params: ChartParams): Promise<ApiKeyChartDataPointDto[]> {
     const url = buildUrl(
       API_KEYS_ENDPOINTS.CHART_DATA(id),
-      params as unknown as Record<string, string | number | boolean | null | undefined>
+      params as unknown as Record<string, string | number | boolean | null | undefined>,
     );
     return this.api.get(url);
   }
 
   async getActivity(
     id: string,
-    params: ActivityParams
+    params: ActivityParams,
   ): Promise<{ items: ApiKeyActivityEntryDto[]; totalCount: number }> {
     const url = buildUrl(
       API_KEYS_ENDPOINTS.ACTIVITY(id),
-      params as unknown as Record<string, string | number | boolean | null | undefined>
+      params as unknown as Record<string, string | number | boolean | null | undefined>,
     );
     return this.api.get(url);
   }

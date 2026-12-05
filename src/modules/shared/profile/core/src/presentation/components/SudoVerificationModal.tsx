@@ -81,7 +81,7 @@ export function SudoVerificationModal() {
   const allowedFactors = computeAllowedFactors(
     mandatoryFactorPolicy,
     availableMethods,
-    allowsPasswordFallback
+    allowsPasswordFallback,
   );
 
   const effectiveFactor = allowedFactors.includes(selectedFactor)
@@ -92,8 +92,8 @@ export function SudoVerificationModal() {
     mandatoryFactorPolicy === "PasskeyRequired"
       ? t("profile.sudo.policyPasskeyRequired")
       : mandatoryFactorPolicy === "TwoFactorRequired"
-      ? t("profile.sudo.policyTwoFactorRequired")
-      : t("profile.sudo.policyStandard");
+        ? t("profile.sudo.policyTwoFactorRequired")
+        : t("profile.sudo.policyStandard");
 
   const handleVerify = async (action: () => Promise<unknown>, onSuccessReset?: () => void) => {
     setError(null);
@@ -123,10 +123,16 @@ export function SudoVerificationModal() {
     if (effectiveFactor === "totp") {
       const cleaned = totpCode.trim();
       if (!cleaned) return;
-      return void handleVerify(() => verifyWithTotp(cleaned), () => setTotpCode(""));
+      return void handleVerify(
+        () => verifyWithTotp(cleaned),
+        () => setTotpCode(""),
+      );
     }
     if (!password) return;
-    return void handleVerify(() => verifyWithPassword(password), () => setPassword(""));
+    return void handleVerify(
+      () => verifyWithPassword(password),
+      () => setPassword(""),
+    );
   };
 
   return (
@@ -139,7 +145,7 @@ export function SudoVerificationModal() {
         <DialogHeader className="space-y-2">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="h-9 w-9 rounded-nx-lg bg-nx-accent-wash border border-nx-accent/30 text-nx-accent flex items-center justify-center shrink-0">
+              <div className="h-9 w-9 rounded-nx-lg bg-nx-accent-wash border border-primary/30 text-nx-accent flex items-center justify-center shrink-0">
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               </div>
               <div className="min-w-0">
@@ -182,7 +188,7 @@ export function SudoVerificationModal() {
               {t(
                 mandatoryFactorPolicy === "TwoFactorRequired"
                   ? "profile.sudo.noTwoFactorEnrolledHint"
-                  : "profile.sudo.noPasskeyEnrolledHint"
+                  : "profile.sudo.noPasskeyEnrolledHint",
               )}
             </AlertDescription>
           </Alert>

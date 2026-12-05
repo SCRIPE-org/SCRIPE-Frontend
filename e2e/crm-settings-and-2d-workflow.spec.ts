@@ -5,7 +5,7 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
 
 const SCREENSHOT_DIR = path.resolve(
   __dirname,
-  "../../SCRIPE-CRM/EXECUTION_REPORTS/CRM-OVERHAUL/screenshots"
+  "../../SCRIPE-CRM/EXECUTION_REPORTS/CRM-OVERHAUL/screenshots",
 );
 const BRAIN_SCREENSHOT_DIRS = [
   path.resolve(__dirname, "../../SCRIPE-CRM/EXECUTION_REPORTS/SCRIPE-750-785/screenshots"),
@@ -149,7 +149,7 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
         res.url().includes("/crm/settings/tenant") &&
         res.request().method() === "PUT" &&
         res.status() === 200,
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     await page.getByTestId("crm-settings-reset-btn").click();
     const resetPutRes = await resetPutPromise;
@@ -181,7 +181,7 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
         res.url().includes("/api/v1/crm/pipelines/") &&
         res.request().method() === "PUT" &&
         res.status() === 200,
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     await page.getByTestId("create-wf-submit-btn").click();
     const putPipelineRes = await putPipelinePromise;
@@ -219,7 +219,7 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
         !res.url().includes("/api/v1/crm/pipelines/") &&
         res.request().method() === "GET" &&
         res.status() === 200,
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     await page.reload();
     const getRelationalPipelinesRes = await getRelationalPipelinesPromise;
@@ -233,7 +233,9 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
 
     await page.waitForLoadState("networkidle");
     await expect(page.getByTestId("crm-pipelines-list-page")).toBeVisible({ timeout: 15_000 });
-    const customWfCard = page.locator('[data-testid^="workflow-card-"]', { hasText: customWfName }).first();
+    const customWfCard = page
+      .locator('[data-testid^="workflow-card-"]', { hasText: customWfName })
+      .first();
     await expect(customWfCard).toBeVisible({ timeout: 15_000 });
     // Clean up the temporary custom workflow after verifying persistence
     await customWfCard.locator('[data-testid^="workflow-delete-"]').click();
@@ -242,12 +244,12 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
     const assertZeroOverlappingTransitionPills = async () => {
       const collisionDetails = await page.evaluate(() => {
         const pills = Array.from(
-          document.querySelectorAll('[data-testid^="canvas-transition-"]')
+          document.querySelectorAll('[data-testid^="canvas-transition-"]'),
         ) as HTMLElement[];
         const nodes = Array.from(
           document.querySelectorAll(
-            '[data-testid^="canvas-node-"]:not([data-testid="canvas-node-start"])'
-          )
+            '[data-testid^="canvas-node-"]:not([data-testid="canvas-node-start"])',
+          ),
         ) as HTMLElement[];
 
         const pillItems = pills
@@ -352,9 +354,9 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
       "bottom-3",
       "left-1",
     ]) {
-      await expect(
-        page.getByTestId(`node-port-default.discovery-${portId}`)
-      ).toHaveClass(/opacity-100/);
+      await expect(page.getByTestId(`node-port-default.discovery-${portId}`)).toHaveClass(
+        /opacity-100/,
+      );
     }
 
     const sourcePort = page.getByTestId("node-port-default.discovery-bottom-2");
@@ -377,9 +379,15 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
 
     await assertZeroOverlappingTransitionPills();
     const discoveryPillsDistinctLanes = await page.evaluate(() => {
-      const pills = Array.from(document.querySelectorAll('[data-testid="canvas-transition-default.discovery"]')) as HTMLElement[];
-      const qualify = pills.find((p) => p.innerText.includes("Qualify Deal"))?.getBoundingClientRect();
-      const direct = pills.find((p) => p.innerText.includes("Direct to Solution Fit"))?.getBoundingClientRect();
+      const pills = Array.from(
+        document.querySelectorAll('[data-testid="canvas-transition-default.discovery"]'),
+      ) as HTMLElement[];
+      const qualify = pills
+        .find((p) => p.innerText.includes("Qualify Deal"))
+        ?.getBoundingClientRect();
+      const direct = pills
+        .find((p) => p.innerText.includes("Direct to Solution Fit"))
+        ?.getBoundingClientRect();
       return qualify && direct ? Math.abs(qualify.top - direct.top) : 0;
     });
     expect(discoveryPillsDistinctLanes).toBeGreaterThanOrEqual(16);
@@ -388,10 +396,16 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
     await page.getByTestId("canvas-node-default.proposal").click();
     await expect(page.getByTestId("status-inspector-color-picker")).toBeVisible();
     await page.getByTestId("status-color-swatch-amber").click();
-    await expect(page.getByTestId("canvas-node-default.proposal")).toHaveAttribute("data-stage-color", "amber");
+    await expect(page.getByTestId("canvas-node-default.proposal")).toHaveAttribute(
+      "data-stage-color",
+      "amber",
+    );
     await expect(page.getByTestId("workflow-minimap").locator("svg")).toBeVisible();
     await page.getByTestId("status-color-swatch-indigo").click();
-    await expect(page.getByTestId("canvas-node-default.proposal")).toHaveAttribute("data-stage-color", "indigo");
+    await expect(page.getByTestId("canvas-node-default.proposal")).toHaveAttribute(
+      "data-stage-color",
+      "indigo",
+    );
 
     await expect(page.getByTestId("canvas-node-default.discovery")).toContainText("10%");
     await expect(page.getByTestId("canvas-node-default.discovery")).toContainText("7d");
@@ -413,7 +427,7 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
     await page.getByTestId("workflow-cf-label-input").fill("Executive Sponsor Approval");
     await page.getByTestId("workflow-cf-save-btn").click();
     await expect(
-      page.getByTestId(`inspector-default.proposal-exit-field-custom:${uniqueKey}`)
+      page.getByTestId(`inspector-default.proposal-exit-field-custom:${uniqueKey}`),
     ).toBeVisible({ timeout: 5_000 });
 
     // Verify Managed @xyflow/react Mini-Map, Tidy Auto-Layout, and Status Replacement Migration Modal
@@ -567,19 +581,29 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
 
     const oppsKanbanToggle = page.getByTestId("toggle-kanban-view").first();
     await oppsKanbanToggle.click();
-    await expect(page.getByTestId("kanban-column-default.discovery")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId("kanban-column-default.discovery")).toBeVisible({
+      timeout: 10_000,
+    });
     await expect(
-      page.locator('[data-testid="kanban-column-default.closed_won"], [data-testid="kanban-column-terminal-won"]').first()
+      page
+        .locator(
+          '[data-testid="kanban-column-default.closed_won"], [data-testid="kanban-column-terminal-won"]',
+        )
+        .first(),
     ).toBeVisible({ timeout: 10_000 });
     await expect(
-      page.locator('[data-testid="kanban-column-default.closed_lost"], [data-testid="kanban-column-terminal-lost"]').first()
+      page
+        .locator(
+          '[data-testid="kanban-column-default.closed_lost"], [data-testid="kanban-column-terminal-lost"]',
+        )
+        .first(),
     ).toBeVisible({ timeout: 10_000 });
     await expect(page.getByTestId("kanban-dropzone-closed-won")).toHaveCount(0);
     await expect(page.getByTestId("kanban-dropzone-closed-lost")).toHaveCount(0);
 
     const lostColRight = await page.evaluate(() => {
       const col = document.querySelector(
-        '[data-testid="kanban-column-default.closed_lost"], [data-testid="kanban-column-terminal-lost"]'
+        '[data-testid="kanban-column-default.closed_lost"], [data-testid="kanban-column-terminal-lost"]',
       );
       return col ? col.getBoundingClientRect().right : 9999;
     });
@@ -651,11 +675,14 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
     // Verify Deal Commercial Package stays Deal-scoped without mutating tenant governance settings
     let tenantSettingsMutated = false;
     const onTenantReq = (req: import("@playwright/test").Request) => {
-      if (req.url().includes("/crm/settings/tenant") && req.method() === "PUT") tenantSettingsMutated = true;
+      if (req.url().includes("/crm/settings/tenant") && req.method() === "PUT")
+        tenantSettingsMutated = true;
     };
     page.on("request", onTenantReq);
     await page.getByTestId("venue-block-booking-hold-btn").click();
-    await expect(page.getByTestId("venue-block-status-badge")).toContainText(/reserved/i, { timeout: 5_000 });
+    await expect(page.getByTestId("venue-block-status-badge")).toContainText(/reserved/i, {
+      timeout: 5_000,
+    });
     page.off("request", onTenantReq);
     expect(tenantSettingsMutated).toBe(false);
 
@@ -667,12 +694,16 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
     await page.goto("/crm/activities");
     await page.waitForLoadState("networkidle");
     if ((await page.getByTestId("mark-activity-done-btn").count()) === 0) {
-      await expect(page.getByTestId("follow-up-activity-btn").first()).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByTestId("follow-up-activity-btn").first()).toBeVisible({
+        timeout: 15_000,
+      });
       await page.getByTestId("follow-up-activity-btn").first().click();
       await page.locator("[role='dialog'] button[type='submit']").click();
       await page.waitForLoadState("networkidle");
     }
-    await expect(page.getByTestId("mark-activity-done-btn").first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("mark-activity-done-btn").first()).toBeVisible({
+      timeout: 15_000,
+    });
     await setThemeAndCapture(page, "07_crm_activities_execution_desk");
 
     // 4. Navigate to /crm/leads and verify Leads table, Lead Workflow Selector & dynamic colored Kanban board
@@ -686,9 +717,9 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
     await page.keyboard.press("Escape");
     const leadsKanbanBtn = page.getByTestId("toggle-kanban-view").first();
     await leadsKanbanBtn.click();
-    await expect(
-      page.locator('[data-testid^="lead-kanban-card-"]').first()
-    ).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('[data-testid^="lead-kanban-card-"]').first()).toBeVisible({
+      timeout: 10_000,
+    });
     await setThemeAndCapture(page, "08_crm_leads_dynamic_kanban");
     await setThemeAndCapture(page, "08_crm_leads_kanban_board");
 
@@ -705,7 +736,9 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
     await expect(page.getByTestId("crm-settings-user-workspace-card")).toBeVisible();
     await expect(page.getByTestId("crm-settings-custom-fields-card")).toBeVisible();
     await expect(page.getByTestId("crm-settings-pipeline-role-pipe_role:deal_desk")).toBeVisible();
-    await expect(page.getByTestId("crm-settings-pipeline-role-pipe_role:academy_director")).toBeVisible();
+    await expect(
+      page.getByTestId("crm-settings-pipeline-role-pipe_role:academy_director"),
+    ).toBeVisible();
 
     // Verify Role Creation 2-column form and Add Pipeline Role button fit above the 900px viewport fold on /crm/settings
     const saveRoleBtnBox = await page.getByTestId("crm-settings-save-role-btn").boundingBox();
@@ -731,7 +764,7 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
         res.url().includes("/crm/settings") &&
         res.request().method() === "PUT" &&
         res.status() === 200,
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     await page.getByTestId("crm-settings-save-btn").click();
     const putRes = await putSettingsPromise;
@@ -785,7 +818,7 @@ test.describe("CRM Settings Hub & 2D Jira Workflow Studio E2E Verification", () 
         res.url().includes("/crm/settings/tenant") &&
         res.request().method() === "PUT" &&
         res.status() === 200,
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     await page.getByTestId("crm-settings-reset-btn").click();
     await finalResetPutPromise;

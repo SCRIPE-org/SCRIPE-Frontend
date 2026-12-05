@@ -2,35 +2,42 @@ import { renderHook } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useAdminContext } from "../useAdminContext";
 
-const { mockAppState, mockUseAppStore, mockTenantContext, mockBranding, mockI18n } = vi.hoisted(() => {
-  const mockAppState = {
-    user: null as { id: string; tenantId?: string | null; tenantName?: string | null; tenantCode?: string | null } | null,
-    tenantCode: null as string | null,
-    _hasHydrated: true,
-  };
+const { mockAppState, mockUseAppStore, mockTenantContext, mockBranding, mockI18n } = vi.hoisted(
+  () => {
+    const mockAppState = {
+      user: null as {
+        id: string;
+        tenantId?: string | null;
+        tenantName?: string | null;
+        tenantCode?: string | null;
+      } | null,
+      tenantCode: null as string | null,
+      _hasHydrated: true,
+    };
 
-  const mockTenantContext = {
-    currentTenant: null as { id: string; name: string } | null,
-    isInTenantWorld: false,
-  };
+    const mockTenantContext = {
+      currentTenant: null as { id: string; name: string } | null,
+      isInTenantWorld: false,
+    };
 
-  const mockBranding = {
-    appName: "SCRIPE",
-    companyName: "SCRIPE",
-    isTenantContext: false,
-  };
+    const mockBranding = {
+      appName: "SCRIPE",
+      companyName: "SCRIPE",
+      isTenantContext: false,
+    };
 
-  const mockI18n = {
-    language: "en" as "en" | "ar",
-    t: (key: string, params?: Record<string, string | number>) =>
-      params?.defaultValue ? String(params.defaultValue) : key,
-  };
+    const mockI18n = {
+      language: "en" as "en" | "ar",
+      t: (key: string, params?: Record<string, string | number>) =>
+        params?.defaultValue ? String(params.defaultValue) : key,
+    };
 
-  const mockUseAppStore = (selector: (state: typeof mockAppState) => unknown) =>
-    selector(mockAppState);
+    const mockUseAppStore = (selector: (state: typeof mockAppState) => unknown) =>
+      selector(mockAppState);
 
-  return { mockAppState, mockUseAppStore, mockTenantContext, mockBranding, mockI18n };
-});
+    return { mockAppState, mockUseAppStore, mockTenantContext, mockBranding, mockI18n };
+  },
+);
 
 vi.mock("@core/store/useAppStore", () => ({
   useAppStore: mockUseAppStore,

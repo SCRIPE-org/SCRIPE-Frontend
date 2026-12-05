@@ -59,16 +59,28 @@ export function CrmWorkflowStagePlaybookAndLocksSection({
   const { t } = useI18n();
   const [newTaskTitle, setNewTaskTitle] = useState("");
   const rawTasks = selectedStage.properties?.playbookTasks;
-  const tasks = rawTasks !== undefined
-    ? rawTasks.split(";").map((s) => s.trim()).filter(Boolean)
-    : (DEFAULT_PLAYBOOK_KEYS_BY_STAGE[selectedStage.stageKey] ?? ["crmWorkflows.ruleConfig.defaultPlaybook.defaultReadiness"]).map((k) => t(k));
+  const tasks =
+    rawTasks !== undefined
+      ? rawTasks
+          .split(";")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : (
+          DEFAULT_PLAYBOOK_KEYS_BY_STAGE[selectedStage.stageKey] ?? [
+            "crmWorkflows.ruleConfig.defaultPlaybook.defaultReadiness",
+          ]
+        ).map((k) => t(k));
 
   const rawLocks = selectedStage.properties?.lockedFields;
-  const lockedFields = rawLocks !== undefined
-    ? rawLocks.split(",").map((s) => s.trim()).filter(Boolean)
-    : (selectedStage.stageKey.includes("negotiation") || selectedStage.category === "done"
+  const lockedFields =
+    rawLocks !== undefined
+      ? rawLocks
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : selectedStage.stageKey.includes("negotiation") || selectedStage.category === "done"
         ? ["estimatedAmount", "currencyCode"]
-        : []);
+        : [];
 
   const updateStageProp = (propKey: string, propVal: string) => {
     if (!onStageChange) return;
@@ -98,22 +110,39 @@ export function CrmWorkflowStagePlaybookAndLocksSection({
 
   return (
     <>
-      <div className="rounded-md border border-nx-line bg-nx-raised/30 p-3 space-y-2" data-testid="stage-inspector-playbook-section">
+      <div
+        className="rounded-md border border-nx-line bg-nx-raised p-3 space-y-2"
+        data-testid="stage-inspector-playbook-section"
+      >
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-nx-ink inline-flex items-center gap-1.5">
             <CheckSquare className="w-3.5 h-3.5 text-success" />
             {t("crmWorkflows.ruleConfig.stagePlaybookAutoTasksTitle")}
           </span>
-          <Badge variant="outline" className="text-[9px] font-mono">{tasks.length} {t("crmWorkflows.ruleConfig.tasksSuffix")}</Badge>
+          <Badge variant="outline" className="text-[9px] font-mono">
+            {tasks.length} {t("crmWorkflows.ruleConfig.tasksSuffix")}
+          </Badge>
         </div>
         <div className="space-y-1">
           {tasks.map((task) => (
-            <div key={task} className="flex items-center justify-between gap-1.5 rounded border border-nx-line bg-nx-surface px-2 py-1 text-[11px]">
+            <div
+              key={task}
+              className="flex items-center justify-between gap-1.5 rounded border border-nx-line bg-nx-surface px-2 py-1 text-[11px]"
+            >
               <span className="truncate text-nx-ink font-medium">{task}</span>
               <div className="flex items-center gap-1 shrink-0">
-                <Badge variant="secondary" className="text-[9px] px-1 py-0">{t("crmWorkflows.ruleConfig.mandatoryBadge")}</Badge>
+                <Badge variant="secondary" className="text-[9px] px-1 py-0">
+                  {t("crmWorkflows.ruleConfig.mandatoryBadge")}
+                </Badge>
                 {onStageChange && (
-                  <Button type="button" size="icon" variant="ghost" className="h-4 w-4 text-destructive" onClick={() => handleRemoveTask(task)} aria-label={`${t("crmWorkflows.ruleConfig.removeTaskLabel")}: ${task}`}>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    className="h-4 w-4 text-destructive"
+                    onClick={() => handleRemoveTask(task)}
+                    aria-label={`${t("crmWorkflows.ruleConfig.removeTaskLabel")}: ${task}`}
+                  >
                     <X className="w-2.5 h-2.5" />
                   </Button>
                 )}
@@ -123,31 +152,65 @@ export function CrmWorkflowStagePlaybookAndLocksSection({
         </div>
         {onStageChange && (
           <div className="flex items-center gap-1.5 pt-1">
-            <Input value={newTaskTitle} onChange={(e) => setNewTaskTitle(e.target.value)} placeholder={t("crmWorkflows.ruleConfig.addPlaybookTaskPlaceholder")} className="h-7 text-xs" data-testid="stage-playbook-add-input" />
-            <Button type="button" size="sm" variant="outline" className="h-7 px-2 text-xs shrink-0" onClick={handleAddTask} data-testid="stage-playbook-add-btn" aria-label={t("crmWorkflows.ruleConfig.addTaskLabel")}>
+            <Input
+              value={newTaskTitle}
+              onChange={(e) => setNewTaskTitle(e.target.value)}
+              placeholder={t("crmWorkflows.ruleConfig.addPlaybookTaskPlaceholder")}
+              className="h-7 text-xs"
+              data-testid="stage-playbook-add-input"
+            />
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-7 px-2 text-xs shrink-0"
+              onClick={handleAddTask}
+              data-testid="stage-playbook-add-btn"
+              aria-label={t("crmWorkflows.ruleConfig.addTaskLabel")}
+            >
               <Plus className="w-3 h-3" />
             </Button>
           </div>
         )}
       </div>
 
-      <div className="rounded-md border border-nx-line bg-nx-raised/30 p-3 space-y-2" data-testid="stage-inspector-field-locking">
+      <div
+        className="rounded-md border border-nx-line bg-nx-raised p-3 space-y-2"
+        data-testid="stage-inspector-field-locking"
+      >
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-nx-ink inline-flex items-center gap-1.5">
             <Lock className="w-3.5 h-3.5 text-nx-warning-strong" />
             {t("crmWorkflows.ruleConfig.sapFieldLockingTitle")}
           </span>
-          <Badge variant="outline" className="text-[9px] font-mono">pipe_role:finance_gatekeeper</Badge>
+          <Badge variant="outline" className="text-[9px] font-mono">
+            pipe_role:finance_gatekeeper
+          </Badge>
         </div>
         <div className="space-y-1.5">
           {LOCKABLE_STAGE_FIELDS.map((lf) => (
-            <div key={lf.key} className="flex items-center justify-between text-xs" data-testid={`stage-lock-field-${lf.key}`}>
+            <div
+              key={lf.key}
+              className="flex items-center justify-between text-xs"
+              data-testid={`stage-lock-field-${lf.key}`}
+            >
               <div className="flex items-center gap-2">
-                <Checkbox id={`lock-${lf.key}`} checked={lockedFields.includes(lf.key)} onCheckedChange={() => toggleLockedField(lf.key)} />
-                <Label htmlFor={`lock-${lf.key}`} className="text-xs cursor-pointer text-nx-ink">{t(lf.labelKey)}</Label>
+                <Checkbox
+                  id={`lock-${lf.key}`}
+                  checked={lockedFields.includes(lf.key)}
+                  onCheckedChange={() => toggleLockedField(lf.key)}
+                />
+                <Label htmlFor={`lock-${lf.key}`} className="text-xs cursor-pointer text-nx-ink">
+                  {t(lf.labelKey)}
+                </Label>
               </div>
-              <Badge variant={lockedFields.includes(lf.key) ? "secondary" : "outline"} className="text-[9px] font-mono">
-                {lockedFields.includes(lf.key) ? t("crmWorkflows.ruleConfig.lockedReadOnlyBadge") : t("crmWorkflows.ruleConfig.editableBadge")}
+              <Badge
+                variant={lockedFields.includes(lf.key) ? "secondary" : "outline"}
+                className="text-[9px] font-mono"
+              >
+                {lockedFields.includes(lf.key)
+                  ? t("crmWorkflows.ruleConfig.lockedReadOnlyBadge")
+                  : t("crmWorkflows.ruleConfig.editableBadge")}
               </Badge>
             </div>
           ))}

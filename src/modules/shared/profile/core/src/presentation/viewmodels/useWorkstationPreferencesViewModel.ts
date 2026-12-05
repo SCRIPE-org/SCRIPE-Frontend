@@ -89,15 +89,21 @@ export function useWorkstationPreferencesViewModel() {
   const [timezone, setTimezoneState] = useState<string>(detectDefaultTimezone);
   const [toastPosition, setToastPositionState] = useState<ToastPosition>(readInitialToastPosition);
   const [privacyBlur, setPrivacyBlurState] = useState<boolean>(() =>
-    typeof window !== "undefined" ? document.documentElement.hasAttribute("data-privacy-blur") : false
+    typeof window !== "undefined"
+      ? document.documentElement.hasAttribute("data-privacy-blur")
+      : false,
   );
   const [numeralSystem, setNumeralSystemState] = useState<NumeralSystem>(readInitialNumeralSystem);
   const [reducedMotion, setReducedMotionState] = useState<boolean>(() =>
-    typeof window !== "undefined" ? document.documentElement.hasAttribute("data-reduced-motion") : false
+    typeof window !== "undefined"
+      ? document.documentElement.hasAttribute("data-reduced-motion")
+      : false,
   );
 
   const tRef = useRef(t);
-  useEffect(() => { tRef.current = t; }, [t]);
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
 
   const {
     enqueue,
@@ -142,7 +148,7 @@ export function useWorkstationPreferencesViewModel() {
       clearQueueError();
       void enqueue(patch);
     },
-    [enqueue, clearQueueError]
+    [enqueue, clearQueueError],
   );
 
   const setTheme = useCallback(
@@ -152,7 +158,7 @@ export function useWorkstationPreferencesViewModel() {
         newTheme === "light" || newTheme === "dark" || newTheme === "system" ? newTheme : "system";
       persistSettingsToBackend({ themeMode: mode });
     },
-    [setNextTheme, persistSettingsToBackend]
+    [setNextTheme, persistSettingsToBackend],
   );
 
   const setAccent = useCallback(
@@ -161,7 +167,7 @@ export function useWorkstationPreferencesViewModel() {
       applyAccentDom(newAccent);
       persistSettingsToBackend({ clubAccentHue: newAccent });
     },
-    [persistSettingsToBackend]
+    [persistSettingsToBackend],
   );
 
   const setDensity = useCallback(
@@ -171,7 +177,7 @@ export function useWorkstationPreferencesViewModel() {
       applyDensityDom(newDensity);
       persistSettingsToBackend({ density: newDensity });
     },
-    [setAppStoreDensity, persistSettingsToBackend]
+    [setAppStoreDensity, persistSettingsToBackend],
   );
 
   const setLanguage = useCallback(
@@ -179,7 +185,7 @@ export function useWorkstationPreferencesViewModel() {
       setI18nLanguage(newLang);
       persistSettingsToBackend({ languageCode: newLang });
     },
-    [setI18nLanguage, persistSettingsToBackend]
+    [setI18nLanguage, persistSettingsToBackend],
   );
 
   const setPrivacyBlur = useCallback(
@@ -188,7 +194,7 @@ export function useWorkstationPreferencesViewModel() {
       applyPrivacyBlurDom(checked);
       persistSettingsToBackend({ broadcastPrivacyBlurDefault: checked });
     },
-    [persistSettingsToBackend]
+    [persistSettingsToBackend],
   );
 
   const setNumeralSystem = useCallback(
@@ -197,7 +203,7 @@ export function useWorkstationPreferencesViewModel() {
       applyNumeralSystemDom(sys);
       persistSettingsToBackend({ numeralSystem: sys });
     },
-    [persistSettingsToBackend]
+    [persistSettingsToBackend],
   );
 
   const setTimezone = useCallback(
@@ -206,7 +212,7 @@ export function useWorkstationPreferencesViewModel() {
       applyTimezoneDom(newTz);
       persistSettingsToBackend({ operatingTimezone: newTz });
     },
-    [persistSettingsToBackend]
+    [persistSettingsToBackend],
   );
 
   const setReducedMotion = useCallback(
@@ -215,7 +221,7 @@ export function useWorkstationPreferencesViewModel() {
       applyReducedMotionDom(checked);
       persistSettingsToBackend({ reducedMotionEnabled: checked });
     },
-    [persistSettingsToBackend]
+    [persistSettingsToBackend],
   );
 
   const setToastPosition = useCallback(
@@ -224,12 +230,13 @@ export function useWorkstationPreferencesViewModel() {
       applyToastPositionDom(newPosition);
       persistSettingsToBackend({ toastPosition: newPosition });
     },
-    [persistSettingsToBackend]
+    [persistSettingsToBackend],
   );
 
   const isStartupMutationBlocked = useCallback(() => {
     const isImp =
-      typeof window !== "undefined" && sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING) === "true";
+      typeof window !== "undefined" &&
+      sessionStorage.getItem(STORAGE_KEYS.IMPERSONATING) === "true";
     return isImp || Boolean(preferences?.isStartupTargetEnforcedByRole);
   }, [preferences]);
 
@@ -243,7 +250,7 @@ export function useWorkstationPreferencesViewModel() {
       }
       persistSettingsToBackend({ startupTarget: normalized, clearStartupTarget: false });
     },
-    [isStartupMutationBlocked, persistSettingsToBackend]
+    [isStartupMutationBlocked, persistSettingsToBackend],
   );
 
   const clearStartupTarget = useCallback(() => {

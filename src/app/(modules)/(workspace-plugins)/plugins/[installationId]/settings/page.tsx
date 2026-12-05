@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const PluginSettingsView = dynamic(() =>
-  import("@modules/plugins").then((m) => ({ default: m.PluginSettingsView }))
+  import("@modules/plugins").then((m) => ({ default: m.PluginSettingsView })),
 );
 
 export const metadata: Metadata = {

@@ -30,7 +30,10 @@ export function FeatureListBlockView({ block }: { block: FeatureListBlock }) {
             {props.numberedMode ? index + 1 : item.icon}
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-nx-ink" style={{ color: blockColor(props.titleColor) }}>
+            <h3
+              className="text-sm font-semibold text-nx-ink"
+              style={{ color: blockColor(props.titleColor) }}
+            >
               {item.title}
             </h3>
             <p className="mt-1 text-sm text-nx-ink-2">{item.description}</p>

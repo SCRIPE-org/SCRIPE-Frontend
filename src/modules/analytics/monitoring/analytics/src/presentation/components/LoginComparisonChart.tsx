@@ -54,7 +54,7 @@ export const LoginComparisonChart = memo(function LoginComparisonChart({
         color: chartColor(5),
       },
     }),
-    [t]
+    [t],
   );
 
   const chartData = useMemo(
@@ -64,7 +64,7 @@ export const LoginComparisonChart = memo(function LoginComparisonChart({
         successful: d.successCount,
         failed: d.failedCount,
       })),
-    [data]
+    [data],
   );
 
   return (

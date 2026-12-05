@@ -27,9 +27,17 @@ export function OpportunityOverviewCard({ opp }: OpportunityOverviewCardProps) {
   const activeStage = activeDealWorkflow?.stages.find((s) => s.stageKey === opp.stageKey);
   const rawLockedFields =
     (activeStage as { properties?: Record<string, string> })?.properties?.lockedFields ??
-    (opp.stageKey.includes("negotiation") || opp.status === "Won" ? "estimatedAmount,currencyCode" : "");
-  const lockedFields = rawLockedFields ? rawLockedFields.split(",").map((s) => s.trim()).filter(Boolean) : [];
-  const isAmountLocked = lockedFields.includes("estimatedAmount") || lockedFields.includes("currencyCode");
+    (opp.stageKey.includes("negotiation") || opp.status === "Won"
+      ? "estimatedAmount,currencyCode"
+      : "");
+  const lockedFields = rawLockedFields
+    ? rawLockedFields
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [];
+  const isAmountLocked =
+    lockedFields.includes("estimatedAmount") || lockedFields.includes("currencyCode");
   const isMasked = opp.maskedFieldKeys?.includes("estimatedAmount");
   const nativeCurr = (opp.currencyCode || "SAR").toUpperCase();
   const isForeignCurr =
@@ -40,10 +48,14 @@ export function OpportunityOverviewCard({ opp }: OpportunityOverviewCardProps) {
 
   const formatDealKind = (kind?: string) => {
     if (!kind) return "—";
-    if (kind === "NewBusiness") return t("crmOpportunities.dealKind.NewBusiness", { defaultValue: "New Business" });
-    if (kind === "Expansion") return t("crmOpportunities.dealKind.Expansion", { defaultValue: "Expansion" });
-    if (kind === "Renewal") return t("crmOpportunities.dealKind.Renewal", { defaultValue: "Renewal" });
-    if (kind === "Services") return t("crmOpportunities.dealKind.Services", { defaultValue: "Services" });
+    if (kind === "NewBusiness")
+      return t("crmOpportunities.dealKind.NewBusiness", { defaultValue: "New Business" });
+    if (kind === "Expansion")
+      return t("crmOpportunities.dealKind.Expansion", { defaultValue: "Expansion" });
+    if (kind === "Renewal")
+      return t("crmOpportunities.dealKind.Renewal", { defaultValue: "Renewal" });
+    if (kind === "Services")
+      return t("crmOpportunities.dealKind.Services", { defaultValue: "Services" });
     return kind.replace(/([a-z])([A-Z])/g, "$1 $2");
   };
 
@@ -65,7 +77,11 @@ export function OpportunityOverviewCard({ opp }: OpportunityOverviewCardProps) {
             <span className="text-xs text-nx-ink-3 flex items-center justify-end gap-1">
               {t("crmOpportunities.detail.estimatedAmount")}
               {isAmountLocked && (
-                <Badge variant="outline" className="text-[9px] h-4 px-1.5 gap-0.5 text-nx-warning-strong border-nx-warning-strong/40 bg-warning/10" data-testid="opp-overview-amount-locked-badge">
+                <Badge
+                  variant="outline"
+                  className="text-[9px] h-4 px-1.5 gap-0.5 text-nx-warning-strong border-warning-strong/40 bg-warning/10"
+                  data-testid="opp-overview-amount-locked-badge"
+                >
                   <Lock className="size-2.5" />
                   {t("crmWorkflows.ruleConfig.lockedReadOnlyBadge")}
                 </Badge>
@@ -75,8 +91,8 @@ export function OpportunityOverviewCard({ opp }: OpportunityOverviewCardProps) {
               {isMasked
                 ? "••••••"
                 : opp.estimatedAmount != null
-                ? `${opp.currencyCode} ${Number(opp.estimatedAmount).toLocaleString()}`
-                : "—"}
+                  ? `${opp.currencyCode} ${Number(opp.estimatedAmount).toLocaleString()}`
+                  : "—"}
             </span>
             {isForeignCurr && (
               <span
@@ -85,7 +101,7 @@ export function OpportunityOverviewCard({ opp }: OpportunityOverviewCardProps) {
               >
                 ≈ {baseCurrency}{" "}
                 {Math.round(
-                  convertAmount(Number(opp.estimatedAmount), nativeCurr, baseCurrency)
+                  convertAmount(Number(opp.estimatedAmount), nativeCurr, baseCurrency),
                 ).toLocaleString()}{" "}
                 (1 {nativeCurr} = {getRate(nativeCurr, baseCurrency).toFixed(4)} {baseCurrency})
               </span>
@@ -121,7 +137,10 @@ export function OpportunityOverviewCard({ opp }: OpportunityOverviewCardProps) {
             <span className="font-medium text-success flex items-center gap-1">
               <ShieldCheck className="size-3.5 shrink-0" />{" "}
               <span className="truncate">
-                {opp.accountDisplayName || opp.partyDisplayName || opp.primaryContactName || t("crmOpportunities.detail.verifiedAccountLinked")}
+                {opp.accountDisplayName ||
+                  opp.partyDisplayName ||
+                  opp.primaryContactName ||
+                  t("crmOpportunities.detail.verifiedAccountLinked")}
               </span>
             </span>
           ) : (
@@ -187,12 +206,13 @@ export function OpportunityOverviewCard({ opp }: OpportunityOverviewCardProps) {
             )}
             {opp.closedAtUtc && (
               <span>
-                {t("crmOpportunities.detail.closedAt")}{" "}
-                {new Date(opp.closedAtUtc).toLocaleString()}
+                {t("crmOpportunities.detail.closedAt")} {new Date(opp.closedAtUtc).toLocaleString()}
               </span>
             )}
           </div>
-          {opp.closeNotes && <p className="text-nx-ink mt-1 italic">&ldquo;{opp.closeNotes}&rdquo;</p>}
+          {opp.closeNotes && (
+            <p className="text-nx-ink mt-1 italic">&ldquo;{opp.closeNotes}&rdquo;</p>
+          )}
         </div>
       )}
     </Card>

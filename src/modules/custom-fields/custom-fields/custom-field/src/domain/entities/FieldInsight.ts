@@ -20,7 +20,13 @@
  * showing an unfamiliar label.
  */
 export type FieldHistoryChangeKind =
-  "Created" | "Updated" | "Deactivated" | "Reactivated" | "Deleted" | "Restored" | "Purged";
+  | "Created"
+  | "Updated"
+  | "Deactivated"
+  | "Reactivated"
+  | "Deleted"
+  | "Restored"
+  | "Purged";
 
 /** Which part of a definition a history entry refers to. */
 export type FieldHistoryPart = "Field" | "Definition" | "Version" | "Option" | "VisibilityRule";

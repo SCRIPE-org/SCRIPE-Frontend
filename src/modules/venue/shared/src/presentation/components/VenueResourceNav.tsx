@@ -43,13 +43,14 @@ export function VenueResourceNav() {
           className="group inline-flex items-center gap-1.5 font-medium text-nx-ink-2 transition-colors hover:text-nx-ink"
         >
           <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5 rtl:rotate-180" />
-          <span>{t("venueSettings.resourceNav.backToSettings", { defaultValue: "Back to Settings" })}</span>
+          <span>
+            {t("venueSettings.resourceNav.backToSettings", { defaultValue: "Back to Settings" })}
+          </span>
         </Link>
-        <Badge
-          variant="outline"
-          className="bg-nx-raised text-[10px] font-semibold text-nx-ink-2"
-        >
-          {t("venueSettings.resourceNav.advancedConfiguration", { defaultValue: "Location & Space Setup" })}
+        <Badge variant="outline" className="bg-nx-raised text-[10px] font-semibold text-nx-ink-2">
+          {t("venueSettings.resourceNav.advancedConfiguration", {
+            defaultValue: "Location & Space Setup",
+          })}
         </Badge>
       </div>
 
@@ -68,7 +69,7 @@ export function VenueResourceNav() {
                 "inline-flex shrink-0 items-center gap-2 rounded-nx-sm px-3 py-1.5 text-xs font-medium transition-colors",
                 link.active
                   ? "bg-nx-surface text-nx-ink shadow-[inset_0_0_0_1px_var(--nx-line-hi)]"
-                  : "bg-nx-surface/0 hover:bg-nx-surface/50 text-nx-ink-2 hover:text-nx-ink"
+                  : "bg-transparent hover:bg-nx-surface text-nx-ink-2 hover:text-nx-ink",
               )}
             >
               <Icon className="size-3.5" aria-hidden="true" />

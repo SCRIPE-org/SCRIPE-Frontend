@@ -68,7 +68,7 @@ export function GracePeriodBanner() {
       role={gracePhase === "Fallback" ? "alert" : "status"}
       className={cn(
         "flex items-start gap-3 border-b px-4 py-2.5 text-sm text-nx-ink sm:items-center",
-        phase.surface
+        phase.surface,
       )}
     >
       <Icon className={cn("mt-0.5 h-4 w-4 shrink-0 sm:mt-0", phase.glyph)} aria-hidden="true" />

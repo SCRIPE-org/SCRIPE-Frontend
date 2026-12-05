@@ -38,7 +38,7 @@ export interface UseValidationReturn<T extends Record<string, any>> {
  */
 
 export function useValidation<T extends Record<string, any>>(
-  options: UseValidationOptions = {}
+  options: UseValidationOptions = {},
 ): UseValidationReturn<T> {
   const {
     initialValues = {} as T,
@@ -59,7 +59,7 @@ export function useValidation<T extends Record<string, any>>(
 
       const validationResults = validateForm(
         { [field]: values[field] },
-        { [field]: validationRules[field as string] }
+        { [field]: validationRules[field as string] },
       );
 
       const result = validationResults[field as string];
@@ -75,7 +75,7 @@ export function useValidation<T extends Record<string, any>>(
         return true;
       }
     },
-    [values, validationRules]
+    [values, validationRules],
   );
 
   // Validate all fields
@@ -111,7 +111,7 @@ export function useValidation<T extends Record<string, any>>(
         setTimeout(() => validateField(field), 0);
       }
     },
-    [errors, validateOnChange, validateField]
+    [errors, validateOnChange, validateField],
   );
 
   // Set multiple field values
@@ -140,7 +140,7 @@ export function useValidation<T extends Record<string, any>>(
         }, 0);
       }
     },
-    [validateOnChange, validateField, validationRules]
+    [validateOnChange, validateField, validationRules],
   );
 
   // Set a specific error
@@ -170,7 +170,7 @@ export function useValidation<T extends Record<string, any>>(
       }
       return validateAll();
     },
-    [validateField, validateAll]
+    [validateField, validateAll],
   );
 
   // Reset form to initial values
@@ -184,7 +184,7 @@ export function useValidation<T extends Record<string, any>>(
     (field: keyof T): string | undefined => {
       return errors[field as string];
     },
-    [errors]
+    [errors],
   );
 
   // Check if a field has an error
@@ -192,7 +192,7 @@ export function useValidation<T extends Record<string, any>>(
     (field: keyof T): boolean => {
       return !!errors[field as string];
     },
-    [errors]
+    [errors],
   );
 
   // Check if form is valid
@@ -227,7 +227,7 @@ export function useValidation<T extends Record<string, any>>(
 export function useFieldValidation<T>(
   initialValue: T,
   rules: ValidationRule[] = [],
-  options: { validateOnChange?: boolean; validateOnBlur?: boolean } = {}
+  options: { validateOnChange?: boolean; validateOnBlur?: boolean } = {},
 ) {
   const { validateOnChange = false, validateOnBlur = true } = options;
 
@@ -267,7 +267,7 @@ export function useFieldValidation<T>(
         setTimeout(() => validate(), 0);
       }
     },
-    [error, validateOnChange, validate]
+    [error, validateOnChange, validate],
   );
 
   const handleBlur = useCallback(() => {

@@ -84,7 +84,7 @@ export function createWelcomeContentFormSchema(t: TranslateFn) {
     trustedByCount: z.number().nonnegative(
       t("signupContent.validation.nonNegative", {
         field: t("signupContent.welcome.trustedByCount"),
-      })
+      }),
     ),
     trustedByLabelEn: z.string().min(1, required(t("signupContent.welcome.trustedByLabelEn"))),
     trustedByLabelAr: z.string().min(1, required(t("signupContent.welcome.trustedByLabelAr"))),
@@ -122,7 +122,7 @@ export function createCustomerLogoFormSchema(t: TranslateFn) {
     assetUrl: z.string().url(
       t("signupContent.validation.invalidUrl", {
         field: t("signupContent.customerLogos.assetUrl"),
-      })
+      }),
     ),
     isRealData: z.boolean(),
     sortOrder: z.number(),

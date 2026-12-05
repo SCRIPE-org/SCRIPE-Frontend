@@ -1,13 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import {
-  AlertCircle,
-  Play,
-  Sparkles,
-  User,
-  Zap,
-} from "lucide-react";
+import { AlertCircle, Play, Sparkles, User, Zap } from "lucide-react";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card, CardContent } from "@core/ui/card";
@@ -120,7 +114,7 @@ export function AiCopilotMessageList({
 
   const lastUserIndex = messages.reduce(
     (lastIdx, msg, idx) => (msg.role === "user" ? idx : lastIdx),
-    -1
+    -1,
   );
 
   return (
@@ -189,9 +183,7 @@ export function AiCopilotMessageList({
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 space-y-1">
-                  <h3 className="text-sm font-semibold text-nx-ink">
-                    {tc("welcome.heading")}
-                  </h3>
+                  <h3 className="text-sm font-semibold text-nx-ink">{tc("welcome.heading")}</h3>
                   <p className="text-xs leading-relaxed text-nx-ink-2">
                     {tc("welcome.subheading")}
                   </p>
@@ -208,7 +200,7 @@ export function AiCopilotMessageList({
               <div
                 className={cn(
                   "grid gap-2",
-                  isMaxLayout ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-2"
+                  isMaxLayout ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-2",
                 )}
               >
                 {QUICK_QUERIES.map((q) => (
@@ -220,9 +212,7 @@ export function AiCopilotMessageList({
                     data-testid={`quick-query-${q.id}`}
                     className="flex cursor-pointer flex-col items-start justify-between rounded-nx-md border border-nx-line bg-nx-surface p-2.5 text-start transition-colors duration-nx-micro hover:border-nx-accent hover:bg-nx-raised focus-visible:outline-none focus-visible:shadow-nx-focus"
                   >
-                    <span className="text-[11px] font-medium text-nx-ink-2">
-                      {tc(q.titleKey)}
-                    </span>
+                    <span className="text-[11px] font-medium text-nx-ink-2">{tc(q.titleKey)}</span>
                     <span className="mt-1 text-xs font-bold tabular-nums text-nx-ink">
                       {tc(q.metricKey)}
                     </span>
@@ -240,7 +230,7 @@ export function AiCopilotMessageList({
               <div
                 className={cn(
                   "grid gap-3",
-                  isMaxLayout ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"
+                  isMaxLayout ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1",
                 )}
               >
                 {/* Scenario 1 Prompt Card */}
@@ -257,9 +247,7 @@ export function AiCopilotMessageList({
                       </div>
                       <button
                         type="button"
-                        onClick={() =>
-                          onPopulatePrompt("academy-coach-replacement")
-                        }
+                        onClick={() => onPopulatePrompt("academy-coach-replacement")}
                         data-testid="suggested-prompt-academy"
                         className="w-full cursor-pointer rounded-nx-md border border-nx-line bg-nx-ground p-2.5 text-start text-xs leading-relaxed text-nx-ink-2 transition-colors duration-nx-micro hover:border-nx-accent hover:text-nx-ink focus-visible:outline-none focus-visible:shadow-nx-focus"
                       >
@@ -271,9 +259,7 @@ export function AiCopilotMessageList({
                         type="button"
                         variant="ghost"
                         size="sm"
-                        onClick={() =>
-                          onPopulatePrompt("academy-coach-replacement")
-                        }
+                        onClick={() => onPopulatePrompt("academy-coach-replacement")}
                         className="h-7 cursor-pointer px-2 text-[11px]"
                       >
                         {tc("welcome.usePrompt")}
@@ -282,9 +268,7 @@ export function AiCopilotMessageList({
                         type="button"
                         variant="secondary"
                         size="sm"
-                        onClick={() =>
-                          onRunScenario("academy-coach-replacement")
-                        }
+                        onClick={() => onRunScenario("academy-coach-replacement")}
                         data-testid="run-scenario-academy-btn"
                         className="h-7 cursor-pointer gap-1 px-2.5 text-[11px] font-semibold"
                       >
@@ -347,26 +331,20 @@ export function AiCopilotMessageList({
           <div data-testid="copilot-ask-stream" className="space-y-4">
             {messages.map((msg, idx) => {
               const isUser = msg.role === "user";
-              const showTraceAfterThis =
-                idx === lastUserIndex && toolTrace.length > 0;
+              const showTraceAfterThis = idx === lastUserIndex && toolTrace.length > 0;
               const showCard = Boolean(msg.cardType) && !msg.isStreaming;
 
               return (
                 <div key={msg.id} className="space-y-3">
                   {/* Conversation Bubble */}
-                  <div
-                    className={cn(
-                      "flex items-start gap-2.5",
-                      isUser && "flex-row-reverse"
-                    )}
-                  >
+                  <div className={cn("flex items-start gap-2.5", isUser && "flex-row-reverse")}>
                     <div
                       aria-hidden="true"
                       className={cn(
                         "flex h-7 w-7 shrink-0 items-center justify-center rounded-nx-md border",
                         isUser
                           ? "border-nx-line-hi bg-nx-raised text-nx-ink"
-                          : "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill"
+                          : "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill",
                       )}
                     >
                       {isUser ? (
@@ -381,14 +359,12 @@ export function AiCopilotMessageList({
                         "min-w-0 max-w-[88%] rounded-nx-lg border px-3.5 py-2.5 text-xs leading-relaxed",
                         isUser
                           ? "border-nx-line-hi bg-nx-raised text-nx-ink"
-                          : "border-nx-line bg-nx-surface text-nx-ink"
+                          : "border-nx-line bg-nx-surface text-nx-ink",
                       )}
                     >
                       <div className="mb-1 flex items-center justify-between gap-3 text-[10px] text-nx-ink-3">
                         <span className="font-semibold text-nx-ink-2">
-                          {isUser
-                            ? tc("conversation.youLabel")
-                            : tc("conversation.copilotLabel")}
+                          {isUser ? tc("conversation.youLabel") : tc("conversation.copilotLabel")}
                         </span>
                         <span className="tabular-nums">{msg.timestamp}</span>
                       </div>
@@ -451,10 +427,7 @@ export function AiCopilotMessageList({
                     >
                       <CardContent className="space-y-2.5 p-3">
                         <div className="flex items-center gap-1.5 text-xs font-medium text-nx-ink-2">
-                          <AlertCircle
-                            className="h-3.5 w-3.5 text-info"
-                            aria-hidden="true"
-                          />
+                          <AlertCircle className="h-3.5 w-3.5 text-info" aria-hidden="true" />
                           <span>{tc("welcome.suggestedTitle")}</span>
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -462,9 +435,7 @@ export function AiCopilotMessageList({
                             type="button"
                             variant="secondary"
                             size="sm"
-                            onClick={() =>
-                              onRunScenario("academy-coach-replacement")
-                            }
+                            onClick={() => onRunScenario("academy-coach-replacement")}
                             className="h-8 cursor-pointer text-xs"
                           >
                             {tc("conversation.runScenario1")}

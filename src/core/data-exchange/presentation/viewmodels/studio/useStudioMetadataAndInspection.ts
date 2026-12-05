@@ -47,7 +47,9 @@ export interface UseStudioMetadataAndInspectionParams {
   setIsInspecting: Dispatch<SetStateAction<boolean>>;
   setErrorBanner: Dispatch<SetStateAction<string | null>>;
   setInfoBanner: Dispatch<SetStateAction<string | null>>;
-  setDescriptorByEntity: Dispatch<SetStateAction<Record<string, DataExchangeDescriptorResponseDto>>>;
+  setDescriptorByEntity: Dispatch<
+    SetStateAction<Record<string, DataExchangeDescriptorResponseDto>>
+  >;
   setPrimaryDescriptor: Dispatch<SetStateAction<DataExchangeDescriptorResponseDto | null>>;
   setPresets: Dispatch<SetStateAction<DataExchangeSavedPresetDto[]>>;
   setImportMode: Dispatch<SetStateAction<DataExchangeImportMode>>;
@@ -130,17 +132,17 @@ export function useStudioMetadataAndInspection({
         const extraKeys = Array.from(
           new Set(
             (multiSheetEntityKeysRef.current ?? []).filter(
-              (k) => Boolean(k) && k.toLowerCase() !== entityKey.toLowerCase()
-            )
-          )
+              (k) => Boolean(k) && k.toLowerCase() !== entityKey.toLowerCase(),
+            ),
+          ),
         );
 
         const [primary, secondaryDescriptors] = await Promise.all([
           repo.getEntityDescriptor(entityKey, controller.signal),
           Promise.all(
             extraKeys.map((key) =>
-              repo.getEntityDescriptor(key, controller.signal).catch(() => null)
-            )
+              repo.getEntityDescriptor(key, controller.signal).catch(() => null),
+            ),
           ),
         ]);
 
@@ -161,13 +163,15 @@ export function useStudioMetadataAndInspection({
           primary?.descriptor?.relatedMultiSheetEntityKeys ??
           [];
         const missingRelatedKeys = discoveredKeys.filter(
-          (k) => Boolean(k) && !Object.keys(map).some((existing) => existing.toLowerCase() === k.toLowerCase())
+          (k) =>
+            Boolean(k) &&
+            !Object.keys(map).some((existing) => existing.toLowerCase() === k.toLowerCase()),
         );
         if (missingRelatedKeys.length > 0) {
           const extraDescriptors = await Promise.all(
             missingRelatedKeys.map((key) =>
-              repo.getEntityDescriptor(key, controller.signal).catch(() => null)
-            )
+              repo.getEntityDescriptor(key, controller.signal).catch(() => null),
+            ),
           );
           if (cancelled) return;
           for (const item of extraDescriptors) {
@@ -178,13 +182,13 @@ export function useStudioMetadataAndInspection({
         }
 
         const allEntityKeys = Array.from(
-          new Set([entityKey, ...Object.keys(map), ...discoveredKeys].filter(Boolean))
+          new Set([entityKey, ...Object.keys(map), ...discoveredKeys].filter(Boolean)),
         );
 
         let loadedPresets: DataExchangeSavedPresetDto[] = [];
         try {
           const presetBatches = await Promise.all(
-            allEntityKeys.map((key) => repo.listPresets(key, controller.signal))
+            allEntityKeys.map((key) => repo.listPresets(key, controller.signal)),
           );
           if (cancelled) return;
           const seenPresetIds = new Set<string>();
@@ -199,7 +203,10 @@ export function useStudioMetadataAndInspection({
         } catch (presetErr) {
           if (!cancelled && !isAbortOrInterceptedError(presetErr)) {
             setErrorBanner(
-              getStudioErrorMessage(presetErr, tRef.current("dataExchange.errors.presetsLoadFailed"))
+              getStudioErrorMessage(
+                presetErr,
+                tRef.current("dataExchange.errors.presetsLoadFailed"),
+              ),
             );
           }
           loadedPresets = [];
@@ -225,7 +232,7 @@ export function useStudioMetadataAndInspection({
         if (!cancelled && !isAbortOrInterceptedError(err)) {
           setPrimaryDescriptor(null);
           setErrorBanner(
-            getStudioErrorMessage(err, tRef.current("dataExchange.errors.loadMetaFailed"))
+            getStudioErrorMessage(err, tRef.current("dataExchange.errors.loadMetaFailed")),
           );
         }
       } finally {
@@ -282,7 +289,7 @@ export function useStudioMetadataAndInspection({
 
         const findPresetForEntity = (targetKey: string) => {
           const entityPresets = presets.filter(
-            (p) => p.entityKey.toLowerCase() === targetKey.toLowerCase()
+            (p) => p.entityKey.toLowerCase() === targetKey.toLowerCase(),
           );
           return (
             (initialPresetId ? entityPresets.find((p) => p.id === initialPresetId) : null) ??
@@ -299,11 +306,11 @@ export function useStudioMetadataAndInspection({
             const sheetDesc =
               descriptorByEntity[targetEntityKey]?.descriptor ??
               Object.values(descriptorByEntity).find(
-                (d) => d.descriptor.entityKey.toLowerCase() === targetEntityKey.toLowerCase()
+                (d) => d.descriptor.entityKey.toLowerCase() === targetEntityKey.toLowerCase(),
               )?.descriptor;
             const defaultSheetMode = sheetDesc?.supportedModes.includes(importMode)
               ? importMode
-              : sheetDesc?.supportedModes[0] ?? "Upsert";
+              : (sheetDesc?.supportedModes[0] ?? "Upsert");
             const sheetPreset = multiFlag ? findPresetForEntity(targetEntityKey) : primaryPreset;
 
             return {
@@ -351,7 +358,7 @@ export function useStudioMetadataAndInspection({
       setSelectedFile,
       setSheetStates,
       setStep,
-    ]
+    ],
   );
 
   return { inspectUploadedFile, retryLoadMetadata };

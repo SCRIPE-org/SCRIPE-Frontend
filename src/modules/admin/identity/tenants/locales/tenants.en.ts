@@ -735,8 +735,7 @@ export const en = {
     searchCurrencies: "Search Currencies",
     days: "Days",
     neverExpires: "Never Expires",
-    passwordExpiryHelp:
-      "Number of days before passwords expire. Leave blank for no expiration.",
+    passwordExpiryHelp: "Number of days before passwords expire. Leave blank for no expiration.",
     restrictPermissions: "Restrict Admin Permissions",
     restrictPermissionsDesc:
       "Limit the permissions that administrators of this tenant can assign to roles.",

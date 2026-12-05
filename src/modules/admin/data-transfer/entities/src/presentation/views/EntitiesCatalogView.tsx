@@ -16,14 +16,8 @@ import {
 import { EntityCatalogCard } from "../components/EntityCatalogCard";
 import { EntitiesFilterToolbar } from "../components/EntitiesFilterToolbar";
 import { EntitiesKpiHeader } from "../components/EntitiesKpiHeader";
-import {
-  createEntitiesActions,
-  createEntitiesColumns,
-} from "../components/EntitiesColumns";
-import {
-  EntitiesSplitDetail,
-  EntitiesSplitListItem,
-} from "../components/EntitiesSplitDetail";
+import { createEntitiesActions, createEntitiesColumns } from "../components/EntitiesColumns";
+import { EntitiesSplitDetail, EntitiesSplitListItem } from "../components/EntitiesSplitDetail";
 
 /**
  * First-class Admin view rendering the exchange-capable entities catalog.
@@ -88,6 +82,7 @@ export function EntitiesCatalogView(): React.ReactElement {
     titleKey: "dataTransferEntities.title",
     subtitleKey: "dataTransferEntities.subtitle",
     columns,
+    integratedToolbar: true,
     viewModes: ["Table", "CardGrid", "SplitPane"],
     defaultView: "Table",
     stickyActions: true,
@@ -114,9 +109,7 @@ export function EntitiesCatalogView(): React.ReactElement {
         onQuickExport={vm.setActiveExportEntity}
       />
     ),
-    renderSplitListItem: (entity: DataExchangeEntity) => (
-      <EntitiesSplitListItem entity={entity} />
-    ),
+    renderSplitListItem: (entity: DataExchangeEntity) => <EntitiesSplitListItem entity={entity} />,
     renderSplitDetail: (entity: DataExchangeEntity, actions: React.ReactNode) => (
       <EntitiesSplitDetail entity={entity} actions={actions} />
     ),
@@ -170,9 +163,7 @@ export function EntitiesCatalogView(): React.ReactElement {
         <DataExchangeStudioOverlay
           entityKey={vm.activeStudioEntity}
           open={Boolean(vm.activeStudioEntity)}
-          initialMultiSheet={Boolean(
-            vm.activeMultiSheetKeys && vm.activeMultiSheetKeys.length > 1
-          )}
+          initialMultiSheet={Boolean(vm.activeMultiSheetKeys && vm.activeMultiSheetKeys.length > 1)}
           multiSheetEntityKeys={vm.activeMultiSheetKeys ?? undefined}
           onOpenChange={(open) => {
             if (!open) {

@@ -121,7 +121,9 @@ export function LoginBranding({
           backgroundColor: branding?.primaryColor ? `${branding.primaryColor}0D` : undefined,
         }}
       >
-        {!branding?.primaryColor && <div className="h-full w-full rounded-full bg-nx-accent-wash" />}
+        {!branding?.primaryColor && (
+          <div className="h-full w-full rounded-full bg-nx-accent-wash" />
+        )}
       </div>
       <div
         className="pointer-events-none absolute -bottom-1/4 -end-1/4 h-[800px] w-[800px] rounded-full blur-[120px]"

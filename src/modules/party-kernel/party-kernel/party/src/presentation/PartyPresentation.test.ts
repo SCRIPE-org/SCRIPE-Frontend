@@ -162,7 +162,7 @@ describe("Party Invariants & Presentation Gates", () => {
     it("handles mutation failure cleanly without corrupting client state", async () => {
       const mockCreateFn = vi.fn().mockRejectedValue(new Error("Duplicate person detected"));
       await expect(mockCreateFn({ displayName: "Existing Person" })).rejects.toThrow(
-        "Duplicate person detected"
+        "Duplicate person detected",
       );
     });
   });

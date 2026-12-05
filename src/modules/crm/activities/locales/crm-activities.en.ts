@@ -36,7 +36,8 @@ export const en = {
       logBtn: "Log Activity",
       loading: "Loading timeline events...",
       emptyTitle: "No activities recorded",
-      emptyDesc: "Record notes, phone calls, or meeting summaries to maintain a complete account history.",
+      emptyDesc:
+        "Record notes, phone calls, or meeting summaries to maintain a complete account history.",
       logFirst: "Log First Interaction",
       addFollowUp: "Follow-up",
       markDone: "Mark Done",
@@ -68,13 +69,15 @@ export const en = {
       activityType: "Activity Type",
       summary: "Summary / Headline",
       details: "Discussion Details & Notes",
-      detailsPlaceholder: "Record key talking points, agreed action items, or customer objections...",
+      detailsPlaceholder:
+        "Record key talking points, agreed action items, or customer objections...",
       containsPii: "Contains Confidential / Sensitive Details",
       piiDesc: "Limits note details to team members with sensitive-data viewing access.",
     },
     followup: {
       title: "Schedule Follow-up Task",
-      description: "Assign a follow-up action item with a due date linked to this customer interaction.",
+      description:
+        "Assign a follow-up action item with a due date linked to this customer interaction.",
       sourceActivity: "Source Interaction",
       taskTitle: "Action Item / Task Title",
       taskTitlePlaceholder: "e.g., Send revised pricing proposal to procurement...",
@@ -97,7 +100,8 @@ export const en = {
     communication: {
       sendBtn: "Send Communication",
       dialogTitle: "Send Outbound Commercial Communication",
-      dialogDesc: "Dispatch a manual email or commercial proposal message and record a canonical delivery receipt on the timeline.",
+      dialogDesc:
+        "Dispatch a manual email or commercial proposal message and record a canonical delivery receipt on the timeline.",
       channels: {
         Email: "Email",
         Proposal: "Proposal",
@@ -143,10 +147,17 @@ export const en = {
       occurredAt: "Occurred At",
       actions: "Actions",
       emptyTitle: "No Sales Activities Found",
-      emptyDescription: "No commercial notes, calls, or meeting logs match the selected filter criteria.",
+      emptyDescription:
+        "No commercial notes, calls, or meeting logs match the selected filter criteria.",
       noAccount: "General Activity",
       noFollowUp: "None Scheduled",
       viewDetail: "View Details",
+    },
+    kpi: {
+      totalActivities: "Total activities",
+      openFollowUps: "Open follow-ups",
+      completedTasks: "Completed",
+      linkedAccounts: "Accounts engaged",
     },
     filters: {
       allTypes: "All Types",
@@ -162,12 +173,14 @@ export const en = {
     },
     executionDesk: {
       title: "Sales Execution Desk",
-      description: "Record commercial notes, phone calls, meeting summaries, and schedule follow-up tasks across customer accounts.",
+      description:
+        "Record commercial notes, phone calls, meeting summaries, and schedule follow-up tasks across customer accounts.",
       searchPlaceholder: "Search activities, discussions, or reps...",
       selectAccount: "Commercial Accounts",
       activeAccount: "Selected Target Account",
       noAccounts: "No accounts available",
-      selectAccountPrompt: "Select an account from the left to view and record timeline interactions.",
+      selectAccountPrompt:
+        "Select an account from the left to view and record timeline interactions.",
       standardTier: "Standard",
       activitiesBadge: "Activities",
       detailsTitle: "Interaction Details & Notes",

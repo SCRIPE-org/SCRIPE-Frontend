@@ -176,8 +176,7 @@ export const ar = {
     permissionsLockedTooltip: "صلاحيات هذا الدور مقفلة ولا يمكن تعديلها.",
     errors: {
       GUARDIAN_SYSTEM_SUPERADMIN: "لا يمكن تعديل المشرف العام للنظام. هذا الحساب محمي.",
-      GUARDIAN_PROTECTED_ADMIN:
-        "لا يمكن تعديل هذا المشرف المحمي. هذا المشرف مطلوب لتشغيل المستأجر.",
+      GUARDIAN_PROTECTED_ADMIN: "لا يمكن تعديل هذا المشرف المحمي. هذا المشرف مطلوب لتشغيل المستأجر.",
       GUARDIAN_LAST_SUPERADMIN:
         "لا يمكن تنفيذ هذا الإجراء. يجب أن يبقى مشرف عام واحد على الأقل في المستأجر.",
       GUARDIAN_PROTECTED_ROLE: "هذا الدور محمي ولا يمكن حذفه.",

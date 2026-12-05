@@ -83,7 +83,7 @@ type ActionIntentKey = { fingerprint: string; key: string };
 function getActionIntentKey(
   actionKeys: Map<string, ActionIntentKey>,
   actionKey: string,
-  fingerprint: string
+  fingerprint: string,
 ): string {
   const existing = actionKeys.get(actionKey);
   if (existing?.fingerprint === fingerprint) return existing.key;
@@ -102,7 +102,7 @@ export function useBooking360ViewModel(
   canViewCustomer: boolean,
   canViewResource: boolean,
   canViewProfile: boolean,
-  canViewFacility: boolean
+  canViewFacility: boolean,
 ) {
   const {
     booking360Repository,
@@ -118,7 +118,7 @@ export function useBooking360ViewModel(
   const submitting = useRef(false);
   const actionKeys = useRef(new Map<string, ActionIntentKey>());
   const quoteIntents = useRef(
-    new Map<string, { key: string; expiresAtUtc: string; quoteId?: string }>()
+    new Map<string, { key: string; expiresAtUtc: string; quoteId?: string }>(),
   );
 
   const load = useCallback(async () => {
@@ -150,7 +150,7 @@ export function useBooking360ViewModel(
       if (resourceSource && canViewProfile) {
         try {
           const source = await facilityResourceProfileRepository.getById(
-            resourceSource.facilityResourceProfileId
+            resourceSource.facilityResourceProfileId,
           );
           profile = {
             name: source.name,
@@ -225,7 +225,7 @@ export function useBooking360ViewModel(
       reservation: Booking360Reservation,
       resourceId: string,
       requestedStartUtc: string,
-      requestedEndUtc: string
+      requestedEndUtc: string,
     ): Promise<string> => {
       // Quote calculation persists a row; keep both the key and expiry stable through retries.
       const configuration = await commercialPricingRepository.getResourceConfiguration(resourceId);
@@ -262,7 +262,7 @@ export function useBooking360ViewModel(
       intent.quoteId = quote.id;
       return quote.id;
     },
-    [commercialPricingRepository]
+    [commercialPricingRepository],
   );
 
   const confirm = useCallback(async () => {
@@ -288,7 +288,7 @@ export function useBooking360ViewModel(
         reservation,
         reservation.resourceId,
         reservation.requestedStartUtc,
-        reservation.requestedEndUtc
+        reservation.requestedEndUtc,
       );
       const intent = JSON.stringify(["confirm", reservation.id, priceQuoteId]);
       const key = getActionIntentKey(actionKeys.current, mapKey, intent);
@@ -300,7 +300,7 @@ export function useBooking360ViewModel(
           window.dispatchEvent(
             new CustomEvent("venue-booking-updated", {
               detail: { reservationId: reservation.id, action: "confirm" },
-            })
+            }),
           );
         }
       }
@@ -330,7 +330,7 @@ export function useBooking360ViewModel(
   const transition = useCallback(
     async (
       action: Exclude<Booking360OperationalAction, "confirm">,
-      options?: TransitionOptions
+      options?: TransitionOptions,
     ) => {
       const reservation = state.reservation;
       if (submitting.current || state.stage !== "ready" || !reservation) return;
@@ -345,7 +345,7 @@ export function useBooking360ViewModel(
             ? reservation.status === "Confirmed"
             : action === "cancel"
               ? ["Draft", "Requested", "Held", "PendingApproval", "Confirmed"].includes(
-                  reservation.status
+                  reservation.status,
                 )
               : false;
       if (!isEligible) return;
@@ -388,7 +388,7 @@ export function useBooking360ViewModel(
               options?.changeResourceInput?.requestedStartUtc,
               options?.changeResourceInput?.requestedEndUtc,
               priceQuoteId ?? null,
-            ])
+            ]),
           );
 
         if (action === "checkIn") {
@@ -405,7 +405,7 @@ export function useBooking360ViewModel(
                 reservation,
                 options.rescheduleInput.resourceId,
                 options.rescheduleInput.requestedStartUtc,
-                options.rescheduleInput.requestedEndUtc
+                options.rescheduleInput.requestedEndUtc,
               )
             : undefined;
           const idempotencyKey = getIntentKey(priceQuoteId);
@@ -422,7 +422,7 @@ export function useBooking360ViewModel(
                 reservation,
                 options.changeResourceInput.targetResourceId,
                 options.changeResourceInput.requestedStartUtc,
-                options.changeResourceInput.requestedEndUtc
+                options.changeResourceInput.requestedEndUtc,
               )
             : undefined;
           const idempotencyKey = getIntentKey(priceQuoteId);
@@ -453,7 +453,7 @@ export function useBooking360ViewModel(
           window.dispatchEvent(
             new CustomEvent("venue-booking-updated", {
               detail: { reservationId: reservation.id, action },
-            })
+            }),
           );
         }
         setState((current) => ({
@@ -484,25 +484,25 @@ export function useBooking360ViewModel(
         setState((current) => ({ ...current, activeAction: null }));
       }
     },
-    [bookingRepository, calculateCurrentQuote, load, state]
+    [bookingRepository, calculateCurrentQuote, load, state],
   );
 
   const checkIn = useCallback(() => transition("checkIn"), [transition]);
   const complete = useCallback(() => transition("complete"), [transition]);
   const markNoShow = useCallback(
     (reason: string) => transition("noShow", { reason }),
-    [transition]
+    [transition],
   );
   const cancel = useCallback((reason: string) => transition("cancel", { reason }), [transition]);
   const reschedule = useCallback(
     (input: { resourceId: string; requestedStartUtc: string; requestedEndUtc: string }) =>
       transition("reschedule", { rescheduleInput: input }),
-    [transition]
+    [transition],
   );
   const changeResource = useCallback(
     (input: { targetResourceId: string; requestedStartUtc: string; requestedEndUtc: string }) =>
       transition("changeResource", { changeResourceInput: input }),
-    [transition]
+    [transition],
   );
 
   const holdExpired = useCallback(async () => {

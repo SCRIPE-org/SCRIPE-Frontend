@@ -103,7 +103,7 @@ export function useImpersonation() {
         setIsImpersonationLoading(false);
       }
     },
-    [success, toastError]
+    [success, toastError],
   );
 
   /**

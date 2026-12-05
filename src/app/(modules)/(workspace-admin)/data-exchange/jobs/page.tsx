@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const JobsExecutionView = dynamic(() =>
-  import("@modules/data-transfer").then((m) => ({ default: m.JobsExecutionView }))
+  import("@modules/data-transfer").then((m) => ({ default: m.JobsExecutionView })),
 );
 
 export const metadata: Metadata = {

@@ -70,10 +70,7 @@ export function PermissionProvenanceGraph({
   const filteredCaps = filterMappedPermissions(mappedCaps, accessFilter, searchQuery);
   const domainGroups = groupPermissionsByDomain(filteredCaps);
   const inspectedCap =
-    filteredCaps.find((c) => c.code === selectedCode) ??
-    filteredCaps[0] ??
-    mappedCaps[0] ??
-    null;
+    filteredCaps.find((c) => c.code === selectedCode) ?? filteredCaps[0] ?? mappedCaps[0] ?? null;
 
   const toggleDomain = (domainKey: string) => {
     setExpandedDomains((prev) => ({
@@ -91,7 +88,10 @@ export function PermissionProvenanceGraph({
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-nx-accent" style={{ minWidth: 16, minHeight: 16 }} />
+              <ShieldCheck
+                className="h-4 w-4 text-nx-accent"
+                style={{ minWidth: 16, minHeight: 16 }}
+              />
               <CardTitle className="text-base font-bold text-nx-ink">
                 {t("profile.governance.matrixTitle")}
               </CardTitle>
@@ -101,7 +101,7 @@ export function PermissionProvenanceGraph({
               {t("profile.governance.matrixSubtitle")}
             </CardDescription>
           </div>
-          <Badge className="bg-nx-accent-wash text-nx-accent border border-nx-accent/30 text-xs font-semibold w-fit">
+          <Badge className="bg-nx-accent-wash text-nx-accent border border-primary/30 text-xs font-semibold w-fit">
             {t("profile.governance.showingCapabilitiesCount", {
               shown: filteredCaps.length,
               total: mappedCaps.length,

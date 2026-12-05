@@ -84,7 +84,7 @@ export function useGuestBookingPortalViewModel() {
 
       return key;
     },
-    [contextT, language]
+    [contextT, language],
   );
 
   const [stage, setStage] = useState<PageStage>("loading");
@@ -247,7 +247,7 @@ export function useGuestBookingPortalViewModel() {
 
       const durationMinutes = Math.max(
         0,
-        Math.round((endDate.getTime() - startDate.getTime()) / (1000 * 60))
+        Math.round((endDate.getTime() - startDate.getTime()) / (1000 * 60)),
       );
 
       const hours = Math.floor(durationMinutes / 60);

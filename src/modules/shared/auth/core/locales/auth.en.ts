@@ -126,8 +126,7 @@ export const en = {
       breakGlassWarningDesc:
         "Break-glass local sign-in is strictly reserved for eligible workspace owners during SSO outages. Every attempt is permanently logged.",
       breakGlassSubmit: "Break-Glass Sign In",
-      localDisabledNotice:
-        "Local password sign-in is disabled by your workspace security policy.",
+      localDisabledNotice: "Local password sign-in is disabled by your workspace security policy.",
     },
     forgotPassword: "Forgot Password?",
     forgotPasswordDesc: "Enter your email and we'll send you instructions to reset your password.",
@@ -211,8 +210,7 @@ export const en = {
     resetPasswordBannerDesc: "Sign in with your new password to continue.",
     rateLimitedRetryAfter: "Too many requests. Please wait {{seconds}}s and try again.",
     rateLimited: "Too many requests. Please wait a moment and try again.",
-    recoveryNetworkError:
-      "Unable to reach the server. Please check your connection and try again.",
+    recoveryNetworkError: "Unable to reach the server. Please check your connection and try again.",
     recoveryPolicyLoadError: "Unable to load workspace password requirements.",
     recoveryActiveSessionTitle: "Active session detected",
     recoveryActiveSessionDesc:

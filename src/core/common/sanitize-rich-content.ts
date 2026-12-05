@@ -223,7 +223,7 @@ function sanitizeDomWithPurify(
   input: string,
   allowedTags: string[],
   allowedAttr: string[],
-  allowInlineIconSvg: boolean
+  allowInlineIconSvg: boolean,
 ): string {
   if (!input || typeof input !== "string") return "";
   if (typeof window === "undefined" || !DOMPurify.isSupported) return "";
@@ -241,7 +241,7 @@ function sanitizeDomWithPurify(
     RETURN_DOM: true,
   });
 
-  if (cleanedBody.nodeType !== 1) return "";
+  if (!cleanedBody || cleanedBody.nodeType !== 1) return "";
   hardenSanitizedDomTree(cleanedBody as Element, allowInlineIconSvg);
   return (cleanedBody as Element).innerHTML;
 }

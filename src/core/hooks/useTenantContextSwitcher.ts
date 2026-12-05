@@ -16,7 +16,10 @@ import { broadcastTenantContext } from "@core/services/api-factory";
 import { clearAllDataExchangeCaches } from "@core/data-exchange/data/repositories/DataExchangeRepository";
 import { useDataExchangeJobsStore } from "@core/data-exchange/presentation/store/useDataExchangeJobsStore";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
-import { invalidateAuthorizationCaches, syncCurrentSessionAuthorization } from "@core/hooks/use-authorization-sync";
+import {
+  invalidateAuthorizationCaches,
+  syncCurrentSessionAuthorization,
+} from "@core/hooks/use-authorization-sync";
 import { clearNavigationCaches } from "@modules/auth/core/data/utils/auth-storage-cleanup";
 import { appLogger } from "@core/common/logger";
 
@@ -164,7 +167,7 @@ export function useTenantContextSwitcher(options?: UseTenantContextSwitcherOptio
             (item): item is RawSwitchableTenantDto & { id: string } =>
               Boolean(item && (item.id || item.tenantId)) &&
               item.isActive !== false &&
-              item.isSuspended !== true
+              item.isSuspended !== true,
           )
           .map((item) => {
             const id = (item.id ?? item.tenantId)!;
@@ -226,7 +229,12 @@ export function useTenantContextSwitcher(options?: UseTenantContextSwitcherOptio
             return {
               id,
               name,
-              nameEn: item.memberTenantNameEn ?? item.nameEn ?? item.memberTenantName ?? item.tenantName ?? null,
+              nameEn:
+                item.memberTenantNameEn ??
+                item.nameEn ??
+                item.memberTenantName ??
+                item.tenantName ??
+                null,
               nameAr: item.memberTenantNameAr ?? item.nameAr ?? null,
               code: item.memberTenantCode ?? item.tenantCode ?? item.code ?? null,
               effectiveRoleCode: item.effectiveRoleCode ?? null,
@@ -277,7 +285,7 @@ export function useTenantContextSwitcher(options?: UseTenantContextSwitcherOptio
     async (
       candidate: Pick<SwitchableTenantCandidate, "id" | "name"> &
         Partial<Pick<SwitchableTenantCandidate, "code" | "slug" | "parentId" | "source">>,
-      switchOptions?: SwitchExecutionOptions
+      switchOptions?: SwitchExecutionOptions,
     ): Promise<boolean> => {
       if (!canSwitchContext) {
         return false;
@@ -354,8 +362,7 @@ export function useTenantContextSwitcher(options?: UseTenantContextSwitcherOptio
 
         return true;
       } catch (error) {
-        const message =
-          error instanceof Error ? error.message : "Failed to switch tenant context";
+        const message = error instanceof Error ? error.message : "Failed to switch tenant context";
         setSwitchError(message);
         appLogger.error("[useTenantContextSwitcher] Context switch failed:", error);
         return false;
@@ -373,7 +380,7 @@ export function useTenantContextSwitcher(options?: UseTenantContextSwitcherOptio
       pathname,
       tenantContext,
       queryClient,
-    ]
+    ],
   );
 
   const exitToPlatform = useCallback(
@@ -424,7 +431,7 @@ export function useTenantContextSwitcher(options?: UseTenantContextSwitcherOptio
         }
       }
     },
-    [pathname, tenantContext, apiService, authRepository, queryClient]
+    [pathname, tenantContext, apiService, authRepository, queryClient],
   );
 
   return {

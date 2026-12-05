@@ -75,7 +75,9 @@ export function ManageRolesDialog({ open, onOpenChange, admin, tenantId }: Manag
     setInheritToChildren(false);
   } else if (open && targetHydrationKey && hydratedScopeKey !== targetHydrationKey && !isLoading) {
     setHydratedScopeKey(targetHydrationKey);
-    const scopedCurrentRoles = (currentRoles ?? []).filter((r) => (r.tenantId || "") === scopeTenantId);
+    const scopedCurrentRoles = (currentRoles ?? []).filter(
+      (r) => (r.tenantId || "") === scopeTenantId,
+    );
     const matchedIds: string[] = [];
     scopedCurrentRoles.forEach((cr) => {
       const match = rolesData?.items.find((ar) => ar.code === cr.roleCode);

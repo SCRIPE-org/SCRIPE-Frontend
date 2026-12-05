@@ -24,12 +24,14 @@ export function ContactSplitDetail({
   t,
 }: ContactSplitDetailProps) {
   const isAr = language === "ar";
-  const name = isAr && contact.personLegalNameAr ? contact.personLegalNameAr : contact.personLegalNameEn;
+  const name =
+    isAr && contact.personLegalNameAr ? contact.personLegalNameAr : contact.personLegalNameEn;
   const roleSubtitle =
     [contact.jobTitleSnapshot, contact.departmentName].filter(Boolean).join(" • ") || "—";
-  const accountName = isAr && contact.primaryAccountNameAr
-    ? contact.primaryAccountNameAr
-    : contact.primaryAccountNameEn || t("crmContacts.detail.defaultAccountLabel");
+  const accountName =
+    isAr && contact.primaryAccountNameAr
+      ? contact.primaryAccountNameAr
+      : contact.primaryAccountNameEn || t("crmContacts.detail.defaultAccountLabel");
 
   return (
     <Card className="rounded-nx-lg border border-nx-line bg-nx-surface p-5 space-y-4">
@@ -51,7 +53,7 @@ export function ContactSplitDetail({
 
       {contact.primaryAccountId && (
         <div
-          className="p-3 rounded-nx-md border border-nx-line bg-nx-raised/40 hover:border-nx-accent transition-all cursor-pointer flex items-center justify-between"
+          className="p-3 rounded-nx-md border border-nx-line bg-nx-raised hover:border-nx-accent transition-all cursor-pointer flex items-center justify-between"
           onClick={() => onSelectAccount(contact.primaryAccountId!)}
         >
           <div className="flex items-center gap-2.5">
@@ -74,7 +76,7 @@ export function ContactSplitDetail({
           <span className="text-[10px] uppercase font-semibold text-nx-ink-3 font-mono">
             {t("crmContacts.detail.notes")}
           </span>
-          <p className="text-xs text-nx-ink-2 bg-nx-raised/40 p-2.5 rounded-nx-md border border-nx-line/50 leading-relaxed">
+          <p className="text-xs text-nx-ink-2 bg-nx-raised p-2.5 rounded-nx-md border border-nx-line leading-relaxed">
             {contact.commercialNotes}
           </p>
         </div>

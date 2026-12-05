@@ -68,7 +68,7 @@ describe("DefinitionExportMapper — the file round trip", () => {
   it("returns an identical descriptor after json -> entity -> model -> json", () => {
     const blob = bytes();
     const roundTripped = DefinitionExportMapper.toModel(
-      DefinitionExportMapper.fromJsonToEntity(FILE, blob)
+      DefinitionExportMapper.fromJsonToEntity(FILE, blob),
     ).toJson();
 
     expect(roundTripped).toEqual(FILE);
@@ -117,8 +117,8 @@ describe("DefinitionExportMapper — the file round trip", () => {
     const emitted = DefinitionExportMapper.toModel(
       DefinitionExportMapper.fromJsonToEntity(
         { ...FILE, entityTypeKey: undefined } as unknown as DefinitionExportFileJson,
-        bytes()
-      )
+        bytes(),
+      ),
     ).toJson();
 
     expect(emitted.entityTypeKey).toBeNull();
@@ -179,7 +179,7 @@ describe("DefinitionExportMapper — the error round trip", () => {
     expect(unknownType.isUnknownEntityType).toBe(true);
 
     const transport = DefinitionExportMapper.toError(
-      DefinitionExportFailureModel.fromUnknown("Network Error")
+      DefinitionExportFailureModel.fromUnknown("Network Error"),
     );
     // A request that never reached the server must never claim the server refused it.
     expect(transport.errorCode).toBe(UNKNOWN_ERROR_CODE);
@@ -204,7 +204,7 @@ describe("DefinitionExport entity behaviour", () => {
     const scoped = DefinitionExportMapper.fromJsonToEntity(FILE, bytes());
     const unscoped = DefinitionExportMapper.fromJsonToEntity(
       { ...FILE, entityTypeKey: null },
-      bytes()
+      bytes(),
     );
 
     expect(scoped.isScoped).toBe(true);
@@ -215,7 +215,7 @@ describe("DefinitionExport entity behaviour", () => {
     const plain = DefinitionExportMapper.fromJsonToEntity(FILE, bytes());
     const suffixed = DefinitionExportMapper.fromJsonToEntity(
       { ...FILE, contentType: `${XLSX_CONTENT_TYPE}; charset=utf-8` },
-      bytes()
+      bytes(),
     );
 
     expect(plain.isUnexpectedContentType).toBe(false);
@@ -235,11 +235,11 @@ describe("DefinitionExport entity behaviour", () => {
   it("refuses a body that announces itself as something other than a workbook", () => {
     const html = DefinitionExportMapper.fromJsonToEntity(
       { ...FILE, contentType: "text/html" },
-      bytes()
+      bytes(),
     );
     const json = DefinitionExportMapper.fromJsonToEntity(
       { ...FILE, contentType: "application/json" },
-      bytes()
+      bytes(),
     );
 
     // A sign-in page saved as `.xlsx` is a file a spreadsheet refuses to open with no explanation.
@@ -283,13 +283,13 @@ describe("the filename mirrors the server's own rule", () => {
 
   it("omits the scope segment for an unscoped export", () => {
     expect(buildDefinitionExportFileName(null, at)).toBe(
-      "custom-field-definitions-20260821-101500.xlsx"
+      "custom-field-definitions-20260821-101500.xlsx",
     );
   });
 
   it("includes the sanitised entity-type key for a scoped export", () => {
     expect(buildDefinitionExportFileName("party.person", at)).toBe(
-      "custom-field-definitions-party.person-20260821-101500.xlsx"
+      "custom-field-definitions-party.person-20260821-101500.xlsx",
     );
   });
 
@@ -302,14 +302,14 @@ describe("the filename mirrors the server's own rule", () => {
     expect(sanitizeEntityTypeKey("party/person org")).toBe("partypersonorg");
     expect(sanitizeEntityTypeKey("a-b_c.d")).toBe("a-b_c.d");
     expect(buildDefinitionExportFileName("../etc/passwd", at)).toBe(
-      "custom-field-definitions-..etcpasswd-20260821-101500.xlsx"
+      "custom-field-definitions-..etcpasswd-20260821-101500.xlsx",
     );
   });
 
   it("falls back to the unscoped name when sanitising leaves nothing", () => {
     // Better than `custom-field-definitions--20260821-101500.xlsx`, which reads as a bug.
     expect(buildDefinitionExportFileName("!!!", at)).toBe(
-      "custom-field-definitions-20260821-101500.xlsx"
+      "custom-field-definitions-20260821-101500.xlsx",
     );
   });
 });
@@ -320,7 +320,7 @@ describe("DefinitionExportFileModel.fromResponse", () => {
     const model = DefinitionExportFileModel.fromResponse(
       blob,
       "party.person",
-      new Date(Date.UTC(2026, 7, 21, 10, 15, 0))
+      new Date(Date.UTC(2026, 7, 21, 10, 15, 0)),
     );
 
     // The size reported to the admin is the size of the bytes that were really written.

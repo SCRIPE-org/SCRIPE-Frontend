@@ -23,7 +23,7 @@ import { appLogger } from "@core/common/logger";
 export function safeParseApiResponse<T>(
   schema: z.ZodType<T>,
   data: unknown,
-  entityName: string
+  entityName: string,
 ): T {
   const result = schema.safeParse(data);
 
@@ -31,7 +31,7 @@ export function safeParseApiResponse<T>(
     const issues = result.error.issues.map((i) => `  [${i.path.join(".")}] ${i.message}`);
     appLogger.warn(
       `[Zod] API response validation failed for "${entityName}":\n${issues.join("\n")}`,
-      { entityName, issues: result.error.issues }
+      { entityName, issues: result.error.issues },
     );
     // Return raw data — allows graceful degradation over hard crash
     return data as T;

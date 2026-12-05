@@ -74,7 +74,7 @@ export function buildCreateIdentityFields({
  * Builds identity fields for the custom field edit form.
  */
 export function buildEditIdentityFields(
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: Record<string, string | number>) => string,
 ): FieldConfig[] {
   return [
     { name: "id", type: "hidden", required: true },

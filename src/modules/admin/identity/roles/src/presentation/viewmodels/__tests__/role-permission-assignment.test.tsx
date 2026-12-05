@@ -179,7 +179,9 @@ describe("Role permission assignment ViewModels", () => {
       roles: [],
     });
 
-    mockRoleRepository.getCurrentTenantAvailablePermissionsGrouped.mockResolvedValue(groupedCatalog);
+    mockRoleRepository.getCurrentTenantAvailablePermissionsGrouped.mockResolvedValue(
+      groupedCatalog,
+    );
     mockRoleRepository.getTenantAvailablePermissionsGrouped.mockResolvedValue(groupedCatalog);
     mockGetCurrentPrincipal.mockResolvedValue({
       id: "user-1",
@@ -213,7 +215,7 @@ describe("Role permission assignment ViewModels", () => {
     expect(mockRoleRepository.getTenantAvailablePermissionsGrouped).not.toHaveBeenCalled();
     // Defensively excludes platformOnly permission in tenant role mode
     const loadedCodes = result.current.permissions.moduleGroups.flatMap((m) =>
-      m.categories.flatMap((c) => c.permissions.map((p) => p.code))
+      m.categories.flatMap((c) => c.permissions.map((p) => p.code)),
     );
     expect(loadedCodes).toEqual(["crm.opportunities.read", "crm.opportunities.create"]);
     unmount();
@@ -222,7 +224,10 @@ describe("Role permission assignment ViewModels", () => {
     useAppStore.setState({
       isAuthenticated: true,
       user: { id: "sa", username: "platform", tenantId: null, isProtected: true } as never,
-      permissions: [SYSTEM_PERMISSIONS.TENANTS_VIEW, SYSTEM_PERMISSIONS.ROLES_MANAGE_PERMISSIONS] as never,
+      permissions: [
+        SYSTEM_PERMISSIONS.TENANTS_VIEW,
+        SYSTEM_PERMISSIONS.ROLES_MANAGE_PERMISSIONS,
+      ] as never,
       roles: [
         {
           roleId: "sys",
@@ -236,7 +241,7 @@ describe("Role permission assignment ViewModels", () => {
     const { result: saResult } = renderHook(() => useRoleDetailViewModel("role-a"), { wrapper });
     await waitFor(() => {
       expect(mockRoleRepository.getTenantAvailablePermissionsGrouped).toHaveBeenCalledWith(
-        "tenant-1"
+        "tenant-1",
       );
     });
     expect(saResult.current.info.totalCount).toBe(2);
@@ -249,19 +254,19 @@ describe("Role permission assignment ViewModels", () => {
     expect(mockRoleRepository.getTenantAvailablePermissionsGrouped).toHaveBeenCalledTimes(1);
     expect(saResult.current.info.totalCount).toBe(2);
     const visibleAfterSearch = saResult.current.permissions.moduleGroups.flatMap((m) =>
-      m.categories.flatMap((c) => c.permissions.map((p) => p.code))
+      m.categories.flatMap((c) => c.permissions.map((p) => p.code)),
     );
     expect(visibleAfterSearch).toEqual(["crm.opportunities.create"]);
   });
 
   it("resets assignments cleanly when switching to a role with zero permissions", async () => {
     mockRoleRepository.getById.mockImplementation(async (id: string) =>
-      makeRole({ id, tenantId: "tenant-1" })
+      makeRole({ id, tenantId: "tenant-1" }),
     );
     mockRoleRepository.getRolePermissions.mockImplementation(async (id: string) =>
       id === "role-a"
         ? [{ permissionCode: "crm.opportunities.read", permissionId: "perm-read" }]
-        : []
+        : [],
     );
 
     const wrapper = createWrapper(queryClient);
@@ -272,7 +277,7 @@ describe("Role permission assignment ViewModels", () => {
 
     await waitFor(() => {
       expect(result.current.permissions.selectedPermissionCodes.has("crm.opportunities.read")).toBe(
-        true
+        true,
       );
     });
 
@@ -311,7 +316,7 @@ describe("Role permission assignment ViewModels", () => {
       result.current.permissions.onTogglePermission("crm.opportunities.create");
     });
     expect(
-      result.current.permissions.assignments.get("crm.opportunities.create")?.scopeOverride
+      result.current.permissions.assignments.get("crm.opportunities.create")?.scopeOverride,
     ).toBeUndefined();
 
     // Bulk updating to OwnTenant sets canonical "own_tenant"
@@ -319,7 +324,7 @@ describe("Role permission assignment ViewModels", () => {
       result.current.permissions.onBulkScopeUpdate(PermissionScopes.OwnTenant);
     });
     expect(
-      result.current.permissions.assignments.get("crm.opportunities.read")?.scopeOverride
+      result.current.permissions.assignments.get("crm.opportunities.read")?.scopeOverride,
     ).toBe(PermissionScopes.OwnTenant);
 
     // Tenant roles ignore all_tenants in bulkUpdateScope
@@ -327,7 +332,7 @@ describe("Role permission assignment ViewModels", () => {
       result.current.permissions.onBulkScopeUpdate(PermissionScopes.AllTenants);
     });
     expect(
-      result.current.permissions.assignments.get("crm.opportunities.read")?.scopeOverride
+      result.current.permissions.assignments.get("crm.opportunities.read")?.scopeOverride,
     ).toBe(PermissionScopes.OwnTenant);
 
     await act(async () => {
@@ -369,7 +374,7 @@ describe("Role permission assignment ViewModels", () => {
         isSystem: true,
         isTenantSuperAdmin: true,
         isPermissionLocked: true,
-      })
+      }),
     );
     mockRoleRepository.getRolePermissions.mockResolvedValue([
       { permissionCode: "crm.opportunities.read", permissionId: "perm-read" },
@@ -391,7 +396,7 @@ describe("Role permission assignment ViewModels", () => {
       result.current.permissions.onBulkScopeUpdate(PermissionScopes.Own);
     });
     expect(result.current.permissions.selectedPermissionCodes.has("crm.opportunities.create")).toBe(
-      false
+      false,
     );
     expect(result.current.header.isDirty).toBe(false);
     unmount();
@@ -401,7 +406,7 @@ describe("Role permission assignment ViewModels", () => {
       permissions: [SYSTEM_PERMISSIONS.ROLES_VIEW] as never,
     });
     mockRoleRepository.getById.mockResolvedValue(
-      makeRole({ id: "role-unlocked", isPermissionLocked: false })
+      makeRole({ id: "role-unlocked", isPermissionLocked: false }),
     );
 
     const { result: viewOnlyResult } = renderHook(() => useRoleDetailViewModel("role-unlocked"), {
@@ -415,9 +420,9 @@ describe("Role permission assignment ViewModels", () => {
     act(() => {
       viewOnlyResult.current.permissions.onTogglePermission("crm.opportunities.create");
     });
-    expect(viewOnlyResult.current.permissions.selectedPermissionCodes.has("crm.opportunities.create")).toBe(
-      false
-    );
+    expect(
+      viewOnlyResult.current.permissions.selectedPermissionCodes.has("crm.opportunities.create"),
+    ).toBe(false);
     expect(mockRoleRepository.assignPermissions).not.toHaveBeenCalled();
   });
 
@@ -444,7 +449,7 @@ describe("Role permission assignment ViewModels", () => {
           role,
           tenantId: "tenant-1",
         }),
-      { wrapper }
+      { wrapper },
     );
 
     await waitFor(() => {
@@ -475,7 +480,7 @@ describe("Role permission assignment ViewModels", () => {
       result.current.bulkUpdateScope(PermissionScopes.AllTenants);
     });
     expect(result.current.assignments.get("crm.opportunities.create")?.scopeOverride).toBe(
-      PermissionScopes.Own
+      PermissionScopes.Own,
     );
 
     act(() => {
@@ -504,7 +509,9 @@ describe("Role permission assignment ViewModels", () => {
   });
 
   it("fails loudly without calling assignPermissions when any selected permission lacks a resolvable ID", async () => {
-    mockRoleRepository.getById.mockResolvedValue(makeRole({ id: "role-missing", tenantId: "tenant-1" }));
+    mockRoleRepository.getById.mockResolvedValue(
+      makeRole({ id: "role-missing", tenantId: "tenant-1" }),
+    );
     mockRoleRepository.getRolePermissions.mockResolvedValue([
       {
         permissionCode: "legacy.orphaned.read",
@@ -517,7 +524,7 @@ describe("Role permission assignment ViewModels", () => {
 
     await waitFor(() => {
       expect(result.current.permissions.selectedPermissionCodes.has("legacy.orphaned.read")).toBe(
-        true
+        true,
       );
     });
 
@@ -545,7 +552,9 @@ describe("Role permission assignment ViewModels", () => {
 
     mockRoleRepository.getById.mockResolvedValue(makeRole({ id: "role-a", tenantId: "tenant-1" }));
     mockRoleRepository.getRolePermissions
-      .mockResolvedValueOnce([{ permissionCode: "crm.opportunities.read", permissionId: "perm-read" }])
+      .mockResolvedValueOnce([
+        { permissionCode: "crm.opportunities.read", permissionId: "perm-read" },
+      ])
       .mockImplementationOnce(() => delayedRefetchPromise);
 
     const wrapper = createWrapper(queryClient);
@@ -553,18 +562,18 @@ describe("Role permission assignment ViewModels", () => {
 
     await waitFor(() => {
       expect(result.current.permissions.selectedPermissionCodes.has("crm.opportunities.read")).toBe(
-        true
+        true,
       );
     });
     expect(result.current.permissions.selectedPermissionCodes.has("crm.opportunities.create")).toBe(
-      false
+      false,
     );
 
     act(() => {
       result.current.permissions.onTogglePermission("crm.opportunities.create");
     });
     expect(result.current.permissions.selectedPermissionCodes.has("crm.opportunities.create")).toBe(
-      true
+      true,
     );
 
     await act(async () => {
@@ -578,7 +587,7 @@ describe("Role permission assignment ViewModels", () => {
 
     // While delayed refetch is STILL in flight, assignments MUST retain the saved selection (never revert to read-only pre-save cache)
     expect(result.current.permissions.selectedPermissionCodes.has("crm.opportunities.create")).toBe(
-      true
+      true,
     );
     expect(result.current.header.isDirty).toBe(false);
 
@@ -597,7 +606,7 @@ describe("Role permission assignment ViewModels", () => {
 
     await waitFor(() => {
       expect(
-        result.current.permissions.assignments.get("crm.opportunities.create")?.scopeOverride
+        result.current.permissions.assignments.get("crm.opportunities.create")?.scopeOverride,
       ).toBe(PermissionScopes.Own);
     });
     expect(result.current.header.isDirty).toBe(false);

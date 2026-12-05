@@ -4,15 +4,7 @@
  * Domain classification, capability suffix access-level inference, filtering,
  * and grouping helpers for `PermissionProvenanceGraph`.
  */
-import {
-  Briefcase,
-  Building2,
-  CreditCard,
-  Lock,
-  MessageSquare,
-  Shield,
-  Users,
-} from "lucide-react";
+import { Briefcase, Building2, CreditCard, Lock, MessageSquare, Shield, Users } from "lucide-react";
 import type { PermissionProvenanceNode } from "../../domain/entities/SovereignAccountEntities";
 
 /** Derived privilege tier for a permission capability code. */
@@ -38,10 +30,7 @@ export interface PermissionDomainGroup {
 }
 
 /** Icon and localization key metadata for known SCRIPE permission domains. */
-export const KNOWN_DOMAIN_KEYS: Record<
-  string,
-  { titleKey: string; icon: typeof Briefcase }
-> = {
+export const KNOWN_DOMAIN_KEYS: Record<string, { titleKey: string; icon: typeof Briefcase }> = {
   crm: { titleKey: "profile.governance.module.crm", icon: Briefcase },
   venue: { titleKey: "profile.governance.module.venue", icon: Building2 },
   academy: { titleKey: "profile.governance.module.academy", icon: Users },
@@ -123,7 +112,7 @@ export function buildMappedPermissions(params: {
     new Set([
       ...provenanceGraph.map((n) => n.permissionCode).filter(Boolean),
       ...effectivePermissions.filter(Boolean),
-    ])
+    ]),
   );
 
   return allCodes.map((code) => {
@@ -154,7 +143,7 @@ export function buildMappedPermissions(params: {
 export function filterMappedPermissions(
   mappedCaps: MappedPermissionItem[],
   accessFilter: "all" | AccessLevel,
-  searchQuery: string
+  searchQuery: string,
 ): MappedPermissionItem[] {
   const q = searchQuery.trim().toLowerCase();
   return mappedCaps.filter((cap) => {
@@ -172,7 +161,7 @@ export function filterMappedPermissions(
 
 /** Groups filtered capabilities into ordered domain accordion buckets. */
 export function groupPermissionsByDomain(
-  filteredCaps: MappedPermissionItem[]
+  filteredCaps: MappedPermissionItem[],
 ): PermissionDomainGroup[] {
   const domainGroups: PermissionDomainGroup[] = [];
   const groupIndexByKey = new Map<string, number>();

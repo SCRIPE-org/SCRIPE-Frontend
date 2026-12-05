@@ -39,7 +39,7 @@ describe("GenericForm re-initialisation effect", () => {
   // nested-update limit ("Maximum update depth exceeded", React error #185).
   it("mounts without initialValues and does not loop", () => {
     expect(() =>
-      render(<GenericForm fields={FIELDS} onSubmit={async () => {}} onCancel={() => {}} />)
+      render(<GenericForm fields={FIELDS} onSubmit={async () => {}} onCancel={() => {}} />),
     ).not.toThrow();
 
     expect(screen.getByLabelText("Name")).toBeInTheDocument();
@@ -55,8 +55,8 @@ describe("GenericForm re-initialisation effect", () => {
           initialValues={{}}
           onSubmit={async () => {}}
           onCancel={() => {}}
-        />
-      )
+        />,
+      ),
     ).not.toThrow();
   });
 });

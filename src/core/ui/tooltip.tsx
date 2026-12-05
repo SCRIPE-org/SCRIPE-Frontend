@@ -55,7 +55,7 @@ const TooltipContent = React.forwardRef<
           // --radix-tooltip-content-transform-origin after mount measurement.
           "transition-none duration-nx-micro ease-nx-enter animate-in fade-in-0 motion-safe:zoom-in-95 data-[state=closed]:duration-nx-micro data-[state=closed]:ease-nx-exit data-[state=closed]:animate-out data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:zoom-out-95",
           "motion-safe:data-[side=bottom]:slide-in-from-top-0.5 motion-safe:data-[side=left]:slide-in-from-right-0.5 motion-safe:data-[side=right]:slide-in-from-left-0.5 motion-safe:data-[side=top]:slide-in-from-bottom-0.5",
-          className
+          className,
         )}
         {...props}
       />

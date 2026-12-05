@@ -90,16 +90,16 @@ export function TenantNodeCardActions({
         canViewDetails &&
         !compact &&
         !isInternal && (
-        <Button
-          size="sm"
-          variant="outline"
-          className="border-nx-accent text-nx-accent hover:bg-nx-accent-wash"
-          onClick={onViewDetails}
-        >
-          <ArrowUpCircle className="me-1.5 h-4 w-4" aria-hidden="true" />
-          {t("tenant.reassignPlan")}
-        </Button>
-      )}
+          <Button
+            size="sm"
+            variant="outline"
+            className="border-nx-accent text-nx-accent hover:bg-nx-accent-wash"
+            onClick={onViewDetails}
+          >
+            <ArrowUpCircle className="me-1.5 h-4 w-4" aria-hidden="true" />
+            {t("tenant.reassignPlan")}
+          </Button>
+        )}
 
       {/* Delete */}
       {canDeleteTenant && !isInternal && onDelete && (

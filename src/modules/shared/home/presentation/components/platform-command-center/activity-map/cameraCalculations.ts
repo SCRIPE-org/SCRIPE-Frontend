@@ -5,7 +5,7 @@ export function calculateZoomViewBox(
   rect: DOMRect,
   factor: number,
   clientX?: number,
-  clientY?: number
+  clientY?: number,
 ): ViewBox {
   const cx =
     clientX !== undefined

@@ -59,8 +59,7 @@ export function AccountSecurityView() {
     security?.isSsoFeatureEnabled !== false &&
     featureFlags?.externalSsoEnabled !== false;
   const showTotpSection =
-    security?.isTwoFactorFeatureEnabled !== false &&
-    featureFlags?.twoFactorEnabled !== false;
+    security?.isTwoFactorFeatureEnabled !== false && featureFlags?.twoFactorEnabled !== false;
 
   const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
   const [isLockdownOpen, setIsLockdownOpen] = useState(false);
@@ -76,7 +75,9 @@ export function AccountSecurityView() {
   useEffect(() => {
     if (!isSudoActive || !sudoExpiresAt) return;
     const tick = () => {
-      setSudoRemainingSeconds(Math.max(0, Math.floor((sudoExpiresAt.getTime() - Date.now()) / 1000)));
+      setSudoRemainingSeconds(
+        Math.max(0, Math.floor((sudoExpiresAt.getTime() - Date.now()) / 1000)),
+      );
     };
     const kickoff = setTimeout(tick, 0);
     const timer = setInterval(tick, 1000);
@@ -86,8 +87,7 @@ export function AccountSecurityView() {
     };
   }, [isSudoActive, sudoExpiresAt]);
 
-  const passkeysPending =
-    vm.isLoadingPasskeys && vm.passkeys.length === 0 && !vm.passkeysError;
+  const passkeysPending = vm.isLoadingPasskeys && vm.passkeys.length === 0 && !vm.passkeysError;
   const securityPending = isLoadingSecurity && !security && !isSecurityError;
   const contextPending =
     !vm.requireMfaEnrollment && Boolean(isLoadingContext) && !principalContext && !isContextError;
@@ -136,7 +136,9 @@ export function AccountSecurityView() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-nx-ink">{t("profile.security.title")}</h1>
+        <h1 className="text-xl font-bold tracking-tight text-nx-ink">
+          {t("profile.security.title")}
+        </h1>
         <p className="text-xs text-nx-ink-3 mt-1">{t("profile.security.subtitle")}</p>
       </div>
 

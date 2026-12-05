@@ -231,7 +231,7 @@ describe("OptionSetService", () => {
 
       expect(harness.api.post).toHaveBeenCalledWith(
         "/v1/custom-fields/option-sets/enc-set-1/versions",
-        ITEMS
+        ITEMS,
       );
       expect(result.id).toBe("enc-new");
     });
@@ -241,7 +241,7 @@ describe("OptionSetService", () => {
 
       expect(harness.api.put).toHaveBeenCalledWith(
         "/v1/custom-fields/option-sets/versions/enc-ver-3",
-        ITEMS
+        ITEMS,
       );
     });
 
@@ -249,7 +249,7 @@ describe("OptionSetService", () => {
       await harness.service.publishVersion("enc-ver-3");
 
       expect(harness.api.post).toHaveBeenCalledWith(
-        "/v1/custom-fields/option-sets/versions/enc-ver-3/publish"
+        "/v1/custom-fields/option-sets/versions/enc-ver-3/publish",
       );
       // Asserted as a whole-call match above AND as an arity check here: passing a body would be
       // harmless to the server but would signal that publish takes a choice, which it does not.
@@ -288,7 +288,7 @@ describe("OptionSetService", () => {
       const outcome = await harness.service.unbind("enc-fv-1");
 
       expect(harness.api.delete).toHaveBeenCalledWith(
-        "/v1/custom-fields/option-sets/bindings/enc-fv-1"
+        "/v1/custom-fields/option-sets/bindings/enc-fv-1",
       );
       // Distinct values per field in the fixture, so a mapper that transposed two of them fails.
       expect(outcome.untouched).toBe(4);

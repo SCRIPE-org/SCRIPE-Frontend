@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { useDataExchangeJobsStore } from "../useDataExchangeJobsStore";
 import type { DataTransferJobDto } from "../../../domain/types";
 
-function createJob(id: string, status: DataTransferJobDto["status"] = "Queued"): DataTransferJobDto {
+function createJob(
+  id: string,
+  status: DataTransferJobDto["status"] = "Queued",
+): DataTransferJobDto {
   return {
     id,
     kind: "Export",

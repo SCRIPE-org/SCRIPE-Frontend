@@ -64,7 +64,7 @@ export function useFindAvailableSlotsViewModel() {
         setChecking(false);
       }
     },
-    []
+    [],
   );
 
   const resetResult = useCallback(() => {

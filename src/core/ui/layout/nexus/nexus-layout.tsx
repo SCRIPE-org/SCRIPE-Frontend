@@ -47,7 +47,7 @@ const AI_COPILOT_DEMO_ENABLED = process.env.NEXT_PUBLIC_SCRIPE_AI_DEMO === "true
 const AiCopilotDemoHost = AI_COPILOT_DEMO_ENABLED
   ? dynamic(
       () => import("@/features/ai-copilot-demo").then((m) => ({ default: m.AiCopilotDemoHost })),
-      { ssr: false }
+      { ssr: false },
     )
   : null;
 
@@ -68,6 +68,8 @@ interface NexusLayoutProps {
   children: React.ReactNode;
 }
 
+const COMPACT_PANEL_MEDIA_QUERY = "(max-width: 1280px)";
+
 export function NexusLayout({ children }: NexusLayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isPanelCollapsed, setIsPanelCollapsed] = useState(false);
@@ -76,6 +78,18 @@ export function NexusLayout({ children }: NexusLayoutProps) {
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const { direction, t } = useI18n();
   const { showFooter, collapsibleSidebar, showNotifications = true } = useSettings();
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia(COMPACT_PANEL_MEDIA_QUERY);
+    const syncViewportPanel = (matches: boolean) => {
+      setIsPanelCollapsed(matches);
+    };
+    syncViewportPanel(mq.matches);
+    const handleChange = (e: MediaQueryListEvent) => syncViewportPanel(e.matches);
+    mq.addEventListener("change", handleChange);
+    return () => mq.removeEventListener("change", handleChange);
+  }, []);
 
   const openMobile = useCallback(() => setMobileMenuOpen(true), []);
   const closeMobile = useCallback(() => setMobileMenuOpen(false), []);
@@ -90,7 +104,7 @@ export function NexusLayout({ children }: NexusLayoutProps) {
   const hasSubmenu = hasSecondarySubmenu(
     activeWorkspace?.workspaceKey,
     activeRootItem,
-    rootMenuItems
+    rootMenuItems,
   );
   const effectivePanelCollapsed = (collapsibleSidebar && isPanelCollapsed) || !hasSubmenu;
 
@@ -212,6 +226,7 @@ export function NexusLayout({ children }: NexusLayoutProps) {
                 display: "flex",
                 flex: 1,
                 minHeight: 0,
+                minWidth: 0,
                 flexDirection: "column",
                 overflowY: "auto",
                 overflowX: "hidden",
@@ -231,12 +246,13 @@ export function NexusLayout({ children }: NexusLayoutProps) {
               <main
                 id="nexus-content"
                 tabIndex={-1}
-                className="focus:outline-none"
+                className="p-3 sm:p-4 lg:px-5 lg:py-4 focus:outline-none"
                 style={{
                   // Grow to fill short pages so the footer sits on the bottom
                   // edge; never shrink, so long pages scroll past it.
                   flex: "1 0 auto",
-                  padding: "16px 20px",
+                  width: "100%",
+                  minWidth: 0,
                   background: "var(--nx-ground, hsl(var(--background)))",
                   // Routing dim — opacity only. A blur() here repaints the whole
                   // scroll field on every navigation; the crossfade is the effect.
@@ -245,7 +261,9 @@ export function NexusLayout({ children }: NexusLayoutProps) {
                     "opacity var(--nx-t-micro, 140ms) var(--nx-ease-enter, cubic-bezier(0.23, 1, 0.32, 1))",
                 }}
               >
-                <div className="duration-nx-standard animate-in fade-in">{children}</div>
+                <div className="w-full min-w-0 duration-nx-standard animate-in fade-in">
+                  {children}
+                </div>
               </main>
               {showFooter && <NexusFooter />}
             </div>

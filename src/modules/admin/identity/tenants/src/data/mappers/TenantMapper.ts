@@ -141,7 +141,7 @@ export class TenantMapper {
         validated.subscriptionStatus != null ? String(validated.subscriptionStatus) : undefined,
       tenantKind: validated.tenantKind ?? model.tenantKind ?? undefined,
       children: (model.children ?? []).map((c) =>
-        TenantMapper.toTreeNode(c as TenantTreeNodeModel)
+        TenantMapper.toTreeNode(c as TenantTreeNodeModel),
       ),
     };
     return props as TenantTreeNode;
@@ -186,7 +186,7 @@ export class TenantMapper {
       request.adminLastName,
       request.adminPhoneNumber,
       request.adminPhone,
-      request.adminCustomFieldValues
+      request.adminCustomFieldValues,
     );
   }
 
@@ -198,7 +198,7 @@ export class TenantMapper {
       request.name,
       request.description,
       request.isActive,
-      request.address
+      request.address,
     );
   }
 

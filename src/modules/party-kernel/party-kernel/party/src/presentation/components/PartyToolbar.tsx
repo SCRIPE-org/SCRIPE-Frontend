@@ -43,10 +43,7 @@ export const PartyToolbar = memo(function PartyToolbar({
       </div>
 
       <div className="flex items-center gap-2">
-        <Select
-          value={sortBy}
-          onValueChange={(val) => onSortChange(val as PartyDirectorySort)}
-        >
+        <Select value={sortBy} onValueChange={(val) => onSortChange(val as PartyDirectorySort)}>
           <SelectTrigger className="bg-nx-raised border-nx-line w-[160px]">
             <SelectValue />
           </SelectTrigger>
@@ -54,6 +51,7 @@ export const PartyToolbar = memo(function PartyToolbar({
             <SelectItem value="name_asc">{t("party.directory.sortNameAsc")}</SelectItem>
             <SelectItem value="name_desc">{t("party.directory.sortNameDesc")}</SelectItem>
             <SelectItem value="newest">{t("party.directory.sortNewest")}</SelectItem>
+            <SelectItem value="oldest">{t("party.directory.sortOldest")}</SelectItem>
           </SelectContent>
         </Select>
 
@@ -64,9 +62,7 @@ export const PartyToolbar = memo(function PartyToolbar({
             size="icon"
             onClick={() => onViewModeChange("table")}
             className={`h-7 w-7 rounded-md p-1.5 transition-colors ${
-              viewMode === "table"
-                ? "bg-nx-surface text-nx-ink"
-                : "text-nx-ink-3 hover:text-nx-ink"
+              viewMode === "table" ? "bg-nx-surface text-nx-ink" : "text-nx-ink-3 hover:text-nx-ink"
             }`}
             title={t("party.directory.viewTable")}
             aria-label={t("party.directory.viewTable")}
@@ -79,9 +75,7 @@ export const PartyToolbar = memo(function PartyToolbar({
             size="icon"
             onClick={() => onViewModeChange("grid")}
             className={`h-7 w-7 rounded-md p-1.5 transition-colors ${
-              viewMode === "grid"
-                ? "bg-nx-surface text-nx-ink"
-                : "text-nx-ink-3 hover:text-nx-ink"
+              viewMode === "grid" ? "bg-nx-surface text-nx-ink" : "text-nx-ink-3 hover:text-nx-ink"
             }`}
             title={t("party.directory.viewGrid")}
             aria-label={t("party.directory.viewGrid")}

@@ -31,7 +31,7 @@ export class AvailabilityService implements IAvailabilityService {
 
   async getCurrentCalendar(resourceId: string): Promise<AvailabilityCalendar | null> {
     const page = await this.api.get<CalendarPage>(
-      buildUrl(AVAILABILITY_ENDPOINTS.CALENDARS, { page: 1, pageSize: 20, resourceId })
+      buildUrl(AVAILABILITY_ENDPOINTS.CALENDARS, { page: 1, pageSize: 20, resourceId }),
     );
     const selected = page.items.find((calendar) => calendar.status === "Active") ?? page.items[0];
     return selected
@@ -55,7 +55,7 @@ export class AvailabilityService implements IAvailabilityService {
         startLocal: data.startLocal,
         endLocal: data.endLocal,
         quantity: data.quantity,
-      })
+      }),
     );
   }
 
@@ -65,7 +65,7 @@ export class AvailabilityService implements IAvailabilityService {
         ? AVAILABILITY_ENDPOINTS.BLACKOUTS
         : AVAILABILITY_ENDPOINTS.MAINTENANCE_BLOCKS;
     const page = await this.api.get<ResourceBlockPage>(
-      buildUrl(endpoint, { resourceId, page: 1, pageSize: 100 })
+      buildUrl(endpoint, { resourceId, page: 1, pageSize: 100 }),
     );
     return page.items;
   }
@@ -81,7 +81,7 @@ export class AvailabilityService implements IAvailabilityService {
   async updateBlock(
     kind: ResourceBlockKind,
     id: string,
-    data: Omit<SaveResourceBlock, "resourceId"> & { expectedVersion: number }
+    data: Omit<SaveResourceBlock, "resourceId"> & { expectedVersion: number },
   ): Promise<void> {
     const endpoint =
       kind === "blackout"

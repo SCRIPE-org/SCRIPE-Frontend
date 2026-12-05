@@ -11,7 +11,10 @@ export function CrmReportsSkeleton() {
     <div className="space-y-4" data-testid="crm-reports-skeleton">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[1, 2, 3, 4].map((idx) => (
-          <Card key={idx} className="rounded-nx-lg border border-nx-line bg-nx-surface p-4 space-y-2">
+          <Card
+            key={idx}
+            className="rounded-nx-lg border border-nx-line bg-nx-surface p-4 space-y-2"
+          >
             <Skeleton className="h-3 w-24" />
             <Skeleton className="h-7 w-32" />
             <Skeleton className="h-3 w-20" />

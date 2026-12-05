@@ -96,7 +96,7 @@ describe("CreatePersonDialog Component", () => {
     const onSubmit = vi.fn().mockImplementation(async (params) => {
       params.onContactPointFailure?.(
         new Error("Network timeout on phone write"),
-        "party-recovered-456"
+        "party-recovered-456",
       );
       return "party-recovered-456";
     });
@@ -128,7 +128,7 @@ describe("CreatePersonDialog Component", () => {
           type: "Phone",
           value: "+966509990000",
           idempotencyKey: expect.stringMatching(/:phone$/),
-        })
+        }),
       );
     });
   });

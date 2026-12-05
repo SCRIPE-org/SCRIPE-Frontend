@@ -309,7 +309,7 @@ export const ContactsOverviewView = React.memo(function ContactsOverviewView() {
             </CardHeader>
             <CardContent>
               {vm.mergeCandidates.length === 0 ? (
-                <div className="border-nx-line bg-nx-raised/40 flex items-center gap-3 rounded-lg border p-4">
+                <div className="border-nx-line bg-nx-raised flex items-center gap-3 rounded-lg border p-4">
                   <ShieldCheck className="h-5 w-5 shrink-0 text-success" />
                   <p className="text-xs text-nx-ink-2">{t("party.overview.noDuplicates")}</p>
                 </div>

@@ -101,7 +101,7 @@ export function FeaturesTab({
       addFeature(def);
       setShowPicker(false);
     },
-    [addFeature]
+    [addFeature],
   );
 
   const toggleCategory = useCallback((cat: string) => {
@@ -228,7 +228,7 @@ export function FeaturesTab({
                   className={cn(
                     "flex h-auto w-full items-center justify-between gap-2 rounded-nx-sm p-0 text-start hover:bg-transparent",
                     "transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                    "focus-visible:shadow-nx-focus focus-visible:outline-none"
+                    "focus-visible:shadow-nx-focus focus-visible:outline-none",
                   )}
                 >
                   <div className="flex items-center gap-2">

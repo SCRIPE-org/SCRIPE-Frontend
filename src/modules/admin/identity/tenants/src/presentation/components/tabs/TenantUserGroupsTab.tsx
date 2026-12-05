@@ -11,22 +11,16 @@
  */
 "use client";
 
-import {
-  Eye,
-  Users,
-  Shield,
-  Trash2,
-  Pencil,
-  UserCheck,
-  ShieldCheck,
-  ShieldAlert,
-} from "lucide-react";
+import { Eye, Trash2, Pencil, UserCheck, ShieldCheck, ShieldAlert } from "lucide-react";
 
 // Generic CRUD imports
-import { GenericCrudView } from "@core/crud/components/generic-crud-view";
-import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
-import { formatUtc, resolveBilingualLabel } from "@core/common/utils";
-import { Badge } from "@core/ui/badge";
+import { GenericCrudView, CellDate, CellNumeric } from "@core/crud";
+import type {
+  CrudConfig,
+  CrudAction,
+  CrudColumnPriority,
+} from "@core/crud/components/generic-crud-view";
+import { resolveBilingualLabel } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 
 // User Groups imports
@@ -54,15 +48,31 @@ export function TenantUserGroupsTab({ tenantId, tenantName }: TenantUserGroupsTa
   const vm = useTenantUserGroupsViewModel({ tenantId, tenantName });
 
   // Build CrudConfig from ViewModel data
+  const columnPriorityMap: Record<string, CrudColumnPriority> = {
+    name: "core",
+    code: "core",
+    description: "detail",
+    memberCount: "secondary",
+    roleCount: "secondary",
+    createdAt: "detail",
+  };
+
   const config: CrudConfig<UserGroupListItem> = {
+    tableId: "admin.tenant-user-groups",
     titleKey: "",
     subtitleKey: "",
+    integratedToolbar: true,
+    getRowHref: (group) => `/user-groups/${encodeURIComponent(group.id)}`,
     columns: vm.columns.map((col) => ({
       ...col,
+      priority: columnPriorityMap[col.key] ?? "secondary",
+      numeric: col.key === "memberCount" || col.key === "roleCount",
       render:
         col.key === "code"
           ? (value: string) => (
-              <code className="rounded-nx-sm bg-nx-raised px-2 py-0.5 text-xs">{value}</code>
+              <code dir="ltr" className="rounded-nx-sm bg-nx-raised px-2 py-0.5 text-xs">
+                {value}
+              </code>
             )
           : col.key === "name"
             ? (_: unknown, group: UserGroupListItem) => (
@@ -76,26 +86,16 @@ export function TenantUserGroupsTab({ tenantId, tenantName }: TenantUserGroupsTa
                     {resolveBilingualLabel(
                       group.descriptionEn ?? "",
                       group.descriptionAr ?? "",
-                      language
+                      language,
                     )}
                   </span>
                 )
               : col.key === "memberCount"
-                ? (value: number) => (
-                    <Badge variant="secondary" className="flex w-fit items-center gap-1">
-                      <Users className="h-3 w-3" aria-hidden="true" />
-                      {value}
-                    </Badge>
-                  )
+                ? (value: number) => <CellNumeric value={value} />
                 : col.key === "roleCount"
-                  ? (value: number) => (
-                      <Badge variant="default" className="flex w-fit items-center gap-1">
-                        <Shield className="h-3 w-3" aria-hidden="true" />
-                        {value}
-                      </Badge>
-                    )
+                  ? (value: number) => <CellNumeric value={value} />
                   : col.key === "createdAt"
-                    ? (value: string) => (value ? formatUtc(value, "MMM d, yyyy") : "-")
+                    ? (value: string) => <CellDate value={value} format="medium" muted />
                     : undefined,
     })),
     createFields: vm.createFields,

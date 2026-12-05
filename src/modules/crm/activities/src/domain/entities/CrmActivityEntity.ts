@@ -115,6 +115,8 @@ export interface CrmActivitiesQueryFilter {
   readonly page?: number;
   readonly pageSize?: number;
   readonly includeAllVisible?: boolean;
+  readonly sortBy?: string;
+  readonly sortDirection?: "asc" | "desc";
 }
 
 /** Paginated domain response containing CRM sales activity items. */

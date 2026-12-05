@@ -35,7 +35,7 @@ export class GuestPortalService implements IGuestPortalService {
         reason: reason.trim() || DEFAULT_CANCEL_REASON,
       },
       undefined,
-      { idempotencyKey: key }
+      { idempotencyKey: key },
     );
   }
 

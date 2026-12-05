@@ -1,10 +1,6 @@
-const KNOWN_PAYMENT_METHODS = new Set([
-  "Cash",
-  "Card",
-  "POS",
-  "BankTransfer",
-  "Other",
-]);
+import { resolveIntlLocale } from "@core/common/utils";
+
+const KNOWN_PAYMENT_METHODS = new Set(["Cash", "Card", "POS", "BankTransfer", "Other"]);
 
 const KNOWN_INVOICE_STATUSES: Record<
   string,
@@ -33,7 +29,9 @@ const KNOWN_INVOICE_STATUSES: Record<
  */
 export function formatMoney(value: number, currency: string, locale: string): string {
   try {
-    return new Intl.NumberFormat(locale, { style: "currency", currency }).format(value);
+    return new Intl.NumberFormat(resolveIntlLocale(locale), { style: "currency", currency }).format(
+      value,
+    );
   } catch {
     return `${value.toFixed(2)} ${currency}`;
   }
@@ -44,7 +42,7 @@ export function formatMoney(value: number, currency: string, locale: string): st
  */
 export function formatDateTime(dateStr: string, locale: string): string {
   try {
-    return new Intl.DateTimeFormat(locale, {
+    return new Intl.DateTimeFormat(resolveIntlLocale(locale), {
       dateStyle: "short",
       timeStyle: "short",
     }).format(new Date(dateStr));

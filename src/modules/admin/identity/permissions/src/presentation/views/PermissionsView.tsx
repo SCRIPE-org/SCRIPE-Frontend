@@ -9,7 +9,6 @@
 import { usePermissionsViewModel } from "../viewmodels/usePermissionsViewModel";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
-import { Card, CardContent } from "@core/ui/card";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
 import { PageHeader } from "@core/ui/page-header";
 import { ErrorMessage } from "@core/ui/error-message";
@@ -98,30 +97,27 @@ export function PermissionsView() {
       />
 
       {/* Content */}
-      <Card>
-        <CardContent className="pt-6">
-          {isBusy ? (
-            <PermissionTableSkeleton groupCount={3} rowsPerGroup={4} />
-          ) : isGroupedError ? (
-            // A failed /permissions/grouped call must read as a failure, not as
-            // an empty tenant — this is the one branch that used to be missing.
-            <ErrorMessage message={t("common.error")} onRetry={refetchGrouped} />
-          ) : groupedPermissions.length === 0 ? (
-            <EmptyState
-              bare
-              icon={Key}
-              title={t("permission.noPermissionsFound")}
-              description={
-                hasFilters
-                  ? t("permission.adjustFilters")
-                  : t("permission.noPermissionsDescription")
-              }
-            />
-          ) : (
-            <PermissionCategoryAccordion groups={groupedPermissions} />
-          )}
-        </CardContent>
-      </Card>
+      {isBusy ? (
+        <PermissionTableSkeleton groupCount={3} rowsPerGroup={4} />
+      ) : isGroupedError ? (
+        // A failed /permissions/grouped call must read as a failure, not as
+        // an empty tenant — this is the one branch that used to be missing.
+        <ErrorMessage message={t("common.error")} onRetry={refetchGrouped} />
+      ) : groupedPermissions.length === 0 ? (
+        <EmptyState
+          icon={Key}
+          title={t("permission.noPermissionsFound")}
+          description={
+            hasFilters ? t("permission.adjustFilters") : t("permission.noPermissionsDescription")
+          }
+        />
+      ) : (
+        <PermissionCategoryAccordion
+          key={hasFilters ? "filtered" : "default"}
+          groups={groupedPermissions}
+          defaultExpandAll={hasFilters}
+        />
+      )}
     </div>
   );
 }

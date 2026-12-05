@@ -95,25 +95,25 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
   });
 
   it("computeAllowedFactors enforces strict backend policy without disallowed downgrades", () => {
-    expect(
-      computeAllowedFactors("PasskeyRequired", ["passkey", "totp", "password"], true)
-    ).toEqual(["passkey"]);
+    expect(computeAllowedFactors("PasskeyRequired", ["passkey", "totp", "password"], true)).toEqual(
+      ["passkey"],
+    );
 
     expect(
-      computeAllowedFactors("TwoFactorRequired", ["password", "totp", "passkey"], true)
+      computeAllowedFactors("TwoFactorRequired", ["password", "totp", "passkey"], true),
     ).toEqual(["passkey", "totp"]);
 
-    expect(
-      computeAllowedFactors("StandardPasswordOrMfa", ["totp", "passkey"], true)
-    ).toEqual(["passkey", "totp", "password"]);
+    expect(computeAllowedFactors("StandardPasswordOrMfa", ["totp", "passkey"], true)).toEqual([
+      "passkey",
+      "totp",
+      "password",
+    ]);
 
     // Never return an empty factor dead-end for StandardPasswordOrMfa even if allowsPasswordFallback is false
-    expect(
-      computeAllowedFactors("StandardPasswordOrMfa", ["password"], false)
-    ).toEqual(["password"]);
-    expect(
-      computeAllowedFactors("StandardPasswordOrMfa", [], false)
-    ).toEqual(["password"]);
+    expect(computeAllowedFactors("StandardPasswordOrMfa", ["password"], false)).toEqual([
+      "password",
+    ]);
+    expect(computeAllowedFactors("StandardPasswordOrMfa", [], false)).toEqual(["password"]);
   });
 
   it("queues on-demand elevation via requestElevation() and resolves on markVerified(), rejecting on cancel", async () => {
@@ -364,14 +364,12 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
         onSwitchAcademy={vi.fn()}
       >
         <div>Tenant Workspace Content</div>
-      </ProfileRailLayout>
+      </ProfileRailLayout>,
     );
 
     // Tenant SuperAdmin keeps Subscription Plan nav & Branch Switcher
     expect(screen.getByText("profile.rail.plan")).toBeInTheDocument();
-    expect(
-      screen.getByRole("combobox", { name: "profile.rail.activeCampus" })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "profile.rail.activeCampus" })).toBeInTheDocument();
 
     const platformPrincipal: AccountPrincipalContext = {
       principalKind: "PlatformAdmin",
@@ -389,13 +387,13 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
     rerender(
       <ProfileRailLayout profile={profile} principalContext={platformPrincipal}>
         <div>Platform Root Content</div>
-      </ProfileRailLayout>
+      </ProfileRailLayout>,
     );
 
     // PlatformAdmin hides Subscription Plan nav & Branch Switcher and displays Control Plane badge
     expect(screen.queryByText("profile.rail.plan")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("combobox", { name: "profile.rail.activeCampus" })
+      screen.queryByRole("combobox", { name: "profile.rail.activeCampus" }),
     ).not.toBeInTheDocument();
     expect(screen.getByText("Global Control Plane")).toBeInTheDocument();
   });
@@ -416,12 +414,14 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
     const logoutSpy = vi.fn().mockResolvedValue(undefined);
     const markLockedSpy = vi.fn(() => useSudoStore.getState().markLocked());
     const clearCacheSpy = vi.fn();
-    const appLogoutSpy = vi.spyOn(useAppStore.getState(), "logout").mockImplementation(() => undefined);
+    const appLogoutSpy = vi
+      .spyOn(useAppStore.getState(), "logout")
+      .mockImplementation(() => undefined);
 
     await finalizeEmergencyLockdownCleanup(
       { clear: clearCacheSpy } as unknown as QueryClient,
       { logout: logoutSpy },
-      markLockedSpy
+      markLockedSpy,
     );
 
     expect(markLockedSpy).toHaveBeenCalledTimes(1);
@@ -492,7 +492,9 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
 
     const { result: ctxResult } = renderHook(() => useAccountContextSliceViewModel(), { wrapper });
     const { result: secResult } = renderHook(() => useAccountSecuritySliceViewModel(), { wrapper });
-    const { result: intResult } = renderHook(() => useIntegrationsFederationViewModel(), { wrapper });
+    const { result: intResult } = renderHook(() => useIntegrationsFederationViewModel(), {
+      wrapper,
+    });
 
     await waitFor(() => {
       expect(ctxResult.current.featureFlags).toBeDefined();
@@ -545,7 +547,7 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
         onVerifyStepUp={onVerifyStepUp}
         onSendOtp={onSendOtp}
         onCommitChange={onCommitChange}
-      />
+      />,
     );
 
     // Step 1: failed verification stays on Step 1 and shows error
@@ -594,7 +596,7 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("identity-modal-error")).toHaveTextContent(
-        "Invalid verification OTP"
+        "Invalid verification OTP",
       );
     });
     expect(onCommitChange).toHaveBeenCalledWith("email", "new.exec@scripe.org", "654321");
@@ -628,7 +630,7 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
         isSolePrimaryOwner={false}
         primaryOrgName="City Club"
         onDeactivateAccount={onDeactivate}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByTestId("open-deactivate-account-btn"));
@@ -650,7 +652,7 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
     fireEvent.click(screen.getByTestId("confirm-deactivate-account-btn"));
     await waitFor(() => {
       expect(screen.getByTestId("deactivate-error-alert")).toHaveTextContent(
-        "Forbidden: missing step-up token"
+        "Forbidden: missing step-up token",
       );
     });
     expect(onDeactivate).toHaveBeenCalledTimes(2);
@@ -682,7 +684,7 @@ describe("Unified Sudo Engine, Passkey Step-Up & Principal Separation", () => {
         onEnroll={vi.fn()}
         isEnrolling={false}
         enrollError="Failed to register authenticator"
-      />
+      />,
     );
     fireEvent.click(screen.getByText("profile.common.cancel"));
     expect(onClearError).toHaveBeenCalled();

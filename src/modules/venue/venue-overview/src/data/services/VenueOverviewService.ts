@@ -69,11 +69,12 @@ export class VenueOverviewService implements IVenueOverviewService {
   constructor(
     apiOrOpsRepo?: IApiService | IOperationsCalendarRepository | null,
     schedulableResourceRepoOrOpsRepo?:
-      ISchedulableResourceRepository | IOperationsCalendarRepository,
+      | ISchedulableResourceRepository
+      | IOperationsCalendarRepository,
     profileRepoOrSched?: IFacilityResourceProfileRepository | ISchedulableResourceRepository,
     facilityRepoOrProf?: IFacilityRepository | IFacilityResourceProfileRepository,
     customerRepoOrFacility?: ICustomerPartyRepository | IFacilityRepository,
-    maybeCustomerRepo?: ICustomerPartyRepository
+    maybeCustomerRepo?: ICustomerPartyRepository,
   ) {
     if (apiOrOpsRepo && "getDay" in apiOrOpsRepo) {
       this.operationsCalendarRepo = apiOrOpsRepo as IOperationsCalendarRepository;
@@ -85,9 +86,11 @@ export class VenueOverviewService implements IVenueOverviewService {
     } else if (apiOrOpsRepo && typeof (apiOrOpsRepo as IApiService).get === "function") {
       this.api = apiOrOpsRepo as IApiService | null;
       this.operationsCalendarRepo = schedulableResourceRepoOrOpsRepo as
-        IOperationsCalendarRepository | undefined;
+        | IOperationsCalendarRepository
+        | undefined;
       this.schedulableResourceRepo = profileRepoOrSched as
-        ISchedulableResourceRepository | undefined;
+        | ISchedulableResourceRepository
+        | undefined;
       this.profileRepo = facilityRepoOrProf as IFacilityResourceProfileRepository | undefined;
       this.facilityRepo = customerRepoOrFacility as IFacilityRepository | undefined;
       this.customerRepo = maybeCustomerRepo;
@@ -103,7 +106,7 @@ export class VenueOverviewService implements IVenueOverviewService {
 
   async getOverview(
     facilityIdInput?: string,
-    targetLocalDateInput?: string
+    targetLocalDateInput?: string,
   ): Promise<VenueOverviewState> {
     if (this.api) {
       const url = VENUE_OVERVIEW_ENDPOINTS.GET(facilityIdInput, targetLocalDateInput);
@@ -123,7 +126,7 @@ export class VenueOverviewService implements IVenueOverviewService {
 
   private async getOverviewFallback(
     facilityIdInput?: string,
-    targetLocalDateInput?: string
+    targetLocalDateInput?: string,
   ): Promise<VenueOverviewState> {
     if (
       !this.facilityRepo ||
@@ -230,11 +233,11 @@ export class VenueOverviewService implements IVenueOverviewService {
           if (nextPage.items.length === 0) break;
         }
         return pages;
-      })
+      }),
     );
     const resources = resourcePages.flat();
     const facilityResources = resources.filter(
-      (resource) => resource.isPublished && !resource.isComposite
+      (resource) => resource.isPublished && !resource.isComposite,
     );
     const timeZoneId = profiles[0]?.operatingPolicy?.timeZoneId ?? "UTC";
 
@@ -246,8 +249,8 @@ export class VenueOverviewService implements IVenueOverviewService {
             dateLocal: localDate,
             timeZoneId,
             resourceIds: resourceBatch.map((resource) => resource.id),
-          })
-        )
+          }),
+        ),
       );
     } catch {
       throw new Error("Failed to load operations calendar day projection for venue overview.");
@@ -290,7 +293,7 @@ export class VenueOverviewService implements IVenueOverviewService {
 
     // 3. Deduplicate and enrich Party Customer Display Names with failure isolation
     const partyIds = Array.from(
-      new Set(blocks.map((b) => b.customerPartyId).filter((id): id is string => Boolean(id)))
+      new Set(blocks.map((b) => b.customerPartyId).filter((id): id is string => Boolean(id))),
     );
     const customerMap = new Map<string, string>();
 
@@ -305,7 +308,7 @@ export class VenueOverviewService implements IVenueOverviewService {
           } catch {
             // Failure isolation: customer enrichment error must not fail overview
           }
-        })
+        }),
       );
     }
 
@@ -360,7 +363,7 @@ export class VenueOverviewService implements IVenueOverviewService {
         completed: 0,
         other: 0,
         total: 0,
-      })
+      }),
     );
 
     for (const b of blocks) {
@@ -406,7 +409,7 @@ export class VenueOverviewService implements IVenueOverviewService {
     // Filter upcoming blocks (endUtc >= currentUtcIso), sorted by startUtc ascending
     const upcomingBlocks = blocks
       .filter(
-        (b) => b.endUtc >= currentUtcIso && b.status !== "Cancelled" && b.status !== "Expired"
+        (b) => b.endUtc >= currentUtcIso && b.status !== "Cancelled" && b.status !== "Expired",
       )
       .sort((a, b) => a.startUtc.localeCompare(b.startUtc))
       .slice(0, 8);
@@ -440,7 +443,7 @@ export class VenueOverviewService implements IVenueOverviewService {
         (b) =>
           b.startUtc <= currentUtcIso &&
           b.endUtc >= currentUtcIso &&
-          (b.status === "CheckedIn" || b.status === "Confirmed")
+          (b.status === "CheckedIn" || b.status === "Confirmed"),
       );
 
       if (activeNowBlock) {
@@ -462,7 +465,9 @@ export class VenueOverviewService implements IVenueOverviewService {
 
       // Next upcoming block
       const nextBlock = resBlocks
-        .filter((b) => b.startUtc > currentUtcIso && b.status !== "Cancelled" && b.status !== "Expired")
+        .filter(
+          (b) => b.startUtc > currentUtcIso && b.status !== "Cancelled" && b.status !== "Expired",
+        )
         .sort((a, b) => a.startUtc.localeCompare(b.startUtc))[0];
 
       if (nextBlock) {

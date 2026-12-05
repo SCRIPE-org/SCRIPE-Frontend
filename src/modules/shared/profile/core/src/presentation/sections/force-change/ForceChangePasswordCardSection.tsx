@@ -135,7 +135,7 @@ export function ForceChangePasswordCardSection({
               aria-invalid={showMismatch}
               className={cn(
                 "bg-nx-raised border-nx-line text-nx-ink",
-                showMismatch && "border-destructive focus-visible:ring-destructive/40"
+                showMismatch && "border-destructive focus-visible:ring-destructive/40",
               )}
               required
             />

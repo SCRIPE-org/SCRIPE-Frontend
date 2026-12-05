@@ -5,13 +5,7 @@ import { AlertTriangle, XCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
-import {
-  Table,
-  TableBody,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@core/ui/table";
+import { Table, TableBody, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { useI18n } from "@core/providers/i18n-provider";
 import { SchemaWarningsBanner } from "./SchemaWarningsBanner";
 import { StudioMappingControlsBar } from "./StudioMappingControlsBar";
@@ -47,9 +41,7 @@ export function StudioMappingStep({
   } = vm;
 
   const scrollToRow = useCallback((header: string) => {
-    const el = document.getElementById(
-      `dx-mapping-row-${header.replace(/[^a-zA-Z0-9_-]/g, "_")}`
-    );
+    const el = document.getElementById(`dx-mapping-row-${header.replace(/[^a-zA-Z0-9_-]/g, "_")}`);
     if (!el) return;
     el.scrollIntoView({ behavior: "smooth", block: "center" });
     const trigger = el.querySelector<HTMLElement>('[role="combobox"]');
@@ -62,17 +54,13 @@ export function StudioMappingStep({
       const diagSet = new Set(
         activeSheet.suggestedMappings
           .filter((s) => s.isDiagnosticColumn)
-          .map((s) => s.sourceColumnHeader.toLowerCase())
+          .map((s) => s.sourceColumnHeader.toLowerCase()),
       );
-      const nonDiagHeaders = activeSheet.headers.filter(
-        (h) => !diagSet.has(h.toLowerCase())
-      );
+      const nonDiagHeaders = activeSheet.headers.filter((h) => !diagSet.has(h.toLowerCase()));
 
       // 1) Prefer row whose suggested mapping points to this required field
       const suggested = activeSheet.suggestedMappings.find(
-        (s) =>
-          !s.isDiagnosticColumn &&
-          s.targetFieldKey?.toLowerCase() === fieldKey.toLowerCase()
+        (s) => !s.isDiagnosticColumn && s.targetFieldKey?.toLowerCase() === fieldKey.toLowerCase(),
       );
       if (suggested && nonDiagHeaders.includes(suggested.sourceColumnHeader)) {
         scrollToRow(suggested.sourceColumnHeader);
@@ -94,7 +82,7 @@ export function StudioMappingStep({
         scrollToRow(nonDiagHeaders[0]);
       }
     },
-    [activeSheet, activeSheetState, scrollToRow]
+    [activeSheet, activeSheetState, scrollToRow],
   );
 
   if (!inspectResult || !activeSheet || !activeSheetState) return null;
@@ -109,7 +97,10 @@ export function StudioMappingStep({
       {(activeMissingRequired.length > 0 || activeCompatibilityIssues.length > 0) && (
         <div className="space-y-2">
           {activeMissingRequired.length > 0 && (
-            <Alert variant="warning" className="border-warning-strong/40 bg-warning/15 text-nx-warning-strong">
+            <Alert
+              variant="warning"
+              className="border-warning-strong/40 bg-warning/15 text-nx-warning-strong"
+            >
               <AlertTriangle className="h-4 w-4 text-nx-warning-strong shrink-0" />
               <AlertDescription className="flex flex-wrap items-center gap-1.5 text-xs text-nx-ink">
                 <span>{t("dataExchange.mapping.requiredMissing")}</span>
@@ -133,7 +124,10 @@ export function StudioMappingStep({
           )}
 
           {activeCompatibilityIssues.length > 0 && (
-            <Alert variant="destructive" className="border-destructive/35 bg-destructive/10 text-nx-danger">
+            <Alert
+              variant="destructive"
+              className="border-destructive/35 bg-destructive/10 text-nx-danger"
+            >
               <XCircle className="h-4 w-4 text-nx-danger shrink-0" />
               <AlertDescription className="flex flex-wrap items-center gap-1.5 text-xs text-nx-ink">
                 <span>
@@ -177,18 +171,16 @@ export function StudioMappingStep({
           <TableBody>
             {activeSheet.headers.map((header) => {
               const suggestion = activeSheet.suggestedMappings.find(
-                (s) => s.sourceColumnHeader.toLowerCase() === header.toLowerCase()
+                (s) => s.sourceColumnHeader.toLowerCase() === header.toLowerCase(),
               );
               const isDiag = suggestion?.isDiagnosticColumn ?? false;
               const currentMapping = activeSheetState.mappings.find(
-                (m) => m.sourceColumnHeader === header
+                (m) => m.sourceColumnHeader === header,
               );
               const targetCol = mappableTargets.find(
-                (c) => c.key.toLowerCase() === (currentMapping?.targetFieldKey ?? "").toLowerCase()
+                (c) => c.key.toLowerCase() === (currentMapping?.targetFieldKey ?? "").toLowerCase(),
               );
-              const issue = activeCompatibilityIssues.find(
-                (i) => i.sourceColumnHeader === header
-              );
+              const issue = activeCompatibilityIssues.find((i) => i.sourceColumnHeader === header);
               const samples = activeSheet.sampleRows
                 .map((r) => r[header])
                 .filter((v): v is string => Boolean(v && v.trim().length > 0))

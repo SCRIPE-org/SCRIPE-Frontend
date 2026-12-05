@@ -11,13 +11,13 @@ export interface ICrmWorkflowService {
   getPipelines(entityType?: string): Promise<RawPipelineDefinitionDto[]>;
   savePipeline(
     pipelineId: string,
-    input: UpdateDefaultPipelineInput & { entityType?: string; isActive?: boolean }
+    input: UpdateDefaultPipelineInput & { entityType?: string; isActive?: boolean },
   ): Promise<RawPipelineDefinitionDto>;
   activatePipeline(pipelineId: string): Promise<RawPipelineDefinitionDto>;
   deletePipeline(pipelineId: string): Promise<boolean>;
   replacePipelineStage(
     pipelineId: string,
     stageKeyToRemove: string,
-    replacementStageKey: string
+    replacementStageKey: string,
   ): Promise<RawReplaceStageResultDto>;
 }

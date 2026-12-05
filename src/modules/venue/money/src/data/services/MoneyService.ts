@@ -23,18 +23,50 @@ import { MONEY_ENDPOINTS } from "./money.endpoints";
 export class MoneyService implements IMoneyService {
   constructor(private readonly api: IApiService) {}
 
-  getInvoices(page = 1, pageSize = 50, filter?: MoneyListFilter): Promise<MoneyPage<MoneyInvoice>> {
+  async getInvoices(
+    page = 1,
+    pageSize = 50,
+    filter?: MoneyListFilter,
+  ): Promise<MoneyPage<MoneyInvoice>> {
     const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
     if (filter?.reservationId) query.set("reservationId", filter.reservationId);
     if (filter?.payerPartyId) query.set("payerPartyId", filter.payerPartyId);
-    return this.api.get(`${MONEY_ENDPOINTS.INVOICES}?${query.toString()}`);
+    if (filter?.sortBy) query.set("sortBy", filter.sortBy);
+    if (filter?.sortDirection) query.set("sortDirection", filter.sortDirection);
+    const res = await this.api.get<MoneyPage<MoneyInvoice>>(
+      `${MONEY_ENDPOINTS.INVOICES}?${query.toString()}`,
+    );
+    if (!res) return res;
+    return {
+      ...res,
+      items: (res.items ?? []).map((item) => ({
+        ...item,
+        payerDisplayName: item.payerDisplayName ?? null,
+      })),
+    };
   }
 
-  getPayments(page = 1, pageSize = 50, filter?: MoneyListFilter): Promise<MoneyPage<MoneyPayment>> {
+  async getPayments(
+    page = 1,
+    pageSize = 50,
+    filter?: MoneyListFilter,
+  ): Promise<MoneyPage<MoneyPayment>> {
     const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
     if (filter?.reservationId) query.set("reservationId", filter.reservationId);
     if (filter?.payerPartyId) query.set("payerPartyId", filter.payerPartyId);
-    return this.api.get(`${MONEY_ENDPOINTS.PAYMENTS}?${query.toString()}`);
+    if (filter?.sortBy) query.set("sortBy", filter.sortBy);
+    if (filter?.sortDirection) query.set("sortDirection", filter.sortDirection);
+    const res = await this.api.get<MoneyPage<MoneyPayment>>(
+      `${MONEY_ENDPOINTS.PAYMENTS}?${query.toString()}`,
+    );
+    if (!res) return res;
+    return {
+      ...res,
+      items: (res.items ?? []).map((item) => ({
+        ...item,
+        payerDisplayName: item.payerDisplayName ?? null,
+      })),
+    };
   }
 
   recordPayment(input: RecordManualPaymentInput): Promise<MoneyPayment> {
@@ -47,7 +79,7 @@ export class MoneyService implements IMoneyService {
     paymentId: string,
     invoiceId: string,
     amount: number,
-    idempotencyKey: string
+    idempotencyKey: string,
   ): Promise<void> {
     const options = idempotencyKey ? { idempotencyKey } : undefined;
     await this.api.post(
@@ -57,7 +89,7 @@ export class MoneyService implements IMoneyService {
         amount,
       },
       undefined,
-      options
+      options,
     );
   }
 
@@ -111,7 +143,7 @@ export class MoneyService implements IMoneyService {
     const qs = query.toString();
     return this.api
       .get<{ items: MoneyResourcePerformance[] }>(
-        `${MONEY_ENDPOINTS.ANALYTICS_BY_RESOURCE}${qs ? `?${qs}` : ""}`
+        `${MONEY_ENDPOINTS.ANALYTICS_BY_RESOURCE}${qs ? `?${qs}` : ""}`,
       )
       .then((res) => res.items || []);
   }
@@ -127,7 +159,7 @@ export class MoneyService implements IMoneyService {
     const qs = query.toString();
     return this.api
       .get<{ items: MoneyTimeOfDayBucket[] }>(
-        `${MONEY_ENDPOINTS.ANALYTICS_BY_TIME}${qs ? `?${qs}` : ""}`
+        `${MONEY_ENDPOINTS.ANALYTICS_BY_TIME}${qs ? `?${qs}` : ""}`,
       )
       .then((res) => res.items || []);
   }
@@ -143,7 +175,7 @@ export class MoneyService implements IMoneyService {
     const qs = query.toString();
     return this.api
       .get<{ items: MoneyPaymentMethodItem[] }>(
-        `${MONEY_ENDPOINTS.ANALYTICS_PAYMENT_METHODS}${qs ? `?${qs}` : ""}`
+        `${MONEY_ENDPOINTS.ANALYTICS_PAYMENT_METHODS}${qs ? `?${qs}` : ""}`,
       )
       .then((res) => res.items || []);
   }

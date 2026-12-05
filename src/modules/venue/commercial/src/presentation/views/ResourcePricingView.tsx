@@ -28,7 +28,7 @@ export function ResourcePricingView() {
   const canCreateItem = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_CREATE_CATALOG_ITEM);
   const canPublishOffering = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_PUBLISH_OFFERING);
   const canCreatePriceBook = usePermission(
-    VENUE_PERMISSIONS.CATALOG_PRICING_CREATE_PRICE_BOOK_VERSION
+    VENUE_PERMISSIONS.CATALOG_PRICING_CREATE_PRICE_BOOK_VERSION,
   );
   const canConfigure = canCreateItem && canPublishOffering && canCreatePriceBook;
   const canManageTax = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_APPLY_DISCOUNT_TAX);

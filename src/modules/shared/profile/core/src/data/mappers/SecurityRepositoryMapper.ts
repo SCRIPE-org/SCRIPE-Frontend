@@ -81,8 +81,7 @@ export function mapSudoPasskeyBegin(raw: Record<string, unknown>): SudoPasskeyBe
     challenge: String(raw?.challenge ?? ""),
     rpId: typeof raw?.rpId === "string" ? raw.rpId : undefined,
     timeout: typeof raw?.timeout === "number" ? raw.timeout : undefined,
-    userVerification:
-      typeof raw?.userVerification === "string" ? raw.userVerification : undefined,
+    userVerification: typeof raw?.userVerification === "string" ? raw.userVerification : undefined,
     challengeToken: String(raw?.challengeToken ?? ""),
     allowCredentials: Array.isArray(raw?.allowCredentials)
       ? (raw.allowCredentials as Array<{ id: string; transports?: string[] }>).map((cred) => ({
@@ -117,13 +116,12 @@ export function mapSudoStatus(raw?: SudoStatus): SudoStatus {
 /** Normalizes Sudo verification response into `SudoVerifyResponse`. */
 export function mapSudoVerifyResponse(
   res: SudoVerifyResponse,
-  request: VerifySudoStepUpRequest
+  request: VerifySudoStepUpRequest,
 ): SudoVerifyResponse {
   return {
     sudoToken: res.sudoToken,
     expiresAtUtc:
-      res.expiresAtUtc ||
-      new Date(Date.now() + (res.expiresInSeconds ?? 900) * 1000).toISOString(),
+      res.expiresAtUtc || new Date(Date.now() + (res.expiresInSeconds ?? 900) * 1000).toISOString(),
     methodUsed: res.methodUsed || request.method,
     mandatoryFactorPolicy: res.mandatoryFactorPolicy || "StandardPasswordOrMfa",
     expiresInSeconds: res.expiresInSeconds ?? 900,
@@ -185,7 +183,7 @@ export function mapWorkstationSessions(dtos?: ActiveSessionRawDto[]): Workstatio
 
 /** Maps raw SOC2 security audit DTOs into `SecurityAuditEntry[]`. */
 export function mapSecurityAuditTrail(
-  res: SecurityAuditRawDto[] | { items?: SecurityAuditRawDto[] } | undefined
+  res: SecurityAuditRawDto[] | { items?: SecurityAuditRawDto[] } | undefined,
 ): SecurityAuditEntry[] {
   const dtos = Array.isArray(res) ? res : res?.items || [];
   return dtos.map((d) => ({

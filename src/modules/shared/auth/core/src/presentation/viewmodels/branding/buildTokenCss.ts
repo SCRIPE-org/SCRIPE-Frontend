@@ -42,7 +42,7 @@ export function buildTokenCss(tokens: Record<string, string | undefined>): strin
   // Panel bg image — ALWAYS emit
   const safePanelBgImage = sanitizeCssUrl(tokens["panel.bg.image"]);
   rootRules.push(
-    `  --login-panel-bg-image: ${safePanelBgImage ? `url(${safePanelBgImage})` : "none"};`
+    `  --login-panel-bg-image: ${safePanelBgImage ? `url(${safePanelBgImage})` : "none"};`,
   );
   const safePanelBgFit = sanitizeCssValue(tokens["panel.bg.image.fit"]);
   if (safePanelBgFit) rootRules.push(`  --login-panel-bg-image-fit: ${safePanelBgFit};`);
@@ -103,9 +103,7 @@ export function buildTokenCss(tokens: Record<string, string | undefined>): strin
     darkRules.push(`  --login-bg-gradient: ${safeDarkBgGradient};`);
   }
   const safeDarkBgImage = sanitizeCssUrl(tokens["dark.bg.image"]);
-  darkRules.push(
-    `  --login-bg-image: ${safeDarkBgImage ? `url(${safeDarkBgImage})` : "none"};`
-  );
+  darkRules.push(`  --login-bg-image: ${safeDarkBgImage ? `url(${safeDarkBgImage})` : "none"};`);
 
   const safeDarkPanelBg = sanitizeCssValue(tokens["dark.panel.color.background"]);
   if (safeDarkPanelBg) darkRules.push(`  --login-panel-bg: ${safeDarkPanelBg};`);
@@ -113,7 +111,7 @@ export function buildTokenCss(tokens: Record<string, string | undefined>): strin
   if (safeDarkPanelGradient) darkRules.push(`  --login-panel-bg: ${safeDarkPanelGradient};`);
   const safeDarkPanelImage = sanitizeCssUrl(tokens["dark.panel.bg.image"]);
   darkRules.push(
-    `  --login-panel-bg-image: ${safeDarkPanelImage ? `url(${safeDarkPanelImage})` : "none"};`
+    `  --login-panel-bg-image: ${safeDarkPanelImage ? `url(${safeDarkPanelImage})` : "none"};`,
   );
 
   const blocks: string[] = [];

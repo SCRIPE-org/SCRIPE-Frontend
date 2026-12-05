@@ -43,7 +43,7 @@ export function HoldCountdownBadge({
       const minutes = Math.floor(totalSeconds / 60);
       const seconds = totalSeconds % 60;
       setRemainingText(
-        `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`
+        `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`,
       );
       setIsCritical(totalSeconds < 120);
     };
@@ -61,9 +61,9 @@ export function HoldCountdownBadge({
       className={cn(
         "gap-1.5 border px-2.5 py-1 font-mono text-xs transition-colors",
         isCritical
-          ? "animate-pulse border-nx-destructive/50 bg-nx-destructive/10 text-nx-destructive"
-          : "border-nx-warning/30 bg-nx-warning/10 text-nx-warning",
-        className
+          ? "animate-pulse border-destructive/50 bg-destructive/10 text-nx-destructive"
+          : "border-warning/30 bg-warning/10 text-nx-warning",
+        className,
       )}
     >
       <Timer className="size-3.5" />

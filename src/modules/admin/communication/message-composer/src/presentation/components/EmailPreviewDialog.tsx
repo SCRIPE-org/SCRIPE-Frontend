@@ -66,7 +66,7 @@ const ARABIC_SCRIPT_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\
  */
 function resolveLangDir(
   explicitLanguage: string | undefined,
-  text: string
+  text: string,
 ): { lang: string; dir: "rtl" | "ltr" } {
   if (explicitLanguage) {
     return { lang: explicitLanguage, dir: RTL_LANGS.has(explicitLanguage) ? "rtl" : "ltr" };
@@ -84,7 +84,7 @@ function resolveLangDir(
 function resolveVariables(
   text: string,
   values: VariableValuesMap,
-  variables: VariableDefinition[]
+  variables: VariableDefinition[],
 ): string {
   if (!text) return text;
 
@@ -101,7 +101,7 @@ function resolveVariables(
       if (def?.sample) return def.sample;
       // Leave unresolved
       return `{{${key}}}`;
-    }
+    },
   );
 }
 
@@ -169,7 +169,7 @@ export function EmailPreviewDialog({
       if (onVariableValuesChange) onVariableValuesChange(v);
       else setLocalValues(v);
     },
-    [onVariableValuesChange]
+    [onVariableValuesChange],
   );
 
   // Merge default + custom variables, deduplicating by key
@@ -184,22 +184,22 @@ export function EmailPreviewDialog({
   // Resolve variables in subject and body
   const resolvedSubject = useMemo(
     () => resolveVariables(subject, variableValues, allVariables),
-    [subject, variableValues, allVariables]
+    [subject, variableValues, allVariables],
   );
 
   const resolvedBody = useMemo(
     () => resolveVariables(body, variableValues, allVariables),
-    [body, variableValues, allVariables]
+    [body, variableValues, allVariables],
   );
 
   const sanitizedBody = useMemo(
     () => (resolvedBody ? sanitizeEmailHtml(resolvedBody) : ""),
-    [resolvedBody]
+    [resolvedBody],
   );
 
   const { lang: previewLang, dir: previewDir } = useMemo(
     () => resolveLangDir(language, `${resolvedSubject} ${resolvedBody}`),
-    [language, resolvedSubject, resolvedBody]
+    [language, resolvedSubject, resolvedBody],
   );
 
   const skin = EMAIL_CANVAS_SKIN[canvasTheme];
@@ -207,7 +207,7 @@ export function EmailPreviewDialog({
   const previewSrcDoc = useMemo(
     () =>
       `<!DOCTYPE html><html dir="${previewDir}" lang="${previewLang}"><head><meta charset="utf-8"/><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.6;color:${skin.text};padding:16px;background:${skin.surface}}img{max-width:100%;height:auto}a{color:${skin.link}}</style></head><body>${sanitizedBody}</body></html>`,
-    [previewDir, previewLang, skin, sanitizedBody]
+    [previewDir, previewLang, skin, sanitizedBody],
   );
 
   const currentDevice = DEVICES.find((d) => d.id === device)!;
@@ -232,7 +232,7 @@ export function EmailPreviewDialog({
         <div
           className={cn(
             "pt-2",
-            showVariables ? "grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px]" : ""
+            showVariables ? "grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px]" : "",
           )}
         >
           {/* Main Preview */}
@@ -315,7 +315,7 @@ export function EmailPreviewDialog({
               <div
                 className={cn(
                   "overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface",
-                  device === "mobile" && "border-2"
+                  device === "mobile" && "border-2",
                 )}
                 style={{
                   width: `${currentDevice.width}px`,

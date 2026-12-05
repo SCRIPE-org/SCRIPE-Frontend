@@ -5,9 +5,13 @@ test.describe("Enterprise Access Foundation: Real Browser Acceptance", () => {
   test.describe.configure({ mode: "serial", timeout: 120_000 });
 
   const freeTenantEmail = "test.free.1792942264586@scripe-test.org";
-  const freeTenantPassword = process.env.E2E_FREE_TENANT_PASSWORD || getDevAdminPassword();
+  const freeTenantPassword =
+    process.env.E2E_FREE_TENANT_PASSWORD ||
+    process.env.SCRIPE_TEST_FREE_PASSWORD ||
+    getDevAdminPassword();
   const ahlyAdminEmail = "ahly.booking@scripe-dev.local";
-  const standardPassword = getDevAdminPassword();
+  const standardPassword =
+    process.env.SCRIPE_UAT_PASSWORD || process.env.UAT_PASSWORD || getDevAdminPassword();
   const superAdminEmail = "admin-seif@scripe.org";
 
   test.beforeEach(async ({ context, page }) => {

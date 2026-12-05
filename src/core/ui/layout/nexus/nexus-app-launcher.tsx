@@ -256,7 +256,7 @@ export function NexusAppLauncher({ open, onOpenChange }: NexusAppLauncherProps) 
         }
         return true;
       }),
-    [workspaceGroups, hasTenantContext]
+    [workspaceGroups, hasTenantContext],
   );
 
   // Filter by search query
@@ -267,7 +267,7 @@ export function NexusAppLauncher({ open, onOpenChange }: NexusAppLauncherProps) 
       (ws) =>
         ws.workspaceNameEn.toLowerCase().includes(q) ||
         ws.workspaceNameAr.includes(q) ||
-        ws.workspaceKey.toLowerCase().includes(q)
+        ws.workspaceKey.toLowerCase().includes(q),
     );
   }, [contextWorkspaces, search]);
 
@@ -288,7 +288,7 @@ export function NexusAppLauncher({ open, onOpenChange }: NexusAppLauncherProps) 
         // Both unpinned → catalog order
         return a.workspaceSortOrder - b.workspaceSortOrder;
       }),
-    []
+    [],
   );
 
   const activeWorkspaceKey = activeWorkspace?.workspaceKey;
@@ -297,19 +297,19 @@ export function NexusAppLauncher({ open, onOpenChange }: NexusAppLauncherProps) 
     () =>
       sortByPinThenCatalog(
         filteredWorkspaces.filter(
-          (ws) => ws.isAdminWorkspace && ws.workspaceKey !== activeWorkspaceKey
-        )
+          (ws) => ws.isAdminWorkspace && ws.workspaceKey !== activeWorkspaceKey,
+        ),
       ),
-    [filteredWorkspaces, sortByPinThenCatalog, activeWorkspaceKey]
+    [filteredWorkspaces, sortByPinThenCatalog, activeWorkspaceKey],
   );
   const moduleItems = useMemo(
     () =>
       sortByPinThenCatalog(
         filteredWorkspaces.filter(
-          (ws) => ws.isModuleWorkspace && ws.workspaceKey !== activeWorkspaceKey
-        )
+          (ws) => ws.isModuleWorkspace && ws.workspaceKey !== activeWorkspaceKey,
+        ),
       ),
-    [filteredWorkspaces, sortByPinThenCatalog, activeWorkspaceKey]
+    [filteredWorkspaces, sortByPinThenCatalog, activeWorkspaceKey],
   );
 
   // Handle card click — locked → show upgrade/context dialog, else switch
@@ -323,7 +323,7 @@ export function NexusAppLauncher({ open, onOpenChange }: NexusAppLauncherProps) 
       switchWorkspace(wsKey);
       onOpenChange(false);
     },
-    [switchWorkspace, onOpenChange]
+    [switchWorkspace, onOpenChange],
   );
 
   // Handle pin toggle — calls backend, updates store optimistically
@@ -346,7 +346,7 @@ export function NexusAppLauncher({ open, onOpenChange }: NexusAppLauncherProps) 
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [togglePin, pinningKey]
+    [togglePin, pinningKey],
   );
 
   // Focus trap — active when launcher is open and no upgrade dialog shown
@@ -366,7 +366,7 @@ export function NexusAppLauncher({ open, onOpenChange }: NexusAppLauncherProps) 
         className={cn(
           "fixed inset-0 z-blur bg-scrim transition-opacity duration-nx-micro motion-reduce:transition-none",
           visible ? "opacity-100 ease-nx-enter" : "opacity-0 ease-nx-exit",
-          !open && "pointer-events-none"
+          !open && "pointer-events-none",
         )}
         onClick={() => {
           if (upgradeTarget || Date.now() - upgradeDismissedAtRef.current < 250) return;
@@ -395,7 +395,7 @@ export function NexusAppLauncher({ open, onOpenChange }: NexusAppLauncherProps) 
           visible
             ? "scale-100 opacity-100 duration-nx-standard ease-nx-enter"
             : "scale-95 opacity-0 duration-nx-micro ease-nx-exit motion-reduce:scale-100",
-          !open && "pointer-events-none"
+          !open && "pointer-events-none",
         )}
         style={{
           width: "min(700px, 92vw)",
@@ -662,7 +662,7 @@ function WorkspaceCard({
           ? "border-nx-accent bg-nx-accent-wash"
           : isDisabled
             ? "border-nx-line bg-nx-raised"
-            : "border-nx-line bg-transparent hover:border-nx-line-hi hover:bg-nx-raised"
+            : "border-nx-line bg-transparent hover:border-nx-line-hi hover:bg-nx-raised",
       )}
     >
       {/* Primary card trigger — locked cards remain clickable to trigger upgrade dialog;
@@ -675,7 +675,7 @@ function WorkspaceCard({
         className={cn(
           "flex w-full flex-col items-center gap-2 rounded-nx-md px-2.5 pb-3.5 pt-4 text-center",
           NX_FOCUS_RING,
-          isComingSoon ? "cursor-default" : "cursor-pointer"
+          isComingSoon ? "cursor-default" : "cursor-pointer",
         )}
       >
         {/* Icon container — the workspace's own accent, mixed token-safely so a
@@ -683,7 +683,7 @@ function WorkspaceCard({
         <div
           className={cn(
             "flex h-10 w-10 items-center justify-center rounded-nx-md",
-            isDisabled && "bg-nx-raised text-nx-ink-3"
+            isDisabled && "bg-nx-raised text-nx-ink-3",
           )}
           style={
             isDisabled
@@ -701,7 +701,7 @@ function WorkspaceCard({
         <span
           className={cn(
             "max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-center text-xs font-medium leading-tight",
-            isActive ? "text-nx-accent" : isDisabled ? "text-nx-ink-3" : "text-nx-ink-2"
+            isActive ? "text-nx-accent" : isDisabled ? "text-nx-ink-3" : "text-nx-ink-2",
           )}
         >
           {name}
@@ -724,7 +724,7 @@ function WorkspaceCard({
             isPinned
               ? "border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash text-nx-accent opacity-100"
               : "border-transparent bg-nx-raised-2 text-nx-ink-2 hover:text-nx-ink",
-            NX_FOCUS_RING
+            NX_FOCUS_RING,
           )}
         >
           {isPinned ? (
@@ -745,7 +745,7 @@ function WorkspaceCard({
               ? "bg-warning/15 text-nx-warning-strong"
               : isComingSoon
                 ? "bg-nx-raised-2 text-nx-ink-3"
-                : "bg-success/10 text-success"
+                : "bg-success/10 text-success",
           )}
         >
           {isLocked ? (
@@ -807,7 +807,7 @@ export function UpgradeDialog({
               "flex h-12 w-12 items-center justify-center rounded-nx-md border",
               isNeedsTenant
                 ? "border-info/30 bg-info/10 text-info"
-                : "border-warning/30 bg-warning/15 text-nx-warning-strong"
+                : "border-warning/30 bg-warning/15 text-nx-warning-strong",
             )}
           >
             <ArrowUpCircle className="h-6 w-6" aria-hidden="true" />

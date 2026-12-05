@@ -112,9 +112,7 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
             return Math.min(Math.pow(2, retryContext.previousRetryCount) * 1000, 30_000);
           },
         })
-        .configureLogging(
-          LogLevel.None
-        )
+        .configureLogging(LogLevel.None)
         .build();
 
       // Lifecycle handlers
@@ -180,7 +178,7 @@ export function SignalRProvider({ hubPath = HUB_PATHS.AUDIT, children }: SignalR
       connection,
       connectionState,
     }),
-    [connection, connectionState]
+    [connection, connectionState],
   );
 
   return <SignalRContext.Provider value={contextValue}>{children}</SignalRContext.Provider>;

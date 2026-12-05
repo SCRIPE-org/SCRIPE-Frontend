@@ -117,7 +117,7 @@ export function CreateTenantStep2({ vm, t }: CreateTenantStep2Props) {
               placeholder={t("tenant.adminFirstNamePlaceholder")}
               className={cn(
                 "ps-10",
-                firstNameEmpty && "border-destructive focus-visible:ring-destructive"
+                firstNameEmpty && "border-destructive focus-visible:ring-destructive",
               )}
               maxLength={100}
               aria-invalid={firstNameEmpty || undefined}
@@ -174,7 +174,7 @@ export function CreateTenantStep2({ vm, t }: CreateTenantStep2Props) {
               placeholder={t("tenant.adminEmailPlaceholder")}
               className={cn(
                 "ps-10",
-                emailError && "border-destructive focus-visible:ring-destructive"
+                emailError && "border-destructive focus-visible:ring-destructive",
               )}
               aria-invalid={emailError || undefined}
               aria-describedby={emailError ? "tenant-admin-email-error" : undefined}

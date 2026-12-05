@@ -259,4 +259,3 @@ describe("PermissionProvider - Superadmin and PBAC security tests", () => {
     expect(result.current.canAccessPage("/security")).toBe(true);
   });
 });
-

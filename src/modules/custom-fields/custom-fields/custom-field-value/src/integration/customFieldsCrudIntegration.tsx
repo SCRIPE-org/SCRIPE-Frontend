@@ -42,8 +42,8 @@ async function getFormFields(entityTypeKey: string, ownerId?: string): Promise<F
           "en",
           (fieldKey) =>
             all.find((candidate) => candidate.key.toLowerCase() === fieldKey.toLowerCase())
-              ?.value ?? null
-        )
+              ?.value ?? null,
+        ),
       )
   );
 }
@@ -77,18 +77,18 @@ async function getFormFields(entityTypeKey: string, ownerId?: string): Promise<F
 async function saveValues(
   entityTypeKey: string,
   ownerId: string,
-  valuesByCustomFieldKey: Record<string, unknown>
+  valuesByCustomFieldKey: Record<string, unknown>,
 ): Promise<void> {
   await customFieldsContainer.customFieldValueRepository.saveValues(
     entityTypeKey,
     ownerId,
-    valuesByCustomFieldKey
+    valuesByCustomFieldKey,
   );
 }
 
 async function getBulkColumnValues(
   entityTypeKey: string,
-  ownerIds: string[]
+  ownerIds: string[],
 ): Promise<BulkColumnValuesResult> {
   return customFieldsContainer.customFieldValueRepository.getBulkValues(entityTypeKey, ownerIds);
 }
@@ -96,12 +96,12 @@ async function getBulkColumnValues(
 async function revealValue(
   entityTypeKey: string,
   ownerId: string,
-  fieldKey: string
+  fieldKey: string,
 ): Promise<unknown> {
   return customFieldsContainer.customFieldValueRepository.revealValue(
     entityTypeKey,
     ownerId,
-    fieldKey
+    fieldKey,
   );
 }
 

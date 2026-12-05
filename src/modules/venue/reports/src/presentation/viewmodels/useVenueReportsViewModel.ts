@@ -41,10 +41,34 @@ export function useVenueReportsViewModel() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Filters
+  // Filters & Server-Side Sorting
   const [filters, setFilters] = useState<ReportFilters>({
     resourceId: "",
   });
+  const [financialSort, setFinancialSort] = useState<{
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
+  }>({});
+  const [bookingsSort, setBookingsSort] = useState<{
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
+  }>({});
+  const [collectionsSort, setCollectionsSort] = useState<{
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
+  }>({});
+
+  const handleFinancialSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setFinancialSort({ sortBy: column, sortDirection: direction });
+  }, []);
+
+  const handleBookingsSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setBookingsSort({ sortBy: column, sortDirection: direction });
+  }, []);
+
+  const handleCollectionsSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setCollectionsSort({ sortBy: column, sortDirection: direction });
+  }, []);
 
   // Reference Lookups
   const [sites, setSites] = useState<Array<{ id: string; name: string }>>([]);
@@ -109,8 +133,11 @@ export function useVenueReportsViewModel() {
       const container = getVenueContainer();
 
       if (category === "financial") {
+        const invoiceFilter = financialSort.sortBy
+          ? { sortBy: financialSort.sortBy, sortDirection: financialSort.sortDirection }
+          : undefined;
         const [invRes, sumRes] = await Promise.all([
-          container.moneyRepository.getInvoices(1, 100),
+          container.moneyRepository.getInvoices(1, 100, invoiceFilter),
           container.moneyRepository.getSummary(),
         ]);
         setInvoices(invRes.items || []);
@@ -120,6 +147,9 @@ export function useVenueReportsViewModel() {
           page: 1,
           pageSize: 100,
           resourceId: filters.resourceId || undefined,
+          ...(bookingsSort.sortBy
+            ? { sortBy: bookingsSort.sortBy, sortDirection: bookingsSort.sortDirection }
+            : {}),
         });
         const resourceMap = new Map(resources.map((r) => [r.id, r.name]));
         const mapped = rawBookings.map((b) => ({
@@ -131,7 +161,10 @@ export function useVenueReportsViewModel() {
         const res = await container.moneyRepository.getByResource();
         setCourtPerformance(res || []);
       } else if (category === "collections") {
-        const res = await container.moneyRepository.getPayments(1, 100);
+        const paymentFilter = collectionsSort.sortBy
+          ? { sortBy: collectionsSort.sortBy, sortDirection: collectionsSort.sortDirection }
+          : undefined;
+        const res = await container.moneyRepository.getPayments(1, 100, paymentFilter);
         setPayments(res.items || []);
       }
     } catch (err) {
@@ -141,7 +174,19 @@ export function useVenueReportsViewModel() {
     } finally {
       setIsLoading(false);
     }
-  }, [category, filters.resourceId, resources, toastError, t]);
+  }, [
+    bookingsSort.sortBy,
+    bookingsSort.sortDirection,
+    category,
+    collectionsSort.sortBy,
+    collectionsSort.sortDirection,
+    filters.resourceId,
+    financialSort.sortBy,
+    financialSort.sortDirection,
+    resources,
+    toastError,
+    t,
+  ]);
 
   useEffect(() => {
     loadLookups();
@@ -212,8 +257,11 @@ export function useVenueReportsViewModel() {
           { header: "Invoice Number", key: "invoiceNumber" },
           {
             header: "Customer / Payer",
-            key: "payerPartyId",
-            getValue: (i) => customerLookup.get(i.payerPartyId) || i.payerPartyId,
+            key: "payerDisplayName",
+            getValue: (i) =>
+              i.payerDisplayName?.trim() ||
+              customerLookup.get(i.payerPartyId) ||
+              t("venueReports.ui.payerUnavailable"),
           },
           { header: "Booking Reference", key: "reservationId" },
           { header: "Status", key: "status" },
@@ -238,7 +286,7 @@ export function useVenueReportsViewModel() {
             data: invoices,
             currencyTotals,
           },
-          format
+          format,
         );
       } else if (category === "bookings") {
         const columns: ExportColumn<BookingReportItem>[] = [
@@ -260,7 +308,7 @@ export function useVenueReportsViewModel() {
             columns,
             data: bookings,
           },
-          format
+          format,
         );
       } else if (category === "court-performance") {
         const resMap = new Map(resources.map((r) => [r.id, r.name]));
@@ -288,15 +336,18 @@ export function useVenueReportsViewModel() {
             data: courtPerformance,
             currencyTotals,
           },
-          format
+          format,
         );
       } else if (category === "collections") {
         const columns: ExportColumn<MoneyPayment>[] = [
           { header: "Payment Number", key: "paymentNumber" },
           {
             header: "Payer",
-            key: "payerPartyId",
-            getValue: (p) => customerLookup.get(p.payerPartyId) || p.payerPartyId,
+            key: "payerDisplayName",
+            getValue: (p) =>
+              p.payerDisplayName?.trim() ||
+              customerLookup.get(p.payerPartyId) ||
+              t("venueReports.ui.payerUnavailable"),
           },
           { header: "Payment Method", key: "method" },
           { header: "Status", key: "status" },
@@ -326,7 +377,7 @@ export function useVenueReportsViewModel() {
             data: payments,
             currencyTotals,
           },
-          format
+          format,
         );
       }
 
@@ -347,7 +398,7 @@ export function useVenueReportsViewModel() {
       currencyTotals,
       toastSuccess,
       t,
-    ]
+    ],
   );
 
   // Import Staged Actions (A12-A14)
@@ -444,7 +495,7 @@ export function useVenueReportsViewModel() {
               cachedProfiles.find(
                 (p) =>
                   p.name.toLowerCase() === categoryVal.toLowerCase() ||
-                  p.resourceKindCode.toLowerCase() === categoryVal.toLowerCase()
+                  p.resourceKindCode.toLowerCase() === categoryVal.toLowerCase(),
               ) || cachedProfiles[0];
 
             await container.schedulableResourceRepository.create({
@@ -470,7 +521,7 @@ export function useVenueReportsViewModel() {
             rowErr instanceof Error ? rowErr.message : t("venueReports.errors.unknownImportError");
           failedImportRowsRef.current.set(
             row.rowNumber,
-            `Row ${row.rowNumber} (${row.data.name || "unnamed"}): ${msg}`
+            `Row ${row.rowNumber} (${row.data.name || "unnamed"}): ${msg}`,
           );
         }
       }
@@ -512,11 +563,18 @@ export function useVenueReportsViewModel() {
     setCategory,
     filters,
     setFilters,
+    financialSort,
+    bookingsSort,
+    collectionsSort,
+    handleFinancialSortChange,
+    handleBookingsSortChange,
+    handleCollectionsSortChange,
     isLoading,
     error,
     refresh: loadReportData,
     sites,
     resources,
+    customerLookup,
     invoices,
     summary,
     bookings,
@@ -542,6 +600,7 @@ export function useVenueReportsViewModel() {
     commitImport,
     resetImport,
     t,
+    language,
     isRtl,
   };
 }

@@ -39,8 +39,7 @@ export const ar = {
     limitedByParent: "محدود بواسطة المستأجر الرئيسي",
     managePermissionsFor: "إدارة الصلاحيات لـ",
     title: "المستأجرون",
-    listDescription:
-      "إدارة مساحات عمل المستأجرين والكيانات الفرعية وتعيينات الإصدارات النشطة.",
+    listDescription: "إدارة مساحات عمل المستأجرين والكيانات الفرعية وتعيينات الإصدارات النشطة.",
     detailTitle: "تفاصيل المستأجر",
     noExpiryBadge: "∞ بدون انتهاء",
     internalReadOnlyBadge: "داخلي • محمي",
@@ -99,8 +98,7 @@ export const ar = {
     updateSuccess: "تم تحديث المستأجر بنجاح",
     deleteSuccess: "تم حذف المستأجر بنجاح",
     deleteConfirm: "هل أنت متأكد أنك تريد حذف",
-    deleteWarning:
-      "سيؤدي هذا أيضًا إلى حذف جميع المستأجرين الفرعيين. لا يمكن التراجع عن هذا الإجراء.",
+    deleteWarning: "سيؤدي هذا أيضًا إلى حذف جميع المستأجرين الفرعيين. لا يمكن التراجع عن هذا الإجراء.",
     creating: "جاري الإنشاء...",
     saving: "جاري الحفظ...",
     deleting: "جاري الحذف...",
@@ -169,8 +167,7 @@ export const ar = {
     idpSearchPlaceholder: "البحث في موفري الهوية...",
     idpAddButton: "إضافة موفر هوية",
     idpEmptyTitle: "لا يوجد موفرو هوية مهيؤون لهذا المستأجر",
-    idpEmptyDesc:
-      "قم بتكوين موفري هوية OIDC أو OAuth 2.0 أو SAML 2.0 مخصصين لـ {tenant}.",
+    idpEmptyDesc: "قم بتكوين موفري هوية OIDC أو OAuth 2.0 أو SAML 2.0 مخصصين لـ {tenant}.",
     idpNoMatchingTitle: "لا يوجد موفرو هوية مطابقون",
     idpNoMatchingDesc: "لا يوجد موفر هوية يطابق عبارة البحث الحالية.",
     idpClearSearch: "مسح البحث",
@@ -706,8 +703,7 @@ export const ar = {
     searchEditions: "البحث في الإصدارات...",
     currency: "العملة",
     skipPayment: "تخطي الدفع",
-    skipPaymentDesc:
-      "تفعيل الاشتراك بدون معالجة الدفع. يُستخدم للعروض التوضيحية أو الفوترة اليدوية.",
+    skipPaymentDesc: "تفعيل الاشتراك بدون معالجة الدفع. يُستخدم للعروض التوضيحية أو الفوترة اليدوية.",
     summary: "الملخص",
     payment: "الدفع",
     skipped: "تم التخطي (تجاوز المسؤول)",

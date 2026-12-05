@@ -144,7 +144,7 @@ describe("VenueOverviewView", () => {
     // Resource Activity List
     expect(screen.getByText("venueOverview.resourceActivity.title")).toBeInTheDocument();
     expect(
-      screen.getAllByText("venueOverview.resourceActivity.status.noActiveBooking").length
+      screen.getAllByText("venueOverview.resourceActivity.status.noActiveBooking").length,
     ).toBeGreaterThan(0);
 
     // Deferred Recent Activity Banner
@@ -231,7 +231,7 @@ describe("VenueOverviewView", () => {
     });
 
     const { unmount } = render(
-      <VenueOverviewView facilityId="facility-1" localDate="2026-09-12" />
+      <VenueOverviewView facilityId="facility-1" localDate="2026-09-12" />,
     );
 
     await waitFor(() => {

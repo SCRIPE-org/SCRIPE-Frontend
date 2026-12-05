@@ -97,7 +97,12 @@ describe("TenantRoles & TenantPermissions hardening", () => {
   });
 
   afterEach(() => {
-    useAppStore.setState({ isAuthenticated: false, user: null, permissions: [] as never, roles: [] });
+    useAppStore.setState({
+      isAuthenticated: false,
+      user: null,
+      permissions: [] as never,
+      roles: [],
+    });
   });
 
   it("useTenantRolesViewModel initializes bilingual fields and handles Sudo cancellation on resyncPermissions", async () => {
@@ -110,7 +115,7 @@ describe("TenantRoles & TenantPermissions hardening", () => {
 
     const { result } = renderHook(
       () => useTenantRolesViewModel({ tenantId: "t-1", tenantName: "Al Ahly" }),
-      { wrapper }
+      { wrapper },
     );
 
     expect(result.current.createInitialValues).toEqual({
@@ -152,7 +157,7 @@ describe("TenantRoles & TenantPermissions hardening", () => {
           tenantId: "t-1",
           tenantName: "Al Ahly",
         }),
-      { wrapper }
+      { wrapper },
     );
 
     await waitFor(() => expect(result.current.hasQueryError).toBe(true));

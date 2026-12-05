@@ -46,7 +46,7 @@ export function ExternalLoginsSection() {
         <div className="grid gap-4 sm:grid-cols-2">
           {externalLogins.map((login) => {
             const matchedProvider = availableSsoProviders.find(
-              (p) => p.externalLoginId === login.id || p.name === login.providerName
+              (p) => p.externalLoginId === login.id || p.name === login.providerName,
             );
             const tile = resolveProviderBadgeColors(matchedProvider?.buttonColor);
 
@@ -102,7 +102,11 @@ export function ExternalLoginsSection() {
         <div className="border-t border-nx-line pt-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="mt-2 w-full sm:w-auto" disabled={isInitiatingLink}>
+              <Button
+                variant="outline"
+                className="mt-2 w-full sm:w-auto"
+                disabled={isInitiatingLink}
+              >
                 <Link2 className="me-2 h-4 w-4" aria-hidden="true" />
                 {t("sso.linkExternalAccount")}
               </Button>
@@ -127,7 +131,8 @@ export function ExternalLoginsSection() {
                     <span
                       className="me-3 inline-block h-3 w-3 rounded-full"
                       style={{
-                        backgroundColor: resolveProviderBadgeColors(provider.buttonColor).background,
+                        backgroundColor: resolveProviderBadgeColors(provider.buttonColor)
+                          .background,
                       }}
                       aria-hidden="true"
                     />

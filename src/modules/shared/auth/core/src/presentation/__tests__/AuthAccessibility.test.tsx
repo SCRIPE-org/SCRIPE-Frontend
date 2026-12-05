@@ -70,7 +70,7 @@ describe("PasskeyManagementView accessibility labels", () => {
     mockPasskeyVm.renameValue = "Work Laptop";
     rerender(<PasskeyManagementView />);
     expect(screen.getByRole("textbox", { name: "auth.passkey.deviceNameLabel" })).toHaveValue(
-      "Work Laptop"
+      "Work Laptop",
     );
     expect(screen.getByRole("button", { name: "common.save" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "common.cancel" })).toBeInTheDocument();

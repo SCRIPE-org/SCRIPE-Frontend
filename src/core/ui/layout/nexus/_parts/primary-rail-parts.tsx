@@ -83,7 +83,7 @@ export function RootItemButton({ item, isActive, isRTL, language, onClick }: Roo
             // Scoped property list. Transitioning every property also animated
             // width/height/margin, so each rail reflow became a 200ms slide.
             "group relative flex items-center justify-center p-0 transition-[color,background-color,border-color,box-shadow] duration-nx-standard ease-nx-enter motion-reduce:transition-none",
-            NX_FOCUS_RING
+            NX_FOCUS_RING,
           )}
           style={{
             width: 44,
@@ -134,7 +134,7 @@ export function BackButton({ isRTL, label, onClick }: BackButtonProps) {
           onMouseLeave={() => setHovered(false)}
           className={cn(
             "group relative flex items-center justify-center p-0 transition-[color,background-color,border-color,box-shadow] duration-nx-standard ease-nx-enter motion-reduce:transition-none",
-            NX_FOCUS_RING
+            NX_FOCUS_RING,
           )}
           style={{
             width: 44,
@@ -199,7 +199,7 @@ export function TogglePanelButton({ isRTL, label, isCollapsed, onClick }: Toggle
           onMouseLeave={() => setHovered(false)}
           className={cn(
             "group relative flex items-center justify-center p-0 transition-[color,background-color,border-color,box-shadow] duration-nx-standard ease-nx-enter motion-reduce:transition-none",
-            NX_FOCUS_RING
+            NX_FOCUS_RING,
           )}
           style={{
             width: 44,
@@ -246,11 +246,7 @@ export interface PrimaryRailLogoProps {
   onClick: () => void;
 }
 
-export function PrimaryRailLogo({
-  tenantLogoUrl,
-  isModuleMode,
-  onClick,
-}: PrimaryRailLogoProps) {
+export function PrimaryRailLogo({ tenantLogoUrl, isModuleMode, onClick }: PrimaryRailLogoProps) {
   const { t } = useI18n();
   const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
   const showTenantLogo = Boolean(tenantLogoUrl && failedLogoUrl !== tenantLogoUrl);
@@ -262,7 +258,7 @@ export function PrimaryRailLogo({
       size="icon"
       className={cn(
         "flex shrink-0 cursor-pointer items-center justify-center border border-transparent bg-transparent p-0 transition-[color,background-color,border-color,box-shadow] duration-nx-panel ease-nx-enter hover:border-nx-line-hi hover:bg-nx-raised motion-reduce:transition-none",
-        NX_FOCUS_RING
+        NX_FOCUS_RING,
       )}
       style={{
         width: 48,

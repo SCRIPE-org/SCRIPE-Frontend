@@ -40,9 +40,7 @@ export function SsoProviderButtons({
 
   const isSingleProvider = providers.length === 1;
   const orgProviders =
-    providers.length >= 3
-      ? providers.filter((p) => p.scope?.toLowerCase() === "organization")
-      : [];
+    providers.length >= 3 ? providers.filter((p) => p.scope?.toLowerCase() === "organization") : [];
   const globalProviders =
     providers.length >= 3
       ? providers.filter((p) => p.scope?.toLowerCase() !== "organization")

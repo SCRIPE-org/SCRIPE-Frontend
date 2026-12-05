@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const EmailComposerView = dynamic(() =>
   import("@modules/communication/message-composer").then((m) => ({
     default: m.EmailComposerView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

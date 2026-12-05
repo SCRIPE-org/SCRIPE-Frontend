@@ -10,12 +10,7 @@ import { useCopilotI18n } from "../localization/useCopilotI18n";
 import type { FinancialWorkspaceTab } from "../hooks/useAiCopilotDemo";
 import { AiThinkingTraceCard } from "./AiThinkingTraceCard";
 import { FinancialReportCard } from "./FinancialReportCard";
-import type {
-  CopilotMessage,
-  ScenarioId,
-  ThinkingPhase,
-  ToolCallTraceItem,
-} from "../types";
+import type { CopilotMessage, ScenarioId, ThinkingPhase, ToolCallTraceItem } from "../types";
 
 interface AiCopilotAnalyzeViewProps {
   activeScenarioId: ScenarioId | null;
@@ -48,9 +43,7 @@ export function AiCopilotAnalyzeView({
 }: AiCopilotAnalyzeViewProps) {
   const { tc } = useCopilotI18n();
 
-  const financialMessages = messages.filter(
-    (m) => m.scenarioId === "financial-q3-report"
-  );
+  const financialMessages = messages.filter((m) => m.scenarioId === "financial-q3-report");
   const showActiveScenario2 =
     activeScenarioId === "financial-q3-report" && financialMessages.length > 0;
 
@@ -60,31 +53,21 @@ export function AiCopilotAnalyzeView({
         {financialMessages.map((msg, idx) => {
           const isUser = msg.role === "user";
           const showTraceHere = !isUser && idx === 1 && toolTrace.length > 0;
-          const showCard =
-            msg.cardType === "financial-summary" && !msg.isStreaming;
+          const showCard = msg.cardType === "financial-summary" && !msg.isStreaming;
 
           return (
             <div key={msg.id} className="space-y-3">
-              <div
-                className={cn(
-                  "flex items-start gap-2.5",
-                  isUser && "flex-row-reverse"
-                )}
-              >
+              <div className={cn("flex items-start gap-2.5", isUser && "flex-row-reverse")}>
                 <div
                   aria-hidden="true"
                   className={cn(
                     "flex h-7 w-7 shrink-0 items-center justify-center rounded-nx-md border",
                     isUser
                       ? "border-nx-line-hi bg-nx-raised text-nx-ink"
-                      : "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill"
+                      : "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill",
                   )}
                 >
-                  {isUser ? (
-                    <User className="h-3.5 w-3.5" />
-                  ) : (
-                    <Sparkles className="h-3.5 w-3.5" />
-                  )}
+                  {isUser ? <User className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
                 </div>
 
                 <div
@@ -92,14 +75,12 @@ export function AiCopilotAnalyzeView({
                     "min-w-0 max-w-[88%] rounded-nx-lg border px-3.5 py-2.5 text-xs leading-relaxed",
                     isUser
                       ? "border-nx-line-hi bg-nx-raised text-nx-ink"
-                      : "border-nx-line bg-nx-surface text-nx-ink"
+                      : "border-nx-line bg-nx-surface text-nx-ink",
                   )}
                 >
                   <div className="mb-1 flex items-center justify-between gap-3 text-[10px] text-nx-ink-3">
                     <span className="font-semibold text-nx-ink-2">
-                      {isUser
-                        ? tc("conversation.youLabel")
-                        : tc("conversation.copilotLabel")}
+                      {isUser ? tc("conversation.youLabel") : tc("conversation.copilotLabel")}
                     </span>
                     <span className="tabular-nums">{msg.timestamp}</span>
                   </div>

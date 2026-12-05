@@ -67,7 +67,7 @@ export function SignupShell({ children, progressSlot, phaseLabel }: SignupShellP
 
   const themeLabel = useMemo(
     () => (isDark ? t("signup.shell.themeToLight") : t("signup.shell.themeToDark")),
-    [isDark, t]
+    [isDark, t],
   );
 
   return (
@@ -102,9 +102,7 @@ export function SignupShell({ children, progressSlot, phaseLabel }: SignupShellP
             width={28}
             height={28}
           />
-          <span className="text-[15px] font-semibold tracking-tight text-nx-ink">
-            {BRAND.name}
-          </span>
+          <span className="text-[15px] font-semibold tracking-tight text-nx-ink">{BRAND.name}</span>
         </Link>
 
         {/* ── Trailing: theme toggle + sign-in ── */}

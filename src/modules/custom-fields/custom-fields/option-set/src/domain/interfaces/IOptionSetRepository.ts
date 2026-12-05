@@ -98,8 +98,8 @@ export interface OptionSetBindingOutcome {
  * Documentation for module export
  */
 export interface IOptionSetRepository {
-  /** Every set visible to the caller, in the server's order (`labelEn`, then `stableKey`). */
-  getAll(): Promise<OptionSet[]>;
+  /** Every set visible to the caller, in the server's order (`labelEn`, then `stableKey`), or sorted when requested. */
+  getAll(params?: { sortBy?: string; sortDirection?: "asc" | "desc" }): Promise<OptionSet[]>;
   /**
    * One set with its version chain, newest version number first. The versions come back as SUMMARY
    * rows -- `OptionSetVersion.hasLoadedItems` is false on each -- so a draft editor must fetch the

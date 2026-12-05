@@ -92,7 +92,7 @@ export function UserGroupDetailView({ groupId }: Props) {
   const description = resolveBilingualLabel(
     group.descriptionEn || group.descriptionAr || "",
     group.descriptionAr || group.descriptionEn || "",
-    language
+    language,
   );
 
   return (
@@ -154,7 +154,11 @@ export function UserGroupDetailView({ groupId }: Props) {
                 <CardDescription>{t("userGroups.membersTab.description")}</CardDescription>
               </div>
               {canUpdateGroup && (
-                <Button size="sm" className="gap-2 self-start sm:self-auto" onClick={() => setShowAddMembers(true)}>
+                <Button
+                  size="sm"
+                  className="gap-2 self-start sm:self-auto"
+                  onClick={() => setShowAddMembers(true)}
+                >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   {t("userGroups.membersTab.addMembers")}
                 </Button>
@@ -233,7 +237,11 @@ export function UserGroupDetailView({ groupId }: Props) {
                 <CardDescription>{t("userGroups.rolesTab.description")}</CardDescription>
               </div>
               {canUpdateGroup && (
-                <Button size="sm" className="gap-2 self-start sm:self-auto" onClick={() => setShowSetRoles(true)}>
+                <Button
+                  size="sm"
+                  className="gap-2 self-start sm:self-auto"
+                  onClick={() => setShowSetRoles(true)}
+                >
                   <Settings className="h-4 w-4" aria-hidden="true" />
                   {t("userGroups.rolesTab.manageRoles")}
                 </Button>
@@ -326,8 +334,13 @@ export function UserGroupDetailView({ groupId }: Props) {
               ) : (
                 <div className="space-y-2">
                   {group.restrictions.map((restriction, idx) => {
-                    const canonicalResource = resolveRestrictableResource(restriction.permissionCode);
-                    const resourceLabel = formatRestrictableResourceLabel(restriction.permissionCode, t);
+                    const canonicalResource = resolveRestrictableResource(
+                      restriction.permissionCode,
+                    );
+                    const resourceLabel = formatRestrictableResourceLabel(
+                      restriction.permissionCode,
+                      t,
+                    );
                     return (
                       <div
                         key={`${restriction.permissionCode}-${idx}`}

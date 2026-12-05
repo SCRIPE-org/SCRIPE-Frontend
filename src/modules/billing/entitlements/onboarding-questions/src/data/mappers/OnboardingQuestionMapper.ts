@@ -51,7 +51,7 @@ const OnboardingQuestionSchema = z.object({
  */
 export class OnboardingQuestionMapper {
   static toEntity(
-    model: OnboardingQuestionListModel | OnboardingQuestionDetailModel
+    model: OnboardingQuestionListModel | OnboardingQuestionDetailModel,
   ): OnboardingQuestion {
     const v = safeParseApiResponse(OnboardingQuestionSchema, model, "OnboardingQuestion");
 

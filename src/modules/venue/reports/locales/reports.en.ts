@@ -94,6 +94,7 @@ export const en = {
       loading: "Querying authoritative backend...",
       invoiceNumber: "Invoice #",
       payer: "Customer / Payer",
+      payerUnavailable: "Customer unavailable",
       issuedDate: "Issued Date",
       total: "Total",
       paid: "Paid",

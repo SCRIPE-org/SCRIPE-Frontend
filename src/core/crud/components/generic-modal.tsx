@@ -98,10 +98,7 @@ function GenericModalInner({
     } as const;
     // A sized drawer keeps its edge-pinned height and takes only the width;
     // every other style collapses to the standard centered footprint.
-    return cn(
-      isDrawerSurface ? "h-[95dvh] max-h-none" : "w-[95vw] max-h-[90dvh]",
-      widths[size]
-    );
+    return cn(isDrawerSurface ? "h-[95dvh] max-h-none" : "w-[95vw] max-h-[90dvh]", widths[size]);
   };
 
   // Footprint only. The surface itself — popover fill behind a hairline, the
@@ -119,7 +116,7 @@ function GenericModalInner({
     if (surface === "FullPage") {
       return cn(
         baseClasses,
-        "w-[98vw] h-[95dvh] max-w-none max-h-none sm:w-[95vw] sm:h-[90dvh] md:w-[92vw] md:h-[88dvh]"
+        "w-[98vw] h-[95dvh] max-w-none max-h-none sm:w-[95vw] sm:h-[90dvh] md:w-[92vw] md:h-[88dvh]",
       );
     }
     if (surface === "Wizard") {
@@ -135,13 +132,13 @@ function GenericModalInner({
         // Keep default centering behavior
         return cn(
           baseClasses,
-          "w-[95vw] max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl max-h-[90dvh]"
+          "w-[95vw] max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl max-h-[90dvh]",
         );
       case "fullscreen":
         // Responsive fullscreen - full on mobile, large on desktop
         return cn(
           baseClasses,
-          "w-[98vw] h-[95dvh] max-w-none max-h-none sm:w-[95vw] sm:h-[90dvh] md:w-[90vw] md:h-[85dvh]"
+          "w-[98vw] h-[95dvh] max-w-none max-h-none sm:w-[95vw] sm:h-[90dvh] md:w-[90vw] md:h-[85dvh]",
         );
       case "drawer":
         // Drawer from the inline-end edge - responsive width. Position, slide
@@ -171,7 +168,7 @@ function GenericModalInner({
       }
       onOpenChange(nextOpen);
     },
-    [onOpenChange]
+    [onOpenChange],
   );
 
   return (
@@ -211,7 +208,7 @@ function GenericModalInner({
             className={cn(
               sectionPaddingClasses,
               "shrink-0 border-b border-nx-line",
-              headerClassName
+              headerClassName,
             )}
           >
             <DialogTitle>{title}</DialogTitle>

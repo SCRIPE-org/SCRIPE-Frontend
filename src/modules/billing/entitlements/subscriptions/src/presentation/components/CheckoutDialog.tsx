@@ -118,7 +118,7 @@ export function CheckoutDialog({ vm }: SubscriptionDialogProps) {
                 ? "border-destructive/30 bg-destructive/10"
                 : countdown.isUrgent
                   ? "border-warning/30 bg-warning/10"
-                  : "border-nx-line bg-nx-raised"
+                  : "border-nx-line bg-nx-raised",
             )}
           >
             <Clock
@@ -128,7 +128,7 @@ export function CheckoutDialog({ vm }: SubscriptionDialogProps) {
                   ? "text-destructive"
                   : countdown.isUrgent
                     ? "text-nx-warning-strong"
-                    : "text-nx-ink-3"
+                    : "text-nx-ink-3",
               )}
               aria-hidden="true"
             />
@@ -139,7 +139,7 @@ export function CheckoutDialog({ vm }: SubscriptionDialogProps) {
                   ? "text-destructive"
                   : countdown.isUrgent
                     ? "text-nx-warning-strong"
-                    : "text-nx-ink-3"
+                    : "text-nx-ink-3",
               )}
             >
               {countdown.isExpired

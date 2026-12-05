@@ -1,16 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Coins, HelpCircle, Plus, Search } from "lucide-react";
+import { Coins, HelpCircle, Plus, Search, X } from "lucide-react";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { CRM_CURRENCY_OPTIONS } from "../../constants/crmCurrencyConstants";
 
 /** Props for `CrmShellTopToolbar`. */
@@ -63,7 +57,11 @@ export function CrmShellTopToolbar({
         <span className="text-[10px] font-bold uppercase tracking-wider text-nx-ink-3 hidden 2xl:inline whitespace-nowrap">
           {t("crm.toolbar.currencyLabel")}
         </span>
-        <Select dir={isRtl ? "rtl" : "ltr"} value={baseCurrency} onValueChange={onBaseCurrencyChange}>
+        <Select
+          dir={isRtl ? "rtl" : "ltr"}
+          value={baseCurrency}
+          onValueChange={onBaseCurrencyChange}
+        >
           <SelectTrigger
             data-testid="crm-global-currency-select"
             aria-label={t("crm.toolbar.currencyTooltip")}
@@ -83,7 +81,10 @@ export function CrmShellTopToolbar({
           <SelectContent>
             {CRM_CURRENCY_OPTIONS.map((curr) => (
               <SelectItem key={curr.code} value={curr.code}>
-                <span dir="ltr" className="inline-flex items-center gap-1 whitespace-nowrap font-mono">
+                <span
+                  dir="ltr"
+                  className="inline-flex items-center gap-1 whitespace-nowrap font-mono"
+                >
                   <span>{curr.code}</span>
                   <span className="font-sans text-nx-ink-2">
                     (<span dir="auto">{curr.symbol}</span>)
@@ -104,14 +105,30 @@ export function CrmShellTopToolbar({
             <SelectValue placeholder={t("crm.toolbar.quickSettingsPlaceholder")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="pipeline-roles" className="text-xs">1. {t("crm.toolbar.quickJump.pipelineRoles")}</SelectItem>
-            <SelectItem value="sla-escalation" className="text-xs">2. {t("crm.toolbar.quickJump.slaEscalation")}</SelectItem>
-            <SelectItem value="field-locking" className="text-xs">3. {t("crm.toolbar.quickJump.fieldLocking")}</SelectItem>
-            <SelectItem value="custom-fields" className="text-xs">4. {t("crm.toolbar.quickJump.customFields")}</SelectItem>
-            <SelectItem value="dictionaries" className="text-xs">5. {t("crm.toolbar.quickJump.dictionaries")}</SelectItem>
-            <SelectItem value="currency-fx" className="text-xs">6. {t("crm.toolbar.quickJump.currencyFx")}</SelectItem>
-            <SelectItem value="quotes-approvals" className="text-xs">7. {t("crm.toolbar.quickJump.quotesApprovals")}</SelectItem>
-            <SelectItem value="numbering-handoffs" className="text-xs">8. {t("crm.toolbar.quickJump.numberingHandoffs")}</SelectItem>
+            <SelectItem value="pipeline-roles" className="text-xs">
+              1. {t("crm.toolbar.quickJump.pipelineRoles")}
+            </SelectItem>
+            <SelectItem value="sla-escalation" className="text-xs">
+              2. {t("crm.toolbar.quickJump.slaEscalation")}
+            </SelectItem>
+            <SelectItem value="field-locking" className="text-xs">
+              3. {t("crm.toolbar.quickJump.fieldLocking")}
+            </SelectItem>
+            <SelectItem value="custom-fields" className="text-xs">
+              4. {t("crm.toolbar.quickJump.customFields")}
+            </SelectItem>
+            <SelectItem value="dictionaries" className="text-xs">
+              5. {t("crm.toolbar.quickJump.dictionaries")}
+            </SelectItem>
+            <SelectItem value="currency-fx" className="text-xs">
+              6. {t("crm.toolbar.quickJump.currencyFx")}
+            </SelectItem>
+            <SelectItem value="quotes-approvals" className="text-xs">
+              7. {t("crm.toolbar.quickJump.quotesApprovals")}
+            </SelectItem>
+            <SelectItem value="numbering-handoffs" className="text-xs">
+              8. {t("crm.toolbar.quickJump.numberingHandoffs")}
+            </SelectItem>
           </SelectContent>
         </Select>
       )}
@@ -130,14 +147,26 @@ export function CrmShellTopToolbar({
 
       {onSearchChange && (
         <div className="relative w-full sm:w-56">
-          <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 size-3.5 text-nx-ink-3" />
+          <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 size-3.5 text-nx-ink-3 pointer-events-none" />
           <Input
             type="text"
             placeholder={t("crm.actions.searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="h-7 ps-8 pe-2.5 text-xs bg-nx-surface border-nx-line focus-visible:ring-nx-accent text-nx-ink placeholder:text-nx-ink-3"
+            className="h-7 ps-8 pe-7 text-xs bg-nx-surface border-nx-line focus-visible:ring-nx-accent text-nx-ink placeholder:text-nx-ink-3"
           />
+          {searchQuery.length > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => onSearchChange("")}
+              aria-label={t("crm.actions.clearSearch")}
+              className="absolute end-1 top-1/2 h-5 w-5 -translate-y-1/2 p-0 text-nx-ink-3 hover:text-nx-ink"
+            >
+              <X className="size-3" aria-hidden="true" />
+            </Button>
+          )}
         </div>
       )}
 

@@ -19,10 +19,21 @@ function getCourtImage(resourceName?: string, sportType?: string): string {
   ) {
     return "https://images.unsplash.com/photo-1529900748604-07564a03e7a6?auto=format&fit=crop&w=1200&q=80";
   }
-  if (s.includes("tennis") || n.includes("tennis") || n.includes("clay") || n.includes("hardcourt")) {
+  if (
+    s.includes("tennis") ||
+    n.includes("tennis") ||
+    n.includes("clay") ||
+    n.includes("hardcourt")
+  ) {
     return "https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=1200&q=80";
   }
-  if (s.includes("swim") || n.includes("swim") || n.includes("pool") || n.includes("lane") || s.includes("aqua")) {
+  if (
+    s.includes("swim") ||
+    n.includes("swim") ||
+    n.includes("pool") ||
+    n.includes("lane") ||
+    s.includes("aqua")
+  ) {
     return "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1200&q=80";
   }
   if (s.includes("squash") || n.includes("squash")) {
@@ -81,7 +92,7 @@ export function BookingContextSummary({
   t,
 }: BookingContextSummaryProps) {
   return (
-    <div className="flex items-center gap-3 rounded-nx-lg border border-nx-line bg-nx-raised/40 p-3">
+    <div className="flex items-center gap-3 rounded-nx-lg border border-nx-line bg-nx-raised p-3">
       <div className="relative size-12 shrink-0 overflow-hidden rounded-nx-control border border-nx-line bg-nx-surface">
         <Image
           src={getCourtImage(resource.name)}
@@ -91,7 +102,7 @@ export function BookingContextSummary({
           unoptimized
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-nx-ground/60 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-nx-ground via-transparent to-transparent" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between">

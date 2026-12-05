@@ -24,7 +24,7 @@ const InputOTP = React.forwardRef<
       "flex max-w-full items-center gap-2 overflow-hidden",
       "has-[input:disabled]:cursor-not-allowed",
       "[&:has(input:disabled)_[data-otp-slot]]:border-nx-line [&:has(input:disabled)_[data-otp-slot]]:bg-nx-raised [&:has(input:disabled)_[data-otp-slot]]:text-nx-ink-3 [&:has(input:disabled)_[data-otp-slot]]:shadow-none",
-      containerClassName
+      containerClassName,
     )}
     className={cn("disabled:cursor-not-allowed", className)}
     {...props}
@@ -63,7 +63,7 @@ const InputOTPSlot = React.forwardRef<
         // (inset accent line + wash ring) draws on all four sides, so
         // shared-border middle slots light up evenly too.
         isActive && "z-raised border-nx-accent shadow-nx-focus",
-        className
+        className,
       )}
       {...props}
     >

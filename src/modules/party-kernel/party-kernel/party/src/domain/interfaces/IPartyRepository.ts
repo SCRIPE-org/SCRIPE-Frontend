@@ -124,7 +124,7 @@ export interface IPartyRepository {
   updatePartyName(
     id: string,
     displayName: string,
-    options?: { type?: string; fullName?: string; rowVersion?: string | null }
+    options?: { type?: string; fullName?: string; rowVersion?: string | null },
   ): Promise<void>;
   updatePerson(
     id: string,
@@ -137,7 +137,7 @@ export interface IPartyRepository {
       dateOfBirth?: string | null;
       isMinor?: boolean | null;
       rowVersion?: string | null;
-    }
+    },
   ): Promise<void>;
   updateOrganization(
     id: string,
@@ -146,7 +146,7 @@ export interface IPartyRepository {
       displayName?: string | null;
       taxId?: string | null;
       rowVersion?: string | null;
-    }
+    },
   ): Promise<void>;
   delete(id: string): Promise<void>;
   addContactPoint(params: AddContactPointParams): Promise<string>;
@@ -157,7 +157,7 @@ export interface IPartyRepository {
       type: string;
       value: string;
       isPrimary?: boolean;
-    }
+    },
   ): Promise<void>;
   removeContactPoint(id: string): Promise<void>;
   addRole(params: AddPartyRoleParams): Promise<string>;

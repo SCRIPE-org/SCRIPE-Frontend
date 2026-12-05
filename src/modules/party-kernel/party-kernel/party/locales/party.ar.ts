@@ -39,6 +39,7 @@ export const ar = {
       sortNameAsc: "الاسم (أ-ي)",
       sortNameDesc: "الاسم (ي-أ)",
       sortNewest: "الأحدث أولاً",
+      sortOldest: "الأقدم أولاً",
       newPerson: "شخص جديد",
       newOrganization: "مؤسسة جديدة",
       addPerson: "شخص جديد",
@@ -134,8 +135,7 @@ export const ar = {
         "ميزة المفوضين بالتوقيع وممثلي المنشآت قيد الإطلاق قريباً. سيتم تفعيل ربط الممثلين في تحديث قادم.",
       addRepresentative: "إضافة ممثل",
       noRepresentatives: "لا يوجد ممثلون مرتبطون",
-      noRepresentativesDesc:
-        "لا يوجد ممثلون مرتبطون بهذه المنشأة حالياً.",
+      noRepresentativesDesc: "لا يوجد ممثلون مرتبطون بهذه المنشأة حالياً.",
       copyCanonicalId: "نسخ المعرف المرجعي",
       corporateIdentity: "الهوية القانونية للمنشأة",
       commercialName: "الاسم التجاري المعروض",
@@ -190,8 +190,7 @@ export const ar = {
       quickActions: "إجراءات سريعة",
       quickActionsDesc: "إنشاء جهات اتصال جديدة أو استعراض الدليل الكامل.",
       gettingStartedTitle: "ابدأ ببناء دليل جهات الاتصال",
-      gettingStartedDesc:
-        "سجّل الرياضيين وأولياء الأمور والمدربين والأندية والرعاة لتوحيد العمليات.",
+      gettingStartedDesc: "سجّل الرياضيين وأولياء الأمور والمدربين والأندية والرعاة لتوحيد العمليات.",
     },
     dialog: {
       createPersonTitle: "شخص جديد",
@@ -227,8 +226,7 @@ export const ar = {
       displayNamePlaceholder: "مثال: صقور الرياض",
       taxId: "الرقم الضريبي / السجل التجاري (اختياري)",
       taxIdPlaceholder: "CR-1010xxxxxx",
-      taxIdHelp:
-        "يتم التحقق من بيانات السجل التجاري والرقم الضريبي وفقاً للأنظمة المعتمدة.",
+      taxIdHelp: "يتم التحقق من بيانات السجل التجاري والرقم الضريبي وفقاً للأنظمة المعتمدة.",
       editNameTitle: "تعديل الاسم المعروض",
       editNameDesc: "تصحيح الاسم الظاهر. يظل المعرف ونوع جهة الاتصال ثابتين.",
       editPartyTitle: "تعديل بيانات جهة الاتصال",

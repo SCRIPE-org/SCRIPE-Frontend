@@ -78,14 +78,14 @@ export function ImageUploader({
   const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(
-    value && (value.startsWith("data:image") || value.startsWith("http")) ? value : null
+    value && (value.startsWith("data:image") || value.startsWith("http")) ? value : null,
   );
   const [error, setError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [imageDimensions, setImageDimensions] = useState<{ width: number; height: number } | null>(
-    null
+    null,
   );
 
   // Update preview when value changes externally
@@ -95,7 +95,7 @@ export function ImageUploader({
         setPreview(value);
         // Get dimensions for display
         getImageDimensions(value).then((dims: { width: number; height: number } | null) =>
-          setImageDimensions(dims)
+          setImageDimensions(dims),
         );
       } else if (!value) {
         setPreview(null);
@@ -153,14 +153,14 @@ export function ImageUploader({
         setUploadProgress(0);
       }
     },
-    [maxSize, conversionOptions, onChange]
+    [maxSize, conversionOptions, onChange],
   );
 
   const handleFileSelect = useCallback(
     (file: File) => {
       handleFileConversion(file);
     },
-    [handleFileConversion]
+    [handleFileConversion],
   );
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -184,7 +184,7 @@ export function ImageUploader({
         handleFileSelect(file);
       }
     },
-    [handleFileSelect]
+    [handleFileSelect],
   );
 
   const handleDragOver = useCallback(
@@ -194,7 +194,7 @@ export function ImageUploader({
         setIsDragging(true);
       }
     },
-    [disabled]
+    [disabled],
   );
 
   const handleDragLeave = useCallback((e: React.DragEvent<HTMLDivElement>) => {
@@ -214,7 +214,7 @@ export function ImageUploader({
         fileInputRef.current.value = "";
       }
     },
-    [onChange, onRemove]
+    [onChange, onRemove],
   );
 
   const handleClick = useCallback(() => {
@@ -246,7 +246,7 @@ export function ImageUploader({
     // solid, because the zone is now a container, not an empty slot
     preview && showPreview && !isDragging && "border-solid",
     disabled &&
-      "cursor-not-allowed border-nx-line bg-nx-raised hover:border-nx-line hover:bg-nx-raised disabled:border-nx-line disabled:bg-nx-raised"
+      "cursor-not-allowed border-nx-line bg-nx-raised hover:border-nx-line hover:bg-nx-raised disabled:border-nx-line disabled:bg-nx-raised",
   );
 
   return (
@@ -267,7 +267,7 @@ export function ImageUploader({
           "group relative flex w-full flex-col items-center justify-center rounded-nx-control",
           disabled && "cursor-not-allowed",
           !aspectRatio && "min-h-60",
-          className
+          className,
         )}
         style={aspectRatio ? { aspectRatio } : undefined}
         onDrop={handleDrop}
@@ -302,7 +302,7 @@ export function ImageUploader({
           <div
             className={cn(
               "pointer-events-none relative z-10 h-full w-full flex-1 overflow-hidden rounded-nx-control",
-              !aspectRatio && "min-h-60"
+              !aspectRatio && "min-h-60",
             )}
           >
             <Image
@@ -321,7 +321,7 @@ export function ImageUploader({
             <div
               className={cn(
                 "rounded-nx-md p-5 transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                isDragging ? "bg-nx-accent-wash" : "bg-nx-raised"
+                isDragging ? "bg-nx-accent-wash" : "bg-nx-raised",
               )}
             >
               <ImageIcon
@@ -337,8 +337,7 @@ export function ImageUploader({
                   : placeholder || t("imageUploader.placeholder")}
               </p>
               <p className="text-xs text-nx-ink-3">
-                {t("imageUploader.supportedFormats")}{" "}
-                <span aria-hidden="true">·</span>{" "}
+                {t("imageUploader.supportedFormats")} <span aria-hidden="true">·</span>{" "}
                 <span className="font-medium tabular-nums text-nx-ink-2">
                   {(maxSize / (1024 * 1024)).toFixed(0)}MB
                 </span>
@@ -350,7 +349,7 @@ export function ImageUploader({
               className={cn(
                 buttonVariants({ variant: "outline" }),
                 "pointer-events-none",
-                disabled && "border-nx-line bg-nx-raised text-nx-ink-3"
+                disabled && "border-nx-line bg-nx-raised text-nx-ink-3",
               )}
             >
               <Upload className="me-2 h-4 w-4" aria-hidden="true" />

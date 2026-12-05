@@ -65,7 +65,7 @@ export function stripAsciiControlChars(value: string): string {
  */
 export function sanitizeHttpUrl(
   url: string | null | undefined,
-  options?: { allowRelative?: boolean }
+  options?: { allowRelative?: boolean },
 ): string | null {
   if (!url || typeof url !== "string") return null;
   const cleaned = stripAsciiControlChars(url).trim();
@@ -189,7 +189,7 @@ export function sanitizeCssDeclarationValue(raw: unknown): string {
   if (!trimmed) return "";
   if (
     /[;{}<>\\]|\/\*|\*\/|@import|@charset|expression\s*\(|behavior\s*:|-moz-binding\s*:|javascript\s*:|vbscript\s*:|data\s*:\s*text\/html|url\s*\(/i.test(
-      trimmed
+      trimmed,
     )
   ) {
     return "";
@@ -246,7 +246,7 @@ export function sanitizeCss(input: string): string {
  */
 export function buildSafePerPageBgCss(
   activePageId: string,
-  pageOverride: Record<string, unknown>
+  pageOverride: Record<string, unknown>,
 ): string {
   if (activePageId === "login" || pageOverride.inheritBackground !== false) return "";
 

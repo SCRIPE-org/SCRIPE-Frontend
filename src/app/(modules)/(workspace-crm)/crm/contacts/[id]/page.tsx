@@ -4,7 +4,8 @@ import { ContactDetailView } from "@modules/crm/contacts";
 
 export const metadata: Metadata = {
   title: "Commercial Contact Context | SCRIPE CRM",
-  description: "View and manage CRM Contact relationship context, primary account, and linked opportunities.",
+  description:
+    "View and manage CRM Contact relationship context, primary account, and linked opportunities.",
 };
 
 interface CrmContactDetailPageProps {

@@ -45,7 +45,7 @@ export function PatDetailReadonlyPanel({
   for (const item of token.scopeDetails) catalogByCode.set(item.code.toLowerCase(), item);
 
   const resolvedScopes: PatScopeOption[] = token.scopes.map((code) =>
-    resolvePatScopeOption(code, catalogByCode, token.scopeDetails)
+    resolvePatScopeOption(code, catalogByCode, token.scopeDetails),
   );
 
   const grouped = new Map<string, PatScopeOption[]>();
@@ -109,7 +109,10 @@ export function PatDetailReadonlyPanel({
 
           <div className="flex items-center gap-2 rounded-lg border border-nx-line bg-nx-ground px-3 py-1.5 shrink-0">
             <Code2 className="h-3.5 w-3.5 text-nx-ink-3" aria-hidden="true" />
-            <Label htmlFor="detail-show-keys-switch" className="text-xs text-nx-ink-2 cursor-pointer">
+            <Label
+              htmlFor="detail-show-keys-switch"
+              className="text-xs text-nx-ink-2 cursor-pointer"
+            >
               {t("profile.integrations.showTechnicalKeysLabel")}
             </Label>
             <Switch
@@ -159,7 +162,10 @@ export function PatDetailReadonlyPanel({
                         {desc && <p className="text-xs text-nx-ink-2">{desc}</p>}
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <Badge variant="outline" className={`text-[10px] shrink-0 ${tierBadgeClass}`}>
+                        <Badge
+                          variant="outline"
+                          className={`text-[10px] shrink-0 ${tierBadgeClass}`}
+                        >
                           {tierLabel}
                         </Badge>
                         <PatScopeInfoInspector

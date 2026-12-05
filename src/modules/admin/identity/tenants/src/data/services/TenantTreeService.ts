@@ -17,7 +17,7 @@ import type { ITenantRepository } from "../../domain/interfaces/ITenantRepositor
  * Adapter that wraps ITenantRepository to implement TreeService
  */
 export function createTenantTreeService(
-  repository: ITenantRepository
+  repository: ITenantRepository,
 ): TreeService<TenantTreeNode, CreateTenantRequest, UpdateTenantRequest> {
   return {
     getWithChildren: async (params) => {
@@ -118,7 +118,7 @@ function countNodes(nodes: TenantTreeNode[]): number {
  */
 export function createChildrenTreeService(
   repository: ITenantRepository,
-  parentId: string
+  parentId: string,
 ): TreeService<TenantTreeNode, CreateTenantRequest, UpdateTenantRequest> {
   return {
     getWithChildren: async (params) => {
@@ -187,7 +187,7 @@ export function createChildrenTreeService(
  * Uses getCurrentTenantChildren() to show only direct children (for /tenants page).
  */
 export function createCurrentTenantChildrenTreeService(
-  repository: ITenantRepository
+  repository: ITenantRepository,
 ): TreeService<TenantTreeNode, CreateTenantRequest, UpdateTenantRequest> {
   return {
     getWithChildren: async (params) => {

@@ -32,7 +32,7 @@ vi.mock("@modules/profile/di", () => ({
       getExternalLogins: () => mockGetExternalLogins(),
       initiateExternalLoginLink: (
         data: { identityProviderId: string; redirectUri?: string },
-        sudoToken?: string
+        sudoToken?: string,
       ) => mockInitiateExternalLoginLink(data, sudoToken),
       unlinkExternalLogin: (id: string, sudoToken?: string) =>
         mockUnlinkExternalLogin(id, sudoToken),
@@ -275,7 +275,7 @@ describe("Enterprise SSO Live DB Federation & CIDR Anti-Lockout Flow", () => {
     rerender(<ConnectedEnterpriseSsoCard />);
     expect(screen.getByTestId("configure-sso-providers-link")).toHaveAttribute(
       "href",
-      "/settings/identity-providers"
+      "/settings/identity-providers",
     );
   });
 
@@ -339,7 +339,7 @@ describe("Enterprise SSO Live DB Federation & CIDR Anti-Lockout Flow", () => {
           identityProviderId: "enc-oidc-1",
           redirectUri: "http://localhost:3000/sso/callback",
         },
-        "sudo-hdr-xyz"
+        "sudo-hdr-xyz",
       );
     });
 
@@ -401,7 +401,7 @@ describe("Enterprise SSO Live DB Federation & CIDR Anti-Lockout Flow", () => {
         onUpdatePolicy={onUpdatePolicy}
         isUpdatingPolicy={false}
         onOpenLockdown={vi.fn()}
-      />
+      />,
     );
 
     const quickAddBtn = screen.getByTestId("use-current-ip-btn");
@@ -440,20 +440,20 @@ describe("Enterprise SSO Live DB Federation & CIDR Anti-Lockout Flow", () => {
     const profileRepo = new ProfileRepository(api);
     await profileRepo.initiateExternalLoginLink(
       { identityProviderId: "idp-enc", redirectUri: "http://localhost:3000/sso/callback" },
-      "tok-1"
+      "tok-1",
     );
     expect(api.post).toHaveBeenCalledWith(
       PROFILE_ENDPOINTS.INITIATE_EXTERNAL_LOGIN_LINK,
       { identityProviderId: "idp-enc", redirectUri: "http://localhost:3000/sso/callback" },
       undefined,
-      { headers: { "X-Sudo-Token": "tok-1" } }
+      { headers: { "X-Sudo-Token": "tok-1" } },
     );
 
     await profileRepo.unlinkExternalLogin("ext-1", "tok-2");
     expect(api.delete).toHaveBeenCalledWith(
       PROFILE_ENDPOINTS.UNLINK_EXTERNAL_LOGIN("ext-1"),
       undefined,
-      { headers: { "X-Sudo-Token": "tok-2" } }
+      { headers: { "X-Sudo-Token": "tok-2" } },
     );
 
     const securityRepo = new SecurityRepository(api);
@@ -462,7 +462,7 @@ describe("Enterprise SSO Live DB Federation & CIDR Anti-Lockout Flow", () => {
       PROFILE_ENDPOINTS.PASSKEYS.REGISTER_BEGIN,
       { deviceName: "MacBook", mode: "platform" },
       undefined,
-      { headers: { "X-Sudo-Token": "tok-3" } }
+      { headers: { "X-Sudo-Token": "tok-3" } },
     );
   });
 
@@ -480,7 +480,7 @@ describe("Enterprise SSO Live DB Federation & CIDR Anti-Lockout Flow", () => {
         onSelectAllScopes={vi.fn()}
         onClearScopes={vi.fn()}
         onJustificationChange={vi.fn()}
-      />
+      />,
     );
     const scopeLabels = container.querySelectorAll("label.text-nx-ink-2");
     expect(scopeLabels.length).toBeGreaterThanOrEqual(2);

@@ -18,7 +18,7 @@ const TEST_RELAY_SECRET = "test-relay-hmac-secret-at-least-32-characters-long-12
 function buildJsonPostRequest(
   url: string,
   body: Record<string, unknown>,
-  headers: Record<string, string> = {}
+  headers: Record<string, string> = {},
 ): NextRequest {
   return new NextRequest(url, {
     method: "POST",
@@ -44,7 +44,14 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
   });
 
   it("rejects non-POST methods with 405 Method Not Allowed and Allow: POST", async () => {
-    for (const handler of [establishGet, establishPut, establishDelete, establishOptions, refreshGet, logoutGet]) {
+    for (const handler of [
+      establishGet,
+      establishPut,
+      establishDelete,
+      establishOptions,
+      refreshGet,
+      logoutGet,
+    ]) {
       const res = handler();
       expect(res.status).toBe(405);
       expect(res.headers.get("allow")).toBe("POST");
@@ -62,7 +69,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
         host: "portal.club.com",
         origin: "https://portal.club.com",
         "sec-fetch-site": "cross-site",
-      }
+      },
     );
     const crossSiteRes = await establishPost(crossSiteReq);
     expect(crossSiteRes.status).toBe(403);
@@ -75,7 +82,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
         host: "portal.club.com",
         origin: "https://evil.com",
         "sec-fetch-site": "same-origin",
-      }
+      },
     );
     const badOriginRes = await refreshPost(badOriginReq);
     expect(badOriginRes.status).toBe(403);
@@ -84,7 +91,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
     const missingOriginReq = buildJsonPostRequest(
       "https://portal.club.com/api/auth/session/logout",
       {},
-      { host: "portal.club.com" }
+      { host: "portal.club.com" },
     );
     const missingOriginRes = await logoutPost(missingOriginReq);
     expect(missingOriginRes.status).toBe(403);
@@ -104,7 +111,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
         "x-forwarded-host": "portal.club.com",
         "x-forwarded-proto": "https",
         origin: "https://portal.club.com",
-      }
+      },
     );
     const res = await establishPost(req);
     expect(res.status).toBe(503);
@@ -138,7 +145,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
             "x-scripe-relay-principal-type": "admin",
             "x-scripe-relay-refresh-maxage": "3600",
           },
-        }
+        },
       );
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -152,7 +159,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
         origin: "https://portal.club.com",
         "sec-fetch-site": "same-origin",
         "x-forwarded-for": "203.0.113.42, 10.0.0.1",
-      }
+      },
     );
 
     const res = await establishPost(req);
@@ -169,7 +176,9 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
     expect(capturedHeaders.Origin).toBe("https://portal.club.com");
     const bodyHash = createHash("sha256").update(capturedBody, "utf8").digest("hex");
     const canonical = `POST\n/api/v1/auth/sso/handoff\n${bodyHash}\n${nonce}\n${ts}\n${clientIp}`;
-    const expectedSig = createHmac("sha256", TEST_RELAY_SECRET).update(canonical, "utf8").digest("hex");
+    const expectedSig = createHmac("sha256", TEST_RELAY_SECRET)
+      .update(canonical, "utf8")
+      .digest("hex");
     expect(sig).toBe(expectedSig);
 
     // Refresh secret stripped from browser JSON
@@ -207,7 +216,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           });
         }
         return new Response(JSON.stringify({ error: "invalid_refresh" }), { status: 401 });
-      })
+      }),
     );
 
     const userReq = new NextRequest("https://portal.club.com/api/auth/session/refresh", {
@@ -249,7 +258,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
         calls.push({ url: String(url), body: String(init?.body ?? "") });
         return new Response(JSON.stringify({ success: true }), { status: 200 });
-      })
+      }),
     );
 
     const devReq = new NextRequest("http://portal.club.test/api/auth/session/logout", {
@@ -293,8 +302,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       buildJsonPostRequest(
         "https://portal.club.com/api/auth/session/establish",
         { code: "c1", state: "s1" },
-        { host: "portal.club.com", origin: "https://portal.club.com" }
-      )
+        { host: "portal.club.com", origin: "https://portal.club.com" },
+      ),
     );
     expect(shortRes.status).toBe(503);
     expect(shortRes.headers.get("x-content-type-options")).toBe("nosniff");
@@ -303,14 +312,14 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv(
       "SCRIPE_SESSION_RELAY_HMAC_SECRET",
-      "SCRIPE_DEV_SESSION_RELAY_HMAC_not_for_production"
+      "SCRIPE_DEV_SESSION_RELAY_HMAC_not_for_production",
     );
     const placeholderRes = await establishPost(
       buildJsonPostRequest(
         "https://portal.club.com/api/auth/session/establish",
         { code: "c1", state: "s1" },
-        { host: "portal.club.com", origin: "https://portal.club.com" }
-      )
+        { host: "portal.club.com", origin: "https://portal.club.com" },
+      ),
     );
     expect(placeholderRes.status).toBe(503);
 
@@ -324,27 +333,28 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           host: "real.club.com",
           "x-forwarded-host": "portal.club.com",
           origin: "https://portal.club.com",
-        }
-      )
+        },
+      ),
     );
     expect(spoofHostRes.status).toBe(403);
 
     // 3. Fail closed 502 when accessToken returned without refresh cookie (FE-RELAY-01)
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () =>
-        new Response(JSON.stringify({ accessToken: "orphan-jwt", type: "admin" }), {
-          status: 200,
-          headers: { "content-type": "application/json" },
-        })
-      )
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ accessToken: "orphan-jwt", type: "admin" }), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          }),
+      ),
     );
     const missingCookieRes = await establishPost(
       buildJsonPostRequest(
         "https://portal.club.com/api/auth/session/establish",
         { code: "c1", state: "s1" },
-        { host: "portal.club.com", origin: "https://portal.club.com" }
-      )
+        { host: "portal.club.com", origin: "https://portal.club.com" },
+      ),
     );
     expect(missingCookieRes.status).toBe(502);
 
@@ -368,7 +378,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
             "x-scripe-relay-refresh-maxage": "0",
           },
         });
-      })
+      }),
     );
     const ephemeralRes = await establishPost(
       buildJsonPostRequest(
@@ -378,8 +388,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           host: "portal.club.com",
           origin: "https://portal.club.com",
           "x-forwarded-for": "198.51.100.99, 203.0.113.42, 10.0.0.5",
-        }
-      )
+        },
+      ),
     );
     expect(ephemeralRes.status).toBe(200);
     expect(capturedClientIp).toBe("203.0.113.42");
@@ -401,7 +411,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
         if (callIdx === 1) {
           return new Response(
             JSON.stringify({ requires2FA: true, twoFactorPendingToken: "tfa-1" }),
-            { status: 200, headers: { "content-type": "application/json" } }
+            { status: 200, headers: { "content-type": "application/json" } },
           );
         }
         return new Response(JSON.stringify({ accessToken: "jwt-final", type: "admin" }), {
@@ -412,7 +422,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
             "x-scripe-relay-principal-type": "admin",
           },
         });
-      })
+      }),
     );
 
     const nonceVal = "P".repeat(43);
@@ -424,8 +434,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           host: "portal.club.com",
           origin: "https://portal.club.com",
           cookie: `${SSO_BINDING_COOKIE_PROD}=${nonceVal}`,
-        }
-      )
+        },
+      ),
     );
     expect(pendingRes.status).toBe(200);
     expect(pendingRes.cookies.get(SSO_BINDING_COOKIE_PROD)).toBeUndefined();
@@ -438,8 +448,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           host: "portal.club.com",
           origin: "https://portal.club.com",
           cookie: `${SSO_BINDING_COOKIE_PROD}=${nonceVal}`,
-        }
-      )
+        },
+      ),
     );
     expect(finalRes.status).toBe(200);
     expect(JSON.parse(bodies[1])).toEqual({
@@ -465,7 +475,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
             "x-scripe-relay-principal-type": "admin",
           },
         });
-      })
+      }),
     );
 
     const nonceVal = "N".repeat(43);
@@ -477,8 +487,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           host: "portal.club.com",
           origin: "https://portal.club.com",
           cookie: `${SSO_BINDING_COOKIE_PROD}=${nonceVal}`,
-        }
-      )
+        },
+      ),
     );
     expect(res.status).toBe(200);
     expect(JSON.parse(capturedBody)).toEqual({
@@ -496,8 +506,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       buildJsonPostRequest(
         "https://portal.club.com/api/auth/session/establish",
         { mode: "arbitrary-upstream-path" },
-        { host: "portal.club.com", origin: "https://portal.club.com" }
-      )
+        { host: "portal.club.com", origin: "https://portal.club.com" },
+      ),
     );
     expect(invalidModeRes.status).toBe(400);
 
@@ -505,8 +515,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       buildJsonPostRequest(
         "https://portal.club.com/api/auth/session/establish",
         { mode: "impersonate", adminId: "../etc/passwd" },
-        { host: "portal.club.com", origin: "https://portal.club.com" }
-      )
+        { host: "portal.club.com", origin: "https://portal.club.com" },
+      ),
     );
     expect(badTargetIdRes.status).toBe(400);
 
@@ -514,8 +524,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       buildJsonPostRequest(
         "https://portal.club.com/api/auth/session/establish",
         { mode: "revoke-other-sessions" },
-        { host: "portal.club.com", origin: "https://portal.club.com" }
-      )
+        { host: "portal.club.com", origin: "https://portal.club.com" },
+      ),
     );
     expect(missingCookieForRotate.status).toBe(401);
 
@@ -552,7 +562,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           status: 200,
           headers: { "x-scripe-relay-refresh-token": "rotated-rtok-1" },
         });
-      })
+      }),
     );
 
     // 1. qr-status pending uses signed GET with empty body hash & does not require refresh token
@@ -560,17 +570,19 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       buildJsonPostRequest(
         "https://portal.club.com/api/auth/session/establish",
         { mode: "qr-status", sessionId: "qr_session_123456" },
-        { host: "portal.club.com", origin: "https://portal.club.com" }
-      )
+        { host: "portal.club.com", origin: "https://portal.club.com" },
+      ),
     );
     expect(qrRes.status).toBe(200);
     expect(requests[0].method).toBe("GET");
-    expect(requests[0].url).toBe("https://api.scripe.org/api/v1/auth/qr-login/session/qr_session_123456/status");
+    expect(requests[0].url).toBe(
+      "https://api.scripe.org/api/v1/auth/qr-login/session/qr_session_123456/status",
+    );
     const emptyBodyHash = createHash("sha256").update("", "utf8").digest("hex");
     const expectedQrSig = createHmac("sha256", TEST_RELAY_SECRET)
       .update(
         `GET\n/api/v1/auth/qr-login/session/qr_session_123456/status\n${emptyBodyHash}\n${requests[0].headers["X-Scripe-Session-Relay-Nonce"]}\n${requests[0].headers["X-Scripe-Session-Relay-Ts"]}\n${requests[0].headers["X-Scripe-Session-Relay-Client-Ip"]}`,
-        "utf8"
+        "utf8",
       )
       .digest("hex");
     expect(requests[0].headers["X-Scripe-Session-Relay-Sig"]).toBe(expectedQrSig);
@@ -580,8 +592,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
       buildJsonPostRequest(
         "https://portal.club.com/api/auth/session/establish",
         { mode: "user-2fa", twoFactorPendingToken: "tfa-tok", code: "123456" },
-        { host: "portal.club.com", origin: "https://portal.club.com" }
-      )
+        { host: "portal.club.com", origin: "https://portal.club.com" },
+      ),
     );
     expect(user2faRes.status).toBe(200);
     expect(user2faRes.cookies.get(RELAY_COOKIE_PROD)?.value).toBe("user|user-rtok-1");
@@ -603,11 +615,13 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           authorization: "Bearer current-jwt-1",
           "x-sudo-token": "sudo-tok-1",
           cookie: `${RELAY_COOKIE_PROD}=admin|cookie-rtok-1`,
-        }
-      )
+        },
+      ),
     );
     expect(chgRes.status).toBe(200);
-    expect(requests[2].url).toBe("https://api.scripe.org/api/v1/admins/enc_admin_12345/change-password");
+    expect(requests[2].url).toBe(
+      "https://api.scripe.org/api/v1/admins/enc_admin_12345/change-password",
+    );
     expect(requests[2].headers.Authorization).toBe("Bearer current-jwt-1");
     expect(requests[2].headers["X-Sudo-Token"]).toBe("sudo-tok-1");
     expect(JSON.parse(requests[2].body!)).toEqual({
@@ -628,8 +642,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           authorization: "Bearer current-jwt-1",
           "x-sudo-token": "sudo-tok-revoke",
           cookie: `${RELAY_COOKIE_PROD}=admin|cookie-rtok-1`,
-        }
-      )
+        },
+      ),
     );
     expect(revokeRes.status).toBe(200);
     expect(requests[3].url).toBe("https://api.scripe.org/api/v1/auth/admin/sessions/revoke-all");
@@ -646,8 +660,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           origin: "https://portal.club.com",
           authorization: "Bearer current-jwt-1",
           cookie: `${RELAY_COOKIE_PROD}=admin|cookie-rtok-1`,
-        }
-      )
+        },
+      ),
     );
     expect(logoutRes.status).toBe(200);
     expect(requests[4].headers.Authorization).toBe("Bearer current-jwt-1");
@@ -669,7 +683,7 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
             "x-scripe-relay-principal-type": "admin",
           },
         });
-      })
+      }),
     );
 
     // 1. Untrusted cf-connecting-ip cannot override x-vercel-forwarded-for
@@ -684,8 +698,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           "x-vercel-forwarded-for": "203.0.113.10",
           "x-real-ip": "203.0.113.11",
           "x-forwarded-for": "203.0.113.12",
-        }
-      )
+        },
+      ),
     );
     expect(res1.status).toBe(200);
     expect(capturedIps[0]).toBe("203.0.113.10");
@@ -700,8 +714,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           origin: "https://portal.club.com",
           "cf-connecting-ip": "198.51.100.200",
           "x-real-ip": "203.0.113.11",
-        }
-      )
+        },
+      ),
     );
     expect(res2.status).toBe(200);
     expect(capturedIps[1]).toBe("203.0.113.11");
@@ -714,8 +728,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           host: "portal.club.com",
           origin: "https://portal.club.com",
           "cf-connecting-ip": "198.51.100.200",
-        }
-      )
+        },
+      ),
     );
     expect(res3.status).toBe(200);
     expect(capturedIps[2]).toBe("127.0.0.1");
@@ -731,8 +745,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           origin: "https://portal.club.com",
           "cf-connecting-ip": "198.51.100.200",
           "x-vercel-forwarded-for": "203.0.113.10",
-        }
-      )
+        },
+      ),
     );
     expect(res4.status).toBe(200);
     expect(capturedIps[3]).toBe("203.0.113.10");
@@ -746,8 +760,8 @@ describe("Custom-domain 3-route session micro-relay (/api/auth/session/*)", () =
           host: "portal.club.com",
           origin: "https://portal.club.com",
           "cf-connecting-ip": "198.51.100.200",
-        }
-      )
+        },
+      ),
     );
     expect(res5.status).toBe(200);
     expect(capturedIps[4]).toBe("198.51.100.200");

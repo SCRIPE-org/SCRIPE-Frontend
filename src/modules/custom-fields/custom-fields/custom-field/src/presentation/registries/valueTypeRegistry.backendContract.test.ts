@@ -95,11 +95,11 @@ const BACKEND_ROOT = path.resolve(FRONTEND_ROOT, "../SCRIPE-Backend");
 
 const ENUM_FILE = path.join(
   BACKEND_ROOT,
-  "src/Modules/CustomFields/CustomFields.Domain/Enums/CustomFieldValueType.cs"
+  "src/Modules/CustomFields/CustomFields.Domain/Enums/CustomFieldValueType.cs",
 );
 const RICH_TEXT_HANDLER_FILE = path.join(
   BACKEND_ROOT,
-  "src/Modules/CustomFields/CustomFields.Application/ValueTypes/RichTextValueTypeHandler.cs"
+  "src/Modules/CustomFields/CustomFields.Application/ValueTypes/RichTextValueTypeHandler.cs",
 );
 
 /**
@@ -178,7 +178,7 @@ describe("valueTypeRegistry cross-repo pin availability", () => {
       console.warn(
         `[valueTypeRegistry] SKIPPING the cross-repo CustomFieldValueType/MaxRichTextLength drift check: ` +
           `no SCRIPE-Backend checkout at ${BACKEND_ROOT}. ` +
-          `ALL_VALUE_TYPES's ordinals and RICH_TEXT_MAX_CHARACTERS are UNVERIFIED against the backend in this run.`
+          `ALL_VALUE_TYPES's ordinals and RICH_TEXT_MAX_CHARACTERS are UNVERIFIED against the backend in this run.`,
       );
     }
     expect(typeof backendAvailable).toBe("boolean");
@@ -205,7 +205,7 @@ suite(suiteName, () => {
   // names in Direction 1 below, which TypeScript cannot know are real
   // `CustomFieldValueTypeName`s -- that is the exact fact under test.
   const frontendByName = new Map<string, number>(
-    ALL_VALUE_TYPES.map((name, ordinal) => [name, ordinal])
+    ALL_VALUE_TYPES.map((name, ordinal) => [name, ordinal]),
   );
   const backendMaxRichTextLength = parseMaxRichTextLength(richTextSource);
 
@@ -248,7 +248,7 @@ suite(suiteName, () => {
       .map((m) =>
         frontendByName.has(m.name)
           ? `${m.name}  (backend ordinal ${m.ordinal}, frontend ordinal ${frontendByName.get(m.name)})`
-          : `${m.name}  (backend ordinal ${m.ordinal}, missing from ALL_VALUE_TYPES)`
+          : `${m.name}  (backend ordinal ${m.ordinal}, missing from ALL_VALUE_TYPES)`,
       );
     expect({ backendHasButFrontendMissingOrWrong }).toEqual({
       backendHasButFrontendMissingOrWrong: [],
@@ -258,11 +258,11 @@ suite(suiteName, () => {
   // ── Direction 2 ────────────────────────────────────────────────────
   it("names every ALL_VALUE_TYPES member the backend enum does not carry, or carries at the wrong ordinal", () => {
     const frontendHasButBackendMissingOrWrong = ALL_VALUE_TYPES.filter(
-      (name, ordinal) => backendByName.get(name) !== ordinal
+      (name, ordinal) => backendByName.get(name) !== ordinal,
     ).map((name) =>
       backendByName.has(name)
         ? `${name}  (frontend ordinal ${frontendByName.get(name)}, backend ordinal ${backendByName.get(name)})`
-        : `${name}  (frontend ordinal ${frontendByName.get(name)}, missing from the backend enum)`
+        : `${name}  (frontend ordinal ${frontendByName.get(name)}, missing from the backend enum)`,
     );
     expect({ frontendHasButBackendMissingOrWrong }).toEqual({
       frontendHasButBackendMissingOrWrong: [],

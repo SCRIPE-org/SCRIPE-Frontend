@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { GenericWorkflowKanban } from "./GenericWorkflowKanban";
 import type { WorkflowKanbanConfig, WorkflowKanbanStageConfig } from "./types";
@@ -99,7 +99,7 @@ describe("GenericWorkflowKanban", () => {
     render(<GenericWorkflowKanban config={config} items={mockItems} />);
 
     expect(
-      screen.getByText("Transition rejected by Four-Eyes separation of duties.")
+      screen.getByText("Transition rejected by Four-Eyes separation of duties."),
     ).toBeInTheDocument();
 
     const dismissBtn = screen.getByRole("button", { name: /dismiss error/i });
@@ -143,10 +143,22 @@ describe("GenericWorkflowKanban", () => {
     expect(screen.getByText("3 Cards")).toBeInTheDocument();
 
     // Verify data-testid and data-stage-key attributes on all columns
-    expect(screen.getByTestId("kanban-column-discovery")).toHaveAttribute("data-stage-key", "discovery");
-    expect(screen.getByTestId("kanban-column-qualification")).toHaveAttribute("data-stage-key", "qualification");
-    expect(screen.getByTestId("kanban-column-closed_won")).toHaveAttribute("data-stage-key", "closed_won");
-    expect(screen.getByTestId("kanban-column-closed_lost")).toHaveAttribute("data-stage-key", "closed_lost");
+    expect(screen.getByTestId("kanban-column-discovery")).toHaveAttribute(
+      "data-stage-key",
+      "discovery",
+    );
+    expect(screen.getByTestId("kanban-column-qualification")).toHaveAttribute(
+      "data-stage-key",
+      "qualification",
+    );
+    expect(screen.getByTestId("kanban-column-closed_won")).toHaveAttribute(
+      "data-stage-key",
+      "closed_won",
+    );
+    expect(screen.getByTestId("kanban-column-closed_lost")).toHaveAttribute(
+      "data-stage-key",
+      "closed_lost",
+    );
   });
 
   it("renders swimlanes with scoped collapse/expand buttons and stage columns", () => {
@@ -165,7 +177,9 @@ describe("GenericWorkflowKanban", () => {
     expect(screen.getByText("Enterprise Deals")).toBeInTheDocument();
     expect(screen.getByText("SMB Deals")).toBeInTheDocument();
 
-    const collapseEnterpriseBtn = screen.getByRole("button", { name: /collapse enterprise deals/i });
+    const collapseEnterpriseBtn = screen.getByRole("button", {
+      name: /collapse enterprise deals/i,
+    });
     expect(collapseEnterpriseBtn).toBeInTheDocument();
     fireEvent.click(collapseEnterpriseBtn);
 
@@ -189,7 +203,7 @@ describe("GenericWorkflowKanban", () => {
             Delete {item.title}
           </button>
         )}
-      />
+      />,
     );
 
     expect(screen.queryByRole("button", { name: /^drag /i })).toBeNull();
@@ -225,7 +239,7 @@ describe("GenericWorkflowKanban", () => {
         config={config}
         items={[]}
         emptyState={<div data-testid="kanban-custom-empty">No matching deals</div>}
-      />
+      />,
     );
 
     expect(screen.getByTestId("kanban-custom-empty")).toBeInTheDocument();
@@ -234,7 +248,7 @@ describe("GenericWorkflowKanban", () => {
     fireEvent.click(collapseCol);
     expect(screen.getByRole("button", { name: "Expand Discovery" })).toHaveAttribute(
       "aria-expanded",
-      "false"
+      "false",
     );
   });
 
@@ -257,5 +271,305 @@ describe("GenericWorkflowKanban", () => {
     expect(sortableRoot?.className).toContain("cursor-grab");
     expect(sortableRoot?.className).not.toContain("border-nx-line");
     expect(sortableRoot?.className).not.toContain("p-1.5");
+  });
+
+  it("supports selection highlight, checkbox toggle, Ctrl/Cmd+click toggle, and visual GripVertical indicator", () => {
+    const onToggleSelectItem = vi.fn();
+    const workflowStages: WorkflowKanbanStageConfig<TestItem>[] = [
+      { stageKey: "backlog", label: "Backlog", category: "todo" },
+      { stageKey: "review", label: "In Review", category: "in_progress" },
+    ];
+    const workItems: TestItem[] = [
+      { id: "item-1", title: "Capacity Audit", stageKey: "backlog", amount: 1200 },
+      { id: "item-2", title: "Security Check", stageKey: "review", amount: 3400 },
+    ];
+
+    render(
+      <GenericWorkflowKanban
+        config={{
+          stages: workflowStages,
+          stageField: "stageKey",
+          selectedIds: ["item-1"],
+          onToggleSelectItem,
+        }}
+        items={workItems}
+      />,
+    );
+
+    const cards = screen.getAllByTestId("kanban-sortable-card");
+    expect(cards[0]).toHaveAttribute("data-selected", "true");
+    expect(cards[1]).toHaveAttribute("data-selected", "false");
+
+    const selectedCardSurface = cards[0].querySelector(".card");
+    expect(selectedCardSurface?.className).toContain("border-nx-accent-fill");
+
+    const grip = screen.getByTestId("kanban-card-grip-item-1");
+    expect(grip).toHaveAttribute("aria-hidden", "true");
+    expect(grip.className).toContain("opacity-100");
+    expect(screen.queryByRole("button", { name: /^drag /i })).toBeNull();
+
+    const checkbox = screen.getByTestId("kanban-card-select-item-1");
+    fireEvent.click(checkbox);
+    expect(onToggleSelectItem).toHaveBeenCalledWith("item-1", false);
+
+    fireEvent.click(cards[1], { ctrlKey: true });
+    expect(onToggleSelectItem).toHaveBeenCalledWith("item-2", true);
+  });
+
+  it("renders accessible stage-move dropdown menu honoring 3-state transition validation and enableKeyboardMove", async () => {
+    const onMoveItem = vi.fn();
+    const workflowStages: WorkflowKanbanStageConfig<TestItem>[] = [
+      { stageKey: "backlog", label: "Backlog", category: "todo" },
+      { stageKey: "review", label: "In Review", category: "in_progress" },
+      { stageKey: "approval", label: "Approval", category: "done" },
+    ];
+    const workItems: TestItem[] = [
+      { id: "item-1", title: "Schema Migration", stageKey: "backlog" },
+    ];
+
+    const evaluateDropTarget = vi.fn((_item: TestItem, targetStageKey: string) => {
+      if (targetStageKey === "review") {
+        return {
+          state: "allowed_screen_required" as const,
+          actionLabel: "Review Form",
+        };
+      }
+      if (targetStageKey === "approval") {
+        return {
+          state: "blocked" as const,
+          reason: "Needs review first",
+        };
+      }
+      return { state: "allowed_instant" as const };
+    });
+
+    const { rerender } = render(
+      <GenericWorkflowKanban
+        config={{
+          stages: workflowStages,
+          stageField: "stageKey",
+          evaluateDropTarget,
+          onMoveItem,
+          enableKeyboardMove: true,
+        }}
+        items={workItems}
+      />,
+    );
+
+    const moveTrigger = screen.getByTestId("kanban-card-move-trigger-item-1");
+    expect(moveTrigger).toHaveAttribute("aria-label", "Move Schema Migration to stage");
+    fireEvent.pointerDown(moveTrigger);
+    fireEvent.click(moveTrigger);
+
+    const reviewOption = await screen.findByTestId("kanban-move-option-item-1-review");
+    const blockedOption = await screen.findByTestId("kanban-move-option-item-1-approval");
+
+    expect(reviewOption).toHaveTextContent("In Review");
+    expect(reviewOption).toHaveTextContent("Review Form");
+    expect(blockedOption).toHaveAttribute("aria-disabled", "true");
+    expect(blockedOption).toHaveTextContent("Needs review first");
+
+    fireEvent.click(blockedOption);
+    expect(onMoveItem).not.toHaveBeenCalled();
+
+    fireEvent.click(reviewOption);
+    expect(onMoveItem).toHaveBeenCalledWith(
+      workItems[0],
+      "review",
+      expect.objectContaining({ state: "allowed_screen_required", actionLabel: "Review Form" }),
+    );
+
+    rerender(
+      <GenericWorkflowKanban
+        config={{
+          stages: workflowStages,
+          stageField: "stageKey",
+          evaluateDropTarget,
+          onMoveItem,
+          enableKeyboardMove: false,
+        }}
+        items={workItems}
+      />,
+    );
+
+    expect(screen.queryByTestId("kanban-card-move-trigger-item-1")).toBeNull();
+  });
+
+  it("shows pending transition lock state when pendingMoveIds includes card id", () => {
+    const workflowStages: WorkflowKanbanStageConfig<TestItem>[] = [
+      { stageKey: "backlog", label: "Backlog", category: "todo" },
+      { stageKey: "review", label: "In Review", category: "in_progress" },
+    ];
+    const workItems: TestItem[] = [
+      { id: "item-pending", title: "In-Flight Record", stageKey: "backlog" },
+    ];
+
+    render(
+      <GenericWorkflowKanban
+        config={{
+          stages: workflowStages,
+          stageField: "stageKey",
+          pendingMoveIds: ["item-pending"],
+          onToggleSelectItem: vi.fn(),
+        }}
+        items={workItems}
+      />,
+    );
+
+    const card = screen.getByTestId("kanban-sortable-card");
+    expect(card).toHaveAttribute("data-pending-move", "true");
+    expect(card).toHaveAttribute("aria-busy", "true");
+    expect(card.className).toContain("cursor-wait");
+    expect(screen.getByTestId("kanban-card-pending-item-pending")).toBeInTheDocument();
+    expect(screen.getByTestId("kanban-card-select-item-pending")).toBeDisabled();
+    expect(screen.queryByTestId("kanban-card-move-trigger-item-pending")).toBeNull();
+  });
+
+  it("honors hideToolbar while preserving rejected-transition error alert recovery and clean single emptyState", async () => {
+    const onMoveItem = vi.fn(() => Promise.reject(new Error("Workflow gate rejected move")));
+    const workflowStages: WorkflowKanbanStageConfig<TestItem>[] = [
+      { stageKey: "backlog", label: "Backlog", category: "todo" },
+      { stageKey: "review", label: "In Review", category: "in_progress" },
+    ];
+    const workItems: TestItem[] = [
+      { id: "item-err", title: "Guarded Record", stageKey: "backlog" },
+    ];
+
+    const { rerender } = render(
+      <GenericWorkflowKanban
+        config={{
+          stages: workflowStages,
+          stageField: "stageKey",
+          hideToolbar: true,
+          onMoveItem,
+        }}
+        items={workItems}
+      />,
+    );
+
+    expect(screen.queryByTestId("kanban-toolbar")).toBeNull();
+
+    const moveTrigger = screen.getByTestId("kanban-card-move-trigger-item-err");
+    fireEvent.pointerDown(moveTrigger);
+    fireEvent.click(moveTrigger);
+
+    const reviewOption = await screen.findByTestId("kanban-move-option-item-err-review");
+    fireEvent.click(reviewOption);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("kanban-error-alert")).toHaveTextContent(
+        "Workflow gate rejected move",
+      );
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /dismiss error/i }));
+    expect(screen.queryByTestId("kanban-error-alert")).toBeNull();
+
+    rerender(
+      <GenericWorkflowKanban
+        config={{
+          stages: [],
+          stageField: "stageKey",
+          hideToolbar: true,
+        }}
+        items={[]}
+        emptyState={<div data-testid="single-empty-panel">No workflow stages</div>}
+      />,
+    );
+
+    expect(screen.getAllByTestId("single-empty-panel")).toHaveLength(1);
+  });
+
+  it("wires config.onAddItemToStage, addItemLabel, and renderStageActions through GenericWorkflowKanban", () => {
+    const onAddItemToStage = vi.fn();
+    const workflowStages: WorkflowKanbanStageConfig<TestItem>[] = [
+      { stageKey: "backlog", label: "Backlog", category: "todo" },
+      { stageKey: "done", label: "Done", category: "done" },
+    ];
+
+    render(
+      <GenericWorkflowKanban
+        config={{
+          stages: workflowStages,
+          stageField: "stageKey",
+          onAddItemToStage,
+          addItemLabel: "Create item",
+          renderStageActions: (stage) => (
+            <button type="button" data-testid={`header-extra-action-${stage.stageKey}`}>
+              Options
+            </button>
+          ),
+        }}
+        items={[]}
+      />,
+    );
+
+    expect(screen.getByTestId("header-extra-action-backlog")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("kanban-stage-quick-add-backlog"));
+    expect(onAddItemToStage).toHaveBeenCalledWith("backlog");
+
+    const footerBtn = screen.getByTestId("kanban-stage-add-btn-done");
+    expect(footerBtn).toHaveTextContent("Create item");
+    fireEvent.click(footerBtn);
+    expect(onAddItemToStage).toHaveBeenCalledWith("done");
+  });
+
+  it("supports custom renderCard selection border, accessible move menu, and hides mutations when isReadOnly=true", async () => {
+    const onMoveItem = vi.fn();
+    const workflowStages: WorkflowKanbanStageConfig<TestItem>[] = [
+      { stageKey: "backlog", label: "Backlog", category: "todo" },
+      { stageKey: "done", label: "Done", category: "done" },
+    ];
+    const workItems: TestItem[] = [{ id: "rec-1", title: "Inspection Check", stageKey: "backlog" }];
+
+    const { rerender } = render(
+      <GenericWorkflowKanban
+        config={{
+          stages: workflowStages,
+          stageField: "stageKey",
+          selectedIds: ["rec-1"],
+          onToggleSelectItem: vi.fn(),
+          onMoveItem,
+          onAddItemToStage: vi.fn(),
+          renderCard: (item) => <div data-testid={`custom-work-card-${item.id}`}>{item.title}</div>,
+        }}
+        items={workItems}
+      />,
+    );
+
+    const customEl = screen.getByTestId("custom-work-card-rec-1");
+    const sortableRoot = customEl.parentElement;
+    expect(sortableRoot).toHaveAttribute("data-selected", "true");
+    expect(sortableRoot?.className).toContain("border-nx-accent-fill");
+
+    const moveTrigger = screen.getByTestId("kanban-card-move-trigger-rec-1");
+    fireEvent.pointerDown(moveTrigger);
+    fireEvent.click(moveTrigger);
+
+    const doneOption = await screen.findByTestId("kanban-move-option-rec-1-done");
+    fireEvent.click(doneOption);
+    expect(onMoveItem).toHaveBeenCalledWith(
+      workItems[0],
+      "done",
+      expect.objectContaining({ state: "allowed_instant" }),
+    );
+
+    rerender(
+      <GenericWorkflowKanban
+        config={{
+          stages: workflowStages,
+          stageField: "stageKey",
+          isReadOnly: true,
+          onMoveItem,
+          onAddItemToStage: vi.fn(),
+          renderCard: (item) => <div data-testid={`custom-work-card-${item.id}`}>{item.title}</div>,
+        }}
+        items={workItems}
+      />,
+    );
+
+    expect(screen.queryByTestId("kanban-card-move-trigger-rec-1")).toBeNull();
+    expect(screen.queryByTestId("kanban-stage-quick-add-backlog")).toBeNull();
+    expect(screen.queryByTestId("kanban-stage-add-btn-backlog")).toBeNull();
   });
 });

@@ -34,7 +34,7 @@ export function HeadingDropdown({ editor }: { editor: Editor }) {
 
   const activeStyle: BlockStyleId =
     STYLES.find(
-      (style) => style.level !== null && editor.isActive("heading", { level: style.level })
+      (style) => style.level !== null && editor.isActive("heading", { level: style.level }),
     )?.id ?? "paragraph";
 
   const applyStyle = (id: string) => {

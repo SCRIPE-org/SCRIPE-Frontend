@@ -49,13 +49,13 @@ export function ErrorMessage({
         "flex flex-col items-center justify-center px-6 text-center",
         compact ? "py-6" : "py-10",
         fullHeight && "min-h-[60vh]",
-        className
+        className,
       )}
     >
       <div
         className={cn(
           "grid place-items-center rounded-nx-md border border-destructive/30 bg-destructive/10 text-destructive",
-          compact ? "h-9 w-9" : "h-12 w-12"
+          compact ? "h-9 w-9" : "h-12 w-12",
         )}
         aria-hidden="true"
       >
@@ -65,7 +65,7 @@ export function ErrorMessage({
       <p
         className={cn(
           "max-w-[46ch] text-pretty font-medium leading-snug text-nx-ink",
-          compact ? "mt-2.5 text-sm" : "mt-3.5 text-base"
+          compact ? "mt-2.5 text-sm" : "mt-3.5 text-base",
         )}
       >
         {message}

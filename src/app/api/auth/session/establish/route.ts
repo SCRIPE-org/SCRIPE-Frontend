@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
     if (upstreamResponse.ok) {
       const { refreshToken, principalType, maxAgeSeconds } = extractRelaySessionTokens(
         upstreamResponse,
-        rawJson
+        rawJson,
       );
       const hasAccessToken =
         typeof unwrapped?.accessToken === "string" && unwrapped.accessToken.trim().length > 0;

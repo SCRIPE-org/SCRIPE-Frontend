@@ -38,7 +38,7 @@ export function ProvisioningStep({ wizard }: ProvisioningStepProps) {
       t("signup.provisioning.configuringPermissions"),
       t("signup.provisioning.almostReady"),
     ],
-    [t]
+    [t],
   );
 
   const current = Math.min(Math.max(wizard.provisioningStep, 0), stages.length - 1);
@@ -112,11 +112,7 @@ export function ProvisioningStep({ wizard }: ProvisioningStepProps) {
                 }}
               >
                 {done ? (
-                  <Check
-                    className="h-3 w-3"
-                    strokeWidth={3}
-                    style={{ color: tokens.surface }}
-                  />
+                  <Check className="h-3 w-3" strokeWidth={3} style={{ color: tokens.surface }} />
                 ) : active ? (
                   <Loader2
                     className="h-3 w-3 animate-spin motion-reduce:animate-none"

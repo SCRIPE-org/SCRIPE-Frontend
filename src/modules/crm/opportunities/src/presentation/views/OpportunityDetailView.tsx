@@ -16,7 +16,10 @@ import {
   type EvaluatedWorkflowTransition,
 } from "@modules/crm";
 import { OpportunityOverviewCard } from "../components/OpportunityOverviewCard";
-import { evaluateDealStageTransition, mapDealTransitionPayload } from "../utils/opportunityTransitionHelpers";
+import {
+  evaluateDealStageTransition,
+  mapDealTransitionPayload,
+} from "../utils/opportunityTransitionHelpers";
 import { OpportunityDetailHeaderActions } from "../components/OpportunityDetailHeaderActions";
 import { OpportunityDetailSkeleton } from "../components/OpportunityDetailSkeleton";
 import { OpportunityStageProgressionCard } from "../components/OpportunityStageProgressionCard";
@@ -39,27 +42,54 @@ export function OpportunityDetailView({ opportunityId }: OpportunityDetailViewPr
   const activeDealWorkflow = useCrmWorkflowsStore((s) => s.getActiveWorkflow("deal"));
 
   const {
-    loading, error, data, pipeline, contactRoles,
-    isAssignOwnerOpen, setIsAssignOwnerOpen, fulfillmentRequested,
-    isSubmitting, submitError, setSubmitError,
-    handleMoveStage, handleAssignOwner, handleRequestFulfillment, handleAddContactRole, handleRemoveContactRole,
+    loading,
+    error,
+    data,
+    pipeline,
+    contactRoles,
+    isAssignOwnerOpen,
+    setIsAssignOwnerOpen,
+    fulfillmentRequested,
+    isSubmitting,
+    submitError,
+    setSubmitError,
+    handleMoveStage,
+    handleAssignOwner,
+    handleRequestFulfillment,
+    handleAddContactRole,
+    handleRemoveContactRole,
   } = useOpportunityDetailViewModel(opportunityId, canViewDeal);
 
   const [isRequestingFulfillment, setIsRequestingFulfillment] = useState(false);
   const [transitionDialogOpen, setTransitionDialogOpen] = useState(false);
   const [transitionFromKey, setTransitionFromKey] = useState("");
   const [transitionToKey, setTransitionToKey] = useState("");
-  const [transitionEvalResult, setTransitionEvalResult] = useState<EvaluatedWorkflowTransition | null>(null);
+  const [transitionEvalResult, setTransitionEvalResult] =
+    useState<EvaluatedWorkflowTransition | null>(null);
 
   const stages = useOpportunityDetailStages({ activeDealWorkflow, pipeline, isRtl, t });
 
   const openTransitionForStage = async (targetStageKey: string, forceModal = false) => {
     if (!data?.opportunity) return;
     const oppRecord = data.opportunity;
-    const fromKey = oppRecord.status === "Won" ? "default.closed_won" : oppRecord.status === "Lost" ? "default.closed_lost" : (oppRecord.stageKey || "default.discovery");
-    const toKey = targetStageKey === "terminal-won" ? "default.closed_won" : targetStageKey === "terminal-lost" ? "default.closed_lost" : targetStageKey;
+    const fromKey =
+      oppRecord.status === "Won"
+        ? "default.closed_won"
+        : oppRecord.status === "Lost"
+          ? "default.closed_lost"
+          : oppRecord.stageKey || "default.discovery";
+    const toKey =
+      targetStageKey === "terminal-won"
+        ? "default.closed_won"
+        : targetStageKey === "terminal-lost"
+          ? "default.closed_lost"
+          : targetStageKey;
 
-    const evalResult = evaluateDealStageTransition({ ...oppRecord, stageKey: fromKey }, toKey, isRtl);
+    const evalResult = evaluateDealStageTransition(
+      { ...oppRecord, stageKey: fromKey },
+      toKey,
+      isRtl,
+    );
     if (evalResult.status === "blocked") {
       setSubmitError(evalResult.reason || t("crmOpportunities.kanban.stageMoveFailed"));
       return;
@@ -71,14 +101,23 @@ export function OpportunityDetailView({ opportunityId }: OpportunityDetailViewPr
       setTransitionDialogOpen(true);
       return;
     }
-    await handleMoveStage({ opportunityId: oppRecord.id, targetStageKey: toKey, expectedRowVersion: oppRecord.rowVersion });
+    await handleMoveStage({
+      opportunityId: oppRecord.id,
+      targetStageKey: toKey,
+      expectedRowVersion: oppRecord.rowVersion,
+    });
   };
 
   const handleTransitionSubmit = async (payload: CrmWorkflowTransitionSubmitPayload) =>
-    handleMoveStage(mapDealTransitionPayload(payload.entityId, payload, data?.opportunity?.rowVersion));
+    handleMoveStage(
+      mapDealTransitionPayload(payload.entityId, payload, data?.opportunity?.rowVersion),
+    );
 
   const onTabNav = (tab: string) => {
-    if (tab !== "deals") router.push(tab === "overview" ? "/crm" : tab === "deals" ? "/crm/opportunities" : `/crm/${tab}`);
+    if (tab !== "deals")
+      router.push(
+        tab === "overview" ? "/crm" : tab === "deals" ? "/crm/opportunities" : `/crm/${tab}`,
+      );
   };
 
   if (!canViewDeal) {
@@ -93,17 +132,33 @@ export function OpportunityDetailView({ opportunityId }: OpportunityDetailViewPr
   }
 
   if (loading) {
-    return <CrmShell activeTab="deals" onTabChange={onTabNav}><OpportunityDetailSkeleton /></CrmShell>;
+    return (
+      <CrmShell activeTab="deals" onTabChange={onTabNav}>
+        <OpportunityDetailSkeleton />
+      </CrmShell>
+    );
   }
 
   if (error || !data) {
     return (
       <CrmShell activeTab="deals" onTabChange={onTabNav}>
         <div className="space-y-4">
-          <Button variant="ghost" onClick={() => router.push("/crm/opportunities")} className="gap-2">
-            <ArrowLeft className="size-4" />{t("crmOpportunities.detail.backToList")}
+          <Button
+            variant="ghost"
+            onClick={() => router.push("/crm/opportunities")}
+            className="gap-2"
+          >
+            <ArrowLeft className="size-4" />
+            {t("crmOpportunities.detail.backToList")}
           </Button>
-          <Alert variant="destructive"><AlertDescription>{error || t("crmOpportunities.overview.errorTitle", { defaultValue: "Opportunity not found" })}</AlertDescription></Alert>
+          <Alert variant="destructive">
+            <AlertDescription>
+              {error ||
+                t("crmOpportunities.overview.errorTitle", {
+                  defaultValue: "Opportunity not found",
+                })}
+            </AlertDescription>
+          </Alert>
         </div>
       </CrmShell>
     );
@@ -124,17 +179,35 @@ export function OpportunityDetailView({ opportunityId }: OpportunityDetailViewPr
     <CrmShell activeTab="deals" onTabChange={onTabNav}>
       <div className="space-y-6" dir={isRtl ? "rtl" : "ltr"} data-testid="opportunity-detail-view">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Button type="button" variant="ghost" onClick={() => router.push("/crm/opportunities")} className="gap-2 text-xs">
-            <ArrowLeft className="size-4" />{t("crmOpportunities.detail.backToList")}
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => router.push("/crm/opportunities")}
+            className="gap-2 text-xs"
+          >
+            <ArrowLeft className="size-4" />
+            {t("crmOpportunities.detail.backToList")}
           </Button>
           <OpportunityDetailHeaderActions
             isOpen={isOpen}
             t={t}
-            onOpenMoveStage={() => { setSubmitError(null); void openTransitionForStage(nextForwardKey, true); }}
-            onCloseWon={() => { void openTransitionForStage("default.closed_won", true); }}
-            onCloseLost={() => { void openTransitionForStage("default.closed_lost", true); }}
-            onOpenAssignOwner={() => { setSubmitError(null); setIsAssignOwnerOpen(true); }}
-            onReopen={() => { void openTransitionForStage("default.discovery", true); }}
+            onOpenMoveStage={() => {
+              setSubmitError(null);
+              void openTransitionForStage(nextForwardKey, true);
+            }}
+            onCloseWon={() => {
+              void openTransitionForStage("default.closed_won", true);
+            }}
+            onCloseLost={() => {
+              void openTransitionForStage("default.closed_lost", true);
+            }}
+            onOpenAssignOwner={() => {
+              setSubmitError(null);
+              setIsAssignOwnerOpen(true);
+            }}
+            onReopen={() => {
+              void openTransitionForStage("default.discovery", true);
+            }}
           />
         </div>
 
@@ -144,16 +217,25 @@ export function OpportunityDetailView({ opportunityId }: OpportunityDetailViewPr
           isOpen={isOpen}
           stages={stages}
           currentSortOrder={stages[currentIdx]?.order ?? 1}
-          onSelectStageStep={(stageKey) => { void openTransitionForStage(stageKey); }}
+          onSelectStageStep={(stageKey) => {
+            void openTransitionForStage(stageKey);
+          }}
         />
 
         <OpportunityOverviewCard opp={opp} />
 
         <OpportunityDetailTabsSection
-          t={t} isRtl={isRtl} opp={opp} stageHistory={stageHistory} contactRoles={contactRoles}
-          fulfillmentRequested={fulfillmentRequested} isRequestingFulfillment={isRequestingFulfillment} submitError={submitError}
+          t={t}
+          isRtl={isRtl}
+          opp={opp}
+          stageHistory={stageHistory}
+          contactRoles={contactRoles}
+          fulfillmentRequested={fulfillmentRequested}
+          isRequestingFulfillment={isRequestingFulfillment}
+          submitError={submitError}
           onRequestFulfillmentHandoff={handleRequestFulfillmentHandoff}
-          onAddContactRole={handleAddContactRole} onRemoveContactRole={handleRemoveContactRole}
+          onAddContactRole={handleAddContactRole}
+          onRemoveContactRole={handleRemoveContactRole}
         />
 
         <OpportunityDetailDialogs

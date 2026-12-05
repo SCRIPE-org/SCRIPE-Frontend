@@ -69,8 +69,7 @@ const CENTERED_PHASES: ReadonlySet<SignupPhase> = new Set<SignupPhase>([
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function getPhaseVariants(shouldReduce: boolean): Record<string, any> {
   return {
-    enter: (dir: number) =>
-      shouldReduce ? { opacity: 0 } : { opacity: 0, x: dir > 0 ? 28 : -28 },
+    enter: (dir: number) => (shouldReduce ? { opacity: 0 } : { opacity: 0, x: dir > 0 ? 28 : -28 }),
     center: shouldReduce
       ? { opacity: 1 }
       : {
@@ -161,7 +160,11 @@ function SignupDomainRestrictionView({ platformSignupUrl }: { platformSignupUrl:
             className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full"
             style={{ background: `${tokens.accent}14` }}
           >
-            <AlertTriangle className="h-8 w-8" style={{ color: tokens.accent }} aria-hidden="true" />
+            <AlertTriangle
+              className="h-8 w-8"
+              style={{ color: tokens.accent }}
+              aria-hidden="true"
+            />
           </div>
 
           <h1 className="mb-3 text-2xl font-bold tracking-tight" style={{ color: tokens.ink }}>

@@ -136,7 +136,7 @@ describe("MultiSelectCustomFieldControl", () => {
         fc={COLOR_FIELD}
         initial={["Blue", "Red", "Green"]}
         onChangeSpy={onChangeSpy}
-      />
+      />,
     );
 
     // Remove "Red" (the middle one) via its chip's own remove button -- a
@@ -163,7 +163,7 @@ describe("MultiSelectCustomFieldControl", () => {
           fc={{ name: "cf_many", type: "multi-select", label: "Many", options }}
           initial={atCapValues}
           onChangeSpy={onChangeSpy}
-        />
+        />,
       );
       fireEvent.click(screen.getByRole("combobox", { name: "Many" }));
 
@@ -186,7 +186,7 @@ describe("MultiSelectCustomFieldControl", () => {
           fc={{ name: "cf_many", type: "multi-select", label: "Many", options }}
           initial={atCapValues}
           onChangeSpy={onChangeSpy}
-        />
+        />,
       );
       fireEvent.click(screen.getByRole("combobox", { name: "Many" }));
 
@@ -215,12 +215,12 @@ describe("MultiSelectCustomFieldControl", () => {
         <StatefulHarness
           fc={{ name: "cf_many", type: "multi-select", label: "Many", options }}
           initial={belowCapValues}
-        />
+        />,
       );
       fireEvent.click(screen.getByRole("combobox", { name: "Many" }));
       expect(screen.getByRole("option", { name: "Opt-20" })).not.toHaveAttribute(
         "aria-disabled",
-        "true"
+        "true",
       );
     });
 
@@ -232,8 +232,8 @@ describe("MultiSelectCustomFieldControl", () => {
           `customField.multiSelect.selectionCount:${JSON.stringify({
             count: 1,
             max: MULTI_SELECT_MAX_SELECTIONS,
-          })}`
-        )
+          })}`,
+        ),
       ).toBeInTheDocument();
     });
 
@@ -243,14 +243,14 @@ describe("MultiSelectCustomFieldControl", () => {
         <StatefulHarness
           fc={{ name: "cf_many", type: "multi-select", label: "Many", options }}
           initial={options.map((o) => o.value)}
-        />
+        />,
       );
       expect(
         screen.getByText(
           `customField.multiSelect.maxSelectionsReached:${JSON.stringify({
             max: MULTI_SELECT_MAX_SELECTIONS,
-          })}`
-        )
+          })}`,
+        ),
       ).toBeInTheDocument();
     });
 
@@ -260,7 +260,7 @@ describe("MultiSelectCustomFieldControl", () => {
       const describedBy = trigger.getAttribute("aria-describedby");
       expect(describedBy).toBeTruthy();
       expect(document.getElementById(describedBy as string)).toHaveTextContent(
-        "customField.multiSelect.selectionCount"
+        "customField.multiSelect.selectionCount",
       );
     });
   });
@@ -269,8 +269,8 @@ describe("MultiSelectCustomFieldControl", () => {
   it("treats a non-array value as an empty selection rather than throwing", () => {
     expect(() =>
       render(
-        <MultiSelectCustomFieldControl fc={COLOR_FIELD} value={undefined} onChange={vi.fn()} />
-      )
+        <MultiSelectCustomFieldControl fc={COLOR_FIELD} value={undefined} onChange={vi.fn()} />,
+      ),
     ).not.toThrow();
     expect(screen.getByRole("combobox")).toBeInTheDocument();
   });
@@ -282,7 +282,7 @@ describe("MultiSelectCustomFieldControl", () => {
         value={["Red"]}
         onChange={vi.fn()}
         isViewMode
-      />
+      />,
     );
     expect(screen.getByRole("combobox")).toHaveAttribute("aria-disabled", "true");
   });

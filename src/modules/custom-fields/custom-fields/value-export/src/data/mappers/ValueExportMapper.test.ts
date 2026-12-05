@@ -57,7 +57,7 @@ describe("ValueExportMapper — the file round trip", () => {
   it("returns an identical descriptor after json -> entity -> model -> json", () => {
     const blob = bytes();
     const roundTripped = ValueExportMapper.toModel(
-      ValueExportMapper.fromJsonToEntity(FILE, blob)
+      ValueExportMapper.fromJsonToEntity(FILE, blob),
     ).toJson();
 
     expect(roundTripped).toEqual(FILE);
@@ -161,7 +161,7 @@ describe("ValueExportMapper — the error round trip", () => {
     expect(forbidden.isForbidden).toBe(true);
 
     const transport = ValueExportMapper.toError(
-      ValueExportFailureModel.fromUnknown("Network Error")
+      ValueExportFailureModel.fromUnknown("Network Error"),
     );
     // A request that never reached the server must never claim the server refused it any of the
     // three ways above.
@@ -186,7 +186,7 @@ describe("ValueExport entity behaviour", () => {
     const plain = ValueExportMapper.fromJsonToEntity(FILE, bytes());
     const suffixed = ValueExportMapper.fromJsonToEntity(
       { ...FILE, contentType: `${XLSX_CONTENT_TYPE}; charset=utf-8` },
-      bytes()
+      bytes(),
     );
 
     expect(plain.isUnexpectedContentType).toBe(false);
@@ -205,7 +205,7 @@ describe("ValueExport entity behaviour", () => {
     const html = ValueExportMapper.fromJsonToEntity({ ...FILE, contentType: "text/html" }, bytes());
     const json = ValueExportMapper.fromJsonToEntity(
       { ...FILE, contentType: "application/json" },
-      bytes()
+      bytes(),
     );
 
     expect(html.isUnexpectedContentType).toBe(true);
@@ -240,7 +240,7 @@ describe("the filename mirrors the handler's own rule", () => {
 
   it("always includes the sanitised entity-type key -- there is no unscoped form", () => {
     expect(buildValueExportFileName("party.person", at)).toBe(
-      "custom-field-values-party.person-20260821-101500.xlsx"
+      "custom-field-values-party.person-20260821-101500.xlsx",
     );
   });
 
@@ -256,7 +256,7 @@ describe("ValueExportFileModel.fromResponse", () => {
     const model = ValueExportFileModel.fromResponse(
       blob,
       "party.person",
-      new Date(Date.UTC(2026, 7, 21, 10, 15, 0))
+      new Date(Date.UTC(2026, 7, 21, 10, 15, 0)),
     );
 
     expect(model.byteSize).toBe(4096);

@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const SettingsView = dynamic(() =>
   import("@core/settings/presentation/views/SettingsView").then((m) => ({
     default: m.SettingsView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

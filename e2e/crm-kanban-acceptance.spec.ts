@@ -2,7 +2,9 @@ import { test, expect } from "@playwright/test";
 import { getDevAdminPassword } from "./helpers/auth-credentials";
 
 test.describe("CRM Kanban Board Lifecycle Acceptance (SCRIPE-738)", () => {
-  test("Renders 5 canonical columns, displays PD-1 party gate badges, moves deals across stages, tests optimistic rollback on rejection, and verifies WCAG accessibility", async ({ page }) => {
+  test("Renders 5 canonical columns, displays PD-1 party gate badges, moves deals across stages, tests optimistic rollback on rejection, and verifies WCAG accessibility", async ({
+    page,
+  }) => {
     const consoleErrors: string[] = [];
     page.on("console", (msg) => {
       if (msg.type() === "error") {
@@ -36,8 +38,11 @@ test.describe("CRM Kanban Board Lifecycle Acceptance (SCRIPE-738)", () => {
     await page.waitForURL((url) => !url.pathname.includes("/login"), { timeout: 30_000 });
 
     const oppsInitialResponse = page.waitForResponse(
-      (res) => res.url().includes("/crm/opportunities") && res.request().method() === "GET" && res.status() === 200,
-      { timeout: 30_000 }
+      (res) =>
+        res.url().includes("/crm/opportunities") &&
+        res.request().method() === "GET" &&
+        res.status() === 200,
+      { timeout: 30_000 },
     );
     await page.goto("/crm/opportunities");
     await oppsInitialResponse;
@@ -75,7 +80,10 @@ test.describe("CRM Kanban Board Lifecycle Acceptance (SCRIPE-738)", () => {
     const uniqueSuffix = Date.now().toString().slice(-6);
     const dealTitle = `Kanban E2E Test Contract ${uniqueSuffix}`;
 
-    const createBtn = page.locator("main").getByRole("button", { name: /new deal|create deal|new opportunity/i }).first();
+    const createBtn = page
+      .locator("main")
+      .getByRole("button", { name: /new deal|create deal|new opportunity/i })
+      .first();
     await expect(createBtn).toBeVisible({ timeout: 10_000 });
     await createBtn.click();
 
@@ -87,8 +95,11 @@ test.describe("CRM Kanban Board Lifecycle Acceptance (SCRIPE-738)", () => {
     await createDialog.locator("#opp-rationale").fill("Automated E2E acceptance test deal");
 
     const createPostPromise = page.waitForResponse(
-      (res) => res.url().includes("/crm/opportunities") && res.request().method() === "POST" && (res.status() === 201 || res.status() === 200),
-      { timeout: 15_000 }
+      (res) =>
+        res.url().includes("/crm/opportunities") &&
+        res.request().method() === "POST" &&
+        (res.status() === 201 || res.status() === 200),
+      { timeout: 15_000 },
     );
     const submitCreateBtn = createDialog.getByRole("button", { name: /create/i }).last();
     await submitCreateBtn.click();
@@ -107,8 +118,9 @@ test.describe("CRM Kanban Board Lifecycle Acceptance (SCRIPE-738)", () => {
     await expect(forwardBtn).toBeVisible({ timeout: 5_000 });
 
     const moveStagePromise = page.waitForResponse(
-      (res) => res.url().includes("/stage") && res.request().method() === "POST" && res.status() === 200,
-      { timeout: 15_000 }
+      (res) =>
+        res.url().includes("/stage") && res.request().method() === "POST" && res.status() === 200,
+      { timeout: 15_000 },
     );
     await forwardBtn.click();
     await moveStagePromise;
@@ -121,8 +133,9 @@ test.describe("CRM Kanban Board Lifecycle Acceptance (SCRIPE-738)", () => {
     // 9. Advance from Qualification to Solution Fit using WCAG Keyboard ArrowRight
     await cardInQual.focus();
     const moveStagePromise2 = page.waitForResponse(
-      (res) => res.url().includes("/stage") && res.request().method() === "POST" && res.status() === 200,
-      { timeout: 15_000 }
+      (res) =>
+        res.url().includes("/stage") && res.request().method() === "POST" && res.status() === 200,
+      { timeout: 15_000 },
     );
     await page.keyboard.press("ArrowRight");
     await moveStagePromise2;
@@ -136,14 +149,17 @@ test.describe("CRM Kanban Board Lifecycle Acceptance (SCRIPE-738)", () => {
     await expect(forwardToProposalBtn).toBeVisible({ timeout: 5_000 });
 
     const rejectStagePromise = page.waitForResponse(
-      (res) => res.url().includes("/stage") && res.request().method() === "POST" && res.status() === 422,
-      { timeout: 15_000 }
+      (res) =>
+        res.url().includes("/stage") && res.request().method() === "POST" && res.status() === 422,
+      { timeout: 15_000 },
     );
     await forwardToProposalBtn.click();
     await rejectStagePromise;
 
     // Verify card rolled back to Solution Fit
-    await expect(solutionFitCol.locator("[role='article']", { hasText: dealTitle }).first()).toBeVisible({ timeout: 10_000 });
+    await expect(
+      solutionFitCol.locator("[role='article']", { hasText: dealTitle }).first(),
+    ).toBeVisible({ timeout: 10_000 });
     await expect(proposalCol.locator("[role='article']", { hasText: dealTitle })).toHaveCount(0);
 
     // Verify Error Alert banner is rendered
@@ -157,7 +173,9 @@ test.describe("CRM Kanban Board Lifecycle Acceptance (SCRIPE-738)", () => {
 
     const oppRow = page.locator("tr", { hasText: dealTitle }).first();
     await expect(oppRow).toBeVisible({ timeout: 10_000 });
-    await expect(oppRow.getByText("Solution Fit", { exact: true }).first()).toBeVisible({ timeout: 10_000 });
+    await expect(oppRow.getByText("Solution Fit", { exact: true }).first()).toBeVisible({
+      timeout: 10_000,
+    });
 
     // 12. Assert no fatal react exceptions
     const fatalErrors = consoleErrors.filter(
@@ -165,7 +183,7 @@ test.describe("CRM Kanban Board Lifecycle Acceptance (SCRIPE-738)", () => {
         err.includes("Uncaught Error") ||
         err.includes("Minified React error") ||
         err.includes("Cannot read properties of undefined") ||
-        err.includes("Invariant Violation")
+        err.includes("Invariant Violation"),
     );
     expect(fatalErrors).toHaveLength(0);
   });

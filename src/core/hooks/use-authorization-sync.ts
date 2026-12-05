@@ -27,7 +27,7 @@ export interface AuthorizationInvalidationOptions {
  */
 export function invalidateAuthorizationCaches(
   queryClient: QueryClient | null | undefined,
-  options?: AuthorizationInvalidationOptions
+  options?: AuthorizationInvalidationOptions,
 ): void {
   if (!queryClient) return;
 
@@ -102,7 +102,11 @@ export function applyRefreshedPrincipal(user: User): boolean {
  */
 export function isAuthRevocationError(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
-  const candidate = error as { status?: unknown; statusCode?: unknown; response?: { status?: unknown } };
+  const candidate = error as {
+    status?: unknown;
+    statusCode?: unknown;
+    response?: { status?: unknown };
+  };
   const status = candidate.status ?? candidate.statusCode ?? candidate.response?.status;
   return status === 401 || status === 403;
 }

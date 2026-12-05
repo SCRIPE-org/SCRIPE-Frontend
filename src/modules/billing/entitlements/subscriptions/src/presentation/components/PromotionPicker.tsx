@@ -56,7 +56,7 @@ export function PromotionPicker({
         label: `${promo.name} — ${promo.type === "Percentage" ? `${promo.discountValue}% off` : `$${promo.discountValue} off`}${promo.requiresCode ? " (Code)" : ""}`,
       })),
     ],
-    [promotions, t]
+    [promotions, t],
   );
 
   return (

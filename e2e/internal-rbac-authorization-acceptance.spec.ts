@@ -18,7 +18,7 @@ const BRAIN_SCREENSHOT_DIR =
   "C:/Users/seifmoustafa/.gemini/antigravity/brain/8a81a970-d60b-420a-ae80-fa243ca19129/screenshots";
 const DOCS_SCREENSHOT_DIR = path.resolve(
   __dirname,
-  "../../docs/architecture/authorization-remediation/screenshots"
+  "../../docs/architecture/authorization-remediation/screenshots",
 );
 
 const SCRIPE_ACCOUNTS = {
@@ -207,7 +207,8 @@ function authHeaders(accessToken: string) {
 
 async function waitForRateLimitRetry(retryAfterHeader: string | undefined, attempt: number) {
   const parsed = Number(retryAfterHeader || "60");
-  const delaySec = Number.isFinite(parsed) && parsed > 0 ? Math.min(parsed + 3, 320) : 30 + attempt * 15;
+  const delaySec =
+    Number.isFinite(parsed) && parsed > 0 ? Math.min(parsed + 3, 320) : 30 + attempt * 15;
   await new Promise((resolve) => setTimeout(resolve, delaySec * 1000));
 }
 
@@ -279,10 +280,12 @@ function attachRuntimeMonitor(page: Page) {
     assertClean(scope: string) {
       expect(pageErrors, `Uncaught pageerrors in ${scope}: ${pageErrors.join(" | ")}`).toEqual([]);
       expect(consoleErrors, `Console errors in ${scope}: ${consoleErrors.join(" | ")}`).toEqual([]);
-      expect(serverErrors, `Server 5xx errors in ${scope}: ${serverErrors.join(" | ")}`).toEqual([]);
+      expect(serverErrors, `Server 5xx errors in ${scope}: ${serverErrors.join(" | ")}`).toEqual(
+        [],
+      );
       expect(
         unexpectedClientErrors,
-        `Unexpected 4xx errors in ${scope}: ${unexpectedClientErrors.join(" | ")}`
+        `Unexpected 4xx errors in ${scope}: ${unexpectedClientErrors.join(" | ")}`,
       ).toEqual([]);
     },
   };
@@ -304,7 +307,7 @@ async function waitForAppSettled(page: Page, options: { timeoutMs?: number } = {
         return activeSkeletons.length === 0;
       },
       null,
-      { timeout: Math.min(timeout, 20_000) }
+      { timeout: Math.min(timeout, 20_000) },
     )
     .catch(() => {
       // Some non-critical background widgets animate subtly; main surface is still validated below.
@@ -345,7 +348,7 @@ async function assertNoHorizontalOverflow(page: Page, scope: string) {
   }));
   expect(
     metrics.scrollWidth,
-    `Horizontal overflow detected in ${scope}: scrollWidth=${metrics.scrollWidth} > clientWidth=${metrics.clientWidth}`
+    `Horizontal overflow detected in ${scope}: scrollWidth=${metrics.scrollWidth} > clientWidth=${metrics.clientWidth}`,
   ).toBeLessThanOrEqual(metrics.clientWidth + 2);
 }
 
@@ -375,7 +378,7 @@ async function saveDualScreenshot(
   page: Page,
   filename: string,
   caption: string,
-  options: { fullPage?: boolean } = {}
+  options: { fullPage?: boolean } = {},
 ) {
   fs.mkdirSync(BRAIN_SCREENSHOT_DIR, { recursive: true });
   fs.mkdirSync(DOCS_SCREENSHOT_DIR, { recursive: true });
@@ -390,7 +393,7 @@ async function saveDualScreenshot(
   expect(
     visibleBody.includes("We are getting everything ready for you") ||
       visibleBody.includes("تجهيز كل شيء من أجلك"),
-    `Welcome splash overlay still covering screenshot ${filename}`
+    `Welcome splash overlay still covering screenshot ${filename}`,
   ).toBe(false);
   await page.screenshot({
     path: brainPath,
@@ -409,7 +412,7 @@ async function openPersonaContext(
   browser: Browser,
   identifier: string,
   password: string,
-  options: { isPlatformAdmin?: boolean; skipCache?: boolean; uiLogin?: boolean } = {}
+  options: { isPlatformAdmin?: boolean; skipCache?: boolean; uiLogin?: boolean } = {},
 ): Promise<{
   context: BrowserContext;
   page: Page;
@@ -450,7 +453,7 @@ async function openPersonaContext(
     const res = await sendWithRateLimitRetry(() =>
       context.request.post(`${API_URL}/api/v1/auth/admin/login`, {
         data: { identifier, password, isPlatformAdmin: true },
-      })
+      }),
     );
     expect(res.ok(), `Platform admin login failed for ${identifier}: ${res.status()}`).toBeTruthy();
     const loginPayload = (await res.json()) as {
@@ -486,7 +489,7 @@ async function openPersonaContext(
         (res) =>
           res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
           res.request().method() === "POST",
-        { timeout: 30_000 }
+        { timeout: 30_000 },
       );
       await submitBtn.click();
       return loginResPromise;
@@ -513,23 +516,35 @@ async function openPersonaContext(
       };
     };
 
-    const rawBody = payload.accessToken || payload.requiresWorkspaceSelection ? payload : (payload.data ?? payload);
+    const rawBody =
+      payload.accessToken || payload.requiresWorkspaceSelection
+        ? payload
+        : (payload.data ?? payload);
     if (rawBody.requiresWorkspaceSelection) {
       const workspaceList = page.locator('ul[aria-label*="Available workspaces" i]');
       await expect(workspaceList).toBeVisible({ timeout: 15_000 });
       const targetChoice = isPlatformAdmin
-        ? workspaceList.locator("button, [role='button']").filter({ hasText: /Platform/i }).first()
-        : workspaceList.locator("button, [role='button']").filter({ hasText: /SCRIPE/i }).first();
+        ? workspaceList
+            .locator("button, [role='button']")
+            .filter({ hasText: /Platform/i })
+            .first()
+        : workspaceList
+            .locator("button, [role='button']")
+            .filter({ hasText: /SCRIPE/i })
+            .first();
 
       const selectResPromise = page.waitForResponse(
         (res) =>
           res.url().toLowerCase().includes("/api/v1/auth/admin/") &&
           res.request().method() === "POST",
-        { timeout: 30_000 }
+        { timeout: 30_000 },
       );
       await targetChoice.click();
       const selectRes = await selectResPromise;
-      expect(selectRes.ok(), `Workspace selection failed for ${identifier}: ${selectRes.status()}`).toBeTruthy();
+      expect(
+        selectRes.ok(),
+        `Workspace selection failed for ${identifier}: ${selectRes.status()}`,
+      ).toBeTruthy();
       payload = (await selectRes.json()) as typeof payload;
     }
 
@@ -546,7 +561,9 @@ async function openPersonaContext(
       defaultRedirectPath: resolvedPayload.defaultRedirectPath ?? null,
       storageState,
     };
-    expect(session.accessToken.length, `Missing access token for ${identifier}`).toBeGreaterThan(20);
+    expect(session.accessToken.length, `Missing access token for ${identifier}`).toBeGreaterThan(
+      20,
+    );
     sessionCache.set(cacheKey, session);
     return { context, page, session, monitor };
   }
@@ -563,7 +580,7 @@ async function assertFooterWithinViewport(page: Page, testId: string, scope: str
   expect(vp, `Missing viewportSize in ${scope}`).toBeTruthy();
   expect(
     box!.y + box!.height,
-    `Footer ${testId} clipped past viewport height in ${scope}: bottom=${box!.y + box!.height}, vh=${vp!.height}`
+    `Footer ${testId} clipped past viewport height in ${scope}: bottom=${box!.y + box!.height}, vh=${vp!.height}`,
   ).toBeLessThanOrEqual(vp!.height + 2);
 }
 
@@ -609,7 +626,7 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
     const { context, page, session, monitor } = await openPersonaContext(
       browser,
       SCRIPE_ACCOUNTS.tenantSa,
-      adminPassword
+      adminPassword,
     );
 
     let crmManagerRoleId = "";
@@ -625,9 +642,12 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       expect(session.editionName).toBe("scripe-internal");
 
       // 1. Validate tenant-scoped role catalog (16 SCRIPE roles) and permission pool invariants via live API
-      const rolesRes = await request.get(`${API_URL}/api/v1/roles/current-tenant?page=1&pageSize=50`, {
-        headers: authHeaders(session.accessToken),
-      });
+      const rolesRes = await request.get(
+        `${API_URL}/api/v1/roles/current-tenant?page=1&pageSize=50`,
+        {
+          headers: authHeaders(session.accessToken),
+        },
+      );
       expect(rolesRes.ok(), `GET /roles/current-tenant failed: ${rolesRes.status()}`).toBeTruthy();
       const roles = unwrapItems<RoleRecord>(await rolesRes.json());
       expect(roles.length).toBeGreaterThanOrEqual(16);
@@ -645,11 +665,11 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
 
       const availPermsRes = await request.get(
         `${API_URL}/api/v1/roles/current-tenant/available-permissions`,
-        { headers: authHeaders(session.accessToken) }
+        { headers: authHeaders(session.accessToken) },
       );
       expect(
         availPermsRes.ok(),
-        `GET /roles/current-tenant/available-permissions failed: ${availPermsRes.status()}`
+        `GET /roles/current-tenant/available-permissions failed: ${availPermsRes.status()}`,
       ).toBeTruthy();
       const availablePermissions = unwrapItems<PermissionRecord>(await availPermsRes.json());
       expect(availablePermissions.length).toBeGreaterThan(300);
@@ -660,7 +680,7 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
         expect(
           FORBIDDEN_TENANT_ADMIN_RESOURCES.has(normalizedResource) ||
             FORBIDDEN_TENANT_ADMIN_RESOURCES.has(perm.code.toLowerCase()),
-          `Non-entitled platform/marketplace permission leaked to tenant SA: ${perm.code} (resource=${perm.resource})`
+          `Non-entitled platform/marketplace permission leaked to tenant SA: ${perm.code} (resource=${perm.resource})`,
         ).toBe(false);
       }
 
@@ -685,12 +705,12 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
         timeout: 15_000,
       });
       await expect(
-        page.locator("bdi[dir='ltr']:visible").filter({ hasText: "T_SCRIPE_SA" }).first()
+        page.locator("bdi[dir='ltr']:visible").filter({ hasText: "T_SCRIPE_SA" }).first(),
       ).toBeVisible();
       await saveDualScreenshot(
         page,
         "01-roles-list-en-desktop.png",
-        "Roles directory in EN dark desktop showing 16 SCRIPE roles and T_SCRIPE_SA lock badge"
+        "Roles directory in EN dark desktop showing 16 SCRIPE roles and T_SCRIPE_SA lock badge",
       );
 
       await setLanguageAndDirection(page, "ar");
@@ -700,7 +720,7 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       await saveDualScreenshot(
         page,
         "02-roles-list-ar-rtl-desktop.png",
-        "Roles directory in AR RTL desktop with bidirectional role codes and localized lock badges"
+        "Roles directory in AR RTL desktop with bidirectional role codes and localized lock badges",
       );
 
       await page.setViewportSize({ width: 390, height: 844 });
@@ -711,7 +731,7 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       await saveDualScreenshot(
         page,
         "03-roles-list-ar-mobile.png",
-        "Roles directory mobile 390x844 AR RTL without horizontal overflow"
+        "Roles directory mobile 390x844 AR RTL without horizontal overflow",
       );
 
       // 3. Navigate to /roles/[T_SCRIPE_SA] with PermissionModuleMatrix expanded in AR RTL then EN desktop
@@ -736,11 +756,14 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       await saveDualScreenshot(
         page,
         "04-role-detail-locked-sa-ar-rtl-desktop.png",
-        "T_SCRIPE_SA role detail in AR RTL with lock alert, expanded permission matrix, and workspace start pages card"
+        "T_SCRIPE_SA role detail in AR RTL with lock alert, expanded permission matrix, and workspace start pages card",
       );
 
       await setLanguageAndDirection(page, "en");
-      const expandAllBtnEn = page.locator("button").filter({ hasText: /Expand All/i }).first();
+      const expandAllBtnEn = page
+        .locator("button")
+        .filter({ hasText: /Expand All/i })
+        .first();
       if ((await expandAllBtnEn.count()) > 0 && (await expandAllBtnEn.isEnabled())) {
         await expandAllBtnEn.click();
         await page.waitForTimeout(300);
@@ -748,7 +771,7 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       await saveDualScreenshot(
         page,
         "05-role-detail-locked-sa-en-desktop.png",
-        "T_SCRIPE_SA role detail in EN desktop with edition lock banner and workspace start pages card"
+        "T_SCRIPE_SA role detail in EN desktop with edition lock banner and workspace start pages card",
       );
 
       // 4. Open editable role T_SCRIPE_CRM_MANAGER and inspect PermissionConfigDialog + BulkScopeMenu
@@ -762,7 +785,10 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       await expect(page.getByRole("menuitem", { name: /All Tenants/i })).toHaveCount(0);
       await page.keyboard.press("Escape");
 
-      const crmExpandBtn = page.locator("button").filter({ hasText: /Expand All/i }).first();
+      const crmExpandBtn = page
+        .locator("button")
+        .filter({ hasText: /Expand All/i })
+        .first();
       if ((await crmExpandBtn.count()) > 0 && (await crmExpandBtn.isEnabled())) {
         await crmExpandBtn.click();
         await page.waitForTimeout(250);
@@ -787,18 +813,26 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
 
       const scopeCombobox = configDialog.locator('[aria-labelledby="permission-scope-label"]');
       await scopeCombobox.click();
-      await expect(page.locator('[role="option"]').filter({ hasText: /all_tenants|All Tenants/i })).toHaveCount(0);
+      await expect(
+        page.locator('[role="option"]').filter({ hasText: /all_tenants|All Tenants/i }),
+      ).toHaveCount(0);
       await page.keyboard.press("Escape");
 
       await saveDualScreenshot(
         page,
         "06-permission-config-dialog-en-desktop.png",
-        "PermissionConfigDialog on editable CRM role showing dotted resource badge and tenant-only scopes"
+        "PermissionConfigDialog on editable CRM role showing dotted resource badge and tenant-only scopes",
       );
 
-      await configDialog.locator("button").filter({ hasText: /Cancel/i }).first().click();
+      await configDialog
+        .locator("button")
+        .filter({ hasText: /Cancel/i })
+        .first()
+        .click();
       await setLanguageAndDirection(page, "ar");
-      const searchInputAr = page.locator('input[aria-label*="بحث" i], input[placeholder*="بحث" i]').first();
+      const searchInputAr = page
+        .locator('input[aria-label*="بحث" i], input[placeholder*="بحث" i]')
+        .first();
       if ((await searchInputAr.count()) > 0) {
         await searchInputAr.fill("crm.opportunities");
         await page.waitForTimeout(300);
@@ -808,7 +842,7 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       await saveDualScreenshot(
         page,
         "07-permission-config-dialog-ar-rtl-desktop.png",
-        "PermissionConfigDialog in AR RTL showing dotted resource badge and bilingual field restriction suggestions"
+        "PermissionConfigDialog in AR RTL showing dotted resource badge and bilingual field restriction suggestions",
       );
 
       await page.setViewportSize({ width: 390, height: 844 });
@@ -816,14 +850,17 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       await saveDualScreenshot(
         page,
         "08-permission-config-dialog-mobile.png",
-        "PermissionConfigDialog mobile 390x844 responsive layout check"
+        "PermissionConfigDialog mobile 390x844 responsive layout check",
       );
 
       // Reset to EN desktop cleanly (close PermissionConfigDialog before reload)
       await page.setViewportSize({ width: 1440, height: 900 });
       const activeDialog = page.getByTestId("permission-config-dialog");
       if ((await activeDialog.count()) > 0 && (await activeDialog.isVisible())) {
-        const cancelBtn = activeDialog.locator("button").filter({ hasText: /إلغاء|Cancel/i }).first();
+        const cancelBtn = activeDialog
+          .locator("button")
+          .filter({ hasText: /إلغاء|Cancel/i })
+          .first();
         if ((await cancelBtn.count()) > 0) {
           await cancelBtn.click();
         } else {
@@ -836,7 +873,10 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       // 5. Real Sudo cancel UX + draft & committed restricted fields + scope override + hard reload persistence on T_SCRIPE_VENUE_COORD
       await page.goto(`${BASE_URL}/roles/${coordinatorRoleId}`);
       await waitForAppSettled(page);
-      const expandCoord = page.locator("button").filter({ hasText: /Expand All/i }).first();
+      const expandCoord = page
+        .locator("button")
+        .filter({ hasText: /Expand All/i })
+        .first();
       if ((await expandCoord.count()) > 0 && (await expandCoord.isEnabled())) {
         await expandCoord.click();
         await page.waitForTimeout(250);
@@ -852,8 +892,14 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       const currentScopeText = (await coordScopeBox.innerText()).trim();
       await coordScopeBox.click();
       const targetOption = /Own Only/i.test(currentScopeText)
-        ? page.locator('[role="option"]').filter({ hasText: /^Own Tenant$/i }).first()
-        : page.locator('[role="option"]').filter({ hasText: /^Own Only$/i }).first();
+        ? page
+            .locator('[role="option"]')
+            .filter({ hasText: /^Own Tenant$/i })
+            .first()
+        : page
+            .locator('[role="option"]')
+            .filter({ hasText: /^Own Only$/i })
+            .first();
       await expect(targetOption).toBeVisible({ timeout: 5_000 });
       await targetOption.click();
 
@@ -862,23 +908,36 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       const draftTag = `qaInternalRef_${Date.now() % 10000}`;
       const fieldInput = coordDialog.locator("#permission-restricted-field");
       await fieldInput.fill(committedTag);
-      await coordDialog.locator('button:has(svg.lucide-plus)').first().click();
+      await coordDialog.locator("button:has(svg.lucide-plus)").first().click();
       await expect(coordDialog).toContainText(committedTag);
       await fieldInput.fill(draftTag);
-      await coordDialog.locator("button").filter({ hasText: /^Save$/i }).first().click();
+      await coordDialog
+        .locator("button")
+        .filter({ hasText: /^Save$/i })
+        .first()
+        .click();
       await expect(coordDialog).toBeHidden({ timeout: 10_000 });
 
       // Cancel Sudo first and verify explicit toast + edits preserved in dirty state
-      const saveChangesBtn = page.locator("button").filter({ hasText: /Save Changes/i }).first();
+      const saveChangesBtn = page
+        .locator("button")
+        .filter({ hasText: /Save Changes/i })
+        .first();
       await expect(saveChangesBtn).toBeEnabled({ timeout: 10_000 });
       await monitor.runAllowingHttpStatuses([403], async () => {
         await saveChangesBtn.click();
         const sudoModal = page.getByTestId("sudo-verification-modal");
         await expect(sudoModal).toBeVisible({ timeout: 15_000 });
-        await sudoModal.locator("button").filter({ hasText: /^Cancel$/i }).first().click();
+        await sudoModal
+          .locator("button")
+          .filter({ hasText: /^Cancel$/i })
+          .first()
+          .click();
         await expect(sudoModal).toBeHidden({ timeout: 10_000 });
       });
-      await expect(page.locator("body")).toContainText(/Verification Cancelled/i, { timeout: 10_000 });
+      await expect(page.locator("body")).toContainText(/Verification Cancelled/i, {
+        timeout: 10_000,
+      });
       await expect(saveChangesBtn).toBeEnabled();
 
       // Now complete real password Sudo step-up -> visible Success Toast -> hard reload -> DB persistence
@@ -896,13 +955,18 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       expect(persistedCoordRes.ok()).toBeTruthy();
       const persistedCoord = unwrapApiData<RoleDetailRecord>(await persistedCoordRes.json());
       const mutatedPerm = (persistedCoord.permissions ?? []).find((p) =>
-        (p.restrictedFields ?? []).some((f) => f === committedTag)
+        (p.restrictedFields ?? []).some((f) => f === committedTag),
       );
-      expect(mutatedPerm, `Committed field '${committedTag}' did not persist after reload`).toBeTruthy();
+      expect(
+        mutatedPerm,
+        `Committed field '${committedTag}' did not persist after reload`,
+      ).toBeTruthy();
       expect(mutatedPerm!.restrictedFields ?? []).toContain(draftTag);
 
       // Also verify permission removal persists across Sudo + reload on a benign checked permission
-      const permCheckboxes = page.locator('button[role="checkbox"][aria-checked="true"]:not([disabled])');
+      const permCheckboxes = page.locator(
+        'button[role="checkbox"][aria-checked="true"]:not([disabled])',
+      );
       if ((await permCheckboxes.count()) > 1) {
         await permCheckboxes.last().click();
         await expect(saveChangesBtn).toBeEnabled({ timeout: 10_000 });
@@ -917,7 +981,9 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
           headers: authHeaders(session.accessToken),
         });
         const postRemove = unwrapApiData<RoleDetailRecord>(await postRemoveRes.json());
-        expect((postRemove.permissions ?? []).length).toBeLessThan((persistedCoord.permissions ?? []).length);
+        expect((postRemove.permissions ?? []).length).toBeLessThan(
+          (persistedCoord.permissions ?? []).length,
+        );
       }
 
       monitor.assertClean("Tenant Super Admin RBAC");
@@ -956,10 +1022,15 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
     test.setTimeout(420_000);
     const adminPassword = getDevAdminPassword();
     const tenantSa = await openPersonaContext(browser, SCRIPE_ACCOUNTS.tenantSa, adminPassword);
-    const platformSa = await openPersonaContext(browser, SCRIPE_ACCOUNTS.platformRootSa, adminPassword, {
-      isPlatformAdmin: true,
-      uiLogin: true,
-    });
+    const platformSa = await openPersonaContext(
+      browser,
+      SCRIPE_ACCOUNTS.platformRootSa,
+      adminPassword,
+      {
+        isPlatformAdmin: true,
+        uiLogin: true,
+      },
+    );
 
     const uniqueSuffix = Date.now().toString().slice(-6);
     const noPermCode = `T_QA_BASE_${uniqueSuffix}`;
@@ -986,20 +1057,29 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
 
       await tenantSa.page.reload();
       await waitForAppSettled(tenantSa.page);
-      const listRes = await request.get(`${API_URL}/api/v1/roles/current-tenant?page=1&pageSize=100`, {
-        headers: authHeaders(tenantSa.session.accessToken),
-      });
-      expect(listRes.ok()).toBeTruthy();
-      const createdBaseRole = unwrapItems<RoleRecord>(await listRes.json()).find(
-        (r) => r.code.endsWith(noPermCode)
+      const listRes = await request.get(
+        `${API_URL}/api/v1/roles/current-tenant?page=1&pageSize=100`,
+        {
+          headers: authHeaders(tenantSa.session.accessToken),
+        },
       );
-      expect(createdBaseRole, "Role created without initial permissions must persist after reload").toBeTruthy();
+      expect(listRes.ok()).toBeTruthy();
+      const createdBaseRole = unwrapItems<RoleRecord>(await listRes.json()).find((r) =>
+        r.code.endsWith(noPermCode),
+      );
+      expect(
+        createdBaseRole,
+        "Role created without initial permissions must persist after reload",
+      ).toBeTruthy();
       noPermRoleId = createdBaseRole!.id;
 
       // Part B: Platform SA on /tenants/[scripeId] Roles tab -> Create Role WITH initial permissions + RolePermissionsDialog
       await platformSa.page.goto(`${BASE_URL}/tenants/${scripeTenantId}`);
       await waitForAppSettled(platformSa.page);
-      const rolesTabTrigger = platformSa.page.locator('[role="tab"]').filter({ hasText: /Roles/i }).first();
+      const rolesTabTrigger = platformSa.page
+        .locator('[role="tab"]')
+        .filter({ hasText: /Roles/i })
+        .first();
       await expect(rolesTabTrigger).toBeVisible({ timeout: 25_000 });
       await rolesTabTrigger.click();
       await waitForAppSettled(platformSa.page);
@@ -1040,13 +1120,16 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       await waitForAppSettled(platformSa.page);
       const afterCreateRes = await request.get(
         `${API_URL}/api/v1/Roles?tenantId=${encodeURIComponent(scripeTenantId)}&page=1&pageSize=100`,
-        { headers: authHeaders(platformSa.session.accessToken) }
+        { headers: authHeaders(platformSa.session.accessToken) },
       );
       expect(afterCreateRes.ok()).toBeTruthy();
-      const withPermRole = unwrapItems<RoleRecord>(await afterCreateRes.json()).find(
-        (r) => r.code.endsWith(withPermCode)
+      const withPermRole = unwrapItems<RoleRecord>(await afterCreateRes.json()).find((r) =>
+        r.code.endsWith(withPermCode),
       );
-      expect(withPermRole, "Role created with initial permissions must persist after reload").toBeTruthy();
+      expect(
+        withPermRole,
+        "Role created with initial permissions must persist after reload",
+      ).toBeTruthy();
       withPermRoleId = withPermRole!.id;
       const persistedWithPermCode = withPermRole!.code;
 
@@ -1059,20 +1142,28 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       expect((initialCheckDetail.permissions ?? []).length).toBeGreaterThan(0);
 
       // Open Manage Permissions (RolePermissionsDialog) on created role + verify Sudo cancel keeps dialog open + Save + reload
-      const rolesTabAfterReload = platformSa.page.locator('[role="tab"]').filter({ hasText: /Roles/i }).first();
+      const rolesTabAfterReload = platformSa.page
+        .locator('[role="tab"]')
+        .filter({ hasText: /Roles/i })
+        .first();
       await expect(rolesTabAfterReload).toBeVisible({ timeout: 25_000 });
       await rolesTabAfterReload.click();
       await waitForAppSettled(platformSa.page);
 
       const roleSearchInput = platformSa.page
-        .locator('[role="tabpanel"]:visible input[type="search"], [role="tabpanel"]:visible input[placeholder*="Search" i]')
+        .locator(
+          '[role="tabpanel"]:visible input[type="search"], [role="tabpanel"]:visible input[placeholder*="Search" i]',
+        )
         .first();
       if ((await roleSearchInput.count()) > 0) {
         await roleSearchInput.fill(persistedWithPermCode);
         await platformSa.page.waitForTimeout(400);
       }
 
-      const roleRow = platformSa.page.locator("tr:visible").filter({ hasText: persistedWithPermCode }).first();
+      const roleRow = platformSa.page
+        .locator("tr:visible")
+        .filter({ hasText: persistedWithPermCode })
+        .first();
       await expect(roleRow).toBeVisible({ timeout: 15_000 });
       await roleRow.locator("button").last().click();
       await platformSa.page.getByRole("menuitem", { name: /Manage Permissions/i }).click();
@@ -1084,7 +1175,9 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       await expandInDialog.click();
       await platformSa.page.waitForTimeout(300);
 
-      const firstUncheckedBox = permsDialog.locator('button[role="checkbox"][aria-checked="false"]').first();
+      const firstUncheckedBox = permsDialog
+        .locator('button[role="checkbox"][aria-checked="false"]')
+        .first();
       await expect(firstUncheckedBox).toBeVisible({ timeout: 10_000 });
       await firstUncheckedBox.click();
 
@@ -1095,11 +1188,18 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
         const cfgModal = platformSa.page.getByTestId("permission-config-dialog");
         await expect(cfgModal).toBeVisible({ timeout: 10_000 });
         await cfgModal.locator("#permission-restricted-field").fill("draftFieldOnly");
-        await cfgModal.locator("button").filter({ hasText: /^Save$/i }).first().click();
+        await cfgModal
+          .locator("button")
+          .filter({ hasText: /^Save$/i })
+          .first()
+          .click();
         await expect(cfgModal).toBeHidden({ timeout: 10_000 });
       }
 
-      const saveDialogBtn = permsDialog.locator("button").filter({ hasText: /^Save$/i }).last();
+      const saveDialogBtn = permsDialog
+        .locator("button")
+        .filter({ hasText: /^Save$/i })
+        .last();
       await expect(saveDialogBtn).toBeEnabled({ timeout: 5_000 });
 
       // Step down active Sudo elevation from CreateRoleWithPermissions so Save triggers an explicit Sudo challenge
@@ -1112,11 +1212,17 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
         await saveDialogBtn.click();
         const sudoModal = platformSa.page.getByTestId("sudo-verification-modal");
         await expect(sudoModal).toBeVisible({ timeout: 15_000 });
-        await sudoModal.locator("button").filter({ hasText: /^Cancel$/i }).first().click();
+        await sudoModal
+          .locator("button")
+          .filter({ hasText: /^Cancel$/i })
+          .first()
+          .click();
         await expect(sudoModal).toBeHidden({ timeout: 10_000 });
       });
       await expect(permsDialog).toBeVisible();
-      await expect(platformSa.page.locator("body")).toContainText(/Verification Cancelled/i, { timeout: 10_000 });
+      await expect(platformSa.page.locator("body")).toContainText(/Verification Cancelled/i, {
+        timeout: 10_000,
+      });
 
       // Wait for Radix Dialog exit transition of SudoVerificationModal overlay before clicking Save again
       await platformSa.page.waitForTimeout(450);
@@ -1125,21 +1231,26 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       await platformSa.monitor.runAllowingHttpStatuses([403], async () => {
         const assignResPromise = platformSa.page.waitForResponse(
           (res) =>
-            res.url().toLowerCase().includes(`/api/v1/roles/${withPermRoleId.toLowerCase()}/permissions`) &&
+            res
+              .url()
+              .toLowerCase()
+              .includes(`/api/v1/roles/${withPermRoleId.toLowerCase()}/permissions`) &&
             res.request().method() === "POST" &&
             res.status() !== 403,
-          { timeout: 25_000 }
+          { timeout: 25_000 },
         );
         await saveDialogBtn.click();
         await completePasswordSudoModalIfVisible(platformSa.page, adminPassword);
         const assignRes = await assignResPromise;
         expect(
           assignRes.ok(),
-          `POST /Roles/${withPermRoleId}/permissions failed with ${assignRes.status()}: ${await assignRes.text()}`
+          `POST /Roles/${withPermRoleId}/permissions failed with ${assignRes.status()}: ${await assignRes.text()}`,
         ).toBeTruthy();
       });
       await expect(permsDialog).toBeHidden({ timeout: 20_000 });
-      await expect(platformSa.page.locator("body")).toContainText(/Permissions saved/i, { timeout: 15_000 });
+      await expect(platformSa.page.locator("body")).toContainText(/Permissions saved/i, {
+        timeout: 15_000,
+      });
 
       await platformSa.page.reload();
       await waitForAppSettled(platformSa.page);
@@ -1149,12 +1260,15 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
       expect(roleCheckRes.ok()).toBeTruthy();
       const roleCheckDetail = unwrapApiData<RoleDetailRecord>(await roleCheckRes.json());
       expect((roleCheckDetail.permissions ?? []).length).toBeGreaterThan(
-        (initialCheckDetail.permissions ?? []).length
+        (initialCheckDetail.permissions ?? []).length,
       );
       const hasDraftField = (roleCheckDetail.permissions ?? []).some((p) =>
-        (p.restrictedFields ?? []).includes("draftFieldOnly")
+        (p.restrictedFields ?? []).includes("draftFieldOnly"),
       );
-      expect(hasDraftField, "Uncommitted draft restricted field in RolePermissionsDialog must auto-commit on Save").toBe(true);
+      expect(
+        hasDraftField,
+        "Uncommitted draft restricted field in RolePermissionsDialog must auto-commit on Save",
+      ).toBe(true);
 
       tenantSa.monitor.assertClean("Role Create Without Permissions");
       platformSa.monitor.assertClean("Role Create With Permissions & RolePermissionsDialog");
@@ -1168,7 +1282,7 @@ test.describe("SCRIPE Internal Tenant Admin RBAC & Permission Pool Acceptance", 
           request.post(`${API_URL}/api/v1/auth/sudo/verify`, {
             headers: mutationHeaders(cleanup.token),
             data: { method: "password", password: adminPassword },
-          })
+          }),
         );
         const sudoToken = sudoRes.ok()
           ? unwrapApiData<{ sudoToken?: string }>(await sudoRes.json())?.sudoToken
@@ -1196,7 +1310,7 @@ test.describe("SCRIPE User Group Restrictions & Additive Composition Acceptance"
     const { context, page, session, monitor } = await openPersonaContext(
       browser,
       SCRIPE_ACCOUNTS.tenantSa,
-      adminPassword
+      adminPassword,
     );
 
     let piiGroupId = "";
@@ -1205,14 +1319,14 @@ test.describe("SCRIPE User Group Restrictions & Additive Composition Acceptance"
     try {
       const groupsRes = await request.get(
         `${API_URL}/api/v1/user-groups/current-tenant?page=1&pageSize=50`,
-        { headers: authHeaders(session.accessToken) }
+        { headers: authHeaders(session.accessToken) },
       );
       expect(groupsRes.ok()).toBeTruthy();
       const groups = unwrapItems<UserGroupRecord>(await groupsRes.json());
       expect(groups.length).toBeGreaterThanOrEqual(10);
 
       const piiGroup = groups.find(
-        (g) => g.code === "GRP_SCRIPE_PII_MASKED" || g.nameEn.includes("PII")
+        (g) => g.code === "GRP_SCRIPE_PII_MASKED" || g.nameEn.includes("PII"),
       );
       expect(piiGroup, "GRP_SCRIPE_PII_MASKED user group must exist").toBeTruthy();
       piiGroupId = piiGroup!.id;
@@ -1228,7 +1342,10 @@ test.describe("SCRIPE User Group Restrictions & Additive Composition Acceptance"
       await page.goto(`${BASE_URL}/user-groups/${piiGroupId}`);
       await waitForAppSettled(page);
 
-      const restrictionsTab = page.locator('[role="tab"]').filter({ hasText: /Restrictions|القيود/i }).first();
+      const restrictionsTab = page
+        .locator('[role="tab"]')
+        .filter({ hasText: /Restrictions|القيود/i })
+        .first();
       await expect(restrictionsTab).toBeVisible({ timeout: 15_000 });
       await restrictionsTab.click();
 
@@ -1246,7 +1363,7 @@ test.describe("SCRIPE User Group Restrictions & Additive Composition Acceptance"
       for (const resourceKey of EXPECTED_PII_MASKED_RESOURCES) {
         await expect(
           dialog.getByTestId(`restriction-row-${resourceKey}`),
-          `Expected canonical dotted restriction row for ${resourceKey}`
+          `Expected canonical dotted restriction row for ${resourceKey}`,
         ).toBeVisible();
       }
       await expect(dialog.getByTestId("restriction-row-opportunities")).toHaveCount(0);
@@ -1257,10 +1374,18 @@ test.describe("SCRIPE User Group Restrictions & Additive Composition Acceptance"
       await saveDualScreenshot(
         page,
         "09-user-group-restrictions-en-desktop.png",
-        "SetRestrictionsDialog on GRP_SCRIPE_PII_MASKED showing 5 dotted resources and pinned footer in EN"
+        "SetRestrictionsDialog on GRP_SCRIPE_PII_MASKED showing 5 dotted resources and pinned footer in EN",
       );
-      await assertFooterWithinViewport(page, "set-restrictions-footer", "SetRestrictionsDialog EN Desktop");
-      await assertFooterWithinViewport(page, "save-restrictions-button", "SetRestrictionsDialog EN Desktop");
+      await assertFooterWithinViewport(
+        page,
+        "set-restrictions-footer",
+        "SetRestrictionsDialog EN Desktop",
+      );
+      await assertFooterWithinViewport(
+        page,
+        "save-restrictions-button",
+        "SetRestrictionsDialog EN Desktop",
+      );
 
       // Test both committed (+) and uncommitted draft restricted fields + hard reload persistence on "admins"
       const adminsInput = dialog.getByTestId("restriction-field-input-admins");
@@ -1273,7 +1398,11 @@ test.describe("SCRIPE User Group Restrictions & Additive Composition Acceptance"
 
       await page.reload();
       await waitForAppSettled(page);
-      await page.locator('[role="tab"]').filter({ hasText: /Restrictions|القيود/i }).first().click();
+      await page
+        .locator('[role="tab"]')
+        .filter({ hasText: /Restrictions|القيود/i })
+        .first()
+        .click();
       await page
         .locator('[role="tabpanel"] button')
         .filter({ hasText: /Manage Restrictions|Set Restrictions|تعديل القيود|إدارة القيود/i })
@@ -1284,7 +1413,11 @@ test.describe("SCRIPE User Group Restrictions & Additive Composition Acceptance"
       await expect(page.getByTestId("restriction-row-admins")).toContainText("tempDraftMarker");
 
       await setLanguageAndDirection(page, "ar");
-      await page.locator('[role="tab"]').filter({ hasText: /Restrictions|القيود/i }).first().click();
+      await page
+        .locator('[role="tab"]')
+        .filter({ hasText: /Restrictions|القيود/i })
+        .first()
+        .click();
       await page
         .locator('[role="tabpanel"] button')
         .filter({ hasText: /Manage Restrictions|Set Restrictions|تعديل القيود|إدارة القيود/i })
@@ -1292,20 +1425,28 @@ test.describe("SCRIPE User Group Restrictions & Additive Composition Acceptance"
         .click();
       await expect(page.getByTestId("set-restrictions-dialog")).toBeVisible({ timeout: 10_000 });
       await expect(page.getByTestId("restriction-additive-hint")).toBeVisible();
-      await assertFooterWithinViewport(page, "set-restrictions-footer", "SetRestrictionsDialog AR RTL Desktop");
+      await assertFooterWithinViewport(
+        page,
+        "set-restrictions-footer",
+        "SetRestrictionsDialog AR RTL Desktop",
+      );
       await saveDualScreenshot(
         page,
         "10-user-group-restrictions-ar-rtl-desktop.png",
-        "SetRestrictionsDialog on GRP_SCRIPE_PII_MASKED in AR RTL desktop layout with pinned footer"
+        "SetRestrictionsDialog on GRP_SCRIPE_PII_MASKED in AR RTL desktop layout with pinned footer",
       );
 
       await page.setViewportSize({ width: 390, height: 844 });
       await page.waitForTimeout(250);
-      await assertFooterWithinViewport(page, "set-restrictions-footer", "SetRestrictionsDialog Mobile 390x844");
+      await assertFooterWithinViewport(
+        page,
+        "set-restrictions-footer",
+        "SetRestrictionsDialog Mobile 390x844",
+      );
       await saveDualScreenshot(
         page,
         "11-user-group-restrictions-mobile.png",
-        "SetRestrictionsDialog on GRP_SCRIPE_PII_MASKED at 390x844 mobile width with pinned footer"
+        "SetRestrictionsDialog on GRP_SCRIPE_PII_MASKED at 390x844 mobile width with pinned footer",
       );
 
       await page.setViewportSize({ width: 1440, height: 900 });
@@ -1334,7 +1475,7 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
     const { context, page, session, monitor } = await openPersonaContext(
       browser,
       SCRIPE_ACCOUNTS.auditor,
-      adminPassword
+      adminPassword,
     );
 
     try {
@@ -1344,7 +1485,7 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
       await saveDualScreenshot(
         page,
         "12-auditor-audit-view-en-desktop.png",
-        "Internal Auditor enforced landing on /audit with read-only telemetry"
+        "Internal Auditor enforced landing on /audit with read-only telemetry",
       );
 
       await page.goto(`${BASE_URL}/security`);
@@ -1352,13 +1493,16 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
       await saveDualScreenshot(
         page,
         "13-auditor-security-view-en-desktop.png",
-        "Internal Auditor read-only tenant security posture view"
+        "Internal Auditor read-only tenant security posture view",
       );
 
       // Navigate to a seeded role detail to verify read-only permission inspection UI
-      const rolesRes = await request.get(`${API_URL}/api/v1/roles/current-tenant?page=1&pageSize=20`, {
-        headers: authHeaders(session.accessToken),
-      });
+      const rolesRes = await request.get(
+        `${API_URL}/api/v1/roles/current-tenant?page=1&pageSize=20`,
+        {
+          headers: authHeaders(session.accessToken),
+        },
+      );
       expect(rolesRes.ok()).toBeTruthy();
       const roles = unwrapItems<RoleRecord>(await rolesRes.json());
       const inspectRole = roles.find((r) => r.code === "T_SCRIPE_CRM_MANAGER") ?? roles[0];
@@ -1370,16 +1514,19 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
         timeout: 15_000,
       });
       await expect(page.getByTestId("role-permission-lock-alert").first()).toContainText(
-        /Permissions are read-only/i
+        /Permissions are read-only/i,
       );
-      const saveRoleBtn = page.locator("button").filter({ hasText: /Save Changes/i }).first();
+      const saveRoleBtn = page
+        .locator("button")
+        .filter({ hasText: /Save Changes/i })
+        .first();
       if ((await saveRoleBtn.count()) > 0) {
         await expect(saveRoleBtn).toBeDisabled();
       }
       await saveDualScreenshot(
         page,
         "14-auditor-readonly-role-en-desktop.png",
-        "Internal Auditor inspecting role detail in read-only mode with disabled mutations"
+        "Internal Auditor inspecting role detail in read-only mode with disabled mutations",
       );
 
       // Direct API verification: Auditor cannot mutate roles or execute DataExchange export
@@ -1398,7 +1545,9 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
       // Verify /audit suppresses export UI CTA for read-only Auditor without audit.export permission
       await page.goto(`${BASE_URL}/audit`);
       await waitForAppSettled(page);
-      await expect(page.locator("button").filter({ hasText: /Export|Delete|Create/i })).toHaveCount(0);
+      await expect(page.locator("button").filter({ hasText: /Export|Delete|Create/i })).toHaveCount(
+        0,
+      );
 
       monitor.assertClean("Auditor Least-Privilege");
     } finally {
@@ -1415,7 +1564,7 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
     const { context, page, session, monitor } = await openPersonaContext(
       browser,
       SCRIPE_ACCOUNTS.complianceDpo,
-      adminPassword
+      adminPassword,
     );
 
     try {
@@ -1424,7 +1573,7 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
       await saveDualScreenshot(
         page,
         "15-dpo-compliance-view-en-desktop.png",
-        "Compliance DPO landing on /compliance regulatory governance workspace"
+        "Compliance DPO landing on /compliance regulatory governance workspace",
       );
 
       const deniedRoleCreate = await request.post(`${API_URL}/api/v1/Roles`, {
@@ -1451,7 +1600,9 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
         timeout: 20_000,
       });
       await waitForAppSettled(acct.page);
-      await expect(acct.page.locator("button").filter({ hasText: /Approve Refund/i })).toHaveCount(0);
+      await expect(acct.page.locator("button").filter({ hasText: /Approve Refund/i })).toHaveCount(
+        0,
+      );
       acct.monitor.assertClean("Finance Accountant SoD");
     } finally {
       await acct.context.close();
@@ -1486,7 +1637,7 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
     const { context, page, monitor } = await openPersonaContext(
       browser,
       SCRIPE_ACCOUNTS.crmSdr,
-      adminPassword
+      adminPassword,
     );
 
     try {
@@ -1495,7 +1646,7 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
       await saveDualScreenshot(
         page,
         "16-crm-sdr-leads-en-desktop.png",
-        "CRM SDR enforced landing on /crm/leads workspace route"
+        "CRM SDR enforced landing on /crm/leads workspace route",
       );
 
       await monitor.runAllowingHttpStatuses([403, 404], async () => {
@@ -1510,12 +1661,12 @@ test.describe("SCRIPE Least-Privilege & Enforced Workspace Boundary Acceptance",
             .getByTestId("feature-unavailable-gate")
             .or(page.locator("[data-testid*='not-authorized']"))
             .or(page.locator("main"))
-            .first()
+            .first(),
         ).toBeVisible({ timeout: 15_000 });
         await saveDualScreenshot(
           page,
           "17-unauthorized-gate-en-desktop.png",
-          "CRM SDR clean refusal gate when visiting disabled /entitlements/editions after /admins redirect"
+          "CRM SDR clean refusal gate when visiting disabled /entitlements/editions after /admins redirect",
         );
       });
 
@@ -1545,9 +1696,12 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
       await director.page.goto(`${BASE_URL}/crm/opportunities`);
       await waitForAppSettled(director.page);
 
-      const dirOppsRes = await request.get(`${API_URL}/api/v1/crm/opportunities?page=1&pageSize=20`, {
-        headers: authHeaders(director.session.accessToken),
-      });
+      const dirOppsRes = await request.get(
+        `${API_URL}/api/v1/crm/opportunities?page=1&pageSize=20`,
+        {
+          headers: authHeaders(director.session.accessToken),
+        },
+      );
       expect(dirOppsRes.ok()).toBeTruthy();
       const dirOpps = unwrapItems<OpportunityRecord>(await dirOppsRes.json());
       expect(dirOpps.length).toBeGreaterThan(0);
@@ -1562,7 +1716,7 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
       await saveDualScreenshot(
         director.page,
         "18-crm-director-opportunities-en-desktop.png",
-        "CRM Director /crm/opportunities displaying unmasked deal amounts and full pipeline table"
+        "CRM Director /crm/opportunities displaying unmasked deal amounts and full pipeline table",
       );
       director.monitor.assertClean("CRM Director");
     } finally {
@@ -1572,9 +1726,12 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
     // 2. CRM Account Exec (FLS column stripping in table, masked •••••• in detail, write denial, export omission)
     const rep = await openPersonaContext(browser, SCRIPE_ACCOUNTS.crmAccountExec, adminPassword);
     try {
-      const repOppsRes = await request.get(`${API_URL}/api/v1/crm/opportunities?page=1&pageSize=20`, {
-        headers: authHeaders(rep.session.accessToken),
-      });
+      const repOppsRes = await request.get(
+        `${API_URL}/api/v1/crm/opportunities?page=1&pageSize=20`,
+        {
+          headers: authHeaders(rep.session.accessToken),
+        },
+      );
       expect(repOppsRes.ok()).toBeTruthy();
       const repOpps = unwrapItems<OpportunityRecord>(await repOppsRes.json());
       expect(repOpps.length).toBeGreaterThan(0);
@@ -1596,7 +1753,7 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
       await saveDualScreenshot(
         rep.page,
         "19-crm-rep-masked-opportunities-en-desktop.png",
-        "CRM Account Exec opportunity detail masking estimatedAmount (••••••) under FLS"
+        "CRM Account Exec opportunity detail masking estimatedAmount (••••••) under FLS",
       );
 
       // Write FLS refusal when attempting to overwrite restricted field estimatedAmount
@@ -1619,42 +1776,55 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
     }
 
     // 3. Multi-Role PII Masked (MR-05: T_SCRIPE_CRM_MANAGER + GRP_SCRIPE_PII_MASKED)
-    const dirAssignSession = await openPersonaContext(browser, SCRIPE_ACCOUNTS.crmDirector, adminPassword);
+    const dirAssignSession = await openPersonaContext(
+      browser,
+      SCRIPE_ACCOUNTS.crmDirector,
+      adminPassword,
+    );
     const mrPii = await openPersonaContext(browser, SCRIPE_ACCOUNTS.mrPiiMasked, adminPassword);
     let reassignedToMrPii = false;
 
     try {
       const assigneesRes = await request.get(
         `${API_URL}/api/v1/crm/settings/assignees?search=mr.pii.masked&kind=user`,
-        { headers: authHeaders(dirAssignSession.session.accessToken) }
+        { headers: authHeaders(dirAssignSession.session.accessToken) },
       );
       expect(assigneesRes.ok()).toBeTruthy();
       const assignees = unwrapItems<{ id: string; displayName?: string; subtitle?: string }>(
-        await assigneesRes.json()
+        await assigneesRes.json(),
       );
       const mrPiiAssignee =
-        assignees.find((a) => (a.subtitle ?? "").toLowerCase().includes("mr.pii.masked")) ?? assignees[0];
+        assignees.find((a) => (a.subtitle ?? "").toLowerCase().includes("mr.pii.masked")) ??
+        assignees[0];
       expect(mrPiiAssignee?.id, "mr.pii.masked assignee ID must resolve").toBeTruthy();
 
-      const transferRes = await request.put(`${API_URL}/api/v1/crm/opportunities/${targetOppId}/owner`, {
-        headers: mutationHeaders(dirAssignSession.session.accessToken),
-        data: {
-          ownerUserId: mrPiiAssignee!.id,
-          ownerTeamId: null,
-          assignmentReason: "Live FLS group-cap verification",
-          expectedRowVersion: targetOppRowVersion,
+      const transferRes = await request.put(
+        `${API_URL}/api/v1/crm/opportunities/${targetOppId}/owner`,
+        {
+          headers: mutationHeaders(dirAssignSession.session.accessToken),
+          data: {
+            ownerUserId: mrPiiAssignee!.id,
+            ownerTeamId: null,
+            assignmentReason: "Live FLS group-cap verification",
+            expectedRowVersion: targetOppRowVersion,
+          },
         },
-      });
-      expect(transferRes.ok(), `Owner transfer to MR-05 failed: ${transferRes.status()}`).toBeTruthy();
+      );
+      expect(
+        transferRes.ok(),
+        `Owner transfer to MR-05 failed: ${transferRes.status()}`,
+      ).toBeTruthy();
       reassignedToMrPii = true;
 
       await mrPii.page.goto(`${BASE_URL}/crm/opportunities`);
       await waitForAppSettled(mrPii.page);
-      await expect(mrPii.page.locator("th").filter({ hasText: /Estimated Amount/i })).toHaveCount(0);
+      await expect(mrPii.page.locator("th").filter({ hasText: /Estimated Amount/i })).toHaveCount(
+        0,
+      );
       await saveDualScreenshot(
         mrPii.page,
         "20-mr-pii-masked-opportunities-en-desktop.png",
-        "Multi-role T_SCRIPE_CRM_MANAGER + GRP_SCRIPE_PII_MASKED omitting restricted Estimated Amount column"
+        "Multi-role T_SCRIPE_CRM_MANAGER + GRP_SCRIPE_PII_MASKED omitting restricted Estimated Amount column",
       );
 
       // Detail page masking + AR RTL + mobile checks
@@ -1666,14 +1836,14 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
       await saveDualScreenshot(
         mrPii.page,
         "21-mr-pii-masked-opp-detail-en-desktop.png",
-        "Multi-role PII masked CRM opportunity detail card masking restricted monetary and notes fields"
+        "Multi-role PII masked CRM opportunity detail card masking restricted monetary and notes fields",
       );
 
       await setLanguageAndDirection(mrPii.page, "ar");
       await saveDualScreenshot(
         mrPii.page,
         "22-mr-pii-masked-opp-detail-ar-rtl.png",
-        "Multi-role PII masked CRM opportunity detail in AR RTL layout"
+        "Multi-role PII masked CRM opportunity detail in AR RTL layout",
       );
 
       await mrPii.page.setViewportSize({ width: 390, height: 844 });
@@ -1682,7 +1852,7 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
       await saveDualScreenshot(
         mrPii.page,
         "23-mr-pii-masked-opportunities-mobile.png",
-        "Multi-role PII masked /crm/opportunities mobile 390x844 responsive check"
+        "Multi-role PII masked /crm/opportunities mobile 390x844 responsive check",
       );
 
       // Switch back to EN desktop and test DataExchange Export FLS parity
@@ -1700,7 +1870,7 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
       await saveDualScreenshot(
         mrPii.page,
         "24-dx-export-fls-filtered-en-desktop.png",
-        "DataExchange ExportDialog for MR-05 showing restricted CRM fields omitted from export columns"
+        "DataExchange ExportDialog for MR-05 showing restricted CRM fields omitted from export columns",
       );
 
       // Select CSV format and trigger real download verifying zero restricted column leakage
@@ -1715,7 +1885,10 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
 
       const [download] = await Promise.all([
         mrPii.page.waitForEvent("download", { timeout: 25_000 }),
-        dxDialog.locator("button").filter({ hasText: /Download Export/i }).click(),
+        dxDialog
+          .locator("button")
+          .filter({ hasText: /Download Export/i })
+          .click(),
       ]);
       const downloadedPath = await download.path();
       expect(downloadedPath).toBeTruthy();
@@ -1729,9 +1902,12 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
       mrPii.monitor.assertClean("MR-05 PII Masked & DataExchange Export Parity");
     } finally {
       if (reassignedToMrPii && originalDirectorUserId && targetOppId) {
-        const currentDetail = await request.get(`${API_URL}/api/v1/crm/opportunities/${targetOppId}`, {
-          headers: authHeaders(mrPii.session.accessToken),
-        });
+        const currentDetail = await request.get(
+          `${API_URL}/api/v1/crm/opportunities/${targetOppId}`,
+          {
+            headers: authHeaders(mrPii.session.accessToken),
+          },
+        );
         if (currentDetail.ok()) {
           const oppData = unwrapApiData<OpportunityRecord>(await currentDetail.json());
           await request.put(`${API_URL}/api/v1/crm/opportunities/${targetOppId}/owner`, {
@@ -1758,15 +1934,22 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
     const adminPassword = getDevAdminPassword();
 
     // MR-04 (Rep + Director): cross-role FLS intersection unmasks estimatedAmount
-    const dirAssignSession = await openPersonaContext(browser, SCRIPE_ACCOUNTS.crmDirector, adminPassword);
+    const dirAssignSession = await openPersonaContext(
+      browser,
+      SCRIPE_ACCOUNTS.crmDirector,
+      adminPassword,
+    );
     const mrRepMgr = await openPersonaContext(browser, SCRIPE_ACCOUNTS.mrRepManager, adminPassword);
     let reassignedOppId = "";
     let originalOwnerId = "";
 
     try {
-      const dirOppsRes = await request.get(`${API_URL}/api/v1/crm/opportunities?page=1&pageSize=10`, {
-        headers: authHeaders(dirAssignSession.session.accessToken),
-      });
+      const dirOppsRes = await request.get(
+        `${API_URL}/api/v1/crm/opportunities?page=1&pageSize=10`,
+        {
+          headers: authHeaders(dirAssignSession.session.accessToken),
+        },
+      );
       expect(dirOppsRes.ok()).toBeTruthy();
       const dirOpps = unwrapItems<OpportunityRecord>(await dirOppsRes.json());
       expect(dirOpps.length).toBeGreaterThan(0);
@@ -1776,23 +1959,27 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
 
       const assigneesRes = await request.get(
         `${API_URL}/api/v1/crm/settings/assignees?search=mr.rep.manager&kind=user`,
-        { headers: authHeaders(dirAssignSession.session.accessToken) }
+        { headers: authHeaders(dirAssignSession.session.accessToken) },
       );
       expect(assigneesRes.ok()).toBeTruthy();
       const assignees = unwrapItems<{ id: string; subtitle?: string }>(await assigneesRes.json());
       const mrRepMgrAssignee =
-        assignees.find((a) => (a.subtitle ?? "").toLowerCase().includes("mr.rep.manager")) ?? assignees[0];
+        assignees.find((a) => (a.subtitle ?? "").toLowerCase().includes("mr.rep.manager")) ??
+        assignees[0];
       expect(mrRepMgrAssignee?.id).toBeTruthy();
 
-      const transferRes = await request.put(`${API_URL}/api/v1/crm/opportunities/${reassignedOppId}/owner`, {
-        headers: mutationHeaders(dirAssignSession.session.accessToken),
-        data: {
-          ownerUserId: mrRepMgrAssignee!.id,
-          ownerTeamId: null,
-          assignmentReason: "Verify cross-role FLS intersection",
-          expectedRowVersion: opp.rowVersion ?? "",
+      const transferRes = await request.put(
+        `${API_URL}/api/v1/crm/opportunities/${reassignedOppId}/owner`,
+        {
+          headers: mutationHeaders(dirAssignSession.session.accessToken),
+          data: {
+            ownerUserId: mrRepMgrAssignee!.id,
+            ownerTeamId: null,
+            assignmentReason: "Verify cross-role FLS intersection",
+            expectedRowVersion: opp.rowVersion ?? "",
+          },
         },
-      });
+      );
       expect(transferRes.ok()).toBeTruthy();
 
       const oppsRes = await request.get(`${API_URL}/api/v1/crm/opportunities?page=1&pageSize=10`, {
@@ -1806,9 +1993,12 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
       mrRepMgr.monitor.assertClean("MR-04 FLS Intersection");
     } finally {
       if (reassignedOppId && originalOwnerId) {
-        const currentRes = await request.get(`${API_URL}/api/v1/crm/opportunities/${reassignedOppId}`, {
-          headers: authHeaders(mrRepMgr.session.accessToken),
-        });
+        const currentRes = await request.get(
+          `${API_URL}/api/v1/crm/opportunities/${reassignedOppId}`,
+          {
+            headers: authHeaders(mrRepMgr.session.accessToken),
+          },
+        );
         if (currentRes.ok()) {
           const oppData = unwrapApiData<OpportunityRecord>(await currentRes.json());
           await request.put(`${API_URL}/api/v1/crm/opportunities/${reassignedOppId}/owner`, {
@@ -1855,7 +2045,11 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
     }
 
     // MR-03 (CRM Director + Employee): /account/preferences StartupPreferencesSection + WorkspaceStartPagesSection
-    const mrMgrEmp = await openPersonaContext(browser, SCRIPE_ACCOUNTS.mrMgrEmployee, adminPassword);
+    const mrMgrEmp = await openPersonaContext(
+      browser,
+      SCRIPE_ACCOUNTS.mrMgrEmployee,
+      adminPassword,
+    );
     try {
       await mrMgrEmp.page.goto(`${BASE_URL}/account/preferences`);
       await waitForAppSettled(mrMgrEmp.page);
@@ -1869,7 +2063,7 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
         mrMgrEmp.page,
         "25-account-preferences-en-desktop.png",
         "Account Preferences StartupPreferencesSection and WorkspaceStartPagesSection for multi-role persona in EN",
-        { fullPage: true }
+        { fullPage: true },
       );
 
       // Verify StartupPreferencesSection enforces highest-priority role policy (SCRIPE Commercial Director)
@@ -1883,7 +2077,10 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
         .first();
       await expect(crmWorkspaceCombo).toBeEnabled({ timeout: 10_000 });
       await crmWorkspaceCombo.click();
-      const leadsOpt = mrMgrEmp.page.locator('[role="option"]').filter({ hasText: /Leads/i }).first();
+      const leadsOpt = mrMgrEmp.page
+        .locator('[role="option"]')
+        .filter({ hasText: /Leads/i })
+        .first();
       if ((await leadsOpt.count()) > 0) {
         await leadsOpt.click();
         await mrMgrEmp.page.waitForTimeout(600);
@@ -1905,7 +2102,7 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
         mrMgrEmp.page,
         "26-account-preferences-ar-rtl-desktop.png",
         "Account Preferences StartupPreferencesSection and WorkspaceStartPagesSection in AR RTL desktop",
-        { fullPage: true }
+        { fullPage: true },
       );
 
       await mrMgrEmp.page.setViewportSize({ width: 390, height: 844 });
@@ -1914,7 +2111,7 @@ test.describe("SCRIPE Multi-Role Composition, CRM FLS, DataExchange & Preference
         mrMgrEmp.page,
         "27-account-preferences-mobile.png",
         "Account Preferences startup and workspace start-page sections at 390x844 mobile width",
-        { fullPage: true }
+        { fullPage: true },
       );
 
       await mrMgrEmp.page.setViewportSize({ width: 1440, height: 900 });
@@ -1934,9 +2131,14 @@ test.describe("SCRIPE Dynamic Entitlement Toggle & Stale Session Denial Acceptan
     test.setTimeout(450_000);
     const adminPassword = getDevAdminPassword();
 
-    const platformSa = await openPersonaContext(browser, SCRIPE_ACCOUNTS.platformRootSa, adminPassword, {
-      isPlatformAdmin: true,
-    });
+    const platformSa = await openPersonaContext(
+      browser,
+      SCRIPE_ACCOUNTS.platformRootSa,
+      adminPassword,
+      {
+        isPlatformAdmin: true,
+      },
+    );
     const director = await openPersonaContext(browser, SCRIPE_ACCOUNTS.crmDirector, adminPassword);
     const tenantSa = await openPersonaContext(browser, SCRIPE_ACCOUNTS.tenantSa, adminPassword);
 
@@ -1949,32 +2151,43 @@ test.describe("SCRIPE Dynamic Entitlement Toggle & Stale Session Denial Acceptan
 
     try {
       // 1. Confirm baseline 200 for CRM Director
-      const baselineRes = await request.get(`${API_URL}/api/v1/crm/opportunities?page=1&pageSize=5`, {
-        headers: authHeaders(director.session.accessToken),
-      });
-      expect(baselineRes.ok(), `Baseline Director CRM GET failed: ${baselineRes.status()}`).toBeTruthy();
+      const baselineRes = await request.get(
+        `${API_URL}/api/v1/crm/opportunities?page=1&pageSize=5`,
+        {
+          headers: authHeaders(director.session.accessToken),
+        },
+      );
+      expect(
+        baselineRes.ok(),
+        `Baseline Director CRM GET failed: ${baselineRes.status()}`,
+      ).toBeTruthy();
 
       // 2. Discover CRM.Enabled featureId and any existing override on SCRIPE tenant
       const resolvedRes = await request.get(
         `${API_URL}/api/v1/tenants/${scripeTenantId}/features/resolved`,
-        { headers: authHeaders(platformSa.session.accessToken) }
+        { headers: authHeaders(platformSa.session.accessToken) },
       );
       expect(resolvedRes.ok()).toBeTruthy();
-      const resolvedFeatures = unwrapItems<{ featureId?: string; id?: string; key?: string; name?: string }>(
-        await resolvedRes.json()
-      );
+      const resolvedFeatures = unwrapItems<{
+        featureId?: string;
+        id?: string;
+        key?: string;
+        name?: string;
+      }>(await resolvedRes.json());
       const crmEnabled = resolvedFeatures.find(
-        (f) => f.key === "CRM.Enabled" || f.name === "CRM.Enabled"
+        (f) => f.key === "CRM.Enabled" || f.name === "CRM.Enabled",
       );
       expect(crmEnabled, "CRM.Enabled feature must resolve on SCRIPE tenant").toBeTruthy();
       crmFeatureId = crmEnabled!.featureId ?? crmEnabled!.id!;
 
       const overridesRes = await request.get(
         `${API_URL}/api/v1/tenants/${scripeTenantId}/features/overrides`,
-        { headers: authHeaders(platformSa.session.accessToken) }
+        { headers: authHeaders(platformSa.session.accessToken) },
       );
       if (overridesRes.ok()) {
-        const overrides = unwrapItems<{ featureId: string; value: string }>(await overridesRes.json());
+        const overrides = unwrapItems<{ featureId: string; value: string }>(
+          await overridesRes.json(),
+        );
         const existing = overrides.find((o) => o.featureId === crmFeatureId);
         if (existing) {
           hadExistingOverride = true;
@@ -1988,17 +2201,20 @@ test.describe("SCRIPE Dynamic Entitlement Toggle & Stale Session Denial Acceptan
         {
           headers: mutationHeaders(platformSa.session.accessToken),
           data: { value: "false", reason: "Live authorization runtime verification" },
-        }
+        },
       );
       expect(disableRes.ok(), `Failed disabling CRM.Enabled: ${disableRes.status()}`).toBeTruthy();
 
       // 4. Existing stale CRM Director JWT MUST be immediately denied with 403
-      const staleJwtRes = await request.get(`${API_URL}/api/v1/crm/opportunities?page=1&pageSize=5`, {
-        headers: authHeaders(director.session.accessToken),
-      });
+      const staleJwtRes = await request.get(
+        `${API_URL}/api/v1/crm/opportunities?page=1&pageSize=5`,
+        {
+          headers: authHeaders(director.session.accessToken),
+        },
+      );
       expect(
         staleJwtRes.status(),
-        `Existing Director JWT should immediately receive 403 when CRM.Enabled=false, got ${staleJwtRes.status()}`
+        `Existing Director JWT should immediately receive 403 when CRM.Enabled=false, got ${staleJwtRes.status()}`,
       ).toBe(403);
 
       // 5. Hard UI reload on /crm/opportunities renders clean FeatureUnavailableGate
@@ -2007,7 +2223,9 @@ test.describe("SCRIPE Dynamic Entitlement Toggle & Stale Session Denial Acceptan
           localStorage.removeItem("navigation-storage");
           sessionStorage.clear();
         });
-        await director.page.goto(`${BASE_URL}/crm/opportunities`, { waitUntil: "domcontentloaded" });
+        await director.page.goto(`${BASE_URL}/crm/opportunities`, {
+          waitUntil: "domcontentloaded",
+        });
         await waitForAppSettled(director.page);
         await expect(director.page.getByTestId("feature-unavailable-gate")).toBeVisible({
           timeout: 25_000,
@@ -2015,7 +2233,7 @@ test.describe("SCRIPE Dynamic Entitlement Toggle & Stale Session Denial Acceptan
         await saveDualScreenshot(
           director.page,
           "28-dynamic-feature-disabled-gate-en-desktop.png",
-          "CRM Director /crm/opportunities showing FeatureUnavailableGate immediately after CRM.Enabled toggle"
+          "CRM Director /crm/opportunities showing FeatureUnavailableGate immediately after CRM.Enabled toggle",
         );
       });
 
@@ -2026,19 +2244,28 @@ test.describe("SCRIPE Dynamic Entitlement Toggle & Stale Session Denial Acceptan
           data: { value: previousOverrideValue, reason: "Restore baseline after verification" },
         });
       } else {
-        await request.delete(`${API_URL}/api/v1/tenants/${scripeTenantId}/features/${crmFeatureId}`, {
-          headers: mutationHeaders(platformSa.session.accessToken),
-        });
+        await request.delete(
+          `${API_URL}/api/v1/tenants/${scripeTenantId}/features/${crmFeatureId}`,
+          {
+            headers: mutationHeaders(platformSa.session.accessToken),
+          },
+        );
       }
 
-      const restoredRes = await request.get(`${API_URL}/api/v1/crm/opportunities?page=1&pageSize=5`, {
-        headers: authHeaders(director.session.accessToken),
-      });
-      expect(restoredRes.ok(), `Restored Director CRM GET failed: ${restoredRes.status()}`).toBeTruthy();
+      const restoredRes = await request.get(
+        `${API_URL}/api/v1/crm/opportunities?page=1&pageSize=5`,
+        {
+          headers: authHeaders(director.session.accessToken),
+        },
+      );
+      expect(
+        restoredRes.ok(),
+        `Restored Director CRM GET failed: ${restoredRes.status()}`,
+      ).toBeTruthy();
 
       const rolesCheck = await request.get(
         `${API_URL}/api/v1/roles/current-tenant?page=1&pageSize=50`,
-        { headers: authHeaders(tenantSa.session.accessToken) }
+        { headers: authHeaders(tenantSa.session.accessToken) },
       );
       expect(rolesCheck.ok()).toBeTruthy();
       const postRoles = unwrapItems<RoleRecord>(await rolesCheck.json());
@@ -2052,7 +2279,7 @@ test.describe("SCRIPE Dynamic Entitlement Toggle & Stale Session Denial Acceptan
 
       const groupsCheck = await request.get(
         `${API_URL}/api/v1/user-groups/current-tenant?page=1&pageSize=50`,
-        { headers: authHeaders(tenantSa.session.accessToken) }
+        { headers: authHeaders(tenantSa.session.accessToken) },
       );
       const groups = unwrapItems<UserGroupRecord>(await groupsCheck.json());
       const piiGroup = groups.find((g) => g.code === "GRP_SCRIPE_PII_MASKED");
@@ -2069,14 +2296,20 @@ test.describe("SCRIPE Dynamic Entitlement Toggle & Stale Session Denial Acceptan
     } finally {
       if (crmFeatureId) {
         if (hadExistingOverride) {
-          await request.put(`${API_URL}/api/v1/tenants/${scripeTenantId}/features/${crmFeatureId}`, {
-            headers: mutationHeaders(platformSa.session.accessToken),
-            data: { value: previousOverrideValue, reason: "Cleanup baseline restore" },
-          });
+          await request.put(
+            `${API_URL}/api/v1/tenants/${scripeTenantId}/features/${crmFeatureId}`,
+            {
+              headers: mutationHeaders(platformSa.session.accessToken),
+              data: { value: previousOverrideValue, reason: "Cleanup baseline restore" },
+            },
+          );
         } else {
-          await request.delete(`${API_URL}/api/v1/tenants/${scripeTenantId}/features/${crmFeatureId}`, {
-            headers: mutationHeaders(platformSa.session.accessToken),
-          });
+          await request.delete(
+            `${API_URL}/api/v1/tenants/${scripeTenantId}/features/${crmFeatureId}`,
+            {
+              headers: mutationHeaders(platformSa.session.accessToken),
+            },
+          );
         }
       }
       await platformSa.context.close();

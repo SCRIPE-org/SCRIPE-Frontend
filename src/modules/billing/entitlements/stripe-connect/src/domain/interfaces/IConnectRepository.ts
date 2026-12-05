@@ -36,7 +36,7 @@ export interface IConnectRepository {
     status?: string;
   }): Promise<PagedResult<ConnectAccountListItem>>;
   createAccount(
-    tenantId: string
+    tenantId: string,
   ): Promise<{ accountId: string; onboardingUrl: string; status: string }>;
   refreshOnboardingLink(tenantId: string): Promise<string>;
   getDashboardLink(tenantId: string): Promise<string>;
@@ -64,7 +64,9 @@ export interface IConnectRepository {
       status?: string;
       fromDate?: string;
       toDate?: string;
-    }
+      sortBy?: string;
+      sortDirection?: "asc" | "desc";
+    },
   ): Promise<PagedResult<Commission>>;
   getDashboard(): Promise<CommissionDashboard>;
   getTrends(days: number, tenantId?: string): Promise<CommissionTrendPoint[]>;
@@ -85,6 +87,8 @@ export interface IConnectRepository {
     type?: string;
     fromDate?: string;
     toDate?: string;
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
   }): Promise<TenantTransactionsResult>;
   syncMyAccount(): Promise<ConnectAccount>;
 }

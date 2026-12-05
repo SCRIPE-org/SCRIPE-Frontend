@@ -10,6 +10,8 @@
 export interface EmploymentRecordData {
   id: string;
   staffMemberId: string;
+  staffMemberCode?: string | null;
+  staffMemberName?: string | null;
   employmentType: string;
   startDate: Date;
   endDate: Date;
@@ -29,6 +31,14 @@ export class EmploymentRecord {
 
   get staffMemberId(): string {
     return this.data.staffMemberId;
+  }
+
+  get staffMemberCode(): string | null {
+    return this.data.staffMemberCode ?? null;
+  }
+
+  get staffMemberName(): string | null {
+    return this.data.staffMemberName ?? null;
   }
 
   get employmentType(): string {

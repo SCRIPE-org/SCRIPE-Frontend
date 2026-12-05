@@ -8,24 +8,10 @@
  */
 import { useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@core/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@core/ui/sheet";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
-import {
-  Copy,
-  Download,
-  Check,
-  FileCode,
-  UserCheck,
-  Globe,
-  Clock,
-} from "lucide-react";
+import { Copy, Download, Check, FileCode, UserCheck, Globe, Clock } from "lucide-react";
 import type { SecurityAuditEntry } from "../../domain/entities/SecurityAuditEntry";
 
 /** Props for {@link ForensicPayloadDrawer}. */
@@ -36,11 +22,7 @@ interface ForensicPayloadDrawerProps {
 }
 
 /** Slide-over inspector drawer displaying sanitized forensic JSON telemetry for an audit entry. */
-export function ForensicPayloadDrawer({
-  isOpen,
-  onClose,
-  entry,
-}: ForensicPayloadDrawerProps) {
+export function ForensicPayloadDrawer({ isOpen, onClose, entry }: ForensicPayloadDrawerProps) {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
 
@@ -68,7 +50,7 @@ export function ForensicPayloadDrawer({
       },
     },
     null,
-    2
+    2,
   );
 
   const handleCopy = async () => {
@@ -98,7 +80,7 @@ export function ForensicPayloadDrawer({
       <SheetContent className="sm:max-w-lg bg-nx-surface border-nx-line p-6 flex flex-col h-full overflow-hidden">
         <SheetHeader className="space-y-1">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-nx-accent-wash text-nx-accent border border-nx-accent/20">
+            <div className="p-2 rounded-lg bg-nx-accent-wash text-nx-accent border border-primary/20">
               <FileCode className="h-4 w-4" style={{ minWidth: 16, minHeight: 16 }} />
             </div>
             <SheetTitle className="text-sm font-bold text-nx-ink">
@@ -143,7 +125,9 @@ export function ForensicPayloadDrawer({
                   : "border-destructive/30 text-destructive text-[10px]"
               }
             >
-              {entry.isSuccess ? t("profile.audit.statusSuccess") : t("profile.audit.statusFailure")}
+              {entry.isSuccess
+                ? t("profile.audit.statusSuccess")
+                : t("profile.audit.statusFailure")}
             </Badge>
 
             <Badge variant="outline" className="border-nx-line text-nx-ink-2 text-[10px]">
@@ -151,7 +135,10 @@ export function ForensicPayloadDrawer({
             </Badge>
 
             {entry.impersonatedBy && (
-              <Badge variant="outline" className="border-warning/40 text-warning text-[10px] flex items-center gap-1">
+              <Badge
+                variant="outline"
+                className="border-warning/40 text-warning text-[10px] flex items-center gap-1"
+              >
                 <UserCheck className="h-3 w-3" />
                 <span>{t("profile.audit.impersonatedBy", { name: entry.impersonatedBy })}</span>
               </Badge>
@@ -180,7 +167,11 @@ export function ForensicPayloadDrawer({
                   onClick={handleCopy}
                   className="h-7 px-2 text-[10px] gap-1"
                 >
-                  {copied ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3" />}
+                  {copied ? (
+                    <Check className="h-3 w-3 text-success" />
+                  ) : (
+                    <Copy className="h-3 w-3" />
+                  )}
                   <span>{copied ? t("profile.common.copied") : t("profile.common.copy")}</span>
                 </Button>
                 <Button

@@ -36,7 +36,7 @@ export function isValidTimeZoneId(timeZoneId: string | undefined | null): boolea
 export function formatInTimeZone(
   utcInstant: Date | string,
   timeZoneId: string,
-  options: Intl.DateTimeFormatOptions = {}
+  options: Intl.DateTimeFormatOptions = {},
 ): string {
   if (!isValidTimeZoneId(timeZoneId)) {
     throw new InvalidTimeZoneError(timeZoneId);

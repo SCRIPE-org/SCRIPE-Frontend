@@ -90,7 +90,7 @@ export function useInvoiceViewModel() {
         setLoadingAction((prev) => ({ ...prev, [key]: false }));
       }
     },
-    [t, toast, success, toastError, billingRepository]
+    [t, toast, success, toastError, billingRepository],
   );
 
   // ── Send Email ──
@@ -124,7 +124,7 @@ export function useInvoiceViewModel() {
         setLoadingAction((prev) => ({ ...prev, [key]: false }));
       }
     },
-    [t, toast, success, toastError, billingRepository]
+    [t, toast, success, toastError, billingRepository],
   );
 
   // ── Bulk Download All PDFs ──

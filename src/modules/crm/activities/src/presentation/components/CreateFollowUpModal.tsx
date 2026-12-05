@@ -29,7 +29,7 @@ interface CreateFollowUpModalProps {
       description?: string;
       assigneeUserId: string;
       dueAtUtc?: string;
-    }
+    },
   ) => Promise<boolean>;
   readonly isSubmitting: boolean;
   readonly error: string | null;
@@ -51,7 +51,7 @@ export function CreateFollowUpModal({
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState(
-    () => new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]
+    () => new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
   );
   const [assigneeId, setAssigneeId] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -116,7 +116,9 @@ export function CreateFollowUpModal({
           <div className="space-y-3.5 py-4 text-xs">
             {activity && (
               <div className="p-2.5 rounded-md bg-nx-raised border border-nx-line">
-                <span className={`text-[10px] text-nx-ink-3 font-medium block ${!isRtl ? "uppercase" : ""}`}>
+                <span
+                  className={`text-[10px] text-nx-ink-3 font-medium block ${!isRtl ? "uppercase" : ""}`}
+                >
                   {t("crmActivities.followup.sourceActivity")}
                 </span>
                 <p className="text-xs font-semibold text-nx-ink mt-0.5 line-clamp-1">
@@ -126,7 +128,7 @@ export function CreateFollowUpModal({
                   {activity.actorDisplaySnapshot} •{" "}
                   {new Date(activity.occurredAtUtc).toLocaleDateString(
                     language === "ar" ? "ar-SA" : "en-US",
-                    { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }
+                    { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" },
                   )}
                 </span>
               </div>

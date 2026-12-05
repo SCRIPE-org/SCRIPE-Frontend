@@ -24,7 +24,7 @@ interface TenantWidgetSettingsDialogProps {
       customTitle?: string;
       colSpan: TenantWidgetColSpan;
       settings?: Record<string, unknown>;
-    }
+    },
   ) => void;
 }
 

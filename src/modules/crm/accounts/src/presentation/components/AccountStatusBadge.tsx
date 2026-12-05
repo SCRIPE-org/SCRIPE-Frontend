@@ -18,7 +18,7 @@ export function AccountStatusBadge({ tierCode, className }: AccountStatusBadgePr
   let variantClass = "bg-nx-raised text-nx-ink-2 border-nx-line";
 
   if (tier.includes("ENTERPRISE") || tier.includes("STRATEGIC")) {
-    variantClass = "bg-nx-accent-wash text-nx-accent border-nx-accent/30 font-bold";
+    variantClass = "bg-nx-accent-wash text-nx-accent border-primary/30 font-bold";
   } else if (tier.includes("TIER 1") || tier.includes("KEY")) {
     variantClass = "bg-info/10 text-info border-info/30 font-semibold";
   } else if (tier.includes("TIER 2") || tier.includes("GROWTH")) {
@@ -31,7 +31,7 @@ export function AccountStatusBadge({ tierCode, className }: AccountStatusBadgePr
       className={cn(
         "px-2 py-0.5 text-[11px] rounded-nx-sm tracking-wide capitalize",
         variantClass,
-        className
+        className,
       )}
     >
       {t(`crmAccounts.tiers.${rawTier}`, { defaultValue: rawTier })}

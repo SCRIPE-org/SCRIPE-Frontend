@@ -19,7 +19,7 @@ export type { IApiService };
 export function buildCrmEntityLookupProvider(
   accountRepository: ICrmAccountRepository,
   contactRepository: ICrmContactRepository,
-  settingsRepository: ICrmSettingsRepository
+  settingsRepository: ICrmSettingsRepository,
 ): ICrmEntityLookupProvider {
   return {
     async searchEntities(request: CrmEntitySearchRequest): Promise<CrmEntitySearchItem[]> {
@@ -40,7 +40,11 @@ export function buildCrmEntityLookupProvider(
       }
 
       if (request.kind === "account") {
-        const result = await accountRepository.getAccounts({ page: 1, pageSize: limit, search: query });
+        const result = await accountRepository.getAccounts({
+          page: 1,
+          pageSize: limit,
+          search: query,
+        });
         return result.items.map((acc) => ({
           id: acc.id,
           partyId: acc.partyId,
@@ -48,7 +52,8 @@ export function buildCrmEntityLookupProvider(
           kind: "account" as const,
           label: acc.partyLegalNameEn,
           labelAr: acc.partyLegalNameAr ?? null,
-          description: [acc.commercialTierCode, acc.preferredCurrencyCode].filter(Boolean).join(" · ") || null,
+          description:
+            [acc.commercialTierCode, acc.preferredCurrencyCode].filter(Boolean).join(" · ") || null,
           isVerified: true,
         }));
       }
@@ -78,7 +83,8 @@ export function buildCrmEntityLookupProvider(
         }));
       }
 
-      const assigneeKind = request.kind === "user" ? "user" : request.kind === "team" ? "team" : "all";
+      const assigneeKind =
+        request.kind === "user" ? "user" : request.kind === "team" ? "team" : "all";
       const assignees = await settingsRepository.lookupAssignees(query, assigneeKind, limit);
       return assignees.map((assignee) => ({
         id: assignee.id,
@@ -91,7 +97,8 @@ export function buildCrmEntityLookupProvider(
     },
 
     async quickCreateEntity(input: CrmQuickCreateEntityInput): Promise<CrmEntitySearchItem> {
-      const effectiveKind = input.kind === "party" ? (input.entitySubKind ?? "contact") : input.kind;
+      const effectiveKind =
+        input.kind === "party" ? (input.entitySubKind ?? "contact") : input.kind;
       if (effectiveKind === "account") {
         const created = await accountRepository.createAccount({
           organizationNameEn: input.nameEn.trim(),
@@ -131,7 +138,11 @@ export function buildCrmEntityLookupProvider(
         label: created.personLegalNameEn || input.nameEn.trim(),
         labelAr: created.personLegalNameAr ?? input.nameAr?.trim() ?? null,
         description:
-          [created.jobTitleSnapshot ?? input.jobTitle, created.email ?? input.email, created.phone ?? input.phone]
+          [
+            created.jobTitleSnapshot ?? input.jobTitle,
+            created.email ?? input.email,
+            created.phone ?? input.phone,
+          ]
             .filter(Boolean)
             .join(" · ") || null,
         isVerified: Boolean(created.personPartyId),

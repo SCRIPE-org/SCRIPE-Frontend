@@ -37,36 +37,38 @@ function mapStoreValueType(valueType: string | undefined): CrmTransitionCustomFi
 export function deriveTransitionDialogFlags(
   evalResult: EvaluatedWorkflowTransition | null | undefined,
   record: TransitionRecordContext | null,
-  entityType: "deal" | "lead"
+  entityType: "deal" | "lead",
 ): TransitionDialogFlags {
   const reqFields = new Set(evalResult?.requiredFields ?? []);
   const promptFields = new Set(evalResult?.promptFields ?? []);
   const allFields = new Set([...reqFields, ...promptFields]);
   const isDone = evalResult?.targetStage?.category === "done";
-  const requiresReopenReason = Boolean(evalResult?.requiresReopenReason || allFields.has("reopenReason"));
+  const requiresReopenReason = Boolean(
+    evalResult?.requiresReopenReason || allFields.has("reopenReason"),
+  );
   const requiresCloseNotes = Boolean(
-    (evalResult?.requiresCloseNotes && !requiresReopenReason) || allFields.has("closeNotes")
+    (evalResult?.requiresCloseNotes && !requiresReopenReason) || allFields.has("closeNotes"),
   );
   const requiresLossReason = Boolean(
     evalResult?.requiresLossReason ||
-      allFields.has("lossReasonCode") ||
-      allFields.has("disqualificationReasonCode")
+    allFields.has("lossReasonCode") ||
+    allFields.has("disqualificationReasonCode"),
   );
   const requiresParty = Boolean(
     (evalResult?.requiresVerifiedParty || allFields.has("partyId")) &&
-      !record?.partyId &&
-      !record?.organizationPartyId &&
-      !record?.personPartyId
+    !record?.partyId &&
+    !record?.organizationPartyId &&
+    !record?.personPartyId,
   );
   const requiresFinance = Boolean(
     evalResult?.requiresFinancialForecast ||
-      allFields.has("estimatedAmount") ||
-      allFields.has("targetCloseDate") ||
-      allFields.has("expectedCloseDate")
+    allFields.has("estimatedAmount") ||
+    allFields.has("targetCloseDate") ||
+    allFields.has("expectedCloseDate"),
   );
   const isLeadConvert = Boolean(
     entityType === "lead" &&
-      (evalResult?.shouldTriggerDealConversion || evalResult?.triggerDealConversion)
+    (evalResult?.shouldTriggerDealConversion || evalResult?.triggerDealConversion),
   );
   const needsContactId = Boolean(allFields.has("contactId") && !record?.contactId);
   const requireContactId = Boolean(needsContactId && reqFields.has("contactId"));
@@ -79,30 +81,42 @@ export function deriveTransitionDialogFlags(
   const needsNextStepSummary = Boolean(allFields.has("nextStepSummary"));
   const requireNextStepSummary = Boolean(needsNextStepSummary && reqFields.has("nextStepSummary"));
   const needsLeadPhoneOrEmail = Boolean(
-    entityType === "lead" && allFields.has("leadPhoneOrEmail") && !record?.leadPhoneOrEmail
+    entityType === "lead" && allFields.has("leadPhoneOrEmail") && !record?.leadPhoneOrEmail,
   );
-  const requireLeadPhoneOrEmail = Boolean(needsLeadPhoneOrEmail && reqFields.has("leadPhoneOrEmail"));
+  const requireLeadPhoneOrEmail = Boolean(
+    needsLeadPhoneOrEmail && reqFields.has("leadPhoneOrEmail"),
+  );
   const needsLeadSourceChannel = Boolean(
     entityType === "lead" &&
-      (allFields.has("leadSourceChannel") || allFields.has("leadSource")) &&
-      !record?.leadSourceChannel
+    (allFields.has("leadSourceChannel") || allFields.has("leadSource")) &&
+    !record?.leadSourceChannel,
   );
   const requireLeadSourceChannel = Boolean(
-    needsLeadSourceChannel && (reqFields.has("leadSourceChannel") || reqFields.has("leadSource"))
+    needsLeadSourceChannel && (reqFields.has("leadSourceChannel") || reqFields.has("leadSource")),
   );
   const needsLeadBantNotes = Boolean(
-    entityType === "lead" && allFields.has("leadBantNotes") && !record?.leadBantNotes
+    entityType === "lead" && allFields.has("leadBantNotes") && !record?.leadBantNotes,
   );
   const requireLeadBantNotes = Boolean(needsLeadBantNotes && reqFields.has("leadBantNotes"));
-  const needsSolutionFit = Boolean(allFields.has("solutionFitConfirmed") && !record?.solutionFitConfirmed);
+  const needsSolutionFit = Boolean(
+    allFields.has("solutionFitConfirmed") && !record?.solutionFitConfirmed,
+  );
   const requireSolutionFit = Boolean(needsSolutionFit && reqFields.has("solutionFitConfirmed"));
-  const needsPrimaryContactRole = Boolean(allFields.has("primaryContactRole") && !record?.primaryContactRole);
-  const requirePrimaryContactRole = Boolean(needsPrimaryContactRole && reqFields.has("primaryContactRole"));
-  const needsQualificationNotes = Boolean(allFields.has("qualificationNotes") && !record?.qualificationNotes);
-  const requireQualificationNotes = Boolean(needsQualificationNotes && reqFields.has("qualificationNotes"));
+  const needsPrimaryContactRole = Boolean(
+    allFields.has("primaryContactRole") && !record?.primaryContactRole,
+  );
+  const requirePrimaryContactRole = Boolean(
+    needsPrimaryContactRole && reqFields.has("primaryContactRole"),
+  );
+  const needsQualificationNotes = Boolean(
+    allFields.has("qualificationNotes") && !record?.qualificationNotes,
+  );
+  const requireQualificationNotes = Boolean(
+    needsQualificationNotes && reqFields.has("qualificationNotes"),
+  );
   const requiresReasonPrompt = Boolean(
     (evalResult?.promptForComment && !requiresReopenReason && !requiresCloseNotes) ||
-      (allFields.has("reason") && !requiresReopenReason)
+    (allFields.has("reason") && !requiresReopenReason),
   );
   return {
     isDone,
@@ -147,7 +161,7 @@ export function resolveTransitionCustomFields(
   storeFields: CrmCustomFieldDefinition[],
   entityType: "deal" | "lead",
   toStageKey: string,
-  extraCatalog: CrmWorkflowTransitionCustomFieldSpec[] = []
+  extraCatalog: CrmWorkflowTransitionCustomFieldSpec[] = [],
 ): CrmWorkflowTransitionCustomFieldSpec[] {
   const targetEntityType = entityType === "deal" ? "crm.opportunity" : "crm.lead";
   const reqSet = new Set(evalResult?.requiredFields ?? []);
@@ -161,7 +175,8 @@ export function resolveTransitionCustomFields(
   for (const cf of storeFields) {
     if (cf.entityTypeKey !== targetEntityType) continue;
     const rawKey = `custom:${cf.key}`;
-    const inRule = reqSet.has(rawKey) || promptSet.has(rawKey) || reqSet.has(cf.key) || promptSet.has(cf.key);
+    const inRule =
+      reqSet.has(rawKey) || promptSet.has(rawKey) || reqSet.has(cf.key) || promptSet.has(cf.key);
     const boundToStage = Boolean(cf.defaultStageGateKey && cf.defaultStageGateKey === toStageKey);
     if (!inRule && !boundToStage) continue;
     byKey.set(cf.key, {
@@ -169,7 +184,9 @@ export function resolveTransitionCustomFields(
       labelEn: cf.labelEn,
       labelAr: cf.labelAr,
       valueType: mapStoreValueType(cf.valueType),
-      isRequired: Boolean(reqSet.has(rawKey) || reqSet.has(cf.key) || (boundToStage && cf.isRequired)),
+      isRequired: Boolean(
+        reqSet.has(rawKey) || reqSet.has(cf.key) || (boundToStage && cf.isRequired),
+      ),
       options: cf.options,
     });
   }
@@ -178,7 +195,9 @@ export function resolveTransitionCustomFields(
     if (!rawKey.startsWith("custom:")) continue;
     const key = rawKey.slice("custom:".length);
     if (!key || byKey.has(key)) continue;
-    const matchedStore = storeFields.find((f) => f.key === key && f.entityTypeKey === targetEntityType);
+    const matchedStore = storeFields.find(
+      (f) => f.key === key && f.entityTypeKey === targetEntityType,
+    );
     byKey.set(key, {
       key,
       labelEn: matchedStore?.labelEn || prettifyFieldKey(key),

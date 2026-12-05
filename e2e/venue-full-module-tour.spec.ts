@@ -128,7 +128,9 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
   test.afterAll(async () => {
     const reportPath = path.join(evidenceDir, "audit-diagnostic-errors.json");
     fs.writeFileSync(reportPath, JSON.stringify(errorsLogged, null, 2), "utf8");
-    console.log(`Total diagnostic errors captured during tour: ${errorsLogged.length}. Saved to ${reportPath}`);
+    console.log(
+      `Total diagnostic errors captured during tour: ${errorsLogged.length}. Saved to ${reportPath}`,
+    );
     await context?.close().catch(() => {});
   });
 
@@ -155,7 +157,11 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     console.log("Captured: 02_calendar_grid.png");
 
     // Click "+ Block Time"
-    const blockTimeBtn = page.locator("button:has-text('Block Time'), button:has-text('+ Block Time'), button:has-text('حظر وقت')").first();
+    const blockTimeBtn = page
+      .locator(
+        "button:has-text('Block Time'), button:has-text('+ Block Time'), button:has-text('حظر وقت')",
+      )
+      .first();
     if (await blockTimeBtn.isVisible()) {
       await blockTimeBtn.click();
       await page.waitForTimeout(800);
@@ -169,7 +175,11 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     }
 
     // Click "+ New Booking"
-    const newBookingBtn = page.locator("button:has-text('New Booking'), button:has-text('+ New Booking'), button:has-text('حجز جديد')").first();
+    const newBookingBtn = page
+      .locator(
+        "button:has-text('New Booking'), button:has-text('+ New Booking'), button:has-text('حجز جديد')",
+      )
+      .first();
     if (await newBookingBtn.isVisible()) {
       await newBookingBtn.click();
       await page.waitForTimeout(800);
@@ -201,7 +211,11 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     console.log("Captured: 05_resources_workspace.png");
 
     // Click "+ Add Court / Space"
-    const addCourtBtn = page.locator("button:has-text('Add Court'), button:has-text('+ Add Court / Space'), button:has-text('إضافة ملعب')").first();
+    const addCourtBtn = page
+      .locator(
+        "button:has-text('Add Court'), button:has-text('+ Add Court / Space'), button:has-text('إضافة ملعب')",
+      )
+      .first();
     if (await addCourtBtn.isVisible()) {
       await addCourtBtn.click();
       await page.waitForTimeout(800);
@@ -229,7 +243,11 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     console.log("Captured: 07_court_detail_tab_general.png");
 
     // Tab 2: Working Hours
-    const workingHoursTab = page.locator("button[value='workingHours'], [role='tab']:has-text('Working Hours'), [role='tab']:has-text('ساعات العمل')").first();
+    const workingHoursTab = page
+      .locator(
+        "button[value='workingHours'], [role='tab']:has-text('Working Hours'), [role='tab']:has-text('ساعات العمل')",
+      )
+      .first();
     if (await workingHoursTab.isVisible()) {
       await workingHoursTab.click();
       await page.waitForTimeout(600);
@@ -241,7 +259,11 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     }
 
     // Tab 3: Booking Rules
-    const bookingRulesTab = page.locator("button[value='bookingRules'], [role='tab']:has-text('Booking Rules'), [role='tab']:has-text('قواعد الحجز')").first();
+    const bookingRulesTab = page
+      .locator(
+        "button[value='bookingRules'], [role='tab']:has-text('Booking Rules'), [role='tab']:has-text('قواعد الحجز')",
+      )
+      .first();
     if (await bookingRulesTab.isVisible()) {
       await bookingRulesTab.click();
       await page.waitForTimeout(600);
@@ -253,7 +275,11 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     }
 
     // Tab 4: Pricing
-    const pricingTab = page.locator("button[value='pricing'], [role='tab']:has-text('Pricing'), [role='tab']:has-text('التسعير')").first();
+    const pricingTab = page
+      .locator(
+        "button[value='pricing'], [role='tab']:has-text('Pricing'), [role='tab']:has-text('التسعير')",
+      )
+      .first();
     if (await pricingTab.isVisible()) {
       await pricingTab.click();
       await page.waitForTimeout(600);
@@ -265,7 +291,11 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     }
 
     // Tab 5: Closures
-    const closuresTab = page.locator("button[value='closures'], [role='tab']:has-text('Closures'), [role='tab']:has-text('الإغلاقات')").first();
+    const closuresTab = page
+      .locator(
+        "button[value='closures'], [role='tab']:has-text('Closures'), [role='tab']:has-text('الإغلاقات')",
+      )
+      .first();
     if (await closuresTab.isVisible()) {
       await closuresTab.click();
       await page.waitForTimeout(600);
@@ -309,7 +339,11 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     });
     console.log("Captured: 14_facilities_management.png");
 
-    const addFacilityBtn = page.locator("button:has-text('Add'), button:has-text('Add Facility'), button:has-text('New Facility'), button:has-text('إضافة منشأة')").first();
+    const addFacilityBtn = page
+      .locator(
+        "button:has-text('Add'), button:has-text('Add Facility'), button:has-text('New Facility'), button:has-text('إضافة منشأة')",
+      )
+      .first();
     if (await addFacilityBtn.isVisible()) {
       await addFacilityBtn.click();
       await page.waitForTimeout(800);
@@ -333,7 +367,11 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     });
     console.log("Captured: 16_availability_manager_find_slots.png");
 
-    const operatingWindowsTab = page.locator("button[value='operating-windows'], [role='tab']:has-text('Operating Windows'), [role='tab']:has-text('ساعات العمل')").first();
+    const operatingWindowsTab = page
+      .locator(
+        "button[value='operating-windows'], [role='tab']:has-text('Operating Windows'), [role='tab']:has-text('ساعات العمل')",
+      )
+      .first();
     if (await operatingWindowsTab.isVisible()) {
       await operatingWindowsTab.click();
       await page.waitForTimeout(600);
@@ -366,7 +404,11 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     });
     console.log("Captured: 19_customers_directory.png");
 
-    const newCustomerBtn = page.locator("button:has-text('New Customer'), button:has-text('+ New Customer'), button:has-text('عميل جديد')").first();
+    const newCustomerBtn = page
+      .locator(
+        "button:has-text('New Customer'), button:has-text('+ New Customer'), button:has-text('عميل جديد')",
+      )
+      .first();
     if (await newCustomerBtn.isVisible()) {
       await newCustomerBtn.click();
       await page.waitForTimeout(800);
@@ -436,7 +478,11 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     console.log("Captured: 25_reports_financial.png");
 
     // Tab 2: Booking Operations
-    const bookingOpsTab = page.locator("button[value='bookings'], [role='tab']:has-text('Booking Operations'), [role='tab']:has-text('عمليات الحجز')").first();
+    const bookingOpsTab = page
+      .locator(
+        "button[value='bookings'], [role='tab']:has-text('Booking Operations'), [role='tab']:has-text('عمليات الحجز')",
+      )
+      .first();
     if (await bookingOpsTab.isVisible()) {
       await bookingOpsTab.click();
       await page.waitForTimeout(800);
@@ -451,12 +497,15 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
         dynamicReservationId = await page.evaluate(async () => {
           try {
             const token = sessionStorage.getItem("dev_access_token") || "";
-            const res = await fetch("http://localhost:5035/api/v1/Reservations?page=1&pageSize=10", {
-              headers: {
-                "Authorization": `Bearer ${token}`,
-                "X-Tenant-Code": "AHLY",
+            const res = await fetch(
+              "http://localhost:5035/api/v1/Reservations?page=1&pageSize=10",
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "X-Tenant-Code": "AHLY",
+                },
               },
-            });
+            );
             const json = await res.json();
             return json.items?.[0]?.id || "";
           } catch {
@@ -468,7 +517,11 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     }
 
     // Tab 3: Court Performance
-    const courtsTab = page.locator("button[value='courts'], [role='tab']:has-text('Court Performance'), [role='tab']:has-text('أداء الملاعب')").first();
+    const courtsTab = page
+      .locator(
+        "button[value='courts'], [role='tab']:has-text('Court Performance'), [role='tab']:has-text('أداء الملاعب')",
+      )
+      .first();
     if (await courtsTab.isVisible()) {
       await courtsTab.click();
       await page.waitForTimeout(600);
@@ -480,7 +533,11 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     }
 
     // Tab 4: Cash & Payments (Payments & Collections)
-    const paymentsTab = page.locator("button[value='payments'], [role='tab']:has-text('Payments'), [role='tab']:has-text('المدفوعات')").first();
+    const paymentsTab = page
+      .locator(
+        "button[value='payments'], [role='tab']:has-text('Payments'), [role='tab']:has-text('المدفوعات')",
+      )
+      .first();
     if (await paymentsTab.isVisible()) {
       await paymentsTab.click();
       await page.waitForTimeout(600);
@@ -492,7 +549,9 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     }
 
     // Import Data Modal
-    const importBtn = page.locator("button:has-text('Import Data'), button:has-text('استيراد البيانات')").first();
+    const importBtn = page
+      .locator("button:has-text('Import Data'), button:has-text('استيراد البيانات')")
+      .first();
     if (await importBtn.isVisible()) {
       await importBtn.click();
       await page.waitForTimeout(800);
@@ -518,7 +577,11 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     console.log("Captured: 30_settings_branch.png");
 
     // Tab 2: Booking
-    const bookingTab = page.locator("button[value='booking'], [role='tab']:has-text('Booking'), [role='tab']:has-text('الحجز')").first();
+    const bookingTab = page
+      .locator(
+        "button[value='booking'], [role='tab']:has-text('Booking'), [role='tab']:has-text('الحجز')",
+      )
+      .first();
     if (await bookingTab.isVisible()) {
       await bookingTab.click();
       await page.waitForTimeout(600);
@@ -530,7 +593,11 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     }
 
     // Tab 3: Team
-    const teamTab = page.locator("button[value='team'], [role='tab']:has-text('Team'), [role='tab']:has-text('الفريق')").first();
+    const teamTab = page
+      .locator(
+        "button[value='team'], [role='tab']:has-text('Team'), [role='tab']:has-text('الفريق')",
+      )
+      .first();
     if (await teamTab.isVisible()) {
       await teamTab.click();
       await page.waitForTimeout(600);
@@ -542,7 +609,11 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     }
 
     // Tab 4: Preferences
-    const preferencesTab = page.locator("button[value='preferences'], [role='tab']:has-text('Preferences'), [role='tab']:has-text('التفضيلات')").first();
+    const preferencesTab = page
+      .locator(
+        "button[value='preferences'], [role='tab']:has-text('Preferences'), [role='tab']:has-text('التفضيلات')",
+      )
+      .first();
     if (await preferencesTab.isVisible()) {
       await preferencesTab.click();
       await page.waitForTimeout(600);
@@ -554,7 +625,11 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     }
 
     // Tab 5: Advanced
-    const advancedTab = page.locator("button[value='advanced'], [role='tab']:has-text('Advanced'), [role='tab']:has-text('متقدم')").first();
+    const advancedTab = page
+      .locator(
+        "button[value='advanced'], [role='tab']:has-text('Advanced'), [role='tab']:has-text('متقدم')",
+      )
+      .first();
     if (await advancedTab.isVisible()) {
       await advancedTab.click();
       await page.waitForTimeout(600);
@@ -601,7 +676,9 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     console.log("Captured: 36_venue_setup_profiles.png");
 
     // Click "+ Quick Create Site"
-    const quickSiteBtn = page.locator("button:has-text('Quick Create Site'), button:has-text('إنشاء موقع سريع')").first();
+    const quickSiteBtn = page
+      .locator("button:has-text('Quick Create Site'), button:has-text('إنشاء موقع سريع')")
+      .first();
     if (await quickSiteBtn.isVisible()) {
       await quickSiteBtn.click();
       await page.waitForTimeout(800);
@@ -644,7 +721,9 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
     console.log("Captured: 37_booking_360_detail.png");
 
     // Click "Generate Guest Link" if available
-    const genLinkBtn = page.locator("button:has-text('Generate Guest Link'), button:has-text('إنشاء رابط الضيف')").first();
+    const genLinkBtn = page
+      .locator("button:has-text('Generate Guest Link'), button:has-text('إنشاء رابط الضيف')")
+      .first();
     if (await genLinkBtn.isVisible()) {
       await genLinkBtn.click();
       await page.waitForTimeout(1000);
@@ -656,9 +735,14 @@ test.describe("SCRIPE Venue: Exhaustive Full Module Tour & Deep Audit", () => {
       console.log("Captured: 38_booking_360_guest_link_generated.png");
 
       // Extract generated link or token
-      const guestLinkInput = page.locator("input[value*='/bookings/guest'], a[href*='/bookings/guest']").first();
+      const guestLinkInput = page
+        .locator("input[value*='/bookings/guest'], a[href*='/bookings/guest']")
+        .first();
       if (await guestLinkInput.isVisible()) {
-        const val = (await guestLinkInput.getAttribute("value")) || (await guestLinkInput.getAttribute("href")) || "";
+        const val =
+          (await guestLinkInput.getAttribute("value")) ||
+          (await guestLinkInput.getAttribute("href")) ||
+          "";
         const hashIdx = val.indexOf("#");
         if (hashIdx !== -1) {
           generatedGuestLinkToken = val.substring(hashIdx + 1);

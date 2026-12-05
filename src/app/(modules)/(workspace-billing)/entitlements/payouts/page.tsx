@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const PayoutsView = dynamic(() =>
-  import("@modules/entitlements/stripe-connect").then((m) => ({ default: m.PayoutsView }))
+  import("@modules/entitlements/stripe-connect").then((m) => ({ default: m.PayoutsView })),
 );
 
 export const metadata: Metadata = {

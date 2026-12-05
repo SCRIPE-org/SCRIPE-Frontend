@@ -103,8 +103,11 @@ export function CrmEntitySearchSelect({
           ? t("crm.entitySearch.placeholderAssignee")
           : t("crm.entitySearch.placeholderParty");
 
-  const supportsQuickCreate = entityKind === "party" || entityKind === "account" || entityKind === "contact";
-  const showQuickCreate = Boolean(enableQuickCreate && supportsQuickCreate && !disabled && !readOnly);
+  const supportsQuickCreate =
+    entityKind === "party" || entityKind === "account" || entityKind === "contact";
+  const showQuickCreate = Boolean(
+    enableQuickCreate && supportsQuickCreate && !disabled && !readOnly,
+  );
 
   const resolvedQuickCreateInitialValues: CrmEntityQuickCreateInitialValues | undefined =
     quickCreateInitialValues || vm.lastSearchQuery

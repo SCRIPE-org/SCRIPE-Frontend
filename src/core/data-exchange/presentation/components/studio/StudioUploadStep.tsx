@@ -69,7 +69,7 @@ export function StudioUploadStep({
             "relative flex flex-col items-center justify-center rounded-nx-lg border border-dashed p-6 sm:p-10 text-center transition-colors",
             isDragging
               ? "border-nx-accent bg-nx-accent-wash"
-              : "border-nx-line-hi bg-nx-surface hover:border-nx-accent"
+              : "border-nx-line-hi bg-nx-surface hover:border-nx-accent",
           )}
         >
           <Button
@@ -106,7 +106,7 @@ export function StudioUploadStep({
           <div
             className={cn(
               "relative z-raised mt-5 flex flex-wrap items-center justify-center gap-3",
-              isDragging && "pointer-events-none"
+              isDragging && "pointer-events-none",
             )}
           >
             <Button
@@ -178,9 +178,7 @@ export function StudioUploadStep({
           <h4 className="text-sm font-semibold text-nx-ink">
             {t("dataExchange.upload.needTemplateTitle")}
           </h4>
-          <p className="mt-1 text-xs text-nx-ink-2">
-            {t("dataExchange.upload.needTemplateDesc")}
-          </p>
+          <p className="mt-1 text-xs text-nx-ink-2">{t("dataExchange.upload.needTemplateDesc")}</p>
           <div className="mt-4 space-y-2">
             {hasMultiSheet && isMultiSheet && (
               <Button
@@ -199,7 +197,7 @@ export function StudioUploadStep({
               variant={hasMultiSheet && isMultiSheet ? "outline" : "secondary"}
               className={cn(
                 "w-full whitespace-normal h-auto min-h-10 py-2.5 text-start justify-start border border-nx-line text-nx-ink",
-                !(hasMultiSheet && isMultiSheet) && "bg-nx-raised hover:bg-nx-raised-2"
+                !(hasMultiSheet && isMultiSheet) && "bg-nx-raised hover:bg-nx-raised-2",
               )}
               loading={isDownloading}
               onClick={() => onDownloadTemplate("xlsx", false)}

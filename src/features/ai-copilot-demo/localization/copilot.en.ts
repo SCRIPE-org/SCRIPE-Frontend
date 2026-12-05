@@ -229,7 +229,8 @@ export const copilotEn = {
     actionReassignTitle: "Reassign 2 sessions",
     actionReassignDesc: "U12 Football → Coach Omar • U14 Football → Coach Karim",
     actionNotifyTitle: "Prepare 24 guardian notifications",
-    actionNotifyDesc: "Draft SMS & Push notices for U12 (12) and U14 (12) families; hold U16 until confirmed",
+    actionNotifyDesc:
+      "Draft SMS & Push notices for U12 (12) and U14 (12) families; hold U16 until confirmed",
     actionEscalateTitle: "Escalate 1 unresolved scheduling conflict",
     actionEscalateDesc: "Route U16 Football (19:30 · Main Turf) to Academy Technical Director",
     reviewPlanBtn: "Review Plan",
@@ -281,8 +282,7 @@ export const copilotEn = {
     viewAttachments: "View Attachments",
     previewExecutiveReport: "Preview Executive Report",
     workspaceTitle: "Q3 2026 Consolidated Financial Intelligence",
-    workspaceSubtitle:
-      "Arab Contractors FC • Jul 1 – Sep 30, 2026 • Reconciled Demo Ledger",
+    workspaceSubtitle: "Arab Contractors FC • Jul 1 – Sep 30, 2026 • Reconciled Demo Ledger",
     tabOverview: "Executive Overview",
     tabSources: "Data Sources & Scope",
     tabAttachments: "Supporting Documents",
@@ -368,7 +368,8 @@ export const copilotEn = {
     docModalFieldPeriod: "Period",
     docModalFieldRecords: "Records",
     docModalFieldAmount: "Reconciled Total",
-    docPrivacyNotice: "Individual employee salary lines are redacted under SCRIPE RBAC Privacy Policy.",
+    docPrivacyNotice:
+      "Individual employee salary lines are redacted under SCRIPE RBAC Privacy Policy.",
     execModalTitle: "Executive Financial Report Preview — Q3 2026",
     execModalSubtitle: "Arab Contractors FC • Interactive Demo Brief",
     execModalDisclaimer:

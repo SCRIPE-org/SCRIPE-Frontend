@@ -25,7 +25,7 @@ describe("PatOneTimeSecretBanner owner isolation", () => {
         receipt={receipt}
         currentUserId="user-alice"
         onDismiss={() => {}}
-      />
+      />,
     );
 
     expect(screen.getByTestId("one-time-pat-secret-banner")).toBeInTheDocument();
@@ -36,7 +36,7 @@ describe("PatOneTimeSecretBanner owner isolation", () => {
         receipt={receipt}
         currentUserId="user-bob"
         onDismiss={() => {}}
-      />
+      />,
     );
 
     expect(screen.queryByTestId("one-time-pat-secret-banner")).toBeNull();
@@ -56,7 +56,7 @@ describe("PatOneTimeSecretBanner owner isolation", () => {
         }}
         currentUserId={null}
         onDismiss={() => {}}
-      />
+      />,
     );
 
     expect(screen.queryByTestId("one-time-pat-secret-banner")).toBeNull();

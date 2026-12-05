@@ -42,7 +42,7 @@ export function useGateActions() {
       startRoutingProgress();
       router.push(path);
     },
-    [router]
+    [router],
   );
 
   const signOut = useCallback(async () => {

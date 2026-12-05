@@ -91,7 +91,7 @@ export function extractErrorStatus(error: unknown): number | undefined {
 
 export function validateUploadFileClientSide(
   file: File,
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: Record<string, string | number>) => string,
 ): string | null {
   const dotIdx = file.name.lastIndexOf(".");
   const ext = dotIdx >= 0 ? file.name.slice(dotIdx).toLowerCase() : "";
@@ -185,14 +185,10 @@ export function getStudioErrorMessage(error: unknown, fallback: string): string 
     }
   }
 
-  const uniqueErrors = Array.from(new Set(collectedErrors)).filter(
-    (msg) => msg !== baseMsg
-  );
+  const uniqueErrors = Array.from(new Set(collectedErrors)).filter((msg) => msg !== baseMsg);
 
   if (baseMsg && !/^HTTP \d+$/.test(baseMsg)) {
-    return uniqueErrors.length > 0
-      ? `${baseMsg}: ${uniqueErrors.join("; ")}`
-      : baseMsg;
+    return uniqueErrors.length > 0 ? `${baseMsg}: ${uniqueErrors.join("; ")}` : baseMsg;
   }
 
   if (uniqueErrors.length > 0) {
@@ -204,18 +200,18 @@ export function getStudioErrorMessage(error: unknown, fallback: string): string 
 
 export function buildInitialMappingsForSheet(
   sheet: DataExchangeInspectResponseDto["sheets"][number],
-  preset?: DataExchangeSavedPresetDto
+  preset?: DataExchangeSavedPresetDto,
 ): DataExchangeColumnMapping[] {
   const result: DataExchangeColumnMapping[] = [];
   for (const header of sheet.headers) {
     const suggestion = sheet.suggestedMappings.find(
-      (s) => s.sourceColumnHeader.toLowerCase() === header.toLowerCase()
+      (s) => s.sourceColumnHeader.toLowerCase() === header.toLowerCase(),
     );
     if (suggestion?.isDiagnosticColumn) {
       continue;
     }
     const presetMatch = preset?.mappings.find(
-      (m) => m.sourceColumnHeader.toLowerCase() === header.toLowerCase()
+      (m) => m.sourceColumnHeader.toLowerCase() === header.toLowerCase(),
     );
     const target = presetMatch?.targetFieldKey ?? suggestion?.targetFieldKey ?? "";
     result.push({
@@ -264,7 +260,7 @@ export function computeStudioValidationSummary(params: {
         inspected,
         sState.mappings,
         descResp.descriptor,
-        restricted
+        restricted,
       );
       compatibilityIssuesBySheet[sState.sheetName] = sheetIssues;
       totalCompatibilityIssues += sheetIssues.length;
@@ -280,13 +276,13 @@ export function computeStudioValidationSummary(params: {
 
   const activeRestrictedSet = new Set(activeDescriptorResponse?.restrictedFieldKeys ?? []);
   const activeCompatibilityIssues = activeSheetState
-    ? compatibilityIssuesBySheet[activeSheetState.sheetName] ?? []
+    ? (compatibilityIssuesBySheet[activeSheetState.sheetName] ?? [])
     : [];
   const activeMissingRequired =
     activeSheetState && activeSheetState.mode !== "Update"
       ? findMissingRequiredFields(
           activeSheetState.mappings,
-          activeDescriptorResponse?.descriptor ?? null
+          activeDescriptorResponse?.descriptor ?? null,
         )
       : [];
 
@@ -297,7 +293,7 @@ export function computeStudioValidationSummary(params: {
       activeSheet!,
       activeSheetState!.mappings,
       primaryDescriptor!.descriptor,
-      new Set(primaryDescriptor!.restrictedFieldKeys)
+      new Set(primaryDescriptor!.restrictedFieldKeys),
     );
 
   return {

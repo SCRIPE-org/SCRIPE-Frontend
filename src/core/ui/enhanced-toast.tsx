@@ -57,11 +57,11 @@ export const ToastViewport = React.forwardRef<HTMLDivElement, React.HTMLAttribut
       ref={ref}
       className={cn(
         "fixed top-0 z-toast flex max-h-screen w-full flex-col-reverse p-4 sm:bottom-0 sm:end-0 sm:top-auto sm:flex-col md:max-w-[420px]",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  ),
 );
 ToastViewport.displayName = "ToastViewport";
 
@@ -81,14 +81,14 @@ export const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
           variant === "info" && "border-info/40",
           design === "minimal" && "shadow-none border-nx-line",
           design === "modern" && "bg-nx-raised shadow-nx-modal",
-          className
+          className,
         )}
         {...props}
       >
         {children}
       </div>
     );
-  }
+  },
 );
 Toast.displayName = "Toast";
 
@@ -100,7 +100,7 @@ export const ToastTitle = React.forwardRef<
     ref={ref}
     className={cn(
       "text-balance text-sm font-semibold leading-tight tracking-tight text-nx-ink",
-      className
+      className,
     )}
     {...props}
   />
@@ -131,7 +131,7 @@ export const ToastClose = React.forwardRef<
     aria-label={ariaLabel ?? translateCore("common.close")}
     className={cn(
       "absolute end-1.5 top-1.5 h-8 w-8 rounded-nx-sm text-nx-ink-3 hover:text-nx-ink",
-      className
+      className,
     )}
     {...props}
   >

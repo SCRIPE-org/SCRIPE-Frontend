@@ -11,13 +11,7 @@ import { useAppStore } from "@core/store/useAppStore";
 import { Avatar, AvatarFallback, AvatarImage } from "@core/ui/avatar";
 import { Badge } from "@core/ui/badge";
 import { Card } from "@core/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { Skeleton } from "@core/ui/skeleton";
 import {
   Activity,
@@ -51,38 +45,73 @@ export interface ProfileRailFeatureVisibility {
 export function buildProfileRailCategories(
   t: (key: string) => string,
   isPlatformAdmin: boolean,
-  featureFlags?: ProfileRailFeatureVisibility | null
+  featureFlags?: ProfileRailFeatureVisibility | null,
 ) {
   return [
     {
       id: "identity",
       title: t("profile.rail.catIdentity"),
       items: [
-        { href: "/account/dossier", label: t("profile.rail.dossier"), description: t("profile.rail.dossierDesc"), icon: User },
+        {
+          href: "/account/dossier",
+          label: t("profile.rail.dossier"),
+          description: t("profile.rail.dossierDesc"),
+          icon: User,
+        },
       ],
     },
     {
       id: "security",
       title: t("profile.rail.catSecurity"),
       items: [
-        { href: "/account/security", label: t("profile.rail.security"), description: t("profile.rail.securityDesc"), icon: ShieldCheck },
-        { href: "/account/sessions", label: t("profile.rail.sessions"), description: t("profile.rail.sessionsDesc"), icon: Radar },
+        {
+          href: "/account/security",
+          label: t("profile.rail.security"),
+          description: t("profile.rail.securityDesc"),
+          icon: ShieldCheck,
+        },
+        {
+          href: "/account/sessions",
+          label: t("profile.rail.sessions"),
+          description: t("profile.rail.sessionsDesc"),
+          icon: Radar,
+        },
       ],
     },
     {
       id: "governance",
       title: t("profile.rail.catGovernance"),
       items: [
-        { href: "/account/governance", label: t("profile.rail.governance"), description: t("profile.rail.governanceDesc"), icon: Scale },
-        { href: "/account/activity", label: t("profile.rail.activity"), description: t("profile.rail.activityDesc"), icon: Activity },
+        {
+          href: "/account/governance",
+          label: t("profile.rail.governance"),
+          description: t("profile.rail.governanceDesc"),
+          icon: Scale,
+        },
+        {
+          href: "/account/activity",
+          label: t("profile.rail.activity"),
+          description: t("profile.rail.activityDesc"),
+          icon: Activity,
+        },
       ],
     },
     {
       id: "workstation",
       title: t("profile.rail.catWorkstation"),
       items: [
-        { href: "/account/preferences", label: t("profile.rail.preferences"), description: t("profile.rail.preferencesDesc"), icon: Sliders },
-        { href: "/account/notifications", label: t("profile.rail.notifications"), description: t("profile.rail.notificationsDesc"), icon: Bell },
+        {
+          href: "/account/preferences",
+          label: t("profile.rail.preferences"),
+          description: t("profile.rail.preferencesDesc"),
+          icon: Sliders,
+        },
+        {
+          href: "/account/notifications",
+          label: t("profile.rail.notifications"),
+          description: t("profile.rail.notificationsDesc"),
+          icon: Bell,
+        },
       ],
     },
     ...(!isPlatformAdmin && featureFlags?.planAndQuotasEnabled !== false
@@ -91,7 +120,12 @@ export function buildProfileRailCategories(
             id: "commercial",
             title: t("profile.rail.catCommercial"),
             items: [
-              { href: "/account/plan", label: t("profile.rail.plan"), description: t("profile.rail.planDesc"), icon: Crown },
+              {
+                href: "/account/plan",
+                label: t("profile.rail.plan"),
+                description: t("profile.rail.planDesc"),
+                icon: Crown,
+              },
             ],
           },
         ]
@@ -102,7 +136,12 @@ export function buildProfileRailCategories(
             id: "ecosystem",
             title: t("profile.rail.catEcosystem"),
             items: [
-              { href: "/account/integrations", label: t("profile.rail.integrations"), description: t("profile.rail.integrationsDesc"), icon: Network },
+              {
+                href: "/account/integrations",
+                label: t("profile.rail.integrations"),
+                description: t("profile.rail.integrationsDesc"),
+                icon: Network,
+              },
             ],
           },
         ]
@@ -204,7 +243,7 @@ export function ProfileRailIdentityCard({
           </div>
           <Badge
             variant="outline"
-            className="border-nx-accent/30 text-nx-accent text-[10px] py-0 px-1.5 shrink-0"
+            className="border-primary/30 text-nx-accent text-[10px] py-0 px-1.5 shrink-0"
           >
             {t("profile.hud.soleRootGuard")}
           </Badge>

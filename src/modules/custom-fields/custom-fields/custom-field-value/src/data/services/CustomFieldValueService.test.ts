@@ -47,7 +47,7 @@ describe("CustomFieldValueService", () => {
     const result = await service.getValues("party.person", "encrypted-owner-id");
 
     expect(api.get).toHaveBeenCalledWith(
-      "/v1/custom-fields/values/party.person/encrypted-owner-id"
+      "/v1/custom-fields/values/party.person/encrypted-owner-id",
     );
     expect(result[0].value).toBe("M");
   });
@@ -60,7 +60,7 @@ describe("CustomFieldValueService", () => {
 
     expect(api.put).toHaveBeenCalledWith(
       "/v1/custom-fields/values/party.person/encrypted-owner-id",
-      { values: { shirt_size: "L" } }
+      { values: { shirt_size: "L" } },
     );
   });
 

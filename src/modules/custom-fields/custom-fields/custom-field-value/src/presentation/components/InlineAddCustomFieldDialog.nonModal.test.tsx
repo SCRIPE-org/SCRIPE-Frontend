@@ -89,7 +89,7 @@ describe("InlineAddCustomFieldDialog — non-modal container", () => {
 
   it("exposes exactly one overlay/scrim when open — the hand-rolled NonModalScrim, not a second Radix-rendered one", () => {
     const { baseElement } = render(
-      <InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />
+      <InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />,
     );
 
     fireEvent.click(screen.getByText("customField.inlineAdd.trigger"));
@@ -110,7 +110,7 @@ describe("InlineAddCustomFieldDialog — non-modal container", () => {
         entityTypeKey="party.person"
         entityDisplayName="Administrators"
         onCreated={vi.fn()}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByText("customField.inlineAdd.trigger"));
@@ -121,7 +121,7 @@ describe("InlineAddCustomFieldDialog — non-modal container", () => {
     // wires SheetTitle to the panel via aria-labelledby regardless of the
     // fallback string's content.
     expect(
-      screen.getByRole("dialog", { name: "customField.inlineAdd.dialogTitle" })
+      screen.getByRole("dialog", { name: "customField.inlineAdd.dialogTitle" }),
     ).toBeInTheDocument();
   });
 
@@ -130,7 +130,7 @@ describe("InlineAddCustomFieldDialog — non-modal container", () => {
       <div>
         <button type="button">host-form-cancel</button>
         <InlineAddCustomFieldDialog entityTypeKey="party.person" onCreated={vi.fn()} />
-      </div>
+      </div>,
     );
 
     fireEvent.click(screen.getByText("customField.inlineAdd.trigger"));
@@ -143,7 +143,7 @@ describe("InlineAddCustomFieldDialog — non-modal container", () => {
     // mechanism core/ui/__tests__/dialog.test.tsx's own comment documents.
     expect(screen.getByRole("button", { name: "host-form-cancel" })).toBeInTheDocument();
     expect(
-      screen.getByRole("dialog", { name: "customField.inlineAdd.dialogTitle" })
+      screen.getByRole("dialog", { name: "customField.inlineAdd.dialogTitle" }),
     ).toBeInTheDocument();
   });
 

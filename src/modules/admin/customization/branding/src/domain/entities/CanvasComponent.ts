@@ -738,7 +738,7 @@ export function checkOverlap(a: CanvasComponent, b: CanvasComponent): boolean {
 /** Check if a singleton component already exists on canvas */
 export function hasSingletonComponent(
   components: CanvasComponent[],
-  type: CanvasComponentType
+  type: CanvasComponentType,
 ): boolean {
   return components.some((c) => c.type === type);
 }

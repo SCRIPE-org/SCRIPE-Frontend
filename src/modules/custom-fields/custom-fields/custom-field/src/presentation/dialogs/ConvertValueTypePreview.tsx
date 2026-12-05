@@ -94,7 +94,9 @@ export function ConvertValueTypePreview({
 
       {conversionKind === "Lossy" && (
         <div className="space-y-2">
-          <p className="text-xs text-nx-warning-strong">{t("customField.convertValueType.notes.lossy")}</p>
+          <p className="text-xs text-nx-warning-strong">
+            {t("customField.convertValueType.notes.lossy")}
+          </p>
           <div className="flex items-start gap-2 pt-1">
             <Checkbox
               id="confirm-data-loss"

@@ -67,10 +67,7 @@ export function TenantUsageGrid({ quotas }: TenantUsageGridProps) {
                   {quota.id === "api" && <Zap className="h-4 w-4" />}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <span
-                    className="block truncate text-[10px] text-nx-ink-3"
-                    title={quota.label}
-                  >
+                  <span className="block truncate text-[10px] text-nx-ink-3" title={quota.label}>
                     {quota.label}
                   </span>
                   <div className="flex flex-wrap items-baseline gap-x-1 font-mono text-xs font-extrabold text-nx-ink sm:text-sm">

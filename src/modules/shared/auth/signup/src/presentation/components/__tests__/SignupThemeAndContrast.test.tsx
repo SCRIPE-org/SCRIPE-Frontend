@@ -74,7 +74,7 @@ describe("SignupThemeProvider, SignupShell, and OptionGrid — SSR matchMedia sa
         <SignupShell phaseLabel="Discovery">
           <div>Wizard step content</div>
         </SignupShell>
-      </SignupThemeProvider>
+      </SignupThemeProvider>,
     );
 
     const mains = container.querySelectorAll("main");
@@ -122,7 +122,7 @@ describe("SignupThemeProvider, SignupShell, and OptionGrid — SSR matchMedia sa
           topLabel="Top priority"
           onToggle={vi.fn()}
         />
-      </SignupThemeProvider>
+      </SignupThemeProvider>,
     );
 
     const selectedBtn = screen.getByRole("button", { name: /Football Club/i });

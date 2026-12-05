@@ -110,19 +110,25 @@ describe("ProfileService — no call site targets the dead /v1/profile/* or lega
     });
     await new ProfileService(apiWithAdminId).changePassword(data);
     expect(apiWithAdminId.get).toHaveBeenCalledWith(PROFILE_ENDPOINTS.DOSSIER);
-    expect(apiWithAdminId.post).toHaveBeenCalledWith(PROFILE_ENDPOINTS.CHANGE_PASSWORD("admin-123"), data);
+    expect(apiWithAdminId.post).toHaveBeenCalledWith(
+      PROFILE_ENDPOINTS.CHANGE_PASSWORD("admin-123"),
+      data,
+    );
 
     const apiWithLegacyId = mockApiService({
       get: vi.fn().mockResolvedValue({ id: "admin-legacy" }),
     });
     await new ProfileService(apiWithLegacyId).changePassword(data);
-    expect(apiWithLegacyId.post).toHaveBeenCalledWith(PROFILE_ENDPOINTS.CHANGE_PASSWORD("admin-legacy"), data);
+    expect(apiWithLegacyId.post).toHaveBeenCalledWith(
+      PROFILE_ENDPOINTS.CHANGE_PASSWORD("admin-legacy"),
+      data,
+    );
 
     const apiMissingId = mockApiService({
       get: vi.fn().mockResolvedValue({}),
     });
     await expect(new ProfileService(apiMissingId).changePassword(data)).rejects.toThrow(
-      "Unable to resolve administrator identifier"
+      "Unable to resolve administrator identifier",
     );
     expect(apiMissingId.post).not.toHaveBeenCalled();
   });
@@ -211,7 +217,7 @@ describe("ProfileService — no call site targets the dead /v1/profile/* or lega
     const api = mockApiService();
     await new ProfileService(api).getSecurityLog(1, 10);
     expect((api.get as ReturnType<typeof vi.fn>).mock.calls[0][0]).toContain(
-      PROFILE_ENDPOINTS.SECURITY_LOG
+      PROFILE_ENDPOINTS.SECURITY_LOG,
     );
   });
 
@@ -232,7 +238,7 @@ describe("ProfileService — no call site targets the dead /v1/profile/* or lega
       PROFILE_ENDPOINTS.INITIATE_EXTERNAL_LOGIN_LINK,
       data,
       undefined,
-      { headers: { "X-Sudo-Token": "sudo-tok-123" } }
+      { headers: { "X-Sudo-Token": "sudo-tok-123" } },
     );
   });
 
@@ -242,7 +248,7 @@ describe("ProfileService — no call site targets the dead /v1/profile/* or lega
     expect(api.delete).toHaveBeenCalledWith(
       PROFILE_ENDPOINTS.UNLINK_EXTERNAL_LOGIN("ext-1"),
       undefined,
-      { headers: { "X-Sudo-Token": "sudo-tok-456" } }
+      { headers: { "X-Sudo-Token": "sudo-tok-456" } },
     );
   });
 
@@ -283,7 +289,7 @@ describe("ProfileService — no call site targets the dead /v1/profile/* or lega
     });
     expect(api.put).toHaveBeenCalledWith(
       PROFILE_ENDPOINTS.UPDATE_DOSSIER,
-      expect.objectContaining({ rowVersion: "rv-profile-get" })
+      expect.objectContaining({ rowVersion: "rv-profile-get" }),
     );
     expect(updated.rowVersion).toBe("rv-profile-put");
   });

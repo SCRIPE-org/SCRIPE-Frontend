@@ -68,8 +68,15 @@ export function PatQuickStartSnippetsCard({ t, tokenPrefix }: PatQuickStartSnipp
             <TabsContent key={tab} value={tab} className="mt-0">
               <div className="rounded-xl border border-nx-line bg-nx-ground overflow-hidden">
                 <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-nx-line bg-nx-raised">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-nx-ink-3" dir="ltr">
-                    {tab === "curl" ? "HTTP / cURL" : tab === "typescript" ? "@scripe/sdk" : ".NET 10 HttpClient"}
+                  <span
+                    className="text-[10px] font-mono uppercase tracking-wider text-nx-ink-3"
+                    dir="ltr"
+                  >
+                    {tab === "curl"
+                      ? "HTTP / cURL"
+                      : tab === "typescript"
+                        ? "@scripe/sdk"
+                        : ".NET 10 HttpClient"}
                   </span>
                   <Button
                     type="button"

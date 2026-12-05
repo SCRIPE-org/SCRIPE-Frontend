@@ -31,7 +31,7 @@ export interface IAvailabilityService {
   updateBlock(
     kind: ResourceBlockKind,
     id: string,
-    data: Omit<SaveResourceBlock, "resourceId"> & { expectedVersion: number }
+    data: Omit<SaveResourceBlock, "resourceId"> & { expectedVersion: number },
   ): Promise<void>;
   deleteBlock(kind: ResourceBlockKind, id: string, expectedVersion: number): Promise<void>;
 }

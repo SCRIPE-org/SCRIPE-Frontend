@@ -45,7 +45,7 @@ export interface PasswordRecoveryViewProps {
 export function PasswordRecoveryView({ mode }: PasswordRecoveryViewProps) {
   const { t, direction } = useI18n();
   const { tenantId, branding } = useTenantResolution(
-    mode === "reset" ? "reset-password" : "forgot-password"
+    mode === "reset" ? "reset-password" : "forgot-password",
   );
 
   useLoginBrandingTokens({
@@ -59,7 +59,8 @@ export function PasswordRecoveryView({ mode }: PasswordRecoveryViewProps) {
     mode,
     tenantId,
     brandingPolicy: branding?.passwordPolicy ?? null,
-    fallbackErrorMessage: mode === "reset" ? t("auth.resetFailed") : t("auth.resetPasswordFailedError"),
+    fallbackErrorMessage:
+      mode === "reset" ? t("auth.resetFailed") : t("auth.resetPasswordFailedError"),
   });
 
   useEffect(() => {
@@ -165,11 +166,14 @@ export function PasswordRecoveryView({ mode }: PasswordRecoveryViewProps) {
                   <p className="text-[13px] font-semibold" style={{ color: "var(--sx-text)" }}>
                     {t("auth.recoveryActiveSessionTitle")}
                   </p>
-                  <p className="text-[12px] leading-relaxed" style={{ color: "var(--sx-text-mute)" }}>
+                  <p
+                    className="text-[12px] leading-relaxed"
+                    style={{ color: "var(--sx-text-mute)" }}
+                  >
                     {vm.activeSessionEmail
                       ? t("auth.recoveryActiveSessionDesc").replace(
                           "{{email}}",
-                          vm.activeSessionEmail
+                          vm.activeSessionEmail,
                         )
                       : t("auth.recoveryActiveSessionDescAnonymous")}
                   </p>

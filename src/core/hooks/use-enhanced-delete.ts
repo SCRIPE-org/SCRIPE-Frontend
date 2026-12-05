@@ -34,7 +34,7 @@ type InternalDeleteConfirmationOptions = DeleteOptions & ConfirmedActionOptions;
 export function extractDeleteErrorMessage(
   error: unknown,
   fallbackMessage?: string,
-  itemType?: string
+  itemType?: string,
 ): string {
   const err = error as {
     message?: string;
@@ -78,17 +78,13 @@ export function useEnhancedDelete() {
             return;
           }
 
-          const errorMsg = extractDeleteErrorMessage(
-            error,
-            options.errorMessage,
-            options.itemType
-          );
+          const errorMsg = extractDeleteErrorMessage(error, options.errorMessage, options.itemType);
           operationError("Delete", options.itemName, errorMsg);
           options.onError?.(error);
         },
       });
     },
-    [confirmation, operationSuccess, operationError, toastInfo, t]
+    [confirmation, operationSuccess, operationError, toastInfo, t],
   );
 
   return {

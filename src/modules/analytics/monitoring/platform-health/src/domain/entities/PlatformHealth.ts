@@ -163,7 +163,7 @@ export class PlatformHealth {
   }
   get activeIncidents(): HealthIncident[] {
     return this.incidents.filter(
-      (inc) => inc.status.toLowerCase() !== "resolved" && inc.status.toLowerCase() !== "completed"
+      (inc) => inc.status.toLowerCase() !== "resolved" && inc.status.toLowerCase() !== "completed",
     );
   }
   get isHealthy() {

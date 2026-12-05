@@ -123,7 +123,11 @@ export function SetupStep2Profile({
           <span>
             {hasCustomFields ? t("auth.accountSetup.next") : t("auth.accountSetup.completeSetup")}
           </span>
-          {hasCustomFields ? <ArrowRight className="h-4 w-4 rtl:rotate-180" /> : <Sparkles className="h-4 w-4" />}
+          {hasCustomFields ? (
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+          ) : (
+            <Sparkles className="h-4 w-4" />
+          )}
         </Button>
       </div>
     </div>

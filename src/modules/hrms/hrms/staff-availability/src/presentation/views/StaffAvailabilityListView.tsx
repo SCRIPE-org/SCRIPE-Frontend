@@ -7,14 +7,15 @@
 "use client";
 
 import React from "react";
+import { CellDate, CellStatusDot } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
 import { useStaffAvailabilityViewModel } from "../viewmodels/useStaffAvailabilityViewModel";
 import type { StaffAvailability } from "../../domain/entities/StaffAvailability";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { Badge } from "@core/ui/badge";
 import { resolveIntlLocale } from "@core/common/utils";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 
@@ -39,53 +40,77 @@ export const StaffAvailabilityListView = React.memo(function StaffAvailabilityLi
   const { t, language } = useI18n();
   const locale = resolveIntlLocale(language);
 
+  const columns: DataGridColumn<StaffAvailability>[] = [
+    {
+      key: "staffMemberId",
+      label: t("staffAvailability.fields.staffMemberId"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+    },
+    {
+      key: "dayOfWeek",
+      label: t("staffAvailability.fields.dayOfWeek"),
+      sortable: true,
+      priority: "core",
+      render: (value: number) => (
+        <CellStatusDot label={t(`staffAvailability.days.${value}`)} tone="info" />
+      ),
+    },
+    {
+      key: "startTime",
+      label: t("staffAvailability.fields.startTime"),
+      priority: "core",
+      render: (value: string) => (
+        <span className="font-mono text-xs tabular-nums">{formatTimeOfDay(value, locale)}</span>
+      ),
+    },
+    {
+      key: "endTime",
+      label: t("staffAvailability.fields.endTime"),
+      priority: "secondary",
+      render: (value: string) => (
+        <span className="font-mono text-xs tabular-nums">{formatTimeOfDay(value, locale)}</span>
+      ),
+    },
+    {
+      key: "isAvailable",
+      label: t("staffAvailability.fields.isAvailable"),
+      sortable: true,
+      priority: "core",
+      render: (value: boolean) => (
+        <CellStatusDot
+          label={
+            value
+              ? t("staffAvailability.status.available")
+              : t("staffAvailability.status.unavailable")
+          }
+          tone={value ? "success" : "neutral"}
+        />
+      ),
+    },
+    {
+      key: "createdAt",
+      label: t("common.createdAt"),
+      priority: "detail",
+      render: (value: string) => <CellDate value={value} format="medium" locale={locale} muted />,
+    },
+  ];
+
   const config: CrudConfig<StaffAvailability> = {
     titleKey: "staffAvailability.title",
     subtitleKey: "staffAvailability.description",
     resource: "staff-availabilities",
     entityTypeKey: "hrms.staff-availability",
-    columns: [
-      {
-        key: "staffMemberId",
-        label: t("staffAvailability.fields.staffMemberId"),
-        sortable: true,
-      },
-      {
-        key: "dayOfWeek",
-        label: t("staffAvailability.fields.dayOfWeek"),
-        sortable: true,
-        render: (value: number) => (
-          <Badge variant="secondary">{t(`staffAvailability.days.${value}`)}</Badge>
-        ),
-      },
-      {
-        key: "startTime",
-        label: t("staffAvailability.fields.startTime"),
-        render: (value: string) => formatTimeOfDay(value, locale),
-      },
-      {
-        key: "endTime",
-        label: t("staffAvailability.fields.endTime"),
-        render: (value: string) => formatTimeOfDay(value, locale),
-      },
-      {
-        key: "isAvailable",
-        label: t("staffAvailability.fields.isAvailable"),
-        sortable: true,
-        render: (value: boolean) => (
-          <Badge variant={value ? "active" : "inactive"}>
-            {value
-              ? t("staffAvailability.status.available")
-              : t("staffAvailability.status.unavailable")}
-          </Badge>
-        ),
-      },
-      {
-        key: "createdAt",
-        label: t("common.createdAt"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
-      },
-    ],
+    tableId: "hrms.staff-availabilities",
+    layoutPreset: "operational-split",
+    defaultSummaryCollapsed: true,
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    kpiCollapsible: true,
+    statusTabsVariant: "underline",
+    enableDensityToggle: true,
+    columns,
     createFields: [
       {
         name: "staffMemberId",
@@ -200,7 +225,7 @@ export const StaffAvailabilityListView = React.memo(function StaffAvailabilityLi
         requiredPermission: HRMS_PERMISSIONS.STAFF_AVAILABILITY_DELETE,
       },
     ],
-    // F-85: opts this list into real server-side sort (see StaffMemberListView
+    // Opts this list into real server-side sort (see EmployeeDirectoryView
     // for the full rationale). Unset, a column click stays client-side-only.
     customTableProps: {
       sortColumn: vm.sortBy,

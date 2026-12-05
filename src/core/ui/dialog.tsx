@@ -151,7 +151,7 @@ const DialogOverlay = React.forwardRef<
       className={cn(
         hasCustomZ ? "fixed inset-0 bg-scrim" : overlayScrimSurfaceClasses,
         overlayScrimMotionClasses,
-        className
+        className,
       )}
       {...props}
     />
@@ -191,7 +191,7 @@ const DialogContent = React.forwardRef<
       onPointerDownOutside,
       ...props
     },
-    ref
+    ref,
   ) => {
     const { t, direction } = useI18n();
     const isRtl = (dir || direction) === "rtl";
@@ -209,7 +209,7 @@ const DialogContent = React.forwardRef<
             // the crossfade under reduced motion.
             isRtl
               ? "motion-safe:data-[state=open]:slide-in-from-left motion-safe:data-[state=closed]:slide-out-to-left"
-              : "motion-safe:data-[state=open]:slide-in-from-right motion-safe:data-[state=closed]:slide-out-to-right"
+              : "motion-safe:data-[state=open]:slide-in-from-right motion-safe:data-[state=closed]:slide-out-to-right",
           )
         : cn(
             // The gutter is deliberate: `w-full` let the panel butt against both
@@ -226,7 +226,7 @@ const DialogContent = React.forwardRef<
             // must ride inside the animation vars. They stay outside motion-safe
             // on purpose — dropping them under reduced motion would make the
             // panel jump to the corner, not calm down. Only the zoom is motion.
-            "motion-safe:data-[state=open]:zoom-in-95 motion-safe:data-[state=closed]:zoom-out-95 data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%]"
+            "motion-safe:data-[state=open]:zoom-in-95 motion-safe:data-[state=closed]:zoom-out-95 data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%]",
           );
 
     return (
@@ -237,151 +237,152 @@ const DialogContent = React.forwardRef<
           dir={dir ?? direction}
           aria-describedby={props["aria-describedby"] ?? undefined}
           className={cn(positionClasses, className)}
-        /* ── Focus is NOT suppressed here, and that is deliberate ────────────
-         *
-         * This file used to prevent BOTH `onOpenAutoFocus` and
-         * `onCloseAutoFocus` ("prevent auto focus to allow dropdown inputs to
-         * work"). The stated goal was real — a body-portalled select or
-         * date-picker search input must be able to take focus out of the panel —
-         * but the two preventDefaults were not what delivered it, and each one
-         * broke something load-bearing. Traced through the installed Radix
-         * sources rather than assumed:
-         *
-         *   onCloseAutoFocus. DialogContentModal composes the consumer handler
-         *   with its own `(event) => { event.preventDefault();
-         *   context.triggerRef.current?.focus(); }`, and composeEventHandlers
-         *   skips the second handler once the first has called preventDefault.
-         *   So preventing it here did not merely skip FocusScope's restore — it
-         *   deleted Radix's trigger refocus too. Close a dialog and focus was
-         *   simply gone: nothing selected, keyboard position lost, next Tab
-         *   starting from the top of the document. DialogContentNonModal has the
-         *   same shape, so `modal={false}` hosts (GenericModal and friends) lost
-         *   it as well.
-         *
-         *   onOpenAutoFocus. FocusScope focuses its first tabbable candidate on
-         *   mount only if that event was not default-prevented, and its trap
-         *   re-focuses `lastFocusedElementRef`, which is only ever assigned from
-         *   a focusin landing INSIDE the content. Prevented, the panel started
-         *   out owning no focus and the ref stayed null, so the trap had nothing
-         *   to pull focus back to. Meanwhile DialogContentModal still calls
-         *   `hideOthers(content)` — the rest of the page IS aria-hidden. The net
-         *   state was the worst of both: a screen-reader user left outside the
-         *   dialog, on a page hidden from them, Tab walking a hidden document.
-         *
-         * What actually keeps body-portalled inputs alive is three things, none
-         * of which is autofocus suppression:
-         *
-         *   1. `modal={false}` on the Root. Every dialog in this product that
-         *      hosts form fields sets it (GenericModal, plus the hand-rolled
-         *      hosts that re-add their own scrim — see NonModalScrim above).
-         *      Non-modal mode passes `trapFocus: false` and skips hideOthers
-         *      outright, so there is no trap to escape from in the first place.
-         *      GenericModal's own comment has said exactly this all along.
-         *   2. The `onInteractOutside` / `onPointerDownOutside` allow-lists just
-         *      below, and the unconditional `onFocusOutside` veto further down.
-         *      Those are what stop a live portal from DISMISSING the dialog,
-         *      which is what the original bug report actually described.
-         *   3. For a genuinely modal dialog, Radix's own layering: every
-         *      Popover/Select/DropdownMenu content mounts its own FocusScope,
-         *      and focusScopesStack.add() PAUSES the dialog's scope while it is
-         *      open. So a GenericSelect panel inside a modal dialog keeps its
-         *      search input focused without any help from this file.
-         *
-         * Known limit, recorded rather than papered over: a HAND-ROLLED body
-         * portal (DatePicker's calendar) inside a genuinely modal DialogContent
-         * mounts no FocusScope, so it never pauses the dialog's trap and focus
-         * is pulled back to the dialog. That is not a regression from this
-         * change — the trap already engaged as soon as the user focused anything
-         * inside the dialog — and the answer for form-hosting dialogs is
-         * `modal={false}`, which is what they all use. Fixing it for the modal
-         * case would mean changing where DatePicker portals to, which would
-         * break its fixed-position maths under the dialog's own transform.
-         *
-         * A consumer that genuinely needs different behaviour still overrides
-         * both handlers through {...props} below (DocsSearch does).
-         */
-        {...props}
-        onInteractOutside={(e) => {
-          onInteractOutside?.(e);
-          // Allow interaction with dropdown portals (Select, DatePicker, etc.)
-          const target = e.target as Element | null;
-          if (
-            target?.closest?.("[data-dropdown-portal]") ||
-            target?.closest?.("[data-searchable-select]") ||
-            target?.closest?.("[data-date-picker]") ||
-            target?.closest?.("[data-radix-popper-content-wrapper]") ||
-            target?.closest?.("[role='listbox']") ||
-            target?.closest?.("[role='option']")
-          ) {
+          /* ── Focus is NOT suppressed here, and that is deliberate ────────────
+           *
+           * This file used to prevent BOTH `onOpenAutoFocus` and
+           * `onCloseAutoFocus` ("prevent auto focus to allow dropdown inputs to
+           * work"). The stated goal was real — a body-portalled select or
+           * date-picker search input must be able to take focus out of the panel —
+           * but the two preventDefaults were not what delivered it, and each one
+           * broke something load-bearing. Traced through the installed Radix
+           * sources rather than assumed:
+           *
+           *   onCloseAutoFocus. DialogContentModal composes the consumer handler
+           *   with its own `(event) => { event.preventDefault();
+           *   context.triggerRef.current?.focus(); }`, and composeEventHandlers
+           *   skips the second handler once the first has called preventDefault.
+           *   So preventing it here did not merely skip FocusScope's restore — it
+           *   deleted Radix's trigger refocus too. Close a dialog and focus was
+           *   simply gone: nothing selected, keyboard position lost, next Tab
+           *   starting from the top of the document. DialogContentNonModal has the
+           *   same shape, so `modal={false}` hosts (GenericModal and friends) lost
+           *   it as well.
+           *
+           *   onOpenAutoFocus. FocusScope focuses its first tabbable candidate on
+           *   mount only if that event was not default-prevented, and its trap
+           *   re-focuses `lastFocusedElementRef`, which is only ever assigned from
+           *   a focusin landing INSIDE the content. Prevented, the panel started
+           *   out owning no focus and the ref stayed null, so the trap had nothing
+           *   to pull focus back to. Meanwhile DialogContentModal still calls
+           *   `hideOthers(content)` — the rest of the page IS aria-hidden. The net
+           *   state was the worst of both: a screen-reader user left outside the
+           *   dialog, on a page hidden from them, Tab walking a hidden document.
+           *
+           * What actually keeps body-portalled inputs alive is three things, none
+           * of which is autofocus suppression:
+           *
+           *   1. `modal={false}` on the Root. Every dialog in this product that
+           *      hosts form fields sets it (GenericModal, plus the hand-rolled
+           *      hosts that re-add their own scrim — see NonModalScrim above).
+           *      Non-modal mode passes `trapFocus: false` and skips hideOthers
+           *      outright, so there is no trap to escape from in the first place.
+           *      GenericModal's own comment has said exactly this all along.
+           *   2. The `onInteractOutside` / `onPointerDownOutside` allow-lists just
+           *      below, and the unconditional `onFocusOutside` veto further down.
+           *      Those are what stop a live portal from DISMISSING the dialog,
+           *      which is what the original bug report actually described.
+           *   3. For a genuinely modal dialog, Radix's own layering: every
+           *      Popover/Select/DropdownMenu content mounts its own FocusScope,
+           *      and focusScopesStack.add() PAUSES the dialog's scope while it is
+           *      open. So a GenericSelect panel inside a modal dialog keeps its
+           *      search input focused without any help from this file.
+           *
+           * Known limit, recorded rather than papered over: a HAND-ROLLED body
+           * portal (DatePicker's calendar) inside a genuinely modal DialogContent
+           * mounts no FocusScope, so it never pauses the dialog's trap and focus
+           * is pulled back to the dialog. That is not a regression from this
+           * change — the trap already engaged as soon as the user focused anything
+           * inside the dialog — and the answer for form-hosting dialogs is
+           * `modal={false}`, which is what they all use. Fixing it for the modal
+           * case would mean changing where DatePicker portals to, which would
+           * break its fixed-position maths under the dialog's own transform.
+           *
+           * A consumer that genuinely needs different behaviour still overrides
+           * both handlers through {...props} below (DocsSearch does).
+           */
+          {...props}
+          onInteractOutside={(e) => {
+            onInteractOutside?.(e);
+            // Allow interaction with dropdown portals (Select, DatePicker, etc.)
+            const target = e.target as Element | null;
+            if (
+              target?.closest?.("[data-dropdown-portal]") ||
+              target?.closest?.("[data-searchable-select]") ||
+              target?.closest?.("[data-date-picker]") ||
+              target?.closest?.("[data-radix-popper-content-wrapper]") ||
+              target?.closest?.("[role='listbox']") ||
+              target?.closest?.("[role='option']")
+            ) {
+              e.preventDefault();
+            }
+          }}
+          onPointerDownOutside={(e) => {
+            onPointerDownOutside?.(e);
+            // Block closing for non-left clicks (e.g., right-click)
+            const orig = (e as any).detail?.originalEvent as PointerEvent | MouseEvent | undefined;
+            const button = (orig && "button" in orig ? (orig as any).button : 0) as number;
+            if (button !== 0) {
+              e.preventDefault();
+            }
+            // Allow interaction with dropdown portals (Select, DatePicker, etc.)
+            const target = e.target as Element | null;
+            if (
+              target?.closest?.("[data-dropdown-portal]") ||
+              target?.closest?.("[data-searchable-select]") ||
+              target?.closest?.("[data-date-picker]") ||
+              target?.closest?.("[data-radix-popper-content-wrapper]") ||
+              target?.closest?.("[role='listbox']") ||
+              target?.closest?.("[role='option']")
+            ) {
+              e.preventDefault();
+            }
+          }}
+          // A dialog is NEVER dismissed by focus movement — only by pointer-down
+          // on the scrim, Escape, or an explicit Close.
+          //
+          // This is exactly what Radix's own DialogContentModal does. GenericModal
+          // opts out of MODAL MODE with modal={false} (deliberately: the focus trap
+          // breaks the body-portalled select and date-picker search inputs), which
+          // means react-dismissable-layer's undeferred `focusin` listener is live
+          // there and fired on the FIRST focus event anywhere outside, dismissing
+          // the dialog instantly.
+          //
+          // The concrete symptom: opening Edit / Assign-to-groups from a table row
+          // menu closed the form the moment the menu's exit animation finished and
+          // it restored focus to the row's trigger button. The allow-list this
+          // replaces only covered six dropdown-portal selectors, and a <Button>
+          // inside a <td> matched none of them.
+          //
+          // THIS handler — not the autofocus suppression that used to sit above —
+          // is what keeps a live body-portalled panel from closing the dialog it
+          // was opened from. That distinction is the whole point of the block
+          // above; do not re-conflate them.
+          //
+          // Deliberately placed AFTER {...props}: a consumer's own handler still
+          // runs (composed below) but cannot re-open this dismissal channel. The
+          // other handlers stay before {...props} so consumers keep overriding
+          // them — PaymentWallDialog relies on that to stay non-dismissible, and
+          // DocsSearch passes its own (now redundant) open/close autofocus
+          // handlers through the same channel.
+          onFocusOutside={(e) => {
+            onFocusOutside?.(e);
             e.preventDefault();
-          }
-        }}
-        onPointerDownOutside={(e) => {
-          onPointerDownOutside?.(e);
-          // Block closing for non-left clicks (e.g., right-click)
-          const orig = (e as any).detail?.originalEvent as PointerEvent | MouseEvent | undefined;
-          const button = (orig && "button" in orig ? (orig as any).button : 0) as number;
-          if (button !== 0) {
-            e.preventDefault();
-          }
-          // Allow interaction with dropdown portals (Select, DatePicker, etc.)
-          const target = e.target as Element | null;
-          if (
-            target?.closest?.("[data-dropdown-portal]") ||
-            target?.closest?.("[data-searchable-select]") ||
-            target?.closest?.("[data-date-picker]") ||
-            target?.closest?.("[data-radix-popper-content-wrapper]") ||
-            target?.closest?.("[role='listbox']") ||
-            target?.closest?.("[role='option']")
-          ) {
-            e.preventDefault();
-          }
-        }}
-        // A dialog is NEVER dismissed by focus movement — only by pointer-down
-        // on the scrim, Escape, or an explicit Close.
-        //
-        // This is exactly what Radix's own DialogContentModal does. GenericModal
-        // opts out of MODAL MODE with modal={false} (deliberately: the focus trap
-        // breaks the body-portalled select and date-picker search inputs), which
-        // means react-dismissable-layer's undeferred `focusin` listener is live
-        // there and fired on the FIRST focus event anywhere outside, dismissing
-        // the dialog instantly.
-        //
-        // The concrete symptom: opening Edit / Assign-to-groups from a table row
-        // menu closed the form the moment the menu's exit animation finished and
-        // it restored focus to the row's trigger button. The allow-list this
-        // replaces only covered six dropdown-portal selectors, and a <Button>
-        // inside a <td> matched none of them.
-        //
-        // THIS handler — not the autofocus suppression that used to sit above —
-        // is what keeps a live body-portalled panel from closing the dialog it
-        // was opened from. That distinction is the whole point of the block
-        // above; do not re-conflate them.
-        //
-        // Deliberately placed AFTER {...props}: a consumer's own handler still
-        // runs (composed below) but cannot re-open this dismissal channel. The
-        // other handlers stay before {...props} so consumers keep overriding
-        // them — PaymentWallDialog relies on that to stay non-dismissible, and
-        // DocsSearch passes its own (now redundant) open/close autofocus
-        // handlers through the same channel.
-        onFocusOutside={(e) => {
-          onFocusOutside?.(e);
-          e.preventDefault();
-        }}
-      >
-        {children}
-        {/* type="button" so a dialog wrapping a <form> cannot submit it by
+          }}
+        >
+          {children}
+          {/* type="button" so a dialog wrapping a <form> cannot submit it by
             dismissing. The label reads from the existing common.close key —
             it was a hardcoded English string that screen readers announced
             untranslated in the Arabic build. */}
-        <DialogPrimitive.Close type="button" className={overlayCloseButtonClasses}>
-          <X className="h-4 w-4" aria-hidden="true" />
-          <span className="sr-only">{t("common.close")}</span>
-        </DialogPrimitive.Close>
-      </DialogPrimitive.Content>
-    </DialogPortal>
-  );
-});
+          <DialogPrimitive.Close type="button" className={overlayCloseButtonClasses}>
+            <X className="h-4 w-4" aria-hidden="true" />
+            <span className="sr-only">{t("common.close")}</span>
+          </DialogPrimitive.Close>
+        </DialogPrimitive.Content>
+      </DialogPortal>
+    );
+  },
+);
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (

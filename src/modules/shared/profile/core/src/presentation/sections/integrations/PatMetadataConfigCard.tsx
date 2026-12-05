@@ -50,7 +50,7 @@ export function PatMetadataConfigCard({
   onExpiresInDaysChange,
 }: PatMetadataConfigCardProps) {
   const [customDateMode, setCustomDateMode] = useState(
-    !EXPIRY_PRESETS.includes(expiresInDays as (typeof EXPIRY_PRESETS)[number])
+    !EXPIRY_PRESETS.includes(expiresInDays as (typeof EXPIRY_PRESETS)[number]),
   );
 
   const resolvedExpiryFormatted = formatPatExpiryTargetDate(expiresInDays, language);
@@ -70,7 +70,8 @@ export function PatMetadataConfigCard({
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
           <div className="md:col-span-7 space-y-1.5">
             <Label htmlFor="pat-name-input" className="text-xs font-semibold text-nx-ink">
-              {t("profile.integrations.tokenLabelInput")} <span className="text-destructive">*</span>
+              {t("profile.integrations.tokenLabelInput")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Input
               id="pat-name-input"
@@ -104,7 +105,10 @@ export function PatMetadataConfigCard({
                 )}
                 <span className="text-xs font-medium text-nx-ink truncate">{ownerScopeLabel}</span>
               </div>
-              <Badge variant="outline" className="text-[10px] border-nx-line text-nx-ink-3 shrink-0">
+              <Badge
+                variant="outline"
+                className="text-[10px] border-nx-line text-nx-ink-3 shrink-0"
+              >
                 {isPlatformAdmin
                   ? t("profile.integrations.ownerKindPlatform")
                   : t("profile.integrations.ownerKindTenant")}

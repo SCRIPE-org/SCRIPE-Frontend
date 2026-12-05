@@ -72,7 +72,7 @@ const EMPTY: RestrictableCustomFieldKey[] = [];
  */
 export function useRestrictableCustomFieldKeys(
   permissionResource: string | undefined,
-  { enabled = true }: UseRestrictableCustomFieldKeysArgs = {}
+  { enabled = true }: UseRestrictableCustomFieldKeysArgs = {},
 ) {
   const { customFieldRepository } = getCustomFieldsContainer();
 
@@ -109,7 +109,7 @@ export function useRestrictableCustomFieldKeys(
   const matchingEntityTypeKeys = canQuery
     ? entityTypes
         .filter(
-          (item) => item.permissionResource?.toLowerCase() === permissionResource!.toLowerCase()
+          (item) => item.permissionResource?.toLowerCase() === permissionResource!.toLowerCase(),
         )
         .map((item) => item.key)
     : [];
@@ -163,7 +163,7 @@ export function useRestrictableCustomFieldKeys(
    */
   const isTruncated = useMemo(
     () => definitionQueries.some((query) => (query.data?.totalCount ?? 0) > MAX_PAGE_SIZE),
-    [definitionQueries]
+    [definitionQueries],
   );
 
   return {

@@ -1,7 +1,4 @@
-import type {
-  DataExchangeExecuteImportResponseDto,
-  DataTransferJobDto,
-} from "../../domain/types";
+import type { DataExchangeExecuteImportResponseDto, DataTransferJobDto } from "../../domain/types";
 
 /**
  * Constructs a DataTransferJobDto model from execute import API response
@@ -14,7 +11,7 @@ export function buildJobFromExecution(
   isMultiSheet: boolean,
   importMode: string,
   onboardingMode: string,
-  polledJob: DataTransferJobDto | null
+  polledJob: DataTransferJobDto | null,
 ): DataTransferJobDto {
   if (polledJob) return polledJob;
   return {

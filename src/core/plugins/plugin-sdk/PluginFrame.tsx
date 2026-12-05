@@ -73,7 +73,7 @@ export function PluginFrame({
           break;
       }
     },
-    [router, success, error, info]
+    [router, success, error, info],
   );
 
   useEffect(() => {

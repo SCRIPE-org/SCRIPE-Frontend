@@ -1,0 +1,372 @@
+"use client";
+
+import { useState, useMemo, useEffect } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
+import { Button } from "@core/ui/button";
+import { Input } from "@core/ui/input";
+import { Label } from "@core/ui/label";
+import { Badge } from "@core/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
+import { useI18n } from "@core/providers/i18n-provider";
+import type { LeaveType } from "../../domain/entities/LeaveType";
+import type {
+  CreateLeaveRequestPayload,
+  CalculateWorkingDaysResponse,
+} from "../../domain/interfaces/ILeaveService";
+
+interface Props {
+  isOpen: boolean;
+  onClose: () => void;
+  onSubmit: (payload: CreateLeaveRequestPayload) => void;
+  isLoading: boolean;
+  leaveTypes: LeaveType[];
+  initialStaffMemberId?: string;
+  staffList?: Array<{ id: string; employeeCode: string; fullName: string }>;
+  onCalculateWorkingDays?: (params: {
+    staffMemberId: string;
+    startDate: string;
+    endDate: string;
+  }) => Promise<CalculateWorkingDaysResponse>;
+}
+
+export function SubmitLeaveRequestModal({
+  isOpen,
+  onClose,
+  onSubmit,
+  isLoading,
+  leaveTypes,
+  initialStaffMemberId,
+  staffList,
+  onCalculateWorkingDays,
+}: Props) {
+  const { t } = useI18n();
+
+  const [staffMemberId, setStaffMemberId] = useState<string>(initialStaffMemberId ?? "");
+  const [leaveTypeId, setLeaveTypeId] = useState<string>(leaveTypes[0]?.id ?? "");
+  const [startDate, setStartDate] = useState<string>("");
+  const [endDate, setEndDate] = useState<string>("");
+  const [customTotalDays, setCustomTotalDays] = useState<string>("");
+  const [reason, setReason] = useState<string>("");
+  const [attachmentFileName, setAttachmentFileName] = useState<string>("");
+  const [attachmentMediaId, setAttachmentMediaId] = useState<string>("");
+
+  const activeLeaveTypes = useMemo(() => leaveTypes.filter((lt) => lt.isActive), [leaveTypes]);
+
+  const selectedLeaveType = useMemo(
+    () => activeLeaveTypes.find((lt) => lt.id === leaveTypeId) ?? activeLeaveTypes[0],
+    [activeLeaveTypes, leaveTypeId],
+  );
+
+  const [scheduleCalc, setScheduleCalc] = useState<CalculateWorkingDaysResponse | null>(null);
+  const [isCalculating, setIsCalculating] = useState<boolean>(false);
+
+  useEffect(() => {
+    let isCancelled = false;
+    if (onCalculateWorkingDays && staffMemberId && startDate && endDate && startDate <= endDate) {
+      setIsCalculating(true);
+      onCalculateWorkingDays({ staffMemberId, startDate, endDate })
+        .then((res) => {
+          if (!isCancelled) {
+            setScheduleCalc(res);
+            setIsCalculating(false);
+          }
+        })
+        .catch(() => {
+          if (!isCancelled) {
+            setScheduleCalc(null);
+            setIsCalculating(false);
+          }
+        });
+    } else {
+      setScheduleCalc(null);
+      setIsCalculating(false);
+    }
+    return () => {
+      isCancelled = true;
+    };
+  }, [onCalculateWorkingDays, staffMemberId, startDate, endDate]);
+
+  const calculatedDays = useMemo(() => {
+    if (!startDate || !endDate) return 0;
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    if (isNaN(start.getTime()) || isNaN(end.getTime()) || start > end) return 0;
+    const diffTime = end.getTime() - start.getTime();
+    return Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+  }, [startDate, endDate]);
+
+  const effectiveTotalDays =
+    customTotalDays !== ""
+      ? parseFloat(customTotalDays)
+      : (scheduleCalc?.workingDaysCount ?? calculatedDays);
+
+  const isAttachmentMissing = Boolean(
+    selectedLeaveType?.requiresAttachment &&
+    !attachmentFileName.trim() &&
+    !attachmentMediaId.trim(),
+  );
+
+  const isValid = Boolean(
+    staffMemberId.trim() &&
+    selectedLeaveType &&
+    startDate &&
+    endDate &&
+    startDate <= endDate &&
+    effectiveTotalDays > 0 &&
+    reason.trim() &&
+    !isAttachmentMissing,
+  );
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isValid || !selectedLeaveType) return;
+
+    onSubmit({
+      staffMemberId: staffMemberId.trim(),
+      leaveTypeId: selectedLeaveType.id,
+      startDate,
+      endDate,
+      totalDays: effectiveTotalDays,
+      reason: reason.trim(),
+      attachmentFileName: attachmentFileName.trim() || undefined,
+      attachmentMediaId: attachmentMediaId.trim() || undefined,
+    });
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="border-nx-line bg-nx-surface text-nx-ink sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="text-lg font-semibold text-nx-ink">
+            {t("leaves.modals.submitRequest.title")}
+          </DialogTitle>
+          <p className="text-xs text-nx-ink-3">{t("leaves.modals.submitRequest.description")}</p>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit} className="space-y-4 py-2">
+          {/* Employee selector / input */}
+          <div className="space-y-1.5">
+            <Label className="text-xs text-nx-ink-2">
+              {t("leaves.modals.submitRequest.staffMember")}
+            </Label>
+            {staffList && staffList.length > 0 ? (
+              <Select value={staffMemberId} onValueChange={setStaffMemberId}>
+                <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink text-sm">
+                  <SelectValue placeholder={t("leaves.modals.submitRequest.selectStaff")} />
+                </SelectTrigger>
+                <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
+                  {staffList.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      [{s.employeeCode}] {s.fullName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <Input
+                placeholder="Employee ID"
+                value={staffMemberId}
+                onChange={(e) => setStaffMemberId(e.target.value)}
+                className="border-nx-line bg-nx-surface text-nx-ink text-sm"
+                required
+              />
+            )}
+          </div>
+
+          {/* Leave Type selector */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <Label className="text-xs text-nx-ink-2">
+                {t("leaves.modals.submitRequest.leaveType")}
+              </Label>
+              {selectedLeaveType && (
+                <div className="flex items-center gap-1.5">
+                  {selectedLeaveType.deductsFromAnnualBalance && (
+                    <Badge className="border-warning/20 bg-warning/10 text-[10px] text-warning">
+                      {t("leaves.modals.submitRequest.deductsBalance")}
+                    </Badge>
+                  )}
+                  {selectedLeaveType.requiresAttachment && (
+                    <Badge className="border-destructive/20 bg-destructive/10 text-[10px] text-destructive">
+                      {t("leaves.modals.submitRequest.attachmentRequired")}
+                    </Badge>
+                  )}
+                </div>
+              )}
+            </div>
+            <Select value={leaveTypeId} onValueChange={setLeaveTypeId}>
+              <SelectTrigger className="border-nx-line bg-nx-surface text-nx-ink text-sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="border-nx-line bg-nx-surface text-nx-ink">
+                {activeLeaveTypes.map((lt) => (
+                  <SelectItem key={lt.id} value={lt.id}>
+                    {lt.nameEn} ({lt.code})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Date range */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label className="text-xs text-nx-ink-2">
+                {t("leaves.modals.submitRequest.startDate")}
+              </Label>
+              <Input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="border-nx-line bg-nx-surface text-nx-ink text-sm"
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs text-nx-ink-2">
+                {t("leaves.modals.submitRequest.endDate")}
+              </Label>
+              <Input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="border-nx-line bg-nx-surface text-nx-ink text-sm"
+                required
+              />
+            </div>
+          </div>
+
+          {/* Total Days */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <Label className="text-xs text-nx-ink-2">
+                {t("leaves.modals.submitRequest.totalDays")}
+              </Label>
+              <span className="text-[11px] text-nx-ink-3">
+                {t("leaves.modals.submitRequest.calculated", { days: calculatedDays })}
+              </span>
+            </div>
+            <Input
+              type="number"
+              step="0.5"
+              min="0.5"
+              placeholder={calculatedDays.toString()}
+              value={customTotalDays}
+              onChange={(e) => setCustomTotalDays(e.target.value)}
+              className="border-nx-line bg-nx-surface text-nx-ink text-sm font-mono"
+            />
+          </div>
+
+          {isCalculating && (
+            <p className="text-[11px] text-nx-ink-3 animate-pulse">
+              {t("leaves.scheduleAware.calculating")}
+            </p>
+          )}
+
+          {scheduleCalc && (
+            <div className="rounded-lg border border-nx-line bg-nx-raised p-2.5 text-xs space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-nx-ink">
+                  {t("leaves.scheduleAware.breakdownTitle")}
+                </span>
+                <Badge className="border-primary/20 bg-primary/10 text-[10px] text-primary">
+                  {t("leaves.scheduleAware.chargeableDays", {
+                    count: scheduleCalc.workingDaysCount,
+                  })}
+                </Badge>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-center text-[11px] pt-1 border-t border-nx-line">
+                <div className="rounded bg-nx-surface p-1">
+                  <span className="block text-nx-ink-3">
+                    {t("leaves.scheduleAware.calendarDays")}
+                  </span>
+                  <span className="font-mono font-bold text-nx-ink">
+                    {scheduleCalc.calendarDays}
+                  </span>
+                </div>
+                <div className="rounded bg-nx-surface p-1">
+                  <span className="block text-nx-ink-3">{t("leaves.scheduleAware.restDays")}</span>
+                  <span className="font-mono font-bold text-nx-ink">
+                    {scheduleCalc.restDaysCount}
+                  </span>
+                </div>
+                <div className="rounded bg-nx-surface p-1">
+                  <span className="block text-nx-ink-3">{t("leaves.scheduleAware.holidays")}</span>
+                  <span className="font-mono font-bold text-nx-ink">
+                    {scheduleCalc.holidaysCount}
+                  </span>
+                </div>
+              </div>
+              {scheduleCalc.requiresReview && (
+                <p className="text-[10px] text-warning">
+                  ⚠️ {scheduleCalc.reviewReason || t("leaves.scheduleAware.noScheduleWarning")}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Reason */}
+          <div className="space-y-1.5">
+            <Label className="text-xs text-nx-ink-2">
+              {t("leaves.modals.submitRequest.reason")}
+            </Label>
+            <Input
+              placeholder={t("leaves.modals.submitRequest.reasonPlaceholder")}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              className="border-nx-line bg-nx-surface text-nx-ink text-sm"
+              required
+            />
+          </div>
+
+          {/* Attachment fields */}
+          <div className="space-y-2 rounded-lg border border-nx-line bg-nx-raised p-3">
+            <div className="flex items-center justify-between">
+              <Label className="text-xs font-semibold text-nx-ink">
+                {t("leaves.modals.submitRequest.attachment")}
+              </Label>
+              {selectedLeaveType?.requiresAttachment && (
+                <span className="text-[10px] font-medium text-destructive">
+                  *{t("leaves.modals.submitRequest.mandatory")}
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Input
+                placeholder={t("leaves.modals.submitRequest.attachmentName")}
+                value={attachmentFileName}
+                onChange={(e) => setAttachmentFileName(e.target.value)}
+                className="border-nx-line bg-nx-surface text-nx-ink text-xs"
+              />
+              <Input
+                placeholder={t("leaves.modals.submitRequest.attachmentMediaId")}
+                value={attachmentMediaId}
+                onChange={(e) => setAttachmentMediaId(e.target.value)}
+                className="border-nx-line bg-nx-surface text-nx-ink text-xs"
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="mt-4 gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={isLoading}
+              className="border-nx-line text-xs"
+            >
+              {t("common.cancel")}
+            </Button>
+            <Button
+              type="submit"
+              disabled={isLoading || !isValid}
+              className="text-xs font-semibold"
+            >
+              {isLoading ? t("common.saving") : t("leaves.modals.submitRequest.submit")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

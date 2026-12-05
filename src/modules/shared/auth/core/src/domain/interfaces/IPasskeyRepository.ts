@@ -25,10 +25,7 @@ export interface IPasskeyRepository {
   getAll(): Promise<PasskeyEntity[]>;
 
   /** Begin passkey registration — returns WebAuthn options + challengeToken from backend. */
-  beginRegistration(
-    deviceName?: string,
-    mode?: string
-  ): Promise<PasskeyBeginRegistrationOptions>;
+  beginRegistration(deviceName?: string, mode?: string): Promise<PasskeyBeginRegistrationOptions>;
 
   /** Complete passkey registration — send the attestation result and challengeToken to the backend. */
   completeRegistration(
@@ -44,7 +41,7 @@ export interface IPasskeyRepository {
       };
       clientExtensionResults?: Record<string, unknown>;
     },
-    metadata?: PasskeyRegistrationCompletionMetadata
+    metadata?: PasskeyRegistrationCompletionMetadata,
   ): Promise<PasskeyEntity>;
 
   /** Rename a passkey. */

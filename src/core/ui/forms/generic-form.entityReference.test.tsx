@@ -134,7 +134,7 @@ describe("GenericForm entity-reference field — routing to the extension contro
     // extension is never consulted) and queryByRole("textbox") finds the
     // fallthrough `<Input type="entity-reference">`.
     const { container } = render(
-      <GenericForm fields={[FIELD]} onSubmit={async () => {}} onCancel={() => {}} />
+      <GenericForm fields={[FIELD]} onSubmit={async () => {}} onCancel={() => {}} />,
     );
 
     expect(screen.getByRole("combobox", { name: "Assignee" })).toBeInTheDocument();
@@ -151,7 +151,7 @@ describe("GenericForm entity-reference field — routing to the extension contro
         initialValues={{ [FIELD.name]: STORED }}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(receivedProps.at(-1)?.value).toEqual(STORED);
@@ -171,7 +171,7 @@ describe("GenericForm entity-reference field — routing to the extension contro
         initialValues={{ [FIELD.name]: STORED }}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     const stray = container.querySelector<HTMLInputElement>(`input#${CSS.escape(FIELD.name)}`);
@@ -203,7 +203,7 @@ describe("GenericForm entity-reference field — routing to the extension contro
     // render. Counted on the `for` attribute rather than on visible text so a
     // control that labels itself differently cannot mask a duplicate.
     const { container } = render(
-      <GenericForm fields={[FIELD]} onSubmit={async () => {}} onCancel={() => {}} />
+      <GenericForm fields={[FIELD]} onSubmit={async () => {}} onCancel={() => {}} />,
     );
 
     expect(container.querySelectorAll(`label[for="${FIELD.name}"]`)).toHaveLength(1);
@@ -217,7 +217,7 @@ describe("GenericForm entity-reference field — host-owned a11y facts reach the
     expect(receivedProps.at(-1)?.disabled).toBe(true);
     expect(screen.getByRole("combobox", { name: "Assignee" })).toHaveAttribute(
       "aria-disabled",
-      "true"
+      "true",
     );
   });
 
@@ -233,7 +233,7 @@ describe("GenericForm entity-reference field — host-owned a11y facts reach the
         fields={[{ ...FIELD, required: true }]}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
@@ -256,7 +256,7 @@ describe("GenericForm entity-reference field — host-owned a11y facts reach the
         fields={[{ ...FIELD, description: "Who owns this record." }]}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(receivedProps.at(-1)?.describedBy).toBe(`${FIELD.name}-hint`);

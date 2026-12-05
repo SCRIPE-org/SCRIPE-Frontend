@@ -44,10 +44,10 @@ export function useSignupTheme() {
   const htmlIsDark = useSyncExternalStore(
     subscribeHtmlThemeClass,
     getHtmlThemeDarkSnapshot,
-    getServerHtmlThemeSnapshot
+    getServerHtmlThemeSnapshot,
   );
 
-  const isDark = mounted ? (htmlIsDark ?? (resolvedTheme !== "light")) : true;
+  const isDark = mounted ? (htmlIsDark ?? resolvedTheme !== "light") : true;
   const tokens: ThemeTokens = isDark ? DARK_THEME : LIGHT_THEME;
 
   return {

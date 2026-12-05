@@ -19,7 +19,7 @@ import type {
 } from "../types";
 
 function makeColumn(
-  overrides: Partial<DataExchangeColumnDescriptor> & { key: string }
+  overrides: Partial<DataExchangeColumnDescriptor> & { key: string },
 ): DataExchangeColumnDescriptor {
   return {
     displayNameEn: overrides.key,
@@ -155,7 +155,7 @@ describe("mapping-validation domain rules", () => {
       sheet,
       mappings,
       sampleDescriptor,
-      new Set(["InternalMargin"])
+      new Set(["InternalMargin"]),
     );
 
     expect(issues).toEqual([
@@ -266,39 +266,82 @@ describe("mapping-validation domain rules", () => {
 
     it("strips Arabic diacritics and optionally folds Arabic letter variants", () => {
       expect(previewNormalizedSample("مُحَمَّد")).toBe("محمد");
-      expect(previewNormalizedSample("إِبْرَاهِيم", { stripArabicDiacritics: true, normalizeArabicLetters: true })).toBe("ابراهيم");
+      expect(
+        previewNormalizedSample("إِبْرَاهِيم", {
+          stripArabicDiacritics: true,
+          normalizeArabicLetters: true,
+        }),
+      ).toBe("ابراهيم");
     });
 
     it("strips currency symbols and thousands grouping in US and European formats", () => {
-      expect(previewNormalizedSample("SAR 1,250.50", { stripCurrencyAndGrouping: true }, "Decimal")).toBe("1250.50");
-      expect(previewNormalizedSample("1.250,50 €", { stripCurrencyAndGrouping: true }, "Decimal")).toBe("1250.50");
-      expect(previewNormalizedSample("$ 5,000", { stripCurrencyAndGrouping: true }, "Int")).toBe("5000");
+      expect(
+        previewNormalizedSample("SAR 1,250.50", { stripCurrencyAndGrouping: true }, "Decimal"),
+      ).toBe("1250.50");
+      expect(
+        previewNormalizedSample("1.250,50 €", { stripCurrencyAndGrouping: true }, "Decimal"),
+      ).toBe("1250.50");
+      expect(previewNormalizedSample("$ 5,000", { stripCurrencyAndGrouping: true }, "Int")).toBe(
+        "5000",
+      );
     });
 
     it("converts accounting negative parentheses to standard negative sign", () => {
-      expect(previewNormalizedSample("(1,250.50)", { convertAccountingNegatives: true, stripCurrencyAndGrouping: true }, "Decimal")).toBe("-1250.50");
-      expect(previewNormalizedSample("(500)", { convertAccountingNegatives: true }, "Int")).toBe("-500");
+      expect(
+        previewNormalizedSample(
+          "(1,250.50)",
+          { convertAccountingNegatives: true, stripCurrencyAndGrouping: true },
+          "Decimal",
+        ),
+      ).toBe("-1250.50");
+      expect(previewNormalizedSample("(500)", { convertAccountingNegatives: true }, "Int")).toBe(
+        "-500",
+      );
     });
 
     it("normalizes phone numbers to E.164 with defaultCountryDialCode", () => {
-      expect(previewNormalizedSample("0501234567", { defaultCountryDialCode: "+966" }, "Phone")).toBe("+966501234567");
-      expect(previewNormalizedSample("00966501234567", { defaultCountryDialCode: "+966" }, "Phone")).toBe("+966501234567");
+      expect(
+        previewNormalizedSample("0501234567", { defaultCountryDialCode: "+966" }, "Phone"),
+      ).toBe("+966501234567");
+      expect(
+        previewNormalizedSample("00966501234567", { defaultCountryDialCode: "+966" }, "Phone"),
+      ).toBe("+966501234567");
       expect(previewNormalizedSample("+966 50 123 4567", {}, "Phone")).toBe("+966501234567");
     });
 
     it("normalizes email addresses by stripping mailto and lowercasing domain part", () => {
-      expect(previewNormalizedSample("mailto:Sales <INFO@Domain.COM>?subject=hi", { normalizeEmailAddress: true }, "Email")).toBe("INFO@domain.com");
-      expect(previewNormalizedSample("Support <support@scripe.org>", { normalizeEmailAddress: true }, "Email")).toBe("support@scripe.org");
+      expect(
+        previewNormalizedSample(
+          "mailto:Sales <INFO@Domain.COM>?subject=hi",
+          { normalizeEmailAddress: true },
+          "Email",
+        ),
+      ).toBe("INFO@domain.com");
+      expect(
+        previewNormalizedSample(
+          "Support <support@scripe.org>",
+          { normalizeEmailAddress: true },
+          "Email",
+        ),
+      ).toBe("support@scripe.org");
     });
 
     it("splits, trims, and deduplicates multi-value delimited cells", () => {
-      expect(previewNormalizedSample("Alpha; Beta; alpha; Gamma", { multiValueDelimiter: ";" })).toBe("Alpha; Beta; Gamma");
+      expect(
+        previewNormalizedSample("Alpha; Beta; alpha; Gamma", { multiValueDelimiter: ";" }),
+      ).toBe("Alpha; Beta; Gamma");
     });
 
     it("applies casing transformations cleanly", () => {
-      expect(previewNormalizedSample("riyadh central", { caseMode: "Upper" })).toBe("RIYADH CENTRAL");
-      expect(previewNormalizedSample("RIYADH CENTRAL", { caseMode: "Lower" })).toBe("riyadh central");
-      expect(previewNormalizedSample("riyadh central facility", { caseMode: "Title" })).toBe("Riyadh Central Facility");
+      expect(previewNormalizedSample("riyadh central", { caseMode: "Upper" })).toBe(
+        "RIYADH CENTRAL",
+      );
+      expect(previewNormalizedSample("RIYADH CENTRAL", { caseMode: "Lower" })).toBe(
+        "riyadh central",
+      );
+      expect(previewNormalizedSample("riyadh central facility", { caseMode: "Title" })).toBe(
+        "Riyadh Central Facility",
+      );
     });
   });
 });

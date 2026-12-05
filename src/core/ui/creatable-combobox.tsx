@@ -113,7 +113,7 @@ export function CreatableCombobox({
       setQuery("");
       triggerRef.current?.focus();
     },
-    [onChange]
+    [onChange],
   );
 
   const handleClear = React.useCallback(
@@ -123,7 +123,7 @@ export function CreatableCombobox({
       setQuery("");
       triggerRef.current?.focus();
     },
-    [onChange]
+    [onChange],
   );
 
   const hasClear = Boolean(allowClear && value && !disabled);
@@ -149,7 +149,7 @@ export function CreatableCombobox({
               isInvalid &&
                 !disabled &&
                 "border-nx-danger hover:border-nx-danger focus-visible:border-nx-danger focus-visible:shadow-[inset_0_0_0_1px_var(--nx-danger),0_0_0_3px_color-mix(in_srgb,var(--nx-danger)_18%,transparent)]",
-              className
+              className,
             )}
           >
             <span className={cn("truncate", hasClear && "pe-7")}>
@@ -227,7 +227,7 @@ export function CreatableCombobox({
                     <Check
                       className={cn(
                         "h-3.5 w-3.5 shrink-0 text-nx-accent",
-                        isSelected ? "opacity-100" : "opacity-0"
+                        isSelected ? "opacity-100" : "opacity-0",
                       )}
                       aria-hidden="true"
                     />

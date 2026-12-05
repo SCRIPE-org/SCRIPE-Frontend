@@ -63,7 +63,7 @@ export class ContactPointService implements IContactPointService {
       CONTACT_POINT_ENDPOINTS.CREATE,
       data,
       undefined,
-      Object.keys(headers).length > 0 ? { headers } : undefined
+      Object.keys(headers).length > 0 ? { headers } : undefined,
     );
   }
 

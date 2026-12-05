@@ -90,7 +90,7 @@ export interface PasswordPolicyEvaluation {
 /** Translation callback compatible with I18nProvider `t(key, params)`. */
 export type TranslatePasswordPolicyFn = (
   key: string,
-  params?: Record<string, string | number>
+  params?: Record<string, string | number>,
 ) => string;
 
 const UPPERCASE_PATTERN = /\p{Lu}/u;
@@ -103,9 +103,13 @@ const SPECIAL_PATTERN = /[^\p{L}\p{N}]/u;
  */
 export function mapPasswordPolicyDto(dto: PasswordPolicyDto): PasswordPolicyModel {
   const minLength = Math.max(1, Math.floor(dto.minLength));
-  const rawMax = typeof dto.maxLength === "number" && dto.maxLength > 0 ? Math.floor(dto.maxLength) : DEFAULT_PASSWORD_MAX_LENGTH;
+  const rawMax =
+    typeof dto.maxLength === "number" && dto.maxLength > 0
+      ? Math.floor(dto.maxLength)
+      : DEFAULT_PASSWORD_MAX_LENGTH;
   const maxLength = Math.max(minLength, rawMax);
-  const rawHistory = typeof dto.historyCount === "number" && dto.historyCount > 0 ? Math.floor(dto.historyCount) : 0;
+  const rawHistory =
+    typeof dto.historyCount === "number" && dto.historyCount > 0 ? Math.floor(dto.historyCount) : 0;
 
   return {
     minLength,
@@ -127,7 +131,7 @@ export function mapPasswordPolicyDto(dto: PasswordPolicyDto): PasswordPolicyMode
  * (never hardcoding hidden requirements). Returns `null` when no policy fields exist.
  */
 export function mapLegacySetupPolicy(
-  payload: LegacyPasswordPolicyFields | null | undefined
+  payload: LegacyPasswordPolicyFields | null | undefined,
 ): PasswordPolicyModel | null {
   if (!payload) return null;
   if (payload.passwordPolicy) {
@@ -156,7 +160,7 @@ export function mapLegacySetupPolicy(
  */
 export function evaluatePasswordPolicy(
   password: string,
-  policy: PasswordPolicyModel | null | undefined
+  policy: PasswordPolicyModel | null | undefined,
 ): PasswordPolicyEvaluation {
   if (!policy) {
     return {
@@ -255,7 +259,7 @@ export function evaluatePasswordPolicy(
  */
 export function findFirstPolicyViolation(
   password: string,
-  policy: PasswordPolicyModel
+  policy: PasswordPolicyModel,
 ): { key: string; params?: Record<string, number> } | null {
   const evaluation = evaluatePasswordPolicy(password, policy);
   const failed = evaluation.rules.find((rule) => !rule.met);
@@ -283,7 +287,7 @@ export function findFirstPolicyViolation(
  */
 export function createPolicyPasswordSchema(
   policy: PasswordPolicyModel | null | undefined,
-  t: TranslatePasswordPolicyFn
+  t: TranslatePasswordPolicyFn,
 ) {
   return z.string().superRefine((val, ctx) => {
     if (!policy) {

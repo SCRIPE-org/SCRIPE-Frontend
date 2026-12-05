@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const EditionEditWizardView = dynamic(() =>
-  import("@modules/entitlements/editions").then((m) => ({ default: m.EditionEditWizardView }))
+  import("@modules/entitlements/editions").then((m) => ({ default: m.EditionEditWizardView })),
 );
 
 export const metadata: Metadata = {

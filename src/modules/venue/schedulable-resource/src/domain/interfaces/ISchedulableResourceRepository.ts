@@ -12,6 +12,8 @@ export interface SchedulableResourceListParams {
   search?: string;
   /** FacilityOperations-owned profile IDs, used only as neutral cross-module references. */
   facilityResourceProfileIds?: string[];
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /**

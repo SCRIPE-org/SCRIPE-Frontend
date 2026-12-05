@@ -64,8 +64,8 @@ export function ActivitySplitDetail({
       ? account.nameAr
       : account.nameEn
     : activity.accountId
-    ? t("crmActivities.table.accountRef")
-    : t("crmActivities.table.noAccount");
+      ? t("crmActivities.table.accountRef")
+      : t("crmActivities.table.noAccount");
 
   const dateStr = activity.occurredAtUtc;
   const formattedDate = dateStr
@@ -104,7 +104,7 @@ export function ActivitySplitDetail({
 
       {activity.accountId && (
         <div
-          className="p-3 rounded-nx-md border border-nx-line bg-nx-raised/40 hover:border-nx-accent transition-all cursor-pointer flex items-center justify-between"
+          className="p-3 rounded-nx-md border border-nx-line bg-nx-raised hover:border-nx-accent transition-all cursor-pointer flex items-center justify-between"
           onClick={() => {
             if (activity.accountId) onSelectAccount(activity.accountId);
           }}
@@ -115,7 +115,9 @@ export function ActivitySplitDetail({
               <span className="text-xs font-semibold text-nx-ink block hover:text-nx-accent">
                 {accountName}
               </span>
-              <span className="text-[10px] text-nx-ink-3">{t("crmActivities.actions.viewAccount360")}</span>
+              <span className="text-[10px] text-nx-ink-3">
+                {t("crmActivities.actions.viewAccount360")}
+              </span>
             </div>
           </div>
           <ArrowUpRight className="size-3.5 text-nx-ink-3" />
@@ -127,13 +129,13 @@ export function ActivitySplitDetail({
           <span className="text-[11px] font-semibold text-nx-ink uppercase font-mono block">
             {t("crmActivities.detail.notes")}
           </span>
-          <div className="p-3.5 rounded-nx-md border border-nx-line bg-nx-raised/30 text-xs text-nx-ink-2 whitespace-pre-wrap leading-relaxed">
+          <div className="p-3.5 rounded-nx-md border border-nx-line bg-nx-raised text-xs text-nx-ink-2 whitespace-pre-wrap leading-relaxed">
             {activity.bodyText}
           </div>
         </div>
       )}
 
-      <div className="rounded-nx-md border border-nx-line bg-nx-raised/40 p-3 space-y-2">
+      <div className="rounded-nx-md border border-nx-line bg-nx-raised p-3 space-y-2">
         <div className="flex items-center justify-between text-xs">
           <span className="font-semibold text-nx-ink flex items-center gap-1.5">
             <Clock className="size-3.5 text-nx-accent" />
@@ -144,9 +146,7 @@ export function ActivitySplitDetail({
               {activity.workItemStatus}
             </Badge>
           ) : (
-            <span className="text-nx-ink-3 text-[11px]">
-              {t("crmActivities.table.noFollowUp")}
-            </span>
+            <span className="text-nx-ink-3 text-[11px]">{t("crmActivities.table.noFollowUp")}</span>
           )}
         </div>
 

@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const SubscriptionsView = dynamic(() =>
-  import("@modules/entitlements/subscriptions").then((m) => ({ default: m.SubscriptionsView }))
+  import("@modules/entitlements/subscriptions").then((m) => ({ default: m.SubscriptionsView })),
 );
 
 export const metadata: Metadata = {

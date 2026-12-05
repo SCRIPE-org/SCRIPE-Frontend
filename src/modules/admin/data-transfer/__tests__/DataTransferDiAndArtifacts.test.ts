@@ -112,11 +112,7 @@ describe("triggerJobArtifactDownload", () => {
       const clickSpy = vi.spyOn(anchor, "click").mockImplementation(() => {});
       vi.spyOn(document, "createElement").mockReturnValue(anchor);
 
-      triggerJobArtifactDownload(
-        new Blob(["col1\tcol2"]),
-        makeJob({ fileFormat }),
-        "export"
-      );
+      triggerJobArtifactDownload(new Blob(["col1\tcol2"]), makeJob({ fileFormat }), "export");
 
       expect(anchor.download).toBe(`crm.lead-export-export-9b2a4f10.${expectedExt}`);
       expect(clickSpy).toHaveBeenCalledTimes(1);
@@ -124,7 +120,7 @@ describe("triggerJobArtifactDownload", () => {
 
       vi.runAllTimers();
       expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:mock-artifact");
-    }
+    },
   );
 
   it("always downloads rejected rows report as .xlsx even when job.fileFormat is tsv", () => {
@@ -135,7 +131,7 @@ describe("triggerJobArtifactDownload", () => {
     triggerJobArtifactDownload(
       new Blob(["rejected"]),
       makeJob({ kind: "Import", fileFormat: "tsv" }),
-      "rejected"
+      "rejected",
     );
 
     expect(anchor.download).toBe("crm.lead-import-rejected-9b2a4f10.xlsx");

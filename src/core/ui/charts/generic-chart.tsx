@@ -177,7 +177,7 @@ export function GenericChart({
   // `!visibleDatasets[index]` read `!undefined` on the first render, so a
   // freshly mounted chart drew nothing at all until the dataset count changed.
   const [visibleDatasets, setVisibleDatasets] = useState<boolean[]>(() =>
-    new Array(data.datasets?.length ?? 0).fill(true)
+    new Array(data.datasets?.length ?? 0).fill(true),
   );
 
   // Handle click outside to close filter. The ref sits on the wrapper, not on
@@ -229,7 +229,7 @@ export function GenericChart({
         next = [...next].sort((a, b) =>
           typeof a === "number" && typeof b === "number"
             ? a - b
-            : String(a).localeCompare(String(b))
+            : String(a).localeCompare(String(b)),
         );
       if (reverse) next = [...next].reverse();
       return next;
@@ -263,7 +263,7 @@ export function GenericChart({
   // A chart with no series is not a chart with empty axes — it is an empty
   // state, and it says so.
   const hasSeries = (data.datasets ?? []).some(
-    (dataset: any) => Array.isArray(dataset?.data) && dataset.data.length > 0
+    (dataset: any) => Array.isArray(dataset?.data) && dataset.data.length > 0,
   );
   const status: "error" | "loading" | "empty" | "ready" = error
     ? "error"

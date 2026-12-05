@@ -46,7 +46,7 @@ interface Props {
  */
 export function BookingRescheduleDialog(props: Props) {
   const [date, setDate] = useState(() =>
-    new Date(props.currentStartUtc).toISOString().slice(0, 10)
+    new Date(props.currentStartUtc).toISOString().slice(0, 10),
   );
   const [startTime, setStartTime] = useState("09:00");
   const [durationMinutes, setDurationMinutes] = useState(60);

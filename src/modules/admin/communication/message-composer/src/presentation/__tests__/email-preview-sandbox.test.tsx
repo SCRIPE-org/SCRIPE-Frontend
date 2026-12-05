@@ -19,9 +19,11 @@ describe("EmailPreviewDialog sandbox hardening (EMAIL-SANDBOX-01)", () => {
         open={true}
         onOpenChange={vi.fn()}
         subject="Welcome"
-        body={'<p>Hello member</p><script>alert(1)</script><img src="https://cdn.scripe.org/a.png" onerror="alert(2)" />'}
+        body={
+          '<p>Hello member</p><script>alert(1)</script><img src="https://cdn.scripe.org/a.png" onerror="alert(2)" />'
+        }
         recipients={["member@scripe.test"]}
-      />
+      />,
     );
 
     const iframe = screen.getByTitle("messaging.email.previewTitle");

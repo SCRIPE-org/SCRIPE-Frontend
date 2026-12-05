@@ -56,7 +56,7 @@ function buildSchema(t: (key: string) => string) {
         const parsed = parseFloat(val);
         return !isNaN(parsed) && parsed >= 0 && parsed <= 50;
       },
-      { message: t("entitlements.stripeConnect.commissionRateInvalid") }
+      { message: t("entitlements.stripeConnect.commissionRateInvalid") },
     ),
   });
 }

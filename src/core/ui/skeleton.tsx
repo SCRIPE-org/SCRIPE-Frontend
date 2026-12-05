@@ -63,7 +63,7 @@ function Skeleton({ className, shape = "block", lines = 1, ...props }: SkeletonP
               base,
               SKELETON_SHAPES.text,
               // A paragraph does not end flush with the measure.
-              index === lines - 1 ? "w-3/5" : "w-full"
+              index === lines - 1 ? "w-3/5" : "w-full",
             )}
           />
         ))}

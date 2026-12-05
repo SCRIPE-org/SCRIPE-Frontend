@@ -32,12 +32,16 @@ export function OpportunityQuoteTotalsFooter({
     <div className="border-t border-nx-line pt-2 space-y-1 text-[11px] font-mono tabular-nums">
       <div className="flex items-center justify-between text-nx-ink-2">
         <span>{t("crmOpportunities.commercialSuite.subtotalLabel")}</span>
-        <span>{currencyCode} {Math.round(grossSubtotal).toLocaleString()}</span>
+        <span>
+          {currencyCode} {Math.round(grossSubtotal).toLocaleString()}
+        </span>
       </div>
       {discountAmount > 0 && (
         <div className="flex items-center justify-between text-nx-warning-strong">
           <span>{t("crmOpportunities.commercialSuite.discountLabel")}</span>
-          <span>-{currencyCode} {Math.round(discountAmount).toLocaleString()}</span>
+          <span>
+            -{currencyCode} {Math.round(discountAmount).toLocaleString()}
+          </span>
         </div>
       )}
       <div className="flex items-center justify-between text-nx-ink-2">
@@ -52,16 +56,22 @@ export function OpportunityQuoteTotalsFooter({
             className="h-5 w-14 text-[10px] px-1"
           />
         </span>
-        <span>{currencyCode} {Math.round(taxAmount).toLocaleString()}</span>
+        <span>
+          {currencyCode} {Math.round(taxAmount).toLocaleString()}
+        </span>
       </div>
-      <div className="flex items-center justify-between font-bold text-nx-ink pt-1 border-t border-nx-line/60">
+      <div className="flex items-center justify-between font-bold text-nx-ink pt-1 border-t border-nx-line">
         <span>{t("crmOpportunities.commercialSuite.netTotalLabel")}</span>
-        <span>{currencyCode} {Math.round(grandTotal).toLocaleString()}</span>
+        <span>
+          {currencyCode} {Math.round(grandTotal).toLocaleString()}
+        </span>
       </div>
       {convertedTotal !== null && (
         <div className="flex items-center justify-between text-nx-ink-3 text-[10px]">
           <span>{t("crmOpportunities.commercialSuite.convertedTotalLabel")}</span>
-          <span>{baseCurrency} {convertedTotal.toLocaleString()}</span>
+          <span>
+            {baseCurrency} {convertedTotal.toLocaleString()}
+          </span>
         </div>
       )}
     </div>

@@ -115,7 +115,7 @@ async function loginViaUi(
   page: Page,
   identifier: string,
   password: string,
-  loginUrl = "/login"
+  loginUrl = "/login",
 ): Promise<string> {
   await page.goto(loginUrl);
   await waitForAppSettled(page);
@@ -129,7 +129,7 @@ async function loginViaUi(
     await expect(submitBtn).toBeEnabled({ timeout: 5_000 });
 
     const loginResPromise = page.waitForResponse(
-      (res) => res.url().includes("/api/v1/auth/admin/login") && res.request().method() === "POST"
+      (res) => res.url().includes("/api/v1/auth/admin/login") && res.request().method() === "POST",
     );
     await submitBtn.click();
     const loginRes = await loginResPromise;
@@ -187,7 +187,7 @@ async function loginViaApi(
   request: APIRequestContext,
   identifier: string,
   password: string,
-  isPlatformAdmin = false
+  isPlatformAdmin = false,
 ): Promise<{ accessToken: string }> {
   const key = `${identifier}::${isPlatformAdmin ? "1" : "0"}`;
   const cached = apiLoginCache.get(key);
@@ -202,7 +202,10 @@ async function loginViaApi(
       await new Promise((r) => setTimeout(r, Math.min(Math.max(retrySec + 2, 15), 310) * 1000));
       continue;
     }
-    expect(res.ok(), `API login failed for ${identifier}: ${res.status()} ${await res.text()}`).toBeTruthy();
+    expect(
+      res.ok(),
+      `API login failed for ${identifier}: ${res.status()} ${await res.text()}`,
+    ).toBeTruthy();
     const raw = (await res.json()) as {
       accessToken?: string;
       data?: { accessToken?: string };
@@ -236,7 +239,9 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
       timeout: 20_000,
     });
 
-    await expect(page.getByRole("button", { name: /Ahly Corporate ID|Al Ahly SC Enterprise SSO/i })).toBeVisible({
+    await expect(
+      page.getByRole("button", { name: /Ahly Corporate ID|Al Ahly SC Enterprise SSO/i }),
+    ).toBeVisible({
       timeout: 15_000,
     });
     await expect(page.getByRole("button", { name: /Google/i })).toBeVisible({ timeout: 10_000 });
@@ -258,8 +263,12 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
 
     // 1B. Subdomain resolution via http://ahly.localhost:3000/login (without ?_tenant=AHLY)
     await gotoLoginWithSsoDiscovery(page, "http://ahly.localhost:3000/login");
-    await expect(page.locator("body")).toContainText(/Al[-\s]Ahly Sporting Club/i, { timeout: 15_000 });
-    await expect(page.getByRole("button", { name: /Ahly Corporate ID|Al Ahly SC Enterprise SSO/i })).toBeVisible({
+    await expect(page.locator("body")).toContainText(/Al[-\s]Ahly Sporting Club/i, {
+      timeout: 15_000,
+    });
+    await expect(
+      page.getByRole("button", { name: /Ahly Corporate ID|Al Ahly SC Enterprise SSO/i }),
+    ).toBeVisible({
       timeout: 15_000,
     });
 
@@ -267,10 +276,14 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     await page.goto("http://localhost:3000/login?_tenant=UNKNOWN_999");
     await waitForAppSettled(page);
 
-    await expect(page.getByRole("heading", { name: /Not Found/i })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: /Not Found/i })).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByRole("button", { name: /Google/i })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /Microsoft/i })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /Ahly Corporate ID|Al Ahly SC Enterprise SSO/i })).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: /Ahly Corporate ID|Al Ahly SC Enterprise SSO/i }),
+    ).toHaveCount(0);
   });
 
   test("Test 2 — Tenant /account/security (AE) Live DB SSO + Sudo Connect Dialog (BAM-02, SEC-02)", async ({
@@ -291,9 +304,13 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     await expect(ssoCard).toBeVisible({ timeout: 20_000 });
 
     // Real DB providers must be rendered
-    await expect(page.getByTestId("enterprise-sso-tile-ahly-okta")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("enterprise-sso-tile-ahly-okta")).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByTestId("enterprise-sso-tile-google")).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId("enterprise-sso-tile-microsoft")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("enterprise-sso-tile-microsoft")).toBeVisible({
+      timeout: 15_000,
+    });
 
     const cardText = await ssoCard.innerText();
     expect(cardText).toContain("Al Ahly SC Enterprise SSO");
@@ -316,14 +333,20 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     await setTheme(page, "dark");
     await setLanguageAndReload(page, "ar");
     await setTheme(page, "dark");
-    await expect(page.getByTestId("connected-enterprise-sso-card")).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByTestId("connected-enterprise-sso-card")).toContainText(/[\u0600-\u06FF]/);
+    await expect(page.getByTestId("connected-enterprise-sso-card")).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect(page.getByTestId("connected-enterprise-sso-card")).toContainText(
+      /[\u0600-\u06FF]/,
+    );
     await safeScreenshot(page, "08-account-security-ar-rtl.png", true);
 
     // Restore EN + Dark Mode
     await setLanguageAndReload(page, "en");
     await setTheme(page, "dark");
-    await expect(page.getByTestId("enterprise-sso-tile-ahly-okta")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId("enterprise-sso-tile-ahly-okta")).toBeVisible({
+      timeout: 20_000,
+    });
 
     // Open Sudo-gated Federated Handshake Dialog on Al Ahly SC Enterprise SSO
     await page.getByTestId("connect-sso-ahly-okta").click();
@@ -348,7 +371,10 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     browser,
   }) => {
     const ahlyContext = fs.existsSync(ahlyStoragePath)
-      ? await browser.newContext({ viewport: { width: 1440, height: 900 }, storageState: ahlyStoragePath })
+      ? await browser.newContext({
+          viewport: { width: 1440, height: 900 },
+          storageState: ahlyStoragePath,
+        })
       : await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ahlyContext.newPage();
     try {
@@ -378,7 +404,8 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
       try {
         // Toggle OFF -> wait for PUT -> reload -> verify persistence
         const putOffPromise = page.waitForResponse(
-          (res) => res.url().includes("/api/v1/identity-providers/") && res.request().method() === "PUT"
+          (res) =>
+            res.url().includes("/api/v1/identity-providers/") && res.request().method() === "PUT",
         );
         await activeSwitch.click();
         const putOffRes = await putOffPromise;
@@ -386,18 +413,24 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
 
         await page.reload();
         await waitForAppSettled(page);
-        await expect(page.getByTestId("toggle-active-switch-ahly-okta")).toHaveAttribute("aria-checked", "false", {
-          timeout: 15_000,
-        });
+        await expect(page.getByTestId("toggle-active-switch-ahly-okta")).toHaveAttribute(
+          "aria-checked",
+          "false",
+          {
+            timeout: 15_000,
+          },
+        );
 
         // Verify /login?_tenant=AHLY hides Al Ahly SC Enterprise SSO while inactive
         const anonContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
         const anonPage = await anonContext.newPage();
         try {
           await gotoLoginWithSsoDiscovery(anonPage, "http://localhost:3000/login?_tenant=AHLY");
-          await expect(anonPage.getByRole("button", { name: /Google/i })).toBeVisible({ timeout: 15_000 });
+          await expect(anonPage.getByRole("button", { name: /Google/i })).toBeVisible({
+            timeout: 15_000,
+          });
           await expect(
-            anonPage.getByRole("button", { name: /Ahly Corporate ID|Al Ahly SC Enterprise SSO/i })
+            anonPage.getByRole("button", { name: /Ahly Corporate ID|Al Ahly SC Enterprise SSO/i }),
           ).toHaveCount(0);
         } finally {
           await anonContext.close();
@@ -411,7 +444,8 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
         const state = await restoreSwitch.getAttribute("aria-checked");
         if (state !== "true") {
           const putOnPromise = page.waitForResponse(
-            (res) => res.url().includes("/api/v1/identity-providers/") && res.request().method() === "PUT"
+            (res) =>
+              res.url().includes("/api/v1/identity-providers/") && res.request().method() === "PUT",
           );
           await restoreSwitch.click();
           const putOnRes = await putOnPromise;
@@ -419,9 +453,13 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
         }
         await page.reload();
         await waitForAppSettled(page);
-        await expect(page.getByTestId("toggle-active-switch-ahly-okta")).toHaveAttribute("aria-checked", "true", {
-          timeout: 15_000,
-        });
+        await expect(page.getByTestId("toggle-active-switch-ahly-okta")).toHaveAttribute(
+          "aria-checked",
+          "true",
+          {
+            timeout: 15_000,
+          },
+        );
       }
     } finally {
       await ahlyContext.close();
@@ -448,7 +486,9 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     const ssoCard = page.getByTestId("connected-enterprise-sso-card");
     await expect(ssoCard).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId("enterprise-sso-tile-google")).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId("enterprise-sso-tile-microsoft")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("enterprise-sso-tile-microsoft")).toBeVisible({
+      timeout: 15_000,
+    });
 
     await ssoCard.scrollIntoViewIfNeeded();
     await page.waitForTimeout(250);
@@ -461,11 +501,13 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     });
     expect(tenantsRes.ok(), `Failed listing tenants: ${tenantsRes.status()}`).toBeTruthy();
     const tenantsJson = await tenantsRes.json();
-    const tenantsList: Array<{ id: string; code?: string; name?: string }> = Array.isArray(tenantsJson)
+    const tenantsList: Array<{ id: string; code?: string; name?: string }> = Array.isArray(
+      tenantsJson,
+    )
       ? tenantsJson
-      : tenantsJson?.items ?? tenantsJson?.data ?? [];
+      : (tenantsJson?.items ?? tenantsJson?.data ?? []);
     const ahlyTenant = tenantsList.find(
-      (t) => t.code?.toUpperCase() === "AHLY" || /ahly/i.test(t.name ?? "")
+      (t) => t.code?.toUpperCase() === "AHLY" || /ahly/i.test(t.name ?? ""),
     );
     expect(ahlyTenant?.id, "Al-Ahly tenant not found in /api/v1/tenants").toBeTruthy();
     const ahlyEncryptedId = ahlyTenant!.id;
@@ -480,7 +522,9 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     await idpTab.click();
     await waitForAppSettled(page);
 
-    await expect(page.locator("body")).toContainText("Al Ahly SC Enterprise SSO", { timeout: 15_000 });
+    await expect(page.locator("body")).toContainText("Al Ahly SC Enterprise SSO", {
+      timeout: 15_000,
+    });
     await expect(page.getByRole("button", { name: /Test Connection/i }).first()).toBeVisible();
     await expect(page.getByRole("button", { name: /Add (Identity )?Provider/i })).toBeVisible();
 
@@ -495,7 +539,9 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     // Click the Edit icon button on the Security settings card in the "Settings" tab
     const editSecurityBtn = page
       .getByRole("tabpanel", { name: /Settings/i })
-      .locator("xpath=//div[contains(., 'Security')]/following-sibling::button[@aria-label='Edit']");
+      .locator(
+        "xpath=//div[contains(., 'Security')]/following-sibling::button[@aria-label='Edit']",
+      );
     await expect(editSecurityBtn).toBeVisible({ timeout: 15_000 });
     await editSecurityBtn.click();
 
@@ -512,7 +558,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
       await customOption.click();
 
       const savePutPromise = page.waitForResponse(
-        (res) => res.url().includes("/settings") && res.request().method() === "PUT"
+        (res) => res.url().includes("/settings") && res.request().method() === "PUT",
       );
       await page.getByRole("dialog").getByRole("button", { name: /Save/i }).click();
       const savePutRes = await savePutPromise;
@@ -526,7 +572,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
         await setTheme(anonPage, "dark");
 
         await expect(
-          anonPage.getByRole("button", { name: /Ahly Corporate ID|Al Ahly SC Enterprise SSO/i })
+          anonPage.getByRole("button", { name: /Ahly Corporate ID|Al Ahly SC Enterprise SSO/i }),
         ).toBeVisible({ timeout: 15_000 });
         await expect(anonPage.getByRole("button", { name: /Google/i })).toHaveCount(0);
         await expect(anonPage.getByRole("button", { name: /Microsoft/i })).toHaveCount(0);
@@ -537,23 +583,28 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
       }
     } finally {
       // Restore Al-Ahly identityProviderMode cleanly back to "inherit"
-      const restoreRes = await request.put(`${API_URL}/api/v1/tenants/${ahlyEncryptedId}/settings`, {
-        headers: mutationHeaders(platformApi.accessToken),
-        data: { identityProviderMode: "inherit" },
-      });
+      const restoreRes = await request.put(
+        `${API_URL}/api/v1/tenants/${ahlyEncryptedId}/settings`,
+        {
+          headers: mutationHeaders(platformApi.accessToken),
+          data: { identityProviderMode: "inherit" },
+        },
+      );
       expect(
         restoreRes.ok(),
-        `Failed restoring identityProviderMode=inherit: ${restoreRes.status()} ${await restoreRes.text()}`
+        `Failed restoring identityProviderMode=inherit: ${restoreRes.status()} ${await restoreRes.text()}`,
       ).toBeTruthy();
     }
   });
 
-  test("Test 5 — Live OWASP & Runtime Security Smoke Checks (BAM-06..BAM-09)", async ({ request }) => {
+  test("Test 5 — Live OWASP & Runtime Security Smoke Checks (BAM-06..BAM-09)", async ({
+    request,
+  }) => {
     const ahlySession = await loginViaApi(request, AHLY_ADMIN_EMAIL, password);
 
-    async function sendSkippingRateLimit<T extends { status(): number; headers(): Record<string, string> }>(
-      fn: () => Promise<T>
-    ): Promise<T> {
+    async function sendSkippingRateLimit<
+      T extends { status(): number; headers(): Record<string, string> },
+    >(fn: () => Promise<T>): Promise<T> {
       for (let attempt = 0; attempt < 3; attempt++) {
         const res = await fn();
         if (res.status() === 429 && attempt < 2) {
@@ -572,7 +623,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     const appleRes = await sendSkippingRateLimit(() =>
       request.post(`${API_URL}/api/v1/auth/user/login/apple`, {
         data: { token: forgedAppleJwt },
-      })
+      }),
     );
     expect([400, 401, 422]).toContain(appleRes.status());
     expect(appleRes.status()).not.toBe(200);
@@ -590,7 +641,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
       {
         headers: mutationHeaders(ahlySession.accessToken),
         data: { identityProviderId: "fake-id", redirectUri: "http://localhost:3000/sso/callback" },
-      }
+      },
     );
     expect([401, 403]).toContain(initNoSudoRes.status());
 
@@ -598,8 +649,8 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     const getAuthzRes = await sendSkippingRateLimit(() =>
       request.get(
         `${API_URL}/connect/authorize?client_id=scripe-athlete-portal&response_type=code&redirect_uri=${encodeURIComponent("javascript:alert(1)")}&scope=openid`,
-        { maxRedirects: 0 }
-      )
+        { maxRedirects: 0 },
+      ),
     );
     expect(getAuthzRes.status()).toBe(400);
     expect(getAuthzRes.headers()["location"] || "").not.toMatch(/^javascript:/i);
@@ -614,7 +665,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
           scope: "openid",
           decision: "deny",
         },
-      })
+      }),
     );
     expect(postDenyRes.status()).toBe(400);
     expect(postDenyRes.headers()["location"] || "").not.toMatch(/^javascript:/i);
@@ -624,7 +675,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
       request.post(`${API_URL}/api/v1/auth/sudo/verify`, {
         headers: mutationHeaders(ahlySession.accessToken),
         data: { method: "password", password },
-      })
+      }),
     );
     expect(sudoRes.ok(), `Sudo verify failed: ${sudoRes.status()}`).toBeTruthy();
     const { sudoToken } = (await sudoRes.json()) as { sudoToken: string };
@@ -642,7 +693,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     });
     expect(
       patCreateRes.ok(),
-      `PAT creation failed: ${patCreateRes.status()} ${await patCreateRes.text()}`
+      `PAT creation failed: ${patCreateRes.status()} ${await patCreateRes.text()}`,
     ).toBeTruthy();
     const patCreated = (await patCreateRes.json()) as {
       id: string;
@@ -670,11 +721,11 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
         `${API_URL}/api/v1/account/integrations/PAT/${patCreated.id}`,
         {
           headers: mutationHeaders(ahlySession.accessToken, { "X-Sudo-Token": sudoToken }),
-        }
+        },
       );
       expect(
         revokeRes.ok(),
-        `PAT revocation failed: ${revokeRes.status()} ${await revokeRes.text()}`
+        `PAT revocation failed: ${revokeRes.status()} ${await revokeRes.text()}`,
       ).toBeTruthy();
     }
 
@@ -691,7 +742,10 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
     browserName,
   }) => {
     const ahlyContext = fs.existsSync(ahlyStoragePath)
-      ? await browser.newContext({ viewport: { width: 1440, height: 900 }, storageState: ahlyStoragePath })
+      ? await browser.newContext({
+          viewport: { width: 1440, height: 900 },
+          storageState: ahlyStoragePath,
+        })
       : await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ahlyContext.newPage();
 
@@ -712,7 +766,8 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
       }
 
       // 6A. Cross-tenant & platform-boundary isolation checks for Tenant Admin (ahly.admin)
-      const tenantAccessToken = (await loginViaApi(request, AHLY_ADMIN_EMAIL, password)).accessToken;
+      const tenantAccessToken = (await loginViaApi(request, AHLY_ADMIN_EMAIL, password))
+        .accessToken;
       const platformApi = await loginViaApi(request, PLATFORM_ADMIN_ID, password, true);
 
       // Resolve a sibling competitor tenant (e.g. City / Falcon / Apex) via Platform Admin
@@ -721,11 +776,13 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
       });
       expect(allTenantsRes.ok()).toBeTruthy();
       const allTenantsBody = await allTenantsRes.json();
-      const allTenants: Array<{ id: string; code?: string; name?: string }> = Array.isArray(allTenantsBody)
+      const allTenants: Array<{ id: string; code?: string; name?: string }> = Array.isArray(
+        allTenantsBody,
+      )
         ? allTenantsBody
-        : allTenantsBody?.items ?? allTenantsBody?.data ?? [];
+        : (allTenantsBody?.items ?? allTenantsBody?.data ?? []);
       const foreignTenant = allTenants.find(
-        (t) => t.code && !/ahly/i.test(t.code) && !/ahly/i.test(t.name ?? "")
+        (t) => t.code && !/ahly/i.test(t.code) && !/ahly/i.test(t.name ?? ""),
       );
       expect(foreignTenant?.id, "Expected at least one non-Ahly tenant in seeded DB").toBeTruthy();
 
@@ -735,9 +792,11 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
       });
       if (scopedTenantsRes.ok()) {
         const scopedBody = await scopedTenantsRes.json();
-        const scopedItems: Array<{ id: string; code?: string; name?: string }> = Array.isArray(scopedBody)
+        const scopedItems: Array<{ id: string; code?: string; name?: string }> = Array.isArray(
+          scopedBody,
+        )
           ? scopedBody
-          : scopedBody?.items ?? scopedBody?.data ?? [];
+          : (scopedBody?.items ?? scopedBody?.data ?? []);
         expect(scopedItems.some((t) => t.id === foreignTenant!.id)).toBe(false);
       } else {
         expect([401, 403]).toContain(scopedTenantsRes.status());
@@ -754,7 +813,7 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
         `${API_URL}/api/v1/tenants/${foreignTenant!.id}/identity-providers`,
         {
           headers: { Authorization: `Bearer ${tenantAccessToken}` },
-        }
+        },
       );
       expect([401, 403]).toContain(platformIdpSurfaceRes.status());
 
@@ -787,7 +846,12 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
           const pwdInput = page
             .getByTestId("sudo-password-input")
             .or(page.getByPlaceholder(/Enter account password/i));
-          if (await pwdInput.first().isVisible().catch(() => false)) {
+          if (
+            await pwdInput
+              .first()
+              .isVisible()
+              .catch(() => false)
+          ) {
             await pwdInput.first().fill(password);
           } else {
             const pwdTab = page.getByTestId("sudo-tab-password");
@@ -811,7 +875,9 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
           await setTheme(page, "dark");
 
           await page.getByTestId("open-enroll-passkey-btn").click();
-          await expect(page.getByTestId("passkey-option-platform")).toBeVisible({ timeout: 10_000 });
+          await expect(page.getByTestId("passkey-option-platform")).toBeVisible({
+            timeout: 10_000,
+          });
           await safeScreenshot(page, "10-passkey-enrollment-wizard.png", false);
 
           await page.getByTestId("passkey-option-platform").click();
@@ -844,7 +910,9 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
           await expect(userMenuBtn).toBeVisible({ timeout: 10_000 });
           await userMenuBtn.click();
 
-          const signOutItem = page.getByRole("menuitem", { name: /sign out|log out|تسجيل الخروج/i });
+          const signOutItem = page.getByRole("menuitem", {
+            name: /sign out|log out|تسجيل الخروج/i,
+          });
           await expect(signOutItem).toBeVisible({ timeout: 5_000 });
           await signOutItem.click();
 
@@ -860,7 +928,9 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
           // 6D. Passwordless Sign-In using newly registered WebAuthn Passkey + clean teardown
           await page.locator("#identifier").fill(AHLY_ADMIN_EMAIL);
           await page.getByTestId("login-passkey-chip").click();
-          await expect(page.getByTestId("passkey-authenticate-btn")).toBeVisible({ timeout: 10_000 });
+          await expect(page.getByTestId("passkey-authenticate-btn")).toBeVisible({
+            timeout: 10_000,
+          });
           await page.waitForTimeout(550);
           await safeScreenshot(page, "13-passkey-login-challenge.png", false);
 
@@ -873,11 +943,13 @@ test.describe("SCRIPE Identity & Multi-Tenant SSO Live Verification (Unmocked)",
           await waitForAppSettled(page);
           await expect(page.getByTestId(`passkey-row-${enrolledPasskeyId}`)).toContainText(
             passkeyLabel,
-            { timeout: 15_000 }
+            { timeout: 15_000 },
           );
           await safeScreenshot(page, "14-post-passkey-login-verified.png", true);
         } finally {
-          await cdp.send("WebAuthn.removeVirtualAuthenticator", { authenticatorId }).catch(() => {});
+          await cdp
+            .send("WebAuthn.removeVirtualAuthenticator", { authenticatorId })
+            .catch(() => {});
           await cdp.detach().catch(() => {});
         }
       } else {

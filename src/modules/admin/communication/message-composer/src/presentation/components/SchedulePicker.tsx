@@ -174,7 +174,7 @@ export function SchedulePicker({ value, onChange, disabled }: SchedulePickerProp
                   checked
                     ? "border-nx-accent bg-nx-accent-wash shadow-[inset_0_0_0_1px_var(--nx-accent)] hover:bg-nx-accent-wash"
                     : "border-nx-line hover:border-nx-line-hi hover:bg-transparent",
-                  disabled && "cursor-not-allowed opacity-50"
+                  disabled && "cursor-not-allowed opacity-50",
                 )}
                 onClick={() => update({ mode: mode.id })}
                 onKeyDown={(e) => onModeKeyDown(e, index)}

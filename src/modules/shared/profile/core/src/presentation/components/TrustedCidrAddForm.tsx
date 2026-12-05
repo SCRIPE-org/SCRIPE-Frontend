@@ -95,9 +95,7 @@ export function TrustedCidrAddForm({
             placeholder={t("profile.passkeys.cidrPlaceholder")}
             className="h-8 text-xs font-mono bg-nx-surface border-nx-line text-nx-ink"
           />
-          <p className="text-[11px] text-nx-ink-3">
-            {t("profile.passkeys.cidrFormatHelper")}
-          </p>
+          <p className="text-[11px] text-nx-ink-3">{t("profile.passkeys.cidrFormatHelper")}</p>
         </div>
 
         <div className="space-y-1">

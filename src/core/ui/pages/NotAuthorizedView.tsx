@@ -76,8 +76,7 @@ export default function NotAuthorizedView() {
                 onClick={() => {
                   appLogger.ui("Home button clicked");
                   const landingRoute = useNavigationStore.getState().landingResolution?.route;
-                  const safeTarget =
-                    landingRoute && landingRoute !== "/" ? landingRoute : "/hub";
+                  const safeTarget = landingRoute && landingRoute !== "/" ? landingRoute : "/hub";
                   router.push(safeTarget);
                 }}
                 variant="outline"

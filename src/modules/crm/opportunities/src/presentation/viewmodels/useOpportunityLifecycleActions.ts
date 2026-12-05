@@ -72,19 +72,28 @@ export function useOpportunityLifecycleActions(
 
   const handleCloseOpportunity = useCallback(
     (input: CloseOpportunityInput) =>
-      runMutation(() => getCrmContainer().opportunityRepository.closeOpportunity(input), "Failed to close opportunity"),
+      runMutation(
+        () => getCrmContainer().opportunityRepository.closeOpportunity(input),
+        "Failed to close opportunity",
+      ),
     [runMutation],
   );
 
   const handleReopenOpportunity = useCallback(
     (input: ReopenOpportunityInput) =>
-      runMutation(() => getCrmContainer().opportunityRepository.reopenOpportunity(input), "Failed to reopen opportunity"),
+      runMutation(
+        () => getCrmContainer().opportunityRepository.reopenOpportunity(input),
+        "Failed to reopen opportunity",
+      ),
     [runMutation],
   );
 
   const handleAssignOwner = useCallback(
     (input: AssignOpportunityOwnerInput) =>
-      runMutation(() => getCrmContainer().opportunityRepository.assignOwner(input), "Failed to assign owner"),
+      runMutation(
+        () => getCrmContainer().opportunityRepository.assignOwner(input),
+        "Failed to assign owner",
+      ),
     [runMutation],
   );
 

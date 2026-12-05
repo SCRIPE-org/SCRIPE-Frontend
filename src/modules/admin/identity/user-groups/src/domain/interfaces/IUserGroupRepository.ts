@@ -17,6 +17,8 @@ export interface UserGroupListParams {
   search?: string;
   tenantId?: string;
   isActive?: boolean;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /**

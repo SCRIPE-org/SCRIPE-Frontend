@@ -53,7 +53,7 @@ const AlertDialogContent = React.forwardRef<
         modalSurfaceClasses,
         modalMotionClasses,
         "data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] motion-safe:data-[state=closed]:zoom-out-95 motion-safe:data-[state=open]:zoom-in-95",
-        className
+        className,
       )}
       {...props}
     />

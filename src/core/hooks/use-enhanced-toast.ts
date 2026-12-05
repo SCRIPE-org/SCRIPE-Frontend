@@ -1,11 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  toast as sileoToast,
-  subscribeActiveToasts,
-  getActiveToasts,
-} from "@core/ui/sileo-toast";
+import { toast as sileoToast, subscribeActiveToasts, getActiveToasts } from "@core/ui/sileo-toast";
 import type {
   ActiveToastDescriptor,
   SileoButton,

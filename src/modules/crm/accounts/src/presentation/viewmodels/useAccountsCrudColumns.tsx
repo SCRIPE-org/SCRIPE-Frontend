@@ -2,58 +2,62 @@
 
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Badge } from "@core/ui/badge";
-import { Building2, Users, Briefcase, Calendar } from "lucide-react";
-import type { CrudColumn } from "@core/crud/components/generic-crud-view";
+import { Building2, Calendar } from "lucide-react";
+import { CellDate, CellIdentity, CellNumeric } from "@core/crud/cells";
+import type { DataGridColumn } from "@core/crud/table/types";
 import type { CrmAccount } from "../../domain/entities/AccountEntity";
 import { AccountStatusBadge } from "../components/AccountStatusBadge";
 
 /** Builds column definitions for the CRM Accounts `GenericCrudView` table. */
 export function useAccountsCrudColumns(
   language: string,
-  t: (key: string) => string
-): CrudColumn<CrmAccount>[] {
+  t: (key: string) => string,
+): DataGridColumn<CrmAccount>[] {
   const router = useRouter();
 
-  return useMemo<CrudColumn<CrmAccount>[]>(
+  return useMemo<DataGridColumn<CrmAccount>[]>(
     () => [
       {
         key: "partyLegalNameEn",
         label: t("crmAccounts.table.account"),
+        locked: true,
         sortable: true,
-        render: (_val, account: CrmAccount) => (
-          <div
-            className="flex items-center gap-2.5 cursor-pointer"
-            data-testid={`account-row-link-${account.id}`}
-            onClick={() => router.push(`/crm/accounts/${account.id}`)}
-          >
-            <div className="size-7 rounded-nx-md bg-nx-raised border border-nx-line flex items-center justify-center shrink-0">
-              <Building2 className="size-3.5 text-nx-accent" />
-            </div>
-            <div>
-              <span className="font-semibold text-nx-ink block hover:text-nx-accent transition-colors">
-                {language === "ar" && account.partyLegalNameAr
-                  ? account.partyLegalNameAr
-                  : account.partyLegalNameEn}
-              </span>
-              {language !== "ar" && account.partyLegalNameAr && (
-                <span className="text-[11px] text-nx-ink-3 block font-arabic">
-                  {account.partyLegalNameAr}
+        priority: "core",
+        minWidth: 220,
+        render: (_val, account: CrmAccount) => {
+          const displayName =
+            language === "ar" && account.partyLegalNameAr
+              ? account.partyLegalNameAr
+              : account.partyLegalNameEn;
+          const secondary =
+            language !== "ar" && account.partyLegalNameAr
+              ? account.partyLegalNameAr
+              : account.commercialNotes || undefined;
+          return (
+            <CellIdentity
+              leading={
+                <div className="size-7 rounded-nx-md bg-nx-raised border border-nx-line flex items-center justify-center shrink-0">
+                  <Building2 className="size-3.5 text-nx-accent" aria-hidden="true" />
+                </div>
+              }
+              primary={
+                <span data-testid={`account-row-link-${account.id}`} className="block truncate">
+                  {displayName}
                 </span>
-              )}
-              {account.commercialNotes && (
-                <span className="text-[11px] text-nx-ink-3 line-clamp-1 mt-0.5 max-w-xs">
-                  {account.commercialNotes}
-                </span>
-              )}
-            </div>
-          </div>
-        ),
+              }
+              secondary={secondary}
+              onClick={() => router.push(`/crm/accounts/${account.id}`)}
+            />
+          );
+        },
       },
       {
         key: "commercialTierCode",
         label: t("crmAccounts.table.tier"),
         sortable: true,
+        priority: "core",
+        groupable: true,
+        minWidth: 120,
         render: (_val, account: CrmAccount) => (
           <AccountStatusBadge tierCode={account.commercialTierCode} />
         ),
@@ -61,8 +65,12 @@ export function useAccountsCrudColumns(
       {
         key: "preferredCurrencyCode",
         label: t("crmAccounts.table.currency"),
+        sortable: true,
+        priority: "secondary",
+        groupable: true,
+        minWidth: 96,
         render: (_val, account: CrmAccount) => (
-          <span className="text-nx-ink font-mono font-medium">
+          <span className="text-xs font-medium text-nx-ink-2 tabular-nums">
             {account.preferredCurrencyCode || "SAR"}
           </span>
         ),
@@ -71,50 +79,47 @@ export function useAccountsCrudColumns(
         key: "linkedContactsCount",
         label: t("crmAccounts.table.contacts"),
         sortable: true,
+        priority: "core",
+        numeric: true,
+        align: "end",
+        minWidth: 105,
         render: (_val, account: CrmAccount) => (
-          <Badge
-            variant="outline"
-            className="border-nx-line bg-nx-raised/60 text-nx-ink-2 gap-1 font-mono tabular-nums text-[11px]"
-          >
-            <Users className="size-3 text-nx-ink-3" />
-            {account.linkedContactsCount}
-          </Badge>
+          <CellNumeric value={account.linkedContactsCount} format="number" align="end" />
         ),
       },
       {
         key: "activeOpportunitiesCount",
         label: t("crmAccounts.table.opportunities"),
         sortable: true,
+        priority: "core",
+        numeric: true,
+        align: "end",
+        minWidth: 105,
         render: (_val, account: CrmAccount) => (
-          <Badge
-            variant="outline"
-            className="border-nx-line bg-nx-raised/60 text-nx-ink-2 gap-1 font-mono tabular-nums text-[11px]"
-          >
-            <Briefcase className="size-3 text-nx-ink-3" />
-            {account.activeOpportunitiesCount}
-          </Badge>
+          <CellNumeric
+            value={account.activeOpportunitiesCount}
+            format="number"
+            align="end"
+            emphasize
+          />
         ),
       },
       {
         key: "createdAt",
         label: t("crmAccounts.table.createdAt"),
         sortable: true,
-        render: (_val, account: CrmAccount) => {
-          const formattedDate = account.createdAt
-            ? new Date(account.createdAt).toLocaleDateString(
-                language === "ar" ? "ar-SA" : "en-US",
-                { month: "short", day: "numeric", year: "numeric" }
-              )
-            : "—";
-          return (
-            <div className="flex items-center gap-1 text-nx-ink-3 text-[11px]">
-              <Calendar className="size-3 text-nx-ink-3" />
-              {formattedDate}
-            </div>
-          );
-        },
+        priority: "detail",
+        minWidth: 120,
+        render: (_val, account: CrmAccount) => (
+          <CellDate
+            value={account.createdAt}
+            format="medium"
+            muted
+            leadingIcon={<Calendar className="size-3.5" />}
+          />
+        ),
       },
     ],
-    [language, t, router]
+    [language, t, router],
   );
 }

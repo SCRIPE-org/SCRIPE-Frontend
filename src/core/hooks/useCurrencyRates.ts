@@ -51,7 +51,7 @@ export function useCurrencyRates() {
         setLoadingRates(false);
       }
     },
-    [exchangeRates, setRates, setLoadingRates]
+    [exchangeRates, setRates, setLoadingRates],
   );
 
   return {

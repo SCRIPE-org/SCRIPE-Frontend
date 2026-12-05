@@ -56,7 +56,7 @@ export function CatalogStatsSection({ items, loading, t, className }: CatalogSta
         tone: "warning" as const,
       },
     ],
-    [items, t]
+    [items, t],
   );
 
   return (

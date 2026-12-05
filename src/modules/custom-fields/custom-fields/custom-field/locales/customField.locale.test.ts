@@ -76,7 +76,7 @@ describe("customField.valueTypes -- media and rich-text labels", () => {
     (leaf) => {
       expect(en.customField.valueTypes).toHaveProperty(leaf);
       expect(ar.customField.valueTypes).toHaveProperty(leaf);
-    }
+    },
   );
 
   it("keeps the whole valueTypes block at en/ar parity, in both directions", () => {
@@ -90,7 +90,7 @@ describe("customField.valueTypes -- media and rich-text labels", () => {
       expect(value.trim()).toBe(value);
       expect(value.length).toBeGreaterThan(1);
       expect(value).toMatch(ARABIC_CHAR);
-    }
+    },
   );
 });
 
@@ -100,7 +100,7 @@ describe("customField.values -- media and rich-text message mirrors", () => {
     (leaf) => {
       expect(en.customField.values).toHaveProperty(leaf);
       expect(ar.customField.values).toHaveProperty(leaf);
-    }
+    },
   );
 
   it("keeps the whole values block at en/ar parity, in both directions", () => {
@@ -114,7 +114,7 @@ describe("customField.values -- media and rich-text message mirrors", () => {
       expect(value.length).toBeGreaterThan(10);
       expect(value).toMatch(ARABIC_CHAR);
       expect(value).not.toMatch(/TODO|FIXME/i);
-    }
+    },
   );
 
   it("interpolates the field name in every media and rich-text message, in both locales", () => {
@@ -189,10 +189,10 @@ describe("customField.mediaReference -- the media control's copy", () => {
     // is used" would pass against a control that ignored `imagesOnly` entirely.
     for (const locale of [en, ar]) {
       expect(locale.customField.mediaReference.fileAttached).not.toBe(
-        locale.customField.mediaReference.imageAttached
+        locale.customField.mediaReference.imageAttached,
       );
       expect(locale.customField.mediaReference.noFile).not.toBe(
-        locale.customField.mediaReference.noImage
+        locale.customField.mediaReference.noImage,
       );
     }
   });

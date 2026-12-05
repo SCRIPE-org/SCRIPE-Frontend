@@ -86,7 +86,7 @@ export function AddRelationshipDialog({
     e.preventDefault();
     if (!targetPartyId.trim()) {
       setError(
-        tr("party.dialog.targetPartyRequired", "Please select a target contact or enter an ID")
+        tr("party.dialog.targetPartyRequired", "Please select a target contact or enter an ID"),
       );
       return;
     }
@@ -105,8 +105,8 @@ export function AddRelationshipDialog({
       setError(
         tr(
           "party.dialog.guardianOrgError",
-          "Guardian relationships can only be established between Person contacts."
-        )
+          "Guardian relationships can only be established between Person contacts.",
+        ),
       );
       return;
     }
@@ -194,7 +194,7 @@ export function AddRelationshipDialog({
                   <p className="text-[11px] text-nx-ink-3">
                     {tr(
                       "party.dialog.enterEncryptedIdHint",
-                      "Enter canonical encrypted Party ID of the target person or organization."
+                      "Enter canonical encrypted Party ID of the target person or organization.",
                     )}
                   </p>
                 </div>
@@ -208,7 +208,7 @@ export function AddRelationshipDialog({
                   }}
                   placeholder={tr(
                     "party.dialog.selectTargetPartyPlaceholder",
-                    "Search contacts by name..."
+                    "Search contacts by name...",
                   )}
                   disabled={isSubmitting}
                   allowCreate={false}
@@ -261,14 +261,20 @@ export function AddRelationshipDialog({
                 disabled={isSubmitting}
               >
                 <SelectTrigger id="rel-type-select" className="h-9 text-xs">
-                  <SelectValue placeholder={tr("party.dialog.chooseRelType", "Choose relationship type")} />
+                  <SelectValue
+                    placeholder={tr("party.dialog.chooseRelType", "Choose relationship type")}
+                  />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Guardian">{tr("party.dialog.relGuardian", "Guardian")}</SelectItem>
+                  <SelectItem value="Guardian">
+                    {tr("party.dialog.relGuardian", "Guardian")}
+                  </SelectItem>
                   <SelectItem value="EmergencyContact">
                     {tr("party.dialog.relEmergencyContact", "Emergency Contact")}
                   </SelectItem>
-                  <SelectItem value="custom">{tr("party.dialog.relCustomTyped", "Custom / Typed")}</SelectItem>
+                  <SelectItem value="custom">
+                    {tr("party.dialog.relCustomTyped", "Custom / Typed")}
+                  </SelectItem>
                 </SelectContent>
               </Select>
 

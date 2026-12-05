@@ -19,7 +19,10 @@ const PHOTOS_COMMENT_REGEX = /<!--\s*court-photos:\s*(\[[\s\S]*?\])\s*-->/;
  * Extracts uploaded court photo URLs from first-class photoMetadata,
  * falling back to the legacy description comment if needed.
  */
-export function extractCourtPhotos(photoMetadata?: string | null, description?: string | null): string[] {
+export function extractCourtPhotos(
+  photoMetadata?: string | null,
+  description?: string | null,
+): string[] {
   // If first parameter looks like a legacy description with comment and second parameter is omitted
   if (photoMetadata && !description && photoMetadata.includes("<!-- court-photos:")) {
     description = photoMetadata;
@@ -31,7 +34,9 @@ export function extractCourtPhotos(photoMetadata?: string | null, description?: 
     try {
       const parsed = JSON.parse(photoMetadata);
       if (Array.isArray(parsed)) {
-        const urls = parsed.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+        const urls = parsed.filter(
+          (item): item is string => typeof item === "string" && item.trim().length > 0,
+        );
         if (urls.length > 0) return urls;
       }
     } catch {
@@ -46,7 +51,9 @@ export function extractCourtPhotos(photoMetadata?: string | null, description?: 
       try {
         const parsed = JSON.parse(match[1]);
         if (Array.isArray(parsed)) {
-          return parsed.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+          return parsed.filter(
+            (item): item is string => typeof item === "string" && item.trim().length > 0,
+          );
         }
       } catch {
         // Malformed JSON envelope
@@ -89,7 +96,10 @@ export function packCourtDescription(bio: string, photos?: string[]): string {
  * Returns a display-ready array of photos: uploaded photos first, followed
  * by canonical defaults to ensure the 3-thumbnail gallery is always complete.
  */
-export function getDisplayCourtPhotos(photoMetadata?: string | null, description?: string | null): string[] {
+export function getDisplayCourtPhotos(
+  photoMetadata?: string | null,
+  description?: string | null,
+): string[] {
   const custom = extractCourtPhotos(photoMetadata, description);
   const remainingDefaults = DEFAULT_COURT_PHOTOS.filter((d) => !custom.includes(d));
   return [...custom, ...remainingDefaults];

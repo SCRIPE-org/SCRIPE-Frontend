@@ -122,7 +122,10 @@ export function QrSignInView({ onSuccess, onBack, isRTL, tenantId }: QrSignInVie
                   <rect x="5" y="2" width="14" height="20" rx="2" />
                   <circle cx="12" cy="17" r="1" fill="hsl(var(--success))" stroke="none" />
                 </svg>
-                <span className="text-[13px] font-semibold" style={{ color: "hsl(var(--success))" }}>
+                <span
+                  className="text-[13px] font-semibold"
+                  style={{ color: "hsl(var(--success))" }}
+                >
                   {t("auth.qr.scannedLabel") || "Waiting for approval…"}
                 </span>
               </div>

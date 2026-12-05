@@ -137,7 +137,7 @@ beforeEach(() => {
 describe("GenericForm draws the real reference picker through the extension", () => {
   it("renders the picker's combobox, named by the field's own label, and no text input", () => {
     const { container } = render(
-      <GenericForm fields={[FIELD]} onSubmit={async () => {}} onCancel={() => {}} />
+      <GenericForm fields={[FIELD]} onSubmit={async () => {}} onCancel={() => {}} />,
     );
 
     // `role="combobox"` is Name From: author, so this name can only come from the
@@ -155,7 +155,7 @@ describe("GenericForm draws the real reference picker through the extension", ()
         initialValues={{ [FIELD.name]: STORED }}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(screen.getByRole("combobox", { name: "Assignee" })).toHaveTextContent("Nadia Rashed");
@@ -170,7 +170,7 @@ describe("GenericForm draws the real reference picker through the extension", ()
         initialValues={{ [FIELD.name]: STORED }}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     // Proves GenericForm's raw `formData[field.name]` pass-through survives the
@@ -203,7 +203,7 @@ describe("GenericForm draws the real reference picker through the extension", ()
         fields={[{ ...FIELD, referenceTargetEntityTypeKey: null }]}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
 
     expect(screen.getByRole("combobox", { name: "Assignee" })).toBeInTheDocument();
@@ -218,7 +218,7 @@ describe("GenericForm draws the real reference picker through the extension", ()
         fields={[{ ...FIELD, required: true }]}
         onSubmit={onSubmit}
         onCancel={() => {}}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
@@ -226,14 +226,14 @@ describe("GenericForm draws the real reference picker through the extension", ()
     await waitFor(() =>
       expect(screen.getByRole("combobox", { name: "Assignee" })).toHaveAttribute(
         "aria-invalid",
-        "true"
-      )
+        "true",
+      ),
     );
     expect(onSubmit).not.toHaveBeenCalled();
     // The host's error node id reaches the trigger's aria-describedby, composed
     // with (not overwritten by) whatever the control adds.
     expect(
-      screen.getByRole("combobox", { name: "Assignee" }).getAttribute("aria-describedby")
+      screen.getByRole("combobox", { name: "Assignee" }).getAttribute("aria-describedby"),
     ).toContain(`${FIELD.name}-error`);
   });
 
@@ -242,13 +242,13 @@ describe("GenericForm draws the real reference picker through the extension", ()
 
     expect(screen.getByRole("combobox", { name: "Assignee" })).toHaveAttribute(
       "aria-disabled",
-      "true"
+      "true",
     );
   });
 
   it("renders exactly one label for the field across the whole chain", () => {
     const { container } = render(
-      <GenericForm fields={[FIELD]} onSubmit={async () => {}} onCancel={() => {}} />
+      <GenericForm fields={[FIELD]} onSubmit={async () => {}} onCancel={() => {}} />,
     );
 
     // Both GenericForm and EntityReferenceCustomFieldControl can render a

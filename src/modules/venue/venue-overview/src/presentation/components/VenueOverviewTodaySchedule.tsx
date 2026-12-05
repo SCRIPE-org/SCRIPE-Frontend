@@ -33,10 +33,7 @@ export function VenueOverviewTodaySchedule({ items, t }: Props) {
         <h2 className="text-base font-bold text-nx-ink">
           {t("venueOverview.todaySchedule.title", { defaultValue: "Today's Schedule" })}
         </h2>
-        <Link
-          href="/venue/calendar"
-          className="text-xs font-semibold text-primary hover:underline"
-        >
+        <Link href="/venue/calendar" className="text-xs font-semibold text-primary hover:underline">
           {t("venueOverview.todaySchedule.viewAll", { defaultValue: "View All" })}
         </Link>
       </div>
@@ -44,10 +41,14 @@ export function VenueOverviewTodaySchedule({ items, t }: Props) {
       {displayItems.length === 0 ? (
         <Card className="rounded-nx-xl border border-nx-line bg-nx-surface p-6 text-center">
           <p className="text-xs font-semibold text-nx-ink">
-            {t("venueOverview.todaySchedule.emptyTitle", { defaultValue: "No bookings scheduled for today" })}
+            {t("venueOverview.todaySchedule.emptyTitle", {
+              defaultValue: "No bookings scheduled for today",
+            })}
           </p>
           <p className="mt-1 text-[11px] text-nx-ink-3">
-            {t("venueOverview.todaySchedule.emptyHint", { defaultValue: "Manage court occupancy and create new reservations from the calendar." })}
+            {t("venueOverview.todaySchedule.emptyHint", {
+              defaultValue: "Manage court occupancy and create new reservations from the calendar.",
+            })}
           </p>
           <Link
             href="/venue/calendar"
@@ -57,7 +58,7 @@ export function VenueOverviewTodaySchedule({ items, t }: Props) {
           </Link>
         </Card>
       ) : (
-        <Card className="divide-nx-line/60 rounded-nx-xl divide-y overflow-hidden border border-nx-line bg-nx-surface">
+        <Card className="divide-nx-line rounded-nx-xl divide-y overflow-hidden border border-nx-line bg-nx-surface">
           {displayItems.map((item, idx) => {
             const badgeClass =
               item.variant === "progress"
@@ -67,7 +68,7 @@ export function VenueOverviewTodaySchedule({ items, t }: Props) {
             return (
               <div
                 key={`${item.court}-${item.time}-${idx}`}
-                className="hover:bg-nx-raised/40 flex items-center justify-between gap-3 p-3.5 transition-colors"
+                className="hover:bg-nx-raised flex items-center justify-between gap-3 p-3.5 transition-colors"
               >
                 {/* Time Pill */}
                 <span className="shrink-0 text-xs font-medium tabular-nums text-nx-ink-3">
@@ -83,7 +84,9 @@ export function VenueOverviewTodaySchedule({ items, t }: Props) {
                 </span>
 
                 {/* Customer / Group */}
-                <span className="min-w-0 flex-1 truncate text-xs text-nx-ink-2">{item.customer}</span>
+                <span className="min-w-0 flex-1 truncate text-xs text-nx-ink-2">
+                  {item.customer}
+                </span>
 
                 {/* Status Pill */}
                 <span

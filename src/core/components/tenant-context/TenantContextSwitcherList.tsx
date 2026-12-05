@@ -83,7 +83,7 @@ export function TenantContextSwitcherList({
         data-testid="tenant-switcher-loading"
         className={cn(
           "flex flex-col items-center justify-center gap-3 rounded-nx-md border border-nx-line bg-nx-raised px-4 py-8 text-center",
-          className
+          className,
         )}
       >
         <LoadingSpinner size="sm" />
@@ -99,13 +99,15 @@ export function TenantContextSwitcherList({
         data-testid="tenant-switcher-error"
         className={cn(
           "flex flex-col items-start gap-3 rounded-nx-md border border-destructive/30 bg-destructive/10 p-4",
-          className
+          className,
         )}
       >
         <div className="flex items-start gap-2.5">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
           <div className="space-y-1">
-            <p className="text-sm font-medium text-nx-ink">{t("contextGates.switcher.loadError")}</p>
+            <p className="text-sm font-medium text-nx-ink">
+              {t("contextGates.switcher.loadError")}
+            </p>
             <p className="text-xs text-nx-ink-2">{switcher.loadError}</p>
           </div>
         </div>
@@ -130,7 +132,7 @@ export function TenantContextSwitcherList({
         data-testid="tenant-switcher-empty"
         className={cn(
           "flex flex-col items-center justify-center gap-2 rounded-nx-md border border-nx-line bg-nx-raised px-4 py-6 text-center",
-          className
+          className,
         )}
       >
         <Building2 className="h-5 w-5 text-nx-ink-3" aria-hidden="true" />

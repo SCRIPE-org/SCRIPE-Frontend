@@ -75,9 +75,8 @@ describe("api-factory broadcastTenantContext", () => {
     vi.stubEnv("NEXT_PUBLIC_API_URL", "https://api.scripe.test/api");
     vi.stubEnv("NEXT_PUBLIC_IDENTITY_API_URL", "https://identity.scripe.test/api");
 
-    const { broadcastTenantContext, getModuleApiService, clearApiServiceCache } = await import(
-      "../api-factory"
-    );
+    const { broadcastTenantContext, getModuleApiService, clearApiServiceCache } =
+      await import("../api-factory");
 
     broadcastTenantContext("enc-tenant-99");
 
@@ -93,9 +92,8 @@ describe("api-factory broadcastTenantContext", () => {
   it("clearApiServiceCache resets cached instances and active broadcast state", async () => {
     vi.stubEnv("NEXT_PUBLIC_API_URL", "https://api.scripe.test/api");
 
-    const { broadcastTenantContext, clearApiServiceCache, getBaseApiService } = await import(
-      "../api-factory"
-    );
+    const { broadcastTenantContext, clearApiServiceCache, getBaseApiService } =
+      await import("../api-factory");
 
     const firstBase = getBaseApiService();
     broadcastTenantContext("enc-tenant-10");

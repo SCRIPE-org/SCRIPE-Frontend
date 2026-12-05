@@ -93,7 +93,7 @@ describe("DialogContent receives focus on open", () => {
           <DialogTitle>Test dialog</DialogTitle>
           <button type="button">first inside</button>
         </DialogContent>
-      </Dialog>
+      </Dialog>,
     );
     fireEvent.click(screen.getByText("open me"));
 
@@ -151,7 +151,7 @@ describe("body-portalled inputs inside a dialog", () => {
             </PopoverPrimitive.Portal>
           </PopoverPrimitive.Root>
         </DialogContent>
-      </Dialog>
+      </Dialog>,
     );
 
     const search = screen.getByLabelText("portalled search");
@@ -179,10 +179,10 @@ describe("body-portalled inputs inside a dialog", () => {
             <div data-date-picker="true">
               <input aria-label="portalled time" />
             </div>,
-            document.body
+            document.body,
           )}
         </DialogContent>
-      </Dialog>
+      </Dialog>,
     );
 
     // Let DismissableLayer's deferred focusin listener attach first, so this is
@@ -217,10 +217,10 @@ describe("body-portalled inputs inside a dialog", () => {
             <div data-date-picker="true">
               <input aria-label="portalled time" />
             </div>,
-            document.body
+            document.body,
           )}
         </DialogContent>
-      </Dialog>
+      </Dialog>,
     );
 
     await flushTimers();

@@ -28,7 +28,8 @@ export function useTenantOverviewViewModel() {
 
   const { has: can } = usePermissions();
   const hasDashboardPermission = can("dashboard.view");
-  const hasTenantViewPermission = can("tenants.view_self") || can("tenants.view_details") || can("tenants.view");
+  const hasTenantViewPermission =
+    can("tenants.view_self") || can("tenants.view_details") || can("tenants.view");
 
   const overviewVm = useOverviewViewModel(hasDashboardPermission);
 

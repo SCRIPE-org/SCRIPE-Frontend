@@ -84,7 +84,7 @@ export class OnboardingQuestionRepository implements IOnboardingQuestionReposito
   async updateOption(
     questionId: string,
     optionId: string,
-    request: AnswerOptionRequest
+    request: AnswerOptionRequest,
   ): Promise<void> {
     await this.service.updateOption(questionId, optionId, request);
   }

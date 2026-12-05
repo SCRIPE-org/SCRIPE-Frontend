@@ -47,7 +47,7 @@ export function usePasskeyLoginViewModel(
   onSuccess: (result: PasskeyAuthVerifyResult) => void | Promise<void>,
   tenantId?: string | null,
   identifier?: string,
-  onTwoFactorRequired?: (pendingToken: string, staySignedIn: boolean) => void
+  onTwoFactorRequired?: (pendingToken: string, staySignedIn: boolean) => void,
 ): UsePasskeyLoginViewModelReturn {
   const { t } = useI18n();
   const { authRepository } = authContainer;
@@ -123,7 +123,7 @@ export function usePasskeyLoginViewModel(
         if (onTwoFactorRequired) {
           onTwoFactorRequired(
             verifyResult.twoFactorPendingToken,
-            Boolean(verifyResult.staySignedIn)
+            Boolean(verifyResult.staySignedIn),
           );
           return;
         }
@@ -138,14 +138,14 @@ export function usePasskeyLoginViewModel(
         if (err.name === "NotAllowedError") {
           setError(
             t("auth.passkey.notAllowed") ||
-              "Authentication was denied or timed out. Please try again."
+              "Authentication was denied or timed out. Please try again.",
           );
         } else if (err.name === "AbortError") {
           setError(t("auth.passkey.cancelled") || "Authentication was cancelled.");
         } else if (err.name === "SecurityError") {
           setError(
             t("auth.passkey.securityError") ||
-              "Security error. Please ensure you're on a secure connection."
+              "Security error. Please ensure you're on a secure connection.",
           );
         } else {
           setError(err.message);

@@ -1,12 +1,4 @@
-import {
-  test,
-  expect,
-  BrowserContext,
-  Locator,
-  Page,
-  Request,
-  Response,
-} from "@playwright/test";
+import { test, expect, BrowserContext, Locator, Page, Request, Response } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
 import { getDevAdminPassword } from "./helpers/auth-credentials";
@@ -15,7 +7,7 @@ const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || "ahly.admin@scripe-dev.local"
 const STORAGE_STATE_PATH = path.resolve(__dirname, "./helpers/.auth-storage-state.json");
 const SCREENSHOT_DIR = path.resolve(
   __dirname,
-  "../../SCRIPE-CRM/EXECUTION_REPORTS/CRM-KANBAN-AUTH-UX-CERTIFICATION/screenshots"
+  "../../SCRIPE-CRM/EXECUTION_REPORTS/CRM-KANBAN-AUTH-UX-CERTIFICATION/screenshots",
 );
 
 fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
@@ -128,7 +120,9 @@ async function ensureAuthenticatedSession(page: Page) {
   const authResponseStatuses: string[] = [];
   const onAuthRes = (res: Response) => {
     if (res.url().includes("/api/v1/auth/")) {
-      authResponseStatuses.push(`${res.request().method()} ${new URL(res.url()).pathname} -> ${res.status()}`);
+      authResponseStatuses.push(
+        `${res.request().method()} ${new URL(res.url()).pathname} -> ${res.status()}`,
+      );
     }
   };
   page.on("response", onAuthRes);
@@ -166,7 +160,9 @@ async function ensureAuthenticatedSession(page: Page) {
   }
   page.off("response", onAuthRes);
   if (authResponseStatuses.length > 0) {
-    console.info(`[AUTH_CHECK] Auth responses before login fallback: ${authResponseStatuses.join(" | ")}`);
+    console.info(
+      `[AUTH_CHECK] Auth responses before login fallback: ${authResponseStatuses.join(" | ")}`,
+    );
   }
 
   await page.goto("/login", { waitUntil: "domcontentloaded" });
@@ -202,7 +198,7 @@ async function applyThemeAndCapture(
   page: Page,
   filename: string,
   theme: "dark" | "light",
-  fullPage = false
+  fullPage = false,
 ) {
   await page.evaluate((mode) => {
     window.scrollTo(0, 0);
@@ -323,12 +319,12 @@ async function assertNoRawLocaleKeys(page: Page, scopeLabel: string) {
     return hits.filter(
       (hit) =>
         !/\.(?:com|org|net|local|io|png|json|ts|tsx)$/i.test(hit) &&
-        !/^crm\.(?:opportunity|lead|account|contact|activity|crm_user_preferences)$/.test(hit)
+        !/^crm\.(?:opportunity|lead|account|contact|activity|crm_user_preferences)$/.test(hit),
     );
   }, RAW_LOCALE_KEY_REGEX.source);
   expect(
     matches,
-    `Raw translation keys leaked on ${scopeLabel}: ${matches.join(", ")}`
+    `Raw translation keys leaked on ${scopeLabel}: ${matches.join(", ")}`,
   ).toHaveLength(0);
 }
 
@@ -395,7 +391,7 @@ async function performKanbanPointerDrag(params: {
   const endX = Math.max(40, Math.min(viewport.width - 40, colBox!.x + colBox!.width * 0.5));
   const endY = Math.max(
     110,
-    Math.min(viewport.height - 60, colBox!.y + Math.min(180, Math.max(95, colBox!.height * 0.38)))
+    Math.min(viewport.height - 60, colBox!.y + Math.min(180, Math.max(95, colBox!.height * 0.38))),
   );
 
   await page.mouse.move(endX, endY, { steps: 22 });
@@ -407,7 +403,7 @@ async function performKanbanPointerDrag(params: {
     return document.body.contains(el) && el.closest('[data-testid="crm-shell"]') === null;
   });
   expect(isPortaledToBody, "DragOverlay must portal into document.body outside crm-shell").toBe(
-    true
+    true,
   );
 
   // Assert zero cursor offset drift: pointer (endX, endY) sits directly inside overlay bounds
@@ -424,7 +420,7 @@ async function performKanbanPointerDrag(params: {
   await expect(dropSlot).toBeVisible({ timeout: 3_000 });
 
   console.info(
-    `[KANBAN_MID_DRAG] target=${targetStageKey} pointer=(${endX.toFixed(1)},${endY.toFixed(1)}) overlayBox={x:${overlayBox!.x.toFixed(1)},y:${overlayBox!.y.toFixed(1)},w:${overlayBox!.width.toFixed(1)},h:${overlayBox!.height.toFixed(1)}} portaledToBody=${isPortaledToBody} overStage=true dropSlotVisible=true`
+    `[KANBAN_MID_DRAG] target=${targetStageKey} pointer=(${endX.toFixed(1)},${endY.toFixed(1)}) overlayBox={x:${overlayBox!.x.toFixed(1)},y:${overlayBox!.y.toFixed(1)},w:${overlayBox!.width.toFixed(1)},h:${overlayBox!.height.toFixed(1)}} portaledToBody=${isPortaledToBody} overStage=true dropSlotVisible=true`,
   );
 
   if (expectedDropStatus) {
@@ -450,7 +446,7 @@ async function performKanbanPointerDrag(params: {
       (res) =>
         stageEndpointRegex.test(res.url()) &&
         ["POST", "PATCH", "PUT"].includes(res.request().method()),
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     await page.mouse.up();
     const stageRes = await stageResponsePromise;
@@ -526,14 +522,13 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
 
     const navPromise = page.waitForResponse(
       (res) =>
-        res.request().method() === "GET" &&
-        /\/api\/v1\/menus\/navigation(?:\?|$)/.test(res.url()),
-      { timeout: 20_000 }
+        res.request().method() === "GET" && /\/api\/v1\/menus\/navigation(?:\?|$)/.test(res.url()),
+      { timeout: 20_000 },
     );
     const navRoutesPromise = page.waitForResponse(
       (res) =>
         res.request().method() === "GET" && /\/api\/v1\/menus\/navigation\/routes/.test(res.url()),
-      { timeout: 20_000 }
+      { timeout: 20_000 },
     );
 
     await page.reload({ waitUntil: "domcontentloaded" });
@@ -577,7 +572,7 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
     const principalPromise = page.waitForResponse(
       (res) =>
         res.request().method() === "GET" && /\/api\/v1\/auth\/admin\/principal/.test(res.url()),
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     await page.evaluate(() => {
       sessionStorage.setItem("scr_last_auth_refresh", String(Date.now() - 10 * 60 * 1000));
@@ -610,7 +605,7 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
 
     // Assert zero legacy endpoints were ever called
     const legacyHits = observer.requests.filter((r) =>
-      /\/auth\/admin\/me|\/menus\/my|\/permissions\/my|\/my-tenant/i.test(r.url)
+      /\/auth\/admin\/me|\/menus\/my|\/permissions\/my|\/my-tenant/i.test(r.url),
     );
     const sovereign200s = Array.from(
       new Set(
@@ -618,17 +613,20 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
           .filter(
             (r) =>
               r.status === 200 &&
-              /\/api\/v1\/(?:auth\/admin\/principal|menus\/navigation(?:\/routes)?)/.test(r.url)
+              /\/api\/v1\/(?:auth\/admin\/principal|menus\/navigation(?:\/routes)?)/.test(r.url),
           )
-          .map((r) => `${r.method} ${new URL(r.url).pathname}${new URL(r.url).search} -> ${r.status}`)
-      )
+          .map(
+            (r) => `${r.method} ${new URL(r.url).pathname}${new URL(r.url).search} -> ${r.status}`,
+          ),
+      ),
     );
     console.info(`[SOVEREIGN_AUTH] 200 OK endpoints observed: ${sovereign200s.join(" | ")}`);
     console.info(`[SOVEREIGN_AUTH] Legacy endpoint hit count: ${legacyHits.length}`);
     observer.detach();
-    expect(legacyHits, `Legacy endpoints hit: ${legacyHits.map((r) => r.url).join(", ")}`).toHaveLength(
-      0
-    );
+    expect(
+      legacyHits,
+      `Legacy endpoints hit: ${legacyHits.map((r) => r.url).join(", ")}`,
+    ).toHaveLength(0);
     await sharedContext.storageState({ path: STORAGE_STATE_PATH });
   });
 
@@ -675,14 +673,14 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
       stageEndpointRegex: /\/api\/v1\/crm\/leads\/[^/]+\/(move-stage|stage)/,
     });
     await expect(
-      page.locator(`[data-stage-key="lead.working"] [data-testid="${cardTestId}"]`)
+      page.locator(`[data-stage-key="lead.working"] [data-testid="${cardTestId}"]`),
     ).toBeVisible({ timeout: 10_000 });
 
     // AR RTL Kanban mid-drag + persisted capture (client-side UI switch, zero reload)
     await setLanguageUi(page, "ar");
     await switchToKanbanIfNeeded(page, '[data-stage-key="lead.working"]');
     const workingCardAr = page.locator(
-      `[data-stage-key="lead.working"] [data-testid="${cardTestId}"]`
+      `[data-stage-key="lead.working"] [data-testid="${cardTestId}"]`,
     );
     await expect(workingCardAr).toBeVisible({ timeout: 10_000 });
 
@@ -716,7 +714,9 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
     await ensureAuthenticatedSession(page);
     await navigateToCrmTab(page, "deals", /^\/crm\/opportunities\/?$/);
     await switchToKanbanIfNeeded(page, '[data-stage-key="default.qualification"]');
-    await expect(page.locator('[data-testid="kanban-card"]').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('[data-testid="kanban-card"]').first()).toBeVisible({
+      timeout: 15_000,
+    });
 
     let qualCard = page
       .locator('[data-stage-key="default.qualification"] [data-testid="kanban-card"]')
@@ -754,7 +754,7 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
     });
 
     const movedInDiscovery = page.locator(
-      `[data-stage-key="default.discovery"] [data-opportunity-id="${oppId}"]`
+      `[data-stage-key="default.discovery"] [data-opportunity-id="${oppId}"]`,
     );
     await expect(movedInDiscovery).toBeVisible({ timeout: 10_000 });
 
@@ -765,7 +765,12 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
     await expect(movedInDiscovery).toBeVisible({ timeout: 15_000 });
 
     await applyThemeAndCapture(page, "09_opportunities_kanban_persisted_en_dark.png", "dark", true);
-    await applyThemeAndCapture(page, "10_opportunities_kanban_persisted_en_light.png", "light", true);
+    await applyThemeAndCapture(
+      page,
+      "10_opportunities_kanban_persisted_en_light.png",
+      "light",
+      true,
+    );
 
     // 1-gesture return Discovery -> Qualification
     await performKanbanPointerDrag({
@@ -776,7 +781,7 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
       stageEndpointRegex: /\/api\/v1\/crm\/opportunities\/[^/]+\/stage/,
     });
     const backInQual = page.locator(
-      `[data-stage-key="default.qualification"] [data-opportunity-id="${oppId}"]`
+      `[data-stage-key="default.qualification"] [data-opportunity-id="${oppId}"]`,
     );
     await expect(backInQual).toBeVisible({ timeout: 10_000 });
 
@@ -797,7 +802,7 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
     await setLanguageUi(page, "ar");
     await switchToKanbanIfNeeded(page, '[data-stage-key="default.qualification"]');
     const qualCardAr = page.locator(
-      `[data-stage-key="default.qualification"] [data-opportunity-id="${oppId}"]`
+      `[data-stage-key="default.qualification"] [data-opportunity-id="${oppId}"]`,
     );
     await expect(qualCardAr).toBeVisible({ timeout: 10_000 });
 
@@ -810,20 +815,20 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
       midDragScreenshotName: "04_opportunities_kanban_mid_drag_ar_rtl_dark.png",
     });
     const movedInDiscoveryAr = page.locator(
-      `[data-stage-key="default.discovery"] [data-opportunity-id="${oppId}"]`
+      `[data-stage-key="default.discovery"] [data-opportunity-id="${oppId}"]`,
     );
     await expect(movedInDiscoveryAr).toBeVisible({ timeout: 10_000 });
     await applyThemeAndCapture(
       page,
       "11_opportunities_kanban_persisted_ar_rtl_dark.png",
       "dark",
-      true
+      true,
     );
     await applyThemeAndCapture(
       page,
       "12_opportunities_kanban_persisted_ar_rtl_light.png",
       "light",
-      true
+      true,
     );
 
     // Return back to Qualification & restore EN
@@ -854,7 +859,7 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
     await expect(tipRibbon).toHaveCount(0);
 
     const persistedTipFlag = await page.evaluate(() =>
-      localStorage.getItem("scripe_crm_tip_dismissed")
+      localStorage.getItem("scripe_crm_tip_dismissed"),
     );
     expect(persistedTipFlag).toBe("1");
 
@@ -940,9 +945,9 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
       await expect(
         page
           .locator(
-            'a[href*="/crm/activities?account="]:visible, button:has-text("Log Activity"):visible, a:has-text("Log Activity"):visible, a:has-text("تسجيل نشاط"):visible, button:has-text("تسجيل نشاط"):visible'
+            'a[href*="/crm/activities?account="]:visible, button:has-text("Log Activity"):visible, a:has-text("Log Activity"):visible, a:has-text("تسجيل نشاط"):visible, button:has-text("تسجيل نشاط"):visible',
           )
-          .first()
+          .first(),
       ).toBeVisible({ timeout: 10_000 });
       await applyThemeAndCapture(page, `26_account_360_${tag}_dark.png`, "dark", true);
       await applyThemeAndCapture(page, `26_account_360_${tag}_light.png`, "light", true);
@@ -954,9 +959,9 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
       await expect(
         page
           .locator(
-            'a[href*="/crm/activities?contact="]:visible, button:has-text("Log Activity"):visible, a:has-text("Log Activity"):visible, a:has-text("تسجيل نشاط"):visible, button:has-text("تسجيل نشاط"):visible'
+            'a[href*="/crm/activities?contact="]:visible, button:has-text("Log Activity"):visible, a:has-text("Log Activity"):visible, a:has-text("تسجيل نشاط"):visible, button:has-text("تسجيل نشاط"):visible',
           )
-          .first()
+          .first(),
       ).toBeVisible({ timeout: 10_000 });
       await applyThemeAndCapture(page, `27_contact_360_${tag}_dark.png`, "dark", true);
       await applyThemeAndCapture(page, `27_contact_360_${tag}_light.png`, "light", true);
@@ -1023,15 +1028,60 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
       prefix: string;
       label: string;
     }> = [
-      { tabId: "overview", pathRegex: /^\/crm\/?$/, prefix: "13_crm_overview", label: "CRM Overview" },
-      { tabId: "leads", pathRegex: /^\/crm\/leads\/?$/, prefix: "14_crm_leads", label: "CRM Leads" },
-      { tabId: "deals", pathRegex: /^\/crm\/opportunities\/?$/, prefix: "15_crm_opportunities", label: "CRM Opportunities" },
-      { tabId: "accounts", pathRegex: /^\/crm\/accounts\/?$/, prefix: "16_crm_accounts", label: "CRM Accounts" },
-      { tabId: "contacts", pathRegex: /^\/crm\/contacts\/?$/, prefix: "17_crm_contacts", label: "CRM Contacts" },
-      { tabId: "activities", pathRegex: /^\/crm\/activities\/?$/, prefix: "18_crm_activities", label: "CRM Activities" },
-      { tabId: "pipelines", pathRegex: /^\/crm\/pipelines\/?$/, prefix: "19_crm_pipelines", label: "CRM Pipelines" },
-      { tabId: "reports", pathRegex: /^\/crm\/reports\/?$/, prefix: "21_crm_reports", label: "CRM Reports" },
-      { tabId: "settings", pathRegex: /^\/crm\/settings\/?$/, prefix: "22_crm_settings", label: "CRM Settings" },
+      {
+        tabId: "overview",
+        pathRegex: /^\/crm\/?$/,
+        prefix: "13_crm_overview",
+        label: "CRM Overview",
+      },
+      {
+        tabId: "leads",
+        pathRegex: /^\/crm\/leads\/?$/,
+        prefix: "14_crm_leads",
+        label: "CRM Leads",
+      },
+      {
+        tabId: "deals",
+        pathRegex: /^\/crm\/opportunities\/?$/,
+        prefix: "15_crm_opportunities",
+        label: "CRM Opportunities",
+      },
+      {
+        tabId: "accounts",
+        pathRegex: /^\/crm\/accounts\/?$/,
+        prefix: "16_crm_accounts",
+        label: "CRM Accounts",
+      },
+      {
+        tabId: "contacts",
+        pathRegex: /^\/crm\/contacts\/?$/,
+        prefix: "17_crm_contacts",
+        label: "CRM Contacts",
+      },
+      {
+        tabId: "activities",
+        pathRegex: /^\/crm\/activities\/?$/,
+        prefix: "18_crm_activities",
+        label: "CRM Activities",
+      },
+      {
+        tabId: "pipelines",
+        pathRegex: /^\/crm\/pipelines\/?$/,
+        prefix: "19_crm_pipelines",
+        label: "CRM Pipelines",
+      },
+      {
+        tabId: "reports",
+        pathRegex: /^\/crm\/reports\/?$/,
+        prefix: "21_crm_reports",
+        label: "CRM Reports",
+      },
+      {
+        tabId: "settings",
+        pathRegex: /^\/crm\/settings\/?$/,
+        prefix: "22_crm_settings",
+        label: "CRM Settings",
+      },
     ];
 
     for (const lang of ["en", "ar"] as const) {
@@ -1061,13 +1111,13 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
             page,
             `20_crm_workflow_studio_2d_${tag}_dark.png`,
             "dark",
-            false
+            false,
           );
           await applyThemeAndCapture(
             page,
             `20_crm_workflow_studio_2d_${tag}_light.png`,
             "light",
-            false
+            false,
           );
           await page.getByTestId("studio-back-to-list-btn").click();
           await expect(page.getByTestId("crm-pipelines-list-page")).toBeVisible({
@@ -1092,13 +1142,13 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
       page,
       "28_docs_portal_archify_crm_certification_dark.png",
       "dark",
-      false
+      false,
     );
     await applyThemeAndCapture(
       page,
       "28_docs_portal_archify_crm_certification_light.png",
       "light",
-      false
+      false,
     );
   });
 
@@ -1112,7 +1162,9 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
     await navigateToCrmTab(page, "deals", /^\/crm\/opportunities\/?$/);
     await setLanguageUi(page, "en");
     await switchToKanbanIfNeeded(page, '[data-stage-key="default.solution_fit"]');
-    await expect(page.locator('[data-testid="kanban-card"]').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('[data-testid="kanban-card"]').first()).toBeVisible({
+      timeout: 15_000,
+    });
 
     // Locate a deal in Solution Fit (or move one from Qualification cleanly if Solution Fit is empty)
     let solFitCard = page
@@ -1153,7 +1205,9 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
 
     await expect(page.locator('[role="dialog"]')).toHaveCount(0);
     await expect(
-      page.locator(`[data-stage-key="default.solution_fit"] [data-opportunity-id="${solFitOppId}"]`)
+      page.locator(
+        `[data-stage-key="default.solution_fit"] [data-opportunity-id="${solFitOppId}"]`,
+      ),
     ).toBeVisible({ timeout: 5_000 });
 
     // G2 (Bug 2): Open 2D Studio on wf-deal-default, draw directed wire FROM Solution Fit TO Discovery
@@ -1204,7 +1258,10 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
     const sourcePort = page.getByTestId("node-port-default.solution_fit-bottom-2");
     await expect(sourcePort).toBeVisible({ timeout: 5_000 });
     const sourcePortBox = await sourcePort.boundingBox();
-    expect(sourcePortBox, "Solution Fit bottom-2 source port boundingBox must exist").not.toBeNull();
+    expect(
+      sourcePortBox,
+      "Solution Fit bottom-2 source port boundingBox must exist",
+    ).not.toBeNull();
 
     const targetPort = page.getByTestId("node-port-default.discovery-right-2");
     const targetPortBox = (await targetPort.isVisible().catch(() => false))
@@ -1240,7 +1297,7 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
       page,
       "bug2-studio-wire-solution-fit-to-discovery-modal.png",
       "dark",
-      false
+      false,
     );
 
     await page.getByTestId("new-transition-submit-btn").click();
@@ -1252,7 +1309,7 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
       (res) =>
         /\/api\/v1\/crm\/pipelines(?:\/|$|\?)/.test(res.url()) &&
         ["PUT", "POST", "PATCH"].includes(res.request().method()),
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     await savePipelineBtn.click();
     const saveRes = await savePromise;
@@ -1294,7 +1351,7 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
       page,
       "bug1-dynamic-configured-instant-move-verified.png",
       "dark",
-      true
+      true,
     );
 
     // Cleanup Step 1: Move deal back Discovery -> Qualification -> Solution Fit via canonical transitions
@@ -1319,7 +1376,9 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
       stageEndpointRegex: /\/api\/v1\/crm\/opportunities\/[^/]+\/stage/,
     });
     await expect(
-      page.locator(`[data-stage-key="default.solution_fit"] [data-opportunity-id="${solFitOppId}"]`)
+      page.locator(
+        `[data-stage-key="default.solution_fit"] [data-opportunity-id="${solFitOppId}"]`,
+      ),
     ).toBeVisible({ timeout: 10_000 });
 
     // Cleanup Step 2: Remove temporary Solution Fit -> Discovery transition from wf-deal-default and Save & Publish
@@ -1346,7 +1405,7 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
       }
     }
     expect(clickedTempRow, "Temporary Solution Fit -> Discovery row must exist for cleanup").toBe(
-      true
+      true,
     );
 
     await page.getByTestId("inspector-bottom-delete-transition-btn").click();
@@ -1355,7 +1414,7 @@ test.describe("CRM v4.0 Kanban, Sovereign Auth, Smart UX & Detail 360 Certificat
       (res) =>
         /\/api\/v1\/crm\/pipelines(?:\/|$|\?)/.test(res.url()) &&
         ["PUT", "POST", "PATCH"].includes(res.request().method()),
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     await savePipelineBtn.click();
     const cleanupSaveRes = await cleanupSavePromise;

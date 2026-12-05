@@ -68,13 +68,13 @@ export function GuestBookingPortalView() {
   if (stage === "missing-token" || stage === "error" || !booking) {
     return (
       <div className="bg-nx-surfaceSubtle/20 min-h-screen" dir={direction}>
-        <header className="bg-nx-surfaceSubtle/80 border-nx-line/60 sticky top-0 z-30 w-full border-b px-4 py-3 backdrop-blur-md sm:px-6">
+        <header className="bg-nx-surfaceSubtle/80 border-nx-line sticky top-0 z-30 w-full border-b px-4 py-3 backdrop-blur-md sm:px-6">
           <div className="mx-auto flex max-w-2xl items-center justify-end">
             <Button
               variant="ghost"
               size="sm"
               onClick={handleToggleLanguage}
-              className="border-nx-line/50 flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs text-nx-ink-2 hover:text-nx-ink"
+              className="border-nx-line flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs text-nx-ink-2 hover:text-nx-ink"
               aria-label="Toggle Language"
             >
               <Globe className="size-3.5" aria-hidden="true" />
@@ -113,14 +113,8 @@ export function GuestBookingPortalView() {
       <main className="mx-auto max-w-2xl space-y-5 px-4 pt-6 sm:px-6">
         {/* Success Banner upon Cancellation */}
         {cancelSuccessBanner && (
-          <Alert
-            variant="info"
-            className="border-success/20 bg-success/10 text-success"
-          >
-            <CheckCircle
-              className="size-4 text-success"
-              aria-hidden="true"
-            />
+          <Alert variant="info" className="border-success/20 bg-success/10 text-success">
+            <CheckCircle className="size-4 text-success" aria-hidden="true" />
             <AlertDescription className="text-sm font-medium">
               {t("guestPortal.messages.cancelSuccess")}
             </AlertDescription>
@@ -135,7 +129,9 @@ export function GuestBookingPortalView() {
           >
             <XCircle className="size-4 text-destructive" aria-hidden="true" />
             <AlertDescription className="text-sm font-medium">
-              {t("guestPortal.messages.cancelledBanner", { defaultValue: "This reservation has been cancelled." })}
+              {t("guestPortal.messages.cancelledBanner", {
+                defaultValue: "This reservation has been cancelled.",
+              })}
             </AlertDescription>
           </Alert>
         )}
@@ -143,7 +139,7 @@ export function GuestBookingPortalView() {
         {/* Primary Booking Card */}
         <Card className="overflow-hidden border border-nx-line bg-nx-surface">
           {/* Card Top Strip: Reservation Number */}
-          <div className="bg-nx-raised border-nx-line/60 flex items-center justify-between border-b px-4 py-3 sm:px-6">
+          <div className="bg-nx-raised border-nx-line flex items-center justify-between border-b px-4 py-3 sm:px-6">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-nx-ink-3">
                 {t("guestPortal.reservationNumber")}
@@ -162,12 +158,16 @@ export function GuestBookingPortalView() {
               {copied ? (
                 <>
                   <Check className="size-3 text-success" aria-hidden="true" />
-                  <span className="text-[11px] font-medium text-success">{t("guestPortal.actions.copied", { defaultValue: "Copied" })}</span>
+                  <span className="text-[11px] font-medium text-success">
+                    {t("guestPortal.actions.copied", { defaultValue: "Copied" })}
+                  </span>
                 </>
               ) : (
                 <>
                   <Copy className="size-3 text-nx-ink-3" aria-hidden="true" />
-                  <span className="text-[11px]">{t("guestPortal.actions.copy", { defaultValue: "Copy" })}</span>
+                  <span className="text-[11px]">
+                    {t("guestPortal.actions.copy", { defaultValue: "Copy" })}
+                  </span>
                 </>
               )}
             </Button>
@@ -189,9 +189,9 @@ export function GuestBookingPortalView() {
 
             {/* Schedule & Time Details */}
             {formattedDates && (
-              <div className="bg-nx-surfaceSubtle/60 border-nx-line/70 grid gap-3 rounded-nx-lg border p-4 sm:grid-cols-2">
+              <div className="bg-nx-surfaceSubtle/60 border-nx-line grid gap-3 rounded-nx-lg border p-4 sm:grid-cols-2">
                 <div className="flex items-start gap-3">
-                  <div className="bg-nx-accent/10 mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-nx-md text-nx-accent">
+                  <div className="bg-nx-accent-wash mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-nx-md text-nx-accent">
                     <Calendar className="size-4" aria-hidden="true" />
                   </div>
                   <div>
@@ -208,7 +208,7 @@ export function GuestBookingPortalView() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="bg-nx-accent/10 mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-nx-md text-nx-accent">
+                  <div className="bg-nx-accent-wash mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-nx-md text-nx-accent">
                     <Clock className="size-4" aria-hidden="true" />
                   </div>
                   <div>
@@ -224,7 +224,7 @@ export function GuestBookingPortalView() {
             )}
 
             {/* Key Meta: Quantity & Customer */}
-            <div className="border-nx-line/40 grid grid-cols-2 gap-4 border-t pt-4 text-xs">
+            <div className="border-nx-line grid grid-cols-2 gap-4 border-t pt-4 text-xs">
               <div>
                 <span className="block font-medium text-nx-ink-3">{t("guestPortal.quantity")}</span>
                 <span className="mt-0.5 block text-sm font-semibold text-nx-ink">
@@ -246,7 +246,7 @@ export function GuestBookingPortalView() {
 
             {/* Directions & Instructions */}
             {booking.instructions && (
-              <div className="border-nx-line/40 space-y-2 border-t pt-4">
+              <div className="border-nx-line space-y-2 border-t pt-4">
                 <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-nx-ink-2">
                   <Info className="size-3.5 text-nx-accent" aria-hidden="true" />
                   <span>{t("guestPortal.instructions")}</span>
@@ -280,7 +280,9 @@ export function GuestBookingPortalView() {
               {t("guestPortal.actions.cancelBooking")}
             </Button>
             <p className="text-center text-[11px] text-nx-ink-3">
-              {t("guestPortal.cancellationPolicyNote", { defaultValue: "Free cancellation available according to venue policy." })}
+              {t("guestPortal.cancellationPolicyNote", {
+                defaultValue: "Free cancellation available according to venue policy.",
+              })}
             </p>
           </div>
         )}
@@ -294,7 +296,9 @@ export function GuestBookingPortalView() {
             className="flex items-center gap-1.5 text-xs text-nx-ink-3 hover:text-nx-ink"
           >
             <RefreshCw className="size-3.5" aria-hidden="true" />
-            <span>{t("guestPortal.actions.refreshDetails", { defaultValue: "Refresh details" })}</span>
+            <span>
+              {t("guestPortal.actions.refreshDetails", { defaultValue: "Refresh details" })}
+            </span>
           </Button>
         </div>
       </main>

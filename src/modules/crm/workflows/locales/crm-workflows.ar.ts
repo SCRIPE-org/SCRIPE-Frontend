@@ -84,7 +84,8 @@ export const ar = {
       roleProcurementCommercial: "المشتريات / التجاري",
       roleChampion: "الداعم الداخلي",
       qualificationNotesLabel: "ملاحظات التأهيل",
-      qualificationNotesPlaceholder: "وثّق الميزانية والصلاحيات والحاجة والجدول الزمني وسياق التأهيل...",
+      qualificationNotesPlaceholder:
+        "وثّق الميزانية والصلاحيات والحاجة والجدول الزمني وسياق التأهيل...",
       qualificationNotesRequired: "ملاحظات التأهيل مطلوبة",
       confirmBtn: "تأكيد الانتقال",
       cancelBtn: "إلغاء",
@@ -94,19 +95,25 @@ export const ar = {
     workflowEngine: {
       moveToStage: "الانتقال إلى {{stage}}",
       blockedLabel: "محظور",
-      noTransitionConfigured: 'لا يوجد انتقال مُعدّ من "{{from}}" إلى "{{to}}" في سير العمل "{{workflow}}".',
-      rollbackRestricted: 'التراجع من "{{from}}" إلى "{{to}}" مقيد أو مغلق في سير العمل "{{workflow}}".',
+      noTransitionConfigured:
+        'لا يوجد انتقال مُعدّ من "{{from}}" إلى "{{to}}" في سير العمل "{{workflow}}".',
+      rollbackRestricted:
+        'التراجع من "{{from}}" إلى "{{to}}" مقيد أو مغلق في سير العمل "{{workflow}}".',
       apiOnlyRestricted: 'الانتقال "{{transition}}" مقصور على أحداث النظام التلقائية.',
       approvalRequired: 'الانتقال "{{transition}}" معلق حتى اعتماد ({{roles}}).',
       approvalMatrixRequired: 'الانتقال "{{transition}}" يتطلب اعتماد {{tier}} ({{roles}}).',
       subtasksIncomplete: 'الانتقال "{{transition}}" معلق لوجود مهام فرعية غير مكتملة.',
-      separationOfDuties: 'مبدأ الرقابة الثنائية: المستخدم الذي نفذ النقل السابق لا يمكنه تنفيذ "{{transition}}".',
+      separationOfDuties:
+        'مبدأ الرقابة الثنائية: المستخدم الذي نفذ النقل السابق لا يمكنه تنفيذ "{{transition}}".',
       priorStatusRequired: 'الانتقال "{{transition}}" يتطلب زيارة المرحلة "{{stage}}" مسبقاً.',
-      buyingCommitteeRequired: 'يجب ربط جهة اتصال بلجنة الشراء بالدور "{{role}}" قبل تنفيذ "{{transition}}".',
-      fieldConditionFailed: 'الحقل "{{field}}" لا يستوفي الشرط "{{operator}} {{expected}}" للانتقال "{{transition}}".',
-      roleOrPermissionRequired: 'الانتقال "{{transition}}" مقيد بالأدوار أو المسؤولين أو الصلاحيات ({{requirements}}).',
+      buyingCommitteeRequired:
+        'يجب ربط جهة اتصال بلجنة الشراء بالدور "{{role}}" قبل تنفيذ "{{transition}}".',
+      fieldConditionFailed:
+        'الحقل "{{field}}" لا يستوفي الشرط "{{operator}} {{expected}}" للانتقال "{{transition}}".',
+      roleOrPermissionRequired:
+        'الانتقال "{{transition}}" مقيد بالأدوار أو المسؤولين أو الصلاحيات ({{requirements}}).',
       activeQuoteRequired: 'يجب ربط عرض سعر تجاري نشط قبل تنفيذ "{{transition}}".',
-      dropToMove: "⚡ أفلت للنقل",
+      dropToMove: "أفلت للنقل",
       opensTransitionScreen: "ⓘ فتح شاشة الانتقال",
       instantReason: "الانتقال متاح فوراً.",
       screenRequiredReason: "يتطلب الانتقال تأكيداً أو استيفاء حقول.",
@@ -191,7 +198,8 @@ export const ar = {
       resetLayout: "إعادة ضبط التخطيط",
       rulesCount: "فحوصات الخروج",
       classicHorizontalFlowTitle: "تدفق المراحل الأفقي وملخص البوابات",
-      classicHorizontalFlowSubtitle: "انقر فوق أي بطاقة مرحلة لفحص مدققاتها أو تكوين الانتقالات الموجهة.",
+      classicHorizontalFlowSubtitle:
+        "انقر فوق أي بطاقة مرحلة لفحص مدققاتها أو تكوين الانتقالات الموجهة.",
       colFromStatus: "من الحالة",
       colTransitionName: "الانتقال",
       colDirection: "النوع",
@@ -199,7 +207,8 @@ export const ar = {
       colRulesValidators: "المدققات والإجراءات",
       anyStatusLabel: "أي حالة",
       transitionInspectorTitle: "الانتقال",
-      transitionInspectorSubtitle: "تكوين مسار الانتقال، شروط التنفيذ، مطالبات الإدخال، المدققات، والإجراءات.",
+      transitionInspectorSubtitle:
+        "تكوين مسار الانتقال، شروط التنفيذ، مطالبات الإدخال، المدققات، والإجراءات.",
       inspectStatusBtn: "الحالة",
       transitionNameEn: "الاسم (EN)",
       transitionNameAr: "الاسم (AR)",
@@ -220,37 +229,44 @@ export const ar = {
       rulePerformActionsTitle: "تنفيذ الإجراءات",
       rulePerformActionsDesc: "تفعيل تحويل الصفقة أو مهام المتابعة التلقائية عند التنفيذ",
       actionConvertLeadToDeal: "تفعيل تحويل العميل المحتمل إلى صفقة",
-      actionConvertLeadToDealHint: "عند التفعيل، يؤدي تنفيذ هذا الانتقال إلى فتح تحويل الصفقة. قم بالتعطيل لإبقاء مراحل العملاء المحتملين مستقلة عن الصفقات.",
+      actionConvertLeadToDealHint:
+        "عند التفعيل، يؤدي تنفيذ هذا الانتقال إلى فتح تحويل الصفقة. قم بالتعطيل لإبقاء مراحل العملاء المحتملين مستقلة عن الصفقات.",
       actionAutoCreateTask: "إنشاء مهمة نشاط متابعة تلقائياً",
       actionAutoCreateTaskHint: "جدولة مهمة متابعة تجارية فور إتمام الانتقال.",
       deleteTransitionBtn: "حذف الانتقال",
       inspectorTitle: "فاحص الحالة والبوابات",
       stageTriggerDealConversion: "تحويل العميل المحتمل إلى صفقة عند دخول المرحلة",
-      stageTriggerDealConversionHint: "فعّل هذا الخيار على المرحلة التي يجب أن تطلق إنشاء صفقة، أو اتركه غير محدد للعملاء المحتملين المستقلين.",
+      stageTriggerDealConversionHint:
+        "فعّل هذا الخيار على المرحلة التي يجب أن تطلق إنشاء صفقة، أو اتركه غير محدد للعملاء المحتملين المستقلين.",
       connectedTransitionsTitle: "الانتقالات المرتبطة",
       exitValidatorsHeading: "مدققات الخروج من المرحلة",
-      exitValidatorsSubheading: "الحقول المطلوبة قبل أن يتمكن العنصر من الخروج أو التقدم من هذه المرحلة",
+      exitValidatorsSubheading:
+        "الحقول المطلوبة قبل أن يتمكن العنصر من الخروج أو التقدم من هذه المرحلة",
       newCustomFieldBtn: "حقل جديد",
       createCustomFieldInlineTitle: "إنشاء وربط مدقق حقل مخصص",
       customFieldsValidatorsTitle: "مدققات الحقول المخصصة للمؤسسة",
       deleteStatusBtn: "حذف الحالة",
       directoryTitle: "مسارات المبيعات واستوديو سير العمل",
-      directorySubtitle: "إدارة مسارات العمل الديناميكية، الانتقالات الموجهة والشاملة، مدققات الخروج، وقواعد تحويل العملاء المحتملين إلى صفقات.",
+      directorySubtitle:
+        "إدارة مسارات العمل الديناميكية، الانتقالات الموجهة والشاملة، مدققات الخروج، وقواعد تحويل العملاء المحتملين إلى صفقات.",
       openFullStudioBtn: "فتح لوحة الاستوديو",
       createWorkflowBtn: "إنشاء سير عمل",
       filterAll: "جميع مسارات العمل",
       filterDeals: "مسارات الصفقات (الفرص)",
       filterLeads: "مسارات العملاء المحتملين",
-      activeWorkflowRuleHint: "مسارات العمل النشطة تقود أعمدة كانبان الحية ولا يمكن حذفها أثناء تفعيلها.",
+      activeWorkflowRuleHint:
+        "مسارات العمل النشطة تقود أعمدة كانبان الحية ولا يمكن حذفها أثناء تفعيلها.",
       editInStudioBtn: "تعديل في الاستوديو",
       cloneWorkflowBtn: "نسخ",
       setActiveBtn: "تعيين كنشط",
       backToWorkflowsList: "العودة إلى المسارات",
       discardCloseBtn: "تجاهل / إغلاق",
       addStatusModalTitle: "إضافة حالة سير عمل (مرحلة)",
-      addStatusModalDesc: "تصبح كل حالة عموداً ديناميكياً في لوحة كانبان النشطة مع انتقالات قابلة للتخصيص.",
+      addStatusModalDesc:
+        "تصبح كل حالة عموداً ديناميكياً في لوحة كانبان النشطة مع انتقالات قابلة للتخصيص.",
       createTransitionTitle: "إنشاء انتقال",
-      createTransitionDesc: "اربط الحالات عبر سير العمل. اختر حالة مصدر محددة أو 'أي حالة' للانتقالات الشاملة.",
+      createTransitionDesc:
+        "اربط الحالات عبر سير العمل. اختر حالة مصدر محددة أو 'أي حالة' للانتقالات الشاملة.",
       dealWorkflowBadge: "سير عمل الصفقات",
       leadWorkflowBadge: "سير عمل العملاء المحتملين",
       activeOnKanbanBadge: "نشط في كانبان",
@@ -267,7 +283,8 @@ export const ar = {
       activeBadgeShort: "نشط",
       stageAddedToast: "تمت إضافة مرحلة جديدة إلى سير العمل وتوليد الانتقالات المحددة.",
       transitionSavedToast: "تمت إضافة/تحديث الانتقال في مخطط سير العمل.",
-      ruleFocusToast: "تم فتح فاحص القواعد — يمكنك تفعيل قواعد الانتقال أو الأقفال أو المدققات في اللوحة اليمنى.",
+      ruleFocusToast:
+        "تم فتح فاحص القواعد — يمكنك تفعيل قواعد الانتقال أو الأقفال أو المدققات في اللوحة اليمنى.",
       workflowCreatedToast: "تم إنشاء سير عمل جديد وفتحه في الاستوديو.",
       workflowActivatedToast: "تم تفعيل سير العمل! تستخدم أعمدة كانبان الحية سير العمل هذا الآن.",
       workflowClonedToast: "تم نسخ سير العمل بنجاح.",
@@ -296,7 +313,8 @@ export const ar = {
       forwardProgressionTransitionDesc: "انتقال موجه",
       createTransitionSubmitBtn: "إنشاء",
       createWorkflowModalTitle: "إنشاء سير عمل جديد",
-      createWorkflowModalDesc: "أنشئ سير عمل مخصصاً للصفقات أو العملاء المحتملين. يمكنك البدء من قالب أو البناء من الصفر ثم تفعيله.",
+      createWorkflowModalDesc:
+        "أنشئ سير عمل مخصصاً للصفقات أو العملاء المحتملين. يمكنك البدء من قالب أو البناء من الصفر ثم تفعيله.",
       workflowTargetEntityLabel: "الكيان المستهدف لسير العمل",
       dealsPipelineEntityBtn: "مسار الصفقات (الفرص)",
       leadsPipelineEntityBtn: "مسار العملاء المحتملين (التأهيل)",
@@ -398,12 +416,14 @@ export const ar = {
       globalAllTransitionBadge: "الكل",
       anyStageGlobal: "أي حالة (شامل)",
       transitionsMatrixTitle: "مصفوفة انتقالات وقواعد سير العمل",
-      transitionsMatrixSubtitle: "انقر على أي صف انتقال لفحص صلاحيات الأدوار والمطالبات الإلزامية ومدققات الحقول.",
+      transitionsMatrixSubtitle:
+        "انقر على أي صف انتقال لفحص صلاحيات الأدوار والمطالبات الإلزامية ومدققات الحقول.",
       badgeModalReason: "مطالبة بالسبب",
       badgeAuditNote: "ملاحظة تدقيق",
       badgeUnrestricted: "تقدم قياسي",
       inspectorEmptyTitle: "فاحص سير العمل",
-      inspectorEmptyDesc: "انقر على أي بطاقة حالة أو انتقال في المخطط لتكوين خصائص المرحلة وبوابات الخروج وقواعد الانتقال.",
+      inspectorEmptyDesc:
+        "انقر على أي بطاقة حالة أو انتقال في المخطط لتكوين خصائص المرحلة وبوابات الخروج وقواعد الانتقال.",
       statStatusesLabel: "الحالات",
       statTransitionsLabel: "الانتقالات",
       statusInspectorEyebrow: "فاحص عقدة الحالة",
@@ -461,7 +481,8 @@ export const ar = {
       descriptionArPlaceholder: "وصف سير العمل...",
       createOpenStudioSubmitBtn: "إنشاء وفتح في الاستوديو",
       minTwoStatusesError: "يجب أن يحتوي سير العمل على حالتين نشطتين على الأقل.",
-      workflowVerifiedBanner: "تم التحقق من سير العمل: {{activeCount}} حالات نشطة و {{transitionCount}} انتقالات تجتاز جميع قواعد السلامة.",
+      workflowVerifiedBanner:
+        "تم التحقق من سير العمل: {{activeCount}} حالات نشطة و {{transitionCount}} انتقالات تجتاز جميع قواعد السلامة.",
       workflowIssuesBanner: "تحذيرات التحقق من سير العمل: {{issues}}",
       multiSourceFromStatusesLabel: "مراحل المصدر المتعددة",
       editSourcesBtn: "تعديل المصادر",
@@ -476,7 +497,8 @@ export const ar = {
       propertyKeyPlaceholder: "مفتاح الخاصية (مثال: jira.i18n.title)",
       propertyValuePlaceholder: "القيمة",
       ruleCatalogModalTitle: "كتالوج قواعد وبوابات المسار",
-      ruleCatalogModalDesc: "اختر قاعدة تقييد أو شاشة إدخال أو مدقق تفاصيل أو إجراء تلقائي لإضافته إلى الانتقال.",
+      ruleCatalogModalDesc:
+        "اختر قاعدة تقييد أو شاشة إدخال أو مدقق تفاصيل أو إجراء تلقائي لإضافته إلى الانتقال.",
       ruleCatalogTabAll: "جميع القواعد",
       ruleCatalogTabRestrict: "تقييد الانتقال",
       ruleCatalogTabInput: "طلب إدخال",
@@ -492,7 +514,8 @@ export const ar = {
       incomingTransitionsHeader: "الانتقالات الواردة",
       replaceAndMigrateStatusTitle: "استبدال وترحيل المرحلة",
       replaceModalTitle: "استبدال وترحيل المرحلة بأمان",
-      replaceModalDesc: "اختر المرحلة البديلة التي سيتم نقل جميع الانتقالات والسجلات النشطة إليها قبل حذف هذه المرحلة.",
+      replaceModalDesc:
+        "اختر المرحلة البديلة التي سيتم نقل جميع الانتقالات والسجلات النشطة إليها قبل حذف هذه المرحلة.",
       retiringStatusLabel: "المرحلة المراد إزالتها:",
       replacementStatusLabel: "المرحلة البديلة",
       replaceAndRemoveBtn: "استبدال وحذف",
@@ -519,7 +542,8 @@ export const ar = {
       savePropertyBtn: "حفظ",
       transitionPropertiesModalTitle: "خصائص الانتقال",
       statusPropertiesModalTitle: "خصائص الحالة",
-      propertiesModalDesc: "الخصائص هي أزواج (مفتاح-قيمة) مخصصة لتحديد سلوك سير العمل والصلاحيات والتكاملات.",
+      propertiesModalDesc:
+        "الخصائص هي أزواج (مفتاح-قيمة) مخصصة لتحديد سلوك سير العمل والصلاحيات والتكاملات.",
     },
     workflowSandbox: {
       simulateBtn: "محاكاة المسار",

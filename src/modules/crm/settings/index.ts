@@ -14,9 +14,7 @@ export {
 } from "./src/domain/constants/crmSettingsDefaults";
 export { CrmSettingsService } from "./src/data/services/CrmSettingsService";
 export { CrmSettingsRepository } from "./src/data/repositories/CrmSettingsRepository";
-export {
-  CrmSettingsMapper,
-} from "./src/data/mappers/CrmSettingsMapper";
+export { CrmSettingsMapper } from "./src/data/mappers/CrmSettingsMapper";
 export {
   mapSettingsResponseToDraftState,
   parseCustomGovernanceConfigJson,

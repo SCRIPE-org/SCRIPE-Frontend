@@ -48,7 +48,7 @@ export function usePartyOrganizationViewModel() {
         await partyOrganizationRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   const lookupOrganizations = useCallback(
@@ -63,7 +63,7 @@ export function usePartyOrganizationViewModel() {
         label: o.displayName || o.legalName || "—",
       }));
     },
-    [partyRepository]
+    [partyRepository],
   );
 
   return { vm, lookupOrganizations };

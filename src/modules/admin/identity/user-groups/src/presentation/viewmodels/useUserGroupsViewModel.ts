@@ -93,7 +93,7 @@ export function useUserGroupsViewModel(options?: { useMyTenant?: boolean; tenant
         description: err instanceof Error ? err.message : t("common.error"),
       });
     },
-    [info, toastError, t]
+    [info, toastError, t],
   );
 
   // deferSuccessEffects: true -- this screen sets entityTypeKey (see
@@ -113,6 +113,8 @@ export function useUserGroupsViewModel(options?: { useMyTenant?: boolean; tenant
           pageSize: params.pageSize ?? 10,
           search: params.search as string | undefined,
           tenantId,
+          sortBy: params.sortBy as string | undefined,
+          sortDirection: params.sortDirection as "asc" | "desc" | undefined,
         };
         const result = useMyTenant
           ? await repo.getCurrentTenantGroups(payload)
@@ -165,7 +167,7 @@ export function useUserGroupsViewModel(options?: { useMyTenant?: boolean; tenant
         await syncAuthorizationSafely();
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   const openEditModal = useCallback(
@@ -192,7 +194,7 @@ export function useUserGroupsViewModel(options?: { useMyTenant?: boolean; tenant
         });
       }
     },
-    [repo, rawVm, toastError, t]
+    [repo, rawVm, toastError, t],
   );
 
   const vm = useMemo(
@@ -200,7 +202,7 @@ export function useUserGroupsViewModel(options?: { useMyTenant?: boolean; tenant
       ...rawVm,
       openEditModal,
     }),
-    [rawVm, openEditModal]
+    [rawVm, openEditModal],
   );
 
   // --- Cascade Dialog States ---
@@ -419,7 +421,7 @@ export function useUserGroupsViewModel(options?: { useMyTenant?: boolean; tenant
         handleMutationError(err);
       }
     },
-    [repo, queryClient, syncAuthorizationSafely, success, handleMutationError, t]
+    [repo, queryClient, syncAuthorizationSafely, success, handleMutationError, t],
   );
 
   const bulkActivateMutation = useMutation({

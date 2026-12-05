@@ -6,9 +6,21 @@ import { qk } from "@core/common/query-keys";
 import { getCrmContainer } from "@modules/crm/di";
 import { useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
 import { useCrmWorkflowsStore, type CrmWorkflowTransitionSubmitPayload } from "@modules/crm";
-import type { CrmLead, CreateLeadInput, LeadStatus, AssignLeadOwnerInput, LinkPartyToLeadInput, PagedLeadsResult } from "../../domain/models/crm-lead.types";
+import type {
+  CrmLead,
+  CreateLeadInput,
+  LeadStatus,
+  AssignLeadOwnerInput,
+  LinkPartyToLeadInput,
+  PagedLeadsResult,
+} from "../../domain/models/crm-lead.types";
 import { buildLeadsPagination } from "../utils/leadTransitionHelpers";
-import { executeAssignLeadOwnerMutation, executeCreateLeadMutation, executeLeadTransitionMutation, executeLinkLeadPartyMutation } from "../utils/leadMutationHelpers";
+import {
+  executeAssignLeadOwnerMutation,
+  executeCreateLeadMutation,
+  executeLeadTransitionMutation,
+  executeLinkLeadPartyMutation,
+} from "../utils/leadMutationHelpers";
 import { useLeadWorkflowActions } from "./useLeadWorkflowActions";
 import { useLeadModalState } from "./useLeadModalState";
 
@@ -30,16 +42,29 @@ export function useLeadsViewModel(initialSearch?: string) {
   const [pageSize, setPageSize] = useState(20);
   const [search, setSearch] = useState<string>(initialSearch ?? "");
   const [statusFilter, setStatusFilter] = useState<LeadStatus | undefined>(undefined);
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | undefined>(undefined);
   const [optimisticItems, setOptimisticItems] = useState<CrmLead[] | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const modalState = useLeadModalState();
-  const { handleSetIsCreateOpen, setIsAssignOwnerOpen, setIsSubmitting, setSubmitError } = modalState;
+  const { handleSetIsCreateOpen, setIsAssignOwnerOpen, setIsSubmitting, setSubmitError } =
+    modalState;
 
-  const queryParams = { page, pageSize, search: search.trim() || undefined, status: statusFilter || undefined };
+  const queryParams = {
+    page,
+    pageSize,
+    search: search.trim() || undefined,
+    status: statusFilter || undefined,
+    ...(sortBy ? { sortBy, sortDirection: sortDirection ?? ("asc" as const) } : {}),
+  };
   const leadsQuery = useQuery<PagedLeadsResult>(
-    { queryKey: qk.crm.leads(tenantId, queryParams), queryFn: () => getCrmContainer().leadRepository.getLeads(queryParams), staleTime: 30_000 },
-    safeQueryClient
+    {
+      queryKey: qk.crm.leads(tenantId, queryParams),
+      queryFn: () => getCrmContainer().leadRepository.getLeads(queryParams),
+      staleTime: 30_000,
+    },
+    safeQueryClient,
   );
 
   const pipelinesQuery = useQuery(
@@ -51,7 +76,7 @@ export function useLeadsViewModel(initialSearch?: string) {
       },
       staleTime: 60_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const pipelinesData = pipelinesQuery.data;
@@ -82,7 +107,7 @@ export function useLeadsViewModel(initialSearch?: string) {
       if (typeof pageToLoad === "number" && pageToLoad !== page) setPage(pageToLoad);
       await safeQueryClient.invalidateQueries({ queryKey: qk.crm.leads(tenantId) });
     },
-    [page, safeQueryClient, tenantId]
+    [page, safeQueryClient, tenantId],
   );
 
   const refresh = useCallback(() => {
@@ -92,12 +117,16 @@ export function useLeadsViewModel(initialSearch?: string) {
 
   const handleSearchChange = useCallback((newSearch: string) => {
     setSearch(newSearch);
-    startTransition(() => { setPage(1); });
+    startTransition(() => {
+      setPage(1);
+    });
   }, []);
 
   const handleStatusFilterChange = useCallback((newStatus?: LeadStatus) => {
     setStatusFilter(newStatus);
-    startTransition(() => { setPage(1); });
+    startTransition(() => {
+      setPage(1);
+    });
   }, []);
 
   const handlePageChange = useCallback((newPage: number) => {
@@ -111,8 +140,19 @@ export function useLeadsViewModel(initialSearch?: string) {
     setPage(1);
   }, []);
 
+  const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setOptimisticItems(null);
+    setSortBy(column);
+    setSortDirection(direction);
+    setPage(1);
+  }, []);
+
   const runMutation = useCallback(
-    async (op: () => Promise<void>, fallbackError: string, onSuccess?: () => void): Promise<boolean> => {
+    async (
+      op: () => Promise<void>,
+      fallbackError: string,
+      onSuccess?: () => void,
+    ): Promise<boolean> => {
       setIsSubmitting(true);
       setSubmitError(null);
       try {
@@ -129,7 +169,7 @@ export function useLeadsViewModel(initialSearch?: string) {
         return false;
       }
     },
-    [loadLeads, setIsSubmitting, setSubmitError]
+    [loadLeads, setIsSubmitting, setSubmitError],
   );
 
   const handleCreateLead = useCallback(
@@ -138,7 +178,7 @@ export function useLeadsViewModel(initialSearch?: string) {
         await executeCreateLeadMutation(getCrmContainer().leadRepository, input, customFieldValues);
         setPage(1);
       }, "Failed to create lead"),
-    [runMutation]
+    [runMutation],
   );
 
   const setStateItemsAndError = useCallback((nextItems: CrmLead[], err: string | null) => {
@@ -147,14 +187,25 @@ export function useLeadsViewModel(initialSearch?: string) {
   }, []);
 
   const wfActions = useLeadWorkflowActions(
-    items, currentPage, currentSize, search, statusFilter,
-    loadLeads, setStateItemsAndError, setActionError, setIsSubmitting, setSubmitError
+    items,
+    currentPage,
+    currentSize,
+    search,
+    statusFilter,
+    loadLeads,
+    setStateItemsAndError,
+    setActionError,
+    setIsSubmitting,
+    setSubmitError,
   );
 
   const handleTransitionSubmit = useCallback(
     (payload: CrmWorkflowTransitionSubmitPayload) =>
-      runMutation(() => executeLeadTransitionMutation(getCrmContainer().leadRepository, payload), "Failed to move stage"),
-    [runMutation]
+      runMutation(
+        () => executeLeadTransitionMutation(getCrmContainer().leadRepository, payload),
+        "Failed to move stage",
+      ),
+    [runMutation],
   );
 
   const openAssignOwnerDialog = useCallback(
@@ -163,7 +214,7 @@ export function useLeadsViewModel(initialSearch?: string) {
       wfActions.setActiveLead(lead);
       setIsAssignOwnerOpen(true);
     },
-    [wfActions, setSubmitError, setIsAssignOwnerOpen]
+    [wfActions, setSubmitError, setIsAssignOwnerOpen],
   );
 
   const handleAssignLeadOwner = useCallback(
@@ -171,9 +222,12 @@ export function useLeadsViewModel(initialSearch?: string) {
       runMutation(
         () => executeAssignLeadOwnerMutation(getCrmContainer().leadRepository, input),
         "Failed to assign lead owner",
-        () => { setIsAssignOwnerOpen(false); wfActions.setActiveLead(null); }
+        () => {
+          setIsAssignOwnerOpen(false);
+          wfActions.setActiveLead(null);
+        },
       ),
-    [runMutation, setIsAssignOwnerOpen, wfActions]
+    [runMutation, setIsAssignOwnerOpen, wfActions],
   );
 
   const linkPartyBeforeConvert = useCallback(
@@ -190,7 +244,7 @@ export function useLeadsViewModel(initialSearch?: string) {
         return null;
       }
     },
-    [setIsSubmitting, setSubmitError]
+    [setIsSubmitting, setSubmitError],
   );
 
   const clearError = useCallback(() => {
@@ -199,21 +253,58 @@ export function useLeadsViewModel(initialSearch?: string) {
   }, [setSubmitError]);
 
   return {
-    ...modalState, state, search, statusFilter, isPending,
-    isQualifyOpen: wfActions.isQualifyOpen, qualifyDefaultDecision: wfActions.qualifyDefaultDecision,
-    isLinkPartyOpen: wfActions.isLinkPartyOpen, isConvertOpen: wfActions.isConvertOpen, activeLead: wfActions.activeLead,
-    setIsCreateOpen: handleSetIsCreateOpen, setIsQualifyOpen: wfActions.setIsQualifyOpen,
-    setIsLinkPartyOpen: wfActions.setIsLinkPartyOpen, setIsConvertOpen: wfActions.setIsConvertOpen, setActiveLead: wfActions.setActiveLead,
-    handleSearchChange, handleStatusFilterChange, handlePageChange, handleCreateLead,
-    handleQualifyLead: wfActions.handleQualifyLead, handleLinkParty: wfActions.handleLinkParty,
-    handleConvertLead: wfActions.handleConvertLead, handleAssignLeadOwner, linkPartyBeforeConvert,
-    openQualifyDialog: wfActions.openQualifyDialog, openLinkPartyDialog: wfActions.openLinkPartyDialog,
-    openConvertDialog: wfActions.openConvertDialog, openAssignOwnerDialog,
-    handleUpdateLeadStatus: wfActions.handleUpdateLeadStatus, handleTransitionSubmit,
-    lookupCandidateParties: wfActions.lookupCandidateParties, refresh, items,
-    loading: state.stage === "loading", error: state.error,
-    pagination: buildLeadsPagination(currentPage, currentSize, totalCount, handlePageChange, handlePageSizeChange),
-    searchValue: search, isCreateModalOpen: false, setIsCreateModalOpen: handleSetIsCreateOpen,
-    changePage: handlePageChange, changePageSize: handlePageSizeChange, refreshItems: refresh, createItem: handleCreateLead, clearError,
+    ...modalState,
+    state,
+    search,
+    statusFilter,
+    isPending,
+    isQualifyOpen: wfActions.isQualifyOpen,
+    qualifyDefaultDecision: wfActions.qualifyDefaultDecision,
+    isLinkPartyOpen: wfActions.isLinkPartyOpen,
+    isConvertOpen: wfActions.isConvertOpen,
+    activeLead: wfActions.activeLead,
+    setIsCreateOpen: handleSetIsCreateOpen,
+    setIsQualifyOpen: wfActions.setIsQualifyOpen,
+    setIsLinkPartyOpen: wfActions.setIsLinkPartyOpen,
+    setIsConvertOpen: wfActions.setIsConvertOpen,
+    setActiveLead: wfActions.setActiveLead,
+    handleSearchChange,
+    handleStatusFilterChange,
+    handlePageChange,
+    handleCreateLead,
+    sortBy,
+    sortDirection,
+    handleSortChange,
+    handleQualifyLead: wfActions.handleQualifyLead,
+    handleLinkParty: wfActions.handleLinkParty,
+    handleConvertLead: wfActions.handleConvertLead,
+    handleAssignLeadOwner,
+    linkPartyBeforeConvert,
+    openQualifyDialog: wfActions.openQualifyDialog,
+    openLinkPartyDialog: wfActions.openLinkPartyDialog,
+    openConvertDialog: wfActions.openConvertDialog,
+    openAssignOwnerDialog,
+    handleUpdateLeadStatus: wfActions.handleUpdateLeadStatus,
+    handleTransitionSubmit,
+    lookupCandidateParties: wfActions.lookupCandidateParties,
+    refresh,
+    items,
+    loading: state.stage === "loading",
+    error: state.error,
+    pagination: buildLeadsPagination(
+      currentPage,
+      currentSize,
+      totalCount,
+      handlePageChange,
+      handlePageSizeChange,
+    ),
+    searchValue: search,
+    isCreateModalOpen: false,
+    setIsCreateModalOpen: handleSetIsCreateOpen,
+    changePage: handlePageChange,
+    changePageSize: handlePageSizeChange,
+    refreshItems: refresh,
+    createItem: handleCreateLead,
+    clearError,
   };
 }

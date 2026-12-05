@@ -45,12 +45,12 @@ Pagination.displayName = "Pagination";
 const PaginationContent = React.forwardRef<HTMLUListElement, React.ComponentProps<"ul">>(
   ({ className, ...props }, ref) => (
     <ul ref={ref} className={cn("flex flex-row items-center gap-1", className)} {...props} />
-  )
+  ),
 );
 PaginationContent.displayName = "PaginationContent";
 
 const PaginationItem = React.forwardRef<HTMLLIElement, React.ComponentProps<"li">>(
-  ({ className, ...props }, ref) => <li ref={ref} className={className} {...props} />
+  ({ className, ...props }, ref) => <li ref={ref} className={className} {...props} />,
 );
 PaginationItem.displayName = "PaginationItem";
 
@@ -82,7 +82,7 @@ const PaginationLink = ({ className, isActive, size = "icon", ...props }: Pagina
         ? // The lit edge — accent hairline, accent wash, accent ink.
           "cursor-default border-nx-accent bg-nx-accent-wash font-semibold text-nx-accent"
         : "cursor-pointer border-transparent bg-transparent font-medium text-nx-ink-2 hover:border-nx-line hover:bg-nx-hover hover:text-nx-ink active:shadow-[inset_0_0_0_1px_var(--nx-accent)]",
-      className
+      className,
     )}
     {...props}
   />

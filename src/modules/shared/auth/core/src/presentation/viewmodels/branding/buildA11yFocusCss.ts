@@ -8,7 +8,7 @@ export function buildA11yFocusCss(
   tokens: Record<string, string | undefined>,
   focusColor: string,
   focusWidth: string,
-  focusStyle: string
+  focusStyle: string,
 ): string[] {
   const safeFocusColor = sanitizeCssValue(focusColor) || "hsl(var(--primary))";
   const safeFocusWidth = sanitizeCssLength(focusWidth, "3px");
@@ -68,7 +68,7 @@ export function buildA11yFocusCss(
   // 23. Large Click Targets
   if (tokens["a11y.largeTargets"] === "true") {
     css.push(
-      `.login-page input, .login-page button, .login-page select, .login-page a, .login-page [role="button"] { min-height: 44px !important; min-width: 44px !important; padding-top: 8px !important; padding-bottom: 8px !important; }`
+      `.login-page input, .login-page button, .login-page select, .login-page a, .login-page [role="button"] { min-height: 44px !important; min-width: 44px !important; padding-top: 8px !important; padding-bottom: 8px !important; }`,
     );
   }
 

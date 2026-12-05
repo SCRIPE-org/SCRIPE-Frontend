@@ -52,7 +52,10 @@ export function useRolesViewModel(params: UseRolesViewModelParams = {}) {
   const { roleRepository } = identityContainer;
 
   const notifySudoCancelled = useCallback(() => {
-    toastInfo?.({ title: t("profile.sudo.cancelledTitle"), description: t("profile.sudo.cancelledDescription") });
+    toastInfo?.({
+      title: t("profile.sudo.cancelledTitle"),
+      description: t("profile.sudo.cancelledDescription"),
+    });
   }, [toastInfo, t]);
 
   const handleMutationError = useCallback(
@@ -63,7 +66,7 @@ export function useRolesViewModel(params: UseRolesViewModelParams = {}) {
       }
       toastError({ title: t(titleKey), description: err.message || t(descKey) });
     },
-    [notifySudoCancelled, toastError, t]
+    [notifySudoCancelled, toastError, t],
   );
 
   const syncSessionSafely = useCallback(async () => {
@@ -96,12 +99,16 @@ export function useRolesViewModel(params: UseRolesViewModelParams = {}) {
               page: queryParams.page,
               pageSize: queryParams.pageSize,
               search: queryParams.search,
+              sortBy: queryParams.sortBy,
+              sortDirection: queryParams.sortDirection,
             })
           : await roleRepository.getAll({
               page: queryParams.page,
               pageSize: queryParams.pageSize,
               search: queryParams.search,
               tenantId,
+              sortBy: queryParams.sortBy,
+              sortDirection: queryParams.sortDirection,
             });
         return {
           items: res.items || [],
@@ -143,7 +150,7 @@ export function useRolesViewModel(params: UseRolesViewModelParams = {}) {
           notifySudoCancelled();
         }
       },
-    }
+    },
   );
 
   // Custom create with permissions - creates role then assigns permissions
@@ -192,7 +199,7 @@ export function useRolesViewModel(params: UseRolesViewModelParams = {}) {
       queryKey,
       syncSessionSafely,
       notifySudoCancelled,
-    ]
+    ],
   );
 
   // Assign permissions mutation (additional role-specific operation)
@@ -207,13 +214,18 @@ export function useRolesViewModel(params: UseRolesViewModelParams = {}) {
         description: t("roles.permissionsAssignedDescription"),
       });
     },
-    onError: (err: Error) => handleMutationError(err, "roles.permissionsAssignFailedTitle", "roles.permissionsAssignFailedDescription"),
+    onError: (err: Error) =>
+      handleMutationError(
+        err,
+        "roles.permissionsAssignFailedTitle",
+        "roles.permissionsAssignFailedDescription",
+      ),
   });
 
   const handleAssignPermissions = useCallback(
     (roleId: string, request: AssignPermissionsRequest) =>
       assignPermissionsMutation.mutateAsync({ roleId, request }),
-    [assignPermissionsMutation]
+    [assignPermissionsMutation],
   );
 
   const cloneMutation = useMutation({
@@ -224,12 +236,13 @@ export function useRolesViewModel(params: UseRolesViewModelParams = {}) {
       await syncSessionSafely();
       success({ title: t("roles.clonedTitle"), description: t("roles.clonedDescription") });
     },
-    onError: (err: Error) => handleMutationError(err, "roles.cloneFailedTitle", "roles.cloneFailedDescription"),
+    onError: (err: Error) =>
+      handleMutationError(err, "roles.cloneFailedTitle", "roles.cloneFailedDescription"),
   });
 
   const clone = useCallback(
     (request: CloneRoleRequest, roleId: string) => cloneMutation.mutateAsync({ request, roleId }),
-    [cloneMutation]
+    [cloneMutation],
   );
 
   const deleteRoleMutation = useMutation({
@@ -240,7 +253,8 @@ export function useRolesViewModel(params: UseRolesViewModelParams = {}) {
       await syncSessionSafely();
       success({ title: t("roles.deletedTitle"), description: t("roles.deletedDescription") });
     },
-    onError: (err: Error) => handleMutationError(err, "roles.deleteFailedTitle", "roles.deleteFailedDescription"),
+    onError: (err: Error) =>
+      handleMutationError(err, "roles.deleteFailedTitle", "roles.deleteFailedDescription"),
   });
 
   const bulkDeleteMutation = useMutation({
@@ -253,7 +267,8 @@ export function useRolesViewModel(params: UseRolesViewModelParams = {}) {
         description: t("roles.bulkDeletedDescription", { count: deletedCount }),
       });
     },
-    onError: (err: Error) => handleMutationError(err, "roles.bulkDeleteFailedTitle", "roles.bulkDeleteFailedDescription"),
+    onError: (err: Error) =>
+      handleMutationError(err, "roles.bulkDeleteFailedTitle", "roles.bulkDeleteFailedDescription"),
   });
 
   // Return the vm directly plus any additional role-specific properties

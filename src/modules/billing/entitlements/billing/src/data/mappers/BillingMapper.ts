@@ -186,7 +186,7 @@ export class BillingMapper {
 
   /** Called from Zod-validated intermediary (no null descriptions) */
   private static toLineItemFromValidated(
-    dto: z.infer<typeof InvoiceLineItemSchema>
+    dto: z.infer<typeof InvoiceLineItemSchema>,
   ): InvoiceLineItem {
     return {
       id: dto.id,
@@ -218,7 +218,7 @@ export class BillingMapper {
 
   /** Called from Zod-validated intermediary */
   private static toTransactionFromValidated(
-    dto: z.infer<typeof PaymentTransactionSchema>
+    dto: z.infer<typeof PaymentTransactionSchema>,
   ): PaymentTransaction {
     return {
       id: dto.id,

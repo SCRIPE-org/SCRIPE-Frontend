@@ -3,11 +3,13 @@ export const en = {
     title: "Commercial Accounts 360",
     header: {
       title: "Commercial Accounts 360",
-      subtitle: "Single source of truth for commercial organizations, active opportunities, and stakeholder contacts.",
+      subtitle:
+        "Single source of truth for commercial organizations, active opportunities, and stakeholder contacts.",
       accountsBadge: "Accounts",
       companiesTab: "Companies & Organizations (Accounts)",
       peopleTab: "People & Stakeholders (Contacts)",
-      directoryHint: "Accounts represent B2B Organizations, Clubs & Sponsors; Contacts represent Individual Stakeholders linked to them.",
+      directoryHint:
+        "Accounts represent B2B Organizations, Clubs & Sponsors; Contacts represent Individual Stakeholders linked to them.",
     },
     actions: {
       newAccount: "New Account",
@@ -23,6 +25,12 @@ export const en = {
     searchPlaceholder: "Search accounts by name or tier...",
     filters: {
       allTiers: "All Tiers",
+    },
+    kpi: {
+      totalAccounts: "Total accounts",
+      enterpriseTier: "Enterprise & Platinum",
+      linkedContacts: "Linked contacts",
+      activeDeals: "Active deals",
     },
     empty: {
       title: "No Accounts Found",
@@ -78,7 +86,8 @@ export const en = {
     },
     create: {
       title: "Create Commercial Account",
-      description: "Register a new commercial organization or link an existing organization from your directory.",
+      description:
+        "Register a new commercial organization or link an existing organization from your directory.",
       modeNew: "New Organization",
       modeExisting: "Existing Organization",
       modeCreateNew: "Create New Organization",

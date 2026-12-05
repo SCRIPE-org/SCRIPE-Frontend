@@ -40,14 +40,7 @@ import {
   DialogTitle,
 } from "@core/ui/dialog";
 import { StatCard } from "@core/ui/stat-card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@core/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { useCopilotI18n } from "../localization/useCopilotI18n";
 import {
@@ -79,8 +72,7 @@ export function FinancialIntelligenceWorkspace({
   const { tc, language, direction } = useCopilotI18n();
   const isAr = language === "ar";
 
-  const selectedDocument =
-    SUPPORTING_DOCUMENTS.find((d) => d.id === selectedDocumentId) ?? null;
+  const selectedDocument = SUPPORTING_DOCUMENTS.find((d) => d.id === selectedDocumentId) ?? null;
 
   const monthlyChartData = MONTHLY_FINANCIAL_SERIES.map((item) => ({
     month: isAr ? item.monthAr : item.monthEn,
@@ -272,7 +264,9 @@ export function FinancialIntelligenceWorkspace({
                   {REVENUE_BY_UNIT.map((item) => (
                     <div key={item.id} className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="truncate font-medium text-nx-ink">{tc(item.labelKey)}</span>
+                        <span className="truncate font-medium text-nx-ink">
+                          {tc(item.labelKey)}
+                        </span>
                         <span className="shrink-0 tabular-nums text-nx-ink-2">
                           {isAr ? item.formattedAmountAr : item.formattedAmountEn}
                         </span>
@@ -310,7 +304,9 @@ export function FinancialIntelligenceWorkspace({
                   {EXPENSE_BREAKDOWN.map((item) => (
                     <div key={item.id} className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="truncate font-medium text-nx-ink">{tc(item.labelKey)}</span>
+                        <span className="truncate font-medium text-nx-ink">
+                          {tc(item.labelKey)}
+                        </span>
                         <span className="shrink-0 tabular-nums text-nx-ink-2">
                           {isAr ? item.formattedAmountAr : item.formattedAmountEn}
                         </span>
@@ -582,9 +578,7 @@ export function FinancialIntelligenceWorkspace({
                     <TableBody>
                       {selectedDocument.previewLines.map((line, idx) => (
                         <TableRow key={idx} className="border-b border-nx-line text-xs">
-                          <TableCell className="py-2 text-nx-ink-2">
-                            {tc(line.labelKey)}
-                          </TableCell>
+                          <TableCell className="py-2 text-nx-ink-2">{tc(line.labelKey)}</TableCell>
                           <TableCell className="py-2 text-end font-semibold tabular-nums text-nx-ink">
                             {isAr ? line.valueAr : line.valueEn}
                           </TableCell>

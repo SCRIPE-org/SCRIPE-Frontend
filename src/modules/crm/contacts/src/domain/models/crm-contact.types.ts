@@ -75,6 +75,8 @@ export interface ContactsFilterParams {
   pageSize?: number;
   search?: string;
   accountId?: string;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /** Paginated list response containing CRM Contact records and total count. */

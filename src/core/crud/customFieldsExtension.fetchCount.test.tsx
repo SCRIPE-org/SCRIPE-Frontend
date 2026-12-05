@@ -44,7 +44,7 @@ describe("useCustomFieldsFormFields call count (characterization)", () => {
         <HookProbe ownerId={undefined} />
         <HookProbe ownerId="owner-1" />
         <HookProbe ownerId="owner-2" />
-      </>
+      </>,
     );
 
     await waitFor(() => expect(getFormFields).toHaveBeenCalledTimes(3));

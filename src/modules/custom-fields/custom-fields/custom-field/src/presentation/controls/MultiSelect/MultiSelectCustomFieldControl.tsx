@@ -188,7 +188,7 @@ export function MultiSelectCustomFieldControl({
         aria-live="polite"
         className={cn(
           "text-xs tabular-nums",
-          atCap ? "font-medium text-nx-warning" : "text-nx-ink-3"
+          atCap ? "font-medium text-nx-warning" : "text-nx-ink-3",
         )}
       >
         {counterText}

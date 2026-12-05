@@ -36,7 +36,7 @@ export class PartyRepository implements IPartyRepository {
     private readonly contactPointRepo?: IContactPointRepository,
     private readonly roleRepo?: IPartyRoleRepository,
     private readonly relationshipRepo?: IPartyRelationshipRepository,
-    private readonly mergeCandidateRepo?: IMergeCandidateRepository
+    private readonly mergeCandidateRepo?: IMergeCandidateRepository,
   ) {}
 
   async getAll(params: PartyListParams) {
@@ -121,14 +121,14 @@ export class PartyRepository implements IPartyRepository {
     const relationships =
       relationshipsResult.status === "fulfilled"
         ? relationshipsResult.value.items.filter(
-            (rel) => rel.sourcePartyId === id || rel.targetPartyId === id
+            (rel) => rel.sourcePartyId === id || rel.targetPartyId === id,
           )
         : [];
 
     const mergeCandidates =
       mergeCandidatesResult.status === "fulfilled"
         ? mergeCandidatesResult.value.items.filter(
-            (m) => m.primaryPartyId === id || m.duplicatePartyId === id
+            (m) => m.primaryPartyId === id || m.duplicatePartyId === id,
           )
         : [];
 
@@ -196,7 +196,7 @@ export class PartyRepository implements IPartyRepository {
     }
 
     throw new Error(
-      "Direct untyped party creation is deprecated. All Contacts must be created as either Person (with fullName) or Organization (with legalName)."
+      "Direct untyped party creation is deprecated. All Contacts must be created as either Person (with fullName) or Organization (with legalName).",
     );
   }
 
@@ -229,7 +229,7 @@ export class PartyRepository implements IPartyRepository {
           : {}),
         ...(params.isMinor !== undefined ? { isMinor: Boolean(params.isMinor) } : {}),
       },
-      idempotencyKey
+      idempotencyKey,
     );
     const partyId = response.id;
 
@@ -255,7 +255,7 @@ export class PartyRepository implements IPartyRepository {
         if (params.onContactPointFailure) {
           params.onContactPointFailure(
             err instanceof Error ? err : new Error(String(err)),
-            partyId
+            partyId,
           );
         }
       }
@@ -278,7 +278,7 @@ export class PartyRepository implements IPartyRepository {
         if (params.onContactPointFailure) {
           params.onContactPointFailure(
             err instanceof Error ? err : new Error(String(err)),
-            partyId
+            partyId,
           );
         }
       }
@@ -289,7 +289,7 @@ export class PartyRepository implements IPartyRepository {
 
   async createOrganization(
     params: CreateOrganizationParams,
-    explicitIdempotencyKey?: string
+    explicitIdempotencyKey?: string,
   ): Promise<string> {
     const legalName = params.legalName.trim();
     if (!legalName) {
@@ -313,7 +313,7 @@ export class PartyRepository implements IPartyRepository {
         legalName,
         displayName,
       },
-      idempotencyKey
+      idempotencyKey,
     );
     const partyId = response.id;
 
@@ -358,7 +358,7 @@ export class PartyRepository implements IPartyRepository {
         if (params.onContactPointFailure) {
           params.onContactPointFailure(
             err instanceof Error ? err : new Error(String(err)),
-            partyId
+            partyId,
           );
         }
       }
@@ -381,7 +381,7 @@ export class PartyRepository implements IPartyRepository {
         if (params.onContactPointFailure) {
           params.onContactPointFailure(
             err instanceof Error ? err : new Error(String(err)),
-            partyId
+            partyId,
           );
         }
       }
@@ -432,7 +432,7 @@ export class PartyRepository implements IPartyRepository {
       pageSize?: number;
       search?: string;
       type?: "all" | "Person" | "Organization";
-    } = {}
+    } = {},
   ) {
     const type = params.type ?? "all";
     if (type === "Person") {
@@ -458,7 +458,7 @@ export class PartyRepository implements IPartyRepository {
     const peopleItems = peopleRes.status === "fulfilled" ? peopleRes.value.items : [];
     const orgItems = orgRes.status === "fulfilled" ? orgRes.value.items : [];
     const combined = [...peopleItems, ...orgItems].sort((a, b) =>
-      a.displayName.localeCompare(b.displayName)
+      a.displayName.localeCompare(b.displayName),
     );
     const totalCount =
       (peopleRes.status === "fulfilled" ? peopleRes.value.totalCount : 0) +
@@ -485,7 +485,7 @@ export class PartyRepository implements IPartyRepository {
       legalName?: string | null;
       taxId?: string | null;
       rowVersion?: string | null;
-    }
+    },
   ): Promise<void> {
     // If updating a Person with fullName or known type, use canonical updatePerson
     if (options?.type === "Person" && this.service.updatePerson) {
@@ -550,7 +550,7 @@ export class PartyRepository implements IPartyRepository {
       dateOfBirth?: string | null;
       isMinor?: boolean | null;
       rowVersion?: string | null;
-    }
+    },
   ): Promise<void> {
     if (!this.service.updatePerson) {
       throw new Error("Backend does not support atomic person update");
@@ -584,7 +584,7 @@ export class PartyRepository implements IPartyRepository {
       displayName?: string | null;
       taxId?: string | null;
       rowVersion?: string | null;
-    }
+    },
   ): Promise<void> {
     const legalName = data.legalName.trim();
     const displayName = data.displayName?.trim() || legalName;
@@ -627,7 +627,7 @@ export class PartyRepository implements IPartyRepository {
         value: params.value.trim(),
         isPrimary: params.isPrimary ?? false,
       },
-      params.idempotencyKey
+      params.idempotencyKey,
     );
   }
 
@@ -638,7 +638,7 @@ export class PartyRepository implements IPartyRepository {
       type: string;
       value: string;
       isPrimary?: boolean;
-    }
+    },
   ): Promise<void> {
     if (!this.contactPointRepo) {
       throw new Error("ContactPoint repository is not wired");

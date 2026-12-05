@@ -101,7 +101,7 @@ export function FacilityResourceProfileDialog({
   const canCreateFacility = usePermission(VENUE_PERMISSIONS.FACILITY_CREATE);
   const [quickCreateFacilityOpen, setQuickCreateFacilityOpen] = useState(false);
   const [form, setForm] = useState<FacilityResourceProfileWrite>(() =>
-    editingProfile ? toForm(editingProfile) : emptyForm(facilityId)
+    editingProfile ? toForm(editingProfile) : emptyForm(facilityId),
   );
   const [saving, setSaving] = useState(false);
 
@@ -126,7 +126,7 @@ export function FacilityResourceProfileDialog({
     setForm((current) => ({
       ...current,
       usageTypes: current.usageTypes.map((item, itemIndex) =>
-        itemIndex === index ? { ...item, ...patch } : item
+        itemIndex === index ? { ...item, ...patch } : item,
       ),
     }));
   };
@@ -168,7 +168,7 @@ export function FacilityResourceProfileDialog({
           resourceKindCode: form.resourceKindCode.trim(),
           usageTypes,
         },
-        editingProfile?.id
+        editingProfile?.id,
       );
       onOpenChange(false);
       success({
@@ -208,7 +208,7 @@ export function FacilityResourceProfileDialog({
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="hover:text-nx-accent/80 h-6 px-1.5 text-xs text-nx-accent"
+                        className="hover:text-nx-accent hover:opacity-80 h-6 px-1.5 text-xs text-nx-accent"
                         onClick={() => setQuickCreateFacilityOpen(true)}
                       >
                         <Plus className="mr-1 size-3" />

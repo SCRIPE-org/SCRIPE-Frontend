@@ -74,9 +74,7 @@ export function AiCopilotExecuteView({
 }: AiCopilotExecuteViewProps) {
   const { tc } = useCopilotI18n();
 
-  const academyMessages = messages.filter(
-    (m) => m.scenarioId === "academy-coach-replacement"
-  );
+  const academyMessages = messages.filter((m) => m.scenarioId === "academy-coach-replacement");
   const showActiveScenario1 =
     activeScenarioId === "academy-coach-replacement" && academyMessages.length > 0;
 
@@ -90,26 +88,17 @@ export function AiCopilotExecuteView({
 
           return (
             <div key={msg.id} className="space-y-3">
-              <div
-                className={cn(
-                  "flex items-start gap-2.5",
-                  isUser && "flex-row-reverse"
-                )}
-              >
+              <div className={cn("flex items-start gap-2.5", isUser && "flex-row-reverse")}>
                 <div
                   aria-hidden="true"
                   className={cn(
                     "flex h-7 w-7 shrink-0 items-center justify-center rounded-nx-md border",
                     isUser
                       ? "border-nx-line-hi bg-nx-raised text-nx-ink"
-                      : "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill"
+                      : "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill",
                   )}
                 >
-                  {isUser ? (
-                    <User className="h-3.5 w-3.5" />
-                  ) : (
-                    <Sparkles className="h-3.5 w-3.5" />
-                  )}
+                  {isUser ? <User className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
                 </div>
 
                 <div
@@ -117,14 +106,12 @@ export function AiCopilotExecuteView({
                     "min-w-0 max-w-[88%] rounded-nx-lg border px-3.5 py-2.5 text-xs leading-relaxed",
                     isUser
                       ? "border-nx-line-hi bg-nx-raised text-nx-ink"
-                      : "border-nx-line bg-nx-surface text-nx-ink"
+                      : "border-nx-line bg-nx-surface text-nx-ink",
                   )}
                 >
                   <div className="mb-1 flex items-center justify-between gap-3 text-[10px] text-nx-ink-3">
                     <span className="font-semibold text-nx-ink-2">
-                      {isUser
-                        ? tc("conversation.youLabel")
-                        : tc("conversation.copilotLabel")}
+                      {isUser ? tc("conversation.youLabel") : tc("conversation.copilotLabel")}
                     </span>
                     <span className="tabular-nums">{msg.timestamp}</span>
                   </div>
@@ -223,10 +210,7 @@ export function AiCopilotExecuteView({
       </Card>
 
       {/* Queued Operational Workflows */}
-      <Card
-        data-testid="execute-queued-workflows"
-        className="border-nx-line bg-nx-surface"
-      >
+      <Card data-testid="execute-queued-workflows" className="border-nx-line bg-nx-surface">
         <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-nx-line px-3.5 py-2.5">
           <CardTitle className="text-xs font-semibold text-nx-ink">
             {tc("executeView.queuedTitle")}
@@ -239,26 +223,22 @@ export function AiCopilotExecuteView({
         <CardContent
           className={cn(
             "grid gap-2.5 p-3.5",
-            isMaxLayout ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"
+            isMaxLayout ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1",
           )}
         >
           {QUEUED_WORKFLOWS.map((wf) => (
             <div
               key={wf.id}
-              className="flex flex-col justify-between gap-2.5 rounded-nx-md border border-nx-line bg-nx-raised/70 p-3"
+              className="flex flex-col justify-between gap-2.5 rounded-nx-md border border-nx-line bg-nx-raised p-3"
             >
               <div className="space-y-1">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-xs font-semibold text-nx-ink">
-                    {tc(wf.titleKey)}
-                  </p>
+                  <p className="text-xs font-semibold text-nx-ink">{tc(wf.titleKey)}</p>
                   <Badge variant={wf.badgeTone} className="shrink-0 text-[10px]">
                     {tc(wf.badgeKey)}
                   </Badge>
                 </div>
-                <p className="text-[11px] leading-relaxed text-nx-ink-2">
-                  {tc(wf.descKey)}
-                </p>
+                <p className="text-[11px] leading-relaxed text-nx-ink-2">{tc(wf.descKey)}</p>
               </div>
 
               <div className="flex justify-end">
@@ -266,9 +246,7 @@ export function AiCopilotExecuteView({
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() =>
-                    onRunScenario(wf.scenarioId ?? "academy-coach-replacement")
-                  }
+                  onClick={() => onRunScenario(wf.scenarioId ?? "academy-coach-replacement")}
                   className="h-7 cursor-pointer gap-1 px-2.5 text-[11px]"
                 >
                   <Play className="h-3 w-3" aria-hidden="true" />

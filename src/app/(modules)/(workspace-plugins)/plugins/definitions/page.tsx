@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const DefinitionsView = dynamic(() =>
-  import("@modules/plugins").then((m) => ({ default: m.DefinitionsView }))
+  import("@modules/plugins").then((m) => ({ default: m.DefinitionsView })),
 );
 
 export const metadata: Metadata = {

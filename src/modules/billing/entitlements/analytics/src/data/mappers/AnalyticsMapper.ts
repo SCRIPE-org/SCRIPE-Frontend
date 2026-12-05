@@ -62,7 +62,7 @@ export class AnalyticsMapper {
               (((dto.currentMrr ?? 0) - (dto.newSubscriptionsThisPeriod ?? 0) * (dto.arpu ?? 0)) /
                 dto.previousMrr) *
                 100 *
-                10
+                10,
             ) / 10
           : 100,
       grossRevenueRetention: 100, // Backend doesn't provide this separately

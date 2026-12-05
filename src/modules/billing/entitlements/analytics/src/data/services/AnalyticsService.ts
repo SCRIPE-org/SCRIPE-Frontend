@@ -45,7 +45,7 @@ export class AnalyticsService implements IAnalyticsService {
   async getMrrMovement(months?: number): Promise<MrrMovementResponseModel> {
     const range = monthsToDateRange(months);
     return this.api.get<MrrMovementResponseModel>(
-      buildUrl(ANALYTICS_ENDPOINTS.MRR_MOVEMENT, range)
+      buildUrl(ANALYTICS_ENDPOINTS.MRR_MOVEMENT, range),
     );
   }
 
@@ -55,7 +55,7 @@ export class AnalyticsService implements IAnalyticsService {
       buildUrl(ANALYTICS_ENDPOINTS.COHORT, {
         cohortStart: range.from,
         cohortEnd: range.to,
-      })
+      }),
     );
   }
 
@@ -67,7 +67,7 @@ export class AnalyticsService implements IAnalyticsService {
     return this.api.get<RevenueForecastResponseModel>(
       buildUrl(ANALYTICS_ENDPOINTS.FORECAST, {
         forecastMonths: months ?? 6,
-      })
+      }),
     );
   }
 
@@ -77,7 +77,7 @@ export class AnalyticsService implements IAnalyticsService {
     sortBy?: string,
     sortDesc?: boolean,
     minScore?: number,
-    maxScore?: number
+    maxScore?: number,
   ): Promise<TenantHealthScoresResponseModel> {
     return this.api.get<TenantHealthScoresResponseModel>(
       buildUrl(ANALYTICS_ENDPOINTS.HEALTH_SCORES, {
@@ -87,7 +87,7 @@ export class AnalyticsService implements IAnalyticsService {
         sortDesc,
         minHealthScore: minScore,
         maxHealthScore: maxScore,
-      })
+      }),
     );
   }
 

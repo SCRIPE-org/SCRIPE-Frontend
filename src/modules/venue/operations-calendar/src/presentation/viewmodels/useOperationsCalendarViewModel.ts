@@ -166,14 +166,8 @@ export function useOperationsCalendarViewModel() {
     },
     [invalidate, setDateState, syncUrl],
   );
-  const previousDay = useCallback(
-    () => setDate(shiftCalendarDate(date, -1)),
-    [date, setDate],
-  );
-  const nextDay = useCallback(
-    () => setDate(shiftCalendarDate(date, 1)),
-    [date, setDate],
-  );
+  const previousDay = useCallback(() => setDate(shiftCalendarDate(date, -1)), [date, setDate]);
+  const nextDay = useCallback(() => setDate(shiftCalendarDate(date, 1)), [date, setDate]);
   const goToday = useCallback(
     () => setDate(todayInTimeZone(timeZoneId || "UTC")),
     [setDate, timeZoneId],

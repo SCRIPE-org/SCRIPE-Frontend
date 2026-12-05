@@ -15,13 +15,7 @@ import {
 import { EmptyState } from "@core/ui/empty-state";
 import { Label } from "@core/ui/label";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { getEntityDisplayName } from "@core/data-exchange";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { DataExchangeEntitySummaryView } from "../../../../entities/src/domain/entities/DataExchangeEntity";
@@ -101,7 +95,8 @@ function StudioEntityPickerBody({
   const effectiveEntityKey =
     (selectedKey && entities.some((e) => e.entityKey === selectedKey) ? selectedKey : "") ||
     (defaultEntityKey &&
-      entities.find((e) => e.entityKey.toLowerCase() === defaultEntityKey.toLowerCase())?.entityKey) ||
+      entities.find((e) => e.entityKey.toLowerCase() === defaultEntityKey.toLowerCase())
+        ?.entityKey) ||
     entities[0]?.entityKey ||
     "";
 
@@ -133,10 +128,7 @@ function StudioEntityPickerBody({
             {t("adminDataTransferJobs.studioPicker.entityLabel")}
           </Label>
           <Select value={effectiveEntityKey} onValueChange={setSelectedKey}>
-            <SelectTrigger
-              id="jobs-studio-entity-select"
-              data-testid="jobs-studio-entity-select"
-            >
+            <SelectTrigger id="jobs-studio-entity-select" data-testid="jobs-studio-entity-select">
               <SelectValue
                 placeholder={t("adminDataTransferJobs.studioPicker.entityPlaceholder")}
               />

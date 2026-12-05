@@ -64,7 +64,7 @@ import { StageHost } from "./settings/stage-context";
 export function SettingsView() {
   useModuleLocales(
     () => import("@modules/customization/settings/locales"),
-    "customization-settings"
+    "customization-settings",
   );
   const { t } = useI18n();
   const settings = useSettings();
@@ -82,7 +82,7 @@ export function SettingsView() {
 
   const group = useMemo(
     () => SETTINGS_GROUPS.find((entry) => entry.id === activeGroup) ?? SETTINGS_GROUPS[0],
-    [activeGroup]
+    [activeGroup],
   );
   const GroupPanelComponent = GROUP_PANELS[group.id];
 
@@ -339,7 +339,7 @@ export function SettingsView() {
                     "[&_[data-marked=true]]:rounded-nx-md",
                     "[&_[data-marked=true]]:shadow-[inset_0_0_0_1px_var(--nx-accent)]",
                     "[&_[data-marked=true]]:transition-shadow [&_[data-marked=true]]:duration-nx-standard",
-                    "[&_[data-marked=true]]:ease-nx-enter motion-reduce:[&_[data-marked=true]]:transition-none"
+                    "[&_[data-marked=true]]:ease-nx-enter motion-reduce:[&_[data-marked=true]]:transition-none",
                   )}
                 >
                   <GroupPanelComponent />
@@ -390,7 +390,7 @@ function SearchResults({
                 className={cn(
                   "flex w-full items-start gap-3 px-2 py-4 text-start outline-none",
                   "transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                  "hover:bg-nx-hover focus-visible:shadow-nx-focus"
+                  "hover:bg-nx-hover focus-visible:shadow-nx-focus",
                 )}
               >
                 {Icon && <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-nx-ink-3" />}

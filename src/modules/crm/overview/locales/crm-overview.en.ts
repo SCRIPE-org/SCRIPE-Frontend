@@ -19,7 +19,8 @@ export const en = {
       subtitle: "5 Active Stages with Account & Contact Verification Gate on Proposal and beyond",
       partyGate: "Account / Contact Required",
       partyRequiredBadge: "Account / Contact Required",
-      partyRequiredNotice: "Entering Proposal or subsequent stages requires a linked Account or Contact.",
+      partyRequiredNotice:
+        "Entering Proposal or subsequent stages requires a linked Account or Contact.",
       totalValue: "Pipeline Value",
       dealsCount: "Deals",
     },

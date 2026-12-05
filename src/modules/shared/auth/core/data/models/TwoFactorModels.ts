@@ -59,7 +59,7 @@ export class Verify2FARequestModel {
     public readonly staySignedIn: boolean = false,
     public readonly returnOrigin?: string | null,
     public readonly returnPath?: string | null,
-    public readonly principalType: "admin" | "user" = "admin"
+    public readonly principalType: "admin" | "user" = "admin",
   ) {}
 
   toJson(): Verify2FARequestJson {
@@ -93,7 +93,7 @@ export class Verify2FAResponseModel {
     public readonly handoffCode: string | null = null,
     public readonly handoffState: string | null = null,
     public readonly returnOrigin: string | null = null,
-    public readonly returnPath: string | null = null
+    public readonly returnPath: string | null = null,
   ) {}
 
   static fromJson(json: Verify2FAResponseJson): Verify2FAResponseModel {
@@ -110,7 +110,7 @@ export class Verify2FAResponseModel {
       json.handoffCode ?? null,
       json.handoffState ?? null,
       json.returnOrigin ?? null,
-      json.returnPath ?? null
+      json.returnPath ?? null,
     );
   }
 }

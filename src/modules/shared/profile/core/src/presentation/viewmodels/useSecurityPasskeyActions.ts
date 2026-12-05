@@ -2,10 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { container } from "@modules/profile/di";
-import {
-  registerPasskey,
-  type AuthenticatorMode,
-} from "@core/services/webauthn.service";
+import { registerPasskey, type AuthenticatorMode } from "@core/services/webauthn.service";
 import type { PasskeyRegistrationMode } from "../../domain/interfaces/ISecurityRepository";
 import { ensureSudoElevation } from "../utils/sudoElevation";
 import { sovereignAccountKeys } from "./useSovereignAccountSlicesViewModel";
@@ -16,7 +13,7 @@ import { sovereignAccountKeys } from "./useSovereignAccountSlicesViewModel";
  */
 export function useSecurityPasskeyActions(
   passkeysQueryKey: readonly string[],
-  onMfaEnrollmentComplete?: () => Promise<void>
+  onMfaEnrollmentComplete?: () => Promise<void>,
 ) {
   const securityRepo = container.securityRepository;
   const queryClient = useQueryClient();
@@ -41,7 +38,7 @@ export function useSecurityPasskeyActions(
       const options = await securityRepo.beginPasskeyRegistration(
         deviceName,
         backendMode,
-        sudoToken
+        sudoToken,
       );
       const attestation = await registerPasskey(options, mode);
       return securityRepo.completePasskeyRegistration(
@@ -55,7 +52,7 @@ export function useSecurityPasskeyActions(
           attestationMode: options?.mode ?? options?.attachmentMode ?? backendMode,
           credentialIdBase64: attestation.rawId,
         },
-        sudoToken
+        sudoToken,
       );
     },
     onSuccess: async () => {

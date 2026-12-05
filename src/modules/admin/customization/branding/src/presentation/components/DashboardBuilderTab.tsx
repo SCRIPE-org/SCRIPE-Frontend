@@ -803,14 +803,16 @@ function ColorSwatch({
         "flex h-7 w-7 items-center justify-center rounded-full border-2 p-0 transition-[border-color] duration-nx-micro ease-nx-enter hover:bg-transparent focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
         selected
           ? "border-nx-accent shadow-nx-sm"
-          : "border-transparent hover:border-[color:color-mix(in_srgb,var(--nx-ink-3)_30%,transparent)]"
+          : "border-transparent hover:border-[color:color-mix(in_srgb,var(--nx-ink-3)_30%,transparent)]",
       )}
       title={value}
       aria-label={value}
       aria-pressed={selected}
     >
       <div className="h-5 w-5 rounded-full shadow-nx-sm" style={{ background: color }}>
-        {selected && <Check className="h-5 w-5 p-0.5 text-[var(--scripe-white)]" aria-hidden="true" />}
+        {selected && (
+          <Check className="h-5 w-5 p-0.5 text-[var(--scripe-white)]" aria-hidden="true" />
+        )}
       </div>
     </Button>
   );
@@ -839,7 +841,7 @@ function OptionGrid<T extends string>({
             ? "grid-cols-4"
             : cols === 5
               ? "grid-cols-5"
-              : "grid-cols-3"
+              : "grid-cols-3",
       )}
     >
       {options.map((opt) => (
@@ -852,7 +854,7 @@ function OptionGrid<T extends string>({
             "h-auto min-w-0 justify-center truncate rounded-nx-sm border px-2 py-1.5 text-[10px] font-medium transition-[color,background-color,border-color] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
             selected === opt
               ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-              : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] hover:bg-nx-hover"
+              : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] hover:bg-nx-hover",
           )}
         >
           {labelFn ? labelFn(opt) : opt}
@@ -936,7 +938,7 @@ export function DashboardBuilderTab({ settings, onUpdate }: DashboardBuilderTabP
 
   const set = <K extends keyof DashboardThemeSettings>(
     key: K,
-    value: DashboardThemeSettings[K]
+    value: DashboardThemeSettings[K],
   ) => {
     onUpdate({ [key]: value } as Partial<DashboardThemeSettings>);
   };
@@ -964,13 +966,13 @@ export function DashboardBuilderTab({ settings, onUpdate }: DashboardBuilderTabP
         ? t("studio.dashboard.sidebarPositionLeft")
         : t("studio.dashboard.sidebarPositionRight");
     },
-    [t]
+    [t],
   );
   // Labels for new background/gradient settings
   const bgThemeLabel = useCallback((v: string) => t(`studio.dashboard.bgTheme.${v}`), [t]);
   const gradientThemeLabel = useCallback(
     (v: string) => t(`studio.dashboard.gradientTheme.${v}`),
-    [t]
+    [t],
   );
   // Generic component style label
   const componentStyleLabel = useCallback((v: string) => t(`studio.dashboard.styles.${v}`), [t]);
@@ -982,7 +984,7 @@ export function DashboardBuilderTab({ settings, onUpdate }: DashboardBuilderTabP
         ...cs,
         label: t(`studio.dashboard.component.${cs.localeKey}`),
       })),
-    [t]
+    [t],
   );
 
   // Localized "N styles" text
@@ -991,7 +993,7 @@ export function DashboardBuilderTab({ settings, onUpdate }: DashboardBuilderTabP
       const tpl = t("studio.dashboard.nStyles");
       return tpl ? tpl.replace("{{count}}", String(count)) : `${count} styles`;
     },
-    [t]
+    [t],
   );
 
   // Apply a preset — merges preset settings into the current dashboard settings
@@ -999,7 +1001,7 @@ export function DashboardBuilderTab({ settings, onUpdate }: DashboardBuilderTabP
     (preset: DashboardPreset) => {
       onUpdate(preset.settings);
     },
-    [onUpdate]
+    [onUpdate],
   );
 
   return (
@@ -1027,7 +1029,7 @@ export function DashboardBuilderTab({ settings, onUpdate }: DashboardBuilderTabP
               onClick={() => applyPreset(preset)}
               className={cn(
                 "group relative flex h-auto flex-col items-start justify-start gap-1 whitespace-normal rounded-nx-md border p-2.5 text-start font-normal transition-[border-color,box-shadow] duration-nx-micro ease-nx-enter hover:bg-transparent motion-reduce:transition-none",
-                "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] hover:border-[color:color-mix(in_srgb,var(--nx-accent)_40%,transparent)] hover:shadow-nx-sm"
+                "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] hover:border-[color:color-mix(in_srgb,var(--nx-accent)_40%,transparent)] hover:shadow-nx-sm",
               )}
             >
               {/* Accent bar */}
@@ -1080,7 +1082,7 @@ export function DashboardBuilderTab({ settings, onUpdate }: DashboardBuilderTabP
                   "h-auto min-w-0 justify-center truncate rounded-nx-sm border px-1.5 py-1 text-[9px] font-medium transition-[color,background-color,border-color] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                   settings.layoutTemplate === tmpl
                     ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                    : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)]"
+                    : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)]",
                 )}
               >
                 {tmpl}
@@ -1231,7 +1233,7 @@ export function DashboardBuilderTab({ settings, onUpdate }: DashboardBuilderTabP
                     "h-auto rounded-nx-sm border px-1.5 py-1 text-[9px] font-normal transition-[color,background-color,border-color] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                     settings.gradientDirection === dir
                       ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                      : "border-[color:color-mix(in_srgb,var(--nx-line)_30%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)]"
+                      : "border-[color:color-mix(in_srgb,var(--nx-line)_30%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)]",
                   )}
                 >
                   {dir}
@@ -1265,7 +1267,7 @@ export function DashboardBuilderTab({ settings, onUpdate }: DashboardBuilderTabP
                       "h-auto min-w-0 justify-center truncate rounded-nx-sm border px-1.5 py-1 text-[9px] font-medium transition-[color,background-color,border-color] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                       settings.lightGradientTheme === gt
                         ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                        : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)]"
+                        : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)]",
                     )}
                   >
                     {gradientThemeLabel(gt)}
@@ -1290,7 +1292,7 @@ export function DashboardBuilderTab({ settings, onUpdate }: DashboardBuilderTabP
                       "h-auto min-w-0 justify-center truncate rounded-nx-sm border px-1.5 py-1 text-[9px] font-medium transition-[color,background-color,border-color] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                       settings.darkGradientTheme === gt
                         ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                        : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)]"
+                        : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)]",
                     )}
                   >
                     {gradientThemeLabel(gt)}
@@ -1320,7 +1322,7 @@ export function DashboardBuilderTab({ settings, onUpdate }: DashboardBuilderTabP
                       "h-auto min-w-0 justify-center truncate rounded-nx-sm border px-1.5 py-1 text-[9px] font-medium transition-[color,background-color,border-color] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                       settings.lightBackgroundTheme === bg
                         ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                        : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)]"
+                        : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)]",
                     )}
                   >
                     {bgThemeLabel(bg)}
@@ -1345,7 +1347,7 @@ export function DashboardBuilderTab({ settings, onUpdate }: DashboardBuilderTabP
                       "h-auto min-w-0 justify-center truncate rounded-nx-sm border px-1.5 py-1 text-[9px] font-medium transition-[color,background-color,border-color] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                       settings.darkBackgroundTheme === bg
                         ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                        : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)]"
+                        : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)]",
                     )}
                   >
                     {bgThemeLabel(bg)}
@@ -1474,7 +1476,7 @@ export function DashboardBuilderTab({ settings, onUpdate }: DashboardBuilderTabP
                     "h-auto min-w-0 justify-center truncate rounded-nx-sm border px-1.5 py-1 text-[9px] font-medium transition-[color,background-color,border-color] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                     settings[cs.key] === opt
                       ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                      : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] hover:bg-nx-hover"
+                      : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] hover:bg-nx-hover",
                   )}
                 >
                   {componentStyleLabel(opt)}
@@ -1508,7 +1510,7 @@ export function DashboardBuilderTab({ settings, onUpdate }: DashboardBuilderTabP
                   "h-auto min-w-0 justify-center truncate rounded-nx-sm border px-1.5 py-1 text-[9px] font-medium transition-[color,background-color,border-color] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                   settings.checkboxStyle === opt
                     ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                    : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] hover:bg-nx-hover"
+                    : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] hover:bg-nx-hover",
                 )}
               >
                 {componentStyleLabel(opt)}
@@ -1531,7 +1533,7 @@ export function DashboardBuilderTab({ settings, onUpdate }: DashboardBuilderTabP
                   "h-auto min-w-0 justify-center truncate rounded-nx-sm border px-1.5 py-1 text-[9px] font-medium transition-[color,background-color,border-color] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                   settings.radioStyle === opt
                     ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                    : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] hover:bg-nx-hover"
+                    : "border-[color:color-mix(in_srgb,var(--nx-line)_50%,transparent)] text-nx-ink-3 hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] hover:bg-nx-hover",
                 )}
               >
                 {componentStyleLabel(opt)}

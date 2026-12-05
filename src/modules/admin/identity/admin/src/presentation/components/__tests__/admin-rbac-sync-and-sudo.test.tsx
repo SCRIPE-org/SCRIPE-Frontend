@@ -13,23 +13,29 @@ import { AdminModel } from "../../../data/models/AdminModel";
 import { Admin } from "../../../domain/entities/Admin";
 import type { IAdminService } from "../../../domain/interfaces/IAdminService";
 
-const { mockRoleRepo, mockAdminRepo, mockTenantRepo, mockInfoToast, mockErrorToast, mockSuccessToast } =
-  vi.hoisted(() => ({
-    mockRoleRepo: {
-      getAll: vi.fn(),
-      getCurrentTenantRoles: vi.fn(),
-    },
-    mockAdminRepo: {
-      getRoles: vi.fn(),
-      syncRoles: vi.fn(),
-    },
-    mockTenantRepo: {
-      getCurrentTenantHierarchy: vi.fn(),
-    },
-    mockInfoToast: vi.fn(),
-    mockErrorToast: vi.fn(),
-    mockSuccessToast: vi.fn(),
-  }));
+const {
+  mockRoleRepo,
+  mockAdminRepo,
+  mockTenantRepo,
+  mockInfoToast,
+  mockErrorToast,
+  mockSuccessToast,
+} = vi.hoisted(() => ({
+  mockRoleRepo: {
+    getAll: vi.fn(),
+    getCurrentTenantRoles: vi.fn(),
+  },
+  mockAdminRepo: {
+    getRoles: vi.fn(),
+    syncRoles: vi.fn(),
+  },
+  mockTenantRepo: {
+    getCurrentTenantHierarchy: vi.fn(),
+  },
+  mockInfoToast: vi.fn(),
+  mockErrorToast: vi.fn(),
+  mockSuccessToast: vi.fn(),
+}));
 
 vi.mock("@modules/identity/di", () => ({
   identityContainer: {
@@ -193,7 +199,7 @@ describe("Admin RBAC sync, mapper schema, transfer search & ManageRoles Sudo har
     mockAdminRepo.syncRoles.mockRejectedValueOnce(new SudoCancelledError());
     const { result: manageVm } = renderHook(
       () => useManageRolesViewModel({ adminId: "adm-1", scopeTenantId: "", open: true }),
-      { wrapper }
+      { wrapper },
     );
     await waitFor(() => expect(manageVm.current.isLoading).toBe(false));
 

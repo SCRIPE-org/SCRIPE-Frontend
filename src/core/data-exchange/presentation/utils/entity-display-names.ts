@@ -4,10 +4,7 @@ import type {
   DataExchangeEntitySummaryDto,
 } from "../../domain/types";
 
-export type EntityTranslateFn = (
-  key: string,
-  params?: Record<string, string | number>
-) => string;
+export type EntityTranslateFn = (key: string, params?: Record<string, string | number>) => string;
 
 /** Any dynamic backend descriptor or entity summary providing localized display names. */
 export type EntityNameSource =
@@ -38,7 +35,7 @@ const entityDisplayNameRegistry = new Map<string, CachedEntityName>();
 export function registerEntityDisplayName(
   entityKeyOrSource: string | EntityNameSource,
   displayNameEn?: string | null,
-  displayNameAr?: string | null
+  displayNameAr?: string | null,
 ): void {
   if (!entityKeyOrSource) return;
 
@@ -63,8 +60,10 @@ export function registerEntityDisplayName(
 
   if (typeof key === "string" && key.trim().length > 0) {
     const targetObj = descriptorObj ?? rawObj;
-    const enName = typeof targetObj.displayNameEn === "string" ? targetObj.displayNameEn.trim() : undefined;
-    const arName = typeof targetObj.displayNameAr === "string" ? targetObj.displayNameAr.trim() : undefined;
+    const enName =
+      typeof targetObj.displayNameEn === "string" ? targetObj.displayNameEn.trim() : undefined;
+    const arName =
+      typeof targetObj.displayNameAr === "string" ? targetObj.displayNameAr.trim() : undefined;
     if (enName || arName) {
       entityDisplayNameRegistry.set(key.trim().toLowerCase(), {
         displayNameEn: enName || arName || key,
@@ -81,7 +80,7 @@ export function registerEntityDisplayNames(
     | DataExchangeEntityDescriptor
     | DataExchangeDescriptorResponseDto
     | { entityKey: string; displayNameEn?: string | null; displayNameAr?: string | null }
-  >
+  >,
 ): void {
   if (!Array.isArray(entities)) return;
   for (const entity of entities) {
@@ -105,7 +104,7 @@ export function getEntityDisplayName(
   entityKey: string,
   arg2?: EntityNameSource | EntityTranslateFn | null,
   arg3: boolean = false,
-  arg4?: EntityTranslateFn | EntityNameSource | null
+  arg4?: EntityTranslateFn | EntityNameSource | null,
 ): string {
   if (!entityKey) return "";
 

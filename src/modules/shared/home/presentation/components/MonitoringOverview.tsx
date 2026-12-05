@@ -40,19 +40,15 @@ export function MonitoringOverview({ vm }: { vm: CommandCenter }) {
     health?.infrastructure?.database?.isConnected === false;
 
   const statusLabel = !health
-    ? t("platformCommandCenter.monitoringOverview.unknown") ||
-      "Status unavailable"
+    ? t("platformCommandCenter.monitoringOverview.unknown") || "Status unavailable"
     : degraded
-      ? t("platformCommandCenter.monitoringOverview.degraded") ||
-        "Platform needs attention"
-      : t("platformCommandCenter.monitoringOverview.operational") ||
-        "All Systems Operational";
+      ? t("platformCommandCenter.monitoringOverview.degraded") || "Platform needs attention"
+      : t("platformCommandCenter.monitoringOverview.operational") || "All Systems Operational";
 
   const ranges = [
     {
       key: "last24Hours",
-      label:
-        t("platformCommandCenter.timeRanges.last24Hours") || "Last 24 hours",
+      label: t("platformCommandCenter.timeRanges.last24Hours") || "Last 24 hours",
     },
     {
       key: "last7Days",
@@ -64,8 +60,7 @@ export function MonitoringOverview({ vm }: { vm: CommandCenter }) {
     },
   ];
 
-  const currentRangeLabel =
-    ranges.find((r) => r.key === vm.timeRangeKey)?.label ?? ranges[0].label;
+  const currentRangeLabel = ranges.find((r) => r.key === vm.timeRangeKey)?.label ?? ranges[0].label;
 
   return (
     <div className="w-full select-none space-y-4 pb-8">
@@ -73,12 +68,10 @@ export function MonitoringOverview({ vm }: { vm: CommandCenter }) {
       <header className="flex flex-col gap-4 border-b border-nx-line pb-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-nx-accent">
-            {t("platformCommandCenter.monitoringOverview.eyebrow") ||
-              "MONITORING"}
+            {t("platformCommandCenter.monitoringOverview.eyebrow") || "MONITORING"}
           </p>
           <h1 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight text-nx-ink sm:text-3xl">
-            {t("platformCommandCenter.monitoringOverview.title") ||
-              "Platform Overview"}
+            {t("platformCommandCenter.monitoringOverview.title") || "Platform Overview"}
           </h1>
           <p className="mt-1 max-w-2xl text-xs text-nx-ink-3 sm:text-sm">
             {t("platformCommandCenter.monitoringOverview.subtitle") ||
@@ -92,11 +85,7 @@ export function MonitoringOverview({ vm }: { vm: CommandCenter }) {
           <span className="inline-flex items-center gap-2 rounded-lg border border-nx-line bg-nx-surface px-3 py-1.5 text-xs font-medium">
             <span
               className={`h-2 w-2 rounded-full ${
-                degraded
-                  ? "bg-warning"
-                  : health
-                    ? "bg-success"
-                    : "bg-nx-ink-3"
+                degraded ? "bg-warning" : health ? "bg-success" : "bg-nx-ink-3"
               }`}
               aria-hidden="true"
             />
@@ -109,7 +98,7 @@ export function MonitoringOverview({ vm }: { vm: CommandCenter }) {
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8.5 cursor-pointer gap-2 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:bg-nx-raised"
+                className="h-9 cursor-pointer gap-2 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:bg-nx-raised"
               >
                 <Calendar className="h-3.5 w-3.5 text-nx-ink-3" />
                 <span>{currentRangeLabel}</span>
@@ -158,8 +147,7 @@ export function MonitoringOverview({ vm }: { vm: CommandCenter }) {
             <span>
               {vm.isLive
                 ? t("platformCommandCenter.monitoringOverview.live") || "Live"
-                : t("platformCommandCenter.monitoringOverview.paused") ||
-                  "Paused"}
+                : t("platformCommandCenter.monitoringOverview.paused") || "Paused"}
             </span>
           </Button>
 
@@ -170,15 +158,12 @@ export function MonitoringOverview({ vm }: { vm: CommandCenter }) {
             size="sm"
             onClick={() => vm.refetchAll()}
             disabled={vm.isRefreshing}
-            className="h-8.5 cursor-pointer gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:bg-nx-raised"
+            className="h-9 cursor-pointer gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:bg-nx-raised"
           >
             <RotateCw
               className={`h-3.5 w-3.5 text-nx-ink-3 ${vm.isRefreshing ? "animate-spin motion-reduce:animate-none text-nx-accent" : ""}`}
             />
-            <span>
-              {t("platformCommandCenter.monitoringOverview.refresh") ||
-                "Refresh"}
-            </span>
+            <span>{t("platformCommandCenter.monitoringOverview.refresh") || "Refresh"}</span>
           </Button>
         </div>
       </header>
@@ -221,10 +206,7 @@ export function MonitoringOverview({ vm }: { vm: CommandCenter }) {
       {/* ── 4. Lower Section: Recent Platform Activity + Platform Services Health ─ */}
       <section className="grid grid-cols-1 items-start gap-3.5 lg:grid-cols-2">
         {/* Recent Platform Activity Table */}
-        <PlatformRecentActivity
-          activityData={vm.recentChanges}
-          isLoading={vm.isLoading}
-        />
+        <PlatformRecentActivity activityData={vm.recentChanges} isLoading={vm.isLoading} />
 
         {/* Platform Services Health List */}
         <PlatformServiceHealth healthVm={vm.healthVm} />
@@ -234,8 +216,7 @@ export function MonitoringOverview({ vm }: { vm: CommandCenter }) {
       <section className="pt-2">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-bold tracking-tight text-nx-ink">
-            {t("platformCommandCenter.monitoringOverview.exploreTitle") ||
-              "Explore Monitoring"}
+            {t("platformCommandCenter.monitoringOverview.exploreTitle") || "Explore Monitoring"}
           </h2>
           <span className="text-[11px] text-nx-ink-3">
             Specialized platforms & investigation surfaces
@@ -244,10 +225,7 @@ export function MonitoringOverview({ vm }: { vm: CommandCenter }) {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <ExploreDestination
             href="/platform-health"
-            title={
-              t("platformCommandCenter.monitoringOverview.healthTitle") ||
-              "Health"
-            }
+            title={t("platformCommandCenter.monitoringOverview.healthTitle") || "Health"}
             body={
               t("platformCommandCenter.monitoringOverview.healthBody") ||
               "System health, dependencies and operational checks"
@@ -257,8 +235,7 @@ export function MonitoringOverview({ vm }: { vm: CommandCenter }) {
           <ExploreDestination
             href="/analytics"
             title={
-              t("platformCommandCenter.monitoringOverview.analyticsTitle") ||
-              "Tenant Analytics"
+              t("platformCommandCenter.monitoringOverview.analyticsTitle") || "Tenant Analytics"
             }
             body={
               t("platformCommandCenter.monitoringOverview.analyticsBody") ||
@@ -268,10 +245,7 @@ export function MonitoringOverview({ vm }: { vm: CommandCenter }) {
           />
           <ExploreDestination
             href="/audit"
-            title={
-              t("platformCommandCenter.monitoringOverview.auditTitle") ||
-              "Audit Log"
-            }
+            title={t("platformCommandCenter.monitoringOverview.auditTitle") || "Audit Log"}
             body={
               t("platformCommandCenter.monitoringOverview.auditBody") ||
               "Searchable operational and administrative activity history"
@@ -280,10 +254,7 @@ export function MonitoringOverview({ vm }: { vm: CommandCenter }) {
           />
           <ExploreDestination
             href="/security"
-            title={
-              t("platformCommandCenter.monitoringOverview.securityTitle") ||
-              "Security"
-            }
+            title={t("platformCommandCenter.monitoringOverview.securityTitle") || "Security"}
             body={
               t("platformCommandCenter.monitoringOverview.securityBody") ||
               "Security events, access activity and security signals"
@@ -320,16 +291,17 @@ function ExploreDestination({
         </div>
         <span className="flex items-center gap-0.5 text-[10px] text-nx-ink-3 transition-colors group-hover:text-nx-accent">
           <span>{t("common.open", { defaultValue: "Open" })}</span>
-          <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
+          <ChevronRight
+            className="h-3 w-3 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+            aria-hidden="true"
+          />
         </span>
       </div>
       <div className="mt-3">
         <p className="text-sm font-semibold text-nx-ink transition-colors group-hover:text-nx-accent">
           {title}
         </p>
-        <p className="mt-1 line-clamp-2 text-xs text-nx-ink-3">
-          {body}
-        </p>
+        <p className="mt-1 line-clamp-2 text-xs text-nx-ink-3">{body}</p>
       </div>
     </Link>
   );

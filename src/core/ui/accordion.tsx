@@ -38,7 +38,7 @@ const AccordionTrigger = React.forwardRef<
       ref={ref}
       className={cn(
         "group flex flex-1 items-center justify-between gap-4 rounded-nx-sm py-4 text-start font-medium text-nx-ink-2 transition-[color,box-shadow] duration-nx-micro ease-nx-enter hover:text-nx-ink focus-visible:shadow-nx-focus focus-visible:outline-none disabled:pointer-events-none disabled:text-nx-ink-3 disabled:shadow-none data-[state=open]:text-nx-ink data-[state=open]:shadow-[inset_0_-2px_0_0_var(--nx-accent)] motion-reduce:transition-none",
-        className
+        className,
       )}
       {...props}
     >

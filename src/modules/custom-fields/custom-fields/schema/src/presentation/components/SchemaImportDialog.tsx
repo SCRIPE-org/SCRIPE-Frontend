@@ -23,7 +23,7 @@
 import React from "react";
 import { AlertCircle, Info, Upload } from "lucide-react";
 import { Button } from "@core/ui/button";
-import { Badge } from "@core/ui/badge";
+import { CellStatusDot, type CellStatusDotTone } from "@core/crud";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import {
   Dialog,
@@ -47,12 +47,10 @@ export interface SchemaImportDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-function outcomeBadgeVariant(
-  outcome: SchemaImportGroupOutcome
-): "success" | "warning" | "destructive" {
+function outcomeStatusTone(outcome: SchemaImportGroupOutcome): CellStatusDotTone {
   if (outcome === "Created") return "success";
   if (outcome === "Skipped") return "warning";
-  return "destructive";
+  return "danger";
 }
 
 /**
@@ -69,7 +67,7 @@ export function SchemaImportDialog({ open, onOpenChange }: SchemaImportDialogPro
       if (!next) vm.reset();
       onOpenChange(next);
     },
-    [onOpenChange, vm]
+    [onOpenChange, vm],
   );
 
   const handleFiles = React.useCallback(
@@ -77,7 +75,7 @@ export function SchemaImportDialog({ open, onOpenChange }: SchemaImportDialogPro
       const file = files?.[0];
       if (file) void vm.pickFile(file);
     },
-    [vm]
+    [vm],
   );
 
   const outcomeLabel = React.useCallback(
@@ -86,7 +84,7 @@ export function SchemaImportDialog({ open, onOpenChange }: SchemaImportDialogPro
       if (outcome === "Skipped") return t("schemaImport.outcome.skipped");
       return t("schemaImport.outcome.failed");
     },
-    [t]
+    [t],
   );
 
   const result = vm.result;
@@ -174,34 +172,41 @@ export function SchemaImportDialog({ open, onOpenChange }: SchemaImportDialogPro
                 </p>
               )}
 
-              <div className="overflow-x-auto rounded-nx-md border border-nx-line">
+              <div className="overflow-x-auto rounded-nx-md border border-nx-line bg-nx-surface">
                 <Table>
-                  <TableHeader>
+                  <TableHeader sticky>
                     <TableRow>
                       <TableHead>{t("schemaImport.table.entityType")}</TableHead>
                       <TableHead>{t("schemaImport.table.groupKey")}</TableHead>
                       <TableHead>{t("schemaImport.table.outcome")}</TableHead>
-                      <TableHead>{t("schemaImport.table.fieldsCreated")}</TableHead>
+                      <TableHead variant="numeric">
+                        {t("schemaImport.table.fieldsCreated")}
+                      </TableHead>
                       <TableHead>{t("schemaImport.table.reason")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {result.groups.map((group) => (
                       <TableRow key={`${group.entityTypeKey}:${group.stableKey}`}>
-                        <TableCell className="whitespace-nowrap">{group.entityTypeKey}</TableCell>
-                        <TableCell className="whitespace-nowrap font-mono text-xs">
-                          {group.stableKey}
+                        <TableCell className="whitespace-nowrap text-nx-ink">
+                          {group.entityTypeKey}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-xs text-nx-ink-2">
+                          <code className="font-mono" dir="ltr">
+                            {group.stableKey}
+                          </code>
                         </TableCell>
                         <TableCell>
-                          <Badge variant={outcomeBadgeVariant(group.outcome)}>
-                            {outcomeLabel(group.outcome)}
-                          </Badge>
+                          <CellStatusDot
+                            tone={outcomeStatusTone(group.outcome)}
+                            label={outcomeLabel(group.outcome)}
+                          />
                         </TableCell>
-                        <TableCell>{group.fieldsCreated}</TableCell>
+                        <TableCell variant="numeric">{group.fieldsCreated}</TableCell>
                         {/* The reason is rendered PER ROW, never summarized away -- this is the one
                             outcome an admin needs to act on (rename or delete the conflict, then
                             re-import). */}
-                        <TableCell className="text-sm text-muted-foreground">
+                        <TableCell className="text-sm text-nx-ink-2">
                           {group.reason ?? "—"}
                         </TableCell>
                       </TableRow>

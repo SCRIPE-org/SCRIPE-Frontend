@@ -82,7 +82,12 @@ export function ProfileRailSidebarSkeleton() {
 export function DossierPageSkeleton() {
   const label = useSkeletonRegionLabel();
   return (
-    <output aria-busy="true" aria-label={label} data-testid="dossier-skeleton" className="block space-y-5">
+    <output
+      aria-busy="true"
+      aria-label={label}
+      data-testid="dossier-skeleton"
+      className="block space-y-5"
+    >
       <Card className="border border-nx-line bg-nx-surface">
         <CardHeader className="pb-3 flex flex-row items-center justify-between">
           <div className="space-y-2">
@@ -121,7 +126,12 @@ export function DossierPageSkeleton() {
 export function SecurityPageSkeleton() {
   const label = useSkeletonRegionLabel();
   return (
-    <output aria-busy="true" aria-label={label} data-testid="security-skeleton" className="block space-y-5">
+    <output
+      aria-busy="true"
+      aria-label={label}
+      data-testid="security-skeleton"
+      className="block space-y-5"
+    >
       <div className="space-y-2">
         <Skeleton shape="title" className="h-6 w-56" />
         <Skeleton shape="text" className="h-3.5 w-80" />
@@ -154,7 +164,12 @@ export function SecurityPageSkeleton() {
 export function SessionsPageSkeleton() {
   const label = useSkeletonRegionLabel();
   return (
-    <output aria-busy="true" aria-label={label} data-testid="sessions-skeleton" className="block space-y-5">
+    <output
+      aria-busy="true"
+      aria-label={label}
+      data-testid="sessions-skeleton"
+      className="block space-y-5"
+    >
       <div className="flex items-center justify-between gap-3">
         <div className="space-y-2">
           <Skeleton shape="title" className="h-6 w-52" />
@@ -172,7 +187,10 @@ export function SessionsPageSkeleton() {
       </div>
       <div className="space-y-3">
         {Array.from({ length: 3 }, (_, i) => (
-          <Card key={i} className="border border-nx-line bg-nx-surface p-4 flex items-center justify-between gap-3">
+          <Card
+            key={i}
+            className="border border-nx-line bg-nx-surface p-4 flex items-center justify-between gap-3"
+          >
             <div className="flex items-center gap-3">
               <Skeleton shape="block" className="h-10 w-10 rounded-lg shrink-0" />
               <div className="space-y-2">

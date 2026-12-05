@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const WorkspaceHubView = dynamic(() =>
-  import("@modules/home").then((m) => ({ default: m.WorkspaceHubView }))
+  import("@modules/home").then((m) => ({ default: m.WorkspaceHubView })),
 );
 
 export const metadata: Metadata = {

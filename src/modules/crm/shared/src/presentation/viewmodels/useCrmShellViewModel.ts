@@ -35,7 +35,7 @@ export function useCrmShellViewModel(initialTab: CrmTabId = "overview") {
         router.push(targetRoute);
       }
     },
-    [router]
+    [router],
   );
 
   const handleSearchChange = useCallback((query: string) => {

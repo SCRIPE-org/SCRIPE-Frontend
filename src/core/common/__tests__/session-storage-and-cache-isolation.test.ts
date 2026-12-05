@@ -41,7 +41,9 @@ function loadServiceWorkerInSandbox() {
       if (!cacheBuckets.has(name)) cacheBuckets.set(name, new Map());
       const bucket = cacheBuckets.get(name)!;
       return {
-        addAll: vi.fn(async (urls: string[]) => urls.forEach((u) => bucket.set(u, new Response("static")))),
+        addAll: vi.fn(async (urls: string[]) =>
+          urls.forEach((u) => bucket.set(u, new Response("static"))),
+        ),
         match: vi.fn(async (req: Request | string) => bucket.get(keyOf(req))),
         put: vi.fn(async (req: Request | string, res: Response) => {
           bucket.set(keyOf(req), res);
@@ -57,7 +59,10 @@ function loadServiceWorkerInSandbox() {
   };
 
   const fetchMock = vi.fn(async () => {
-    const res = new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
+    const res = new Response("{}", {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
     Object.defineProperty(res, "type", { value: "basic" });
     return res;
   });
@@ -84,7 +89,10 @@ describe("Service Worker static-only cache isolation (SW-01)", () => {
     const { listeners, cacheBuckets, fetchMock } = loadServiceWorkerInSandbox();
 
     // Pre-populate legacy poisoned dynamic cache
-    cacheBuckets.set("scripe-v2-relay-dynamic", new Map([["/api/v1/crm/leads", new Response("{}")]]));
+    cacheBuckets.set(
+      "scripe-v2-relay-dynamic",
+      new Map([["/api/v1/crm/leads", new Response("{}")]]),
+    );
 
     let installPromise: Promise<unknown> = Promise.resolve();
     listeners.get("install")!({
@@ -137,10 +145,22 @@ function installBackingLocalStorage(): Map<string, string> {
   const store = new Map<string, string>();
   const define = (k: keyof typeof origLs, fn: unknown) =>
     Object.defineProperty(window.localStorage, k, { configurable: true, value: fn });
-  define("getItem", vi.fn((key: string) => store.get(key) ?? null));
-  define("setItem", vi.fn((key: string, val: string) => void store.set(key, String(val))));
-  define("removeItem", vi.fn((key: string) => void store.delete(key)));
-  define("clear", vi.fn(() => store.clear()));
+  define(
+    "getItem",
+    vi.fn((key: string) => store.get(key) ?? null),
+  );
+  define(
+    "setItem",
+    vi.fn((key: string, val: string) => void store.set(key, String(val))),
+  );
+  define(
+    "removeItem",
+    vi.fn((key: string) => void store.delete(key)),
+  );
+  define(
+    "clear",
+    vi.fn(() => store.clear()),
+  );
   return store;
 }
 
@@ -220,7 +240,10 @@ describe("Logout, cross-tab broadcast, cookie & module storage isolation (SS-01,
     window.sessionStorage.setItem("scr_active_principal_key", "admin:t1:u1");
     window.sessionStorage.setItem(STORAGE_KEYS.JUST_LOGGED_IN, "1");
     window.sessionStorage.setItem("sso_code_verifier", "pkce-secret");
-    window.sessionStorage.setItem("scripe:crm:deal-package:t1:u1:opp-9", '{"quoteItems":[{"id":"1"}]}');
+    window.sessionStorage.setItem(
+      "scripe:crm:deal-package:t1:u1:opp-9",
+      '{"quoteItems":[{"id":"1"}]}',
+    );
     window.sessionStorage.setItem("scripe_venue_wizard_draft:t1", '{"branchName":"Main"}');
     window.sessionStorage.setItem(STORAGE_KEYS.SIGNUP_WIZARD, '{"step":2}');
     await getOrCreateBookingIntent("resource-1:2026-11-24T10:00:00Z");
@@ -266,7 +289,7 @@ describe("Logout, cross-tab broadcast, cookie & module storage isolation (SS-01,
   it("scopes venue facility selection via sessionStorage scr_tenant_ctx.id and isolates builder templates per tenant", () => {
     window.sessionStorage.setItem(
       STORAGE_KEYS.tenant_context,
-      JSON.stringify({ id: "tenant-ahly", name: "Al Ahly" })
+      JSON.stringify({ id: "tenant-ahly", name: "Al Ahly" }),
     );
     expect(getActiveTenantId()).toBe("tenant-ahly");
     saveFacilityId("fac-2");
@@ -275,8 +298,17 @@ describe("Logout, cross-tab broadcast, cookie & module storage isolation (SS-01,
     expect(getSavedFacilityId([{ id: "fac-1" }, { id: "fac-2" }])).toBe("fac-2");
 
     TemplateStorageService.save(
-      [{ id: "t1", name: "Ahly Theme", components: [], gridRows: 12, background: {} as never, createdAt: "" }],
-      "tenant-ahly"
+      [
+        {
+          id: "t1",
+          name: "Ahly Theme",
+          components: [],
+          gridRows: 12,
+          background: {} as never,
+          createdAt: "",
+        },
+      ],
+      "tenant-ahly",
     );
     expect(TemplateStorageService.load("tenant-ahly")).toHaveLength(1);
     expect(TemplateStorageService.load("tenant-city")).toHaveLength(0);

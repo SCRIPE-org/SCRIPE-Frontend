@@ -47,11 +47,11 @@ describe("FeatureDefinitionFormFields GenericSelect accessible name", () => {
         mode="create"
         t={(key: string) => key}
         language="en"
-      />
+      />,
     );
 
     expect(
-      screen.getByRole("combobox", { name: "entitlements.featureDefinitions.valueType" })
+      screen.getByRole("combobox", { name: "entitlements.featureDefinitions.valueType" }),
     ).toBeInTheDocument();
   });
 
@@ -62,11 +62,11 @@ describe("FeatureDefinitionFormFields GenericSelect accessible name", () => {
         mode="create"
         t={(key: string) => key}
         language="en"
-      />
+      />,
     );
 
     expect(
-      screen.getByRole("combobox", { name: "entitlements.featureDefinitions.valueType" })
+      screen.getByRole("combobox", { name: "entitlements.featureDefinitions.valueType" }),
     ).toHaveAttribute("id", "fd-value-type");
   });
 });

@@ -34,7 +34,7 @@ export function EditionDetailView({ editionId }: EditionDetailViewProps) {
   const router = useRouter();
 
   const [activeTab, setActiveTab] = useState<"features" | "pricing" | "versions" | "promotions">(
-    "features"
+    "features",
   );
 
   // ── Loading ──
@@ -98,7 +98,9 @@ export function EditionDetailView({ editionId }: EditionDetailViewProps) {
         </Link>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight">{edition.getDisplayName(language)}</h1>
+            <h1 className="text-2xl font-bold tracking-tight">
+              {edition.getDisplayName(language)}
+            </h1>
             {edition.isInternal && (
               <Badge variant="info" className="text-xs">
                 {t("entitlements.editions.internalBadge")}

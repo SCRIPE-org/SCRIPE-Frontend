@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
@@ -21,10 +21,6 @@ import { CRM_PERMISSIONS } from "../../constants/permission-constants";
 import type { CrmTabId } from "../../types/crmSharedTypes";
 import { useCrmClientPrefsStore } from "../stores/useCrmClientPrefsStore";
 import { useCrmTenantScope } from "../utils/useSafeQueryClient";
-import { useCrmCurrency } from "../viewmodels/useCrmCurrency";
-import { CrmSmartGuideModal } from "./CrmSmartGuideModal";
-import { CrmShellTopToolbar } from "./CrmShellTopToolbar";
-import { CrmSmartTipRibbon } from "./CrmSmartTipRibbon";
 
 /** Re-exported CRM shell navigation tab identifier type. */
 export type { CrmTabId };
@@ -54,28 +50,14 @@ const TAB_ROUTES: Record<CrmTabId, string> = {
 };
 
 /**
- * Shared operational shell for all CRM module routes providing module navigation,
- * global reporting currency selector, smart guide launcher, and tenant-scoped smart tip ribbon.
+ * Shared operational shell for all CRM module routes providing responsive mobile tab navigation
+ * and tenant-scoped preference synchronization without adding above-the-fold desktop chrome.
  */
-export function CrmShell({
-  activeTab,
-  onTabChange,
-  searchQuery = "",
-  onSearchChange,
-  onCreateDeal,
-  onCreateLead,
-  children,
-  className,
-}: CrmShellProps) {
+export function CrmShell({ activeTab, onTabChange, children, className }: CrmShellProps) {
   const router = useRouter();
   const { t, language } = useI18n();
   const isRtl = language === "ar";
   const { scopeKey } = useCrmTenantScope();
-  const { baseCurrency, setBaseCurrency } = useCrmCurrency();
-  const [smartGuideOpen, setSmartGuideOpen] = useState(false);
-
-  const tipDismissed = useCrmClientPrefsStore((s) => s.tipDismissed);
-  const setTipDismissed = useCrmClientPrefsStore((s) => s.setTipDismissed);
   const syncScopeContext = useCrmClientPrefsStore((s) => s.syncScopeContext);
 
   useEffect(() => {
@@ -100,8 +82,6 @@ export function CrmShell({
   const canReadActivities = usePermission(CRM_PERMISSIONS.ACTIVITIES_READ);
   const canReadReports = usePermission(CRM_PERMISSIONS.REPORTS_READ);
   const canManageSettings = usePermission(CRM_PERMISSIONS.SETTINGS_MANAGE);
-  const canCreateOpportunities = usePermission(CRM_PERMISSIONS.OPPORTUNITIES_CREATE);
-  const canCreateLeads = usePermission(CRM_PERMISSIONS.LEADS_CREATE);
 
   const tabs: Array<{
     id: CrmTabId;
@@ -123,13 +103,13 @@ export function CrmShell({
   return (
     <div
       data-testid="crm-shell"
-      className={cn("flex flex-col space-y-3.5 p-4 sm:px-6 sm:py-4 w-full max-w-none", className)}
+      className={cn("flex flex-col space-y-2.5 p-3 sm:px-6 sm:py-3 w-full max-w-none", className)}
       dir={isRtl ? "rtl" : "ltr"}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1.5 border-b border-nx-line pb-2">
+      <div className="border-b border-nx-line pb-1.5 lg:hidden">
         <nav
           aria-label={t("crm.navigation")}
-          className="flex flex-wrap items-center gap-0.5 min-w-0"
+          className="flex flex-nowrap items-center gap-1 overflow-x-auto scrollbar-none -mx-0.5 px-0.5"
         >
           {tabs
             .filter((tab) => tab.visible)
@@ -150,8 +130,8 @@ export function CrmShell({
                   className={cn(
                     "relative inline-flex shrink-0 select-none items-center gap-1 rounded-nx-md px-1.5 py-1 text-[11px] font-semibold transition-all duration-nx-micro h-auto",
                     isActive
-                      ? "border-nx-line/80 border bg-nx-surface font-bold text-nx-ink"
-                      : "hover:bg-nx-surface/60 text-nx-ink-2 hover:text-nx-ink"
+                      ? "border-nx-line border bg-nx-surface font-bold text-nx-ink"
+                      : "hover:bg-nx-surface text-nx-ink-2 hover:text-nx-ink",
                   )}
                 >
                   <Icon
@@ -169,35 +149,9 @@ export function CrmShell({
               );
             })}
         </nav>
-
-        <CrmShellTopToolbar
-          t={t}
-          isRtl={isRtl}
-          baseCurrency={baseCurrency}
-          onBaseCurrencyChange={setBaseCurrency}
-          onOpenSmartGuide={() => setSmartGuideOpen(true)}
-          searchQuery={searchQuery}
-          onSearchChange={onSearchChange}
-          canCreateOpportunities={canCreateOpportunities}
-          onCreateDeal={onCreateDeal}
-          canCreateLeads={canCreateLeads}
-          onCreateLead={onCreateLead}
-          canManageSettings={canManageSettings}
-        />
       </div>
 
-      {!tipDismissed && (
-        <CrmSmartTipRibbon
-          t={t}
-          activeTab={activeTab}
-          onOpenGuide={() => setSmartGuideOpen(true)}
-          onDismiss={() => setTipDismissed(true)}
-        />
-      )}
-
-      <main className="space-y-6">{children}</main>
-
-      <CrmSmartGuideModal open={smartGuideOpen} onOpenChange={setSmartGuideOpen} isRtl={isRtl} />
+      <main className="space-y-3">{children}</main>
     </div>
   );
 }

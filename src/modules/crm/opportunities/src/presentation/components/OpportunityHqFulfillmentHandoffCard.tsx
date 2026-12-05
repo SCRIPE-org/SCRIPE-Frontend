@@ -33,7 +33,9 @@ export function OpportunityHqFulfillmentHandoffCard({
       <div className="space-y-1">
         <div className="flex items-center gap-2">
           <Rocket className="size-4 text-nx-accent" />
-          <h3 className="text-sm font-bold text-nx-ink">{t("crmOpportunities.detail.hqHandoffTitle")}</h3>
+          <h3 className="text-sm font-bold text-nx-ink">
+            {t("crmOpportunities.detail.hqHandoffTitle")}
+          </h3>
           <Badge
             variant="outline"
             className={cn(

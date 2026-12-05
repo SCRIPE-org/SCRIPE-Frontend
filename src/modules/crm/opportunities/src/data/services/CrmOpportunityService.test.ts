@@ -24,10 +24,20 @@ describe("CrmOpportunityService - Lifecycle & Mapper", () => {
       data: { items: [], totalCount: 0, page: 1, pageSize: 20 },
     });
 
-    const result = await service.getOpportunities({ page: 2, pageSize: 50, search: "  Sponsorship  ", stageKey: "default.proposal" });
+    const result = await service.getOpportunities({
+      page: 2,
+      pageSize: 50,
+      search: "  Sponsorship  ",
+      stageKey: "default.proposal",
+    });
     expect(mockApi.get).toHaveBeenCalledWith(
       "/v1/crm/opportunities",
-      expect.objectContaining({ page: 2, pageSize: 50, search: "Sponsorship", stageKey: "default.proposal" })
+      expect.objectContaining({
+        page: 2,
+        pageSize: 50,
+        search: "Sponsorship",
+        stageKey: "default.proposal",
+      }),
     );
     expect(result.items).toEqual([]);
   });
@@ -46,7 +56,11 @@ describe("CrmOpportunityService - Lifecycle & Mapper", () => {
     const payload = mockApi.put.mock.calls[0][1] as Record<string, unknown>;
     expect(payload).not.toHaveProperty("currencyCode");
     expect(payload).not.toHaveProperty("dealKind");
-    expect(payload).toMatchObject({ title: "Renewal", estimatedAmount: 1000, expectedRowVersion: "rv-1" });
+    expect(payload).toMatchObject({
+      title: "Renewal",
+      estimatedAmount: 1000,
+      expectedRowVersion: "rv-1",
+    });
   });
 
   it("updateOpportunity forwards explicit currencyCode and dealKind unchanged", async () => {
@@ -62,7 +76,10 @@ describe("CrmOpportunityService - Lifecycle & Mapper", () => {
       idempotencyKey: "idem-update-2",
     });
 
-    expect(mockApi.put.mock.calls[0][1]).toMatchObject({ currencyCode: "USD", dealKind: "Renewal" });
+    expect(mockApi.put.mock.calls[0][1]).toMatchObject({
+      currencyCode: "USD",
+      dealKind: "Renewal",
+    });
   });
 
   it("closeOpportunity omits dealKind when not supplied so existing dealKind is preserved and FLS is not tripped", async () => {
@@ -129,9 +146,15 @@ describe("CrmOpportunityService - Lifecycle & Mapper", () => {
 
     expect(mockApi.post).toHaveBeenCalledWith(
       "/v1/crm/opportunities/opp-101/stage",
-      expect.objectContaining({ targetStageKey: "default.proposal", transitionId: "tr-prop", expectedRowVersion: "rv-8" }),
+      expect.objectContaining({
+        targetStageKey: "default.proposal",
+        transitionId: "tr-prop",
+        expectedRowVersion: "rv-8",
+      }),
       undefined,
-      expect.objectContaining({ headers: expect.objectContaining({ "Idempotency-Key": expect.any(String) }) })
+      expect.objectContaining({
+        headers: expect.objectContaining({ "Idempotency-Key": expect.any(String) }),
+      }),
     );
 
     const entity = CrmOpportunityMapper.toEntity(dto as never);

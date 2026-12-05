@@ -43,10 +43,7 @@ export function bufferToBase64Url(buffer: ArrayBuffer | Uint8Array): string {
   for (let i = 0; i < bytes.byteLength; i++) {
     binary += String.fromCharCode(bytes[i]);
   }
-  return btoa(binary)
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
 /**
@@ -147,12 +144,10 @@ export async function detectClientDevice(): Promise<ClientDeviceDetection> {
     os === "Windows 11" || os === "Windows"
       ? "Windows Hello"
       : os === "macOS" || os === "iOS"
-      ? "Touch ID / Face ID"
-      : "Screen Lock";
+        ? "Touch ID / Face ID"
+        : "Screen Lock";
 
-  const deviceLabel = isPlatformAvailable
-    ? `${platformFeature} • ${os}`
-    : `${os} (${browser})`;
+  const deviceLabel = isPlatformAvailable ? `${platformFeature} • ${os}` : `${os} (${browser})`;
 
   return {
     os,
@@ -227,7 +222,7 @@ export interface WebAuthnRegisterOptionsPayload {
  */
 export async function registerPasskey(
   rawOptions: WebAuthnRegisterOptionsPayload,
-  mode: AuthenticatorMode = "platform"
+  mode: AuthenticatorMode = "platform",
 ): Promise<PasskeyAttestationResult> {
   if (!(await isWebAuthnAvailable())) {
     throw new Error("WebAuthn is not supported in this browser environment.");
@@ -241,24 +236,13 @@ export async function registerPasskey(
     rawOptions.rp?.id ||
     rawOptions.rpId ||
     (typeof window !== "undefined" ? window.location.hostname : "localhost");
-  const resolvedRpName =
-    rawOptions.rp?.name ||
-    rawOptions.rpName ||
-    "SCRIPE Enterprise OS";
+  const resolvedRpName = rawOptions.rp?.name || rawOptions.rpName || "SCRIPE Enterprise OS";
 
   // Safe User resolution
-  const rawUserId =
-    rawOptions.user?.id ||
-    rawOptions.userId ||
-    "scripe-user";
-  const resolvedUserName =
-    rawOptions.user?.name ||
-    rawOptions.userName ||
-    "account";
+  const rawUserId = rawOptions.user?.id || rawOptions.userId || "scripe-user";
+  const resolvedUserName = rawOptions.user?.name || rawOptions.userName || "account";
   const resolvedUserDisplayName =
-    rawOptions.user?.displayName ||
-    rawOptions.userDisplayName ||
-    resolvedUserName;
+    rawOptions.user?.displayName || rawOptions.userDisplayName || resolvedUserName;
 
   let userIdBuffer: ArrayBuffer;
   try {
@@ -278,8 +262,7 @@ export async function registerPasskey(
   // Resolve authenticator selection and hints per requested mode
   let authenticatorAttachment: AuthenticatorAttachment | undefined =
     rawOptions.authenticatorSelection?.authenticatorAttachment;
-  let modeHints: ("client-device" | "hybrid" | "security-key")[] | undefined =
-    rawOptions.hints;
+  let modeHints: ("client-device" | "hybrid" | "security-key")[] | undefined = rawOptions.hints;
 
   if (mode === "platform") {
     // Current workstation passkey (Windows Hello, Touch ID, or browser vault)
@@ -308,14 +291,15 @@ export async function registerPasskey(
       name: resolvedUserName,
       displayName: resolvedUserDisplayName,
     },
-    pubKeyCredParams: rawOptions.pubKeyCredParams && rawOptions.pubKeyCredParams.length > 0
-      ? rawOptions.pubKeyCredParams
-      : [
-          { type: "public-key", alg: -7 }, // ES256
-          { type: "public-key", alg: -257 }, // RS256
-          { type: "public-key", alg: -37 }, // PS256
-          { type: "public-key", alg: -8 }, // Ed25519
-        ],
+    pubKeyCredParams:
+      rawOptions.pubKeyCredParams && rawOptions.pubKeyCredParams.length > 0
+        ? rawOptions.pubKeyCredParams
+        : [
+            { type: "public-key", alg: -7 }, // ES256
+            { type: "public-key", alg: -257 }, // RS256
+            { type: "public-key", alg: -37 }, // PS256
+            { type: "public-key", alg: -8 }, // Ed25519
+          ],
     timeout: rawOptions.timeout || 60000,
     excludeCredentials,
     authenticatorSelection: {
@@ -377,7 +361,7 @@ export async function assertPasskey(
     allowCredentials?: Array<{ id: string; type: "public-key"; transports?: string[] }>;
     userVerification?: UserVerificationRequirement;
   },
-  useMediation = false
+  useMediation = false,
 ): Promise<PasskeyAssertionResult> {
   if (!(await isWebAuthnAvailable())) {
     throw new Error("WebAuthn is not supported in this browser environment.");
@@ -395,8 +379,7 @@ export async function assertPasskey(
   const requestOptions: PublicKeyCredentialRequestOptions = {
     challenge: challengeBuffer,
     rpId:
-      rawOptions.rpId ||
-      (typeof window !== "undefined" ? window.location.hostname : "localhost"),
+      rawOptions.rpId || (typeof window !== "undefined" ? window.location.hostname : "localhost"),
     timeout: rawOptions.timeout || 60000,
     allowCredentials,
     userVerification: rawOptions.userVerification || "preferred",
@@ -437,7 +420,9 @@ export async function assertPasskey(
  */
 export function detectDeviceBadge(aaguid?: string, userAgent?: string): DeviceBadgeInfo {
   const lowerAaguid = aaguid?.toLowerCase() || "";
-  const ua = (userAgent || (typeof navigator !== "undefined" ? navigator.userAgent : "")).toLowerCase();
+  const ua = (
+    userAgent || (typeof navigator !== "undefined" ? navigator.userAgent : "")
+  ).toLowerCase();
 
   // Known AAGUID definitions
   if (lowerAaguid.startsWith("08987058") || lowerAaguid.includes("cadc-4b81")) {
@@ -446,7 +431,11 @@ export function detectDeviceBadge(aaguid?: string, userAgent?: string): DeviceBa
   if (lowerAaguid.startsWith("fdfc9cd6") || lowerAaguid.startsWith("b539762b")) {
     return { name: "Apple iCloud Keychain", icon: "apple" };
   }
-  if (lowerAaguid.startsWith("ee882879") || lowerAaguid.startsWith("c1319660") || lowerAaguid.startsWith("fa2b99dc")) {
+  if (
+    lowerAaguid.startsWith("ee882879") ||
+    lowerAaguid.startsWith("c1319660") ||
+    lowerAaguid.startsWith("fa2b99dc")
+  ) {
     return { name: "YubiKey 5 / FIDO2", icon: "yubikey" };
   }
   if (lowerAaguid.startsWith("ea9b8d66")) {

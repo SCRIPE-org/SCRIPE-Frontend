@@ -68,7 +68,7 @@ export function useSignupSubdomain({
         }
       }, DEBOUNCE_MS);
     },
-    [updateField, repository]
+    [updateField, repository],
   );
 
   // ── Workspace step submission ─────────────────────────────────────────────
@@ -84,7 +84,7 @@ export function useSignupSubdomain({
     if (!emailVerificationToken) {
       setError(
         t("signup.errors.emailVerificationExpired") ||
-          "Email verification expired. Please go back and verify again."
+          "Email verification expired. Please go back and verify again.",
       );
       return;
     }

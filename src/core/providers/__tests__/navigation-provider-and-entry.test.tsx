@@ -77,13 +77,7 @@ vi.mock("@core/providers/service-provider", () => ({
 }));
 
 vi.mock("@core/components/tenant-context", () => ({
-  NavigationErrorRecovery: ({
-    error,
-    onRetry,
-  }: {
-    error?: string | null;
-    onRetry: () => void;
-  }) => (
+  NavigationErrorRecovery: ({ error, onRetry }: { error?: string | null; onRetry: () => void }) => (
     <div data-testid="navigation-error-recovery" data-error={error ?? ""}>
       <button type="button" onClick={onRetry}>
         Retry Navigation
@@ -229,8 +223,7 @@ function buildBootstrapFixture(overrides?: {
     landingResolution: {
       targetKind: "workspace",
       route: overrides?.landingRoute ?? "/venue",
-      workspaceKey:
-        overrides?.landingWsKey !== undefined ? overrides.landingWsKey : "venue",
+      workspaceKey: overrides?.landingWsKey !== undefined ? overrides.landingWsKey : "venue",
       sourceReason: overrides?.isEnforced ? "RoleEnforced" : "AdminPreference",
       isEnforced: Boolean(overrides?.isEnforced),
       enforcingRoleName: overrides?.isEnforced ? "Venue Staff" : null,
@@ -280,7 +273,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
       vi.clearAllMocks();
       useNavigationStore.getState().reset();
       mockFetchNavigationBootstrap.mockRejectedValueOnce(
-        Object.assign(new Error(`HTTP ${statusCode} Blocked`), { statusCode })
+        Object.assign(new Error(`HTTP ${statusCode} Blocked`), { statusCode }),
       );
 
       const queryClient = new QueryClient({
@@ -292,13 +285,13 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
           <NavigationProvider>
             <HomePage />
           </NavigationProvider>
-        </QueryClientProvider>
+        </QueryClientProvider>,
       );
 
       await waitFor(() => {
         expect(screen.getByTestId("navigation-error-recovery")).toHaveAttribute(
           "data-error",
-          `HTTP ${statusCode} Blocked`
+          `HTTP ${statusCode} Blocked`,
         );
       });
 
@@ -325,7 +318,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
         <NavigationProvider>
           <HomePage />
         </NavigationProvider>
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     await waitFor(() => {
@@ -351,7 +344,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
         <NavigationProvider>
           <HomePage />
         </NavigationProvider>
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     await waitFor(() => {
@@ -372,7 +365,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
         <NavigationProvider>
           <HomePage />
         </NavigationProvider>
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     await waitFor(() => {
@@ -394,7 +387,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
         <NavigationProvider>
           <HomePage />
         </NavigationProvider>
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     await waitFor(() => {
@@ -414,7 +407,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
         <NavigationProvider>
           <HomePage />
         </NavigationProvider>
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     await waitFor(() => {
@@ -445,7 +438,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
         <DashboardLayout>
           <div data-testid="recovery-child">Recovery Surface</div>
         </DashboardLayout>
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     expect(screen.getByTestId("nexus-layout-shell")).toBeInTheDocument();
@@ -536,7 +529,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
         menuItems: [],
         routes: ["/overview"],
         workspaceGroups: [adminStub.toData(), crmPrehydrated.toData()],
-      })
+      }),
     );
 
     render(
@@ -544,7 +537,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
         <NavigationProvider>
           <div data-testid="overview-shell" />
         </NavigationProvider>
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     await waitFor(() => {
@@ -569,7 +562,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
         <NavigationProvider>
           <div data-testid="login-stage" />
         </NavigationProvider>
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     expect(mockFetchNavigationBootstrap).not.toHaveBeenCalled();
@@ -590,7 +583,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
         <NavigationProvider>
           <HomePage />
         </NavigationProvider>
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     await waitFor(() => {
@@ -644,7 +637,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
         <NavigationProvider>
           <ClearOnMountChild />
         </NavigationProvider>
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     expect(mockFetchWorkspaceMenu).not.toHaveBeenCalled();
@@ -660,7 +653,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
         <NavigationProvider>
           <div data-testid="transition-child" />
         </NavigationProvider>
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     expect(mockFetchWorkspaceMenu).not.toHaveBeenCalled();
@@ -668,7 +661,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
 
   it("does not activate fallback workspace on '/' when landingResolution resolves to /hub (no previousWorkspaceKey leak)", async () => {
     mockFetchNavigationBootstrap.mockResolvedValue(
-      buildBootstrapFixture({ landingRoute: "/hub", landingWsKey: null })
+      buildBootstrapFixture({ landingRoute: "/hub", landingWsKey: null }),
     );
 
     const SyncProbe = () => {
@@ -682,7 +675,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
           <SyncProbe />
           <HomePage />
         </NavigationProvider>
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     await waitFor(() => {
@@ -697,7 +690,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
   it("defers navigation bootstrap while mustChangePassword is true and fetches cleanly once cleared", async () => {
     useAppStore.setState({ mustChangePassword: true });
     mockFetchNavigationBootstrap.mockResolvedValue(
-      buildBootstrapFixture({ landingRoute: "/hub", landingWsKey: null })
+      buildBootstrapFixture({ landingRoute: "/hub", landingWsKey: null }),
     );
 
     render(
@@ -705,7 +698,7 @@ describe("NavigationProvider single-pass bootstrap, app/(modules)/page.tsx & Das
         <NavigationProvider>
           <HomePage />
         </NavigationProvider>
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     expect(mockFetchNavigationBootstrap).not.toHaveBeenCalled();

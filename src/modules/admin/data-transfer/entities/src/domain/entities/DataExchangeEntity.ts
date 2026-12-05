@@ -107,7 +107,9 @@ export class DataExchangeEntity implements DataExchangeEntitySummaryView {
   /**
    * Immutably creates a copy of the entity with updated fields.
    */
-  copyWith(changes: Partial<ConstructorParameters<typeof DataExchangeEntity>[0]>): DataExchangeEntity {
+  copyWith(
+    changes: Partial<ConstructorParameters<typeof DataExchangeEntity>[0]>,
+  ): DataExchangeEntity {
     return new DataExchangeEntity({
       entityKey: changes.entityKey ?? this.entityKey,
       owningModule: changes.owningModule ?? this.owningModule,
@@ -127,10 +129,8 @@ export class DataExchangeEntity implements DataExchangeEntitySummaryView {
           : this.remainingQuotaSlots,
       quotaMaxLimit:
         changes.quotaMaxLimit !== undefined ? changes.quotaMaxLimit : this.quotaMaxLimit,
-      isImportFeatureEnabled:
-        changes.isImportFeatureEnabled ?? this.isImportFeatureEnabled,
-      isExportFeatureEnabled:
-        changes.isExportFeatureEnabled ?? this.isExportFeatureEnabled,
+      isImportFeatureEnabled: changes.isImportFeatureEnabled ?? this.isImportFeatureEnabled,
+      isExportFeatureEnabled: changes.isExportFeatureEnabled ?? this.isExportFeatureEnabled,
       canImport: changes.canImport ?? this.canImport,
       canExport: changes.canExport ?? this.canExport,
       relatedMultiSheetEntityKeys:

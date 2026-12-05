@@ -61,7 +61,7 @@ function makeService(overrides: Partial<IOptionSetService> = {}) {
         status: "Draft",
         publishedAtUtc: null,
         items: [],
-      })
+      }),
     ),
     create: vi.fn().mockResolvedValue({ id: "enc-new" }),
     update: vi.fn().mockResolvedValue(undefined),
@@ -76,7 +76,7 @@ function makeService(overrides: Partial<IOptionSetService> = {}) {
         deactivated: 3,
         untouched: 4,
         preservedLocalOptions: 5,
-      })
+      }),
     ),
     rebind: vi.fn().mockResolvedValue(
       new OptionSetBindingResultModel({
@@ -85,7 +85,7 @@ function makeService(overrides: Partial<IOptionSetService> = {}) {
         deactivated: 2,
         untouched: 0,
         preservedLocalOptions: 1,
-      })
+      }),
     ),
     unbind: vi.fn().mockResolvedValue(
       new OptionSetBindingResultModel({
@@ -94,7 +94,7 @@ function makeService(overrides: Partial<IOptionSetService> = {}) {
         deactivated: 0,
         untouched: 7,
         preservedLocalOptions: 2,
-      })
+      }),
     ),
     ...overrides,
   } as IOptionSetService & Record<string, ReturnType<typeof vi.fn>>;
@@ -182,7 +182,7 @@ describe("OptionSetRepository", () => {
                 itemCount: 6,
               }),
             ],
-          })
+          }),
         ),
       });
 
@@ -231,7 +231,7 @@ describe("OptionSetRepository", () => {
                 status: "Deactivated",
               }),
             ],
-          })
+          }),
         ),
       });
 
@@ -376,7 +376,7 @@ describe("OptionSetRepository", () => {
       const deleted = { ...ITEM, status: "Deleted" } as unknown as OptionSetItemInput;
 
       await expect(
-        new OptionSetRepository(service).createVersion("enc-set-1", [deleted])
+        new OptionSetRepository(service).createVersion("enc-set-1", [deleted]),
       ).rejects.toThrow(/u18/);
       // Nothing was sent: the refusal must happen BEFORE the request, or the option row is already
       // soft-deleted with no remap decision taken.
@@ -388,7 +388,7 @@ describe("OptionSetRepository", () => {
       const deleted = { ...ITEM, status: "Deleted" } as unknown as OptionSetItemInput;
 
       await expect(
-        new OptionSetRepository(service).updateVersion("enc-ver-2", [ITEM, deleted])
+        new OptionSetRepository(service).updateVersion("enc-ver-2", [ITEM, deleted]),
       ).rejects.toThrow(/Deleted/);
       expect(service.updateVersion).not.toHaveBeenCalled();
     });

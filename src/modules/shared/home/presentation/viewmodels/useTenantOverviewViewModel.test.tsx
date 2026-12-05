@@ -125,7 +125,7 @@ describe("useTenantOverviewViewModel Customization", () => {
     expect(result.current.canCustomize).toBe(true);
     expect(result.current.hasUnsavedChanges).toBe(false);
     expect(result.current.activeLayout.widgets).toHaveLength(
-      DEFAULT_TENANT_OVERVIEW_LAYOUT.widgets.length
+      DEFAULT_TENANT_OVERVIEW_LAYOUT.widgets.length,
     );
   });
 
@@ -158,7 +158,7 @@ describe("useTenantOverviewViewModel Customization", () => {
     expect(result.current.hasUnsavedChanges).toBe(false);
     // Original layout is preserved
     expect(result.current.activeLayout.widgets).toHaveLength(
-      DEFAULT_TENANT_OVERVIEW_LAYOUT.widgets.length
+      DEFAULT_TENANT_OVERVIEW_LAYOUT.widgets.length,
     );
   });
 
@@ -203,7 +203,7 @@ describe("useTenantOverviewViewModel Customization", () => {
     });
 
     expect(result.current.activeLayout.widgets).toHaveLength(
-      DEFAULT_TENANT_OVERVIEW_LAYOUT.widgets.length
+      DEFAULT_TENANT_OVERVIEW_LAYOUT.widgets.length,
     );
   });
 
@@ -220,13 +220,13 @@ describe("useTenantOverviewViewModel Customization", () => {
 
     const useQueryMock = vi.mocked(useQuery);
     const statsQueryCall = useQueryMock.mock.calls.find(
-      (call) => Array.isArray(call[0]?.queryKey) && call[0].queryKey[1] === "overview-stats"
+      (call) => Array.isArray(call[0]?.queryKey) && call[0].queryKey[1] === "overview-stats",
     );
     expect(statsQueryCall).toBeDefined();
     expect(statsQueryCall![0].enabled).toBe(false);
 
     const detailsQueryCall = useQueryMock.mock.calls.find(
-      (call) => Array.isArray(call[0]?.queryKey) && call[0].queryKey[1] === "overview-details"
+      (call) => Array.isArray(call[0]?.queryKey) && call[0].queryKey[1] === "overview-details",
     );
     expect(detailsQueryCall).toBeDefined();
     expect(detailsQueryCall![0].enabled).toBe(true);
@@ -235,7 +235,9 @@ describe("useTenantOverviewViewModel Customization", () => {
   it("enables statsQuery and passes hasDashboardPermission: true when user has dashboard.view", () => {
     vi.mocked(usePermissions).mockReturnValue({
       has: vi.fn((perm: string) => perm === "dashboard.view" || perm === "tenants.view_self"),
-      hasPermission: vi.fn((perm: string) => perm === "dashboard.view" || perm === "tenants.view_self"),
+      hasPermission: vi.fn(
+        (perm: string) => perm === "dashboard.view" || perm === "tenants.view_self",
+      ),
       canAccessPage: vi.fn(() => true),
     } as any);
 
@@ -245,7 +247,7 @@ describe("useTenantOverviewViewModel Customization", () => {
 
     const useQueryMock = vi.mocked(useQuery);
     const statsQueryCall = useQueryMock.mock.calls.find(
-      (call) => Array.isArray(call[0]?.queryKey) && call[0].queryKey[1] === "overview-stats"
+      (call) => Array.isArray(call[0]?.queryKey) && call[0].queryKey[1] === "overview-stats",
     );
     expect(statsQueryCall).toBeDefined();
     expect(statsQueryCall![0].enabled).toBe(true);

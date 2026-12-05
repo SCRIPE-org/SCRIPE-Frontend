@@ -97,7 +97,7 @@ describe("RichTextCustomFieldControl -- unwrapping (envelope -> editor)", () => 
         label="Notes"
         value={{ html: "<p>Pressing drill</p>" }}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(lastEditorProps().value).toBe("<p>Pressing drill</p>");
     expect(typeof lastEditorProps().value).toBe("string");
@@ -109,7 +109,7 @@ describe("RichTextCustomFieldControl -- unwrapping (envelope -> editor)", () => 
     // delete by hand. The assertion is the exact empty string, so a regression
     // to either is a failure rather than a truthiness pass.
     render(
-      <RichTextCustomFieldControl id="cf_notes" label="Notes" value={null} onChange={vi.fn()} />
+      <RichTextCustomFieldControl id="cf_notes" label="Notes" value={null} onChange={vi.fn()} />,
     );
     expect(lastEditorProps().value).toBe("");
   });
@@ -125,7 +125,7 @@ describe("RichTextCustomFieldControl -- unwrapping (envelope -> editor)", () => 
         label="Notes"
         value={{ html: "<p>Stored</p>" }}
         onChange={onChange}
-      />
+      />,
     );
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -140,7 +140,7 @@ describe("RichTextCustomFieldControl -- wrapping (editor -> wire)", () => {
     // control looking correct and makes every save 422.
     const onChange = vi.fn();
     render(
-      <RichTextCustomFieldControl id="cf_notes" label="Notes" value={null} onChange={onChange} />
+      <RichTextCustomFieldControl id="cf_notes" label="Notes" value={null} onChange={onChange} />,
     );
 
     fireEvent.change(screen.getByTestId("stub-editor"), {
@@ -165,7 +165,7 @@ describe("RichTextCustomFieldControl -- wrapping (editor -> wire)", () => {
         label="Notes"
         value={{ html: "<p>x</p>" }}
         onChange={onChange}
-      />
+      />,
     );
 
     fireEvent.change(screen.getByTestId("stub-editor"), { target: { value: "" } });
@@ -180,7 +180,7 @@ describe("RichTextCustomFieldControl -- wrapping (editor -> wire)", () => {
     // field is filled.
     const onChange = vi.fn();
     render(
-      <RichTextCustomFieldControl id="cf_notes" label="Notes" value={null} onChange={onChange} />
+      <RichTextCustomFieldControl id="cf_notes" label="Notes" value={null} onChange={onChange} />,
     );
 
     fireEvent.change(screen.getByTestId("stub-editor"), { target: { value: "   \n  " } });
@@ -197,7 +197,7 @@ describe("RichTextCustomFieldControl -- wrapping (editor -> wire)", () => {
     // into the whitespace one.
     const onChange = vi.fn();
     render(
-      <RichTextCustomFieldControl id="cf_notes" label="Notes" value={null} onChange={onChange} />
+      <RichTextCustomFieldControl id="cf_notes" label="Notes" value={null} onChange={onChange} />,
     );
 
     fireEvent.change(screen.getByTestId("stub-editor"), { target: { value: "<p></p>" } });
@@ -221,7 +221,7 @@ describe("RichTextCustomFieldControl -- the raw-markup counter", () => {
         label="Notes"
         value={{ html: overByMarkup }}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(visibleCounterText()).toBe("customField.richText.charactersOverLimit");
   });
@@ -236,7 +236,7 @@ describe("RichTextCustomFieldControl -- the raw-markup counter", () => {
         label="Notes"
         value={{ html: "x".repeat(RICH_TEXT_MAX_CHARACTERS) }}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(visibleCounterText()).toBe("customField.richText.characterCount");
     expect(screen.queryByText("customField.richText.charactersOverLimit")).not.toBeInTheDocument();
@@ -254,7 +254,7 @@ describe("RichTextCustomFieldControl -- the raw-markup counter", () => {
         label="Notes"
         value={{ html: "x".repeat(RICH_TEXT_MAX_CHARACTERS + 1) }}
         onChange={vi.fn()}
-      />
+      />,
     );
     const overLive = document.querySelector('[aria-live="polite"]');
     expect(overLive?.textContent).toBe("customField.richText.charactersOverLimit");
@@ -266,7 +266,7 @@ describe("RichTextCustomFieldControl -- the raw-markup counter", () => {
         label="Notes"
         value={{ html: "<p>short</p>" }}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(document.querySelector('[aria-live="polite"]')?.textContent).toBe("");
   });
@@ -281,7 +281,7 @@ describe("RichTextCustomFieldControl -- the raw-markup counter", () => {
         label="Notes"
         value={{ html: "x".repeat(RICH_TEXT_MAX_CHARACTERS + 1) }}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(lastEditorProps().ariaInvalid).toBe(true);
   });
@@ -299,7 +299,7 @@ describe("RichTextCustomFieldControl -- host-owned props", () => {
         value={null}
         onChange={vi.fn()}
         describedBy="host-error-node"
-      />
+      />,
     );
     const describedBy = String(lastEditorProps().ariaDescribedBy);
     expect(describedBy).toContain("host-error-node");
@@ -312,7 +312,7 @@ describe("RichTextCustomFieldControl -- host-owned props", () => {
 
   it("names the editor from the label, and falls back to the id when there is none", () => {
     const { unmount } = render(
-      <RichTextCustomFieldControl id="cf_notes" label="Notes" value={null} onChange={vi.fn()} />
+      <RichTextCustomFieldControl id="cf_notes" label="Notes" value={null} onChange={vi.fn()} />,
     );
     expect(lastEditorProps().ariaLabel).toBe("Notes");
     unmount();
@@ -335,7 +335,7 @@ describe("RichTextCustomFieldControl -- host-owned props", () => {
         value={null}
         onChange={vi.fn()}
         disabled
-      />
+      />,
     );
     expect(lastEditorProps().readOnly).toBe(true);
     expect(lastEditorProps().error).toBe(false);
@@ -349,7 +349,7 @@ describe("RichTextCustomFieldControl -- host-owned props", () => {
         value={{ html: "<p>fine</p>" }}
         onChange={vi.fn()}
         invalid
-      />
+      />,
     );
     expect(lastEditorProps().ariaInvalid).toBe(true);
     expect(lastEditorProps().error).toBe(true);
@@ -362,7 +362,7 @@ describe("RichTextCustomFieldControl -- host-owned props", () => {
     // on save with no explanation. Asserted as the exact `false`, not falsy, so
     // removing the prop (which restores the default `true`) fails.
     render(
-      <RichTextCustomFieldControl id="cf_notes" label="Notes" value={null} onChange={vi.fn()} />
+      <RichTextCustomFieldControl id="cf_notes" label="Notes" value={null} onChange={vi.fn()} />,
     );
     expect(lastEditorProps().showSourceToggle).toBe(false);
   });
@@ -374,7 +374,7 @@ describe("RichTextCustomFieldControl -- host-owned props", () => {
     // characters while the server caps RAW MARKUP, so any number passed here
     // fires at the wrong time. The counter in this control is the replacement.
     render(
-      <RichTextCustomFieldControl id="cf_notes" label="Notes" value={null} onChange={vi.fn()} />
+      <RichTextCustomFieldControl id="cf_notes" label="Notes" value={null} onChange={vi.fn()} />,
     );
     expect(lastEditorProps().maxLength).toBeUndefined();
   });

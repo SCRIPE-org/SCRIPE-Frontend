@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const RecommendationRulesView = dynamic(() =>
   import("@modules/entitlements/recommendation-rules").then((m) => ({
     default: m.RecommendationRulesView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

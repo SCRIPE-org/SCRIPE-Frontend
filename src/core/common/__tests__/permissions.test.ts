@@ -21,18 +21,18 @@ function role(roleCode: string, roleName = roleCode, isTenantSuperAdmin = false)
 describe("permissions helpers & PAGE_PERMISSIONS contracts", () => {
   describe("extractPermissionResource", () => {
     it("prefers explicitResource when present so multi-segment resources are preserved verbatim", () => {
-      expect(
-        extractPermissionResource("crm.opportunities.view", "crm.opportunities")
-      ).toBe("crm.opportunities");
-      expect(
-        extractPermissionResource("finance.payments.refund", "finance.payments")
-      ).toBe("finance.payments");
+      expect(extractPermissionResource("crm.opportunities.view", "crm.opportunities")).toBe(
+        "crm.opportunities",
+      );
+      expect(extractPermissionResource("finance.payments.refund", "finance.payments")).toBe(
+        "finance.payments",
+      );
     });
 
     it("strips trailing action or .stage.override suffixes from dotted permission codes", () => {
       expect(extractPermissionResource("crm.opportunities.view")).toBe("crm.opportunities");
       expect(extractPermissionResource("crm.opportunities.stage.override")).toBe(
-        "crm.opportunities"
+        "crm.opportunities",
       );
       expect(extractPermissionResource("admins.view")).toBe("admins");
       expect(extractPermissionResource("   ")).toBe("");
@@ -45,60 +45,54 @@ describe("permissions helpers & PAGE_PERMISSIONS contracts", () => {
         isPlatformSuperAdminUser(
           { tenantId: null, isSuperAdmin: true },
           [],
-          [role("SYSTEM_SUPER_ADMIN", "System Super Admin")]
-        )
+          [role("SYSTEM_SUPER_ADMIN", "System Super Admin")],
+        ),
       ).toBe(true);
 
       expect(
         isPlatformSuperAdminUser(
           { tenantId: "tenant-1", isSuperAdmin: true },
           ["*"],
-          [role("TENANT_SUPER_ADMIN", "superadmin", true)]
-        )
+          [role("TENANT_SUPER_ADMIN", "superadmin", true)],
+        ),
       ).toBe(false);
     });
 
     it("excludes SYSTEM_SUPER_ADMIN, PLATFORM_SUPER_ADMIN, superadmin heuristic, and Supervisor from isTenantSuperAdminUser", () => {
       expect(
-        isTenantSuperAdminUser(
-          { tenantId: "tenant-1", isSuperAdmin: true },
-          [role("TENANT_SUPER_ADMIN", "Tenant Super Admin", true)]
-        )
+        isTenantSuperAdminUser({ tenantId: "tenant-1", isSuperAdmin: true }, [
+          role("TENANT_SUPER_ADMIN", "Tenant Super Admin", true),
+        ]),
       ).toBe(true);
 
       expect(
-        isTenantSuperAdminUser(
-          { tenantId: null, isSuperAdmin: true, isTenantSuperAdmin: true },
-          [role("TENANT_SUPER_ADMIN", "Tenant Super Admin", true)]
-        )
+        isTenantSuperAdminUser({ tenantId: null, isSuperAdmin: true, isTenantSuperAdmin: true }, [
+          role("TENANT_SUPER_ADMIN", "Tenant Super Admin", true),
+        ]),
       ).toBe(false);
 
       expect(
-        isTenantSuperAdminUser(
-          { tenantId: "tenant-1", isSuperAdmin: false },
-          [role("SYSTEM_SUPER_ADMIN")]
-        )
+        isTenantSuperAdminUser({ tenantId: "tenant-1", isSuperAdmin: false }, [
+          role("SYSTEM_SUPER_ADMIN"),
+        ]),
       ).toBe(false);
 
       expect(
-        isTenantSuperAdminUser(
-          { tenantId: "tenant-1", isSuperAdmin: false },
-          [role("PLATFORM_SUPER_ADMIN")]
-        )
+        isTenantSuperAdminUser({ tenantId: "tenant-1", isSuperAdmin: false }, [
+          role("PLATFORM_SUPER_ADMIN"),
+        ]),
       ).toBe(false);
 
       expect(
-        isTenantSuperAdminUser(
-          { tenantId: "tenant-1", isSuperAdmin: false },
-          [role("Supervisor", "Supervisor", false)]
-        )
+        isTenantSuperAdminUser({ tenantId: "tenant-1", isSuperAdmin: false }, [
+          role("Supervisor", "Supervisor", false),
+        ]),
       ).toBe(false);
 
       expect(
-        isTenantSuperAdminUser(
-          { tenantId: "tenant-1", isSuperAdmin: false },
-          [role("superadmin", "superadmin", false)]
-        )
+        isTenantSuperAdminUser({ tenantId: "tenant-1", isSuperAdmin: false }, [
+          role("superadmin", "superadmin", false),
+        ]),
       ).toBe(false);
     });
   });

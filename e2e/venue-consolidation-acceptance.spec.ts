@@ -31,12 +31,15 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
   function requireEnv(name: string, fallback?: string): string {
     const val = process.env[name] ?? fallback;
     if (!val || val.trim() === "") {
-      throw new Error(`[SECURITY GATE] Missing required environment variable: '${name}'. Test suite fails closed.`);
+      throw new Error(
+        `[SECURITY GATE] Missing required environment variable: '${name}'. Test suite fails closed.`,
+      );
     }
     return val.trim();
   }
 
-  const adminEmail = process.env.E2E_AHLY_ADMIN_EMAIL ?? process.env.ADMIN_EMAIL ?? "ahly.admin@scripe-dev.local";
+  const adminEmail =
+    process.env.E2E_AHLY_ADMIN_EMAIL ?? process.env.ADMIN_EMAIL ?? "ahly.admin@scripe-dev.local";
   const adminPassword = requireEnv("E2E_AHLY_ADMIN_PASSWORD", process.env.ADMIN_PASSWORD);
   const bookingEmail = process.env.E2E_BOOKING_EMAIL ?? "ahly.booking@scripe-dev.local";
   const bookingPassword = requireEnv("E2E_BOOKING_PASSWORD", process.env.ADMIN_PASSWORD);
@@ -54,7 +57,8 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
   function queryPostgres(sql: string): string {
     const psqlPath =
       process.env.PSQL_PATH ??
-      (process.platform === "win32" && fs.existsSync("C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe")
+      (process.platform === "win32" &&
+      fs.existsSync("C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe")
         ? "C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe"
         : "psql");
     const dbHost = process.env.PGHOST ?? "127.0.0.1";
@@ -63,14 +67,20 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     const dbName = "SCRIPE_UAT";
     const pgPassword = process.env.PGPASSWORD;
     if (!pgPassword) {
-      throw new Error("[SECURITY GATE] Missing required environment variable: 'PGPASSWORD'. Tests fail closed.");
+      throw new Error(
+        "[SECURITY GATE] Missing required environment variable: 'PGPASSWORD'. Tests fail closed.",
+      );
     }
     const env = { ...process.env, PGPASSWORD: pgPassword };
 
-    return execFileSync(psqlPath, ["-h", dbHost, "-p", dbPort, "-U", dbUser, "-d", dbName, "-c", sql], {
-      encoding: "utf8",
-      env,
-    });
+    return execFileSync(
+      psqlPath,
+      ["-h", dbHost, "-p", dbPort, "-U", dbUser, "-d", dbName, "-c", sql],
+      {
+        encoding: "utf8",
+        env,
+      },
+    );
   }
 
   test.beforeAll(async () => {
@@ -78,32 +88,32 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     const configuredDb = process.env.PGDATABASE ?? "SCRIPE_UAT";
     if (configuredDb !== "SCRIPE_UAT") {
       throw new Error(
-        `[SECURITY GATE] Target database must be explicitly 'SCRIPE_UAT'. Detected PGDATABASE='${configuredDb}'. Mutating or querying SCRIPE_SHARED is strictly prohibited.`
+        `[SECURITY GATE] Target database must be explicitly 'SCRIPE_UAT'. Detected PGDATABASE='${configuredDb}'. Mutating or querying SCRIPE_SHARED is strictly prohibited.`,
       );
     }
     const dbHost = process.env.PGHOST ?? "127.0.0.1";
     if (dbHost !== "127.0.0.1" && dbHost !== "localhost") {
       throw new Error(
-        `[SECURITY GATE] Database host must be localhost or 127.0.0.1. Detected: '${dbHost}'.`
+        `[SECURITY GATE] Database host must be localhost or 127.0.0.1. Detected: '${dbHost}'.`,
       );
     }
     const dbPort = process.env.PGPORT ?? "5432";
     if (dbPort !== "5432") {
-      throw new Error(
-        `[SECURITY GATE] Database port must be 5432. Detected: '${dbPort}'.`
-      );
+      throw new Error(`[SECURITY GATE] Database port must be 5432. Detected: '${dbPort}'.`);
     }
 
     // 2. Physical verification via PostgreSQL current_database()
-    const dbIdentityOutput = queryPostgres("SELECT current_database(), inet_server_addr(), inet_server_port();");
+    const dbIdentityOutput = queryPostgres(
+      "SELECT current_database(), inet_server_addr(), inet_server_port();",
+    );
     if (!dbIdentityOutput.includes("SCRIPE_UAT")) {
       throw new Error(
-        `[SECURITY GATE] Physical database is NOT 'SCRIPE_UAT'. Query result:\n${dbIdentityOutput}`
+        `[SECURITY GATE] Physical database is NOT 'SCRIPE_UAT'. Query result:\n${dbIdentityOutput}`,
       );
     }
     if (dbIdentityOutput.includes("SCRIPE_SHARED")) {
       throw new Error(
-        `[SECURITY GATE] Detected SCRIPE_SHARED in database connection. Aborting immediately.`
+        `[SECURITY GATE] Detected SCRIPE_SHARED in database connection. Aborting immediately.`,
       );
     }
   });
@@ -125,7 +135,7 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     page: Page,
     email: string,
     pass: string,
-    targetPath: string
+    targetPath: string,
   ): Promise<void> {
     const loginUrl = `/login?_tenant=AHLY&redirect=${encodeURIComponent(targetPath)}`;
     await page.goto(loginUrl);
@@ -153,7 +163,10 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     // Wait for redirect away from /login
     await page.waitForURL((url) => !url.pathname.includes("/login"), { timeout: 35_000 });
     // Allow splash loading screen ("getting everything ready for you" / "نحن نقوم بتجهيز كل شيء من أجلك") to detach
-    await page.locator("text=/getting everything ready for you|نحن نقوم بتجهيز كل شيء من أجلك/").waitFor({ state: "detached", timeout: 35_000 }).catch(() => {});
+    await page
+      .locator("text=/getting everything ready for you|نحن نقوم بتجهيز كل شيء من أجلك/")
+      .waitFor({ state: "detached", timeout: 35_000 })
+      .catch(() => {});
     await page.waitForLoadState("networkidle");
 
     // If destination has query params or differed, ensure we are at targetPath
@@ -161,7 +174,10 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     if (!page.url().includes(targetBase)) {
       await page.goto(targetPath);
       await page.waitForLoadState("domcontentloaded");
-      await page.locator("text=/getting everything ready for you|نحن نقوم بتجهيز كل شيء من أجلك/").waitFor({ state: "detached", timeout: 35_000 }).catch(() => {});
+      await page
+        .locator("text=/getting everything ready for you|نحن نقوم بتجهيز كل شيء من أجلك/")
+        .waitFor({ state: "detached", timeout: 35_000 })
+        .catch(() => {});
       await page.waitForLoadState("networkidle");
     }
   }
@@ -175,12 +191,36 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     // The core 7 primary operator pillars from VenueMenuProvider & consolidation:
     // /venue, /venue/resources, /venue/calendar, /venue/pricing, /venue/facilities, /venue/settings, plus /venue/money
     const destinations = [
-      { path: "/venue", name: "01_overview", expectedText: /Overview|نظرة عامة|Venue|Command Center/i },
-      { path: "/venue/resources", name: "02_resources", expectedText: /Courts & Spaces|الملاعب والمساحات/i },
-      { path: "/venue/calendar", name: "03_calendar", expectedText: /Calendar|التقويم|New Booking|حجز جديد/i },
-      { path: "/venue/pricing", name: "04_pricing", expectedText: /Pricing|الأسعار|Rates|الباقات|Rental Pricing/i },
-      { path: "/venue/facilities", name: "05_facilities", expectedText: /Facilities|المرافق|Campuses|الفروع/i },
-      { path: "/venue/settings", name: "06_settings", expectedText: /Settings|الإعدادات|Branch|Venue Profile/i },
+      {
+        path: "/venue",
+        name: "01_overview",
+        expectedText: /Overview|نظرة عامة|Venue|Command Center/i,
+      },
+      {
+        path: "/venue/resources",
+        name: "02_resources",
+        expectedText: /Courts & Spaces|الملاعب والمساحات/i,
+      },
+      {
+        path: "/venue/calendar",
+        name: "03_calendar",
+        expectedText: /Calendar|التقويم|New Booking|حجز جديد/i,
+      },
+      {
+        path: "/venue/pricing",
+        name: "04_pricing",
+        expectedText: /Pricing|الأسعار|Rates|الباقات|Rental Pricing/i,
+      },
+      {
+        path: "/venue/facilities",
+        name: "05_facilities",
+        expectedText: /Facilities|المرافق|Campuses|الفروع/i,
+      },
+      {
+        path: "/venue/settings",
+        name: "06_settings",
+        expectedText: /Settings|الإعدادات|Branch|Venue Profile/i,
+      },
       { path: "/venue/money", name: "07_money", expectedText: /Money|Financial|المالية|الفواتير/i },
     ];
 
@@ -191,7 +231,10 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
       console.log(`[Scenario 1] Navigating to primary destination ${dest.path}...`);
       const response = await page.goto(dest.path);
       await page.waitForLoadState("domcontentloaded");
-      await page.locator("text=getting everything ready for you").waitFor({ state: "detached", timeout: 35_000 }).catch(() => {});
+      await page
+        .locator("text=getting everything ready for you")
+        .waitFor({ state: "detached", timeout: 35_000 })
+        .catch(() => {});
       await page.waitForLoadState("networkidle");
 
       // Verify HTTP status is 200 or 304
@@ -227,7 +270,7 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
   }) => {
     // 1. Verify schema columns in PostgreSQL
     const columnCheck = queryPostgres(
-      "SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = 'venue' AND table_name = 'schedulable_resources' AND column_name IN ('image_url', 'photo_metadata');"
+      "SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = 'venue' AND table_name = 'schedulable_resources' AND column_name IN ('image_url', 'photo_metadata');",
     );
     console.log("[Scenario 2] DB Column Verification:\n", columnCheck);
     expect(columnCheck).toContain("image_url");
@@ -242,7 +285,9 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
       if (res.url().includes("schedulable-resources")) {
         try {
           const body = await res.text();
-          console.log(`[Scenario 2 API Log] ${res.url()} -> status ${res.status()}: ${body.slice(0, 300)}`);
+          console.log(
+            `[Scenario 2 API Log] ${res.url()} -> status ${res.status()}: ${body.slice(0, 300)}`,
+          );
         } catch {}
       }
     });
@@ -250,7 +295,10 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     // 2. Open /venue/resources to pick an active court card and get its live encrypted route
     await loginAndNavigate(page, adminEmail, adminPassword, "/venue/resources");
     await page.waitForLoadState("domcontentloaded");
-    await page.locator("text=getting everything ready for you").waitFor({ state: "detached", timeout: 35_000 }).catch(() => {});
+    await page
+      .locator("text=getting everything ready for you")
+      .waitFor({ state: "detached", timeout: 35_000 })
+      .catch(() => {});
     await page.waitForLoadState("networkidle");
 
     // Click on the first court link to navigate into Court Details
@@ -262,11 +310,16 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
 
     await page.goto(detailHref!);
     await page.waitForLoadState("domcontentloaded");
-    await page.locator("text=getting everything ready for you").waitFor({ state: "detached", timeout: 35_000 }).catch(() => {});
+    await page
+      .locator("text=getting everything ready for you")
+      .waitFor({ state: "detached", timeout: 35_000 })
+      .catch(() => {});
     await page.waitForLoadState("networkidle");
 
     // Verify Court Details view mounted
-    await expect(page.locator("[data-testid='resource-detail-view']")).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("[data-testid='resource-detail-view']")).toBeVisible({
+      timeout: 15_000,
+    });
 
     // Verify Primary Court Photo is rendered in the DOM
     const courtImg = page.locator("img[alt='Court Preview']").first();
@@ -282,13 +335,16 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     // Update imageUrl directly via DB query or form to test real roundtrip persistence if needed
     const testImageUrl = "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=1200";
     queryPostgres(
-      `UPDATE venue.schedulable_resources SET image_url = '${testImageUrl}', photo_metadata = '["${testImageUrl}"]' WHERE is_deleted = false AND tenant_id = '944caec0-f3fd-454c-878a-da833a3c7c6c';`
+      `UPDATE venue.schedulable_resources SET image_url = '${testImageUrl}', photo_metadata = '["${testImageUrl}"]' WHERE is_deleted = false AND tenant_id = '944caec0-f3fd-454c-878a-da833a3c7c6c';`,
     );
 
     // 5. Reload the page and verify image reload
     await page.reload();
     await page.waitForLoadState("domcontentloaded");
-    await page.locator("text=getting everything ready for you").waitFor({ state: "detached", timeout: 35_000 }).catch(() => {});
+    await page
+      .locator("text=getting everything ready for you")
+      .waitFor({ state: "detached", timeout: 35_000 })
+      .catch(() => {});
     await page.waitForLoadState("networkidle");
 
     // Verify thumbnail gallery loaded the persisted photo
@@ -314,7 +370,10 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     // Also verify court card in /venue/resources renders this photo
     await page.goto("/venue/resources");
     await page.waitForLoadState("domcontentloaded");
-    await page.locator("text=getting everything ready for you").waitFor({ state: "detached", timeout: 35_000 }).catch(() => {});
+    await page
+      .locator("text=getting everything ready for you")
+      .waitFor({ state: "detached", timeout: 35_000 })
+      .catch(() => {});
     await page.waitForLoadState("networkidle");
     const cardImg = page.locator("img[src*='unsplash'], img[src*='1554068865']").first();
     await expect(cardImg).toBeVisible({ timeout: 15_000 });
@@ -330,7 +389,10 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     // 1. Open /venue/resources to pick an active court card and get its live encrypted route
     await loginAndNavigate(page, adminEmail, adminPassword, "/venue/resources");
     await page.waitForLoadState("domcontentloaded");
-    await page.locator("text=getting everything ready for you").waitFor({ state: "detached", timeout: 35_000 }).catch(() => {});
+    await page
+      .locator("text=getting everything ready for you")
+      .waitFor({ state: "detached", timeout: 35_000 })
+      .catch(() => {});
     await page.waitForLoadState("networkidle");
 
     const courtLink = page.locator("a[href*='/venue/resources/']").first();
@@ -341,20 +403,29 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     // 2. Navigate to that Court Details page
     await page.goto(detailHref!);
     await page.waitForLoadState("domcontentloaded");
-    await page.locator("text=getting everything ready for you").waitFor({ state: "detached", timeout: 35_000 }).catch(() => {});
+    await page
+      .locator("text=getting everything ready for you")
+      .waitFor({ state: "detached", timeout: 35_000 })
+      .catch(() => {});
     await page.waitForLoadState("networkidle");
 
     // Click on Advanced tab
-    const advancedTabTrigger = page.locator("[role='tab']:has-text('Advanced'), [role='tab']:has-text('متقدم')").first();
+    const advancedTabTrigger = page
+      .locator("[role='tab']:has-text('Advanced'), [role='tab']:has-text('متقدم')")
+      .first();
     await expect(advancedTabTrigger).toBeVisible({ timeout: 10_000 });
     await advancedTabTrigger.click();
     await page.waitForTimeout(500);
 
     // 3. Verify Publication Readiness & Audit Card
-    const auditCardTitle = page.getByText(/Publication Audit & Readiness|تدقيق الجاهزية والنشر/).first();
+    const auditCardTitle = page
+      .getByText(/Publication Audit & Readiness|تدقيق الجاهزية والنشر/)
+      .first();
     await expect(auditCardTitle).toBeVisible({ timeout: 10_000 });
 
-    const refreshAuditBtn = page.getByRole("button", { name: /Check Readiness|Refresh Audit|تحديث التدقيق/i }).first();
+    const refreshAuditBtn = page
+      .getByRole("button", { name: /Check Readiness|Refresh Audit|تحديث التدقيق/i })
+      .first();
     await expect(refreshAuditBtn).toBeVisible({ timeout: 5_000 });
     await refreshAuditBtn.click();
     await page.waitForTimeout(500);
@@ -385,17 +456,22 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     await captureEvidence(page, "03_advanced_tab_configured.png");
 
     // 8. Submit "Save Advanced Settings"
-    const saveBtn = page.getByRole("button", { name: /Save Advanced Settings|حفظ الإعدادات المتقدمة/i }).first();
+    const saveBtn = page
+      .getByRole("button", { name: /Save Advanced Settings|حفظ الإعدادات المتقدمة/i })
+      .first();
     await expect(saveBtn).toBeVisible({ timeout: 5_000 });
     await saveBtn.click();
 
     // Verify feedback alert
-    const feedbackAlert = page.locator("[role='alert']").filter({ hasText: /saved|حفظ|Settings/i }).first();
+    const feedbackAlert = page
+      .locator("[role='alert']")
+      .filter({ hasText: /saved|حفظ|Settings/i })
+      .first();
     await expect(feedbackAlert).toBeVisible({ timeout: 10_000 });
 
     // 9. Physical DB verification of Capacity settings
     const updatedCourtDb = queryPostgres(
-      "SELECT capacity__allocation_mode, capacity__max_concurrent_usage, named_unit_label FROM venue.schedulable_resources WHERE is_deleted = false AND tenant_id = '944caec0-f3fd-454c-878a-da833a3c7c6c' ORDER BY modified_at DESC NULLS LAST LIMIT 1;"
+      "SELECT capacity__allocation_mode, capacity__max_concurrent_usage, named_unit_label FROM venue.schedulable_resources WHERE is_deleted = false AND tenant_id = '944caec0-f3fd-454c-878a-da833a3c7c6c' ORDER BY modified_at DESC NULLS LAST LIMIT 1;",
     );
     console.log("[Scenario 3] DB Updated Capacity Policy:\n", updatedCourtDb);
     // allocation_mode: 1 is PooledUnits, max_concurrent_usage should be 8
@@ -405,10 +481,13 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     // Check whether composite resources are visible or excluded in /venue/resources
     await page.goto("/venue/resources");
     await page.waitForLoadState("domcontentloaded");
-    await page.locator("text=getting everything ready for you").waitFor({ state: "detached", timeout: 35_000 }).catch(() => {});
+    await page
+      .locator("text=getting everything ready for you")
+      .waitFor({ state: "detached", timeout: 35_000 })
+      .catch(() => {});
     await page.waitForLoadState("networkidle");
     const totalCourtsInDb = queryPostgres(
-      "SELECT count(*) FROM venue.schedulable_resources WHERE is_deleted = false AND tenant_id = '944caec0-f3fd-454c-878a-da833a3c7c6c';"
+      "SELECT count(*) FROM venue.schedulable_resources WHERE is_deleted = false AND tenant_id = '944caec0-f3fd-454c-878a-da833a3c7c6c';",
     );
     console.log("[Scenario 3] Total active courts in DB for AHLY:\n", totalCourtsInDb);
     await captureEvidence(page, "03_workspace_composite_visibility_check.png");
@@ -423,11 +502,19 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     await loginAndNavigate(page, adminEmail, adminPassword, "/venue/facilities");
 
     // 1. Verify "Facilities & Complexes" tab
-    const facilitiesTabTrigger = page.locator("[role='tab']:has-text('Facilities & Complexes'), [role='tab']:has-text('المرافق والمجمعات')").first();
+    const facilitiesTabTrigger = page
+      .locator(
+        "[role='tab']:has-text('Facilities & Complexes'), [role='tab']:has-text('المرافق والمجمعات')",
+      )
+      .first();
     await expect(facilitiesTabTrigger).toBeVisible({ timeout: 10_000 });
 
     // Verify "Campuses & Branches" (Sites) tab
-    const sitesTabTrigger = page.locator("[role='tab']:has-text('Campuses & Branches'), [role='tab']:has-text('الفروع والمواقع')").first();
+    const sitesTabTrigger = page
+      .locator(
+        "[role='tab']:has-text('Campuses & Branches'), [role='tab']:has-text('الفروع والمواقع')",
+      )
+      .first();
     await expect(sitesTabTrigger).toBeVisible({ timeout: 10_000 });
 
     // 2. Check Tab 1: Facilities
@@ -452,9 +539,13 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     console.log(`[Scenario 4] Header count in Sites tab: ${siteHeaderCount}`);
 
     // If SiteListView has an inner redundant PageHeader, record empirical evidence
-    const innerSiteHeader = page.locator("h1:has-text('Site Management'), h1:has-text('إدارة المواقع')");
+    const innerSiteHeader = page.locator(
+      "h1:has-text('Site Management'), h1:has-text('إدارة المواقع')",
+    );
     const hasInnerHeader = await innerSiteHeader.isVisible();
-    console.log(`[Scenario 4] Inner redundant PageHeader in SiteListView present: ${hasInnerHeader}`);
+    console.log(
+      `[Scenario 4] Inner redundant PageHeader in SiteListView present: ${hasInnerHeader}`,
+    );
 
     await captureEvidence(page, "04_sites_tab.png");
   });
@@ -490,13 +581,21 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     await page.waitForTimeout(500);
 
     // Verify VenueProfileListView mounts inside Settings
-    const profileContent = page.locator("table, [data-testid*='crud'], div:has-text('Profile Name'), div:has-text('اسم ملف التشغيل')").first();
+    const profileContent = page
+      .locator(
+        "table, [data-testid*='crud'], div:has-text('Profile Name'), div:has-text('اسم ملف التشغيل')",
+      )
+      .first();
     await expect(profileContent).toBeVisible({ timeout: 15_000 });
 
     // Nested header check in Profile tab: does VenueProfileListView render an inner PageHeader?
-    const innerProfileHeader = page.locator("h1:has-text('Venue Profiles'), h1:has-text('ملفات تشغيل المنشآت')");
+    const innerProfileHeader = page.locator(
+      "h1:has-text('Venue Profiles'), h1:has-text('ملفات تشغيل المنشآت')",
+    );
     const hasNestedProfileHeader = await innerProfileHeader.isVisible();
-    console.log(`[Scenario 5] Nested header in VenueProfile tab present: ${hasNestedProfileHeader}`);
+    console.log(
+      `[Scenario 5] Nested header in VenueProfile tab present: ${hasNestedProfileHeader}`,
+    );
     await captureEvidence(page, "05_settings_profile_tab.png");
 
     // 4. Test Persistence in General / Booking settings
@@ -508,9 +607,7 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
   // ═══════════════════════════════════════════════════════════════════════════
   // SCENARIO 6: Legacy URL Redirection with Query and ID Preservation
   // ═══════════════════════════════════════════════════════════════════════════
-  test("Scenario 6: Direct access to canonical consolidated workspaces", async ({
-    page,
-  }) => {
+  test("Scenario 6: Direct access to canonical consolidated workspaces", async ({ page }) => {
     await loginAndNavigate(page, adminEmail, adminPassword, "/venue");
 
     const testResourceId = "bddb5176-47c5-41e5-bb57-dc6487a9de71";
@@ -541,7 +638,8 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
         verifyParam: (url: URL) => url.searchParams.get("tab") === "profile",
       },
       {
-        description: "5. Direct access to Court Working Hours tab (/venue/resources/:id?tab=workingHours)",
+        description:
+          "5. Direct access to Court Working Hours tab (/venue/resources/:id?tab=workingHours)",
         url: `/venue/resources/${testResourceId}?tab=workingHours`,
         expectedPattern: new RegExp(`\\/venue\\/resources\\/${testResourceId}`),
         verifyParam: (url: URL) => url.searchParams.get("tab") === "workingHours",
@@ -549,7 +647,9 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     ];
 
     for (const tc of testCases) {
-      console.log(`[Scenario 6] Testing direct canonical navigation: ${tc.description} (${tc.url})...`);
+      console.log(
+        `[Scenario 6] Testing direct canonical navigation: ${tc.description} (${tc.url})...`,
+      );
       const response = await page.goto(tc.url);
       await page.waitForLoadState("domcontentloaded");
       await page.waitForURL(tc.expectedPattern, { timeout: 15_000 });
@@ -584,7 +684,6 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     await captureEvidence(page, "06_canonical_directness.png");
   });
 
-
   // ═══════════════════════════════════════════════════════════════════════════
   // SCENARIO 7: Operator Permission Differences
   // ═══════════════════════════════════════════════════════════════════════════
@@ -597,7 +696,11 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     await loginAndNavigate(adminPage, adminEmail, adminPassword, "/venue/facilities");
 
     // Admin should see creation and action buttons
-    const adminCreateBtn = adminPage.locator("button:has-text('New Facility'), button:has-text('إضافة منشأة'), button:has-text('Add'), button:has-text('Create'), button:has-text('إضافة')").first();
+    const adminCreateBtn = adminPage
+      .locator(
+        "button:has-text('New Facility'), button:has-text('إضافة منشأة'), button:has-text('Add'), button:has-text('Create'), button:has-text('إضافة')",
+      )
+      .first();
     const adminHasCreateAccess = await adminCreateBtn.isVisible({ timeout: 8_000 });
     console.log(`[Scenario 7] Admin can create facilities: ${adminHasCreateAccess}`);
     expect(adminHasCreateAccess).toBe(true);
@@ -611,7 +714,11 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     await loginAndNavigate(bookingPage, bookingEmail, bookingPassword, "/venue/facilities");
 
     // Booking Desk should have restricted / view-only access
-    const bookingCreateBtn = bookingPage.locator("button:has-text('New Facility'), button:has-text('إضافة منشأة'), button:has-text('Add'), button:has-text('Create'), button:has-text('إضافة')").first();
+    const bookingCreateBtn = bookingPage
+      .locator(
+        "button:has-text('New Facility'), button:has-text('إضافة منشأة'), button:has-text('Add'), button:has-text('Create'), button:has-text('إضافة')",
+      )
+      .first();
     const bookingHasCreateAccess = await bookingCreateBtn.isVisible({ timeout: 5_000 });
     console.log(`[Scenario 7] Booking Desk has create facility button: ${bookingHasCreateAccess}`);
 
@@ -621,9 +728,14 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     // Verify Booking Desk can access Calendar to perform operational bookings
     await bookingPage.goto("/venue/calendar");
     await bookingPage.waitForLoadState("domcontentloaded");
-    await bookingPage.locator("text=getting everything ready for you").waitFor({ state: "detached", timeout: 35_000 }).catch(() => {});
+    await bookingPage
+      .locator("text=getting everything ready for you")
+      .waitFor({ state: "detached", timeout: 35_000 })
+      .catch(() => {});
     await bookingPage.waitForLoadState("networkidle");
-    const newBookingBtn = bookingPage.getByRole("button", { name: /New Booking|حجز جديد/i }).first();
+    const newBookingBtn = bookingPage
+      .getByRole("button", { name: /New Booking|حجز جديد/i })
+      .first();
     await expect(newBookingBtn).toBeVisible({ timeout: 15_000 });
     console.log("[Scenario 7] Booking Desk can access operational calendar bookings ✅");
 
@@ -686,9 +798,9 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     page,
   }) => {
     // ── 1. Set Arabic language in storage and cookies ──
-    await page.context().addCookies([
-      { name: "scr_lang", value: "ar", domain: "localhost", path: "/" },
-    ]);
+    await page
+      .context()
+      .addCookies([{ name: "scr_lang", value: "ar", domain: "localhost", path: "/" }]);
     await page.addInitScript(() => {
       localStorage.setItem("scr_lang", "ar");
       localStorage.setItem("scr_pref_lang", "ar");
@@ -728,7 +840,10 @@ test.describe("SCRIPE Venue: Final Consolidation Acceptance Suite", () => {
     // Check Settings in Arabic
     await page.goto("/venue/settings");
     await page.waitForLoadState("domcontentloaded");
-    await page.locator("text=/getting everything ready for you|نحن نقوم بتجهيز كل شيء من أجلك/").waitFor({ state: "detached", timeout: 35_000 }).catch(() => {});
+    await page
+      .locator("text=/getting everything ready for you|نحن نقوم بتجهيز كل شيء من أجلك/")
+      .waitFor({ state: "detached", timeout: 35_000 })
+      .catch(() => {});
     await page.waitForLoadState("networkidle");
     const settingsBody = await page.locator("body").innerText();
     expect(settingsBody).not.toContain("venueSettings.tabs.");

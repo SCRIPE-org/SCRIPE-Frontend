@@ -23,7 +23,7 @@ const DEFAULT_RESULT: UseRestrictableCustomFieldKeysResult = {
 
 export function useRestrictableCustomFieldKeys(
   permissionResource: string | undefined,
-  args?: UseRestrictableCustomFieldKeysArgs
+  args?: UseRestrictableCustomFieldKeysArgs,
 ): UseRestrictableCustomFieldKeysResult {
   const api = getCustomFieldsExtension();
   if (api?.useRestrictableCustomFieldKeys) {

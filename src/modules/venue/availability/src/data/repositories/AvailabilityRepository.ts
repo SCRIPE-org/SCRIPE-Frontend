@@ -21,7 +21,7 @@ export class AvailabilityRepository implements IAvailabilityRepository {
 
   async saveCalendar(
     existing: AvailabilityCalendar | null,
-    data: SaveAvailabilityCalendar
+    data: SaveAvailabilityCalendar,
   ): Promise<string> {
     if (!existing) {
       return (await this.service.defineCalendar(data)).id;
@@ -50,7 +50,7 @@ export class AvailabilityRepository implements IAvailabilityRepository {
   updateBlock(
     kind: ResourceBlockKind,
     existing: ResourceBlock,
-    data: Omit<SaveResourceBlock, "resourceId">
+    data: Omit<SaveResourceBlock, "resourceId">,
   ) {
     return this.service.updateBlock(kind, existing.id, {
       ...data,

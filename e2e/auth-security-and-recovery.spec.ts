@@ -8,11 +8,11 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
 const PSQL_EXE = process.env.PSQL_PATH || "C:\\Program Files\\PostgreSQL\\18\\bin\\psql.exe";
 const SCREENSHOT_DIR = path.resolve(
   __dirname,
-  "../../SCRIPE-Backend/docs/security/auth-remediation/screenshots"
+  "../../SCRIPE-Backend/docs/security/auth-remediation/screenshots",
 );
 const BACKEND_LOCAL_SETTINGS = path.resolve(
   __dirname,
-  "../../SCRIPE-Backend/src/Host/API/appsettings.local.json"
+  "../../SCRIPE-Backend/src/Host/API/appsettings.local.json",
 );
 
 // Designated active seeded accounts verified in identity.admins (SCRIPE_UAT)
@@ -124,7 +124,9 @@ function loadRuntimeBackendConfig(): RuntimeBackendConfig {
   const connStr = parsed.Database?.ConnectionString;
   const verifierKey = parsed.Verification?.VerifierKey;
   if (!connStr || !verifierKey) {
-    throw new Error("appsettings.local.json must define Database.ConnectionString and Verification.VerifierKey.");
+    throw new Error(
+      "appsettings.local.json must define Database.ConnectionString and Verification.VerifierKey.",
+    );
   }
 
   const kv: Record<string, string> = {};
@@ -155,14 +157,10 @@ function sqlLiteral(value: string): string {
 
 function queryPgJson<T>(cfg: RuntimeBackendConfig, sql: string): T[] {
   const wrapped = `SELECT COALESCE(json_agg(t), '[]'::json)::text FROM (${sql}) t;`;
-  const raw = execFileSync(
-    PSQL_EXE,
-    ["-X", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-c", wrapped],
-    {
-      env: { ...process.env, ...cfg.pgEnv },
-      encoding: "utf8",
-    }
-  ).trim();
+  const raw = execFileSync(PSQL_EXE, ["-X", "-t", "-A", "-v", "ON_ERROR_STOP=1", "-c", wrapped], {
+    env: { ...process.env, ...cfg.pgEnv },
+    encoding: "utf8",
+  }).trim();
   return raw ? (JSON.parse(raw) as T[]) : [];
 }
 
@@ -183,7 +181,7 @@ function invertOtpCode(
   purpose: number,
   email: string,
   storedVerifier: string,
-  verifierKey: string
+  verifierKey: string,
 ): string {
   if (!storedVerifier.startsWith("A") || storedVerifier.length !== 10) {
     throw new Error(`Unexpected OTP verifier format (length=${storedVerifier.length}).`);
@@ -231,12 +229,12 @@ async function waitForAppSettled(page: Page, allowRoot = false): Promise<void> {
       if (!allowRootPath && window.location.pathname === "/") return false;
       return Boolean(
         document.querySelector(
-          "main, #hub-content, #nexus-content, aside, #identifier, [data-testid='mfa-enrollment-required-banner'], [data-testid='password-policy-checklist']"
-        )
+          "main, #hub-content, #nexus-content, aside, #identifier, [data-testid='mfa-enrollment-required-banner'], [data-testid='password-policy-checklist']",
+        ),
       );
     },
     allowRoot,
-    { timeout: 30_000 }
+    { timeout: 30_000 },
   );
 }
 
@@ -268,19 +266,23 @@ async function switchUiLanguage(page: Page, target: "ar" | "en"): Promise<void> 
   await expect(page.locator("[dir]").first()).toHaveAttribute(
     "dir",
     target === "ar" ? "rtl" : "ltr",
-    { timeout: 10_000 }
+    { timeout: 10_000 },
   );
-  await expect(page.getByRole("menu")).toBeHidden({ timeout: 5_000 }).catch(() => undefined);
+  await expect(page.getByRole("menu"))
+    .toBeHidden({ timeout: 5_000 })
+    .catch(() => undefined);
   await page.waitForTimeout(150);
 }
 
 async function toggleAuthTheme(page: Page, target: "light" | "dark"): Promise<void> {
-  const isCurrentlyDark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
+  const isCurrentlyDark = await page.evaluate(() =>
+    document.documentElement.classList.contains("dark"),
+  );
   const wantsDark = target === "dark";
   if (isCurrentlyDark === wantsDark) return;
   const switcher = page
     .locator(
-      'button[aria-label*="light" i], button[aria-label*="dark" i], button[aria-label*="الفاتح"], button[aria-label*="الداكن"]'
+      'button[aria-label*="light" i], button[aria-label*="dark" i], button[aria-label*="الفاتح"], button[aria-label*="الداكن"]',
     )
     .first();
   await expect(switcher).toBeVisible({ timeout: 10_000 });
@@ -288,7 +290,7 @@ async function toggleAuthTheme(page: Page, target: "light" | "dark"): Promise<vo
   await page.waitForFunction(
     (darkExpected) => document.documentElement.classList.contains("dark") === darkExpected,
     wantsDark,
-    { timeout: 10_000 }
+    { timeout: 10_000 },
   );
 }
 
@@ -296,7 +298,7 @@ async function loginViaUi(
   page: Page,
   email: string,
   password: string,
-  options: { expectPath?: RegExp } = {}
+  options: { expectPath?: RegExp } = {},
 ): Promise<{ payload: Record<string, unknown> }> {
   await page.goto("/login", { waitUntil: "domcontentloaded" });
   await waitForAppSettled(page, true);
@@ -309,7 +311,7 @@ async function loginViaUi(
     (res) =>
       res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
       res.request().method() === "POST",
-    { timeout: 25_000 }
+    { timeout: 25_000 },
   );
   await page.locator("form button[type='submit']").first().click();
   const loginRes = await loginResPromise;
@@ -327,7 +329,9 @@ async function loginViaUi(
 
 async function logoutViaUi(page: Page): Promise<void> {
   const userMenuTrigger = page
-    .locator("nav button[aria-haspopup='menu'], aside button[aria-haspopup='menu'], header button[aria-haspopup='menu']")
+    .locator(
+      "nav button[aria-haspopup='menu'], aside button[aria-haspopup='menu'], header button[aria-haspopup='menu']",
+    )
     .last();
   await expect(userMenuTrigger).toBeVisible({ timeout: 15_000 });
   await userMenuTrigger.click();
@@ -336,7 +340,7 @@ async function logoutViaUi(page: Page): Promise<void> {
     (res) =>
       res.url().toLowerCase().includes("/api/v1/auth/admin/logout") &&
       res.request().method() === "POST",
-    { timeout: 20_000 }
+    { timeout: 20_000 },
   );
   await page
     .getByRole("menuitem", { name: /sign out|logout|تسجيل الخروج/i })
@@ -353,7 +357,7 @@ async function assertNoHorizontalOverflow(page: Page, label: string): Promise<vo
     const violations: string[] = [];
     if (document.documentElement.scrollWidth > window.innerWidth + 1) {
       violations.push(
-        `documentElement(${document.documentElement.scrollWidth}>${window.innerWidth})`
+        `documentElement(${document.documentElement.scrollWidth}>${window.innerWidth})`,
       );
     }
     document.querySelectorAll('.sx-screen, [role="dialog"], main, form').forEach((el, idx) => {
@@ -371,7 +375,7 @@ async function assertNoHorizontalOverflow(page: Page, label: string): Promise<vo
   });
   expect(
     overflow.violations,
-    `Horizontal overflow detected in ${label}: ${overflow.violations.join(", ")}`
+    `Horizontal overflow detected in ${label}: ${overflow.violations.join(", ")}`,
   ).toEqual([]);
 }
 
@@ -432,13 +436,13 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         OTP_RESET_ADMIN_EMAIL,
         MAGIC_LINK_ADMIN_EMAIL,
         MANDATORY_MFA_ADMIN_EMAIL,
-      ])
+      ]),
     );
     const rows = queryPgJson<AdminCredentialSnapshot>(
       cfg,
       `SELECT id::text, lower(email) AS email, password_hash, password_last_changed::text, failed_login_attempts, lockout_end::text
        FROM identity.admins
-       WHERE lower(email) IN (${targetEmails.map(sqlLiteral).join(", ")}) AND is_deleted = false`
+       WHERE lower(email) IN (${targetEmails.map(sqlLiteral).join(", ")}) AND is_deleted = false`,
     );
 
     for (const row of rows) {
@@ -454,7 +458,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       cfg,
       `UPDATE identity.admins
        SET failed_login_attempts = 0, lockout_end = NULL
-       WHERE lower(email) IN (${targetEmails.map(sqlLiteral).join(", ")});`
+       WHERE lower(email) IN (${targetEmails.map(sqlLiteral).join(", ")});`,
     );
   });
 
@@ -469,7 +473,9 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       PLATFORM_ADMIN_EMAIL,
     ];
 
-    for (const email of Array.from(new Set([OTP_RESET_ADMIN_EMAIL, MAGIC_LINK_ADMIN_EMAIL, PRO_ADMIN_EMAIL]))) {
+    for (const email of Array.from(
+      new Set([OTP_RESET_ADMIN_EMAIL, MAGIC_LINK_ADMIN_EMAIL, PRO_ADMIN_EMAIL]),
+    )) {
       const snap = snapshots[email];
       if (!snap) continue;
       const lastChangedClause = snap.password_last_changed
@@ -482,11 +488,11 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
              password_last_changed = ${lastChangedClause},
              failed_login_attempts = 0,
              lockout_end = NULL
-         WHERE id = ${sqlLiteral(snap.id)}::uuid;`
+         WHERE id = ${sqlLiteral(snap.id)}::uuid;`,
       );
       execPg(
         cfg,
-        `DELETE FROM identity.password_histories WHERE principal_id = ${sqlLiteral(snap.id)}::uuid;`
+        `DELETE FROM identity.password_histories WHERE principal_id = ${sqlLiteral(snap.id)}::uuid;`,
       );
     }
 
@@ -494,20 +500,20 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       cfg,
       `UPDATE identity.admins
        SET failed_login_attempts = 0, lockout_end = NULL
-       WHERE lower(email) IN (${touchedEmails.map(sqlLiteral).join(", ")});`
+       WHERE lower(email) IN (${touchedEmails.map(sqlLiteral).join(", ")});`,
     );
 
     execPg(
       cfg,
       `DELETE FROM identity.otp_codes WHERE lower(email) IN (${touchedEmails.map(sqlLiteral).join(", ")});
-       DELETE FROM identity.password_reset_tokens WHERE normalized_email IN (${touchedEmails.map(sqlLiteral).join(", ")});`
+       DELETE FROM identity.password_reset_tokens WHERE normalized_email IN (${touchedEmails.map(sqlLiteral).join(", ")});`,
     );
 
     const touchedIds = Object.values(snapshots).map((s) => `${sqlLiteral(s.id)}::uuid`);
     if (touchedIds.length > 0) {
       execPg(
         cfg,
-        `DELETE FROM identity.refresh_tokens WHERE admin_id IN (${touchedIds.join(", ")});`
+        `DELETE FROM identity.refresh_tokens WHERE admin_id IN (${touchedIds.join(", ")});`,
       );
     }
   });
@@ -548,7 +554,10 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
 
       const platformCookies = await page.context().cookies();
       const platformRefreshCookie = platformCookies.find((c) => c.name === cfg.refreshCookieName);
-      expect(platformRefreshCookie, `Missing HttpOnly cookie ${cfg.refreshCookieName}`).toBeTruthy();
+      expect(
+        platformRefreshCookie,
+        `Missing HttpOnly cookie ${cfg.refreshCookieName}`,
+      ).toBeTruthy();
       expect(platformRefreshCookie?.httpOnly).toBe(true);
       expect(platformRefreshCookie?.value.length).toBeGreaterThan(10);
 
@@ -569,7 +578,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       const activeTokensAfterLogout = queryPgJson<{ cnt: number }>(
         cfg,
         `SELECT count(*)::int AS cnt FROM identity.refresh_tokens
-         WHERE admin_id = ${sqlLiteral(platformSnap.id)}::uuid AND revoked_at IS NULL`
+         WHERE admin_id = ${sqlLiteral(platformSnap.id)}::uuid AND revoked_at IS NULL`,
       );
       expect(activeTokensAfterLogout[0]?.cnt ?? -1).toBe(0);
 
@@ -578,7 +587,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       // while staying within the production RateLimiting__LoginLimit=10 budget across all 5 tests (9/10 Login calls).
       execPg(
         cfg,
-        `UPDATE identity.admins SET failed_login_attempts = 2, lockout_end = NULL WHERE lower(email) = ${sqlLiteral(LOCKOUT_ADMIN_EMAIL)};`
+        `UPDATE identity.admins SET failed_login_attempts = 2, lockout_end = NULL WHERE lower(email) = ${sqlLiteral(LOCKOUT_ADMIN_EMAIL)};`,
       );
       await resetBrowserSession(page, "en");
       await page.goto("/login", { waitUntil: "domcontentloaded" });
@@ -593,7 +602,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
           (res) =>
             res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
             res.request().method() === "POST",
-          { timeout: 20_000 }
+          { timeout: 20_000 },
         );
         await page.locator("form button[type='submit']").first().click();
         const failRes = await failResPromise;
@@ -608,13 +617,18 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       await expect(lockoutAlert).toBeVisible({ timeout: 10_000 });
       await expect(lockoutAlert).toContainText(/locked|attempts|lockout|مقفل|محاولات/i);
       const lockoutText = (await lockoutAlert.innerText()).trim();
-      expect(lockoutText, `Unrendered template placeholder in lockout alert: ${lockoutText}`).not.toContain("{minutes}");
-      expect(lockoutText, `Expected numeric lockout minutes in alert: ${lockoutText}`).toMatch(/\d+/);
+      expect(
+        lockoutText,
+        `Unrendered template placeholder in lockout alert: ${lockoutText}`,
+      ).not.toContain("{minutes}");
+      expect(lockoutText, `Expected numeric lockout minutes in alert: ${lockoutText}`).toMatch(
+        /\d+/,
+      );
       await capturePng(page, "03-login-lockout-error-en-desktop.png");
 
       const lockoutDb = queryPgJson<{ failed_login_attempts: number; lockout_end: string | null }>(
         cfg,
-        `SELECT failed_login_attempts, lockout_end::text FROM identity.admins WHERE lower(email) = ${sqlLiteral(LOCKOUT_ADMIN_EMAIL)}`
+        `SELECT failed_login_attempts, lockout_end::text FROM identity.admins WHERE lower(email) = ${sqlLiteral(LOCKOUT_ADMIN_EMAIL)}`,
       );
       expect(lockoutDb[0]?.failed_login_attempts).toBeGreaterThanOrEqual(5);
       expect(lockoutDb[0]?.lockout_end).toBeTruthy();
@@ -645,12 +659,14 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         (res) =>
           res.url().toLowerCase().includes("/api/v1/auth/admin/request-password-reset") &&
           res.request().method() === "POST",
-        { timeout: 20_000 }
+        { timeout: 20_000 },
       );
       await unknownOtpBtn.click();
       const unknownRes = await unknownReqPromise;
       expect(unknownRes.status()).toBe(202);
-      await expect(page.locator("input[data-input-otp='true'], input#reset-otp").first()).toBeVisible({
+      await expect(
+        page.locator("input[data-input-otp='true'], input#reset-otp").first(),
+      ).toBeVisible({
         timeout: 10_000,
       });
 
@@ -668,7 +684,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         (res) =>
           res.url().toLowerCase().includes("/api/v1/auth/admin/request-password-reset") &&
           res.request().method() === "POST",
-        { timeout: 20_000 }
+        { timeout: 20_000 },
       );
       await validOtpBtn.click();
       const validRes = await validReqPromise;
@@ -695,7 +711,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
            AND purpose = 3
            AND is_used = false
          ORDER BY created_at DESC
-         LIMIT 1`
+         LIMIT 1`,
       );
       expect(otpRows.length).toBe(1);
       const otpRecord = otpRows[0];
@@ -704,7 +720,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         otpRecord.purpose,
         OTP_RESET_ADMIN_EMAIL,
         otpRecord.code,
-        cfg.verifierKey
+        cfg.verifierKey,
       );
 
       // Submit real OTP (triggers onComplete -> verify-reset-otp)
@@ -712,7 +728,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         (res) =>
           res.url().toLowerCase().includes("/api/v1/auth/admin/verify-reset-otp") &&
           res.request().method() === "POST",
-        { timeout: 20_000 }
+        { timeout: 20_000 },
       );
       await otpInput.fill(sixDigitOtp);
       const verifyOtpRes = await verifyOtpPromise;
@@ -725,10 +741,12 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
            SELECT lower(email) FROM identity.admins
            WHERE is_deleted = false AND is_active = true AND is_account_activated = true
            GROUP BY lower(email) HAVING count(*) > 1
-         ) sub`
+         ) sub`,
       );
       if ((multiTenantCount[0]?.cnt ?? 0) > 0) {
-        const wsConfirm = page.getByRole("button", { name: /Reset All Workspaces|Reset .* Workspaces/i });
+        const wsConfirm = page.getByRole("button", {
+          name: /Reset All Workspaces|Reset .* Workspaces/i,
+        });
         if (await wsConfirm.isVisible().catch(() => false)) {
           await wsConfirm.click();
         }
@@ -761,7 +779,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         (res) =>
           res.url().toLowerCase().includes("/api/v1/auth/admin/reset-password") &&
           res.request().method() === "POST",
-        { timeout: 20_000 }
+        { timeout: 20_000 },
       );
       await resetSubmitBtn.click();
       const failedResetRes = await failedResetPromise;
@@ -773,7 +791,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       // Prove OTP & ResetGrantToken were NOT burned on 422
       const otpAfter422 = queryPgJson<{ is_used: boolean }>(
         cfg,
-        `SELECT is_used FROM identity.otp_codes WHERE id = ${sqlLiteral(otpRecord.id)}::uuid`
+        `SELECT is_used FROM identity.otp_codes WHERE id = ${sqlLiteral(otpRecord.id)}::uuid`,
       );
       expect(otpAfter422[0]?.is_used).toBe(false);
 
@@ -782,7 +800,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         `SELECT is_consumed FROM identity.password_reset_tokens
          WHERE normalized_email = ${sqlLiteral(OTP_RESET_ADMIN_EMAIL)}
            AND purpose = 'reset-grant'
-         ORDER BY created_at DESC LIMIT 1`
+         ORDER BY created_at DESC LIMIT 1`,
       );
       expect(grantAfter422[0]?.is_consumed).toBe(false);
 
@@ -796,7 +814,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         (res) =>
           res.url().toLowerCase().includes("/api/v1/auth/admin/reset-password") &&
           res.request().method() === "POST",
-        { timeout: 20_000 }
+        { timeout: 20_000 },
       );
       await resetSubmitBtn.click();
       const successResetRes = await successResetPromise;
@@ -807,9 +825,12 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       await expect(goToLoginBtn).toBeVisible({ timeout: 10_000 });
       await goToLoginBtn.click();
 
-      await page.waitForURL((url) => url.pathname === "/login" && url.searchParams.get("reset") === "success", {
-        timeout: 20_000,
-      });
+      await page.waitForURL(
+        (url) => url.pathname === "/login" && url.searchParams.get("reset") === "success",
+        {
+          timeout: 20_000,
+        },
+      );
       await waitForAppSettled(page, true);
       await expect(page.getByTestId("login-reset-success-banner")).toBeVisible({ timeout: 10_000 });
       await capturePng(page, "08-login-reset-success-banner-en-desktop.png");
@@ -819,7 +840,9 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       expect(cookiesAtLoginBanner.find((c) => c.name === cfg.refreshCookieName)).toBeUndefined();
       const storageStateAfterReset = await page.evaluate(() => localStorage.getItem("app-storage"));
       if (storageStateAfterReset) {
-        const parsed = JSON.parse(storageStateAfterReset) as { state?: { isAuthenticated?: boolean } };
+        const parsed = JSON.parse(storageStateAfterReset) as {
+          state?: { isAuthenticated?: boolean };
+        };
         expect(parsed.state?.isAuthenticated).not.toBe(true);
       }
 
@@ -831,9 +854,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
       const resetCookies = await page.context().cookies();
       const resetRefresh = resetCookies.find((c) => c.name === cfg.refreshCookieName);
       expect(resetRefresh?.httpOnly).toBe(true);
-      const resetLsEntries = await page.evaluate(() =>
-        Object.entries(localStorage)
-      );
+      const resetLsEntries = await page.evaluate(() => Object.entries(localStorage));
       resetSignedInState = {
         cookies: resetCookies,
         localStorageEntries: resetLsEntries,
@@ -853,7 +874,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         (res) =>
           res.url().toLowerCase().includes("/api/v1/auth/admin/request-password-reset") &&
           res.request().method() === "POST",
-        { timeout: 20_000 }
+        { timeout: 20_000 },
       );
       await magicBtn.click();
       const magicReqRes = await magicReqPromise;
@@ -866,7 +887,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
          WHERE normalized_email = ${sqlLiteral(MAGIC_LINK_ADMIN_EMAIL)}
            AND purpose = 'magic-link'
            AND is_consumed = false
-         ORDER BY created_at DESC LIMIT 1`
+         ORDER BY created_at DESC LIMIT 1`,
       );
       expect(magicRows.length).toBe(1);
       const rawMagicToken = randomBytes(24).toString("base64url");
@@ -875,7 +896,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         cfg,
         `UPDATE identity.password_reset_tokens
          SET token_hash = ${sqlLiteral(hashedMagicToken)}
-         WHERE id = ${sqlLiteral(magicRows[0].id)}::uuid;`
+         WHERE id = ${sqlLiteral(magicRows[0].id)}::uuid;`,
       );
 
       // Navigate via `#token=...&email=...` fragment on Mobile 390x844 and assert URL scrubbing
@@ -884,11 +905,11 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         (res) =>
           res.url().toLowerCase().includes("/api/v1/auth/admin/verify-reset-otp") &&
           res.request().method() === "POST",
-        { timeout: 20_000 }
+        { timeout: 20_000 },
       );
       await page.goto(
         `/reset-password#token=${encodeURIComponent(rawMagicToken)}&email=${encodeURIComponent(MAGIC_LINK_ADMIN_EMAIL)}&method=magic-link`,
-        { waitUntil: "domcontentloaded" }
+        { waitUntil: "domcontentloaded" },
       );
       const magicVerifyRes = await magicVerifyPromise;
       expect(magicVerifyRes.status()).toBe(200);
@@ -912,7 +933,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         (res) =>
           res.url().toLowerCase().includes("/api/v1/auth/admin/reset-password") &&
           res.request().method() === "POST",
-        { timeout: 20_000 }
+        { timeout: 20_000 },
       );
       await page.locator("form button[type='submit']").first().click();
       const magicResetRes = await magicResetPromise;
@@ -966,7 +987,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
           /\/api\/v1\/admins\/[^/]+\/change-password/i.test(res.url()) &&
           res.request().method() === "POST" &&
           res.status() !== 403,
-        { timeout: 25_000 }
+        { timeout: 25_000 },
       );
       await updateBtn.click();
 
@@ -984,7 +1005,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         (res) =>
           res.url().toLowerCase().includes("/api/v1/auth/sudo/verify") &&
           res.request().method() === "POST",
-        { timeout: 20_000 }
+        { timeout: 20_000 },
       );
       await sudoModal.getByTestId("sudo-verify-submit-btn").click();
       expect((await sudoVerifyPromise).status()).toBe(200);
@@ -1036,15 +1057,23 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
 
       // Attempt bypass directly to dashboard routes without enrolling MFA
       await page.goto("/overview", { waitUntil: "domcontentloaded" });
-      await page.waitForURL((url) => url.pathname === "/account/security" && url.searchParams.get("mfa_enroll") === "true", {
-        timeout: 20_000,
-      });
+      await page.waitForURL(
+        (url) =>
+          url.pathname === "/account/security" && url.searchParams.get("mfa_enroll") === "true",
+        {
+          timeout: 20_000,
+        },
+      );
       await expect(mfaBanner).toBeVisible({ timeout: 15_000 });
 
       await page.goto("/", { waitUntil: "domcontentloaded" });
-      await page.waitForURL((url) => url.pathname === "/account/security" && url.searchParams.get("mfa_enroll") === "true", {
-        timeout: 20_000,
-      });
+      await page.waitForURL(
+        (url) =>
+          url.pathname === "/account/security" && url.searchParams.get("mfa_enroll") === "true",
+        {
+          timeout: 20_000,
+        },
+      );
 
       // Switch to Mobile 390x844 + AR/RTL + Light theme and verify layout & zero horizontal overflow
       await page.setViewportSize({ width: 390, height: 844 });
@@ -1073,7 +1102,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         (res) =>
           res.url().toLowerCase().includes("/api/v1/auth/admin/password-policy") &&
           res.request().method() === "GET",
-        { timeout: 20_000 }
+        { timeout: 20_000 },
       );
       await page.goto("/admins", { waitUntil: "domcontentloaded" });
       await waitForAppSettled(page);
@@ -1094,7 +1123,7 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
           res.url().toLowerCase().includes("/api/v1/admins") &&
           res.request().method() === "GET" &&
           res.url().toLowerCase().includes("opsadmin"),
-        { timeout: 20_000 }
+        { timeout: 20_000 },
       );
       await searchInput.fill("opsadmin");
       const searchRes = await searchResPromise;
@@ -1108,7 +1137,9 @@ test.describe.serial("Identity Authentication, Recovery & Security Policy Certif
         .last();
       await rowActionsBtn.click();
 
-      const resetPwdMenuItem = page.getByRole("menuitem", { name: /Reset Password|إعادة تعيين كلمة المرور/i });
+      const resetPwdMenuItem = page.getByRole("menuitem", {
+        name: /Reset Password|إعادة تعيين كلمة المرور/i,
+      });
       await expect(resetPwdMenuItem).toBeVisible({ timeout: 10_000 });
       await resetPwdMenuItem.click();
 

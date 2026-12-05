@@ -4,8 +4,8 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const CustomizerStudioView = dynamic(() =>
   import("@modules/customization/branding/src/presentation/views/CustomizerStudioView").then(
-    (m) => ({ default: m.CustomizerStudioView })
-  )
+    (m) => ({ default: m.CustomizerStudioView }),
+  ),
 );
 
 export const metadata: Metadata = {

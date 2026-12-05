@@ -16,7 +16,9 @@ export interface BookingFinancePaymentItem {
 }
 
 export type BookingAllocationState =
-  "Synchronized" | "PendingAllocation" | "PendingSynchronization";
+  | "Synchronized"
+  | "PendingAllocation"
+  | "PendingSynchronization";
 
 export interface BookingFinanceSummary {
   invoiceId: string;
@@ -99,19 +101,17 @@ export function useBookingFinanceSummary(reservationId: string, canViewReceivabl
       });
 
       const activePayments = payments.filter(
-        (p) => p.status !== "Refunded" && p.status !== "Reversed"
+        (p) => p.status !== "Refunded" && p.status !== "Reversed",
       );
       const unallocatedPaymentAmount = activePayments.reduce(
         (sum, p) => sum + p.unallocatedAmount,
-        0
+        0,
       );
 
       const timelines =
         typeof moneyRepository.getPaymentTimeline === "function"
           ? await Promise.all(
-              rawPayments.map((p) =>
-                moneyRepository.getPaymentTimeline(p.id).catch(() => null)
-              )
+              rawPayments.map((p) => moneyRepository.getPaymentTimeline(p.id).catch(() => null)),
             )
           : [];
       const timelineRefundedAmount = timelines.reduce((sum, tl) => {
@@ -120,10 +120,8 @@ export function useBookingFinanceSummary(reservationId: string, canViewReceivabl
       }, 0);
 
       const refundedAmount = Math.max(
-        payments
-          .filter((p) => p.status === "Refunded")
-          .reduce((sum, p) => sum + p.amount, 0),
-        timelineRefundedAmount
+        payments.filter((p) => p.status === "Refunded").reduce((sum, p) => sum + p.amount, 0),
+        timelineRefundedAmount,
       );
 
       if (invoice) {

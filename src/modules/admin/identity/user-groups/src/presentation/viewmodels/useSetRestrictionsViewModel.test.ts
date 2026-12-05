@@ -69,14 +69,16 @@ describe("useSetRestrictionsViewModel — permission gating & platformOnly defen
 
     const { result } = renderHook(
       () => useSetRestrictionsViewModel({ tenantId: "tenant-1", open: true }),
-      { wrapper: makeWrapper() }
+      { wrapper: makeWrapper() },
     );
 
     await waitFor(() => {
       expect(result.current.availablePermissions).toHaveLength(1);
     });
 
-    expect(mockIdentityRepos.roleRepository.getCurrentTenantAvailablePermissions).toHaveBeenCalledTimes(1);
+    expect(
+      mockIdentityRepos.roleRepository.getCurrentTenantAvailablePermissions,
+    ).toHaveBeenCalledTimes(1);
     expect(mockIdentityRepos.tenantRepository.getTenantPermissions).not.toHaveBeenCalled();
     expect(result.current.availablePermissions[0]?.code).toBe("crm.opportunities.view");
     expect(result.current.canReadCustomFields).toBe(false);
@@ -88,17 +90,18 @@ describe("useSetRestrictionsViewModel — permission gating & platformOnly defen
       { code: "admins.view", resource: "admins", platformOnly: false },
     ]);
 
-    const { result } = renderHook(
-      () => useSetRestrictionsViewModel({ open: true }),
-      { wrapper: makeWrapper() }
-    );
+    const { result } = renderHook(() => useSetRestrictionsViewModel({ open: true }), {
+      wrapper: makeWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.availablePermissions).toHaveLength(1);
     });
 
     expect(mockIdentityRepos.permissionRepository.getEffectivePermissions).toHaveBeenCalledTimes(1);
-    expect(mockIdentityRepos.roleRepository.getCurrentTenantAvailablePermissions).not.toHaveBeenCalled();
+    expect(
+      mockIdentityRepos.roleRepository.getCurrentTenantAvailablePermissions,
+    ).not.toHaveBeenCalled();
     expect(mockIdentityRepos.tenantRepository.getCreationPermissions).not.toHaveBeenCalled();
     expect(result.current.canReadCustomFields).toBe(true);
   });
@@ -111,10 +114,9 @@ describe("useSetRestrictionsViewModel — permission gating & platformOnly defen
       { code: "admins.view", resource: "admins", platformOnly: false },
     ]);
 
-    const { result } = renderHook(
-      () => useSetRestrictionsViewModel({ open: true }),
-      { wrapper: makeWrapper() }
-    );
+    const { result } = renderHook(() => useSetRestrictionsViewModel({ open: true }), {
+      wrapper: makeWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.availablePermissions).toHaveLength(2);

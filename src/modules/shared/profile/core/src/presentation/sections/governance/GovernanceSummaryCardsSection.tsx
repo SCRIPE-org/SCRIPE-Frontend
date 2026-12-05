@@ -47,7 +47,7 @@ export function GovernanceSummaryCardsSection({
               assignedRoleNames.slice(0, 4).map((role) => (
                 <Badge
                   key={role}
-                  className="bg-nx-accent-wash text-nx-accent border border-nx-accent/30 text-[10px]"
+                  className="bg-nx-accent-wash text-nx-accent border border-primary/30 text-[10px]"
                 >
                   {role}
                 </Badge>

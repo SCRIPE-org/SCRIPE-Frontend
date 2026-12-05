@@ -48,7 +48,7 @@ export function SovereignSessionRadar({
     const checkLight = () => {
       const html = document.documentElement;
       setDomIsLight(
-        html.classList.contains("light") || html.getAttribute("data-theme") === "light"
+        html.classList.contains("light") || html.getAttribute("data-theme") === "light",
       );
     };
     checkLight();
@@ -67,11 +67,9 @@ export function SovereignSessionRadar({
   const normalizedNodes = normalizeRadarNodes(
     nodes,
     t("profile.sessions.geoTelemetryUnavailable"),
-    t("profile.sessions.workstationFallback")
+    t("profile.sessions.workstationFallback"),
   );
-  const positionedNodes = normalizedNodes.filter(
-    (n): n is PositionedRadarNode => n.hasCoords
-  );
+  const positionedNodes = normalizedNodes.filter((n): n is PositionedRadarNode => n.hasCoords);
   const unlocatedNodes = normalizedNodes.filter((n) => !n.hasCoords);
   const activeNode = positionedNodes.find((n) => n.id === selectedId) ?? positionedNodes[0];
 
@@ -97,7 +95,10 @@ export function SovereignSessionRadar({
         </div>
 
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="border-nx-accent/30 text-nx-accent font-mono text-xs gap-1.5">
+          <Badge
+            variant="outline"
+            className="border-primary/30 text-nx-accent font-mono text-xs gap-1.5"
+          >
             <Wifi className="h-3 w-3" style={{ minWidth: 12, minHeight: 12 }} />
             <span>
               {nodes.length} {t("profile.sessions.activeNodesBadge")}

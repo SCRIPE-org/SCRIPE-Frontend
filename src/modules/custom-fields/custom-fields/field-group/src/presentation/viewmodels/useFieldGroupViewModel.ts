@@ -51,7 +51,7 @@ export function useFieldGroupViewModel(entityTypeKey: string) {
    */
   const canMutate = useCallback(
     (group: FieldGroup) => isPlatformContext || !group.isGlobal,
-    [isPlatformContext]
+    [isPlatformContext],
   );
 
   const {

@@ -88,7 +88,7 @@ export function useExportReport(): UseExportReportResult {
         setIsExporting(false);
       }
     },
-    []
+    [],
   );
 
   return { exportReport, isExporting, error };

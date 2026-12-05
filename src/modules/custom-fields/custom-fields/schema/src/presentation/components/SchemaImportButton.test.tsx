@@ -39,7 +39,7 @@ import { CUSTOM_FIELDS_PERMISSIONS } from "../../../../permission-constants";
 /** Real `hasAll` semantics (every one of the required permissions must be present). */
 function grant(...permissions: string[]) {
   hasAllMock.mockImplementation((required: string[]) =>
-    required.every((r) => permissions.includes(r))
+    required.every((r) => permissions.includes(r)),
   );
 }
 
@@ -65,7 +65,7 @@ describe("SchemaImportButton — permission gate", () => {
   it("renders once BOTH required permissions are granted", () => {
     grant(
       CUSTOM_FIELDS_PERMISSIONS.FIELD_GROUP_CREATE,
-      CUSTOM_FIELDS_PERMISSIONS.CUSTOM_FIELD_CREATE
+      CUSTOM_FIELDS_PERMISSIONS.CUSTOM_FIELD_CREATE,
     );
     render(<SchemaImportButton />);
     expect(screen.getByText("schemaImport.openLabel")).toBeInTheDocument();

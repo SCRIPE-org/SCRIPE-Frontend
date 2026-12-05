@@ -41,8 +41,14 @@ export interface ConfirmationDialogProps {
   disableConfirm?: boolean;
   className?: string;
   dir?: "ltr" | "rtl";
-  confirmButtonProps?: Partial<React.ComponentProps<typeof Button>> & { "data-testid"?: string; [key: `data-${string}`]: unknown };
-  cancelButtonProps?: Partial<React.ComponentProps<typeof Button>> & { "data-testid"?: string; [key: `data-${string}`]: unknown };
+  confirmButtonProps?: Partial<React.ComponentProps<typeof Button>> & {
+    "data-testid"?: string;
+    [key: `data-${string}`]: unknown;
+  };
+  cancelButtonProps?: Partial<React.ComponentProps<typeof Button>> & {
+    "data-testid"?: string;
+    [key: `data-${string}`]: unknown;
+  };
   "data-testid"?: string;
 }
 
@@ -202,7 +208,7 @@ export function ConfirmationDialog(props: ConfirmationDialogProps) {
               <div
                 className={cn(
                   "flex h-9 w-9 shrink-0 items-center justify-center rounded-nx-control",
-                  config.chipClass
+                  config.chipClass,
                 )}
               >
                 <IconComponent className="h-5 w-5" aria-hidden="true" />
@@ -273,7 +279,7 @@ export function useConfirmationDialog() {
         props,
       });
     },
-    []
+    [],
   );
 
   const hideConfirmation = React.useCallback(() => {
@@ -291,7 +297,7 @@ export function useConfirmationDialog() {
         onOpenChange={hideConfirmation}
       />
     ),
-    [dialogState, hideConfirmation]
+    [dialogState, hideConfirmation],
   );
 
   return {

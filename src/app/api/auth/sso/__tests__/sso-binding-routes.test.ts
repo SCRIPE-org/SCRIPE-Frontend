@@ -1,11 +1,7 @@
 import { createHash } from "node:crypto";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  DELETE as bindDelete,
-  GET as bindGet,
-  POST as bindPost,
-} from "../bind/route";
+import { DELETE as bindDelete, GET as bindGet, POST as bindPost } from "../bind/route";
 import {
   GET as consumeGet,
   POST as consumePost,
@@ -75,9 +71,7 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
     expect(cookie?.maxAge).toBe(600);
     expect(bindRes.headers.get("set-cookie") ?? "").not.toMatch(/Domain=/i);
 
-    const expectedHash = createHash("sha256")
-      .update(cookie!.value, "utf8")
-      .digest("base64url");
+    const expectedHash = createHash("sha256").update(cookie!.value, "utf8").digest("base64url");
     expect(bindJson.browserBindingHash).toBe(expectedHash);
 
     const consumeReq = new NextRequest("https://portal.club.com/api/auth/sso/consume-binding", {
@@ -110,7 +104,7 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
           origin: "https://admin.scripe.org",
           cookie: `${SSO_BINDING_COOKIE_PROD}=${"a".repeat(43)}`,
         },
-      }
+      },
     );
     expect((await consumePost(missingFetchSiteConsume)).status).toBe(403);
 
@@ -174,7 +168,7 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
           "sec-fetch-site": "same-origin",
           cookie: `${SSO_BINDING_COOKIE_DEV_HTTP}=${devNonce}`,
         },
-      }
+      },
     );
     const prodRes = await consumePost(prodWithDevCookie);
     expect(await prodRes.json()).toEqual({ browserBindingNonce: null });
@@ -188,13 +182,17 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
         const hdrs = (init?.headers ?? {}) as Record<string, string>;
         calls.push({ url: String(url), headers: hdrs });
         if (String(url).endsWith("/api/auth/sso/bind")) {
-          return new Response(JSON.stringify({ browserBindingHash: "h".repeat(43) }), { status: 200 });
+          return new Response(JSON.stringify({ browserBindingHash: "h".repeat(43) }), {
+            status: 200,
+          });
         }
         if (String(url).endsWith("/api/auth/sso/consume-binding")) {
-          return new Response(JSON.stringify({ browserBindingNonce: "n".repeat(43) }), { status: 200 });
+          return new Response(JSON.stringify({ browserBindingNonce: "n".repeat(43) }), {
+            status: 200,
+          });
         }
         return new Response(JSON.stringify({ accessToken: "new-jwt" }), { status: 200 });
-      })
+      }),
     );
 
     const hash = await bindSsoBrowserNonce();
@@ -207,7 +205,7 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
     await postCustomDomainSessionRelay(
       "/api/auth/session/establish",
       { mode: "impersonate", adminId: "admin_target_12345" },
-      { sudoToken: "sudo-ticket-xyz" }
+      { sudoToken: "sudo-ticket-xyz" },
     );
     expect(calls[2].headers.Authorization).toBe("Bearer active-bearer-jwt");
     expect(calls[2].headers["X-Sudo-Token"]).toBe("sudo-ticket-xyz");
@@ -269,18 +267,26 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
         }
         if (attempt === 2) {
           return new Response(
-            JSON.stringify({ statusCode: 403, errorCode: "Identity.SudoRequired", message: "Sudo required" }),
-            { status: 403 }
+            JSON.stringify({
+              statusCode: 403,
+              errorCode: "Identity.SudoRequired",
+              message: "Sudo required",
+            }),
+            { status: 403 },
           );
         }
         if (attempt === 3) {
           return new Response(JSON.stringify({ revokedCount: 2 }), { status: 200 });
         }
         return new Response(
-          JSON.stringify({ statusCode: 403, errorCode: "Identity.SudoExpired", message: "Sudo expired" }),
-          { status: 403 }
+          JSON.stringify({
+            statusCode: 403,
+            errorCode: "Identity.SudoExpired",
+            message: "Sudo expired",
+          }),
+          { status: 403 },
         );
-      })
+      }),
     );
 
     await postCustomDomainSessionRelay("/api/auth/session/establish", {
@@ -295,7 +301,7 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
 
     const replayed = await postCustomDomainSessionRelay<{ revokedCount: number }>(
       "/api/auth/session/establish",
-      { mode: "revoke-other-sessions" }
+      { mode: "revoke-other-sessions" },
     );
     expect(replayed.revokedCount).toBe(2);
     expect(elevationSpy).toHaveBeenCalledWith({ forceChallenge: true });
@@ -304,12 +310,12 @@ describe("First-party SSO Login CSRF binding routes (/api/auth/sso/*)", () => {
     await expect(
       postCustomDomainSessionRelay("/api/auth/session/establish", {
         mode: "revoke-other-sessions",
-      })
+      }),
     ).rejects.toSatisfy(
       (err: unknown) =>
         isSudoCancelledError(err) &&
         (err as { status?: number; details?: { errorCode?: string } }).status === 403 &&
-        (err as { details?: { errorCode?: string } }).details?.errorCode === "Identity.SudoExpired"
+        (err as { details?: { errorCode?: string } }).details?.errorCode === "Identity.SudoExpired",
     );
   });
 });

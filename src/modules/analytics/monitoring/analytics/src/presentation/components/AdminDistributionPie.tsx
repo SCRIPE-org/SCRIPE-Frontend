@@ -59,7 +59,7 @@ export const AdminDistributionPie = memo(function AdminDistributionPie({
         value: d.count,
         fill: chartColor(i + 1),
       })),
-    [data]
+    [data],
   );
 
   const total = useMemo(() => chartData.reduce((acc, d) => acc + d.value, 0), [chartData]);

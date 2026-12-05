@@ -73,7 +73,9 @@ export function DataExchangeToolbarActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
-          <DropdownMenuLabel>{t("dataExchange.title", { defaultValue: "Data Exchange" })}</DropdownMenuLabel>
+          <DropdownMenuLabel>
+            {t("dataExchange.title", { defaultValue: "Data Exchange" })}
+          </DropdownMenuLabel>
           <DropdownMenuSeparator />
 
           {vm.showTemplate && (
@@ -99,10 +101,7 @@ export function DataExchangeToolbarActions({
           )}
 
           {vm.showImport && (
-            <DropdownMenuItem
-              onClick={vm.openImportStudio}
-              data-testid={`dx-import-${entityKey}`}
-            >
+            <DropdownMenuItem onClick={vm.openImportStudio} data-testid={`dx-import-${entityKey}`}>
               <Upload className="me-2 h-4 w-4 text-nx-accent" />
               <span>{t("dataExchange.actions.import")}</span>
             </DropdownMenuItem>

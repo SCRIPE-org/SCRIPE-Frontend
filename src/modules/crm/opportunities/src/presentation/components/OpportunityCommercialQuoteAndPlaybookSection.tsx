@@ -8,13 +8,19 @@ import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import { Input } from "@core/ui/input";
 import { useCrmCurrency } from "@modules/crm/shared";
-import type { CrmOpportunity, CrmOpportunityStageHistory } from "../../domain/entities/OpportunityEntity";
+import type {
+  CrmOpportunity,
+  CrmOpportunityStageHistory,
+} from "../../domain/entities/OpportunityEntity";
 import type {
   CrmDealCommercialPackage,
   CrmDealQuoteLineItem,
 } from "../../domain/models/crm-opportunity-quote.types";
 import { useOpportunityCommercialPackage } from "../viewmodels/useOpportunityCommercialPackage";
-import { buildDefaultQuoteItems, computeQuoteFinancialTotals } from "../utils/quoteCalculationHelpers";
+import {
+  buildDefaultQuoteItems,
+  computeQuoteFinancialTotals,
+} from "../utils/quoteCalculationHelpers";
 import { OpportunityStagePlaybookCard } from "./OpportunityStagePlaybookCard";
 import { OpportunityQuoteTotalsFooter } from "./OpportunityQuoteTotalsFooter";
 
@@ -49,7 +55,9 @@ export function OpportunityCommercialQuoteAndPlaybookSection({
   const [newItemDiscount, setNewItemDiscount] = useState("");
   const [taxRatePct, setTaxRatePct] = useState("0");
 
-  const patchPackage = (updater: (prev: CrmDealCommercialPackage) => Partial<CrmDealCommercialPackage>) =>
+  const patchPackage = (
+    updater: (prev: CrmDealCommercialPackage) => Partial<CrmDealCommercialPackage>,
+  ) =>
     savePackage((prev) => {
       const base: CrmDealCommercialPackage = {
         quoteItems: prev?.quoteItems?.length ? prev.quoteItems : quoteItems,
@@ -74,7 +82,11 @@ export function OpportunityCommercialQuoteAndPlaybookSection({
     setNewItemDiscount("");
   };
 
-  const handleUpdateItemField = (itemId: string, field: "quantity" | "unitPrice" | "discountPct", rawValue: string) => {
+  const handleUpdateItemField = (
+    itemId: string,
+    field: "quantity" | "unitPrice" | "discountPct",
+    rawValue: string,
+  ) => {
     const parsed = Number(rawValue);
     const val = !Number.isFinite(parsed)
       ? 0
@@ -83,7 +95,9 @@ export function OpportunityCommercialQuoteAndPlaybookSection({
         : field === "discountPct"
           ? Math.max(0, Math.min(100, parsed))
           : Math.max(0, parsed);
-    patchPackage((base) => ({ quoteItems: base.quoteItems.map((it) => (it.id === itemId ? { ...it, [field]: val } : it)) }));
+    patchPackage((base) => ({
+      quoteItems: base.quoteItems.map((it) => (it.id === itemId ? { ...it, [field]: val } : it)),
+    }));
   };
 
   const handleRemoveQuoteItem = (itemId: string) =>
@@ -91,7 +105,8 @@ export function OpportunityCommercialQuoteAndPlaybookSection({
 
   const { grossSubtotal, discountAmount, taxAmount, grandTotal, requiresDiscountApproval } =
     computeQuoteFinancialTotals(quoteItems, taxRatePct);
-  const showConvertedTotal = (opp.currencyCode || "SAR").toUpperCase() !== baseCurrency.toUpperCase();
+  const showConvertedTotal =
+    (opp.currencyCode || "SAR").toUpperCase() !== baseCurrency.toUpperCase();
   const convertedTotal = showConvertedTotal
     ? Math.round(convertAmount(grandTotal, opp.currencyCode || "SAR", baseCurrency))
     : null;
@@ -102,11 +117,16 @@ export function OpportunityCommercialQuoteAndPlaybookSection({
   return (
     <>
       {showQuote && (
-        <Card className="p-4 border-nx-line bg-nx-surface space-y-3" data-testid="deal-quote-builder-card">
+        <Card
+          className="p-4 border-nx-line bg-nx-surface space-y-3"
+          data-testid="deal-quote-builder-card"
+        >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <FileSpreadsheet className="size-4 text-info" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-nx-ink">{t("crmOpportunities.commercialSuite.quoteTitle")}</h3>
+              <h3 className="text-xs font-semibold text-nx-ink">
+                {t("crmOpportunities.commercialSuite.quoteTitle")}
+              </h3>
             </div>
             <span className="text-xs font-mono font-bold text-nx-ink tabular-nums">
               {opp.currencyCode} {Math.round(grandTotal).toLocaleString()}
@@ -114,7 +134,10 @@ export function OpportunityCommercialQuoteAndPlaybookSection({
           </div>
 
           {requiresDiscountApproval && (
-            <div className="rounded-md border border-warning-strong/40 bg-warning/10 px-2.5 py-1.5 flex items-center gap-2 text-[11px] text-nx-warning-strong font-semibold" data-testid="quote-discount-approval-gate">
+            <div
+              className="rounded-md border border-warning-strong/40 bg-warning/10 px-2.5 py-1.5 flex items-center gap-2 text-[11px] text-nx-warning-strong font-semibold"
+              data-testid="quote-discount-approval-gate"
+            >
               <ShieldAlert className="size-3.5 shrink-0" />
               <span>{t("crmOpportunities.commercialSuite.discountApprovalWarning")}</span>
             </div>
@@ -122,10 +145,17 @@ export function OpportunityCommercialQuoteAndPlaybookSection({
 
           <div className="space-y-1.5">
             {quoteItems.map((item) => {
-              const lineTotal = Math.round(item.quantity * item.unitPrice * (1 - item.discountPct / 100));
+              const lineTotal = Math.round(
+                item.quantity * item.unitPrice * (1 - item.discountPct / 100),
+              );
               return (
-                <div key={item.id} className="rounded-md border border-nx-line bg-nx-raised/40 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-medium text-nx-ink truncate flex-1 min-w-32">{item.itemName}</span>
+                <div
+                  key={item.id}
+                  className="rounded-md border border-nx-line bg-nx-raised px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                >
+                  <span className="font-medium text-nx-ink truncate flex-1 min-w-32">
+                    {item.itemName}
+                  </span>
                   <div className="flex items-center gap-1.5 shrink-0 font-mono text-[11px]">
                     <Input
                       type="number"
@@ -148,7 +178,9 @@ export function OpportunityCommercialQuoteAndPlaybookSection({
                       min={0}
                       max={100}
                       value={String(item.discountPct)}
-                      onChange={(e) => handleUpdateItemField(item.id, "discountPct", e.target.value)}
+                      onChange={(e) =>
+                        handleUpdateItemField(item.id, "discountPct", e.target.value)
+                      }
                       aria-label={t("crmOpportunities.commercialSuite.discountPlaceholder")}
                       className="h-6 w-14 text-[11px] px-1.5 text-center"
                     />
@@ -208,8 +240,15 @@ export function OpportunityCommercialQuoteAndPlaybookSection({
                 className="h-7 text-xs font-mono"
                 data-testid="quote-item-discount-input"
               />
-              <Button size="sm" variant="outline" className="h-7 px-2 text-xs shrink-0" onClick={handleAddQuoteItem} data-testid="quote-add-item-btn">
-                <Plus className="size-3 me-1" />{t("crmOpportunities.commercialSuite.addItemBtn")}
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 px-2 text-xs shrink-0"
+                onClick={handleAddQuoteItem}
+                data-testid="quote-add-item-btn"
+              >
+                <Plus className="size-3 me-1" />
+                {t("crmOpportunities.commercialSuite.addItemBtn")}
               </Button>
             </div>
           </div>

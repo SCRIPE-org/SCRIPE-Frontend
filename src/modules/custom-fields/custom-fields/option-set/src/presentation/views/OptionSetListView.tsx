@@ -49,7 +49,7 @@ export function OptionSetListView() {
 
   const editorReadOnlyReason = useMemo(
     () => (editorTarget ? toEditorReadOnlyReason(vm.refuseUpdate(editorTarget)?.reason) : null),
-    [editorTarget, vm]
+    [editorTarget, vm],
   );
 
   const handleSubmit = useCallback(
@@ -80,7 +80,7 @@ export function OptionSetListView() {
       vm.closeEditor();
       setSelectedSetId(createdId);
     },
-    [editorTarget, vm]
+    [editorTarget, vm],
   );
 
   const handleConfirmDelete = useCallback(async () => {
@@ -97,25 +97,25 @@ export function OptionSetListView() {
 
   const createVersionRefusal = useMemo(
     () => (vm.selectedSet ? vm.refuseCreateVersion(vm.selectedSet) : null),
-    [vm]
+    [vm],
   );
 
   const refusePublishForSelected = useCallback(
     (version: OptionSetVersion) =>
       vm.selectedSet ? vm.refusePublish(vm.selectedSet, version) : null,
-    [vm]
+    [vm],
   );
 
   const handleCreateVersion = useCallback(
     (items: OptionSetItemInput[]) =>
       vm.selectedSet ? vm.createVersion(vm.selectedSet, items) : Promise.resolve(null),
-    [vm]
+    [vm],
   );
 
   const handlePublishVersion = useCallback(
     (version: OptionSetVersion) =>
       vm.selectedSet ? vm.publishVersion(vm.selectedSet, version) : Promise.resolve(false),
-    [vm]
+    [vm],
   );
 
   const selectedSetLabel = vm.selectedSet ? vm.selectedSet.displayLabel(language) : null;
@@ -187,6 +187,10 @@ export function OptionSetListView() {
               onEditSet={(id) => vm.startEdit(id)}
               onDeleteSet={(s) => setPendingDelete(s)}
               language={language}
+              sortColumn={vm.sortBy}
+              sortDirection={vm.sortDirection}
+              onSortChange={vm.handleSortChange}
+              onRefresh={() => void vm.refetchSets()}
             />
           )}
         </SectionState>

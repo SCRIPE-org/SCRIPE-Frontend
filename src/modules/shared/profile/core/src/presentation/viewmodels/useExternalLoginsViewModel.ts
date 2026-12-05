@@ -68,7 +68,7 @@ export function useExternalLoginsViewModel() {
           identityProviderId: provider.encryptedId,
           redirectUri,
         },
-        sudoToken
+        sudoToken,
       );
 
       if (typeof window !== "undefined") {

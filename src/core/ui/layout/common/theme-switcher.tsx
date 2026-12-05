@@ -100,7 +100,7 @@ export function ThemeSwitcher({
       title={themeLabel}
       className={cn(
         "h-9 w-9 rounded-full transition-opacity duration-nx-standard ease-nx-enter hover:opacity-80 motion-reduce:transition-none",
-        buttonClassName
+        buttonClassName,
       )}
       style={{
         background: tokens.surfaceRaised,
@@ -139,9 +139,9 @@ export function NxThemeSwitcher({
   const htmlIsDark = useSyncExternalStore(
     subscribeHtmlThemeClass,
     getHtmlThemeDarkSnapshot,
-    getServerHtmlThemeSnapshot
+    getServerHtmlThemeSnapshot,
   );
-  const isDark = htmlIsDark ?? (resolvedTheme !== "light");
+  const isDark = htmlIsDark ?? resolvedTheme !== "light";
 
   const toggleTheme = () => setTheme(isDark ? "light" : "dark");
 
@@ -178,7 +178,7 @@ export function NxThemeSwitcher({
       className={cn(
         "h-9 w-9 rounded-full border border-nx-line bg-nx-raised text-nx-ink-2",
         "hover:border-nx-line-hi hover:bg-nx-hover hover:text-nx-ink",
-        buttonClassName
+        buttonClassName,
       )}
     >
       <Glyph className="h-4 w-4" aria-hidden="true" />

@@ -65,7 +65,10 @@ export const ResourceBuilderView = React.memo(function ResourceBuilderView() {
     } catch (err: unknown) {
       toastError({
         title: t("common.error"),
-        description: err instanceof Error ? err.message : t("schedulableResource.saveFailed", { defaultValue: "Failed to save resource" }),
+        description:
+          err instanceof Error
+            ? err.message
+            : t("schedulableResource.saveFailed", { defaultValue: "Failed to save resource" }),
       });
     }
   };
@@ -78,7 +81,12 @@ export const ResourceBuilderView = React.memo(function ResourceBuilderView() {
     } catch (err: unknown) {
       toastError({
         title: t("common.error"),
-        description: err instanceof Error ? err.message : t("schedulableResource.checklistFailed", { defaultValue: "Failed to load publication checklist" }),
+        description:
+          err instanceof Error
+            ? err.message
+            : t("schedulableResource.checklistFailed", {
+                defaultValue: "Failed to load publication checklist",
+              }),
       });
     } finally {
       setChecklistLoading(false);
@@ -94,7 +102,12 @@ export const ResourceBuilderView = React.memo(function ResourceBuilderView() {
     } catch (err: unknown) {
       toastError({
         title: t("common.error"),
-        description: err instanceof Error ? err.message : t("schedulableResource.publishFailed", { defaultValue: "Failed to publish resource" }),
+        description:
+          err instanceof Error
+            ? err.message
+            : t("schedulableResource.publishFailed", {
+                defaultValue: "Failed to publish resource",
+              }),
       });
     } finally {
       setPublishing(false);

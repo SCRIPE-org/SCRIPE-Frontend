@@ -77,7 +77,7 @@ describe("usePaymentsViewModel", () => {
           allocationPending: (number) => `allocate ${number}`,
           receiptPending: (number) => `receipt ${number}`,
         },
-      })
+      }),
     );
 
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -102,7 +102,7 @@ describe("usePaymentsViewModel", () => {
           allocationPending: (number) => `allocate ${number}`,
           receiptPending: (number) => `receipt ${number}`,
         },
-      })
+      }),
     );
     await waitFor(() => expect(result.current.selectedInvoiceId).toBe("invoice-1"));
 
@@ -117,17 +117,17 @@ describe("usePaymentsViewModel", () => {
         reservationId: "reservation-1",
         amount: 100,
         reason: "desk payment",
-      })
+      }),
     );
     expect(value.moneyRepository.allocatePayment).toHaveBeenCalledWith(
       "payment-1",
       "invoice-1",
       100,
-      expect.any(String)
+      expect.any(String),
     );
     expect(value.moneyRepository.issueReceipt).toHaveBeenCalledWith(
       "payment-1",
-      expect.any(String)
+      expect.any(String),
     );
   });
 
@@ -150,7 +150,7 @@ describe("usePaymentsViewModel", () => {
           allocationPending: (number) => `allocate ${number}`,
           receiptPending: (number) => `receipt ${number}`,
         },
-      })
+      }),
     );
     await waitFor(() => expect(result.current.selectedInvoiceId).toBe("invoice-1"));
     act(() => result.current.setReason("desk payment"));
@@ -159,7 +159,7 @@ describe("usePaymentsViewModel", () => {
     await act(async () => result.current.submit());
 
     const keys = value.moneyRepository.recordPayment.mock.calls.map(
-      ([request]) => request.idempotencyKey
+      ([request]) => request.idempotencyKey,
     );
     expect(keys).toHaveLength(2);
     expect(keys[0]).toBeTruthy();
@@ -187,7 +187,7 @@ describe("usePaymentsViewModel", () => {
           allocationPending: (number) => `allocate ${number}`,
           receiptPending: (number) => `receipt ${number}`,
         },
-      })
+      }),
     );
     await waitFor(() => expect(result.current.selectedInvoiceId).toBe("invoice-1"));
     act(() => result.current.setReason("desk payment"));
@@ -197,10 +197,10 @@ describe("usePaymentsViewModel", () => {
     await act(async () => result.current.submit());
 
     const paymentKeys = value.moneyRepository.recordPayment.mock.calls.map(
-      ([request]) => request.idempotencyKey
+      ([request]) => request.idempotencyKey,
     );
     const allocationKeys = value.moneyRepository.allocatePayment.mock.calls.map(
-      ([, , , key]) => key
+      ([, , , key]) => key,
     );
     expect(paymentKeys[1]).toBe(paymentKeys[0]);
     expect(allocationKeys).toHaveLength(2);
@@ -228,7 +228,7 @@ describe("usePaymentsViewModel", () => {
           allocationPending: (number) => `allocate ${number}`,
           receiptPending: (number) => `receipt ${number}`,
         },
-      })
+      }),
     );
     await waitFor(() => expect(result.current.selectedInvoiceId).toBe("invoice-1"));
     act(() => result.current.setReason("desk payment"));
@@ -238,10 +238,10 @@ describe("usePaymentsViewModel", () => {
     await act(async () => result.current.submit());
 
     const paymentKeys = value.moneyRepository.recordPayment.mock.calls.map(
-      ([request]) => request.idempotencyKey
+      ([request]) => request.idempotencyKey,
     );
     const allocationKeys = value.moneyRepository.allocatePayment.mock.calls.map(
-      ([, , , key]) => key
+      ([, , , key]) => key,
     );
     const receiptKeys = value.moneyRepository.issueReceipt.mock.calls.map(([, key]) => key);
     expect(paymentKeys[1]).toBe(paymentKeys[0]);
@@ -268,7 +268,7 @@ describe("usePaymentsViewModel", () => {
           allocationPending: (number) => `allocate ${number}`,
           receiptPending: (number) => `receipt ${number}`,
         },
-      })
+      }),
     );
     await waitFor(() => expect(result.current.selectedInvoiceId).toBe("invoice-1"));
     act(() => result.current.setReason("desk payment"));
@@ -297,7 +297,7 @@ describe("usePaymentsViewModel", () => {
           allocationPending: (number) => `allocate ${number}`,
           receiptPending: (number) => `receipt ${number}`,
         },
-      })
+      }),
     );
     await waitFor(() => expect(result.current.payments?.length).toBe(1));
 
@@ -316,7 +316,7 @@ describe("usePaymentsViewModel", () => {
         invoiceId: "invoice-1",
         amount: 25,
         reason: "duplicate desk entry",
-      })
+      }),
     );
   });
 
@@ -339,7 +339,7 @@ describe("usePaymentsViewModel", () => {
           allocationPending: (number) => `allocate ${number}`,
           receiptPending: (number) => `receipt ${number}`,
         },
-      })
+      }),
     );
     await waitFor(() => expect(result.current.payments?.length).toBe(1));
     act(() => result.current.beginRefund(payment));
@@ -352,7 +352,7 @@ describe("usePaymentsViewModel", () => {
     await act(async () => result.current.submitRefund());
 
     const keys = value.moneyRepository.refundPayment.mock.calls.map(
-      ([, request]) => request.idempotencyKey
+      ([, request]) => request.idempotencyKey,
     );
     expect(keys).toHaveLength(2);
     expect(keys[1]).toBe(keys[0]);
@@ -375,7 +375,7 @@ describe("usePaymentsViewModel", () => {
           allocationPending: (number) => `allocate ${number}`,
           receiptPending: (number) => `receipt ${number}`,
         },
-      })
+      }),
     );
     await waitFor(() => expect(result.current.payments?.length).toBe(1));
 
@@ -428,7 +428,7 @@ describe("usePaymentsViewModel", () => {
           allocationPending: (number) => `allocate ${number}`,
           receiptPending: (number) => `receipt ${number}`,
         },
-      })
+      }),
     );
     await waitFor(() => expect(result.current.payments?.length).toBe(1));
 
@@ -472,7 +472,7 @@ describe("usePaymentsViewModel", () => {
           allocationPending: (number) => `allocate ${number}`,
           receiptPending: (number) => `receipt ${number}`,
         },
-      })
+      }),
     );
 
     await waitFor(() => expect(result.current.payments?.length).toBe(1));
@@ -517,7 +517,7 @@ describe("usePaymentsViewModel", () => {
           allocationPending: (number) => `allocate ${number}`,
           receiptPending: (number) => `receipt ${number}`,
         },
-      })
+      }),
     );
 
     await waitFor(() => expect(result.current.payments?.length).toBe(2));

@@ -10,10 +10,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Monitor, Trash2 } from "lucide-react";
-import type {
-  PositionedRadarNode,
-  UnlocatedRadarNode,
-} from "../utils/session-radar.utils";
+import type { PositionedRadarNode, UnlocatedRadarNode } from "../utils/session-radar.utils";
 
 interface SessionRadarTelemetryCardsProps {
   unlocatedNodes: UnlocatedRadarNode[];
@@ -51,7 +48,7 @@ export function SessionRadarTelemetryCards({
                       {node.deviceTitle}
                     </span>
                     {node.isCurrent && (
-                      <Badge className="bg-nx-accent-wash text-nx-accent border border-nx-accent/30 text-[10px] py-0 px-1.5">
+                      <Badge className="bg-nx-accent-wash text-nx-accent border border-primary/30 text-[10px] py-0 px-1.5">
                         {t("profile.sessions.currentBadge")}
                       </Badge>
                     )}
@@ -83,7 +80,7 @@ export function SessionRadarTelemetryCards({
           className="rounded-xl border border-nx-line bg-nx-ground p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
         >
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-nx-accent/30 bg-nx-accent-wash text-nx-accent">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-nx-accent-wash text-nx-accent">
               <Monitor className="h-4 w-4" style={{ minWidth: 16, minHeight: 16 }} />
             </div>
             <div>
@@ -94,7 +91,8 @@ export function SessionRadarTelemetryCards({
                 </Badge>
               </div>
               <p className="text-[11px] font-mono text-nx-ink-3 mt-0.5">
-                {activeNode.cityLabel} ({activeNode.lat.toFixed(2)}°N, {activeNode.lon.toFixed(2)}°E) • IP {activeNode.ipAddress}
+                {activeNode.cityLabel} ({activeNode.lat.toFixed(2)}°N, {activeNode.lon.toFixed(2)}
+                °E) • IP {activeNode.ipAddress}
               </p>
             </div>
           </div>

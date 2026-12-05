@@ -72,7 +72,7 @@ export const overrides = {
   login2FA: () =>
     http.post("*/api/v1/auth/admin/login", () => {
       return HttpResponse.json(
-        createMockTokenResponse({ requires2FA: true, accessToken: "", refreshToken: "" })
+        createMockTokenResponse({ requires2FA: true, accessToken: "", refreshToken: "" }),
       );
     }),
 

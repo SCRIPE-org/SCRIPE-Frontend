@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const OnboardingQuestionsView = dynamic(() =>
   import("@modules/entitlements/onboarding-questions").then((m) => ({
     default: m.OnboardingQuestionsView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

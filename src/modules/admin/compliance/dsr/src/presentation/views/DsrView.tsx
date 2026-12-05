@@ -43,12 +43,13 @@ export function DsrView() {
         subtitleKey: "compliance.noDsrsDesc",
         resource: "compliance",
         entityTypeKey: "compliance.dsr",
+        integratedToolbar: true,
         columns: base.columns ?? [],
         ...base,
       };
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, getConfigBase]
+    [t, getConfigBase],
   );
 
   return (

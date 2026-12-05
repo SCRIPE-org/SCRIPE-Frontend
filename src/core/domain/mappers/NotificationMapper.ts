@@ -142,7 +142,7 @@ export class NotificationMapper {
     title: string,
     message: string,
     type: NotificationType = NotificationType.INFO,
-    options: Partial<NotificationData> = {}
+    options: Partial<NotificationData> = {},
   ): Notification {
     return new Notification({
       id: this.generateId(),
@@ -163,7 +163,7 @@ export class NotificationMapper {
   static createSuccessNotification(
     message: string,
     title: string = "Success",
-    options: Partial<NotificationData> = {}
+    options: Partial<NotificationData> = {},
   ): Notification {
     return this.createNotification(title, message, NotificationType.SUCCESS, options);
   }
@@ -174,7 +174,7 @@ export class NotificationMapper {
   static createErrorNotification(
     message: string,
     title: string = "Error",
-    options: Partial<NotificationData> = {}
+    options: Partial<NotificationData> = {},
   ): Notification {
     return this.createNotification(title, message, NotificationType.ERROR, options);
   }
@@ -185,7 +185,7 @@ export class NotificationMapper {
   static createInfoNotification(
     message: string,
     title: string = "Information",
-    options: Partial<NotificationData> = {}
+    options: Partial<NotificationData> = {},
   ): Notification {
     return this.createNotification(title, message, NotificationType.INFO, options);
   }
@@ -196,7 +196,7 @@ export class NotificationMapper {
   static createWarningNotification(
     message: string,
     title: string = "Warning",
-    options: Partial<NotificationData> = {}
+    options: Partial<NotificationData> = {},
   ): Notification {
     return this.createNotification(title, message, NotificationType.WARNING, options);
   }

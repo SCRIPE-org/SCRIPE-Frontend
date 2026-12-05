@@ -45,7 +45,10 @@ export function CrmWorkflowDirectoryCard({
         <div className="flex items-start justify-between gap-2">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant={wf.entityType === "deal" ? "info" : "warning"} className="text-[10px]">
+              <Badge
+                variant={wf.entityType === "deal" ? "info" : "warning"}
+                className="text-[10px]"
+              >
                 {wf.entityType === "deal"
                   ? t("crmWorkflows.pipelinesPage.entityBadgeDeal")
                   : t("crmWorkflows.pipelinesPage.entityBadgeLead")}

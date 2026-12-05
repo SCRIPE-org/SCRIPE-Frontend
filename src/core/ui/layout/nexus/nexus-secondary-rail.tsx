@@ -77,7 +77,7 @@ export function NexusSecondaryRail({
   const menuItems: MenuItem[] = getSecondaryMenuItems(
     activeWorkspace?.workspaceKey,
     activeRootItem,
-    rootMenuItems
+    rootMenuItems,
   );
   const hasSubmenu = menuItems.length > 0;
 
@@ -144,11 +144,10 @@ export function NexusSecondaryRail({
       if (!container) return;
 
       const focusables = Array.from(
-        container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
       ).filter(
         (el) =>
-          el.getAttribute("aria-hidden") !== "true" &&
-          !el.closest('[aria-hidden="true"], [inert]')
+          el.getAttribute("aria-hidden") !== "true" && !el.closest('[aria-hidden="true"], [inert]'),
       );
 
       if (focusables.length === 0) {
@@ -264,7 +263,7 @@ export function NexusSecondaryRail({
                 onManageStartPages={handleManageStartPages}
                 t={t}
               />
-              <div className="space-y-2 border-b border-nx-line px-3 py-2.5 md:hidden">
+              <div className="space-y-2 border-b border-nx-line px-3 py-2.5 lg:hidden">
                 <div className="flex flex-col gap-1.5">
                   {onOpenAppLauncher && (
                     <Button
@@ -305,9 +304,7 @@ export function NexusSecondaryRail({
                     {rootMenuItems.map((root) => {
                       const isActiveRoot = root.id === activeRootItem?.id;
                       const rootLabel =
-                        language === "ar"
-                          ? root.nameAr || root.nameEn
-                          : root.nameEn || root.nameAr;
+                        language === "ar" ? root.nameAr || root.nameEn : root.nameEn || root.nameAr;
                       return (
                         <Button
                           key={root.id}
@@ -325,7 +322,7 @@ export function NexusSecondaryRail({
                             "h-7 max-w-full px-2 text-[11px]",
                             isActiveRoot
                               ? "border border-nx-line font-semibold text-nx-ink"
-                              : "text-nx-ink-2"
+                              : "text-nx-ink-2",
                           )}
                         >
                           <span className="truncate">{rootLabel}</span>
@@ -348,7 +345,7 @@ export function NexusSecondaryRail({
                 <div className="flex-1" />
               )}
               {mobileFooter && (
-                <div className="mt-auto border-t border-nx-line p-2 md:hidden">{mobileFooter}</div>
+                <div className="mt-auto border-t border-nx-line p-2 lg:hidden">{mobileFooter}</div>
               )}
             </div>
           </div>

@@ -77,7 +77,7 @@ const RadioGroupItem = React.forwardRef<
   // design flip.
   const settings = useSettings();
   const effectiveDesign = resolveControlSurface(
-    design !== "default" ? design : settings.radioStyle
+    design !== "default" ? design : settings.radioStyle,
   );
 
   return (
@@ -94,7 +94,7 @@ const RadioGroupItem = React.forwardRef<
         "data-[state=checked]:focus-visible:border-nx-on-fill data-[state=checked]:focus-visible:shadow-[inset_0_0_0_1px_var(--nx-on-fill),0_0_0_2px_var(--nx-ground),0_0_0_4px_var(--nx-accent)]",
         "aria-[invalid=true]:border-nx-danger disabled:aria-[invalid=true]:border-nx-line",
         CONTROL_DISABLED,
-        className
+        className,
       )}
       {...props}
     >

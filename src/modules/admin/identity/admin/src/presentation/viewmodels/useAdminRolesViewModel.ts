@@ -24,7 +24,7 @@ export function useAdminRolesViewModel(
   admin: Admin | null,
   onAssignRole: (request: AssignRoleRequest) => Promise<void>,
   onRemoveRole: (roleId: string, tenantId?: string) => Promise<void>,
-  forcedTenantId?: string
+  forcedTenantId?: string,
 ) {
   const { t, language } = useI18n();
   const { roleRepository, tenantRepository, adminRepository } = identityContainer;
@@ -72,11 +72,11 @@ export function useAdminRolesViewModel(
         description: resolveBilingualLabel(
           role.descriptionEn ?? "",
           role.descriptionAr ?? "",
-          language
+          language,
         ),
         uniqueKey: role.code, // Use code for stable selection if IDs rotate
       })),
-    [rolesData, language]
+    [rolesData, language],
   );
 
   // Transform tenants tree
@@ -94,7 +94,7 @@ export function useAdminRolesViewModel(
       { value: "", label: t("admin.role.globalScope") },
       ...(Array.isArray(tenantsTree) ? transformTenants(tenantsTree) : []),
     ],
-    [tenantsTree, transformTenants, t]
+    [tenantsTree, transformTenants, t],
   );
 
   const resetAssignForm = useCallback(() => {
@@ -113,7 +113,7 @@ export function useAdminRolesViewModel(
         roleId: roleId,
         tenantId: assignTenantId || undefined,
         inheritToChildren: assignTenantId ? inheritToChildren : undefined,
-      })
+      }),
     );
 
     try {

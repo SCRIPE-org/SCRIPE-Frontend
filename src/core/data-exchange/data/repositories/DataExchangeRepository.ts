@@ -103,14 +103,11 @@ export class DataExchangeRepository implements IDataExchangeRepository {
     string,
     { data: DataExchangeEntitySummaryDto[]; expiresAt: number }
   >();
-  private readonly entitiesErrorCache = new Map<
-    string,
-    { error: unknown; expiresAt: number }
-  >();
+  private readonly entitiesErrorCache = new Map<string, { error: unknown; expiresAt: number }>();
 
   constructor(
     private readonly service: IDataExchangeService,
-    private readonly contextKeyProvider?: ContextKeyProvider
+    private readonly contextKeyProvider?: ContextKeyProvider,
   ) {
     repositoryRegistry.add(this);
   }
@@ -189,7 +186,7 @@ export class DataExchangeRepository implements IDataExchangeRepository {
 
   async getEntityDescriptor(
     entityKey: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeDescriptorResponseDto> {
     const contextKey = this.getContextKey();
     const cacheKey = `${contextKey}:${entityKey.toLowerCase()}`;
@@ -217,21 +214,21 @@ export class DataExchangeRepository implements IDataExchangeRepository {
     entityKey: string,
     file: File,
     multiSheet: boolean,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeInspectResponseDto> {
     return this.service.inspectUpload(entityKey, file, multiSheet, signal);
   }
 
   async dryRun(
     request: DataExchangeDryRunRequestDto,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeDryRunResponseDto> {
     return this.service.dryRun(request, signal);
   }
 
   async executeImport(
     request: DataExchangeExecuteImportRequestDto,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeExecuteImportResponseDto> {
     const res = await this.service.executeImport(request, signal);
     // Invalidate descriptor and entities caches so updated quota and remaining slots refresh immediately
@@ -258,7 +255,7 @@ export class DataExchangeRepository implements IDataExchangeRepository {
 
   async enqueueExport(
     request: DataExchangeExportRequestDto,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataTransferJobDto> {
     return this.service.enqueueExport(request, signal);
   }
@@ -269,14 +266,14 @@ export class DataExchangeRepository implements IDataExchangeRepository {
 
   async listPresets(
     entityKey?: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeSavedPresetDto[]> {
     return this.service.listPresets(entityKey, signal);
   }
 
   async savePreset(
     request: SaveMappingPresetRequestDto,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeSavedPresetDto> {
     return this.service.savePreset(request, signal);
   }
@@ -289,7 +286,7 @@ export class DataExchangeRepository implements IDataExchangeRepository {
     page: number,
     pageSize: number,
     entityKey?: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<PagedResult<DataTransferJobDto>> {
     return this.service.listJobs(page, pageSize, entityKey, signal);
   }
@@ -302,7 +299,7 @@ export class DataExchangeRepository implements IDataExchangeRepository {
     jobId: string,
     artifactKind: DataExchangeArtifactKind,
     suggestedName?: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<void> {
     const blob = await this.service.downloadArtifact(jobId, artifactKind, signal);
     const ext = resolveArtifactExtension(blob, artifactKind);

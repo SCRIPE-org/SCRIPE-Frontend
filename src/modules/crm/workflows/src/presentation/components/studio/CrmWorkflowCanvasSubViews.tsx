@@ -4,10 +4,7 @@ import React from "react";
 import { ArrowRight } from "lucide-react";
 import { Badge } from "@core/ui/badge";
 import type { CrmCustomFieldDefinition } from "@modules/crm";
-import type {
-  CrmWorkflowStageNode,
-  CrmWorkflowTransition,
-} from "./CrmWorkflowCanvas2D";
+import type { CrmWorkflowStageNode, CrmWorkflowTransition } from "./CrmWorkflowCanvas2D";
 
 /** Re-exported tabular transitions sub-view for Pipeline Studio. */
 export { CrmWorkflowTransitionsTableView } from "./CrmWorkflowTransitionsTableView";
@@ -123,8 +120,8 @@ export function CrmWorkflowClassicFlowView({
                   {isAr ? stage.labelAr : stage.labelEn}
                 </p>
                 <p className="text-[11px] text-nx-ink-2 mt-1">
-                  {t("crmWorkflows.pipelinesPage.nodeSlaTarget")}: {stage.slaDays}{t("crmWorkflows.workflowStudio.daysShort")} ·{" "}
-                  {stage.requiredExitFields.length}{" "}
+                  {t("crmWorkflows.pipelinesPage.nodeSlaTarget")}: {stage.slaDays}
+                  {t("crmWorkflows.workflowStudio.daysShort")} · {stage.requiredExitFields.length}{" "}
                   {t("crmWorkflows.pipelinesPage.nodeGuardsCount")}
                 </p>
               </div>

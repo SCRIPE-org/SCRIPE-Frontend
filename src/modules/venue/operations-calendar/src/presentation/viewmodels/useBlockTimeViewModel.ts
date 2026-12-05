@@ -105,7 +105,8 @@ export function useBlockTimeViewModel({
   const [submitting, setSubmitting] = useState(false);
 
   const activeDraft = draft.sessionKey === sessionKey ? draft : baseDraft;
-  const selectedResourceId = activeDraft.selectedResourceId || explicitResourceId || firstResourceId;
+  const selectedResourceId =
+    activeDraft.selectedResourceId || explicitResourceId || firstResourceId;
 
   const updateDraft = (patch: Partial<BlockTimeDraft>) => {
     setDraft((prev) => ({

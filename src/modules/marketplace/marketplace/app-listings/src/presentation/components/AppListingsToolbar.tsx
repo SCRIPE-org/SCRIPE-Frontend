@@ -12,7 +12,13 @@ export type SortByOption = "popular" | "rating" | "newest" | "price";
 
 /** Pricing model filter options — matches the real backend `PricingModel` enum. */
 export type PricingModelFilter =
-  "Free" | "PaidOnce" | "Subscription" | "Freemium" | "PerSeat" | "UsageBased" | undefined;
+  | "Free"
+  | "PaidOnce"
+  | "Subscription"
+  | "Freemium"
+  | "PerSeat"
+  | "UsageBased"
+  | undefined;
 
 interface AppListingsToolbarProps {
   /** Current search query (controlled from viewmodel). */

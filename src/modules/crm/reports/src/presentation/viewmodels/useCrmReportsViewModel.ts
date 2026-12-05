@@ -5,28 +5,18 @@ import { useQuery } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
 import { qk } from "@core/common/query-keys";
 import { getCrmContainer } from "../../../../di";
-import {
-  useCrmCurrency,
-  useCrmTenantScope,
-  useSafeQueryClient,
-} from "@modules/crm/shared";
+import { useCrmCurrency, useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
 import type {
   CrmCurrencyPipelineBreakdown,
   CrmPipelineReport,
   CrmStageReportBucket,
 } from "../../domain/entities/CrmReportEntity";
-import {
-  downloadCrmReportCsv,
-  formatSafeCsvCell,
-} from "../utils/crmReportsCsvExport";
+import { downloadCrmReportCsv, formatSafeCsvCell } from "../utils/crmReportsCsvExport";
 
 /** Re-exported CSV formula-injection sanitizer helper for report exports. */
 export { formatSafeCsvCell };
 /** Re-exported pipeline report types for CRM commercial reporting views. */
-export type {
-  CrmCurrencyPipelineBreakdown,
-  CrmPipelineReport as CrmCommercialReport,
-};
+export type { CrmCurrencyPipelineBreakdown, CrmPipelineReport as CrmCommercialReport };
 
 /** ViewModel state shape for CRM Commercial Reports. */
 export interface CrmReportsState {
@@ -61,7 +51,7 @@ export function useCrmReportsViewModel() {
       queryKey: qk.crm.reports(tenantId),
       queryFn: () => getCrmContainer().reportsRepository.getPipelineReport(),
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const report = reportQuery.data ?? null;
@@ -72,11 +62,12 @@ export function useCrmReportsViewModel() {
       : report
         ? "success"
         : "idle";
-  const errorMsg = reportQuery.error instanceof Error
-    ? reportQuery.error.message
-    : reportQuery.isError
-      ? t("crm.reports.loadFailedTitle")
-      : null;
+  const errorMsg =
+    reportQuery.error instanceof Error
+      ? reportQuery.error.message
+      : reportQuery.isError
+        ? t("crm.reports.loadFailedTitle")
+        : null;
 
   const state: CrmReportsState = {
     stage,
@@ -88,7 +79,7 @@ export function useCrmReportsViewModel() {
     selectedCurrency === "CONVERTED" ||
     report?.currencyBreakdowns.some((b) => b.currencyCode === selectedCurrency)
       ? selectedCurrency
-      : report?.currencyBreakdowns[0]?.currencyCode ?? selectedCurrency;
+      : (report?.currencyBreakdowns[0]?.currencyCode ?? selectedCurrency);
 
   // Unified multi-currency breakdown converting all deals across currencies into CRM baseCurrency.
   const convertedBaseBreakdown: CrmCurrencyPipelineBreakdown | null = (() => {
@@ -106,17 +97,25 @@ export function useCrmReportsViewModel() {
       openDealsCount += b.openDealsCount;
       wonDealsCount += b.wonDealsCount;
       lostDealsCount += b.lostDealsCount;
-      totalOpenValue += Math.round(convertAmount(b.totalOpenValue ?? 0, b.currencyCode, baseCurrency));
-      totalWeightedForecastValue += Math.round(
-        convertAmount(b.totalWeightedForecastValue ?? 0, b.currencyCode, baseCurrency)
+      totalOpenValue += Math.round(
+        convertAmount(b.totalOpenValue ?? 0, b.currencyCode, baseCurrency),
       );
-      totalWonValue += Math.round(convertAmount(b.totalWonValue ?? 0, b.currencyCode, baseCurrency));
-      totalLostValue += Math.round(convertAmount(b.totalLostValue ?? 0, b.currencyCode, baseCurrency));
+      totalWeightedForecastValue += Math.round(
+        convertAmount(b.totalWeightedForecastValue ?? 0, b.currencyCode, baseCurrency),
+      );
+      totalWonValue += Math.round(
+        convertAmount(b.totalWonValue ?? 0, b.currencyCode, baseCurrency),
+      );
+      totalLostValue += Math.round(
+        convertAmount(b.totalLostValue ?? 0, b.currencyCode, baseCurrency),
+      );
 
       for (const st of b.stages) {
-        const convTotal = Math.round(convertAmount(st.totalAmount ?? 0, b.currencyCode, baseCurrency));
+        const convTotal = Math.round(
+          convertAmount(st.totalAmount ?? 0, b.currencyCode, baseCurrency),
+        );
         const convWeighted = Math.round(
-          convertAmount(st.weightedForecastAmount ?? 0, b.currencyCode, baseCurrency)
+          convertAmount(st.weightedForecastAmount ?? 0, b.currencyCode, baseCurrency),
         );
         const existing = stageMap.get(st.stageKey);
         if (existing) {
@@ -152,9 +151,9 @@ export function useCrmReportsViewModel() {
   const activeCurrencyBreakdown =
     effectiveSelectedCurrency === "CONVERTED"
       ? convertedBaseBreakdown
-      : report?.currencyBreakdowns.find((b) => b.currencyCode === effectiveSelectedCurrency) ??
+      : (report?.currencyBreakdowns.find((b) => b.currencyCode === effectiveSelectedCurrency) ??
         report?.currencyBreakdowns[0] ??
-        null;
+        null);
 
   const maxStageVal = activeCurrencyBreakdown
     ? Math.max(1, ...activeCurrencyBreakdown.stages.map((s) => s.totalAmount ?? s.dealCount))

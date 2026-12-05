@@ -36,7 +36,7 @@ export function EventDetailsDrawer({ event, open, onOpenChange }: EventDetailsDr
   };
 
   const auditUrl = `/audit?search=${encodeURIComponent(
-    event.username || event.ipAddress || event.eventType
+    event.username || event.ipAddress || event.eventType,
   )}`;
 
   return (
@@ -55,7 +55,9 @@ export function EventDetailsDrawer({ event, open, onOpenChange }: EventDetailsDr
             </span>
           </div>
 
-          <SheetTitle className="text-lg font-bold text-nx-ink">{event.eventType} Event Details</SheetTitle>
+          <SheetTitle className="text-lg font-bold text-nx-ink">
+            {event.eventType} Event Details
+          </SheetTitle>
           <SheetDescription className="text-xs text-nx-ink-3">
             Authoritative security audit record captured by Identity telemetry.
           </SheetDescription>
@@ -83,14 +85,15 @@ export function EventDetailsDrawer({ event, open, onOpenChange }: EventDetailsDr
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-nx-ink">Actor</span>
                 {event.isAdmin && (
-                  <Badge variant="outline" className="border-nx-line px-1 py-0 text-[9px] text-nx-ink">
+                  <Badge
+                    variant="outline"
+                    className="border-nx-line px-1 py-0 text-[9px] text-nx-ink"
+                  >
                     Admin
                   </Badge>
                 )}
               </div>
-              <p className="mt-0.5 text-nx-ink-2">
-                {event.username || "System / Unauthenticated"}
-              </p>
+              <p className="mt-0.5 text-nx-ink-2">{event.username || "System / Unauthenticated"}</p>
             </div>
           </div>
 
@@ -143,11 +146,9 @@ export function EventDetailsDrawer({ event, open, onOpenChange }: EventDetailsDr
           )}
 
           {/* Event / Correlation ID */}
-          <div className="space-y-2 rounded-lg border border-nx-line bg-nx-raised/40 p-3">
+          <div className="space-y-2 rounded-lg border border-nx-line bg-nx-raised p-3">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-nx-ink-3">
-                Audit Record ID
-              </span>
+              <span className="text-[11px] font-semibold text-nx-ink-3">Audit Record ID</span>
               <Button
                 variant="ghost"
                 size="sm"

@@ -14,7 +14,7 @@ export interface ISsoRepository {
   initiateLogin(
     providerId: string,
     protocol?: string,
-    options?: SsoInitiateLoginOptions
+    options?: SsoInitiateLoginOptions,
   ): Promise<void>;
   completeCallback(code: string, state: string): Promise<SsoCallbackResult>;
   completeWorkspaceSelection(token: string, tenantId: string): Promise<SsoCallbackResult>;

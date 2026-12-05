@@ -80,7 +80,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
   >("disconnected");
   const [unreadCount, setUnreadCount] = useState(0);
   const [latestNotification, setLatestNotification] = useState<NotificationPushPayload | null>(
-    null
+    null,
   );
 
   const isAuthenticated = useAppStore((s) => s.isAuthenticated);
@@ -130,9 +130,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
           nextRetryDelayInMilliseconds: (ctx) =>
             Math.min(Math.pow(2, ctx.previousRetryCount) * 1000, 30_000),
         })
-        .configureLogging(
-          LogLevel.None
-        )
+        .configureLogging(LogLevel.None)
         .build();
 
       // Register event handlers BEFORE start()
@@ -189,7 +187,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
         setTimeout(() => connect(), 0);
       } else if (!isAuthenticated || mustChangePassword) {
         appLogger.debug(
-          "[NotifHub] isAuthenticated=false or mustChangePassword=true, tearing down"
+          "[NotifHub] isAuthenticated=false or mustChangePassword=true, tearing down",
         );
         connectionRef.current?.stop();
         connectionRef.current = null;
@@ -223,7 +221,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
       latestNotification,
       setUnreadCount,
     }),
-    [connection, connectionState, unreadCount, latestNotification]
+    [connection, connectionState, unreadCount, latestNotification],
   );
 
   return (

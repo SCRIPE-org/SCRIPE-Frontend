@@ -105,22 +105,22 @@ export function useNotificationViewModel(): NotificationViewModel {
         await repo.markAsRead(id);
         setNotifications((prev) =>
           prev.map((n) =>
-            n.id === id ? { ...n, isRead: true, readAt: new Date().toISOString() } : n
-          )
+            n.id === id ? { ...n, isRead: true, readAt: new Date().toISOString() } : n,
+          ),
         );
         hub.setUnreadCount((prev: number) => Math.max(0, prev - 1));
       } catch {
         /* silently fail */
       }
     },
-    [repo, hub]
+    [repo, hub],
   );
 
   const markAllAsRead = useCallback(async () => {
     try {
       await repo.markAllAsRead();
       setNotifications((prev) =>
-        prev.map((n) => ({ ...n, isRead: true, readAt: new Date().toISOString() }))
+        prev.map((n) => ({ ...n, isRead: true, readAt: new Date().toISOString() })),
       );
       hub.setUnreadCount(0);
     } catch {

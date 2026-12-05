@@ -37,7 +37,7 @@ describe("/custom-fields/entity-types route gate", () => {
     const frontendRoot = path.resolve(__dirname, "../../../../../../../../..");
     const page = path.join(
       frontendRoot,
-      "src/app/(modules)/(workspace-custom-fields)/custom-fields/entity-types/page.tsx"
+      "src/app/(modules)/(workspace-custom-fields)/custom-fields/entity-types/page.tsx",
     );
     expect(fs.existsSync(page)).toBe(true);
   });

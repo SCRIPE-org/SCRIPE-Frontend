@@ -10,7 +10,7 @@ import { ar } from "./schema.ar";
 function leafPaths(node: unknown, prefix = ""): string[] {
   if (typeof node !== "object" || node === null) return [prefix];
   return Object.entries(node as Record<string, unknown>).flatMap(([key, value]) =>
-    leafPaths(value, prefix ? `${prefix}.${key}` : key)
+    leafPaths(value, prefix ? `${prefix}.${key}` : key),
   );
 }
 
@@ -26,7 +26,7 @@ describe("schemaImport locale parity", () => {
           .split(".")
           .reduce<unknown>(
             (node, segment) => (node as Record<string, unknown>)[segment],
-            dictionary
+            dictionary,
           );
         expect(typeof value, path).toBe("string");
         expect((value as string).trim().length, path).toBeGreaterThan(0);

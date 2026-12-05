@@ -3,7 +3,10 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { OpportunitiesView } from "./OpportunitiesView";
 import { setCrmContainer } from "@modules/crm/di";
 import type { CrmContainer } from "@modules/crm/di";
-import type { CrmOpportunity, PagedOpportunitiesResult } from "../../domain/models/crm-opportunity.types";
+import type {
+  CrmOpportunity,
+  PagedOpportunitiesResult,
+} from "../../domain/models/crm-opportunity.types";
 import { PAGE_PERMISSIONS } from "@core/common/types/permissions";
 import { queryClient } from "@core/query-client";
 import { CRM_PERMISSIONS } from "@modules/crm";
@@ -20,6 +23,13 @@ vi.mock("@core/providers/i18n-provider", () => ({
 
 vi.mock("@core/hooks/use-permission", () => ({
   usePermission: () => true,
+  usePermissions: () => ({
+    permissions: [],
+    has: () => true,
+    hasAny: () => true,
+    hasAll: () => true,
+    isLoading: false,
+  }),
 }));
 
 vi.mock("@core/providers/permission-provider", () => ({
@@ -178,7 +188,9 @@ describe("OpportunitiesView Component", () => {
     try {
       const { useCrmClientPrefsStore } = await import("@modules/crm");
       useCrmClientPrefsStore.getState().setDefaultDealViewMode("Table");
-    } catch { /* noop */ }
+    } catch {
+      /* noop */
+    }
   });
 
   it("renders opportunity records after fetching successfully", async () => {
@@ -250,14 +262,16 @@ describe("OpportunitiesView Component", () => {
     await waitFor(() => {
       expect(
         screen.queryByText("crmOpportunities.dialogs.close.title") ||
-        screen.queryByText("crm.transitionDialog.title")
+          screen.queryByText("crm.transitionDialog.title"),
       ).toBeDefined();
     });
   });
 
   it("enforces OPPORTUNITIES_READ route permissions in PAGE_PERMISSIONS for list and detail paths", () => {
     expect(PAGE_PERMISSIONS["/crm/opportunities"]).toEqual([CRM_PERMISSIONS.OPPORTUNITIES_READ]);
-    expect(PAGE_PERMISSIONS["/crm/opportunities/[id]"]).toEqual([CRM_PERMISSIONS.OPPORTUNITIES_READ]);
+    expect(PAGE_PERMISSIONS["/crm/opportunities/[id]"]).toEqual([
+      CRM_PERMISSIONS.OPPORTUNITIES_READ,
+    ]);
   });
 
   it("toggles between Table view and Kanban board view smoothly", async () => {
@@ -293,8 +307,9 @@ describe("OpportunitiesView Component", () => {
     // Restrict Discovery -> Qualification transition
     useCrmWorkflowsStore.getState().saveWorkflow({
       ...defaultWf,
-      transitions: defaultWf.transitions.filter((tr) =>
-        !(tr.fromStageKey === "default.discovery" && tr.toStageKey === "default.qualification")
+      transitions: defaultWf.transitions.filter(
+        (tr) =>
+          !(tr.fromStageKey === "default.discovery" && tr.toStageKey === "default.qualification"),
       ),
     });
 
@@ -306,7 +321,9 @@ describe("OpportunitiesView Component", () => {
 
     fireEvent.click(screen.getByTestId("toggle-kanban-view"));
 
-    const qualDropTargets = await screen.findAllByTestId("kanban-stage-value-default.qualification");
+    const qualDropTargets = await screen.findAllByTestId(
+      "kanban-stage-value-default.qualification",
+    );
     const qualDropTarget = qualDropTargets[qualDropTargets.length - 1];
     fireEvent.drop(qualDropTarget, {
       dataTransfer: {
@@ -315,7 +332,9 @@ describe("OpportunitiesView Component", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText(/No transition is configured|restricted or locked in active workflow/i)).toBeDefined();
+      expect(
+        screen.getByText(/No transition is configured|restricted or locked in active workflow/i),
+      ).toBeDefined();
     });
     expect(mockRepo.moveStage).not.toHaveBeenCalled();
 
@@ -368,7 +387,7 @@ describe("OpportunitiesView Component", () => {
     useCrmWorkflowsStore.getState().resetDefaults();
   });
 
-  it("widens Deal Title column, pipeline selector, and uses concise search placeholder", async () => {
+  it("keeps compact Deal Title column, single-row pipeline selector, and unclipped search placeholder", async () => {
     const { en } = await import("../../../locales/crm-opportunities.en");
     const { ar } = await import("../../../locales/crm-opportunities.ar");
 
@@ -379,17 +398,19 @@ describe("OpportunitiesView Component", () => {
     });
 
     const titleBtn = screen.getAllByTestId("deal-row-link-opp-001")[0];
-    const titleCellWrapper = titleBtn.parentElement!;
-    expect(titleCellWrapper.className).toContain("min-w-[260px]");
-    expect(titleCellWrapper.className).toContain("max-w-[380px]");
+    const titleCellWrapper = titleBtn.closest(".max-w-full")!;
+    expect(titleCellWrapper.className).toContain("min-w-0");
+    expect(titleCellWrapper.className).toContain("max-w-full");
 
     const searchInput = screen.getByPlaceholderText("crmOpportunities.actions.searchPlaceholder");
-    expect(searchInput.parentElement!.className).toContain("max-w-md");
+    expect(searchInput.parentElement!.className).toContain("max-w-sm");
 
-    const pipelineWrapper = screen.getByTestId("deal-pipeline-selector").closest(".w-56");
+    const pipelineWrapper = screen
+      .getByTestId("deal-pipeline-selector")
+      .closest(".max-w-\\[155px\\], .w-\\[155px\\]");
     expect(pipelineWrapper).not.toBeNull();
 
-    expect(en.crmOpportunities.actions.searchPlaceholder).toBe("Search deals by title or currency...");
+    expect(en.crmOpportunities.actions.searchPlaceholder).toBe("Search deals...");
     expect(ar.crmOpportunities.actions.searchPlaceholder.length).toBeLessThanOrEqual(45);
   });
 });

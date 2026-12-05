@@ -72,9 +72,7 @@ export function useStudioPresetsAndMapping({
       setSheetStates((prev) =>
         prev.map((sheet) => {
           if (sheet.sheetName !== sheetName) return sheet;
-          const existing = sheet.mappings.find(
-            (m) => m.sourceColumnHeader === sourceColumnHeader
-          );
+          const existing = sheet.mappings.find((m) => m.sourceColumnHeader === sourceColumnHeader);
           if (!existing) {
             return {
               ...sheet,
@@ -92,23 +90,23 @@ export function useStudioPresetsAndMapping({
           return {
             ...sheet,
             mappings: sheet.mappings.map((m) =>
-              m.sourceColumnHeader === sourceColumnHeader ? { ...m, ...patch } : m
+              m.sourceColumnHeader === sourceColumnHeader ? { ...m, ...patch } : m,
             ),
           };
-        })
+        }),
       );
     },
-    [setDryRunResult, setSheetStates]
+    [setDryRunResult, setSheetStates],
   );
 
   const updateSheetMeta = useCallback(
     (sheetName: string, patch: Partial<Pick<SheetMappingState, "entityKey" | "mode">>) => {
       setDryRunResult(null);
       setSheetStates((prev) =>
-        prev.map((s) => (s.sheetName === sheetName ? { ...s, ...patch } : s))
+        prev.map((s) => (s.sheetName === sheetName ? { ...s, ...patch } : s)),
       );
     },
-    [setDryRunResult, setSheetStates]
+    [setDryRunResult, setSheetStates],
   );
 
   const reAutoMapActiveSheet = useCallback(() => {
@@ -118,8 +116,8 @@ export function useStudioPresetsAndMapping({
       prev.map((s) =>
         s.sheetName === activeSheet.sheetName
           ? { ...s, mappings: buildInitialMappingsForSheet(activeSheet) }
-          : s
-      )
+          : s,
+      ),
     );
   }, [activeSheet, setDryRunResult, setSheetStates]);
 
@@ -136,12 +134,12 @@ export function useStudioPresetsAndMapping({
                 mode: preset.importMode,
                 mappings: buildInitialMappingsForSheet(activeSheet, preset),
               }
-            : s
-        )
+            : s,
+        ),
       );
       setInfoBanner(t("dataExchange.mapping.presetApplied", { name: preset.name }));
     },
-    [activeSheet, setDryRunResult, setImportMode, setInfoBanner, setSheetStates, t]
+    [activeSheet, setDryRunResult, setImportMode, setInfoBanner, setSheetStates, t],
   );
 
   useEffect(() => {
@@ -175,7 +173,17 @@ export function useStudioPresetsAndMapping({
     } finally {
       setIsSavingPreset(false);
     }
-  }, [activeSheetState, importMode, presetNameInput, queryClient, repo, setErrorBanner, setInfoBanner, setPresets, t]);
+  }, [
+    activeSheetState,
+    importMode,
+    presetNameInput,
+    queryClient,
+    repo,
+    setErrorBanner,
+    setInfoBanner,
+    setPresets,
+    t,
+  ]);
 
   const removePreset = useCallback(
     async (id: string) => {
@@ -186,12 +194,10 @@ export function useStudioPresetsAndMapping({
         setInfoBanner(t("dataExchange.mapping.presetDeleted"));
         void queryClient?.invalidateQueries({ queryKey: ["data-transfer", "presets"] });
       } catch (err) {
-        setErrorBanner(
-          getStudioErrorMessage(err, t("dataExchange.errors.deletePresetFailed"))
-        );
+        setErrorBanner(getStudioErrorMessage(err, t("dataExchange.errors.deletePresetFailed")));
       }
     },
-    [queryClient, repo, setErrorBanner, setInfoBanner, setPresets, t]
+    [queryClient, repo, setErrorBanner, setInfoBanner, setPresets, t],
   );
 
   return {

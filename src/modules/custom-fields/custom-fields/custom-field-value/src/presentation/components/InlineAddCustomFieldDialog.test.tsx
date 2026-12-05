@@ -118,8 +118,8 @@ describe("InlineAddCustomFieldDialog", () => {
           entityTypeKey: "party.person",
           key: "nationality",
           labelEn: "Nationality",
-        })
-      )
+        }),
+      ),
     );
     await waitFor(() => expect(onCreated).toHaveBeenCalled());
   });
@@ -141,8 +141,8 @@ describe("InlineAddCustomFieldDialog", () => {
 
     await waitFor(() =>
       expect(createMock).toHaveBeenCalledWith(
-        expect.objectContaining({ placeholderEn: "e.g. Junior" })
-      )
+        expect.objectContaining({ placeholderEn: "e.g. Junior" }),
+      ),
     );
   });
 
@@ -195,7 +195,7 @@ describe("InlineAddCustomFieldDialog", () => {
       fireEvent.click(screen.getByText("common.save"));
 
       await waitFor(() =>
-        expect(createMock).toHaveBeenCalledWith(expect.objectContaining({ isGlobal: true }))
+        expect(createMock).toHaveBeenCalledWith(expect.objectContaining({ isGlobal: true })),
       );
     });
 
@@ -211,7 +211,7 @@ describe("InlineAddCustomFieldDialog", () => {
       fireEvent.click(screen.getByText("customField.inlineAdd.trigger"));
 
       expect(
-        screen.queryByRole("switch", { name: "customField.fields.isGlobal" })
+        screen.queryByRole("switch", { name: "customField.fields.isGlobal" }),
       ).not.toBeInTheDocument();
 
       fireEvent.change(screen.getByLabelText("customField.fields.key"), {
@@ -223,7 +223,7 @@ describe("InlineAddCustomFieldDialog", () => {
       fireEvent.click(screen.getByText("common.save"));
 
       await waitFor(() =>
-        expect(createMock).toHaveBeenCalledWith(expect.objectContaining({ isGlobal: false }))
+        expect(createMock).toHaveBeenCalledWith(expect.objectContaining({ isGlobal: false })),
       );
     });
   });
@@ -265,7 +265,7 @@ describe("InlineAddCustomFieldDialog", () => {
           entityTypeKey="party.person"
           entityDisplayName="Party People"
           onCreated={vi.fn()}
-        />
+        />,
       );
       fireEvent.click(screen.getByText("customField.inlineAdd.trigger"));
       expect(tSpy).toHaveBeenCalledWith("customField.inlineAdd.dialogTitle", {

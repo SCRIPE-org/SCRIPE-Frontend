@@ -165,7 +165,7 @@ export function useDropdownManager<TItem>({
         return [];
       }
     },
-    [fetchItems, getId, getLabel, initialPageSize, currentOption]
+    [fetchItems, getId, getLabel, initialPageSize, currentOption],
   );
 
   // Get edit options (includes current option if not in preloaded)

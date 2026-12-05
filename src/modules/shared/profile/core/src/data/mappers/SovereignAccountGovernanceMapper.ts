@@ -21,7 +21,7 @@ import type { ISovereignAccountRepository } from "../../domain/interfaces/ISover
 export function mapGovernanceSlice(raw: any): SovereignGovernanceSlice {
   const rawPermissions = raw.effectivePermissions ?? [];
   const effectivePermissionStrings: string[] = rawPermissions.map((p: any) =>
-    typeof p === "string" ? p : String(p.code ?? p.permissionCode ?? "")
+    typeof p === "string" ? p : String(p.code ?? p.permissionCode ?? ""),
   );
   const provenanceFromPermissions = rawPermissions
     .filter((p: any) => typeof p === "object" && p !== null)
@@ -49,7 +49,7 @@ export function mapGovernanceSlice(raw: any): SovereignGovernanceSlice {
     isSuperAdmin: Boolean(raw.isSuperAdmin),
     isProtected: Boolean(raw.isProtected),
     isDelegationFeatureEnabled: Boolean(
-      raw.isVacationDelegationEnabled ?? raw.isDelegationFeatureEnabled ?? false
+      raw.isVacationDelegationEnabled ?? raw.isDelegationFeatureEnabled ?? false,
     ),
     activeTenantName: raw.activeTenantName ?? null,
     activeBranchName: raw.activeBranchName ?? null,
@@ -89,10 +89,7 @@ export function mapGovernanceSlice(raw: any): SovereignGovernanceSlice {
       roleTitle: p.roleName ?? p.title ?? p.roleTitle ?? "",
       branchScope: p.branchScope ?? raw.activeBranchName ?? "All Branches",
       effectivePermissions:
-        p.samplePermissions ??
-        p.simulatedPermissions ??
-        p.effectivePermissions ??
-        [],
+        p.samplePermissions ?? p.simulatedPermissions ?? p.effectivePermissions ?? [],
     })),
   };
 }
@@ -102,7 +99,7 @@ export function mapGovernanceSlice(raw: any): SovereignGovernanceSlice {
  */
 export function mapCreatedDelegation(
   res: any,
-  input: Parameters<ISovereignAccountRepository["createDelegation"]>[0]
+  input: Parameters<ISovereignAccountRepository["createDelegation"]>[0],
 ): AdminDelegationItem {
   return {
     id: String(res?.id ?? ""),
@@ -124,7 +121,7 @@ export function mapCreatedDelegation(
  */
 export function mapActivitySlice(
   raw: any,
-  countOrQuery: number | SovereignActivityQuery
+  countOrQuery: number | SovereignActivityQuery,
 ): SovereignActivitySlice {
   const entries = (raw.entries ?? []).map((e: any, index: number) => ({
     id: String(e.id),
@@ -144,20 +141,16 @@ export function mapActivitySlice(
     previousHashShort:
       e.previousHash ??
       e.previousHashShort ??
-      (index > 0
-        ? String(raw.entries[index - 1]?.integrityHash ?? "").slice(0, 12)
-        : "GENESIS"),
+      (index > 0 ? String(raw.entries[index - 1]?.integrityHash ?? "").slice(0, 12) : "GENESIS"),
     entryHashShort: e.integrityHash ?? e.chainHash ?? e.entryHashShort ?? "",
     payloadJson: e.detailsJson ?? e.payloadJson ?? "{}",
   }));
   const page = Number(
-    raw.page ?? (typeof countOrQuery === "object" ? countOrQuery.page ?? 1 : 1)
+    raw.page ?? (typeof countOrQuery === "object" ? (countOrQuery.page ?? 1) : 1),
   );
   const pageSize = Number(
     raw.pageSize ??
-      (typeof countOrQuery === "number"
-        ? countOrQuery
-        : countOrQuery.pageSize ?? 50)
+      (typeof countOrQuery === "number" ? countOrQuery : (countOrQuery.pageSize ?? 50)),
   );
   const totalEntries = Number(raw.totalEntries ?? entries.length);
   return {
@@ -165,15 +158,12 @@ export function mapActivitySlice(
     totalEntries,
     page,
     pageSize,
-    hasMore:
-      typeof raw.hasMore === "boolean"
-        ? raw.hasMore
-        : page * pageSize < totalEntries,
+    hasMore: typeof raw.hasMore === "boolean" ? raw.hasMore : page * pageSize < totalEntries,
     chainIntegrityStatus: raw.chainIntegrityVerified
       ? `SHA-256 Root ${raw.latestMerkleRootHash ?? ""}`
       : entries[0]?.entryHashShort
         ? `SHA-256 Root ${entries[0].entryHashShort}`
-        : raw.chainIntegrityStatus ?? "SHA-256 Verified",
+        : (raw.chainIntegrityStatus ?? "SHA-256 Verified"),
   };
 }
 
@@ -181,7 +171,7 @@ export function mapActivitySlice(
  * Maps `/v1/account/colleagues` payload into `AccountColleagueOption[]`.
  */
 export function mapColleagueOptions(raw: any): AccountColleagueOption[] {
-  const list = Array.isArray(raw) ? raw : raw?.items ?? [];
+  const list = Array.isArray(raw) ? raw : (raw?.items ?? []);
   return list.map((c: any) => ({
     id: String(c.id ?? ""),
     displayName: c.displayName ?? c.username ?? "",

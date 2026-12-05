@@ -51,7 +51,7 @@ export function Preview({
   const settings = useSettings();
   const value = useMemo(
     () => ({ ...settings, ...patch }) as SettingsContextType,
-    [settings, patch]
+    [settings, patch],
   );
   return (
     <SettingsContext.Provider value={value}>
@@ -193,7 +193,7 @@ export function Choice<T extends string>({
       // assertion here keeps every call site honest instead of each casting.
       return { [settingKey]: option.value } as unknown as Partial<Settings>;
     },
-    [settingKey]
+    [settingKey],
   );
 
   // Roving focus: one tab stop for the whole picker, arrows move inside it.
@@ -223,7 +223,7 @@ export function Choice<T extends string>({
 
   const activeIndex = Math.max(
     0,
-    options.findIndex((option) => option.value === value)
+    options.findIndex((option) => option.value === value),
   );
 
   return (
@@ -263,14 +263,14 @@ export function Choice<T extends string>({
               "focus-visible:shadow-nx-focus",
               selected
                 ? "border-nx-line-hi bg-nx-accent-wash shadow-[inset_0_0_0_1px_var(--nx-accent)]"
-                : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover"
+                : "border-nx-line bg-nx-surface hover:border-nx-line-hi hover:bg-nx-hover",
             )}
           >
             {option.sample && (
               <div
                 className={cn(
                   "flex min-h-9 items-center",
-                  density === "swatch" ? "justify-center" : "justify-start"
+                  density === "swatch" ? "justify-center" : "justify-start",
                 )}
               >
                 {option.sample}
@@ -280,7 +280,7 @@ export function Choice<T extends string>({
               <span
                 className={cn(
                   "block truncate text-[0.8125rem] font-medium",
-                  selected ? "text-nx-ink" : "text-nx-ink-2"
+                  selected ? "text-nx-ink" : "text-nx-ink-2",
                 )}
               >
                 {option.label}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getPartyKernelContainer } from "../../../../di";
@@ -27,7 +27,7 @@ export type PartyDirectoryViewMode = "table" | "grid";
 /**
  * Sort options for the party directory
  */
-export type PartyDirectorySort = "name_asc" | "name_desc" | "newest";
+export type PartyDirectorySort = "name_asc" | "name_desc" | "newest" | "oldest";
 
 /**
  * Hook providing state, data, and mutations for the Party Directory view.
@@ -101,7 +101,7 @@ export function usePartyDirectoryViewModel() {
     staleTime: 15_000,
   });
 
-  // Data Query
+  // Data Query (server-side sorting via sortBy)
   const query = useQuery({
     queryKey: ["parties-directory", selectedType, searchTerm, page, pageSize, sortBy],
     queryFn: async () => {
@@ -116,24 +116,11 @@ export function usePartyDirectoryViewModel() {
     staleTime: 30_000,
   });
 
-  // Client-side Sort ordering
-  const sortedItems = useMemo(() => {
-    const raw = query.data?.items ?? [];
-    const cloned = [...raw];
+  const parties = query.data?.items ?? [];
 
-    switch (sortBy) {
-      case "name_asc":
-        return cloned.sort((a, b) => a.displayName.localeCompare(b.displayName));
-      case "name_desc":
-        return cloned.sort((a, b) => b.displayName.localeCompare(a.displayName));
-      case "newest":
-        return cloned.sort(
-          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        );
-      default:
-        return cloned;
-    }
-  }, [query.data?.items, sortBy]);
+  const tableSortColumn = sortBy === "newest" || sortBy === "oldest" ? "createdAt" : "displayName";
+  const tableSortDirection: "asc" | "desc" =
+    sortBy === "name_desc" || sortBy === "newest" ? "desc" : "asc";
 
   // Global counts query for stats chips
   const statsQuery = useQuery({
@@ -335,7 +322,7 @@ export function usePartyDirectoryViewModel() {
         typedErr.details?.statusCode === 409 ||
         typedErr.details?.errorCode === "ENTITY_CONCURRENCY_CONFLICT" ||
         /changed after it was read|modified by another|concurrency|conflict/i.test(
-          err.message || ""
+          err.message || "",
         );
       if (isConflict) {
         queryClient.invalidateQueries({ queryKey: ["parties-directory"] });
@@ -382,9 +369,28 @@ export function usePartyDirectoryViewModel() {
     });
   };
 
+  const handleSortChange = (nextSort: PartyDirectorySort) => {
+    startTransition(() => {
+      setSortBy(nextSort);
+      setPage(1);
+    });
+  };
+
+  const handleTableSortChange = (column: string, direction: "asc" | "desc") => {
+    const nextSort: PartyDirectorySort =
+      column === "createdAt"
+        ? direction === "asc"
+          ? "oldest"
+          : "newest"
+        : direction === "desc"
+          ? "name_desc"
+          : "name_asc";
+    handleSortChange(nextSort);
+  };
+
   return {
     // Data & Slicing
-    parties: sortedItems,
+    parties,
     rawCount: query.data?.totalCount ?? 0,
     totalCount: query.data?.totalCount ?? 0,
     totalPages: query.data?.totalPages ?? 1,
@@ -411,7 +417,10 @@ export function usePartyDirectoryViewModel() {
     viewMode,
     setViewMode,
     sortBy,
-    setSortBy,
+    setSortBy: handleSortChange,
+    tableSortColumn,
+    tableSortDirection,
+    handleTableSortChange,
     setPage,
     setPageSize,
 
@@ -457,7 +466,7 @@ export function usePartyDirectoryViewModel() {
         legalName?: string;
         taxId?: string | null;
         rowVersion?: string | null;
-      }
+      },
     ) => updateNameMutation.mutateAsync({ id, displayName, options }),
     isUpdatingName: updateNameMutation.isPending,
 

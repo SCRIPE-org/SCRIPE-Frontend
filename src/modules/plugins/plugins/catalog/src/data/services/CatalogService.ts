@@ -12,7 +12,7 @@ export class CatalogService implements ICatalogService {
 
   getCatalog(tenantId: string): Promise<PluginCatalogItemModel[]> {
     return this.api.get<PluginCatalogItemModel[]>(
-      `${CATALOG_ENDPOINTS.CATALOG}?tenantId=${tenantId}`
+      `${CATALOG_ENDPOINTS.CATALOG}?tenantId=${tenantId}`,
     );
   }
 

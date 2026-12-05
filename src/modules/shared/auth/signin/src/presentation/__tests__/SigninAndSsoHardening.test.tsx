@@ -95,10 +95,9 @@ vi.mock("@core/store/useAppStore", () => {
     setDefaultRedirectPath: (...args: unknown[]) => mockSetDefaultRedirectPath(...args),
   };
   return {
-    useAppStore: Object.assign(
-      (selector: (s: typeof state) => unknown) => selector(state),
-      { getState: () => state }
-    ),
+    useAppStore: Object.assign((selector: (s: typeof state) => unknown) => selector(state), {
+      getState: () => state,
+    }),
   };
 });
 
@@ -133,7 +132,9 @@ function buildCallbackCtx() {
   const setErrorInfo = vi.fn();
   const redirectTo = vi.fn();
   const deps: SsoCallbackDeps = {
-    authRepository: { getCurrentPrincipal: mockGetPrincipal } as unknown as SsoCallbackDeps["authRepository"],
+    authRepository: {
+      getCurrentPrincipal: mockGetPrincipal,
+    } as unknown as SsoCallbackDeps["authRepository"],
     ssoRepository: {
       completeCallback: mockRedeemCallback,
       completeSamlCallback: mockRedeemCallback,
@@ -177,7 +178,7 @@ describe("Signin & SSO Hardening (FE-HIGH-04, FE-HIGH-05, FE-MED-04)", () => {
     await handleSamlCallback(
       new URLSearchParams("error_code=no_linked_account_saml"),
       deps,
-      setters
+      setters,
     );
     expect(setState).toHaveBeenCalledWith("no_linked_account");
     expect(setErrorInfo).toHaveBeenCalledWith({
@@ -194,7 +195,7 @@ describe("Signin & SSO Hardening (FE-HIGH-04, FE-HIGH-05, FE-MED-04)", () => {
 
     const rawOutcome = resolveSsoErrorOutcome(
       "System.NullReferenceException: internal stack <script>alert(1)</script>",
-      (k) => k
+      (k) => k,
     );
     expect(rawOutcome.message).toBe("auth.sso.callbackErrorGeneric");
     expect(rawOutcome.safeCode).toBe("sso_failed");
@@ -209,7 +210,7 @@ describe("Signin & SSO Hardening (FE-HIGH-04, FE-HIGH-05, FE-MED-04)", () => {
       wrapper: createWrapper(),
     });
     await waitFor(() =>
-      expect(sanitizedResult.current.error).toBe("auth.sso.callbackErrorGeneric")
+      expect(sanitizedResult.current.error).toBe("auth.sso.callbackErrorGeneric"),
     );
   });
 
@@ -297,7 +298,10 @@ describe("Signin & SSO Hardening (FE-HIGH-04, FE-HIGH-05, FE-MED-04)", () => {
 
     // Unmount mid-request must not emit unhandled rejection or mutate unmounted state
     mockRequestPhoneOtp.mockImplementationOnce(
-      () => new Promise((resolve) => setTimeout(() => resolve({ sent: true, retryAfterSeconds: 30 }), 20))
+      () =>
+        new Promise((resolve) =>
+          setTimeout(() => resolve({ sent: true, retryAfterSeconds: 30 }), 20),
+        ),
     );
     const pendingReq = result.current.requestOtp();
     unmount();
@@ -310,18 +314,18 @@ describe("Signin & SSO Hardening (FE-HIGH-04, FE-HIGH-05, FE-MED-04)", () => {
 
     // Non-lockout SAML/OIDC errors must stay generic or provider-specific (never accountLocked)
     expect(resolveSsoErrorOutcome("saml_callback_failed", (k) => k).message).toBe(
-      "auth.sso.callbackErrorGeneric"
+      "auth.sso.callbackErrorGeneric",
     );
     expect(resolveSsoErrorOutcome("saml_missing_claims", (k) => k).message).toBe(
-      "auth.sso.callbackErrorGeneric"
+      "auth.sso.callbackErrorGeneric",
     );
     expect(resolveSsoErrorOutcome("unauthorized_client", (k) => k).message).toBe(
-      "auth.sso.errors.invalidProvider"
+      "auth.sso.errors.invalidProvider",
     );
 
     const { deps, setters, setState, setErrorInfo, redirectTo } = buildCallbackCtx();
     mockRedeemCallback.mockRejectedValueOnce(
-      Object.assign(new Error("Ticket invalid"), { details: { code: "SSO_HANDOFF_INVALID" } })
+      Object.assign(new Error("Ticket invalid"), { details: { code: "SSO_HANDOFF_INVALID" } }),
     );
     await handleOidcCallback(new URLSearchParams("code=c1&state=s1"), deps, setters);
     expect(setState).toHaveBeenCalledWith("error");
@@ -332,13 +336,9 @@ describe("Signin & SSO Hardening (FE-HIGH-04, FE-HIGH-05, FE-MED-04)", () => {
 
     // SAML API error during linking redirects safely to /account/security?error=...
     (deps.ssoRepository.completeSamlCallback as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
-      Object.assign(new Error("Locked"), { details: { code: "AUTH_ACCOUNT_LOCKED" } })
+      Object.assign(new Error("Locked"), { details: { code: "AUTH_ACCOUNT_LOCKED" } }),
     );
-    await handleSamlCallback(
-      new URLSearchParams("code=c2&state=s2&purpose=link"),
-      deps,
-      setters
-    );
+    await handleSamlCallback(new URLSearchParams("code=c2&state=s2&purpose=link"), deps, setters);
     expect(redirectTo).toHaveBeenCalledWith("/account/security?error=auth_account_locked");
 
     // SsoCallbackContent exposes enterprise framed shell, role="alert", errorCode badge, and Back to Sign In
@@ -350,7 +350,7 @@ describe("Signin & SSO Hardening (FE-HIGH-04, FE-HIGH-05, FE-MED-04)", () => {
           message: authEn.auth.sso.errors.accountLocked,
         }}
         errorCode="account_locked"
-      />
+      />,
     );
     const alert = screen.getByRole("alert");
     expect(alert).toHaveTextContent("Sign-In Failed");
@@ -359,11 +359,11 @@ describe("Signin & SSO Hardening (FE-HIGH-04, FE-HIGH-05, FE-MED-04)", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Sign-In Failed");
     expect(screen.getByRole("link", { name: "auth.sso.backToLogin" })).toHaveAttribute(
       "href",
-      "/login"
+      "/login",
     );
     expect(screen.getByRole("link", { name: "auth.forgotPassword" })).toHaveAttribute(
       "href",
-      "/forgot-password"
+      "/forgot-password",
     );
   });
 });

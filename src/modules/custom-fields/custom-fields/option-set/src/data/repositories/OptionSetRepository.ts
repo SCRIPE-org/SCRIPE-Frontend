@@ -41,8 +41,8 @@ import { OptionSetMapper } from "../mappers/OptionSetMapper";
 export class OptionSetRepository implements IOptionSetRepository {
   constructor(private readonly service: IOptionSetService) {}
 
-  async getAll(): Promise<OptionSet[]> {
-    const models = await this.service.getAll();
+  async getAll(params?: { sortBy?: string; sortDirection?: "asc" | "desc" }): Promise<OptionSet[]> {
+    const models = await this.service.getAll(params);
     return models.map((model) => OptionSetMapper.toEntity(model));
   }
 
@@ -108,7 +108,7 @@ export class OptionSetRepository implements IOptionSetRepository {
 
   async rebind(
     fieldVersionId: string,
-    optionSetVersionId: string
+    optionSetVersionId: string,
   ): Promise<OptionSetBindingOutcome> {
     const model = await this.service.rebind(fieldVersionId, { optionSetVersionId });
     return OptionSetMapper.bindingResultToOutcome(model);
@@ -138,7 +138,7 @@ export class OptionSetRepository implements IOptionSetRepository {
       throw new Error(
         `Option "${item.key}" cannot be saved with status Deleted. ` +
           "Deleting an option requires a per-value remap-or-blank decision that this UI does not " +
-          "make; deactivate it instead."
+          "make; deactivate it instead.",
       );
     }
 

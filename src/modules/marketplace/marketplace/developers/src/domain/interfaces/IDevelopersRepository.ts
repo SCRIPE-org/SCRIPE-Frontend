@@ -48,7 +48,7 @@ export interface IDevelopersRepository {
       website: string;
       supportEmail: string;
       bio: string;
-    }
+    },
   ): Promise<void>;
 
   /** Verify a developer profile (admin action). */

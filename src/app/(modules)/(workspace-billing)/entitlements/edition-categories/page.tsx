@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const EditionCategoriesView = dynamic(() =>
   import("@modules/entitlements/edition-categories").then((m) => ({
     default: m.EditionCategoriesView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

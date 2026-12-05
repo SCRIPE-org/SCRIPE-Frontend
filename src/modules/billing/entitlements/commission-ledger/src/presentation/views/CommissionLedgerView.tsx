@@ -89,6 +89,9 @@ export function CommissionLedgerView() {
               titleKey: "",
               subtitleKey: "",
               columns: vm.ledgerTable.columns,
+              integratedToolbar: true,
+              enableColumnResizing: true,
+              enableDensityToggle: true,
               hideAddButton: true,
             }}
           />
@@ -111,6 +114,9 @@ export function CommissionLedgerView() {
               titleKey: "",
               subtitleKey: "",
               columns: invoiceColumnsWithActions,
+              integratedToolbar: true,
+              enableColumnResizing: true,
+              enableDensityToggle: true,
               stickyActions: true,
               hideAddButton: true,
             }}

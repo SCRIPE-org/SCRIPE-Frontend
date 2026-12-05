@@ -42,10 +42,11 @@ export function useCrmActivitiesViewModel(props: UseCrmActivitiesProps = {}) {
 
   const [page] = useState(1);
   const [activityKindFilter, setActivityKindFilter] = useState<SalesActivityKind | "ALL">(
-    initialActivityKind ?? "ALL"
+    initialActivityKind ?? "ALL",
   );
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [selectedActivityForFollowUp, setSelectedActivityForFollowUp] = useState<CrmActivity | null>(null);
+  const [selectedActivityForFollowUp, setSelectedActivityForFollowUp] =
+    useState<CrmActivity | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -71,14 +72,18 @@ export function useCrmActivitiesViewModel(props: UseCrmActivitiesProps = {}) {
       enabled: hasParentScope,
       staleTime: 20_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const errorMsg = activitiesQuery.error instanceof Error ? activitiesQuery.error.message : null;
   const state: ActivitiesState = !hasParentScope
     ? { stage: "idle", items: [], totalCount: 0, page: 1, pageSize: 20, error: null }
     : {
-        stage: activitiesQuery.isLoading ? "loading" : activitiesQuery.isError ? "failed" : "success",
+        stage: activitiesQuery.isLoading
+          ? "loading"
+          : activitiesQuery.isError
+            ? "failed"
+            : "success",
         items: [...(activitiesQuery.data?.items ?? [])],
         totalCount: activitiesQuery.data?.totalCount ?? 0,
         page: activitiesQuery.data?.page ?? page,
@@ -88,7 +93,7 @@ export function useCrmActivitiesViewModel(props: UseCrmActivitiesProps = {}) {
 
   const invalidateActivities = useCallback(
     () => safeQueryClient.invalidateQueries({ queryKey: qk.crm.activities(tenantId) }),
-    [safeQueryClient, tenantId]
+    [safeQueryClient, tenantId],
   );
 
   const handleCreateActivity = useCallback(
@@ -125,13 +130,13 @@ export function useCrmActivitiesViewModel(props: UseCrmActivitiesProps = {}) {
         setIsSubmitting(false);
       }
     },
-    [leadId, accountId, opportunityId, invalidateActivities]
+    [leadId, accountId, opportunityId, invalidateActivities],
   );
 
   const handleCreateFollowUp = useCallback(
     async (
       activityId: string,
-      data: { title: string; description?: string; assigneeUserId: string; dueAtUtc?: string }
+      data: { title: string; description?: string; assigneeUserId: string; dueAtUtc?: string },
     ): Promise<boolean> => {
       setIsSubmitting(true);
       setSubmitError(null);
@@ -155,7 +160,7 @@ export function useCrmActivitiesViewModel(props: UseCrmActivitiesProps = {}) {
         setIsSubmitting(false);
       }
     },
-    [invalidateActivities]
+    [invalidateActivities],
   );
 
   return {

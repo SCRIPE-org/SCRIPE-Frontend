@@ -84,7 +84,9 @@ export function PatSecretAndConfirmModals({
               disabled={isRollingToken}
               className="text-xs font-semibold bg-nx-accent-fill text-nx-on-fill gap-1.5"
             >
-              {isRollingToken && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+              {isRollingToken && (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              )}
               <span>{t("profile.integrations.rollTokenBtn")}</span>
             </Button>
           </DialogFooter>
@@ -131,7 +133,9 @@ export function PatSecretAndConfirmModals({
               disabled={isRevokingToken}
               className="text-xs font-semibold gap-1.5"
             >
-              {isRevokingToken && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+              {isRevokingToken && (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              )}
               <span>{t("profile.integrations.revokeBtn")}</span>
             </Button>
           </DialogFooter>

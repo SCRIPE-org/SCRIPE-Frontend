@@ -15,7 +15,7 @@
  */
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
@@ -46,6 +46,14 @@ export function usePayoutsViewModel() {
   const [page, setPage] = useState(1);
   const [pageSize] = useState(15);
   const [filter, setFilter] = useState<PayoutsFilter>({});
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
+
+  const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setSortBy(column);
+    setSortDirection(direction);
+    setPage(1);
+  }, []);
 
   // ── Account status ─────────────────────────────────────────────────────────
   const accountQuery = useQuery({
@@ -62,7 +70,15 @@ export function usePayoutsViewModel() {
   // ── Commission history ─────────────────────────────────────────────────────
   // Only runs once the account is loaded and we have the tenantId
   const commissionsQuery = useQuery({
-    queryKey: [...COMMISSIONS_KEY, account?.tenantId, page, pageSize, filter],
+    queryKey: [
+      ...COMMISSIONS_KEY,
+      account?.tenantId,
+      page,
+      pageSize,
+      filter,
+      sortBy ?? "",
+      sortDirection,
+    ],
     queryFn: async () => {
       if (!account?.tenantId) return { items: [], totalCount: 0 };
       return connectRepository.getTenantCommissions(account.tenantId, {
@@ -71,6 +87,8 @@ export function usePayoutsViewModel() {
         status: filter.status || undefined,
         fromDate: filter.fromDate || undefined,
         toDate: filter.toDate || undefined,
+        sortBy,
+        sortDirection: sortBy ? sortDirection : undefined,
       });
     },
     enabled: !!account?.tenantId,
@@ -126,7 +144,33 @@ export function usePayoutsViewModel() {
   });
 
   // ── Computed summary ───────────────────────────────────────────────────────
-  const commissions = commissionsQuery.data?.items ?? [];
+  const rawCommissions = commissionsQuery.data?.items ?? [];
+  const commissions = useMemo(() => {
+    if (!sortBy) return rawCommissions;
+    const factor = sortDirection === "asc" ? 1 : -1;
+    return [...rawCommissions].sort((a, b) => {
+      switch (sortBy) {
+        case "collectedAt":
+          return (
+            (new Date(a.collectedAt ?? a.createdAt).getTime() -
+              new Date(b.collectedAt ?? b.createdAt).getTime()) *
+            factor
+          );
+        case "grossAmount":
+          return (a.grossAmount - b.grossAmount) * factor;
+        case "commissionAmount":
+          return (a.commissionAmount - b.commissionAmount) * factor;
+        case "netAmount":
+          return (a.netAmount - b.netAmount) * factor;
+        case "commissionRate":
+          return (a.commissionRate - b.commissionRate) * factor;
+        case "status":
+          return a.status.localeCompare(b.status) * factor;
+        default:
+          return 0;
+      }
+    });
+  }, [rawCommissions, sortBy, sortDirection]);
   const totalCount = commissionsQuery.data?.totalCount ?? 0;
   const totalPages = Math.ceil(totalCount / pageSize);
 
@@ -157,6 +201,10 @@ export function usePayoutsViewModel() {
     filter,
     setFilter: (f: Partial<PayoutsFilter>) => setFilter((prev) => ({ ...prev, ...f })),
     clearFilter: () => setFilter({}),
+    sortBy,
+    sortDirection,
+    handleSortChange,
+    refetchCommissions: () => commissionsQuery.refetch(),
 
     // Lifetime summary
     lifetimeGross,

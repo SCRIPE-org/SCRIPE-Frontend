@@ -298,7 +298,7 @@ describe("VALUE_TYPE_CATALOG", () => {
   it("maps both reference types onto the same entity-reference control, and nothing else onto it", () => {
     for (const type of ALL_VALUE_TYPES) {
       expect(VALUE_TYPE_CATALOG[type].fieldConfigType === "entity-reference").toBe(
-        type === "EntityReference" || type === "UserReference"
+        type === "EntityReference" || type === "UserReference",
       );
     }
   });
@@ -326,7 +326,7 @@ describe("VALUE_TYPE_CATALOG", () => {
   // whole-catalog toEqual above.
   it("gives File and Image two distinct fieldConfigTypes, since nothing else carries the image-only rule", () => {
     expect(VALUE_TYPE_CATALOG.File.fieldConfigType).not.toBe(
-      VALUE_TYPE_CATALOG.Image.fieldConfigType
+      VALUE_TYPE_CATALOG.Image.fieldConfigType,
     );
   });
 

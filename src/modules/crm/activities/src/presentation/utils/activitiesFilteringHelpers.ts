@@ -14,15 +14,17 @@ export interface ContactActivityFilterInfo {
 
 /** Resolves party/account references for `?contact=` deep links cleanly. */
 export async function resolveContactActivityFilter(
-  getContactById: ((id: string) => Promise<{
-    id: string;
-    personPartyId?: string | null;
-    primaryAccountId?: string | null;
-    personLegalNameEn: string;
-    personLegalNameAr?: string | null;
-  }>) | undefined,
+  getContactById:
+    | ((id: string) => Promise<{
+        id: string;
+        personPartyId?: string | null;
+        primaryAccountId?: string | null;
+        personLegalNameEn: string;
+        personLegalNameAr?: string | null;
+      }>)
+    | undefined,
   contactId: string,
-  isRtl: boolean
+  isRtl: boolean,
 ): Promise<ContactActivityFilterInfo> {
   if (!getContactById) {
     return { ids: [contactId], displayName: null, primaryAccountId: null };
@@ -30,8 +32,15 @@ export async function resolveContactActivityFilter(
   try {
     const contact = await getContactById(contactId);
     const ids = [contact.id, contact.personPartyId].filter((v): v is string => Boolean(v));
-    const displayName = (isRtl && contact.personLegalNameAr ? contact.personLegalNameAr : contact.personLegalNameEn) || null;
-    return { ids: ids.length > 0 ? ids : [contactId], displayName, primaryAccountId: contact.primaryAccountId ?? null };
+    const displayName =
+      (isRtl && contact.personLegalNameAr
+        ? contact.personLegalNameAr
+        : contact.personLegalNameEn) || null;
+    return {
+      ids: ids.length > 0 ? ids : [contactId],
+      displayName,
+      primaryAccountId: contact.primaryAccountId ?? null,
+    };
   } catch {
     return { ids: [contactId], displayName: null, primaryAccountId: null };
   }
@@ -44,14 +53,29 @@ export async function fetchScopedAccountActivities(
     activityKind?: import("../../domain/entities/CrmActivityEntity").SalesActivityKind;
     page: number;
     pageSize: number;
-  }) => Promise<{ items?: readonly CrmActivity[]; totalCount?: number; page?: number; pageSize?: number }>,
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
+  }) => Promise<{
+    items?: readonly CrmActivity[];
+    totalCount?: number;
+    page?: number;
+    pageSize?: number;
+  }>,
   accountId: string,
   activityKind: import("../../domain/entities/CrmActivityEntity").SalesActivityKind | undefined,
   searchTerm: string,
   pageToLoad: number,
-  sizeToLoad: number
+  sizeToLoad: number,
+  sortBy?: string,
+  sortDirection?: "asc" | "desc",
 ) {
-  const res = await getActivities({ accountId, activityKind, page: pageToLoad, pageSize: sizeToLoad });
+  const res = await getActivities({
+    accountId,
+    activityKind,
+    page: pageToLoad,
+    pageSize: sizeToLoad,
+    ...(sortBy ? { sortBy, sortDirection: sortDirection ?? ("asc" as const) } : {}),
+  });
   let items = [...(res.items ?? [])];
   if (searchTerm.trim()) {
     const term = searchTerm.toLowerCase();
@@ -59,7 +83,7 @@ export async function fetchScopedAccountActivities(
       (a) =>
         a.summary.toLowerCase().includes(term) ||
         (a.bodyText && a.bodyText.toLowerCase().includes(term)) ||
-        a.actorDisplaySnapshot.toLowerCase().includes(term)
+        a.actorDisplaySnapshot.toLowerCase().includes(term),
     );
   }
   return {
@@ -76,7 +100,7 @@ export function buildActivitiesPagination(
   pageSize: number,
   totalCount: number,
   onPageChange: (p: number) => void,
-  onPageSizeChange: (s: number) => void
+  onPageSizeChange: (s: number) => void,
 ) {
   const pagesCount = Math.max(1, Math.ceil(totalCount / pageSize));
   return {
@@ -121,7 +145,7 @@ export function filterActivitiesByDueAndContact(
   items: readonly CrmActivity[],
   dueBucket: ActivityDueBucket,
   contactFilterIds: readonly string[],
-  completedActivityIds: Record<string, boolean>
+  completedActivityIds: Record<string, boolean>,
 ): CrmActivity[] {
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -139,8 +163,7 @@ export function filterActivitiesByDueAndContact(
     if (Number.isNaN(parsedDate)) return false;
 
     const isDone =
-      Boolean(completedActivityIds[item.activityId]) ||
-      isActivityWorkItemDone(item.workItemStatus);
+      Boolean(completedActivityIds[item.activityId]) || isActivityWorkItemDone(item.workItemStatus);
     const hasOpenTask =
       (Boolean(item.workItemStatus) || item.activityKind === "FollowUpLinked") && !isDone;
 
@@ -159,15 +182,17 @@ export function filterActivitiesByDueAndContact(
 
 /** Fetches and maps commercial accounts summary list for Activities Execution Desk. */
 export async function fetchExecutionDeskAccounts(
-  getAccounts: ((params: { page: number; pageSize: number }) => Promise<{
-    items?: ReadonlyArray<{
-      id: string;
-      partyLegalNameEn: string;
-      partyLegalNameAr?: string | null;
-      commercialTierCode?: string | null;
-      preferredCurrencyCode?: string | null;
-    }>;
-  }>) | undefined
+  getAccounts:
+    | ((params: { page: number; pageSize: number }) => Promise<{
+        items?: ReadonlyArray<{
+          id: string;
+          partyLegalNameEn: string;
+          partyLegalNameAr?: string | null;
+          commercialTierCode?: string | null;
+          preferredCurrencyCode?: string | null;
+        }>;
+      }>)
+    | undefined,
 ) {
   if (!getAccounts) return [];
   const res = await getAccounts({ page: 1, pageSize: 50 });

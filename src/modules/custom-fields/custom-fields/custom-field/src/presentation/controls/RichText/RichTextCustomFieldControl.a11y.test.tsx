@@ -52,7 +52,7 @@ describe("RichTextCustomFieldControl a11y -- against the real TipTap editor", ()
         label="Session notes"
         value={{ html: "<p>Pressing drill</p>" }}
         onChange={vi.fn()}
-      />
+      />,
     );
 
     // `getByRole("textbox", { name })` resolves through the real accessibility
@@ -75,7 +75,7 @@ describe("RichTextCustomFieldControl a11y -- against the real TipTap editor", ()
         label="Session notes"
         value={null}
         onChange={vi.fn()}
-      />
+      />,
     );
     const editable = screen.getByRole("textbox", { name: "Session notes" });
     expect(editable.id).toBe("cf_notes");
@@ -94,7 +94,7 @@ describe("RichTextCustomFieldControl a11y -- against the real TipTap editor", ()
         value={null}
         onChange={vi.fn()}
         describedBy="host-error-node"
-      />
+      />,
     );
     const editable = screen.getByRole("textbox", { name: "Session notes" });
     const ids = (editable.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean);
@@ -120,10 +120,10 @@ describe("RichTextCustomFieldControl a11y -- against the real TipTap editor", ()
         label="Session notes"
         value={{ html: "<p>x</p>" }}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByRole("textbox", { name: "Session notes" })).not.toHaveAttribute(
-      "aria-invalid"
+      "aria-invalid",
     );
     unmount();
 
@@ -134,11 +134,11 @@ describe("RichTextCustomFieldControl a11y -- against the real TipTap editor", ()
         value={{ html: "<p>x</p>" }}
         onChange={vi.fn()}
         invalid
-      />
+      />,
     );
     expect(screen.getByRole("textbox", { name: "Session notes" })).toHaveAttribute(
       "aria-invalid",
-      "true"
+      "true",
     );
   });
 
@@ -155,11 +155,11 @@ describe("RichTextCustomFieldControl a11y -- against the real TipTap editor", ()
         value={{ html: "<p>x</p>" }}
         onChange={vi.fn()}
         disabled
-      />
+      />,
     );
     expect(screen.getByRole("textbox", { name: "Session notes" })).toHaveAttribute(
       "contenteditable",
-      "false"
+      "false",
     );
     expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
@@ -177,10 +177,10 @@ describe("RichTextCustomFieldControl a11y -- against the real TipTap editor", ()
         value={null}
         onChange={vi.fn()}
         placeholder="What happened in the session?"
-      />
+      />,
     );
     expect(
-      document.querySelector('[data-placeholder="What happened in the session?"]')
+      document.querySelector('[data-placeholder="What happened in the session?"]'),
     ).not.toBeNull();
     unmount();
 
@@ -190,7 +190,7 @@ describe("RichTextCustomFieldControl a11y -- against the real TipTap editor", ()
         label="Session notes"
         value={null}
         onChange={vi.fn()}
-      />
+      />,
     );
     // With no configured placeholder the editor's own default is what shows --
     // recorded as the known, accepted behaviour rather than asserted as desirable.

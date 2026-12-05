@@ -124,15 +124,13 @@ export function CalendarToolbar(props: CalendarToolbarProps) {
             onClick={() => setShowFilters((prev) => !prev)}
             className={`h-8 gap-1.5 text-xs font-semibold transition-colors ${
               filtersActive
-                ? "border-nx-accent/40 bg-nx-accent-wash font-semibold text-nx-accent"
+                ? "border-primary/40 bg-nx-accent-wash font-semibold text-nx-accent"
                 : "border-nx-line text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink"
             }`}
           >
             <SlidersHorizontal className="size-3.5" aria-hidden="true" />
             <span>{t("operationsCalendar.toolbar.filter")}</span>
-            {props.resourceId ? (
-              <span className="size-1.5 rounded-full bg-nx-accent-fill" />
-            ) : null}
+            {props.resourceId ? <span className="size-1.5 rounded-full bg-nx-accent-fill" /> : null}
           </Button>
 
           {props.onFindSlots && (
@@ -192,7 +190,7 @@ export function CalendarToolbar(props: CalendarToolbarProps) {
 
       {/* Collapsible filter row */}
       {showFilters && (
-        <div className="grid gap-3 border-t border-nx-line/60 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 border-t border-nx-line pt-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1.5">
             <Label
               id="calendar-facility-label"

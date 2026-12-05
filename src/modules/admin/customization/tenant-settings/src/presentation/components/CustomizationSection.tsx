@@ -1,25 +1,29 @@
 // FILE-EXCEPTION: file length
 "use client";
+import { useMemo } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
-import { formatDateTimeUtc } from "@core/common/utils";
 
 import { useCustomizationViewModel } from "../viewmodels/useCustomizationViewModel";
 import { Button } from "@core/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
-import { Badge, type BadgeProps } from "@core/ui/badge";
+import { Badge } from "@core/ui/badge";
 import { Skeleton } from "@core/ui/skeleton";
 import { Switch } from "@core/ui/switch";
 import { Label } from "@core/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { EmptyState } from "@core/ui/empty-state";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@core/ui/table";
+import {
+  TanStackCrudTable,
+  CellDate,
+  CellStatusDot,
+  type CellStatusDotTone,
+  type DataGridColumn,
+} from "@core/crud";
 import {
   RotateCcw,
   History,
   Settings,
   User,
-  ChevronLeft,
-  ChevronRight,
   CheckCircle2,
   Info,
   Paintbrush,
@@ -32,13 +36,12 @@ interface CustomizationSectionProps {
   settings: TenantSettings;
 }
 
-/** Maps an audit-log change type to the badge tone that best reports it. */
-function changeTypeVariant(changeType: string): BadgeProps["variant"] {
+/** Maps an audit-log change type to the semantic dot tone that best reports it. */
+function changeTypeTone(changeType: string): CellStatusDotTone {
   if (changeType === "rollback") return "info";
   if (changeType === "draft-discard") return "warning";
-  if (changeType.includes("safe-mode")) return "default";
-  if (changeType === "publish") return "default";
-  return "secondary";
+  if (changeType.includes("safe-mode") || changeType === "publish") return "accent";
+  return "neutral";
 }
 
 /**
@@ -47,10 +50,51 @@ function changeTypeVariant(changeType: string): BadgeProps["variant"] {
  * Basic branding saves directly via the main settings form.
  */
 export function CustomizationSection({ settings }: CustomizationSectionProps) {
-  const { t, direction } = useI18n();
+  const { t } = useI18n();
   const vm = useCustomizationViewModel();
   const c = (key: string) => t(`tenantSettings.customization.${key}`);
-  const isRtl = direction === "rtl";
+
+  type AuditLogEntry = NonNullable<typeof vm.auditLog>["items"][number];
+
+  const auditColumns = useMemo<DataGridColumn<AuditLogEntry>[]>(
+    () => [
+      {
+        key: "versionNumber",
+        label: c("version"),
+        priority: "core",
+        locked: true,
+        render: (_val, entry) => (
+          <Badge variant="outline" className="tabular-nums">
+            v{entry.versionNumber}
+          </Badge>
+        ),
+      },
+      {
+        key: "changeType",
+        label: c("action"),
+        priority: "core",
+        render: (_val, entry) => (
+          <CellStatusDot label={entry.changeType} tone={changeTypeTone(entry.changeType)} />
+        ),
+      },
+      {
+        key: "changedByAdminName",
+        label: c("changedBy"),
+        priority: "secondary",
+        render: (_val, entry) => (
+          <span className="text-nx-ink-2">{entry.changedByAdminName || "—"}</span>
+        ),
+      },
+      {
+        key: "changedAt",
+        label: c("date"),
+        priority: "core",
+        render: (_val, entry) => <CellDate value={entry.changedAt} format="datetime" />,
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [t],
+  );
 
   return (
     <div className="space-y-6">
@@ -118,96 +162,34 @@ export function CustomizationSection({ settings }: CustomizationSectionProps) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {vm.isAuditLogLoading ? (
-            <div className="space-y-2">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-            </div>
-          ) : vm.auditLog && vm.auditLog.items.length > 0 ? (
-            <>
-              <div className="overflow-hidden rounded-nx-md border border-nx-line">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-b border-nx-line-hi bg-nx-hover">
-                      <TableHead>{c("version")}</TableHead>
-                      <TableHead>{c("action")}</TableHead>
-                      <TableHead>{c("changedBy")}</TableHead>
-                      <TableHead>{c("date")}</TableHead>
-                      <TableHead className="text-end">{c("rollback")}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {vm.auditLog.items.map((entry) => (
-                      <TableRow key={`${entry.versionNumber}-${entry.changedAt}`}>
-                        <TableCell>
-                          <Badge variant="outline">v{entry.versionNumber}</Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={changeTypeVariant(entry.changeType)}>
-                            {entry.changeType}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-nx-ink-2">
-                          {entry.changedByAdminName || "—"}
-                        </TableCell>
-                        <TableCell className="text-nx-ink-2">
-                          {formatDateTimeUtc(entry.changedAt)}
-                        </TableCell>
-                        <TableCell className="text-end">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => vm.rollback(entry.versionNumber)}
-                            disabled={vm.isRollingBack}
-                          >
-                            <RotateCcw className="me-1 h-3 w-3" aria-hidden="true" />
-                            {c("restore")}
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-              {/* Pagination */}
-              <div className="mt-4 flex items-center justify-between">
-                <p className="text-sm text-nx-ink-3">
-                  {c("page")} {vm.auditPage} · {vm.auditLog.totalCount} {c("totalEntries")}
-                </p>
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => vm.setAuditPage((p: number) => Math.max(1, p - 1))}
-                    disabled={vm.auditPage <= 1}
-                    aria-label={t("table.previousPage")}
-                  >
-                    {isRtl ? (
-                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => vm.setAuditPage((p: number) => p + 1)}
-                    disabled={vm.auditLog.items.length < 10}
-                    aria-label={t("table.nextPage")}
-                  >
-                    {isRtl ? (
-                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </Button>
-                </div>
-              </div>
-            </>
-          ) : (
-            <EmptyState bare size="sm" icon={History} title={c("noHistory")} />
-          )}
+          <TanStackCrudTable
+            tableId="admin.tenant-settings.audit"
+            data={vm.auditLog?.items ?? []}
+            columns={auditColumns}
+            loading={vm.isAuditLogLoading}
+            overrideTableStyle="minimal"
+            hideToolbar
+            enableColumnVisibility={false}
+            hidePagination={false}
+            pagination={{
+              currentPage: vm.auditPage,
+              pageSize: 10,
+              itemsCount: vm.auditLog?.totalCount ?? 0,
+              onPageChange: vm.setAuditPage,
+            }}
+            renderActions={(entry) => (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => vm.rollback(entry.versionNumber)}
+                disabled={vm.isRollingBack}
+              >
+                <RotateCcw className="me-1 h-3 w-3" aria-hidden="true" />
+                {c("restore")}
+              </Button>
+            )}
+            emptyState={<EmptyState bare size="sm" icon={History} title={c("noHistory")} />}
+          />
         </CardContent>
       </Card>
 

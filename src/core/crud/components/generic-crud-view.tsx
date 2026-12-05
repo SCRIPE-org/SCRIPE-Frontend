@@ -17,17 +17,40 @@
  */
 "use client";
 
+import * as NextNavigation from "next/navigation";
 import { Button } from "@core/ui/button";
-import { sanitizeCsvCell } from "@core/common/sanitize";
-import { Card, CardHeader, CardTitle, CardContent } from "@core/ui/card";
 import { Badge } from "@core/ui/badge";
+import { Input } from "@core/ui/input";
+import { sanitizeCsvCell } from "@core/common/sanitize";
+import { Card } from "@core/ui/card";
 import { Alert, AlertDescription } from "@core/ui/alert";
-import { GenericTable } from "./generic-table";
-import { GenericModal } from "./generic-modal";
+import { DetailSheet, DetailSheetHeader, DetailSheetBody } from "@core/ui/detail-sheet";
+import { StatGrid, type StatGridItem, type StatGridProps } from "@core/ui/stat-card";
 import {
-  DataExchangeToolbarActions,
-  type DataExchangeFeatureConfig,
-} from "@core/data-exchange";
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@core/ui/dropdown-menu";
+import {
+  CrudStatusTabs,
+  type CrudStatusTabItem,
+  type CrudStatusTabTone,
+  type CrudStatusTabVariant,
+} from "./crud-status-tabs";
+import { CrudDetailDrawer } from "./crud-detail-drawer";
+import type {
+  CrudColumnPriority,
+  CrudColumnAlign,
+  CrudTableDensity,
+  CrudSavedView,
+  CrudDetailDrawerHelpers,
+  CrudSortDirection,
+} from "../types";
+import { GenericModal } from "./generic-modal";
+import { DataExchangeToolbarActions, type DataExchangeFeatureConfig } from "@core/data-exchange";
 import {
   Dialog,
   DialogContent,
@@ -42,21 +65,16 @@ import { ErrorMessage } from "@core/ui/error-message";
 import { EmptyState } from "@core/ui/empty-state";
 import { PageHeader } from "@core/ui/page-header";
 import { ConfirmationDialog } from "@core/ui/confirmation-dialog";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@core/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
 import { useConfirmedAction } from "@core/hooks/use-confirmed-action";
 import { extractDeleteErrorMessage } from "@core/hooks/use-enhanced-delete";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { useSettings } from "@core/providers/settings-provider";
-import { cn } from "@core/common/utils";
+import { cn, resolveIntlLocale } from "@core/common/utils";
 import type { PaginationInfo } from "@core/common/pagination";
 import { useCrudI18n } from "../hooks/useCrudI18n";
-import { useCallback, useMemo, memo, useEffect, useState, useRef } from "react";
+import { useCallback, useMemo, memo, useEffect, useState, useRef, isValidElement } from "react";
 import {
   Users,
   Sliders,
@@ -77,6 +95,15 @@ import {
   Printer,
   AlertCircle,
   RefreshCw,
+  ChevronDown,
+  ChevronUp,
+  Plus,
+  Bookmark,
+  Search,
+  BarChart3,
+  Settings2,
+  Check,
+  X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { usePermission } from "@core/hooks/use-permission";
@@ -102,8 +129,13 @@ import {
   CrudCardGridSection,
   CrudSplitPaneSection,
   CrudCalendarSection,
+  type CrudCalendarLayout,
 } from "../views";
-import { TanStackCrudTable } from "../table";
+import {
+  TanStackCrudTable,
+  type TanStackCrudTableProps,
+  type TanStackCrudTablePagination,
+} from "../table";
 
 export type {
   WorkflowKanbanConfig,
@@ -112,14 +144,61 @@ export type {
   DropState,
   CardDensity,
   SwimlaneMode,
+  CrudCalendarLayout,
+  CrudStatusTabItem,
+  CrudStatusTabTone,
+  CrudStatusTabVariant,
+  CrudColumnPriority,
+  CrudColumnAlign,
+  CrudTableDensity,
+  CrudSavedView,
+  CrudDetailDrawerHelpers,
+  CrudSortDirection,
+  StatGridItem,
+  StatGridProps,
+  TanStackCrudTableProps,
+  TanStackCrudTablePagination,
 };
 export {
   GenericWorkflowKanban,
   TanStackCrudTable,
+  CrudStatusTabs,
+  CrudDetailDrawer,
   CrudCardGridSection,
   CrudSplitPaneSection,
   CrudCalendarSection,
 };
+
+function resolveNextPathnameHook(): (() => string | null) | null {
+  try {
+    const candidate = (NextNavigation as { usePathname?: () => string | null }).usePathname;
+    return typeof candidate === "function" ? candidate : null;
+  } catch {
+    return null;
+  }
+}
+
+const useResolvedPathname: () => string | null =
+  resolveNextPathnameHook() ??
+  (() => (typeof window !== "undefined" ? window.location.pathname : null));
+
+/**
+ * Derives a stable DataGrid persistence identifier from explicit `tableId` or
+ * the active route pathname and entity/title label.
+ */
+export function resolveCrudTableId(options: {
+  tableId?: string;
+  pathname?: string | null;
+  entityName?: string;
+  title?: string;
+}): string {
+  if (options.tableId) {
+    return options.tableId;
+  }
+  const pathPart = options.pathname ?? "";
+  const entityPart = options.entityName || options.title || "default";
+  return `${pathPart}:${entityPart}`;
+}
 
 /* ========================================
  * TYPE DEFINITIONS & INTERFACES
@@ -127,6 +206,8 @@ export {
 
 export type CrudViewMode = "Table" | "Kanban" | "CardGrid" | "Calendar" | "SplitPane";
 export type CrudFormSurface = "Modal" | "FullPage" | "SlideOverDrawer" | "Wizard";
+
+export type CrudLayoutPreset = "standard" | "operational-split";
 
 /**
  * Configuration for table columns
@@ -139,14 +220,48 @@ export interface CrudColumn<TItem = any> {
   label: string;
   /** Whether the column supports sorting */
   sortable?: boolean;
+  /** Custom width for the column, as a CSS length (e.g. "12rem", "120px"). */
+  width?: string;
   /** Custom render function for the column content */
   render?: (value: any, item: TItem, index: number) => React.ReactNode;
   /** CSS classes for the column */
   className?: string;
   /** Whether the column is hidden on mobile */
   hideOnMobile?: boolean;
+  /** Omit low-priority columns when `layoutPreset="operational-split"` narrows the desktop table pane */
+  hideWhenSplit?: boolean;
   /** Pin column to the inline-start ('left') or inline-end ('right') edge of the scrollable table */
   pin?: "left" | "right" | "none";
+  /**
+   * Responsive priority tier, honored when `enableResponsiveColumns` is set on the
+   * table: "core" columns always show, "secondary" auto-hide below a medium
+   * width, and "detail" below a wide width. This is what stops 8–11-column
+   * grids from clipping headers ("Targ" / "تار") on a ~1030px slot — the engine
+   * hides the low-priority columns and re-surfaces them via the Columns menu.
+   * Defaults to "core" (always visible) when omitted, so no existing column
+   * changes behaviour.
+   */
+  priority?: CrudColumnPriority;
+  /**
+   * Logical text & header alignment (RTL-safe: `"start" | "center" | "end"`).
+   * Defaults to `"end"` automatically when `numeric === true`, otherwise `"start"`.
+   */
+  align?: CrudColumnAlign;
+  /**
+   * Marks quantitative figures, currency, counts, or percentages.
+   * Applies `TableHead variant="numeric"` & `TableCell variant="numeric"` (`tabular-nums`, `text-end` unless `align` overrides).
+   */
+  numeric?: boolean;
+  /** Opt in/out of interactive column drag resizing when `enableColumnResizing` is active (default: `true`). */
+  resizable?: boolean;
+  /** Minimum column pixel width enforced by TanStack columnSizing and responsive fitting (default: `96`). */
+  minWidth?: number;
+  /** Maximum column pixel width clamp during resize interactions (default: `520`). */
+  maxWidth?: number;
+  /** Initial visibility state in uncontrolled mode (`true` hides column initially while keeping it in Columns menu). */
+  defaultHidden?: boolean;
+  /** Marks column as eligible in the unified toolbar `Group` selector. */
+  groupable?: boolean;
 }
 
 /**
@@ -332,6 +447,12 @@ export interface CrudConfig<TItem = any> {
   subtitleKey: string;
   /** Custom subtitle text (overrides subtitleKey) */
   customSubtitle?: string;
+  /** Stable domain entity name used when deriving automatic `tableId` persistence keys */
+  entityName?: string;
+  /** Explicit persistence key forwarded to `TanStackCrudTable` (defaults to `${pathname}:${entityName || title}`) */
+  tableId?: string;
+  /** Opt out of automatic server-side sort forwarding even when `viewModel.handleSortChange` exists */
+  clientSideSorting?: boolean;
 
   /* ========================================
    * TABLE & FORM CONFIGURATION
@@ -366,10 +487,88 @@ export interface CrudConfig<TItem = any> {
   customHeaderContent?: React.ReactNode;
   /** Custom footer content (after table) */
   customFooterContent?: React.ReactNode;
-  /** Additional props for the GenericTable component */
-  customTableProps?: Partial<React.ComponentProps<typeof GenericTable>>;
+  /** Additional props forwarded to the TanStackCrudTable engine */
+  customTableProps?: Partial<TanStackCrudTableProps<any>>;
   /** Enable sticky actions column */
   stickyActions?: boolean;
+  /** Optional layout preset ("standard" default, or "operational-split" 8/4 table + sticky inspector) */
+  layoutPreset?: CrudLayoutPreset;
+  /** Optional KPI cards strip (StatGridItem[], StatGridProps, or custom ReactNode) rendered above the workspace */
+  kpiCards?: StatGridItem[] | StatGridProps | React.ReactNode;
+  /**
+   * Presentation of the KPI strip when `kpiCards` is a `StatGridItem[]`:
+   *  - "cards" (default): the full `StatGrid` card grid.
+   *  - "compact": a single ruled row of label / value figures. Collapses the
+   *    KPI band from a multi-row card grid (~140px) into one ~52px strip so a
+   *    data-first list page keeps Row 1 near the top of the fold. Only used
+   *    for item-array KPIs; custom ReactNode / StatGridProps KPIs keep their
+   *    own layout.
+   */
+  kpiStyle?: "cards" | "compact";
+  /** Optional counted status filter tabs rendered above the CRUD table */
+  statusTabs?: CrudStatusTabItem[];
+  /** Active key for `statusTabs` */
+  activeStatusTab?: string;
+  /** Callback when the user activates a tab in `statusTabs` */
+  onStatusTabChange?: (key: string) => void;
+  /** Visual variant forwarded to `CrudStatusTabs` (default: `"pills"`, `ref_02.webp` target: `"underline"`) */
+  statusTabsVariant?: CrudStatusTabVariant;
+  /** Allow collapsing/expanding the KPI strip via trailing chevron button */
+  kpiCollapsible?: boolean;
+  /** Initial collapsed state when `kpiCollapsible` is true (default: `false`) */
+  defaultKpiCollapsed?: boolean;
+  /** Optional collapsible custom summary body hosted inside the Summary toggle strip */
+  summaryContent?: React.ReactNode;
+  /** Initial collapsed state for the ultra-slim horizontal Summary strip or custom `summaryContent` */
+  defaultSummaryCollapsed?: boolean;
+  /** Optional collapse state callback if consumer persists preference */
+  onKpiCollapsedChange?: (collapsed: boolean) => void;
+  /**
+   * Unifies search, filters, sort/group/columns/density controls, custom `toolbarContent`,
+   * and the `viewModes` switcher onto one single compact `44px`-height bar above the grid/kanban.
+   * Defaults to `false` for backward compatibility.
+   */
+  integratedToolbar?: boolean;
+  /** Optional inline/drawer Filter trigger rendered next to Search in `DataGridToolbar` */
+  toolbarFilters?: React.ReactNode;
+  /** Optional active filter count badge shown on the mobile `DataGridToolbar` Filters button */
+  toolbarActiveFilterCount?: number;
+  /** Optional active filter summary chips rendered below `DataGridToolbar` */
+  toolbarAppliedFilters?: React.ReactNode;
+  /** Forwarded to `TanStackCrudTable` (`enableColumnResizing`) */
+  enableColumnResizing?: boolean;
+  /** Forwarded to `TanStackCrudTable` (`enableDensityToggle`) */
+  enableDensityToggle?: boolean;
+  /** Named saved views surfaced as selector/tabs in unified chrome */
+  savedViews?: CrudSavedView[];
+  /** Active saved view ID */
+  activeSavedViewId?: string | null;
+  /** Callback when user picks a saved view */
+  onSavedViewChange?: (view: CrudSavedView) => void;
+  /** Optional trigger to create/save current view */
+  onCreateSavedView?: () => void;
+  /** Optional trigger to manage saved views */
+  onManageSavedViews?: () => void;
+  /** Row activation callback forwarded to `TanStackCrudTable` */
+  onRowClick?: (item: TItem) => void;
+  /** Optional navigation href resolver forwarded to `TanStackCrudTable` */
+  getRowHref?: (item: TItem) => string | null | undefined;
+  /** Optional right-side detail drawer renderer triggered on row click */
+  renderDetailDrawer?: (item: TItem, helpers: CrudDetailDrawerHelpers) => React.ReactNode;
+  /** Optional custom title formatter for the right-side detail drawer */
+  detailDrawerTitle?: (item: TItem) => string;
+  /** Optional subtitle formatter for the right-side detail drawer */
+  detailDrawerSubtitle?: (item: TItem) => React.ReactNode;
+  /** Controlled active row ID for `layoutPreset="operational-split"` */
+  selectedRowId?: string | null;
+  /** Callback when a row is selected or cleared in `layoutPreset="operational-split"` */
+  onRowSelect?: (item: TItem | null) => void;
+  /** Width preset for `< lg` DetailSheet fallback in `layoutPreset="operational-split"` */
+  splitInspectorWidth?: "sm" | "md" | "lg" | "xl";
+  /** Auto-select the first row on desktop in `layoutPreset="operational-split"` (default: true) */
+  autoSelectFirstInSplit?: boolean;
+  /** Custom mobile card renderer forwarded to TanStackCrudTable */
+  renderMobileCard?: (item: TItem, actions?: CrudAction<TItem>[]) => React.ReactNode;
   /** Function to get display name for items */
   getItemDisplayName?: (item: TItem) => string;
   /** Translation key for item type */
@@ -433,6 +632,14 @@ export interface CrudConfig<TItem = any> {
 
   /** Field key used to group records by date in Calendar view */
   calendarDateField?: string;
+  /** Calendar layout preset: "agenda-cards" (default) or "month-grid" */
+  calendarLayout?: CrudCalendarLayout;
+  /** Controlled active month for `calendarLayout="month-grid"` */
+  calendarMonth?: Date;
+  /** Callback when month changes in `calendarLayout="month-grid"` */
+  onCalendarMonthChange?: (month: Date) => void;
+  /** Authoritative IANA timezone ID for Calendar day bucketing */
+  calendarTimeZone?: string;
   /** Custom render function for Calendar items */
   renderCalendarItem?: (item: TItem, actions: React.ReactNode, index: number) => React.ReactNode;
   /** Custom group title formatter for Calendar view */
@@ -496,6 +703,8 @@ export interface CrudConfig<TItem = any> {
   entityTypeKey?: string;
 }
 
+export type GenericCrudConfig<TItem = any> = CrudConfig<TItem>;
+
 interface GenericCrudViewProps<T> {
   // Original props (for backward compatibility)
   title?: string;
@@ -520,6 +729,18 @@ interface GenericCrudViewProps<T> {
   // New configuration-based props
   config?: CrudConfig<T>;
 
+  // Direct workbench props (optional overrides/aliases for config)
+  tableId?: string;
+  summaryContent?: React.ReactNode;
+  defaultSummaryCollapsed?: boolean;
+  toolbarFilters?: React.ReactNode;
+  toolbarActiveFilterCount?: number;
+  toolbarAppliedFilters?: React.ReactNode;
+  onRowClick?: (item: T) => void;
+  getRowHref?: (item: T) => string | null | undefined;
+  renderDetailDrawer?: (item: T, helpers: CrudDetailDrawerHelpers) => React.ReactNode;
+  detailDrawerTitle?: (item: T) => string;
+
   // Callback when create button is clicked
   onCreateClick?: () => void | Promise<void>;
 
@@ -543,7 +764,8 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     emptyState,
   } = props;
   const settings = useSettings();
-  const { t } = useCrudI18n();
+  const { t, language } = useCrudI18n();
+  const intlLocale = resolveIntlLocale(language ?? "en");
   const { hasPermission } = usePermissions();
 
   // Generic confirmation dialog lifecycle (toast ownership stays with each caller/handler)
@@ -567,7 +789,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
           return mode;
       }
     },
-    [t]
+    [t],
   );
 
   // Delete handler with confirmation dialog and delete-specific toast feedback
@@ -606,13 +828,13 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
             operationError(
               "Delete",
               itemDisplayName,
-              extractDeleteErrorMessage(error, undefined, itemType)
+              extractDeleteErrorMessage(error, undefined, itemType),
             );
           },
-        }
+        },
       );
     },
-    [actionConfirmation, viewModel, config, t, operationSuccess, operationError, toastInfo]
+    [actionConfirmation, viewModel, config, t, operationSuccess, operationError, toastInfo],
   );
 
   // Generic bulk action handler
@@ -643,7 +865,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         }
       }
     },
-    [actionConfirmation, viewModel, t]
+    [actionConfirmation, viewModel, t],
   );
 
   // Generic custom action handler
@@ -670,7 +892,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         }
       }
     },
-    [actionConfirmation, viewModel, t]
+    [actionConfirmation, viewModel, t],
   );
 
   // Generic individual action handler
@@ -700,7 +922,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
               }),
             variant: action.confirmVariant || "default",
             confirmButtonText: action.confirmButtonText,
-          }
+          },
         );
       } else {
         // No confirmation needed, execute and refresh if successful
@@ -712,7 +934,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         }
       }
     },
-    [actionConfirmation, viewModel, config, t]
+    [actionConfirmation, viewModel, config, t],
   );
 
   // Handle create button click
@@ -747,7 +969,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     .filter((id: unknown): id is string => typeof id === "string" && id.length > 0);
   const customFieldColumns = useCustomFieldColumns(
     config?.entityTypeKey,
-    customFieldColumnOwnerIds
+    customFieldColumnOwnerIds,
   );
 
   // Field-level security, keyed on the screen's OWN resource — the same resource
@@ -787,7 +1009,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       ...allColumns.filter((col) => !isFieldRestricted(col.key)),
       ...customColumns.filter((col) => !isFieldRestricted(col.key)),
     ],
-    [allColumns, isFieldRestricted, customColumns]
+    [allColumns, isFieldRestricted, customColumns],
   );
 
   // Wrap actions to use the generic individual action handler
@@ -807,7 +1029,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   const customFieldsForCreate = useCustomFieldsFormFields(config?.entityTypeKey, undefined);
   const customFieldsForEdit = useCustomFieldsFormFields(
     config?.entityTypeKey,
-    viewModel.editingItem?.id
+    viewModel.editingItem?.id,
   );
   // The read-only View dialog is a separate open/item pair from Edit
   // (viewModel.viewItem, not viewModel.editingItem) — fetching custom-field
@@ -815,7 +1037,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   // happened to also be the current edit target.
   const customFieldsForView = useCustomFieldsFormFields(
     config?.entityTypeKey,
-    viewModel.viewItem?.id
+    viewModel.viewItem?.id,
   );
 
   const rawCustomConfigs = customFieldsForCreate.fieldConfigs;
@@ -823,7 +1045,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     const hasCustomFields = rawCustomConfigs.length > 0;
     const hasSendSetupEmail = Boolean(createFields?.some((f) => f.name === "sendSetupEmail"));
     const alreadyHasDeferSwitch = Boolean(
-      createFields?.some((f) => f.name === "deferCustomFieldsToSetup")
+      createFields?.some((f) => f.name === "deferCustomFieldsToSetup"),
     );
 
     // If there are no custom fields for the entity, do not include deferCustomFieldsToSetup
@@ -865,7 +1087,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     }
 
     return [...baseFields, ...injectedFields, ...mappedCustomConfigs].filter(
-      (field) => !isFieldRestricted(decodeCustomFieldName(field.name) ?? field.name)
+      (field) => !isFieldRestricted(decodeCustomFieldName(field.name) ?? field.name),
     );
   }, [createFields, rawCustomConfigs, isFieldRestricted, t]);
 
@@ -911,20 +1133,20 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       }
       return (raw || createFields || []) as FieldConfig[];
     },
-    [config, propEditFields, propCreateFields, createFields]
+    [config, propEditFields, propCreateFields, createFields],
   );
   const editingItem = viewModel.editingItem;
   const editFieldsOwn = useMemo(
     () => resolveEditFields(editingItem),
-    [resolveEditFields, editingItem]
+    [resolveEditFields, editingItem],
   );
   const editCustomFieldConfigs = customFieldsForEdit.fieldConfigs;
   const editFieldsWithCustom = useMemo(
     () =>
       [...editFieldsOwn, ...editCustomFieldConfigs].filter(
-        (field) => !isFieldRestricted(decodeCustomFieldName(field.name) ?? field.name)
+        (field) => !isFieldRestricted(decodeCustomFieldName(field.name) ?? field.name),
       ),
-    [editFieldsOwn, editCustomFieldConfigs, isFieldRestricted]
+    [editFieldsOwn, editCustomFieldConfigs, isFieldRestricted],
   );
   // Same entity-owned field set as Edit (editFieldsOwn) — View has never had
   // its own field-shape resolution, only the custom-field portion needs the
@@ -933,9 +1155,9 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   const viewFieldsWithCustom = useMemo(
     () =>
       [...editFieldsOwn, ...viewCustomFieldConfigs].filter(
-        (field) => !isFieldRestricted(decodeCustomFieldName(field.name) ?? field.name)
+        (field) => !isFieldRestricted(decodeCustomFieldName(field.name) ?? field.name),
       ),
-    [editFieldsOwn, viewCustomFieldConfigs, isFieldRestricted]
+    [editFieldsOwn, viewCustomFieldConfigs, isFieldRestricted],
   );
 
   // NOTE (not fixed here): this key embeds `editingItem?.id`, and
@@ -982,9 +1204,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
             ? rawPagination.pageSize
             : Math.max(itemsCount, 10);
         const page =
-          Number.isFinite(rawPagination.page) && rawPagination.page > 0
-            ? rawPagination.page
-            : 1;
+          Number.isFinite(rawPagination.page) && rawPagination.page > 0 ? rawPagination.page : 1;
         const pagesCount =
           Number.isFinite(rawPagination.pagesCount) && rawPagination.pagesCount > 0
             ? rawPagination.pagesCount
@@ -1042,7 +1262,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       // the provider's memoised checker, so this fails CLOSED instead.
       return hasPermission(value);
     },
-    [hasPermission]
+    [hasPermission],
   );
 
   // Compute effective permissions
@@ -1149,6 +1369,120 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     return FileText;
   };
 
+  const permittedBulkActions: BulkAction[] =
+    config?.enableBulkActions === true && config?.bulkActions
+      ? config.bulkActions.filter(
+          (action) => !action.requiredPermission || hasPermission(action.requiredPermission),
+        )
+      : [];
+
+  const wrappedTableBulkActions: BulkAction[] = permittedBulkActions.map((action) => ({
+    ...action,
+    onClick: (selectedIds: string[]) => handleBulkAction(action, selectedIds),
+  }));
+
+  const fallbackSearchInputRef = useRef<HTMLInputElement | null>(null);
+  const activeSearchInputRef = search?.inputRef ?? fallbackSearchInputRef;
+  const [tableDensityOverride, setTableDensityOverride] = useState<CrudTableDensity | undefined>(
+    undefined,
+  );
+  const resolvedTableDensity: CrudTableDensity =
+    tableDensityOverride ??
+    (settings.tableStyle === "compact" || settings.spacingSize === "compact"
+      ? "compact"
+      : "comfortable");
+  const [integratedSearchTerm, setIntegratedSearchTerm] = useState<string>(search?.value ?? "");
+  const [prevIntegratedSearchValue, setPrevIntegratedSearchValue] = useState<string | undefined>(
+    search?.value,
+  );
+  const [lastIntegratedEmitted, setLastIntegratedEmitted] = useState<string>(search?.value ?? "");
+
+  if (search?.value !== undefined && search.value !== prevIntegratedSearchValue) {
+    setPrevIntegratedSearchValue(search.value);
+    setIntegratedSearchTerm(search.value);
+    setLastIntegratedEmitted(search.value);
+  }
+
+  const integratedDebounceMs = config?.searchConfig?.debounceMs ?? 300;
+  const onIntegratedSearchChange = search?.onChange;
+  const isIntegratedEnabled = Boolean(config?.integratedToolbar);
+  useEffect(() => {
+    if (!isIntegratedEnabled || !onIntegratedSearchChange || integratedDebounceMs <= 0) return;
+    if (integratedSearchTerm === lastIntegratedEmitted) return;
+    const timer = setTimeout(() => {
+      setLastIntegratedEmitted(integratedSearchTerm);
+      onIntegratedSearchChange(integratedSearchTerm);
+    }, integratedDebounceMs);
+    return () => clearTimeout(timer);
+  }, [
+    isIntegratedEnabled,
+    onIntegratedSearchChange,
+    integratedSearchTerm,
+    lastIntegratedEmitted,
+    integratedDebounceMs,
+  ]);
+
+  const savedViewsList = config?.savedViews;
+  const activeSavedViewIdProp = config?.activeSavedViewId;
+  const activeSavedView = useMemo(() => {
+    if (!savedViewsList || savedViewsList.length === 0) return undefined;
+    return (
+      savedViewsList.find((v) => v.id === activeSavedViewIdProp) ??
+      savedViewsList.find((v) => v.isDefault) ??
+      savedViewsList[0]
+    );
+  }, [savedViewsList, activeSavedViewIdProp]);
+
+  const onSavedViewChange = config?.onSavedViewChange;
+  const isClientSideSorting = config?.clientSideSorting === true;
+  const handleSelectSavedView = useCallback(
+    (view: CrudSavedView) => {
+      if (view.density) {
+        setTableDensityOverride(view.density);
+      }
+      if (
+        view.sortColumn &&
+        !isClientSideSorting &&
+        typeof viewModel?.handleSortChange === "function"
+      ) {
+        viewModel.handleSortChange(view.sortColumn, view.sortDirection ?? "asc");
+      }
+      onSavedViewChange?.(view);
+    },
+    [onSavedViewChange, isClientSideSorting, viewModel],
+  );
+
+  const [detailDrawerItem, setDetailDrawerItem] = useState<T | null>(null);
+  const activeDetailDrawerItem = useMemo(() => {
+    if (!detailDrawerItem) return null;
+    const targetId = (detailDrawerItem as any)?.id;
+    if (targetId == null) return detailDrawerItem;
+    return (
+      (viewModel.items || []).find((row: any) => String(row?.id) === String(targetId)) ??
+      detailDrawerItem
+    );
+  }, [detailDrawerItem, viewModel.items]);
+  const closeDetailDrawer = useCallback(() => {
+    setDetailDrawerItem(null);
+  }, []);
+
+  const initialSummaryCollapsed =
+    props.defaultSummaryCollapsed ??
+    config?.defaultSummaryCollapsed ??
+    config?.defaultKpiCollapsed ??
+    false;
+  const [summaryCollapsed, setSummaryCollapsed] = useState<boolean>(
+    Boolean(initialSummaryCollapsed),
+  );
+  const onKpiCollapsedChange = config?.onKpiCollapsedChange;
+  const handleSummaryCollapsedChange = useCallback(
+    (nextCollapsed: boolean) => {
+      setSummaryCollapsed(nextCollapsed);
+      onKpiCollapsedChange?.(nextCollapsed);
+    },
+    [onKpiCollapsedChange],
+  );
+
   // Keyboard shortcut listener for power users.
   //
   // This listener is global (window) and used to be unguarded, which made it a
@@ -1171,6 +1505,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       viewModel.isCreateModalOpen ||
       viewModel.isEditModalOpen ||
       viewModel.viewModalOpen ||
+      Boolean(activeDetailDrawerItem) ||
       // Covers dialogs this view does not own (module-specific modals,
       // confirmation dialogs, command palette) — Radix stamps both attributes.
       document.querySelector('[role="dialog"][data-state="open"]') !== null;
@@ -1181,7 +1516,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       // Focus search input: Cmd/Ctrl + K
       if ((e.ctrlKey || e.metaKey) && e.key === "k") {
         e.preventDefault();
-        search?.inputRef?.current?.focus();
+        activeSearchInputRef.current?.focus();
         return;
       }
       // AltGr reports altKey AND ctrlKey; on Arabic and most European layouts
@@ -1202,7 +1537,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [search, showAddButton, handleCreateClick, viewModel]);
+  }, [activeSearchInputRef, showAddButton, handleCreateClick, viewModel]);
 
   const [userSelectedViewMode, setUserSelectedViewMode] = useState<CrudViewMode | null>(null);
   const resolvedDefaultView: CrudViewMode =
@@ -1210,30 +1545,55 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       ? config.defaultView
       : (config?.viewModes?.[0] ?? "Table");
   const activeViewMode: CrudViewMode =
-    userSelectedViewMode &&
-    (!config?.viewModes || config.viewModes.includes(userSelectedViewMode))
+    userSelectedViewMode && (!config?.viewModes || config.viewModes.includes(userSelectedViewMode))
       ? userSelectedViewMode
       : resolvedDefaultView;
   const setActiveViewMode = setUserSelectedViewMode;
   const [splitSelectedId, setSplitSelectedId] = useState<string | null>(null);
   const [isDataExchangeOpen, setIsDataExchangeOpen] = useState(false);
   const csvInputRef = useRef<HTMLInputElement | null>(null);
+  const isBelowLg = useIsBelowLg();
+  const isOperationalSplit = config?.layoutPreset === "operational-split";
+  const hasControlledRowSelection = config?.selectedRowId !== undefined;
+  const activeSplitRowId = hasControlledRowSelection
+    ? (config?.selectedRowId ?? null)
+    : splitSelectedId;
+  const onRowSelect = config?.onRowSelect;
 
+  const handleOperationalRowClick = useCallback(
+    (item: any) => {
+      const nextId = String(item?.id ?? "");
+      if (!hasControlledRowSelection) {
+        setSplitSelectedId(nextId || null);
+      }
+      onRowSelect?.(item as T);
+    },
+    [hasControlledRowSelection, onRowSelect],
+  );
+
+  const handleClearOperationalSelection = useCallback(() => {
+    if (!hasControlledRowSelection) {
+      setSplitSelectedId(null);
+    }
+    onRowSelect?.(null);
+  }, [hasControlledRowSelection, onRowSelect]);
+
+  const resourceName = config?.resource;
   const handleCsvExport = useCallback(() => {
     const items: any[] = viewModel.items || [];
     const headerRow = columns.map((c) => sanitizeCsvCell(c.label)).join(",");
     const dataRows = items.map((row) =>
-      columns.map((c) => sanitizeCsvCell(row?.[c.key])).join(",")
+      columns.map((c) => sanitizeCsvCell(row?.[c.key])).join(","),
     );
     const csvContent = [headerRow, ...dataRows].join("\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${config?.resource || "records"}-export.csv`;
+    link.download = `${resourceName || "records"}-export.csv`;
     link.click();
     URL.revokeObjectURL(url);
-  }, [viewModel.items, columns, config?.resource]);
+  }, [viewModel.items, columns, resourceName]);
 
   const parseCsvLine = useCallback((line: string): string[] => {
     const out: string[] = [];
@@ -1285,7 +1645,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
             const matchedCol = columns.find(
               (c) =>
                 c.key.toLowerCase() === header.toLowerCase() ||
-                c.label.toLowerCase() === header.toLowerCase()
+                c.label.toLowerCase() === header.toLowerCase(),
             );
             const key = matchedCol ? matchedCol.key : header;
             if (key && key !== "id" && !unsafeImportKeys.has(key)) {
@@ -1302,7 +1662,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         e.target.value = "";
       }
     },
-    [columns, viewModel, operationSuccess, operationError, t, parseCsvLine]
+    [columns, viewModel, operationSuccess, operationError, t, parseCsvLine],
   );
 
   const handlePdfPrint = useCallback(() => {
@@ -1348,13 +1708,34 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   // Still outstanding: both branches discard the page header, search and
   // pagination rather than rendering a skeleton in place. That is a layout
   // change too large to make safely here and is tracked separately.
+  const pathname = useResolvedPathname();
+  const resolvedTableId = resolveCrudTableId({
+    tableId: props.tableId ?? config?.tableId,
+    pathname: pathname ?? (typeof window !== "undefined" ? window.location.pathname : ""),
+    entityName: config?.entityName,
+    title,
+  });
+
+  const effectiveSummaryContent = props.summaryContent ?? config?.summaryContent;
+
   const anyModalOpen =
     viewModel.isCreateModalOpen ||
     viewModel.isEditModalOpen ||
     viewModel.viewModalOpen ||
+    Boolean(activeDetailDrawerItem) ||
     isDataExchangeOpen;
 
-  if (viewModel.loading && viewModel.items.length === 0 && !anyModalOpen && !config?.toolbarContent) {
+  if (
+    viewModel.loading &&
+    viewModel.items.length === 0 &&
+    !anyModalOpen &&
+    !config?.toolbarContent &&
+    !config?.kpiCards &&
+    !effectiveSummaryContent &&
+    !config?.statusTabs &&
+    !config?.savedViews &&
+    config?.layoutPreset !== "operational-split"
+  ) {
     return <LoadingSpinner showText={false} />;
   }
 
@@ -1364,45 +1745,76 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
 
   const availableViewModes: CrudViewMode[] =
     config?.viewModes && config.viewModes.length > 0 ? config.viewModes : ["Table"];
+  const isIntegratedToolbar = Boolean(config?.integratedToolbar);
+  const effectiveViewSwitchPosition =
+    config?.viewSwitchPosition ??
+    (isIntegratedToolbar || config?.hidePageHeader ? "toolbar" : "header");
+
+  const renderViewModeIcon = (mode: CrudViewMode, className: string): React.ReactNode => {
+    switch (mode) {
+      case "Kanban":
+        return <Columns3 className={className} aria-hidden="true" />;
+      case "CardGrid":
+        return <LayoutGrid className={className} aria-hidden="true" />;
+      case "Calendar":
+        return <CalendarIcon className={className} aria-hidden="true" />;
+      case "SplitPane":
+        return <PanelLeft className={className} aria-hidden="true" />;
+      default:
+        return <Table2 className={className} aria-hidden="true" />;
+    }
+  };
+
+  const hasStatusTabs = Boolean(config?.statusTabs && config.statusTabs.length > 0);
+  const hasSavedViews = Boolean(config?.savedViews && config.savedViews.length > 0);
+  const renderSavedViewsAsTabs =
+    !hasStatusTabs && hasSavedViews && config?.statusTabsVariant === "underline";
+  const hasUnderlineTabsRow = hasStatusTabs
+    ? (config?.statusTabsVariant ?? "pills") === "underline"
+    : renderSavedViewsAsTabs;
 
   const renderViewSwitcher = (className?: string) => {
     if (availableViewModes.length <= 1) return null;
     return (
       <fieldset
         className={cn(
-          "m-0 min-w-0 inline-flex items-center rounded-nx-md border border-nx-line bg-nx-surface p-0.5",
-          className
+          "m-0 max-w-full min-w-0 flex-wrap items-center rounded-nx-md border border-nx-line bg-nx-ground p-0.5",
+          hasUnderlineTabsRow ? "hidden md:inline-flex" : "inline-flex",
+          className,
         )}
         aria-label={t("crud.views.switcherLabel", { defaultValue: "View mode switcher" })}
       >
         {availableViewModes.map((mode) => {
-          const Icon =
-            mode === "Kanban"
-              ? Columns3
-              : mode === "CardGrid"
-                ? LayoutGrid
-                : mode === "Calendar"
-                  ? CalendarIcon
-                  : mode === "SplitPane"
-                    ? PanelLeft
-                    : Table2;
           const active = activeViewMode === mode;
+          const modeLabel = getViewModeLabel(mode);
           return (
             <Button
               key={mode}
               type="button"
-              variant={active ? "secondary" : "ghost"}
+              variant="ghost"
               size="sm"
+              aria-label={modeLabel}
+              title={modeLabel}
               aria-pressed={active}
               onClick={() => setActiveViewMode(mode)}
               data-testid={`toggle-${mode.toLowerCase()}-view`}
               className={cn(
-                "min-h-[36px] h-9 px-3 text-xs",
-                active && "bg-nx-raised text-nx-ink font-semibold border border-nx-line-hi"
+                isIntegratedToolbar
+                  ? "min-h-8 h-8 px-2 xl:px-2.5 text-xs"
+                  : "min-h-[36px] h-9 px-3 text-xs",
+                "border",
+                active
+                  ? "border-[color:color-mix(in_srgb,var(--nx-accent)_40%,transparent)] bg-nx-accent-wash font-semibold text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
+                  : "border-transparent text-nx-ink-2 hover:text-nx-ink",
               )}
             >
-              <Icon className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
-              {getViewModeLabel(mode)}
+              {renderViewModeIcon(
+                mode,
+                cn("h-3.5 w-3.5", isIntegratedToolbar ? "xl:me-1.5" : "me-1.5"),
+              )}
+              <span className={cn(isIntegratedToolbar ? "hidden xl:inline" : "inline")}>
+                {modeLabel}
+              </span>
             </Button>
           );
         })}
@@ -1410,9 +1822,257 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
     );
   };
 
+  const mobileViewSwitcherNode =
+    availableViewModes.length > 1 ? (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="crud-mobile-view-trigger"
+            className="h-9 gap-1.5 border-nx-line bg-nx-surface px-2.5 text-xs font-medium text-nx-ink hover:bg-nx-hover"
+          >
+            {renderViewModeIcon(activeViewMode, "size-3.5 shrink-0 text-nx-ink-2")}
+            <span>{getViewModeLabel(activeViewMode)}</span>
+            <ChevronDown className="size-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-[160px]">
+          {availableViewModes.map((mode) => {
+            const active = activeViewMode === mode;
+            return (
+              <DropdownMenuItem
+                key={mode}
+                onClick={() => setActiveViewMode(mode)}
+                className={cn(
+                  "flex items-center justify-between gap-2 text-xs",
+                  active && "bg-nx-accent-wash font-semibold text-nx-accent",
+                )}
+              >
+                <span className="flex items-center gap-2">
+                  {renderViewModeIcon(mode, "size-3.5 shrink-0")}
+                  <span>{getViewModeLabel(mode)}</span>
+                </span>
+                {active && (
+                  <Check className="size-3.5 shrink-0 text-nx-accent" aria-hidden="true" />
+                )}
+              </DropdownMenuItem>
+            );
+          })}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ) : null;
+
   const effectiveDataExchange =
     config?.dataExchange ??
     (config?.entityTypeKey ? { entityKey: config.entityTypeKey } : undefined);
+
+  const hasCompactKpiStrip = Boolean(
+    config?.kpiCards && config.kpiStyle === "compact" && isStatGridItemsArray(config.kpiCards),
+  );
+  const hasSummaryContent = Boolean(effectiveSummaryContent);
+  const isSummaryCollapsible = Boolean(
+    config?.kpiCollapsible ||
+    config?.defaultSummaryCollapsed !== undefined ||
+    props.defaultSummaryCollapsed !== undefined ||
+    hasSummaryContent,
+  );
+  const hostSummaryToggleInTabs =
+    (hasCompactKpiStrip || hasSummaryContent) && isSummaryCollapsible && hasUnderlineTabsRow;
+
+  const createSavedViewButton = config?.onCreateSavedView ? (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      onClick={config.onCreateSavedView}
+      aria-label={t("crud.savedViews.create", { defaultValue: "Save current view" })}
+      title={t("crud.savedViews.create", { defaultValue: "Save current view" })}
+      data-testid="crud-create-saved-view"
+      className="h-7 w-7 shrink-0 text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
+    >
+      <Plus className="size-3.5" aria-hidden="true" />
+    </Button>
+  ) : undefined;
+
+  const savedViewMenuContent = (
+    <DropdownMenuContent align="end" className="min-w-[220px]">
+      <DropdownMenuLabel className="text-xs text-nx-ink-3">
+        {t("crud.savedViews.title", { defaultValue: "Saved views" })}
+      </DropdownMenuLabel>
+      <DropdownMenuSeparator />
+      {config?.savedViews?.map((view) => {
+        const isSelected = activeSavedView?.id === view.id;
+        return (
+          <DropdownMenuItem
+            key={view.id}
+            onClick={() => handleSelectSavedView(view)}
+            className={cn(
+              "flex items-center justify-between gap-2 text-xs",
+              isSelected && "bg-nx-accent-wash font-semibold text-nx-accent",
+            )}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <Bookmark
+                className={cn("size-3.5 shrink-0", isSelected ? "text-nx-accent" : "text-nx-ink-3")}
+                aria-hidden="true"
+              />
+              <span className="truncate">{view.label}</span>
+            </span>
+            <span className="flex shrink-0 items-center gap-1.5">
+              {typeof view.count === "number" && Number.isFinite(view.count) && (
+                <Badge
+                  variant="neutral"
+                  className="rounded-full px-1.5 py-0 text-[11px] tabular-nums"
+                >
+                  {view.count.toLocaleString(intlLocale)}
+                </Badge>
+              )}
+              {isSelected && (
+                <Check className="size-3.5 shrink-0 text-nx-accent" aria-hidden="true" />
+              )}
+            </span>
+          </DropdownMenuItem>
+        );
+      })}
+      {(config?.onCreateSavedView || config?.onManageSavedViews) && (
+        <>
+          <DropdownMenuSeparator />
+          {config?.onCreateSavedView && (
+            <DropdownMenuItem onClick={config.onCreateSavedView} className="gap-2 text-xs">
+              <Plus className="size-3.5 text-nx-ink-3" aria-hidden="true" />
+              <span>{t("crud.savedViews.create", { defaultValue: "Save current view" })}</span>
+            </DropdownMenuItem>
+          )}
+          {config?.onManageSavedViews && (
+            <DropdownMenuItem onClick={config.onManageSavedViews} className="gap-2 text-xs">
+              <Settings2 className="size-3.5 text-nx-ink-3" aria-hidden="true" />
+              <span>{t("crud.savedViews.manage", { defaultValue: "Manage saved views" })}</span>
+            </DropdownMenuItem>
+          )}
+        </>
+      )}
+    </DropdownMenuContent>
+  );
+
+  const savedViewsUnderlineMenuNode =
+    hasUnderlineTabsRow &&
+    !renderSavedViewsAsTabs &&
+    (hasSavedViews || Boolean(config?.onCreateSavedView) || Boolean(config?.onManageSavedViews)) ? (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="crud-saved-views-trigger"
+            className="h-7 gap-1.5 px-2 text-xs font-medium text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
+          >
+            <Bookmark className="size-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+            <span>{t("crud.savedViews.title", { defaultValue: "Saved views" })}</span>
+          </Button>
+        </DropdownMenuTrigger>
+        {savedViewMenuContent}
+      </DropdownMenu>
+    ) : null;
+
+  const underlineTrailingAction = (() => {
+    const showSummaryToggle = hostSummaryToggleInTabs && summaryCollapsed;
+    const trailingSavedViews =
+      savedViewsUnderlineMenuNode ?? (renderSavedViewsAsTabs ? createSavedViewButton : undefined);
+    if (!showSummaryToggle && !trailingSavedViews) return undefined;
+    return (
+      <div className="flex items-center gap-1">
+        {showSummaryToggle && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="crud-summary-toggle"
+            aria-expanded={false}
+            onClick={() => handleSummaryCollapsedChange(false)}
+            className="h-7 gap-1.5 px-2 text-xs font-medium text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
+          >
+            <BarChart3 className="size-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+            <span>{t("crud.kpi.summary", { defaultValue: "Summary" })}</span>
+            <ChevronDown className="size-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+          </Button>
+        )}
+        {trailingSavedViews}
+      </div>
+    );
+  })();
+
+  const underlineMobileTrailingAction = (() => {
+    const showMobileSummary = hostSummaryToggleInTabs;
+    if (!showMobileSummary && !mobileViewSwitcherNode) return undefined;
+    return (
+      <>
+        {showMobileSummary && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="crud-mobile-summary-toggle"
+            aria-expanded={!summaryCollapsed}
+            aria-label={t("crud.kpi.summary", { defaultValue: "Summary" })}
+            onClick={() => handleSummaryCollapsedChange(!summaryCollapsed)}
+            className={cn(
+              "h-9 w-9 shrink-0 p-0 border-nx-line bg-nx-surface text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink",
+              !summaryCollapsed && "border-nx-accent bg-nx-accent-wash text-nx-accent",
+            )}
+          >
+            <BarChart3 className="size-4" aria-hidden="true" />
+          </Button>
+        )}
+        {mobileViewSwitcherNode}
+      </>
+    );
+  })();
+
+  const savedViewSelectorNode =
+    hasSavedViews && !hasUnderlineTabsRow ? (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="crud-saved-views-trigger"
+            className="h-8 gap-1.5 border-nx-line bg-nx-ground px-2.5 text-xs text-nx-ink hover:bg-nx-hover"
+          >
+            <Bookmark className="size-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+            <span className="hidden text-nx-ink-3 sm:inline">
+              {t("crud.savedViews.label", { defaultValue: "Saved view" })}
+            </span>
+            <span className="max-w-[140px] truncate font-semibold text-nx-ink">
+              {activeSavedView?.label ??
+                t("crud.savedViews.selectPlaceholder", { defaultValue: "Select view" })}
+            </span>
+            <ChevronDown className="size-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+          </Button>
+        </DropdownMenuTrigger>
+        {savedViewMenuContent}
+      </DropdownMenu>
+    ) : null;
+
+  const isTableViewMode =
+    activeViewMode !== "CardGrid" &&
+    activeViewMode !== "Kanban" &&
+    activeViewMode !== "Calendar" &&
+    activeViewMode !== "SplitPane";
+  const ownsBulkBarInTable = isIntegratedToolbar && isTableViewMode;
+
+  const showToolbarDataExchange = Boolean(
+    config?.hidePageHeader && effectiveDataExchange && !effectiveDataExchange.hideToolbarActions,
+  );
+  const showIntegratedDensityToggle = false;
+  const showToolbarViewSwitcher =
+    (effectiveViewSwitchPosition === "toolbar" || effectiveViewSwitchPosition === "both") &&
+    availableViewModes.length > 1;
+
+  const integratedDensityButton = null;
 
   const renderRowActionButtons = (row: any) => {
     if (config?.renderActions) {
@@ -1441,7 +2101,15 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
   return (
     // The settings-driven rhythm rides the ONE --spacing-unit the applicator
     // writes — the per-size space-y switch collapsed into it.
-    <div className="flex flex-col" style={{ gap: "calc(var(--spacing-unit) * 1.5)" }}>
+    <div
+      className="flex min-w-0 flex-col"
+      style={{
+        gap:
+          isIntegratedToolbar || config?.kpiStyle === "compact"
+            ? "calc(var(--spacing-unit) * 1.25)"
+            : "calc(var(--spacing-unit) * 1.5)",
+      }}
+    >
       {/* Hidden CSV file input when CSV import is enabled */}
       {config?.bulkOptions?.enableCsvImport && (
         <input
@@ -1461,113 +2129,114 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
       {!config?.hidePageHeader && (
         <PageHeader
           className="mb-0"
-        icon={getPageIcon()}
-        title={title}
-        description={subtitle}
-        actions={
-          <>
-            {renderViewSwitcher()}
-            {effectiveDataExchange && !effectiveDataExchange.hideToolbarActions && (
-              <DataExchangeToolbarActions
-                entityKey={effectiveDataExchange.entityKey}
-                enableMultiSheetMigration={effectiveDataExchange.enableMultiSheetMigration}
-                multiSheetEntityKeys={effectiveDataExchange.multiSheetEntityKeys}
-                activeSearch={effectiveDataExchange.activeSearch ?? viewModel.searchValue}
-                activeFilters={effectiveDataExchange.activeFilters}
-                onImportComplete={() => viewModel.refresh()}
-                onOverlayOpenChange={setIsDataExchangeOpen}
-              />
-            )}
-            {config?.bulkOptions?.enableCsvExport && (
-              <Button
-                type="button"
-                variant="outline"
-                size={getButtonSize()}
-                onClick={handleCsvExport}
-                className="flex-1 sm:flex-none"
-              >
-                <Download className="me-2 h-4 w-4" aria-hidden="true" />
-                {t("common.exportCsv", { defaultValue: "CSV" })}
-              </Button>
-            )}
-            {config?.bulkOptions?.enableCsvImport && effectivePermissions.canCreate && (
-              <Button
-                type="button"
-                variant="outline"
-                size={getButtonSize()}
-                onClick={() => csvInputRef.current?.click()}
-                className="flex-1 sm:flex-none"
-              >
-                <Upload className="me-2 h-4 w-4" aria-hidden="true" />
-                {t("common.importCsv", { defaultValue: "Import CSV" })}
-              </Button>
-            )}
-            {config?.bulkOptions?.enablePdfPrint && (
-              <Button
-                type="button"
-                variant="outline"
-                size={getButtonSize()}
-                onClick={handlePdfPrint}
-                className="flex-1 sm:flex-none"
-              >
-                <Printer className="me-2 h-4 w-4" aria-hidden="true" />
-                {t("common.printPdf", { defaultValue: "Print / PDF" })}
-              </Button>
-            )}
-            {config?.customActions
-              ?.filter(
-                (action) => !action.requiredPermission || hasPermission(action.requiredPermission)
-              )
-              .map((action, index) => {
-                const buttonNode = (
-                  <Button
-                    key={action.tooltip ? undefined : index}
-                    onClick={() => handleCustomAction(action)}
-                    variant={action.variant || "default"}
-                    size={getButtonSize()}
-                    className={cn(
-                      action.tooltip ? "w-full sm:w-auto" : "flex-1 sm:flex-none",
-                      action.className
-                    )}
-                    loading={action.loading}
-                    disabled={action.disabled}
-                  >
-                    {!action.loading && action.icon && (
-                      <span className="me-2" aria-hidden="true">
-                        {action.icon}
-                      </span>
-                    )}
-                    {action.label}
-                  </Button>
-                );
-
-                if (!action.tooltip) {
-                  return buttonNode;
-                }
-
-                return (
-                  <TooltipProvider key={index} delayDuration={200}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span
-                          className="inline-flex flex-1 sm:flex-none"
-                          tabIndex={action.disabled ? 0 : undefined}
-                        >
-                          {buttonNode}
-                        </span>
-                      </TooltipTrigger>
-                      <TooltipContent>{action.tooltip}</TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                );
-              })}
-            {config?.enableBulkActions === true &&
-              viewModel.selectedItems.length > 0 &&
-              config?.bulkActions
+          compact={isIntegratedToolbar}
+          icon={getPageIcon()}
+          title={title}
+          description={subtitle}
+          actions={
+            <>
+              {(effectiveViewSwitchPosition === "header" ||
+                effectiveViewSwitchPosition === "both") &&
+                renderViewSwitcher()}
+              {effectiveDataExchange && !effectiveDataExchange.hideToolbarActions && (
+                <DataExchangeToolbarActions
+                  entityKey={effectiveDataExchange.entityKey}
+                  enableMultiSheetMigration={effectiveDataExchange.enableMultiSheetMigration}
+                  multiSheetEntityKeys={effectiveDataExchange.multiSheetEntityKeys}
+                  activeSearch={effectiveDataExchange.activeSearch ?? viewModel.searchValue}
+                  activeFilters={effectiveDataExchange.activeFilters}
+                  onImportComplete={() => viewModel.refresh()}
+                  onOverlayOpenChange={setIsDataExchangeOpen}
+                />
+              )}
+              {config?.bulkOptions?.enableCsvExport && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size={getButtonSize()}
+                  onClick={handleCsvExport}
+                  className="flex-1 sm:flex-none"
+                >
+                  <Download className="me-2 h-4 w-4" aria-hidden="true" />
+                  {t("common.exportCsv", { defaultValue: "CSV" })}
+                </Button>
+              )}
+              {config?.bulkOptions?.enableCsvImport && effectivePermissions.canCreate && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size={getButtonSize()}
+                  onClick={() => csvInputRef.current?.click()}
+                  className="flex-1 sm:flex-none"
+                >
+                  <Upload className="me-2 h-4 w-4" aria-hidden="true" />
+                  {t("common.importCsv", { defaultValue: "Import CSV" })}
+                </Button>
+              )}
+              {config?.bulkOptions?.enablePdfPrint && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size={getButtonSize()}
+                  onClick={handlePdfPrint}
+                  className="flex-1 sm:flex-none"
+                >
+                  <Printer className="me-2 h-4 w-4" aria-hidden="true" />
+                  {t("common.printPdf", { defaultValue: "Print / PDF" })}
+                </Button>
+              )}
+              {config?.customActions
                 ?.filter(
-                  (action) => !action.requiredPermission || hasPermission(action.requiredPermission)
+                  (action) =>
+                    !action.requiredPermission || hasPermission(action.requiredPermission),
                 )
                 .map((action, index) => {
+                  const buttonNode = (
+                    <Button
+                      key={action.tooltip ? undefined : index}
+                      onClick={() => handleCustomAction(action)}
+                      variant={action.variant || "default"}
+                      size={getButtonSize()}
+                      className={cn(
+                        action.tooltip ? "w-full sm:w-auto" : "flex-1 sm:flex-none",
+                        action.className,
+                      )}
+                      loading={action.loading}
+                      disabled={action.disabled}
+                    >
+                      {!action.loading && action.icon && (
+                        <span className="me-2" aria-hidden="true">
+                          {action.icon}
+                        </span>
+                      )}
+                      {action.label}
+                    </Button>
+                  );
+
+                  if (!action.tooltip) {
+                    return buttonNode;
+                  }
+
+                  return (
+                    <TooltipProvider key={index} delayDuration={200}>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <span
+                            className="inline-flex flex-1 sm:flex-none"
+                            tabIndex={action.disabled ? 0 : undefined}
+                          >
+                            {buttonNode}
+                          </span>
+                        </TooltipTrigger>
+                        <TooltipContent>{action.tooltip}</TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  );
+                })}
+              {!ownsBulkBarInTable &&
+                config?.enableBulkActions === true &&
+                viewModel.selectedItems.length > 0 &&
+                permittedBulkActions.map((action, index) => {
                   const meetsMin =
                     !action.minItems || viewModel.selectedItems.length >= action.minItems;
                   const meetsMax =
@@ -1592,90 +2261,322 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                     </Button>
                   );
                 })}
-            {config?.enableBulkActions === true && viewModel.selectedItems.length > 0 && (
-              <Button
-                onClick={() => viewModel.setSelectedItems([])}
-                variant="outline"
-                size={getButtonSize()}
-                className="flex-1 sm:flex-none"
-              >
-                {t("common.clearSelection")}
-              </Button>
-            )}
-            {(!config ||
-              config.enableBulkActions !== true ||
-              viewModel.selectedItems.length === 0) &&
-              !config?.hideActionButtons && (
-                <>
+              {!ownsBulkBarInTable &&
+                config?.enableBulkActions === true &&
+                viewModel.selectedItems.length > 0 && (
                   <Button
-                    onClick={viewModel.refresh}
+                    onClick={() => viewModel.setSelectedItems([])}
                     variant="outline"
                     size={getButtonSize()}
                     className="flex-1 sm:flex-none"
                   >
-                    {t("common.refresh")}
+                    {t("common.clearSelection")}
                   </Button>
-                  {/* No className: the primary variant IS the primary treatment. */}
-                  {showAddButton && (
+                )}
+              {(ownsBulkBarInTable ||
+                !config ||
+                config.enableBulkActions !== true ||
+                viewModel.selectedItems.length === 0) &&
+                !config?.hideActionButtons && (
+                  <>
                     <Button
-                      onClick={handleCreateClick}
+                      onClick={viewModel.refresh}
+                      variant="outline"
+                      size={isIntegratedToolbar ? "sm" : getButtonSize()}
                       className="flex-1 sm:flex-none"
-                      size={getButtonSize()}
                     >
-                      {t("common.add")}
+                      {t("common.refresh")}
                     </Button>
-                  )}
-                </>
-              )}
-          </>
-        }
-      />
+                    {/* No className: the primary variant IS the primary treatment. */}
+                    {showAddButton && (
+                      <Button
+                        onClick={handleCreateClick}
+                        className="flex-1 sm:flex-none"
+                        size={isIntegratedToolbar ? "sm" : getButtonSize()}
+                      >
+                        <Plus className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                        {t("common.add")}
+                      </Button>
+                    )}
+                  </>
+                )}
+            </>
+          }
+        />
       )}
 
-      {/* View Switcher & Toolbar */}
-      {((config?.hidePageHeader &&
-        (availableViewModes.length > 1 ||
-          (effectiveDataExchange && !effectiveDataExchange.hideToolbarActions))) ||
-        config?.toolbarContent ||
-        config?.viewSwitchPosition === "toolbar" ||
-        config?.viewSwitchPosition === "both") && (
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2">
-            {config?.toolbarContent}
-          </div>
-          {config?.hidePageHeader &&
-            effectiveDataExchange &&
-            !effectiveDataExchange.hideToolbarActions && (
+      {/* Legacy View Switcher & Toolbar (preserved when integratedToolbar is not active) */}
+      {!isIntegratedToolbar &&
+        ((config?.hidePageHeader &&
+          (availableViewModes.length > 1 ||
+            (effectiveDataExchange && !effectiveDataExchange.hideToolbarActions))) ||
+          config?.toolbarContent ||
+          savedViewSelectorNode ||
+          effectiveViewSwitchPosition === "toolbar" ||
+          effectiveViewSwitchPosition === "both") && (
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div className="flex flex-wrap items-center gap-2 min-w-0 basis-full sm:basis-auto sm:flex-1">
+              {savedViewSelectorNode}
+              {config?.toolbarContent}
+            </div>
+            {showToolbarDataExchange && (
               <div className="flex items-center gap-2 sm:ms-auto">
                 <DataExchangeToolbarActions
-                  entityKey={effectiveDataExchange.entityKey}
-                  enableMultiSheetMigration={effectiveDataExchange.enableMultiSheetMigration}
-                  multiSheetEntityKeys={effectiveDataExchange.multiSheetEntityKeys}
-                  activeSearch={effectiveDataExchange.activeSearch ?? viewModel.searchValue}
-                  activeFilters={effectiveDataExchange.activeFilters}
+                  entityKey={effectiveDataExchange!.entityKey}
+                  enableMultiSheetMigration={effectiveDataExchange!.enableMultiSheetMigration}
+                  multiSheetEntityKeys={effectiveDataExchange!.multiSheetEntityKeys}
+                  activeSearch={effectiveDataExchange!.activeSearch ?? viewModel.searchValue}
+                  activeFilters={effectiveDataExchange!.activeFilters}
                   onImportComplete={() => viewModel.refresh()}
                   onOverlayOpenChange={setIsDataExchangeOpen}
                 />
               </div>
             )}
-          {renderViewSwitcher("shrink-0 ms-auto")}
+            {(effectiveViewSwitchPosition === "toolbar" ||
+              effectiveViewSwitchPosition === "both") &&
+              renderViewSwitcher("max-w-full sm:ms-auto")}
+          </div>
+        )}
+
+      {/* Custom header content */}
+      {config?.customHeaderContent && (
+        <div className={isIntegratedToolbar ? undefined : "mb-6"}>{config.customHeaderContent}</div>
+      )}
+
+      {/* Optional KPI summary strip or custom collapsible Summary panel */}
+      {(hasSummaryContent || config?.kpiCards) && (
+        <div>
+          {hasSummaryContent &&
+            (hostSummaryToggleInTabs ? (
+              !summaryCollapsed ? (
+                <div
+                  data-testid="crud-summary-panel"
+                  className="overflow-hidden rounded-nx-md border border-nx-line bg-nx-surface"
+                >
+                  <div className="flex items-center justify-between gap-2 border-b border-nx-line px-3 py-1.5">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-nx-ink-2">
+                      <BarChart3 className="size-3.5 text-nx-ink-3" aria-hidden="true" />
+                      <span>{t("crud.kpi.summary", { defaultValue: "Summary" })}</span>
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      data-testid="crud-summary-collapse"
+                      aria-expanded={true}
+                      aria-label={t("crud.kpi.collapse", {
+                        defaultValue: "Collapse key figures",
+                      })}
+                      onClick={() => handleSummaryCollapsedChange(true)}
+                      className="h-6 gap-1 px-1.5 text-xs text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
+                    >
+                      <ChevronUp className="size-3.5" aria-hidden="true" />
+                    </Button>
+                  </div>
+                  <div className="px-3 py-2.5">{effectiveSummaryContent}</div>
+                </div>
+              ) : null
+            ) : (
+              <div
+                data-testid="crud-summary-panel"
+                className="overflow-hidden rounded-nx-md border border-nx-line bg-nx-surface"
+              >
+                <div className="flex items-center justify-between gap-2 px-3 py-1.5">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-nx-ink-2">
+                    <BarChart3 className="size-3.5 text-nx-ink-3" aria-hidden="true" />
+                    <span>{t("crud.kpi.summary", { defaultValue: "Summary" })}</span>
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    data-testid="crud-summary-toggle"
+                    aria-expanded={!summaryCollapsed}
+                    onClick={() => handleSummaryCollapsedChange(!summaryCollapsed)}
+                    className="h-6 gap-1 px-1.5 text-xs text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
+                  >
+                    {summaryCollapsed ? (
+                      <ChevronDown className="size-3.5" aria-hidden="true" />
+                    ) : (
+                      <ChevronUp className="size-3.5" aria-hidden="true" />
+                    )}
+                  </Button>
+                </div>
+                {!summaryCollapsed && (
+                  <div className="border-t border-nx-line px-3 py-2.5">
+                    {effectiveSummaryContent}
+                  </div>
+                )}
+              </div>
+            ))}
+          {config?.kpiCards &&
+            (config.kpiStyle === "compact" && isStatGridItemsArray(config.kpiCards) ? (
+              <KpiCompactStrip
+                items={config.kpiCards}
+                collapsible={isSummaryCollapsible}
+                defaultCollapsed={Boolean(initialSummaryCollapsed)}
+                collapsed={hostSummaryToggleInTabs ? summaryCollapsed : undefined}
+                hideCollapsedPlaceholder={hostSummaryToggleInTabs}
+                onCollapsedChange={handleSummaryCollapsedChange}
+              />
+            ) : isStatGridItemsArray(config.kpiCards) ? (
+              <StatGrid
+                items={config.kpiCards}
+                columns={
+                  config.kpiCards.length === 5
+                    ? 5
+                    : config.kpiCards.length === 3
+                      ? 3
+                      : config.kpiCards.length === 2
+                        ? 2
+                        : 4
+                }
+              />
+            ) : isStatGridProps(config.kpiCards) ? (
+              <StatGrid {...config.kpiCards} />
+            ) : (
+              <>{config.kpiCards}</>
+            ))}
         </div>
       )}
 
-      {/* Custom header content */}
-      {config?.customHeaderContent && <div className="mb-6">{config.customHeaderContent}</div>}
+      {/* Optional counted status filter tabs or underline saved views */}
+      {hasStatusTabs ? (
+        <CrudStatusTabs
+          tabs={config!.statusTabs!}
+          activeKey={config!.activeStatusTab ?? config!.statusTabs![0].key}
+          onChange={(key) => config!.onStatusTabChange?.(key)}
+          variant={config?.statusTabsVariant ?? "pills"}
+          trailingAction={
+            hasUnderlineTabsRow
+              ? underlineTrailingAction
+              : !hasSavedViews
+                ? createSavedViewButton
+                : undefined
+          }
+          mobileTrailingAction={hasUnderlineTabsRow ? underlineMobileTrailingAction : undefined}
+          onCreateSavedView={config?.onCreateSavedView}
+          onManageSavedViews={config?.onManageSavedViews}
+        />
+      ) : renderSavedViewsAsTabs ? (
+        <CrudStatusTabs
+          tabs={config!.savedViews!.map((view) => ({
+            key: view.id,
+            label: view.label,
+            count: view.count,
+          }))}
+          activeKey={activeSavedView?.id ?? config!.savedViews![0].id}
+          onChange={(key) => {
+            const matched = config?.savedViews?.find((view) => view.id === key);
+            if (matched) {
+              handleSelectSavedView(matched);
+            }
+          }}
+          variant="underline"
+          trailingAction={underlineTrailingAction}
+          mobileTrailingAction={underlineMobileTrailingAction}
+          onCreateSavedView={config?.onCreateSavedView}
+          onManageSavedViews={config?.onManageSavedViews}
+        />
+      ) : null}
+
+      {/* Unified Integrated Toolbar above non-table views (Table mode docks cleanly inside DataGridToolbar) */}
+      {isIntegratedToolbar &&
+        !isTableViewMode &&
+        (Boolean(search) ||
+          Boolean(savedViewSelectorNode) ||
+          Boolean(config?.toolbarContent) ||
+          showToolbarDataExchange ||
+          showIntegratedDensityToggle ||
+          showToolbarViewSwitcher) && (
+          <div
+            role="toolbar"
+            aria-label={t("crud.toolbar.ariaLabel", { defaultValue: "Workspace toolbar" })}
+            data-testid="crud-integrated-toolbar"
+            className="flex flex-col gap-2 rounded-nx-lg border border-nx-line bg-nx-surface p-2 sm:min-h-[44px] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-3 sm:py-1.5"
+          >
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              {savedViewSelectorNode}
+              {search && (
+                <div className="relative min-w-0 flex-1 basis-full sm:basis-auto sm:min-w-[180px] sm:max-w-xs">
+                  <Search
+                    className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-nx-ink-3"
+                    aria-hidden="true"
+                  />
+                  <Input
+                    ref={activeSearchInputRef}
+                    value={integratedSearchTerm}
+                    onChange={(e) => {
+                      const nextValue = e.target.value;
+                      setIntegratedSearchTerm(nextValue);
+                      if (integratedDebounceMs === 0) {
+                        setLastIntegratedEmitted(nextValue);
+                        search.onChange?.(nextValue);
+                      }
+                    }}
+                    placeholder={
+                      search.placeholder ??
+                      t("crud.toolbar.searchPlaceholder", { defaultValue: "Search..." })
+                    }
+                    aria-label={
+                      search.placeholder ??
+                      t("crud.toolbar.searchPlaceholder", { defaultValue: "Search..." })
+                    }
+                    className="h-8 ps-8 pe-7 text-xs md:text-xs"
+                  />
+                  {integratedSearchTerm && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => {
+                        setIntegratedSearchTerm("");
+                        setLastIntegratedEmitted("");
+                        search.onChange?.("");
+                      }}
+                      aria-label={t("common.clear", { defaultValue: "Clear" })}
+                      className="absolute end-1 top-1/2 h-6 w-6 -translate-y-1/2 rounded-nx-sm p-0 text-nx-ink-3 hover:bg-transparent hover:text-nx-ink active:shadow-none focus-visible:outline-none focus-visible:shadow-nx-focus"
+                    >
+                      <X className="size-3.5" aria-hidden="true" />
+                    </Button>
+                  )}
+                </div>
+              )}
+              {config?.toolbarContent && (
+                <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                  {config.toolbarContent}
+                </div>
+              )}
+            </div>
+
+            {(showToolbarDataExchange ||
+              showIntegratedDensityToggle ||
+              showToolbarViewSwitcher) && (
+              <div className="flex flex-wrap items-center justify-between gap-1.5 sm:ms-auto sm:justify-end">
+                {showToolbarDataExchange && (
+                  <DataExchangeToolbarActions
+                    entityKey={effectiveDataExchange!.entityKey}
+                    enableMultiSheetMigration={effectiveDataExchange!.enableMultiSheetMigration}
+                    multiSheetEntityKeys={effectiveDataExchange!.multiSheetEntityKeys}
+                    activeSearch={effectiveDataExchange!.activeSearch ?? viewModel.searchValue}
+                    activeFilters={effectiveDataExchange!.activeFilters}
+                    onImportComplete={() => viewModel.refresh()}
+                    onOverlayOpenChange={setIsDataExchangeOpen}
+                  />
+                )}
+                {integratedDensityButton}
+                {showToolbarViewSwitcher && renderViewSwitcher("max-w-full")}
+              </div>
+            )}
+          </div>
+        )}
 
       {/* Non-destructive error banner when background refresh fails while existing items remain visible */}
       {viewModel.error && viewModel.items.length > 0 && (
-        <Alert
-          variant="destructive"
-          className="flex flex-wrap items-center justify-between gap-3"
-        >
+        <Alert variant="destructive" className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <AlertDescription className="text-sm">
-              {viewModel.error}
-            </AlertDescription>
+            <AlertDescription className="text-sm">{viewModel.error}</AlertDescription>
           </div>
           <Button
             type="button"
@@ -1707,7 +2608,14 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
           <>{config.customKanbanContent}</>
         ) : config?.workflowKanbanConfig ? (
           <GenericWorkflowKanban
-            config={config.workflowKanbanConfig as any}
+            config={
+              isIntegratedToolbar
+                ? {
+                    ...config.workflowKanbanConfig,
+                    hideToolbar: true,
+                  }
+                : config.workflowKanbanConfig
+            }
             items={viewModel.items || []}
             renderRowActionButtons={renderRowActionButtons}
             columns={columns}
@@ -1738,27 +2646,32 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                     new Set(
                       (viewModel.items || []).map((item: any) => {
                         const raw = item?.[groupKey];
-                        return raw === null || raw === undefined || raw === "" ? "Unassigned" : String(raw);
-                      })
-                    )
+                        return raw === null || raw === undefined || raw === ""
+                          ? "Unassigned"
+                          : String(raw);
+                      }),
+                    ),
                   ).map((key) => ({
                     stageKey: String(key),
                     label: String(key),
                   }));
 
+            const legacyKanbanConfig: WorkflowKanbanConfig<any> = {
+              stages: legacyStages.length > 0 ? legacyStages : [{ stageKey: "All", label: "All" }],
+              stageField: groupKey,
+              onMoveItem: (item: any, targetStageKey: string) => {
+                if (config?.onKanbanItemMove) {
+                  config.onKanbanItemMove(item, targetStageKey);
+                }
+              },
+              renderCard: config?.renderKanbanCard as any,
+              getItemDisplayName: config?.getItemDisplayName as any,
+              ...(isIntegratedToolbar ? { hideToolbar: true } : {}),
+            };
+
             return (
               <GenericWorkflowKanban
-                config={{
-                  stages: legacyStages.length > 0 ? legacyStages : [{ stageKey: "All", label: "All" }],
-                  stageField: groupKey,
-                  onMoveItem: (item: any, targetStageKey: string) => {
-                    if (config?.onKanbanItemMove) {
-                      config.onKanbanItemMove(item, targetStageKey);
-                    }
-                  },
-                  renderCard: config?.renderKanbanCard as any,
-                  getItemDisplayName: config?.getItemDisplayName as any,
-                }}
+                config={legacyKanbanConfig}
                 items={viewModel.items || []}
                 renderRowActionButtons={renderRowActionButtons}
                 columns={columns}
@@ -1778,6 +2691,10 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
           renderRowActionButtons={renderRowActionButtons}
           emptyState={emptyState}
           emptyLabel={t("common.noData")}
+          calendarLayout={config?.calendarLayout}
+          calendarMonth={config?.calendarMonth}
+          onCalendarMonthChange={config?.onCalendarMonthChange}
+          timeZone={config?.calendarTimeZone}
         />
       ) : activeViewMode === "SplitPane" ? (
         <CrudSplitPaneSection
@@ -1795,37 +2712,357 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
           emptyLabel={t("common.noData")}
         />
       ) : (
-        <GenericTable
-          data={viewModel.items}
-          columns={columns}
-          actions={actions}
-          loading={viewModel.loading}
-          selectable={config?.enableBulkActions === true}
-          selectedItems={viewModel.selectedItems}
-          onSelectionChange={viewModel.setSelectedItems}
-          pagination={
-            pagination && Number.isFinite(pagination.page) && Number.isFinite(pagination.pageSize)
-              ? {
-                  ...pagination,
-                  currentPage: pagination.page, // Map page to currentPage for GenericTable
+        (() => {
+          const currentItems: any[] = viewModel.items || [];
+          const explicitSelectedSplitItem =
+            activeSplitRowId != null
+              ? (currentItems.find((r) => String(r?.id) === String(activeSplitRowId)) ?? null)
+              : null;
+          const desktopInspectorItem =
+            explicitSelectedSplitItem ??
+            (config?.autoSelectFirstInSplit !== false ? (currentItems[0] ?? null) : null);
+          const tableColumns =
+            isOperationalSplit && !isBelowLg
+              ? columns.filter((col) => !col.hideWhenSplit)
+              : columns;
+
+          const resolveSplitItemTitle = (item: any): string => {
+            if (config?.getItemDisplayName) {
+              return config.getItemDisplayName(item);
+            }
+            const primaryCol = columns[0];
+            return String(
+              (primaryCol ? item?.[primaryCol.key] : undefined) ??
+                item?.name ??
+                item?.title ??
+                item?.id ??
+                title,
+            );
+          };
+
+          const renderOperationalInspectorBody = (item: any, includeHeader = true) => {
+            if (config?.renderSplitDetail) {
+              return config.renderSplitDetail(item, renderRowActionButtons(item));
+            }
+            return (
+              <div className="space-y-4">
+                {includeHeader && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-nx-line pb-3">
+                    <h3 className="min-w-0 truncate text-base font-semibold text-nx-ink">
+                      {resolveSplitItemTitle(item)}
+                    </h3>
+                    {renderRowActionButtons(item)}
+                  </div>
+                )}
+                <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {columns.map((col, idx) => {
+                    const detailRaw = item?.[col.key];
+                    return (
+                      <div
+                        key={col.key}
+                        className="rounded-nx-md border border-nx-line bg-nx-raised p-2.5 text-sm"
+                      >
+                        <dt className="text-xs text-nx-ink-3">{col.label}</dt>
+                        <dd
+                          className={cn(
+                            "mt-1 break-words font-medium text-nx-ink",
+                            (col.numeric || typeof detailRaw === "number") && "tabular-nums",
+                            col.align === "end" && "text-end",
+                            col.align === "center" && "text-center",
+                          )}
+                        >
+                          {col.render ? col.render(detailRaw, item, idx) : String(detailRaw ?? "—")}
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </div>
+            );
+          };
+
+          const hasPriorityTiers = columns.some(
+            (col) => Boolean(col.priority) || Boolean(col.defaultHidden),
+          );
+          const integratedLeadingNode =
+            isIntegratedToolbar && (savedViewSelectorNode || config?.toolbarContent) ? (
+              <>
+                {savedViewSelectorNode}
+                {config?.toolbarContent}
+              </>
+            ) : undefined;
+          const integratedTrailingNode =
+            isIntegratedToolbar &&
+            (showToolbarDataExchange || integratedDensityButton || showToolbarViewSwitcher) ? (
+              <>
+                {showToolbarDataExchange && (
+                  <DataExchangeToolbarActions
+                    entityKey={effectiveDataExchange!.entityKey}
+                    enableMultiSheetMigration={effectiveDataExchange!.enableMultiSheetMigration}
+                    multiSheetEntityKeys={effectiveDataExchange!.multiSheetEntityKeys}
+                    activeSearch={effectiveDataExchange!.activeSearch ?? viewModel.searchValue}
+                    activeFilters={effectiveDataExchange!.activeFilters}
+                    onImportComplete={() => viewModel.refresh()}
+                    onOverlayOpenChange={setIsDataExchangeOpen}
+                  />
+                )}
+                {integratedDensityButton}
+                {showToolbarViewSwitcher && renderViewSwitcher("max-w-full")}
+              </>
+            ) : undefined;
+
+          const integratedTableProps: Partial<TanStackCrudTableProps<any>> = {};
+          if (isIntegratedToolbar) {
+            integratedTableProps.toolbarTestId = "crud-integrated-toolbar";
+            integratedTableProps.hideToolbar = false;
+            integratedTableProps.toolbarLeading = integratedLeadingNode;
+            integratedTableProps.toolbarTrailing = integratedTrailingNode;
+            integratedTableProps.enableDensityToggle = Boolean(config?.enableDensityToggle);
+            if (tableDensityOverride !== undefined) {
+              integratedTableProps.density = tableDensityOverride;
+            }
+            integratedTableProps.onDensityChange = setTableDensityOverride;
+            const refreshFn =
+              config?.customTableProps?.onRefresh ??
+              (typeof viewModel?.refreshItems === "function"
+                ? () => {
+                    void viewModel.refreshItems();
+                  }
+                : typeof viewModel?.refresh === "function"
+                  ? () => {
+                      void viewModel.refresh();
+                    }
+                  : undefined);
+            if (refreshFn) {
+              integratedTableProps.onRefresh = refreshFn;
+            }
+            const exportFn =
+              config?.customTableProps?.onExport ??
+              (config?.bulkOptions?.enableCsvExport ? handleCsvExport : undefined);
+            if (exportFn) {
+              integratedTableProps.onExport = exportFn;
+            }
+            const openSavedViewsFn =
+              config?.customTableProps?.onOpenSavedViews ?? config?.onManageSavedViews;
+            if (openSavedViewsFn) {
+              integratedTableProps.onOpenSavedViews = openSavedViewsFn;
+            }
+          } else if (config?.enableDensityToggle !== undefined) {
+            integratedTableProps.enableDensityToggle = config.enableDensityToggle;
+            if (tableDensityOverride !== undefined) {
+              integratedTableProps.density = tableDensityOverride;
+            }
+            integratedTableProps.onDensityChange = setTableDensityOverride;
+          }
+          const effectiveToolbarFilters =
+            config?.customTableProps?.toolbarFilters ??
+            props.toolbarFilters ??
+            config?.toolbarFilters;
+          if (effectiveToolbarFilters !== undefined) {
+            integratedTableProps.toolbarFilters = effectiveToolbarFilters;
+          }
+          const effectiveToolbarActiveFilterCount =
+            config?.customTableProps?.toolbarActiveFilterCount ??
+            props.toolbarActiveFilterCount ??
+            config?.toolbarActiveFilterCount;
+          if (effectiveToolbarActiveFilterCount !== undefined) {
+            integratedTableProps.toolbarActiveFilterCount = effectiveToolbarActiveFilterCount;
+          }
+          const effectiveToolbarAppliedFilters =
+            config?.customTableProps?.toolbarAppliedFilters ??
+            props.toolbarAppliedFilters ??
+            config?.toolbarAppliedFilters;
+          if (effectiveToolbarAppliedFilters !== undefined) {
+            integratedTableProps.toolbarAppliedFilters = effectiveToolbarAppliedFilters;
+          }
+          if (config?.enableColumnResizing !== undefined) {
+            integratedTableProps.enableColumnResizing = config.enableColumnResizing;
+          }
+          if (hasPriorityTiers && config?.customTableProps?.enableResponsiveColumns === undefined) {
+            integratedTableProps.enableResponsiveColumns = true;
+          }
+          if (ownsBulkBarInTable && config?.enableBulkActions === true) {
+            if (wrappedTableBulkActions.length > 0) {
+              integratedTableProps.bulkActions = wrappedTableBulkActions;
+            }
+            integratedTableProps.onClearSelection = () => viewModel.setSelectedItems([]);
+          }
+
+          const customTableProps = config?.customTableProps;
+          const hasViewModelSort = typeof viewModel?.handleSortChange === "function";
+          const resolvedSortColumn = isClientSideSorting
+            ? undefined
+            : (customTableProps?.sortColumn ?? (hasViewModelSort ? viewModel.sortBy : undefined));
+          const resolvedSortDirection = isClientSideSorting
+            ? undefined
+            : (customTableProps?.sortDirection ??
+              (hasViewModelSort ? viewModel.sortDirection : undefined));
+          const resolvedOnSortChange = isClientSideSorting
+            ? undefined
+            : (customTableProps?.onSortChange ??
+              (hasViewModelSort ? viewModel.handleSortChange : undefined));
+
+          const effectiveRenderDetailDrawer =
+            props.renderDetailDrawer ?? config?.renderDetailDrawer;
+          const explicitOnRowClick = props.onRowClick ?? config?.onRowClick;
+          const customTableOnRowClick = customTableProps?.onRowClick;
+          const hasRowClick = Boolean(
+            isOperationalSplit ||
+            effectiveRenderDetailDrawer ||
+            explicitOnRowClick ||
+            customTableOnRowClick,
+          );
+          const mergedOnRowClick = hasRowClick
+            ? (row: any) => {
+                if (isOperationalSplit) {
+                  handleOperationalRowClick(row);
                 }
-              : undefined
+                if (effectiveRenderDetailDrawer) {
+                  setDetailDrawerItem(row as T);
+                }
+                explicitOnRowClick?.(row as T);
+                customTableOnRowClick?.(row);
+              }
+            : undefined;
+
+          const resolvedGetRowHref =
+            props.getRowHref ??
+            config?.getRowHref ??
+            (
+              customTableProps as
+                | { getRowHref?: (item: any) => string | null | undefined }
+                | undefined
+            )?.getRowHref;
+
+          const resolvedSelectedRowId = isOperationalSplit
+            ? desktopInspectorItem
+              ? String(desktopInspectorItem.id ?? "")
+              : null
+            : (customTableProps?.selectedRowId ??
+              (activeDetailDrawerItem
+                ? String((activeDetailDrawerItem as any)?.id ?? "")
+                : undefined));
+
+          const tableElement = (
+            <TanStackCrudTable
+              data={viewModel.items}
+              columns={tableColumns}
+              actions={actions}
+              loading={viewModel.loading}
+              selectable={config?.enableBulkActions === true}
+              selectedItems={viewModel.selectedItems}
+              onSelectionChange={
+                config?.enableBulkActions === true ? viewModel.setSelectedItems : undefined
+              }
+              pagination={
+                pagination &&
+                Number.isFinite(pagination.page) &&
+                Number.isFinite(pagination.pageSize)
+                  ? {
+                      ...pagination,
+                      currentPage: pagination.page,
+                    }
+                  : undefined
+              }
+              onSearch={search?.onChange}
+              searchValue={search?.value}
+              searchInputRef={search?.inputRef ?? activeSearchInputRef}
+              searchPlaceholder={search?.placeholder}
+              searchDebounceMs={config?.searchConfig?.debounceMs}
+              emptyMessage={
+                emptyState || <EmptyState bare icon={Inbox} title={t("common.noData")} />
+              }
+              stickyActions={config?.stickyActions}
+              renderActions={
+                config?.renderActions ? (row) => config.renderActions?.(row as T) : undefined
+              }
+              renderMobileCard={
+                config?.renderMobileCard
+                  ? (row, rowActions) =>
+                      config.renderMobileCard?.(row as T, rowActions as CrudAction<T>[] | undefined)
+                  : undefined
+              }
+              {...(integratedTableProps as Partial<TanStackCrudTableProps<any>>)}
+              {...(customTableProps || {})}
+              tableId={customTableProps?.tableId ?? resolvedTableId}
+              getRowHref={resolvedGetRowHref ? (row) => resolvedGetRowHref(row as T) : undefined}
+              selectedRowId={resolvedSelectedRowId}
+              onRowClick={mergedOnRowClick}
+              sortColumn={resolvedSortColumn}
+              sortDirection={resolvedSortDirection}
+              onSortChange={resolvedOnSortChange}
+            />
+          );
+
+          if (!isOperationalSplit || (currentItems.length === 0 && !viewModel.loading)) {
+            return tableElement;
           }
-          onSearch={search?.onChange}
-          searchValue={search?.value}
-          searchInputRef={search?.inputRef}
-          searchPlaceholder={search?.placeholder}
-          // The empty branch routes through the core EmptyState, so every CRUD
-          // list inherits the nexus empty anatomy. `bare` because the table
-          // container already draws the surface; customTableProps can still
-          // override the node below.
-          emptyMessage={emptyState || <EmptyState bare icon={Inbox} title={t("common.noData")} />}
-          stickyActions={config?.stickyActions}
-          renderActions={
-            config?.renderActions ? (row) => config.renderActions?.(row as T) : undefined
-          }
-          {...(config?.customTableProps || {})}
-        />
+
+          return (
+            <>
+              <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+                <div className="min-w-0 lg:col-span-8">{tableElement}</div>
+                <aside className="hidden min-w-0 lg:sticky lg:top-4 lg:col-span-4 lg:block">
+                  <Card className="flex max-h-[calc(100dvh-8rem)] flex-col overflow-hidden border-nx-line bg-nx-surface">
+                    <div className="custom-scrollbar flex-1 overflow-y-auto p-4">
+                      {desktopInspectorItem ? (
+                        renderOperationalInspectorBody(desktopInspectorItem, true)
+                      ) : viewModel.loading ? (
+                        <div
+                          className="space-y-3"
+                          aria-busy="true"
+                          aria-label={t("common.loading", { defaultValue: "Loading" })}
+                        >
+                          <Skeleton className="h-5 w-2/3" />
+                          <Skeleton className="h-14 w-full rounded-nx-md" />
+                          <Skeleton className="h-14 w-full rounded-nx-md" />
+                        </div>
+                      ) : (
+                        <EmptyState
+                          bare
+                          icon={Inbox}
+                          title={t("crud.split.selectRecord", {
+                            defaultValue: "Select a record to inspect",
+                          })}
+                        />
+                      )}
+                    </div>
+                  </Card>
+                </aside>
+              </div>
+
+              {isBelowLg && explicitSelectedSplitItem && (
+                <DetailSheet
+                  open={true}
+                  onOpenChange={(open) => {
+                    if (!open) handleClearOperationalSelection();
+                  }}
+                  title={resolveSplitItemTitle(explicitSelectedSplitItem)}
+                  width={config?.splitInspectorWidth ?? "lg"}
+                  side="end"
+                >
+                  {config?.renderSplitDetail ? (
+                    <DetailSheetBody className="p-5 pt-12 sm:p-6">
+                      {renderOperationalInspectorBody(explicitSelectedSplitItem, true)}
+                    </DetailSheetBody>
+                  ) : (
+                    <>
+                      <DetailSheetHeader className="flex items-center justify-between gap-2">
+                        <h3 className="text-base font-semibold text-nx-ink truncate">
+                          {resolveSplitItemTitle(explicitSelectedSplitItem)}
+                        </h3>
+                        {renderRowActionButtons(explicitSelectedSplitItem)}
+                      </DetailSheetHeader>
+                      <DetailSheetBody className="p-5 sm:p-6">
+                        {renderOperationalInspectorBody(explicitSelectedSplitItem, false)}
+                      </DetailSheetBody>
+                    </>
+                  )}
+                </DetailSheet>
+              )}
+            </>
+          );
+        })()
       )}
 
       {/* Custom footer content */}
@@ -1890,7 +3127,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                   // this point: the dialog must stay mounted for that error to
                   // be visible.
                   throw new Error(
-                    "Custom field values could not be saved: this screen's create response did not return an id. entityTypeKey requires createItem to resolve to { id }."
+                    "Custom field values could not be saved: this screen's create response did not return an id. entityTypeKey requires createItem to resolve to { id }.",
                   );
                 }
                 // Let a save failure here propagate too — same reasoning as
@@ -1899,7 +3136,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                 await getCustomFieldsExtensionOrThrow().saveValues(
                   config.entityTypeKey,
                   newId,
-                  customFieldValues
+                  customFieldValues,
                 );
                 void customFieldsForCreate.refetch();
               }
@@ -1992,7 +3229,7 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
                 await getCustomFieldsExtensionOrThrow().saveValues(
                   config.entityTypeKey,
                   viewModel.editingItem.id,
-                  customFieldValues
+                  customFieldValues,
                 );
                 void customFieldsForEdit.refetch();
               }
@@ -2057,6 +3294,70 @@ function GenericCrudViewInner<T>(props: GenericCrudViewProps<T>) {
         </DialogContent>
       </Dialog>
 
+      {/* Right-Side Detail Inspector Drawer (desktop sm:max-w-lg / full-height < md) */}
+      {(() => {
+        const effectiveRenderDetailDrawer = props.renderDetailDrawer ?? config?.renderDetailDrawer;
+        if (!effectiveRenderDetailDrawer) return null;
+        const effectiveDetailDrawerTitle = props.detailDrawerTitle ?? config?.detailDrawerTitle;
+        const drawerItem = activeDetailDrawerItem;
+        const drawerTitle = drawerItem
+          ? (effectiveDetailDrawerTitle?.(drawerItem) ??
+            config?.getItemDisplayName?.(drawerItem) ??
+            String(
+              (drawerItem as any)?.name ??
+                (drawerItem as any)?.title ??
+                (drawerItem as any)?.id ??
+                title,
+            ))
+          : title;
+        const drawerSubtitle =
+          drawerItem && config?.detailDrawerSubtitle
+            ? config.detailDrawerSubtitle(drawerItem)
+            : undefined;
+        const editAction = actions?.find((a) => a.isEdit);
+        const canEditFromDrawer = Boolean(
+          editAction ||
+          (effectivePermissions.canUpdate &&
+            typeof viewModel?.openEditModal === "function" &&
+            (config?.editFields || propEditFields || createFields)),
+        );
+        const handleDrawerEdit =
+          drawerItem && canEditFromDrawer
+            ? () => {
+                closeDetailDrawer();
+                if (editAction?.onClick) {
+                  void editAction.onClick(drawerItem);
+                } else {
+                  viewModel.openEditModal?.(drawerItem);
+                }
+              }
+            : undefined;
+        const drawerActions = actions?.filter((a) => !a.isEdit);
+
+        return (
+          <CrudDetailDrawer<T>
+            open={Boolean(drawerItem)}
+            onOpenChange={(nextOpen) => {
+              if (!nextOpen) {
+                closeDetailDrawer();
+              }
+            }}
+            item={drawerItem}
+            title={drawerTitle}
+            subtitle={drawerSubtitle}
+            actions={drawerActions}
+            onEdit={handleDrawerEdit}
+          >
+            {drawerItem
+              ? effectiveRenderDetailDrawer(drawerItem, {
+                  close: closeDetailDrawer,
+                  onEdit: handleDrawerEdit,
+                })
+              : null}
+          </CrudDetailDrawer>
+        );
+      })()}
+
       {/* Professional confirmation dialog for delete and confirmed action operations */}
       <ConfirmationDialog
         open={actionConfirmation.isOpen}
@@ -2091,10 +3392,299 @@ function getCustomFieldsExtensionOrThrow() {
   const api = getCustomFieldsExtension();
   if (!api) {
     throw new Error(
-      "entityTypeKey was set on a CrudConfig but the CustomFields extension is not registered — check that src/app/layout.tsx imports the CustomFields bootstrap module."
+      "entityTypeKey was set on a CrudConfig but the CustomFields extension is not registered — check that src/app/layout.tsx imports the CustomFields bootstrap module.",
     );
   }
   return api;
+}
+
+function useIsBelowLg(): boolean {
+  const [isBelowLg, setIsBelowLg] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return;
+    }
+    const mql = window.matchMedia("(max-width: 1023px)");
+    const sync = () => setIsBelowLg(mql.matches);
+    sync();
+    if (typeof mql.addEventListener === "function") {
+      mql.addEventListener("change", sync);
+      return () => mql.removeEventListener("change", sync);
+    }
+    mql.addListener?.(sync);
+    return () => mql.removeListener?.(sync);
+  }, []);
+
+  return isBelowLg;
+}
+
+function isStatGridProps(value: unknown): value is StatGridProps {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !isValidElement(value) &&
+    Array.isArray((value as StatGridProps).items)
+  );
+}
+
+function isStatGridItemsArray(value: unknown): value is StatGridItem[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) => typeof item === "object" && item !== null && "label" in item && "value" in item,
+    )
+  );
+}
+
+const COMPACT_KPI_COLS: Record<number, string> = {
+  1: "grid-cols-1",
+  2: "grid-cols-2",
+  3: "grid-cols-2 sm:grid-cols-3",
+  4: "grid-cols-2 lg:grid-cols-4",
+  5: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5",
+  6: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6",
+};
+
+export interface KpiCompactStripProps {
+  items: StatGridItem[];
+  collapsible?: boolean;
+  defaultCollapsed?: boolean;
+  /** Controlled collapsed state (used when `Summary v` toggle lives on the underline tab bar). */
+  collapsed?: boolean;
+  /** Suppresses the standalone collapsed bar when an external host renders the `Summary v` toggle. */
+  hideCollapsedPlaceholder?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
+  className?: string;
+}
+
+/**
+ * KpiCompactStrip — the ultra-slim horizontal Summary strip (`14-summary.png`).
+ *
+ * Desktop (`>= md`): single horizontal row with inline `label  value` pairs,
+ * vertical hairline dividers, and a subtle trailing collapse chevron.
+ * Mobile (`< md`): crisp 2-column grid of stacked metric pairs (`mobile-390/14-summary.png`).
+ */
+export function KpiCompactStrip({
+  items,
+  collapsible = false,
+  defaultCollapsed = false,
+  collapsed: controlledCollapsed,
+  hideCollapsedPlaceholder = false,
+  onCollapsedChange,
+  className,
+}: KpiCompactStripProps) {
+  const { t, direction } = useCrudI18n();
+  const [internalCollapsed, setInternalCollapsed] = useState<boolean>(Boolean(defaultCollapsed));
+  const [mobileExpanded, setMobileExpanded] = useState<boolean>(false);
+
+  if (!items || items.length === 0) return null;
+
+  const isControlled = controlledCollapsed !== undefined;
+  const isCollapsed = isControlled ? controlledCollapsed : internalCollapsed;
+
+  const ariaLabel = t("crud.kpi.ariaLabel", { defaultValue: "Key figures" });
+  const handleToggleCollapse = () => {
+    const next = !isCollapsed;
+    if (!isControlled) {
+      setInternalCollapsed(next);
+    }
+    onCollapsedChange?.(next);
+  };
+
+  if (collapsible && isCollapsed) {
+    if (hideCollapsedPlaceholder) {
+      return null;
+    }
+    return (
+      <div
+        dir={direction}
+        data-testid="kpi-compact-strip"
+        data-collapsed="true"
+        className={cn(
+          "flex min-h-9 items-center justify-between gap-2 rounded-nx-md border border-nx-line bg-nx-surface px-3 py-1.5",
+          className,
+        )}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="truncate text-xs font-medium text-nx-ink-2">{ariaLabel}</span>
+          <Badge variant="neutral" className="rounded-full px-1.5 py-0 text-[11px] tabular-nums">
+            {items.length}
+          </Badge>
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={handleToggleCollapse}
+          aria-expanded={false}
+          aria-label={t("crud.kpi.expand", { defaultValue: "Expand key figures" })}
+          className="h-7 w-7 shrink-0 text-nx-ink-2 hover:text-nx-ink"
+        >
+          <ChevronDown className="size-4" aria-hidden="true" />
+        </Button>
+      </div>
+    );
+  }
+
+  const gridColsClass =
+    COMPACT_KPI_COLS[items.length] ?? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4";
+
+  const handleCollapseClick = () => {
+    if (!isControlled && mobileExpanded) {
+      setMobileExpanded(false);
+      return;
+    }
+    handleToggleCollapse();
+  };
+
+  return (
+    <div
+      dir={direction}
+      data-testid="kpi-compact-strip"
+      data-collapsed="false"
+      data-mobile-expanded={isControlled || mobileExpanded ? "true" : "false"}
+      className={cn("overflow-hidden rounded-nx-md border border-nx-line bg-nx-surface", className)}
+    >
+      {!isControlled && !mobileExpanded && (
+        <div
+          data-testid="kpi-compact-mobile-summary"
+          className="flex min-h-9 items-center justify-between gap-2 px-3 py-1.5 md:hidden"
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-xs font-medium text-nx-ink-2">{ariaLabel}</span>
+            <Badge variant="neutral" className="rounded-full px-1.5 py-0 text-[11px] tabular-nums">
+              {items.length}
+            </Badge>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => setMobileExpanded(true)}
+            aria-expanded={false}
+            aria-label={t("crud.kpi.expand", { defaultValue: "Expand key figures" })}
+            data-testid="kpi-compact-mobile-expand"
+            className="h-7 w-7 shrink-0 text-nx-ink-2 hover:text-nx-ink"
+          >
+            <ChevronDown className="size-4" aria-hidden="true" />
+          </Button>
+        </div>
+      )}
+
+      <div
+        className={cn(
+          isControlled || mobileExpanded ? "flex items-stretch" : "hidden md:flex md:items-stretch",
+        )}
+      >
+        <ul
+          className={cn("-ms-px -mt-px grid min-w-0 flex-1 list-none p-0", gridColsClass)}
+          aria-label={ariaLabel}
+        >
+          {items.map((item, index) => {
+            const trendSign = item.trend ? (Math.sign(item.trend.value) < 0 ? "−" : "+") : "";
+            const trendIsGood = item.trend
+              ? item.invertTrend
+                ? item.trend.value <= 0
+                : item.trend.value >= 0
+              : false;
+            const Icon = item.icon;
+            const iconNode = Icon ? (
+              isValidElement(Icon) ? (
+                <span className="shrink-0 text-nx-ink-3 [&>svg]:size-3.5" aria-hidden="true">
+                  {Icon}
+                </span>
+              ) : (
+                (() => {
+                  const IconComp = Icon as LucideIcon;
+                  return (
+                    <IconComp className="size-3.5 shrink-0 text-nx-ink-3" aria-hidden="true" />
+                  );
+                })()
+              )
+            ) : null;
+
+            const content = (
+              <>
+                {iconNode && <div className="shrink-0">{iconNode}</div>}
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5 md:flex-row md:items-center md:justify-between md:gap-2.5">
+                  <span className="truncate text-xs font-medium text-nx-ink-3">{item.label}</span>
+                  <span className="flex min-w-0 shrink-0 flex-wrap items-baseline gap-1.5">
+                    <span className="min-w-0 max-w-full truncate text-base font-bold tabular-nums leading-tight text-nx-ink md:text-sm md:leading-none">
+                      {item.value}
+                    </span>
+                    {item.suffix && (
+                      <span className="text-xs font-medium text-nx-ink-3">{item.suffix}</span>
+                    )}
+                    {item.trend && (
+                      <span
+                        className={cn(
+                          "text-xs font-medium tabular-nums",
+                          Math.sign(item.trend.value) === 0
+                            ? "text-nx-ink-3"
+                            : trendIsGood
+                              ? "text-success"
+                              : "text-destructive",
+                        )}
+                      >
+                        {trendSign}
+                        {Math.abs(item.trend.value)}%
+                      </span>
+                    )}
+                  </span>
+                </div>
+              </>
+            );
+
+            return (
+              <li
+                key={item.id ?? `${item.label}-${index}`}
+                className={cn(
+                  "min-w-0 border-s border-t border-nx-line bg-nx-surface",
+                  item.active && "bg-nx-accent-wash",
+                )}
+              >
+                {item.onClick ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={item.onClick}
+                    className="flex h-full w-full min-w-0 items-center justify-start gap-2 rounded-none px-3 py-2 text-start font-normal transition-colors duration-nx-micro ease-nx-enter hover:bg-nx-hover active:shadow-none focus-visible:outline-none focus-visible:shadow-nx-focus md:px-4 md:py-2"
+                  >
+                    {content}
+                  </Button>
+                ) : (
+                  <div className="flex h-full min-w-0 items-center gap-2 px-3 py-2 md:px-4 md:py-2">
+                    {content}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        {(collapsible || (!isControlled && mobileExpanded)) && (
+          <div
+            className={cn(
+              "shrink-0 items-center border-s border-nx-line bg-nx-surface px-1.5",
+              collapsible ? "flex" : "flex md:hidden",
+            )}
+          >
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={handleCollapseClick}
+              aria-expanded={true}
+              aria-label={t("crud.kpi.collapse", { defaultValue: "Collapse key figures" })}
+              className="h-7 w-7 text-nx-ink-3 hover:text-nx-ink"
+            >
+              <ChevronUp className="size-4" aria-hidden="true" />
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
 
 function CustomFieldsExtensionTrigger(props: {

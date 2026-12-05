@@ -32,14 +32,16 @@ export const CRM_CURRENCY_OPTIONS = SUPPORTED_CURRENCIES.map((c) => ({
 /** Stage gate validation strictness mode. */
 export type CrmStageGateStrictness = "strict" | "advisory" | "custom";
 /** Entity type keys supported by CRM custom fields. */
-export type CrmEntityTypeKey =
-  | "crm.opportunity"
-  | "crm.lead"
-  | "crm.account"
-  | "crm.contact";
+export type CrmEntityTypeKey = "crm.opportunity" | "crm.lead" | "crm.account" | "crm.contact";
 
 /** Supported data value types for CRM custom field definitions. */
-export type CrmCustomFieldValueType = "Text" | "Number" | "Currency" | "Date" | "Select" | "Boolean";
+export type CrmCustomFieldValueType =
+  | "Text"
+  | "Number"
+  | "Currency"
+  | "Date"
+  | "Select"
+  | "Boolean";
 
 /** Custom field definition bound to CRM entities and optional stage exit gates. */
 export interface CrmCustomFieldDefinition {

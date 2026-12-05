@@ -46,7 +46,7 @@ export function MockChartsRow({ className }: MockChartsRowProps) {
                   "h-auto rounded-nx-control px-2 py-1 text-xs font-normal",
                   i === 1
                     ? "bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill hover:text-nx-on-fill"
-                    : "text-nx-ink-3 hover:bg-nx-hover"
+                    : "text-nx-ink-3 hover:bg-nx-hover",
                 )}
               >
                 {period}

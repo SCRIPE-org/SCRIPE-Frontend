@@ -30,11 +30,7 @@ import { Eye, EyeOff, Lock, User, Mail, ArrowLeft, KeyRound, Accessibility } fro
 import { LanguageSwitcher } from "@core/ui/layout/common/language-switcher";
 import { ThemeSwitcher } from "@core/ui/layout/common/theme-switcher";
 import { BRAND } from "@core/config/branding";
-import {
-  buildSafePerPageBgCss,
-  sanitizeCss,
-  sanitizeCssAssetUrl,
-} from "@core/common/sanitize";
+import { buildSafePerPageBgCss, sanitizeCss, sanitizeCssAssetUrl } from "@core/common/sanitize";
 import {
   isTrustedSameOriginParentMessage,
   parseStudioDraftUpdateMessage,
@@ -205,10 +201,7 @@ export function LoginPreviewShell() {
   const effectiveLayout = (pageOverride.layout as string) || layout;
 
   // Per-page background CSS override (M9) — built with strict CSS property allowlisting
-  const perPageBgCss = buildSafePerPageBgCss(
-    activePageId,
-    pageOverride as Record<string, unknown>
-  );
+  const perPageBgCss = buildSafePerPageBgCss(activePageId, pageOverride as Record<string, unknown>);
 
   // Per-page custom CSS
   const perPageCustomCss = ((pageOverride as Record<string, unknown>).customCss as string) || "";
@@ -707,7 +700,7 @@ export function LoginPreviewShell() {
           gridRows={effectiveCanvasGridRows}
           canvasBackground={effectiveCanvasBackground as any}
           positionMode={effectiveCanvasPositionMode}
-        />
+        />,
       );
     }
 
@@ -737,7 +730,7 @@ export function LoginPreviewShell() {
               position="right"
               transparent={isUnifiedBg}
             />
-          </div>
+          </div>,
         );
 
       case "centered":

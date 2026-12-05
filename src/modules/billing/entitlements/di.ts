@@ -147,21 +147,21 @@ export function getEntitlementsContainer(): EntitlementsContainer {
     const billingService: IBillingService = new BillingService(apiService);
     const tenantPlanService: ITenantPlanService = new TenantPlanService(apiService);
     const userSubscriptionService: IUserSubscriptionService = new UserSubscriptionService(
-      apiService
+      apiService,
     );
     const connectService: IConnectService = new ConnectService(apiService);
     const platformStripeService: IPlatformStripeService = new PlatformStripeService(apiService);
     const analyticsService: IAnalyticsService = new AnalyticsService(apiService);
     const tenantGatewayService: ITenantGatewayService = new TenantGatewayService(apiService);
     const commissionLedgerService: ICommissionLedgerService = new CommissionLedgerService(
-      apiService
+      apiService,
     );
     const editionCategoryService: IEditionCategoryService = new EditionCategoryService(apiService);
     const onboardingQuestionService: IOnboardingQuestionService = new OnboardingQuestionService(
-      apiService
+      apiService,
     );
     const recommendationRuleService: IRecommendationRuleService = new RecommendationRuleService(
-      apiService
+      apiService,
     );
     const signupContentService: ISignupContentService = new SignupContentService(apiService);
 

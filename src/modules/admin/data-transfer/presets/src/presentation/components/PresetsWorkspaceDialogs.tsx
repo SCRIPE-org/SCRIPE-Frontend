@@ -54,9 +54,7 @@ export function PresetsWorkspaceDialogs({
     <>
       <DeletePresetDialog
         preset={presetToDelete}
-        entityDisplayName={
-          presetToDelete ? resolveEntityName(presetToDelete.entityKey) : undefined
-        }
+        entityDisplayName={presetToDelete ? resolveEntityName(presetToDelete.entityKey) : undefined}
         open={isDeleteDialogOpen}
         onClose={closeDeleteDialog}
         onConfirm={confirmDeletePreset}

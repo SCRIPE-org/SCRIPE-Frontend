@@ -12,7 +12,10 @@ import type {
   DowngradeImpactReport,
 } from "../../domain/entities/Subscription";
 import type { ExportParams, ExportFileResult } from "../../domain/entities/SubscriptionExport";
-import type { ISubscriptionService } from "../../domain/interfaces/ISubscriptionService";
+import type {
+  ISubscriptionService,
+  SubscriptionListQueryParams,
+} from "../../domain/interfaces/ISubscriptionService";
 import { SubscriptionMapper } from "../mappers/SubscriptionMapper";
 
 /**
@@ -24,13 +27,16 @@ export class SubscriptionRepository implements ISubscriptionRepository {
 
   // ── Queries ──
 
-  async getAll(): Promise<GlobalSubscriptionItem[]> {
-    const models = await this.service.getAll();
+  async getAll(params?: SubscriptionListQueryParams): Promise<GlobalSubscriptionItem[]> {
+    const models = await this.service.getAll(params);
     return models.map(SubscriptionMapper.toGlobalItem);
   }
 
-  async getByTenant(tenantId: string): Promise<SubscriptionListItem[]> {
-    const models = await this.service.getByTenant(tenantId);
+  async getByTenant(
+    tenantId: string,
+    params?: SubscriptionListQueryParams,
+  ): Promise<SubscriptionListItem[]> {
+    const models = await this.service.getByTenant(tenantId, params);
     return models.map(SubscriptionMapper.toListItem);
   }
 
@@ -67,7 +73,7 @@ export class SubscriptionRepository implements ISubscriptionRepository {
       currency?: string;
       promotionId?: string;
       skipPayment?: boolean;
-    }
+    },
   ): Promise<string> {
     const result = await this.service.assign(tenantId, data);
     return result.id;
@@ -81,7 +87,7 @@ export class SubscriptionRepository implements ISubscriptionRepository {
       promoCode?: string;
       currency?: string;
       promotionId?: string;
-    }
+    },
   ): Promise<void> {
     await this.service.change(tenantId, data);
   }
@@ -99,7 +105,7 @@ export class SubscriptionRepository implements ISubscriptionRepository {
     reason: string,
     useFallback?: boolean,
     refundType?: string,
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ): Promise<void> {
     await this.service.suspend(tenantId, reason, useFallback, refundType, customRefundAmount);
   }
@@ -113,7 +119,7 @@ export class SubscriptionRepository implements ISubscriptionRepository {
     reason?: string,
     useFallback?: boolean,
     refundType?: string,
-    customRefundAmount?: number
+    customRefundAmount?: number,
   ): Promise<void> {
     await this.service.cancel(tenantId, reason, useFallback, refundType, customRefundAmount);
   }
@@ -128,7 +134,7 @@ export class SubscriptionRepository implements ISubscriptionRepository {
 
   async getDowngradeImpact(
     tenantId: string,
-    targetEditionId: string
+    targetEditionId: string,
   ): Promise<DowngradeImpactReport> {
     return this.service.getDowngradeImpact(tenantId, targetEditionId);
   }

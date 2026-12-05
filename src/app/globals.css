@@ -4,6 +4,7 @@
 @import "./fonts.css";
 @import "./tenant-dashboard-widgets.css";
 @import "sileo/styles.css";
+@import "./academy-effects.css";
 
 /* ============================================================================
    SILEO TOAST SYSTEM — NEXUS DESIGN SYSTEM INTEGRATION & OVERRIDES
@@ -30,32 +31,27 @@ html:root,
 
 /* Crisp matte slab boundary + elevation depth tracking active polarity & high contrast */
 [data-sileo-toast] {
-  filter: drop-shadow(0 0 1px rgba(13, 13, 14, 0.24))
-    drop-shadow(0 8px 24px rgba(13, 13, 14, 0.1))
+  filter: drop-shadow(0 0 1px rgba(13, 13, 14, 0.24)) drop-shadow(0 8px 24px rgba(13, 13, 14, 0.1))
     drop-shadow(0 2px 6px rgba(13, 13, 14, 0.05));
 }
 
 [data-sileo-toast]:hover {
   filter: drop-shadow(0 0 1px rgba(13, 13, 14, 0.34))
-    drop-shadow(0 14px 32px rgba(13, 13, 14, 0.14))
-    drop-shadow(0 4px 10px rgba(13, 13, 14, 0.08));
+    drop-shadow(0 14px 32px rgba(13, 13, 14, 0.14)) drop-shadow(0 4px 10px rgba(13, 13, 14, 0.08));
 }
 
 .dark [data-sileo-toast] {
   filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.18))
-    drop-shadow(0 12px 32px rgba(0, 0, 0, 0.78))
-    drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+    drop-shadow(0 12px 32px rgba(0, 0, 0, 0.78)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
 }
 
 .dark [data-sileo-toast]:hover {
   filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.28))
-    drop-shadow(0 16px 40px rgba(0, 0, 0, 0.88))
-    drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
+    drop-shadow(0 16px 40px rgba(0, 0, 0, 0.88)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
 }
 
 html:root[data-high-contrast="true"] [data-sileo-toast] {
-  filter: drop-shadow(0 0 1.25px var(--nx-line-hi))
-    drop-shadow(0 10px 28px rgba(0, 0, 0, 0.25));
+  filter: drop-shadow(0 0 1.25px var(--nx-line-hi)) drop-shadow(0 10px 28px rgba(0, 0, 0, 0.25));
 }
 
 /* Header pill spacing & truncation guard (keep innerRef unconstrained so Sileo measures full intrinsic pill width) */
@@ -125,12 +121,16 @@ html:root[data-high-contrast="true"] [data-sileo-toast] {
   margin-top: 0.625rem;
   text-decoration: none;
   border-radius: var(--nx-radius-control, 8px);
-  transition: background-color var(--nx-t-micro, 140ms) var(--nx-ease-enter, ease),
+  transition:
+    background-color var(--nx-t-micro, 140ms) var(--nx-ease-enter, ease),
     border-color var(--nx-t-micro, 140ms) var(--nx-ease-enter, ease);
 }
 
 :where([data-sileo-viewport] [data-sileo-button]:hover) {
-  background-color: var(--sileo-btn-bg-hover, color-mix(in srgb, var(--nx-raised) 88%, var(--nx-ink)));
+  background-color: var(
+    --sileo-btn-bg-hover,
+    color-mix(in srgb, var(--nx-raised) 88%, var(--nx-ink))
+  );
   border-color: var(--nx-ink-3);
 }
 
@@ -145,11 +145,15 @@ html:root[data-high-contrast="true"] [data-sileo-toast] {
   pointer-events: none;
 }
 
-[data-sileo-viewport] [data-sileo-toast]:not([data-expanded="true"]) [data-sileo-content][data-edge="bottom"]:not([data-visible="true"]) {
+[data-sileo-viewport]
+  [data-sileo-toast]:not([data-expanded="true"])
+  [data-sileo-content][data-edge="bottom"]:not([data-visible="true"]) {
   clip-path: inset(0 0 100% 0);
 }
 
-[data-sileo-viewport] [data-sileo-toast]:not([data-expanded="true"]) [data-sileo-content][data-edge="top"]:not([data-visible="true"]) {
+[data-sileo-viewport]
+  [data-sileo-toast]:not([data-expanded="true"])
+  [data-sileo-content][data-edge="top"]:not([data-visible="true"]) {
   clip-path: inset(100% 0 0 0);
 }
 
@@ -2120,35 +2124,129 @@ html {
    All .card elements fade up with cascading delay
    (excluded inside floating overlays and spin/pulse utilities)
    ======================================== */
-:root[data-animation="moderate"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"], [data-dropdown-portal="true"] *, [role="menu"], [role="menu"] *, [role="listbox"], [role="listbox"] *, [role="tooltip"], [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"],
+    [data-dropdown-portal="true"] *,
+    [role="menu"],
+    [role="menu"] *,
+    [role="listbox"],
+    [role="listbox"] *,
+    [role="tooltip"],
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation: nxFadeUp 0.4s ease-out both;
 }
 
-:root[data-animation="moderate"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(1) {
+:root[data-animation="moderate"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(1) {
   animation-delay: 0ms;
 }
-:root[data-animation="moderate"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(2) {
+:root[data-animation="moderate"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(2) {
   animation-delay: 60ms;
 }
-:root[data-animation="moderate"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(3) {
+:root[data-animation="moderate"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(3) {
   animation-delay: 120ms;
 }
-:root[data-animation="moderate"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(4) {
+:root[data-animation="moderate"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(4) {
   animation-delay: 180ms;
 }
-:root[data-animation="moderate"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(5) {
+:root[data-animation="moderate"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(5) {
   animation-delay: 240ms;
 }
-:root[data-animation="moderate"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(6) {
+:root[data-animation="moderate"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(6) {
   animation-delay: 300ms;
 }
-:root[data-animation="moderate"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(7) {
+:root[data-animation="moderate"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(7) {
   animation-delay: 360ms;
 }
-:root[data-animation="moderate"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(8) {
+:root[data-animation="moderate"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(8) {
   animation-delay: 400ms;
 }
-:root[data-animation="moderate"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(n + 9) {
+:root[data-animation="moderate"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(n + 9) {
   animation-delay: 420ms;
 }
 
@@ -2156,41 +2254,161 @@ html {
    MODERATE — Table Row Stagger
    tbody rows fade up with micro-delay
    ======================================== */
-:root[data-animation="moderate"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation: nxFadeUp 0.3s ease-out both;
 }
 
-:root[data-animation="moderate"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(1) {
+:root[data-animation="moderate"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(1) {
   animation-delay: 0ms;
 }
-:root[data-animation="moderate"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(2) {
+:root[data-animation="moderate"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(2) {
   animation-delay: 30ms;
 }
-:root[data-animation="moderate"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(3) {
+:root[data-animation="moderate"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(3) {
   animation-delay: 60ms;
 }
-:root[data-animation="moderate"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(4) {
+:root[data-animation="moderate"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(4) {
   animation-delay: 90ms;
 }
-:root[data-animation="moderate"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(5) {
+:root[data-animation="moderate"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(5) {
   animation-delay: 120ms;
 }
-:root[data-animation="moderate"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(6) {
+:root[data-animation="moderate"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(6) {
   animation-delay: 150ms;
 }
-:root[data-animation="moderate"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(7) {
+:root[data-animation="moderate"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(7) {
   animation-delay: 180ms;
 }
-:root[data-animation="moderate"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(8) {
+:root[data-animation="moderate"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(8) {
   animation-delay: 210ms;
 }
-:root[data-animation="moderate"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(9) {
+:root[data-animation="moderate"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(9) {
   animation-delay: 240ms;
 }
-:root[data-animation="moderate"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(10) {
+:root[data-animation="moderate"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(10) {
   animation-delay: 270ms;
 }
-:root[data-animation="moderate"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(n + 11) {
+:root[data-animation="moderate"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(n + 11) {
   animation-delay: 300ms;
 }
 
@@ -2198,37 +2416,205 @@ html {
    MODERATE — Grid Children Stagger
    KPI cards, stat grids, feature grids
    ======================================== */
-:root[data-animation="moderate"] .grid > .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="moderate"] .grid > div > .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  .grid
+  > .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="moderate"]
+  .grid
+  > div
+  > .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation: nxScaleIn 0.35s ease-out both;
 }
 
-:root[data-animation="moderate"] .grid > :nth-child(1):not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="moderate"] .grid > div:nth-child(1) > .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  .grid
+  > :nth-child(1):not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="moderate"]
+  .grid
+  > div:nth-child(1)
+  > .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation-delay: 0ms;
 }
-:root[data-animation="moderate"] .grid > :nth-child(2):not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="moderate"] .grid > div:nth-child(2) > .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  .grid
+  > :nth-child(2):not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="moderate"]
+  .grid
+  > div:nth-child(2)
+  > .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation-delay: 70ms;
 }
-:root[data-animation="moderate"] .grid > :nth-child(3):not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="moderate"] .grid > div:nth-child(3) > .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  .grid
+  > :nth-child(3):not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="moderate"]
+  .grid
+  > div:nth-child(3)
+  > .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation-delay: 140ms;
 }
-:root[data-animation="moderate"] .grid > :nth-child(4):not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="moderate"] .grid > div:nth-child(4) > .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  .grid
+  > :nth-child(4):not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="moderate"]
+  .grid
+  > div:nth-child(4)
+  > .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation-delay: 210ms;
 }
-:root[data-animation="moderate"] .grid > :nth-child(5):not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="moderate"] .grid > div:nth-child(5) > .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  .grid
+  > :nth-child(5):not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="moderate"]
+  .grid
+  > div:nth-child(5)
+  > .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation-delay: 260ms;
 }
-:root[data-animation="moderate"] .grid > :nth-child(6):not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="moderate"] .grid > div:nth-child(6) > .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  .grid
+  > :nth-child(6):not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="moderate"]
+  .grid
+  > div:nth-child(6)
+  > .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation-delay: 300ms;
 }
-:root[data-animation="moderate"] .grid > :nth-child(n + 7):not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="moderate"] .grid > div:nth-child(n + 7) > .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  .grid
+  > :nth-child(n + 7):not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="moderate"]
+  .grid
+  > div:nth-child(n + 7)
+  > .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation-delay: 340ms;
 }
 
@@ -2236,7 +2622,16 @@ html {
    MODERATE — Tab Content Entrance
    Tab panels fade in when switching tabs
    ======================================== */
-:root[data-animation="moderate"] [role="tabpanel"]:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  [role="tabpanel"]:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation: nxFadeUp 0.3s ease-out both;
 }
 
@@ -2244,12 +2639,27 @@ html {
    MODERATE — Page Title / Header Entrance
    h1 elements slide in subtly
    ======================================== */
-:root[data-animation="moderate"] h1:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *) {
+:root[data-animation="moderate"]
+  h1:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  ) {
   animation: nxFadeUp 0.35s ease-out both;
 }
 
 /* Subtitle text following headings */
-:root[data-animation="moderate"] h1:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *) + p {
+:root[data-animation="moderate"]
+  h1:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  )
+  + p {
   animation: nxFadeUp 0.35s ease-out both;
   animation-delay: 60ms;
 }
@@ -2258,29 +2668,149 @@ html {
    MODERATE — Form / Input Sections
    Form elements fade up as groups
    ======================================== */
-:root[data-animation="moderate"] form > div:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="moderate"] form > fieldset:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  form
+  > div:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="moderate"]
+  form
+  > fieldset:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation: nxFadeUp 0.3s ease-out both;
 }
 
-:root[data-animation="moderate"] form > div:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(1),
-:root[data-animation="moderate"] form > fieldset:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(1) {
+:root[data-animation="moderate"]
+  form
+  > div:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(1),
+:root[data-animation="moderate"]
+  form
+  > fieldset:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(1) {
   animation-delay: 0ms;
 }
-:root[data-animation="moderate"] form > div:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(2),
-:root[data-animation="moderate"] form > fieldset:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(2) {
+:root[data-animation="moderate"]
+  form
+  > div:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(2),
+:root[data-animation="moderate"]
+  form
+  > fieldset:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(2) {
   animation-delay: 50ms;
 }
-:root[data-animation="moderate"] form > div:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(3),
-:root[data-animation="moderate"] form > fieldset:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(3) {
+:root[data-animation="moderate"]
+  form
+  > div:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(3),
+:root[data-animation="moderate"]
+  form
+  > fieldset:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(3) {
   animation-delay: 100ms;
 }
-:root[data-animation="moderate"] form > div:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(4),
-:root[data-animation="moderate"] form > fieldset:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(4) {
+:root[data-animation="moderate"]
+  form
+  > div:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(4),
+:root[data-animation="moderate"]
+  form
+  > fieldset:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(4) {
   animation-delay: 150ms;
 }
-:root[data-animation="moderate"] form > div:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(n + 5),
-:root[data-animation="moderate"] form > fieldset:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(n + 5) {
+:root[data-animation="moderate"]
+  form
+  > div:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(n + 5),
+:root[data-animation="moderate"]
+  form
+  > fieldset:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(n + 5) {
   animation-delay: 180ms;
 }
 
@@ -2288,8 +2818,34 @@ html {
    MODERATE — Badge / Tag Entrance
    Badges pop in with scale
    ======================================== */
-:root[data-animation="moderate"] .badge:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"], [data-dropdown-portal="true"] *, [role="menu"], [role="menu"] *, [role="listbox"], [role="listbox"] *, [role="tooltip"], [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="moderate"] [data-slot="badge"]:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"], [data-dropdown-portal="true"] *, [role="menu"], [role="menu"] *, [role="listbox"], [role="listbox"] *, [role="tooltip"], [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  .badge:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"],
+    [data-dropdown-portal="true"] *,
+    [role="menu"],
+    [role="menu"] *,
+    [role="listbox"],
+    [role="listbox"] *,
+    [role="tooltip"],
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="moderate"]
+  [data-slot="badge"]:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"],
+    [data-dropdown-portal="true"] *,
+    [role="menu"],
+    [role="menu"] *,
+    [role="listbox"],
+    [role="listbox"] *,
+    [role="tooltip"],
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation: nxScaleIn 0.25s ease-out both;
 }
 
@@ -2297,8 +2853,30 @@ html {
    MODERATE — Sidebar Navigation Items
    Nav items slide in from the side
    ======================================== */
-:root[data-animation="moderate"] nav a:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [data-nexus-mobile-drawer="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="moderate"] nav button:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [data-nexus-mobile-drawer="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  nav
+  a:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [data-nexus-mobile-drawer="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="moderate"]
+  nav
+  button:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [data-nexus-mobile-drawer="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation: nxFadeIn 0.25s ease-out both;
 }
 
@@ -2306,35 +2884,215 @@ html {
    MODERATE — Stacked Section Stagger
    space-y containers get child stagger
    ======================================== */
-:root[data-animation="moderate"] .space-y-6 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="moderate"] .space-y-4 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="moderate"] .space-y-8 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  .space-y-6
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="moderate"]
+  .space-y-4
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="moderate"]
+  .space-y-8
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation: nxFadeUp 0.3s ease-out both;
 }
 
-:root[data-animation="moderate"] .space-y-6 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(1),
-:root[data-animation="moderate"] .space-y-4 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(1),
-:root[data-animation="moderate"] .space-y-8 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(1) {
+:root[data-animation="moderate"]
+  .space-y-6
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(1),
+:root[data-animation="moderate"]
+  .space-y-4
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(1),
+:root[data-animation="moderate"]
+  .space-y-8
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(1) {
   animation-delay: 0ms;
 }
-:root[data-animation="moderate"] .space-y-6 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(2),
-:root[data-animation="moderate"] .space-y-4 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(2),
-:root[data-animation="moderate"] .space-y-8 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(2) {
+:root[data-animation="moderate"]
+  .space-y-6
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(2),
+:root[data-animation="moderate"]
+  .space-y-4
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(2),
+:root[data-animation="moderate"]
+  .space-y-8
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(2) {
   animation-delay: 70ms;
 }
-:root[data-animation="moderate"] .space-y-6 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(3),
-:root[data-animation="moderate"] .space-y-4 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(3),
-:root[data-animation="moderate"] .space-y-8 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(3) {
+:root[data-animation="moderate"]
+  .space-y-6
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(3),
+:root[data-animation="moderate"]
+  .space-y-4
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(3),
+:root[data-animation="moderate"]
+  .space-y-8
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(3) {
   animation-delay: 140ms;
 }
-:root[data-animation="moderate"] .space-y-6 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(4),
-:root[data-animation="moderate"] .space-y-4 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(4),
-:root[data-animation="moderate"] .space-y-8 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(4) {
+:root[data-animation="moderate"]
+  .space-y-6
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(4),
+:root[data-animation="moderate"]
+  .space-y-4
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(4),
+:root[data-animation="moderate"]
+  .space-y-8
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(4) {
   animation-delay: 200ms;
 }
-:root[data-animation="moderate"] .space-y-6 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(n + 5),
-:root[data-animation="moderate"] .space-y-4 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(n + 5),
-:root[data-animation="moderate"] .space-y-8 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(n + 5) {
+:root[data-animation="moderate"]
+  .space-y-6
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(n + 5),
+:root[data-animation="moderate"]
+  .space-y-4
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(n + 5),
+:root[data-animation="moderate"]
+  .space-y-8
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(n + 5) {
   animation-delay: 250ms;
 }
 
@@ -2342,9 +3100,42 @@ html {
    MODERATE — Flex Gap Containers
    flex with gap children stagger in
    ======================================== */
-:root[data-animation="moderate"] .flex.gap-2 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [data-nexus-mobile-drawer="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="moderate"] .flex.gap-3 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [data-nexus-mobile-drawer="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="moderate"] .flex.gap-4 > :not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [data-nexus-mobile-drawer="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  .flex.gap-2
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [data-nexus-mobile-drawer="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="moderate"]
+  .flex.gap-3
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [data-nexus-mobile-drawer="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="moderate"]
+  .flex.gap-4
+  > :not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [data-nexus-mobile-drawer="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation: nxFadeIn 0.25s ease-out both;
 }
 
@@ -2362,23 +3153,71 @@ html {
    MODERATE — Breadcrumb Entrance
    Breadcrumb items fade in sequentially
    ======================================== */
-:root[data-animation="moderate"] [aria-label="breadcrumb"] li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *) {
+:root[data-animation="moderate"]
+  [aria-label="breadcrumb"]
+  li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  ) {
   animation: nxFadeIn 0.25s ease-out both;
 }
 
-:root[data-animation="moderate"] [aria-label="breadcrumb"] li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *):nth-child(1) {
+:root[data-animation="moderate"]
+  [aria-label="breadcrumb"]
+  li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  ):nth-child(1) {
   animation-delay: 0ms;
 }
-:root[data-animation="moderate"] [aria-label="breadcrumb"] li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *):nth-child(2) {
+:root[data-animation="moderate"]
+  [aria-label="breadcrumb"]
+  li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  ):nth-child(2) {
   animation-delay: 40ms;
 }
-:root[data-animation="moderate"] [aria-label="breadcrumb"] li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *):nth-child(3) {
+:root[data-animation="moderate"]
+  [aria-label="breadcrumb"]
+  li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  ):nth-child(3) {
   animation-delay: 80ms;
 }
-:root[data-animation="moderate"] [aria-label="breadcrumb"] li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *):nth-child(4) {
+:root[data-animation="moderate"]
+  [aria-label="breadcrumb"]
+  li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  ):nth-child(4) {
   animation-delay: 120ms;
 }
-:root[data-animation="moderate"] [aria-label="breadcrumb"] li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *):nth-child(n + 5) {
+:root[data-animation="moderate"]
+  [aria-label="breadcrumb"]
+  li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  ):nth-child(n + 5) {
   animation-delay: 150ms;
 }
 
@@ -2386,8 +3225,26 @@ html {
    MODERATE — Avatar Pop-in
    User avatars scale in delightfully (never inside floating overlays)
    ======================================== */
-:root[data-animation="moderate"] [data-slot="avatar"]:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="moderate"] .avatar:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  [data-slot="avatar"]:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="moderate"]
+  .avatar:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation: nxScaleIn 0.3s ease-out both;
 }
 
@@ -2395,7 +3252,14 @@ html {
    MODERATE — Switch / Toggle Entrance
    Toggle switches scale in
    ======================================== */
-:root[data-animation="moderate"] [role="switch"]:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *) {
+:root[data-animation="moderate"]
+  [role="switch"]:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  ) {
   animation: nxScaleIn 0.2s ease-out both;
 }
 
@@ -2403,33 +3267,173 @@ html {
    MODERATE — List Item Stagger
    Unordered/ordered list items fade up
    ======================================== */
-:root[data-animation="moderate"] ul > li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="moderate"] ol > li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  ul
+  > li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="moderate"]
+  ol
+  > li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation: nxFadeUp 0.25s ease-out both;
 }
 
-:root[data-animation="moderate"] ul > li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(1),
-:root[data-animation="moderate"] ol > li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(1) {
+:root[data-animation="moderate"]
+  ul
+  > li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(1),
+:root[data-animation="moderate"]
+  ol
+  > li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(1) {
   animation-delay: 0ms;
 }
-:root[data-animation="moderate"] ul > li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(2),
-:root[data-animation="moderate"] ol > li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(2) {
+:root[data-animation="moderate"]
+  ul
+  > li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(2),
+:root[data-animation="moderate"]
+  ol
+  > li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(2) {
   animation-delay: 25ms;
 }
-:root[data-animation="moderate"] ul > li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(3),
-:root[data-animation="moderate"] ol > li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(3) {
+:root[data-animation="moderate"]
+  ul
+  > li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(3),
+:root[data-animation="moderate"]
+  ol
+  > li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(3) {
   animation-delay: 50ms;
 }
-:root[data-animation="moderate"] ul > li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(4),
-:root[data-animation="moderate"] ol > li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(4) {
+:root[data-animation="moderate"]
+  ul
+  > li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(4),
+:root[data-animation="moderate"]
+  ol
+  > li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(4) {
   animation-delay: 75ms;
 }
-:root[data-animation="moderate"] ul > li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(5),
-:root[data-animation="moderate"] ol > li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(5) {
+:root[data-animation="moderate"]
+  ul
+  > li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(5),
+:root[data-animation="moderate"]
+  ol
+  > li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(5) {
   animation-delay: 100ms;
 }
-:root[data-animation="moderate"] ul > li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(n + 6),
-:root[data-animation="moderate"] ol > li:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(n + 6) {
+:root[data-animation="moderate"]
+  ul
+  > li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(n + 6),
+:root[data-animation="moderate"]
+  ol
+  > li:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(n + 6) {
   animation-delay: 120ms;
 }
 
@@ -2437,17 +3441,38 @@ html {
    MODERATE — Heading Hierarchy
    h2-h4 also get entrance (h1 above)
    ======================================== */
-:root[data-animation="moderate"] h2:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *) {
+:root[data-animation="moderate"]
+  h2:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  ) {
   animation: nxFadeUp 0.3s ease-out both;
   animation-delay: 40ms;
 }
 
-:root[data-animation="moderate"] h3:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *) {
+:root[data-animation="moderate"]
+  h3:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  ) {
   animation: nxFadeUp 0.3s ease-out both;
   animation-delay: 30ms;
 }
 
-:root[data-animation="moderate"] h4:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *) {
+:root[data-animation="moderate"]
+  h4:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  ) {
   animation: nxFadeUp 0.25s ease-out both;
   animation-delay: 20ms;
 }
@@ -2456,15 +3481,36 @@ html {
    MODERATE — Empty State Entrance
    Centered empty states scale in softly
    ======================================== */
-:root[data-animation="moderate"] [data-empty-state-entrance]:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *),
-:root[data-animation="moderate"] .nx-empty-state-entrance:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *) {
+:root[data-animation="moderate"]
+  [data-empty-state-entrance]:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  ),
+:root[data-animation="moderate"]
+  .nx-empty-state-entrance:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  ) {
   animation: nxScaleIn 0.35s ease-out both;
 }
 
 /* ========================================
    MODERATE — Alert / Toast Entrance
    ======================================== */
-:root[data-animation="moderate"] [role="alert"]:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *) {
+:root[data-animation="moderate"]
+  [role="alert"]:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  ) {
   animation: nxSlideInFromRight 0.35s ease-out both;
 }
 
@@ -2472,7 +3518,16 @@ html {
    MODERATE — Skeleton → Content Reveal
    When content replaces loading skeletons
    ======================================== */
-:root[data-animation="moderate"] [data-loading="false"]:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="moderate"]
+  [data-loading="false"]:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation: nxFadeIn 0.3s ease-out both;
 }
 
@@ -2484,113 +3539,443 @@ html {
   animation: nxFadeUp 0.5s ease-out both;
 }
 
-:root[data-animation="high"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"], [data-dropdown-portal="true"] *, [role="menu"], [role="menu"] *, [role="listbox"], [role="listbox"] *, [role="tooltip"], [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="high"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"],
+    [data-dropdown-portal="true"] *,
+    [role="menu"],
+    [role="menu"] *,
+    [role="listbox"],
+    [role="listbox"] *,
+    [role="tooltip"],
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation: nxFadeUp 0.5s ease-out both;
 }
 
-:root[data-animation="high"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(1) {
+:root[data-animation="high"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(1) {
   animation-delay: 0ms;
 }
-:root[data-animation="high"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(2) {
+:root[data-animation="high"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(2) {
   animation-delay: 80ms;
 }
-:root[data-animation="high"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(3) {
+:root[data-animation="high"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(3) {
   animation-delay: 160ms;
 }
-:root[data-animation="high"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(4) {
+:root[data-animation="high"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(4) {
   animation-delay: 240ms;
 }
-:root[data-animation="high"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(5) {
+:root[data-animation="high"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(5) {
   animation-delay: 320ms;
 }
-:root[data-animation="high"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(6) {
+:root[data-animation="high"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(6) {
   animation-delay: 400ms;
 }
-:root[data-animation="high"] .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(n + 7) {
+:root[data-animation="high"]
+  .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(n + 7) {
   animation-delay: 450ms;
 }
 
-:root[data-animation="high"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="high"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation: nxFadeUp 0.4s ease-out both;
 }
 
-:root[data-animation="high"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(1) {
+:root[data-animation="high"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(1) {
   animation-delay: 0ms;
 }
-:root[data-animation="high"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(2) {
+:root[data-animation="high"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(2) {
   animation-delay: 50ms;
 }
-:root[data-animation="high"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(3) {
+:root[data-animation="high"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(3) {
   animation-delay: 100ms;
 }
-:root[data-animation="high"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(4) {
+:root[data-animation="high"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(4) {
   animation-delay: 150ms;
 }
-:root[data-animation="high"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(5) {
+:root[data-animation="high"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(5) {
   animation-delay: 200ms;
 }
-:root[data-animation="high"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(6) {
+:root[data-animation="high"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(6) {
   animation-delay: 250ms;
 }
-:root[data-animation="high"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(7) {
+:root[data-animation="high"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(7) {
   animation-delay: 300ms;
 }
-:root[data-animation="high"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(8) {
+:root[data-animation="high"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(8) {
   animation-delay: 350ms;
 }
-:root[data-animation="high"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(9) {
+:root[data-animation="high"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(9) {
   animation-delay: 400ms;
 }
-:root[data-animation="high"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(10) {
+:root[data-animation="high"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(10) {
   animation-delay: 450ms;
 }
-:root[data-animation="high"] tbody tr:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse):nth-child(n + 11) {
+:root[data-animation="high"]
+  tbody
+  tr:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ):nth-child(n + 11) {
   animation-delay: 500ms;
 }
 
-:root[data-animation="high"] [role="tabpanel"]:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="high"]
+  [role="tabpanel"]:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation: nxFadeUp 0.45s ease-out both;
 }
 
-:root[data-animation="high"] h1:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *) {
+:root[data-animation="high"]
+  h1:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  ) {
   animation: nxFadeUp 0.45s ease-out both;
 }
 
-:root[data-animation="high"] h1:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *) + p {
+:root[data-animation="high"]
+  h1:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  )
+  + p {
   animation: nxFadeUp 0.45s ease-out both;
   animation-delay: 80ms;
 }
 
-:root[data-animation="high"] .grid > .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="high"] .grid > div > .card:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="high"]
+  .grid
+  > .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="high"]
+  .grid
+  > div
+  > .card:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation: nxScaleIn 0.45s ease-out both;
 }
 
-:root[data-animation="high"] .grid > :nth-child(1):not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="high"]
+  .grid
+  > :nth-child(1):not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation-delay: 0ms;
 }
-:root[data-animation="high"] .grid > :nth-child(2):not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="high"]
+  .grid
+  > :nth-child(2):not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation-delay: 100ms;
 }
-:root[data-animation="high"] .grid > :nth-child(3):not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="high"]
+  .grid
+  > :nth-child(3):not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation-delay: 200ms;
 }
-:root[data-animation="high"] .grid > :nth-child(4):not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="high"]
+  .grid
+  > :nth-child(4):not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation-delay: 300ms;
 }
-:root[data-animation="high"] .grid > :nth-child(5):not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="high"]
+  .grid
+  > :nth-child(5):not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation-delay: 380ms;
 }
-:root[data-animation="high"] .grid > :nth-child(n + 6):not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="high"]
+  .grid
+  > :nth-child(n + 6):not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation-delay: 440ms;
 }
 
-:root[data-animation="high"] [role="alert"]:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *) {
+:root[data-animation="high"]
+  [role="alert"]:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *
+  ) {
   animation: nxSlideInFromRight 0.45s ease-out both;
 }
 
-:root[data-animation="high"] nav a:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [data-nexus-mobile-drawer="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse),
-:root[data-animation="high"] nav button:not([data-radix-popper-content-wrapper] *, [data-dropdown-portal="true"] *, [data-nexus-mobile-drawer="true"] *, [role="menu"] *, [role="listbox"] *, [role="tooltip"] *, .animate-spin, .animate-pulse) {
+:root[data-animation="high"]
+  nav
+  a:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [data-nexus-mobile-drawer="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ),
+:root[data-animation="high"]
+  nav
+  button:not(
+    [data-radix-popper-content-wrapper] *,
+    [data-dropdown-portal="true"] *,
+    [data-nexus-mobile-drawer="true"] *,
+    [role="menu"] *,
+    [role="listbox"] *,
+    [role="tooltip"] *,
+    .animate-spin,
+    .animate-pulse
+  ) {
   animation: nxFadeIn 0.35s ease-out both;
 }
 
@@ -3014,19 +4399,12 @@ html[data-reduced-motion="true"] *::after {
     [data-sileo-toast][data-ready="true"] {
     transition-property: transform, opacity, margin-bottom, margin-top, height, filter !important;
     transition-duration:
-      calc(var(--sileo-duration, 600ms) * 0.66),
-      calc(var(--sileo-duration, 600ms) * 0.66),
-      calc(var(--sileo-duration, 600ms) * 0.66),
-      calc(var(--sileo-duration, 600ms) * 0.66),
-      var(--sileo-duration, 600ms),
-      var(--nx-t-micro, 140ms) !important;
+      calc(var(--sileo-duration, 600ms) * 0.66), calc(var(--sileo-duration, 600ms) * 0.66),
+      calc(var(--sileo-duration, 600ms) * 0.66), calc(var(--sileo-duration, 600ms) * 0.66),
+      var(--sileo-duration, 600ms), var(--nx-t-micro, 140ms) !important;
     transition-timing-function:
-      var(--sileo-spring-easing),
-      var(--sileo-spring-easing),
-      var(--sileo-spring-easing),
-      var(--sileo-spring-easing),
-      var(--sileo-spring-easing),
-      ease !important;
+      var(--sileo-spring-easing), var(--sileo-spring-easing), var(--sileo-spring-easing),
+      var(--sileo-spring-easing), var(--sileo-spring-easing), ease !important;
     transition-delay: 0ms !important;
   }
 
@@ -3060,7 +4438,8 @@ html[data-reduced-motion="true"] *::after {
     [data-sileo-content] {
     transition-property: opacity, clip-path !important;
     transition-duration: 240ms, 300ms !important;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition-timing-function:
+      cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1) !important;
     transition-delay: 60ms, 40ms !important;
   }
 
@@ -3107,7 +4486,10 @@ html[data-reduced-motion="true"] *::after {
   html [data-sileo-viewport] [data-sileo-toast][data-ready="true"],
   html [data-sileo-viewport] [data-sileo-toast][data-ready="true"] [data-sileo-header],
   html [data-sileo-viewport] [data-sileo-toast][data-ready="true"] [data-sileo-content],
-  html [data-sileo-viewport] [data-sileo-toast][data-ready="true"] [data-sileo-content][data-visible="true"],
+  html
+    [data-sileo-viewport]
+    [data-sileo-toast][data-ready="true"]
+    [data-sileo-content][data-visible="true"],
   html [data-sileo-viewport] [data-sileo-button] {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -3282,22 +4664,13 @@ html[dir="rtl"][data-hover-effect-type="slide"] .card:hover {
   transform: translate(calc(var(--hover-slide) * -1), var(--hover-lift));
 }
 
-/* Tables — depth only; transforms would break row layout and sticky columns */
-html[data-hover-effect-type]:not([data-hover-effect-type="none"]) table tbody tr {
-  transition: box-shadow var(--nx-t-standard) var(--nx-ease-enter);
-}
-
-html[data-hover-effect-type="elevate"] table tbody tr:hover,
-html[data-hover-effect-type="scale"] table tbody tr:hover,
-html[data-hover-effect-type="slide"] table tbody tr:hover,
-html[data-hover-effect-type="rotate"] table tbody tr:hover {
-  box-shadow: var(--hover-shadow);
-}
-
-html[data-hover-effect-type="glow"] table tbody tr:hover,
-html[data-hover-effect-type="shimmer"] table tbody tr:hover {
-  box-shadow: var(--hover-glow);
-}
+/* Tables — rows stay calm on hover: a background crossfade only. No
+   box-shadow (a glowing row violates DESIGN.md §14; a colored --hover-glow
+   is forbidden, and a box-shadow on a collapsed-borders <tr> is swallowed
+   anyway and would break sticky columns) and no transform (it would break
+   row layout and sticky pinning). The table component owns the background
+   hover step; the hover-effect setting deliberately does not leak onto
+   rows, so a dense operational grid never turns into floating chrome. */
 
 /* Reduced motion: keep the depth/edge feedback, strip the movement.
    (html[data-reduced-motion="true"] above already kills the transitions.) */
@@ -4664,61 +6037,81 @@ a.bg-nx-accent-fill:not([aria-disabled="true"]),
   --nx-on-fill: var(--scripe-accent-fg, #0b0d10);
   color: var(--nx-on-fill);
 }
-:root:not(.dark) .bg-nx-accent:not(.bg-nx-accent-fill):not(.bg-nx-accent-wash):not(:disabled):not([aria-disabled="true"]).text-nx-on-fill,
-:root:not(.dark) button.bg-nx-accent:not(.bg-nx-accent-fill):not(.bg-nx-accent-wash):not(:disabled):not([aria-disabled="true"]),
-:root:not(.dark) a.bg-nx-accent:not(.bg-nx-accent-fill):not(.bg-nx-accent-wash):not([aria-disabled="true"]) {
+:root:not(.dark)
+  .bg-nx-accent:not(.bg-nx-accent-fill):not(.bg-nx-accent-wash):not(:disabled):not(
+    [aria-disabled="true"]
+  ).text-nx-on-fill,
+:root:not(.dark)
+  button.bg-nx-accent:not(.bg-nx-accent-fill):not(.bg-nx-accent-wash):not(:disabled):not(
+    [aria-disabled="true"]
+  ),
+:root:not(.dark)
+  a.bg-nx-accent:not(.bg-nx-accent-fill):not(.bg-nx-accent-wash):not([aria-disabled="true"]) {
   --nx-on-fill: #ffffff;
   color: #ffffff !important;
 }
-:root:not(.dark) .bg-nx-accent:not(.bg-nx-accent-fill):not(.bg-nx-accent-wash):not(:disabled):not([aria-disabled="true"]) .text-nx-on-fill,
-:root:not(.dark) button.bg-nx-accent:not(.bg-nx-accent-fill):not(.bg-nx-accent-wash):not(:disabled):not([aria-disabled="true"]) span,
-:root:not(.dark) button.bg-nx-accent:not(.bg-nx-accent-fill):not(.bg-nx-accent-wash):not(:disabled):not([aria-disabled="true"]) svg,
-:root:not(.dark) a.bg-nx-accent:not(.bg-nx-accent-fill):not(.bg-nx-accent-wash):not([aria-disabled="true"]) span,
-:root:not(.dark) a.bg-nx-accent:not(.bg-nx-accent-fill):not(.bg-nx-accent-wash):not([aria-disabled="true"]) svg {
+:root:not(.dark)
+  .bg-nx-accent:not(.bg-nx-accent-fill):not(.bg-nx-accent-wash):not(:disabled):not(
+    [aria-disabled="true"]
+  )
+  .text-nx-on-fill,
+:root:not(.dark)
+  button.bg-nx-accent:not(.bg-nx-accent-fill):not(.bg-nx-accent-wash):not(:disabled):not(
+    [aria-disabled="true"]
+  )
+  span,
+:root:not(.dark)
+  button.bg-nx-accent:not(.bg-nx-accent-fill):not(.bg-nx-accent-wash):not(:disabled):not(
+    [aria-disabled="true"]
+  )
+  svg,
+:root:not(.dark)
+  a.bg-nx-accent:not(.bg-nx-accent-fill):not(.bg-nx-accent-wash):not([aria-disabled="true"])
+  span,
+:root:not(.dark)
+  a.bg-nx-accent:not(.bg-nx-accent-fill):not(.bg-nx-accent-wash):not([aria-disabled="true"])
+  svg {
   color: #ffffff !important;
 }
 
 /* ============================================================================
-   TABLE STYLES — [data-table-style] (settings-driven)
+   TABLE STYLES — [data-table-style] & [data-scripe-grid-surface]
    ----------------------------------------------------------------------------
-   generic-table emits data-table-style on its root; this section is the
-   consumer. Four survivors, one best default — a calm hairline table out of
-   the box, with the louder skins as explicit opt-ins for a specific data need:
+   TanStackCrudTable and Settings MiniTable emit data-table-style and/or
+   [data-scripe-grid-surface]. Five survivors, one best default — a calm
+   hairline table out of the box, with explicit opt-ins for specific data needs:
 
      default  — flush hairline frame, hairline rows, sticky header on
-                --nx-surface, calm background hover. No rules here by design:
-                the quietest correct table is the component's own skin, and it
-                ships as the app-wide default.
+                --nx-surface, calm background hover.
      zebra    — default + an even-row ink wash, for dense numeric / financial
                 tables only. Hovered and selected rows stay excluded.
      bordered — default + interior column hairlines at --nx-line, for true
                 grid / matrix data only; the frame keeps its default weight.
-     minimal  — frame and header chrome go transparent; only the row hairlines
-                remain, for embedding inside an already-bordered card.
+     minimal  — table and header chrome go transparent (including [&_th]
+                sticky header cells in both Light and Dark themes); only the
+                row hairlines remain, while docked toolbars and fused footers
+                keep their own borders intact.
+     compact  — higher-density table padding and row height, composable with
+                table-level [data-scripe-grid-surface][data-density="compact"].
 
-   "compact" is NO LONGER a skin — density is one deliberate axis driven by the
-   spacing setting (table.tsx getHeadDensity / getCellDensity), never conflated
-   with the visual style. The retired decorative skins (gradient, luxury,
-   matrix, neon, cyberpunk, glass, neumorphism, diamond) are dropped here; the
-   merge engine migrates their persisted values (glass → minimal, the rest →
-   default). The legacy "striped" value is honoured alongside "zebra" only
-   while that rename lands, so no shipped table loses its skin mid-migration.
-
-   SCOPE — every selector's first hop is `> div` off the attribute holder.
-   <html> also carries data-table-style (dom-applicator), but html's only
-   element children are head/body, so these rules can only fire from a
-   component root that re-declares the attribute — generic-table always does,
-   and the settings preview mirrors the same structure. That keeps raw
-   <table> primitives elsewhere unstyled and lets overrideTableStyle win by
-   construction. Colours are nx tokens only; edges are logical
-   (border-inline-*); the skins are static — no motion is added, so no
-   reduced-motion branch is owed here. */
+   SCOPE — <html> also carries data-table-style (dom-applicator). Rules target
+   [data-scripe-grid-surface] directly (or non-<html> holders wrapping
+   [data-scripe-grid-surface] / `> div table`), never bare `> div`, so docked
+   toolbar containers and fused footers never lose borders or surfaces and
+   overrideTableStyle wins by construction. */
 
 /* zebra — even rows carry a 4% ink wash so dense numeric columns keep their
-   place; it sits below the 5% --nx-hover step so row hover still reads.
-   Hovered and selected rows are excluded: the component's own hover crossfade
-   and the --nx-accent-wash selection stay the louder statements. The legacy
-   "striped" value renders here too until the settings rename lands. */
+   place; it sits below the --nx-hover step so row hover still reads.
+   Hovered and selected rows are excluded. */
+:is([data-table-style="zebra"], [data-table-style="striped"])[data-scripe-grid-surface]
+  table
+  tbody
+  tr:nth-child(even):not(:hover):not([data-state="selected"]),
+:where(:not(html)):is([data-table-style="zebra"], [data-table-style="striped"])
+  [data-scripe-grid-surface]
+  table
+  tbody
+  tr:nth-child(even):not(:hover):not([data-state="selected"]),
 :is([data-table-style="zebra"], [data-table-style="striped"])
   > div
   table
@@ -4727,26 +6120,126 @@ a.bg-nx-accent-fill:not([aria-disabled="true"]),
   background-color: color-mix(in srgb, var(--nx-ink) 4%, transparent);
 }
 
-/* bordered — interior column hairlines only, always --nx-line (never
-   --nx-line-hi, so the grid stays quiet); the frame keeps its default weight.
-   Collapsed table borders merge each cell's inline-end line with the sticky
-   actions column's own border-s instead of doubling it. */
+/* bordered — interior column hairlines only, always --nx-line. */
+[data-table-style="bordered"][data-scripe-grid-surface] table :is(th, td):not(:last-child),
+:where(:not(html))[data-table-style="bordered"]
+  [data-scripe-grid-surface]
+  table
+  :is(th, td):not(:last-child),
 [data-table-style="bordered"] > div table :is(th, td):not(:last-child) {
   border-inline-end: 1px solid var(--nx-line);
 }
 
-/* minimal — the frame, header band and pagination band drop their chrome; the
-   row hairlines carry the structure on transparent ground, for embedding
-   inside an already-bordered card. The `> div` hop also lands on the search
-   and mobile-card wrappers, which have no border/fill to clear; the mobile
-   card slabs are nested deeper and keep their --nx-surface, as do the sticky
-   actions cells (their own bg-nx-surface), so a scrolled column can't read
-   through them and the surface seam vanishes against the host card. */
-[data-table-style="minimal"] > div {
-  border-color: transparent;
+/* minimal — clear table and header backgrounds (including [&_th] sticky cells
+   in both Light & Dark themes) without touching docked toolbar or fused footer
+   container borders. */
+[data-table-style="minimal"][data-scripe-grid-surface] table,
+:where(:not(html))[data-table-style="minimal"] [data-scripe-grid-surface] table,
+[data-table-style="minimal"] > div table {
   background-color: transparent;
 }
 
-[data-table-style="minimal"] > div table thead tr {
+[data-table-style="minimal"][data-scripe-grid-surface] table thead,
+:where(:not(html))[data-table-style="minimal"] [data-scripe-grid-surface] table thead,
+[data-table-style="minimal"] > div table thead,
+[data-table-style="minimal"][data-scripe-grid-surface] table thead tr,
+:where(:not(html))[data-table-style="minimal"] [data-scripe-grid-surface] table thead tr,
+[data-table-style="minimal"] > div table thead tr,
+[data-table-style="minimal"][data-scripe-grid-surface] table thead th,
+:where(:not(html))[data-table-style="minimal"] [data-scripe-grid-surface] table thead th,
+[data-table-style="minimal"] > div table thead th {
   background-color: transparent;
+}
+
+/* compact — high-density padding and row rhythm scoped strictly to table
+   elements inside [data-scripe-grid-surface] (never broad `> div`).
+   Wrapped in :where(:not(html)) + :where(:not([data-density="comfortable"])) so
+   table-level [data-density="comfortable"] overrides always win cleanly. */
+[data-table-style="compact"][data-scripe-grid-surface]:where(:not([data-density="comfortable"]))
+  table
+  th,
+:where(:not(html))[data-table-style="compact"]
+  [data-scripe-grid-surface]:where(:not([data-density="comfortable"]))
+  table
+  th,
+[data-table-style="compact"] > div:where(:not([data-density="comfortable"])) table th {
+  height: auto;
+  padding-block: 0.375rem;
+}
+
+[data-table-style="compact"][data-scripe-grid-surface]:where(:not([data-density="comfortable"]))
+  table
+  td,
+:where(:not(html))[data-table-style="compact"]
+  [data-scripe-grid-surface]:where(:not([data-density="comfortable"]))
+  table
+  td,
+[data-table-style="compact"] > div:where(:not([data-density="comfortable"])) table td {
+  padding-block: 0.375rem; /* 6px vertical — was 8px default / 12px comfortable */
+}
+
+[data-table-style="compact"][data-scripe-grid-surface]:where(:not([data-density="comfortable"]))
+  table
+  :is(th, td):not(:has([role="checkbox"])),
+:where(:not(html))[data-table-style="compact"]
+  [data-scripe-grid-surface]:where(:not([data-density="comfortable"]))
+  table
+  :is(th, td):not(:has([role="checkbox"])),
+[data-table-style="compact"]
+  > div:where(:not([data-density="comfortable"]))
+  table
+  :is(th, td):not(:has([role="checkbox"])) {
+  padding-inline: 0.75rem; /* 12px horizontal — was 16px */
+}
+
+[data-table-style="compact"][data-scripe-grid-surface]:where(:not([data-density="comfortable"]))
+  table
+  tbody
+  tr,
+:where(:not(html))[data-table-style="compact"]
+  [data-scripe-grid-surface]:where(:not([data-density="comfortable"]))
+  table
+  tbody
+  tr,
+[data-table-style="compact"] > div:where(:not([data-density="comfortable"])) table tbody tr {
+  min-height: 2.25rem; /* 36px row vs ~44px comfortable */
+}
+
+/* Table-level density override — controlled directly on [data-scripe-grid-surface]
+   via data-density ("compact" | "comfortable"), decoupled from Settings tableStyle
+   so toolbar controls and footer chrome remain untouched. */
+[data-scripe-grid-surface][data-density="compact"] table th {
+  height: 2.25rem;
+  padding-block: 0.375rem;
+}
+
+[data-scripe-grid-surface][data-density="compact"] table td {
+  padding-block: 0.375rem;
+}
+
+[data-scripe-grid-surface][data-density="compact"] table :is(th, td):not(:has([role="checkbox"])) {
+  padding-inline: 0.75rem;
+}
+
+[data-scripe-grid-surface][data-density="compact"] table tbody tr {
+  min-height: 2.25rem;
+}
+
+[data-scripe-grid-surface][data-density="comfortable"] table th {
+  height: 2.75rem;
+  padding-block: 0.75rem;
+}
+
+[data-scripe-grid-surface][data-density="comfortable"] table td {
+  padding-block: 0.75rem;
+}
+
+[data-scripe-grid-surface][data-density="comfortable"]
+  table
+  :is(th, td):not(:has([role="checkbox"])) {
+  padding-inline: 1rem;
+}
+
+[data-scripe-grid-surface][data-density="comfortable"] table tbody tr {
+  min-height: 2.75rem;
 }

@@ -49,7 +49,9 @@ export function AccountDealsCard({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => (onViewAllOpportunities ? onViewAllOpportunities() : onSelectOpportunity(""))}
+            onClick={() =>
+              onViewAllOpportunities ? onViewAllOpportunities() : onSelectOpportunity("")
+            }
             className="h-7 text-xs gap-1.5 border-nx-line hover:border-nx-accent"
           >
             <Briefcase className="size-3 text-nx-accent" />
@@ -64,7 +66,7 @@ export function AccountDealsCard({
                 type="button"
                 variant="ghost"
                 onClick={() => onSelectOpportunity(opp.id)}
-                className="group h-auto w-full justify-between gap-3 whitespace-normal rounded-nx-md px-1 py-2 text-start font-normal text-nx-ink hover:bg-nx-raised/30 hover:text-nx-ink"
+                className="group h-auto w-full justify-between gap-3 whitespace-normal rounded-nx-md px-1 py-2 text-start font-normal text-nx-ink hover:bg-nx-raised hover:text-nx-ink"
               >
                 <span className="block min-w-0">
                   <span className="block text-xs font-semibold text-nx-ink group-hover:text-nx-accent">
@@ -93,9 +95,11 @@ export function AccountDealsCard({
                     opp.currencyCode.toUpperCase() !== baseCurrency.toUpperCase() && (
                       <span className="block font-mono text-[10px] text-nx-accent">
                         ≈ {baseCurrency}{" "}
-                        {convertAmount(opp.estimatedAmount, opp.currencyCode, baseCurrency).toLocaleString(
-                          isAr ? "ar-SA" : "en-US"
-                        )}
+                        {convertAmount(
+                          opp.estimatedAmount,
+                          opp.currencyCode,
+                          baseCurrency,
+                        ).toLocaleString(isAr ? "ar-SA" : "en-US")}
                       </span>
                     )}
                   {opp.targetCloseDate && new Date(opp.targetCloseDate).getFullYear() > 1900 && (

@@ -44,8 +44,19 @@ describe("CRM Frontend Localization & Architecture Gate", () => {
 
   it("prohibits inline isAr / isRtl static string ternaries inside presentation files", () => {
     const violations: string[] = [];
-    const inlineStringTernaryRegex = /\b(?:isAr|isRtl)\s*\?\s*["'`]([^"'`]+)["'`]\s*:\s*["'`]([^"'`]+)["'`]/g;
-    const allowedTokens = new Set(["rtl", "ltr", "ar", "en", "ar-SA", "en-US", "ar-EG", "right", "left"]);
+    const inlineStringTernaryRegex =
+      /\b(?:isAr|isRtl)\s*\?\s*["'`]([^"'`]+)["'`]\s*:\s*["'`]([^"'`]+)["'`]/g;
+    const allowedTokens = new Set([
+      "rtl",
+      "ltr",
+      "ar",
+      "en",
+      "ar-SA",
+      "en-US",
+      "ar-EG",
+      "right",
+      "left",
+    ]);
     for (const file of presentationFiles) {
       const content = fs.readFileSync(file, "utf8");
       for (const match of content.matchAll(inlineStringTernaryRegex)) {
@@ -73,7 +84,9 @@ describe("CRM Frontend Localization & Architecture Gate", () => {
   it("enforces FE-025 hook naming convention (use*.ts) for all files in presentation/viewmodels", () => {
     const viewModelFiles = walkFiles(
       CRM_ROOT,
-      (p) => isProdSourceFile(p) && p.includes(`${path.sep}presentation${path.sep}viewmodels${path.sep}`),
+      (p) =>
+        isProdSourceFile(p) &&
+        p.includes(`${path.sep}presentation${path.sep}viewmodels${path.sep}`),
     );
     const violations = viewModelFiles
       .filter((f) => !path.basename(f).startsWith("use"))
@@ -84,7 +97,8 @@ describe("CRM Frontend Localization & Architecture Gate", () => {
   it("enforces <= 260 lines per production source file across CRM & Kanban and < 200 lines per workflow .tsx component", () => {
     const kanbanRoot = path.resolve(CRM_ROOT, "../../core/crud/kanban");
     const srcRoot = path.resolve(CRM_ROOT, "../..");
-    const includeFilter = (p: string) => isProdSourceFile(p) && !p.includes(`${path.sep}locales${path.sep}`);
+    const includeFilter = (p: string) =>
+      isProdSourceFile(p) && !p.includes(`${path.sep}locales${path.sep}`);
     const allProdFiles = [
       ...walkFiles(CRM_ROOT, includeFilter),
       ...walkFiles(kanbanRoot, includeFilter),
@@ -106,7 +120,9 @@ describe("CRM Frontend Localization & Architecture Gate", () => {
         over200Workflow.push(`${path.relative(CRM_ROOT, file)} (${lineCount} lines)`);
       }
       if (file.endsWith("View.tsx") && lineCount > 200) {
-        over200Workflow.push(`${path.relative(CRM_ROOT, file)} (${lineCount} lines > 200 View limit)`);
+        over200Workflow.push(
+          `${path.relative(CRM_ROOT, file)} (${lineCount} lines > 200 View limit)`,
+        );
       }
     }
 
@@ -142,7 +158,8 @@ describe("CRM Frontend Localization & Architecture Gate", () => {
         }
       });
       if (rel.includes("presentation/")) {
-        const hookDepRegex = /\b(?:useEffect|useCallback|useMemo)\s*\([\s\S]*?,\s*\[([^\]]*)\]\s*\)/g;
+        const hookDepRegex =
+          /\b(?:useEffect|useCallback|useMemo)\s*\([\s\S]*?,\s*\[([^\]]*)\]\s*\)/g;
         for (const m of content.matchAll(hookDepRegex)) {
           const deps = m[1];
           if (/\b[a-zA-Z_$][\w$]*\??\.[a-zA-Z_$][\w$]*/.test(deps)) {
@@ -150,7 +167,11 @@ describe("CRM Frontend Localization & Architecture Gate", () => {
           }
         }
       }
-      if (rel.includes("data/repositories/") && /Repository\.ts$/.test(rel) && !/Mapper\.toEntity/.test(content)) {
+      if (
+        rel.includes("data/repositories/") &&
+        /Repository\.ts$/.test(rel) &&
+        !/Mapper\.toEntity/.test(content)
+      ) {
         mapperViolations.push(rel);
       }
     }
@@ -170,9 +191,7 @@ describe("CRM Frontend Localization & Architecture Gate", () => {
 
     for (const file of tsxFiles) {
       const content = fs.readFileSync(file, "utf8");
-      const matches = [...content.matchAll(exportedComponentRegex)].map(
-        (m) => m[1] || m[2],
-      );
+      const matches = [...content.matchAll(exportedComponentRegex)].map((m) => m[1] || m[2]);
       if (matches.length > 1) {
         multiComponentFiles.push(`${path.relative(CRM_ROOT, file)} -> [${matches.join(", ")}]`);
       }
@@ -183,9 +202,7 @@ describe("CRM Frontend Localization & Architecture Gate", () => {
 
   it("keeps Zustand stores in presentation/stores without re-export shims in presentation/viewmodels", () => {
     const viewmodelStoreShims = presentationFiles.filter(
-      (p) =>
-        p.includes(`${path.sep}viewmodels${path.sep}`) &&
-        p.endsWith("Store.ts"),
+      (p) => p.includes(`${path.sep}viewmodels${path.sep}`) && p.endsWith("Store.ts"),
     );
     expect(viewmodelStoreShims).toEqual([]);
   });
@@ -200,7 +217,11 @@ describe("CRM Frontend Localization & Architecture Gate", () => {
     for (const file of allProdFiles) {
       const content = fs.readFileSync(file, "utf8");
       const rel = path.relative(CRM_ROOT, file);
-      if (/bg-nx-accent(?![-a-z])[^\n"'`]*text-nx-on-fill|text-nx-on-fill[^\n"'`]*bg-nx-accent(?![-a-z])/.test(content)) {
+      if (
+        /bg-nx-accent(?![-a-z])[^\n"'`]*text-nx-on-fill|text-nx-on-fill[^\n"'`]*bg-nx-accent(?![-a-z])/.test(
+          content,
+        )
+      ) {
         violations.push(`${rel}: bg-nx-accent paired with text-nx-on-fill`);
       }
       if (/\brounded-nx-xs\b/.test(content)) {
@@ -215,7 +236,12 @@ describe("CRM Frontend Localization & Architecture Gate", () => {
       if (/<section\b[^>]*role=["']region["']/.test(content)) {
         violations.push(`${rel}: redundant role="region" on semantic <section>`);
       }
-      if (rel.endsWith("crmWorkflowColorPalette.ts") && /badgeClass:[^\n]*text-(?:zinc|blue|sky|cyan|teal|green|lime|orange|red|pink|fuchsia|purple|violet|indigo)-(?:400|500)\b/.test(content)) {
+      if (
+        rel.endsWith("crmWorkflowColorPalette.ts") &&
+        /badgeClass:[^\n]*text-(?:zinc|blue|sky|cyan|teal|green|lime|orange|red|pink|fuchsia|purple|violet|indigo)-(?:400|500)\b/.test(
+          content,
+        )
+      ) {
         violations.push(`${rel}: pale Light-theme badgeClass foreground color`);
       }
     }
@@ -266,4 +292,3 @@ describe("CRM Frontend Localization & Architecture Gate", () => {
     expect(illegalDiCalls).toEqual([]);
   });
 });
-

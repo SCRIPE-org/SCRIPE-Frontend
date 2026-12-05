@@ -47,7 +47,7 @@ const ARABIC_SCRIPT_RE = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
  */
 function resolveLangDir(
   explicitLanguage: string | undefined,
-  text: string
+  text: string,
 ): { lang: string; dir: "rtl" | "ltr" } {
   if (explicitLanguage) {
     return { lang: explicitLanguage, dir: RTL_LANGS.has(explicitLanguage) ? "rtl" : "ltr" };
@@ -87,12 +87,12 @@ export function PreviewDialog({
 
   const sanitizedBody = useMemo(
     () => (result?.body ? sanitizeEmailHtml(result.body) : ""),
-    [result]
+    [result],
   );
 
   const { lang: previewLang, dir: previewDir } = useMemo(
     () => resolveLangDir(language, `${result?.subject ?? ""} ${result?.body ?? ""}`),
-    [language, result]
+    [language, result],
   );
 
   const skin = EMAIL_CANVAS_SKIN[canvasTheme];
@@ -100,7 +100,7 @@ export function PreviewDialog({
   const previewSrcDoc = useMemo(
     () =>
       `<!DOCTYPE html><html dir="${previewDir}" lang="${previewLang}"><head><meta charset="utf-8"/><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.6;color:${skin.text};padding:16px;background:${skin.surface}}img{max-width:100%;height:auto}a{color:${skin.link}}</style></head><body>${sanitizedBody}</body></html>`,
-    [previewDir, previewLang, skin, sanitizedBody]
+    [previewDir, previewLang, skin, sanitizedBody],
   );
 
   const currentDevice = DEVICES.find((d) => d.id === device)!;
@@ -174,7 +174,7 @@ export function PreviewDialog({
               <div
                 className={cn(
                   "overflow-hidden rounded-nx-lg border border-nx-line",
-                  device === "mobile" && "border-2"
+                  device === "mobile" && "border-2",
                 )}
                 style={{
                   width: `${currentDevice.width}px`,

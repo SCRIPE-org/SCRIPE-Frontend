@@ -49,7 +49,7 @@ export function escapeCsvCell(value: unknown): string {
  */
 export function buildActivityCsv(
   entries: ReadonlyArray<SovereignAuditEntry>,
-  labels?: ActivityCsvLabels
+  labels?: ActivityCsvLabels,
 ): string {
   const headers = labels?.headers ?? DEFAULT_CSV_HEADERS;
   const successLabel = labels?.successOutcome ?? "SUCCESS";
@@ -74,7 +74,7 @@ export function buildActivityCsv(
 export function exportActivityCsv(
   entries: ReadonlyArray<SovereignAuditEntry>,
   page: number,
-  labels?: ActivityCsvLabels
+  labels?: ActivityCsvLabels,
 ): void {
   if (entries.length === 0 || typeof window === "undefined" || typeof document === "undefined") {
     return;

@@ -12,10 +12,7 @@ import { Alert, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { Badge } from "@core/ui/badge";
 import type { AvailableSsoProvider } from "../../domain/entities/SovereignAccountEntities";
-import {
-  formatProtocolLabel,
-  isGlobalSsoScope,
-} from "../utils/enterprise-sso.utils";
+import { formatProtocolLabel, isGlobalSsoScope } from "../utils/enterprise-sso.utils";
 import { SsoProviderBrandMark } from "./EnterpriseSsoProviderTile";
 import { AlertCircle, ExternalLink, Loader2, ShieldAlert, ShieldCheck } from "lucide-react";
 

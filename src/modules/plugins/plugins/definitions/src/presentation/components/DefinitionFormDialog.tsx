@@ -109,7 +109,7 @@ export function DefinitionFormDialog({
   // ── Field update ────────────────────────────────────────────────────────────
   const updateField = <K extends keyof CreateDefinitionRequest>(
     field: K,
-    value: CreateDefinitionRequest[K]
+    value: CreateDefinitionRequest[K],
   ) => {
     setForm((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => {

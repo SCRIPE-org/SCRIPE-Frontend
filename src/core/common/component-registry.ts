@@ -35,7 +35,7 @@ export const globalComponentRegistry: ComponentRegistry = {};
  */
 export function registerComponent<K extends keyof ComponentRegistry>(
   key: K,
-  value: ComponentRegistry[K]
+  value: ComponentRegistry[K],
 ): void {
   globalComponentRegistry[key] = value;
 }

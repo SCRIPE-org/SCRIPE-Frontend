@@ -29,7 +29,7 @@ export interface IAnalyticsService {
     sortBy?: string,
     sortDesc?: boolean,
     minScore?: number,
-    maxScore?: number
+    maxScore?: number,
   ): Promise<TenantHealthScoresResponseModel>;
   getHealthById(tenantId: string): Promise<TenantHealthDetailModel>;
   getReportPreferences(): Promise<ReportPreferenceModel>;

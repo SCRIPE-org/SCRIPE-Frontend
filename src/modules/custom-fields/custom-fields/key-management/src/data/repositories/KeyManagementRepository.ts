@@ -52,7 +52,7 @@ export class KeyManagementRepository implements IKeyManagementRepository {
 
   async getAuditLogs(
     page = 1,
-    pageSize = 20
+    pageSize = 20,
   ): Promise<{ items: EncryptionAuditLog[]; totalCount: number }> {
     const result = await this.service.getAuditLogs(page, pageSize);
     return {

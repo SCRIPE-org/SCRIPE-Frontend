@@ -146,7 +146,7 @@ export function ThemeDetailModal({
     cn(
       "flex h-7 w-7 items-center justify-center rounded-nx-sm transition-colors duration-nx-micro motion-reduce:transition-none",
       "focus-visible:outline-none focus-visible:shadow-nx-focus",
-      active ? "bg-nx-surface text-nx-ink shadow-nx-sm" : "text-nx-ink-3 hover:text-nx-ink"
+      active ? "bg-nx-surface text-nx-ink shadow-nx-sm" : "text-nx-ink-3 hover:text-nx-ink",
     );
 
   return (
@@ -238,7 +238,7 @@ export function ThemeDetailModal({
                         className={cn(
                           segmentButton(deviceSize === key),
                           "p-0",
-                          deviceSize === key && "hover:bg-nx-surface"
+                          deviceSize === key && "hover:bg-nx-surface",
                         )}
                       >
                         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -259,7 +259,7 @@ export function ThemeDetailModal({
                       className={cn(
                         segmentButton(colorMode === "light"),
                         "p-0",
-                        colorMode === "light" && "hover:bg-nx-surface"
+                        colorMode === "light" && "hover:bg-nx-surface",
                       )}
                     >
                       <Sun className="h-3.5 w-3.5" aria-hidden="true" />
@@ -273,7 +273,7 @@ export function ThemeDetailModal({
                       className={cn(
                         segmentButton(colorMode === "dark"),
                         "p-0",
-                        colorMode === "dark" && "hover:bg-nx-surface"
+                        colorMode === "dark" && "hover:bg-nx-surface",
                       )}
                     >
                       <Moon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -318,7 +318,7 @@ export function ThemeDetailModal({
                         "w-full space-y-4 rounded-nx-lg border p-6 shadow-nx-modal transition-colors duration-nx-panel motion-reduce:transition-none",
                         colorMode === "dark"
                           ? "border-nx-line bg-[color:color-mix(in_srgb,var(--scripe-void)_80%,transparent)]"
-                          : "border-nx-line bg-[color:color-mix(in_srgb,var(--scripe-white)_90%,transparent)]"
+                          : "border-nx-line bg-[color:color-mix(in_srgb,var(--scripe-white)_90%,transparent)]",
                       )}
                       style={{
                         maxWidth: deviceSize === "mobile" ? "280px" : "340px",
@@ -336,13 +336,17 @@ export function ThemeDetailModal({
                         <div
                           className={cn(
                             "mx-auto h-4 w-32 rounded-nx-sm",
-                            colorMode === "dark" ? "bg-[color:color-mix(in_srgb,var(--scripe-white)_20%,transparent)]" : "bg-nx-raised-2"
+                            colorMode === "dark"
+                              ? "bg-[color:color-mix(in_srgb,var(--scripe-white)_20%,transparent)]"
+                              : "bg-nx-raised-2",
                           )}
                         />
                         <div
                           className={cn(
                             "mx-auto h-2.5 w-48 rounded-nx-sm",
-                            colorMode === "dark" ? "bg-[color:color-mix(in_srgb,var(--scripe-white)_10%,transparent)]" : "bg-nx-raised"
+                            colorMode === "dark"
+                              ? "bg-[color:color-mix(in_srgb,var(--scripe-white)_10%,transparent)]"
+                              : "bg-nx-raised",
                           )}
                         />
                       </div>
@@ -354,7 +358,7 @@ export function ThemeDetailModal({
                             "h-9 w-full rounded-nx-control border",
                             colorMode === "dark"
                               ? "border-[color:color-mix(in_srgb,var(--scripe-white)_10%,transparent)] bg-[color:color-mix(in_srgb,var(--scripe-white)_5%,transparent)]"
-                              : "border-nx-line bg-nx-raised"
+                              : "border-nx-line bg-nx-raised",
                           )}
                         />
                       ))}
@@ -368,7 +372,9 @@ export function ThemeDetailModal({
                         <div
                           className={cn(
                             "h-2 w-24 rounded-nx-sm",
-                            colorMode === "dark" ? "bg-[color:color-mix(in_srgb,var(--scripe-white)_10%,transparent)]" : "bg-nx-raised"
+                            colorMode === "dark"
+                              ? "bg-[color:color-mix(in_srgb,var(--scripe-white)_10%,transparent)]"
+                              : "bg-nx-raised",
                           )}
                         />
                       </div>

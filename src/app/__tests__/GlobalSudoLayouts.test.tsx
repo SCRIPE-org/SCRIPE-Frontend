@@ -41,7 +41,7 @@ describe("Authenticated App Router layouts SudoVerificationModal wiring (SUDO-02
     const { unmount } = render(
       <ModulesLayout>
         <div data-testid="modules-child">Modules Content</div>
-      </ModulesLayout>
+      </ModulesLayout>,
     );
 
     expect(screen.getByTestId("dashboard-layout")).toBeInTheDocument();
@@ -54,7 +54,7 @@ describe("Authenticated App Router layouts SudoVerificationModal wiring (SUDO-02
     const { unmount } = render(
       <HubLaunchpadLayout>
         <div data-testid="hub-child">Hub Content</div>
-      </HubLaunchpadLayout>
+      </HubLaunchpadLayout>,
     );
 
     expect(screen.getByTestId("auth-shell-frame")).toBeInTheDocument();
@@ -67,7 +67,7 @@ describe("Authenticated App Router layouts SudoVerificationModal wiring (SUDO-02
     const { unmount } = render(
       <StudioLayout>
         <div data-testid="studio-child">Studio Content</div>
-      </StudioLayout>
+      </StudioLayout>,
     );
 
     expect(screen.getByTestId("tenant-branding-provider")).toBeInTheDocument();

@@ -58,7 +58,9 @@ export function SetupStep1Security({ vm }: SetupStep1SecurityProps) {
         onRetryPolicy={vm.retryPasswordPolicy}
         placeholder={t("auth.accountSetup.passwordPlaceholder")}
         surface="nexus"
-        alwaysShowChecklist={vm.password.length > 0 || vm.isPasswordPolicyLoading || Boolean(vm.passwordPolicyError)}
+        alwaysShowChecklist={
+          vm.password.length > 0 || vm.isPasswordPolicyLoading || Boolean(vm.passwordPolicyError)
+        }
         t={t}
         autoFocus
         required
@@ -91,7 +93,7 @@ export function SetupStep1Security({ vm }: SetupStep1SecurityProps) {
             <span
               className={cn(
                 "truncate text-xs transition-colors",
-                vm.passwordChecks.matches ? "font-medium text-nx-ink" : "text-nx-ink-2"
+                vm.passwordChecks.matches ? "font-medium text-nx-ink" : "text-nx-ink-2",
               )}
             >
               {t("auth.accountSetup.passwordsMatch")}

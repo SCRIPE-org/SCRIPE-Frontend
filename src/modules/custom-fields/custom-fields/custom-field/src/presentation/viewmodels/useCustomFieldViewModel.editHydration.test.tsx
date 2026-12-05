@@ -157,7 +157,7 @@ describe("useCustomFieldViewModel.openEditModal — detail hydration (C-1)", () 
     });
 
     repository = new CustomFieldRepository(
-      new CustomFieldService({ get: apiGet } as unknown as IApiService)
+      new CustomFieldService({ get: apiGet } as unknown as IApiService),
     );
     // Only `update` is stubbed — it is the assertion surface (the last
     // frontend seam before the HTTP call).
@@ -215,7 +215,7 @@ describe("useCustomFieldViewModel.openEditModal — detail hydration (C-1)", () 
     // normalization, then the real update mutation. The admin's edit here is
     // the most ordinary one there is: a rename, touching nothing else.
     const formState = buildCustomFieldEditInitialValues(
-      result.current.vm.editingItem as CustomField
+      result.current.vm.editingItem as CustomField,
     );
     const submitted = { ...formState, labelEn: "Bank Account (IBAN)" };
 
@@ -248,7 +248,7 @@ describe("useCustomFieldViewModel.openEditModal — detail hydration (C-1)", () 
     await waitFor(() => expect(result.current.vm.editingItem).not.toBeNull());
 
     const formState = buildCustomFieldEditInitialValues(
-      result.current.vm.editingItem as CustomField
+      result.current.vm.editingItem as CustomField,
     );
     await act(async () => {
       await result.current.vm.updateItem(selectRow.id, { ...formState, isActive: false } as never);
@@ -279,7 +279,7 @@ describe("useCustomFieldViewModel.openEditModal — detail hydration (C-1)", () 
     // No hydration — feed the list row straight into the real builder and the
     // real write-seam normalization, which is what the shipped code did.
     const payload = normalizeValidatorFields(
-      buildCustomFieldEditInitialValues(row) as unknown as Record<string, unknown>
+      buildCustomFieldEditInitialValues(row) as unknown as Record<string, unknown>,
     );
 
     expect(payload.validatorKind).toBeNull();

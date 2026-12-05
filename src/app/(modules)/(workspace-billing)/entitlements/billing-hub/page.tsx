@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 import { ModulesLoadingSkeleton } from "@core/ui/layout/modules-loading-skeleton";
 
 const BillingHubView = dynamic(() =>
-  import("@modules/entitlements/billing-hub").then((m) => ({ default: m.BillingHubView }))
+  import("@modules/entitlements/billing-hub").then((m) => ({ default: m.BillingHubView })),
 );
 
 export const metadata: Metadata = {

@@ -27,6 +27,6 @@ export interface ICustomerPickerService {
     displayName: string,
     type?: "Person" | "Organization",
     phone?: string,
-    options?: CustomerCreateOptions
+    options?: CustomerCreateOptions,
   ): Promise<CustomerSummary>;
 }

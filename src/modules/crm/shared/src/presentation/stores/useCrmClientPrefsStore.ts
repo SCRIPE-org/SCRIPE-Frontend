@@ -132,13 +132,15 @@ export interface CrmClientPrefsState {
   setDefaultDealViewMode: (mode: "Kanban" | "Table" | "SplitPane") => void;
   setBoardSettings: (updated: CrmPersistedBoardSettings) => void;
   setTipDismissed: (dismissed: boolean) => void;
-  setDisplayCurrencyPrefs: (prefs: Partial<{
-    baseCurrency: string;
-    defaultDealCurrency: string;
-    userOverrideCurrency: string | null;
-    autoConvertToBase: boolean;
-    showOriginalCurrencyOnConverted: boolean;
-  }>) => void;
+  setDisplayCurrencyPrefs: (
+    prefs: Partial<{
+      baseCurrency: string;
+      defaultDealCurrency: string;
+      userOverrideCurrency: string | null;
+      autoConvertToBase: boolean;
+      showOriginalCurrencyOnConverted: boolean;
+    }>,
+  ) => void;
   setCustomRateOverride: (currency: string, ratePerUsd: number) => void;
   resetCustomRateOverrides: () => void;
   syncScopeContext: (nextScopeKey?: string) => void;
@@ -159,7 +161,9 @@ export const useCrmClientPrefsStore = create<CrmClientPrefsState>()(
           ...state,
           ...prefs,
           baseCurrency: (prefs.baseCurrency ?? state.baseCurrency).toUpperCase(),
-          defaultDealCurrency: (prefs.defaultDealCurrency ?? state.defaultDealCurrency).toUpperCase(),
+          defaultDealCurrency: (
+            prefs.defaultDealCurrency ?? state.defaultDealCurrency
+          ).toUpperCase(),
         })),
       setCustomRateOverride: (currency, ratePerUsd) =>
         set((state) => ({
@@ -214,6 +218,6 @@ export const useCrmClientPrefsStore = create<CrmClientPrefsState>()(
       name: CLIENT_PREFS_STORAGE_PREFIX,
       storage: createJSONStorage(() => tenantScopedStorage),
       version: 1,
-    }
-  )
+    },
+  ),
 );

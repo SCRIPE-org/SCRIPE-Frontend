@@ -84,7 +84,7 @@ describe("EditContactDialog Component", () => {
         contact={testContact}
         onOpenChange={vi.fn()}
         onSubmit={vi.fn()}
-      />
+      />,
     );
 
     const input = document.getElementById("edit-contact-val") as HTMLInputElement;
@@ -102,7 +102,7 @@ describe("EditContactDialog Component", () => {
         contact={testContact}
         onOpenChange={onOpenChange}
         onSubmit={onSubmit}
-      />
+      />,
     );
 
     const input = document.getElementById("edit-contact-val") as HTMLInputElement;
@@ -130,7 +130,7 @@ describe("EditContactDialog Component", () => {
         contact={testContact}
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
-      />
+      />,
     );
 
     const input = document.getElementById("edit-contact-val") as HTMLInputElement;
@@ -158,7 +158,7 @@ describe("AddRelationshipDialog Component", () => {
         onOpenChange={onOpenChange}
         onSubmit={onSubmit}
         defaultRelationshipType="Guardian"
-      />
+      />,
     );
 
     // Click toggle to manual ID input
@@ -188,7 +188,7 @@ describe("AddRelationshipDialog Component", () => {
     const onSubmit = vi.fn();
 
     renderWithClient(
-      <AddRelationshipDialog open={true} onOpenChange={vi.fn()} onSubmit={onSubmit} />
+      <AddRelationshipDialog open={true} onOpenChange={vi.fn()} onSubmit={onSubmit} />,
     );
 
     const form = document.querySelector("form") as HTMLFormElement;
@@ -206,7 +206,7 @@ describe("AddRelationshipDialog Component", () => {
         onOpenChange={vi.fn()}
         onSubmit={onSubmit}
         currentPartyId="party-self-123"
-      />
+      />,
     );
 
     // Toggle to manual input
@@ -221,7 +221,7 @@ describe("AddRelationshipDialog Component", () => {
 
     expect(onSubmit).not.toHaveBeenCalled();
     expect(
-      screen.getByText("A contact cannot have a relationship with itself.")
+      screen.getByText("A contact cannot have a relationship with itself."),
     ).toBeInTheDocument();
   });
 
@@ -236,7 +236,7 @@ describe("AddRelationshipDialog Component", () => {
         currentPartyId="org-source-123"
         sourcePartyType="Organization"
         defaultRelationshipType="Guardian"
-      />
+      />,
     );
 
     const toggleBtn = screen.getByText("Enter ID Manually");
@@ -251,7 +251,7 @@ describe("AddRelationshipDialog Component", () => {
     expect(onSubmit).not.toHaveBeenCalled();
     const alert = screen.getByRole("alert");
     expect(alert).toHaveTextContent(
-      "Guardian relationships can only be established between Person contacts."
+      "Guardian relationships can only be established between Person contacts.",
     );
   });
 });

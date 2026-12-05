@@ -17,14 +17,14 @@ export class CommissionLedgerService implements ICommissionLedgerService {
   constructor(private readonly api: IApiService) {}
 
   async getLedgers(
-    params: CommissionListParams
+    params: CommissionListParams,
   ): Promise<PagedResultModel<CommissionLedgerEntryModel>> {
     const url = buildUrl(COMMISSION_LEDGER_ENDPOINTS.LEDGER_LIST, params);
     return this.api.get<PagedResultModel<CommissionLedgerEntryModel>>(url);
   }
 
   async getInvoices(
-    params: CommissionListParams
+    params: CommissionListParams,
   ): Promise<PagedResultModel<CommissionInvoiceModel>> {
     const url = buildUrl(COMMISSION_LEDGER_ENDPOINTS.INVOICE_LIST, params);
     return this.api.get<PagedResultModel<CommissionInvoiceModel>>(url);

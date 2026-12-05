@@ -1,13 +1,7 @@
 "use client";
 
 import { useI18n } from "@core/providers/i18n-provider";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@core/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { cn } from "@core/common/utils";
 
 /** Pipeline option descriptor consumed by `PipelineSelector`. */
@@ -65,7 +59,7 @@ export function PipelineSelector({
     value === "all"
       ? (allOptionLabel ?? t("crm.pipeline.allPipelinesOption"))
       : selected
-        ? ((isRtl && selected.nameAr ? selected.nameAr : selected.nameEn) || selected.nameEn)
+        ? (isRtl && selected.nameAr ? selected.nameAr : selected.nameEn) || selected.nameEn
         : undefined;
 
   return (

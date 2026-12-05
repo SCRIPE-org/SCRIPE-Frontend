@@ -89,7 +89,7 @@ export function VideoUploadField({
         formData.append("file", file);
         const response = await apiService.post<{ url: string }>(
           SYSTEM_ENDPOINTS.UPLOADS.VIDEO,
-          formData
+          formData,
         );
         // Resolve relative path to full backend URL + cache-buster (same as ImageUploadField)
         const resolved = resolveFileUrl(response.url);
@@ -104,7 +104,7 @@ export function VideoUploadField({
         setIsUploading(false);
       }
     },
-    [maxSizeBytes, maxMB, onChange, t]
+    [maxSizeBytes, maxMB, onChange, t],
   );
 
   const handleDrop = useCallback(
@@ -114,7 +114,7 @@ export function VideoUploadField({
       const file = e.dataTransfer.files?.[0];
       if (file) handleUpload(file);
     },
-    [handleUpload]
+    [handleUpload],
   );
 
   const handleFileSelect = useCallback(
@@ -124,7 +124,7 @@ export function VideoUploadField({
       // Reset input
       if (fileInputRef.current) fileInputRef.current.value = "";
     },
-    [handleUpload]
+    [handleUpload],
   );
 
   const handleUrlApply = useCallback(() => {
@@ -230,7 +230,7 @@ export function VideoUploadField({
                 ? "border-nx-accent bg-nx-accent-wash"
                 : "border-nx-line bg-nx-ground hover:border-nx-line-hi hover:bg-nx-hover",
               (disabled || isUploading) &&
-                "cursor-not-allowed border-nx-line bg-nx-raised hover:border-nx-line hover:bg-nx-raised"
+                "cursor-not-allowed border-nx-line bg-nx-raised hover:border-nx-line hover:bg-nx-raised",
             )}
           >
             {isUploading ? (

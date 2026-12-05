@@ -4,7 +4,10 @@
  */
 import { syncActivePrincipalKey } from "@core/common/active-principal";
 import { authBroadcast } from "@core/common/broadcast-auth";
-import { isAllowedCentralOrTenantOrigin, resolvePostAuthTargetForOrigin } from "@core/common/origin-routing";
+import {
+  isAllowedCentralOrTenantOrigin,
+  resolvePostAuthTargetForOrigin,
+} from "@core/common/origin-routing";
 import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { secureTokenService } from "@core/common/secure-token-service";
 import type { AdminRole, PermissionCode } from "@core/common/types/permissions";
@@ -31,8 +34,17 @@ export interface SsoTwoFactorPendingData {
 export interface SsoCallbackDeps {
   authRepository: IAuthRepository;
   ssoRepository: ISsoRepository;
-  setAuth: (user: User, permissions: PermissionCode[], roles: AdminRole[], isFreshLogin?: boolean) => void;
-  setSubscriptionInfo: (status: string | null, grace: string | null, edition: string | null) => void;
+  setAuth: (
+    user: User,
+    permissions: PermissionCode[],
+    roles: AdminRole[],
+    isFreshLogin?: boolean,
+  ) => void;
+  setSubscriptionInfo: (
+    status: string | null,
+    grace: string | null,
+    edition: string | null,
+  ) => void;
   setMustChangePassword?: (mustChange: boolean) => void;
   setRequireMfaEnrollment?: (require: boolean) => void;
   refreshNavigation: () => Promise<void>;
@@ -63,7 +75,7 @@ export function setSsoCallbackFailure(
   title: string,
   message: string,
   state: "error" | "no_linked_account" = "error",
-  code?: string | null
+  code?: string | null,
 ): void {
   setters.setState(state);
   setters.setErrorInfo({ title, message });
@@ -73,7 +85,9 @@ export function setSsoCallbackFailure(
 function resolveCurrentTenantCode(): string | null {
   try {
     const storeRef = useAppStore as unknown as { getState?: () => { tenantCode?: string | null } };
-    return typeof storeRef?.getState === "function" ? (storeRef.getState().tenantCode ?? null) : null;
+    return typeof storeRef?.getState === "function"
+      ? (storeRef.getState().tenantCode ?? null)
+      : null;
   } catch {
     return null;
   }
@@ -99,7 +113,7 @@ export function buildVerifiedCrossOriginCallbackUrl(
   handoffCode: string | null | undefined,
   handoffState: string | null | undefined,
   returnPath?: string | null,
-  allowedOrigins?: readonly string[]
+  allowedOrigins?: readonly string[],
 ): string | null {
   if (!returnOrigin || !handoffCode || !handoffState || typeof window === "undefined") {
     return null;
@@ -156,21 +170,34 @@ async function completeAuthenticatedSession(
   accessToken: string,
   meta: SsoSessionMeta,
   deps: SsoCallbackDeps,
-  setters: SsoCallbackSetters
+  setters: SsoCallbackSetters,
 ): Promise<void> {
   secureTokenService.setAccessToken(accessToken);
   const user = await deps.authRepository.getCurrentPrincipal();
-  deps.setAuth(user, (user.permissions || []) as PermissionCode[], (user.roles || []) as AdminRole[], true);
+  deps.setAuth(
+    user,
+    (user.permissions || []) as PermissionCode[],
+    (user.roles || []) as AdminRole[],
+    true,
+  );
   emitSsoLoginBroadcast(user, principalType);
   if (principalType === "admin") {
-    deps.setSubscriptionInfo(meta.status ?? null, meta.gracePhase ?? null, meta.editionName ?? null);
+    deps.setSubscriptionInfo(
+      meta.status ?? null,
+      meta.gracePhase ?? null,
+      meta.editionName ?? null,
+    );
   }
   const mustChange = Boolean(meta.mustChangePassword);
   const requireMfa = Boolean(meta.requireMfaEnrollment);
   deps.setMustChangePassword?.(mustChange);
   deps.setRequireMfaEnrollment?.(requireMfa);
   deps.operationSuccess(deps.t("auth.welcomeBack"));
-  if (!mustChange && !requireMfa && (principalType !== "admin" || meta.status !== "PendingPayment")) {
+  if (
+    !mustChange &&
+    !requireMfa &&
+    (principalType !== "admin" || meta.status !== "PendingPayment")
+  ) {
     deps.invalidateQueries();
   }
   const targetPath = resolvePostAuthTargetForOrigin(
@@ -181,7 +208,7 @@ async function completeAuthenticatedSession(
       redirect: resolvePostSsoRedirect(meta.returnPath),
       allowedOrigins: meta.returnOrigin ? [meta.returnOrigin] : undefined,
     }),
-    meta.returnOrigin
+    meta.returnOrigin,
   );
   setters.setState("success");
   setTimeout(() => setters.redirectTo(targetPath), 300);
@@ -193,7 +220,7 @@ export async function completePrincipalLogin(
   accessToken: string,
   meta: SsoSessionMeta,
   deps: SsoCallbackDeps,
-  setters: SsoCallbackSetters
+  setters: SsoCallbackSetters,
 ): Promise<void> {
   return completeAuthenticatedSession(principalType, accessToken, meta, deps, setters);
 }
@@ -203,7 +230,7 @@ export async function completeAdminLogin(
   accessToken: string,
   subscription: SsoSessionMeta,
   deps: SsoCallbackDeps,
-  setters: SsoCallbackSetters
+  setters: SsoCallbackSetters,
 ): Promise<void> {
   return completeAuthenticatedSession("admin", accessToken, subscription, deps, setters);
 }
@@ -212,7 +239,7 @@ export async function completeAdminLogin(
 export async function dispatchCallbackResult(
   result: SsoCallbackResult,
   deps: SsoCallbackDeps,
-  setters: SsoCallbackSetters
+  setters: SsoCallbackSetters,
 ): Promise<void> {
   if (result.purpose === "link" || result.linked) {
     if (result.linked) {
@@ -245,7 +272,7 @@ export async function dispatchCallbackResult(
     result.handoffCode,
     result.handoffState,
     result.returnPath,
-    result.returnOrigin ? [result.returnOrigin] : undefined
+    result.returnOrigin ? [result.returnOrigin] : undefined,
   );
   if (crossOriginTarget) {
     setters.setState("success");
@@ -284,7 +311,7 @@ export async function dispatchCallbackResult(
         returnOrigin: result.returnOrigin,
       },
       deps,
-      setters
+      setters,
     );
     return;
   }
@@ -292,6 +319,6 @@ export async function dispatchCallbackResult(
   setSsoCallbackFailure(
     setters,
     deps.t("auth.sso.callbackError"),
-    deps.t("auth.sso.unsupportedAccountType")
+    deps.t("auth.sso.unsupportedAccountType"),
   );
 }

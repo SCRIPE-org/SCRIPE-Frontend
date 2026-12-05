@@ -29,7 +29,7 @@ import type {
 //                                    [visible iff Q1=healthcare]
 
 function opt(
-  partial: Partial<OnboardingAnswerOption> & { value: string; sortOrder: number }
+  partial: Partial<OnboardingAnswerOption> & { value: string; sortOrder: number },
 ): OnboardingAnswerOption {
   return {
     label: partial.value,
@@ -48,7 +48,7 @@ function q(
     questionType: OnboardingQuestion["questionType"];
     sortOrder: number;
     options: OnboardingAnswerOption[];
-  }
+  },
 ): OnboardingQuestion {
   return {
     minSelections: 0,

@@ -172,7 +172,7 @@ describe("PermissionModuleMatrix", () => {
         onToggleModule={vi.fn()}
         onTogglePermission={vi.fn()}
         onToggleGroup={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.getByText("Identity")).toBeInTheDocument();
@@ -191,7 +191,7 @@ describe("PermissionModuleMatrix", () => {
         onToggleModule={onToggleModule}
         onTogglePermission={vi.fn()}
         onToggleGroup={vi.fn()}
-      />
+      />,
     );
 
     const button = screen.getByRole("button", { name: /Identity/i });
@@ -209,7 +209,7 @@ describe("PermissionModuleMatrix", () => {
         onToggleModule={vi.fn()}
         onTogglePermission={vi.fn()}
         onToggleGroup={vi.fn()}
-      />
+      />,
     );
 
     // Header label
@@ -241,7 +241,7 @@ describe("PermissionModuleMatrix", () => {
         onToggleModule={vi.fn()}
         onTogglePermission={onTogglePermission}
         onToggleGroup={vi.fn()}
-      />
+      />,
     );
 
     const viewCheckbox = screen.getByRole("checkbox", { name: "View Roles" });
@@ -260,7 +260,7 @@ describe("PermissionModuleMatrix", () => {
         onToggleModule={vi.fn()}
         onTogglePermission={vi.fn()}
         onToggleGroup={onToggleGroup}
-      />
+      />,
     );
 
     const rowCheckbox = screen.getByRole("checkbox", { name: "Roles" });
@@ -286,7 +286,7 @@ describe("PermissionModuleMatrix", () => {
         onToggleModule={vi.fn()}
         onTogglePermission={vi.fn()}
         onToggleGroup={onToggleGroup}
-      />
+      />,
     );
 
     // Tooltip label for View column toggle
@@ -323,7 +323,7 @@ describe("PermissionModuleMatrix", () => {
         onTogglePermission={vi.fn()}
         onToggleGroup={vi.fn()}
         onUpdateConfig={onUpdateConfig}
-      />
+      />,
     );
 
     // Look for the scope button on the selected cell
@@ -361,7 +361,7 @@ describe("PermissionModuleMatrix", () => {
         onTogglePermission={vi.fn()}
         onToggleGroup={vi.fn()}
         onUpdateConfig={vi.fn()}
-      />
+      />,
     );
 
     const viewCheckbox = screen.getByRole("checkbox", { name: "View Roles" });

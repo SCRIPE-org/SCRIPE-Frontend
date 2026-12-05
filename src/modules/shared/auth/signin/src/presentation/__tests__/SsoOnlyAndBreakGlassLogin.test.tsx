@@ -87,7 +87,15 @@ describe("PWD-03: SsoOnly Workspace Authentication & Audited Break-Glass Login",
     const standard = new LoginRequestModel("admin@club.com", "pw", "t-1");
     expect(standard.toJson().breakGlass).toBeUndefined();
 
-    const breakGlass = new LoginRequestModel("owner@club.com", "pw", "t-1", undefined, false, false, true);
+    const breakGlass = new LoginRequestModel(
+      "owner@club.com",
+      "pw",
+      "t-1",
+      undefined,
+      false,
+      false,
+      true,
+    );
     expect(breakGlass.toJson().breakGlass).toBe(true);
   });
 
@@ -98,7 +106,11 @@ describe("PWD-03: SsoOnly Workspace Authentication & Audited Break-Glass Login",
 
     const { rerender } = render(
       <SsoOnlyCredentialsPanel
-        formData={{ identifier: "owner@ahly.club", password: "SecretPassword!1", staySignedIn: false }}
+        formData={{
+          identifier: "owner@ahly.club",
+          password: "SecretPassword!1",
+          staySignedIn: false,
+        }}
         showPassword={false}
         isLoading={false}
         isFormValid={true}
@@ -115,11 +127,13 @@ describe("PWD-03: SsoOnly Workspace Authentication & Audited Break-Glass Login",
         isProvidersLoading={false}
         ssoError={null}
         onProviderClick={onProviderClick}
-      />
+      />,
     );
 
     expect(screen.getByText("auth.ssoOnly.title")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /auth\.sso\.signInWithProvider/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /auth\.sso\.signInWithProvider/i }),
+    ).toBeInTheDocument();
     expect(screen.queryByTestId("break-glass-login-form")).not.toBeInTheDocument();
 
     const toggle = screen.getByTestId("break-glass-toggle");
@@ -129,7 +143,11 @@ describe("PWD-03: SsoOnly Workspace Authentication & Audited Break-Glass Login",
 
     rerender(
       <SsoOnlyCredentialsPanel
-        formData={{ identifier: "owner@ahly.club", password: "SecretPassword!1", staySignedIn: false }}
+        formData={{
+          identifier: "owner@ahly.club",
+          password: "SecretPassword!1",
+          staySignedIn: false,
+        }}
         showPassword={false}
         isLoading={false}
         isFormValid={true}
@@ -146,7 +164,7 @@ describe("PWD-03: SsoOnly Workspace Authentication & Audited Break-Glass Login",
         isProvidersLoading={false}
         ssoError={null}
         onProviderClick={onProviderClick}
-      />
+      />,
     );
 
     expect(screen.getByTestId("break-glass-login-form")).toBeInTheDocument();
@@ -176,7 +194,7 @@ describe("PWD-03: SsoOnly Workspace Authentication & Audited Break-Glass Login",
         isProvidersLoading={false}
         ssoError={null}
         onProviderClick={vi.fn()}
-      />
+      />,
     );
 
     expect(screen.queryByTestId("break-glass-toggle")).not.toBeInTheDocument();
@@ -185,7 +203,7 @@ describe("PWD-03: SsoOnly Workspace Authentication & Audited Break-Glass Login",
 
   it("EN and AR locales have complete key parity for auth.ssoOnly", () => {
     expect(Object.keys(authEn.auth.ssoOnly).sort()).toEqual(
-      Object.keys(authAr.auth.ssoOnly).sort()
+      Object.keys(authAr.auth.ssoOnly).sort(),
     );
   });
 });

@@ -40,7 +40,7 @@ export function JobIdCopyChip({
         },
         () => {
           /* ignore clipboard errors in restricted contexts */
-        }
+        },
       );
     }
   };
@@ -58,7 +58,7 @@ export function JobIdCopyChip({
           data-testid={testId}
           className={cn(
             "h-auto w-fit max-w-full rounded-sm px-1.5 py-0.5 font-mono text-[11px] font-medium text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink",
-            className
+            className,
           )}
         >
           <code className="truncate">{jobId.slice(0, 8)}...</code>

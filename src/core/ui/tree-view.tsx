@@ -12,7 +12,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@core/ui/dropdown-menu";
-import { ChevronRight, ChevronDown, Folder, FolderOpen, MoreHorizontal, Check, Minus } from "lucide-react";
+import {
+  ChevronRight,
+  ChevronDown,
+  Folder,
+  FolderOpen,
+  MoreHorizontal,
+  Check,
+  Minus,
+} from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useSettings } from "@core/providers/settings-provider";
 
@@ -140,7 +148,7 @@ function NodeActions<T>({
               onClick={a.onClick}
               disabled={a.disabled}
               className={cn(
-                a.variant === "destructive" && "text-destructive focus:text-destructive"
+                a.variant === "destructive" && "text-destructive focus:text-destructive",
               )}
             >
               {a.icon && <span className="me-2 shrink-0">{a.icon}</span>}
@@ -420,7 +428,10 @@ export function TreeView<T>({
         {aboveTreeComponent}
         {/* The shared empty anatomy, so an empty tree reads exactly like an
             empty table or an empty section — not like a stray grey sentence. */}
-        <EmptyState icon={FolderOpen} title={emptyMessage ?? tr("common.noData", "No data available")} />
+        <EmptyState
+          icon={FolderOpen}
+          title={emptyMessage ?? tr("common.noData", "No data available")}
+        />
         {belowTreeComponent}
         {footerComponent}
       </div>
@@ -473,7 +484,7 @@ function getNodeStyling(
   level: number,
   density: { pad: string; childPad: string },
   radius: string,
-  selected: boolean
+  selected: boolean,
 ) {
   if (variant === "cards") {
     // Stacked panels: a hairline slab per node, brightening on hover. No
@@ -485,7 +496,7 @@ function getNodeStyling(
       radius,
       selected
         ? "border-nx-accent bg-nx-accent-wash"
-        : "border-nx-line hover:border-nx-line-hi hover:bg-nx-hover"
+        : "border-nx-line hover:border-nx-line-hi hover:bg-nx-hover",
     );
   }
 
@@ -497,7 +508,7 @@ function getNodeStyling(
     density.pad,
     radius,
     level === 0 ? "font-semibold" : "font-normal",
-    selected ? "border-nx-accent bg-nx-accent-wash" : "hover:bg-nx-hover"
+    selected ? "border-nx-accent bg-nx-accent-wash" : "hover:bg-nx-hover",
   );
 }
 
@@ -555,7 +566,7 @@ function TreeList<T>({
     node: T,
     id: string,
     hasChildren: boolean,
-    isOpen: boolean
+    isOpen: boolean,
   ) => {
     if (disabled || e.target !== e.currentTarget) return;
     const expandKey = direction === "rtl" ? "ArrowLeft" : "ArrowRight";
@@ -587,7 +598,9 @@ function TreeList<T>({
         const parentGroup = row.closest('[role="group"]');
         const parentItem = parentGroup
           ?.closest("li")
-          ?.querySelector(':scope > [data-tree-row-wrapper] > [role="treeitem"]') as HTMLElement | null;
+          ?.querySelector(
+            ':scope > [data-tree-row-wrapper] > [role="treeitem"]',
+          ) as HTMLElement | null;
         parentItem?.focus();
       }
     } else if (e.key === "Enter" || e.key === " ") {
@@ -654,7 +667,9 @@ function TreeList<T>({
                 }}
                 className={cn(
                   "flex min-w-0 flex-1 items-center gap-2 rounded-nx-sm focus-visible:shadow-nx-focus focus-visible:outline-none",
-                  (selectable || (expandOnCardClick && hasChildren)) && !disabled && "cursor-pointer"
+                  (selectable || (expandOnCardClick && hasChildren)) &&
+                    !disabled &&
+                    "cursor-pointer",
                 )}
               >
                 {/* Visual toggle column — 32px whether or not the node has children.
@@ -668,7 +683,7 @@ function TreeList<T>({
                       NODE_MOTION,
                       disabled
                         ? "cursor-not-allowed text-nx-ink-3"
-                        : "cursor-pointer hover:bg-nx-hover hover:text-nx-ink"
+                        : "cursor-pointer hover:bg-nx-hover hover:text-nx-ink",
                     )}
                   >
                     {isOpen ? (
@@ -690,7 +705,7 @@ function TreeList<T>({
                     className={cn(
                       "grid h-8 w-8 shrink-0 place-items-center rounded-nx-sm",
                       NODE_MOTION,
-                      disabled ? "cursor-not-allowed" : "cursor-pointer hover:bg-nx-hover"
+                      disabled ? "cursor-not-allowed" : "cursor-pointer hover:bg-nx-hover",
                     )}
                   >
                     <span
@@ -700,7 +715,7 @@ function TreeList<T>({
                           ? "border-nx-line bg-nx-raised text-nx-ink-3"
                           : selected || indeterminate
                             ? "border-nx-accent bg-nx-accent-fill text-nx-on-fill"
-                            : "border-nx-line-hi bg-nx-ground"
+                            : "border-nx-line-hi bg-nx-ground",
                       )}
                     >
                       {indeterminate ? (
@@ -714,43 +729,43 @@ function TreeList<T>({
 
                 {/* Icon + Label */}
                 <div className="flex min-w-0 flex-1 items-center gap-2">
-                {/* Only branches carry a folder. A leaf is not an empty
+                  {/* Only branches carry a folder. A leaf is not an empty
                     container, so it does not get drawn as one. */}
-                {hasChildren &&
-                  (isOpen ? (
-                    <FolderOpen
-                      aria-hidden="true"
-                      className={cn(
-                        "h-4 w-4 shrink-0",
-                        selected ? "text-nx-accent" : "text-nx-ink-2"
-                      )}
-                    />
-                  ) : (
-                    <Folder
-                      aria-hidden="true"
-                      className={cn(
-                        "h-4 w-4 shrink-0",
-                        selected ? "text-nx-accent" : "text-nx-ink-2"
-                      )}
-                    />
-                  ))}
-                {/* One type size across levels: depth is stated by the rail and
+                  {hasChildren &&
+                    (isOpen ? (
+                      <FolderOpen
+                        aria-hidden="true"
+                        className={cn(
+                          "h-4 w-4 shrink-0",
+                          selected ? "text-nx-accent" : "text-nx-ink-2",
+                        )}
+                      />
+                    ) : (
+                      <Folder
+                        aria-hidden="true"
+                        className={cn(
+                          "h-4 w-4 shrink-0",
+                          selected ? "text-nx-accent" : "text-nx-ink-2",
+                        )}
+                      />
+                    ))}
+                  {/* One type size across levels: depth is stated by the rail and
                     the indent, weight by getNodeStyling. A per-level font size
                     made a deep tree shrink into illegibility. */}
-                <span
-                  className={cn(
-                    "truncate text-sm",
-                    selected ? "font-medium text-nx-accent" : "text-nx-ink",
-                    disabled && "text-nx-ink-3"
-                  )}
-                >
-                  {label}
-                </span>
-                {level === 0 && hasChildren && (
-                  <span className="ms-1 shrink-0 rounded-nx-sm border border-nx-line px-1.5 py-0.5 text-[11px] font-medium tabular-nums leading-none text-nx-ink-3">
-                    {children.length}
+                  <span
+                    className={cn(
+                      "truncate text-sm",
+                      selected ? "font-medium text-nx-accent" : "text-nx-ink",
+                      disabled && "text-nx-ink-3",
+                    )}
+                  >
+                    {label}
                   </span>
-                )}
+                  {level === 0 && hasChildren && (
+                    <span className="ms-1 shrink-0 rounded-nx-sm border border-nx-line px-1.5 py-0.5 text-[11px] font-medium tabular-nums leading-none text-nx-ink-3">
+                      {children.length}
+                    </span>
+                  )}
                 </div>
               </div>
 

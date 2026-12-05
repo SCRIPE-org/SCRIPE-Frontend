@@ -110,11 +110,11 @@ export function useLoginBrandingTokens({
   // ── Parse configs (memoized) ───────────────────────────────────────────
   const config = useMemo(
     () => (isSafeMode ? parseLoginBrandingJson(null) : parseLoginBrandingJson(loginBrandingJson)),
-    [loginBrandingJson, isSafeMode]
+    [loginBrandingJson, isSafeMode],
   );
   const slotConfig = useMemo(
     () => (isSafeMode ? parseSlotConfig(null) : parseSlotConfig(slotConfigJson)),
-    [slotConfigJson, isSafeMode]
+    [slotConfigJson, isSafeMode],
   );
 
   // ── Inject ALL CSS in ONE <style> tag (preserves :root / .dark cascade) ─
@@ -189,7 +189,7 @@ export function useLoginBrandingTokens({
   const configTokens = config.tokens;
   const a11y = useMemo(
     () => (isSafeMode ? parseA11yConfig({}) : parseA11yConfig(configTokens)),
-    [configTokens, isSafeMode]
+    [configTokens, isSafeMode],
   );
 
   return { layout: config.layout, config, slotConfig, a11y };

@@ -1,12 +1,7 @@
 "use client";
 
 import { useI18n } from "@core/providers/i18n-provider";
-import {
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@core/ui/dialog";
+import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@core/ui/dialog";
 import { Button } from "@core/ui/button";
 import { Check, CheckCircle2, Copy, Download, ShieldAlert } from "lucide-react";
 
@@ -44,11 +39,17 @@ export function TwoFactorBackupStep({
 
       <div className="py-4 space-y-4">
         <div className="p-3 rounded-lg border border-warning/30 bg-warning/10 text-warning text-xs flex items-start gap-2">
-          <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" style={{ minWidth: 16, minHeight: 16 }} />
+          <ShieldAlert
+            className="h-4 w-4 shrink-0 mt-0.5"
+            style={{ minWidth: 16, minHeight: 16 }}
+          />
           <p>{t("profile.security.twoFactor.setup.backupWarning")}</p>
         </div>
 
-        <div dir="ltr" className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-nx-raised border border-nx-line">
+        <div
+          dir="ltr"
+          className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-nx-raised border border-nx-line"
+        >
           {backupCodes.map((code, idx) => (
             <div
               key={idx}

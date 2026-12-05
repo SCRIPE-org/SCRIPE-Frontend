@@ -34,7 +34,7 @@ const AI_COPILOT_DEMO_ENABLED = process.env.NEXT_PUBLIC_SCRIPE_AI_DEMO === "true
 const AiCopilotDemoHost = AI_COPILOT_DEMO_ENABLED
   ? dynamic(
       () => import("@/features/ai-copilot-demo").then((m) => ({ default: m.AiCopilotDemoHost })),
-      { ssr: false }
+      { ssr: false },
     )
   : null;
 
@@ -123,23 +123,21 @@ export function WorkspaceHubView() {
   const visibleWorkspaces = workspaceGroups.filter(
     (ws) =>
       hasTenantContext ||
-      (!ws.isTenantOnly && !ws.isLocked && ws.lockReason !== "TenantContextRequired")
+      (!ws.isTenantOnly && !ws.isLocked && ws.lockReason !== "TenantContextRequired"),
   );
   const unlockedWorkspaces = visibleWorkspaces.filter((ws) => !ws.isLocked);
   const unlockedByKey = new Map<string, WorkspaceGroup>(
-    unlockedWorkspaces.map((ws) => [ws.workspaceKey, ws])
+    unlockedWorkspaces.map((ws) => [ws.workspaceKey, ws]),
   );
   const orderedUnlockedWorkspaces = orderUnlockedWorkspaces(unlockedWorkspaces);
   const lockedWorkspaces =
     canManageBilling && hasTenantContext
-      ? visibleWorkspaces.filter(
-          (ws) => ws.isLocked && ws.lockReason !== "TenantContextRequired"
-        )
+      ? visibleWorkspaces.filter((ws) => ws.isLocked && ws.lockReason !== "TenantContextRequired")
       : [];
 
   const isSearchActive = searchQuery.trim().length > 0;
   const filteredUnlocked = orderedUnlockedWorkspaces.filter((ws) =>
-    matchesWorkspaceQuery(ws, searchQuery)
+    matchesWorkspaceQuery(ws, searchQuery),
   );
   const filteredLocked = lockedWorkspaces.filter((ws) => matchesWorkspaceQuery(ws, searchQuery));
 
@@ -150,10 +148,13 @@ export function WorkspaceHubView() {
     .slice(0, 4);
 
   const previousWorkspaceGroup = previousWorkspaceKey
-    ? unlockedByKey.get(previousWorkspaceKey) ?? null
+    ? (unlockedByKey.get(previousWorkspaceKey) ?? null)
     : null;
   const previousWorkspace = previousWorkspaceGroup
-    ? { key: previousWorkspaceGroup.workspaceKey, name: previousWorkspaceGroup.getLocalizedName(language) }
+    ? {
+        key: previousWorkspaceGroup.workspaceKey,
+        name: previousWorkspaceGroup.getLocalizedName(language),
+      }
     : null;
 
   const searchableItems = buildSearchIndex({
@@ -205,7 +206,7 @@ export function WorkspaceHubView() {
   };
 
   const upgradeWs = upgradeTarget
-    ? visibleWorkspaces.find((w) => w.workspaceKey === upgradeTarget) ?? null
+    ? (visibleWorkspaces.find((w) => w.workspaceKey === upgradeTarget) ?? null)
     : null;
 
   if (isLoading) return <LoadingSpinner fullHeight />;
@@ -261,7 +262,10 @@ export function WorkspaceHubView() {
               data-testid="hub-impersonation-notice"
               className="mx-auto mb-6 flex max-w-[600px] items-start gap-2.5 rounded-nx-md border border-warning-strong/40 bg-warning/15 px-4 py-2.5 text-start text-xs leading-relaxed text-nx-ink-2"
             >
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-nx-warning-strong" aria-hidden="true" />
+              <ShieldAlert
+                className="mt-0.5 h-4 w-4 shrink-0 text-nx-warning-strong"
+                aria-hidden="true"
+              />
               <span>{t("workspaceHub.impersonationHidden")}</span>
             </output>
           )}
@@ -282,7 +286,9 @@ export function WorkspaceHubView() {
               title={t("workspaceHub.emptyState")}
               description={t("workspaceHub.emptyStateHint")}
             />
-          ) : filteredUnlocked.length === 0 && quickJumpItems.length === 0 && filteredLocked.length === 0 ? (
+          ) : filteredUnlocked.length === 0 &&
+            quickJumpItems.length === 0 &&
+            filteredLocked.length === 0 ? (
             <EmptyState icon={SearchX} title={t("workspaceHub.noResults")} />
           ) : (
             filteredUnlocked.length > 0 && (

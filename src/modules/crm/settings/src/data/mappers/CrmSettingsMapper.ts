@@ -54,10 +54,16 @@ export class CrmSettingsMapper {
     return new CrmSettingsEntity({
       effectiveBaseCurrencyCode,
       effectiveAutoConvertToBase: Boolean(
-        raw.effectiveAutoConvertToBase ?? user.autoConvertAmountsOverride ?? tenant.autoConvertAmountsToBase ?? true
+        raw.effectiveAutoConvertToBase ??
+        user.autoConvertAmountsOverride ??
+        tenant.autoConvertAmountsToBase ??
+        true,
       ),
       effectiveShowDualCurrencyBadges: Boolean(
-        raw.effectiveShowDualCurrencyBadges ?? user.showDualCurrencyBadgesOverride ?? tenant.showDualCurrencyBadges ?? true
+        raw.effectiveShowDualCurrencyBadges ??
+        user.showDualCurrencyBadgesOverride ??
+        tenant.showDualCurrencyBadges ??
+        true,
       ),
       tenantSettings: {
         baseCurrencyCode: tenant.baseCurrencyCode || "SAR",
@@ -65,7 +71,9 @@ export class CrmSettingsMapper {
         autoConvertAmountsToBase: Boolean(tenant.autoConvertAmountsToBase ?? true),
         showDualCurrencyBadges: Boolean(tenant.showDualCurrencyBadges ?? true),
         allowUserCurrencyOverride: allowOverride,
-        snapshotExchangeRateOnDealCreation: Boolean(tenant.snapshotExchangeRateOnDealCreation ?? true),
+        snapshotExchangeRateOnDealCreation: Boolean(
+          tenant.snapshotExchangeRateOnDealCreation ?? true,
+        ),
         stageGateStrictness: tenant.stageGateStrictness || "strict",
         requireVerifiedPartyOnProposal: Boolean(tenant.requireVerifiedPartyOnProposal ?? true),
         requireCloseNotesOnWin: Boolean(tenant.requireCloseNotesOnWin ?? true),
@@ -75,7 +83,9 @@ export class CrmSettingsMapper {
         duplicateDetectionMode: tenant.duplicateDetectionMode || "strict",
         leadAutoAssignmentRule: tenant.leadAutoAssignmentRule || "round_robin",
         enableCatalogPricingQuoteHandoff: Boolean(tenant.enableCatalogPricingQuoteHandoff ?? true),
-        enableVenueAcademyCommercialHandoff: Boolean(tenant.enableVenueAcademyCommercialHandoff ?? true),
+        enableVenueAcademyCommercialHandoff: Boolean(
+          tenant.enableVenueAcademyCommercialHandoff ?? true,
+        ),
         autoCreateWorkItemsOnStageMove: Boolean(tenant.autoCreateWorkItemsOnStageMove ?? true),
         defaultCommunicationChannel: tenant.defaultCommunicationChannel || "email",
         autoSyncPartyKernelOnConvert: Boolean(tenant.autoSyncPartyKernelOnConvert ?? true),
@@ -94,15 +104,25 @@ export class CrmSettingsMapper {
         stageMoveNotificationsEnabled: Boolean(user.stageMoveNotificationsEnabled ?? true),
         rowVersion: user.rowVersion,
       },
-      exchangeRatesUsdBase:
-        raw.exchangeRatesUsdBase ??
+      exchangeRatesUsdBase: raw.exchangeRatesUsdBase ??
         raw.exchangeRatesPerUsd ?? {
-          USD: 1.0, SAR: 3.75, AED: 3.6725, EGP: 50.85, EUR: 0.92, GBP: 0.79, KWD: 0.308, QAR: 3.64,
+          USD: 1.0,
+          SAR: 3.75,
+          AED: 3.6725,
+          EGP: 50.85,
+          EUR: 0.92,
+          GBP: 0.79,
+          KWD: 0.308,
+          QAR: 3.64,
         },
       lastRateUpdatedAtUtc: raw.lastRateUpdatedAtUtc ?? raw.ratesLastUpdatedUtc ?? null,
-      effectiveDealViewMode: raw.effectiveDealViewMode ? normalizeViewMode(raw.effectiveDealViewMode) : undefined,
+      effectiveDealViewMode: raw.effectiveDealViewMode
+        ? normalizeViewMode(raw.effectiveDealViewMode)
+        : undefined,
       effectivePipelineCode: raw.effectivePipelineCode,
-      effectiveCardDensity: raw.effectiveCardDensity ? normalizeDensity(raw.effectiveCardDensity) : undefined,
+      effectiveCardDensity: raw.effectiveCardDensity
+        ? normalizeDensity(raw.effectiveCardDensity)
+        : undefined,
     });
   }
 
@@ -131,13 +151,17 @@ export class CrmSettingsMapper {
     for (const raw of rows) {
       const id = String(raw.id ?? raw.userId ?? raw.teamId ?? "").trim();
       const displayName = String(
-        raw.displayName ?? raw.fullNameEn ?? raw.nameEn ?? raw.name ?? raw.email ?? ""
+        raw.displayName ?? raw.fullNameEn ?? raw.nameEn ?? raw.name ?? raw.email ?? "",
       ).trim();
       if (!id || !displayName) continue;
-      const kind: "user" | "team" = String(raw.kind ?? "").toLowerCase() === "team" ? "team" : "user";
+      const kind: "user" | "team" =
+        String(raw.kind ?? "").toLowerCase() === "team" ? "team" : "user";
       const subtitle =
         raw.subtitle ??
-        ([raw.roleName || raw.role, raw.department || raw.teamName, raw.email].filter(Boolean).join(" · ") || null);
+        ([raw.roleName || raw.role, raw.department || raw.teamName, raw.email]
+          .filter(Boolean)
+          .join(" · ") ||
+          null);
       items.push({
         id,
         kind,
@@ -159,7 +183,7 @@ export class CrmSettingsMapper {
   /** Maps a `CrmSettingsResponseData` or `CrmSettingsEntity` into an editable `CrmSettingsDraftState`. */
   static toDraftState(
     entity: CrmSettingsResponseData,
-    fallback?: Partial<ParsedGovernanceConfig>
+    fallback?: Partial<ParsedGovernanceConfig>,
   ): CrmSettingsDraftState {
     return mapSettingsResponseToDraftState(entity, fallback);
   }

@@ -88,7 +88,11 @@ export interface CalendarResource {
  * Documentation for "error"
  */
 export type OperationsCalendarStage =
-  "loading" | "ready" | "empty" | "featureUnavailable" | "error";
+  | "loading"
+  | "ready"
+  | "empty"
+  | "featureUnavailable"
+  | "error";
 
 /**
  * Documentation for module export
@@ -110,7 +114,9 @@ export interface CalendarStatusCounts {
  * Returns true when a calendar block represents a maintenance/unavailable closure
  * rather than a customer reservation.
  */
-export function isClosureBlock(block: Pick<OperationsCalendarBlock, "reservationId" | "status">): boolean {
+export function isClosureBlock(
+  block: Pick<OperationsCalendarBlock, "reservationId" | "status">,
+): boolean {
   return (
     block.reservationId.startsWith("closure-") ||
     block.status === "Maintenance" ||
@@ -142,7 +148,11 @@ export function computeCalendarStatusCounts(
 
     const s = Date.parse(b.startUtc);
     const e = Date.parse(b.endUtc);
-    if (s <= nowMs && nowMs < e && (b.status === "CheckedIn" || b.status === "Confirmed" || closure)) {
+    if (
+      s <= nowMs &&
+      nowMs < e &&
+      (b.status === "CheckedIn" || b.status === "Confirmed" || closure)
+    ) {
       activeOccupiedNow++;
     }
   }

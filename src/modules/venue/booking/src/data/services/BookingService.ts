@@ -30,7 +30,7 @@ export class BookingService implements IBookingService {
 
   getOrCreateBusinessIntent(
     fingerprint: string,
-    confirmationFingerprint?: string
+    confirmationFingerprint?: string,
   ): Promise<BookingBusinessIntent> {
     return getOrCreateBookingIntent(fingerprint, confirmationFingerprint);
   }
@@ -42,7 +42,7 @@ export class BookingService implements IBookingService {
   recordBusinessHoldExpiry(
     draftIdempotencyKey: string,
     holdIdempotencyKey: string,
-    expiresAtUtc: string
+    expiresAtUtc: string,
   ): void {
     recordBookingHoldExpiry(draftIdempotencyKey, holdIdempotencyKey, expiresAtUtc);
   }
@@ -71,91 +71,67 @@ export class BookingService implements IBookingService {
         bookerPartyId: null,
         payerPartyId: null,
       },
-      idempotencyKey
+      idempotencyKey,
     );
   }
 
   createHold(reservationId: string, idempotencyKey: string): Promise<BookingHoldResult> {
-    return this.postIntent(
-      BOOKING_ENDPOINTS.HOLDS,
-      { reservationId },
-      idempotencyKey
-    );
+    return this.postIntent(BOOKING_ENDPOINTS.HOLDS, { reservationId }, idempotencyKey);
   }
 
   confirm(
     reservationId: string,
     idempotencyKey: string,
-    priceQuoteId: string
+    priceQuoteId: string,
   ): Promise<ConfirmBookingResult> {
     return this.postIntent(
       BOOKING_ENDPOINTS.CONFIRM(reservationId),
       { priceQuoteId },
-      idempotencyKey
+      idempotencyKey,
     );
   }
 
   checkIn(reservationId: string, idempotencyKey: string): Promise<ReservationLifecycleResult> {
-    return this.postIntent(
-      BOOKING_ENDPOINTS.CHECK_IN(reservationId),
-      {},
-      idempotencyKey
-    );
+    return this.postIntent(BOOKING_ENDPOINTS.CHECK_IN(reservationId), {}, idempotencyKey);
   }
 
   complete(reservationId: string, idempotencyKey: string): Promise<ReservationLifecycleResult> {
-    return this.postIntent(
-      BOOKING_ENDPOINTS.COMPLETE(reservationId),
-      {},
-      idempotencyKey
-    );
+    return this.postIntent(BOOKING_ENDPOINTS.COMPLETE(reservationId), {}, idempotencyKey);
   }
 
   markNoShow(
     reservationId: string,
     idempotencyKey: string,
-    reason: string
+    reason: string,
   ): Promise<ReservationLifecycleResult> {
-    return this.postIntent(
-      BOOKING_ENDPOINTS.NO_SHOW(reservationId),
-      { reason },
-      idempotencyKey
-    );
+    return this.postIntent(BOOKING_ENDPOINTS.NO_SHOW(reservationId), { reason }, idempotencyKey);
   }
 
   cancel(
     reservationId: string,
     idempotencyKey: string,
-    reason: string
+    reason: string,
   ): Promise<ReservationLifecycleResult> {
-    return this.postIntent(
-      BOOKING_ENDPOINTS.CANCEL(reservationId),
-      { reason },
-      idempotencyKey
-    );
+    return this.postIntent(BOOKING_ENDPOINTS.CANCEL(reservationId), { reason }, idempotencyKey);
   }
 
   reschedule(
     reservationId: string,
-    input: RescheduleReservationInput
+    input: RescheduleReservationInput,
   ): Promise<ReservationLifecycleResult> {
     const { idempotencyKey, ...payload } = input;
-    return this.postIntent(
-      BOOKING_ENDPOINTS.RESCHEDULE(reservationId),
-      payload,
-      idempotencyKey
-    );
+    return this.postIntent(BOOKING_ENDPOINTS.RESCHEDULE(reservationId), payload, idempotencyKey);
   }
 
   changeResource(
     reservationId: string,
-    input: ChangeReservationResourceInput
+    input: ChangeReservationResourceInput,
   ): Promise<ReservationLifecycleResult> {
     const { idempotencyKey, ...payload } = input;
     return this.postIntent(
       BOOKING_ENDPOINTS.CHANGE_RESOURCE(reservationId),
       payload,
-      idempotencyKey
+      idempotencyKey,
     );
   }
 
@@ -166,7 +142,7 @@ export class BookingService implements IBookingService {
   async getCustomerReservations(
     customerPartyId: string,
     page: number = 1,
-    pageSize: number = 20
+    pageSize: number = 20,
   ): Promise<PagedCustomerReservations> {
     const url = buildUrl(BOOKING_ENDPOINTS.RESERVATIONS, {
       customerPartyId: customerPartyId.trim(),
@@ -179,8 +155,8 @@ export class BookingService implements IBookingService {
     const rawItems = Array.isArray(result?.items)
       ? result.items
       : Array.isArray(result)
-      ? result
-      : [];
+        ? result
+        : [];
 
     const items: CustomerReservationSummary[] = rawItems.map((item: any) => ({
       id: String(item.id ?? ""),

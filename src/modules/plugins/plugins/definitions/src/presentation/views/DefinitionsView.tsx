@@ -1,6 +1,7 @@
 // FILE-EXCEPTION: file length
 "use client";
 
+import { useMemo } from "react";
 import {
   Code2,
   RefreshCw,
@@ -24,26 +25,32 @@ import { Badge } from "@core/ui/badge";
 import { Skeleton } from "@core/ui/skeleton";
 import { Separator } from "@core/ui/separator";
 import { StatCard } from "@core/ui/stat-card";
-import { EmptyState } from "@core/ui/empty-state";
 import { ErrorMessage } from "@core/ui/error-message";
 import { PageHeader } from "@core/ui/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
+import {
+  TanStackCrudTable,
+  CellDate,
+  CellIdentity,
+  CellStatusDot,
+  type CellStatusDotTone,
+  type DataGridColumn,
+} from "@core/crud";
 import { cn, resolveBilingualLabel } from "@core/common/utils";
 import type { PluginDefinition } from "@modules/plugins/core";
 
-// ── Status Badge ──────────────────────────────────────────────────────────────
+// ── Status Cell ──────────────────────────────────────────────────────────────
 
-function StatusBadge({ def }: { def: PluginDefinition }) {
-  const { t } = useI18n();
-  if (def.isPublished) return <Badge variant="default">{t("plugins.defStatusPublished")}</Badge>;
-  if (def.isInReview) return <Badge variant="outline">{t("plugins.defStatusPending")}</Badge>;
-  if (def.isSuspended)
-    return <Badge variant="destructive">{t("plugins.defStatusSuspended")}</Badge>;
-  if (def.isDeprecated)
-    return <Badge variant="destructive">{t("plugins.defStatusDeprecated")}</Badge>;
-  if (def.isApproved) return <Badge variant="default">{t("plugins.defStatusApproved")}</Badge>;
-  return <Badge variant="secondary">{t("plugins.defStatusDraft")}</Badge>;
+function resolveDefinitionStatus(
+  def: PluginDefinition,
+  t: (key: string) => string,
+): { tone: CellStatusDotTone; label: string } {
+  if (def.isPublished) return { tone: "success", label: t("plugins.defStatusPublished") };
+  if (def.isInReview) return { tone: "info", label: t("plugins.defStatusPending") };
+  if (def.isSuspended) return { tone: "danger", label: t("plugins.defStatusSuspended") };
+  if (def.isDeprecated) return { tone: "warning", label: t("plugins.defStatusDeprecated") };
+  if (def.isApproved) return { tone: "accent", label: t("plugins.defStatusApproved") };
+  return { tone: "neutral", label: t("plugins.defStatusDraft") };
 }
 
 // ── Skeleton ──────────────────────────────────────────────────────────────────
@@ -65,7 +72,8 @@ function DefinitionsSkeleton() {
 
 /**
  * Presentation UI component rendering the definitions view.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*).
+ * Uses `TanStackCrudTable` with `CellIdentity`, `CellStatusDot`, `CellDate`,
+ * and `priority` column tiers over the core design library (@core/ui/*).
  */
 export function DefinitionsView() {
   useModuleLocales(() => import("../../../locales"), "plugins-definitions");
@@ -76,6 +84,9 @@ export function DefinitionsView() {
     isError,
     refetch,
     stats,
+    sortBy,
+    sortDirection,
+    handleSortChange,
     // Form
     isFormOpen,
     editingDefinition,
@@ -102,6 +113,92 @@ export function DefinitionsView() {
     isDeprecating,
     isDeleting,
   } = useDefinitionsViewModel();
+
+  const columns = useMemo<DataGridColumn<PluginDefinition>[]>(
+    () => [
+      {
+        key: "key",
+        label: t("plugins.defColKey"),
+        sortable: true,
+        locked: true,
+        priority: "core",
+        render: (_value, def) => (
+          <code className="font-mono text-xs text-nx-ink-2" dir="ltr">
+            {def.key}
+          </code>
+        ),
+      },
+      {
+        key: "name",
+        label: t("plugins.defColName"),
+        sortable: true,
+        priority: "core",
+        render: (_value, def) => {
+          const displayName = resolveBilingualLabel(def.name, def.nameAr, language);
+          const hasBrandColor = def.colorHue != null;
+          return (
+            <CellIdentity
+              leading={
+                <div
+                  className={cn(
+                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-nx-sm border border-nx-line",
+                    hasBrandColor ? "text-nx-on-fill" : "bg-nx-raised text-nx-ink-3",
+                  )}
+                  style={
+                    hasBrandColor
+                      ? {
+                          background: `oklch(0.7 ${def.colorChroma ?? 0.2} ${def.colorHue})`,
+                        }
+                      : undefined
+                  }
+                  aria-hidden="true"
+                >
+                  <Code2 className="h-4 w-4" />
+                </div>
+              }
+              primary={displayName}
+            />
+          );
+        },
+      },
+      {
+        key: "tier",
+        label: t("plugins.defColTier"),
+        sortable: true,
+        priority: "secondary",
+        render: (_value, def) => (
+          <Badge variant={def.isTier1 ? "default" : "secondary"} className="text-xs">
+            {def.isTier1 ? t("plugins.tier1") : t("plugins.tier2")}
+          </Badge>
+        ),
+      },
+      {
+        key: "status",
+        label: t("plugins.defColStatus"),
+        sortable: true,
+        priority: "core",
+        render: (_value, def) => {
+          const status = resolveDefinitionStatus(def, t);
+          return <CellStatusDot tone={status.tone} label={status.label} />;
+        },
+      },
+      {
+        key: "createdAt",
+        label: t("plugins.defColCreated"),
+        sortable: true,
+        priority: "secondary",
+        render: (_value, def) => (
+          <CellDate
+            value={def.createdAt ?? def.createdAtDisplay}
+            format="medium"
+            fallback={def.createdAtDisplay || "—"}
+            muted
+          />
+        ),
+      },
+    ],
+    [language, t],
+  );
 
   if (isLoading) return <DefinitionsSkeleton />;
 
@@ -166,141 +263,94 @@ export function DefinitionsView() {
       <Separator />
 
       {/* Table */}
-      <Card>
+      <Card className="border-nx-line">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">{t("plugins.defTableTitle")}</CardTitle>
           <CardDescription>{t("plugins.defTableSubtitle")}</CardDescription>
         </CardHeader>
-        <CardContent className="p-0">
-          {definitions.length === 0 ? (
-            <EmptyState
-              bare
-              icon={Globe}
-              title={t("plugins.defEmpty")}
-              description={t("plugins.defEmptyHint")}
-              action={
+        <CardContent className="pt-0">
+          <TanStackCrudTable
+            tableId="plugins.definitions"
+            data={definitions}
+            columns={columns}
+            enableResponsiveColumns
+            enableColumnVisibility
+            enableDensityToggle
+            sortColumn={sortBy}
+            sortDirection={sortDirection}
+            onSortChange={handleSortChange}
+            onRefresh={() => void refetch()}
+            hidePagination={definitions.length <= 20}
+            stickyActions
+            emptyState={
+              <div className="flex flex-col items-center gap-3 py-6 text-center">
+                <Globe className="h-8 w-8 text-nx-ink-3" aria-hidden="true" />
+                <div>
+                  <p className="text-sm font-medium text-nx-ink">{t("plugins.defEmpty")}</p>
+                  <p className="mt-1 text-xs text-nx-ink-3">{t("plugins.defEmptyHint")}</p>
+                </div>
                 <Button size="sm" onClick={openCreateForm}>
                   <Plus className="me-2 h-4 w-4" aria-hidden="true" />
                   {t("plugins.defNew")}
                 </Button>
-              }
-            />
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("plugins.defColKey")}</TableHead>
-                  <TableHead>{t("plugins.defColName")}</TableHead>
-                  <TableHead>{t("plugins.defColTier")}</TableHead>
-                  <TableHead>{t("plugins.defColStatus")}</TableHead>
-                  <TableHead>{t("plugins.defColCreated")}</TableHead>
-                  <TableHead className="text-end">{t("common.actions")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {definitions.map((def) => {
-                  const displayName = resolveBilingualLabel(def.name, def.nameAr, language);
-                  const hasBrandColor = def.colorHue != null;
-                  return (
-                    <TableRow key={def.id}>
-                      <TableCell className="font-mono text-xs text-nx-ink-2">{def.key}</TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <div
-                            className={cn(
-                              "flex h-8 w-8 shrink-0 items-center justify-center rounded-nx-sm border border-nx-line",
-                              hasBrandColor ? "text-nx-on-fill" : "bg-nx-raised text-nx-ink-3"
-                            )}
-                            style={
-                              hasBrandColor
-                                ? {
-                                    background: `oklch(0.7 ${def.colorChroma ?? 0.2} ${def.colorHue})`,
-                                  }
-                                : undefined
-                            }
-                            aria-hidden="true"
-                          >
-                            <Code2 className="h-4 w-4" />
-                          </div>
-                          <span className="text-sm font-medium">{displayName}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={def.isTier1 ? "default" : "secondary"} className="text-xs">
-                          {def.isTier1 ? t("plugins.tier1") : t("plugins.tier2")}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <StatusBadge def={def} />
-                      </TableCell>
-                      <TableCell className="text-xs text-nx-ink-2">
-                        {def.createdAtDisplay}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center justify-end gap-1">
-                          {/* Edit */}
-                          <Button
-                            id={`def-edit-${def.id}`}
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7"
-                            onClick={() => openEditForm(def)}
-                            aria-label={t("plugins.defEdit")}
-                            title={t("plugins.defEdit")}
-                          >
-                            <Pencil className="h-4 w-4" aria-hidden="true" />
-                          </Button>
-                          {/* Publish */}
-                          {!def.isPublished && !def.isDeprecated && (
-                            <Button
-                              id={`def-publish-${def.id}`}
-                              variant="ghost"
-                              size="icon"
-                              className="h-7 w-7 text-success hover:text-success/80"
-                              disabled={isPublishing}
-                              onClick={() => publish(def.id)}
-                              aria-label={t("plugins.defPublish")}
-                              title={t("plugins.defPublish")}
-                            >
-                              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                            </Button>
-                          )}
-                          {/* Deprecate */}
-                          {def.isPublished && (
-                            <Button
-                              id={`def-deprecate-${def.id}`}
-                              variant="ghost"
-                              size="icon"
-                              className="h-7 w-7 text-warning hover:text-warning/80"
-                              disabled={isDeprecating}
-                              onClick={() => deprecate(def.id)}
-                              aria-label={t("plugins.defDeprecate")}
-                              title={t("plugins.defDeprecate")}
-                            >
-                              <ArrowDownFromLine className="h-4 w-4" aria-hidden="true" />
-                            </Button>
-                          )}
-                          {/* Delete */}
-                          <Button
-                            id={`def-delete-${def.id}`}
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-destructive hover:text-destructive/80"
-                            disabled={isDeleting}
-                            onClick={() => openDeleteConfirm(def)}
-                            aria-label={t("common.delete")}
-                            title={t("common.delete")}
-                          >
-                            <Trash2 className="h-4 w-4" aria-hidden="true" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          )}
+              </div>
+            }
+            renderActions={(def) => (
+              <div className="flex items-center justify-end gap-1">
+                <Button
+                  id={`def-edit-${def.id}`}
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={() => openEditForm(def)}
+                  aria-label={t("plugins.defEdit")}
+                  title={t("plugins.defEdit")}
+                >
+                  <Pencil className="h-4 w-4" aria-hidden="true" />
+                </Button>
+                {!def.isPublished && !def.isDeprecated && (
+                  <Button
+                    id={`def-publish-${def.id}`}
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 text-success hover:text-success/80"
+                    disabled={isPublishing}
+                    onClick={() => publish(def.id)}
+                    aria-label={t("plugins.defPublish")}
+                    title={t("plugins.defPublish")}
+                  >
+                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                )}
+                {def.isPublished && (
+                  <Button
+                    id={`def-deprecate-${def.id}`}
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 text-warning hover:text-warning/80"
+                    disabled={isDeprecating}
+                    onClick={() => deprecate(def.id)}
+                    aria-label={t("plugins.defDeprecate")}
+                    title={t("plugins.defDeprecate")}
+                  >
+                    <ArrowDownFromLine className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                )}
+                <Button
+                  id={`def-delete-${def.id}`}
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 text-destructive hover:text-destructive/80"
+                  disabled={isDeleting}
+                  onClick={() => openDeleteConfirm(def)}
+                  aria-label={t("common.delete")}
+                  title={t("common.delete")}
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </div>
+            )}
+          />
         </CardContent>
       </Card>
 

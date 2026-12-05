@@ -108,10 +108,10 @@ function isSessionActiveForNavFetch(): boolean {
   const appState = useAppStore.getState();
   return Boolean(
     appState.isAuthenticated &&
-      !appState.isAuthTransitioning &&
-      !appState.mustChangePassword &&
-      !appState.requireMfaEnrollment &&
-      hasLiveAccessToken()
+    !appState.isAuthTransitioning &&
+    !appState.mustChangePassword &&
+    !appState.requireMfaEnrollment &&
+    hasLiveAccessToken(),
   );
 }
 
@@ -203,7 +203,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
 
     if (persistedContextKey && persistedContextKey !== contextKey) {
       appLogger.auth(
-        `[NavigationProvider] Context mismatch (${persistedContextKey} ≠ ${contextKey}) — resetting store`
+        `[NavigationProvider] Context mismatch (${persistedContextKey} ≠ ${contextKey}) — resetting store`,
       );
       useNavigationStore.getState().clearRouteData();
       useNavigationStore.getState().reset();
@@ -227,9 +227,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
             : "";
         const redirectParam =
           typeof window !== "undefined" && BOOTSTRAP_REDIRECT_PATHNAMES.has(pathname)
-            ? extractEligibleDeepLink(
-                new URLSearchParams(window.location.search).get("redirect")
-              )
+            ? extractEligibleDeepLink(new URLSearchParams(window.location.search).get("redirect"))
             : null;
         const result = await navigationRepository.fetchNavigationBootstrap(redirectParam);
         useNavigationStore.getState().initializeBootstrap(result, contextKey);
@@ -238,8 +236,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
         if (!isSessionActiveForNavFetch()) {
           throw err;
         }
-        const message =
-          err instanceof Error ? err.message : "Failed to load navigation";
+        const message = err instanceof Error ? err.message : "Failed to load navigation";
         useNavigationStore.getState().setRoutesError(message, contextKey);
         throw err;
       }
@@ -287,7 +284,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [contextKey]
+    [contextKey],
   );
 
   const refreshNavigation = useCallback(async () => {
@@ -340,7 +337,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
       const previousContext = prevContextRef.current;
       prevContextRef.current = contextKey;
       appLogger.auth(
-        `[NavigationProvider] Context changed (${previousContext} → ${contextKey}) — resetting navigation`
+        `[NavigationProvider] Context changed (${previousContext} → ${contextKey}) — resetting navigation`,
       );
       useNavigationStore.getState().clearRouteData();
       useNavigationStore.getState().reset();
@@ -357,12 +354,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
   const activeWorkspaceKey = useNavigationStore((s) => s.activeWorkspaceKey);
 
   useEffect(() => {
-    if (
-      !isReady ||
-      !isSessionActiveForNavFetch() ||
-      isInitialLoading ||
-      autoFetchDone.current
-    ) {
+    if (!isReady || !isSessionActiveForNavFetch() || isInitialLoading || autoFetchDone.current) {
       return;
     }
 
@@ -380,7 +372,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
     ) {
       autoFetchDone.current = true;
       appLogger.debug(
-        `[NavigationProvider] Boot: active workspace "${activeWorkspaceKey}" lacks hydrated menu data — auto-fetching`
+        `[NavigationProvider] Boot: active workspace "${activeWorkspaceKey}" lacks hydrated menu data — auto-fetching`,
       );
       fetchWorkspaceMenu(activeWorkspaceKey);
     }
@@ -400,7 +392,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
       navigationData: defaultWorkspace,
       isLoading: isInitialLoading,
     }),
-    [fetchWorkspaceMenu, refreshNavigation, defaultWorkspace, isInitialLoading]
+    [fetchWorkspaceMenu, refreshNavigation, defaultWorkspace, isInitialLoading],
   );
 
   return <NavigationContext.Provider value={value}>{children}</NavigationContext.Provider>;

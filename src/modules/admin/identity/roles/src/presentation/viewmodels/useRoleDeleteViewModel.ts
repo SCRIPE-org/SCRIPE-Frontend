@@ -32,7 +32,8 @@ export function useRoleDeleteViewModel({ roleId, tenantId, open }: UseRoleDelete
   });
 
   // Fetch other roles in the same tenant for fallback selection (sorted ascending by priority: 0 = highest)
-  const useCurrentTenantEndpoint = !isPlatformSuperAdmin && (!tenantId || tenantId === userTenantId);
+  const useCurrentTenantEndpoint =
+    !isPlatformSuperAdmin && (!tenantId || tenantId === userTenantId);
   const { data: availableRoles = [], isLoading: isLoadingRoles } = useQuery({
     queryKey: ["roles-for-fallback", tenantId, roleId, useCurrentTenantEndpoint],
     queryFn: async () => {
@@ -49,7 +50,10 @@ export function useRoleDeleteViewModel({ roleId, tenantId, open }: UseRoleDelete
           });
       return result.items
         .filter((r) => r.id !== roleId)
-        .sort((a, b) => (a.priority ?? Number.MAX_SAFE_INTEGER) - (b.priority ?? Number.MAX_SAFE_INTEGER));
+        .sort(
+          (a, b) =>
+            (a.priority ?? Number.MAX_SAFE_INTEGER) - (b.priority ?? Number.MAX_SAFE_INTEGER),
+        );
     },
     enabled: open && !!roleId && adminCount > 0,
   });

@@ -107,14 +107,14 @@ describe("InlineAddCustomFieldDialog — validator picker", () => {
     fireEvent.click(screen.getByText("customField.inlineAdd.trigger"));
 
     expect(
-      screen.getByRole("combobox", { name: "customField.fields.validatorKind" })
+      screen.getByRole("combobox", { name: "customField.fields.validatorKind" }),
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("combobox", { name: "customField.fields.valueType" }));
     fireEvent.click(screen.getByRole("option", { name: "customField.valueTypes.number" }));
 
     expect(
-      screen.queryByRole("combobox", { name: "customField.fields.validatorKind" })
+      screen.queryByRole("combobox", { name: "customField.fields.validatorKind" }),
     ).not.toBeInTheDocument();
   });
 
@@ -146,8 +146,8 @@ describe("InlineAddCustomFieldDialog — validator picker", () => {
 
     await waitFor(() =>
       expect(createMock).toHaveBeenCalledWith(
-        expect.objectContaining({ validatorKind: "SwiftBic" })
-      )
+        expect.objectContaining({ validatorKind: "SwiftBic" }),
+      ),
     );
   });
 
@@ -157,11 +157,11 @@ describe("InlineAddCustomFieldDialog — validator picker", () => {
 
     fireEvent.click(screen.getByRole("combobox", { name: "customField.fields.validatorKind" }));
     fireEvent.click(
-      screen.getByRole("option", { name: "customField.validatorKinds.numericRange" })
+      screen.getByRole("option", { name: "customField.validatorKinds.numericRange" }),
     );
 
     expect(
-      screen.getByText("customField.validatorKindParamHints.numericRange")
+      screen.getByText("customField.validatorKindParamHints.numericRange"),
     ).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("customField.fields.validatorParam"), {
@@ -171,8 +171,8 @@ describe("InlineAddCustomFieldDialog — validator picker", () => {
 
     await waitFor(() =>
       expect(createMock).toHaveBeenCalledWith(
-        expect.objectContaining({ validatorKind: "NumericRange", validatorParam: "1,100" })
-      )
+        expect.objectContaining({ validatorKind: "NumericRange", validatorParam: "1,100" }),
+      ),
     );
   });
 
@@ -194,8 +194,8 @@ describe("InlineAddCustomFieldDialog — validator picker", () => {
 
     await waitFor(() =>
       expect(createMock).toHaveBeenCalledWith(
-        expect.objectContaining({ validatorKind: "PostalCode", validatorParam: "EG" })
-      )
+        expect.objectContaining({ validatorKind: "PostalCode", validatorParam: "EG" }),
+      ),
     );
   });
 });

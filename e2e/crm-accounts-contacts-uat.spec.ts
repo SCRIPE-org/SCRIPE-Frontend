@@ -5,7 +5,7 @@ import { getDevAdminPassword } from "./helpers/auth-credentials";
 
 const SCREENSHOT_DIR = path.resolve(
   __dirname,
-  "../../SCRIPE-CRM/EXECUTION_REPORTS/SCRIPE-735_736/screenshots"
+  "../../SCRIPE-CRM/EXECUTION_REPORTS/SCRIPE-735_736/screenshots",
 );
 
 if (!fs.existsSync(SCREENSHOT_DIR)) {
@@ -96,7 +96,7 @@ test.describe("SCRIPE-735 & SCRIPE-736: CRM Accounts 360 & Contacts Context Live
         res.url().includes("/crm/accounts") &&
         res.request().method() === "GET" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await page.goto("/crm/accounts");
     await accountsPromise;
@@ -112,7 +112,10 @@ test.describe("SCRIPE-735 & SCRIPE-736: CRM Accounts 360 & Contacts Context Live
     });
     const firstAccountRow = page.locator("tbody tr").first();
     await expect(firstAccountRow).toBeVisible({ timeout: 20_000 });
-    await page.locator(".animate-spin").waitFor({ state: "detached", timeout: 15_000 }).catch(() => {});
+    await page
+      .locator(".animate-spin")
+      .waitFor({ state: "detached", timeout: 15_000 })
+      .catch(() => {});
 
     // Verify single search bar on /crm/accounts
     const accSearchCount = await page.locator("main input[placeholder*='Search' i]").count();
@@ -132,7 +135,7 @@ test.describe("SCRIPE-735 & SCRIPE-736: CRM Accounts 360 & Contacts Context Live
         res.url().includes("/crm/accounts/") &&
         res.request().method() === "GET" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
 
     const view360Btn = targetAccountRow.getByRole("button", { name: /view 360/i }).first();
@@ -158,9 +161,12 @@ test.describe("SCRIPE-735 & SCRIPE-736: CRM Accounts 360 & Contacts Context Live
       timeout: 15_000,
     });
     await expect(
-      page.getByText(/active opportunities|associated deals|deals/i).first()
+      page.getByText(/active opportunities|associated deals|deals/i).first(),
     ).toBeVisible({ timeout: 15_000 });
-    await page.locator(".animate-spin").waitFor({ state: "detached", timeout: 15_000 }).catch(() => {});
+    await page
+      .locator(".animate-spin")
+      .waitFor({ state: "detached", timeout: 15_000 })
+      .catch(() => {});
 
     // Capture 02: Account 360 Overview (Light & Dark)
     await setThemeAndCapture(page, "02_crm_account_360_overview");
@@ -175,7 +181,7 @@ test.describe("SCRIPE-735 & SCRIPE-736: CRM Accounts 360 & Contacts Context Live
         res.url().includes("/crm/contacts") &&
         res.request().method() === "GET" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
     await page.goto("/crm/contacts");
     await contactsPromise;
@@ -191,7 +197,10 @@ test.describe("SCRIPE-735 & SCRIPE-736: CRM Accounts 360 & Contacts Context Live
     });
     const firstContactRow = page.locator("tbody tr").first();
     await expect(firstContactRow).toBeVisible({ timeout: 20_000 });
-    await page.locator(".animate-spin").waitFor({ state: "detached", timeout: 15_000 }).catch(() => {});
+    await page
+      .locator(".animate-spin")
+      .waitFor({ state: "detached", timeout: 15_000 })
+      .catch(() => {});
 
     // Verify single search bar on /crm/contacts
     const contactSearchCount = await page.locator("main input[placeholder*='Search' i]").count();
@@ -211,7 +220,7 @@ test.describe("SCRIPE-735 & SCRIPE-736: CRM Accounts 360 & Contacts Context Live
         res.url().includes("/crm/contacts/") &&
         res.request().method() === "GET" &&
         res.status() === 200,
-      { timeout: 30_000 }
+      { timeout: 30_000 },
     );
 
     const viewContextBtn = targetContactRow.getByRole("button", { name: /view context/i }).first();
@@ -233,13 +242,18 @@ test.describe("SCRIPE-735 & SCRIPE-736: CRM Accounts 360 & Contacts Context Live
       timeout: 20_000,
     });
     await expect(page.locator("h1").first()).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText(/primary account organization|primary account|organization/i).first()).toBeVisible({
+    await expect(
+      page.getByText(/primary account organization|primary account|organization/i).first(),
+    ).toBeVisible({
       timeout: 15_000,
     });
-    await expect(
-      page.getByText(/associated deals|opportunities|deals/i).first()
-    ).toBeVisible({ timeout: 15_000 });
-    await page.locator(".animate-spin").waitFor({ state: "detached", timeout: 15_000 }).catch(() => {});
+    await expect(page.getByText(/associated deals|opportunities|deals/i).first()).toBeVisible({
+      timeout: 15_000,
+    });
+    await page
+      .locator(".animate-spin")
+      .waitFor({ state: "detached", timeout: 15_000 })
+      .catch(() => {});
 
     // Capture 04: Contact Context Detail (Light & Dark)
     await setThemeAndCapture(page, "04_crm_contact_context_detail");
@@ -261,7 +275,10 @@ test.describe("SCRIPE-735 & SCRIPE-736: CRM Accounts 360 & Contacts Context Live
       .catch(() => {});
     await page.waitForLoadState("networkidle");
     await expect(page.locator("tbody tr").first()).toBeVisible({ timeout: 20_000 });
-    await page.locator(".animate-spin").waitFor({ state: "detached", timeout: 15_000 }).catch(() => {});
+    await page
+      .locator(".animate-spin")
+      .waitFor({ state: "detached", timeout: 15_000 })
+      .catch(() => {});
 
     // Capture 05: Accounts Arabic RTL (Light & Dark)
     await setThemeAndCapture(page, "05_crm_accounts_arabic_rtl");
@@ -273,7 +290,10 @@ test.describe("SCRIPE-735 & SCRIPE-736: CRM Accounts 360 & Contacts Context Live
       .catch(() => {});
     await page.waitForLoadState("networkidle");
     await expect(page.locator("tbody tr").first()).toBeVisible({ timeout: 20_000 });
-    await page.locator(".animate-spin").waitFor({ state: "detached", timeout: 15_000 }).catch(() => {});
+    await page
+      .locator(".animate-spin")
+      .waitFor({ state: "detached", timeout: 15_000 })
+      .catch(() => {});
 
     // Capture 06: Contacts Arabic RTL (Light & Dark)
     await setThemeAndCapture(page, "06_crm_contacts_arabic_rtl");

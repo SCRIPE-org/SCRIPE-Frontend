@@ -101,7 +101,7 @@ export function useAccountSetupActions(params: UseAccountSetupActionsParams) {
       };
       reader.readAsDataURL(file);
     },
-    [avatarInvalidTypeMessage, avatarTooLargeMessage, setAvatarError, setProfileImageUrl]
+    [avatarInvalidTypeMessage, avatarTooLargeMessage, setAvatarError, setProfileImageUrl],
   );
 
   const removeAvatar = useCallback(() => {
@@ -118,8 +118,8 @@ export function useAccountSetupActions(params: UseAccountSetupActionsParams) {
         collectPasswordValidationErrors(
           passwordChecks,
           passwordMinLength,
-          passwordValidationMessages
-        )
+          passwordValidationMessages,
+        ),
       );
       return;
     }
@@ -219,7 +219,7 @@ export function useAccountSetupActions(params: UseAccountSetupActionsParams) {
         setCurrentStep(3);
       }
     },
-    [hasCustomFields, isPasswordValid, isProfileValid, setCurrentStep]
+    [hasCustomFields, isPasswordValid, isProfileValid, setCurrentStep],
   );
 
   const retry = useCallback(() => {

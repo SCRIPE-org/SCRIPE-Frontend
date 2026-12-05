@@ -64,12 +64,20 @@ export function useSubscriptionsViewModel(tenantId: string) {
   const [skipPayment, setSkipPayment] = useState(false);
 
   // ─── Query keys ─────────────────────────────────────
-  const queryKey = ["entitlements", "subscriptions", tenantId];
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
+  const queryKey = ["entitlements", "subscriptions", tenantId, sortBy ?? "", sortDirection];
+
+  const handleSortChange = (column: string, direction: "asc" | "desc") => {
+    setSortBy(column);
+    setSortDirection(direction);
+  };
 
   // ─── Fetch subscriptions ────────────────────────────
   const subscriptionsQuery = useQuery({
     queryKey,
-    queryFn: () => subscriptionRepository.getByTenant(tenantId),
+    queryFn: () =>
+      subscriptionRepository.getByTenant(tenantId, sortBy ? { sortBy, sortDirection } : undefined),
     enabled: !!tenantId,
   });
 
@@ -158,7 +166,7 @@ export function useSubscriptionsViewModel(tenantId: string) {
     mutationFn: (params: T) => Promise<unknown>,
     successKey: string,
     descKey: string,
-    onDone?: () => void
+    onDone?: () => void,
   ) =>
     useMutation({
       mutationFn,
@@ -238,7 +246,7 @@ export function useSubscriptionsViewModel(tenantId: string) {
     }) => subscriptionRepository.assign(tenantId, params),
     "entSubscriptions.assigned",
     "entSubscriptions.assignedDesc",
-    () => setShowAssignDialog(false)
+    () => setShowAssignDialog(false),
   );
 
   const changeMutation = useActionMutation(
@@ -251,20 +259,20 @@ export function useSubscriptionsViewModel(tenantId: string) {
     }) => subscriptionRepository.change(tenantId, params),
     "entSubscriptions.changed",
     "entSubscriptions.changedDesc",
-    () => setShowChangeDialog(false)
+    () => setShowChangeDialog(false),
   );
 
   const renewMutation = useActionMutation(
     (type: string) => subscriptionRepository.renew(tenantId, type),
     "entSubscriptions.renewed",
-    "entSubscriptions.renewedDesc"
+    "entSubscriptions.renewedDesc",
   );
 
   const convertMutation = useActionMutation(
     (type: string) => subscriptionRepository.convertTrial(tenantId, type),
     "entSubscriptions.converted",
     "entSubscriptions.convertedDesc",
-    () => setShowConvertDialog(false)
+    () => setShowConvertDialog(false),
   );
 
   const suspendMutation = useActionMutation(
@@ -279,17 +287,17 @@ export function useSubscriptionsViewModel(tenantId: string) {
         params.reason,
         params.useFallback,
         params.refundType,
-        params.customRefundAmount
+        params.customRefundAmount,
       ),
     "entSubscriptions.suspended",
     "entSubscriptions.suspendedDesc",
-    () => setShowSuspendDialog(false)
+    () => setShowSuspendDialog(false),
   );
 
   const resumeMutation = useActionMutation(
     (type?: string) => subscriptionRepository.resume(tenantId, type),
     "entSubscriptions.resumed",
-    "entSubscriptions.resumedDesc"
+    "entSubscriptions.resumedDesc",
   );
 
   const cancelMutation = useActionMutation(
@@ -304,30 +312,30 @@ export function useSubscriptionsViewModel(tenantId: string) {
         params.reason,
         params.useFallback,
         params.refundType,
-        params.customRefundAmount
+        params.customRefundAmount,
       ),
     "entSubscriptions.canceled",
     "entSubscriptions.canceledDesc",
-    () => setShowCancelDialog(false)
+    () => setShowCancelDialog(false),
   );
 
   const resyncMutation = useActionMutation(
     () => subscriptionRepository.resync(tenantId),
     "entSubscriptions.resynced",
-    "entSubscriptions.resyncedDesc"
+    "entSubscriptions.resyncedDesc",
   );
 
   const revokeMutation = useActionMutation(
     (id: string) => subscriptionRepository.revoke(id),
     "entSubscriptions.revoked",
-    "entSubscriptions.revokedDesc"
+    "entSubscriptions.revokedDesc",
   );
 
   const changeCurrencyMutation = useActionMutation(
     (cur: string) => subscriptionRepository.changeCurrency(tenantId, cur),
     "entSubscriptions.currencyChanged",
     "entSubscriptions.currencyChangedDesc",
-    () => setShowCurrencyDialog(false)
+    () => setShowCurrencyDialog(false),
   );
 
   // ─── Submit helpers ─────────────────────────────────
@@ -646,5 +654,8 @@ export function useSubscriptionsViewModel(tenantId: string) {
     checkoutEmailSent,
     cancelImmediately,
     setCancelImmediately,
+    sortBy,
+    sortDirection,
+    handleSortChange,
   };
 }

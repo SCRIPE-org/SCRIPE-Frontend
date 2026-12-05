@@ -219,21 +219,21 @@ export function ClaimMappingEditor({ value, onChange }: Props) {
           ) : (
             <div className="overflow-hidden rounded-nx-md border border-nx-line">
               <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[45%] py-2 text-xs font-semibold">
+                <TableHeader className="bg-nx-raised">
+                  <TableRow className="border-b border-nx-line hover:bg-transparent">
+                    <TableHead className="w-[45%] px-3 py-2.5 text-xs font-semibold text-nx-ink-2">
                       {t("identityProviders.internalAttribute")}
                     </TableHead>
-                    <TableHead className="w-[45%] py-2 text-xs font-semibold">
+                    <TableHead className="w-[45%] px-3 py-2.5 text-xs font-semibold text-nx-ink-2">
                       {t("identityProviders.externalClaimKey")}
                     </TableHead>
-                    <TableHead className="w-[10%] py-2 text-end"></TableHead>
+                    <TableHead className="w-[10%] px-3 py-2.5 text-end"></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {visualMappings.map((row, idx) => (
-                    <TableRow key={idx}>
-                      <TableCell className="py-2.5">
+                    <TableRow key={idx} className="border-b border-nx-line last:border-b-0">
+                      <TableCell className="px-3 py-2.5">
                         <Select
                           value={row.internalKey}
                           onValueChange={(val) => updateMappingRow(idx, "internalKey", val)}
@@ -247,7 +247,7 @@ export function ClaimMappingEditor({ value, onChange }: Props) {
                                 key={opt.value}
                                 value={opt.value}
                                 disabled={visualMappings.some(
-                                  (m, i) => m.internalKey === opt.value && i !== idx
+                                  (m, i) => m.internalKey === opt.value && i !== idx,
                                 )}
                                 className="text-xs"
                               >
@@ -257,7 +257,7 @@ export function ClaimMappingEditor({ value, onChange }: Props) {
                           </SelectContent>
                         </Select>
                       </TableCell>
-                      <TableCell className="py-2.5">
+                      <TableCell className="px-3 py-2.5">
                         <Input
                           dir="ltr"
                           value={row.externalClaim}
@@ -266,7 +266,7 @@ export function ClaimMappingEditor({ value, onChange }: Props) {
                           className="h-9 font-mono text-xs"
                         />
                       </TableCell>
-                      <TableCell className="py-2.5 text-end">
+                      <TableCell className="px-3 py-2.5 text-end">
                         <Button
                           type="button"
                           variant="ghost"

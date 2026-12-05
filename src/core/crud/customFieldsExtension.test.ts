@@ -199,7 +199,7 @@ describe("useCustomFieldColumns — per-record visibility (Wave 5 row 5.3)", () 
     registerCustomFieldsExtension(api);
 
     const { result } = renderHook(() =>
-      useCustomFieldColumns("party.person", ["owner-a", "owner-b"])
+      useCustomFieldColumns("party.person", ["owner-a", "owner-b"]),
     );
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -218,7 +218,7 @@ describe("useCustomFieldColumns — per-record visibility (Wave 5 row 5.3)", () 
     registerCustomFieldsExtension(api);
 
     const { result } = renderHook(() =>
-      useCustomFieldColumns("party.person", ["owner-a", "owner-b"])
+      useCustomFieldColumns("party.person", ["owner-a", "owner-b"]),
     );
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -240,7 +240,7 @@ describe("useCustomFieldColumns — per-record visibility (Wave 5 row 5.3)", () 
 
     const { result, rerender } = renderHook(
       ({ ids }: { ids: string[] }) => useCustomFieldColumns("party.person", ids),
-      { initialProps: { ids: ["owner-a", "owner-b"] } }
+      { initialProps: { ids: ["owner-a", "owner-b"] } },
     );
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -266,7 +266,7 @@ describe("useCustomFieldColumns — per-record visibility (Wave 5 row 5.3)", () 
     registerCustomFieldsExtension(api);
 
     const { result } = renderHook(() =>
-      useCustomFieldColumns("party.person", ["owner-a", "owner-b"])
+      useCustomFieldColumns("party.person", ["owner-a", "owner-b"]),
     );
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 

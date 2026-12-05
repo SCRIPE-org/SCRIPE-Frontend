@@ -60,7 +60,7 @@ export function OAuthAppsView() {
   };
 
   const handleEdit = (id: string) => {
-    router.push(`/settings/oauth-apps/${id}`);
+    router.push(`/settings/oauth-apps/${encodeURIComponent(id)}`);
   };
 
   return (
@@ -132,6 +132,7 @@ export function OAuthAppsView() {
             <OAuthAppCard
               key={item.id}
               item={item as OAuthAppItem}
+              detailHref={`/settings/oauth-apps/${encodeURIComponent(item.id)}`}
               copiedField={copiedField}
               copyToClipboard={copyToClipboard}
               onEdit={handleEdit}
@@ -171,7 +172,7 @@ export function OAuthAppsView() {
                 tabIndex={vm.page === vm.pagination.pagesCount ? -1 : undefined}
                 className={cn(
                   "h-8",
-                  vm.page === vm.pagination.pagesCount && "pointer-events-none opacity-50"
+                  vm.page === vm.pagination.pagesCount && "pointer-events-none opacity-50",
                 )}
                 onClick={(e) => {
                   e.preventDefault();

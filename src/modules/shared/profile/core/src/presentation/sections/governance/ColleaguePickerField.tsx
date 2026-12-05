@@ -41,7 +41,7 @@ export function ColleaguePickerField({
       </Label>
 
       {selectedColleague ? (
-        <div className="p-3 rounded-xl border border-nx-accent/40 bg-nx-accent-wash flex items-center justify-between gap-2">
+        <div className="p-3 rounded-xl border border-primary/40 bg-nx-accent-wash flex items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-xs font-bold text-nx-ink truncate">
               {selectedColleague.displayName}

@@ -116,9 +116,7 @@ export function DesktopSetupSidebar({
             </div>
             <div className="truncate text-xs font-semibold text-nx-ink">{adminEmail}</div>
             {adminUsername && (
-              <div className="truncate font-mono text-[11px] text-nx-ink-3">
-                @{adminUsername}
-              </div>
+              <div className="truncate font-mono text-[11px] text-nx-ink-3">@{adminUsername}</div>
             )}
           </div>
         )}
@@ -137,7 +135,8 @@ export function DesktopSetupSidebar({
 
                 return (
                   <div key={step.id} className="group relative flex items-start gap-3.5">
-                    <Button variant="ghost"
+                    <Button
+                      variant="ghost"
                       type="button"
                       onClick={() => onStepClick?.(step.id)}
                       disabled={step.id > currentStep}
@@ -149,7 +148,7 @@ export function DesktopSetupSidebar({
                           ? "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill hover:bg-nx-accent-fill"
                           : isCurrent
                             ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash"
-                            : "cursor-not-allowed border-nx-line bg-nx-raised text-nx-ink-3 opacity-60"
+                            : "cursor-not-allowed border-nx-line bg-nx-raised text-nx-ink-3 opacity-60",
                       )}
                     >
                       {isDone && !isCurrent ? (
@@ -163,20 +162,16 @@ export function DesktopSetupSidebar({
                         <span
                           className={cn(
                             "text-xs font-semibold transition-colors",
-                            isCurrent
-                              ? "text-nx-ink"
-                              : isDone
-                                ? "text-nx-ink-2"
-                                : "text-nx-ink-3"
+                            isCurrent ? "text-nx-ink" : isDone ? "text-nx-ink-2" : "text-nx-ink-3",
                           )}
                         >
                           {step.title}
                         </span>
-                        {isCurrent && <span className="flex h-1.5 w-1.5 rounded-full bg-nx-accent" />}
+                        {isCurrent && (
+                          <span className="flex h-1.5 w-1.5 rounded-full bg-nx-accent" />
+                        )}
                       </div>
-                      <p className="mt-0.5 text-[11px] leading-snug text-nx-ink-2">
-                        {step.desc}
-                      </p>
+                      <p className="mt-0.5 text-[11px] leading-snug text-nx-ink-2">{step.desc}</p>
                     </div>
                   </div>
                 );

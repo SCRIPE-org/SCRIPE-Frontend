@@ -21,6 +21,8 @@ export class EmploymentRecordMapper {
     const data: EmploymentRecordData = {
       id: model.id,
       staffMemberId: model.staffMemberId,
+      staffMemberCode: model.staffMemberCode ?? null,
+      staffMemberName: model.staffMemberName ?? null,
       employmentType: model.employmentType,
       startDate: model.startDate,
       endDate: model.endDate,
@@ -41,7 +43,9 @@ export class EmploymentRecordMapper {
       entity.startDate,
       entity.endDate,
       entity.createdAt,
-      entity.modifiedAt
+      entity.modifiedAt,
+      entity.staffMemberCode,
+      entity.staffMemberName,
     );
   }
 

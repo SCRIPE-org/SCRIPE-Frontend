@@ -48,7 +48,7 @@ describe("GuestPortalService", () => {
     vi.mocked(api.postPublic).mockResolvedValueOnce(result as never);
 
     await expect(service.cancelBooking("Change of plans", "stable-key-123")).resolves.toEqual(
-      result
+      result,
     );
 
     expect(api.postPublic).toHaveBeenCalledWith(
@@ -57,14 +57,14 @@ describe("GuestPortalService", () => {
         reason: "Change of plans",
       },
       undefined,
-      { idempotencyKey: "stable-key-123" }
+      { idempotencyKey: "stable-key-123" },
     );
     expect(fetch).not.toHaveBeenCalled();
   });
 
   it("does not send a cancel request without an idempotency key", async () => {
     await expect(service.cancelBooking("Change of plans", "  ")).rejects.toThrow(
-      "A stable idempotency key is required"
+      "A stable idempotency key is required",
     );
     expect(api.postPublic).not.toHaveBeenCalled();
   });

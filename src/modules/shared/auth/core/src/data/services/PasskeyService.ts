@@ -26,26 +26,25 @@ export class PasskeyService implements IPasskeyService {
 
   async beginRegistration(
     deviceName?: string,
-    mode?: string
+    mode?: string,
   ): Promise<PasskeyRegistrationOptionsResponseDto> {
     return this.api.post<PasskeyRegistrationOptionsResponseDto>(
       AUTH_CORE_ENDPOINTS.PASSKEY.REGISTER_BEGIN,
       {
         ...(deviceName ? { deviceName } : {}),
         ...(mode ? { mode } : {}),
-      }
+      },
     );
   }
 
   async completeRegistration(
-    request: PasskeyCompleteRegistrationRequestDto
+    request: PasskeyCompleteRegistrationRequestDto,
   ): Promise<PasskeyResponseDto> {
     const backendBody = {
       attestationObjectBase64: request.attestationResponse.response.attestationObject,
       clientDataJsonBase64: request.attestationResponse.response.clientDataJSON,
       deviceName: request.deviceName,
-      transports:
-        request.transports ?? request.attestationResponse.response.transports ?? null,
+      transports: request.transports ?? request.attestationResponse.response.transports ?? null,
       clientExtensionResults:
         request.clientExtensionResults ?? request.attestationResponse.clientExtensionResults,
       challengeToken: request.challengeToken,
@@ -54,7 +53,7 @@ export class PasskeyService implements IPasskeyService {
     };
     return this.api.post<PasskeyResponseDto>(
       AUTH_CORE_ENDPOINTS.PASSKEY.REGISTER_VERIFY,
-      backendBody as any
+      backendBody as any,
     );
   }
 

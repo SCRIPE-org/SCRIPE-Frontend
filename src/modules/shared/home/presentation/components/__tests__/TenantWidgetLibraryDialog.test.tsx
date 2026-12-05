@@ -29,7 +29,7 @@ describe("TenantWidgetLibraryDialog accessibility labels", () => {
         onClose={vi.fn()}
         currentWidgets={[]}
         onAddWidget={vi.fn()}
-      />
+      />,
     );
     const searchInput = screen.getByRole("textbox", {
       name: "tenantCommandCenter.library.searchPlaceholder",

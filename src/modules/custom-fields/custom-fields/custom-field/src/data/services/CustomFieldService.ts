@@ -69,8 +69,17 @@ export class CustomFieldService implements ICustomFieldService {
     return CustomFieldModel.fromJson(json);
   }
 
-  async getEntityTypes(): Promise<EntityTypeItemJson[]> {
-    return this.api.get<EntityTypeItemJson[]>(CUSTOM_FIELD_ENDPOINTS.ENTITY_TYPES);
+  async getEntityTypes(params?: {
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
+  }): Promise<EntityTypeItemJson[]> {
+    const url = params?.sortBy
+      ? buildUrl(CUSTOM_FIELD_ENDPOINTS.ENTITY_TYPES, {
+          sortBy: params.sortBy,
+          sortDirection: params.sortDirection,
+        })
+      : CUSTOM_FIELD_ENDPOINTS.ENTITY_TYPES;
+    return this.api.get<EntityTypeItemJson[]>(url);
   }
 
   async create(data: Record<string, unknown>): Promise<{ id: string }> {
@@ -104,27 +113,27 @@ export class CustomFieldService implements ICustomFieldService {
   async createFieldVersionDraft(customFieldId: string): Promise<CreateFieldVersionDraftResult> {
     return this.api.post<CreateFieldVersionDraftResult>(
       CUSTOM_FIELD_ENDPOINTS.CREATE_VERSION_DRAFT(customFieldId),
-      {}
+      {},
     );
   }
 
   async publishFieldVersion(customFieldId: string): Promise<PublishFieldVersionResult> {
     return this.api.post<PublishFieldVersionResult>(
       CUSTOM_FIELD_ENDPOINTS.PUBLISH_VERSION(customFieldId),
-      {}
+      {},
     );
   }
 
   async discardFieldVersionDraft(customFieldId: string): Promise<DiscardFieldVersionDraftResult> {
     return this.api.post<DiscardFieldVersionDraftResult>(
       CUSTOM_FIELD_ENDPOINTS.DISCARD_VERSION_DRAFT(customFieldId),
-      {}
+      {},
     );
   }
 
   async getVisibilityRules(customFieldId: string): Promise<FieldVisibilityRuleAdmin[]> {
     return this.api.get<FieldVisibilityRuleAdmin[]>(
-      CUSTOM_FIELD_ENDPOINTS.VISIBILITY_RULES(customFieldId)
+      CUSTOM_FIELD_ENDPOINTS.VISIBILITY_RULES(customFieldId),
     );
   }
 
@@ -147,7 +156,7 @@ export class CustomFieldService implements ICustomFieldService {
   async rollbackFieldTypeChange(jobRunId: string): Promise<RollbackFieldTypeChangeResult> {
     return this.api.post<RollbackFieldTypeChangeResult>(
       CUSTOM_FIELD_ENDPOINTS.ROLLBACK_CHANGE_TYPE(jobRunId),
-      {}
+      {},
     );
   }
 }

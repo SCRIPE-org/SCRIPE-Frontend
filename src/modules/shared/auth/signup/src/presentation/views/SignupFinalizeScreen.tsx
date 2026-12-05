@@ -61,10 +61,7 @@ export function SignupFinalizeScreen() {
     "inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl text-[0.875rem] font-semibold transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transform-none";
 
   return (
-    <div
-      className="relative flex min-h-[100dvh] flex-col bg-nx-ground text-nx-ink"
-      dir={direction}
-    >
+    <div className="relative flex min-h-[100dvh] flex-col bg-nx-ground text-nx-ink" dir={direction}>
       {/* Ambient wash — CSS-token radial wash (no SSR Light-mode flash). */}
       <div
         aria-hidden
@@ -89,9 +86,7 @@ export function SignupFinalizeScreen() {
             width={28}
             height={28}
           />
-          <span className="text-[15px] font-semibold tracking-tight text-nx-ink">
-            {BRAND.name}
-          </span>
+          <span className="text-[15px] font-semibold tracking-tight text-nx-ink">{BRAND.name}</span>
         </Link>
       </header>
 

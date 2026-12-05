@@ -28,7 +28,7 @@ interface FormSectionProps {
   form: IdentityProviderFormState;
   updateField: <K extends keyof IdentityProviderFormState>(
     field: K,
-    value: IdentityProviderFormState[K]
+    value: IdentityProviderFormState[K],
   ) => void;
   protocolOptions: { value: string; label: string }[];
   isCreateMode: boolean;
@@ -531,7 +531,8 @@ export function AppearanceSection({ form, updateField }: FormSectionProps) {
                           onClick={() => updateField("buttonColor", c)}
                           className={cn(
                             "h-8 w-8 rounded-nx-sm border border-nx-line p-0 shadow-none active:shadow-[inset_0_0_0_1px_var(--nx-accent)]",
-                            isSelected && "ring-2 ring-nx-accent ring-offset-2 ring-offset-nx-surface"
+                            isSelected &&
+                              "ring-2 ring-nx-accent ring-offset-2 ring-offset-nx-surface",
                           )}
                           style={{ backgroundColor: c }}
                         />
@@ -659,7 +660,10 @@ export function AccessControlSection({ form, updateField }: FormSectionProps) {
             </Badge>
           )}
           {form.trustIdpMfa && (
-            <Badge variant="outline" className="border-success/30 bg-success/10 text-xs text-success">
+            <Badge
+              variant="outline"
+              className="border-success/30 bg-success/10 text-xs text-success"
+            >
               {t("identityProviders.badgeTrustMfa")}
             </Badge>
           )}

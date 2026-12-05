@@ -79,7 +79,7 @@ function getTypeLabel(
   type: string,
   t: (key: string) => string,
   isFreePlan?: boolean,
-  isInternal?: boolean
+  isInternal?: boolean,
 ): string {
   if (isInternal && type === "Free") {
     return t("tenant.internalSovereignBadge");
@@ -122,7 +122,7 @@ import type { EditionThinModel } from "../../../domain/types/SubscriptionTypes";
 
 function getBillingCycleOptions(
   t: (key: string) => string,
-  edition?: EditionThinModel | null
+  edition?: EditionThinModel | null,
 ): GenericSelectOption[] {
   if (edition?.isFree) {
     return [{ value: "Free", label: t("tenant.typeLabel.free") }];
@@ -141,7 +141,7 @@ function getBillingCycleOptions(
 
 function getRenewOptions(
   t: (key: string) => string,
-  edition?: EditionThinModel | null
+  edition?: EditionThinModel | null,
 ): GenericSelectOption[] {
   if (edition?.isFree) return [];
   const opts: GenericSelectOption[] = [];
@@ -159,7 +159,7 @@ function getRenewOptions(
 
 function getConvertOptions(
   t: (key: string) => string,
-  edition?: EditionThinModel | null
+  edition?: EditionThinModel | null,
 ): GenericSelectOption[] {
   if (edition?.isFree) return [];
   const opts: GenericSelectOption[] = [];
@@ -382,7 +382,7 @@ export function TenantSubscriptionCard({
                   subscription.type,
                   t,
                   !isInternal && subscription.totalAmount === 0,
-                  isInternal
+                  isInternal,
                 )}
               </Badge>
             </div>
@@ -410,7 +410,9 @@ export function TenantSubscriptionCard({
               <p className="text-xs font-medium text-nx-ink-2">{t("tenant.endDate")}</p>
               {subscription.endDate ? (
                 <div>
-                  <p className="text-sm font-medium">{formatDate(subscription.endDate, language)}</p>
+                  <p className="text-sm font-medium">
+                    {formatDate(subscription.endDate, language)}
+                  </p>
                   {vm.daysRemaining !== null && (
                     <p
                       className={`text-xs ${vm.daysRemaining <= 7 ? "font-semibold text-destructive" : "text-nx-ink-2"}`}
@@ -474,7 +476,7 @@ export function TenantSubscriptionCard({
                     <p className="text-sm font-medium tabular-nums">
                       {formatDisplay(
                         subscription.baseAmount ?? subscription.totalAmount,
-                        subscription.currency
+                        subscription.currency,
                       )}
                     </p>
                   </div>
@@ -602,7 +604,7 @@ export function TenantSubscriptionCard({
                       <span className="ms-1 font-bold tabular-nums">
                         {formatDisplay(
                           previousRefundedSub.refundAmount,
-                          previousRefundedSub.currency || "USD"
+                          previousRefundedSub.currency || "USD",
                         )}
                       </span>
                     )}
@@ -626,7 +628,7 @@ export function TenantSubscriptionCard({
                       —{" "}
                       {formatDisplay(
                         previousRefundedSub.totalAmount,
-                        previousRefundedSub.currency || "USD"
+                        previousRefundedSub.currency || "USD",
                       )}
                     </span>
                   )}
@@ -1130,7 +1132,7 @@ export function TenantSubscriptionCard({
                       selectedType,
                       subscription?.currency,
                       promoCode.trim() || undefined,
-                      selectedPromotionId || undefined
+                      selectedPromotionId || undefined,
                     );
                   } else {
                     vm.changeEdition(
@@ -1138,7 +1140,7 @@ export function TenantSubscriptionCard({
                       selectedType,
                       subscription?.currency,
                       promoCode.trim() || undefined,
-                      selectedPromotionId || undefined
+                      selectedPromotionId || undefined,
                     );
                   }
                   setChangePlanOpen(false);
@@ -1178,7 +1180,9 @@ export function TenantSubscriptionCard({
               <div className="space-y-1 rounded-nx-md bg-nx-raised p-3">
                 <p className="text-xs text-nx-ink-2">{t("tenant.currentEndDate")}</p>
                 <p className="text-sm font-medium">
-                  {subscription.endDate ? formatDate(subscription.endDate, language) : t("tenant.never")}
+                  {subscription.endDate
+                    ? formatDate(subscription.endDate, language)
+                    : t("tenant.never")}
                 </p>
               </div>
             )}
@@ -1408,7 +1412,7 @@ export function TenantSubscriptionCard({
                               {formatDisplay(
                                 (parseLocalizedNumber(suspendCustomAmount) ?? 0) *
                                   subscription.exchangeRateToUsd,
-                                "USD"
+                                "USD",
                               )}
                             </p>
                           )}
@@ -1433,7 +1437,7 @@ export function TenantSubscriptionCard({
                     suspendRefundType === "Custom" ? "ProRata" : suspendRefundType,
                     suspendRefundType === "Custom" && suspendCustomAmount
                       ? parseLocalizedNumber(suspendCustomAmount)
-                      : undefined
+                      : undefined,
                   );
                   closeSuspendDialog();
                 }
@@ -1593,7 +1597,7 @@ export function TenantSubscriptionCard({
                               {formatDisplay(
                                 (parseLocalizedNumber(cancelCustomAmount) ?? 0) *
                                   subscription.exchangeRateToUsd,
-                                "USD"
+                                "USD",
                               )}
                             </p>
                           )}
@@ -1617,7 +1621,7 @@ export function TenantSubscriptionCard({
                   cancelRefundType === "Custom" ? "ProRata" : cancelRefundType,
                   cancelRefundType === "Custom" && cancelCustomAmount
                     ? parseLocalizedNumber(cancelCustomAmount)
-                    : undefined
+                    : undefined,
                 );
                 closeCancelDialog();
               }}

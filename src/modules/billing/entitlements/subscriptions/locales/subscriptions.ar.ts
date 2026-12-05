@@ -48,8 +48,14 @@ export const ar = {
     fallback: "تخفيض إلى إصدار أقل",
     overviewTitle: "نظرة عامة على الاشتراكات",
     overviewDesc: "جميع الاشتراكات النشطة عبر جميع المستأجرين",
-    activeCount: "الاشتراكات النشطة",
-    trialCount: "الاشتراكات التجريبية",
+    analyticsBreakdown: "التحليلات والتجديدات",
+    showAnalytics: "إظهار التحليلات",
+    hideAnalytics: "إخفاء التحليلات",
+    perMonthSuffix: "/شهر",
+    activeCount: "النشطة",
+    trialCount: "التجريبية",
+    allStatuses: "الحالة: الكل",
+    allBillingTypes: "الفوترة: الكل",
     renewalCount: "التجديدات القادمة",
     next30Days: "الـ 30 يوماً القادمة",
     upcomingRenewals: "التجديدات القادمة",
@@ -75,8 +81,7 @@ export const ar = {
     resyncedDesc: "تمت مزامنة الصلاحيات من الإصدار.",
     manage: "إدارة الاشتراكات",
     skipPayment: "تخطي الدفع",
-    skipPaymentDesc:
-      "تفعيل الاشتراك بدون معالجة الدفع. يُستخدم للعروض التوضيحية أو الفوترة اليدوية.",
+    skipPaymentDesc: "تفعيل الاشتراك بدون معالجة الدفع. يُستخدم للعروض التوضيحية أو الفوترة اليدوية.",
     skipPaymentWarning:
       "لن يتم تجديد هذا الاشتراك تلقائياً. ولم يتم إنشاء عميل في Stripe. استخدم الفوترة اليدوية للمدفوعات المستقبلية.",
     export: {
@@ -152,8 +157,7 @@ export const ar = {
     downgradedFromType: "من {{edition}} ({{type}})",
     internalSovereignBadge: "داخلي سيادي",
     internalSovereignTitle: "الإصدار الداخلي السيادي",
-    internalSovereignGatewayDesc:
-      "لا تستخدم مساحات العمل الداخلية السيادية بوابات الدفع التجارية.",
+    internalSovereignGatewayDesc: "لا تستخدم مساحات العمل الداخلية السيادية بوابات الدفع التجارية.",
   },
   entitlements: {
     promotions: {

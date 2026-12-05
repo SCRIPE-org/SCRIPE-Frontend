@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const ReportsView = dynamic(() =>
-  import("@modules/compliance/reports").then((m) => ({ default: m.ReportsView }))
+  import("@modules/compliance/reports").then((m) => ({ default: m.ReportsView })),
 );
 
 export const metadata: Metadata = {

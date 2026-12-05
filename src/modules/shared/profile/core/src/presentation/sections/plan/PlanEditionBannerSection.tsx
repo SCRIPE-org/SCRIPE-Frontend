@@ -30,7 +30,7 @@ export function PlanEditionBannerSection({ t, plan }: PlanEditionBannerSectionPr
             {plan?.isPlatformSovereign && (
               <Badge
                 variant="outline"
-                className="border-nx-accent/40 text-nx-accent bg-nx-accent-wash text-[10px] font-mono"
+                className="border-primary/40 text-nx-accent bg-nx-accent-wash text-[10px] font-mono"
               >
                 {t("profile.plan.platformSovereignBadge")}
               </Badge>
@@ -41,7 +41,10 @@ export function PlanEditionBannerSection({ t, plan }: PlanEditionBannerSectionPr
               </Badge>
             )}
             {plan?.editionCode && (
-              <Badge variant="outline" className="text-[10px] font-mono border-nx-line text-nx-ink-3">
+              <Badge
+                variant="outline"
+                className="text-[10px] font-mono border-nx-line text-nx-ink-3"
+              >
                 {plan.editionCode}
               </Badge>
             )}

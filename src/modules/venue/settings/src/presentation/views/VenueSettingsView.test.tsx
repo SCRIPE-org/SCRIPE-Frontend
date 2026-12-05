@@ -93,7 +93,7 @@ describe("VenueSettingsView", () => {
     expect(localStorage.getItem("scripe_venue_management_mode")).toBe("team");
     expect(screen.getByRole("link", { name: /open team management/i })).toHaveAttribute(
       "href",
-      "/admins"
+      "/admins",
     );
   });
 
@@ -107,27 +107,27 @@ describe("VenueSettingsView", () => {
     expect(screen.getByText("Advanced Administrative Configuration")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /branch & facility registry/i })).toHaveAttribute(
       "href",
-      "/venue/facilities"
+      "/venue/facilities",
     );
     expect(screen.getByRole("link", { name: /operating hours & matrix/i })).toHaveAttribute(
       "href",
-      "/venue/calendar"
+      "/venue/calendar",
     );
     expect(screen.getByRole("link", { name: /sites & campuses/i })).toHaveAttribute(
       "href",
-      "/venue/facilities?tab=sites"
+      "/venue/facilities?tab=sites",
     );
     expect(screen.getByRole("link", { name: /commercial pricing catalog/i })).toHaveAttribute(
       "href",
-      "/venue/pricing"
+      "/venue/pricing",
     );
     expect(screen.getByRole("link", { name: /resource builder/i })).toHaveAttribute(
       "href",
-      "/venue/resources"
+      "/venue/resources",
     );
     expect(screen.getByRole("link", { name: /resource profiles/i })).toHaveAttribute(
       "href",
-      "/venue/resources"
+      "/venue/resources",
     );
   });
 });

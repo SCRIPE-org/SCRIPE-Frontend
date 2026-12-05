@@ -19,7 +19,7 @@ vi.mock(
   "@modules/monitoring/platform-health/src/presentation/viewmodels/usePlatformHealthViewModel",
   () => ({
     usePlatformHealthViewModel: vi.fn(),
-  })
+  }),
 );
 
 vi.mock("@core/providers/i18n-provider", () => ({

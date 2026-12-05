@@ -33,7 +33,7 @@ describe("Progress", () => {
           value={50}
           variant={variant}
           indicatorClassName="custom-indicator"
-        />
+        />,
       );
       const indicator = screen.getByRole("progressbar").firstElementChild as HTMLElement;
       expect(indicator.className).toContain(tokenClass);

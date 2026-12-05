@@ -9,7 +9,7 @@ import type {
 export function triggerJobArtifactDownload(
   blob: Blob,
   job: DataTransferJob,
-  kind: DataTransferArtifactKind
+  kind: DataTransferArtifactKind,
 ): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");

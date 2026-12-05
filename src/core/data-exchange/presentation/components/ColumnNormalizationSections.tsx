@@ -27,7 +27,7 @@ export type SmartPresetType = "arabic" | "date" | "numeric" | "phone" | "email" 
 export function detectSmartPreset(
   targetDataType?: string,
   targetFieldKey?: string,
-  sampleValue?: string
+  sampleValue?: string,
 ): { type: SmartPresetType; labelKey: string } | null {
   const isArabicSample = sampleValue ? /[\u0600-\u06FF]/.test(sampleValue) : false;
   if (isArabicSample) {
@@ -40,7 +40,14 @@ export function detectSmartPreset(
   if (dt === "datetime" || dt === "date" || key.includes("date") || key.includes("atutc")) {
     return { type: "date", labelKey: "dataExchange.normalization.recommendedForType" };
   }
-  if (dt === "decimal" || dt === "double" || dt === "int32" || dt === "money" || key.includes("amount") || key.includes("price")) {
+  if (
+    dt === "decimal" ||
+    dt === "double" ||
+    dt === "int32" ||
+    dt === "money" ||
+    key.includes("amount") ||
+    key.includes("price")
+  ) {
     return { type: "numeric", labelKey: "dataExchange.normalization.recommendedForType" };
   }
   if (dt === "phonenumber" || key.includes("phone") || key.includes("mobile")) {
@@ -114,22 +121,44 @@ export function ColumnNormalizationSections({
 
   const generalSection = (
     <div key="general" className="space-y-2">
-      <span className="text-[11px] font-semibold text-nx-ink-2">{t("dataExchange.normalization.generalGroup")}</span>
+      <span className="text-[11px] font-semibold text-nx-ink-2">
+        {t("dataExchange.normalization.generalGroup")}
+      </span>
       <div className="space-y-2 rounded-nx-control border border-nx-line bg-nx-raised p-2.5">
         <div className="flex items-center justify-between">
-          <Label htmlFor={`norm-trim-${sourceColumnHeader}`} className="text-xs text-nx-ink">{t("dataExchange.normalization.trimLabel")}</Label>
-          <Switch id={`norm-trim-${sourceColumnHeader}`} checked={rule.trim !== false} onCheckedChange={(c) => onUpdate({ trim: c })} />
+          <Label htmlFor={`norm-trim-${sourceColumnHeader}`} className="text-xs text-nx-ink">
+            {t("dataExchange.normalization.trimLabel")}
+          </Label>
+          <Switch
+            id={`norm-trim-${sourceColumnHeader}`}
+            checked={rule.trim !== false}
+            onCheckedChange={(c) => onUpdate({ trim: c })}
+          />
         </div>
         <div className="flex items-center justify-between">
-          <Label htmlFor={`norm-ws-${sourceColumnHeader}`} className="text-xs text-nx-ink">{t("dataExchange.normalization.collapseWhitespaceLabel")}</Label>
-          <Switch id={`norm-ws-${sourceColumnHeader}`} checked={rule.collapseWhitespace !== false} onCheckedChange={(c) => onUpdate({ collapseWhitespace: c })} />
+          <Label htmlFor={`norm-ws-${sourceColumnHeader}`} className="text-xs text-nx-ink">
+            {t("dataExchange.normalization.collapseWhitespaceLabel")}
+          </Label>
+          <Switch
+            id={`norm-ws-${sourceColumnHeader}`}
+            checked={rule.collapseWhitespace !== false}
+            onCheckedChange={(c) => onUpdate({ collapseWhitespace: c })}
+          />
         </div>
         <div className="flex items-center justify-between">
-          <Label htmlFor={`norm-ucomp-${sourceColumnHeader}`} className="text-xs text-nx-ink">{t("dataExchange.normalization.unicodeCompatLabel")}</Label>
-          <Switch id={`norm-ucomp-${sourceColumnHeader}`} checked={rule.normalizeUnicodeCompatibility !== false} onCheckedChange={(c) => onUpdate({ normalizeUnicodeCompatibility: c })} />
+          <Label htmlFor={`norm-ucomp-${sourceColumnHeader}`} className="text-xs text-nx-ink">
+            {t("dataExchange.normalization.unicodeCompatLabel")}
+          </Label>
+          <Switch
+            id={`norm-ucomp-${sourceColumnHeader}`}
+            checked={rule.normalizeUnicodeCompatibility !== false}
+            onCheckedChange={(c) => onUpdate({ normalizeUnicodeCompatibility: c })}
+          />
         </div>
         <div className="flex items-center justify-between gap-2 pt-1">
-          <Label htmlFor={`norm-case-${sourceColumnHeader}`} className="text-xs text-nx-ink">{t("dataExchange.normalization.caseModeLabel")}</Label>
+          <Label htmlFor={`norm-case-${sourceColumnHeader}`} className="text-xs text-nx-ink">
+            {t("dataExchange.normalization.caseModeLabel")}
+          </Label>
           <Select
             value={rule.caseMode ?? "None"}
             onValueChange={(val) =>
@@ -140,7 +169,9 @@ export function ColumnNormalizationSections({
               })
             }
           >
-            <SelectTrigger id={`norm-case-${sourceColumnHeader}`} className="h-7 w-32 text-xs"><SelectValue /></SelectTrigger>
+            <SelectTrigger id={`norm-case-${sourceColumnHeader}`} className="h-7 w-32 text-xs">
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent className="z-popover">
               <SelectItem value="None">{t("dataExchange.normalization.caseNone")}</SelectItem>
               <SelectItem value="Lower">{t("dataExchange.normalization.caseLower")}</SelectItem>
@@ -150,8 +181,17 @@ export function ColumnNormalizationSections({
           </Select>
         </div>
         <div className="flex items-center justify-between gap-2 pt-1">
-          <Label htmlFor={`norm-def-${sourceColumnHeader}`} className="text-xs text-nx-ink">{t("dataExchange.normalization.defaultValueLabel")}</Label>
-          <Input id={`norm-def-${sourceColumnHeader}`} dir="auto" value={rule.defaultValue ?? ""} placeholder={t("dataExchange.normalization.defaultValuePlaceholder")} onChange={(e) => onUpdate({ defaultValue: e.target.value || null })} className="h-7 w-28 sm:w-36 text-xs" />
+          <Label htmlFor={`norm-def-${sourceColumnHeader}`} className="text-xs text-nx-ink">
+            {t("dataExchange.normalization.defaultValueLabel")}
+          </Label>
+          <Input
+            id={`norm-def-${sourceColumnHeader}`}
+            dir="auto"
+            value={rule.defaultValue ?? ""}
+            placeholder={t("dataExchange.normalization.defaultValuePlaceholder")}
+            onChange={(e) => onUpdate({ defaultValue: e.target.value || null })}
+            className="h-7 w-28 sm:w-36 text-xs"
+          />
         </div>
       </div>
     </div>
@@ -159,19 +199,39 @@ export function ColumnNormalizationSections({
 
   const menaArabicSection = (
     <div key="menaArabic" className="space-y-2">
-      <span className="text-[11px] font-semibold text-nx-ink-2">{t("dataExchange.normalization.menaArabicGroup")}</span>
+      <span className="text-[11px] font-semibold text-nx-ink-2">
+        {t("dataExchange.normalization.menaArabicGroup")}
+      </span>
       <div className="space-y-2 rounded-nx-control border border-nx-line bg-nx-raised p-2.5">
         <div className="flex items-center justify-between">
-          <Label htmlFor={`norm-diacr-${sourceColumnHeader}`} className="text-xs text-nx-ink">{t("dataExchange.normalization.stripDiacriticsLabel")}</Label>
-          <Switch id={`norm-diacr-${sourceColumnHeader}`} checked={rule.stripArabicDiacritics !== false} onCheckedChange={(c) => onUpdate({ stripArabicDiacritics: c })} />
+          <Label htmlFor={`norm-diacr-${sourceColumnHeader}`} className="text-xs text-nx-ink">
+            {t("dataExchange.normalization.stripDiacriticsLabel")}
+          </Label>
+          <Switch
+            id={`norm-diacr-${sourceColumnHeader}`}
+            checked={rule.stripArabicDiacritics !== false}
+            onCheckedChange={(c) => onUpdate({ stripArabicDiacritics: c })}
+          />
         </div>
         <div className="flex items-center justify-between">
-          <Label htmlFor={`norm-arlet-${sourceColumnHeader}`} className="text-xs text-nx-ink">{t("dataExchange.normalization.normalizeLettersLabel")}</Label>
-          <Switch id={`norm-arlet-${sourceColumnHeader}`} checked={Boolean(rule.normalizeArabicLetters)} onCheckedChange={(c) => onUpdate({ normalizeArabicLetters: c })} />
+          <Label htmlFor={`norm-arlet-${sourceColumnHeader}`} className="text-xs text-nx-ink">
+            {t("dataExchange.normalization.normalizeLettersLabel")}
+          </Label>
+          <Switch
+            id={`norm-arlet-${sourceColumnHeader}`}
+            checked={Boolean(rule.normalizeArabicLetters)}
+            onCheckedChange={(c) => onUpdate({ normalizeArabicLetters: c })}
+          />
         </div>
         <div className="flex items-center justify-between">
-          <Label htmlFor={`norm-null-${sourceColumnHeader}`} className="text-xs text-nx-ink">{t("dataExchange.normalization.canonicalizeNullLabel")}</Label>
-          <Switch id={`norm-null-${sourceColumnHeader}`} checked={rule.canonicalizeNullTokens !== false} onCheckedChange={(c) => onUpdate({ canonicalizeNullTokens: c })} />
+          <Label htmlFor={`norm-null-${sourceColumnHeader}`} className="text-xs text-nx-ink">
+            {t("dataExchange.normalization.canonicalizeNullLabel")}
+          </Label>
+          <Switch
+            id={`norm-null-${sourceColumnHeader}`}
+            checked={rule.canonicalizeNullTokens !== false}
+            onCheckedChange={(c) => onUpdate({ canonicalizeNullTokens: c })}
+          />
         </div>
       </div>
     </div>
@@ -179,35 +239,91 @@ export function ColumnNormalizationSections({
 
   const formatsSection = (
     <div key="formats" className="space-y-2">
-      <span className="text-[11px] font-semibold text-nx-ink-2">{t("dataExchange.normalization.formatsGroup")}</span>
+      <span className="text-[11px] font-semibold text-nx-ink-2">
+        {t("dataExchange.normalization.formatsGroup")}
+      </span>
       <div className="space-y-2 rounded-nx-control border border-nx-line bg-nx-raised p-2.5">
         <div className="flex items-center justify-between">
-          <Label htmlFor={`norm-curr-${sourceColumnHeader}`} className="text-xs text-nx-ink">{t("dataExchange.normalization.stripCurrencyLabel")}</Label>
-          <Switch id={`norm-curr-${sourceColumnHeader}`} checked={rule.stripCurrencyAndGrouping !== false} onCheckedChange={(c) => onUpdate({ stripCurrencyAndGrouping: c })} />
+          <Label htmlFor={`norm-curr-${sourceColumnHeader}`} className="text-xs text-nx-ink">
+            {t("dataExchange.normalization.stripCurrencyLabel")}
+          </Label>
+          <Switch
+            id={`norm-curr-${sourceColumnHeader}`}
+            checked={rule.stripCurrencyAndGrouping !== false}
+            onCheckedChange={(c) => onUpdate({ stripCurrencyAndGrouping: c })}
+          />
         </div>
         <div className="flex items-center justify-between">
-          <Label htmlFor={`norm-accneg-${sourceColumnHeader}`} className="text-xs text-nx-ink">{t("dataExchange.normalization.accountingNegativesLabel")}</Label>
-          <Switch id={`norm-accneg-${sourceColumnHeader}`} checked={rule.convertAccountingNegatives !== false} onCheckedChange={(c) => onUpdate({ convertAccountingNegatives: c })} />
+          <Label htmlFor={`norm-accneg-${sourceColumnHeader}`} className="text-xs text-nx-ink">
+            {t("dataExchange.normalization.accountingNegativesLabel")}
+          </Label>
+          <Switch
+            id={`norm-accneg-${sourceColumnHeader}`}
+            checked={rule.convertAccountingNegatives !== false}
+            onCheckedChange={(c) => onUpdate({ convertAccountingNegatives: c })}
+          />
         </div>
         <div className="flex items-center justify-between">
-          <Label htmlFor={`norm-email-${sourceColumnHeader}`} className="text-xs text-nx-ink">{t("dataExchange.normalization.normalizeEmailLabel")}</Label>
-          <Switch id={`norm-email-${sourceColumnHeader}`} checked={Boolean(rule.normalizeEmailAddress)} onCheckedChange={(c) => onUpdate({ normalizeEmailAddress: c })} />
+          <Label htmlFor={`norm-email-${sourceColumnHeader}`} className="text-xs text-nx-ink">
+            {t("dataExchange.normalization.normalizeEmailLabel")}
+          </Label>
+          <Switch
+            id={`norm-email-${sourceColumnHeader}`}
+            checked={Boolean(rule.normalizeEmailAddress)}
+            onCheckedChange={(c) => onUpdate({ normalizeEmailAddress: c })}
+          />
         </div>
         <div className="flex items-center justify-between gap-2 pt-1">
-          <Label htmlFor={`norm-dial-${sourceColumnHeader}`} className="text-xs text-nx-ink">{t("dataExchange.normalization.defaultCountryCodeLabel")}</Label>
-          <Input id={`norm-dial-${sourceColumnHeader}`} dir="ltr" value={rule.defaultCountryDialCode ?? ""} placeholder={t("dataExchange.normalization.defaultCountryCodePlaceholder")} onChange={(e) => onUpdate({ defaultCountryDialCode: e.target.value || null })} className="h-7 w-20 sm:w-24 text-xs font-mono" />
+          <Label htmlFor={`norm-dial-${sourceColumnHeader}`} className="text-xs text-nx-ink">
+            {t("dataExchange.normalization.defaultCountryCodeLabel")}
+          </Label>
+          <Input
+            id={`norm-dial-${sourceColumnHeader}`}
+            dir="ltr"
+            value={rule.defaultCountryDialCode ?? ""}
+            placeholder={t("dataExchange.normalization.defaultCountryCodePlaceholder")}
+            onChange={(e) => onUpdate({ defaultCountryDialCode: e.target.value || null })}
+            className="h-7 w-20 sm:w-24 text-xs font-mono"
+          />
         </div>
         <div className="flex items-center justify-between gap-2 pt-1">
-          <Label htmlFor={`norm-datefmt-${sourceColumnHeader}`} className="text-xs text-nx-ink">{t("dataExchange.normalization.dateFormatLabel")}</Label>
-          <Input id={`norm-datefmt-${sourceColumnHeader}`} dir="ltr" value={rule.dateFormat ?? ""} placeholder={t("dataExchange.normalization.dateFormatPlaceholder")} onChange={(e) => onUpdate({ dateFormat: e.target.value || null })} className="h-7 w-28 sm:w-32 text-xs font-mono" />
+          <Label htmlFor={`norm-datefmt-${sourceColumnHeader}`} className="text-xs text-nx-ink">
+            {t("dataExchange.normalization.dateFormatLabel")}
+          </Label>
+          <Input
+            id={`norm-datefmt-${sourceColumnHeader}`}
+            dir="ltr"
+            value={rule.dateFormat ?? ""}
+            placeholder={t("dataExchange.normalization.dateFormatPlaceholder")}
+            onChange={(e) => onUpdate({ dateFormat: e.target.value || null })}
+            className="h-7 w-28 sm:w-32 text-xs font-mono"
+          />
         </div>
         <div className="flex items-center justify-between gap-2 pt-1">
-          <Label htmlFor={`norm-tz-${sourceColumnHeader}`} className="text-xs text-nx-ink">{t("dataExchange.normalization.sourceTimeZoneLabel")}</Label>
-          <Input id={`norm-tz-${sourceColumnHeader}`} dir="ltr" value={rule.sourceTimeZoneId ?? ""} placeholder={t("dataExchange.normalization.sourceTimeZonePlaceholder")} onChange={(e) => onUpdate({ sourceTimeZoneId: e.target.value || null })} className="h-7 w-28 sm:w-32 text-xs font-mono" />
+          <Label htmlFor={`norm-tz-${sourceColumnHeader}`} className="text-xs text-nx-ink">
+            {t("dataExchange.normalization.sourceTimeZoneLabel")}
+          </Label>
+          <Input
+            id={`norm-tz-${sourceColumnHeader}`}
+            dir="ltr"
+            value={rule.sourceTimeZoneId ?? ""}
+            placeholder={t("dataExchange.normalization.sourceTimeZonePlaceholder")}
+            onChange={(e) => onUpdate({ sourceTimeZoneId: e.target.value || null })}
+            className="h-7 w-28 sm:w-32 text-xs font-mono"
+          />
         </div>
         <div className="flex items-center justify-between gap-2 pt-1">
-          <Label htmlFor={`norm-del-${sourceColumnHeader}`} className="text-xs text-nx-ink">{t("dataExchange.normalization.multiValueDelimiterLabel")}</Label>
-          <Input id={`norm-del-${sourceColumnHeader}`} dir="ltr" value={rule.multiValueDelimiter ?? ""} placeholder={t("dataExchange.normalization.multiValueDelimiterPlaceholder")} onChange={(e) => onUpdate({ multiValueDelimiter: e.target.value || null })} className="h-7 w-20 sm:w-24 text-xs font-mono" />
+          <Label htmlFor={`norm-del-${sourceColumnHeader}`} className="text-xs text-nx-ink">
+            {t("dataExchange.normalization.multiValueDelimiterLabel")}
+          </Label>
+          <Input
+            id={`norm-del-${sourceColumnHeader}`}
+            dir="ltr"
+            value={rule.multiValueDelimiter ?? ""}
+            placeholder={t("dataExchange.normalization.multiValueDelimiterPlaceholder")}
+            onChange={(e) => onUpdate({ multiValueDelimiter: e.target.value || null })}
+            className="h-7 w-20 sm:w-24 text-xs font-mono"
+          />
         </div>
       </div>
     </div>

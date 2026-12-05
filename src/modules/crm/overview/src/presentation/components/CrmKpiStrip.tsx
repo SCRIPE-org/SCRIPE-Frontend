@@ -77,15 +77,14 @@ export function CrmKpiStrip({ stats, onSelectKpi, className }: CrmKpiStripProps)
 
   const renderStatChange = (rawChange: string) => {
     if (!rawChange || !isRtl) return rawChange;
-    return rawChange.replace(/\bdays\b/gi, t("crm.kpi.daysPlural")).replace(/\bday\b/gi, t("crm.kpi.daySingle"));
+    return rawChange
+      .replace(/\bdays\b/gi, t("crm.kpi.daysPlural"))
+      .replace(/\bday\b/gi, t("crm.kpi.daySingle"));
   };
 
   return (
     <div
-      className={cn(
-        "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4",
-        className
-      )}
+      className={cn("grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3", className)}
       dir={isRtl ? "rtl" : "ltr"}
     >
       {safeStats.map((stat) => {
@@ -111,8 +110,8 @@ export function CrmKpiStrip({ stats, onSelectKpi, className }: CrmKpiStripProps)
             }
             data-testid={`crm-kpi-card-${stat.id}`}
             className={cn(
-              "rounded-nx-lg border border-nx-line bg-nx-surface p-4 sm:p-5 flex flex-col justify-between transition-colors duration-nx-micro hover:border-nx-line-hi",
-              onSelectKpi && "cursor-pointer hover:bg-nx-raised/30"
+              "rounded-nx-lg border border-nx-line bg-nx-surface p-3.5 flex flex-col justify-between transition-colors duration-nx-micro hover:border-nx-line-hi",
+              onSelectKpi && "cursor-pointer hover:bg-nx-raised",
             )}
           >
             <div className="flex items-center justify-between text-xs font-semibold text-nx-ink-2">
@@ -137,13 +136,11 @@ export function CrmKpiStrip({ stats, onSelectKpi, className }: CrmKpiStripProps)
               )}
             </div>
 
-            <div className="my-2 text-2xl font-black text-nx-ink tracking-tight font-heading">
+            <div className="my-1 text-xl font-bold text-nx-ink tracking-tight font-heading tabular-nums">
               {displayValue}
             </div>
 
-            <div className="text-[11px] text-nx-ink-3">
-              {displayDescription}
-            </div>
+            <div className="text-[11px] text-nx-ink-3">{displayDescription}</div>
           </Card>
         );
       })}

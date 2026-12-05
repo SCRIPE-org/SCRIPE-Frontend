@@ -130,7 +130,7 @@ export function sortByPriority(a: string, b: string, order: readonly string[]): 
  */
 export function buildComparisonCategories(
   editions: PlanEdition[],
-  _language: string
+  _language: string,
 ): ComparisonCategory[] {
   type FeatureEntry = {
     name: string;

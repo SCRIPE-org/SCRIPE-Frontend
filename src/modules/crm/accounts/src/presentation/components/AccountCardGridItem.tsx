@@ -23,7 +23,8 @@ export function AccountCardGridItem({
   t,
 }: AccountCardGridItemProps) {
   const isAr = language === "ar";
-  const name = isAr && account.partyLegalNameAr ? account.partyLegalNameAr : account.partyLegalNameEn;
+  const name =
+    isAr && account.partyLegalNameAr ? account.partyLegalNameAr : account.partyLegalNameEn;
 
   return (
     <Card className="flex flex-col justify-between gap-3 rounded-nx-lg border border-nx-line bg-nx-surface p-4 hover:border-nx-line-hi transition-all">
@@ -55,11 +56,17 @@ export function AccountCardGridItem({
           </p>
         )}
         <div className="flex items-center gap-2 pt-1 text-[11px] text-nx-ink-3">
-          <Badge variant="outline" className="border-nx-line bg-nx-raised/60 gap-1 font-mono text-[10px]">
+          <Badge
+            variant="outline"
+            className="border-nx-line bg-nx-raised gap-1 font-mono text-[10px]"
+          >
             <Users className="size-2.5 text-nx-ink-3" />
             {account.linkedContactsCount} {t("crmAccounts.table.contacts")}
           </Badge>
-          <Badge variant="outline" className="border-nx-line bg-nx-raised/60 gap-1 font-mono text-[10px]">
+          <Badge
+            variant="outline"
+            className="border-nx-line bg-nx-raised gap-1 font-mono text-[10px]"
+          >
             <Briefcase className="size-2.5 text-nx-ink-3" />
             {account.activeOpportunitiesCount} {t("crmAccounts.table.opportunities")}
           </Badge>

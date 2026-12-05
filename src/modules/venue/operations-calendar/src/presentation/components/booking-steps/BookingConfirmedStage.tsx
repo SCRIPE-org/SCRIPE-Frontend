@@ -75,19 +75,15 @@ export function BookingConfirmedStage({
         </Alert>
       )}
 
-      <div className="space-y-2 rounded-nx-lg border border-nx-line bg-nx-raised/40 p-3.5 text-start">
+      <div className="space-y-2 rounded-nx-lg border border-nx-line bg-nx-raised p-3.5 text-start">
         <div className="flex items-center justify-between text-xs">
-          <span className="text-nx-ink-2">
-            {t("operationsCalendar.clickToBook.success.total")}
-          </span>
+          <span className="text-nx-ink-2">{t("operationsCalendar.clickToBook.success.total")}</span>
           <span className="font-bold text-nx-ink">
             {quote?.grandTotal ?? 0} {currency}
           </span>
         </div>
         <div className="flex items-center justify-between text-xs">
-          <span className="text-nx-ink-2">
-            {t("operationsCalendar.clickToBook.success.paid")}
-          </span>
+          <span className="text-nx-ink-2">{t("operationsCalendar.clickToBook.success.paid")}</span>
           <span className="font-bold text-success">
             {amountPaid} {currency}
           </span>

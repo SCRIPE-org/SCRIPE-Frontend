@@ -95,7 +95,7 @@ export function ImageUploadField({
       }
       return true;
     },
-    [accept, maxSizeBytes, maxSizeMB, t]
+    [accept, maxSizeBytes, maxSizeMB, t],
   );
 
   // ─── File handling ────────────────────
@@ -122,7 +122,7 @@ export function ImageUploadField({
         setIsUploading(false);
       }
     },
-    [onChange, t]
+    [onChange, t],
   );
 
   const handleFile = useCallback(
@@ -134,7 +134,7 @@ export function ImageUploadField({
       // Upload to server
       uploadFile(file);
     },
-    [validateFile, uploadFile]
+    [validateFile, uploadFile],
   );
 
   // ─── Drag & drop ──────────────────────
@@ -145,7 +145,7 @@ export function ImageUploadField({
       const file = e.dataTransfer.files[0];
       if (file) handleFile(file);
     },
-    [handleFile]
+    [handleFile],
   );
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
@@ -267,7 +267,7 @@ export function ImageUploadField({
                 ? "border-nx-accent bg-nx-accent-wash"
                 : "border-nx-line bg-nx-ground hover:border-nx-line-hi hover:bg-nx-hover",
               (disabled || isUploading) &&
-                "cursor-not-allowed border-nx-line bg-nx-raised hover:border-nx-line hover:bg-nx-raised"
+                "cursor-not-allowed border-nx-line bg-nx-raised hover:border-nx-line hover:bg-nx-raised",
             )}
           >
             {isUploading ? (

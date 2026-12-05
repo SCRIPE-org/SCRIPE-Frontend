@@ -1,0 +1,42 @@
+/* ============================================================================
+   SCRIPE ACADEMY — NEXUS FLAT-MATTE LAYOUT COMPATIBILITY RULES
+   ----------------------------------------------------------------------------
+   Aligned strictly with SCRIPE Nexus Token System (`ui-components.md`):
+   - Zero backdrop-blur, zero resting box-shadows, zero radial washes/streaks
+   - Zero pre-Obsidian hex literals — consumes `--nx-*` CSS custom properties
+   - Status pills & page headers live in `@core/ui/badge` & `@core/ui/page-header`
+   ============================================================================ */
+
+.academy-bg {
+  position: relative;
+  background-color: var(--nx-ground);
+  background-image: none;
+}
+
+/* Flat-matte slab compatibility (prefer `@core/ui/card` directly) */
+.card-glass {
+  position: relative;
+  border-radius: var(--nx-radius-lg, 14px);
+  border: 1px solid var(--nx-line);
+  background-color: var(--nx-surface);
+  color: var(--nx-ink);
+  transition:
+    border-color var(--nx-t-micro, 140ms) var(--nx-ease-enter, ease-out),
+    background-color var(--nx-t-micro, 140ms) var(--nx-ease-enter, ease-out);
+}
+
+.card-glass:hover {
+  border-color: var(--nx-line-hi);
+}
+
+/* Featured flat-matte card highlight (prefer `@core/ui/stat-card` `featured`) */
+.card-glow {
+  position: relative;
+  border-color: var(--nx-line-hi);
+  background-color: var(--nx-surface);
+}
+
+.kpi-accent {
+  position: relative;
+  background-color: var(--nx-accent-wash);
+}

@@ -29,7 +29,7 @@ describe("BookingService", () => {
       "/v1/Reservations",
       { ...expectedDraftPayload, bookerPartyId: null, payerPartyId: null },
       undefined,
-      { idempotencyKey: "draft-key" }
+      { idempotencyKey: "draft-key" },
     );
     expect(result.id).toBe("reservation-1");
   });
@@ -47,7 +47,7 @@ describe("BookingService", () => {
       "/v1/booking-holds",
       { reservationId: "reservation-1" },
       undefined,
-      { idempotencyKey: "hold-key" }
+      { idempotencyKey: "hold-key" },
     );
   });
 
@@ -63,7 +63,7 @@ describe("BookingService", () => {
       "/v1/Reservations/reservation-1/confirm",
       { priceQuoteId: "price-quote-1" },
       undefined,
-      { idempotencyKey: "confirm-key" }
+      { idempotencyKey: "confirm-key" },
     );
   });
 
@@ -79,7 +79,7 @@ describe("BookingService", () => {
       "/v1/Reservations/reservation-1/check-in",
       {},
       undefined,
-      { idempotencyKey: "check-in-key" }
+      { idempotencyKey: "check-in-key" },
     );
   });
 
@@ -95,7 +95,7 @@ describe("BookingService", () => {
       "/v1/Reservations/reservation-1/complete",
       {},
       undefined,
-      { idempotencyKey: "complete-key" }
+      { idempotencyKey: "complete-key" },
     );
   });
 
@@ -111,7 +111,7 @@ describe("BookingService", () => {
       "/v1/Reservations/reservation-1/no-show",
       { reason: "Did not arrive" },
       undefined,
-      { idempotencyKey: "no-show-key" }
+      { idempotencyKey: "no-show-key" },
     );
   });
 
@@ -124,14 +124,14 @@ describe("BookingService", () => {
     await new BookingService(api).cancel(
       "reservation-1",
       "cancel-key",
-      "Customer requested cancellation"
+      "Customer requested cancellation",
     );
 
     expect(api.postWithRetry).toHaveBeenCalledWith(
       "/v1/Reservations/reservation-1/cancel",
       { reason: "Customer requested cancellation" },
       undefined,
-      { idempotencyKey: "cancel-key" }
+      { idempotencyKey: "cancel-key" },
     );
   });
 
@@ -154,7 +154,7 @@ describe("BookingService", () => {
       "/v1/Reservations/reservation-1/reschedule",
       expectedReschedulePayload,
       undefined,
-      { idempotencyKey: "reschedule-key" }
+      { idempotencyKey: "reschedule-key" },
     );
   });
 
@@ -177,7 +177,7 @@ describe("BookingService", () => {
       "/v1/Reservations/reservation-1/change-resource",
       expectedChangePayload,
       undefined,
-      { idempotencyKey: "resource-key" }
+      { idempotencyKey: "resource-key" },
     );
   });
 

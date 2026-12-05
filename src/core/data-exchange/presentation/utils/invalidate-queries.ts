@@ -4,9 +4,26 @@ import { qk } from "@core/common/query-keys";
 const ENTITY_QUERY_KEY_PREFIXES: Record<string, ReadonlyArray<readonly unknown[]>> = {
   "identity.admin": [qk.admins.all],
   "identity.user": [qk.users.all],
-  "party.person": [["parties-directory"], ["parties-stats-summary"], ["party-overview-stats"], ["party-profile"], ["party-picker-lookup"]],
-  "party.organization": [["parties-directory"], ["parties-stats-summary"], ["party-overview-stats"], ["party-profile"], ["party-picker-lookup"]],
-  "party.contact-point": [["parties-directory"], ["parties-stats-summary"], ["party-overview-stats"], ["party-profile"]],
+  "party.person": [
+    ["parties-directory"],
+    ["parties-stats-summary"],
+    ["party-overview-stats"],
+    ["party-profile"],
+    ["party-picker-lookup"],
+  ],
+  "party.organization": [
+    ["parties-directory"],
+    ["parties-stats-summary"],
+    ["party-overview-stats"],
+    ["party-profile"],
+    ["party-picker-lookup"],
+  ],
+  "party.contact-point": [
+    ["parties-directory"],
+    ["parties-stats-summary"],
+    ["party-overview-stats"],
+    ["party-profile"],
+  ],
   "crm.lead": [["crm"], ["leads"]],
   "crm.account": [["crm"], ["accounts"], ["parties-directory"], ["parties-stats-summary"]],
   "crm.contact": [["crm"], ["contacts"], ["parties-directory"], ["parties-stats-summary"]],
@@ -21,7 +38,7 @@ const ENTITY_QUERY_KEY_PREFIXES: Record<string, ReadonlyArray<readonly unknown[]
 export function invalidateDataExchangeCompletionQueries(
   queryClient: QueryClient | null | undefined,
   entityKey?: string,
-  isMultiSheet?: boolean
+  isMultiSheet?: boolean,
 ): void {
   if (!queryClient) return;
 

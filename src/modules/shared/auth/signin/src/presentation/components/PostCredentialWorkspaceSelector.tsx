@@ -67,10 +67,10 @@ export function PostCredentialWorkspaceSelector({
 
   // Counts for the header hint
   const unlockedCount = workspaces.filter(
-    (w) => w.isActivated && !w.isDisabled && !w.isLocked && w.isPasswordVerified !== false
+    (w) => w.isActivated && !w.isDisabled && !w.isLocked && w.isPasswordVerified !== false,
   ).length;
   const lockedCount = workspaces.filter(
-    (w) => w.isActivated && !w.isDisabled && !w.isLocked && w.isPasswordVerified === false
+    (w) => w.isActivated && !w.isDisabled && !w.isLocked && w.isPasswordVerified === false,
   ).length;
 
   return (
@@ -130,7 +130,7 @@ export function PostCredentialWorkspaceSelector({
       {/* Workspace Cards */}
       <ul
         className="flex flex-col gap-2"
-        
+
         aria-label={t("auth.workspaceSelection.availableWorkspaces") || "Available workspaces"}
       >
         {workspaces.map((ws) => {

@@ -155,7 +155,7 @@ export function Logo({
       href="/"
       className={cn(
         sharedClass,
-        "transition-colors duration-nx-micro ease-nx-enter hover:text-nx-accent focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none"
+        "transition-colors duration-nx-micro ease-nx-enter hover:text-nx-accent focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
       )}
     >
       {content}

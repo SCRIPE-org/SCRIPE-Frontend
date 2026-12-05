@@ -170,7 +170,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       () =>
         new Promise((_resolve, reject) => {
           rejectUpdate = reject;
-        })
+        }),
     );
 
     mockTestConnection.mockResolvedValue({
@@ -200,7 +200,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
     await waitFor(() => {
       expect(screen.getByTestId("toggle-active-switch-okta-corp")).toHaveAttribute(
         "aria-checked",
-        "false"
+        "false",
       );
     });
 
@@ -210,11 +210,11 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       expect(mockToastError).toHaveBeenCalledWith(
         expect.objectContaining({
           description: "identityProviders.toggleStatusError",
-        })
+        }),
       );
       expect(screen.getByTestId("toggle-active-switch-okta-corp")).toHaveAttribute(
         "aria-checked",
-        "true"
+        "true",
       );
     });
 
@@ -315,7 +315,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
     const githubTpl = PROVIDER_TEMPLATES.find((t) => t.id === "github");
     expect(githubTpl?.preset.protocol).toBe("oauth2");
     expect(githubTpl?.preset.authorizationEndpoint).toBe(
-      "https://github.com/login/oauth/authorize"
+      "https://github.com/login/oauth/authorize",
     );
     expect(githubTpl?.preset.tokenEndpoint).toBe("https://github.com/login/oauth/access_token");
     expect(githubTpl?.preset.userInformationEndpoint).toBe("https://api.github.com/user");
@@ -348,7 +348,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
         updateField={updateField}
         protocolOptions={[]}
         isCreateMode={false}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByTestId("trust-idp-mfa-switch"));
@@ -398,11 +398,13 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
         rowVersion: "rv-token-77",
         createdAt: "2026-01-01T00:00:00Z",
         modifiedAt: null,
-      })
+      }),
     );
     mockUpdate.mockResolvedValue(undefined);
 
-    const editHook = renderHook(() => useIdentityProviderDetailViewModel("idp-edit-1"), { wrapper });
+    const editHook = renderHook(() => useIdentityProviderDetailViewModel("idp-edit-1"), {
+      wrapper,
+    });
     await waitFor(() => {
       expect(editHook.result.current.form.name).toBe("Azure Entra");
     });
@@ -424,7 +426,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
           isActive: false,
           trustIdpMfa: false,
           rowVersion: "rv-token-77",
-        })
+        }),
       );
     });
     const sentPayload = mockUpdate.mock.calls[0][1] as Record<string, unknown>;
@@ -461,7 +463,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
         onToggleActive={vi.fn()}
         onTestConnection={vi.fn()}
         isTesting={false}
-      />
+      />,
     );
 
     const card = screen.getByTestId("identity-provider-card-google-workspace-very-long-slug");
@@ -478,7 +480,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
         onToggleActive={vi.fn()}
         onTestConnection={vi.fn()}
         isTesting={false}
-      />
+      />,
     );
     const badCard = screen.getByTestId("identity-provider-card-custom-bad");
     const iconBox = badCard.querySelector(".h-11.w-11") as HTMLElement;
@@ -493,7 +495,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
         protocol="oidc"
         buttonColor="#EA4335"
         buttonLabel="Continue with Google"
-      />
+      />,
     );
 
     const hoverBtn = screen.getByTestId("sso-preview-hover-light");
@@ -528,10 +530,13 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
         updateField={updateField}
         protocolOptions={[]}
         isCreateMode={false}
-      />
+      />,
     );
 
-    expect(screen.getByLabelText("identityProviders.buttonColor")).toHaveAttribute("id", "idp-color");
+    expect(screen.getByLabelText("identityProviders.buttonColor")).toHaveAttribute(
+      "id",
+      "idp-color",
+    );
     expect(screen.getByLabelText("identityProviders.buttonColor")).toHaveAttribute("dir", "ltr");
     expect(appearanceContainer.querySelector("[data-testid='sso-button-preview']")).toBeNull();
 
@@ -549,15 +554,15 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
         updateField={updateField}
         protocolOptions={[]}
         isCreateMode={false}
-      />
+      />,
     );
     expect(screen.getByLabelText("identityProviders.enabledForAdmins")).toHaveAttribute(
       "id",
-      "idp-enabled-admins"
+      "idp-enabled-admins",
     );
     expect(screen.getByLabelText("identityProviders.enabledForUsers")).toHaveAttribute(
       "id",
-      "idp-enabled-users"
+      "idp-enabled-users",
     );
 
     // OidcConfigSection technical inputs have dir="ltr"
@@ -567,7 +572,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
         updateField={updateField}
         protocolOptions={[]}
         isCreateMode={false}
-      />
+      />,
     );
     expect(screen.getByLabelText("identityProviders.authority")).toHaveAttribute("dir", "ltr");
   });
@@ -660,7 +665,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
         createdAt: "2026-01-01T00:00:00Z",
         modifiedAt: null,
         rowVersion: "AAAA==",
-      })
+      }),
     );
     mockUpdate.mockRejectedValue(new Error("Sudo verification was cancelled."));
     mockRemove.mockRejectedValue(new Error("Sudo verification was cancelled."));
@@ -675,7 +680,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       expect(mockUpdate).toHaveBeenCalledTimes(1);
       expect(screen.getByTestId("toggle-active-switch-okta-corp")).toHaveAttribute(
         "aria-checked",
-        "true"
+        "true",
       );
     });
     expect(mockToastError).not.toHaveBeenCalled();
@@ -753,7 +758,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
           editingProvider={null}
           onSave={vi.fn()}
           isSaving={false}
-        />
+        />,
       );
 
       const oidcInput = screen.getByTestId("tenant-idp-callback-url-input") as HTMLInputElement;
@@ -763,7 +768,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       fireEvent.click(screen.getByTestId("tenant-idp-callback-copy-btn"));
       await waitFor(() => {
         expect(writeTextMock).toHaveBeenCalledWith(
-          "https://api.scripe.org/api/v1/auth/oidc/callback"
+          "https://api.scripe.org/api/v1/auth/oidc/callback",
         );
       });
 
@@ -774,18 +779,16 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
           editingProvider={samlDetail}
           onSave={vi.fn()}
           isSaving={false}
-        />
+        />,
       );
 
       const samlInput = screen.getByTestId("tenant-idp-callback-url-input") as HTMLInputElement;
-      expect(samlInput.value).toBe(
-        "https://api.scripe.org/api/v1/auth/saml/acs/idp-ahly-saml"
-      );
+      expect(samlInput.value).toBe("https://api.scripe.org/api/v1/auth/saml/acs/idp-ahly-saml");
 
       fireEvent.click(screen.getByTestId("tenant-idp-callback-copy-btn"));
       await waitFor(() => {
         expect(writeTextMock).toHaveBeenCalledWith(
-          "https://api.scripe.org/api/v1/auth/saml/acs/idp-ahly-saml"
+          "https://api.scripe.org/api/v1/auth/saml/acs/idp-ahly-saml",
         );
       });
     } finally {
@@ -842,11 +845,11 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
           queryKey: adminListKey,
           refreshItems: vi.fn().mockResolvedValue(undefined),
         }),
-      { wrapper }
+      { wrapper },
     );
     const { result: tenantIdpVm } = renderHook(
       () => useTenantIdentityProvidersViewModel("tenant-1"),
-      { wrapper }
+      { wrapper },
     );
     const { result: oauthListVm } = renderHook(() => useOAuthAppsViewModel(), { wrapper });
     const { result: oauthDetailVm } = renderHook(() => useOAuthAppDetailViewModel(), { wrapper });
@@ -854,16 +857,19 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
     await waitFor(() => expect(tenantIdpVm.current.providers).toHaveLength(1));
 
     await expect(adminOps.current.handleTransferProtection("adm-2")).rejects.toThrow(
-      "Sudo verification was cancelled."
+      "Sudo verification was cancelled.",
     );
     await expect(adminOps.current.handleToggleActive("adm-2", false)).rejects.toThrow(
-      "Sudo verification was cancelled."
+      "Sudo verification was cancelled.",
     );
     await waitFor(() => expect(mockAdminTransferProtection).toHaveBeenCalledTimes(1));
-    expect(client.getQueryData<{ items: Array<{ isActive: boolean }> }>(adminListKey)?.items[0]?.isActive).toBe(true);
+    expect(
+      client.getQueryData<{ items: Array<{ isActive: boolean }> }>(adminListKey)?.items[0]
+        ?.isActive,
+    ).toBe(true);
 
     await expect(
-      tenantIdpVm.current.saveProvider({ name: "X", slug: "x", protocol: "oidc" } as never)
+      tenantIdpVm.current.saveProvider({ name: "X", slug: "x", protocol: "oidc" } as never),
     ).rejects.toThrow("Sudo verification was cancelled.");
     await act(async () => {
       await tenantIdpVm.current.toggleActive(tenantIdpVm.current.providers[0], false);
@@ -873,7 +879,7 @@ describe("Identity Providers Admin CRUD, Diagnostics & Callback URLs", () => {
       tenantIdpVm.current.setDeleteTarget(tenantIdpVm.current.providers[0]);
     });
     await expect(tenantIdpVm.current.confirmDelete()).rejects.toThrow(
-      "Sudo verification was cancelled."
+      "Sudo verification was cancelled.",
     );
 
     act(() => {

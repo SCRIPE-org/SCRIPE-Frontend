@@ -44,7 +44,7 @@ export const SecurityTrendsChart = memo(function SecurityTrendsChart({
         color: "hsl(var(--primary))",
       },
     }),
-    [t]
+    [t],
   );
 
   const chartData = useMemo(() => {
@@ -57,7 +57,9 @@ export const SecurityTrendsChart = memo(function SecurityTrendsChart({
   }, [data]);
 
   return (
-    <Card className={`flex h-full flex-col border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi ${cardClasses || ""}`}>
+    <Card
+      className={`flex h-full flex-col border-nx-line bg-nx-surface text-nx-ink hover:border-nx-line-hi ${cardClasses || ""}`}
+    >
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -111,7 +113,7 @@ export const SecurityTrendsChart = memo(function SecurityTrendsChart({
                   <stop offset="95%" stopColor="var(--color-failed)" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid vertical={false} strokeDasharray="3 3" className="stroke-nx-line/40" />
+              <CartesianGrid vertical={false} strokeDasharray="3 3" className="stroke-border/40" />
               <XAxis
                 dataKey="date"
                 tickLine={false}

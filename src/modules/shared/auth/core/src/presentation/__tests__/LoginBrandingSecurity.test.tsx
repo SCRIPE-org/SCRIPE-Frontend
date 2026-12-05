@@ -107,7 +107,7 @@ describe("Login branding URL, CSS injection, and contrast security regressions",
         }),
         slotConfigJson: null,
         isSafeMode: false,
-      })
+      }),
     );
 
     const customStyle = document.querySelector("[data-studio-custom-css]");

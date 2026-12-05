@@ -29,7 +29,7 @@ export class ConnectService implements IConnectService {
 
   async getAccount(tenantId: string): Promise<ConnectAccountResponseModel> {
     return this.api.get<ConnectAccountResponseModel>(
-      STRIPE_CONNECT_ENDPOINTS.ACCOUNTS.BY_ID(tenantId)
+      STRIPE_CONNECT_ENDPOINTS.ACCOUNTS.BY_ID(tenantId),
     );
   }
 
@@ -57,7 +57,7 @@ export class ConnectService implements IConnectService {
   async searchEligibleTenants(search?: string): Promise<EligibleTenantItemModel[]> {
     const url = buildUrl(
       STRIPE_CONNECT_ENDPOINTS.ACCOUNTS.ELIGIBLE_TENANTS,
-      search ? { search } : {}
+      search ? { search } : {},
     );
     return this.api.get<EligibleTenantItemModel[]>(url);
   }
@@ -65,13 +65,13 @@ export class ConnectService implements IConnectService {
   async refreshOnboardingLink(tenantId: string): Promise<{ onboardingUrl: string }> {
     return this.api.post<{ onboardingUrl: string }>(
       STRIPE_CONNECT_ENDPOINTS.ACCOUNTS.REFRESH_LINK(tenantId),
-      {}
+      {},
     );
   }
 
   async getDashboardLink(tenantId: string): Promise<{ dashboardUrl: string }> {
     return this.api.get<{ dashboardUrl: string }>(
-      STRIPE_CONNECT_ENDPOINTS.ACCOUNTS.DASHBOARD_LINK(tenantId)
+      STRIPE_CONNECT_ENDPOINTS.ACCOUNTS.DASHBOARD_LINK(tenantId),
     );
   }
 
@@ -83,28 +83,28 @@ export class ConnectService implements IConnectService {
 
   async getTenantStatus(): Promise<ConnectAccountResponseModel> {
     return this.api.get<ConnectAccountResponseModel>(
-      STRIPE_CONNECT_ENDPOINTS.TENANT_STRIPE_CONNECT.STATUS
+      STRIPE_CONNECT_ENDPOINTS.TENANT_STRIPE_CONNECT.STATUS,
     );
   }
 
   async tenantOnboard(): Promise<ConnectAccountResultModel> {
     return this.api.post<ConnectAccountResultModel>(
       STRIPE_CONNECT_ENDPOINTS.TENANT_STRIPE_CONNECT.ONBOARD,
-      {}
+      {},
     );
   }
 
   async tenantRefreshLink(): Promise<{ onboardingUrl: string }> {
     return this.api.post<{ onboardingUrl: string }>(
       STRIPE_CONNECT_ENDPOINTS.TENANT_STRIPE_CONNECT.REFRESH_LINK,
-      {}
+      {},
     );
   }
 
   async tenantDashboard(): Promise<{ dashboardUrl: string }> {
     return this.api.post<{ dashboardUrl: string }>(
       STRIPE_CONNECT_ENDPOINTS.TENANT_STRIPE_CONNECT.DASHBOARD_LINK,
-      {}
+      {},
     );
   }
 
@@ -135,7 +135,9 @@ export class ConnectService implements IConnectService {
       status?: string;
       fromDate?: string;
       toDate?: string;
-    }
+      sortBy?: string;
+      sortDirection?: "asc" | "desc";
+    },
   ): Promise<PagedResultModel<CommissionResponseModel>> {
     const url = buildUrl(STRIPE_CONNECT_ENDPOINTS.COMMISSIONS.BY_TENANT(tenantId), {
       page: params.page,
@@ -143,13 +145,15 @@ export class ConnectService implements IConnectService {
       status: params.status,
       fromDate: params.fromDate,
       toDate: params.toDate,
+      sortBy: params.sortBy,
+      sortDirection: params.sortDirection,
     });
     return this.api.get<PagedResultModel<CommissionResponseModel>>(url);
   }
 
   async getDashboard(): Promise<CommissionDashboardResponseModel> {
     return this.api.get<CommissionDashboardResponseModel>(
-      STRIPE_CONNECT_ENDPOINTS.COMMISSIONS.DASHBOARD
+      STRIPE_CONNECT_ENDPOINTS.COMMISSIONS.DASHBOARD,
     );
   }
 
@@ -178,6 +182,8 @@ export class ConnectService implements IConnectService {
     type?: string;
     fromDate?: string;
     toDate?: string;
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
   }): Promise<TenantTransactionsResponseModel> {
     const url = buildUrl(STRIPE_CONNECT_ENDPOINTS.TENANT_STRIPE_CONNECT.TRANSACTIONS, {
       page: params.page,
@@ -186,6 +192,8 @@ export class ConnectService implements IConnectService {
       type: params.type,
       fromDate: params.fromDate,
       toDate: params.toDate,
+      sortBy: params.sortBy,
+      sortDirection: params.sortDirection,
     });
     return this.api.get<TenantTransactionsResponseModel>(url);
   }
@@ -193,7 +201,7 @@ export class ConnectService implements IConnectService {
   async syncMyAccount(): Promise<ConnectAccountResponseModel> {
     return this.api.post<ConnectAccountResponseModel>(
       STRIPE_CONNECT_ENDPOINTS.TENANT_STRIPE_CONNECT.SYNC,
-      {}
+      {},
     );
   }
 }

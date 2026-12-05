@@ -46,7 +46,7 @@ export class StaffAvailabilityMapper {
       entity.endTime,
       entity.isAvailable,
       entity.createdAt,
-      entity.modifiedAt
+      entity.modifiedAt,
     );
   }
 

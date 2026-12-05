@@ -146,7 +146,7 @@ describe("PasswordChangeForm & SecurityVault rotated token handling", () => {
         isSubmitting={false}
         submitError={null}
         success={false}
-      />
+      />,
     );
 
     expect(screen.getByTestId("password-policy-error")).toHaveTextContent("Failed to load policy");
@@ -161,11 +161,11 @@ describe("PasswordChangeForm & SecurityVault rotated token handling", () => {
         isSubmitting={false}
         submitError={null}
         success={true}
-      />
+      />,
     );
 
     expect(screen.getByTestId("password-change-success")).toHaveTextContent(
-      "profile.security.passwordChangedSessionsRevoked"
+      "profile.security.passwordChangedSessionsRevoked",
     );
   });
 
@@ -215,11 +215,11 @@ describe("PasswordChangeForm & SecurityVault rotated token handling", () => {
         isSubmitting={false}
         submitError={null}
         success={false}
-      />
+      />,
     );
 
     const codeInput = screen.getByPlaceholderText(
-      "profile.security.twoFactorCodePlaceholder"
+      "profile.security.twoFactorCodePlaceholder",
     ) as HTMLInputElement;
     expect(codeInput.maxLength).toBe(20);
     fireEvent.change(codeInput, { target: { value: "ABCD-1234-EF" } });

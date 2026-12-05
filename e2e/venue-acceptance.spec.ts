@@ -234,7 +234,9 @@ test.describe("SCRIPE Venue: End-to-End Real Browser Acceptance", () => {
     }
   });
 
-  test("3. Negative Scenario: Stale Concurrency Token Rejection (409 Conflict)", async ({ page }) => {
+  test("3. Negative Scenario: Stale Concurrency Token Rejection (409 Conflict)", async ({
+    page,
+  }) => {
     // Route handler simulating 409 Conflict when stale rowVersion is submitted
     await page.route("**/api/v1/venue-profiles/**", async (route) => {
       if (route.request().method() === "PUT") {
@@ -262,7 +264,10 @@ test.describe("SCRIPE Venue: End-to-End Real Browser Acceptance", () => {
     await page.evaluate(() => {
       const user = { id: "usr-01", email: "test@scripe.org", displayName: "Tester" };
       localStorage.setItem("scr_user", JSON.stringify(user));
-      localStorage.setItem("scr_permissions", JSON.stringify(["venue.view", "operations-calendar.view"]));
+      localStorage.setItem(
+        "scr_permissions",
+        JSON.stringify(["venue.view", "operations-calendar.view"]),
+      );
       sessionStorage.setItem("dev_access_token", "test-token");
       document.cookie = "scr_auth_state=authenticated; path=/";
     });

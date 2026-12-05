@@ -41,9 +41,7 @@ function isNotFoundError(err: unknown): boolean {
     response?: { status?: number };
   };
   return (
-    candidate.status === 404 ||
-    candidate.statusCode === 404 ||
-    candidate.response?.status === 404
+    candidate.status === 404 || candidate.statusCode === 404 || candidate.response?.status === 404
   );
 }
 

@@ -14,7 +14,7 @@ import { ar } from "../../../../locales/custom-field.ar";
 import { ALL_VALUE_TYPES, VALUE_TYPE_CATALOG } from "../../registries/valueTypeRegistry";
 
 const expectedLeafKeys = ALL_VALUE_TYPES.map(
-  (type) => VALUE_TYPE_CATALOG[type].labelKey.split(".").pop() as string
+  (type) => VALUE_TYPE_CATALOG[type].labelKey.split(".").pop() as string,
 ).sort();
 
 describe("customField.valueTypeCatalog i18n completeness (en)", () => {
@@ -98,10 +98,10 @@ describe("customField.valueTypeCatalog en/ar key parity", () => {
 
   it("en and ar declare the exact same set of stats/columns keys", () => {
     expect(Object.keys(ar.customField.valueTypeCatalog.stats).sort()).toEqual(
-      Object.keys(en.customField.valueTypeCatalog.stats).sort()
+      Object.keys(en.customField.valueTypeCatalog.stats).sort(),
     );
     expect(Object.keys(ar.customField.valueTypeCatalog.columns).sort()).toEqual(
-      Object.keys(en.customField.valueTypeCatalog.columns).sort()
+      Object.keys(en.customField.valueTypeCatalog.columns).sort(),
     );
   });
 });

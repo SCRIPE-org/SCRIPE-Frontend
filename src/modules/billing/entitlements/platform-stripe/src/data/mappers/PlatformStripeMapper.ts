@@ -34,7 +34,7 @@ export class PlatformStripeMapper {
       account: PlatformStripeMapper.toAccountEntity(dto.account),
       balance: PlatformStripeMapper.toBalanceEntity(dto.balance),
       recentTransactions: (dto.recentTransactions ?? []).map(
-        PlatformStripeMapper.toTransactionEntity
+        PlatformStripeMapper.toTransactionEntity,
       ),
       recentPayouts: (dto.recentPayouts ?? []).map(PlatformStripeMapper.toPayoutEntity),
       connectSummary: PlatformStripeMapper.toConnectSummaryEntity(dto.connectSummary),

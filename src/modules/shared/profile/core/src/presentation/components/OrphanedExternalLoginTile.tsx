@@ -46,9 +46,7 @@ export function OrphanedExternalLoginTile({
 
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-bold text-nx-ink truncate">
-              {login.providerName}
-            </span>
+            <span className="text-xs font-bold text-nx-ink truncate">{login.providerName}</span>
             <Badge className="bg-warning/15 text-warning border border-warning/30 text-[10px] font-semibold py-0">
               {t("profile.security.ssoProviderDisabledBadge")}
             </Badge>

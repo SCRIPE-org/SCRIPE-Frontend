@@ -1,27 +1,14 @@
 "use client";
 
 import React from "react";
-import {
-  Activity,
-  AlertTriangle,
-  ArrowUpRight,
-  CheckCircle2,
-  ShieldAlert,
-} from "lucide-react";
+import { Activity, AlertTriangle, ArrowUpRight, CheckCircle2, ShieldAlert } from "lucide-react";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card, CardContent } from "@core/ui/card";
 import { cn } from "@core/common/utils";
 import { useCopilotI18n } from "../localization/useCopilotI18n";
-import {
-  INITIAL_MONITOR_ALERTS,
-  MONITOR_TELEMETRY,
-} from "../mock-data/mode-views.data";
-import type {
-  MonitorAlertItem,
-  MonitorSeverity,
-  MonitorSeverityFilter,
-} from "../types";
+import { INITIAL_MONITOR_ALERTS, MONITOR_TELEMETRY } from "../mock-data/mode-views.data";
+import type { MonitorAlertItem, MonitorSeverity, MonitorSeverityFilter } from "../types";
 
 interface AiCopilotMonitorViewProps {
   severityFilter: MonitorSeverityFilter;
@@ -44,9 +31,7 @@ export function AiCopilotMonitorView({
 
   const enrichedAlerts = INITIAL_MONITOR_ALERTS.map((alert) => {
     const isAcked = acknowledgedAlertIds.includes(alert.id);
-    const effectiveSeverity: MonitorSeverity = isAcked
-      ? "resolved"
-      : alert.baseSeverity;
+    const effectiveSeverity: MonitorSeverity = isAcked ? "resolved" : alert.baseSeverity;
     return {
       ...alert,
       isAcked,
@@ -87,12 +72,8 @@ export function AiCopilotMonitorView({
               <Activity className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-semibold text-nx-ink">
-                {tc("monitorView.radarTitle")}
-              </h3>
-              <p className="mt-0.5 text-xs text-nx-ink-2">
-                {tc("monitorView.radarSubtitle")}
-              </p>
+              <h3 className="text-sm font-semibold text-nx-ink">{tc("monitorView.radarTitle")}</h3>
+              <p className="mt-0.5 text-xs text-nx-ink-2">{tc("monitorView.radarSubtitle")}</p>
             </div>
           </div>
           <Badge variant="accent" className="shrink-0 text-[10px]">
@@ -110,12 +91,8 @@ export function AiCopilotMonitorView({
               <p className="truncate text-[10px] font-medium text-nx-ink-3">
                 {tc(metric.labelKey)}
               </p>
-              <p className="mt-0.5 text-sm font-bold tabular-nums text-nx-ink">
-                {metric.value}
-              </p>
-              <p className="truncate text-[10px] text-nx-ink-2">
-                {tc(metric.subKey)}
-              </p>
+              <p className="mt-0.5 text-sm font-bold tabular-nums text-nx-ink">{metric.value}</p>
+              <p className="truncate text-[10px] text-nx-ink-2">{tc(metric.subKey)}</p>
             </div>
           ))}
         </div>
@@ -138,13 +115,11 @@ export function AiCopilotMonitorView({
               data-testid={`monitor-filter-${pill.id}`}
               className={cn(
                 "h-7 cursor-pointer gap-1.5 rounded-full px-2.5 text-[11px]",
-                isActive && "border-nx-accent/40 bg-nx-accent-wash text-nx-accent font-semibold"
+                isActive && "border-primary/40 bg-nx-accent-wash text-nx-accent font-semibold",
               )}
             >
               <span>{tc(pill.labelKey)}</span>
-              <span className="tabular-nums text-[10px] opacity-80">
-                ({pill.count})
-              </span>
+              <span className="tabular-nums text-[10px] opacity-80">({pill.count})</span>
             </Button>
           );
         })}
@@ -159,10 +134,7 @@ export function AiCopilotMonitorView({
         </Card>
       ) : (
         <div
-          className={cn(
-            "grid gap-2.5",
-            isMaxLayout ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"
-          )}
+          className={cn("grid gap-2.5", isMaxLayout ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1")}
         >
           {filteredAlerts.map((alert) => {
             const isCritical = alert.effectiveSeverity === "critical";
@@ -175,7 +147,7 @@ export function AiCopilotMonitorView({
                 className={cn(
                   "border-nx-line bg-nx-surface hover:border-nx-line-hi",
                   isCritical && "border-destructive/40 bg-destructive/5",
-                  !isCritical && !isResolved && "border-warning-strong/30 bg-warning/5"
+                  !isCritical && !isResolved && "border-warning-strong/30 bg-warning/5",
                 )}
               >
                 <CardContent className="space-y-2.5 p-3.5">
@@ -198,9 +170,7 @@ export function AiCopilotMonitorView({
                         />
                       )}
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-nx-ink">
-                          {tc(alert.titleKey)}
-                        </p>
+                        <p className="text-xs font-semibold text-nx-ink">{tc(alert.titleKey)}</p>
                         <p className="mt-0.5 text-[11px] leading-relaxed text-nx-ink-2">
                           {tc(alert.descKey)}
                         </p>
@@ -208,13 +178,7 @@ export function AiCopilotMonitorView({
                     </div>
 
                     <Badge
-                      variant={
-                        isResolved
-                          ? "success"
-                          : isCritical
-                            ? "destructive"
-                            : "warning"
-                      }
+                      variant={isResolved ? "success" : isCritical ? "destructive" : "warning"}
                       className="shrink-0 text-[10px]"
                     >
                       {isResolved
@@ -244,9 +208,7 @@ export function AiCopilotMonitorView({
                       >
                         <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                         <span>
-                          {alert.isAcked
-                            ? tc("monitorView.ackedBtn")
-                            : tc("monitorView.ackBtn")}
+                          {alert.isAcked ? tc("monitorView.ackedBtn") : tc("monitorView.ackBtn")}
                         </span>
                       </Button>
 

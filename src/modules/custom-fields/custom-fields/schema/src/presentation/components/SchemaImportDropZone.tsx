@@ -58,7 +58,7 @@ export function SchemaImportDropZone({
           "focus-visible:border-nx-accent focus-visible:shadow-nx-focus focus-visible:outline-none",
           dragOver && "border-nx-accent bg-nx-accent-wash",
           !dragOver && "border-nx-line hover:border-nx-accent",
-          disabled && "cursor-not-allowed opacity-50"
+          disabled && "cursor-not-allowed opacity-50",
         )}
         onClick={() => !disabled && inputRef.current?.click()}
         onKeyDown={(e) => {

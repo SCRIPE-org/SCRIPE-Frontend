@@ -102,7 +102,7 @@ export function useOptionSetVersionEditor({
 
   const isDirty = useMemo(
     () => JSON.stringify(payload) !== JSON.stringify(toOptionSetItemInputs(baseline)),
-    [payload, baseline]
+    [payload, baseline],
   );
 
   const issues = useMemo(() => collectOptionSetItemIssues(rows), [rows]);
@@ -121,7 +121,7 @@ export function useOptionSetVersionEditor({
 
   const describeIssue = useCallback(
     (issue: OptionSetItemIssue) => t(optionSetItemIssueMessageKey(issue.code), issue.params),
-    [t]
+    [t],
   );
 
   const addItem = useCallback(() => {
@@ -134,25 +134,25 @@ export function useOptionSetVersionEditor({
 
   const updateItem = useCallback((rowId: string, changes: OptionSetItemDraftChanges) => {
     setRows((current) =>
-      current.map((row) => (row.rowId === rowId ? { ...row, ...changes } : row))
+      current.map((row) => (row.rowId === rowId ? { ...row, ...changes } : row)),
     );
   }, []);
 
   const deactivateItem = useCallback((rowId: string) => {
     setRows((current) =>
-      current.map((row) => (row.rowId === rowId ? { ...row, status: "Deactivated" } : row))
+      current.map((row) => (row.rowId === rowId ? { ...row, status: "Deactivated" } : row)),
     );
   }, []);
 
   const reactivateItem = useCallback((rowId: string) => {
     setRows((current) =>
-      current.map((row) => (row.rowId === rowId ? { ...row, status: "Active" } : row))
+      current.map((row) => (row.rowId === rowId ? { ...row, status: "Active" } : row)),
     );
   }, []);
 
   const indexOfRow = useCallback(
     (rowId: string) => rows.findIndex((row) => row.rowId === rowId),
-    [rows]
+    [rows],
   );
 
   const canMoveUp = useCallback((rowId: string) => indexOfRow(rowId) > 0, [indexOfRow]);
@@ -164,7 +164,7 @@ export function useOptionSetVersionEditor({
       const index = indexOfRow(rowId);
       return index >= 0 && index < rowCount - 1;
     },
-    [indexOfRow, rowCount]
+    [indexOfRow, rowCount],
   );
 
   const swap = useCallback((index: number, targetIndex: number) => {
@@ -183,7 +183,7 @@ export function useOptionSetVersionEditor({
       if (index <= 0) return;
       swap(index, index - 1);
     },
-    [indexOfRow, swap]
+    [indexOfRow, swap],
   );
 
   const moveDown = useCallback(
@@ -192,7 +192,7 @@ export function useOptionSetVersionEditor({
       if (index < 0 || index >= rowCount - 1) return;
       swap(index, index + 1);
     },
-    [indexOfRow, rowCount, swap]
+    [indexOfRow, rowCount, swap],
   );
 
   const moveBefore = useCallback((draggedRowId: string, targetRowId: string) => {
@@ -240,7 +240,7 @@ export function useOptionSetVersionEditor({
         isReady,
         issues,
       }),
-    [canUpdate, set, isPlatformContext, version, isReady, issues]
+    [canUpdate, set, isPlatformContext, version, isReady, issues],
   );
 
   const canSave = saveRefusal === null && isDirty && !saveMutation.isPending;

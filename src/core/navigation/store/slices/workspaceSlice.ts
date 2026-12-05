@@ -8,14 +8,14 @@ const MAX_RECENT_WORKSPACES = 4;
 
 function resolveHydratedWorkspaceKey(
   groups: WorkspaceGroup[],
-  landingWorkspaceKey: string | null | undefined
+  landingWorkspaceKey: string | null | undefined,
 ): string | null {
   const withMenus = groups.find((g) => !g.isLocked && g.hasMenuItems);
   if (withMenus) return withMenus.workspaceKey;
 
   if (landingWorkspaceKey) {
     const landingMatch = groups.find(
-      (g) => !g.isLocked && g.workspaceKey.toLowerCase() === landingWorkspaceKey.toLowerCase()
+      (g) => !g.isLocked && g.workspaceKey.toLowerCase() === landingWorkspaceKey.toLowerCase(),
     );
     if (landingMatch) return landingMatch.workspaceKey;
   }
@@ -29,7 +29,7 @@ function resolveHydratedWorkspaceKey(
 
 export const createWorkspaceSlice: StateCreator<NavigationStoreState, [], [], WorkspaceSlice> = (
   set,
-  get
+  get,
 ) => ({
   workspaceGroups: [],
   workspaces: new Map<string, NavigationData>(),
@@ -63,7 +63,7 @@ export const createWorkspaceSlice: StateCreator<NavigationStoreState, [], [], Wo
 
     const hydratedWsKey = resolveHydratedWorkspaceKey(
       groups,
-      result.landingResolution?.workspaceKey
+      result.landingResolution?.workspaceKey,
     );
 
     set((state) => {
@@ -81,7 +81,7 @@ export const createWorkspaceSlice: StateCreator<NavigationStoreState, [], [], Wo
               menuItems: group.menuItems.map((m) => m.toData()),
               routes: workspaceRouteMap[group.workspaceKey] ?? [],
               workspaceGroups: serializedGroups,
-            })
+            }),
           );
         }
       }
@@ -112,7 +112,7 @@ export const createWorkspaceSlice: StateCreator<NavigationStoreState, [], [], Wo
       } else {
         const ownerEntry = Object.entries(workspaceRouteMap).find(([wsKey, wsRoutes]) => {
           const isUnlocked = groups.some(
-            (g) => !g.isLocked && g.workspaceKey.toLowerCase() === wsKey.toLowerCase()
+            (g) => !g.isLocked && g.workspaceKey.toLowerCase() === wsKey.toLowerCase(),
           );
           if (!isUnlocked) return false;
           return wsRoutes.some((r) => normalizeRoutePath(r) === currentPath);
@@ -146,7 +146,7 @@ export const createWorkspaceSlice: StateCreator<NavigationStoreState, [], [], Wo
       const existing = state.recentWorkspaceKeysByContext[contextKey] ?? [];
       const updated = [workspaceKey, ...existing.filter((k) => k !== workspaceKey)].slice(
         0,
-        MAX_RECENT_WORKSPACES
+        MAX_RECENT_WORKSPACES,
       );
       return {
         recentWorkspaceKeysByContext: {

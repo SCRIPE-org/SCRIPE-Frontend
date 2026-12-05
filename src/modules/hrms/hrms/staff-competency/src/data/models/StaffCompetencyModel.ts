@@ -43,7 +43,7 @@ export class StaffCompetencyModel {
     public readonly competencyName: string,
     public readonly level: string,
     public readonly createdAt: string,
-    public readonly modifiedAt?: string
+    public readonly modifiedAt?: string,
   ) {}
 
   /**
@@ -56,7 +56,7 @@ export class StaffCompetencyModel {
       json.competencyName,
       json.level,
       json.createdAt,
-      json.modifiedAt
+      json.modifiedAt,
     );
   }
 

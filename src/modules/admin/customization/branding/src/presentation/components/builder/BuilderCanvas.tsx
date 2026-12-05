@@ -116,7 +116,7 @@ export function BuilderCanvas({
               "flex h-auto items-center gap-1.5 rounded-nx-sm px-2.5 py-1 text-[11px] font-medium transition-[color,background-color,box-shadow] duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
               isAbsolute
                 ? "bg-nx-surface text-nx-ink shadow-nx-sm hover:bg-nx-surface"
-                : "text-nx-ink-3 hover:bg-transparent hover:text-nx-ink-2"
+                : "text-nx-ink-3 hover:bg-transparent hover:text-nx-ink-2",
             )}
             title={t("studio.builder.freeForm")}
           >
@@ -131,7 +131,7 @@ export function BuilderCanvas({
               "flex h-auto items-center gap-1.5 rounded-nx-sm px-2.5 py-1 text-[11px] font-medium transition-[color,background-color,box-shadow] duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
               !isAbsolute
                 ? "bg-nx-surface text-nx-ink shadow-nx-sm hover:bg-nx-surface"
-                : "text-nx-ink-3 hover:bg-transparent hover:text-nx-ink-2"
+                : "text-nx-ink-3 hover:bg-transparent hover:text-nx-ink-2",
             )}
             title={t("studio.builder.grid")}
           >
@@ -151,7 +151,7 @@ export function BuilderCanvas({
               "flex h-auto items-center gap-1 rounded-nx-sm px-2 py-1 text-[11px] font-normal transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
               snapToGrid
                 ? "bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash"
-                : "text-nx-ink-3 hover:bg-transparent hover:text-nx-ink-2"
+                : "text-nx-ink-3 hover:bg-transparent hover:text-nx-ink-2",
             )}
             title={t("studio.builder.snapToGrid")}
           >
@@ -212,7 +212,7 @@ export function BuilderCanvas({
             ref={setNodeRef}
             className={cn(
               "relative overflow-hidden rounded-nx-lg border-2 border-dashed transition-[border-color,background-color] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-              isOver ? "border-nx-accent bg-nx-accent-wash" : "border-nx-line bg-nx-raised"
+              isOver ? "border-nx-accent bg-nx-accent-wash" : "border-nx-line bg-nx-raised",
             )}
             onClick={(e) => {
               if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.canvasArea) {

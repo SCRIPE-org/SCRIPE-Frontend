@@ -79,7 +79,10 @@ export function ContactEditDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md bg-nx-surface border-nx-line text-nx-ink" dir={isRtl ? "rtl" : "ltr"}>
+      <DialogContent
+        className="sm:max-w-md bg-nx-surface border-nx-line text-nx-ink"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-nx-ink font-heading">
@@ -91,7 +94,10 @@ export function ContactEditDialog({
           </DialogHeader>
 
           {submitError && (
-            <Alert variant="destructive" className="my-3 border-destructive/20 bg-destructive/10 text-destructive text-xs py-2">
+            <Alert
+              variant="destructive"
+              className="my-3 border-destructive/20 bg-destructive/10 text-destructive text-xs py-2"
+            >
               <AlertCircle className="size-3.5" />
               <AlertDescription>{submitError}</AlertDescription>
             </Alert>
@@ -164,8 +170,15 @@ export function ContactEditDialog({
             >
               {t("crmContacts.actions.cancel")}
             </Button>
-            <Button type="submit" size="sm" disabled={isSubmitting} className="h-8 text-xs font-bold">
-              {isSubmitting ? t("crmContacts.actions.saving") : t("crmContacts.actions.saveChanges")}
+            <Button
+              type="submit"
+              size="sm"
+              disabled={isSubmitting}
+              className="h-8 text-xs font-bold"
+            >
+              {isSubmitting
+                ? t("crmContacts.actions.saving")
+                : t("crmContacts.actions.saveChanges")}
             </Button>
           </DialogFooter>
         </form>

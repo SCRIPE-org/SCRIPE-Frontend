@@ -274,10 +274,10 @@ describe("NexusSecondaryRail RailHeader start-page toggle", () => {
     fireEvent.click(setItem);
 
     expect(useNavigationStore.getState().workspaceGroups[0].effectiveHomeSource).toBe(
-      "PersonalOverride"
+      "PersonalOverride",
     );
     expect(useNavigationStore.getState().workspaceGroups[0].effectiveHomeMenuSlug).toBe(
-      "crm-accounts"
+      "crm-accounts",
     );
 
     await waitFor(() => {
@@ -286,7 +286,7 @@ describe("NexusSecondaryRail RailHeader start-page toggle", () => {
         expect.objectContaining({
           title: "Accounts is now CRM's start page",
           variant: "success",
-        })
+        }),
       );
       expect(mockRefreshNavigation).toHaveBeenCalledTimes(1);
     });
@@ -305,15 +305,15 @@ describe("NexusSecondaryRail RailHeader start-page toggle", () => {
         expect.objectContaining({
           title: "Could not update workspace start page",
           variant: "destructive",
-        })
+        }),
       );
     });
 
     expect(useNavigationStore.getState().workspaceGroups[0].effectiveHomeSource).toBe(
-      "WorkspaceHome"
+      "WorkspaceHome",
     );
     expect(useNavigationStore.getState().workspaceGroups[0].effectiveHomeMenuSlug).toBe(
-      "crm-leads"
+      "crm-leads",
     );
     expect(mockRefreshNavigation).not.toHaveBeenCalled();
   });
@@ -337,9 +337,11 @@ describe("NexusSecondaryRail RailHeader start-page toggle", () => {
     openWorkspaceOptionsMenu();
 
     expect(await screen.findByTestId("rail-start-page-status")).toHaveTextContent(
-      "Current start page"
+      "Current start page",
     );
-    expect(screen.queryByRole("menuitem", { name: "Set as CRM start page" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "Set as CRM start page" }),
+    ).not.toBeInTheDocument();
 
     const resetItem = screen.getByRole("menuitem", { name: "Reset to default" });
     fireEvent.click(resetItem);
@@ -350,7 +352,7 @@ describe("NexusSecondaryRail RailHeader start-page toggle", () => {
         expect.objectContaining({
           title: "CRM start page reset to default",
           variant: "success",
-        })
+        }),
       );
       expect(mockRefreshNavigation).toHaveBeenCalledTimes(1);
     });
@@ -370,10 +372,12 @@ describe("NexusSecondaryRail RailHeader start-page toggle", () => {
     openWorkspaceOptionsMenu();
 
     expect(await screen.findByTestId("rail-start-page-status")).toHaveTextContent(
-      "Current start page"
+      "Current start page",
     );
     expect(screen.queryByRole("menuitem", { name: "Reset to default" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("menuitem", { name: "Set as CRM start page" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "Set as CRM start page" }),
+    ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Manage start pages" }));
     expect(mockRouterPush).toHaveBeenCalledWith("/account/preferences");
@@ -389,22 +393,26 @@ describe("NexusSecondaryRail RailHeader start-page toggle", () => {
 
     // Zero permanent lock badge clutter at rest
     expect(
-      screen.queryByLabelText("Start page locked — Enforced by Sales Director")
+      screen.queryByLabelText("Start page locked — Enforced by Sales Director"),
     ).not.toBeInTheDocument();
 
     openWorkspaceOptionsMenu();
 
     expect(
-      await screen.findByLabelText("Start page locked — Enforced by Sales Director")
+      await screen.findByLabelText("Start page locked — Enforced by Sales Director"),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("menuitem", { name: "Set as CRM start page" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "Set as CRM start page" }),
+    ).not.toBeInTheDocument();
 
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
 
     mockIsTenantSuperAdmin = true;
     rerender(<NexusSecondaryRail />);
     openWorkspaceOptionsMenu();
-    expect(await screen.findByRole("menuitem", { name: "Set as CRM start page" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("menuitem", { name: "Set as CRM start page" }),
+    ).toBeInTheDocument();
   });
 
   it("hides overflow trigger when impersonating, on /hub, on dynamic [id] routes, or when workspace is locked", () => {
@@ -470,7 +478,7 @@ describe("NexusSecondaryRail RailHeader start-page toggle", () => {
         onMobileClose={vi.fn()}
         onOpenAppLauncher={vi.fn()}
         mobileFooter={<div>Account Footer</div>}
-      />
+      />,
     );
 
     const drawer = screen.getByRole("dialog");

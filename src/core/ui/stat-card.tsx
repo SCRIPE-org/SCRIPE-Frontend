@@ -20,7 +20,9 @@
  */
 
 import * as React from "react";
+import Link from "next/link";
 import { cn } from "@core/common/utils";
+import { sanitizeHttpUrl } from "@core/common/sanitize";
 import { Card, CardContent } from "@core/ui/card";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@core/ui/tooltip";
 import { ArrowDownRight, ArrowUpRight, Info, Minus, type LucideIcon } from "lucide-react";
@@ -66,8 +68,55 @@ export interface StatCardProps {
   tooltip?: string;
   /** Makes the whole card activatable. */
   onClick?: () => void;
+  /** Optional navigation URL (validated against unsafe schemes via sanitizeHttpUrl). */
+  href?: string;
+  /** Highlights this card as the primary hero KPI using a flat-matte accent wash. */
+  featured?: boolean;
+  /** Marks this interactive KPI card as currently active/selected. */
+  active?: boolean;
   isLoading?: boolean;
   className?: string;
+}
+
+export interface StatGridItem extends StatCardProps {
+  id?: string;
+}
+
+export interface StatGridProps {
+  items: StatGridItem[];
+  columns?: 2 | 3 | 4 | 5;
+  className?: string;
+}
+
+const GRID_COLUMNS: Record<NonNullable<StatGridProps["columns"]>, string> = {
+  2: "grid-cols-1 sm:grid-cols-2",
+  3: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+  4: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
+  5: "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5",
+};
+
+/**
+ * Responsive flat-matte grid of uniform-height StatCard items.
+ */
+export function StatGrid({ items, columns = 4, className }: StatGridProps) {
+  if (!items || items.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className={cn("grid items-stretch gap-3.5", GRID_COLUMNS[columns], className)}>
+      {items.map((item, index) => {
+        const { id, className: itemClassName, ...cardProps } = item;
+        return (
+          <StatCard
+            key={id ?? `${item.label}-${index}`}
+            {...cardProps}
+            className={cn("h-full", itemClassName)}
+          />
+        );
+      })}
+    </div>
+  );
 }
 
 /**
@@ -84,6 +133,9 @@ export function StatCard({
   invertTrend = false,
   tooltip,
   onClick,
+  href,
+  featured = false,
+  active = false,
   isLoading = false,
   className,
 }: StatCardProps) {
@@ -108,7 +160,10 @@ export function StatCard({
     );
   }
 
-  const isInteractive = typeof onClick === "function";
+  const safeHref =
+    !onClick && typeof href === "string" ? sanitizeHttpUrl(href, { allowRelative: true }) : null;
+  const isButtonInteractive = typeof onClick === "function";
+  const isInteractive = isButtonInteractive || safeHref !== null;
 
   // Sign drives the glyph, invertTrend drives the tone, and a flat period is
   // neither good nor bad — it reads neutral instead of borrowing "success"
@@ -125,7 +180,12 @@ export function StatCard({
   const trendSign = direction > 0 ? "+" : direction < 0 ? "−" : "";
 
   const body = (
-    <CardContent className={cn("flex items-start gap-4 p-4", isInteractive && "pointer-events-none relative z-10")}>
+    <CardContent
+      className={cn(
+        "flex items-start gap-4 p-4",
+        isInteractive && "pointer-events-none relative z-10",
+      )}
+    >
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1">
           <p className="min-w-0 truncate text-xs font-medium text-nx-ink-2">{label}</p>
@@ -161,7 +221,7 @@ export function StatCard({
               <span
                 className={cn(
                   "inline-flex items-center gap-1 rounded-nx-sm border px-1.5 py-0.5 font-semibold tabular-nums leading-none",
-                  trendClass
+                  trendClass,
                 )}
               >
                 <TrendIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -180,7 +240,7 @@ export function StatCard({
         <div
           className={cn(
             "grid h-10 w-10 shrink-0 place-items-center rounded-nx-md border",
-            TONE_ICON[tone]
+            TONE_ICON[tone],
           )}
           aria-hidden="true"
         >
@@ -190,24 +250,33 @@ export function StatCard({
     </CardContent>
   );
 
+  const surfaceTreatment = cn(
+    TONE_CARD[tone],
+    featured && "border-nx-line-hi bg-nx-accent-wash",
+    active && "border-nx-accent bg-nx-accent-wash",
+  );
+
   if (!isInteractive) {
-    return <Card className={cn(TONE_CARD[tone], className)}>{body}</Card>;
+    return <Card className={cn(surfaceTreatment, className)}>{body}</Card>;
   }
 
   return (
-    <Card
-      className={cn(
-        "relative focus-within:border-nx-line-hi",
-        TONE_CARD[tone],
-        className
+    <Card className={cn("relative focus-within:border-nx-line-hi", surfaceTreatment, className)}>
+      {isButtonInteractive ? (
+        <button
+          type="button"
+          onClick={onClick}
+          aria-label={label}
+          aria-pressed={active || undefined}
+          className="absolute inset-0 z-0 cursor-pointer rounded-nx-lg focus-visible:shadow-nx-focus focus-visible:outline-none active:shadow-[inset_0_0_0_1px_var(--nx-accent)] transition-[box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none"
+        />
+      ) : (
+        <Link
+          href={safeHref!}
+          aria-label={label}
+          className="absolute inset-0 z-0 cursor-pointer rounded-nx-lg focus-visible:shadow-nx-focus focus-visible:outline-none active:shadow-[inset_0_0_0_1px_var(--nx-accent)] transition-[box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none"
+        />
       )}
-    >
-      <button
-        type="button"
-        onClick={onClick}
-        aria-label={label}
-        className="absolute inset-0 z-0 cursor-pointer rounded-nx-lg focus-visible:shadow-nx-focus focus-visible:outline-none active:shadow-[inset_0_0_0_1px_var(--nx-accent)] transition-[box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none"
-      />
       {body}
     </Card>
   );

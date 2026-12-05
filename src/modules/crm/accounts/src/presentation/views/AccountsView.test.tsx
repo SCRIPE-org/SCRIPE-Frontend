@@ -20,6 +20,13 @@ vi.mock("@core/providers/i18n-provider", () => ({
 
 vi.mock("@core/hooks/use-permission", () => ({
   usePermission: () => true,
+  usePermissions: () => ({
+    permissions: [],
+    has: () => true,
+    hasAny: () => true,
+    hasAll: () => true,
+    isLoading: false,
+  }),
 }));
 
 vi.mock("@core/providers/permission-provider", () => ({
@@ -110,7 +117,9 @@ describe("AccountsView Component", () => {
       } as any,
       opportunityService: {} as any,
       opportunityRepository: {
-        getOpportunities: vi.fn().mockResolvedValue({ items: [], totalCount: 0, page: 1, pageSize: 20 }),
+        getOpportunities: vi
+          .fn()
+          .mockResolvedValue({ items: [], totalCount: 0, page: 1, pageSize: 20 }),
       } as any,
       accountService: {} as any,
       accountRepository: {

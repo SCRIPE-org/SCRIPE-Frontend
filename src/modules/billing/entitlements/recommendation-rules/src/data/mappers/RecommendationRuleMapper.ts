@@ -40,7 +40,7 @@ const RecommendationRuleModelSchema = z.object({
  */
 export class RecommendationRuleMapper {
   static toEntity(
-    model: RecommendationRuleListModel | RecommendationRuleDetailModel
+    model: RecommendationRuleListModel | RecommendationRuleDetailModel,
   ): RecommendationRule {
     const v = safeParseApiResponse(RecommendationRuleModelSchema, model, "RecommendationRule");
 

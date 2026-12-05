@@ -14,7 +14,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
  * Phase 5.1: App Detail Page UX polish.
  */
 const AppDetailView = dynamic(() =>
-  import("@modules/marketplace").then((m) => ({ default: m.AppDetailView }))
+  import("@modules/marketplace").then((m) => ({ default: m.AppDetailView })),
 );
 
 export const metadata: Metadata = {

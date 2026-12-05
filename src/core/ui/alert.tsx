@@ -34,7 +34,7 @@ const alertVariants = cva(
     // The glyph column. 28px of inline-start padding on every sibling keeps the
     // text off the icon at any size.
     "[&>svg]:absolute [&>svg]:start-4 [&>svg]:top-4 [&>svg]:h-4 [&>svg]:w-4",
-    "[&>svg~*]:ps-7"
+    "[&>svg~*]:ps-7",
   ),
   {
     variants: {
@@ -52,7 +52,7 @@ const alertVariants = cva(
     defaultVariants: {
       variant: "default",
     },
-  }
+  },
 );
 
 const Alert = React.forwardRef<
@@ -69,11 +69,11 @@ const AlertTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<H
       ref={ref}
       className={cn(
         "mb-1 text-balance text-sm font-semibold leading-tight tracking-tight text-nx-ink",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  ),
 );
 AlertTitle.displayName = "AlertTitle";
 

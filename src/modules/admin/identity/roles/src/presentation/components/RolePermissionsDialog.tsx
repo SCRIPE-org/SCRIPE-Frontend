@@ -69,7 +69,10 @@ export function RolePermissionsDialog(props: RolePermissionsDialogProps) {
   const moduleCount = vm.groupedModules.length;
   const hasSearch = vm.search.trim().length > 0;
   const controlsDisabled = vm.isLoading || moduleCount === 0;
-  const pct = Math.min(100, Math.max(0, vm.totalCount > 0 ? (vm.selectedCount / vm.totalCount) * 100 : 0));
+  const pct = Math.min(
+    100,
+    Math.max(0, vm.totalCount > 0 ? (vm.selectedCount / vm.totalCount) * 100 : 0),
+  );
   const assignments = vm.assignments;
   const selectedCodes = useMemo(() => new Set(assignments.keys()), [assignments]);
 
@@ -121,10 +124,7 @@ export function RolePermissionsDialog(props: RolePermissionsDialogProps) {
                   </Badge>
                 )}
                 {vm.adminCount > 0 && (
-                  <Badge
-                    variant="warning"
-                    className="flex shrink-0 items-center gap-1 text-[11px]"
-                  >
+                  <Badge variant="warning" className="flex shrink-0 items-center gap-1 text-[11px]">
                     <Users className="h-3 w-3" aria-hidden="true" />
                     <span>
                       {vm.adminCount} {t("roles.activeUsers") || "users"}

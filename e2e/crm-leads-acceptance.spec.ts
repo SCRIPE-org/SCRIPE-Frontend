@@ -2,7 +2,9 @@ import { test, expect } from "@playwright/test";
 import { getDevAdminPassword } from "./helpers/auth-credentials";
 
 test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Acceptance", () => {
-  test("Performs login, creates lead, qualifies, links party, converts to opportunity, and verifies persistence across reload", async ({ page }) => {
+  test("Performs login, creates lead, qualifies, links party, converts to opportunity, and verifies persistence across reload", async ({
+    page,
+  }) => {
     const consoleErrors: string[] = [];
     page.on("console", (msg) => {
       if (msg.type() === "error") {
@@ -36,8 +38,11 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     await page.waitForURL((url) => !url.pathname.includes("/login"), { timeout: 30_000 });
 
     const leadsInitialResponse = page.waitForResponse(
-      (res) => res.url().includes("/crm/leads") && res.request().method() === "GET" && res.status() === 200,
-      { timeout: 30_000 }
+      (res) =>
+        res.url().includes("/crm/leads") &&
+        res.request().method() === "GET" &&
+        res.status() === 200,
+      { timeout: 30_000 },
     );
     await page.goto("/crm/leads");
     await leadsInitialResponse;
@@ -55,7 +60,10 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     const email = `vini.${uniqueSuffix}@realmadrid.example`;
 
     // 4. Click Create Lead button
-    const createBtn = page.locator("main").getByRole("button", { name: /new lead/i }).first();
+    const createBtn = page
+      .locator("main")
+      .getByRole("button", { name: /new lead/i })
+      .first();
     await expect(createBtn).toBeVisible({ timeout: 10_000 });
     await createBtn.click();
 
@@ -74,8 +82,11 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
 
     // Submit POST /api/v1/crm/leads (201)
     const createPostPromise = page.waitForResponse(
-      (res) => res.url().includes("/crm/leads") && res.request().method() === "POST" && (res.status() === 201 || res.status() === 200),
-      { timeout: 15_000 }
+      (res) =>
+        res.url().includes("/crm/leads") &&
+        res.request().method() === "POST" &&
+        (res.status() === 201 || res.status() === 200),
+      { timeout: 15_000 },
     );
     const submitDialogBtn = dialog.getByRole("button", { name: /create lead/i });
     await submitDialogBtn.click();
@@ -86,23 +97,31 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     // Verify lead row appears with status New
     const leadRow = page.locator("tr", { hasText: leadTitle }).first();
     await expect(leadRow).toBeVisible({ timeout: 15_000 });
-    await expect(leadRow.getByText("New", { exact: true }).first()).toBeVisible({ timeout: 10_000 });
+    await expect(leadRow.getByText("New", { exact: true }).first()).toBeVisible({
+      timeout: 10_000,
+    });
 
     // Tour view modes to ensure stability
     const kanbanBtn = page.getByRole("button", { name: "Kanban" }).first();
     await expect(kanbanBtn).toBeVisible({ timeout: 5_000 });
     await kanbanBtn.click();
-    await expect(page.locator("main").getByText(leadTitle).first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("main").getByText(leadTitle).first()).toBeVisible({
+      timeout: 10_000,
+    });
 
     const cardGridBtn = page.getByRole("button", { name: "CardGrid" }).first();
     await expect(cardGridBtn).toBeVisible({ timeout: 5_000 });
     await cardGridBtn.click();
-    await expect(page.locator("main").getByText(leadTitle).first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("main").getByText(leadTitle).first()).toBeVisible({
+      timeout: 10_000,
+    });
 
     const splitPaneBtn = page.getByRole("button", { name: "SplitPane" }).first();
     await expect(splitPaneBtn).toBeVisible({ timeout: 5_000 });
     await splitPaneBtn.click();
-    await expect(page.locator("main").getByText(leadTitle).first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("main").getByText(leadTitle).first()).toBeVisible({
+      timeout: 10_000,
+    });
 
     // Switch to CardGrid for reliable direct action buttons (Qualify, Link Party, Convert)
     await cardGridBtn.click();
@@ -117,11 +136,14 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
 
     const qualifyDialog = page.getByRole("dialog").first();
     await expect(qualifyDialog).toBeVisible({ timeout: 5_000 });
-    await qualifyDialog.locator("#qualify-notes").fill("Approved by commercial committee for enterprise tier.");
+    await qualifyDialog
+      .locator("#qualify-notes")
+      .fill("Approved by commercial committee for enterprise tier.");
 
     const qualifyResponsePromise = page.waitForResponse(
-      (res) => res.url().includes("/qualify") && res.request().method() === "POST" && res.status() === 200,
-      { timeout: 15_000 }
+      (res) =>
+        res.url().includes("/qualify") && res.request().method() === "POST" && res.status() === 200,
+      { timeout: 15_000 },
     );
     const saveDecisionBtn = qualifyDialog.getByRole("button", { name: /save decision/i });
     await saveDecisionBtn.click();
@@ -130,7 +152,9 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     await expect(qualifyDialog).not.toBeVisible({ timeout: 10_000 });
 
     // Verify lead status updates to Qualified
-    await expect(leadCard.getByText("Qualified", { exact: true }).first()).toBeVisible({ timeout: 10_000 });
+    await expect(leadCard.getByText("Qualified", { exact: true }).first()).toBeVisible({
+      timeout: 10_000,
+    });
 
     // Step 3: Link/Create Party
     // Click Link Party, submit LinkPartyDialog (createMissingParties = true) -> POST /api/v1/crm/leads/{id}/link-party (200)
@@ -142,8 +166,11 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     await expect(linkDialog).toBeVisible({ timeout: 5_000 });
 
     const linkResponsePromise = page.waitForResponse(
-      (res) => res.url().includes("/link-party") && res.request().method() === "POST" && res.status() === 200,
-      { timeout: 15_000 }
+      (res) =>
+        res.url().includes("/link-party") &&
+        res.request().method() === "POST" &&
+        res.status() === 200,
+      { timeout: 15_000 },
     );
     const saveLinkBtn = linkDialog.getByRole("button", { name: /link parties/i });
     await saveLinkBtn.click();
@@ -167,8 +194,9 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     await expect(amountInput).toHaveValue("250000");
 
     const convertResponsePromise = page.waitForResponse(
-      (res) => res.url().includes("/convert") && res.request().method() === "POST" && res.status() === 201,
-      { timeout: 15_000 }
+      (res) =>
+        res.url().includes("/convert") && res.request().method() === "POST" && res.status() === 201,
+      { timeout: 15_000 },
     );
     const submitConvertBtn = convertDialog.getByRole("button", { name: /convert to deal/i });
     await submitConvertBtn.click();
@@ -183,8 +211,11 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     // Step 5: Refresh & Verify Persisted Relationships
     // Reload /crm/leads (page.reload()), wait for GET /api/v1/crm/leads (200), and verify the lead still renders Converted status and linked Party badges after reload!
     const reloadLeadsPromise = page.waitForResponse(
-      (res) => res.url().includes("/crm/leads") && res.request().method() === "GET" && res.status() === 200,
-      { timeout: 30_000 }
+      (res) =>
+        res.url().includes("/crm/leads") &&
+        res.request().method() === "GET" &&
+        res.status() === 200,
+      { timeout: 30_000 },
     );
     await page.reload();
     await reloadLeadsPromise;
@@ -204,12 +235,14 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
         err.includes("Uncaught Error") ||
         err.includes("Minified React error") ||
         err.includes("Cannot read properties of undefined") ||
-        err.includes("Invariant Violation")
+        err.includes("Invariant Violation"),
     );
     expect(fatalErrors).toHaveLength(0);
   });
 
-  test("Explicitly converts a Qualified Lead WITHOUT a linked Party into initial Discovery stage (Closure Action 1)", async ({ page }) => {
+  test("Explicitly converts a Qualified Lead WITHOUT a linked Party into initial Discovery stage (Closure Action 1)", async ({
+    page,
+  }) => {
     // 1. Log in via UI
     await page.goto("/login?redirect=%2Fcrm%2Fleads");
     await page.waitForLoadState("domcontentloaded");
@@ -229,8 +262,11 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     await page.waitForURL((url) => !url.pathname.includes("/login"), { timeout: 30_000 });
 
     const leadsInitialResponse = page.waitForResponse(
-      (res) => res.url().includes("/crm/leads") && res.request().method() === "GET" && res.status() === 200,
-      { timeout: 30_000 }
+      (res) =>
+        res.url().includes("/crm/leads") &&
+        res.request().method() === "GET" &&
+        res.status() === 200,
+      { timeout: 30_000 },
     );
     await page.goto("/crm/leads");
     await leadsInitialResponse;
@@ -243,7 +279,10 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     const companyName = `Prospective Enterprise Club ${uniqueSuffix}`;
 
     // 2. Create Lead
-    const createBtn = page.locator("main").getByRole("button", { name: /new lead/i }).first();
+    const createBtn = page
+      .locator("main")
+      .getByRole("button", { name: /new lead/i })
+      .first();
     await expect(createBtn).toBeVisible({ timeout: 10_000 });
     await createBtn.click();
 
@@ -258,8 +297,11 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     await dialog.locator("#lead-value").fill("180000");
 
     const createResponsePromise = page.waitForResponse(
-      (res) => res.url().includes("/crm/leads") && res.request().method() === "POST" && (res.status() === 201 || res.status() === 200),
-      { timeout: 15_000 }
+      (res) =>
+        res.url().includes("/crm/leads") &&
+        res.request().method() === "POST" &&
+        (res.status() === 201 || res.status() === 200),
+      { timeout: 15_000 },
     );
     const submitBtn = dialog.getByRole("button", { name: /create lead/i });
     await submitBtn.click();
@@ -282,11 +324,14 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
 
     const qualifyDialog = page.getByRole("dialog").first();
     await expect(qualifyDialog).toBeVisible({ timeout: 5_000 });
-    await qualifyDialog.locator("#qualify-notes").fill("Direct qualification without pre-linked Party per PD-1 discovery phase.");
+    await qualifyDialog
+      .locator("#qualify-notes")
+      .fill("Direct qualification without pre-linked Party per PD-1 discovery phase.");
 
     const qualifyResponsePromise = page.waitForResponse(
-      (res) => res.url().includes("/qualify") && res.request().method() === "POST" && res.status() === 200,
-      { timeout: 15_000 }
+      (res) =>
+        res.url().includes("/qualify") && res.request().method() === "POST" && res.status() === 200,
+      { timeout: 15_000 },
     );
     await qualifyDialog.getByRole("button", { name: /save decision/i }).click();
     const qualifyRes = await qualifyResponsePromise;
@@ -303,8 +348,9 @@ test.describe("CRM Leads Intake & Complete Qualification/Conversion Lifecycle Ac
     await expect(convertDialog).toBeVisible({ timeout: 5_000 });
 
     const convertResponsePromise = page.waitForResponse(
-      (res) => res.url().includes("/convert") && res.request().method() === "POST" && res.status() === 201,
-      { timeout: 15_000 }
+      (res) =>
+        res.url().includes("/convert") && res.request().method() === "POST" && res.status() === 201,
+      { timeout: 15_000 },
     );
     const submitConvertBtn = convertDialog.getByRole("button", { name: /convert to deal/i });
     await submitConvertBtn.click();

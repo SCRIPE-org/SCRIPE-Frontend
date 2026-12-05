@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const IdentityProvidersView = dynamic(() =>
   import("@modules/identity/identity-providers").then((m) => ({
     default: m.IdentityProvidersView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

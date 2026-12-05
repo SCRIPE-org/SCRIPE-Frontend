@@ -42,6 +42,8 @@ export function useUsersViewModel() {
           page: params.page,
           pageSize: params.pageSize,
           search: params.search,
+          sortBy: params.sortBy,
+          sortDirection: params.sortDirection,
         });
         return {
           items: res.items || [],
@@ -68,7 +70,7 @@ export function useUsersViewModel() {
         });
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   // ============ Toggle Active Status ============
@@ -162,27 +164,27 @@ export function useUsersViewModel() {
   // ============ Handler Functions ============
   const handleToggleActive = useCallback(
     (id: string, isActive: boolean) => toggleActiveMutation.mutateAsync({ id, isActive }),
-    [toggleActiveMutation]
+    [toggleActiveMutation],
   );
 
   const handleUnlock = useCallback(
     (id: string) => unlockMutation.mutateAsync(id),
-    [unlockMutation]
+    [unlockMutation],
   );
 
   const handleBulkActivate = useCallback(
     (ids: string[]) => bulkActivateMutation.mutate(ids),
-    [bulkActivateMutation]
+    [bulkActivateMutation],
   );
 
   const handleBulkDeactivate = useCallback(
     (ids: string[]) => bulkDeactivateMutation.mutate(ids),
-    [bulkDeactivateMutation]
+    [bulkDeactivateMutation],
   );
 
   const handleBulkDelete = useCallback(
     (ids: string[]) => bulkDeleteMutation.mutate(ids),
-    [bulkDeleteMutation]
+    [bulkDeleteMutation],
   );
 
   // ============ Config Base ============
@@ -254,7 +256,7 @@ export function useUsersViewModel() {
         canDelete: SYSTEM_PERMISSIONS.USERS_DELETE,
       },
     }),
-    [t, usersRepository]
+    [t, usersRepository],
   );
 
   return {

@@ -15,10 +15,7 @@ export interface JobsErrorBannerProps {
 /**
  * Dismissible/recoverable inline error banner displayed above Jobs telemetry on fetch failure.
  */
-export function JobsErrorBanner({
-  message,
-  onRetry,
-}: JobsErrorBannerProps): React.ReactElement {
+export function JobsErrorBanner({ message, onRetry }: JobsErrorBannerProps): React.ReactElement {
   const { t } = useI18n();
 
   return (

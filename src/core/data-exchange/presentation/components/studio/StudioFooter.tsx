@@ -45,8 +45,13 @@ export function StudioFooter({
   const entityKey = primaryDescriptor?.descriptor.entityKey ?? "";
   const owningModule = primaryDescriptor?.descriptor.owningModule;
   const commitDisabled =
-    !dryRunResult?.canExecute || !dryRunResult?.quotaPassed || (dryRunResult?.validRows ?? 0) === 0 || isExecuting;
-  const missingFieldNames = activeMissingRequired.map((c) => (isAr ? c.displayNameAr : c.displayNameEn));
+    !dryRunResult?.canExecute ||
+    !dryRunResult?.quotaPassed ||
+    (dryRunResult?.validRows ?? 0) === 0 ||
+    isExecuting;
+  const missingFieldNames = activeMissingRequired.map((c) =>
+    isAr ? c.displayNameAr : c.displayNameEn,
+  );
 
   return (
     <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-nx-line bg-nx-surface px-4 py-3.5 sm:px-6 shrink-0">
@@ -68,8 +73,8 @@ export function StudioFooter({
           </Button>
         )}
 
-        {step === "mapping" && (
-          !canProceedToDryRun ? (
+        {step === "mapping" &&
+          (!canProceedToDryRun ? (
             <Tooltip>
               <TooltipTrigger asChild>
                 <span className="inline-block cursor-not-allowed">
@@ -84,7 +89,10 @@ export function StudioFooter({
                   </Button>
                 </span>
               </TooltipTrigger>
-              <TooltipContent side="top" className="max-w-sm border-nx-line bg-nx-surface text-nx-ink p-3 space-y-1">
+              <TooltipContent
+                side="top"
+                className="max-w-sm border-nx-line bg-nx-surface text-nx-ink p-3 space-y-1"
+              >
                 <p className="font-semibold text-xs text-nx-danger">
                   {t("dataExchange.tooltips.blockersSummary", {
                     issues: totalCompatibilityIssues,
@@ -111,8 +119,7 @@ export function StudioFooter({
             >
               {t("dataExchange.actions.nextDryRun")}
             </Button>
-          )
-        )}
+          ))}
 
         {step === "dryRun" && (
           <>

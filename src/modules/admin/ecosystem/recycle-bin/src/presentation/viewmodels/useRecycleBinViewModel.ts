@@ -130,7 +130,7 @@ export function useRecycleBinViewModel() {
       roles: data?.roles?.length ?? 0,
       userGroups: data?.userGroups?.length ?? 0,
     }),
-    [data]
+    [data],
   );
 
   const totalCount = data?.totalCount ?? 0;
@@ -149,7 +149,7 @@ export function useRecycleBinViewModel() {
       (item) =>
         item.name?.toLowerCase().includes(q) ||
         item.email?.toLowerCase().includes(q) ||
-        item.tenantName?.toLowerCase().includes(q)
+        item.tenantName?.toLowerCase().includes(q),
     );
   }, [allTabItems, searchValue]);
 
@@ -170,7 +170,7 @@ export function useRecycleBinViewModel() {
     (page: number) => {
       setTabPages((prev) => ({ ...prev, [activeTab]: page }));
     },
-    [activeTab]
+    [activeTab],
   );
 
   const changePageSize = useCallback((size: number) => {
@@ -190,7 +190,7 @@ export function useRecycleBinViewModel() {
       // Reset page to 1 when searching
       setTabPages((prev) => ({ ...prev, [activeTab]: 1 }));
     },
-    [activeTab]
+    [activeTab],
   );
 
   // ============ Permissions ============
@@ -206,7 +206,7 @@ export function useRecycleBinViewModel() {
         restoreMutation.mutate({ entityType, id });
       }
     },
-    [restoreMutation]
+    [restoreMutation],
   );
 
   const triggerBulkRestore = useCallback(
@@ -234,7 +234,7 @@ export function useRecycleBinViewModel() {
         }
       }
     },
-    [allTabItems, bulkRestoreMutation]
+    [allTabItems, bulkRestoreMutation],
   );
 
   const confirmRestore = useCallback(
@@ -261,17 +261,17 @@ export function useRecycleBinViewModel() {
         setRestoreDialog((s) => ({ ...s, isPending: false }));
       }
     },
-    [restoreDialog, restoreMutation, bulkRestoreMutation, toastError, t]
+    [restoreDialog, restoreMutation, bulkRestoreMutation, toastError, t],
   );
 
   const handleRestore = useCallback(
     (entityType: string, id: string) => triggerRestore(entityType, id),
-    [triggerRestore]
+    [triggerRestore],
   );
 
   const handleBulkRestore = useCallback(
     (ids: string[]) => triggerBulkRestore(ids),
-    [triggerBulkRestore]
+    [triggerBulkRestore],
   );
 
   return {

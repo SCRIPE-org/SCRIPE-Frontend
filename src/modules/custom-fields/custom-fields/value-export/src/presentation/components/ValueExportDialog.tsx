@@ -55,7 +55,7 @@ export function ValueExportDialog({ open, onOpenChange }: ValueExportDialogProps
         value: item.key,
         label: `${language === "ar" ? item.displayNameAr : item.displayNameEn} (${item.key})`,
       })),
-    [entityTypes, language]
+    [entityTypes, language],
   );
 
   const handleOpenChange = React.useCallback(
@@ -65,7 +65,7 @@ export function ValueExportDialog({ open, onOpenChange }: ValueExportDialogProps
       if (!next) vm.reset();
       onOpenChange(next);
     },
-    [onOpenChange, vm]
+    [onOpenChange, vm],
   );
 
   const exported = vm.lastExport;

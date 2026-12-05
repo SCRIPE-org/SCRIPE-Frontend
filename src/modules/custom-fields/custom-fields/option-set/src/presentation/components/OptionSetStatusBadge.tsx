@@ -92,7 +92,7 @@ const LABELLED_OPTION_STATUSES: Record<OptionSetItemWritableStatus, true> = {
 
 /** Derived, never re-typed, so a tone can never have a label the map does not know about. */
 const LABELLED_OPTION_STATUS_KEYS: ReadonlySet<string> = new Set(
-  Object.keys(LABELLED_OPTION_STATUSES)
+  Object.keys(LABELLED_OPTION_STATUSES),
 );
 
 /**
@@ -105,7 +105,7 @@ const LABELLED_OPTION_STATUS_KEYS: ReadonlySet<string> = new Set(
  */
 function optionStatusLabel(
   status: FieldOptionStatus,
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: Record<string, string | number>) => string,
 ): string {
   return LABELLED_OPTION_STATUS_KEYS.has(status) ? t(`optionSet.items.status.${status}`) : status;
 }

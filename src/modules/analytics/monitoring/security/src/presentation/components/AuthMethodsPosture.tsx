@@ -32,7 +32,9 @@ export const AuthMethodsPosture = memo(function AuthMethodsPosture({
   const { t } = useI18n();
 
   return (
-    <Card className={`flex h-full flex-col border-nx-line bg-nx-surface text-nx-ink ${cardClasses || ""}`}>
+    <Card
+      className={`flex h-full flex-col border-nx-line bg-nx-surface text-nx-ink ${cardClasses || ""}`}
+    >
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -67,7 +69,7 @@ export const AuthMethodsPosture = memo(function AuthMethodsPosture({
             return (
               <div
                 key={method.id}
-                className="flex flex-col justify-between space-y-3 rounded-lg border border-nx-line bg-nx-raised/40 p-3.5 transition-colors hover:border-nx-line-hi hover:bg-nx-raised/60"
+                className="flex flex-col justify-between space-y-3 rounded-lg border border-nx-line bg-nx-raised p-3.5 transition-colors hover:border-nx-line-hi hover:bg-nx-raised"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">
@@ -103,9 +105,7 @@ export const AuthMethodsPosture = memo(function AuthMethodsPosture({
                   </div>
                 )}
 
-                <p className="text-[11px] leading-relaxed text-nx-ink-2">
-                  {method.details}
-                </p>
+                <p className="text-[11px] leading-relaxed text-nx-ink-2">{method.details}</p>
               </div>
             );
           })}

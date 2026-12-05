@@ -11,7 +11,7 @@ export function resolveEntityReferenceFieldText(
   hasValue: boolean,
   status: EntityReferenceResolveStatus,
   item: EntityLookupItem | null,
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: Record<string, string | number>) => string,
 ): string {
   if (!hasValue) return "";
   switch (status) {

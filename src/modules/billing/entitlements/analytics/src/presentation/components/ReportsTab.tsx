@@ -53,16 +53,16 @@ export function ReportsTab({
   const [cadence, setCadence] = useState(preference?.cadence ?? "None");
   const [email, setEmail] = useState(preference?.email ?? "");
   const [includeTenantBreakdown, setIncludeTenantBreakdown] = useState(
-    preference?.includeTenantBreakdown ?? true
+    preference?.includeTenantBreakdown ?? true,
   );
   const [includeCohortAnalysis, setIncludeCohortAnalysis] = useState(
-    preference?.includeCohortAnalysis ?? true
+    preference?.includeCohortAnalysis ?? true,
   );
   const [includeHealthScores, setIncludeHealthScores] = useState(
-    preference?.includeHealthScores ?? true
+    preference?.includeHealthScores ?? true,
   );
   const [includeForecasting, setIncludeForecasting] = useState(
-    preference?.includeForecasting ?? true
+    preference?.includeForecasting ?? true,
   );
   const [currency, setCurrency] = useState(preference?.currency ?? "USD");
 
@@ -275,7 +275,7 @@ export function ReportsTab({
               <div
                 className={cn(
                   "absolute inset-0 rounded-full bg-info/20 blur-xl",
-                  isGenerating && "bg-info/30"
+                  isGenerating && "bg-info/30",
                 )}
               />
               <div className="relative rounded-full border border-info/20 bg-gradient-to-br from-info/10 to-info/10 p-6">

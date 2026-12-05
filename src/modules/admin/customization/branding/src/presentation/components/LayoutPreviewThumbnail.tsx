@@ -66,7 +66,7 @@ export function LayoutPreviewThumbnail({
       aria-label={t("studio.layoutPreview.ariaLabel", { layout })}
       className={cn(
         "relative shrink-0 overflow-hidden rounded-nx-sm border border-nx-line",
-        className
+        className,
       )}
       style={{
         width: dims.w,

@@ -64,13 +64,7 @@ export type CrmTabId =
   | "settings";
 
 /** Supported entity categories for server-backed searchable CRM selectors. */
-export type CrmEntitySearchKind =
-  | "party"
-  | "account"
-  | "contact"
-  | "user"
-  | "team"
-  | "assignee";
+export type CrmEntitySearchKind = "party" | "account" | "contact" | "user" | "team" | "assignee";
 
 /** Query descriptor for searching tenant CRM entities or commercial assignees. */
 export interface CrmEntitySearchRequest {

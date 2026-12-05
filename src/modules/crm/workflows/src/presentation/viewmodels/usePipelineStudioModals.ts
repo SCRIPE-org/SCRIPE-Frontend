@@ -2,8 +2,15 @@
 
 import { useState } from "react";
 import { CANONICAL_TERMINAL_LABELS } from "@modules/crm/shared";
-import type { CrmStageColorToken, CrmWorkflowDefinition, CrmWorkflowEntityType } from "@modules/crm";
-import type { CrmWorkflowStageNode, CrmWorkflowTransition } from "../components/studio/CrmWorkflowCanvas2D";
+import type {
+  CrmStageColorToken,
+  CrmWorkflowDefinition,
+  CrmWorkflowEntityType,
+} from "@modules/crm";
+import type {
+  CrmWorkflowStageNode,
+  CrmWorkflowTransition,
+} from "../components/studio/CrmWorkflowCanvas2D";
 import type { StagePortId } from "../components/studio/CrmWorkflowCanvasSubViews";
 import { computeBalanced2DStagePosition } from "../utils/crmWorkflowStudioMappers";
 
@@ -68,40 +75,91 @@ export function usePipelineStudioModals({
   const handleAddStageSubmit = () => {
     if (!newStageNameEn.trim()) return;
     const prefix = activeEntity === "lead" ? "lead" : "default";
-    const slug = newStageNameEn.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    const slug = newStageNameEn
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "");
     const stageKey = `${prefix}.${slug}`;
     const nonTerm = stages.filter((s) => !s.isTerminalWon && !s.isTerminalLost);
     const nextOrder = nonTerm.length + 1;
     const pos = computeBalanced2DStagePosition(nextOrder - 1);
     const customHexClean = newStageCustomHex.trim() || undefined;
     const newNode: CrmWorkflowStageNode = {
-      stageKey, labelEn: newStageNameEn.trim(), labelAr: newStageNameAr.trim() || newStageNameEn.trim(),
-      probability: newStageProb, slaDays: newStageSla, order: nextOrder, allowInboundFromAny: newStageAllowFromAny,
-      color: newStageColorToken, customColorHex: customHexClean,
-      properties: customHexClean ? { customColorHex: customHexClean } : { color: newStageColorToken },
-      isTerminalWon: false, isTerminalLost: false, convertsToDeal: activeEntity === "lead" ? newStageConvertsLead : false,
-      requiredExitFields: [], x: pos.x, y: pos.y,
+      stageKey,
+      labelEn: newStageNameEn.trim(),
+      labelAr: newStageNameAr.trim() || newStageNameEn.trim(),
+      probability: newStageProb,
+      slaDays: newStageSla,
+      order: nextOrder,
+      allowInboundFromAny: newStageAllowFromAny,
+      color: newStageColorToken,
+      customColorHex: customHexClean,
+      properties: customHexClean
+        ? { customColorHex: customHexClean }
+        : { color: newStageColorToken },
+      isTerminalWon: false,
+      isTerminalLost: false,
+      convertsToDeal: activeEntity === "lead" ? newStageConvertsLead : false,
+      requiredExitFields: [],
+      x: pos.x,
+      y: pos.y,
     };
-    const nextStages = [...stages.map((s) => (s.isTerminalWon || s.isTerminalLost ? { ...s, order: s.order + 1 } : s)), newNode];
+    const nextStages = [
+      ...stages.map((s) =>
+        s.isTerminalWon || s.isTerminalLost ? { ...s, order: s.order + 1 } : s,
+      ),
+      newNode,
+    ];
     const addedTr: CrmWorkflowTransition[] = [];
     if (newStageAutoConnect && nonTerm.length > 0) {
       const last = [...nonTerm].sort((a, b) => a.order - b.order)[nonTerm.length - 1];
-      addedTr.push({ id: `tr-auto-${Date.now()}`, nameEn: `${CANONICAL_TERMINAL_LABELS.moveToPrefixEn} ${newNode.labelEn}`, nameAr: `${CANONICAL_TERMINAL_LABELS.moveToPrefixAr} ${newNode.labelAr}`, fromStageKey: last.stageKey, fromStageKeys: [last.stageKey], toStageKey: stageKey, direction: "forward", requiredFields: [] });
+      addedTr.push({
+        id: `tr-auto-${Date.now()}`,
+        nameEn: `${CANONICAL_TERMINAL_LABELS.moveToPrefixEn} ${newNode.labelEn}`,
+        nameAr: `${CANONICAL_TERMINAL_LABELS.moveToPrefixAr} ${newNode.labelAr}`,
+        fromStageKey: last.stageKey,
+        fromStageKeys: [last.stageKey],
+        toStageKey: stageKey,
+        direction: "forward",
+        requiredFields: [],
+      });
     }
     if (newStageAllowFromAny) {
-      addedTr.push({ id: `tr-any-${stageKey}-${Date.now() + 1}`, nameEn: newNode.labelEn, nameAr: newNode.labelAr, fromStageKey: "*", fromStageKeys: ["*"], toStageKey: stageKey, direction: "global", requiredFields: [] });
+      addedTr.push({
+        id: `tr-any-${stageKey}-${Date.now() + 1}`,
+        nameEn: newNode.labelEn,
+        nameAr: newNode.labelAr,
+        fromStageKey: "*",
+        fromStageKeys: ["*"],
+        toStageKey: stageKey,
+        direction: "global",
+        requiredFields: [],
+      });
     }
     commitDraft(nextStages, addedTr.length > 0 ? [...transitions, ...addedTr] : transitions);
-    setNewStageNameEn(""); setNewStageNameAr(""); setNewStageColorToken("blue"); setNewStageCustomHex("");
-    setAddStageModalOpen(false); setSelectedStageKey(stageKey);
+    setNewStageNameEn("");
+    setNewStageNameAr("");
+    setNewStageColorToken("blue");
+    setNewStageCustomHex("");
+    setAddStageModalOpen(false);
+    setSelectedStageKey(stageKey);
   };
 
-  const openAddTransitionWithPreselect = (fromKey?: string, toKey?: string, sourcePort?: StagePortId, targetPort?: StagePortId) => {
+  const openAddTransitionWithPreselect = (
+    fromKey?: string,
+    toKey?: string,
+    sourcePort?: StagePortId,
+    targetPort?: StagePortId,
+  ) => {
     const first = stages[0]?.stageKey ?? "";
-    const resFrom = fromKey ?? (toKey ? "*" : selectedStageKey ?? first);
+    const resFrom = fromKey ?? (toKey ? "*" : (selectedStageKey ?? first));
     const resTo = toKey ?? stages.find((s) => s.stageKey !== resFrom)?.stageKey ?? first;
     const tgt = stages.find((s) => s.stageKey === resTo);
-    setNewTransFrom(resFrom); setNewTransTo(resTo); setNewTransSourcePort(sourcePort); setNewTransTargetPort(targetPort);
+    setNewTransFrom(resFrom);
+    setNewTransTo(resTo);
+    setNewTransSourcePort(sourcePort);
+    setNewTransTargetPort(targetPort);
     setNewTransNameEn(tgt ? `${CANONICAL_TERMINAL_LABELS.moveToPrefixEn} ${tgt.labelEn}` : "");
     setNewTransNameAr(tgt ? `${CANONICAL_TERMINAL_LABELS.moveToPrefixAr} ${tgt.labelAr}` : "");
     setAddTransitionModalOpen(true);
@@ -119,32 +177,85 @@ export function usePipelineStudioModals({
     const dir = newTransFrom === "*" ? "global" : toOrd < fromOrd ? "backward" : "forward";
     const created: CrmWorkflowTransition = {
       id: `tr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      nameEn: fNameEn, nameAr: fNameAr, fromStageKey: newTransFrom, fromStageKeys: [newTransFrom],
-      toStageKey: newTransTo, direction: dir, sourcePort: newTransSourcePort, targetPort: newTransTargetPort, requiredFields: [],
+      nameEn: fNameEn,
+      nameAr: fNameAr,
+      fromStageKey: newTransFrom,
+      fromStageKeys: [newTransFrom],
+      toStageKey: newTransTo,
+      direction: dir,
+      sourcePort: newTransSourcePort,
+      targetPort: newTransTargetPort,
+      requiredFields: [],
     };
     commitTransitions((prev) => [...prev, created]);
-    setAddTransitionModalOpen(false); setSelectedTransitionId(created.id); setSelectedStageKey(null);
+    setAddTransitionModalOpen(false);
+    setSelectedTransitionId(created.id);
+    setSelectedStageKey(null);
   };
 
   const handleCreateWorkflowSubmit = () => {
     if (!newWfNameEn.trim()) return;
     const c = createWorkflow({
-      entityType: newWfEntityType, nameEn: newWfNameEn.trim(), nameAr: newWfNameAr.trim() || newWfNameEn.trim(),
-      descriptionEn: newWfDescEn.trim(), descriptionAr: newWfDescAr.trim(),
+      entityType: newWfEntityType,
+      nameEn: newWfNameEn.trim(),
+      nameAr: newWfNameAr.trim() || newWfNameEn.trim(),
+      descriptionEn: newWfDescEn.trim(),
+      descriptionAr: newWfDescAr.trim(),
     });
-    setCreateWorkflowModalOpen(false); setNewWfNameEn(""); setNewWfNameAr(""); setNewWfDescEn(""); setNewWfDescAr("");
+    setCreateWorkflowModalOpen(false);
+    setNewWfNameEn("");
+    setNewWfNameAr("");
+    setNewWfDescEn("");
+    setNewWfDescAr("");
     openStudioForWorkflow(c.id);
   };
 
   return {
-    addStageModalOpen, setAddStageModalOpen, newStageNameEn, setNewStageNameEn, newStageNameAr, setNewStageNameAr,
-    newStageProb, setNewStageProb, newStageSla, setNewStageSla,
-    newStageColorToken, setNewStageColorToken, newStageCustomHex, setNewStageCustomHex,
-    newStageConvertsLead, setNewStageConvertsLead, newStageAutoConnect, setNewStageAutoConnect, newStageAllowFromAny, setNewStageAllowFromAny,
-    addTransitionModalOpen, setAddTransitionModalOpen, newTransFrom, setNewTransFrom, newTransTo, setNewTransTo,
-    newTransNameEn, setNewTransNameEn, newTransNameAr, setNewTransNameAr,
-    createWorkflowModalOpen, setCreateWorkflowModalOpen, newWfEntityType, setNewWfEntityType,
-    newWfNameEn, setNewWfNameEn, newWfNameAr, setNewWfNameAr, newWfDescEn, setNewWfDescEn, newWfDescAr, setNewWfDescAr,
-    handleAddStageSubmit, openAddTransitionWithPreselect, handleAddTransitionSubmit, handleCreateWorkflowSubmit,
+    addStageModalOpen,
+    setAddStageModalOpen,
+    newStageNameEn,
+    setNewStageNameEn,
+    newStageNameAr,
+    setNewStageNameAr,
+    newStageProb,
+    setNewStageProb,
+    newStageSla,
+    setNewStageSla,
+    newStageColorToken,
+    setNewStageColorToken,
+    newStageCustomHex,
+    setNewStageCustomHex,
+    newStageConvertsLead,
+    setNewStageConvertsLead,
+    newStageAutoConnect,
+    setNewStageAutoConnect,
+    newStageAllowFromAny,
+    setNewStageAllowFromAny,
+    addTransitionModalOpen,
+    setAddTransitionModalOpen,
+    newTransFrom,
+    setNewTransFrom,
+    newTransTo,
+    setNewTransTo,
+    newTransNameEn,
+    setNewTransNameEn,
+    newTransNameAr,
+    setNewTransNameAr,
+    createWorkflowModalOpen,
+    setCreateWorkflowModalOpen,
+    newWfEntityType,
+    setNewWfEntityType,
+    newWfNameEn,
+    setNewWfNameEn,
+    newWfNameAr,
+    setNewWfNameAr,
+    newWfDescEn,
+    setNewWfDescEn,
+    newWfDescAr,
+    setNewWfDescAr,
+    handleAddStageSubmit,
+    openAddTransitionWithPreselect,
+    handleAddTransitionSubmit,
+    handleCreateWorkflowSubmit,
   };
 }

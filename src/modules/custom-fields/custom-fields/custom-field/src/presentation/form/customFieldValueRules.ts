@@ -20,7 +20,7 @@ export type TranslateFn = (key: string, params?: Record<string, string | number>
 export function validateSelectCustomFieldValue(
   fc: FieldConfig,
   value: unknown,
-  t: TranslateFn
+  t: TranslateFn,
 ): string | null {
   if (fc.type === "multi-select") {
     return validateMultiSelectCustomFieldValue(fc, value, t);
@@ -49,7 +49,7 @@ export function validateSelectCustomFieldValue(
 function validateMultiSelectCustomFieldValue(
   fc: FieldConfig,
   value: unknown,
-  t: TranslateFn
+  t: TranslateFn,
 ): string | null {
   if (value === undefined || value === null) return null;
   if (!Array.isArray(value) || value.length === 0) return null;
@@ -92,7 +92,7 @@ function validateMultiSelectCustomFieldValue(
 export function validateCurrencyCustomFieldValue(
   fc: FieldConfig,
   value: unknown,
-  t: TranslateFn
+  t: TranslateFn,
 ): string | null {
   if (fc.type !== "currency") return null;
   if (value === undefined || value === null) return null;
@@ -117,7 +117,7 @@ export function validateCurrencyCustomFieldValue(
 export function validateEntityReferenceCustomFieldValue(
   fc: FieldConfig,
   value: unknown,
-  t: TranslateFn
+  t: TranslateFn,
 ): string | null {
   if (fc.type !== "entity-reference") return null;
 
@@ -146,7 +146,7 @@ export function validateEntityReferenceCustomFieldValue(
 export function validateMediaReferenceCustomFieldValue(
   fc: FieldConfig,
   value: unknown,
-  t: TranslateFn
+  t: TranslateFn,
 ): string | null {
   if (fc.type !== "media-file" && fc.type !== "media-image") return null;
 
@@ -175,7 +175,7 @@ export function validateMediaReferenceCustomFieldValue(
 export function validateRichTextCustomFieldValue(
   fc: FieldConfig,
   value: unknown,
-  t: TranslateFn
+  t: TranslateFn,
 ): string | null {
   if (fc.type !== "rich-text") return null;
 

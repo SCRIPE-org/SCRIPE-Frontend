@@ -1,14 +1,7 @@
 "use client";
 
 import React from "react";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Download,
-  Loader2,
-  RotateCcw,
-  XCircle,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2, Download, Loader2, RotateCcw, XCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
@@ -61,7 +54,8 @@ export function StudioResultsStep({
   const finalCreated = polledJob?.createdRows ?? executeResult.createdRows ?? 0;
   const finalUpdated = polledJob?.updatedRows ?? executeResult.updatedRows ?? 0;
   const finalRejected = polledJob?.rejectedRows ?? executeResult.rejectedRows ?? 0;
-  const finalHasRejected = polledJob?.hasRejectedWorkbook ?? executeResult.hasRejectedWorkbook ?? false;
+  const finalHasRejected =
+    polledJob?.hasRejectedWorkbook ?? executeResult.hasRejectedWorkbook ?? false;
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
@@ -112,15 +106,23 @@ export function StudioResultsStep({
           </AlertDescription>
         </Alert>
       ) : liveJobStatus === "Failed" || liveJobStatus === "Cancelled" ? (
-        <Alert variant="destructive" className="border-destructive/35 bg-destructive/10 text-nx-danger">
+        <Alert
+          variant="destructive"
+          className="border-destructive/35 bg-destructive/10 text-nx-danger"
+        >
           <XCircle className="h-4 w-4 text-nx-danger shrink-0" />
-          <AlertTitle className="text-sm font-semibold">{t("dataExchange.results.failedTitle")}</AlertTitle>
+          <AlertTitle className="text-sm font-semibold">
+            {t("dataExchange.results.failedTitle")}
+          </AlertTitle>
           <AlertDescription className="text-xs text-nx-ink-2 mt-1">
             {polledJob?.errorSummary ?? executeResult.errorSummary}
           </AlertDescription>
         </Alert>
       ) : finalRejected > 0 ? (
-        <Alert variant="warning" className="border-warning-strong/40 bg-warning/15 text-nx-warning-strong">
+        <Alert
+          variant="warning"
+          className="border-warning-strong/40 bg-warning/15 text-nx-warning-strong"
+        >
           <AlertTriangle className="h-4 w-4 text-nx-warning-strong shrink-0" />
           <AlertTitle className="text-sm font-semibold text-nx-ink">
             {t("dataExchange.results.completedWithErrorsTitle")}
@@ -160,9 +162,7 @@ export function StudioResultsStep({
         </Card>
         <Card className="border-nx-line bg-nx-surface p-4 text-nx-ink">
           <p className="text-xs text-nx-ink-2">{t("dataExchange.results.updatedRows")}</p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-info">
-            {finalUpdated}
-          </p>
+          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-info">{finalUpdated}</p>
         </Card>
         <Card className="border-nx-line bg-nx-surface p-4 text-nx-ink">
           <p className="text-xs text-nx-ink-2">{t("dataExchange.results.rejectedRows")}</p>

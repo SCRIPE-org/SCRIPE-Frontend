@@ -54,7 +54,7 @@ describe("useGenericMutations — deferSuccessToast", () => {
     const update = vi.fn().mockResolvedValue({ id: "1" });
     const { result } = renderHook(
       () => useGenericMutations(["thing"], { create, update }, { deferSuccessToast: true }),
-      { wrapper }
+      { wrapper },
     );
 
     await act(async () => {
@@ -85,7 +85,7 @@ describe("useGenericMutations — deferSuccessToast", () => {
     const { result } = renderHook(
       () =>
         useGenericMutations(["thing"], { create }, { deferSuccessToast: true, onCreateSuccess }),
-      { wrapper }
+      { wrapper },
     );
 
     await act(async () => {
@@ -99,7 +99,7 @@ describe("useGenericMutations — deferSuccessToast", () => {
     const create = vi.fn().mockRejectedValue(new Error("boom"));
     const { result } = renderHook(
       () => useGenericMutations(["thing"], { create }, { deferSuccessToast: true }),
-      { wrapper }
+      { wrapper },
     );
 
     await act(async () => {

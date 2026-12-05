@@ -14,8 +14,9 @@
  */
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useI18n } from "@core/providers/i18n-provider";
 import { getCustomFieldsContainer } from "../../../../di";
 import type { EntityTypeInfo } from "../../domain/entities/CustomField";
 import { hasFrontendScreenInThisRepo } from "../registries/entityScreenManifest";
@@ -69,6 +70,14 @@ export interface EntityTypeCatalogStats {
  */
 export function useEntityTypeCatalogViewModel() {
   const { customFieldRepository } = getCustomFieldsContainer();
+  const { language } = useI18n();
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+
+  const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setSortBy(column);
+    setSortDirection(direction);
+  }, []);
 
   const {
     data: entityTypes = [],
@@ -76,12 +85,15 @@ export function useEntityTypeCatalogViewModel() {
     isError,
     refetch,
   } = useQuery({
-    queryKey: ["customFields", "entityTypes"],
-    queryFn: () => customFieldRepository.getEntityTypes(),
+    queryKey: sortBy
+      ? ["customFields", "entityTypes", sortBy, sortDirection]
+      : ["customFields", "entityTypes"],
+    queryFn: () =>
+      customFieldRepository.getEntityTypes(sortBy ? { sortBy, sortDirection } : undefined),
     staleTime: 1000 * 60 * 60,
   });
 
-  const rows = useMemo<EntityTypeCatalogRow[]>(
+  const baseRows = useMemo<EntityTypeCatalogRow[]>(
     () =>
       entityTypes.map((entityType) => {
         // `?? true` matches CustomFieldListView's identical fallback: a
@@ -104,8 +116,34 @@ export function useEntityTypeCatalogViewModel() {
                 : "frontendScreenOnly",
         };
       }),
-    [entityTypes]
+    [entityTypes],
   );
+
+  const rows = useMemo<EntityTypeCatalogRow[]>(() => {
+    if (!sortBy) return baseRows;
+    const factor = sortDirection === "asc" ? 1 : -1;
+    return [...baseRows].sort((a, b) => {
+      switch (sortBy) {
+        case "entityType": {
+          const aName = language === "ar" ? a.entityType.displayNameAr : a.entityType.displayNameEn;
+          const bName = language === "ar" ? b.entityType.displayNameAr : b.entityType.displayNameEn;
+          return aName.localeCompare(bName) * factor;
+        }
+        case "key":
+          return a.entityType.key.localeCompare(b.entityType.key) * factor;
+        case "owningModule":
+          return a.entityType.owningModule.localeCompare(b.entityType.owningModule) * factor;
+        case "backendScreen":
+          return (Number(a.backendClaimsScreen) - Number(b.backendClaimsScreen)) * factor;
+        case "frontendScreen":
+          return (Number(a.frontendHasScreen) - Number(b.frontendHasScreen)) * factor;
+        case "status":
+          return a.agreement.localeCompare(b.agreement) * factor;
+        default:
+          return 0;
+      }
+    });
+  }, [baseRows, language, sortBy, sortDirection]);
 
   const stats = useMemo<EntityTypeCatalogStats>(
     () => ({
@@ -113,8 +151,17 @@ export function useEntityTypeCatalogViewModel() {
       withScreen: rows.filter((row) => row.backendClaimsScreen).length,
       drift: rows.filter((row) => row.agreement !== "aligned").length,
     }),
-    [rows]
+    [rows],
   );
 
-  return { rows, stats, isLoading, isError, refetch };
+  return {
+    rows,
+    stats,
+    isLoading,
+    isError,
+    refetch,
+    sortBy,
+    sortDirection,
+    handleSortChange,
+  };
 }

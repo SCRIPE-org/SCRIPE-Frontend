@@ -27,7 +27,7 @@ const HISTORY_QUERY_KEY = ["emails", "history"];
 function resolveTemplateVariables(
   text: string,
   values: VariableValuesMap,
-  variables: VariableDefinition[]
+  variables: VariableDefinition[],
 ): string {
   if (!text) return text;
   return text.replace(
@@ -38,7 +38,7 @@ function resolveTemplateVariables(
       const def = variables.find((v) => v.key === key);
       if (def?.sample) return def.sample;
       return `{{${key}}}`;
-    }
+    },
   );
 }
 
@@ -191,7 +191,7 @@ export function useEmailComposerViewModel() {
                   fieldType: (field.type || "text") as VariableDefinition["fieldType"],
                   defaultValue: field.defaultValue || "",
                   options: field.options,
-                })
+                }),
               )
               .filter((v: VariableDefinition) => v.key);
             setTemplateVariables(tplVars);
@@ -207,7 +207,7 @@ export function useEmailComposerViewModel() {
         title: t("messaging.email.templateApplied"),
       });
     },
-    [t, success]
+    [t, success],
   );
 
   // ─── Recipient Search ──────────────────────────────────────
@@ -277,7 +277,7 @@ export function useEmailComposerViewModel() {
       }
       return true;
     },
-    [isValidEmail, addRecipient]
+    [isValidEmail, addRecipient],
   );
 
   const removeRecipient = useCallback((email: string) => {
@@ -630,7 +630,7 @@ export function useEmailComposerViewModel() {
             });
           });
       },
-      [repo, queryClient, success, toastError, t]
+      [repo, queryClient, success, toastError, t],
     ),
     onUseAsTemplate: useCallback(
       (email: SentEmail) => {
@@ -641,7 +641,7 @@ export function useEmailComposerViewModel() {
         });
         router.push(`/communication/templates/new?${params.toString()}`);
       },
-      [router]
+      [router],
     ),
     t,
   };

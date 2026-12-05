@@ -156,7 +156,7 @@ export function ThemeGalleryView() {
                 "focus-visible:shadow-nx-focus focus-visible:outline-none",
                 vm.activeTab === tab
                   ? "bg-nx-surface text-nx-ink shadow-nx-sm hover:bg-nx-surface"
-                  : "text-nx-ink-2 hover:text-nx-ink"
+                  : "text-nx-ink-2 hover:text-nx-ink",
               )}
             >
               {tab === "browse" && t(`${G}.browseAll`)}
@@ -215,7 +215,7 @@ export function ThemeGalleryView() {
                   "focus-visible:shadow-nx-focus focus-visible:outline-none",
                   vm.filters.category === cat
                     ? "border-nx-accent bg-nx-accent-fill text-nx-on-fill shadow-nx-sm hover:bg-nx-accent-fill hover:text-nx-on-fill"
-                    : "border-nx-line text-nx-ink-2 hover:border-nx-line-hi hover:text-nx-ink"
+                    : "border-nx-line text-nx-ink-2 hover:border-nx-line-hi hover:text-nx-ink",
                 )}
               >
                 {t(`${G}.categories.${cat}`)}
@@ -305,7 +305,7 @@ export function ThemeGalleryView() {
                 "focus-visible:shadow-nx-focus focus-visible:outline-none",
                 vm.filters[key as keyof typeof vm.filters]
                   ? "border-nx-accent bg-nx-accent-wash font-medium text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                  : "border-nx-line text-nx-ink-2 hover:border-nx-line-hi hover:text-nx-ink"
+                  : "border-nx-line text-nx-ink-2 hover:border-nx-line-hi hover:text-nx-ink",
               )}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -405,7 +405,7 @@ export function ThemeGalleryView() {
                     "focus-visible:shadow-nx-focus focus-visible:outline-none",
                     vm.page === pageNum
                       ? "bg-nx-accent-fill text-nx-on-fill shadow-nx-sm hover:bg-nx-accent-fill hover:text-nx-on-fill"
-                      : "text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
+                      : "text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink",
                   )}
                 >
                   {pageNum}
@@ -480,7 +480,7 @@ function GalleryThemeCard({
           : theme.isApplied
             ? "border-nx-accent"
             : "border-nx-line hover:border-nx-line-hi",
-        theme.isDeprecated && "opacity-60"
+        theme.isDeprecated && "opacity-60",
       )}
     >
       {/* ── Color Preview Area ── */}
@@ -583,7 +583,9 @@ function GalleryThemeCard({
           <Heart
             className={cn(
               "h-3.5 w-3.5 transition-colors duration-nx-micro motion-reduce:transition-none",
-              theme.isFavorited ? "fill-destructive text-destructive" : "text-[var(--scripe-white)]"
+              theme.isFavorited
+                ? "fill-destructive text-destructive"
+                : "text-[var(--scripe-white)]",
             )}
             aria-hidden="true"
           />

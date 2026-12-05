@@ -66,7 +66,13 @@ export function useAdminsViewModel(options: AdminsViewModelOptions = {}) {
     queryKey,
     {
       getAll: async (params) => {
-        const listParams = { page: params.page, pageSize: params.pageSize, search: params.search };
+        const listParams = {
+          page: params.page,
+          pageSize: params.pageSize,
+          search: params.search,
+          sortBy: params.sortBy,
+          sortDirection: params.sortDirection,
+        };
         const res = tenantId
           ? await adminRepository.getByTenantId(tenantId, listParams)
           : useMyTenant
@@ -132,7 +138,7 @@ export function useAdminsViewModel(options: AdminsViewModelOptions = {}) {
         }
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   const confirmCreateSuccess = useCallback(() => {
@@ -152,7 +158,7 @@ export function useAdminsViewModel(options: AdminsViewModelOptions = {}) {
       ...baseVm,
       confirmCreateSuccess,
     }),
-    [baseVm, confirmCreateSuccess]
+    [baseVm, confirmCreateSuccess],
   );
 
   // ============ Admin Operations & Custom Mutations ============
@@ -168,7 +174,7 @@ export function useAdminsViewModel(options: AdminsViewModelOptions = {}) {
   const fieldsConfig = useAdminFieldsConfig(
     t,
     operations.handleRoleSearch,
-    operations.handleGroupSearch
+    operations.handleGroupSearch,
   );
 
   // ============ Config Base ============
@@ -189,7 +195,7 @@ export function useAdminsViewModel(options: AdminsViewModelOptions = {}) {
         canDelete: SYSTEM_PERMISSIONS.ADMINS_DELETE,
       },
     }),
-    [fieldsConfig, adminRepository]
+    [fieldsConfig, adminRepository],
   );
 
   return {

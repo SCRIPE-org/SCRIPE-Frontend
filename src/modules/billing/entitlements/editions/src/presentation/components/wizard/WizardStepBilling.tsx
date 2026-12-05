@@ -27,7 +27,7 @@ function SectionHeader({
   return (
     <div className="mb-5 flex items-start gap-3 border-b border-nx-line pb-4">
       <div className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-nx-md bg-nx-accent-wash">
-        <Icon className="h-4.5 w-4.5 text-nx-accent" />
+        <Icon className="h-4 w-4 text-nx-accent" />
       </div>
       <div>
         <h3 className="text-sm font-semibold text-nx-ink">{title}</h3>
@@ -53,9 +53,7 @@ function CycleToggle({
   return (
     <div
       className={`flex items-center gap-4 border px-4 py-3.5 transition-[border-color,background-color,box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none ${
-        checked
-          ? "border-nx-accent bg-nx-accent-wash"
-          : "border-nx-line hover:bg-nx-hover"
+        checked ? "border-nx-accent bg-nx-accent-wash" : "border-nx-line hover:bg-nx-hover"
       }`}
     >
       <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(!!v)} />

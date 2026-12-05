@@ -3,8 +3,12 @@ import * as path from "path";
 import * as fs from "fs";
 import { getDevAdminPassword } from "./helpers/auth-credentials";
 
-const BRAIN_DIR = "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\bc0e2bae-b041-4251-886d-15b410eb0c42";
-const REPORT_DIR = path.resolve(__dirname, "../../SCRIPE-CRM/EXECUTION_REPORTS/SCRIPE-766/screenshots");
+const BRAIN_DIR =
+  "C:\\Users\\seifmoustafa\\.gemini\\antigravity\\brain\\bc0e2bae-b041-4251-886d-15b410eb0c42";
+const REPORT_DIR = path.resolve(
+  __dirname,
+  "../../SCRIPE-CRM/EXECUTION_REPORTS/SCRIPE-766/screenshots",
+);
 
 for (const dir of [BRAIN_DIR, REPORT_DIR]) {
   if (!fs.existsSync(dir)) {
@@ -18,7 +22,9 @@ async function safeScreenshot(page: Page, baseName: string) {
     for (let attempt = 0; attempt < 5; attempt++) {
       try {
         if (fs.existsSync(targetPath)) {
-          try { fs.unlinkSync(targetPath); } catch {}
+          try {
+            fs.unlinkSync(targetPath);
+          } catch {}
         }
         await page.screenshot({ path: targetPath, fullPage: true });
         break;
@@ -109,22 +115,36 @@ test.describe("CRM Kanban Drag-and-Drop Workflow Enforcement & Settings UAT (SCR
     }
 
     // Verify all 5 Kanban Columns
-    await expect(page.getByTestId("kanban-column-default.discovery")).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId("kanban-column-default.qualification")).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId("kanban-column-default.solution_fit")).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId("kanban-column-default.proposal")).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId("kanban-column-default.negotiation")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("kanban-column-default.discovery")).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByTestId("kanban-column-default.qualification")).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByTestId("kanban-column-default.solution_fit")).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByTestId("kanban-column-default.proposal")).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByTestId("kanban-column-default.negotiation")).toBeVisible({
+      timeout: 15_000,
+    });
 
     // Capture resting Kanban Board in Light and Dark modes
     await setThemeAndCapture(page, "10_crm_opportunities_kanban_resting_board");
 
     // 3. Simulate active drag on an opportunity card in Discovery to activate drag affordance
-    const firstCard = page.locator("[data-testid='kanban-column-default.discovery'] [role='article']").first();
+    const firstCard = page
+      .locator("[data-testid='kanban-column-default.discovery'] [role='article']")
+      .first();
     if (await firstCard.isVisible({ timeout: 10_000 })) {
       // Dispatch dragstart on the first card
       await firstCard.evaluate((el) => {
         const dt = new DataTransfer();
-        el.dispatchEvent(new DragEvent("dragstart", { bubbles: true, cancelable: true, dataTransfer: dt }));
+        el.dispatchEvent(
+          new DragEvent("dragstart", { bubbles: true, cancelable: true, dataTransfer: dt }),
+        );
       });
       await page.waitForTimeout(500);
 

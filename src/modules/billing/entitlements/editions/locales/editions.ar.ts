@@ -38,8 +38,7 @@ export const ar = {
         identitySectionDesc: "المعرّفات الأساسية وأسماء العرض للعملاء.",
         internalName: "الاسم الداخلي",
         internalNamePlaceholder: "مثال: standard, enterprise",
-        internalNameDesc:
-          "معرّف فريد يُستخدم في واجهات API والإعدادات. لا يمكن تغييره بعد الإنشاء.",
+        internalNameDesc: "معرّف فريد يُستخدم في واجهات API والإعدادات. لا يمكن تغييره بعد الإنشاء.",
         tierLevel: "مستوى الطبقة",
         tierLevelPlaceholder: "0",
         tierLevelDesc:
@@ -86,8 +85,7 @@ export const ar = {
         checkoutSection: "وضع الدفع",
         checkoutSectionDesc: "تحكم في كيفية اشتراك المستأجرين بهذا الإصدار.",
         selfService: "دفع ذاتي",
-        selfServiceDesc:
-          "يمكن للمستأجرين الاشتراك فوراً عبر Stripe Checkout بدون الاتصال بالمبيعات.",
+        selfServiceDesc: "يمكن للمستأجرين الاشتراك فوراً عبر Stripe Checkout بدون الاتصال بالمبيعات.",
         contactSalesOnly: "الاتصال بالمبيعات فقط",
         contactSalesOnlyDesc: "تعطيل الدفع الذاتي. يقوم المدراء بإنشاء روابط الدفع يدوياً.",
         pricingSection: "التسعير متعدد العملات",

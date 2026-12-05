@@ -60,7 +60,7 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
         label: `${c.name} (${c.code})`,
         icon: <CountryFlag countryCode={c.code} countryName={c.name} size="sm" />,
       })),
-    []
+    [],
   );
 
   // Administrative subdivisions (Governorates, Provinces, Emirates, States)
@@ -70,7 +70,7 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
         value: s.code,
         label: t("site.location.stateOption", { name: s.name, nameAr: s.nameAr }),
       })),
-    [states, t]
+    [states, t],
   );
 
   // Available cities / districts for the selected administrative division
@@ -90,7 +90,7 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
     ct: string,
     dst: string,
     pc: string,
-    str: string
+    str: string,
   ): string => {
     const countryObj = COUNTRIES.find((c) => c.code === cCode);
     const terr = getGeoTerritory(cCode);
@@ -142,7 +142,7 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
       nextCity,
       district,
       postalCode,
-      street
+      street,
     );
     onChange({
       ...location,
@@ -158,7 +158,7 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
       city,
       nextDistrict,
       postalCode,
-      street
+      street,
     );
     onChange({
       ...location,
@@ -183,7 +183,7 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
       city,
       district,
       postalCode,
-      nextStreet
+      nextStreet,
     );
     onChange({
       ...location,
@@ -193,10 +193,10 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
   };
 
   return (
-    <div className="bg-nx-raised/40 space-y-4 rounded-nx-md border border-nx-line p-4 sm:p-5">
+    <div className="bg-nx-raised space-y-4 rounded-nx-md border border-nx-line p-4 sm:p-5">
       {/* Header */}
-      <div className="border-nx-line/60 flex items-center gap-2.5 border-b pb-3">
-        <div className="bg-nx-accent/15 flex h-7 w-7 items-center justify-center rounded-nx-sm text-nx-accent">
+      <div className="border-nx-line flex items-center gap-2.5 border-b pb-3">
+        <div className="bg-nx-accent-wash flex h-7 w-7 items-center justify-center rounded-nx-sm text-nx-accent">
           <MapPin className="h-4 w-4" />
         </div>
         <div>
@@ -376,8 +376,8 @@ export function SiteLocationFields({ location, onChange, errors = {} }: SiteLoca
 
       {/* Row 5: Real-time Formatted Address Preview (UPU S42) */}
       {address && (
-        <div className="border-nx-line/50 bg-nx-ground/70 shadow-nx-xs flex items-center gap-2.5 rounded-nx-sm border px-3.5 py-2.5 text-xs text-nx-ink-2">
-          <div className="bg-nx-accent/20 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-nx-accent">
+        <div className="border-nx-line bg-nx-ground shadow-nx-xs flex items-center gap-2.5 rounded-nx-sm border px-3.5 py-2.5 text-xs text-nx-ink-2">
+          <div className="bg-nx-accent-wash flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-nx-accent">
             <MapPin className="h-3 w-3" />
           </div>
           <div className="min-w-0 flex-1">

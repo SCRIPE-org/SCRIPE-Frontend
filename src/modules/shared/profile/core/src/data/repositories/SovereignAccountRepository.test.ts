@@ -156,7 +156,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
         actionType: "BreakGlassElevation",
         targetAdminId: "adm-9",
         targetDelegateEmailOrId: "adm-9",
-      })
+      }),
     );
 
     await repo.revokeDelegation("del-1");
@@ -175,7 +175,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
         incidentTicketId: "INC-4021",
         justification: "Emergency pitch access recovery during tournament",
         permissions: ["venue.bookings.manage"],
-      })
+      }),
     );
 
     const activity = await repo.getActivity(20);
@@ -205,7 +205,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
         numeralSystem: "latn",
         operatingTimezone: "Africa/Cairo",
         toastPosition: "bottom-center",
-      })
+      }),
     );
 
     const notifs = await repo.getNotifications();
@@ -221,18 +221,18 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
     await repo.markNotificationAsRead("notif-1");
     expect(api.patch).toHaveBeenCalledWith(
       PROFILE_ENDPOINTS.ACCOUNT.MARK_NOTIFICATION_READ("notif-1"),
-      {}
+      {},
     );
 
     await repo.markAllNotificationsAsRead();
     expect(api.patch).toHaveBeenCalledWith(
       PROFILE_ENDPOINTS.ACCOUNT.MARK_ALL_NOTIFICATIONS_READ,
-      {}
+      {},
     );
 
     await repo.deleteNotification("notif-1");
     expect(api.delete).toHaveBeenCalledWith(
-      PROFILE_ENDPOINTS.ACCOUNT.DELETE_NOTIFICATION("notif-1")
+      PROFILE_ENDPOINTS.ACCOUNT.DELETE_NOTIFICATION("notif-1"),
     );
   });
 
@@ -272,7 +272,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
 
     await repo.deleteIntegrationItem("pat", "pat-1");
     expect(api.delete).toHaveBeenCalledWith(
-      PROFILE_ENDPOINTS.ACCOUNT.INTEGRATION_BY_ID("pat", "pat-1")
+      PROFILE_ENDPOINTS.ACCOUNT.INTEGRATION_BY_ID("pat", "pat-1"),
     );
   });
 
@@ -327,7 +327,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
       expect.objectContaining({
         themeMode: "light",
         rowVersion: "rv-pref-1",
-      })
+      }),
     );
     expect(updatedPrefs.rowVersion).toBe("rv-pref-2");
 
@@ -341,7 +341,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
       expect.objectContaining({
         quietHoursEnabled: false,
         rowVersion: "rv-notif-stale-client",
-      })
+      }),
     );
 
     // Partial update omitting rowVersion falls back to fetched current rowVersion
@@ -353,7 +353,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
       expect.objectContaining({
         quietHoursEnabled: true,
         rowVersion: "rv-notif-server-newer",
-      })
+      }),
     );
   });
 
@@ -369,7 +369,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
       pageSize: 25,
     });
     expect(api.get).toHaveBeenCalledWith(
-      `${PROFILE_ENDPOINTS.ACCOUNT.ACTIVITY}?search=login&outcome=FAILURE&page=2&pageSize=25`
+      `${PROFILE_ENDPOINTS.ACCOUNT.ACTIVITY}?search=login&outcome=FAILURE&page=2&pageSize=25`,
     );
 
     await repo.getActivity({
@@ -379,7 +379,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
       pageSize: 50,
     });
     expect(api.get).toHaveBeenCalledWith(
-      `${PROFILE_ENDPOINTS.ACCOUNT.ACTIVITY}?category=Security&page=1&pageSize=50`
+      `${PROFILE_ENDPOINTS.ACCOUNT.ACTIVITY}?category=Security&page=1&pageSize=50`,
     );
   });
 
@@ -493,7 +493,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
             planAndQuotasEnabled: true,
           },
         }),
-      })
+      }),
     );
     const gatedCtx = await gatedCtxRepo.getContext();
     expect(gatedCtx.featureFlags).toEqual({
@@ -512,7 +512,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
           isSsoFeatureEnabled: false,
           isSecurityPageEnabled: true,
         }),
-      })
+      }),
     );
     const gatedSec = await gatedSecRepo.getSecurity();
     expect(gatedSec.isTwoFactorFeatureEnabled).toBe(false);
@@ -533,7 +533,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
             },
           ],
         }),
-      })
+      }),
     );
     const plan = await planRepo.getPlan();
     expect(plan.quotas[0].source).toBe("override");
@@ -550,7 +550,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
             isEnabled: true,
           },
         }),
-      })
+      }),
     );
     const finiteInt = await finiteIntRepo.getIntegrations();
     expect(finiteInt.integrationsFeatureEnabled).toBe(true);
@@ -574,7 +574,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
             isEnabled: false,
           },
         }),
-      })
+      }),
     );
     const exhaustedInt = await exhaustedIntRepo.getIntegrations();
     expect(exhaustedInt.integrationsFeatureEnabled).toBe(false);
@@ -622,7 +622,7 @@ describe("SovereignAccountRepository — Clean 9-Page B2B Enterprise Account Con
         startupTarget: "workspace:academy",
         clearStartupTarget: false,
         rowVersion: "AQIDBA==",
-      })
+      }),
     );
   });
 });

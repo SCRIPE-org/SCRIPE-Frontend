@@ -160,7 +160,7 @@ export function IdentityProviderDetailView({ providerId }: Props) {
                       "flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold tabular-nums transition-[background-color,color] duration-nx-standard motion-reduce:transition-none",
                       createStep >= step
                         ? "bg-nx-accent-fill text-nx-on-fill"
-                        : "border border-nx-line bg-nx-raised text-nx-ink-3"
+                        : "border border-nx-line bg-nx-raised text-nx-ink-3",
                     )}
                   >
                     {step}
@@ -168,7 +168,7 @@ export function IdentityProviderDetailView({ providerId }: Props) {
                   <span
                     className={cn(
                       "text-[10px] font-bold uppercase tracking-wider",
-                      createStep === step ? "text-nx-accent" : "text-nx-ink-3"
+                      createStep === step ? "text-nx-accent" : "text-nx-ink-3",
                     )}
                   >
                     {t(labelKey)}
@@ -313,7 +313,7 @@ export function IdentityProviderDetailView({ providerId }: Props) {
                   className={cn(
                     "flex h-11 w-11 shrink-0 items-center justify-center rounded-nx-md p-1.5",
                     !safeHeaderColor &&
-                      "border border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash"
+                      "border border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)] bg-nx-accent-wash",
                   )}
                   style={
                     safeHeaderColor
@@ -324,23 +324,23 @@ export function IdentityProviderDetailView({ providerId }: Props) {
                       : undefined
                   }
                 >
-              {vm.form.iconUrl && resolvedHeaderIconUrl ? (
-                <Image
-                  src={resolvedHeaderIconUrl}
-                  alt={vm.form.name}
-                  width={24}
-                  height={24}
-                  unoptimized
-                  className="h-6 w-6 rounded object-contain"
-                />
-              ) : (
-                <BrandIcon
-                  slug={vm.form.slug}
-                  name={vm.form.name}
-                  protocol={vm.form.protocol}
-                  className="h-6 w-6 shrink-0"
-                />
-              )}
+                  {vm.form.iconUrl && resolvedHeaderIconUrl ? (
+                    <Image
+                      src={resolvedHeaderIconUrl}
+                      alt={vm.form.name}
+                      width={24}
+                      height={24}
+                      unoptimized
+                      className="h-6 w-6 rounded object-contain"
+                    />
+                  ) : (
+                    <BrandIcon
+                      slug={vm.form.slug}
+                      name={vm.form.name}
+                      protocol={vm.form.protocol}
+                      className="h-6 w-6 shrink-0"
+                    />
+                  )}
                 </div>
               );
             })()}

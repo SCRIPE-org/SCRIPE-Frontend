@@ -91,7 +91,7 @@ export function useFieldVisibilityRuleEditorState({
       const translated = t(key);
       return translated !== key ? translated : operator;
     },
-    [t]
+    [t],
   );
 
   const handleSave = async () => {

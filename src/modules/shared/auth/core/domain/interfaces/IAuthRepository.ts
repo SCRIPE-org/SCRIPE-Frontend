@@ -48,7 +48,7 @@ export interface IAuthRepository {
     tenantId?: string,
     twoFactorPendingToken?: string | null,
     staySignedIn?: boolean,
-    options?: Verify2FAOptions
+    options?: Verify2FAOptions,
   ): Promise<LoginResult>;
   logout(logoutScope?: "app" | "central"): Promise<void>;
   getCurrentPrincipal(): Promise<User>;
@@ -67,23 +67,20 @@ export interface IAuthRepository {
   /** Abstract the OIDC Consent form parameters generation out of the Presentation layer */
   buildOidcConsentForm(
     searchParams: URLSearchParams,
-    decision?: "approve" | "deny"
+    decision?: "approve" | "deny",
   ): { action: string; params: Record<string, string> };
   /** Build backend `/connect/authorize?...` URL without stale consent_ticket for fresh re-auth */
   buildOidcAuthorizeUrl(searchParams: URLSearchParams): string;
   /** Build backend `/oidc/logout` redirect URL with sanitized `/connect/authorize` returnUrl */
   buildOidcLogoutUrl(searchParams: URLSearchParams): string;
   /** Begin WebAuthn authentication — get challenge from backend */
-  beginPasskeyAuth(
-    identifier?: string,
-    tenantId?: string | null
-  ): Promise<PasskeyAuthBeginOptions>;
+  beginPasskeyAuth(identifier?: string, tenantId?: string | null): Promise<PasskeyAuthBeginOptions>;
   /** Verify WebAuthn assertion — send assertion to backend, get tokens */
   verifyPasskeyAuth(data: VerifyPasskeyAuthRequestData): Promise<PasskeyAuthVerifyResult>;
   /** Request phone OTP for sign-in */
   requestPhoneOtp(
     identifier: string,
-    tenantId?: string | null
+    tenantId?: string | null,
   ): Promise<{ sent: boolean; retryAfterSeconds: number }>;
   /** Verify phone OTP code — returns full login response (supports multi-workspace & 2FA) */
   verifyPhoneOtp(
@@ -91,7 +88,7 @@ export interface IAuthRepository {
     code: string,
     tenantId?: string | null,
     staySignedIn?: boolean,
-    isPlatformAdmin?: boolean
+    isPlatformAdmin?: boolean,
   ): Promise<LoginResponseModel>;
   /** Begin QR sign-in session */
   beginQrSignIn(tenantId?: string | null): Promise<{
@@ -131,7 +128,7 @@ export interface IAuthRepository {
     token: string,
     tenantId?: string,
     staySignedIn?: boolean,
-    isPlatformAdmin?: boolean
+    isPlatformAdmin?: boolean,
   ): Promise<{
     user?: User;
     requires2FA?: boolean;

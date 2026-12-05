@@ -14,29 +14,35 @@ import { RoleMapper } from "../../../data/mappers/RoleMapper";
 import { RoleModel } from "../../../data/models/RoleModel";
 import { RoleService } from "../../../data/services/RoleService";
 
-const { mockRoleRepo, mockTenantRepo, mockToastSuccess, mockToastError, mockToastInfo, mockOperationSuccess } =
-  vi.hoisted(() => ({
-    mockRoleRepo: {
-      getAll: vi.fn(),
-      getCurrentTenantRoles: vi.fn(),
-      getById: vi.fn(),
-      getAdminCount: vi.fn().mockResolvedValue(0),
-      create: vi.fn(),
-      createInCurrentTenant: vi.fn(),
-      update: vi.fn(),
-      delete: vi.fn(),
-      clone: vi.fn(),
-      bulkDelete: vi.fn(),
-      assignPermissions: vi.fn(),
-    },
-    mockTenantRepo: {
-      resyncPermissions: vi.fn(),
-    },
-    mockToastSuccess: vi.fn(),
-    mockToastError: vi.fn(),
-    mockToastInfo: vi.fn(),
-    mockOperationSuccess: vi.fn(),
-  }));
+const {
+  mockRoleRepo,
+  mockTenantRepo,
+  mockToastSuccess,
+  mockToastError,
+  mockToastInfo,
+  mockOperationSuccess,
+} = vi.hoisted(() => ({
+  mockRoleRepo: {
+    getAll: vi.fn(),
+    getCurrentTenantRoles: vi.fn(),
+    getById: vi.fn(),
+    getAdminCount: vi.fn().mockResolvedValue(0),
+    create: vi.fn(),
+    createInCurrentTenant: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+    clone: vi.fn(),
+    bulkDelete: vi.fn(),
+    assignPermissions: vi.fn(),
+  },
+  mockTenantRepo: {
+    resyncPermissions: vi.fn(),
+  },
+  mockToastSuccess: vi.fn(),
+  mockToastError: vi.fn(),
+  mockToastInfo: vi.fn(),
+  mockOperationSuccess: vi.fn(),
+}));
 
 vi.mock("@modules/identity/di", () => ({
   identityContainer: {
@@ -128,7 +134,12 @@ describe("Role mapper, service 204 safety & CRUD Sudo/toast behavior", () => {
   });
 
   afterEach(() => {
-    useAppStore.setState({ isAuthenticated: false, user: null, permissions: [] as never, roles: [] });
+    useAppStore.setState({
+      isAuthenticated: false,
+      user: null,
+      permissions: [] as never,
+      roles: [],
+    });
   });
 
   it("RoleMapper maps restrictedFields, CreateRole permissionIds & safe priority default 100, and UpdateRole isActive", () => {
@@ -150,7 +161,7 @@ describe("Role mapper, service 204 safety & CRUD Sudo/toast behavior", () => {
           },
         ],
         createdAt: "2026-01-01T00:00:00Z",
-      })
+      }),
     );
     expect(entity.permissions[0]?.restrictedFields).toEqual(["phoneNumber"]);
     expect(RoleMapper.toModel(entity).toJson().permissions?.[0]?.restrictedFields).toEqual([
@@ -200,7 +211,12 @@ describe("Role mapper, service 204 safety & CRUD Sudo/toast behavior", () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await act(async () => {
-      await result.current.createItem({ nameEn: "Lead", nameAr: "قائد", code: "LEAD", priority: 25 });
+      await result.current.createItem({
+        nameEn: "Lead",
+        nameAr: "قائد",
+        code: "LEAD",
+        priority: 25,
+      });
     });
     expect(mockOperationSuccess).toHaveBeenCalledTimes(1);
     expect(mockToastSuccess).not.toHaveBeenCalled();
@@ -208,7 +224,7 @@ describe("Role mapper, service 204 safety & CRUD Sudo/toast behavior", () => {
     await act(async () => {
       await result.current.createWithPermissions(
         { nameEn: "Ops", nameAr: "عمليات", code: "OPS", priority: 30 },
-        ["perm-1"]
+        ["perm-1"],
       );
     });
     expect(mockRoleRepo.createInCurrentTenant).toHaveBeenCalledWith({
@@ -227,7 +243,7 @@ describe("Role mapper, service 204 safety & CRUD Sudo/toast behavior", () => {
 
     await act(async () => {
       await expect(
-        result.current.clone({ nameEn: "Copy", nameAr: "نسخة" }, "new-role-1")
+        result.current.clone({ nameEn: "Copy", nameAr: "نسخة" }, "new-role-1"),
       ).rejects.toThrow();
       await expect(result.current.handleBulkDelete(["new-role-1"])).rejects.toThrow();
     });
@@ -274,7 +290,7 @@ describe("Role mapper, service 204 safety & CRUD Sudo/toast behavior", () => {
           onConfirm={onConfirm}
           isDeleting={false}
         />
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
     const deleteBtn = await screen.findByRole("button", { name: "common.delete" });

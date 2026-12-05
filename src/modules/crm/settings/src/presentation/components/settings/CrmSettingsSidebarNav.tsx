@@ -25,7 +25,11 @@ const SETTINGS_NAV_GROUPS: Array<{
   {
     groupKey: "crm.settings.sidebar.group1",
     items: [
-      { key: "pipeline-roles", labelKey: "crm.settings.sidebar.tabPipelineRoles", icon: ShieldCheck },
+      {
+        key: "pipeline-roles",
+        labelKey: "crm.settings.sidebar.tabPipelineRoles",
+        icon: ShieldCheck,
+      },
       { key: "sla-escalation", labelKey: "crm.settings.sidebar.tabSlaEscalation", icon: Clock },
       { key: "field-locking", labelKey: "crm.settings.sidebar.tabFieldLocking", icon: Lock },
     ],
@@ -41,8 +45,16 @@ const SETTINGS_NAV_GROUPS: Array<{
     groupKey: "crm.settings.sidebar.group3",
     items: [
       { key: "currency-fx", labelKey: "crm.settings.sidebar.tabCurrencyFx", icon: Coins },
-      { key: "quotes-approvals", labelKey: "crm.settings.sidebar.tabQuotesApprovals", icon: FileCheck2 },
-      { key: "numbering-handoffs", labelKey: "crm.settings.sidebar.tabNumberingHandoffs", icon: Trophy },
+      {
+        key: "quotes-approvals",
+        labelKey: "crm.settings.sidebar.tabQuotesApprovals",
+        icon: FileCheck2,
+      },
+      {
+        key: "numbering-handoffs",
+        labelKey: "crm.settings.sidebar.tabNumberingHandoffs",
+        icon: Trophy,
+      },
     ],
   },
 ];
@@ -102,11 +114,11 @@ export function CrmSettingsSidebarNav({
           (i) =>
             !navSearch.trim() ||
             t(i.labelKey).toLowerCase().includes(navSearch.toLowerCase()) ||
-            i.key.toLowerCase().includes(navSearch.toLowerCase())
+            i.key.toLowerCase().includes(navSearch.toLowerCase()),
         );
         if (filtered.length === 0) return null;
         return (
-          <div key={group.groupKey} className="space-y-1 pt-1 border-t border-nx-line/60">
+          <div key={group.groupKey} className="space-y-1 pt-1 border-t border-nx-line">
             <div className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-nx-ink-3">
               {t(group.groupKey)}
             </div>

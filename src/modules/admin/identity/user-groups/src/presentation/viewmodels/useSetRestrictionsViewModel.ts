@@ -23,22 +23,19 @@ export function useSetRestrictionsViewModel({ tenantId, open }: UseSetRestrictio
   const userTenantId = user?.tenantId ?? undefined;
   const canViewTargetTenantPerms = Boolean(
     tenantId &&
-      (isPlatformSuperAdmin ||
-        (tenantId !== userTenantId && has(SYSTEM_PERMISSIONS.TENANTS_VIEW)))
+    (isPlatformSuperAdmin || (tenantId !== userTenantId && has(SYSTEM_PERMISSIONS.TENANTS_VIEW))),
   );
   const canViewCreationPerms = Boolean(
-    !tenantId &&
-      !userTenantId &&
-      (isPlatformSuperAdmin || has(SYSTEM_PERMISSIONS.TENANTS_CREATE))
+    !tenantId && !userTenantId && (isPlatformSuperAdmin || has(SYSTEM_PERMISSIONS.TENANTS_CREATE)),
   );
   const canViewTenantAvailablePerms = Boolean(
-    isPlatformSuperAdmin || has(SYSTEM_PERMISSIONS.ROLES_VIEW)
+    isPlatformSuperAdmin || has(SYSTEM_PERMISSIONS.ROLES_VIEW),
   );
   const canViewAllPermissions = Boolean(
-    isPlatformSuperAdmin || has(SYSTEM_PERMISSIONS.PERMISSIONS_VIEW)
+    isPlatformSuperAdmin || has(SYSTEM_PERMISSIONS.PERMISSIONS_VIEW),
   );
   const canReadCustomFields = Boolean(
-    isPlatformSuperAdmin || has(SYSTEM_PERMISSIONS.CUSTOM_FIELD_VIEW)
+    isPlatformSuperAdmin || has(SYSTEM_PERMISSIONS.CUSTOM_FIELD_VIEW),
   );
 
   // Fetch available permissions without firing unauthorized 403 endpoint probes

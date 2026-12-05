@@ -74,11 +74,7 @@ export function matchesManifestPattern(pathname: string, pattern: string): boole
     }
 
     // Required catch-all `[...slug]` — requires at least 1 remaining path segment
-    if (
-      patternSeg.startsWith("[...") &&
-      patternSeg.endsWith("]") &&
-      i === patternSegs.length - 1
-    ) {
+    if (patternSeg.startsWith("[...") && patternSeg.endsWith("]") && i === patternSegs.length - 1) {
       return pathSegs.length >= i + 1;
     }
 
@@ -99,10 +95,11 @@ export function matchesManifestPattern(pathname: string, pattern: string): boole
 }
 
 /**
- * Complete inventory of all 192 App Router `page.tsx` routes.
+ * Complete inventory of all 213 App Router `page.tsx` routes.
  */
 export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
-  // ── Public Routes (16) ────────────────────────────────────────────────────
+  // ── Public Routes (18) ────────────────────────────────────────────────────
+  { pattern: "/academy/card/[token]", binding: "public" },
   { pattern: "/login", binding: "public" },
   { pattern: "/forgot-password", binding: "public" },
   { pattern: "/reset-password", binding: "public" },
@@ -150,7 +147,12 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
   { pattern: "/analytics/events", binding: "menu_bound", menuRouteKey: "/analytics/events" },
   { pattern: "/audit", binding: "menu_bound", menuRouteKey: "/audit" },
   { pattern: "/dashboard", binding: "menu_bound", menuRouteKey: "/overview" },
-  { pattern: "/domains", binding: "menu_bound", menuRouteKey: "/domains", requiresTenantContext: true },
+  {
+    pattern: "/domains",
+    binding: "menu_bound",
+    menuRouteKey: "/domains",
+    requiresTenantContext: true,
+  },
   { pattern: "/media", binding: "menu_bound", menuRouteKey: "/media" },
   { pattern: "/overview", binding: "menu_bound", menuRouteKey: "/overview" },
   { pattern: "/platform-health", binding: "menu_bound", menuRouteKey: "/platform-health" },
@@ -164,31 +166,91 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
   { pattern: "/user-groups", binding: "menu_bound", menuRouteKey: "/user-groups" },
   { pattern: "/user-groups/[id]", binding: "menu_bound", menuRouteKey: "/user-groups" },
   { pattern: "/users", binding: "menu_bound", menuRouteKey: "/users", requiresTenantContext: true },
-  { pattern: "/settings/permissions", binding: "menu_bound", menuRouteKey: "/settings/permissions" },
-  { pattern: "/settings/identity-providers", binding: "menu_bound", menuRouteKey: "/settings/identity-providers" },
-  { pattern: "/settings/identity-providers/create", binding: "menu_bound", menuRouteKey: "/settings/identity-providers" },
-  { pattern: "/settings/identity-providers/[id]", binding: "menu_bound", menuRouteKey: "/settings/identity-providers" },
+  {
+    pattern: "/settings/permissions",
+    binding: "menu_bound",
+    menuRouteKey: "/settings/permissions",
+  },
+  {
+    pattern: "/settings/identity-providers",
+    binding: "menu_bound",
+    menuRouteKey: "/settings/identity-providers",
+  },
+  {
+    pattern: "/settings/identity-providers/create",
+    binding: "menu_bound",
+    menuRouteKey: "/settings/identity-providers",
+  },
+  {
+    pattern: "/settings/identity-providers/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/settings/identity-providers",
+  },
   { pattern: "/settings/oauth-apps", binding: "menu_bound", menuRouteKey: "/settings/oauth-apps" },
-  { pattern: "/settings/oauth-apps/create", binding: "menu_bound", menuRouteKey: "/settings/oauth-apps" },
-  { pattern: "/settings/oauth-apps/[id]", binding: "menu_bound", menuRouteKey: "/settings/oauth-apps" },
+  {
+    pattern: "/settings/oauth-apps/create",
+    binding: "menu_bound",
+    menuRouteKey: "/settings/oauth-apps",
+  },
+  {
+    pattern: "/settings/oauth-apps/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/settings/oauth-apps",
+  },
 
   // Communication
-  { pattern: "/communication/message-composer", binding: "menu_bound", menuRouteKey: "/communication/message-composer" },
-  { pattern: "/communication/notifications", binding: "menu_bound", menuRouteKey: "/communication/notifications" },
-  { pattern: "/communication/templates", binding: "menu_bound", menuRouteKey: "/communication/templates" },
-  { pattern: "/communication/templates/new", binding: "menu_bound", menuRouteKey: "/communication/templates" },
-  { pattern: "/communication/templates/[id]/edit", binding: "menu_bound", menuRouteKey: "/communication/templates" },
+  {
+    pattern: "/communication/message-composer",
+    binding: "menu_bound",
+    menuRouteKey: "/communication/message-composer",
+  },
+  {
+    pattern: "/communication/notifications",
+    binding: "menu_bound",
+    menuRouteKey: "/communication/notifications",
+  },
+  {
+    pattern: "/communication/templates",
+    binding: "menu_bound",
+    menuRouteKey: "/communication/templates",
+  },
+  {
+    pattern: "/communication/templates/new",
+    binding: "menu_bound",
+    menuRouteKey: "/communication/templates",
+  },
+  {
+    pattern: "/communication/templates/[id]/edit",
+    binding: "menu_bound",
+    menuRouteKey: "/communication/templates",
+  },
 
   // Compliance
   { pattern: "/compliance", binding: "menu_bound", menuRouteKey: "/compliance" },
   { pattern: "/compliance/consent", binding: "menu_bound", menuRouteKey: "/compliance/consent" },
-  { pattern: "/compliance/data-inventory", binding: "menu_bound", menuRouteKey: "/compliance/data-inventory" },
+  {
+    pattern: "/compliance/data-inventory",
+    binding: "menu_bound",
+    menuRouteKey: "/compliance/data-inventory",
+  },
   { pattern: "/compliance/dsr", binding: "menu_bound", menuRouteKey: "/compliance/dsr" },
   { pattern: "/compliance/dsr/[id]", binding: "menu_bound", menuRouteKey: "/compliance/dsr" },
-  { pattern: "/compliance/regulations", binding: "menu_bound", menuRouteKey: "/compliance/regulations" },
+  {
+    pattern: "/compliance/regulations",
+    binding: "menu_bound",
+    menuRouteKey: "/compliance/regulations",
+  },
   { pattern: "/compliance/reports", binding: "menu_bound", menuRouteKey: "/compliance/reports" },
-  { pattern: "/compliance/reports/[id]", binding: "menu_bound", menuRouteKey: "/compliance/reports" },
-  { pattern: "/compliance/retention", binding: "menu_bound", menuRouteKey: "/compliance/retention" },
+  {
+    pattern: "/compliance/reports/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/compliance/reports",
+  },
+  {
+    pattern: "/compliance/retention",
+    binding: "menu_bound",
+    menuRouteKey: "/compliance/retention",
+  },
 
   // CRM
   { pattern: "/crm", binding: "menu_bound", menuRouteKey: "/crm" },
@@ -207,128 +269,648 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
 
   // Custom Fields
   { pattern: "/custom-fields", binding: "menu_bound", menuRouteKey: "/custom-fields" },
-  { pattern: "/custom-fields/entity-types", binding: "menu_bound", menuRouteKey: "/custom-fields/entity-types" },
-  { pattern: "/custom-fields/field-groups", binding: "menu_bound", menuRouteKey: "/custom-fields/field-groups" },
-  { pattern: "/custom-fields/option-sets", binding: "menu_bound", menuRouteKey: "/custom-fields/option-sets" },
+  {
+    pattern: "/custom-fields/entity-types",
+    binding: "menu_bound",
+    menuRouteKey: "/custom-fields/entity-types",
+  },
+  {
+    pattern: "/custom-fields/field-groups",
+    binding: "menu_bound",
+    menuRouteKey: "/custom-fields/field-groups",
+  },
+  {
+    pattern: "/custom-fields/option-sets",
+    binding: "menu_bound",
+    menuRouteKey: "/custom-fields/option-sets",
+  },
   { pattern: "/custom-fields/security", binding: "menu_bound", menuRouteKey: "/custom-fields" },
-  { pattern: "/custom-fields/value-types", binding: "menu_bound", menuRouteKey: "/custom-fields/value-types" },
+  {
+    pattern: "/custom-fields/value-types",
+    binding: "menu_bound",
+    menuRouteKey: "/custom-fields/value-types",
+  },
 
   // Customization & Studio
-  { pattern: "/customization/branding", binding: "menu_bound", menuRouteKey: "/customization/branding", requiresTenantContext: true },
-  { pattern: "/customization/gallery", binding: "menu_bound", menuRouteKey: "/customization/gallery" },
+  {
+    pattern: "/customization/branding",
+    binding: "menu_bound",
+    menuRouteKey: "/customization/branding",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/customization/gallery",
+    binding: "menu_bound",
+    menuRouteKey: "/customization/gallery",
+  },
   { pattern: "/customization/menus", binding: "menu_bound", menuRouteKey: "/customization/menus" },
-  { pattern: "/customization/menus/customize", binding: "menu_bound", menuRouteKey: "/customization/menus" },
-  { pattern: "/customization/themes", binding: "menu_bound", menuRouteKey: "/customization/themes" },
-  { pattern: "/customizer", binding: "menu_bound", menuRouteKey: "/customizer", requiresTenantContext: true },
+  {
+    pattern: "/customization/menus/customize",
+    binding: "menu_bound",
+    menuRouteKey: "/customization/menus",
+  },
+  {
+    pattern: "/customization/themes",
+    binding: "menu_bound",
+    menuRouteKey: "/customization/themes",
+  },
+  {
+    pattern: "/customizer",
+    binding: "menu_bound",
+    menuRouteKey: "/customizer",
+    requiresTenantContext: true,
+  },
   { pattern: "/dashboard-preview", binding: "menu_bound", menuRouteKey: "/customizer" },
   { pattern: "/studio-preview", binding: "menu_bound", menuRouteKey: "/customizer" },
 
   // Data Exchange (Tenant Context Required)
-  { pattern: "/data-exchange", binding: "menu_bound", menuRouteKey: "/data-exchange", requiresTenantContext: true },
-  { pattern: "/data-exchange/jobs", binding: "menu_bound", menuRouteKey: "/data-exchange/jobs", requiresTenantContext: true },
-  { pattern: "/data-exchange/presets", binding: "menu_bound", menuRouteKey: "/data-exchange/presets", requiresTenantContext: true },
+  {
+    pattern: "/data-exchange",
+    binding: "menu_bound",
+    menuRouteKey: "/data-exchange",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/data-exchange/jobs",
+    binding: "menu_bound",
+    menuRouteKey: "/data-exchange/jobs",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/data-exchange/presets",
+    binding: "menu_bound",
+    menuRouteKey: "/data-exchange/presets",
+    requiresTenantContext: true,
+  },
 
   // Billing, Payments & Entitlements
-  { pattern: "/entitlements/analytics", binding: "menu_bound", menuRouteKey: "/entitlements/analytics" },
-  { pattern: "/entitlements/billing-hub", binding: "menu_bound", menuRouteKey: "/entitlements/billing-hub" },
-  { pattern: "/entitlements/commission-invoices", binding: "menu_bound", menuRouteKey: "/entitlements/commission-invoices" },
-  { pattern: "/entitlements/commission-ledger", binding: "menu_bound", menuRouteKey: "/entitlements/commission-ledger" },
-  { pattern: "/entitlements/commissions", binding: "menu_bound", menuRouteKey: "/entitlements/commissions" },
-  { pattern: "/entitlements/edition-categories", binding: "menu_bound", menuRouteKey: "/entitlements/edition-categories" },
-  { pattern: "/entitlements/editions", binding: "menu_bound", menuRouteKey: "/entitlements/editions" },
-  { pattern: "/entitlements/editions/compare", binding: "menu_bound", menuRouteKey: "/entitlements/editions" },
-  { pattern: "/entitlements/editions/create", binding: "menu_bound", menuRouteKey: "/entitlements/editions" },
-  { pattern: "/entitlements/editions/[id]", binding: "menu_bound", menuRouteKey: "/entitlements/editions" },
-  { pattern: "/entitlements/editions/[id]/edit", binding: "menu_bound", menuRouteKey: "/entitlements/editions" },
-  { pattern: "/entitlements/editions/[id]/overview", binding: "menu_bound", menuRouteKey: "/entitlements/editions" },
-  { pattern: "/entitlements/features", binding: "menu_bound", menuRouteKey: "/entitlements/features" },
-  { pattern: "/entitlements/invoices", binding: "menu_bound", menuRouteKey: "/entitlements/invoices" },
-  { pattern: "/entitlements/onboarding/questions", binding: "menu_bound", menuRouteKey: "/entitlements/onboarding/questions" },
-  { pattern: "/entitlements/onboarding/rules", binding: "menu_bound", menuRouteKey: "/entitlements/onboarding/rules" },
-  { pattern: "/entitlements/overrides/[tenantId]", binding: "menu_bound", menuRouteKey: "/tenants" },
-  { pattern: "/entitlements/payouts", binding: "menu_bound", menuRouteKey: "/entitlements/payouts", requiresTenantContext: true },
-  { pattern: "/entitlements/platform-stripe", binding: "menu_bound", menuRouteKey: "/entitlements/platform-stripe" },
-  { pattern: "/entitlements/signup-content", binding: "menu_bound", menuRouteKey: "/entitlements/onboarding/questions" },
-  { pattern: "/entitlements/subscriptions/[tenantId]", binding: "menu_bound", menuRouteKey: "/tenants" },
-  { pattern: "/entitlements/tenant-feature-definitions", binding: "menu_bound", menuRouteKey: "/entitlements/tenant-feature-definitions", requiresTenantContext: true },
-  { pattern: "/entitlements/tenant-feature-definitions/create", binding: "menu_bound", menuRouteKey: "/entitlements/tenant-feature-definitions", requiresTenantContext: true },
-  { pattern: "/entitlements/tenant-feature-definitions/[id]", binding: "menu_bound", menuRouteKey: "/entitlements/tenant-feature-definitions", requiresTenantContext: true },
-  { pattern: "/entitlements/tenant-feature-definitions/[id]/edit", binding: "menu_bound", menuRouteKey: "/entitlements/tenant-feature-definitions", requiresTenantContext: true },
-  { pattern: "/entitlements/tenant-plans", binding: "menu_bound", menuRouteKey: "/entitlements/tenant-plans", requiresTenantContext: true },
-  { pattern: "/entitlements/tenant-plans/compare", binding: "menu_bound", menuRouteKey: "/entitlements/tenant-plans", requiresTenantContext: true },
-  { pattern: "/entitlements/tenant-plans/create", binding: "menu_bound", menuRouteKey: "/entitlements/tenant-plans", requiresTenantContext: true },
-  { pattern: "/entitlements/tenant-plans/[id]", binding: "menu_bound", menuRouteKey: "/entitlements/tenant-plans", requiresTenantContext: true },
-  { pattern: "/entitlements/tenant-plans/[id]/edit", binding: "menu_bound", menuRouteKey: "/entitlements/tenant-plans", requiresTenantContext: true },
-  { pattern: "/entitlements/user-subscriptions", binding: "menu_bound", menuRouteKey: "/entitlements/user-subscriptions", requiresTenantContext: true },
-  { pattern: "/my-payment-methods", binding: "menu_bound", menuRouteKey: "/my-payment-methods", requiresTenantContext: true },
-  { pattern: "/my-stripe-account", binding: "menu_bound", menuRouteKey: "/my-stripe-account", requiresTenantContext: true },
+  {
+    pattern: "/entitlements/analytics",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/analytics",
+  },
+  {
+    pattern: "/entitlements/billing-hub",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/billing-hub",
+  },
+  {
+    pattern: "/entitlements/commission-invoices",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/commission-invoices",
+  },
+  {
+    pattern: "/entitlements/commission-ledger",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/commission-ledger",
+  },
+  {
+    pattern: "/entitlements/commissions",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/commissions",
+  },
+  {
+    pattern: "/entitlements/edition-categories",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/edition-categories",
+  },
+  {
+    pattern: "/entitlements/editions",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/editions",
+  },
+  {
+    pattern: "/entitlements/editions/compare",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/editions",
+  },
+  {
+    pattern: "/entitlements/editions/create",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/editions",
+  },
+  {
+    pattern: "/entitlements/editions/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/editions",
+  },
+  {
+    pattern: "/entitlements/editions/[id]/edit",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/editions",
+  },
+  {
+    pattern: "/entitlements/editions/[id]/overview",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/editions",
+  },
+  {
+    pattern: "/entitlements/features",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/features",
+  },
+  {
+    pattern: "/entitlements/invoices",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/invoices",
+  },
+  {
+    pattern: "/entitlements/onboarding/questions",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/onboarding/questions",
+  },
+  {
+    pattern: "/entitlements/onboarding/rules",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/onboarding/rules",
+  },
+  {
+    pattern: "/entitlements/overrides/[tenantId]",
+    binding: "menu_bound",
+    menuRouteKey: "/tenants",
+  },
+  {
+    pattern: "/entitlements/payouts",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/payouts",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/entitlements/platform-stripe",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/platform-stripe",
+  },
+  {
+    pattern: "/entitlements/signup-content",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/onboarding/questions",
+  },
+  {
+    pattern: "/entitlements/subscriptions/[tenantId]",
+    binding: "menu_bound",
+    menuRouteKey: "/tenants",
+  },
+  {
+    pattern: "/entitlements/tenant-feature-definitions",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/tenant-feature-definitions",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/entitlements/tenant-feature-definitions/create",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/tenant-feature-definitions",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/entitlements/tenant-feature-definitions/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/tenant-feature-definitions",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/entitlements/tenant-feature-definitions/[id]/edit",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/tenant-feature-definitions",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/entitlements/tenant-plans",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/tenant-plans",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/entitlements/tenant-plans/compare",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/tenant-plans",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/entitlements/tenant-plans/create",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/tenant-plans",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/entitlements/tenant-plans/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/tenant-plans",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/entitlements/tenant-plans/[id]/edit",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/tenant-plans",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/entitlements/user-subscriptions",
+    binding: "menu_bound",
+    menuRouteKey: "/entitlements/user-subscriptions",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/my-payment-methods",
+    binding: "menu_bound",
+    menuRouteKey: "/my-payment-methods",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/my-stripe-account",
+    binding: "menu_bound",
+    menuRouteKey: "/my-stripe-account",
+    requiresTenantContext: true,
+  },
   { pattern: "/payment-gateways", binding: "menu_bound", menuRouteKey: "/payment-gateways" },
 
   // HRMS & Work Management
-  { pattern: "/hrms", binding: "menu_bound", menuRouteKey: "/hrms" },
-  { pattern: "/hrms/certifications", binding: "menu_bound", menuRouteKey: "/hrms/certifications" },
-  { pattern: "/hrms/employment-records", binding: "menu_bound", menuRouteKey: "/hrms/employment-records" },
-  { pattern: "/hrms/qualifications", binding: "menu_bound", menuRouteKey: "/hrms/qualifications" },
-  { pattern: "/hrms/staff-assignments", binding: "menu_bound", menuRouteKey: "/hrms/staff-assignments" },
-  { pattern: "/hrms/staff-availabilities", binding: "menu_bound", menuRouteKey: "/hrms/staff-availabilities" },
-  { pattern: "/hrms/staff-competencies", binding: "menu_bound", menuRouteKey: "/hrms/staff-competencies" },
-  { pattern: "/hrms/staff-members", binding: "menu_bound", menuRouteKey: "/hrms/staff-members" },
+  { pattern: "/hrms", binding: "menu_bound", menuRouteKey: "/hrms", requiresTenantContext: true },
+  {
+    pattern: "/hrms/attendance",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/attendance",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/certifications",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/certifications",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/employees",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/employees",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/employees/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/employees",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/employment-records",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/employment-records",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/job-grades",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/job-grades",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/job-positions",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/job-positions",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/jobs",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/jobs",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/leaves",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/leaves",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/payroll",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/payroll",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/qualifications",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/qualifications",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/recruitment",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/recruitment",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/recruitment/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/recruitment",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/shift-templates",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/shift-templates",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/staff-assignments",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/staff-assignments",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/staff-availabilities",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/staff-availabilities",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/staff-competencies",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/staff-competencies",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/staff-members",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/staff-members",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/hrms/work-schedules",
+    binding: "menu_bound",
+    menuRouteKey: "/hrms/work-schedules",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/organization/departments",
+    binding: "menu_bound",
+    menuRouteKey: "/organization/departments",
+    requiresTenantContext: true,
+  },
   { pattern: "/work-items", binding: "menu_bound", menuRouteKey: "/work-items" },
 
   // Integrations
-  { pattern: "/integrations/apikeys", binding: "menu_bound", menuRouteKey: "/integrations/apikeys", requiresTenantContext: true },
-  { pattern: "/integrations/apikeys/[id]", binding: "menu_bound", menuRouteKey: "/integrations/apikeys", requiresTenantContext: true },
-  { pattern: "/integrations/webhooks", binding: "menu_bound", menuRouteKey: "/integrations/webhooks" },
-  { pattern: "/integrations/webhooks/[id]", binding: "menu_bound", menuRouteKey: "/integrations/webhooks" },
+  {
+    pattern: "/integrations/apikeys",
+    binding: "menu_bound",
+    menuRouteKey: "/integrations/apikeys",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/integrations/apikeys/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/integrations/apikeys",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/integrations/webhooks",
+    binding: "menu_bound",
+    menuRouteKey: "/integrations/webhooks",
+  },
+  {
+    pattern: "/integrations/webhooks/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/integrations/webhooks",
+  },
 
   // Marketplace
   { pattern: "/marketplace", binding: "menu_bound", menuRouteKey: "/marketplace" },
-  { pattern: "/marketplace/categories", binding: "menu_bound", menuRouteKey: "/marketplace/categories" },
-  { pattern: "/marketplace/developers", binding: "menu_bound", menuRouteKey: "/marketplace/developers" },
-  { pattern: "/marketplace/financials", binding: "menu_bound", menuRouteKey: "/marketplace/financials" },
-  { pattern: "/marketplace/my-earnings", binding: "menu_bound", menuRouteKey: "/marketplace/my-earnings", requiresTenantContext: true },
-  { pattern: "/marketplace/my-profile", binding: "menu_bound", menuRouteKey: "/marketplace/my-profile", requiresTenantContext: true },
-  { pattern: "/marketplace/my-submissions", binding: "menu_bound", menuRouteKey: "/marketplace/my-submissions", requiresTenantContext: true },
+  {
+    pattern: "/marketplace/categories",
+    binding: "menu_bound",
+    menuRouteKey: "/marketplace/categories",
+  },
+  {
+    pattern: "/marketplace/developers",
+    binding: "menu_bound",
+    menuRouteKey: "/marketplace/developers",
+  },
+  {
+    pattern: "/marketplace/financials",
+    binding: "menu_bound",
+    menuRouteKey: "/marketplace/financials",
+  },
+  {
+    pattern: "/marketplace/my-earnings",
+    binding: "menu_bound",
+    menuRouteKey: "/marketplace/my-earnings",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/marketplace/my-profile",
+    binding: "menu_bound",
+    menuRouteKey: "/marketplace/my-profile",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/marketplace/my-submissions",
+    binding: "menu_bound",
+    menuRouteKey: "/marketplace/my-submissions",
+    requiresTenantContext: true,
+  },
   { pattern: "/marketplace/reviews", binding: "menu_bound", menuRouteKey: "/marketplace/reviews" },
-  { pattern: "/marketplace/submissions", binding: "menu_bound", menuRouteKey: "/marketplace/submissions" },
+  {
+    pattern: "/marketplace/submissions",
+    binding: "menu_bound",
+    menuRouteKey: "/marketplace/submissions",
+  },
   { pattern: "/marketplace/[id]", binding: "menu_bound", menuRouteKey: "/marketplace" },
 
   // Party Kernel
   { pattern: "/party-kernel", binding: "menu_bound", menuRouteKey: "/party-kernel" },
   { pattern: "/party-kernel/contact-points", binding: "menu_bound", menuRouteKey: "/party-kernel" },
-  { pattern: "/party-kernel/merge-candidates", binding: "menu_bound", menuRouteKey: "/party-kernel" },
-  { pattern: "/party-kernel/parties", binding: "menu_bound", menuRouteKey: "/party-kernel/parties" },
-  { pattern: "/party-kernel/parties/[id]", binding: "menu_bound", menuRouteKey: "/party-kernel/parties" },
-  { pattern: "/party-kernel/party-organizations", binding: "menu_bound", menuRouteKey: "/party-kernel" },
+  {
+    pattern: "/party-kernel/merge-candidates",
+    binding: "menu_bound",
+    menuRouteKey: "/party-kernel",
+  },
+  {
+    pattern: "/party-kernel/parties",
+    binding: "menu_bound",
+    menuRouteKey: "/party-kernel/parties",
+  },
+  {
+    pattern: "/party-kernel/parties/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/party-kernel/parties",
+  },
+  {
+    pattern: "/party-kernel/party-organizations",
+    binding: "menu_bound",
+    menuRouteKey: "/party-kernel",
+  },
   { pattern: "/party-kernel/party-people", binding: "menu_bound", menuRouteKey: "/party-kernel" },
-  { pattern: "/party-kernel/party-relationships", binding: "menu_bound", menuRouteKey: "/party-kernel" },
+  {
+    pattern: "/party-kernel/party-relationships",
+    binding: "menu_bound",
+    menuRouteKey: "/party-kernel",
+  },
   { pattern: "/party-kernel/party-roles", binding: "menu_bound", menuRouteKey: "/party-kernel" },
 
   // Plugins
-  { pattern: "/plugins/catalog", binding: "menu_bound", menuRouteKey: "/plugins/catalog", requiresTenantContext: true },
+  {
+    pattern: "/plugins/catalog",
+    binding: "menu_bound",
+    menuRouteKey: "/plugins/catalog",
+    requiresTenantContext: true,
+  },
   { pattern: "/plugins/definitions", binding: "menu_bound", menuRouteKey: "/plugins/definitions" },
-  { pattern: "/plugins/installed", binding: "menu_bound", menuRouteKey: "/plugins/installed", requiresTenantContext: true },
+  {
+    pattern: "/plugins/installed",
+    binding: "menu_bound",
+    menuRouteKey: "/plugins/installed",
+    requiresTenantContext: true,
+  },
   { pattern: "/plugins/logs", binding: "menu_bound", menuRouteKey: "/plugins/logs" },
-  { pattern: "/plugins/[installationId]", binding: "menu_bound", menuRouteKey: "/plugins/installed", requiresTenantContext: true },
-  { pattern: "/plugins/[installationId]/logs", binding: "menu_bound", menuRouteKey: "/plugins/installed", requiresTenantContext: true },
-  { pattern: "/plugins/[installationId]/settings", binding: "menu_bound", menuRouteKey: "/plugins/installed", requiresTenantContext: true },
+  {
+    pattern: "/plugins/[installationId]",
+    binding: "menu_bound",
+    menuRouteKey: "/plugins/installed",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/plugins/[installationId]/logs",
+    binding: "menu_bound",
+    menuRouteKey: "/plugins/installed",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/plugins/[installationId]/settings",
+    binding: "menu_bound",
+    menuRouteKey: "/plugins/installed",
+    requiresTenantContext: true,
+  },
 
   // Venue Operations
   { pattern: "/venue", binding: "menu_bound", menuRouteKey: "/venue" },
   { pattern: "/venue/attention", binding: "menu_bound", menuRouteKey: "/venue/attention" },
   { pattern: "/venue/bookings/new", binding: "menu_bound", menuRouteKey: "/venue/bookings/new" },
-  { pattern: "/venue/bookings/[reservationId]", binding: "menu_bound", menuRouteKey: "/venue/calendar" },
+  {
+    pattern: "/venue/bookings/[reservationId]",
+    binding: "menu_bound",
+    menuRouteKey: "/venue/calendar",
+  },
   { pattern: "/venue/calendar", binding: "menu_bound", menuRouteKey: "/venue/calendar" },
   { pattern: "/venue/customers", binding: "menu_bound", menuRouteKey: "/venue/customers" },
   { pattern: "/venue/facilities", binding: "menu_bound", menuRouteKey: "/venue/facilities" },
   { pattern: "/venue/money", binding: "menu_bound", menuRouteKey: "/venue/money" },
-  { pattern: "/venue/money/payments", binding: "menu_bound", menuRouteKey: "/venue/money/payments" },
-  { pattern: "/venue/money/receivables", binding: "menu_bound", menuRouteKey: "/venue/money/receivables" },
+  {
+    pattern: "/venue/money/payments",
+    binding: "menu_bound",
+    menuRouteKey: "/venue/money/payments",
+  },
+  {
+    pattern: "/venue/money/receivables",
+    binding: "menu_bound",
+    menuRouteKey: "/venue/money/receivables",
+  },
   { pattern: "/venue/pricing", binding: "menu_bound", menuRouteKey: "/venue/pricing" },
   { pattern: "/venue/reports", binding: "menu_bound", menuRouteKey: "/venue/reports" },
   { pattern: "/venue/resources", binding: "menu_bound", menuRouteKey: "/venue/resources" },
   { pattern: "/venue/resources/[id]", binding: "menu_bound", menuRouteKey: "/venue/resources" },
   { pattern: "/venue/settings", binding: "menu_bound", menuRouteKey: "/venue/settings" },
+  // Academy Operations
+  {
+    pattern: "/academy",
+    binding: "menu_bound",
+    menuRouteKey: "/academy",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/academy/athletes",
+    binding: "menu_bound",
+    menuRouteKey: "/academy/athletes",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/academy/attendance",
+    binding: "menu_bound",
+    menuRouteKey: "/academy/attendance",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/academy/attendance/[sessionId]",
+    binding: "menu_bound",
+    menuRouteKey: "/academy/attendance",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/academy/enrollments",
+    binding: "menu_bound",
+    menuRouteKey: "/academy/enrollments",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/academy/fees-receivables",
+    binding: "menu_bound",
+    menuRouteKey: "/academy/fees-receivables",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/academy/groups",
+    binding: "menu_bound",
+    menuRouteKey: "/academy/groups",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/academy/groups/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/academy/groups",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/academy/locations",
+    binding: "menu_bound",
+    menuRouteKey: "/academy/locations",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/academy/offerings",
+    binding: "menu_bound",
+    menuRouteKey: "/academy/offerings",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/academy/programs",
+    binding: "menu_bound",
+    menuRouteKey: "/academy/programs",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/academy/reports",
+    binding: "menu_bound",
+    menuRouteKey: "/academy/reports",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/academy/seasons",
+    binding: "menu_bound",
+    menuRouteKey: "/academy/seasons",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/academy/sessions",
+    binding: "menu_bound",
+    menuRouteKey: "/academy/sessions",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/academy/sessions/[id]",
+    binding: "menu_bound",
+    menuRouteKey: "/academy/sessions",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/academy/setup/sports",
+    binding: "menu_bound",
+    menuRouteKey: "/academy/setup/sports",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/academy/trials",
+    binding: "menu_bound",
+    menuRouteKey: "/academy/trials",
+    requiresTenantContext: true,
+  },
 ] as const;
 
 const EXACT_MANIFEST_MAP = new Map<string, AppRouteManifestEntry>();
@@ -392,7 +974,7 @@ export function matchAppRoute(pathname: string): AppRouteManifestEntry | null {
  */
 export function isManifestPublicRoute(
   pathname: string,
-  nodeEnv: string | undefined = process.env.NODE_ENV
+  nodeEnv: string | undefined = process.env.NODE_ENV,
 ): boolean {
   const entry = matchAppRoute(pathname);
   if (!entry || entry.binding !== "public") return false;
@@ -406,7 +988,7 @@ export function isManifestPublicRoute(
  */
 export function isManifestShellRoute(
   pathname: string,
-  nodeEnv: string | undefined = process.env.NODE_ENV
+  nodeEnv: string | undefined = process.env.NODE_ENV,
 ): boolean {
   const entry = matchAppRoute(pathname);
   if (!entry || entry.binding !== "shell_authenticated") return false;
@@ -415,7 +997,7 @@ export function isManifestShellRoute(
 }
 
 export const MANIFEST_PUBLIC_PATTERNS = APP_ROUTE_MANIFEST.filter(
-  (e) => e.binding === "public"
+  (e) => e.binding === "public",
 ).map((e) => e.pattern);
 
 export const MANIFEST_STATIC_PREFIX_COUNT = STATIC_SEGMENT_PREFIX_ENTRIES.length;

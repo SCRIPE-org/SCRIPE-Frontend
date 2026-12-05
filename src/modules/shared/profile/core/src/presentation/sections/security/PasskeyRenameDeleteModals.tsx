@@ -156,7 +156,8 @@ export function PasskeyRenameDeleteModals({
                   id="rename-passkey-input"
                   value={renameValue}
                   onChange={(e) => {
-                    if (renameTarget) setRenameDraft({ id: renameTarget.id, value: e.target.value });
+                    if (renameTarget)
+                      setRenameDraft({ id: renameTarget.id, value: e.target.value });
                   }}
                   maxLength={100}
                   required
@@ -231,10 +232,24 @@ export function PasskeyRenameDeleteModals({
             </div>
           )}
           <DialogFooter className="gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={handleDeleteClose} className="border-nx-line text-nx-ink-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleDeleteClose}
+              className="border-nx-line text-nx-ink-2"
+            >
               {t("profile.common.cancel")}
             </Button>
-            <Button type="button" variant="destructive" size="sm" onClick={() => void handleDelete()} disabled={isRemovingPasskey} data-testid="confirm-delete-passkey-btn" className="font-semibold gap-1.5">
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={() => void handleDelete()}
+              disabled={isRemovingPasskey}
+              data-testid="confirm-delete-passkey-btn"
+              className="font-semibold gap-1.5"
+            >
               {isRemovingPasskey && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>{t("profile.passkeys.deleteConfirmBtn")}</span>
             </Button>

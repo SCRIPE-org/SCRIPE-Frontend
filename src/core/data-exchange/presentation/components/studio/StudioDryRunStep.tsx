@@ -5,14 +5,7 @@ import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
 import { Badge } from "@core/ui/badge";
 import { Card } from "@core/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@core/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 import { getEntityDisplayName } from "../../utils/entity-display-names";
@@ -34,25 +27,40 @@ export function StudioDryRunStep({ dryRunResult }: StudioDryRunStepProps) {
     <div className="space-y-5">
       {/* Quota / Readiness Alert */}
       {!dryRunResult.quotaPassed ? (
-        <Alert variant="destructive" className="border-destructive/35 bg-destructive/10 text-nx-danger">
+        <Alert
+          variant="destructive"
+          className="border-destructive/35 bg-destructive/10 text-nx-danger"
+        >
           <XCircle className="h-4 w-4 text-nx-danger shrink-0" />
-          <AlertTitle className="text-sm font-semibold text-nx-ink">{t("dataExchange.dryRun.quotaBlockedTitle")}</AlertTitle>
+          <AlertTitle className="text-sm font-semibold text-nx-ink">
+            {t("dataExchange.dryRun.quotaBlockedTitle")}
+          </AlertTitle>
           <AlertDescription className="text-xs text-nx-ink-2 mt-1">
             {dryRunResult.quotaDenialReason || t("dataExchange.dryRun.quotaBlockedDesc")}
           </AlertDescription>
         </Alert>
       ) : dryRunResult.validRows === 0 ? (
-        <Alert variant="destructive" className="border-destructive/35 bg-destructive/10 text-nx-danger">
+        <Alert
+          variant="destructive"
+          className="border-destructive/35 bg-destructive/10 text-nx-danger"
+        >
           <XCircle className="h-4 w-4 text-nx-danger shrink-0" />
-          <AlertTitle className="text-sm font-semibold text-nx-ink">{t("dataExchange.dryRun.zeroValidTitle")}</AlertTitle>
+          <AlertTitle className="text-sm font-semibold text-nx-ink">
+            {t("dataExchange.dryRun.zeroValidTitle")}
+          </AlertTitle>
           <AlertDescription className="text-xs text-nx-ink-2 mt-1">
             {t("dataExchange.dryRun.zeroValidDesc")}
           </AlertDescription>
         </Alert>
       ) : dryRunResult.invalidRows > 0 ? (
-        <Alert variant="warning" className="border-warning-strong/40 bg-warning/15 text-nx-warning-strong">
+        <Alert
+          variant="warning"
+          className="border-warning-strong/40 bg-warning/15 text-nx-warning-strong"
+        >
           <AlertTriangle className="h-4 w-4 text-nx-warning-strong shrink-0" />
-          <AlertTitle className="text-sm font-semibold text-nx-ink">{t("dataExchange.dryRun.partialReadyTitle")}</AlertTitle>
+          <AlertTitle className="text-sm font-semibold text-nx-ink">
+            {t("dataExchange.dryRun.partialReadyTitle")}
+          </AlertTitle>
           <AlertDescription className="text-xs text-nx-ink mt-1">
             {t("dataExchange.dryRun.partialReadyDesc", {
               valid: dryRunResult.validRows,
@@ -63,7 +71,9 @@ export function StudioDryRunStep({ dryRunResult }: StudioDryRunStepProps) {
       ) : (
         <Alert variant="success" className="border-success/30 bg-success/10">
           <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
-          <AlertTitle className="text-sm font-semibold">{t("dataExchange.dryRun.allValidTitle")}</AlertTitle>
+          <AlertTitle className="text-sm font-semibold">
+            {t("dataExchange.dryRun.allValidTitle")}
+          </AlertTitle>
           <AlertDescription className="text-xs text-nx-ink-2 mt-1">
             {t("dataExchange.dryRun.allValidDesc", { valid: dryRunResult.validRows })}
           </AlertDescription>
@@ -73,15 +83,31 @@ export function StudioDryRunStep({ dryRunResult }: StudioDryRunStepProps) {
       {/* Metrics Strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {[
-          { label: t("dataExchange.dryRun.totalRows"), value: dryRunResult.totalRows, tone: "text-nx-ink" },
-          { label: t("dataExchange.dryRun.validRows"), value: dryRunResult.validRows, tone: "text-success" },
+          {
+            label: t("dataExchange.dryRun.totalRows"),
+            value: dryRunResult.totalRows,
+            tone: "text-nx-ink",
+          },
+          {
+            label: t("dataExchange.dryRun.validRows"),
+            value: dryRunResult.validRows,
+            tone: "text-success",
+          },
           {
             label: t("dataExchange.dryRun.invalidRows"),
             value: dryRunResult.invalidRows,
             tone: dryRunResult.invalidRows > 0 ? "text-nx-danger" : "text-nx-ink-2",
           },
-          { label: t("dataExchange.dryRun.estimatedInserts"), value: dryRunResult.estimatedNewInserts, tone: "text-nx-accent" },
-          { label: t("dataExchange.dryRun.estimatedUpdates"), value: dryRunResult.estimatedUpdates, tone: "text-info" },
+          {
+            label: t("dataExchange.dryRun.estimatedInserts"),
+            value: dryRunResult.estimatedNewInserts,
+            tone: "text-nx-accent",
+          },
+          {
+            label: t("dataExchange.dryRun.estimatedUpdates"),
+            value: dryRunResult.estimatedUpdates,
+            tone: "text-info",
+          },
         ].map((metric) => (
           <Card key={metric.label} className="border-nx-line bg-nx-surface p-4 text-nx-ink">
             <p className="text-xs text-nx-ink-2">{metric.label}</p>
@@ -142,7 +168,7 @@ export function StudioDryRunStep({ dryRunResult }: StudioDryRunStepProps) {
                           t("dataExchange.hub.unlimited")
                         )
                       ) : (
-                        s.quotaDenialReason ?? t("dataExchange.dryRun.quotaBlockedBadge")
+                        (s.quotaDenialReason ?? t("dataExchange.dryRun.quotaBlockedBadge"))
                       )}
                     </Badge>
                   </TableCell>
@@ -174,7 +200,9 @@ export function StudioDryRunStep({ dryRunResult }: StudioDryRunStepProps) {
                 <TableRow key={`${err.rowNumber}-${err.columnKey}-${idx}`}>
                   <TableCell className="font-mono tabular-nums text-xs">{err.rowNumber}</TableCell>
                   <TableCell className="text-xs">{err.sheetName}</TableCell>
-                  <TableCell dir="ltr" className="font-mono text-xs text-nx-ink">{err.columnKey}</TableCell>
+                  <TableCell dir="ltr" className="font-mono text-xs text-nx-ink">
+                    {err.columnKey}
+                  </TableCell>
                   <TableCell>
                     <Badge variant="destructive" dir="ltr" className="font-mono text-[10px]">
                       {err.errorCode}

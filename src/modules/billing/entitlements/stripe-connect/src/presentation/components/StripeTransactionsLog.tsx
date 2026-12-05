@@ -1,23 +1,20 @@
-// FILE-EXCEPTION: file length
 "use client";
 
+import { useMemo } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
+import {
+  TanStackCrudTable,
+  CellStatusDot,
+  CellNumeric,
+  CellDate,
+  type DataGridColumn,
+  type CellStatusDotTone,
+} from "@core/crud";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
 import { StatCard } from "@core/ui/stat-card";
-import { Badge, type BadgeProps } from "@core/ui/badge";
-import { Button } from "@core/ui/button";
-import { SectionState } from "@core/ui/section-state";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { resolveIntlLocale } from "@core/common/utils";
-import {
-  ArrowUpRight,
-  ArrowDownLeft,
-  ChevronLeft,
-  ChevronRight,
-  Zap,
-  Banknote,
-} from "lucide-react";
+import { ArrowUpRight, ArrowDownLeft, Zap, Banknote } from "lucide-react";
 import type { TenantTransactionsResult } from "../../domain/entities/ConnectAccount";
 
 const TXN_STATUS_OPTIONS = [
@@ -29,10 +26,10 @@ const TXN_STATUS_OPTIONS = [
 ] as const;
 const TXN_TYPE_OPTIONS = ["ALL", "Payment", "Refund", "PartialRefund"] as const;
 
-const STATUS_VARIANT: Record<string, BadgeProps["variant"]> = {
+const STATUS_TONE: Record<string, CellStatusDotTone> = {
   Pending: "warning",
   Collected: "success",
-  Refunded: "destructive",
+  Refunded: "danger",
   PartiallyRefunded: "warning",
 };
 
@@ -43,14 +40,19 @@ interface StripeTransactionsLogProps {
   pageSize: number;
   status?: string;
   type?: string;
+  sortColumn?: string;
+  sortDirection?: "asc" | "desc";
+  onSortChange?: (column: string, direction: "asc" | "desc") => void;
+  onRefresh?: () => void;
   setPage: (p: number) => void;
   setStatus: (s: string | undefined) => void;
   setType: (t: string | undefined) => void;
 }
 
+type StripeTxnItem = NonNullable<TenantTransactionsResult["transactions"]>["items"][number];
+
 /**
- * Presentation UI component rendering the stripe transactions log.
- * Arranges layout boundaries and accessibility targets (WCAG, tab index) using the core design library (@core/ui/*). Coordinates text fields, submit indicators, and validation warning messages.
+ * Presentation UI component rendering the Stripe transactions log via TanStackCrudTable.
  */
 export function StripeTransactionsLog({
   transactions,
@@ -59,6 +61,10 @@ export function StripeTransactionsLog({
   pageSize,
   status,
   type,
+  sortColumn,
+  sortDirection,
+  onSortChange,
+  onRefresh,
   setPage,
   setStatus,
   setType,
@@ -74,19 +80,6 @@ export function StripeTransactionsLog({
     }).format(amount);
   };
 
-  const formatDate = (dateStr: string) => {
-    return new Intl.DateTimeFormat(resolveIntlLocale(language), {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: "UTC",
-    }).format(new Date(dateStr));
-  };
-
-  // Filter option labels resolve at render time, since the dictionary is only
-  // available inside the component.
   const statusLabel = (value: string) =>
     value === "ALL" ? t("common.all") : t(`entitlements.stripeConnect.status${value}`);
   const typeLabel = (value: string) =>
@@ -95,11 +88,186 @@ export function StripeTransactionsLog({
   const summary = transactions?.summary;
   const txnItems = transactions?.transactions?.items ?? [];
   const totalCount = transactions?.transactions?.totalCount ?? 0;
-  const totalPages = Math.ceil(totalCount / pageSize) || 1;
 
-  // Map undefined/empty to ALL for select components
   const activeStatus = status ?? "ALL";
   const activeType = type ?? "ALL";
+
+  const columns = useMemo<DataGridColumn<StripeTxnItem>[]>(
+    () => [
+      {
+        key: "transactionDate",
+        label: t("entitlements.tenantConnect.txn.col.date"),
+        priority: "core",
+        sortable: true,
+        locked: true,
+        minWidth: 150,
+        render: (_value, txn) => (
+          <CellDate value={txn.transactionDate} format="datetime" timeZone="UTC" />
+        ),
+      },
+      {
+        key: "type",
+        label: t("entitlements.tenantConnect.txn.col.type"),
+        priority: "core",
+        sortable: true,
+        groupable: true,
+        minWidth: 120,
+        render: (_value, txn) => (
+          <CellStatusDot
+            variant="inline"
+            tone={txn.type === "Payment" ? "success" : "danger"}
+            label={t(`entitlements.tenantConnect.txn.type${txn.type}`)}
+          />
+        ),
+      },
+      {
+        key: "grossAmount",
+        label: t("entitlements.tenantConnect.txn.col.gross"),
+        priority: "core",
+        sortable: true,
+        numeric: true,
+        align: "end",
+        minWidth: 120,
+        render: (_value, txn) => (
+          <CellNumeric
+            value={txn.grossAmount}
+            format="currency"
+            currency={txn.currency}
+            minimumFractionDigits={2}
+            maximumFractionDigits={2}
+            emphasize
+          />
+        ),
+      },
+      {
+        key: "platformFee",
+        label: t("entitlements.tenantConnect.txn.col.fee"),
+        priority: "secondary",
+        sortable: true,
+        numeric: true,
+        align: "end",
+        minWidth: 120,
+        render: (_value, txn) => (
+          <CellNumeric
+            value={-txn.platformFee}
+            format="currency"
+            currency={txn.currency}
+            minimumFractionDigits={2}
+            maximumFractionDigits={2}
+            tone="muted"
+          />
+        ),
+      },
+      {
+        key: "netAmount",
+        label: t("entitlements.tenantConnect.txn.col.net"),
+        priority: "core",
+        sortable: true,
+        numeric: true,
+        align: "end",
+        minWidth: 120,
+        render: (_value, txn) => (
+          <CellNumeric
+            value={txn.netAmount}
+            format="currency"
+            currency={txn.currency}
+            minimumFractionDigits={2}
+            maximumFractionDigits={2}
+            emphasize
+          />
+        ),
+      },
+      {
+        key: "status",
+        label: t("entitlements.tenantConnect.txn.col.status"),
+        priority: "core",
+        sortable: true,
+        groupable: true,
+        minWidth: 120,
+        render: (_value, txn) => (
+          <CellStatusDot
+            tone={STATUS_TONE[txn.status] ?? "neutral"}
+            label={t(`entitlements.stripeConnect.status${txn.status}`)}
+          />
+        ),
+      },
+      {
+        key: "refundedAmount",
+        label: t("entitlements.tenantConnect.txn.col.refund"),
+        priority: "secondary",
+        sortable: true,
+        numeric: true,
+        align: "end",
+        minWidth: 120,
+        render: (_value, txn) =>
+          txn.refundedAmount != null && txn.refundedAmount > 0 ? (
+            <CellNumeric
+              value={-txn.refundedAmount}
+              format="currency"
+              currency={txn.currency}
+              minimumFractionDigits={2}
+              maximumFractionDigits={2}
+              tone="negative"
+              emphasize
+            />
+          ) : (
+            <CellNumeric value={null} />
+          ),
+      },
+    ],
+    [t],
+  );
+
+  const activeFilterCount = (status ? 1 : 0) + (type ? 1 : 0);
+
+  const toolbarFilters = (
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="w-[140px]">
+        <Select
+          value={activeStatus}
+          onValueChange={(val) => {
+            setStatus(val === "ALL" ? undefined : val);
+            setPage(1);
+          }}
+        >
+          <SelectTrigger className="h-8 text-xs font-medium" aria-label={t("common.status")}>
+            <SelectValue placeholder={t("common.status")} />
+          </SelectTrigger>
+          <SelectContent>
+            {TXN_STATUS_OPTIONS.map((opt) => (
+              <SelectItem key={opt} value={opt} className="text-xs">
+                {statusLabel(opt)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="w-[140px]">
+        <Select
+          value={activeType}
+          onValueChange={(val) => {
+            setType(val === "ALL" ? undefined : val);
+            setPage(1);
+          }}
+        >
+          <SelectTrigger
+            className="h-8 text-xs font-medium"
+            aria-label={t("entitlements.tenantConnect.txn.col.type")}
+          >
+            <SelectValue placeholder={t("entitlements.tenantConnect.txn.col.type")} />
+          </SelectTrigger>
+          <SelectContent>
+            {TXN_TYPE_OPTIONS.map((opt) => (
+              <SelectItem key={opt} value={opt} className="text-xs">
+                {typeLabel(opt)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    </div>
+  );
 
   return (
     <div className="space-y-4">
@@ -148,186 +316,39 @@ export function StripeTransactionsLog({
       {/* Transactions Table */}
       <Card>
         <CardHeader className="border-b border-nx-line pb-3">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <CardTitle className="text-base">
-                {t("entitlements.tenantConnect.txn.title")}
-              </CardTitle>
-              <CardDescription className="mt-0.5">
-                {t("entitlements.tenantConnect.txn.desc")}
-              </CardDescription>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              {/* Status filter */}
-              <div className="w-[140px]">
-                <Select
-                  value={activeStatus}
-                  onValueChange={(val) => {
-                    setStatus(val === "ALL" ? undefined : val);
-                    setPage(1);
-                  }}
-                >
-                  <SelectTrigger
-                    className="h-8 text-xs font-semibold"
-                    aria-label={t("common.status")}
-                  >
-                    <SelectValue placeholder={t("common.status")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {TXN_STATUS_OPTIONS.map((opt) => (
-                      <SelectItem key={opt} value={opt} className="text-xs font-semibold">
-                        {statusLabel(opt)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Type filter */}
-              <div className="w-[140px]">
-                <Select
-                  value={activeType}
-                  onValueChange={(val) => {
-                    setType(val === "ALL" ? undefined : val);
-                    setPage(1);
-                  }}
-                >
-                  <SelectTrigger
-                    className="h-8 text-xs font-semibold"
-                    aria-label={t("entitlements.tenantConnect.txn.col.type")}
-                  >
-                    <SelectValue placeholder={t("entitlements.tenantConnect.txn.col.type")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {TXN_TYPE_OPTIONS.map((opt) => (
-                      <SelectItem key={opt} value={opt} className="text-xs font-semibold">
-                        {typeLabel(opt)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </div>
+          <CardTitle className="text-base">{t("entitlements.tenantConnect.txn.title")}</CardTitle>
+          <CardDescription className="mt-0.5">
+            {t("entitlements.tenantConnect.txn.desc")}
+          </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
-          <SectionState
-            isLoading={isLoading}
-            isEmpty={txnItems.length === 0}
-            emptyMessage={t("entitlements.tenantConnect.txn.empty")}
-            skeletonType="rows"
-            skeletonRows={5}
-          >
-            <div className="space-y-4 p-6 pt-4">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t("entitlements.tenantConnect.txn.col.date")}</TableHead>
-                    <TableHead>{t("entitlements.tenantConnect.txn.col.type")}</TableHead>
-                    <TableHead variant="numeric">
-                      {t("entitlements.tenantConnect.txn.col.gross")}
-                    </TableHead>
-                    <TableHead variant="numeric">
-                      {t("entitlements.tenantConnect.txn.col.fee")}
-                    </TableHead>
-                    <TableHead variant="numeric">
-                      {t("entitlements.tenantConnect.txn.col.net")}
-                    </TableHead>
-                    <TableHead>{t("entitlements.tenantConnect.txn.col.status")}</TableHead>
-                    <TableHead variant="numeric">
-                      {t("entitlements.tenantConnect.txn.col.refund")}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {txnItems.map((txn) => (
-                    <TableRow key={txn.id}>
-                      <TableCell className="whitespace-nowrap text-xs font-semibold tabular-nums text-nx-ink-2">
-                        {formatDate(txn.transactionDate)}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-1.5">
-                          {txn.type === "Payment" ? (
-                            <ArrowUpRight className="h-3.5 w-3.5 text-success" aria-hidden="true" />
-                          ) : (
-                            <ArrowDownLeft
-                              className="h-3.5 w-3.5 text-destructive"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span className="text-xs font-bold text-nx-ink-2">
-                            {t(`entitlements.tenantConnect.txn.type${txn.type}`)}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell variant="numeric" className="text-xs font-bold text-nx-ink">
-                        {formatCurrency(txn.grossAmount, txn.currency)}
-                      </TableCell>
-                      <TableCell variant="numeric" className="text-xs font-semibold text-nx-ink-2">
-                        −{formatCurrency(txn.platformFee, txn.currency)}
-                      </TableCell>
-                      <TableCell variant="numeric" className="text-xs font-extrabold text-nx-ink">
-                        {formatCurrency(txn.netAmount, txn.currency)}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={STATUS_VARIANT[txn.status] ?? "secondary"}>
-                          {t(`entitlements.stripeConnect.status${txn.status}`)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell variant="numeric" className="text-xs font-semibold">
-                        {txn.refundedAmount != null && txn.refundedAmount > 0 ? (
-                          <span className="font-bold text-destructive">
-                            −{formatCurrency(txn.refundedAmount, txn.currency)}
-                          </span>
-                        ) : (
-                          <span className="text-nx-ink-3">—</span>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-
-              {/* Pagination */}
-              {totalPages > 1 && (
-                <div className="flex items-center justify-between border-t border-nx-line pt-4">
-                  <p className="text-xs font-semibold text-nx-ink-2">
-                    {t("entitlements.tenantConnect.txn.showing")}{" "}
-                    <span className="font-bold text-nx-ink">
-                      {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, totalCount)}
-                    </span>{" "}
-                    {t("entitlements.tenantConnect.txn.of")}{" "}
-                    <span className="font-bold text-nx-ink">{totalCount}</span>
-                  </p>
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7"
-                      onClick={() => setPage(page - 1)}
-                      disabled={page <= 1}
-                      aria-label={t("common.previous")}
-                    >
-                      <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                    </Button>
-                    <span className="px-2 text-xs font-bold tabular-nums text-nx-ink">
-                      {page} / {totalPages}
-                    </span>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7"
-                      onClick={() => setPage(page + 1)}
-                      disabled={page >= totalPages}
-                      aria-label={t("common.next")}
-                    >
-                      <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </SectionState>
+          <TanStackCrudTable
+            tableId="billing.stripe-transactions"
+            data={txnItems}
+            columns={columns}
+            loading={isLoading}
+            enableResponsiveColumns
+            enableDensityToggle
+            toolbarFilters={toolbarFilters}
+            toolbarActiveFilterCount={activeFilterCount}
+            sortColumn={sortColumn}
+            sortDirection={sortDirection}
+            onSortChange={onSortChange}
+            onRefresh={onRefresh}
+            hasActiveFilters={Boolean(status) || Boolean(type)}
+            onClearFilters={() => {
+              setStatus(undefined);
+              setType(undefined);
+              setPage(1);
+            }}
+            emptyLabel={t("entitlements.tenantConnect.txn.empty")}
+            pagination={{
+              page,
+              pageSize,
+              totalCount,
+              onPageChange: setPage,
+            }}
+          />
         </CardContent>
       </Card>
     </div>

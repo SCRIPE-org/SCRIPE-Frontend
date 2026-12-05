@@ -49,7 +49,7 @@ export function buildA11yCss(tokens: Record<string, string | undefined>): string
   // 20. Pause Animations
   if (tokens["a11y.pauseAnimations"] === "true") {
     css.push(
-      `.login-page, .login-page * { animation-play-state: paused !important; animation-duration: 0s !important; transition-duration: 0s !important; transition-delay: 0s !important; }`
+      `.login-page, .login-page * { animation-play-state: paused !important; animation-duration: 0s !important; transition-duration: 0s !important; transition-delay: 0s !important; }`,
     );
   }
 

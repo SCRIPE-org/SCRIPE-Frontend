@@ -87,7 +87,7 @@ export function useWorkspaceTransition() {
 
       if (normPathname !== normTarget && !normPathname.startsWith(normTarget + "/")) {
         appLogger.debug(
-          `[useWorkspaceTransition] Pathname (${normPathname}) does not match target (${normTarget}) yet. Keeping loader visible.`
+          `[useWorkspaceTransition] Pathname (${normPathname}) does not match target (${normTarget}) yet. Keeping loader visible.`,
         );
         return;
       }
@@ -142,7 +142,7 @@ export function useWorkspaceTransition() {
     if (!isLoaderShowing) return;
     const timeout = setTimeout(() => {
       appLogger.warn(
-        "[useWorkspaceTransition] Safety timeout reached (3000ms). Forcing loader dismissal."
+        "[useWorkspaceTransition] Safety timeout reached (3000ms). Forcing loader dismissal.",
       );
       useNavigationStore.getState().setTransitionTargetRoute(null);
       setLoaderState((s) => ({ ...s, show: false }));
@@ -158,7 +158,7 @@ export function useWorkspaceTransition() {
       loaderStartAt.current = Date.now();
       setLoaderState({ show: true, workspaceName: name, workspaceAbbr: abbr, accentColor: accent });
     },
-    []
+    [],
   );
 
   /**
@@ -179,7 +179,7 @@ export function useWorkspaceTransition() {
       // WorkspaceProvider handles JIT fetch + navigation
       switchToModuleWorkspaceByKey(workspaceKey, options);
     },
-    [workspaceGroups, switchToModuleWorkspaceByKey, showLoader]
+    [workspaceGroups, switchToModuleWorkspaceByKey, showLoader],
   );
 
   /**

@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2, Wrench, Ban, Clock } from "lucide-react";
+import { Plus, Trash2, Clock, Wrench, Ban } from "lucide-react";
+import { resolveIntlLocale } from "@core/common/utils";
+import { CellStatusDot } from "@core/crud/cells";
 import { Button } from "@core/ui/button";
 import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
-import { Badge } from "@core/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@core/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@core/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@core/ui/table";
 import { useI18n } from "@core/providers/i18n-provider";
 import type { ResourceBlockKind } from "@modules/venue";
 import type { useResourceDetailViewModel } from "../viewmodels/useResourceDetailViewModel";
@@ -64,7 +66,7 @@ export function ResourceClosuresTab({ vm }: Props) {
 
   const formatDate = (iso: string) => {
     try {
-      return new Intl.DateTimeFormat(language, {
+      return new Intl.DateTimeFormat(resolveIntlLocale(language), {
         dateStyle: "medium",
         timeStyle: "short",
       }).format(new Date(iso));
@@ -101,58 +103,48 @@ export function ResourceClosuresTab({ vm }: Props) {
           </div>
         ) : (
           <div className="overflow-hidden rounded-nx-md border border-nx-line bg-nx-surface">
-            <table className="w-full text-start text-xs">
-              <thead className="border-b border-nx-line bg-nx-raised font-semibold text-nx-ink">
-                <tr>
-                  <th className="p-3">
+            <Table className="text-xs">
+              <TableHeader sticky>
+                <TableRow className="bg-nx-raised hover:bg-nx-raised">
+                  <TableHead>
                     {t("resources.closures.table.type", { defaultValue: "Type" })}
-                  </th>
-                  <th className="p-3">
+                  </TableHead>
+                  <TableHead>
                     {t("resources.closures.table.period", { defaultValue: "Period" })}
-                  </th>
-                  <th className="p-3">
+                  </TableHead>
+                  <TableHead>
                     {t("resources.closures.table.reason", { defaultValue: "Reason" })}
-                  </th>
-                  <th className="p-3 text-end">
+                  </TableHead>
+                  <TableHead className="text-end">
                     {t("resources.closures.table.actions", { defaultValue: "Actions" })}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-nx-line/60 divide-y">
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {allClosures.map((closure) => (
-                  <tr key={closure.id} className="hover:bg-nx-raised/50 transition-colors">
-                    <td className="p-3 font-medium">
+                  <TableRow key={closure.id}>
+                    <TableCell className="font-medium">
                       {closure.kind === "maintenance" ? (
-                        <Badge
-                          variant="outline"
-                          className="gap-1 border-warning/30 bg-warning/10 font-semibold text-nx-warning-strong"
-                        >
-                          <Wrench className="size-3" aria-hidden="true" />
-                          <span>
-                            {t("resources.closures.types.Maintenance", {
-                              defaultValue: "Maintenance",
-                            })}
-                          </span>
-                        </Badge>
+                        <CellStatusDot
+                          label={t("resources.closures.types.Maintenance", {
+                            defaultValue: "Maintenance",
+                          })}
+                          tone="warning"
+                        />
                       ) : (
-                        <Badge
-                          variant="outline"
-                          className="gap-1 border-nx-line bg-nx-raised font-semibold text-nx-ink-2"
-                        >
-                          <Ban className="size-3" aria-hidden="true" />
-                          <span>
-                            {t("resources.closures.types.Unavailable", {
-                              defaultValue: "Unavailable",
-                            })}
-                          </span>
-                        </Badge>
+                        <CellStatusDot
+                          label={t("resources.closures.types.Unavailable", {
+                            defaultValue: "Unavailable",
+                          })}
+                          tone="neutral"
+                        />
                       )}
-                    </td>
-                    <td className="p-3 tabular-nums text-nx-ink-2">
+                    </TableCell>
+                    <TableCell className="tabular-nums text-nx-ink-2">
                       {formatDate(closure.startUtc)} – {formatDate(closure.endUtc)}
-                    </td>
-                    <td className="p-3 text-nx-ink">{closure.reason}</td>
-                    <td className="p-3 text-end">
+                    </TableCell>
+                    <TableCell className="text-nx-ink">{closure.reason}</TableCell>
+                    <TableCell className="text-end">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -165,11 +157,11 @@ export function ResourceClosuresTab({ vm }: Props) {
                           {t("resources.closures.table.delete", { defaultValue: "Remove" })}
                         </span>
                       </Button>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
 
@@ -195,7 +187,7 @@ export function ResourceClosuresTab({ vm }: Props) {
                     className={`rounded-nx-md border p-2.5 text-start text-xs font-semibold transition-all ${
                       reasonType === "Maintenance"
                         ? "border-warning/40 bg-warning/10 text-nx-warning-strong ring-1 ring-warning/30"
-                        : "hover:bg-nx-raised/50 border-nx-line text-nx-ink-2"
+                        : "hover:bg-nx-raised border-nx-line text-nx-ink-2"
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
@@ -212,8 +204,8 @@ export function ResourceClosuresTab({ vm }: Props) {
                     onClick={() => setReasonType("Unavailable")}
                     className={`rounded-nx-md border p-2.5 text-start text-xs font-semibold transition-all ${
                       reasonType === "Unavailable"
-                        ? "border-nx-accent bg-nx-accent/10 text-nx-ink ring-1 ring-nx-accent font-bold"
-                        : "hover:bg-nx-raised/50 border-nx-line text-nx-ink-2"
+                        ? "border-nx-accent bg-nx-accent-wash text-nx-ink ring-1 ring-nx-accent font-bold"
+                        : "hover:bg-nx-raised border-nx-line text-nx-ink-2"
                     }`}
                   >
                     <div className="flex items-center gap-1.5">

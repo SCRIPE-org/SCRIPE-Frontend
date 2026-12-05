@@ -24,7 +24,10 @@ import { useIntegrationsFederationViewModel } from "../viewmodels/useIntegration
 import { PatCreatePageSkeleton } from "../components/AccountSkeletons";
 import { AccountSliceErrorState } from "../components/AccountSliceErrorState";
 import { PatMetadataConfigCard } from "../sections/integrations/PatMetadataConfigCard";
-import { PatCidrAllowlistCard, parseCidrEntries } from "../sections/integrations/PatCidrAllowlistCard";
+import {
+  PatCidrAllowlistCard,
+  parseCidrEntries,
+} from "../sections/integrations/PatCidrAllowlistCard";
 import { PatPermissionStudioCard } from "../sections/integrations/PatPermissionStudioCard";
 import { PatSummaryRailCard } from "../sections/integrations/PatSummaryRailCard";
 import { PatReviewGenerateModal } from "../sections/integrations/PatReviewGenerateModal";
@@ -91,7 +94,9 @@ export function PatCreatePageView() {
   }
 
   const isQuotaReached = Boolean(
-    patQuota && !patQuota.isUnlimited && (patQuota.remaining ?? Math.max(0, patQuota.maxLimit - patQuota.activeCount)) <= 0
+    patQuota &&
+    !patQuota.isUnlimited &&
+    (patQuota.remaining ?? Math.max(0, patQuota.maxLimit - patQuota.activeCount)) <= 0,
   );
 
   const isPlatformAdmin = principalContext?.principalKind === "PlatformAdmin";
@@ -183,7 +188,9 @@ export function PatCreatePageView() {
             {t("profile.integrations.quotaReachedHint", { max: patQuota?.maxLimit ?? 0 })}
           </p>
           <Button type="button" variant="outline" size="sm" asChild className="text-xs">
-            <Link href="/account/integrations">{t("profile.integrations.backToIntegrationsBtn")}</Link>
+            <Link href="/account/integrations">
+              {t("profile.integrations.backToIntegrationsBtn")}
+            </Link>
           </Button>
         </div>
       ) : (

@@ -65,7 +65,7 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 function registerFakeCustomFieldsExtension(
-  overrides: Partial<CustomFieldsExtensionApi> = {}
+  overrides: Partial<CustomFieldsExtensionApi> = {},
 ): CustomFieldsExtensionApi {
   const fake: CustomFieldsExtensionApi = {
     getFormFields: vi.fn().mockResolvedValue([]),
@@ -145,7 +145,7 @@ describe("useStudioViewModel + custom fields (saveTheme)", () => {
       priority: "High",
     });
     expect(mockSuccessToast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "studio.saveTheme.success" })
+      expect.objectContaining({ title: "studio.saveTheme.success" }),
     );
   });
 
@@ -176,7 +176,7 @@ describe("useStudioViewModel + custom fields (saveTheme)", () => {
     await expect(
       act(async () => {
         await result.current.saveTheme(THEME_INPUT);
-      })
+      }),
     ).rejects.toThrow();
 
     // The theme entity itself still gets created (a separate mutation) --
@@ -188,7 +188,7 @@ describe("useStudioViewModel + custom fields (saveTheme)", () => {
     // SPECIFIC D5 message reached the toast, not the generic
     // "customFieldsSaveError" fallback every other save failure gets.
     expect(mockErrorToast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "customField.values.selectInvalidOption" })
+      expect.objectContaining({ title: "customField.values.selectInvalidOption" }),
     );
   });
 });

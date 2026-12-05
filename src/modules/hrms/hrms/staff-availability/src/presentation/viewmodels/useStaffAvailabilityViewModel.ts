@@ -7,6 +7,7 @@
 "use client";
 
 import { useCrudViewModel } from "@core/crud/hooks/useCrudViewModel";
+import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { getHrmsContainer } from "../../../../di";
 import type { StaffAvailability } from "../../domain/entities/StaffAvailability";
 
@@ -14,10 +15,11 @@ import type { StaffAvailability } from "../../domain/entities/StaffAvailability"
  * Documentation for module export
  */
 export function useStaffAvailabilityViewModel() {
+  const tenantScope = useCurrentTenantId() ?? "platform";
   const { staffAvailabilityRepository } = getHrmsContainer();
 
   const vm = useCrudViewModel(
-    ["staffAvailability"],
+    ["staffAvailability", tenantScope],
     {
       getAll: async (params) => {
         const res = await staffAvailabilityRepository.getAll({
@@ -49,7 +51,7 @@ export function useStaffAvailabilityViewModel() {
         await staffAvailabilityRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   return { vm };

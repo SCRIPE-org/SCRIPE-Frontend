@@ -41,7 +41,7 @@ export interface IBillingRepository {
       sendToEmail?: string;
       tenantName?: string;
       gatewayOverride?: string;
-    }
+    },
   ): Promise<CheckoutSession>;
   createBillingPortal(tenantId: string, returnUrl: string): Promise<BillingPortal>;
   cancelGatewaySubscription(tenantId: string, immediately: boolean): Promise<void>;
@@ -54,7 +54,7 @@ export interface IBillingRepository {
       editionId: string;
       subscriptionType: string;
       currency?: string;
-    }
+    },
   ): Promise<PaymentLink>;
 
   // PDF
@@ -68,6 +68,6 @@ export interface IBillingRepository {
   testGatewayConnection(gateway: string): Promise<{ success: boolean; message: string }>;
   toggleGatewayStatus(
     gateway: string,
-    enabled: boolean
+    enabled: boolean,
   ): Promise<{ success: boolean; message: string; enabled: boolean }>;
 }

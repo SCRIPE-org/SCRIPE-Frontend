@@ -6,7 +6,11 @@ import { qk } from "@core/common/query-keys";
 import { getCrmContainer } from "@modules/crm/di";
 import { useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
 import type { CrmAccount } from "@modules/crm";
-import type { CrmContact, CreateContactInput, PagedContactsResult } from "../../domain/entities/ContactEntity";
+import type {
+  CrmContact,
+  CreateContactInput,
+  PagedContactsResult,
+} from "../../domain/entities/ContactEntity";
 
 /** State contract for the contacts listing and directory viewmodel. */
 export interface ContactsState {
@@ -29,6 +33,8 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
   const [pageSize, setPageSize] = useState(20);
   const [search, setSearch] = useState<string>(initialSearch ?? "");
   const [accountId, setAccountId] = useState<string | undefined>(initialAccountId);
+  const [sortBy, setSortBy] = useState<string | undefined>(undefined);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | undefined>(undefined);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -45,6 +51,7 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
     pageSize,
     search: search.trim() || undefined,
     accountId: accountId || undefined,
+    ...(sortBy ? { sortBy, sortDirection: sortDirection ?? ("asc" as const) } : {}),
   };
 
   const contactsQuery = useQuery<PagedContactsResult>(
@@ -53,7 +60,7 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
       queryFn: () => getCrmContainer().contactRepository.getContacts(queryParams),
       staleTime: 30_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const accountsLookupQuery = useQuery<CrmAccount[]>(
@@ -67,7 +74,7 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
       },
       staleTime: 60_000,
     },
-    safeQueryClient
+    safeQueryClient,
   );
 
   const handleSetIsCreateOpen = useCallback((open: boolean) => {
@@ -77,12 +84,16 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
 
   const handleSearchChange = useCallback((query: string) => {
     setSearch(query);
-    startTransition(() => { setPage(1); });
+    startTransition(() => {
+      setPage(1);
+    });
   }, []);
 
   const handleAccountFilterChange = useCallback((accId: string | undefined) => {
     setAccountId(accId);
-    startTransition(() => { setPage(1); });
+    startTransition(() => {
+      setPage(1);
+    });
   }, []);
 
   const handlePageChange = useCallback((newPage: number) => {
@@ -94,21 +105,33 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
     setPage(1);
   }, []);
 
+  const handleSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setSortBy(column);
+    setSortDirection(direction);
+    setPage(1);
+  }, []);
+
   const handleCreateContact = useCallback(
-    async (input: CreateContactInput, customFieldValues?: Record<string, unknown>): Promise<boolean> => {
+    async (
+      input: CreateContactInput,
+      customFieldValues?: Record<string, unknown>,
+    ): Promise<boolean> => {
       setIsSubmitting(true);
       setSubmitError(null);
       try {
         const created = await getCrmContainer().contactRepository.createContact(input);
         if (created?.id && customFieldValues && Object.keys(customFieldValues).length > 0) {
           try {
-            const { getCustomFieldsExtension, normalizeCustomFieldValuesForSave } = await import("@core/crud/customFieldsExtension");
+            const { getCustomFieldsExtension, normalizeCustomFieldValuesForSave } =
+              await import("@core/crud/customFieldsExtension");
             const ext = getCustomFieldsExtension();
             const normalized = normalizeCustomFieldValuesForSave(customFieldValues);
             if (ext?.saveValues && Object.keys(normalized).length > 0) {
               await ext.saveValues("crm.contact", created.id, normalized);
             }
-          } catch { /* non-blocking custom fields persistence */ }
+          } catch {
+            /* non-blocking custom fields persistence */
+          }
         }
         setIsCreateOpen(false);
         setPage(1);
@@ -121,7 +144,7 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
         setIsSubmitting(false);
       }
     },
-    [safeQueryClient, tenantId]
+    [safeQueryClient, tenantId],
   );
 
   const refresh = useCallback(() => contactsQuery.refetch().then(() => undefined), [contactsQuery]);
@@ -160,6 +183,9 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
     state,
     search,
     accountId,
+    sortBy,
+    sortDirection,
+    handleSortChange,
     accountsList: accountsLookupQuery.data ?? [],
     isCreateOpen,
     isSubmitting,
@@ -199,10 +225,22 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
     setViewModalOpen,
     editingItem,
     viewItem,
-    openEditModal: (item: CrmContact) => { setEditingItem(item); setIsEditModalOpen(true); },
-    closeEditModal: () => { setIsEditModalOpen(false); setEditingItem(null); },
-    openViewModal: (item: CrmContact) => { setViewItem(item); setViewModalOpen(true); },
-    closeViewModal: () => { setViewModalOpen(false); setViewItem(null); },
+    openEditModal: (item: CrmContact) => {
+      setEditingItem(item);
+      setIsEditModalOpen(true);
+    },
+    closeEditModal: () => {
+      setIsEditModalOpen(false);
+      setEditingItem(null);
+    },
+    openViewModal: (item: CrmContact) => {
+      setViewItem(item);
+      setViewModalOpen(true);
+    },
+    closeViewModal: () => {
+      setViewModalOpen(false);
+      setViewItem(null);
+    },
     changePage: handlePageChange,
     changePageSize: handlePageSizeChange,
     refreshItems: refresh,

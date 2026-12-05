@@ -135,7 +135,7 @@ describe("formatCustomFieldValue", () => {
 
   it("returns the raw value as a plain string for LongText (same fallthrough as Text/Select)", () => {
     expect(formatCustomFieldValue("LongText", "A much longer paragraph of text.", "en", t)).toBe(
-      "A much longer paragraph of text."
+      "A much longer paragraph of text.",
     );
   });
 
@@ -219,7 +219,7 @@ describe("formatCustomFieldValue", () => {
       render(<>{formatCustomFieldValue("Url", dangerous, "en", t)}</>);
       expect(screen.queryByRole("link")).not.toBeInTheDocument();
       expect(screen.getByText(dangerous)).toBeInTheDocument();
-    }
+    },
   );
 
   it("renders an unparsable Url value as inert plain text rather than throwing", () => {
@@ -242,7 +242,7 @@ describe("formatCustomFieldValue", () => {
 
   it("falls back to the raw stored string for a Phone value that doesn't parse, rather than throwing", () => {
     expect(() =>
-      render(<>{formatCustomFieldValue("Phone", "not-a-number", "en", t)}</>)
+      render(<>{formatCustomFieldValue("Phone", "not-a-number", "en", t)}</>),
     ).not.toThrow();
     expect(screen.getByText("not-a-number")).toBeInTheDocument();
   });
@@ -301,7 +301,7 @@ describe("formatCustomFieldValue", () => {
     // with a NO-BREAK SPACE (U+00A0), not an ASCII space --   here is
     // deliberate, not a typo.
     expect(
-      formatCustomFieldValue("Currency", { amount: 1234.5, currencyCode: "USD" }, "en", t)
+      formatCustomFieldValue("Currency", { amount: 1234.5, currencyCode: "USD" }, "en", t),
     ).toBe("USD 1,234.50");
   });
 
@@ -310,10 +310,10 @@ describe("formatCustomFieldValue", () => {
     // throws a RangeError for it. A historical/corrupt row must still render
     // legibly, not crash the cell.
     expect(() =>
-      formatCustomFieldValue("Currency", { amount: 25, currencyCode: "12A" }, "en", t)
+      formatCustomFieldValue("Currency", { amount: 25, currencyCode: "12A" }, "en", t),
     ).not.toThrow();
     expect(formatCustomFieldValue("Currency", { amount: 25, currencyCode: "12A" }, "en", t)).toBe(
-      "12A 25"
+      "12A 25",
     );
   });
 
@@ -336,13 +336,13 @@ describe("formatCustomFieldValue", () => {
   // explicitly, never a bare number (PD-2's own Percent-motivated rule).
   it("formats a Duration value with its explicit minutes unit, not a bare number", () => {
     expect(formatCustomFieldValue("Duration", 90, "en", t)).toBe(
-      "90 customField.duration.unitLabel"
+      "90 customField.duration.unitLabel",
     );
   });
 
   it("preserves fractional Duration precision (1.5 minutes = 90 seconds, per R4)", () => {
     expect(formatCustomFieldValue("Duration", 1.5, "en", t)).toBe(
-      "1.5 customField.duration.unitLabel"
+      "1.5 customField.duration.unitLabel",
     );
   });
 
@@ -583,7 +583,7 @@ describe("formatCustomFieldValue", () => {
             type,
             { entityTypeKey: "hrms.staff-member", entityId: "ENC-must-not-be-rendered" },
             "en",
-            t
+            t,
           );
           expect(out).not.toBe(String({ entityTypeKey: "x", entityId: "y" }));
           expect(React.isValidElement(out)).toBe(true);
@@ -619,7 +619,7 @@ describe("formatCustomFieldValue", () => {
             type,
             { entityTypeKey: "media.file", entityId: "ENC-must-not-be-rendered" },
             "en",
-            t
+            t,
           );
           expect(out).not.toBe(String({ entityTypeKey: "x", entityId: "y" }));
           expect(React.isValidElement(out)).toBe(true);
@@ -654,10 +654,10 @@ describe("formatCustomFieldValue", () => {
             `formatCustomFieldValue completeness gate has no classification for value type ` +
               `"${type}". Add a real format branch in formatCustomFieldValue.tsx (or, if it should ` +
               `deliberately share the generic String(value) fallthrough like Text/Select do, add an ` +
-              `explicit case for it above) before this type can be considered wired.`
+              `explicit case for it above) before this type can be considered wired.`,
           );
       }
-    }
+    },
   );
 
   // Wave 3.4 raises this from 19 to 22 (File = 19, Image = 20, RichText = 21 on
@@ -691,7 +691,7 @@ describe("formatCustomFieldValue -- EntityReference / UserReference", () => {
     (type) => {
       const { container } = render(<>{formatCustomFieldValue(type, REFERENCE, "en", t)}</>);
       expect(container.textContent).not.toContain("ENC-do-not-render-me");
-    }
+    },
   );
 
   it.each(["EntityReference", "UserReference"] as const)(
@@ -701,7 +701,7 @@ describe("formatCustomFieldValue -- EntityReference / UserReference", () => {
       expect(container.textContent?.trim()).not.toBe("");
       // Specifically not the empty-cell marker either: the value IS there.
       expect(container.textContent).not.toBe("—");
-    }
+    },
   );
 
   it("labels the cell with the value type's own catalog label, so the two reference types read differently", () => {
@@ -717,9 +717,9 @@ describe("formatCustomFieldValue -- EntityReference / UserReference", () => {
           "UserReference",
           { ...REFERENCE, entityTypeKey: "identity.user" },
           "en",
-          t
+          t,
         )}
-      </>
+      </>,
     );
     expect(screen.getByText("identity.user")).toBeInTheDocument();
   });
@@ -742,9 +742,9 @@ describe("formatCustomFieldValue -- EntityReference / UserReference", () => {
           "EntityReference",
           { entityTypeKey: "", entityId: "ENC-1" },
           "en",
-          t
+          t,
         )}
-      </>
+      </>,
     );
     expect(screen.getByText("—")).toBeInTheDocument();
   });
@@ -770,7 +770,7 @@ describe("formatCustomFieldValue -- RichText (Wave 3.4)", () => {
       "RichText",
       { html: "<h2>Session</h2><p>Two-footed <em>tackle</em> drill</p>" },
       "en",
-      t
+      t,
     );
     const { container } = render(<>{out}</>);
     expect(container.textContent).toContain("Session");
@@ -798,9 +798,9 @@ describe("formatCustomFieldValue -- RichText (Wave 3.4)", () => {
           "RichText",
           { html: '<p>See <a href="https://example.com">the policy</a></p>' },
           "en",
-          t
+          t,
         )}
-      </>
+      </>,
     );
     expect(container.querySelector("a")).toBeNull();
     expect(container.textContent).toContain("the policy");
@@ -810,7 +810,7 @@ describe("formatCustomFieldValue -- RichText (Wave 3.4)", () => {
     // Without this, `<p>One</p><p>Two</p>` renders "OneTwo", which looks like
     // corrupt data rather than two paragraphs.
     const { container } = render(
-      <>{formatCustomFieldValue("RichText", { html: "<p>One</p><p>Two</p>" }, "en", t)}</>
+      <>{formatCustomFieldValue("RichText", { html: "<p>One</p><p>Two</p>" }, "en", t)}</>,
     );
     expect(container.textContent).toBe("One Two");
   });
@@ -822,9 +822,9 @@ describe("formatCustomFieldValue -- RichText (Wave 3.4)", () => {
           "RichText",
           { html: "<ul>\n  <li>First</li>\n  <li>Second</li>\n</ul>" },
           "en",
-          t
+          t,
         )}
-      </>
+      </>,
     );
     expect(container.textContent).toBe("First Second");
   });
@@ -836,9 +836,9 @@ describe("formatCustomFieldValue -- RichText (Wave 3.4)", () => {
           "RichText",
           { html: "<p>Under-13s &amp; Under-15s &nbsp;&quot;A&quot; squad</p>" },
           "en",
-          t
+          t,
         )}
-      </>
+      </>,
     );
     expect(container.textContent).toBe('Under-13s & Under-15s "A" squad');
   });
@@ -850,7 +850,7 @@ describe("formatCustomFieldValue -- RichText (Wave 3.4)", () => {
     // in `htmlToPlainText` is what prevents it, and this is the assertion that
     // catches a reordering.
     const { container } = render(
-      <>{formatCustomFieldValue("RichText", { html: "<p>&amp;lt;p&amp;gt;</p>" }, "en", t)}</>
+      <>{formatCustomFieldValue("RichText", { html: "<p>&amp;lt;p&amp;gt;</p>" }, "en", t)}</>,
     );
     expect(container.textContent).toBe("&lt;p&gt;");
   });
@@ -862,7 +862,7 @@ describe("formatCustomFieldValue -- RichText (Wave 3.4)", () => {
     // So the read side is the first place that question gets asked, and a blank
     // cell with no marker would be indistinguishable from a broken formatter.
     const { container } = render(
-      <>{formatCustomFieldValue("RichText", { html: "<p></p>" }, "en", t)}</>
+      <>{formatCustomFieldValue("RichText", { html: "<p></p>" }, "en", t)}</>,
     );
     expect(container.textContent?.trim()).not.toBe("");
   });

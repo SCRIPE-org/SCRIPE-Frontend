@@ -37,7 +37,7 @@ const {
     (selector: (state: typeof mockAppState) => unknown) => selector(mockAppState),
     {
       getState: () => mockAppState,
-    }
+    },
   );
 
   return {
@@ -236,7 +236,7 @@ describe("useLoginViewModel", () => {
     });
     await new Promise((r) => setTimeout(r, 150));
     expect(mockRouterReplace).toHaveBeenCalledWith(
-      `/?redirect=${encodeURIComponent("/crm/leads?status=open")}`
+      `/?redirect=${encodeURIComponent("/crm/leads?status=open")}`,
     );
     unmount();
 
@@ -299,7 +299,7 @@ describe("useLoginViewModel", () => {
     expect(result.current.formData.identifier).toBe("admin@ahly.club");
     expect(result.current.isPasswordResetSuccess).toBe(true);
     expect(result.current.forgotPasswordHref).toBe(
-      "/forgot-password?email=admin%40ahly.club&_tenant=AHLY&redirect=%2Fcrm%2Fleads"
+      "/forgot-password?email=admin%40ahly.club&_tenant=AHLY&redirect=%2Fcrm%2Fleads",
     );
 
     act(() => {
@@ -307,7 +307,7 @@ describe("useLoginViewModel", () => {
     });
 
     expect(result.current.forgotPasswordHref).toBe(
-      "/forgot-password?email=coach%40ahly.club&_tenant=AHLY&redirect=%2Fcrm%2Fleads"
+      "/forgot-password?email=coach%40ahly.club&_tenant=AHLY&redirect=%2Fcrm%2Fleads",
     );
   });
 });

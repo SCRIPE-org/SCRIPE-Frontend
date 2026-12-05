@@ -11,7 +11,7 @@ export interface IOverrideRepository {
   setOverride(
     tenantId: string,
     featureId: string,
-    data: { value: string; reason?: string }
+    data: { value: string; reason?: string },
   ): Promise<string>;
   removeOverride(tenantId: string, featureId: string): Promise<void>;
   setOverrideCost(overrideId: string, amountUsd: number, reason?: string): Promise<void>;

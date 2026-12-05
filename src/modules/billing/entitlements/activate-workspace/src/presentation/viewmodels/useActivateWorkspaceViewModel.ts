@@ -69,7 +69,7 @@ export function useActivateWorkspaceViewModel() {
           currency: subscription.currency || "USD",
           successUrl: `${window.location.origin}/dashboard`,
           cancelUrl: `${window.location.origin}/activate-workspace`,
-        }
+        },
       );
 
       if (response && response.url) {
@@ -128,7 +128,7 @@ export function useActivateWorkspaceViewModel() {
             currency: subscription?.currency || "USD",
             successUrl: `${window.location.origin}/dashboard`,
             cancelUrl: `${window.location.origin}/activate-workspace`,
-          }
+          },
         );
 
         if (response && response.url) {

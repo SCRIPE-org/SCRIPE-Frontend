@@ -85,7 +85,7 @@ describe("useRoleDeleteViewModel fallback picker scoping and priority sorting", 
 
     const { result } = renderHook(
       () => useRoleDeleteViewModel({ roleId: "r-target", tenantId: "tenant-1", open: true }),
-      { wrapper: createWrapper(queryClient) }
+      { wrapper: createWrapper(queryClient) },
     );
 
     await waitFor(() => {
@@ -118,7 +118,7 @@ describe("useRoleDeleteViewModel fallback picker scoping and priority sorting", 
 
     const { result } = renderHook(
       () => useRoleDeleteViewModel({ roleId: "r-target", tenantId: "tenant-1", open: true }),
-      { wrapper: createWrapper(queryClient) }
+      { wrapper: createWrapper(queryClient) },
     );
 
     await waitFor(() => {

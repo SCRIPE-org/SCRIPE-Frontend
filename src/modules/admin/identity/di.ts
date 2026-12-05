@@ -116,7 +116,7 @@ export function getIdentityContainer(): IdentityContainer {
       tenantRepository: new TenantRepository(tenantService),
       userGroupRepository: new UserGroupRepository(new UserGroupService(apiService)),
       identityProviderRepository: new IdentityProviderRepository(
-        new IdentityProviderService(apiService)
+        new IdentityProviderService(apiService),
       ),
       oauthAppRepository: new OAuthAppRepository(new OAuthAppService(apiService)),
       usersRepository: new UsersRepository(new UsersService(apiService)),

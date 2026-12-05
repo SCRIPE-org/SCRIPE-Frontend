@@ -12,12 +12,12 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useAuditViewModel } from "../viewmodels/useAuditViewModel";
 import { useAuditRealtime } from "../viewmodels/useAuditRealtime";
+import { resolveIntlLocale } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useAdminContext } from "@core/hooks/useAdminContext";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { usePermission } from "@core/hooks/use-permission";
 import { MONITORING_PERMISSIONS } from "../../../../permission-constants";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@core/ui/card";
 import { AuditHeader } from "../components/AuditHeader";
 import { AuditKpiSummary } from "../components/AuditKpiSummary";
 import { AuditFilterPanel } from "../components/AuditFilterPanel";
@@ -27,7 +27,7 @@ import { AuditDetailDrawer } from "../components/AuditDetailDrawer";
 // Lazy-load export dialog
 const AuditExportDialog = dynamic(
   () => import("../components/AuditExportDialog").then((m) => ({ default: m.AuditExportDialog })),
-  { ssr: false }
+  { ssr: false },
 );
 
 /**
@@ -38,10 +38,11 @@ export function AuditView() {
 
   const vm = useAuditViewModel();
   const realtime = useAuditRealtime();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const intlLocale = resolveIntlLocale(language);
   const { isPlatform, activeTenantName } = useAdminContext();
   const canExportAudit = usePermission(
-    `${MONITORING_PERMISSIONS.AUDIT_EXPORT}|${MONITORING_PERMISSIONS.AUDIT_EXPORT_PDF}`
+    `${MONITORING_PERMISSIONS.AUDIT_EXPORT}|${MONITORING_PERMISSIONS.AUDIT_EXPORT_PDF}`,
   );
   const [exportOpen, setExportOpen] = useState(false);
 
@@ -67,9 +68,26 @@ export function AuditView() {
         activeFilterCount={vm.activeFilterCount}
       />
 
-      {/* 3. Enterprise Investigation Filter Toolbar */}
-      <Card className="border-nx-line bg-nx-surface text-nx-ink">
-        <CardContent className="p-4">
+      {/* 3. Unified Filter + Audit Trail Ledger Card */}
+      <section className="overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface text-nx-ink">
+        <div className="space-y-3 border-b border-nx-line p-4">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-sm font-semibold text-nx-ink">
+                {t("audit.results.title") || "Audit Event Records"}
+              </h2>
+              <p className="text-xs text-nx-ink-3">
+                {t("audit.results.description") ||
+                  "Chronological ledger of security, administrative, and data mutations."}
+              </p>
+            </div>
+            {vm.logs.data && (
+              <span className="text-xs font-medium tabular-nums text-nx-ink-3">
+                {t("audit.results.totalCount", { count: vm.logs.data.totalCount }) ||
+                  `${vm.logs.data.totalCount.toLocaleString(intlLocale)} indexed records`}
+              </span>
+            )}
+          </div>
           <AuditFilterPanel
             filters={vm.filters}
             updateFilter={vm.updateFilter}
@@ -78,31 +96,9 @@ export function AuditView() {
             hasActiveFilters={vm.hasActiveFilters}
             activeFilterCount={vm.activeFilterCount}
           />
-        </CardContent>
-      </Card>
+        </div>
 
-      {/* 4. Results Audit Trail Table */}
-      <Card className="border-nx-line bg-nx-surface text-nx-ink">
-        <CardHeader className="border-b border-nx-line pb-3">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <CardTitle className="text-sm font-bold text-nx-ink sm:text-base">
-                {t("audit.results.title") || "Audit Event Records"}
-              </CardTitle>
-              <CardDescription className="text-xs text-nx-ink-3">
-                {t("audit.results.description") ||
-                  "Chronological ledger of security, administrative, and data mutations."}
-              </CardDescription>
-            </div>
-            {vm.logs.data && (
-              <span className="rounded-md border border-nx-line bg-nx-raised/40 px-2 py-1 text-xs font-semibold tabular-nums text-nx-ink-2">
-                {t("audit.results.totalCount", { count: vm.logs.data.totalCount }) ||
-                  `${vm.logs.data.totalCount.toLocaleString()} indexed records`}
-              </span>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent className="p-4">
+        <div className="[&_[data-scripe-grid-surface]]:rounded-none [&_[data-scripe-grid-surface]]:border-0">
           <AuditLogTable
             data={vm.logs.data}
             isLoading={vm.logs.isLoading}
@@ -112,9 +108,13 @@ export function AuditView() {
             onPageChange={vm.setPage}
             pageSize={vm.filters.pageSize}
             onPageSizeChange={vm.setPageSize}
+            sortColumn={vm.filters.sortBy}
+            sortDirection={vm.filters.sortDirection}
+            onSortChange={vm.setSort}
+            onRefresh={vm.refetchAll}
           />
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {/* 5. Deep Investigation Slide-over Drawer */}
       <AuditDetailDrawer

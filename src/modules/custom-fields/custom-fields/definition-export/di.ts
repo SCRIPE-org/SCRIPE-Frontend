@@ -41,7 +41,7 @@ export function getDefinitionExportContainer(): DefinitionExportContainer {
     // which matters more here than elsewhere: the export must carry the current `X-Tenant-Context`
     // header, and a second client could hold a stale one after a drill-down.
     const definitionExportService = new DefinitionExportService(
-      getModuleApiService("CUSTOMFIELDS")
+      getModuleApiService("CUSTOMFIELDS"),
     );
 
     _container = {

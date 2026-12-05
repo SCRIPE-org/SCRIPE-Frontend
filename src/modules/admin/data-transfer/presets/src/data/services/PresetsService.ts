@@ -17,14 +17,16 @@ export class PresetsService implements IPresetsService {
    */
   async fetchPresets(
     entityKey?: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeSavedPresetDto[]> {
     const result = await this.apiService.get<DataExchangeSavedPresetDto[]>(
       DATA_EXCHANGE_ENDPOINTS.PRESETS,
       entityKey ? { entityKey } : undefined,
-      signal
+      signal,
     );
-    return Array.isArray(result) ? result : ((result as { data?: DataExchangeSavedPresetDto[] })?.data ?? []);
+    return Array.isArray(result)
+      ? result
+      : ((result as { data?: DataExchangeSavedPresetDto[] })?.data ?? []);
   }
 
   /**
@@ -32,12 +34,12 @@ export class PresetsService implements IPresetsService {
    */
   async persistPreset(
     request: SaveMappingPresetRequestDto,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeSavedPresetDto> {
     return this.apiService.post<DataExchangeSavedPresetDto>(
       DATA_EXCHANGE_ENDPOINTS.PRESETS,
       request,
-      signal
+      signal,
     );
   }
 
@@ -45,10 +47,7 @@ export class PresetsService implements IPresetsService {
    * Deletes a preset by its unique ID.
    */
   async removePreset(id: string, signal?: AbortSignal): Promise<void> {
-    await this.apiService.delete<void>(
-      DATA_EXCHANGE_ENDPOINTS.PRESET_BY_ID(id),
-      signal
-    );
+    await this.apiService.delete<void>(DATA_EXCHANGE_ENDPOINTS.PRESET_BY_ID(id), signal);
   }
 
   /**
@@ -58,7 +57,7 @@ export class PresetsService implements IPresetsService {
     await this.apiService.post<void>(
       DATA_EXCHANGE_ENDPOINTS.PRESET_SET_DEFAULT(id),
       undefined,
-      signal
+      signal,
     );
   }
 }

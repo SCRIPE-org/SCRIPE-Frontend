@@ -91,7 +91,7 @@ export function OAuthAppWizard({ vm }: OAuthAppWizardProps) {
               <div
                 className={cn(
                   "mx-2 h-0.5 flex-1",
-                  currentStep >= s.id ? "bg-nx-accent" : "bg-nx-raised-2"
+                  currentStep >= s.id ? "bg-nx-accent" : "bg-nx-raised-2",
                 )}
               />
             )}
@@ -102,8 +102,8 @@ export function OAuthAppWizard({ vm }: OAuthAppWizardProps) {
                   currentStep === s.id
                     ? "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill"
                     : currentStep > s.id
-                      ? "border-nx-accent/30 bg-nx-accent-wash text-nx-accent"
-                      : "border-transparent bg-nx-raised text-nx-ink-3"
+                      ? "border-primary/30 bg-nx-accent-wash text-nx-accent"
+                      : "border-transparent bg-nx-raised text-nx-ink-3",
                 )}
               >
                 {currentStep > s.id ? "✓" : s.id}

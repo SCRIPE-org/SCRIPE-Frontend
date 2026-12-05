@@ -172,7 +172,7 @@ export class IdentityProviderModel {
     public readonly trustIdpMfa: boolean,
     public readonly rowVersion: string | null,
     public readonly createdAt: string,
-    public readonly modifiedAt: string | null
+    public readonly modifiedAt: string | null,
   ) {}
 
   static fromJson(json: IdentityProviderJson): IdentityProviderModel {
@@ -204,7 +204,7 @@ export class IdentityProviderModel {
       Boolean(json.trustIdpMfa),
       json.rowVersion ?? null,
       json.createdAt,
-      json.modifiedAt
+      json.modifiedAt,
     );
   }
 }
@@ -225,7 +225,7 @@ export class IdentityProviderListItemModel {
     public readonly displayOrder: number,
     public readonly iconUrl: string | null,
     public readonly buttonColor: string | null,
-    public readonly createdAt: string
+    public readonly createdAt: string,
   ) {}
 
   static fromJson(json: IdentityProviderListItemJson): IdentityProviderListItemModel {
@@ -241,7 +241,7 @@ export class IdentityProviderListItemModel {
       json.displayOrder,
       json.iconUrl,
       json.buttonColor,
-      json.createdAt
+      json.createdAt,
     );
   }
 }

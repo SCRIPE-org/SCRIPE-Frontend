@@ -7,10 +7,7 @@
  * - Presets Sub-Module: Persisted column mapping templates with default lifecycle management
  */
 
-export {
-  DATA_TRANSFER_PERMISSIONS,
-  type DataTransferPermissionCode,
-} from "./permission-constants";
+export { DATA_TRANSFER_PERMISSIONS, type DataTransferPermissionCode } from "./permission-constants";
 
 export {
   getDataTransferContainer,

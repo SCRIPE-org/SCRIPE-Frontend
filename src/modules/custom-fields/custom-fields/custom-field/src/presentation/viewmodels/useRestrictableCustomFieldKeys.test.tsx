@@ -56,7 +56,7 @@ function wrapper({ children }: { children: ReactNode }) {
 /** @param byEntityType definitions keyed by entity-type key */
 function setup(
   entityTypes: EntityTypeInfo[],
-  byEntityType: Record<string, { items: CustomField[]; totalCount?: number }>
+  byEntityType: Record<string, { items: CustomField[]; totalCount?: number }>,
 ) {
   const getAll = vi.fn(async ({ entityTypeKey }: { entityTypeKey?: string }) => {
     const found = byEntityType[entityTypeKey ?? ""] ?? { items: [] };
@@ -160,7 +160,7 @@ describe("useRestrictableCustomFieldKeys", () => {
 
     const { result } = renderHook(
       () => useRestrictableCustomFieldKeys("party-people", { enabled: false }),
-      { wrapper }
+      { wrapper },
     );
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
@@ -228,7 +228,7 @@ describe("useRestrictableCustomFieldKeys", () => {
 
     await waitFor(() => expect(result.current.keys).toHaveLength(1));
     expect(getAll).toHaveBeenCalledWith(
-      expect.objectContaining({ entityTypeKey: "party.person", pageSize: 100 })
+      expect.objectContaining({ entityTypeKey: "party.person", pageSize: 100 }),
     );
   });
 });

@@ -122,7 +122,7 @@ export class IdentityProviderMapper {
     const validated = safeParseApiResponse(
       IdentityProviderListItemModelSchema,
       model,
-      "IdentityProviderListItem"
+      "IdentityProviderListItem",
     );
 
     const data: IdentityProviderListItemData = {
@@ -152,7 +152,7 @@ export class IdentityProviderMapper {
       json.isSuccess,
       json.message,
       json.discoveredIssuer,
-      json.discoveredEndpoints
+      json.discoveredEndpoints,
     );
   }
 

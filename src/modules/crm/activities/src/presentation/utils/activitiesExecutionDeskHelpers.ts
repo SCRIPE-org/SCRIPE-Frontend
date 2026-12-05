@@ -29,7 +29,9 @@ export async function fetchAggregatedActivities(
   activeKind: SalesActivityKind | undefined,
   searchTerm: string,
   pageToLoad: number,
-  sizeToLoad: number
+  sizeToLoad: number,
+  sortBy?: string,
+  sortDirection?: "asc" | "desc",
 ): Promise<{ items: CrmActivity[]; totalCount: number }> {
   // First attempt backend workspace-wide feed via includeAllVisible
   try {
@@ -38,6 +40,7 @@ export async function fetchAggregatedActivities(
       activityKind: activeKind,
       page: pageToLoad,
       pageSize: sizeToLoad,
+      ...(sortBy ? { sortBy, sortDirection: sortDirection ?? ("asc" as const) } : {}),
     });
     if (res?.items && Array.isArray(res.items) && res.items.length > 0) {
       let items = [...res.items];
@@ -47,10 +50,13 @@ export async function fetchAggregatedActivities(
           (a) =>
             a.summary.toLowerCase().includes(term) ||
             (a.bodyText && a.bodyText.toLowerCase().includes(term)) ||
-            a.actorDisplaySnapshot.toLowerCase().includes(term)
+            a.actorDisplaySnapshot.toLowerCase().includes(term),
         );
       }
-      return { items, totalCount: searchTerm.trim() ? items.length : (res.totalCount ?? items.length) };
+      return {
+        items,
+        totalCount: searchTerm.trim() ? items.length : (res.totalCount ?? items.length),
+      };
     }
   } catch {
     // Graceful fallback to client fan-out across accounts
@@ -69,8 +75,8 @@ export async function fetchAggregatedActivities(
           page: 1,
           pageSize: 50,
         })
-        .catch(() => ({ items: [], totalCount: 0, page: 1, pageSize: 50 }))
-    )
+        .catch(() => ({ items: [], totalCount: 0, page: 1, pageSize: 50 })),
+    ),
   );
 
   let allItems: CrmActivity[] = results.flatMap((r) => r.items ?? []);
@@ -82,7 +88,7 @@ export async function fetchAggregatedActivities(
   });
 
   allItems.sort(
-    (a, b) => new Date(b.occurredAtUtc).getTime() - new Date(a.occurredAtUtc).getTime()
+    (a, b) => new Date(b.occurredAtUtc).getTime() - new Date(a.occurredAtUtc).getTime(),
   );
 
   if (searchTerm.trim()) {
@@ -91,7 +97,7 @@ export async function fetchAggregatedActivities(
       (a) =>
         a.summary.toLowerCase().includes(term) ||
         (a.bodyText && a.bodyText.toLowerCase().includes(term)) ||
-        a.actorDisplaySnapshot.toLowerCase().includes(term)
+        a.actorDisplaySnapshot.toLowerCase().includes(term),
     );
   }
 
@@ -113,7 +119,7 @@ export async function executeCreateDeskActivity(
     containsPii?: boolean;
     occurredAtUtc?: string;
     accountId?: string;
-  }
+  },
 ): Promise<void> {
   if (!repository) throw new Error("Activities repository not configured");
   const targetAccId =
@@ -129,9 +135,8 @@ export async function executeCreateDeskActivity(
 export async function executeCreateDeskFollowUp(
   repository: ICrmActivityRepository | undefined,
   activityId: string,
-  data: { title: string; description?: string; assigneeUserId: string; dueAtUtc?: string }
+  data: { title: string; description?: string; assigneeUserId: string; dueAtUtc?: string },
 ): Promise<void> {
   if (!repository) throw new Error("Activities repository not configured");
   await repository.createFollowUp(activityId, data);
 }
-

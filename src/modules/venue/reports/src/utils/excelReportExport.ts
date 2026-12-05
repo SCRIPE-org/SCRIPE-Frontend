@@ -155,7 +155,7 @@ export function generateExcelWorkbookXml<T>(options: ReportExportOptions<T>): st
      <Data ss:Type="String">${escapeXml(
        Object.entries(filters)
          .map(([k, v]) => `${k}: ${v}`)
-         .join(" | ")
+         .join(" | "),
      )}</Data>
     </Cell>
    </Row>
@@ -230,8 +230,8 @@ export function generateCsv<T>(options: ReportExportOptions<T>): string {
     `# Filters: ${escapeCsv(
       Object.entries(filters)
         .map(([k, v]) => `${k}=${v}`)
-        .join("; ")
-    )}`
+        .join("; "),
+    )}`,
   );
   lines.push("");
 
@@ -240,7 +240,7 @@ export function generateCsv<T>(options: ReportExportOptions<T>): string {
     lines.push("Currency,Commercial Value,Total Collected,Outstanding");
     for (const [curr, totals] of Object.entries(currencyTotals)) {
       lines.push(
-        `${escapeCsv(curr)},${totals.commercialValue.toFixed(2)},${totals.collected.toFixed(2)},${totals.outstanding.toFixed(2)}`
+        `${escapeCsv(curr)},${totals.commercialValue.toFixed(2)},${totals.collected.toFixed(2)},${totals.outstanding.toFixed(2)}`,
       );
     }
     lines.push("");
@@ -266,7 +266,7 @@ export function generateCsv<T>(options: ReportExportOptions<T>): string {
  */
 export function downloadReportSpreadsheet<T>(
   options: ReportExportOptions<T>,
-  format: "xls" | "xlsx" | "csv" = "xls"
+  format: "xls" | "xlsx" | "csv" = "xls",
 ): void {
   const fileDate = new Date().toISOString().slice(0, 10);
   const cleanCategory = options.categoryName.toLowerCase().replace(/[^a-z0-9]+/g, "-");

@@ -115,7 +115,7 @@ describe("DateTimeCustomFieldControl", () => {
       screen.getByRole("combobox", { name: /^Meeting/ }).parentElement!.querySelector("input")!,
       {
         target: { value: "2026-08-18T10:30" },
-      }
+      },
     );
     expect(onChangeSpy).toHaveBeenCalledTimes(1);
     const emitted = onChangeSpy.mock.calls[0][0] as CustomFieldDateTimeValue;
@@ -129,7 +129,7 @@ describe("DateTimeCustomFieldControl", () => {
     render(<StatefulHarness />);
     expect(screen.queryByText(/zoneDisclosure/)).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "customField.dateTime.changeTimezone" })
+      screen.queryByRole("button", { name: "customField.dateTime.changeTimezone" }),
     ).not.toBeInTheDocument();
   });
 
@@ -137,8 +137,8 @@ describe("DateTimeCustomFieldControl", () => {
     render(<StatefulHarness initial={{ value: "2026-08-18T10:30", timeZoneId: "Africa/Cairo" }} />);
     expect(
       screen.getByText(
-        `customField.dateTime.zoneDisclosure:${JSON.stringify({ zone: "Africa/Cairo" })}`
-      )
+        `customField.dateTime.zoneDisclosure:${JSON.stringify({ zone: "Africa/Cairo" })}`,
+      ),
     ).toBeInTheDocument();
   });
 
@@ -148,7 +148,7 @@ describe("DateTimeCustomFieldControl", () => {
       <StatefulHarness
         initial={{ value: "2026-08-18T10:30", timeZoneId: "Africa/Cairo" }}
         onChangeSpy={onChangeSpy}
-      />
+      />,
     );
     fireEvent.click(screen.getByRole("button", { name: "customField.dateTime.changeTimezone" }));
 
@@ -177,16 +177,16 @@ describe("DateTimeCustomFieldControl", () => {
     expect(
       screen.getByRole("combobox", {
         name: `customField.dateTime.timezonePickerLabel:${JSON.stringify({ field: "Meeting" })}`,
-      })
+      }),
     ).toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "customField.dateTime.cancelTimezoneChange" })
+      screen.getByRole("button", { name: "customField.dateTime.cancelTimezoneChange" }),
     );
     expect(
       screen.getByText(
-        `customField.dateTime.zoneDisclosure:${JSON.stringify({ zone: "Africa/Cairo" })}`
-      )
+        `customField.dateTime.zoneDisclosure:${JSON.stringify({ zone: "Africa/Cairo" })}`,
+      ),
     ).toBeInTheDocument();
   });
 
@@ -198,7 +198,7 @@ describe("DateTimeCustomFieldControl", () => {
         <StatefulHarness
           initial={{ value: "2026-08-18T10:30", timeZoneId: "Africa/Cairo" }}
           onChangeSpy={onChangeSpy}
-        />
+        />,
       );
       const instantInput = screen
         .getByRole("combobox", { name: /^Meeting/ })
@@ -216,7 +216,7 @@ describe("DateTimeCustomFieldControl", () => {
         <StatefulHarness
           initial={{ value: "2026-08-18T10:30", timeZoneId: "Africa/Cairo" }}
           onChangeSpy={onChangeSpy}
-        />
+        />,
       );
       const instantInput = screen
         .getByRole("combobox", { name: /^Meeting/ })
@@ -230,7 +230,7 @@ describe("DateTimeCustomFieldControl", () => {
 
     it("renders no 'clear' affordance on the timezone picker itself while an instant exists", () => {
       render(
-        <StatefulHarness initial={{ value: "2026-08-18T10:30", timeZoneId: "Africa/Cairo" }} />
+        <StatefulHarness initial={{ value: "2026-08-18T10:30", timeZoneId: "Africa/Cairo" }} />,
       );
       fireEvent.click(screen.getByRole("button", { name: "customField.dateTime.changeTimezone" }));
       const zonePicker = screen.getByRole("combobox", {
@@ -252,15 +252,15 @@ describe("DateTimeCustomFieldControl", () => {
         value={{ value: "2026-08-18T10:30", timeZoneId: "Africa/Cairo" }}
         onChange={vi.fn()}
         isViewMode
-      />
+      />,
     );
     expect(screen.getByRole("combobox", { name: /^Meeting/ })).toHaveAttribute(
       "aria-disabled",
-      "true"
+      "true",
     );
     // No "Change" affordance while read-only.
     expect(
-      screen.queryByRole("button", { name: "customField.dateTime.changeTimezone" })
+      screen.queryByRole("button", { name: "customField.dateTime.changeTimezone" }),
     ).not.toBeInTheDocument();
   });
 });

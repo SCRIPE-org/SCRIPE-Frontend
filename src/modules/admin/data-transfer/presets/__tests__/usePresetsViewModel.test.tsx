@@ -36,7 +36,7 @@ function makePreset(
   id: string,
   entityKey: string,
   name: string,
-  isDefault = false
+  isDefault = false,
 ): DataExchangePreset {
   return new DataExchangePreset({
     id,
@@ -53,7 +53,7 @@ function makeCatalogEntity(
   entityKey: string,
   displayNameEn: string,
   displayNameAr: string,
-  canImport = true
+  canImport = true,
 ): DataExchangeEntitySummaryDto {
   return {
     entityKey,
@@ -126,7 +126,7 @@ describe("usePresetsViewModel & CreatePresetEntityDialog", () => {
           makeCatalogEntity("academy.athlete", "Academy Athletes", "رياضيو الأكاديمية", true),
           makeCatalogEntity("venue.court", "Venue Courts", "ملاعب المنشأة", true),
         ],
-      })
+      }),
     );
 
     const { result } = renderHook(() => usePresetsViewModel(), {
@@ -140,7 +140,7 @@ describe("usePresetsViewModel & CreatePresetEntityDialog", () => {
 
     const optionKeys = result.current.entityFilterOptions.map((o) => o.entityKey);
     expect(optionKeys).toEqual(
-      expect.arrayContaining(["academy.athlete", "venue.court", "legacy.custom-entity"])
+      expect.arrayContaining(["academy.athlete", "venue.court", "legacy.custom-entity"]),
     );
     expect(result.current.resolveEntityName("academy.athlete")).toBe("Academy Athletes");
 
@@ -167,7 +167,7 @@ describe("usePresetsViewModel & CreatePresetEntityDialog", () => {
             resolvePresets = resolve;
           }),
         listEntities: async () => [],
-      })
+      }),
     );
 
     const { result } = renderHook(() => usePresetsViewModel(), {
@@ -225,7 +225,7 @@ describe("usePresetsViewModel & CreatePresetEntityDialog", () => {
         isLoading={false}
         activeEntityFilter="venue.court"
         onConfirm={onConfirm}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByTestId("presets-studio-picker-confirm"));
@@ -239,9 +239,11 @@ describe("usePresetsViewModel & CreatePresetEntityDialog", () => {
         entities={[]}
         isLoading={false}
         onConfirm={vi.fn()}
-      />
+      />,
     );
-    expect(screen.getByText("adminDataTransferPresets.studioPicker.emptyTitle")).toBeInTheDocument();
+    expect(
+      screen.getByText("adminDataTransferPresets.studioPicker.emptyTitle"),
+    ).toBeInTheDocument();
   });
 
   it("resets stale picker selection when CreatePresetEntityDialog reopens after filter change", () => {
@@ -262,7 +264,7 @@ describe("usePresetsViewModel & CreatePresetEntityDialog", () => {
         isLoading={false}
         activeEntityFilter="academy.athlete"
         onConfirm={onConfirm}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByTestId("presets-studio-entity-select"));
@@ -276,7 +278,7 @@ describe("usePresetsViewModel & CreatePresetEntityDialog", () => {
         isLoading={false}
         activeEntityFilter="academy.athlete"
         onConfirm={onConfirm}
-      />
+      />,
     );
     rerender(
       <CreatePresetEntityDialog
@@ -286,7 +288,7 @@ describe("usePresetsViewModel & CreatePresetEntityDialog", () => {
         isLoading={false}
         activeEntityFilter="academy.athlete"
         onConfirm={onConfirm}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByTestId("presets-studio-picker-confirm"));

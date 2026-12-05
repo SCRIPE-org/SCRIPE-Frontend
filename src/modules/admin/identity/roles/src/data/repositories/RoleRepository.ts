@@ -44,6 +44,8 @@ export class RoleRepository implements IRoleRepository {
       search: params.search,
       tenantId: params.tenantId,
       strict: params.strict,
+      sortBy: params.sortBy,
+      sortDirection: params.sortDirection,
     });
 
     return {
@@ -127,7 +129,7 @@ export class RoleRepository implements IRoleRepository {
   }
 
   async getCurrentTenantAvailablePermissionsGrouped(
-    search?: string
+    search?: string,
   ): Promise<PermissionModuleGroup[]> {
     const json = await this.service.getCurrentTenantAvailablePermissionsGrouped(search);
     return PermissionMapper.toEntityGrouped(json);
@@ -140,7 +142,7 @@ export class RoleRepository implements IRoleRepository {
 
   async getTenantAvailablePermissionsGrouped(
     tenantId: string,
-    search?: string
+    search?: string,
   ): Promise<PermissionModuleGroup[]> {
     // GET /Tenants/{id}/permissions/grouped — backend already groups by Module → Category
     const json = await this.service.getTenantPermissionsGrouped(tenantId, search);
@@ -168,7 +170,7 @@ export class RoleRepository implements IRoleRepository {
   async upsertRoleWorkspaceEntries(
     roleId: string,
     policies: UpsertRoleWorkspaceEntryInput[],
-    rowVersion?: string | null
+    rowVersion?: string | null,
   ): Promise<RoleWorkspaceEntryPolicy[]> {
     const requestDto = RoleWorkspaceEntryPolicyMapper.toUpsertRequestDto(policies, rowVersion);
     const updatedDtos = await this.service.upsertRoleWorkspaceEntries(roleId, requestDto);

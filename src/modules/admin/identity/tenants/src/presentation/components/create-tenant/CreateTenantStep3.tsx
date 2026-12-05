@@ -57,7 +57,7 @@ export function CreateTenantStep3({ vm, t }: CreateTenantStep3Props) {
       const results = await handleSearchEditions(query);
       return results.map((r) => ({ value: r.value, label: r.label }));
     },
-    [handleSearchEditions]
+    [handleSearchEditions],
   );
 
   // Derive recommended editions based on the chosen organization archetype
@@ -138,9 +138,9 @@ export function CreateTenantStep3({ vm, t }: CreateTenantStep3Props) {
 
       {/* Smart Edition Recommendation Banner */}
       {isSportsOrg && (
-        <div className="border-nx-accent/30 bg-nx-accent-wash/50 rounded-nx-lg border p-4 duration-nx-standard ease-nx-enter fade-in-0 motion-safe:animate-in motion-safe:slide-in-from-bottom-2">
+        <div className="border-primary/30 bg-nx-accent-wash rounded-nx-lg border p-4 duration-nx-standard ease-nx-enter fade-in-0 motion-safe:animate-in motion-safe:slide-in-from-bottom-2">
           <div className="flex items-start gap-3">
-            <div className="bg-nx-accent/15 flex h-8 w-8 shrink-0 items-center justify-center rounded-nx-md text-nx-accent">
+            <div className="bg-nx-accent-wash flex h-8 w-8 shrink-0 items-center justify-center rounded-nx-md text-nx-accent">
               <Sparkles className="h-4 w-4" />
             </div>
             <div className="flex-1 space-y-1">
@@ -150,7 +150,7 @@ export function CreateTenantStep3({ vm, t }: CreateTenantStep3Props) {
                 </p>
                 <Badge
                   variant="outline"
-                  className="border-nx-accent/40 bg-nx-accent/10 text-[10px] font-semibold text-nx-accent"
+                  className="border-primary/40 bg-nx-accent-wash text-[10px] font-semibold text-nx-accent"
                 >
                   {t("tenant.recommendedEditions")}
                 </Badge>
@@ -174,7 +174,7 @@ export function CreateTenantStep3({ vm, t }: CreateTenantStep3Props) {
                           "inline-flex h-auto items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all",
                           isSelected
                             ? "shadow-nx-xs border-nx-accent bg-nx-accent font-semibold text-nx-ground hover:bg-nx-accent"
-                            : "hover:border-nx-accent/40 border-nx-line bg-nx-ground text-nx-ink hover:bg-nx-raised"
+                            : "hover:border-primary/40 border-nx-line bg-nx-ground text-nx-ink hover:bg-nx-raised",
                         )}
                       >
                         <span className="text-[11px]">⭐</span>

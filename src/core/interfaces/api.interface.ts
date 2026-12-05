@@ -53,7 +53,7 @@ export interface IApiService {
     endpoint: string,
     params?: Record<string, unknown>,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T>;
 
   /**
@@ -66,7 +66,7 @@ export interface IApiService {
     endpoint: string,
     data?: unknown,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T>;
 
   /**
@@ -77,7 +77,7 @@ export interface IApiService {
     endpoint: string,
     data?: unknown,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T>;
 
   /**
@@ -92,7 +92,7 @@ export interface IApiService {
     endpoint: string,
     data?: unknown,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T>;
 
   /**
@@ -105,7 +105,7 @@ export interface IApiService {
     endpoint: string,
     data?: unknown,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T>;
 
   /**
@@ -118,7 +118,7 @@ export interface IApiService {
     endpoint: string,
     data?: unknown,
     signal?: AbortSignal,
-    options?: MutationRequestOptions
+    options?: MutationRequestOptions,
   ): Promise<T>;
 
   /**
@@ -139,7 +139,7 @@ export interface IApiService {
     endpoint: string,
     data?: unknown,
     refreshEndpoint?: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<T>;
 
   /**

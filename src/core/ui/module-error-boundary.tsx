@@ -140,7 +140,7 @@ export class ModuleErrorBoundary extends Component<
  */
 export function withModuleErrorBoundary<P extends object>(
   WrappedComponent: React.ComponentType<P>,
-  moduleName: string
+  moduleName: string,
 ): React.FC<P> {
   const WithErrorBoundary: React.FC<P> = (props) => (
     <ModuleErrorBoundary moduleName={moduleName}>

@@ -69,7 +69,7 @@ export function DashboardLayoutPreview({ settings }: Props) {
               type: "DASHBOARD_SETTINGS_UPDATE",
               settings: pendingSettings.current,
             },
-            window.location.origin
+            window.location.origin,
           );
           pendingSettings.current = null;
         }
@@ -89,7 +89,7 @@ export function DashboardLayoutPreview({ settings }: Props) {
           type: "DASHBOARD_SETTINGS_UPDATE",
           settings: mapped,
         },
-        window.location.origin
+        window.location.origin,
       );
     } else {
       pendingSettings.current = mapped;
@@ -142,7 +142,7 @@ export function DashboardLayoutPreview({ settings }: Props) {
                   "h-auto w-auto rounded-nx-sm p-1 transition-colors duration-nx-micro ease-nx-enter hover:bg-transparent focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
                   device === key
                     ? "bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash"
-                    : "text-nx-ink-2 hover:text-nx-ink"
+                    : "text-nx-ink-2 hover:text-nx-ink",
                 )}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -168,7 +168,7 @@ export function DashboardLayoutPreview({ settings }: Props) {
             {t(
               settings.sidebarPosition === "right"
                 ? "studio.dashboard.sidebarPositionRight"
-                : "studio.dashboard.sidebarPositionLeft"
+                : "studio.dashboard.sidebarPositionLeft",
             )}{" "}
             • {t(`studio.dashboard.card.${settings.cardStyle || "default"}`)}
           </span>
@@ -180,7 +180,7 @@ export function DashboardLayoutPreview({ settings }: Props) {
         <div
           className={cn(
             "h-full overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface shadow-nx-popover transition-[width] duration-nx-panel ease-nx-enter motion-reduce:transition-none",
-            device !== "desktop" && "mx-auto"
+            device !== "desktop" && "mx-auto",
           )}
           style={{ width: dim.w, maxWidth: "100%" }}
         >

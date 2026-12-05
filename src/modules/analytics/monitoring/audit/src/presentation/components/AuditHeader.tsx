@@ -58,7 +58,8 @@ export function AuditHeader({
   onExport,
 }: AuditHeaderProps) {
   const { t } = useI18n();
-  const resolvedTenantName = activeTenantName || t("audit.badges.tenantFallback") || "this organization";
+  const resolvedTenantName =
+    activeTenantName || t("audit.badges.tenantFallback") || "this organization";
 
   const title = isPlatform
     ? t("audit.header.platformTitle") || "Platform Audit Console"
@@ -80,7 +81,7 @@ export function AuditHeader({
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
             {t("audit.header.eyebrow") || "MONITORING"}
           </p>
-          <span className="text-xs text-nx-ink-3/60">•</span>
+          <span className="text-xs text-nx-ink-3">•</span>
           <span className="text-xs font-medium text-nx-ink-3">
             {isPlatform ? t("audit.badges.platformScope") || "Global Scope" : activeTenantName}
           </span>
@@ -119,7 +120,7 @@ export function AuditHeader({
           {realtimeEventCount > 0 && (
             <Badge
               variant="secondary"
-              className="h-4.5 bg-nx-raised px-1.5 font-mono text-[10px] tabular-nums text-nx-ink-2"
+              className="h-4 bg-nx-raised px-1.5 font-mono text-[10px] tabular-nums text-nx-ink-2"
             >
               +{realtimeEventCount}
             </Badge>
@@ -133,7 +134,7 @@ export function AuditHeader({
           size="sm"
           onClick={onRefresh}
           disabled={isRefetching}
-          className="h-8.5 cursor-pointer gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:bg-nx-raised"
+          className="h-9 cursor-pointer gap-1.5 border-nx-line bg-nx-surface px-3 text-xs font-semibold text-nx-ink hover:bg-nx-raised"
         >
           <RotateCw className={`h-3.5 w-3.5 ${isRefetching ? "animate-spin text-primary" : ""}`} />
           <span className="hidden sm:inline">
@@ -149,7 +150,7 @@ export function AuditHeader({
             type="button"
             size="sm"
             onClick={onExport}
-            className="h-8.5 cursor-pointer gap-1.5 bg-nx-accent-fill px-3.5 text-xs font-bold text-nx-on-fill hover:bg-nx-accent-fill/90"
+            className="h-9 cursor-pointer gap-1.5 bg-nx-accent-fill px-3.5 text-xs font-bold text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
           >
             <Download className="h-3.5 w-3.5" />
             <span>{t("audit.export.button") || "Export"}</span>

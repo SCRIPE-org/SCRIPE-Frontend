@@ -38,28 +38,28 @@ describe("redirect-safety hardening", () => {
         mustChangePassword: true,
         subscriptionStatus: "PendingPayment",
         redirect: "/crm/leads",
-      })
+      }),
     ).toBe("/change-password");
     expect(
       buildPostAuthEntryUrl({
         mustChangePassword: false,
         subscriptionStatus: "PendingPayment",
         redirect: "/crm/leads",
-      })
+      }),
     ).toBe("/activate-workspace");
     expect(
       buildPostAuthEntryUrl({
         mustChangePassword: false,
         subscriptionStatus: "Active",
         redirect: "/crm/leads?tab=open",
-      })
+      }),
     ).toBe(`/?redirect=${encodeURIComponent("/crm/leads?tab=open")}`);
     expect(
       buildPostAuthEntryUrl({
         mustChangePassword: false,
         subscriptionStatus: "Active",
         redirect: "https://evil.example/steal",
-      })
+      }),
     ).toBe("/");
   });
 });
@@ -81,7 +81,7 @@ describe("useAppStore defaultRedirectPath non-persistence", () => {
     useAppStore.getState().logout();
     const merged = merge(
       { defaultRedirectPath: "/legacy-route", tenantCode: "AHLY" },
-      useAppStore.getState()
+      useAppStore.getState(),
     );
     expect(merged.defaultRedirectPath).toBe("/");
     expect(merged.tenantCode).toBe("AHLY");
@@ -102,7 +102,9 @@ describe("useAppStore.setAuth empty array preservation", () => {
       restrictedFields: { Party: ["salary"] },
     } as any;
 
-    useAppStore.getState().setAuth(initialUser, ["tenants.delete", "roles.manage"] as any, [], true);
+    useAppStore
+      .getState()
+      .setAuth(initialUser, ["tenants.delete", "roles.manage"] as any, [], true);
     expect(useAppStore.getState().permissions).toEqual(["tenants.delete", "roles.manage"]);
     expect(useAppStore.getState().restrictedFields).toEqual({ Party: ["salary"] });
 
@@ -130,8 +132,12 @@ describe("redirect-safety identity microservice origin & auth-state hint cookie 
     vi.stubEnv("NEXT_PUBLIC_API_URL", "https://api.example.com/api");
     vi.stubEnv("NEXT_PUBLIC_IDENTITY_API_URL", "https://id.example.com/identity");
 
-    expect(isSafeRedirectTarget("https://id.example.com/connect/authorize?client_id=web")).toBe(true);
-    expect(isSafeRedirectTarget("https://api.example.com/api/v1/auth/saml/sso?RelayState=x")).toBe(true);
+    expect(isSafeRedirectTarget("https://id.example.com/connect/authorize?client_id=web")).toBe(
+      true,
+    );
+    expect(isSafeRedirectTarget("https://api.example.com/api/v1/auth/saml/sso?RelayState=x")).toBe(
+      true,
+    );
     expect(isSafeRedirectTarget("https://id.example.com/arbitrary-open-redirect")).toBe(false);
     expect(isSafeRedirectTarget("https://evil.example.com/connect/authorize")).toBe(false);
   });
@@ -161,7 +167,9 @@ describe("redirect-safety identity microservice origin & auth-state hint cookie 
       }
     }
 
-    expect(cookieWrites.some((c) => c.includes("scr_auth_state=true") && c.includes("; Secure"))).toBe(true);
+    expect(
+      cookieWrites.some((c) => c.includes("scr_auth_state=true") && c.includes("; Secure")),
+    ).toBe(true);
     expect(cookieWrites.some((c) => c.includes("max-age=0") && c.includes("; Secure"))).toBe(true);
   });
 
@@ -172,7 +180,7 @@ describe("redirect-safety identity microservice origin & auth-state hint cookie 
         requireMfaEnrollment: true,
         subscriptionStatus: "PendingPayment",
         redirect: "/crm",
-      })
+      }),
     ).toBe("/change-password");
 
     expect(
@@ -181,7 +189,7 @@ describe("redirect-safety identity microservice origin & auth-state hint cookie 
         requireMfaEnrollment: true,
         subscriptionStatus: "PendingPayment",
         redirect: "/crm",
-      })
+      }),
     ).toBe("/account/security?mfa_enroll=true");
 
     expect(
@@ -190,7 +198,7 @@ describe("redirect-safety identity microservice origin & auth-state hint cookie 
         requireMfaEnrollment: false,
         subscriptionStatus: "PendingPayment",
         redirect: "/crm",
-      })
+      }),
     ).toBe("/activate-workspace");
 
     expect(
@@ -199,7 +207,7 @@ describe("redirect-safety identity microservice origin & auth-state hint cookie 
         requireMfaEnrollment: false,
         subscriptionStatus: "Active",
         redirect: "/crm?view=board",
-      })
+      }),
     ).toBe("/?redirect=%2Fcrm%3Fview%3Dboard");
 
     useAppStore.getState().setRequireMfaEnrollment(true);

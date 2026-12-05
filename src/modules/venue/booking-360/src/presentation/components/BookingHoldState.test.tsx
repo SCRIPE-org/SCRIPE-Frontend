@@ -24,7 +24,7 @@ describe("BookingHoldState", () => {
         t={(key, values) => `${key}:${JSON.stringify(values ?? {})}`}
         onConfirm={vi.fn()}
         onExpired={expired}
-      />
+      />,
     );
 
     expect(screen.getByRole("button", { name: /^booking360.actions.confirm:/ })).toBeEnabled();
@@ -41,7 +41,7 @@ describe("BookingHoldState", () => {
     });
     expect(expired).toHaveBeenCalledOnce();
     expect(
-      screen.queryByRole("button", { name: /^booking360.actions.confirm:/ })
+      screen.queryByRole("button", { name: /^booking360.actions.confirm:/ }),
     ).not.toBeInTheDocument();
   });
 });

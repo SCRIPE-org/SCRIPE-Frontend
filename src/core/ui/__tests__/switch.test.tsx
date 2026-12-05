@@ -25,7 +25,7 @@ describe("Switch", () => {
     render(
       <div dir="rtl">
         <Switch aria-label="notifications" />
-      </div>
+      </div>,
     );
 
     const root = screen.getByRole("switch");
@@ -36,7 +36,7 @@ describe("Switch", () => {
     render(
       <div dir="rtl">
         <Switch aria-label="notifications" checked={false} onCheckedChange={() => {}} />
-      </div>
+      </div>,
     );
 
     const root = screen.getByRole("switch");
@@ -48,7 +48,7 @@ describe("Switch", () => {
     render(
       <div dir="rtl">
         <Switch aria-label="notifications" checked onCheckedChange={() => {}} />
-      </div>
+      </div>,
     );
 
     const root = screen.getByRole("switch");
@@ -68,7 +68,7 @@ describe("Switch", () => {
     render(
       <div dir="rtl">
         <Switch aria-label="notifications" showLabels onLabel="On" offLabel="Off" />
-      </div>
+      </div>,
     );
 
     const root = screen.getByRole("switch");
@@ -87,7 +87,9 @@ describe("Switch", () => {
     expect(root.className).toContain("border-nx-line-hi");
     expect(root.className).toContain("data-[state=checked]:bg-nx-accent-fill");
     expect(root.className).toContain("data-[state=checked]:enabled:hover:bg-nx-accent-fill");
-    expect(root.className.split(/\s+/)).not.toContain("data-[state=checked]:enabled:hover:bg-nx-accent");
+    expect(root.className.split(/\s+/)).not.toContain(
+      "data-[state=checked]:enabled:hover:bg-nx-accent",
+    );
     expect(root.className).toContain("data-[state=checked]:focus-visible:border-nx-on-fill");
 
     const thumbEl = root.querySelector("span");
@@ -101,7 +103,7 @@ describe("Switch", () => {
       <>
         <Switch aria-label="disabled-switch" disabled onCheckedChange={onCheckedChange} />
         <Switch aria-label="readonly-switch" readOnly onCheckedChange={onCheckedChange} />
-      </>
+      </>,
     );
 
     const disabledSwitch = screen.getByRole("switch", { name: "disabled-switch" });

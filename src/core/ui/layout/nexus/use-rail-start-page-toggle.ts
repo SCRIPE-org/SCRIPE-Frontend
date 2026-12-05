@@ -90,7 +90,7 @@ function isValidStartPageHref(rawHref: string | null | undefined): rawHref is st
 function findLeafByPath(
   items: readonly MenuItem[],
   normalizedPath: string,
-  canAccessPage: (path: string) => boolean
+  canAccessPage: (path: string) => boolean,
 ): MenuItem | null {
   for (const item of items) {
     if (
@@ -144,7 +144,7 @@ export function useRailStartPageToggle({
   const isImpersonating = useSyncExternalStore(
     typeof window !== "undefined" ? subscribeImpersonation : emptySubscribe,
     getImpersonationSnapshot,
-    getServerImpersonationSnapshot
+    getServerImpersonationSnapshot,
   );
 
   const normalizedPathname = cleanPath(pathname).toLowerCase();
@@ -173,7 +173,7 @@ export function useRailStartPageToggle({
       : resolveBilingualLabel(
           activeWorkspace.workspaceNameEn,
           activeWorkspace.workspaceNameAr,
-          language
+          language,
         ) || activeWorkspace.workspaceKey
     : "";
 
@@ -181,7 +181,7 @@ export function useRailStartPageToggle({
     ? resolveBilingualLabel(
         currentLeaf.nameEn || currentLeaf.name,
         currentLeaf.nameAr || currentLeaf.nameEn || currentLeaf.name,
-        language
+        language,
       ) || currentLeaf.slug
     : "";
 
@@ -192,8 +192,7 @@ export function useRailStartPageToggle({
     const leafSlug = currentLeaf.slug.trim();
     const target = `menu:${leafSlug}`;
     const storeState =
-      typeof (useNavigationStore as unknown as { getState?: () => unknown }).getState ===
-      "function"
+      typeof (useNavigationStore as unknown as { getState?: () => unknown }).getState === "function"
         ? useNavigationStore.getState()
         : null;
     const previousData =
@@ -264,8 +263,7 @@ export function useRailStartPageToggle({
 
     const wsKey = activeWorkspace.workspaceKey;
     const storeState =
-      typeof (useNavigationStore as unknown as { getState?: () => unknown }).getState ===
-      "function"
+      typeof (useNavigationStore as unknown as { getState?: () => unknown }).getState === "function"
         ? useNavigationStore.getState()
         : null;
     const previousData =
@@ -306,7 +304,13 @@ export function useRailStartPageToggle({
     }
   }, [activeWorkspace, isImpersonating, isPending, refreshNavigation, t, workspaceName]);
 
-  if (!activeWorkspace || activeWorkspace.isLocked || isHubPath || !currentLeaf || isImpersonating) {
+  if (
+    !activeWorkspace ||
+    activeWorkspace.isLocked ||
+    isHubPath ||
+    !currentLeaf ||
+    isImpersonating
+  ) {
     return {
       kind: "hidden",
       workspaceName,
@@ -318,9 +322,7 @@ export function useRailStartPageToggle({
     };
   }
 
-  const isEffectiveSuperAdmin = Boolean(
-    isSuperAdmin || isPlatformSuperAdmin || isTenantSuperAdmin
-  );
+  const isEffectiveSuperAdmin = Boolean(isSuperAdmin || isPlatformSuperAdmin || isTenantSuperAdmin);
   if (activeWorkspace.isEffectiveHomeEnforced && !isEffectiveSuperAdmin) {
     return {
       kind: "locked",
@@ -339,8 +341,8 @@ export function useRailStartPageToggle({
     ? effectiveSlug.toLowerCase() === leafSlug.toLowerCase()
     : Boolean(
         activeWorkspace.effectiveHomeRoute &&
-          cleanPath(activeWorkspace.effectiveHomeRoute).toLowerCase() ===
-            cleanPath(currentLeaf.href).toLowerCase()
+        cleanPath(activeWorkspace.effectiveHomeRoute).toLowerCase() ===
+          cleanPath(currentLeaf.href).toLowerCase(),
       );
   const isPersonalOverride = activeWorkspace.effectiveHomeSource === "PersonalOverride";
 

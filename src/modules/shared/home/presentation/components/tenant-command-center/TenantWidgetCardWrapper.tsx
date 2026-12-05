@@ -45,7 +45,7 @@ export function TenantWidgetCardWrapper({
   const contentRef = React.useRef<HTMLDivElement | null>(null);
 
   const [rowSpan, setRowSpan] = React.useState<number>(() =>
-    getEstimatedRowSpan(item.widgetId, item.colSpan, isEditing)
+    getEstimatedRowSpan(item.widgetId, item.colSpan, isEditing),
   );
 
   React.useEffect(() => {

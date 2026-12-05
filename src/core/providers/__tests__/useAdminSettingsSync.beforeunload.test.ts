@@ -74,12 +74,9 @@ describe("useAdminSettingsSync beforeunload keepalive headers (BUG-03)", () => {
 
     renderHook(() => useAdminSettingsSync());
 
-    localStorage.setItem(
-      STORAGE_KEYS.DASHBOARD_SETTINGS,
-      JSON.stringify({ theme: "dark" })
-    );
+    localStorage.setItem(STORAGE_KEYS.DASHBOARD_SETTINGS, JSON.stringify({ theme: "dark" }));
     window.dispatchEvent(
-      new CustomEvent("settings-changed", { detail: { changedField: "theme" } })
+      new CustomEvent("settings-changed", { detail: { changedField: "theme" } }),
     );
     window.dispatchEvent(new Event("beforeunload"));
 

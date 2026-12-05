@@ -51,7 +51,7 @@ export class CustomFieldModel {
     public readonly fieldGroupId?: string | null,
     public readonly sensitivity?: string | null,
     public readonly isExportable?: boolean | null,
-    public readonly referenceTargetEntityTypeKey?: string | null
+    public readonly referenceTargetEntityTypeKey?: string | null,
   ) {}
 
   /**
@@ -80,7 +80,7 @@ export class CustomFieldModel {
       json.fieldGroupId,
       json.sensitivity,
       json.isExportable,
-      json.referenceTargetEntityTypeKey
+      json.referenceTargetEntityTypeKey,
     );
   }
 
@@ -103,7 +103,7 @@ export class CustomFieldModel {
       null,
       null,
       null,
-      json.isGlobal
+      json.isGlobal,
     );
   }
 

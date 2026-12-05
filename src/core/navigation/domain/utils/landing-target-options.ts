@@ -59,11 +59,7 @@ const GATE_ROUTES = new Set([
 function isValidLeafHref(href?: string | null): boolean {
   if (!href || href === "#") return false;
   const trimmed = href.trim();
-  if (
-    trimmed.includes("://") ||
-    trimmed.startsWith("//") ||
-    trimmed.startsWith("/\\")
-  ) {
+  if (trimmed.includes("://") || trimmed.startsWith("//") || trimmed.startsWith("/\\")) {
     return false;
   }
   const normalized = normalizeRoutePath(trimmed);
@@ -75,7 +71,7 @@ function isValidLeafHref(href?: string | null): boolean {
 function isScopeCompatible(
   contextScope: LandingTargetContextScope | undefined,
   workspaceType: "Admin" | "Module" | undefined,
-  scopeMode: LandingTargetScopeMode
+  scopeMode: LandingTargetScopeMode,
 ): boolean {
   if (scopeMode === "platform_role") {
     return contextScope !== "TenantOnly" && workspaceType !== "Module";
@@ -88,7 +84,7 @@ function isScopeCompatible(
 
 function isItemScopeCompatible(
   contextScope: LandingTargetContextScope | undefined,
-  scopeMode: LandingTargetScopeMode
+  scopeMode: LandingTargetScopeMode,
 ): boolean {
   if (scopeMode === "platform_role") {
     return contextScope !== "TenantOnly";
@@ -129,7 +125,7 @@ function collectCompatibleWorkspaces(
   workspaceGroups: WorkspaceGroup[],
   catalog: LandingTargetCatalog | null | undefined,
   scopeMode: LandingTargetScopeMode,
-  language: string
+  language: string,
 ): NormalizedWorkspaceEntry[] {
   const lockedKeys = new Set<string>();
   const rejectedKeys = new Set<string>();
@@ -352,7 +348,8 @@ export function buildStructuredLandingTargetOptions({
 
   // Preserve an already-persisted target if missing from catalog / unlocked menus,
   // surfacing a readable localized label instead of raw `menu:<slug>` tokens.
-  const trimmedCurrent = typeof currentTarget === "string" ? currentTarget.trim().toLowerCase() : "";
+  const trimmedCurrent =
+    typeof currentTarget === "string" ? currentTarget.trim().toLowerCase() : "";
   if (trimmedCurrent && trimmedCurrent !== "default" && !seenValues.has(trimmedCurrent)) {
     const fallbackLabel = trimmedCurrent.startsWith("menu:")
       ? unavailableLabel
@@ -391,7 +388,7 @@ function findMenuPathBySlug(
   nodes: MenuItem[],
   slugLower: string,
   language: string,
-  parents: string[]
+  parents: string[],
 ): string[] | null {
   for (const node of nodes) {
     const label = node.getLocalizedName(language);
@@ -434,7 +431,9 @@ export function formatLandingTargetLabel({
   if (normalized.startsWith("workspace:")) {
     const wsKey = normalized.slice("workspace:".length);
     const ws = workspaceGroups.find((g) => g.workspaceKey.trim().toLowerCase() === wsKey);
-    const catalogWs = catalog?.workspaces.find((g) => g.workspaceKey.trim().toLowerCase() === wsKey);
+    const catalogWs = catalog?.workspaces.find(
+      (g) => g.workspaceKey.trim().toLowerCase() === wsKey,
+    );
     const wsLabel = ws
       ? ws.getLocalizedName(language)
       : catalogWs
@@ -451,7 +450,9 @@ export function formatLandingTargetLabel({
       if (match) {
         const wsKey = match.workspaceKey.trim().toLowerCase();
         const ws = workspaceGroups.find((g) => g.workspaceKey.trim().toLowerCase() === wsKey);
-        const wsName = ws ? ws.getLocalizedName(language) : match.getLocalizedWorkspaceName(language);
+        const wsName = ws
+          ? ws.getLocalizedName(language)
+          : match.getLocalizedWorkspaceName(language);
         const segments = match.getBreadcrumbSegments(language);
         return `${labels.menuPrefix} ${[wsName, ...segments].join(" / ")}`;
       }
@@ -507,7 +508,7 @@ export function buildWorkspaceScopedMenuOptions({
     .filter(
       (opt) =>
         (opt.kind === "menu" && opt.groupKey === targetGroupKey) ||
-        Boolean(opt.isUnavailable && opt.value.toLowerCase().startsWith("menu:"))
+        Boolean(opt.isUnavailable && opt.value.toLowerCase().startsWith("menu:")),
     )
     .map((opt) => {
       if (opt.kind !== "menu") return opt;
@@ -519,8 +520,7 @@ export function buildWorkspaceScopedMenuOptions({
         ...opt,
         displayPrefix: undefined,
         pathSegments: scopedSegments,
-        label:
-          scopedSegments && scopedSegments.length > 0 ? scopedSegments.join(" / ") : opt.label,
+        label: scopedSegments && scopedSegments.length > 0 ? scopedSegments.join(" / ") : opt.label,
       };
     });
 }

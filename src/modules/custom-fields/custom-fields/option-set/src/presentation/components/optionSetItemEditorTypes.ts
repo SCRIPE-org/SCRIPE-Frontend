@@ -90,7 +90,7 @@ export function isHintedTextField(field: EditableTextField): field is HintedText
 export function withTextField(
   row: OptionSetDraftItem,
   field: EditableTextField,
-  raw: string
+  raw: string,
 ): OptionSetDraftItem {
   switch (field) {
     case "key":

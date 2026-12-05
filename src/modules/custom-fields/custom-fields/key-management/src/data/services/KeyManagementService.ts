@@ -49,10 +49,10 @@ export class KeyManagementService implements IKeyManagementService {
 
   async getAuditLogs(
     page = 1,
-    pageSize = 20
+    pageSize = 20,
   ): Promise<{ items: EncryptionAuditLogDto[]; totalCount: number }> {
     return this.api.get<{ items: EncryptionAuditLogDto[]; totalCount: number }>(
-      KEY_MANAGEMENT_ENDPOINTS.AUDIT_LOGS(page, pageSize)
+      KEY_MANAGEMENT_ENDPOINTS.AUDIT_LOGS(page, pageSize),
     );
   }
 }

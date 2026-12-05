@@ -44,7 +44,7 @@ interface TenantIdentityProviderDialogProps {
   onOpenChange: (open: boolean) => void;
   editingProvider: TenantIdentityProviderDetail | null;
   onSave: (
-    payload: CreateTenantIdentityProviderPayload | UpdateTenantIdentityProviderPayload
+    payload: CreateTenantIdentityProviderPayload | UpdateTenantIdentityProviderPayload,
   ) => Promise<void>;
   isSaving: boolean;
 }
@@ -74,7 +74,7 @@ export function TenantIdentityProviderDialog({
   const isEdit = Boolean(editingProvider);
 
   const [form, setForm] = useState<TenantIdpFormState>(() =>
-    buildInitialTenantIdpFormState(editingProvider)
+    buildInitialTenantIdpFormState(editingProvider),
   );
   const [slugTouched, setSlugTouched] = useState(isEdit);
   const [copiedCallback, setCopiedCallback] = useState(false);
@@ -92,7 +92,7 @@ export function TenantIdentityProviderDialog({
 
   const updateField = <K extends keyof TenantIdpFormState>(
     field: K,
-    value: TenantIdpFormState[K]
+    value: TenantIdpFormState[K],
   ) => {
     setForm((prev) => {
       const next = { ...prev, [field]: value };

@@ -52,7 +52,7 @@ describe("RoleRepository — per-workspace start-page policy CRUD", () => {
     const updated = await repo.upsertRoleWorkspaceEntries(
       "role-123",
       [{ workspaceKey: "CRM", target: "MENU:crm-pipeline", isEnforced: false }],
-      "rv-1"
+      "rv-1",
     );
     expect(mockPut).toHaveBeenCalledWith("/v1/roles/role-123/workspace-entries", {
       policies: [{ workspaceKey: "crm", target: "menu:crm-pipeline", isEnforced: false }],

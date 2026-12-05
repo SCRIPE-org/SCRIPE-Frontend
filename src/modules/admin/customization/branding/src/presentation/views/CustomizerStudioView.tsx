@@ -106,7 +106,7 @@ export function CustomizerStudioView() {
       draft.canvasBackground
         ? { ...draft.canvasBackground }
         : { type: "inherit" as const, value: "" },
-      pageComps.forgotPassword || pageComps.resetPassword ? (pageComps as any) : undefined
+      pageComps.forgotPassword || pageComps.resetPassword ? (pageComps as any) : undefined,
     );
     builderStore.setPositionMode(draft.canvasPositionMode || "absolute");
     hasInitializedBuilder.current = true;

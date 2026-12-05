@@ -151,13 +151,13 @@ describe("GenericForm — Wave 3.4 types route to the extension control", () => 
       // extension is never consulted, and queryByRole("textbox") finds the
       // fallthrough `<Input type={field.type}>`.
       const { container } = render(
-        <GenericForm fields={[field]} onSubmit={async () => {}} onCancel={() => {}} />
+        <GenericForm fields={[field]} onSubmit={async () => {}} onCancel={() => {}} />,
       );
 
       expect(screen.getByRole("group", { name: field.label })).toBeInTheDocument();
       expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
       expect(container.querySelector(`input[type="${field.type}"]`)).toBeNull();
-    }
+    },
   );
 
   it.each(ALL_THREE)(
@@ -173,11 +173,11 @@ describe("GenericForm — Wave 3.4 types route to the extension control", () => 
           initialValues={{ [field.name]: stored }}
           onSubmit={async () => {}}
           onCancel={() => {}}
-        />
+        />,
       );
 
       expect(receivedProps.at(-1)?.value).toEqual(stored);
-    }
+    },
   );
 
   it.each(ALL_THREE)(
@@ -185,7 +185,7 @@ describe("GenericForm — Wave 3.4 types route to the extension control", () => 
     (_label, field) => {
       render(<GenericForm fields={[field]} onSubmit={async () => {}} onCancel={() => {}} />);
       expect(receivedProps.at(-1)?.value).toBeUndefined();
-    }
+    },
   );
 
   it.each(ALL_THREE)(
@@ -203,7 +203,7 @@ describe("GenericForm — Wave 3.4 types route to the extension control", () => 
           initialValues={{ [field.name]: stored }}
           onSubmit={onSubmit}
           onCancel={() => {}}
-        />
+        />,
       );
 
       const stray = container.querySelector<HTMLInputElement>(`input#${CSS.escape(field.name)}`);
@@ -213,7 +213,7 @@ describe("GenericForm — Wave 3.4 types route to the extension control", () => 
 
       await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
       expect(onSubmit.mock.calls[0][0][field.name]).toEqual(stored);
-    }
+    },
   );
 
   it.each(ALL_THREE)(
@@ -234,9 +234,9 @@ describe("GenericForm — Wave 3.4 types route to the extension control", () => 
       expect(onSubmit.mock.calls[0][0][field.name]).toEqual(
         field.type === "rich-text"
           ? { html: "<p>typed by the control</p>" }
-          : { entityTypeKey: "media.file", entityId: "ENC-9" }
+          : { entityTypeKey: "media.file", entityId: "ENC-9" },
       );
-    }
+    },
   );
 
   it.each(ALL_THREE)(
@@ -248,10 +248,10 @@ describe("GenericForm — Wave 3.4 types route to the extension control", () => 
       // than on visible text, so a control that labels itself differently cannot
       // mask a duplicate.
       const { container } = render(
-        <GenericForm fields={[field]} onSubmit={async () => {}} onCancel={() => {}} />
+        <GenericForm fields={[field]} onSubmit={async () => {}} onCancel={() => {}} />,
       );
       expect(container.querySelectorAll(`label[for="${field.name}"]`)).toHaveLength(1);
-    }
+    },
   );
 
   it("carries the reference target pin through to a media control untouched", () => {
@@ -275,14 +275,14 @@ describe("GenericForm — Wave 3.4 types receive the host-owned a11y facts", () 
     "passes the form's read-only state to a %s control as disabled",
     (_label, field) => {
       render(
-        <GenericForm fields={[field]} onSubmit={async () => {}} onCancel={() => {}} readOnly />
+        <GenericForm fields={[field]} onSubmit={async () => {}} onCancel={() => {}} readOnly />,
       );
       expect(receivedProps.at(-1)?.disabled).toBe(true);
       expect(screen.getByRole("group", { name: field.label })).toHaveAttribute(
         "aria-disabled",
-        "true"
+        "true",
       );
-    }
+    },
   );
 
   it.each(ALL_THREE)("passes a per-field disabled flag to a %s control", (_label, field) => {
@@ -291,7 +291,7 @@ describe("GenericForm — Wave 3.4 types receive the host-owned a11y facts", () 
         fields={[{ ...field, disabled: true }]}
         onSubmit={async () => {}}
         onCancel={() => {}}
-      />
+      />,
     );
     expect(receivedProps.at(-1)?.disabled).toBe(true);
   });
@@ -307,7 +307,7 @@ describe("GenericForm — Wave 3.4 types receive the host-owned a11y facts", () 
           fields={[{ ...field, required: true }]}
           onSubmit={async () => {}}
           onCancel={() => {}}
-        />
+        />,
       );
       expect(receivedProps.at(-1)?.invalid).toBeFalsy();
 
@@ -320,8 +320,8 @@ describe("GenericForm — Wave 3.4 types receive the host-owned a11y facts", () 
       const describedBy = receivedProps.at(-1)?.describedBy;
       expect(describedBy).toBeTruthy();
       expect(document.getElementById(String(describedBy))?.textContent).toContain(
-        "validation.required"
+        "validation.required",
       );
-    }
+    },
   );
 });

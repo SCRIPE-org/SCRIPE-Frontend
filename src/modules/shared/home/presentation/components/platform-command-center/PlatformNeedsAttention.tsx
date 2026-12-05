@@ -66,7 +66,10 @@ export function PlatformNeedsAttention({ alerts: propAlerts }: PlatformNeedsAtte
           className="group flex items-center gap-1 text-xs font-semibold text-nx-ink-3 transition-colors hover:text-nx-ink"
         >
           <span>{t("platformCommandCenter.needsAttention.viewAll") || "View All"}</span>
-          <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
+          <ChevronRight
+            className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+            aria-hidden="true"
+          />
         </Link>
       </div>
 
@@ -104,9 +107,7 @@ export function PlatformNeedsAttention({ alerts: propAlerts }: PlatformNeedsAtte
               variant="ghost"
               onClick={() => setActiveTab(tab.key)}
               className={`relative flex h-auto cursor-pointer items-center gap-1.5 rounded-none px-0 pb-2 pt-0 text-[11px] font-medium transition-colors hover:bg-transparent ${
-                isActive
-                  ? "font-semibold text-nx-ink"
-                  : "text-nx-ink-3 hover:text-nx-ink"
+                isActive ? "font-semibold text-nx-ink" : "text-nx-ink-3 hover:text-nx-ink"
               }`}
             >
               <span>{tab.label}</span>
@@ -177,15 +178,16 @@ export function PlatformNeedsAttention({ alerts: propAlerts }: PlatformNeedsAtte
                   <div className="truncate text-xs font-semibold text-nx-ink transition-colors group-hover:text-nx-accent">
                     {alert.title}
                   </div>
-                  <div className="mt-0.5 truncate text-[10px] text-nx-ink-3">
-                    {alert.subtitle}
-                  </div>
+                  <div className="mt-0.5 truncate text-[10px] text-nx-ink-3">{alert.subtitle}</div>
                 </div>
 
                 {/* Time & Chevron */}
                 <div className="flex shrink-0 items-center gap-2 text-nx-ink-3">
                   <span className="font-mono text-[10px]">{alert.timeAgo}</span>
-                  <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
+                  <ChevronRight
+                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </div>
               </Link>
             );

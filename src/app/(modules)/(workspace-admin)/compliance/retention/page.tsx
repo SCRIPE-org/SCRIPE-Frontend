@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const RetentionView = dynamic(() =>
-  import("@modules/compliance/retention").then((m) => ({ default: m.RetentionView }))
+  import("@modules/compliance/retention").then((m) => ({ default: m.RetentionView })),
 );
 
 export const metadata: Metadata = {

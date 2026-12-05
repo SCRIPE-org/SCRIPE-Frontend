@@ -126,7 +126,7 @@ function LevelBars({ filled, total }: { filled: number; total: number }) {
           className={cn(
             "w-1.5 rounded-full",
             index < filled ? "bg-nx-accent" : "bg-nx-line-hi",
-            index === 0 ? "h-2.5" : index === 1 ? "h-4" : index === 2 ? "h-5" : "h-6"
+            index === 0 ? "h-2.5" : index === 1 ? "h-4" : index === 2 ? "h-5" : "h-6",
           )}
         />
       ))}
@@ -152,7 +152,7 @@ export function LayoutGroup() {
           </span>
         ),
       })),
-    [t]
+    [t],
   );
 
   const radiusOptions = useMemo<ChoiceOption<BorderRadius>[]>(
@@ -169,7 +169,7 @@ export function LayoutGroup() {
           />
         ),
       })),
-    [t]
+    [t],
   );
 
   const spacingOptions = useMemo<ChoiceOption<SpacingSize>[]>(
@@ -185,7 +185,7 @@ export function LayoutGroup() {
           </span>
         ),
       })),
-    [t]
+    [t],
   );
 
   const cardOptions = useMemo<ChoiceOption<CardStyle>[]>(
@@ -203,7 +203,7 @@ export function LayoutGroup() {
           </span>
         ),
       })),
-    [t]
+    [t],
   );
 
   const shadowOptions = useMemo<ChoiceOption<ShadowIntensity>[]>(
@@ -216,12 +216,12 @@ export function LayoutGroup() {
             aria-hidden
             className={cn(
               "block h-9 w-9 rounded-nx-sm border border-nx-line bg-nx-surface",
-              shadow.sampleClass
+              shadow.sampleClass,
             )}
           />
         ),
       })),
-    [t]
+    [t],
   );
 
   const animationOptions = useMemo<ChoiceOption<AnimationLevel>[]>(
@@ -232,7 +232,7 @@ export function LayoutGroup() {
         description: t(`settings.animation.${level.value}Desc`),
         sample: <LevelBars filled={level.bars} total={3} />,
       })),
-    [t]
+    [t],
   );
 
   const hoverTypeOptions = useMemo<ChoiceOption<HoverEffectType>[]>(
@@ -243,7 +243,7 @@ export function LayoutGroup() {
         description: t(`settings.hoverType.${effect.value}Desc`),
         sample: <effect.icon aria-hidden className="h-5 w-5 text-nx-ink-2" />,
       })),
-    [t]
+    [t],
   );
 
   return (

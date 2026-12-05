@@ -31,23 +31,21 @@ export class CrmSettingsRepository implements ICrmSettingsRepository {
   async lookupAssignees(
     query?: string,
     kind?: "user" | "team" | "all",
-    limit?: number
+    limit?: number,
   ): Promise<CrmAssigneeLookupItem[]> {
     const rows = await this.service.lookupAssignees(query, kind, limit);
     return CrmSettingsMapper.toAssigneeList(rows);
   }
 
   /** Updates tenant-wide CRM governance configuration and returns the refreshed entity. */
-  async updateTenantSettings(
-    input: Partial<CrmTenantSettingsPayload>
-  ): Promise<CrmSettingsEntity> {
+  async updateTenantSettings(input: Partial<CrmTenantSettingsPayload>): Promise<CrmSettingsEntity> {
     const dto = await this.service.updateTenantSettings(input);
     return CrmSettingsMapper.toEntity(dto);
   }
 
   /** Updates per-user CRM display & currency preferences and returns the refreshed entity. */
   async updateUserPreferences(
-    input: Partial<CrmUserPreferencePayload>
+    input: Partial<CrmUserPreferencePayload>,
   ): Promise<CrmSettingsEntity> {
     const dto = await this.service.updateUserPreferences(input);
     return CrmSettingsMapper.toEntity(dto);

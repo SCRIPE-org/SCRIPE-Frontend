@@ -27,8 +27,7 @@ vi.mock("@core/providers/settings-provider", () => ({
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({
-    t: (key: string, params?: Record<string, unknown>) =>
-      (params?.defaultValue as string) ?? key,
+    t: (key: string, params?: Record<string, unknown>) => (params?.defaultValue as string) ?? key,
     direction: "ltr" as const,
   }),
 }));
@@ -37,11 +36,11 @@ describe("CreatableCombobox", () => {
   it("renders sibling clear control with NO nested interactive elements inside role=combobox", () => {
     const onChange = vi.fn();
     const { container } = render(
-      <CreatableCombobox options={["Maadi", "Zamalek"]} value="Maadi" onChange={onChange} />
+      <CreatableCombobox options={["Maadi", "Zamalek"]} value="Maadi" onChange={onChange} />,
     );
 
     expect(
-      container.querySelectorAll('button button, button [role="button"], [role="button"] button')
+      container.querySelectorAll('button button, button [role="button"], [role="button"] button'),
     ).toHaveLength(0);
 
     const combobox = screen.getByRole("combobox");
@@ -57,12 +56,7 @@ describe("CreatableCombobox", () => {
 
   it("applies Nexus danger border when aria-invalid is true", () => {
     render(
-      <CreatableCombobox
-        options={["Maadi"]}
-        value=""
-        onChange={vi.fn()}
-        aria-invalid={true}
-      />
+      <CreatableCombobox options={["Maadi"]} value="" onChange={vi.fn()} aria-invalid={true} />,
     );
 
     const combobox = screen.getByRole("combobox");
@@ -71,9 +65,7 @@ describe("CreatableCombobox", () => {
 
   it("allows selecting an existing option and creating a custom entry", () => {
     const onChange = vi.fn();
-    render(
-      <CreatableCombobox options={["Maadi", "Zamalek"]} value="" onChange={onChange} />
-    );
+    render(<CreatableCombobox options={["Maadi", "Zamalek"]} value="" onChange={onChange} />);
 
     fireEvent.click(screen.getByRole("combobox"));
     const searchInput = screen.getByPlaceholderText("Search...");

@@ -88,7 +88,7 @@ describe("CodeEditorField modal keyboard and focus contracts", () => {
             onChange: vi.fn(),
           },
         ]}
-      />
+      />,
     );
 
     const openButton = screen.getByRole("button", { name: "studio.builder.openEditor" });

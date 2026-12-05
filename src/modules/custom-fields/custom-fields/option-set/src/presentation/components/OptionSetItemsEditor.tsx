@@ -81,7 +81,7 @@ export function OptionSetItemsEditor({
     (rows: OptionSetDraftItem[]) => {
       onItemsChange(rows.map((row, index) => ({ ...row, sortOrder: index })));
     },
-    [onItemsChange]
+    [onItemsChange],
   );
 
   const addRow = useCallback(() => {
@@ -92,7 +92,7 @@ export function OptionSetItemsEditor({
     (rowId: string) => {
       commitRows(items.filter((row) => row.rowId !== rowId));
     },
-    [commitRows, items]
+    [commitRows, items],
   );
 
   const moveRow = useCallback(
@@ -106,21 +106,21 @@ export function OptionSetItemsEditor({
       next[target] = moved;
       commitRows(next);
     },
-    [commitRows, items]
+    [commitRows, items],
   );
 
   const setTextField = useCallback(
     (rowId: string, field: EditableTextField, raw: string) => {
       commitRows(items.map((row) => (row.rowId === rowId ? withTextField(row, field, raw) : row)));
     },
-    [commitRows, items]
+    [commitRows, items],
   );
 
   const setStatus = useCallback(
     (rowId: string, status: OptionSetItemWritableStatus) => {
       commitRows(items.map((row) => (row.rowId === rowId ? { ...row, status } : row)));
     },
-    [commitRows, items]
+    [commitRows, items],
   );
 
   const messagesByRow = useMemo(() => {
@@ -188,11 +188,13 @@ export function OptionSetItemsEditor({
         </>
       ) : (
         <>
-          <div className="rounded-nx-md border border-nx-line">
+          <div className="overflow-hidden rounded-nx-md border border-nx-line">
             <Table>
-              <TableHeader>
+              <TableHeader sticky>
                 <TableRow>
-                  <TableHead className="w-16">{t("optionSet.items.fields.sortOrder")}</TableHead>
+                  <TableHead variant="numeric" className="w-16 text-start">
+                    {t("optionSet.items.fields.sortOrder")}
+                  </TableHead>
                   <TableHead>{t("optionSet.items.fields.key")}</TableHead>
                   <TableHead>{t("optionSet.items.fields.labelEn")}</TableHead>
                   <TableHead>{t("optionSet.items.fields.labelAr")}</TableHead>
@@ -240,7 +242,7 @@ export function OptionSetItemsEditor({
                   <p key={field} id={hintId(field)}>
                     {t(messageKey)}
                   </p>
-                )
+                ),
               )}
             </div>
           ) : null}

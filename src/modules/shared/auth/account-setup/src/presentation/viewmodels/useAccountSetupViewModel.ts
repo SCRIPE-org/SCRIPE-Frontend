@@ -121,7 +121,7 @@ export function useAccountSetupViewModel(params: {
   const passwordChecks = evaluateAccountSetupPasswordChecks(
     password,
     confirmPassword,
-    passwordPolicy
+    passwordPolicy,
   );
   const isPasswordValid =
     Boolean(passwordPolicyModel) && Object.values(passwordChecks).every(Boolean);
@@ -131,7 +131,7 @@ export function useAccountSetupViewModel(params: {
   const customFieldErrors = validateAccountSetupCustomFields(
     loader.customFields,
     loader.customFieldValues,
-    requiredFieldMessage
+    requiredFieldMessage,
   );
   const isAttributesValid = Object.keys(customFieldErrors).length === 0;
   const hasCustomFields = loader.customFields.length > 0;

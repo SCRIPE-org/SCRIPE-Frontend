@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const RecycleBinView = dynamic(() =>
-  import("@modules/ecosystem/recycle-bin").then((m) => ({ default: m.RecycleBinView }))
+  import("@modules/ecosystem/recycle-bin").then((m) => ({ default: m.RecycleBinView })),
 );
 
 export const metadata: Metadata = {

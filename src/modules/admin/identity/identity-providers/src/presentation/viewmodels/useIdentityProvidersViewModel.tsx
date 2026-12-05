@@ -119,7 +119,7 @@ export function useIdentityProvidersViewModel() {
         queryClient.setQueryData(key, {
           ...cached,
           items: cached.items.map((entry) =>
-            entry.id === item.id ? entry.copyWith({ isActive: nextActive }) : entry
+            entry.id === item.id ? entry.copyWith({ isActive: nextActive }) : entry,
           ),
         });
       }
@@ -343,7 +343,7 @@ export function useIdentityProvidersViewModel() {
         canDelete: "identity_providers.delete",
       },
     }),
-    [t, identityProviderRepository]
+    [t, identityProviderRepository],
   );
 
   const router = useRouter();
@@ -498,7 +498,7 @@ export function useIdentityProvidersViewModel() {
     getActions: (
       _vmInstance: any,
       tFn: any,
-      handleDeleteFn: any
+      handleDeleteFn: any,
     ): CrudAction<IdentityProviderListItem>[] => [
       {
         label: tFn("common.edit"),

@@ -17,9 +17,7 @@ export function extractAndScrubMagicLinkToken(queryToken: string): string {
     mutated = true;
   }
   if (url.hash) {
-    const hashParams = new URLSearchParams(
-      url.hash.startsWith("#") ? url.hash.slice(1) : url.hash
-    );
+    const hashParams = new URLSearchParams(url.hash.startsWith("#") ? url.hash.slice(1) : url.hash);
     const hashToken = (hashParams.get("token") || "").trim();
     if (!resolvedToken && hashToken) {
       resolvedToken = hashToken;

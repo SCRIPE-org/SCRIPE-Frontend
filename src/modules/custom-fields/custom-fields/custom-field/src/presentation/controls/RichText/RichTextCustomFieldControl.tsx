@@ -268,7 +268,7 @@ export function RichTextCustomFieldControl({
               ? "font-medium text-nx-danger"
               : zone === "nearLimit"
                 ? "font-medium text-nx-warning"
-                : "text-nx-ink-3"
+                : "text-nx-ink-3",
           )}
         >
           {counterText}

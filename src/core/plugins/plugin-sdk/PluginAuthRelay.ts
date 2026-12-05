@@ -12,7 +12,7 @@ export class PluginAuthRelay {
 
   constructor(
     private readonly bridge: PluginBridge,
-    private readonly getToken: () => Promise<{ accessToken: string; expiresAt: number }>
+    private readonly getToken: () => Promise<{ accessToken: string; expiresAt: number }>,
   ) {}
 
   mount() {

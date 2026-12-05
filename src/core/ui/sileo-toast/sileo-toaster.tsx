@@ -89,11 +89,7 @@ export function SileoToaster({
   const effectivePosition = propPosition ?? preferredPosition;
   const activePosition = resolveRtlPosition(effectivePosition, direction, rtlAutoMirror);
   const defaultFill =
-    themeProp === "dark"
-      ? "#15181c"
-      : themeProp === "light"
-        ? "#ffffff"
-        : "var(--nx-surface)";
+    themeProp === "dark" ? "#15181c" : themeProp === "light" ? "#ffffff" : "var(--nx-surface)";
 
   type BaseToasterOptions = NonNullable<React.ComponentProps<typeof SileoBaseToaster>["options"]>;
 

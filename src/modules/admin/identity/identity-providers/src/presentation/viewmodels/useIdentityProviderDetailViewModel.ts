@@ -99,7 +99,11 @@ const PROTOCOL_OPTIONS = [
 
 function isConcurrencyConflict(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
-  const err = error as { status?: unknown; response?: { status?: unknown }; details?: { statusCode?: unknown; status?: unknown } };
+  const err = error as {
+    status?: unknown;
+    response?: { status?: unknown };
+    details?: { statusCode?: unknown; status?: unknown };
+  };
   return (
     err.status === 409 ||
     err.response?.status === 409 ||
@@ -143,7 +147,10 @@ export function useIdentityProviderDetailViewModel(providerId?: string) {
   const [initializedForId, setInitializedForId] = useState<string | undefined>(undefined);
   const [syncedRowVersion, setSyncedRowVersion] = useState<string | null>(null);
   const providerRowVersion = provider?.rowVersion ?? null;
-  if (provider && (initializedForId !== providerId || (!isDirty && syncedRowVersion !== providerRowVersion))) {
+  if (
+    provider &&
+    (initializedForId !== providerId || (!isDirty && syncedRowVersion !== providerRowVersion))
+  ) {
     setInitializedForId(providerId);
     setSyncedRowVersion(providerRowVersion);
     setForm({
@@ -181,7 +188,7 @@ export function useIdentityProviderDetailViewModel(providerId?: string) {
       setForm((prev) => ({ ...prev, [field]: value }));
       setIsDirty(true);
     },
-    []
+    [],
   );
 
   // ─── Apply template (gallery preset) ──────────
@@ -191,7 +198,7 @@ export function useIdentityProviderDetailViewModel(providerId?: string) {
       setForm((prev) => ({ ...prev, ...preset }));
       setIsDirty(true);
     },
-    []
+    [],
   );
 
   // ─── Save (Create / Update) ──────────────────

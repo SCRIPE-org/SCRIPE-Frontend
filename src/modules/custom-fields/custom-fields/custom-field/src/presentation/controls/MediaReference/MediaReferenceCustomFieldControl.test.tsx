@@ -56,7 +56,7 @@ describe("MediaReferenceCustomFieldControl -- the emitted wire shape", () => {
         label="Waiver"
         value={STORED}
         onChange={onChange}
-      />
+      />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: CLEAR_BUTTON }));
@@ -79,7 +79,7 @@ describe("MediaReferenceCustomFieldControl -- the emitted wire shape", () => {
         label="Waiver"
         value={STORED}
         onChange={onChange}
-      />
+      />,
     );
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -98,7 +98,7 @@ describe("MediaReferenceCustomFieldControl -- what it shows and what it refuses 
         label="Waiver"
         value={STORED}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(container.textContent).not.toContain("ENC-must-not-be-rendered");
     // And not blank either: a filled field must never look like an empty one.
@@ -114,7 +114,7 @@ describe("MediaReferenceCustomFieldControl -- what it shows and what it refuses 
         label="Waiver"
         value={STORED}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByText("customField.mediaReference.fileAttached")).toBeInTheDocument();
     unmount();
@@ -125,7 +125,7 @@ describe("MediaReferenceCustomFieldControl -- what it shows and what it refuses 
         label="Waiver"
         value={null}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByText("customField.mediaReference.noFile")).toBeInTheDocument();
     expect(screen.queryByText("customField.mediaReference.fileAttached")).not.toBeInTheDocument();
@@ -144,7 +144,7 @@ describe("MediaReferenceCustomFieldControl -- what it shows and what it refuses 
         label="Waiver"
         value={{ entityTypeKey: "media.file", entityId: "" }}
         onChange={onChange}
-      />
+      />,
     );
     expect(screen.getByText("customField.mediaReference.noFile")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: CLEAR_BUTTON })).not.toBeInTheDocument();
@@ -163,7 +163,7 @@ describe("MediaReferenceCustomFieldControl -- what it shows and what it refuses 
         targetEntityTypeKey="media.file"
         value={null}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByText("customField.mediaReference.attachUnavailable")).toBeInTheDocument();
     // And there is genuinely no picker to open -- asserted, not assumed, because
@@ -183,7 +183,7 @@ describe("MediaReferenceCustomFieldControl -- what it shows and what it refuses 
         label="Waiver"
         value={null}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByText("customField.mediaReference.notConfigured")).toBeInTheDocument();
     unmount();
@@ -196,7 +196,7 @@ describe("MediaReferenceCustomFieldControl -- what it shows and what it refuses 
         label="Waiver"
         value={STORED}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByText("customField.mediaReference.attachUnavailable")).toBeInTheDocument();
     expect(screen.queryByText("customField.mediaReference.notConfigured")).not.toBeInTheDocument();
@@ -218,7 +218,7 @@ describe("MediaReferenceCustomFieldControl -- the image-only distinction", () =>
         imagesOnly
         value={null}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByText("customField.mediaReference.imagesOnly")).toBeInTheDocument();
     expect(screen.getByText("customField.mediaReference.noImage")).toBeInTheDocument();
@@ -230,7 +230,7 @@ describe("MediaReferenceCustomFieldControl -- the image-only distinction", () =>
         label="Waiver"
         value={null}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(screen.queryByText("customField.mediaReference.imagesOnly")).not.toBeInTheDocument();
     expect(screen.queryByText("customField.mediaReference.noImage")).not.toBeInTheDocument();
@@ -244,7 +244,7 @@ describe("MediaReferenceCustomFieldControl -- the image-only distinction", () =>
         imagesOnly
         value={STORED}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByText("customField.mediaReference.imageAttached")).toBeInTheDocument();
     expect(screen.queryByText("customField.mediaReference.fileAttached")).not.toBeInTheDocument();
@@ -262,7 +262,7 @@ describe("MediaReferenceCustomFieldControl -- when Remove is withheld", () => {
         label="Waiver"
         value={STORED}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByRole("button", { name: CLEAR_BUTTON })).toBeInTheDocument();
   });
@@ -279,7 +279,7 @@ describe("MediaReferenceCustomFieldControl -- when Remove is withheld", () => {
         value={STORED}
         onChange={vi.fn()}
         required
-      />
+      />,
     );
     expect(screen.queryByRole("button", { name: CLEAR_BUTTON })).not.toBeInTheDocument();
   });
@@ -295,7 +295,7 @@ describe("MediaReferenceCustomFieldControl -- when Remove is withheld", () => {
         value={STORED}
         onChange={vi.fn()}
         disabled
-      />
+      />,
     );
     expect(screen.queryByRole("button", { name: CLEAR_BUTTON })).not.toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Waiver" })).toHaveAttribute("aria-disabled", "true");
@@ -308,7 +308,7 @@ describe("MediaReferenceCustomFieldControl -- when Remove is withheld", () => {
         label="Waiver"
         value={null}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(screen.queryByRole("button", { name: CLEAR_BUTTON })).not.toBeInTheDocument();
   });
@@ -322,7 +322,7 @@ describe("MediaReferenceCustomFieldControl -- a11y wiring", () => {
         label="Waiver"
         value={null}
         onChange={vi.fn()}
-      />
+      />,
     );
     // Resolved through the accessibility tree, so this fails if the name is only
     // in a `<Label htmlFor>` -- which computes nothing for a non-labelable
@@ -349,7 +349,7 @@ describe("MediaReferenceCustomFieldControl -- a11y wiring", () => {
         value={null}
         onChange={vi.fn()}
         describedBy="host-error-node"
-      />
+      />,
     );
     const ids = (
       screen.getByRole("group", { name: "Waiver" }).getAttribute("aria-describedby") ?? ""
@@ -367,7 +367,7 @@ describe("MediaReferenceCustomFieldControl -- a11y wiring", () => {
       expect(document.getElementById(id)).not.toBeNull();
     }
     expect(document.getElementById(own[0])?.textContent).toContain(
-      "customField.mediaReference.notConfigured"
+      "customField.mediaReference.notConfigured",
     );
   });
 
@@ -378,7 +378,7 @@ describe("MediaReferenceCustomFieldControl -- a11y wiring", () => {
         label="Waiver"
         value={null}
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(screen.getByRole("group", { name: "Waiver" })).not.toHaveAttribute("aria-invalid");
     unmount();
@@ -390,7 +390,7 @@ describe("MediaReferenceCustomFieldControl -- a11y wiring", () => {
         value={null}
         onChange={vi.fn()}
         invalid
-      />
+      />,
     );
     expect(screen.getByRole("group", { name: "Waiver" })).toHaveAttribute("aria-invalid", "true");
   });

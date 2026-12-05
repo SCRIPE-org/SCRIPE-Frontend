@@ -34,7 +34,7 @@ export interface RoleLandingFieldsContext {
 export function getRoleLandingFields(
   t: (key: string) => string,
   context: RoleLandingFieldsContext = {},
-  includeRowVersion = false
+  includeRowVersion = false,
 ): FieldConfig[] {
   const {
     language = "en",
@@ -126,7 +126,7 @@ export function getRoleEditInitialValues(role: Role): Record<string, unknown> {
  */
 export function getRoleCreateFields(
   t: (key: string) => string,
-  context: RoleLandingFieldsContext = {}
+  context: RoleLandingFieldsContext = {},
 ): FieldConfig[] {
   return [
     {
@@ -179,7 +179,7 @@ export function getRoleCreateFields(
  */
 export function getRoleEditFields(
   t: (key: string) => string,
-  context: RoleLandingFieldsContext = {}
+  context: RoleLandingFieldsContext = {},
 ): FieldConfig[] {
   return [
     {

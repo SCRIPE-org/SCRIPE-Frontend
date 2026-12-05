@@ -127,13 +127,13 @@ export function MockRecentUsersTable({ className }: MockRecentUsersTableProps) {
                         ? "bg-success/10 text-success"
                         : row.status === "pending"
                           ? "bg-warning/10 text-warning"
-                          : "bg-nx-raised text-nx-ink-3"
+                          : "bg-nx-raised text-nx-ink-3",
                     )}
                   >
                     {statusLabels[row.status]}
                   </span>
                 </td>
-                <td className="p-3 text-sm text-nx-ink-3">{row.date}</td>
+                <td className="p-3 text-sm tabular-nums text-nx-ink-3">{row.date}</td>
               </tr>
             ))}
           </tbody>

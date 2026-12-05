@@ -118,18 +118,18 @@ export class PartyProfile {
     const phone = this.data.contactPoints.find(
       (c) =>
         (c.type?.toLowerCase().includes("phone") || c.type?.toLowerCase().includes("mobile")) &&
-        c.isPrimary
+        c.isPrimary,
     );
     if (phone) return phone.value;
     const fallback = this.data.contactPoints.find(
-      (c) => c.type?.toLowerCase().includes("phone") || c.type?.toLowerCase().includes("mobile")
+      (c) => c.type?.toLowerCase().includes("phone") || c.type?.toLowerCase().includes("mobile"),
     );
     return fallback ? fallback.value : null;
   }
 
   get primaryEmail(): string | null {
     const email = this.data.contactPoints.find(
-      (c) => c.type?.toLowerCase().includes("email") && c.isPrimary
+      (c) => c.type?.toLowerCase().includes("email") && c.isPrimary,
     );
     if (email) return email.value;
     const fallback = this.data.contactPoints.find((c) => c.type?.toLowerCase().includes("email"));

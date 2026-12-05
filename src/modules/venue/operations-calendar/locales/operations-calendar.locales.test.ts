@@ -7,7 +7,7 @@ function entries(value: unknown, prefix = ""): Array<[string, string]> {
     return [[prefix, String(value)]];
   }
   return Object.entries(value).flatMap(([key, child]) =>
-    entries(child, prefix ? `${prefix}.${key}` : key)
+    entries(child, prefix ? `${prefix}.${key}` : key),
   );
 }
 

@@ -65,9 +65,9 @@ export interface HubTopbarProps {
 }
 
 function getHeaderBackdropClasses(cardStyle: string | undefined): string {
-  if (cardStyle === "glass") return "bg-nx-surface/70 backdrop-blur-md";
+  if (cardStyle === "glass") return "bg-nx-surface backdrop-blur-md";
   if (cardStyle === "solid") return "bg-nx-surface";
-  return "bg-nx-ground/90 backdrop-blur-sm";
+  return "bg-nx-ground backdrop-blur-sm";
 }
 
 /**
@@ -112,7 +112,13 @@ export function HubTopbar({
   const previousWorkspaceName = previousWorkspace?.name ?? "";
 
   useEffect(() => {
-    if (!previousWorkspaceKey || isSearchOpen || notificationsOpen || activityOpen || mobileActionsOpen) {
+    if (
+      !previousWorkspaceKey ||
+      isSearchOpen ||
+      notificationsOpen ||
+      activityOpen ||
+      mobileActionsOpen
+    ) {
       return;
     }
 
@@ -120,7 +126,7 @@ export function HubTopbar({
       if (e.key !== "Escape" || e.defaultPrevented) return;
       if (
         document.querySelector(
-          '[role="dialog"], [role="alertdialog"], [role="menu"], [data-state="open"][data-radix-popper-content-wrapper]'
+          '[role="dialog"], [role="alertdialog"], [role="menu"], [data-state="open"][data-radix-popper-content-wrapper]',
         )
       ) {
         return;
@@ -152,9 +158,9 @@ export function HubTopbar({
 
   const showTenantLogo = Boolean(
     isTenantContext &&
-      logoUrl &&
-      logoUrl !== "/brand/app-logo-1024.png" &&
-      failedLogoUrl !== logoUrl
+    logoUrl &&
+    logoUrl !== "/brand/app-logo-1024.png" &&
+    failedLogoUrl !== logoUrl,
   );
 
   return (
@@ -162,8 +168,8 @@ export function HubTopbar({
       data-testid="hub-topbar"
       dir={direction}
       className={cn(
-        "sticky top-0 z-30 flex h-14 min-h-[56px] w-full max-w-full shrink-0 items-center justify-between gap-1 overflow-x-clip border-b border-nx-line/70 px-2.5 sm:gap-2 sm:px-5",
-        getHeaderBackdropClasses(cardStyle)
+        "sticky top-0 z-30 flex h-14 min-h-[56px] w-full max-w-full shrink-0 items-center justify-between gap-1 overflow-x-clip border-b border-nx-line px-2.5 sm:gap-2 sm:px-5",
+        getHeaderBackdropClasses(cardStyle),
       )}
     >
       {/* Top-Start: Brand Mark + Conditional Return-to-Workspace Pill */}

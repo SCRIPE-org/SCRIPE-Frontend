@@ -42,14 +42,14 @@ describe("useResourcePricingViewModel", () => {
     const { result } = renderHook(() =>
       useResourcePricingViewModel({
         messages: { fallbackError: "unavailable", validation: "invalid" },
-      })
+      }),
     );
 
     await waitFor(() => expect(result.current.loading).toBe(false));
     await waitFor(() => expect(result.current.currencyCode).toBe("EGP"));
     expect(result.current.resources).toEqual([resource]);
     expect(value.commercialPricingRepository.getResourceConfiguration).toHaveBeenCalledWith(
-      "resource-1"
+      "resource-1",
     );
     expect(result.current.currencyCode).toBe("EGP");
   });
@@ -68,7 +68,7 @@ describe("useResourcePricingViewModel", () => {
     const { result } = renderHook(() =>
       useResourcePricingViewModel({
         messages: { fallbackError: "unavailable", validation: "invalid" },
-      })
+      }),
     );
     await waitFor(() => expect(result.current.loading).toBe(false));
     act(() => {
@@ -96,7 +96,7 @@ describe("useResourcePricingViewModel", () => {
     const { result } = renderHook(() =>
       useResourcePricingViewModel({
         messages: { fallbackError: "unavailable", validation: "invalid" },
-      })
+      }),
     );
     await waitFor(() => expect(result.current.currencyCode).toBe("EGP"));
 
@@ -110,7 +110,7 @@ describe("useResourcePricingViewModel", () => {
         currencyCode: "EGP",
         unitPrice: 250,
         effectiveFromUtc: "2026-09-19T00:00:00.000Z",
-      })
+      }),
     );
   });
 
@@ -123,7 +123,7 @@ describe("useResourcePricingViewModel", () => {
     const { result } = renderHook(() =>
       useResourcePricingViewModel({
         messages: { fallbackError: "unavailable", validation: "invalid" },
-      })
+      }),
     );
     await waitFor(() => expect(result.current.currencyCode).toBe("EGP"));
 
@@ -153,7 +153,7 @@ describe("useResourcePricingViewModel", () => {
     const { result } = renderHook(() =>
       useResourcePricingViewModel({
         messages: { fallbackError: "unavailable", validation: "invalid" },
-      })
+      }),
     );
     await waitFor(() => expect(result.current.currencyCode).toBe("EGP"));
 

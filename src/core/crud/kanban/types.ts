@@ -90,15 +90,12 @@ export interface WorkflowKanbanConfig<TItem = any> {
   onMoveItem?: (
     item: TItem,
     targetStageKey: string,
-    evalResult?: DropEvaluationResult
+    evalResult?: DropEvaluationResult,
   ) => void | Promise<void>;
   /** Custom render function for card content */
   renderCard?: (item: TItem, actions: ReactNode, index: number) => ReactNode;
   /** Custom header summary or extra content in column header */
-  renderStageHeaderExtra?: (
-    stage: WorkflowKanbanStageConfig<TItem>,
-    items: TItem[]
-  ) => ReactNode;
+  renderStageHeaderExtra?: (stage: WorkflowKanbanStageConfig<TItem>, items: TItem[]) => ReactNode;
   /** Card threshold to activate column auto-virtualization (defaults to 25) */
   virtualizationThreshold?: number;
   /** Error message banner / notification */
@@ -109,4 +106,33 @@ export interface WorkflowKanbanConfig<TItem = any> {
   isReadOnly?: boolean;
   /** Item display name extractor for drag overlay and accessibility */
   getItemDisplayName?: (item: TItem) => string;
+
+  // ── Frozen Wave 1 Additive Fields (100% Domain-Independent) ──
+  /**
+   * Callback invoked when user triggers quick-add inside a specific stage column
+   * (top header `+` button AND column footer add trigger).
+   */
+  onAddItemToStage?: (stageKey: string) => void;
+  /**
+   * Label for the bottom-of-column quick-add button.
+   * Defaults via i18n `crud.kanban.addItem` -> `"Add item"` (supports string or ReactNode).
+   */
+  addItemLabel?: ReactNode;
+  /** Optional arbitrary action menu / icon buttons rendered in the stage header beside count */
+  renderStageActions?: (stage: WorkflowKanbanStageConfig<TItem>, items: TItem[]) => ReactNode;
+  /** Controlled selected item IDs across Kanban cards (highlights border in `--nx-accent`) */
+  selectedIds?: string[];
+  /** Selection toggle handler for checkbox or Ctrl/Cmd+click card selection */
+  onToggleSelectItem?: (id: string, selected: boolean) => void;
+  /** IDs currently undergoing optimistic or async stage transition (renders inline lock indicator / prevents duplicate drag) */
+  pendingMoveIds?: string[];
+  /** Enable keyboard stage transition controls (accessible move menu fallback for WCAG 2.1 AA, default: `true`) */
+  enableKeyboardMove?: boolean;
+  /** Hide `GenericWorkflowKanbanToolbar` when host `GenericCrudView` provides unified `integratedToolbar` */
+  hideToolbar?: boolean;
+  /** Optional item noun labels for board footer summary (defaults to localized `item` / `items`) */
+  itemLabel?: {
+    singular?: string;
+    plural?: string;
+  };
 }

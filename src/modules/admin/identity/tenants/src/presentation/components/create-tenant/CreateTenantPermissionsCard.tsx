@@ -28,7 +28,8 @@ export function CreateTenantPermissionsCard({ vm, t }: CreateTenantPermissionsCa
 
   return (
     <div className="rounded-nx-md border border-nx-line duration-nx-standard ease-nx-enter fade-in-0 motion-safe:animate-in">
-      <Button variant="ghost"
+      <Button
+        variant="ghost"
         type="button"
         aria-expanded={isPermissionsOpen}
         className="flex w-full items-center justify-between rounded-nx-md p-4 text-start transition-colors duration-nx-micro ease-nx-enter hover:bg-nx-hover focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none"
@@ -50,7 +51,7 @@ export function CreateTenantPermissionsCard({ vm, t }: CreateTenantPermissionsCa
           <ChevronDown
             className={cn(
               "h-4 w-4 shrink-0 text-nx-ink-3 transition-transform duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-              isPermissionsOpen && "rotate-180"
+              isPermissionsOpen && "rotate-180",
             )}
             aria-hidden="true"
           />

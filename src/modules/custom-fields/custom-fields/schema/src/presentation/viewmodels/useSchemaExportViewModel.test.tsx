@@ -127,7 +127,7 @@ function setup(schemaResponse: SchemaBundleJson | Error) {
   const schemaGet = vi.fn(() =>
     schemaResponse instanceof Error
       ? Promise.reject(schemaResponse)
-      : Promise.resolve(schemaResponse)
+      : Promise.resolve(schemaResponse),
   );
   const api = { get: schemaGet } as unknown as IApiService;
 

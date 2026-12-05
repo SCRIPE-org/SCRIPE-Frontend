@@ -87,7 +87,7 @@ export function HubTypeAheadBar({
 
       if (
         document.querySelector(
-          '[role="dialog"], [role="alertdialog"], [role="menu"], [data-state="open"][data-radix-popper-content-wrapper]'
+          '[role="dialog"], [role="alertdialog"], [role="menu"], [data-state="open"][data-radix-popper-content-wrapper]',
         )
       ) {
         return;
@@ -220,7 +220,7 @@ export function HubTypeAheadBar({
                       "flex h-auto w-full items-center justify-between gap-3 rounded-nx-md px-2.5 py-2 text-start font-normal",
                       isHighlighted
                         ? "bg-nx-raised text-nx-ink"
-                        : "text-nx-ink-2 hover:bg-nx-raised/70 hover:text-nx-ink"
+                        : "text-nx-ink-2 hover:bg-nx-raised hover:text-nx-ink",
                     )}
                   >
                     <span className="flex min-w-0 flex-1 items-center gap-2.5">

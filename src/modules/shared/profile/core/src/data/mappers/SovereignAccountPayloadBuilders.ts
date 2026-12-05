@@ -15,7 +15,7 @@ import type {
  * Builds the `PUT /v1/account/security` request body from a posture update command.
  */
 export function buildSecurityPosturePayload(
-  data: Parameters<ISovereignAccountRepository["updateSecurityPosture"]>[0]
+  data: Parameters<ISovereignAccountRepository["updateSecurityPosture"]>[0],
 ) {
   return {
     allowedCidrs: data.trustedCidrs,
@@ -31,7 +31,7 @@ export function buildSecurityPosturePayload(
  * Builds normalized URL query parameters for `/v1/account/activity`.
  */
 export function buildActivityQueryParams(
-  countOrQuery: number | SovereignActivityQuery
+  countOrQuery: number | SovereignActivityQuery,
 ): Record<string, string | number | boolean | undefined> {
   if (typeof countOrQuery === "number") {
     return { pageSize: countOrQuery };
@@ -81,7 +81,7 @@ export function buildPreferencesUpdatePayload(data: Partial<SovereignPreferences
  */
 export function buildUpdatedNotificationRules(
   current: SovereignNotificationsSlice,
-  data: Partial<SovereignNotificationsSlice>
+  data: Partial<SovereignNotificationsSlice>,
 ): NotificationCategoryRuleItem[] {
   let updatedRules = data.categoryRules ?? current.categoryRules;
   if (!data.routingMatrixJson) return updatedRules;
@@ -133,7 +133,7 @@ export function resolveGovernanceActionType(delegationType?: string): string {
  * Builds the `POST /v1/account/governance/actions` request body from a delegation creation input.
  */
 export function buildCreateDelegationPayload(
-  data: Parameters<ISovereignAccountRepository["createDelegation"]>[0]
+  data: Parameters<ISovereignAccountRepository["createDelegation"]>[0],
 ) {
   const rawAdminId = (data.delegateAdminId ?? "").trim();
   const hasValidAdminId = Boolean(rawAdminId && rawAdminId !== EMPTY_ADMIN_GUID);
@@ -158,7 +158,7 @@ export function buildCreateDelegationPayload(
  * Builds the `POST /v1/account/governance/actions` request body for an emergency Break-Glass elevation.
  */
 export function buildBreakGlassPayload(
-  data: Parameters<ISovereignAccountRepository["requestBreakGlass"]>[0]
+  data: Parameters<ISovereignAccountRepository["requestBreakGlass"]>[0],
 ) {
   const nowMs = Date.now();
   const clampedHours = Math.min(4, Math.max(1, data.durationHours ?? 2));

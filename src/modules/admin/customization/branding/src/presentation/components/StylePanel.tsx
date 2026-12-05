@@ -196,7 +196,7 @@ function BgControls({
               "h-7 rounded-nx-control border p-0 text-[10px] font-medium transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
               bgType === type
                 ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                : "border-nx-line text-nx-ink-2 hover:border-nx-line-hi"
+                : "border-nx-line text-nx-ink-2 hover:border-nx-line-hi",
             )}
           >
             {t(`studio.background.${type}`)}
@@ -230,7 +230,7 @@ function BgControls({
                     "flex h-6 w-full items-center justify-center rounded-nx-control border p-0 transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
                     bgGradientDirection === dir.value
                       ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                      : "border-nx-line text-nx-ink-2 hover:border-nx-line-hi"
+                      : "border-nx-line text-nx-ink-2 hover:border-nx-line-hi",
                   )}
                 >
                   <Icon className="h-3 w-3" aria-hidden="true" />
@@ -292,7 +292,7 @@ function BgControls({
                     "h-6 rounded-nx-control border p-0 text-[9px] font-medium transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
                     bgImageFit === opt.value
                       ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                      : "border-nx-line text-nx-ink-2 hover:border-nx-line-hi"
+                      : "border-nx-line text-nx-ink-2 hover:border-nx-line-hi",
                   )}
                 >
                   {t(opt.labelKey)}
@@ -320,7 +320,7 @@ function BgControls({
                       "flex h-6 w-8 items-center justify-center rounded-nx-control border p-0 transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
                       bgImagePosition === opt.value
                         ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                        : "border-nx-line text-nx-ink-2 hover:border-nx-line-hi"
+                        : "border-nx-line text-nx-ink-2 hover:border-nx-line-hi",
                     )}
                   >
                     <Icon className="h-3 w-3" aria-hidden="true" />
@@ -498,7 +498,7 @@ export function StylePanel({
                     "h-7 rounded-nx-control border p-0 text-[10px] font-medium transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
                     draft.splitBgMode === mode
                       ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                      : "border-nx-line text-nx-ink-2 hover:border-nx-line-hi"
+                      : "border-nx-line text-nx-ink-2 hover:border-nx-line-hi",
                   )}
                 >
                   {mode === "unified"
@@ -977,7 +977,7 @@ export function StylePanel({
                   "h-8 rounded-nx-control border p-0 text-xs font-medium transition-colors duration-nx-micro ease-nx-enter focus-visible:shadow-nx-focus focus-visible:outline-none motion-reduce:transition-none",
                   draft.btnSize === size
                     ? "border-nx-accent bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                    : "border-nx-line text-nx-ink-2 hover:border-nx-line-hi"
+                    : "border-nx-line text-nx-ink-2 hover:border-nx-line-hi",
                 )}
               >
                 {size.toUpperCase()}

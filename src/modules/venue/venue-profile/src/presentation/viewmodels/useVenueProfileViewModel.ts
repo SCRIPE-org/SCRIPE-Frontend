@@ -49,7 +49,7 @@ export function useVenueProfileViewModel() {
         await venueProfileRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   const searchSites = useCallback(
@@ -57,7 +57,7 @@ export function useVenueProfileViewModel() {
       const results = await siteRepository.getAll({ page: 1, pageSize: 20, search: query });
       return results.items.map((site) => ({ value: site.id, label: site.name }));
     },
-    [siteRepository]
+    [siteRepository],
   );
 
   const [siteNameById, setSiteNameById] = useState<Record<string, string>>({});

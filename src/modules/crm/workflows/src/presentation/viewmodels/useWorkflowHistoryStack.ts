@@ -93,16 +93,19 @@ export function useWorkflowHistoryStack(
   const stateRef = useRef<HistoryState>(historyState);
   stateRef.current = historyState;
 
-  const resetHistory = useCallback((stages: CrmWorkflowStageNode[], transitions: CrmWorkflowTransition[]) => {
-    const initial = cloneSnapshot({ stages, transitions });
-    const nextState: HistoryState = {
-      past: [],
-      present: initial,
-      future: [],
-    };
-    stateRef.current = nextState;
-    setHistoryState(nextState);
-  }, []);
+  const resetHistory = useCallback(
+    (stages: CrmWorkflowStageNode[], transitions: CrmWorkflowTransition[]) => {
+      const initial = cloneSnapshot({ stages, transitions });
+      const nextState: HistoryState = {
+        past: [],
+        present: initial,
+        future: [],
+      };
+      stateRef.current = nextState;
+      setHistoryState(nextState);
+    },
+    [],
+  );
 
   const pushSnapshot = useCallback(
     (stages: CrmWorkflowStageNode[], transitions: CrmWorkflowTransition[]) => {

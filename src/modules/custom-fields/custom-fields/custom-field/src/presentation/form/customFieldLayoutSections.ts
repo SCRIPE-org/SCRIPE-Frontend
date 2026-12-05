@@ -12,7 +12,7 @@ import type { FieldConfig } from "@core/ui/forms/generic-form";
  */
 export function buildClassificationFields(
   t: (key: string, params?: Record<string, string | number>) => string,
-  isTenantKeyInitialized?: boolean
+  isTenantKeyInitialized?: boolean,
 ): FieldConfig[] {
   const isKeyReady = isTenantKeyInitialized !== false;
   return [

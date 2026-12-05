@@ -62,7 +62,7 @@ export function TenantDashboardGrid({
       activationConstraint: {
         distance: 6,
       },
-    })
+    }),
   );
 
   const activeDragItem = activeDragId ? layout.widgets.find((w) => w.id === activeDragId) : null;
@@ -105,10 +105,10 @@ export function TenantDashboardGrid({
       customTitle?: string;
       colSpan: TenantWidgetColSpan;
       settings?: Record<string, unknown>;
-    }
+    },
   ) => {
     const updated = layout.widgets.map((w) =>
-      w.id === widgetInstanceId ? { ...w, ...updates } : w
+      w.id === widgetInstanceId ? { ...w, ...updates } : w,
     );
     onLayoutChange({ ...layout, widgets: updated });
   };

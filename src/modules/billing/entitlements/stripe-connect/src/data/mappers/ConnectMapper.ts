@@ -126,7 +126,7 @@ export class ConnectMapper {
   }
 
   static toTransactionsResultEntity(
-    dto: TenantTransactionsResponseModel
+    dto: TenantTransactionsResponseModel,
   ): TenantTransactionsResult {
     return {
       summary: ConnectMapper.toFinancialSummaryEntity(dto.summary),

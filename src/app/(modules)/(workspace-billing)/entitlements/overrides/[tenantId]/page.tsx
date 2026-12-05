@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const OverridesView = dynamic(() =>
-  import("@modules/entitlements/overrides").then((m) => ({ default: m.OverridesView }))
+  import("@modules/entitlements/overrides").then((m) => ({ default: m.OverridesView })),
 );
 
 export const metadata: Metadata = {

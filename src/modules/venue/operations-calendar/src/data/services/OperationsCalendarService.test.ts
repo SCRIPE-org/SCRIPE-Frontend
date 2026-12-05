@@ -17,7 +17,7 @@ describe("OperationsCalendarService", () => {
     });
 
     expect(api.get).toHaveBeenCalledWith(
-      "/v1/operations-calendar?dateLocal=2026-09-09&timeZoneId=Africa%2FCairo&resourceIds=resource-1%2Cresource-2"
+      "/v1/operations-calendar?dateLocal=2026-09-09&timeZoneId=Africa%2FCairo&resourceIds=resource-1%2Cresource-2",
     );
   });
 });

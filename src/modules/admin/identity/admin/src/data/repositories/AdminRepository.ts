@@ -119,7 +119,7 @@ export class AdminRepository implements IAdminRepository {
   async syncRoles(
     adminId: string,
     assignments: import("../../domain/interfaces/IAdminRepository").SyncRoleAssignment[],
-    scopeTenantId?: string
+    scopeTenantId?: string,
   ): Promise<void> {
     await this.service.syncRoles(adminId, assignments, scopeTenantId);
   }

@@ -55,7 +55,7 @@ export function SetRolesDialog({
         label: resolveBilingualLabel(role.nameEn, role.nameAr, language),
         description: role.code,
       })),
-    [rolesData, language]
+    [rolesData, language],
   );
 
   // Pre-select current roles by matching code once per open transition
@@ -119,7 +119,9 @@ export function SetRolesDialog({
               }
               placeholder={t("userGroups.rolesTab.selectRolesPlaceholder")}
               type="multi"
-              {...(searchRoles ? { searchType: "server" as const, onServerSearch: searchRoles } : {})}
+              {...(searchRoles
+                ? { searchType: "server" as const, onServerSearch: searchRoles }
+                : {})}
             />
             <p className="text-xs text-nx-ink-3">{t("userGroups.rolesTab.rolesHelp")}</p>
           </div>

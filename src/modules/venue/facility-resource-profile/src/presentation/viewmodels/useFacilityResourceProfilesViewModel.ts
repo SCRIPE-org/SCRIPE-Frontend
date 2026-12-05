@@ -66,7 +66,7 @@ export function useFacilityResourceProfilesViewModel() {
     void Promise.resolve().then(() => {
       void loadProfiles()
         .catch((caught) =>
-          setError(caught instanceof Error ? caught : new Error("resource-profile-load-failed"))
+          setError(caught instanceof Error ? caught : new Error("resource-profile-load-failed")),
         )
         .finally(() => setLoading(false));
     });
@@ -78,12 +78,12 @@ export function useFacilityResourceProfilesViewModel() {
       else await facilityResourceProfileRepository.create(data);
       await loadProfiles();
     },
-    [facilityResourceProfileRepository, loadProfiles]
+    [facilityResourceProfileRepository, loadProfiles],
   );
 
   const loadDetail = useCallback(
     (id: string) => facilityResourceProfileRepository.getById(id),
-    [facilityResourceProfileRepository]
+    [facilityResourceProfileRepository],
   );
 
   return {

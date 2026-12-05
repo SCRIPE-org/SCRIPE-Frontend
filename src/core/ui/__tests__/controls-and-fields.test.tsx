@@ -35,12 +35,16 @@ vi.mock("@core/providers/i18n-provider", () => ({
 
 describe("Checkbox, Input, Textarea, and OtpInputField Phase C contracts", () => {
   it("renders Checkbox with >=3:1 resting border, high-contrast checked focus ring, and indeterminate glyph", () => {
-    const { rerender } = render(<Checkbox aria-label="Accept terms" checked={false} onCheckedChange={() => {}} />);
+    const { rerender } = render(
+      <Checkbox aria-label="Accept terms" checked={false} onCheckedChange={() => {}} />,
+    );
     const cb = screen.getByRole("checkbox", { name: "Accept terms" });
     expect(cb.className).toContain("border-nx-line-hi");
     expect(cb.className).toContain("data-[state=checked]:focus-visible:border-nx-on-fill");
 
-    rerender(<Checkbox aria-label="Select partial" checked="indeterminate" onCheckedChange={() => {}} />);
+    rerender(
+      <Checkbox aria-label="Select partial" checked="indeterminate" onCheckedChange={() => {}} />,
+    );
     const indet = screen.getByRole("checkbox", { name: "Select partial" });
     expect(indet).toHaveAttribute("data-state", "indeterminate");
     expect(indet.querySelector("svg")).not.toBeNull();
@@ -53,7 +57,7 @@ describe("Checkbox, Input, Textarea, and OtpInputField Phase C contracts", () =>
         <Input aria-label="ReadOnly" readOnly defaultValue="locked" />
         <Input aria-label="Invalid" aria-invalid="true" />
         <Textarea aria-label="Notes" readOnly disabled />
-      </>
+      </>,
     );
 
     const editable = screen.getByLabelText("Editable");
@@ -70,7 +74,9 @@ describe("Checkbox, Input, Textarea, and OtpInputField Phase C contracts", () =>
 
   it("renders OtpInputField nexus and glass slots with >=3:1 borders and reduced-motion guards", () => {
     const { container, rerender } = render(<OtpInputField value="12" onChange={vi.fn()} />);
-    const otpContainer = container.querySelector("[data-input-otp-container]") as HTMLElement | null;
+    const otpContainer = container.querySelector(
+      "[data-input-otp-container]",
+    ) as HTMLElement | null;
     expect(otpContainer?.className ?? "").toContain("overflow-hidden");
     expect(otpContainer?.className ?? "").toContain("max-w-full");
     const slots = container.querySelectorAll("[data-otp-slot]");
@@ -93,7 +99,7 @@ describe("Checkbox, Input, Textarea, and OtpInputField Phase C contracts", () =>
         aria-label="Profile Photo"
         aria-describedby="avatar-hint"
         onChange={vi.fn()}
-      />
+      />,
     );
 
     const dropzone = screen.getByRole("button", { name: "Profile Photo" });
@@ -119,7 +125,7 @@ describe("Checkbox, Input, Textarea, and OtpInputField Phase C contracts", () =>
         aria-invalid={true}
         aria-describedby="avatar-error"
         onChange={vi.fn()}
-      />
+      />,
     );
     expect(dropzone).toHaveAttribute("aria-invalid", "true");
     expect(dropzone.className).toContain("border-nx-danger");

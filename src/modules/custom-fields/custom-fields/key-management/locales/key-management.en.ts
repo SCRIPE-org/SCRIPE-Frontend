@@ -33,6 +33,7 @@ export const keyManagementEn = {
     auditLogsTitle: "Cryptographic Audit Trail",
     auditLogsDesc:
       "Immutable access log for decrypted field reveal events and key lifecycle actions.",
+    auditLogsEmpty: "No cryptographic events recorded yet.",
     action: "Action",
     field: "Field",
     actor: "Actor",

@@ -20,7 +20,7 @@ import type { CreateEditionRequest, UpdateEditionRequest } from "../entities/Edi
  */
 export interface IEditionService {
   getAll(
-    params: PaginationParams & { includeRetired?: boolean }
+    params: PaginationParams & { includeRetired?: boolean },
   ): Promise<PagedResult<EditionModel>>;
   getById(id: string): Promise<EditionModel>;
   create(data: CreateEditionRequest): Promise<{ id: string }>;
@@ -33,7 +33,7 @@ export interface IEditionService {
     displayLabelEn?: string,
     displayLabelAr?: string,
     isHighlight?: boolean,
-    highlightOrder?: number
+    highlightOrder?: number,
   ): Promise<void>;
   removeFeature(editionId: string, featureId: string): Promise<void>;
 
@@ -45,12 +45,12 @@ export interface IEditionService {
     featureValues?: Record<string, string>,
     pricingSnapshot?: Array<{ currency: string; billingCycle: string; amount: number }>,
     pendingLabels?: Record<string, { en?: string; ar?: string }>,
-    pendingHighlights?: Record<string, { isHighlight?: boolean; highlightOrder?: number }>
+    pendingHighlights?: Record<string, { isHighlight?: boolean; highlightOrder?: number }>,
   ): Promise<{ id: string }>;
   publishVersion(
     editionId: string,
     versionId: string,
-    data: { rolloutStrategy: string; scheduledAt?: string; canaryPercentage?: number }
+    data: { rolloutStrategy: string; scheduledAt?: string; canaryPercentage?: number },
   ): Promise<void>;
   cancelVersion(editionId: string, versionId: string): Promise<void>;
 
@@ -59,7 +59,7 @@ export interface IEditionService {
     editionId: string,
     featureValues: Record<string, string>,
     changedLabels?: Record<string, { en?: string; ar?: string }>,
-    highlightOverrides?: Record<string, { isHighlight: boolean; highlightOrder: number }>
+    highlightOverrides?: Record<string, { isHighlight: boolean; highlightOrder: number }>,
   ): Promise<void>;
 
   // ── Pricing ──
@@ -69,7 +69,7 @@ export interface IEditionService {
   }>;
   setEditionPrices(
     editionId: string,
-    prices: Array<{ currency: string; billingCycle: string; amount: number }>
+    prices: Array<{ currency: string; billingCycle: string; amount: number }>,
   ): Promise<void>;
   getExchangeRates(baseCurrency?: string): Promise<Record<string, number>>;
 

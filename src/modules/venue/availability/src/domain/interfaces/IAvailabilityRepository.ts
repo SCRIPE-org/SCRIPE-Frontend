@@ -15,7 +15,7 @@ export interface IAvailabilityRepository {
   getCurrentCalendar(resourceId: string): Promise<AvailabilityCalendar | null>;
   saveCalendar(
     existing: AvailabilityCalendar | null,
-    data: SaveAvailabilityCalendar
+    data: SaveAvailabilityCalendar,
   ): Promise<string>;
   search(data: AvailabilitySearchInput): Promise<AvailabilitySearchResult>;
   getBlocks(kind: ResourceBlockKind, resourceId: string): Promise<ResourceBlock[]>;
@@ -23,7 +23,7 @@ export interface IAvailabilityRepository {
   updateBlock(
     kind: ResourceBlockKind,
     existing: ResourceBlock,
-    data: Omit<SaveResourceBlock, "resourceId">
+    data: Omit<SaveResourceBlock, "resourceId">,
   ): Promise<void>;
   deleteBlock(kind: ResourceBlockKind, existing: ResourceBlock): Promise<void>;
 }

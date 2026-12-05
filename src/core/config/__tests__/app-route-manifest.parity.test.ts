@@ -34,10 +34,10 @@ function collectBackendMenuProviderFiles(dir: string, out: string[] = []): strin
   return out;
 }
 
-function extractBackendMenuEntries(fileContent: string): Array<{ route: string; resource: string | null }> {
-  const withoutComments = fileContent
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/^\s*\/\/.*$/gm, "");
+function extractBackendMenuEntries(
+  fileContent: string,
+): Array<{ route: string; resource: string | null }> {
+  const withoutComments = fileContent.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   const results: Array<{ route: string; resource: string | null }> = [];
 
   // Match MenuItemDefinition constructors after `GetMenuItems()` / `Get*Group*` helpers (skip WorkspaceDefinition block)
@@ -88,12 +88,21 @@ function extractBackendMenuEntries(fileContent: string): Array<{ route: string; 
   return results;
 }
 
-function backendResourceSatisfiesFrontend(resource: string, requiredPermissions: readonly string[]): boolean {
+function backendResourceSatisfiesFrontend(
+  resource: string,
+  requiredPermissions: readonly string[],
+): boolean {
   if (!resource || requiredPermissions.length === 0) return true;
   // Simulate MenuPermissionEvaluator expansion on a user holding ONLY the resource's view/read permission
   const simulatedPerms: string[] = [];
-  for (const alt of resource.split("|").map((s) => s.trim()).filter(Boolean)) {
-    for (const tok of alt.split(/[&+]/).map((s) => s.trim()).filter(Boolean)) {
+  for (const alt of resource
+    .split("|")
+    .map((s) => s.trim())
+    .filter(Boolean)) {
+    for (const tok of alt
+      .split(/[&+]/)
+      .map((s) => s.trim())
+      .filter(Boolean)) {
       if (tok.includes(".")) {
         simulatedPerms.push(tok, `${tok}.view`, `${tok}.read`);
       } else {
@@ -143,17 +152,13 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with src/app/**/page.tsx"
       }
       if (entry.binding === "shell_authenticated") {
         expect(entry.pattern.startsWith("/crm")).toBe(false);
-        expect(entry.pattern === "/settings" || !entry.pattern.startsWith("/settings/")).toBe(
-          true
-        );
+        expect(entry.pattern === "/settings" || !entry.pattern.startsWith("/settings/")).toBe(true);
       }
     }
 
     // Dynamic concrete samples resolve accurately without matching non-existent routes
     expect(matchAppRoute("/roles/role-123")?.pattern).toBe("/roles/[id]");
-    expect(matchAppRoute("/plugins/inst-1/logs")?.pattern).toBe(
-      "/plugins/[installationId]/logs"
-    );
+    expect(matchAppRoute("/plugins/inst-1/logs")?.pattern).toBe("/plugins/[installationId]/logs");
     expect(matchAppRoute("/completely-unknown-route-404")).toBeNull();
   });
 
@@ -181,20 +186,24 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with src/app/**/page.tsx"
     // 1. Every backend menu route must be mapped in APP_ROUTE_MANIFEST and PAGE_PERMISSIONS
     for (const entry of allBackendEntries) {
       const matched = matchAppRoute(entry.route);
-      expect(matched, `Missing APP_ROUTE_MANIFEST entry for ${entry.file}:${entry.route}`).not.toBeNull();
+      expect(
+        matched,
+        `Missing APP_ROUTE_MANIFEST entry for ${entry.file}:${entry.route}`,
+      ).not.toBeNull();
       expect(matched?.binding).toBe("menu_bound");
       expect(
         Object.prototype.hasOwnProperty.call(PAGE_PERMISSIONS, entry.route),
-        `Missing PAGE_PERMISSIONS entry for ${entry.file}:${entry.route}`
+        `Missing PAGE_PERMISSIONS entry for ${entry.file}:${entry.route}`,
       ).toBe(true);
     }
 
-    // 2. Strict PBAC Resource parity for Venue, HRMS, WorkManagement, and CRM
+    // 2. Strict PBAC Resource parity for Venue, HRMS, WorkManagement, CRM, and Academy
     const parityCheckedProviders = new Set([
       "VenueMenuProvider.cs",
       "HrmsMenuProvider.cs",
       "WorkManagementMenuProvider.cs",
       "CRMMenuProvider.cs",
+      "AcademyMenuProvider.cs",
     ]);
 
     for (const entry of allBackendEntries) {
@@ -202,7 +211,7 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with src/app/**/page.tsx"
       const requiredPerms = PAGE_PERMISSIONS[entry.route] ?? [];
       expect(
         backendResourceSatisfiesFrontend(entry.resource, requiredPerms),
-        `PBAC drift on ${entry.file} ${entry.route}: BE resource "${entry.resource}" vs FE PAGE_PERMISSIONS ${JSON.stringify(requiredPerms)}`
+        `PBAC drift on ${entry.file} ${entry.route}: BE resource "${entry.resource}" vs FE PAGE_PERMISSIONS ${JSON.stringify(requiredPerms)}`,
       ).toBe(true);
     }
 
@@ -216,31 +225,31 @@ describe("APP_ROUTE_MANIFEST & PAGE_PERMISSIONS parity with src/app/**/page.tsx"
     const srcRoot = path.resolve(process.cwd(), "src");
     const buildSearchIndexSrc = fs.readFileSync(
       path.join(srcRoot, "core/navigation/search/buildSearchIndex.ts"),
-      "utf8"
+      "utf8",
     );
     const primaryRailSrc = fs.readFileSync(
       path.join(srcRoot, "core/ui/layout/nexus/nexus-primary-rail.tsx"),
-      "utf8"
+      "utf8",
     );
     const topbarPartsSrc = fs.readFileSync(
       path.join(srcRoot, "core/ui/layout/nexus/_parts/topbar-parts.tsx"),
-      "utf8"
+      "utf8",
     );
     const topbarSrc = fs.readFileSync(
       path.join(srcRoot, "core/ui/layout/nexus/nexus-topbar.tsx"),
-      "utf8"
+      "utf8",
     );
     const secondaryRailSrc = fs.readFileSync(
       path.join(srcRoot, "core/ui/layout/nexus/nexus-secondary-rail.tsx"),
-      "utf8"
+      "utf8",
     );
     const routeGuardSrc = fs.readFileSync(
       path.join(srcRoot, "core/providers/route-guard.tsx"),
-      "utf8"
+      "utf8",
     );
     const hrmsPageSrc = fs.readFileSync(
       path.join(srcRoot, "app/(modules)/(workspace-hrms)/hrms/page.tsx"),
-      "utf8"
+      "utf8",
     );
 
     expect(buildSearchIndexSrc).not.toContain('"/overview"');

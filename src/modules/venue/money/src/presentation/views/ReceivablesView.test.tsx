@@ -20,6 +20,10 @@ vi.mock("@core/hooks/use-module-locales", () => ({
 
 vi.mock("@core/hooks/use-permission", () => ({
   usePermission: vi.fn(),
+  usePermissions: () => ({
+    has: () => true,
+    hasPermission: () => true,
+  }),
 }));
 
 vi.mock("@core/providers/permission-provider", () => ({
@@ -65,7 +69,8 @@ function makeInvoice(overrides: Partial<MoneyInvoice> = {}): MoneyInvoice {
     invoiceNumber: "INV-2026-001",
     status: "Issued",
     currencyCode: "EGP",
-    payerPartyId: "payer-ahly-01",
+    payerPartyId: "mIhPfvkaCipher9901",
+    payerDisplayName: "Al Ahly SC",
     reservationId: "res-101",
     schedulableResourceId: null,
     totalAmount: 1000,
@@ -130,7 +135,8 @@ describe("ReceivablesView", () => {
         id: "inv-1",
         invoiceNumber: "INV-EGP-1",
         currencyCode: "EGP",
-        payerPartyId: "alpha-fc",
+        payerPartyId: "mIhPfvkaCipherAlpha1",
+        payerDisplayName: "Alpha Football Club",
         status: "PartiallyPaid",
         effectiveTotalAmount: 1000,
         paidAmount: 250,
@@ -140,7 +146,8 @@ describe("ReceivablesView", () => {
         id: "inv-2",
         invoiceNumber: "INV-USD-2",
         currencyCode: "USD",
-        payerPartyId: "beta-sc",
+        payerPartyId: "mIhPfvkaCipherBeta2",
+        payerDisplayName: null,
         reservationId: null,
         status: "Paid",
         effectiveTotalAmount: 500,
@@ -154,48 +161,68 @@ describe("ReceivablesView", () => {
       },
     } as never);
 
-    render(<ReceivablesView />);
+    const { container } = render(<ReceivablesView />);
 
     await waitFor(() => {
       expect(screen.getAllByText("INV-EGP-1").length).toBeGreaterThanOrEqual(1);
     });
 
-    // Multi-currency isolated cards
+    // Resolved payer display name & unavailable fallback — zero ciphertext in DOM
+    expect(screen.getAllByText("Alpha Football Club").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("Customer unavailable").length).toBeGreaterThanOrEqual(1);
+    expect(container.innerHTML).not.toContain("mIhPfvka");
+
+    // Multi-currency isolated cards start collapsed behind GenericCrudView Summary toggle
+    expect(screen.queryByText("All 2 records loaded")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("crud-summary-toggle"));
     expect(screen.getAllByText("EGP").length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("USD").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("All 2 records loaded")).toBeInTheDocument();
+    expect(screen.getAllByText("1 invoice")).toHaveLength(2);
+    expect(screen.queryByText("1 invoices")).not.toBeInTheDocument();
 
-    // Status filter pills
-    fireEvent.click(screen.getByRole("button", { name: "Paid" }));
+    // Status filter underline tabs
+    fireEvent.click(screen.getByRole("tab", { name: /^Paid/ }));
     expect(screen.queryByText("INV-EGP-1")).not.toBeInTheDocument();
     expect(screen.getAllByText("INV-USD-2").length).toBeGreaterThanOrEqual(1);
 
-    // Reset back to all and test search empty state + reset button
-    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    // Reset back to all and test search inline X clear button + empty state reset
+    fireEvent.click(screen.getByRole("tab", { name: /^All/ }));
     expect(screen.getAllByText("INV-EGP-1").length).toBeGreaterThanOrEqual(1);
 
-    const searchInput = screen.getByPlaceholderText("Search by invoice # or customer...");
+    const searchInput = screen.getByPlaceholderText("Search invoice # or payer...");
     fireEvent.change(searchInput, { target: { value: "does-not-exist" } });
     expect(screen.getAllByText("No receivables match your filters").length).toBeGreaterThanOrEqual(
-      1
+      1,
     );
 
+    // Inline X button clears search query immediately
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(screen.getAllByText("INV-EGP-1").length).toBeGreaterThanOrEqual(1);
+
+    // Also verify empty state Reset Filters button works
+    fireEvent.change(searchInput, { target: { value: "does-not-exist" } });
+    expect(screen.getAllByText("No receivables match your filters").length).toBeGreaterThanOrEqual(
+      1,
+    );
     fireEvent.click(screen.getAllByRole("button", { name: "Reset Filters" })[0]);
     expect(screen.getAllByText("INV-EGP-1").length).toBeGreaterThanOrEqual(1);
 
-    // Switch GenericCrudView to CardGrid and verify Due formatting + Card content
+    // Switch GenericCrudView to CardGrid and verify Due formatting + Card content (zero ciphertext)
     fireEvent.click(screen.getByTestId("toggle-cardgrid-view"));
     expect(screen.getAllByText("INV-EGP-1").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText("Payer: alpha-fc").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("Payer: Alpha Football Club").length).toBeGreaterThanOrEqual(1);
+    expect(container.innerHTML).not.toContain("mIhPfvka");
 
-    // Switch GenericCrudView to SplitPane
+    // Switch GenericCrudView to SplitPane (zero ciphertext)
     fireEvent.click(screen.getByTestId("toggle-splitpane-view"));
     expect(screen.getAllByText("INV-EGP-1").length).toBeGreaterThanOrEqual(1);
+    expect(container.innerHTML).not.toContain("mIhPfvka");
   });
 
   it("hides Record Payment CTA when payment creation permission is missing", async () => {
     vi.mocked(usePermission).mockImplementation(
-      (perm) => perm === VENUE_PERMISSIONS.FINANCE_RECEIVABLES_VIEW
+      (perm) => perm === VENUE_PERMISSIONS.FINANCE_RECEIVABLES_VIEW,
     );
     vi.mocked(getVenueContainer).mockReturnValue({
       moneyRepository: {
@@ -210,5 +237,42 @@ describe("ReceivablesView", () => {
     });
 
     expect(screen.queryByRole("link", { name: "Record payment" })).not.toBeInTheDocument();
+  });
+
+  it("opens detail drawer on row click showing decrypted payer name, totals, and Record payment action", async () => {
+    vi.mocked(usePermission).mockReturnValue(true);
+    vi.mocked(getVenueContainer).mockReturnValue({
+      moneyRepository: {
+        getInvoices: vi.fn().mockResolvedValue({
+          items: [
+            makeInvoice({
+              id: "inv-drawer-1",
+              invoiceNumber: "INV-DRAWER-99",
+              payerDisplayName: "Zamalek Sporting Club",
+              effectiveTotalAmount: 1200,
+              paidAmount: 200,
+              outstandingAmount: 1000,
+            }),
+          ],
+          totalCount: 1,
+        }),
+      },
+    } as never);
+
+    render(<ReceivablesView />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText("INV-DRAWER-99").length).toBeGreaterThanOrEqual(1);
+    });
+
+    fireEvent.click(screen.getAllByText("INV-DRAWER-99")[0]);
+
+    await waitFor(() => {
+      const dialog = screen.getByRole("dialog");
+      expect(dialog).toBeInTheDocument();
+      expect(dialog).toHaveTextContent("Zamalek Sporting Club");
+      expect(dialog).toHaveTextContent("Record payment");
+      expect(dialog.innerHTML).not.toContain("mIhPfvka");
+    });
   });
 });

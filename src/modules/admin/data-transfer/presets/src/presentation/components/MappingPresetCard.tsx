@@ -61,7 +61,7 @@ export const MappingPresetCard = memo(function MappingPresetCard({
     <Card
       className={cn(
         "group relative flex flex-col justify-between gap-4 rounded-nx-lg border border-nx-line bg-nx-surface p-5 hover:border-nx-line-hi transition-colors",
-        className
+        className,
       )}
     >
       {/* Header: Preset Name + Target Entity + Default Pill + ⋯ Dropdown */}
@@ -69,7 +69,10 @@ export const MappingPresetCard = memo(function MappingPresetCard({
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex items-center gap-2">
             <Sliders className="h-4 w-4 shrink-0 text-nx-accent" aria-hidden="true" />
-            <h3 className="font-semibold text-nx-ink text-sm sm:text-base truncate" title={preset.name}>
+            <h3
+              className="font-semibold text-nx-ink text-sm sm:text-base truncate"
+              title={preset.name}
+            >
               {preset.name}
             </h3>
             {preset.isDefault && (
@@ -79,7 +82,10 @@ export const MappingPresetCard = memo(function MappingPresetCard({
             )}
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs font-medium text-nx-ink-2 truncate" title={localizedEntityName}>
+            <span
+              className="text-xs font-medium text-nx-ink-2 truncate"
+              title={localizedEntityName}
+            >
               {localizedEntityName}
             </span>
             <code
@@ -142,7 +148,9 @@ export const MappingPresetCard = memo(function MappingPresetCard({
             {t("adminDataTransferPresets.columns.importMode")}
           </span>
           <Badge variant="outline" className="text-[10px] font-mono font-medium">
-            {t(`adminDataTransferPresets.modes.${preset.importMode}`, { defaultValue: preset.importMode })}
+            {t(`adminDataTransferPresets.modes.${preset.importMode}`, {
+              defaultValue: preset.importMode,
+            })}
           </Badge>
         </div>
 

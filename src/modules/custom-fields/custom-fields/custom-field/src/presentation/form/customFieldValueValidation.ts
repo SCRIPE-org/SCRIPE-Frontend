@@ -42,7 +42,7 @@ export { CustomFieldValidationError };
 export function assertSelectCustomFieldValuesValid(
   fieldConfigs: FieldConfig[],
   values: Record<string, unknown>,
-  t: TranslateFn
+  t: TranslateFn,
 ): void {
   for (const fc of fieldConfigs) {
     if (fc.type === "currency") {

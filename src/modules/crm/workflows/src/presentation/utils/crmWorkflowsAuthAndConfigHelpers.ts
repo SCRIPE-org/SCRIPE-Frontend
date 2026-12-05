@@ -36,7 +36,7 @@ export function serializeCrmTenantCustomConfig(
   crmRoles?: CrmScopedRoleDefinition[],
   buyingCommitteeRoles?: CrmBuyingCommitteeRoleOption[],
   configuredLossReasons?: CrmConfigurableOptionItem[],
-  configuredActivityTypes?: CrmConfigurableOptionItem[]
+  configuredActivityTypes?: CrmConfigurableOptionItem[],
 ): string {
   return JSON.stringify({
     customFields,
@@ -71,13 +71,15 @@ export function applyBackendDefaultDealPipelineSync(
     version?: number;
     transitionsJson?: string | null;
     stages: RawSyncedPipelineStage[];
-  }
+  },
 ): CrmWorkflowDefinition[] {
   return workflows.map((w) => {
     if (w.id !== "wf-deal-default") return w;
     const allUniform50OrNull =
       backendPipe.stages.length >= 3 &&
-      backendPipe.stages.every((st) => (st.winProbabilityPercent ?? st.probabilityPercent ?? 50) === 50);
+      backendPipe.stages.every(
+        (st) => (st.winProbabilityPercent ?? st.probabilityPercent ?? 50) === 50,
+      );
     const syncedStages: CrmWorkflowStage[] = backendPipe.stages
       .slice()
       .sort((a, b) => a.sortOrder - b.sortOrder)
@@ -149,7 +151,11 @@ const PUBLIC_CRM_SKIP_ROUTES = [
 export function hasAuthenticatedCrmSession(): boolean {
   if (typeof window === "undefined") return false;
   const pathname = window.location?.pathname || "";
-  if (PUBLIC_CRM_SKIP_ROUTES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
+  if (
+    PUBLIC_CRM_SKIP_ROUTES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    )
+  ) {
     return false;
   }
   if (secureTokenService.hasToken() || useAppStore.getState().isAuthenticated) return true;

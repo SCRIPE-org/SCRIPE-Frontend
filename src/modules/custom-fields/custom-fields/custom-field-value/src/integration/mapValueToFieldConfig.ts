@@ -14,7 +14,7 @@ export function mapValueToFieldConfig(
   data: EntityCustomFieldValueData,
   language: string,
   /** Reads a sibling field's SERVER-SIDE value, for rules evaluated before the user touches the form. */
-  siblingFallback?: (fieldKey: string) => unknown
+  siblingFallback?: (fieldKey: string) => unknown,
 ): FieldConfig {
   const label = language === "ar" && data.labelAr ? data.labelAr : data.labelEn;
   // Same fallback shape as label: the Arabic placeholder wins only when both

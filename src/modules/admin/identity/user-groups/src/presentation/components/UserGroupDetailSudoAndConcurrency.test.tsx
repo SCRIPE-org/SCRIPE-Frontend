@@ -123,7 +123,13 @@ vi.mock("../viewmodels/useAddMembersViewModel", () => ({
     language: "en",
     adminsData: {
       items: [
-        { id: "admin-2", firstName: "Grace", lastName: "Hopper", email: "grace@scripe.test", username: "grace" },
+        {
+          id: "admin-2",
+          firstName: "Grace",
+          lastName: "Hopper",
+          email: "grace@scripe.test",
+          username: "grace",
+        },
       ],
     },
     isLoading: false,
@@ -168,7 +174,11 @@ vi.mock("@core/crud/components/generic-modal", () => ({
     open ? (
       <dialog open aria-label={title}>
         <h2>{title}</h2>
-        <button type="button" data-testid={`dismiss-${title}`} onClick={() => onOpenChange?.(false)}>
+        <button
+          type="button"
+          data-testid={`dismiss-${title}`}
+          onClick={() => onOpenChange?.(false)}
+        >
           Dismiss
         </button>
         {children}
@@ -191,7 +201,7 @@ vi.mock("@core/crud/components/generic-select", () => ({
     <select
       aria-labelledby={ariaLabelledBy}
       data-testid="mock-multi-select"
-      value={Array.isArray(value) ? value[0] ?? "" : value ?? ""}
+      value={Array.isArray(value) ? (value[0] ?? "") : (value ?? "")}
       onChange={(e) => onValueChange?.(Array.isArray(value) ? [e.target.value] : e.target.value)}
     >
       <option value="">None</option>
@@ -240,11 +250,15 @@ describe("UserGroupDetail dialogs, Sudo step-up cancellation & optimistic concur
     expect(mockUseModuleLocales).toHaveBeenCalledWith(expect.any(Function), "user-groups");
 
     // Removing a member handles rejected mutateAsync gracefully without unhandled rejections
-    fireEvent.click(screen.getByRole("button", { name: "userGroups.membersTab.removeMember: Ada Lovelace" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "userGroups.membersTab.removeMember: Ada Lovelace" }),
+    );
     await waitFor(() => expect(mockRemoveMemberFn).toHaveBeenCalledWith("admin-1"));
 
     // Open Add Members dialog, pick admin-2, and trigger Sudo cancel
-    fireEvent.click(screen.getAllByRole("button", { name: /userGroups\.membersTab\.addMembers/ })[0]);
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /userGroups\.membersTab\.addMembers/ })[0],
+    );
     const dialog = screen.getByRole("dialog", { name: "userGroups.membersTab.addMembers" });
     expect(dialog).toBeTruthy();
 
@@ -280,19 +294,9 @@ describe("UserGroupDetail dialogs, Sudo step-up cancellation & optimistic concur
           existingMemberIds={[]}
           onSubmit={vi.fn()}
         />
-        <SetRolesDialog
-          open
-          onOpenChange={onRolesClose}
-          currentRoles={[]}
-          onSubmit={vi.fn()}
-        />
-        <AssignToGroupDialog
-          open
-          onOpenChange={onAssignClose}
-          mode="admin"
-          adminId="admin-2"
-        />
-      </>
+        <SetRolesDialog open onOpenChange={onRolesClose} currentRoles={[]} onSubmit={vi.fn()} />
+        <AssignToGroupDialog open onOpenChange={onAssignClose} mode="admin" adminId="admin-2" />
+      </>,
     );
 
     fireEvent.click(screen.getByTestId("dismiss-userGroups.membersTab.addMembers"));
@@ -317,7 +321,7 @@ describe("UserGroupDetail dialogs, Sudo step-up cancellation & optimistic concur
 
     const { result } = renderHook(
       () => useAssignToGroupViewModel({ tenantId: "tenant-42", onOpenChange }),
-      { wrapper }
+      { wrapper },
     );
 
     let ok = false;

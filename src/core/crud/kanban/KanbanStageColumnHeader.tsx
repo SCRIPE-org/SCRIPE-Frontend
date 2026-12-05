@@ -5,11 +5,9 @@ import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { cn } from "@core/common/utils";
 import { useCrudI18n } from "../hooks/useCrudI18n";
-import { AlertCircle, ChevronDown, ChevronRight, Lock, Sparkles } from "lucide-react";
-import {
-  resolveDropEvaluationBadgeLabel,
-  resolveKanbanStageDotClass,
-} from "./kanbanStageStyleUtils";
+import { AlertCircle, ChevronDown, ChevronRight, Lock, Plus, Sparkles } from "lucide-react";
+import { KanbanStageDot } from "./KanbanCardAffordances";
+import { resolveDropEvaluationBadgeLabel } from "./kanbanStageStyleUtils";
 import type { DropEvaluationResult, WorkflowKanbanStageConfig } from "./types";
 
 interface KanbanStageColumnHeaderProps<TItem = any> {
@@ -19,13 +17,16 @@ interface KanbanStageColumnHeaderProps<TItem = any> {
   onToggleCollapse: () => void;
   hasActiveItem: boolean;
   evalResult: DropEvaluationResult | null;
+  disabled?: boolean;
+  onAddItemToStage?: (stageKey: string) => void;
+  renderStageActions?: (stage: WorkflowKanbanStageConfig<TItem>, items: TItem[]) => React.ReactNode;
   renderStageHeaderExtra?: (
     stage: WorkflowKanbanStageConfig<TItem>,
-    items: TItem[]
+    items: TItem[],
   ) => React.ReactNode;
 }
 
-/** Header bar for a workflow Kanban column including WIP count, collapse toggle, and drag status badge. */
+/** Header bar for a workflow Kanban column including WIP count, stage actions, quick-add, and collapse toggle. */
 export function KanbanStageColumnHeader<TItem = any>({
   stage,
   items,
@@ -33,63 +34,86 @@ export function KanbanStageColumnHeader<TItem = any>({
   onToggleCollapse,
   hasActiveItem,
   evalResult,
+  disabled = false,
+  onAddItemToStage,
+  renderStageActions,
   renderStageHeaderExtra,
 }: KanbanStageColumnHeaderProps<TItem>) {
   const { t } = useCrudI18n();
-  const categoryDotClass = resolveKanbanStageDotClass(
-    stage.swatchClass,
-    stage.colorClass,
-    stage.category
-  );
   const isOverWipLimit = stage.wipLimit !== undefined && items.length > stage.wipLimit;
 
   return (
     <div
       className={cn(
-        "flex flex-col gap-1.5 border-b border-nx-line p-3 select-none",
-        stage.headerClass
+        "flex flex-col gap-1 border-b border-nx-line px-3 py-2.5 select-none",
+        stage.headerClass,
       )}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          {stage.customColorHex ? (
-            <span
-              aria-hidden="true"
-              className="size-2.5 rounded-full shrink-0"
-              style={{ backgroundColor: stage.customColorHex }}
-            />
-          ) : (
-            <span aria-hidden="true" className={cn("size-2.5 rounded-full shrink-0", categoryDotClass)} />
-          )}
+          <KanbanStageDot stage={stage} size="sm" />
           {stage.icon && (
             <span aria-hidden="true" className="text-nx-ink-3 shrink-0">
               {stage.icon}
             </span>
           )}
           {!isCollapsed && (
-            <span className="text-sm font-semibold text-nx-ink truncate" title={stage.label}>
+            <span className="text-[13px] font-semibold text-nx-ink truncate" title={stage.label}>
               {stage.label}
             </span>
           )}
-        </div>
-
-        <div className="flex items-center gap-1.5 shrink-0">
           {!isCollapsed && (
             <Badge
               variant={isOverWipLimit ? "destructive" : "secondary"}
               className={cn(
-                "rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums",
-                stage.colorClass
+                "rounded-full px-1.5 py-0 text-[11px] font-semibold tabular-nums shrink-0",
+                !isOverWipLimit && "border-nx-line bg-nx-raised text-nx-ink-2",
               )}
               title={
                 stage.wipLimit !== undefined
-                  ? `${items.length} of max ${stage.wipLimit} cards`
-                  : `${items.length} cards`
+                  ? t("crud.kanban.wipTitle", {
+                      count: items.length,
+                      limit: stage.wipLimit,
+                      defaultValue: `${items.length} of max ${stage.wipLimit} cards`,
+                    })
+                  : t("crud.kanban.cardsCount", {
+                      count: items.length,
+                      defaultValue: `${items.length} cards`,
+                    })
               }
             >
               {items.length}
               {stage.wipLimit !== undefined && ` / ${stage.wipLimit}`}
             </Badge>
+          )}
+        </div>
+
+        <div className="flex items-center gap-0.5 shrink-0">
+          {!isCollapsed && renderStageActions && (
+            <div className="flex items-center gap-0.5 shrink-0">
+              {renderStageActions(stage, items)}
+            </div>
+          )}
+
+          {!isCollapsed && !disabled && onAddItemToStage && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              data-testid={`kanban-stage-quick-add-${stage.stageKey}`}
+              className="h-7 w-7 p-0 shrink-0 text-nx-ink-3 hover:text-nx-ink"
+              onClick={() => onAddItemToStage(stage.stageKey)}
+              aria-label={t("crud.kanban.addItemToStage", {
+                label: stage.label,
+                defaultValue: `Add item to ${stage.label}`,
+              })}
+              title={t("crud.kanban.addItemToStage", {
+                label: stage.label,
+                defaultValue: `Add item to ${stage.label}`,
+              })}
+            >
+              <Plus className="size-3.5" aria-hidden="true" />
+            </Button>
           )}
 
           <Button
@@ -97,7 +121,7 @@ export function KanbanStageColumnHeader<TItem = any>({
             variant="ghost"
             size="icon"
             aria-expanded={!isCollapsed}
-            className="h-8 w-8 p-0 text-nx-ink-3 hover:text-nx-ink"
+            className="h-7 w-7 p-0 text-nx-ink-3 hover:text-nx-ink"
             onClick={onToggleCollapse}
             aria-label={
               isCollapsed
@@ -142,7 +166,7 @@ export function KanbanStageColumnHeader<TItem = any>({
           ) : (
             <Badge
               variant="outline"
-              className="w-full justify-start text-[11px] font-semibold gap-1 px-1.5 py-0.5 border-nx-accent/50 text-nx-accent bg-nx-accent-wash truncate"
+              className="w-full justify-start text-[11px] font-semibold gap-1 px-1.5 py-0.5 [border-color:color-mix(in_srgb,var(--nx-accent)_50%,transparent)] text-nx-accent bg-nx-accent-wash truncate"
             >
               <Sparkles className="size-3 shrink-0" aria-hidden="true" />
               <span className="truncate">{resolveDropEvaluationBadgeLabel(evalResult, t)}</span>
@@ -152,7 +176,9 @@ export function KanbanStageColumnHeader<TItem = any>({
       )}
 
       {!isCollapsed && stage.headerSummary && (
-        <div className="text-xs text-nx-ink-3 pt-0.5">{stage.headerSummary(items)}</div>
+        <div className="min-w-0 truncate text-xs text-nx-ink-3 tabular-nums">
+          {stage.headerSummary(items)}
+        </div>
       )}
 
       {!isCollapsed && renderStageHeaderExtra && (

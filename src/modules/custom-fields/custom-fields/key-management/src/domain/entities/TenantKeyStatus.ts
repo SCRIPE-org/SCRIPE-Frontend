@@ -102,7 +102,7 @@ export class TenantKeyStatus {
     if (this.distribution.length === 0) return true;
     const currentMatches = this.distribution.filter(
       (d) =>
-        d.platformKeyId === this.currentPlatformKeyId && d.tenantKeyVersion === this.activeVersion
+        d.platformKeyId === this.currentPlatformKeyId && d.tenantKeyVersion === this.activeVersion,
     );
     return currentMatches.length === 1 && currentMatches[0].percentage >= 99.9;
   }

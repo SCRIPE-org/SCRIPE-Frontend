@@ -9,13 +9,7 @@
 import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
-import {
-  CheckCircle2,
-  ChevronDown,
-  ChevronRight,
-  HelpCircle,
-  Shield,
-} from "lucide-react";
+import { CheckCircle2, ChevronDown, ChevronRight, HelpCircle, Shield } from "lucide-react";
 import {
   KNOWN_DOMAIN_KEYS,
   type MappedPermissionItem,
@@ -65,7 +59,7 @@ export function PermissionDomainAccordionList({
               variant="ghost"
               data-testid={`pbac-module-toggle-${group.key}`}
               onClick={() => onToggleDomain(group.key)}
-              className="w-full flex items-center justify-between px-4 py-3 h-auto rounded-none hover:bg-nx-surface/60"
+              className="w-full flex items-center justify-between px-4 py-3 h-auto rounded-none hover:bg-nx-surface"
             >
               <div className="flex items-center gap-3">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-nx-line bg-nx-surface text-nx-accent">
@@ -84,9 +78,15 @@ export function PermissionDomainAccordionList({
                   {t("profile.governance.activeAccessBadge")}
                 </Badge>
                 {isExpanded ? (
-                  <ChevronDown className="h-4 w-4 text-nx-ink-3" style={{ minWidth: 16, minHeight: 16 }} />
+                  <ChevronDown
+                    className="h-4 w-4 text-nx-ink-3"
+                    style={{ minWidth: 16, minHeight: 16 }}
+                  />
                 ) : (
-                  <ChevronRight className="h-4 w-4 text-nx-ink-3" style={{ minWidth: 16, minHeight: 16 }} />
+                  <ChevronRight
+                    className="h-4 w-4 text-nx-ink-3"
+                    style={{ minWidth: 16, minHeight: 16 }}
+                  />
                 )}
               </div>
             </Button>
@@ -100,7 +100,7 @@ export function PermissionDomainAccordionList({
                       key={cap.code}
                       data-testid={`pbac-capability-row-${cap.code}`}
                       className={`p-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 transition-colors ${
-                        isInspected ? "bg-nx-accent-wash/50" : ""
+                        isInspected ? "bg-nx-accent-wash" : ""
                       }`}
                     >
                       <div className="space-y-1 min-w-0">
@@ -112,7 +112,7 @@ export function PermissionDomainAccordionList({
                             variant="outline"
                             className={
                               cap.accessLevel === "full"
-                                ? "border-nx-accent/40 text-nx-accent text-[10px]"
+                                ? "border-primary/40 text-nx-accent text-[10px]"
                                 : cap.accessLevel === "edit"
                                   ? "border-info/40 text-info text-[10px]"
                                   : "border-nx-line text-nx-ink-2 text-[10px]"
@@ -174,7 +174,7 @@ export function PermissionProvenanceExplainerCard({
   return (
     <div
       data-testid="access-provenance-explanation-card"
-      className="rounded-xl border border-nx-accent/30 bg-nx-ground p-4 space-y-2.5"
+      className="rounded-xl border border-primary/30 bg-nx-ground p-4 space-y-2.5"
     >
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
@@ -190,11 +190,15 @@ export function PermissionProvenanceExplainerCard({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
         <div className="rounded-lg border border-nx-line bg-nx-surface p-2.5">
-          <span className="text-[10px] text-nx-ink-3 block">{t("profile.governance.nodeRole")}</span>
+          <span className="text-[10px] text-nx-ink-3 block">
+            {t("profile.governance.nodeRole")}
+          </span>
           <span className="font-semibold text-nx-ink">{inspectedCap.grantedViaRole}</span>
         </div>
         <div className="rounded-lg border border-nx-line bg-nx-surface p-2.5">
-          <span className="text-[10px] text-nx-ink-3 block">{t("profile.governance.nodeBranchScope")}</span>
+          <span className="text-[10px] text-nx-ink-3 block">
+            {t("profile.governance.nodeBranchScope")}
+          </span>
           <span className="font-semibold text-nx-ink">{inspectedCap.branchScope}</span>
         </div>
         <div className="rounded-lg border border-nx-line bg-nx-surface p-2.5">

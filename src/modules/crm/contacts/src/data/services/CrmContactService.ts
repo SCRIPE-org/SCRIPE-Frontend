@@ -21,7 +21,7 @@ interface ApiSuccessResponse<T> {
 export class CrmContactService implements ICrmContactService {
   constructor(private readonly api: IApiService) {}
 
-  /** Fetches paginated CRM Contacts filtered by search term and primary account. */
+  /** Fetches paginated CRM Contacts filtered by search term, primary account, and sort parameters. */
   async getContacts(params?: ContactsFilterParams): Promise<PagedContactsResult> {
     const cleanSearch = stripHtmlTags(params?.search ?? "").trim();
     const cleanAccountId = stripHtmlTags(params?.accountId ?? "").trim();
@@ -30,6 +30,8 @@ export class CrmContactService implements ICrmContactService {
       pageSize: params?.pageSize ?? 20,
       search: cleanSearch || undefined,
       accountId: cleanAccountId || undefined,
+      sortBy: params?.sortBy || undefined,
+      sortDirection: params?.sortBy ? params?.sortDirection || "asc" : undefined,
     });
 
     const response = await this.api.get<
@@ -44,9 +46,9 @@ export class CrmContactService implements ICrmContactService {
 
   /** Fetches a single CRM Contact with opportunity context by ID. */
   async getContactById(id: string): Promise<CrmContactContext> {
-    const response = await this.api.get<
-      ApiSuccessResponse<CrmContactContext> | CrmContactContext
-    >(CRM_CONTACT_ENDPOINTS.CONTACT_BY_ID(id));
+    const response = await this.api.get<ApiSuccessResponse<CrmContactContext> | CrmContactContext>(
+      CRM_CONTACT_ENDPOINTS.CONTACT_BY_ID(id),
+    );
 
     if (response && typeof response === "object" && "data" in response && response.data) {
       return response.data;
@@ -57,15 +59,18 @@ export class CrmContactService implements ICrmContactService {
   /** Submits an idempotent POST request to create a new CRM Contact. */
   async createContact(input: CreateContactInput): Promise<CrmContact> {
     const idempotencyKey = `crm-cnt-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-    const response = await this.api.post<
-      ApiSuccessResponse<CrmContact> | CrmContact
-    >(CRM_CONTACT_ENDPOINTS.CONTACTS, input, undefined, {
-      idempotencyKey,
-      headers: {
-        "Idempotency-Key": idempotencyKey,
-        "X-Idempotency-Key": idempotencyKey,
+    const response = await this.api.post<ApiSuccessResponse<CrmContact> | CrmContact>(
+      CRM_CONTACT_ENDPOINTS.CONTACTS,
+      input,
+      undefined,
+      {
+        idempotencyKey,
+        headers: {
+          "Idempotency-Key": idempotencyKey,
+          "X-Idempotency-Key": idempotencyKey,
+        },
       },
-    });
+    );
 
     if (response && typeof response === "object" && "data" in response && response.data) {
       return response.data;
@@ -77,15 +82,18 @@ export class CrmContactService implements ICrmContactService {
   async updateContact(input: UpdateContactInput): Promise<CrmContact> {
     const idempotencyKey = `crm-cnt-upd-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     const { id, ...payload } = input;
-    const response = await this.api.put<
-      ApiSuccessResponse<CrmContact> | CrmContact
-    >(CRM_CONTACT_ENDPOINTS.CONTACT_BY_ID(id), payload, undefined, {
-      idempotencyKey,
-      headers: {
-        "Idempotency-Key": idempotencyKey,
-        "X-Idempotency-Key": idempotencyKey,
+    const response = await this.api.put<ApiSuccessResponse<CrmContact> | CrmContact>(
+      CRM_CONTACT_ENDPOINTS.CONTACT_BY_ID(id),
+      payload,
+      undefined,
+      {
+        idempotencyKey,
+        headers: {
+          "Idempotency-Key": idempotencyKey,
+          "X-Idempotency-Key": idempotencyKey,
+        },
       },
-    });
+    );
 
     if (response && typeof response === "object" && "data" in response && response.data) {
       return response.data;

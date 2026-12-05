@@ -102,7 +102,7 @@ export function useTenantRolesViewModel({
   const isPlatformSuperAdmin = isPlatformSuperAdminUser(user);
   const canViewTenants = usePermission(SYSTEM_PERMISSIONS.TENANTS_VIEW);
   const useCrossTenantEndpoint = Boolean(
-    tenantId && (isPlatformSuperAdmin || (tenantId !== userTenantId && canViewTenants))
+    tenantId && (isPlatformSuperAdmin || (tenantId !== userTenantId && canViewTenants)),
   );
   const useMyTenant = Boolean(!useCrossTenantEndpoint && (!tenantId || tenantId === userTenantId));
 
@@ -137,9 +137,7 @@ export function useTenantRolesViewModel({
             : await identityContainer.roleRepository.getCurrentTenantAvailablePermissions();
           const isTenantScoped = Boolean(tenantId || userTenantId);
           const permissions = isTenantScoped
-            ? rawPermissions.filter(
-                (p) => (p as { platformOnly?: boolean }).platformOnly !== true
-              )
+            ? rawPermissions.filter((p) => (p as { platformOnly?: boolean }).platformOnly !== true)
             : rawPermissions;
 
           // Client-side filter if there's a search query
@@ -150,7 +148,7 @@ export function useTenantRolesViewModel({
               const name = resolveBilingualLabel(
                 p.nameEn ?? "",
                 p.nameAr || p.nameEn || "",
-                language
+                language,
               );
               return (
                 name?.toLowerCase().includes(lowerQuery) ||
@@ -163,7 +161,7 @@ export function useTenantRolesViewModel({
             const name = resolveBilingualLabel(
               p.nameEn ?? "",
               p.nameAr || p.nameEn || "",
-              language
+              language,
             );
             const code = p.code || `${p.resource}.${p.action}`;
             return {
@@ -176,7 +174,7 @@ export function useTenantRolesViewModel({
           return [];
         }
       },
-    [tenantId, language, useCrossTenantEndpoint, userTenantId]
+    [tenantId, language, useCrossTenantEndpoint, userTenantId],
   );
 
   // ─────────────────────────────────────────────────────────────────
@@ -247,10 +245,10 @@ export function useTenantRolesViewModel({
           cachedWorkspaces,
           isTenantRole: true,
         },
-        false
+        false,
       ),
     ],
-    [t, createPermissionSearch, language, workspaceGroups, cachedWorkspaces]
+    [t, createPermissionSearch, language, workspaceGroups, cachedWorkspaces],
   );
 
   // ─────────────────────────────────────────────────────────────────
@@ -303,10 +301,10 @@ export function useTenantRolesViewModel({
           isSystemRole: item.isSystem,
           currentTarget: item.defaultLandingTarget,
         },
-        true
+        true,
       ),
     ],
-    [t, language, workspaceGroups, cachedWorkspaces]
+    [t, language, workspaceGroups, cachedWorkspaces],
   );
 
   // ─────────────────────────────────────────────────────────────────
@@ -341,7 +339,7 @@ export function useTenantRolesViewModel({
         label: t("role.createdAt"),
       },
     ],
-    [t]
+    [t],
   );
 
   // ─────────────────────────────────────────────────────────────────
@@ -357,13 +355,10 @@ export function useTenantRolesViewModel({
       priority: 100,
       permissionIds: [] as string[],
     }),
-    []
+    [],
   );
 
-  const getEditInitialValues = useCallback(
-    (item: Role) => getRoleEditInitialValues(item),
-    []
-  );
+  const getEditInitialValues = useCallback((item: Role) => getRoleEditInitialValues(item), []);
 
   // ─────────────────────────────────────────────────────────────────
   // Labels

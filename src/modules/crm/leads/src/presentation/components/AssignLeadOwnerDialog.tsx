@@ -146,7 +146,12 @@ export function AssignLeadOwnerDialog({
           </div>
 
           <DialogFooter className="pt-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              disabled={isSubmitting}
+            >
               {t("crmLeads.actions.cancel")}
             </Button>
             <Button type="submit" disabled={isSubmitting}>

@@ -10,7 +10,7 @@
  */
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { entitlementsContainer } from "@modules/entitlements/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
@@ -37,6 +37,14 @@ export function useTenantConnectViewModel() {
   const [txnType, setTxnType] = useState<string | undefined>(undefined);
   const [txnFromDate, setTxnFromDate] = useState<string | undefined>(undefined);
   const [txnToDate, setTxnToDate] = useState<string | undefined>(undefined);
+  const [txnSortBy, setTxnSortBy] = useState<string | undefined>(undefined);
+  const [txnSortDirection, setTxnSortDirection] = useState<"asc" | "desc">("desc");
+
+  const handleTxnSortChange = useCallback((column: string, direction: "asc" | "desc") => {
+    setTxnSortBy(column);
+    setTxnSortDirection(direction);
+    setTxnPage(1);
+  }, []);
 
   // ── Status query ────────────────────────────────────────────────────────
   const statusQuery = useQuery({
@@ -61,7 +69,17 @@ export function useTenantConnectViewModel() {
 
   // ── Transactions query (auto-loads when fully onboarded) ──
   const transactionsQuery = useQuery({
-    queryKey: [...TXN_QUERY_KEY, txnPage, txnPageSize, txnStatus, txnType, txnFromDate, txnToDate],
+    queryKey: [
+      ...TXN_QUERY_KEY,
+      txnPage,
+      txnPageSize,
+      txnStatus,
+      txnType,
+      txnFromDate,
+      txnToDate,
+      txnSortBy ?? "",
+      txnSortDirection,
+    ],
     queryFn: () =>
       connectRepository.getMyTransactions({
         page: txnPage,
@@ -70,10 +88,47 @@ export function useTenantConnectViewModel() {
         type: txnType,
         fromDate: txnFromDate,
         toDate: txnToDate,
+        sortBy: txnSortBy,
+        sortDirection: txnSortBy ? txnSortDirection : undefined,
       }),
     enabled: !!account?.isFullyOnboarded,
     staleTime: 30_000,
   });
+
+  const sortedTransactions = useMemo(() => {
+    const raw = transactionsQuery.data ?? null;
+    if (!raw || !txnSortBy) return raw;
+    const factor = txnSortDirection === "asc" ? 1 : -1;
+    const sortedItems = [...raw.transactions.items].sort((a, b) => {
+      switch (txnSortBy) {
+        case "transactionDate":
+          return (
+            (new Date(a.transactionDate).getTime() - new Date(b.transactionDate).getTime()) * factor
+          );
+        case "type":
+          return a.type.localeCompare(b.type) * factor;
+        case "grossAmount":
+          return (a.grossAmount - b.grossAmount) * factor;
+        case "platformFee":
+          return (a.platformFee - b.platformFee) * factor;
+        case "netAmount":
+          return (a.netAmount - b.netAmount) * factor;
+        case "status":
+          return a.status.localeCompare(b.status) * factor;
+        case "refundedAmount":
+          return ((a.refundedAmount ?? 0) - (b.refundedAmount ?? 0)) * factor;
+        default:
+          return 0;
+      }
+    });
+    return {
+      ...raw,
+      transactions: {
+        ...raw.transactions,
+        items: sortedItems,
+      },
+    };
+  }, [transactionsQuery.data, txnSortBy, txnSortDirection]);
 
   // ── Onboard mutation ────────────────────────────────────────────────────
   const onboardMutation = useMutation({
@@ -163,14 +218,18 @@ export function useTenantConnectViewModel() {
     isSyncing: syncMutation.isPending,
 
     // Transactions
-    transactions: transactionsQuery.data ?? null,
+    transactions: sortedTransactions,
     isLoadingTransactions: transactionsQuery.isLoading,
+    refetchTransactions: () => transactionsQuery.refetch(),
     txnPage,
     txnPageSize,
     txnStatus,
     txnType,
     txnFromDate,
     txnToDate,
+    txnSortBy,
+    txnSortDirection,
+    handleTxnSortChange,
     setTxnPage,
     setTxnStatus,
     setTxnType,

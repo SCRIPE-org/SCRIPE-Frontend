@@ -130,8 +130,7 @@ export const ar = {
     workspaceEntriesSystemLocked: "تُدار سياسات بدء مساحات العمل لأدوار النظام تلقائياً.",
     workspaceEntriesNoEligibleWorkspaces:
       "امنح صلاحية واحدة على الأقل في مساحة عمل مؤهلة قبل إضافة قاعدة صفحة بدء.",
-    workspaceEntriesMissingTargetError:
-      "يرجى اختيار صفحة بدء صالحة لكل قاعدة مساحة عمل قبل الحفظ.",
+    workspaceEntriesMissingTargetError: "يرجى اختيار صفحة بدء صالحة لكل قاعدة مساحة عمل قبل الحفظ.",
     workspaceEntriesPermissionWarning: "تنقص هذا الدور الصلاحية المطلوبة: {{permissions}}.",
     workspaceEntriesStaleWarning:
       "تشير هذه القاعدة إلى صفحة غير متاحة أو غير مصرح بها حالياً لهذا الدور.",

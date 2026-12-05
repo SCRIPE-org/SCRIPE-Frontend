@@ -70,7 +70,7 @@ import { ValueExportError } from "../../domain/entities/ValueExportError";
  */
 export function isEntityTypeViewableForValueExport(
   entityType: EntityTypeInfo,
-  hasPermission: (permission: string) => boolean
+  hasPermission: (permission: string) => boolean,
 ): boolean {
   return !!entityType.permissionResource && hasPermission(`${entityType.permissionResource}.view`);
 }
@@ -111,7 +111,7 @@ export function useValueExportViewModel() {
   // render (same shape `useRestrictableCustomFieldKeys` reasons about for its own filter), and the
   // cost is a linear scan of an hour-cached list of a few dozen entity types.
   const entityTypes = allEntityTypes.filter((item) =>
-    isEntityTypeViewableForValueExport(item, hasPermission)
+    isEntityTypeViewableForValueExport(item, hasPermission),
   );
 
   const exportMutation = useMutation({
@@ -210,12 +210,12 @@ export function useValueExportViewModel() {
 
   const isRowCapRefused = useMemo(
     () => error instanceof ValueExportError && error.isRowCapRefusal,
-    [error]
+    [error],
   );
 
   const isForbidden = useMemo(
     () => error instanceof ValueExportError && error.isForbidden,
-    [error]
+    [error],
   );
 
   const errorMessage = useMemo(() => (error instanceof Error ? error.message : null), [error]);

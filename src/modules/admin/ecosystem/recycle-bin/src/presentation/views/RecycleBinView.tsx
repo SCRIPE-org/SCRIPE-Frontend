@@ -13,12 +13,11 @@
 import { useMemo, useState } from "react";
 import { useRecycleBinViewModel, type TabType } from "../viewmodels/useRecycleBinViewModel";
 import { useI18n } from "@core/providers/i18n-provider";
-import { GenericCrudView } from "@core/crud/components/generic-crud-view";
+import { GenericCrudView, CellDate } from "@core/crud";
 import type { CrudConfig, CrudAction, BulkAction } from "@core/crud/components/generic-crud-view";
 import { Badge } from "@core/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { RotateCcw } from "lucide-react";
-import { formatUtc } from "@core/common/utils";
 import type { DeletedItem } from "../../domain/entities/DeletedItem";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { CascadeRestoreDialog } from "../components/CascadeRestoreDialog";
@@ -51,6 +50,7 @@ export function RecycleBinView() {
   const config: CrudConfig<DeletedItem> = useMemo(
     () => ({
       enableBulkActions: true,
+      integratedToolbar: true,
       titleKey: "recycleBin.title",
       subtitleKey: "recycleBin.description",
       resource: "recycle_bin",
@@ -59,27 +59,33 @@ export function RecycleBinView() {
           key: "name",
           label: t("recycleBin.columns.name"),
           sortable: true,
+          priority: "core",
           render: (_val: unknown, item: DeletedItem) => item.name,
         },
         {
           key: "email",
           label: t("recycleBin.columns.email"),
+          priority: "secondary",
           render: (_val: unknown, item: DeletedItem) => item.email ?? "—",
         },
         {
           key: "tenantName",
           label: t("recycleBin.columns.tenant"),
+          priority: "secondary",
           render: (_val: unknown, item: DeletedItem) => item.tenantName ?? "—",
         },
         {
           key: "deletedAt",
           label: t("recycleBin.columns.deletedAt"),
-          render: (_val: unknown, item: DeletedItem) =>
-            item.deletedAt ? formatUtc(item.deletedAt, "MMM d, yyyy HH:mm") : "—",
+          priority: "detail",
+          render: (_val: unknown, item: DeletedItem) => (
+            <CellDate value={item.deletedAt} format="datetime" muted />
+          ),
         },
         {
           key: "daysUntilPermanent",
           label: t("recycleBin.columns.daysRemaining"),
+          priority: "core",
           render: (_val: unknown, item: DeletedItem) => {
             const days = item.daysUntilPermanent;
             if (days <= 1) {
@@ -149,7 +155,7 @@ export function RecycleBinView() {
         canDelete: false,
       },
     }),
-    [t, canRestore, isRestoring, handleRestore, handleBulkRestore]
+    [t, canRestore, isRestoring, handleRestore, handleBulkRestore],
   );
 
   // Selection state
@@ -196,7 +202,7 @@ export function RecycleBinView() {
       isUpdating: false,
       isDeleting: false,
     }),
-    [vm, selectedItems]
+    [vm, selectedItems],
   );
 
   return (

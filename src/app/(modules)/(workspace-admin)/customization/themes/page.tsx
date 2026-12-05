@@ -5,7 +5,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 const ThemeManagementView = dynamic(() =>
   import("@modules/customization/branding").then((m) => ({
     default: m.ThemeManagementView,
-  }))
+  })),
 );
 
 export const metadata: Metadata = {

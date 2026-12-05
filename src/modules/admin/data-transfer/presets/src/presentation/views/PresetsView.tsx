@@ -16,14 +16,8 @@ import { PresetsKpiHeader } from "../components/PresetsKpiHeader";
 import { MappingPresetCard } from "../components/MappingPresetCard";
 import { PresetsFilterToolbar } from "../components/PresetsFilterToolbar";
 import { PresetsWorkspaceDialogs } from "../components/PresetsWorkspaceDialogs";
-import {
-  createPresetsActions,
-  createPresetsColumns,
-} from "../components/PresetsColumns";
-import {
-  PresetsSplitDetail,
-  PresetsSplitListItem,
-} from "../components/PresetsSplitDetail";
+import { createPresetsActions, createPresetsColumns } from "../components/PresetsColumns";
+import { PresetsSplitDetail, PresetsSplitListItem } from "../components/PresetsSplitDetail";
 
 /**
  * Primary admin view for inspecting and managing saved column mapping presets.
@@ -77,6 +71,7 @@ export function PresetsView(): React.ReactElement {
     titleKey: "adminDataTransferPresets.title",
     subtitleKey: "adminDataTransferPresets.subtitle",
     columns,
+    integratedToolbar: true,
     viewModes: ["Table", "CardGrid", "SplitPane"],
     defaultView: "Table",
     stickyActions: true,

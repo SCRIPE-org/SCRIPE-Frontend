@@ -8,6 +8,8 @@ export interface ILogsService {
   getLogs(
     installationId: string,
     page: number,
-    pageSize: number
+    pageSize: number,
+    sortBy?: string,
+    sortDirection?: "asc" | "desc",
   ): Promise<PagedResult<PluginExecutionLogModel>>;
 }

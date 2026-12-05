@@ -148,12 +148,9 @@ export const useDataExchangeJobsStore = create<DataExchangeJobsStoreState>()(
         })),
       clearFinished: () =>
         set((state) => ({
-          jobs: state.jobs.filter(
-            (j) => j.status === "Queued" || j.status === "Running"
-          ),
+          jobs: state.jobs.filter((j) => j.status === "Queued" || j.status === "Running"),
         })),
-      toggleCollapsed: () =>
-        set((state) => ({ isCollapsed: !state.isCollapsed })),
+      toggleCollapsed: () => set((state) => ({ isCollapsed: !state.isCollapsed })),
       setCollapsed: (collapsed: boolean) => set({ isCollapsed: collapsed }),
       syncScope: () => {
         if (typeof window === "undefined" || !hasAuthenticatedPrincipal()) {
@@ -162,7 +159,7 @@ export const useDataExchangeJobsStore = create<DataExchangeJobsStoreState>()(
         }
         try {
           const raw = window.sessionStorage.getItem(
-            `${DATA_EXCHANGE_JOBS_STORAGE_PREFIX}:${getDataExchangeJobsScopeKey()}`
+            `${DATA_EXCHANGE_JOBS_STORAGE_PREFIX}:${getDataExchangeJobsScopeKey()}`,
           );
           if (raw) {
             const parsed = JSON.parse(raw) as {
@@ -187,8 +184,8 @@ export const useDataExchangeJobsStore = create<DataExchangeJobsStoreState>()(
     {
       name: DATA_EXCHANGE_JOBS_STORAGE_PREFIX,
       storage: createJSONStorage(() => scopedSessionStorage),
-    }
-  )
+    },
+  ),
 );
 
 registerSessionCleanupCallback(() => {

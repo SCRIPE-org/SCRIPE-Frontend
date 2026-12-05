@@ -22,7 +22,9 @@ export class ResourceMediaService implements IResourceMediaService {
     const ext = dotIdx >= 0 ? name.slice(dotIdx).toLowerCase() : "";
 
     if (!ALLOWED_EXTENSIONS.includes(ext) && !file.type.startsWith("image/")) {
-      throw new Error(`File type '${ext}' is not allowed. Allowed: ${ALLOWED_EXTENSIONS.join(", ")}`);
+      throw new Error(
+        `File type '${ext}' is not allowed. Allowed: ${ALLOWED_EXTENSIONS.join(", ")}`,
+      );
     }
 
     const formData = new FormData();
@@ -33,10 +35,7 @@ export class ResourceMediaService implements IResourceMediaService {
       formData.append("ownerEntityId", ownerEntityId);
     }
 
-    const result = await this.api.post<{ url: string }>(
-      SYSTEM_ENDPOINTS.UPLOADS.IMAGE,
-      formData
-    );
+    const result = await this.api.post<{ url: string }>(SYSTEM_ENDPOINTS.UPLOADS.IMAGE, formData);
 
     return result;
   }

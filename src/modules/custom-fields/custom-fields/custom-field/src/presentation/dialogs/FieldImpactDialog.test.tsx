@@ -55,7 +55,7 @@ function renderDialog(usage: Partial<FieldUsage> | null, extra: Record<string, u
       isLoading={false}
       isError={false}
       {...extra}
-    />
+    />,
   );
 }
 
@@ -173,7 +173,7 @@ describe("confirm mode", () => {
         isLoading
         isError={false}
         onConfirmDelete={onConfirmDelete}
-      />
+      />,
     );
 
     expect(screen.getByText("customField.impact.deleteConfirm").closest("button")).toBeDisabled();
@@ -191,7 +191,7 @@ describe("confirm mode", () => {
         isLoading={false}
         isError
         onConfirmDelete={onConfirmDelete}
-      />
+      />,
     );
 
     expect(screen.getByText("customField.impact.deleteConfirm").closest("button")).toBeDisabled();

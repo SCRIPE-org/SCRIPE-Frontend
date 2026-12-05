@@ -59,7 +59,7 @@ export class DeletedItemMapper {
       entity.email,
       entity.tenantName,
       entity.deletedAtRaw,
-      entity.deletedByName
+      entity.deletedByName,
     );
   }
 

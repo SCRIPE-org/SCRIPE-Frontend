@@ -2,8 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { CellDate, CellIdentity } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { useFacilityViewModel } from "../viewmodels/useFacilityViewModel";
 import type { Facility } from "../../domain/entities/Facility";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
@@ -42,33 +44,59 @@ export const FacilityListView = React.memo(function FacilityListView() {
 
   const [quickCreateVenueProfileOpen, setQuickCreateVenueProfileOpen] = React.useState(false);
 
+  const columns: DataGridColumn<Facility>[] = [
+    {
+      key: "code",
+      label: t("facility.fields.code"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+    },
+    {
+      key: "name",
+      label: t("facility.fields.name"),
+      sortable: true,
+      priority: "core",
+      render: (value: string, row: Facility) => (
+        <CellIdentity primary={value} secondary={row.description} />
+      ),
+    },
+    {
+      key: "venueProfileId",
+      label: t("facility.fields.venueProfileId"),
+      sortable: true,
+      priority: "secondary",
+      render: (_value: string, row: Facility) =>
+        row.venueProfileName || venueProfileNameById[row.venueProfileId] || "—",
+    },
+    {
+      key: "createdAt",
+      label: t("common.createdAt"),
+      sortable: true,
+      priority: "detail",
+      render: (value: string) => (
+        <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+      ),
+    },
+  ];
+
   const config: CrudConfig<Facility> = {
+    tableId: "venue.facilities",
+    defaultSummaryCollapsed: true,
     titleKey: "facility.title",
     subtitleKey: "facility.description",
     resource: "facilities",
     entityTypeKey: "facilityoperations.facility",
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    enableDensityToggle: true,
     permissions: {
       canView: VENUE_PERMISSIONS.FACILITY_VIEW,
       canCreate: VENUE_PERMISSIONS.FACILITY_CREATE,
       canUpdate: VENUE_PERMISSIONS.FACILITY_UPDATE,
       canDelete: VENUE_PERMISSIONS.FACILITY_DELETE,
     },
-    columns: [
-      { key: "code", label: t("facility.fields.code"), sortable: true },
-      { key: "name", label: t("facility.fields.name"), sortable: true },
-      {
-        key: "venueProfileId",
-        label: t("facility.fields.venueProfileId"),
-        render: (_value: string, row: Facility) =>
-          row.venueProfileName || venueProfileNameById[row.venueProfileId] || "—",
-      },
-      {
-        key: "createdAt",
-        label: t("common.createdAt"),
-        render: (value: string) =>
-          value ? new Date(value).toLocaleDateString(resolveIntlLocale(language)) : "-",
-      },
-    ],
+    columns,
     createFields: [
       {
         name: "venueProfileId",
@@ -206,15 +234,11 @@ export const FacilityListView = React.memo(function FacilityListView() {
         <TabsList className="flex h-auto w-full max-w-full justify-start overflow-x-auto border border-nx-line bg-nx-surface p-1 sm:inline-flex sm:w-fit">
           <TabsTrigger value="facilities" className="shrink-0 gap-1.5 text-xs font-semibold">
             <Building2 className="size-3.5" aria-hidden="true" />
-            <span>
-              {t("facility.tabs.facilities", { defaultValue: "Facilities & Complexes" })}
-            </span>
+            <span>{t("facility.tabs.facilities", { defaultValue: "Facilities & Complexes" })}</span>
           </TabsTrigger>
           <TabsTrigger value="sites" className="shrink-0 gap-1.5 text-xs font-semibold">
             <MapPin className="size-3.5" aria-hidden="true" />
-            <span>
-              {t("facility.tabs.sites", { defaultValue: "Campuses & Branches" })}
-            </span>
+            <span>{t("facility.tabs.sites", { defaultValue: "Campuses & Branches" })}</span>
           </TabsTrigger>
         </TabsList>
 

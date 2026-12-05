@@ -11,7 +11,8 @@ vi.mock("@core/providers/i18n-provider", () => ({
     t: (key: string) => {
       const dict: Record<string, string> = {
         "dataExchange.confirmExit.title": "Discard Unsaved Import Progress?",
-        "dataExchange.confirmExit.description": "You have active spreadsheet inspect results and column mappings.",
+        "dataExchange.confirmExit.description":
+          "You have active spreadsheet inspect results and column mappings.",
         "dataExchange.confirmExit.keepEditing": "Keep Editing",
         "dataExchange.confirmExit.discardAndExit": "Discard & Exit",
       };
@@ -25,13 +26,7 @@ describe("StudioConfirmExitDialog", () => {
     const onConfirm = vi.fn();
     const onCancel = vi.fn();
 
-    render(
-      <StudioConfirmExitDialog
-        open={true}
-        onConfirm={onConfirm}
-        onCancel={onCancel}
-      />
-    );
+    render(<StudioConfirmExitDialog open={true} onConfirm={onConfirm} onCancel={onCancel} />);
 
     expect(screen.getByTestId("studio-confirm-exit-dialog")).toBeInTheDocument();
     expect(screen.getByText("Discard Unsaved Import Progress?")).toBeInTheDocument();
@@ -43,13 +38,7 @@ describe("StudioConfirmExitDialog", () => {
     const onConfirm = vi.fn();
     const onCancel = vi.fn();
 
-    render(
-      <StudioConfirmExitDialog
-        open={true}
-        onConfirm={onConfirm}
-        onCancel={onCancel}
-      />
-    );
+    render(<StudioConfirmExitDialog open={true} onConfirm={onConfirm} onCancel={onCancel} />);
 
     fireEvent.click(screen.getByTestId("studio-exit-confirm-btn"));
     expect(onConfirm).toHaveBeenCalledTimes(1);
@@ -59,13 +48,7 @@ describe("StudioConfirmExitDialog", () => {
     const onConfirm = vi.fn();
     const onCancel = vi.fn();
 
-    render(
-      <StudioConfirmExitDialog
-        open={true}
-        onConfirm={onConfirm}
-        onCancel={onCancel}
-      />
-    );
+    render(<StudioConfirmExitDialog open={true} onConfirm={onConfirm} onCancel={onCancel} />);
 
     fireEvent.click(screen.getByTestId("studio-exit-cancel-btn"));
     expect(onCancel).toHaveBeenCalled();

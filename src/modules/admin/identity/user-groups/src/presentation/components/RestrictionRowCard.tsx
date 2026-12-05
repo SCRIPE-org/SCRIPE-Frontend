@@ -57,12 +57,12 @@ export function RestrictionRowCard({
 
   const canonicalResource = resolveRestrictableResource(
     restriction.permissionCode,
-    availablePermissions
+    availablePermissions,
   );
   const resourceLabel = formatRestrictableResourceLabel(
     restriction.permissionCode,
     t,
-    availablePermissions
+    availablePermissions,
   );
 
   const {
@@ -75,11 +75,11 @@ export function RestrictionRowCard({
   });
 
   const requiredKeyMap = new Set(
-    suggestionKeys.filter((item) => item.isRequired).map((item) => item.key.toLowerCase())
+    suggestionKeys.filter((item) => item.isRequired).map((item) => item.key.toLowerCase()),
   );
 
   const selectedRequiredFields = restriction.restrictedFields.filter((field) =>
-    requiredKeyMap.has(field.toLowerCase())
+    requiredKeyMap.has(field.toLowerCase()),
   );
 
   const draftTokens = splitDraftFieldTokens(draftField);
@@ -87,7 +87,7 @@ export function RestrictionRowCard({
   const existingFieldSet = new Set(restriction.restrictedFields.map((f) => f.toLowerCase()));
   const liveDuplicateToken = draftTokens.find((tok) => existingFieldSet.has(tok.toLowerCase()));
   const unselectedSuggestions = suggestionKeys.filter(
-    (item) => !existingFieldSet.has(item.key.toLowerCase())
+    (item) => !existingFieldSet.has(item.key.toLowerCase()),
   );
 
   const tryAddField = (rawField: string, fromSuggestion = false) => {
@@ -234,13 +234,24 @@ export function RestrictionRowCard({
         />
         <datalist id={datalistId}>
           {suggestionKeys.map((item) => {
-            const label = item.isRequired ? `${item.labelEn} (${t("userGroups.restrictionsTab.requiredBadge")})` : item.labelEn;
-            return <option key={item.key} value={item.key} aria-label={label}>{label}</option>;
+            const label = item.isRequired
+              ? `${item.labelEn} (${t("userGroups.restrictionsTab.requiredBadge")})`
+              : item.labelEn;
+            return (
+              <option key={item.key} value={item.key} aria-label={label}>
+                {label}
+              </option>
+            );
           })}
         </datalist>
         <Button
-          type="button" variant="outline" size="sm" className="h-8"
-          data-skip-blur-commit="true" onClick={() => tryAddField(draftField)} disabled={!draftField.trim()}
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-8"
+          data-skip-blur-commit="true"
+          onClick={() => tryAddField(draftField)}
+          disabled={!draftField.trim()}
           aria-label={t("userGroups.restrictionsTab.addField")}
           data-testid={`restriction-field-add-${canonicalResource || restriction.permissionCode}`}
         >
@@ -248,25 +259,41 @@ export function RestrictionRowCard({
         </Button>
       </div>
       {canReadCustomFields && isLoadingSuggestions && (
-        <p className="text-[11px] text-nx-ink-3">{t("userGroups.restrictionsTab.loadingSuggestions")}</p>
+        <p className="text-[11px] text-nx-ink-3">
+          {t("userGroups.restrictionsTab.loadingSuggestions")}
+        </p>
       )}
       {canReadCustomFields && !isLoadingSuggestions && unselectedSuggestions.length > 0 && (
         <div className="space-y-1">
-          <p className="text-[11px] text-nx-ink-3">{t("userGroups.restrictionsTab.customFieldHint")}</p>
+          <p className="text-[11px] text-nx-ink-3">
+            {t("userGroups.restrictionsTab.customFieldHint")}
+          </p>
           <div className="flex flex-wrap gap-1">
             {unselectedSuggestions.slice(0, 12).map((item) => (
               <Button
-                key={item.key} type="button" variant="outline" size="sm" className="h-6 gap-1 px-2 text-[11px]"
+                key={item.key}
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-6 gap-1 px-2 text-[11px]"
                 onClick={() => tryAddField(item.key, true)}
                 data-testid={`restriction-suggestion-${canonicalResource || restriction.permissionCode}-${item.key}`}
               >
                 <Plus className="h-2.5 w-2.5" aria-hidden="true" />
                 <bdi dir="ltr">{item.key}</bdi>
-                {item.isRequired && <span className="text-nx-warning-strong">({t("userGroups.restrictionsTab.requiredBadge")})</span>}
+                {item.isRequired && (
+                  <span className="text-nx-warning-strong">
+                    ({t("userGroups.restrictionsTab.requiredBadge")})
+                  </span>
+                )}
               </Button>
             ))}
           </div>
-          {isTruncated && <p className="text-[11px] text-nx-ink-3">{t("userGroups.restrictionsTab.suggestionsTruncated")}</p>}
+          {isTruncated && (
+            <p className="text-[11px] text-nx-ink-3">
+              {t("userGroups.restrictionsTab.suggestionsTruncated")}
+            </p>
+          )}
         </div>
       )}
       {fallbackHintKey && <p className="text-[11px] text-nx-ink-3">{t(fallbackHintKey)}</p>}

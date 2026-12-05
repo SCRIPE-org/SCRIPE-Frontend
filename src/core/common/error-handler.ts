@@ -68,7 +68,10 @@ export const MAX_ERROR_LOG_ENTRIES = 50;
 
 function redactSensitiveErrorText(text: string): string {
   return text
-    .replace(/([?&](?:token|code|state|otp|email|handoff_token|access_token|refresh_token)=)[^&\s#]+/gi, "$1[REDACTED]")
+    .replace(
+      /([?&](?:token|code|state|otp|email|handoff_token|access_token|refresh_token)=)[^&\s#]+/gi,
+      "$1[REDACTED]",
+    )
     .replace(/Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi, "Bearer [REDACTED]");
 }
 
@@ -155,12 +158,16 @@ export class ErrorHandler {
   private determineErrorCode(error: Error): string {
     const message = error.message.toLowerCase();
 
-    if (message.includes("unauthorized") || message.includes("401")) return ERROR_CODES.AUTH_UNAUTHORIZED;
+    if (message.includes("unauthorized") || message.includes("401"))
+      return ERROR_CODES.AUTH_UNAUTHORIZED;
     if (message.includes("forbidden") || message.includes("403")) return ERROR_CODES.AUTH_FORBIDDEN;
     if (message.includes("timeout")) return ERROR_CODES.NETWORK_TIMEOUT;
-    if (message.includes("network") || message.includes("connection")) return ERROR_CODES.NETWORK_CONNECTION_FAILED;
-    if (message.includes("not found") || message.includes("404")) return ERROR_CODES.RESOURCE_NOT_FOUND;
-    if (message.includes("validation") || message.includes("required")) return ERROR_CODES.VALIDATION_REQUIRED_FIELD;
+    if (message.includes("network") || message.includes("connection"))
+      return ERROR_CODES.NETWORK_CONNECTION_FAILED;
+    if (message.includes("not found") || message.includes("404"))
+      return ERROR_CODES.RESOURCE_NOT_FOUND;
+    if (message.includes("validation") || message.includes("required"))
+      return ERROR_CODES.VALIDATION_REQUIRED_FIELD;
     return ERROR_CODES.SYSTEM_UNKNOWN_ERROR;
   }
 

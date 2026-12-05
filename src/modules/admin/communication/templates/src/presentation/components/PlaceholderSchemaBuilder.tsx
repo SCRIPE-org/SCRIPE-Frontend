@@ -219,7 +219,7 @@ export function PlaceholderSchemaBuilder({
                   isOrphaned && "border-warning/50 bg-warning/5",
                   expandedId === field.id
                     ? "border-nx-line-hi bg-nx-hover"
-                    : "hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)]"
+                    : "hover:border-[color:color-mix(in_srgb,var(--nx-accent)_30%,transparent)]",
                 )}
               >
                 {/* Summary Row */}

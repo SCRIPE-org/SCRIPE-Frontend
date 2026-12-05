@@ -3,7 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Button } from "@core/ui/button";
-import { Mail, Phone, Link as LinkIcon, ChevronLeft, ChevronRight, ArrowUpRight, UserCheck } from "lucide-react";
+import {
+  Mail,
+  Phone,
+  Link as LinkIcon,
+  ChevronLeft,
+  ChevronRight,
+  ArrowUpRight,
+  UserCheck,
+} from "lucide-react";
 import { cn } from "@core/common/utils";
 import type { CrmWorkflowDefinition } from "@modules/crm";
 import { LeadStatusBadge } from "./LeadStatusBadge";
@@ -76,32 +84,38 @@ export function LeadsKanbanCardItem({
     <div
       data-testid={`lead-kanban-card-${lead.id}`}
       onClick={() => router.push(`/crm/leads/${lead.id}`)}
-      className="space-y-2.5 rounded-nx-md border border-nx-line bg-nx-raised p-3 hover:border-nx-line-hi transition-all text-nx-ink overflow-hidden cursor-pointer shadow-none"
+      className="space-y-2 rounded-nx-lg border border-nx-line bg-nx-surface p-3 hover:border-nx-line-hi transition-colors text-nx-ink overflow-hidden cursor-pointer shadow-none"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-medium text-nx-ink-2 truncate">
+        <span className="text-xs font-medium text-nx-ink-2 truncate">
           {lead.companyName || lead.fullName || "—"}
         </span>
         <LeadStatusBadge status={lead.status} />
       </div>
-      <div className="font-bold text-xs text-nx-ink hover:text-nx-accent line-clamp-2 leading-snug">
+      <div className="font-semibold text-[13px] text-nx-ink hover:text-nx-accent line-clamp-2 leading-snug">
         {lead.title}
       </div>
       {lead.estimatedValue !== undefined && lead.estimatedValue !== null && (
         <div
           data-testid={`lead-card-fx-${lead.id}`}
-          className="rounded-md bg-nx-surface/80 border border-nx-line/60 px-2.5 py-1.5 text-xs font-bold text-nx-ink font-mono"
+          className="flex items-center justify-between gap-2 text-sm font-bold text-nx-ink tabular-nums"
         >
-          <div className="flex items-center justify-between gap-2">
-            <span>
-              {lead.currency || "SAR"} {lead.estimatedValue.toLocaleString()}
-            </span>
-            {autoConvertToBase && (lead.currency || "SAR").toUpperCase() !== baseCurrency.toUpperCase() && showOriginalCurrencyBadge && (
-              <span className="text-[10px] font-semibold text-nx-ink-2 shrink-0">
-                ≈ {baseCurrency} {Math.round(convertAmount(lead.estimatedValue, lead.currency || "SAR", baseCurrency)).toLocaleString()}
+          <span dir="ltr">
+            {lead.currency || "SAR"} {lead.estimatedValue.toLocaleString()}
+          </span>
+          {autoConvertToBase &&
+            (lead.currency || "SAR").toUpperCase() !== baseCurrency.toUpperCase() &&
+            showOriginalCurrencyBadge && (
+              <span
+                dir="ltr"
+                className="text-[11px] font-medium text-nx-ink-3 shrink-0 tabular-nums"
+              >
+                ≈ {baseCurrency}{" "}
+                {Math.round(
+                  convertAmount(lead.estimatedValue, lead.currency || "SAR", baseCurrency),
+                ).toLocaleString()}
               </span>
             )}
-          </div>
         </div>
       )}
       {(lead.email || lead.phone || lead.ownerDisplayName) && (
@@ -128,7 +142,8 @@ export function LeadsKanbanCardItem({
                 title={t("crmLeads.actions.callPhone")}
                 onClick={(e) => e.stopPropagation()}
                 onPointerDown={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1 hover:text-nx-accent shrink-0 font-mono"
+                dir="ltr"
+                className="inline-flex items-center gap-1 hover:text-nx-accent shrink-0 tabular-nums"
               >
                 <Phone className="size-2.5 shrink-0" />
                 <span>{lead.phone}</span>
@@ -136,17 +151,20 @@ export function LeadsKanbanCardItem({
             )}
           </div>
           {lead.ownerDisplayName && (
-            <span className="rounded bg-nx-surface border border-nx-line px-1.5 py-0 text-[9px] font-medium text-nx-ink-2 truncate max-w-24">
+            <span className="rounded bg-nx-raised border border-nx-line px-1.5 py-0.5 text-[11px] font-medium text-nx-ink-2 truncate max-w-28">
               {lead.ownerDisplayName}
             </span>
           )}
         </div>
       )}
       <div
-        className="pt-2 border-t border-nx-line/50 flex items-center justify-between gap-1.5"
+        className="pt-2 border-t border-nx-line flex items-center justify-between gap-1.5"
         onPointerDown={(e) => e.stopPropagation()}
       >
-        <div className="flex flex-wrap items-center gap-1" onPointerDown={(e) => e.stopPropagation()}>
+        <div
+          className="flex flex-wrap items-center gap-1"
+          onPointerDown={(e) => e.stopPropagation()}
+        >
           {onOpenAssignOwner && lead.status !== "Converted" && lead.status !== "Disqualified" && (
             <Button
               type="button"
@@ -201,15 +219,24 @@ export function LeadsKanbanCardItem({
             )}
         </div>
         {(prevStage || nextStage) && (
-          <div className="flex items-center gap-0.5 shrink-0 ms-auto" onPointerDown={(e) => e.stopPropagation()}>
+          <div
+            className="flex items-center gap-0.5 shrink-0 ms-auto"
+            onPointerDown={(e) => e.stopPropagation()}
+          >
             {prevStage && (
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 className="size-6 text-nx-ink-3 hover:text-nx-ink hover:bg-nx-surface"
-                aria-label={t("crmLeads.actions.moveBackTo", { stage: prevStage, defaultValue: `Move back to ${prevStage}` })}
-                title={t("crmLeads.actions.moveBackTo", { stage: prevStage, defaultValue: `Move back to ${prevStage}` })}
+                aria-label={t("crmLeads.actions.moveBackTo", {
+                  stage: prevStage,
+                  defaultValue: `Move back to ${prevStage}`,
+                })}
+                title={t("crmLeads.actions.moveBackTo", {
+                  stage: prevStage,
+                  defaultValue: `Move back to ${prevStage}`,
+                })}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -225,8 +252,14 @@ export function LeadsKanbanCardItem({
                 variant="ghost"
                 size="icon"
                 className="size-6 text-nx-ink-3 hover:text-nx-ink hover:bg-nx-surface"
-                aria-label={t("crmLeads.actions.advanceTo", { stage: nextStage, defaultValue: `Advance to ${nextStage}` })}
-                title={t("crmLeads.actions.advanceTo", { stage: nextStage, defaultValue: `Advance to ${nextStage}` })}
+                aria-label={t("crmLeads.actions.advanceTo", {
+                  stage: nextStage,
+                  defaultValue: `Advance to ${nextStage}`,
+                })}
+                title={t("crmLeads.actions.advanceTo", {
+                  stage: nextStage,
+                  defaultValue: `Advance to ${nextStage}`,
+                })}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();

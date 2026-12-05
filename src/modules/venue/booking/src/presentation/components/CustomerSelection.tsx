@@ -31,7 +31,7 @@ interface CustomerSelectionProps {
   onCreateCustomer?: (
     name: string,
     type?: "Person" | "Organization",
-    phone?: string
+    phone?: string,
   ) => Promise<CustomerSummary>;
   onClear: () => void;
 }
@@ -206,12 +206,9 @@ export function CustomerSelection({
             </form>
 
             {results.length > 0 && (
-              <ul
-                className="divide-nx-line border-nx-line m-0 list-none divide-y rounded-xl border p-0"
-                
-              >
+              <ul className="divide-nx-line border-nx-line m-0 list-none divide-y rounded-xl border p-0">
                 {results.map((party) => (
-                  <li key={party.id} >
+                  <li key={party.id}>
                     <Button
                       type="button"
                       variant="ghost"
@@ -255,7 +252,13 @@ export function CustomerSelection({
         )}
 
         <p className="text-xs text-nx-ink-3">
-          {customer ? t("booking.customer.customerLinked", { defaultValue: "Customer linked to this booking reservation." }) : t("booking.customer.helperTip", { defaultValue: "Search by customer name or use Quick Create to register a customer." })}
+          {customer
+            ? t("booking.customer.customerLinked", {
+                defaultValue: "Customer linked to this booking reservation.",
+              })
+            : t("booking.customer.helperTip", {
+                defaultValue: "Search by customer name or use Quick Create to register a customer.",
+              })}
         </p>
       </CardContent>
     </Card>

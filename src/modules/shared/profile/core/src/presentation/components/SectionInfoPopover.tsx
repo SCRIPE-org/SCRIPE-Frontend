@@ -73,7 +73,7 @@ export function SectionInfoPopover({
           onClick={(e) => e.stopPropagation()}
           className={cn(
             "h-6 w-6 rounded-full text-nx-ink-3 hover:text-nx-accent hover:bg-nx-raised shrink-0",
-            className
+            className,
           )}
         >
           <Info className="h-3.5 w-3.5" aria-hidden="true" />
@@ -84,12 +84,12 @@ export function SectionInfoPopover({
         side={side}
         className={cn(
           "w-80 sm:w-96 p-4 space-y-3 text-xs border-nx-line bg-nx-popover text-nx-ink",
-          contentClassName
+          contentClassName,
         )}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 pb-2 border-b border-nx-line">
-          <div className="h-6 w-6 rounded-nx-sm bg-nx-accent-wash border border-nx-accent/30 flex items-center justify-center text-nx-accent shrink-0">
+          <div className="h-6 w-6 rounded-nx-sm bg-nx-accent-wash border border-primary/30 flex items-center justify-center text-nx-accent shrink-0">
             <Info className="h-3.5 w-3.5" aria-hidden="true" />
           </div>
           <span className="text-xs font-bold text-nx-ink leading-tight">{resolvedTitle}</span>

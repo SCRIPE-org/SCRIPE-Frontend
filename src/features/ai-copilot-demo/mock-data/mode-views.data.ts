@@ -1,9 +1,4 @@
-import type {
-  MonitorAlertItem,
-  QueuedWorkflowItem,
-  QuickQueryId,
-  ThinkingPhase,
-} from "../types";
+import type { MonitorAlertItem, QueuedWorkflowItem, QuickQueryId, ThinkingPhase } from "../types";
 
 export interface QuickQueryDefinition {
   id: QuickQueryId;

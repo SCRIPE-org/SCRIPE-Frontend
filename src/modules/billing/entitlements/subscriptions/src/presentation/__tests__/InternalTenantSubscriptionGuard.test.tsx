@@ -176,8 +176,7 @@ vi.mock("@modules/entitlements/core", async (importOriginal) => {
 });
 
 vi.mock("../viewmodels/useSubscriptionsViewModel", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("../viewmodels/useSubscriptionsViewModel")>();
+  const actual = await importOriginal<typeof import("../viewmodels/useSubscriptionsViewModel")>();
   return {
     ...actual,
     useSubscriptionsViewModel: vi.fn(() => mockSubVm),
@@ -226,10 +225,12 @@ describe("Entitlements Subscriptions — Internal Tenant Guards", () => {
 
   it("HeroActions hides all commercial mutation actions for active Internal tenants while preserving Resync", () => {
     const { rerender } = render(
-      <HeroActions sub={baseInternalSub} vm={mockSubVm as any} t={t} isInternal={true} />
+      <HeroActions sub={baseInternalSub} vm={mockSubVm as any} t={t} isInternal={true} />,
     );
 
-    expect(screen.queryByRole("button", { name: /entSubscriptions\.change/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /entSubscriptions\.change/ }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText("entSubscriptions.suspend")).not.toBeInTheDocument();
     expect(screen.queryByText("entSubscriptions.cancel")).not.toBeInTheDocument();
     expect(screen.queryByText("entSubscriptions.changeCurrency")).not.toBeInTheDocument();
@@ -244,14 +245,16 @@ describe("Entitlements Subscriptions — Internal Tenant Guards", () => {
     const suspendedSub = { ...baseInternalSub, status: "Suspended" };
 
     const { rerender } = render(
-      <HeroActions sub={pendingSub} vm={mockSubVm as any} t={t} isInternal={true} />
+      <HeroActions sub={pendingSub} vm={mockSubVm as any} t={t} isInternal={true} />,
     );
     expect(screen.queryByText("billing.actions.generateLink")).not.toBeInTheDocument();
     expect(screen.queryByText("billing.actions.generateAndSend")).not.toBeInTheDocument();
     expect(screen.queryByText("entSubscriptions.revoke")).not.toBeInTheDocument();
 
     rerender(<HeroActions sub={suspendedSub} vm={mockSubVm as any} t={t} isInternal={true} />);
-    expect(screen.queryByRole("button", { name: /entSubscriptions\.resume/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /entSubscriptions\.resume/ }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /entSubscriptions\.resync/ })).toBeInTheDocument();
   });
 
@@ -262,7 +265,7 @@ describe("Entitlements Subscriptions — Internal Tenant Guards", () => {
       <>
         <BillingCard sub={zeroDollarSub} t={t} isInternal={true} />
         <StripeCard sub={zeroDollarSub} vm={mockSubVm as any} t={t} isInternal={true} />
-      </>
+      </>,
     );
 
     expect(screen.queryByText("entSubscriptions.free")).not.toBeInTheDocument();
@@ -274,7 +277,9 @@ describe("Entitlements Subscriptions — Internal Tenant Guards", () => {
   it("HeroCard shows internal sovereign badge and passes isInternal guard to HeroActions", () => {
     render(<HeroCard sub={baseInternalSub} vm={mockSubVm as any} t={t} isInternal={true} />);
     expect(screen.getByText("entSubscriptions.internalSovereignBadge")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /entSubscriptions\.change/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /entSubscriptions\.change/ }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /entSubscriptions\.resync/ })).toBeInTheDocument();
   });
 
@@ -288,24 +293,26 @@ describe("Entitlements Subscriptions — Internal Tenant Guards", () => {
     const { rerender } = render(
       <QueryClientProvider client={queryClient}>
         <SubscriptionsView tenantId="tenant-int-1" />
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
 
-    expect(screen.queryByRole("button", { name: /entSubscriptions\.assign/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /entSubscriptions\.assign/ }),
+    ).not.toBeInTheDocument();
 
     mockSubVm.isInternalTenant = false;
     rerender(
       <QueryClientProvider client={queryClient}>
         <SubscriptionsView tenantId="tenant-cust-1" />
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
     expect(screen.getByRole("button", { name: /entSubscriptions\.assign/ })).toBeInTheDocument();
   });
 
   it("useSubscriptionsViewModel exposes isInternalTenant from tenantQuery and suppresses isFreeEdition for internal tenants", async () => {
-    const actualMod = await vi.importActual<typeof import("../viewmodels/useSubscriptionsViewModel")>(
-      "../viewmodels/useSubscriptionsViewModel"
-    );
+    const actualMod = await vi.importActual<
+      typeof import("../viewmodels/useSubscriptionsViewModel")
+    >("../viewmodels/useSubscriptionsViewModel");
     mockTenantGetById.mockResolvedValue({
       id: "tenant-int-1",
       isInternal: true,

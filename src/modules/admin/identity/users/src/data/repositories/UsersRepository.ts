@@ -18,7 +18,7 @@ export class UsersRepository implements IUsersRepository {
   constructor(private readonly service: IUsersService) {}
 
   async getAll(
-    params?: Record<string, unknown>
+    params?: Record<string, unknown>,
   ): Promise<{ items: UsersEntity[]; totalCount: number }> {
     const result = await this.service.getAll(params);
     return {

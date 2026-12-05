@@ -105,7 +105,7 @@ const UPPERCASE_SEGMENTS = new Set(["api", "crm", "hr", "kpi", "pos", "rbac", "s
  */
 export function resolveRestrictableResource(
   value: string,
-  availablePermissions: ReadonlyArray<PermissionResourceCandidate> = []
+  availablePermissions: ReadonlyArray<PermissionResourceCandidate> = [],
 ): string {
   const trimmed = value.trim();
   if (!trimmed) {
@@ -169,9 +169,7 @@ function formatSegmentFallback(segment: string): string {
   if (UPPERCASE_SEGMENTS.has(lower)) {
     return lower.toUpperCase();
   }
-  return segment
-    .replace(/[-_]+/g, " ")
-    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+  return segment.replace(/[-_]+/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
 /**
@@ -181,7 +179,7 @@ function formatSegmentFallback(segment: string): string {
 export function formatRestrictableResourceLabel(
   value: string,
   t: (key: string) => string,
-  availablePermissions: ReadonlyArray<PermissionResourceCandidate> = []
+  availablePermissions: ReadonlyArray<PermissionResourceCandidate> = [],
 ): string {
   const canonical = resolveRestrictableResource(value, availablePermissions);
   if (!canonical) {
@@ -233,7 +231,7 @@ export function splitDraftFieldTokens(rawDraft: string): string[] {
  */
 export function mergeRestrictedFields(
   existingFields: ReadonlyArray<string>,
-  rawDraft: string
+  rawDraft: string,
 ): {
   nextFields: string[];
   added: string[];
@@ -266,7 +264,7 @@ export function commitRestrictionDrafts<
   T extends { permissionCode: string; restrictedFields: string[] },
 >(
   items: ReadonlyArray<T>,
-  draftFieldsByCode: Record<string, string>
+  draftFieldsByCode: Record<string, string>,
 ): { committedRestrictions: T[]; nextDrafts: Record<string, string> } {
   const nextDrafts = { ...draftFieldsByCode };
   const committedRestrictions = items.map((item) => {

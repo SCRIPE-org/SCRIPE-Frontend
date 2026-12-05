@@ -195,8 +195,12 @@ describe("CrmSettingsView & Multi-Currency FX Engine", () => {
       expect(screen.getByTestId("crm-cf-key-input")).toBeDefined();
     });
 
-    fireEvent.change(screen.getByTestId("crm-cf-key-input"), { target: { value: "sponsor_tier_approval" } });
-    fireEvent.change(screen.getByTestId("crm-cf-label-en-input"), { target: { value: "Sponsor Tier Approval" } });
+    fireEvent.change(screen.getByTestId("crm-cf-key-input"), {
+      target: { value: "sponsor_tier_approval" },
+    });
+    fireEvent.change(screen.getByTestId("crm-cf-label-en-input"), {
+      target: { value: "Sponsor Tier Approval" },
+    });
     fireEvent.click(screen.getByTestId("crm-cf-submit-btn"));
 
     await waitFor(() => {
@@ -206,15 +210,21 @@ describe("CrmSettingsView & Multi-Currency FX Engine", () => {
   });
 
   it("respects empty arrays in parseCustomGovernanceConfigJson and renders CrmSettingsSkeleton while hydrating", () => {
-    expect(DEFAULT_SETTINGS_SCOPED_ROLES.every((r) => (r.memberNames ?? []).length === 0)).toBe(true);
+    expect(DEFAULT_SETTINGS_SCOPED_ROLES.every((r) => (r.memberNames ?? []).length === 0)).toBe(
+      true,
+    );
 
     const parsed = CrmSettingsMapper.parseCustomGovernanceConfigJson(
       JSON.stringify({
         customFields: [],
         crmRoles: [],
         buyingCommitteeRoles: [],
-        configuredLossReasons: [{ code: "budget_freeze", labelEn: "Budget Freeze", labelAr: "تجميد الميزانية" }],
-        configuredActivityTypes: [{ code: "exec_briefing", labelEn: "Executive Briefing", labelAr: "إحاطة تنفيذية" }],
+        configuredLossReasons: [
+          { code: "budget_freeze", labelEn: "Budget Freeze", labelAr: "تجميد الميزانية" },
+        ],
+        configuredActivityTypes: [
+          { code: "exec_briefing", labelEn: "Executive Briefing", labelAr: "إحاطة تنفيذية" },
+        ],
       }),
       {
         customFields: DEFAULT_CRM_CUSTOM_FIELDS,
@@ -222,7 +232,7 @@ describe("CrmSettingsView & Multi-Currency FX Engine", () => {
         buyingCommitteeRoles: DEFAULT_SETTINGS_BUYING_COMMITTEE_ROLES,
         configuredLossReasons: DEFAULT_CONFIGURED_LOSS_REASONS,
         configuredActivityTypes: DEFAULT_CONFIGURED_ACTIVITY_TYPES,
-      }
+      },
     );
 
     expect(parsed.customFields).toEqual([]);
@@ -273,9 +283,11 @@ describe("CrmSettingsView & Multi-Currency FX Engine", () => {
     render(
       <QueryClientProvider client={qc}>
         <CrmSettingsView />
-      </QueryClientProvider>
+      </QueryClientProvider>,
     );
-    await waitFor(() => expect(screen.getAllByTestId("crm-settings-save-btn").length).toBeGreaterThan(0));
+    await waitFor(() =>
+      expect(screen.getAllByTestId("crm-settings-save-btn").length).toBeGreaterThan(0),
+    );
     const saveBtns = screen.getAllByTestId("crm-settings-save-btn");
     fireEvent.click(saveBtns[saveBtns.length - 1]);
     await waitFor(() => {

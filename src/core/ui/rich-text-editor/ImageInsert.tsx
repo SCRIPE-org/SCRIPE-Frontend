@@ -60,7 +60,7 @@ export function ImageInsert({
     }
     if (file.size > MAX_IMAGE_SIZE_BYTES) {
       setValidationError(
-        t("imageUpload.tooLarge", { max: Math.round(MAX_IMAGE_SIZE_BYTES / (1024 * 1024)) })
+        t("imageUpload.tooLarge", { max: Math.round(MAX_IMAGE_SIZE_BYTES / (1024 * 1024)) }),
       );
       if (fileRef.current) fileRef.current.value = "";
       return;

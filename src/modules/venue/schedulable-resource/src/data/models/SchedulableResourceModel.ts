@@ -77,7 +77,7 @@ export class SchedulableResourceModel {
       allowMultiSlot?: boolean;
     } | null,
     public readonly imageUrl?: string,
-    public readonly photoMetadata?: string
+    public readonly photoMetadata?: string,
   ) {}
 
   static fromJson(json: SchedulableResourceJson): SchedulableResourceModel {
@@ -99,7 +99,7 @@ export class SchedulableResourceModel {
       json.modifiedAt,
       json.slotPolicy,
       json.imageUrl,
-      json.photoMetadata
+      json.photoMetadata,
     );
   }
 }

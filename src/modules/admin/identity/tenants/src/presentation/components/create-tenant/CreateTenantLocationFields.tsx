@@ -67,7 +67,7 @@ export function CreateTenantLocationFields({ vm, t }: CreateTenantLocationFields
         label: `${c.name} (${c.code})`,
         icon: <CountryFlag countryCode={c.code} countryName={c.name} size="sm" />,
       })),
-    []
+    [],
   );
 
   // Administrative subdivisions (Governorates, Provinces, Emirates, States)
@@ -77,14 +77,14 @@ export function CreateTenantLocationFields({ vm, t }: CreateTenantLocationFields
         value: s.code,
         label: isAr ? `${s.nameAr} (${s.name})` : `${s.name} (${s.nameAr})`,
       })),
-    [states, isAr]
+    [states, isAr],
   );
 
   // Available cities / districts for the selected administrative division
   const citySuggestions = useMemo(() => {
     if (states.length === 0) return [];
     const selectedState = states.find(
-      (s) => s.code === selectedStateValue || s.name === selectedStateValue
+      (s) => s.code === selectedStateValue || s.name === selectedStateValue,
     );
     return selectedState ? selectedState.cities : [];
   }, [states, selectedStateValue]);
@@ -95,10 +95,10 @@ export function CreateTenantLocationFields({ vm, t }: CreateTenantLocationFields
       : t("tenant.selectOrTypeCity", { city: cityLabel });
 
   return (
-    <div className="bg-nx-raised/40 space-y-4 rounded-nx-md border border-nx-line p-4 sm:p-5">
+    <div className="bg-nx-raised space-y-4 rounded-nx-md border border-nx-line p-4 sm:p-5">
       {/* Header */}
-      <div className="border-nx-line/60 flex items-center gap-2.5 border-b pb-3">
-        <div className="bg-nx-accent/15 flex h-7 w-7 items-center justify-center rounded-nx-sm text-nx-accent">
+      <div className="border-nx-line flex items-center gap-2.5 border-b pb-3">
+        <div className="bg-nx-accent-wash flex h-7 w-7 items-center justify-center rounded-nx-sm text-nx-accent">
           <MapPin className="h-4 w-4" />
         </div>
         <div>
@@ -287,7 +287,7 @@ export function CreateTenantLocationFields({ vm, t }: CreateTenantLocationFields
             maxLength={30}
             className={cn(
               (postalError || postalRequiredError) &&
-                "border-destructive focus-visible:ring-destructive"
+                "border-destructive focus-visible:ring-destructive",
             )}
             aria-invalid={postalError || postalRequiredError || undefined}
           />
@@ -326,8 +326,8 @@ export function CreateTenantLocationFields({ vm, t }: CreateTenantLocationFields
 
       {/* Row 5: Real-time Formatted Address Preview (UPU S42) */}
       {vm.form.address && (
-        <div className="border-nx-line/50 bg-nx-ground/70 shadow-nx-xs flex items-center gap-2.5 rounded-nx-sm border px-3.5 py-2.5 text-xs text-nx-ink-2">
-          <div className="bg-nx-accent/20 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-nx-accent">
+        <div className="border-nx-line bg-nx-ground shadow-nx-xs flex items-center gap-2.5 rounded-nx-sm border px-3.5 py-2.5 text-xs text-nx-ink-2">
+          <div className="bg-nx-accent-wash flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-nx-accent">
             <MapPin className="h-3 w-3" />
           </div>
           <div className="min-w-0 flex-1">

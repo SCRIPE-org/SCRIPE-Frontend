@@ -110,7 +110,7 @@ export function BasketballIcon({ className = "size-4" }: { className?: string })
  */
 export function resolveSportIcon(
   identifier?: string | null,
-  className = "size-4"
+  className = "size-4",
 ): React.ReactElement {
   if (!identifier) {
     return <Layers className={className} aria-hidden="true" />;

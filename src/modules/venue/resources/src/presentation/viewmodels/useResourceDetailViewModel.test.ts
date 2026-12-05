@@ -134,7 +134,7 @@ describe("useResourceDetailViewModel", () => {
     vi.clearAllMocks();
     mockContainer = createMockContainer();
     vi.mocked(getVenueContainer).mockReturnValue(
-      mockContainer as unknown as ReturnType<typeof getVenueContainer>
+      mockContainer as unknown as ReturnType<typeof getVenueContainer>,
     );
   });
 
@@ -173,7 +173,7 @@ describe("useResourceDetailViewModel", () => {
         name: "Court 1 - Premium",
         maxConcurrentUsage: 4,
         allocationMode: "SingleUnit",
-      })
+      }),
     );
   });
 
@@ -201,7 +201,7 @@ describe("useResourceDetailViewModel", () => {
         windows: [
           { dayOfWeek: "Sunday", startLocal: "08:00", endLocal: "23:00", capacityOverride: null },
         ],
-      })
+      }),
     );
   });
 
@@ -230,7 +230,7 @@ describe("useResourceDetailViewModel", () => {
           startIncrementMinutes: 90,
           allowMultiSlot: true,
         }),
-      })
+      }),
     );
   });
 
@@ -257,7 +257,7 @@ describe("useResourceDetailViewModel", () => {
         unitPrice: 850,
         currencyCode: "EGP",
         taxCategoryId: "tax-1",
-      })
+      }),
     );
   });
 
@@ -313,7 +313,7 @@ describe("useResourceDetailViewModel", () => {
       expect.objectContaining({
         resourceId: "res-1",
         reason: "Glass polishing",
-      })
+      }),
     );
 
     const blockToDelete = {
@@ -336,7 +336,7 @@ describe("useResourceDetailViewModel", () => {
     expect(delSuccess).toBe(true);
     expect(mockContainer.availabilityRepository.deleteBlock).toHaveBeenCalledWith(
       "maintenance",
-      blockToDelete as never
+      blockToDelete as never,
     );
   });
 
@@ -353,6 +353,8 @@ describe("useResourceDetailViewModel", () => {
     });
 
     expect(success).toBe(true);
-    expect(mockContainer.schedulableResourceRepository.deleteResource).toHaveBeenCalledWith("res-1");
+    expect(mockContainer.schedulableResourceRepository.deleteResource).toHaveBeenCalledWith(
+      "res-1",
+    );
   });
 });

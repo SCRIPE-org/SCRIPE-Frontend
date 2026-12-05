@@ -78,7 +78,7 @@ export function resolveNotificationRuleCopy(
   t: (key: string, params?: Record<string, string | number>) => string,
   category: string,
   fallbackTitle?: string,
-  fallbackDescription?: string
+  fallbackDescription?: string,
 ): { title: string; description: string } {
   const keys = CATEGORY_COPY_KEYS[category.toLowerCase()];
   if (keys) {
@@ -96,11 +96,7 @@ export function resolveNotificationRuleCopy(
 /**
  * Delivery channel key in NotificationCategoryRuleItem.
  */
-export type NotificationChannelKey =
-  | "inAppEnabled"
-  | "emailEnabled"
-  | "smsEnabled"
-  | "pushEnabled";
+export type NotificationChannelKey = "inAppEnabled" | "emailEnabled" | "smsEnabled" | "pushEnabled";
 
 /**
  * Props for NotificationMatrixSection.
@@ -138,7 +134,7 @@ export function NotificationMatrixSection({
             t,
             rule.category,
             rule.displayName,
-            rule.description
+            rule.description,
           );
           return (
             <div

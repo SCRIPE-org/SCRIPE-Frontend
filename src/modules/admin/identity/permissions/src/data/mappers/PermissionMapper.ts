@@ -79,7 +79,7 @@ export class PermissionMapper {
       entity.descriptionAr,
       entity.nameEn,
       entity.nameAr,
-      entity.platformOnly
+      entity.platformOnly,
     );
   }
 

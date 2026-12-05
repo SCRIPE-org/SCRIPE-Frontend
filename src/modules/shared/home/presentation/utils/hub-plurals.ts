@@ -42,7 +42,7 @@ export function formatHubItemCount(count: number, language: string, t: Translate
 export function formatPinnedWorkspaceCount(
   count: number,
   language: string,
-  t: TranslateFn
+  t: TranslateFn,
 ): string {
   const safeCount = Math.max(0, Math.floor(Number.isFinite(count) ? count : 0));
   if (safeCount === 0) {

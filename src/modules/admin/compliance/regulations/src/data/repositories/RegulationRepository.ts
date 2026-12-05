@@ -21,14 +21,14 @@ export class RegulationRepository implements IRegulationRepository {
   }
 
   create(
-    data: import("../../data/models/RegulationModels").CreateRegulationRequest
+    data: import("../../data/models/RegulationModels").CreateRegulationRequest,
   ): Promise<string> {
     return this.service.create(data);
   }
 
   update(
     id: string,
-    data: import("../../data/models/RegulationModels").UpdateRegulationRequest
+    data: import("../../data/models/RegulationModels").UpdateRegulationRequest,
   ): Promise<void> {
     return this.service.update(id, data);
   }
@@ -39,7 +39,7 @@ export class RegulationRepository implements IRegulationRepository {
 
   addPurpose(
     id: string,
-    data: import("../../data/models/RegulationModels").AddConsentPurposeRequest
+    data: import("../../data/models/RegulationModels").AddConsentPurposeRequest,
   ): Promise<string> {
     return this.service.addPurpose(id, data);
   }
@@ -47,7 +47,7 @@ export class RegulationRepository implements IRegulationRepository {
   updatePurpose(
     id: string,
     purposeId: string,
-    data: import("../../data/models/RegulationModels").UpdateConsentPurposeRequest
+    data: import("../../data/models/RegulationModels").UpdateConsentPurposeRequest,
   ): Promise<void> {
     return this.service.updatePurpose(id, purposeId, data);
   }

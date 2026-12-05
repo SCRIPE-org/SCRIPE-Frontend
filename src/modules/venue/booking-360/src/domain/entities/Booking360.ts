@@ -88,13 +88,25 @@ export interface Booking360FacilityContext {
  * Documentation for =
  */
 export type Booking360OperationalAction =
-  "confirm" | "checkIn" | "complete" | "noShow" | "cancel" | "reschedule" | "changeResource";
+  | "confirm"
+  | "checkIn"
+  | "complete"
+  | "noShow"
+  | "cancel"
+  | "reschedule"
+  | "changeResource";
 
 /**
  * Documentation for =
  */
 export type Booking360OperationalFeedbackKind =
-  "success" | "invalidState" | "concurrency" | "permission" | "feature" | "validation" | "network";
+  | "success"
+  | "invalidState"
+  | "concurrency"
+  | "permission"
+  | "feature"
+  | "validation"
+  | "network";
 
 /**
  * Documentation for module export
@@ -110,7 +122,12 @@ export interface Booking360OperationalFeedback {
  * Documentation for "error"
  */
 export type Booking360Stage =
-  "loading" | "notFound" | "failed" | "ready" | "featureUnavailable" | "error";
+  | "loading"
+  | "notFound"
+  | "failed"
+  | "ready"
+  | "featureUnavailable"
+  | "error";
 
 /**
  * Documentation for module export

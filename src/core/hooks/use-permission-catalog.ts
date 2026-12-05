@@ -27,8 +27,9 @@ export function usePermissionCatalog() {
   const effectiveTenantId = isInTenantWorld ? currentTenant?.id : userTenantId;
   const useCrossTenantEndpoint = Boolean(
     !isSystemCatalogMode &&
-      effectiveTenantId &&
-      (isPlatformSuperAdmin || (effectiveTenantId !== userTenantId && hasPerm(SYSTEM_PERMISSIONS.TENANTS_VIEW)))
+    effectiveTenantId &&
+    (isPlatformSuperAdmin ||
+      (effectiveTenantId !== userTenantId && hasPerm(SYSTEM_PERMISSIONS.TENANTS_VIEW))),
   );
 
   return useQuery<PermissionCatalogItem[]>({
@@ -45,12 +46,10 @@ export function usePermissionCatalog() {
         !useCrossTenantEndpoint || !effectiveTenantId
           ? ((await permissionRepository.getAll()) as unknown as PermissionCatalogItem[])
           : ((await permissionRepository.getForTenant(
-              effectiveTenantId
+              effectiveTenantId,
             )) as unknown as PermissionCatalogItem[]);
       if (isSystemCatalogMode) return items;
-      return items.filter(
-        (p) => (p as { platformOnly?: boolean }).platformOnly !== true
-      );
+      return items.filter((p) => (p as { platformOnly?: boolean }).platformOnly !== true);
     },
     staleTime: 10 * 60 * 1000,
   });

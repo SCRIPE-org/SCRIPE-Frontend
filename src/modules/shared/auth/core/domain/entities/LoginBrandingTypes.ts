@@ -141,7 +141,13 @@ export const TOKEN_TO_CSS_VAR: Record<string, string> = {
 
 // ─── Common Block Props (shared by all blocks) ────────
 export type BlockAnimation =
-  "none" | "fade-in" | "slide-up" | "slide-left" | "slide-right" | "scale-in" | "bounce";
+  | "none"
+  | "fade-in"
+  | "slide-up"
+  | "slide-left"
+  | "slide-right"
+  | "scale-in"
+  | "bounce";
 export type BlockPadding = "none" | "sm" | "md" | "lg";
 export type BlockMargin = "none" | "sm" | "md" | "lg";
 
@@ -531,7 +537,7 @@ export function isValidVideoUrl(url: string): boolean {
     const parsed = new URL(url.trim());
     if (parsed.protocol !== "https:") return false;
     return VIDEO_HOST_WHITELIST.some(
-      (h) => parsed.hostname === h || parsed.hostname.endsWith("." + h)
+      (h) => parsed.hostname === h || parsed.hostname.endsWith("." + h),
     );
   } catch {
     return false;

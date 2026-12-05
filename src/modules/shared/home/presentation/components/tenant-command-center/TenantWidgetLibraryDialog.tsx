@@ -80,7 +80,7 @@ export function TenantWidgetLibraryDialog({
 
   const existingWidgetIds = useMemo(
     () => new Set(currentWidgets.map((w) => w.widgetId)),
-    [currentWidgets]
+    [currentWidgets],
   );
 
   const totalCount = TENANT_WIDGET_REGISTRY.length;
@@ -393,9 +393,7 @@ export function TenantWidgetLibraryDialog({
                             <IconComponent className="h-4 w-4" aria-hidden="true" />
                           </div>
                           <div>
-                            <h4 className="text-xs font-bold leading-tight text-nx-ink">
-                              {title}
-                            </h4>
+                            <h4 className="text-xs font-bold leading-tight text-nx-ink">{title}</h4>
                             <span className="text-[10px] capitalize text-nx-ink-3">
                               {def.category}
                             </span>

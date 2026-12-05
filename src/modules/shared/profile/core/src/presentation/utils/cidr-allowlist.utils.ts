@@ -60,7 +60,7 @@ export function formatCurrentIpAsCidr(rawIp: string): string {
  */
 export function normalizeAndValidateCidr(
   rawInput: string,
-  existingSubnets: SubnetEntry[]
+  existingSubnets: SubnetEntry[],
 ): CidrValidationResult {
   let clean = rawInput.trim();
   if (!clean) {

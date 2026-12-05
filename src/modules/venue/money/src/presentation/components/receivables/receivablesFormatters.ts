@@ -1,3 +1,5 @@
+import { resolveIntlLocale } from "@core/common/utils";
+import type { CellStatusDotTone } from "@core/crud/cells";
 import type { MoneyInvoice } from "../../../domain/entities/Money";
 
 export interface CurrencySummaryTotals {
@@ -26,7 +28,7 @@ const KNOWN_STATUS_KEYS = new Set([
 export function formatReceivableMoney(
   value: number,
   currency: string | null | undefined,
-  locale: string
+  locale: string,
 ): string {
   const safeValue = Number.isFinite(value) ? value : 0;
   const trimmed = currency?.trim();
@@ -34,7 +36,7 @@ export function formatReceivableMoney(
     return safeValue.toFixed(2);
   }
   try {
-    return new Intl.NumberFormat(locale, {
+    return new Intl.NumberFormat(resolveIntlLocale(locale), {
       style: "currency",
       currency: trimmed.toUpperCase(),
     }).format(safeValue);
@@ -49,32 +51,43 @@ export function formatReceivableMoney(
 export function formatReceivableDate(
   isoDate: string | null | undefined,
   locale: string,
-  dateStyle: "short" | "medium" = "medium"
+  dateStyle: "short" | "medium" = "medium",
 ): string {
   if (!isoDate) return "—";
   const parsed = new Date(isoDate);
   if (Number.isNaN(parsed.getTime())) return "—";
   try {
-    return new Intl.DateTimeFormat(locale, { dateStyle }).format(parsed);
+    return new Intl.DateTimeFormat(resolveIntlLocale(locale), { dateStyle }).format(parsed);
   } catch {
     return isoDate;
   }
 }
 
 /**
- * Truncates a party identifier for compact table/card presentation.
+ * Maps an invoice's current financial state to a CellStatusDot tone.
  */
-export function formatShortPartyId(payerPartyId: string | null | undefined): string {
-  if (!payerPartyId) return "—";
-  if (payerPartyId.length <= 12) return payerPartyId;
-  return `${payerPartyId.slice(0, 8)}...`;
+export function getInvoiceStatusTone(invoice: MoneyInvoice): CellStatusDotTone {
+  const status = invoice.status;
+  if (status === "Voided" || status === "Void" || status === "Cancelled" || status === "Overdue") {
+    return "danger";
+  }
+  if (status === "CreditBalance" || invoice.creditAmount > 0) {
+    return "info";
+  }
+  if (status === "Paid" || (invoice.outstandingAmount === 0 && invoice.paidAmount > 0)) {
+    return "success";
+  }
+  if (status === "PartiallyPaid" || invoice.outstandingAmount > 0) {
+    return "warning";
+  }
+  return "neutral";
 }
 
 /**
  * Maps an invoice's current financial state to a semantic Nexus Badge variant.
  */
 export function getInvoiceStatusBadgeVariant(
-  invoice: MoneyInvoice
+  invoice: MoneyInvoice,
 ): "success" | "warning" | "info" | "destructive" | "secondary" | "outline" {
   const status = invoice.status;
   if (status === "Voided" || status === "Void" || status === "Cancelled" || status === "Overdue") {
@@ -100,7 +113,7 @@ export function getInvoiceStatusBadgeVariant(
  */
 export function formatInvoiceStatusLabel(
   status: string,
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: Record<string, string | number>) => string,
 ): string {
   if (KNOWN_STATUS_KEYS.has(status)) {
     return t(`money.receivables.status.${status}`);
@@ -113,7 +126,7 @@ export function formatInvoiceStatusLabel(
  * Missing currency codes are grouped under UNSPECIFIED rather than assumed.
  */
 export function aggregateReceivablesByCurrency(
-  invoices: MoneyInvoice[]
+  invoices: MoneyInvoice[],
 ): Record<string, CurrencySummaryTotals> {
   const totals: Record<string, CurrencySummaryTotals> = {};
 

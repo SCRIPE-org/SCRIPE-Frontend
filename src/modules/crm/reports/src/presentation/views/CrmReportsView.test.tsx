@@ -132,7 +132,7 @@ describe("CrmReportsView Component (SCRIPE-745)", () => {
           communicationsSentCount: 3,
           followUpsCreatedCount: 2,
         },
-      })
+      }),
     );
 
     const container: CrmContainer = {
@@ -181,7 +181,7 @@ describe("CrmReportsView Component (SCRIPE-745)", () => {
         expect(screen.getByText("SAR 1,850,000")).toBeDefined();
         expect(screen.getByText("66.7%")).toBeDefined();
       },
-      { timeout: 10000 }
+      { timeout: 10000 },
     );
 
     const usdBtn = screen.getByTestId("currency-bucket-btn-USD");
@@ -191,7 +191,7 @@ describe("CrmReportsView Component (SCRIPE-745)", () => {
       () => {
         expect(screen.getAllByText("USD 400,000")[0]).toBeDefined();
       },
-      { timeout: 10000 }
+      { timeout: 10000 },
     );
   });
 

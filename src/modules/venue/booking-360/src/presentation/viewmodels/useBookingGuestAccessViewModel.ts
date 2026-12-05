@@ -84,7 +84,9 @@ export function useBookingGuestAccessViewModel({
   const tokenMatch = activeLink
     ? activeLink.match(/#([^&]+)/) || activeLink.match(/\/guest\/booking\/([^/?#]+)/)
     : null;
-  const token = tokenMatch ? tokenMatch[1] : (activeLink?.split("#")[1] ?? activeLink?.split("/").pop() ?? "");
+  const token = tokenMatch
+    ? tokenMatch[1]
+    : (activeLink?.split("#")[1] ?? activeLink?.split("/").pop() ?? "");
   const pin = deriveAccessPin(token || reservationId);
   const guestPortalUrl = token
     ? `/guest/booking/${token}`
@@ -112,14 +114,14 @@ export function useBookingGuestAccessViewModel({
       setSendSuccess(null);
       const res = await booking360Repository.sendGuestLink(
         reservationId,
-        customerEmail || undefined
+        customerEmail || undefined,
       );
 
       if (res.sent) {
         setSendSuccess(`Guest link dispatched to ${res.recipient || "customer"}.`);
       } else {
         setFeedbackError(
-          "Email delivery could not be completed. You can copy and share the link manually."
+          "Email delivery could not be completed. You can copy and share the link manually.",
         );
       }
     } catch (err: any) {
@@ -133,7 +135,7 @@ export function useBookingGuestAccessViewModel({
     if (
       typeof window !== "undefined" &&
       !window.confirm(
-        "Are you sure you want to revoke this guest link? The customer will no longer be able to view or manage their booking with it."
+        "Are you sure you want to revoke this guest link? The customer will no longer be able to view or manage their booking with it.",
       )
     ) {
       return;

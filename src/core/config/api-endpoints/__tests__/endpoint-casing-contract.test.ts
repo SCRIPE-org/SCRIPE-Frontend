@@ -121,7 +121,7 @@ describe("API endpoint constants match the backend kebab-case route convention",
           const expected = firstSeg.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
           violations.push(
             `${path.relative(SRC, file).replace(/\\/g, "/")}:${line}  ` +
-              `"${firstSeg}" in "${raw}" -> should be "${expected}"`
+              `"${firstSeg}" in "${raw}" -> should be "${expected}"`,
           );
         }
       }
@@ -132,7 +132,7 @@ describe("API endpoint constants match the backend kebab-case route convention",
       `Endpoint constants use a multi-word [controller] segment the backend does not serve.\n` +
         `The backend slugifies [controller] tokens (the first route segment) to kebab-case,\n` +
         `and ASP.NET route matching is not hyphen-insensitive, so each of these is a 404:\n\n` +
-        violations.join("\n")
+        violations.join("\n"),
     ).toEqual([]);
   });
 
@@ -153,7 +153,7 @@ describe("API endpoint constants match the backend kebab-case route convention",
     expect(
       violations,
       `Endpoint constants must use sovereign third-person REST domain naming instead of colloquial me/my segments:\n\n` +
-        violations.join("\n")
+        violations.join("\n"),
     ).toEqual([]);
   });
 });

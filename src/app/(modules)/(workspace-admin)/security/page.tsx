@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
 
 const SecurityDashboardView = dynamic(() =>
-  import("@modules/monitoring/security").then((m) => ({ default: m.SecurityDashboardView }))
+  import("@modules/monitoring/security").then((m) => ({ default: m.SecurityDashboardView })),
 );
 
 export const metadata: Metadata = {

@@ -50,8 +50,7 @@ export function useManageRolesViewModel({
   const isPlatformSuperAdmin = isPlatformSuperAdminUser(user);
   const canViewTenants = usePermission(SYSTEM_PERMISSIONS.TENANTS_VIEW);
   const useCrossTenantRolesEndpoint = Boolean(
-    scopeTenantId &&
-      (isPlatformSuperAdmin || (scopeTenantId !== userTenantId && canViewTenants))
+    scopeTenantId && (isPlatformSuperAdmin || (scopeTenantId !== userTenantId && canViewTenants)),
   );
   const useCurrentTenantRolesEndpoint =
     !scopeTenantId || (!useCrossTenantRolesEndpoint && scopeTenantId === userTenantId);
@@ -69,7 +68,7 @@ export function useManageRolesViewModel({
     description: resolveBilingualLabel(
       role.descriptionEn ?? "",
       role.descriptionAr ?? "",
-      language
+      language,
     ),
   });
 
@@ -119,14 +118,14 @@ export function useManageRolesViewModel({
   // back into the sync payload, instead of just vanishing.
   const scopedCurrentRoles = useMemo(
     () => (currentRoles ?? []).filter((r) => (r.tenantId || "") === scopeTenantId),
-    [currentRoles, scopeTenantId]
+    [currentRoles, scopeTenantId],
   );
   const missingRoleCodes = useMemo(() => {
     const fetchedCodes = new Set((rolesData?.items ?? []).map((r) => r.code));
     return Array.from(
       new Set(
-        scopedCurrentRoles.filter((r) => !fetchedCodes.has(r.roleCode)).map((r) => r.roleCode)
-      )
+        scopedCurrentRoles.filter((r) => !fetchedCodes.has(r.roleCode)).map((r) => r.roleCode),
+      ),
     );
   }, [scopedCurrentRoles, rolesData]);
 
@@ -145,9 +144,13 @@ export function useManageRolesViewModel({
                     search: code,
                     strict: true,
                   })
-                : await roleRepository.getCurrentTenantRoles({ page: 1, pageSize: 5, search: code });
+                : await roleRepository.getCurrentTenantRoles({
+                    page: 1,
+                    pageSize: 5,
+                    search: code,
+                  });
             return page.items.find((r) => r.code === code) ?? null;
-          })
+          }),
         );
         return found.filter((r): r is NonNullable<typeof r> => !!r);
       },
@@ -209,7 +212,7 @@ export function useManageRolesViewModel({
     syncRoles: async (
       selectedRoleIds: string[],
       inheritToChildren: boolean,
-      onOpenChange: (open: boolean) => void
+      onOpenChange: (open: boolean) => void,
     ) => {
       try {
         await syncMutation.mutateAsync({ selectedRoleIds, inheritToChildren });

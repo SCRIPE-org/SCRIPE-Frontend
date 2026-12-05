@@ -67,10 +67,7 @@ export function PatOneTimeSecretBanner({
     >
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div className="flex items-start gap-2.5">
-          <CheckCircle2
-            className="h-5 w-5 text-success shrink-0 mt-0.5"
-            aria-hidden="true"
-          />
+          <CheckCircle2 className="h-5 w-5 text-success shrink-0 mt-0.5" aria-hidden="true" />
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <p className="text-sm font-semibold text-nx-ink">
@@ -82,9 +79,7 @@ export function PatOneTimeSecretBanner({
                 {t("profile.integrations.shownOnceBadge")}
               </Badge>
             </div>
-            <p className="text-xs text-nx-ink-2">
-              {t("profile.integrations.oneTimeSecretBanner")}
-            </p>
+            <p className="text-xs text-nx-ink-2">{t("profile.integrations.oneTimeSecretBanner")}</p>
           </div>
         </div>
 
@@ -123,7 +118,11 @@ export function PatOneTimeSecretBanner({
             ) : (
               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            <span>{revealed ? t("profile.integrations.hideTokenBtn") : t("profile.integrations.revealTokenBtn")}</span>
+            <span>
+              {revealed
+                ? t("profile.integrations.hideTokenBtn")
+                : t("profile.integrations.revealTokenBtn")}
+            </span>
           </Button>
 
           <Button
@@ -139,7 +138,9 @@ export function PatOneTimeSecretBanner({
               <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
             )}
             <span>
-              {copiedHeader ? t("profile.common.copied") : t("profile.integrations.copyAuthHeaderBtn")}
+              {copiedHeader
+                ? t("profile.common.copied")
+                : t("profile.integrations.copyAuthHeaderBtn")}
             </span>
           </Button>
 

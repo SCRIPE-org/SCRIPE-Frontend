@@ -224,7 +224,7 @@ export function RichTextEditor({
         // other field in the system wears, raised to focus-within because the
         // thing that actually takes focus is the contenteditable inside.
         !error && "focus-within:border-nx-accent focus-within:shadow-nx-focus",
-        className
+        className,
       )}
     >
       {/* Toolbar */}
@@ -265,7 +265,7 @@ export function RichTextEditor({
             // typed word.
             "[&_.tiptap_p.is-editor-empty:first-child::before]:float-start",
             "[&_.tiptap_p.is-editor-empty:first-child::before]:h-0",
-            "[&_.tiptap_p.is-editor-empty:first-child::before]:pointer-events-none"
+            "[&_.tiptap_p.is-editor-empty:first-child::before]:pointer-events-none",
           )}
           style={{ "--editor-min-h": minHeight } as React.CSSProperties}
         />
@@ -277,7 +277,7 @@ export function RichTextEditor({
           <span
             className={cn(
               "text-xs tabular-nums",
-              charCount > maxLength ? "font-medium text-nx-danger" : "text-nx-ink-3"
+              charCount > maxLength ? "font-medium text-nx-danger" : "text-nx-ink-3",
             )}
           >
             {/* The ratio is a glance-read for the eye; a screen reader gets the

@@ -8,12 +8,12 @@ import {
 function createBrowserStorage(
   digest: (algorithm: string, input: BufferSource) => Promise<ArrayBuffer> = async (
     _algorithm,
-    input
+    input,
   ) => {
     const bytes = new Uint8Array(input as Uint8Array);
     const value = bytes.reduce((total, byte) => (total + byte) % 256, 0);
     return new Uint8Array([value]).buffer;
-  }
+  },
 ) {
   const values = new Map<string, string>();
   let nextId = 0;
@@ -81,7 +81,7 @@ describe("bookingIntentStore", () => {
     recordBookingHoldExpiry(
       first.draftIdempotencyKey,
       first.holdIdempotencyKey,
-      new Date(Date.now() - 1_000).toISOString()
+      new Date(Date.now() - 1_000).toISOString(),
     );
 
     const resumed = await getOrCreateBookingIntent("same-booking", "quote-1");

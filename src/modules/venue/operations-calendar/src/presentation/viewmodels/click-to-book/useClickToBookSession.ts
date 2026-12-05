@@ -3,10 +3,7 @@
 import { useEffect, useState } from "react";
 import type { getVenueContainer } from "@modules/venue/di";
 import type { CalendarResource } from "../../../domain/entities/OperationsCalendar";
-import {
-  type ClickToBookSlotPolicy,
-  resolveActiveSlotPolicy,
-} from "./clickToBookFormatters";
+import { type ClickToBookSlotPolicy, resolveActiveSlotPolicy } from "./clickToBookFormatters";
 
 type VenueContainer = ReturnType<typeof getVenueContainer>;
 
@@ -23,7 +20,11 @@ export function useResourceSlotPolicy(
   } | null>(null);
 
   useEffect(() => {
-    if (!selectedResource || selectedResource.slotPolicy || !schedulableResourceRepository?.getById) {
+    if (
+      !selectedResource ||
+      selectedResource.slotPolicy ||
+      !schedulableResourceRepository?.getById
+    ) {
       return;
     }
     const targetId = selectedResource.id;

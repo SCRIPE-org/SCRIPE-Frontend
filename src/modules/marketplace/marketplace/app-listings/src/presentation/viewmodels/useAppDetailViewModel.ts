@@ -101,7 +101,7 @@ export function useAppDetailViewModel(id: string) {
     setScreenshotIndex,
     nextScreenshot: () =>
       setScreenshotIndex((i) =>
-        Math.min(i + 1, (listingQuery.data?.screenshotUrls.length ?? 1) - 1)
+        Math.min(i + 1, (listingQuery.data?.screenshotUrls.length ?? 1) - 1),
       ),
     prevScreenshot: () => setScreenshotIndex((i) => Math.max(i - 1, 0)),
 

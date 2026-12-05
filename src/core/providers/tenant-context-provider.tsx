@@ -21,7 +21,10 @@ import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { broadcastTenantContext } from "@core/services/api-factory";
 import { clearAllDataExchangeCaches } from "@core/data-exchange/data/repositories/DataExchangeRepository";
 import { useDataExchangeJobsStore } from "@core/data-exchange/presentation/store/useDataExchangeJobsStore";
-import { invalidateAuthorizationCaches, syncCurrentSessionAuthorization } from "@core/hooks/use-authorization-sync";
+import {
+  invalidateAuthorizationCaches,
+  syncCurrentSessionAuthorization,
+} from "@core/hooks/use-authorization-sync";
 import { appLogger } from "../common/logger";
 import { clearNavigationCaches } from "@modules/auth/core/data/utils/auth-storage-cleanup";
 
@@ -74,7 +77,10 @@ export interface TenantContextType {
   /** Exit the current tenant context */
   exitTenantWorld: (options?: Pick<TenantSwitchOptions, "redirectTo">) => void;
   /** Navigate to a specific breadcrumb level */
-  navigateToBreadcrumb: (tenantId: string, options?: Pick<TenantSwitchOptions, "redirectTo">) => void;
+  navigateToBreadcrumb: (
+    tenantId: string,
+    options?: Pick<TenantSwitchOptions, "redirectTo">,
+  ) => void;
   /** Check if user can enter tenant contexts via drill-down */
   canEnterTenantWorld: boolean;
   /** Check if user can switch tenant contexts via membership */
@@ -120,9 +126,8 @@ function readStoredBreadcrumbs(fallbackTenant: TenantInfo | null): TenantBreadcr
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          const valid = parsed.filter(
-            (b): b is TenantBreadcrumb =>
-              Boolean(b && typeof b.id === "string" && typeof b.name === "string")
+          const valid = parsed.filter((b): b is TenantBreadcrumb =>
+            Boolean(b && typeof b.id === "string" && typeof b.name === "string"),
           );
           if (valid.length > 0) return valid;
         }
@@ -173,26 +178,24 @@ export function TenantContextProvider({ children }: TenantContextProviderProps) 
   // Context state — hydrate from sessionStorage on first render
   const [storedTenant, setCurrentTenant] = useState<TenantInfo | null>(() => readStoredTenant());
   const [storedBreadcrumbs, setBreadcrumbs] = useState<TenantBreadcrumb[]>(() =>
-    readStoredBreadcrumbs(readStoredTenant())
+    readStoredBreadcrumbs(readStoredTenant()),
   );
 
   // Drill-down requires tenants.drill_down; membership switching requires identity_context.switch
   const canEnterTenantWorld = useMemo(
     () => hasPermission(SYSTEM_PERMISSIONS.TENANTS_DRILL_DOWN),
-    [hasPermission]
+    [hasPermission],
   );
   const canSwitchMembership = useMemo(
     () => hasPermission(SYSTEM_PERMISSIONS.IDENTITY_CONTEXT_SWITCH),
-    [hasPermission]
+    [hasPermission],
   );
   const canSwitchContext = canEnterTenantWorld || canSwitchMembership;
 
   const isStoredTenantPermitted = useMemo(() => {
     if (!storedTenant) return true;
     const mode = storedTenant.switchMode ?? "drill_down";
-    return mode === "membership"
-      ? canSwitchMembership || canEnterTenantWorld
-      : canEnterTenantWorld;
+    return mode === "membership" ? canSwitchMembership || canEnterTenantWorld : canEnterTenantWorld;
   }, [storedTenant, canSwitchMembership, canEnterTenantWorld]);
 
   const currentTenant =
@@ -218,7 +221,7 @@ export function TenantContextProvider({ children }: TenantContextProviderProps) 
 
     if (!isPermitted) {
       appLogger.warn(
-        "[TenantContextProvider] Clearing stale tenant_context because user lacks required switch permission"
+        "[TenantContextProvider] Clearing stale tenant_context because user lacks required switch permission",
       );
       if (typeof window !== "undefined") {
         sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
@@ -269,7 +272,7 @@ export function TenantContextProvider({ children }: TenantContextProviderProps) 
     (
       tenant: TenantInfo | null,
       nextBreadcrumbs: TenantBreadcrumb[],
-      options?: { redirectTo?: string | null; defaultRedirect?: string }
+      options?: { redirectTo?: string | null; defaultRedirect?: string },
     ) => {
       setCurrentTenant(tenant);
       setBreadcrumbs(nextBreadcrumbs);
@@ -316,7 +319,7 @@ export function TenantContextProvider({ children }: TenantContextProviderProps) 
 
       navigateAfterSwitch(options?.redirectTo, options?.defaultRedirect ?? "/");
     },
-    [apiService, authRepository, queryClient]
+    [apiService, authRepository, queryClient],
   );
 
   const enterTenantWorld = useCallback(
@@ -351,7 +354,7 @@ export function TenantContextProvider({ children }: TenantContextProviderProps) 
         defaultRedirect: "/",
       });
     },
-    [canEnterTenantWorld, canSwitchMembership, breadcrumbs, applyTenantState]
+    [canEnterTenantWorld, canSwitchMembership, breadcrumbs, applyTenantState],
   );
 
   const exitTenantWorld = useCallback(
@@ -361,7 +364,7 @@ export function TenantContextProvider({ children }: TenantContextProviderProps) 
         defaultRedirect: "/",
       });
     },
-    [applyTenantState]
+    [applyTenantState],
   );
 
   const navigateToBreadcrumb = useCallback(
@@ -387,7 +390,7 @@ export function TenantContextProvider({ children }: TenantContextProviderProps) 
         defaultRedirect: getCurrentBrowserPath(),
       });
     },
-    [breadcrumbs, exitTenantWorld, currentTenant, applyTenantState]
+    [breadcrumbs, exitTenantWorld, currentTenant, applyTenantState],
   );
 
   const value = useMemo<TenantContextType>(
@@ -412,7 +415,7 @@ export function TenantContextProvider({ children }: TenantContextProviderProps) 
       canEnterTenantWorld,
       canSwitchMembership,
       canSwitchContext,
-    ]
+    ],
   );
 
   return <TenantContext.Provider value={value}>{children}</TenantContext.Provider>;

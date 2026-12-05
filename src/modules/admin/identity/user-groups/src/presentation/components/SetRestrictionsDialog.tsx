@@ -60,7 +60,7 @@ export function SetRestrictionsDialog({
     });
   const resourceSelectLabelId = useId();
   const [restrictions, setRestrictions] = useState<RestrictionItem[]>(() =>
-    open ? cloneRestrictions(currentRestrictions) : []
+    open ? cloneRestrictions(currentRestrictions) : [],
   );
   const [draftFieldsByCode, setDraftFieldsByCode] = useState<Record<string, string>>({});
   const [newPermissionCode, setNewPermissionCode] = useState("");
@@ -143,21 +143,16 @@ export function SetRestrictionsDialog({
     }));
   };
 
-  const addField = (
-    index: number,
-    rawField: string
-  ): { added: string[]; duplicates: string[] } => {
+  const addField = (index: number, rawField: string): { added: string[]; duplicates: string[] } => {
     const target = restrictions[index];
     if (!target) return { added: [], duplicates: [] };
     const { nextFields, added, duplicates } = mergeRestrictedFields(
       target.restrictedFields,
-      rawField
+      rawField,
     );
     if (added.length > 0) {
       setRestrictions((prev) =>
-        prev.map((item, idx) =>
-          idx === index ? { ...item, restrictedFields: nextFields } : item
-        )
+        prev.map((item, idx) => (idx === index ? { ...item, restrictedFields: nextFields } : item)),
       );
     }
     return { added, duplicates };
@@ -171,15 +166,15 @@ export function SetRestrictionsDialog({
               ...item,
               restrictedFields: item.restrictedFields.filter((f) => f !== field),
             }
-          : item
-      )
+          : item,
+      ),
     );
   };
 
   const handleSave = async () => {
     const { committedRestrictions, nextDrafts } = commitRestrictionDrafts(
       restrictions,
-      draftFieldsByCode
+      draftFieldsByCode,
     );
     setRestrictions(committedRestrictions);
     setDraftFieldsByCode(nextDrafts);
@@ -254,27 +249,53 @@ export function SetRestrictionsDialog({
         </div>
 
         {/* Bounded scrollable restrictions list so footer buttons remain visible */}
-        <div data-testid="restrictions-list-scroll" className="min-h-0 flex-1 space-y-3 overflow-y-auto pe-1">
+        <div
+          data-testid="restrictions-list-scroll"
+          className="min-h-0 flex-1 space-y-3 overflow-y-auto pe-1"
+        >
           {restrictions.length === 0 ? (
-            <p className="py-6 text-center text-sm text-nx-ink-3">{t("userGroups.noRestrictions")}</p>
+            <p className="py-6 text-center text-sm text-nx-ink-3">
+              {t("userGroups.noRestrictions")}
+            </p>
           ) : (
             restrictions.map((restriction, rIndex) => (
               <RestrictionRowCard
-                key={restriction.permissionCode} restriction={restriction} index={rIndex} open={open}
-                canReadCustomFields={canReadCustomFields} availablePermissions={availablePermissions}
-                draftField={draftFieldsByCode[restriction.permissionCode] ?? ""} t={t}
-                onDraftFieldChange={setRowDraftField} onRemoveRestriction={removeRestriction}
-                onAddField={addField} onRemoveField={removeField}
+                key={restriction.permissionCode}
+                restriction={restriction}
+                index={rIndex}
+                open={open}
+                canReadCustomFields={canReadCustomFields}
+                availablePermissions={availablePermissions}
+                draftField={draftFieldsByCode[restriction.permissionCode] ?? ""}
+                t={t}
+                onDraftFieldChange={setRowDraftField}
+                onRemoveRestriction={removeRestriction}
+                onAddField={addField}
+                onRemoveField={removeField}
               />
             ))
           )}
         </div>
 
-        <div data-testid="set-restrictions-footer" className="flex shrink-0 justify-end gap-2 border-t border-nx-line pt-4">
-          <Button type="button" variant="outline" data-skip-blur-commit="true" onClick={() => handleClose(false)} disabled={isSubmitting}>
+        <div
+          data-testid="set-restrictions-footer"
+          className="flex shrink-0 justify-end gap-2 border-t border-nx-line pt-4"
+        >
+          <Button
+            type="button"
+            variant="outline"
+            data-skip-blur-commit="true"
+            onClick={() => handleClose(false)}
+            disabled={isSubmitting}
+          >
             {t("common.cancel")}
           </Button>
-          <Button type="button" onClick={handleSave} loading={isSubmitting} data-testid="save-restrictions-button">
+          <Button
+            type="button"
+            onClick={handleSave}
+            loading={isSubmitting}
+            data-testid="save-restrictions-button"
+          >
             {t("userGroups.restrictionsTab.saveRestrictions")}
           </Button>
         </div>

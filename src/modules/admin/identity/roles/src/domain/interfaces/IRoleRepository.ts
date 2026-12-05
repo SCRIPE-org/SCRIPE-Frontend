@@ -28,6 +28,8 @@ export interface RoleListParams {
   search?: string;
   tenantId?: string;
   strict?: boolean;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /**
@@ -37,6 +39,8 @@ export interface CurrentTenantRoleListParams {
   page: number;
   pageSize: number;
   search?: string;
+  sortBy?: string;
+  sortDirection?: "asc" | "desc";
 }
 
 /**
@@ -118,7 +122,7 @@ export interface IRoleRepository {
    */
   getTenantAvailablePermissionsGrouped(
     tenantId: string,
-    search?: string
+    search?: string,
   ): Promise<PermissionModuleGroup[]>;
 
   /**
@@ -143,7 +147,7 @@ export interface IRoleRepository {
   upsertRoleWorkspaceEntries(
     roleId: string,
     policies: UpsertRoleWorkspaceEntryInput[],
-    rowVersion?: string | null
+    rowVersion?: string | null,
   ): Promise<RoleWorkspaceEntryPolicy[]>;
 
   /**

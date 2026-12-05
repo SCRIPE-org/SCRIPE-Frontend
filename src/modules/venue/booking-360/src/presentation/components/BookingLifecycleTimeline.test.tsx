@@ -6,7 +6,7 @@ import { BookingLifecycleTimeline } from "./BookingLifecycleTimeline";
 const item = (
   transitionCode: string,
   occurredAtUtc: string,
-  toStatus: Booking360HistoryItem["toStatus"]
+  toStatus: Booking360HistoryItem["toStatus"],
 ): Booking360HistoryItem => ({
   fromStatus: null,
   toStatus,
@@ -27,7 +27,7 @@ describe("BookingLifecycleTimeline", () => {
         locale="en"
         timeZoneId="UTC"
         t={(key) => key}
-      />
+      />,
     );
 
     const rows = within(screen.getByRole("list")).getAllByRole("listitem");

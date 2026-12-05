@@ -2,7 +2,10 @@
 
 import type { Node } from "@xyflow/react";
 import type { CrmCustomFieldDefinition } from "@modules/crm";
-import type { CrmWorkflowStageNode, CrmWorkflowTransition } from "../components/studio/CrmWorkflowCanvas2D";
+import type {
+  CrmWorkflowStageNode,
+  CrmWorkflowTransition,
+} from "../components/studio/CrmWorkflowCanvas2D";
 import type { StagePortId } from "./crmWorkflowEdgeRouting";
 
 interface BuildWorkflowCanvasNodesParams {

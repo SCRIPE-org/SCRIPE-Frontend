@@ -45,7 +45,7 @@ export class QualificationModel {
     public readonly institution: string,
     public readonly awardedOn: Date,
     public readonly createdAt: string,
-    public readonly modifiedAt?: string
+    public readonly modifiedAt?: string,
   ) {}
 
   /**
@@ -59,7 +59,7 @@ export class QualificationModel {
       json.institution,
       json.awardedOn,
       json.createdAt,
-      json.modifiedAt
+      json.modifiedAt,
     );
   }
 

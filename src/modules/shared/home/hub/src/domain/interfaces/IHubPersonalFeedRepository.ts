@@ -1,7 +1,4 @@
-import type {
-  HubNotificationsFeed,
-  HubSignInActivityFeed,
-} from "../entities/HubPersonalFeed";
+import type { HubNotificationsFeed, HubSignInActivityFeed } from "../entities/HubPersonalFeed";
 
 /** Repository contract exposing personal notifications and sign-in activity for `/hub`. */
 export interface IHubPersonalFeedRepository {

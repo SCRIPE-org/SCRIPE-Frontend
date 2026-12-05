@@ -83,7 +83,7 @@ export function useMapPanZoom() {
       const target = calculateZoomViewBox(vbRef.current, rect, factor, clientX, clientY);
       animateToViewBox(target);
     },
-    [animateToViewBox]
+    [animateToViewBox],
   );
 
   const resetMap = useCallback(() => {
@@ -100,7 +100,7 @@ export function useMapPanZoom() {
       const target = calculateCountryViewBox(country, rect);
       animateToViewBox(target);
     },
-    [animateToViewBox]
+    [animateToViewBox],
   );
 
   const handleCountrySelect = useCallback(
@@ -112,7 +112,7 @@ export function useMapPanZoom() {
         fitCountry(country);
       }
     },
-    [fitCountry]
+    [fitCountry],
   );
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {

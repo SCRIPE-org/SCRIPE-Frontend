@@ -116,7 +116,7 @@ function PaletteItem({
         "transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
         "hover:border-nx-line-hi hover:bg-nx-hover",
         isDragging && "opacity-40",
-        isEnterprise && "opacity-60"
+        isEnterprise && "opacity-60",
       )}
     >
       {/*
@@ -162,7 +162,7 @@ function PaletteItem({
           className={cn(
             "h-auto",
             ICON_CONTROL,
-            "shrink-0 text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
+            "shrink-0 text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent",
           )}
           onClick={(e) => {
             e.stopPropagation();
@@ -190,7 +190,7 @@ function BuilderCanvas({ onSelectWidget }: { onSelectWidget: (id: string | null)
       className={cn(
         "relative min-h-[300px] rounded-nx-lg border-2 border-dashed",
         "transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-        isOver ? "border-nx-accent bg-nx-accent-wash" : "border-nx-line bg-nx-hover"
+        isOver ? "border-nx-accent bg-nx-accent-wash" : "border-nx-line bg-nx-hover",
       )}
     >
       {store.widgets.length === 0 ? (
@@ -228,7 +228,7 @@ function BuilderCanvas({ onSelectWidget }: { onSelectWidget: (id: string | null)
                     "relative cursor-pointer rounded-nx-lg ring-2 ring-transparent",
                     "transition-[box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
                     "focus-visible:shadow-nx-focus focus-visible:outline-none",
-                    isSelected && "ring-nx-accent"
+                    isSelected && "ring-nx-accent",
                   )}
                   style={{
                     gridColumn: w.gridColumn,
@@ -309,7 +309,7 @@ function WidgetPropsPanel() {
             className={cn(
               "h-auto",
               ICON_CONTROL,
-              "text-nx-danger hover:bg-destructive/10 hover:text-nx-danger"
+              "text-nx-danger hover:bg-destructive/10 hover:text-nx-danger",
             )}
             aria-label={t("dashboard.builder.remove")}
             onClick={() => store.removeWidget(widget.id)}
@@ -608,7 +608,7 @@ export function DashboardBuilderPanel({
         store.addWidget(type);
       }
     },
-    [store]
+    [store],
   );
 
   const dragActiveEntry = dragActiveType

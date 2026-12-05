@@ -23,7 +23,10 @@ export function CrmReportsFunnelAndTouchpointsColumn({
 
   return (
     <div className="lg:col-span-5 space-y-5">
-      <Card className="rounded-nx-lg border border-nx-line bg-nx-surface p-5 space-y-4" data-testid="report-lead-funnel-card">
+      <Card
+        className="rounded-nx-lg border border-nx-line bg-nx-surface p-5 space-y-4"
+        data-testid="report-lead-funnel-card"
+      >
         <div className="flex items-center justify-between border-b border-nx-line pb-3">
           <div>
             <div className="flex items-center gap-2">
@@ -46,19 +49,47 @@ export function CrmReportsFunnelAndTouchpointsColumn({
 
         <div className="space-y-2.5">
           {[
-            { label: t("crm.reports.funnelStep1"), count: report.leadFunnel.newCount, badgeClass: "border-nx-line bg-nx-raised text-nx-ink" },
-            { label: t("crm.reports.funnelStep2"), count: report.leadFunnel.workingCount, badgeClass: "border-info/30 bg-info/10 text-info" },
-            { label: t("crm.reports.funnelStep3"), count: report.leadFunnel.qualifiedCount, badgeClass: "border-nx-accent/30 bg-nx-accent-wash text-nx-accent" },
-            { label: t("crm.reports.funnelStep4"), count: report.leadFunnel.convertedCount, badgeClass: "border-success/30 bg-success/10 text-success" },
-            { label: t("crm.reports.funnelStepDisqualified"), count: report.leadFunnel.disqualifiedCount, badgeClass: "border-destructive/30 bg-destructive/10 text-destructive" },
+            {
+              label: t("crm.reports.funnelStep1"),
+              count: report.leadFunnel.newCount,
+              badgeClass: "border-nx-line bg-nx-raised text-nx-ink",
+            },
+            {
+              label: t("crm.reports.funnelStep2"),
+              count: report.leadFunnel.workingCount,
+              badgeClass: "border-info/30 bg-info/10 text-info",
+            },
+            {
+              label: t("crm.reports.funnelStep3"),
+              count: report.leadFunnel.qualifiedCount,
+              badgeClass: "border-primary/30 bg-nx-accent-wash text-nx-accent",
+            },
+            {
+              label: t("crm.reports.funnelStep4"),
+              count: report.leadFunnel.convertedCount,
+              badgeClass: "border-success/30 bg-success/10 text-success",
+            },
+            {
+              label: t("crm.reports.funnelStepDisqualified"),
+              count: report.leadFunnel.disqualifiedCount,
+              badgeClass: "border-destructive/30 bg-destructive/10 text-destructive",
+            },
           ].map((step) => {
-            const pct = report.leadFunnel.totalLeads > 0 ? Math.round((step.count / report.leadFunnel.totalLeads) * 100) : 0;
+            const pct =
+              report.leadFunnel.totalLeads > 0
+                ? Math.round((step.count / report.leadFunnel.totalLeads) * 100)
+                : 0;
             return (
-              <div key={step.label} className="rounded-nx-md border border-nx-line bg-nx-raised/40 px-3 py-2 flex items-center justify-between">
+              <div
+                key={step.label}
+                className="rounded-nx-md border border-nx-line bg-nx-raised px-3 py-2 flex items-center justify-between"
+              >
                 <span className="text-xs font-semibold text-nx-ink">{step.label}</span>
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] text-nx-ink-3">{pct}%</span>
-                  <Badge variant="outline" className={cn("text-xs font-bold", step.badgeClass)}>{step.count}</Badge>
+                  <Badge variant="outline" className={cn("text-xs font-bold", step.badgeClass)}>
+                    {step.count}
+                  </Badge>
                 </div>
               </div>
             );
@@ -66,7 +97,10 @@ export function CrmReportsFunnelAndTouchpointsColumn({
         </div>
       </Card>
 
-      <Card className="rounded-nx-lg border border-nx-line bg-nx-surface p-5 space-y-4" data-testid="report-activity-execution-card">
+      <Card
+        className="rounded-nx-lg border border-nx-line bg-nx-surface p-5 space-y-4"
+        data-testid="report-activity-execution-card"
+      >
         <div className="flex items-center justify-between border-b border-nx-line pb-3">
           <div className="flex items-center gap-2">
             <Clock className="size-4 text-nx-warning-strong" />
@@ -104,14 +138,18 @@ export function CrmReportsFunnelAndTouchpointsColumn({
               <span>{t("crm.reports.communicationsSentLabel")}</span>
               <Send className="size-3.5 text-success" />
             </div>
-            <div className="text-lg font-bold text-nx-ink">{report.activities.communicationsSentCount}</div>
+            <div className="text-lg font-bold text-nx-ink">
+              {report.activities.communicationsSentCount}
+            </div>
           </div>
           <div className="rounded-nx-md border border-nx-line bg-nx-raised p-3 space-y-1">
             <div className="flex items-center justify-between text-nx-ink-3">
               <span>{t("crm.reports.followUpTasksLabel")}</span>
               <CalendarCheck className="size-3.5 text-nx-warning-strong" />
             </div>
-            <div className="text-lg font-bold text-nx-ink">{report.activities.followUpsCreatedCount}</div>
+            <div className="text-lg font-bold text-nx-ink">
+              {report.activities.followUpsCreatedCount}
+            </div>
           </div>
         </div>
       </Card>

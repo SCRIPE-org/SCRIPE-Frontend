@@ -128,7 +128,7 @@ export function useAssignToGroupViewModel({
 
   const finalizePartialOrFullCommit = async (
     committedCount: number,
-    secondaryQueryKey: readonly string[]
+    secondaryQueryKey: readonly string[],
   ) => {
     if (committedCount <= 0) return;
     queryClient.invalidateQueries({ queryKey: userGroupKeys.lists() });

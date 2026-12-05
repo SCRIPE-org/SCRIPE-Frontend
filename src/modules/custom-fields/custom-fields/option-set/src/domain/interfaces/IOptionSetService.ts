@@ -31,7 +31,7 @@ export interface IOptionSetService {
    * ARRAY, not a `PagedResult` envelope. Ordered by `labelEn` then `stableKey` server-side, so
    * callers must not re-sort by anything else.
    */
-  getAll(): Promise<OptionSetModel[]>;
+  getAll(params?: { sortBy?: string; sortDirection?: "asc" | "desc" }): Promise<OptionSetModel[]>;
 
   /**
    * `GET /v1/custom-fields/option-sets/{id}`
@@ -77,7 +77,7 @@ export interface IOptionSetService {
    */
   createVersion(
     optionSetId: string,
-    data: OptionSetVersionItemsRequestJson
+    data: OptionSetVersionItemsRequestJson,
   ): Promise<{ id: string }>;
 
   /**
@@ -106,7 +106,7 @@ export interface IOptionSetService {
    */
   bind(
     fieldVersionId: string,
-    data: BindOptionSetRequestJson
+    data: BindOptionSetRequestJson,
   ): Promise<OptionSetBindingResultModel>;
 
   /**
@@ -121,7 +121,7 @@ export interface IOptionSetService {
    */
   rebind(
     fieldVersionId: string,
-    data: BindOptionSetRequestJson
+    data: BindOptionSetRequestJson,
   ): Promise<OptionSetBindingResultModel>;
 
   /**

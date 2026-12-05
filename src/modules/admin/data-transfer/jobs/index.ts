@@ -2,10 +2,7 @@
  * Data transfer execution jobs sub-module barrel exports.
  */
 export { DataTransferJob } from "./src/domain/entities/DataTransferJob";
-export type {
-  IJobsRepository,
-  JobsQueryParams,
-} from "./src/domain/interfaces/IJobsRepository";
+export type { IJobsRepository, JobsQueryParams } from "./src/domain/interfaces/IJobsRepository";
 export type { IJobsService } from "./src/domain/interfaces/IJobsService";
 export type { DataTransferJobModel } from "./src/data/models/DataTransferJobModel";
 export { DataTransferJobMapper } from "./src/data/mappers/DataTransferJobMapper";

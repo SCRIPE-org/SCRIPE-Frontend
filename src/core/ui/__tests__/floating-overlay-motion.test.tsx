@@ -24,13 +24,7 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from "../context-menu";
-import {
-  Menubar,
-  MenubarContent,
-  MenubarItem,
-  MenubarMenu,
-  MenubarTrigger,
-} from "../menubar";
+import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarTrigger } from "../menubar";
 import { CreatableCombobox } from "../creatable-combobox";
 import { DatePicker } from "../date-picker";
 import { NotificationBell } from "../notification/NotificationBell";
@@ -39,8 +33,7 @@ let mockDirection: "ltr" | "rtl" = "ltr";
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({
-    t: (key: string, params?: Record<string, unknown>) =>
-      (params?.defaultValue as string) ?? key,
+    t: (key: string, params?: Record<string, unknown>) => (params?.defaultValue as string) ?? key,
     language: mockDirection === "rtl" ? "ar" : "en",
     direction: mockDirection,
   }),
@@ -80,7 +73,7 @@ afterEach(() => {
 function expectCommonOverlayMotion(
   el: HTMLElement,
   expectedOriginClass: string,
-  options: { hasOpenStateVariant?: boolean } = {}
+  options: { hasOpenStateVariant?: boolean } = {},
 ) {
   const { hasOpenStateVariant = true } = options;
   expect(el.className).toContain(expectedOriginClass);
@@ -116,14 +109,17 @@ describe("Floating overlay trigger-origin motion & positioning invariants", () =
             </DropdownMenuSubContent>
           </DropdownMenuSub>
         </DropdownMenuContent>
-      </DropdownMenu>
+      </DropdownMenu>,
     );
 
     const menus = screen.getAllByRole("menu");
     expect(menus).toHaveLength(2);
 
     for (const menu of menus) {
-      expectCommonOverlayMotion(menu, "origin-[var(--radix-dropdown-menu-content-transform-origin)]");
+      expectCommonOverlayMotion(
+        menu,
+        "origin-[var(--radix-dropdown-menu-content-transform-origin)]",
+      );
       expect(menu.className).toContain("motion-safe:data-[side=bottom]:slide-in-from-top-0.5");
       expect(menu.className).toContain("motion-safe:data-[side=top]:slide-in-from-bottom-0.5");
       expect(menu).toHaveAttribute("dir", "ltr");
@@ -141,11 +137,11 @@ describe("Floating overlay trigger-origin motion & positioning invariants", () =
           </TooltipTrigger>
           <TooltipContent>Tooltip body</TooltipContent>
         </Tooltip>
-      </TooltipProvider>
+      </TooltipProvider>,
     );
 
     const content = document.body.querySelector(
-      "[data-radix-popper-content-wrapper] [data-side]"
+      "[data-radix-popper-content-wrapper] [data-side]",
     ) as HTMLElement;
     expect(content).not.toBeNull();
     expectCommonOverlayMotion(content, "origin-[var(--radix-tooltip-content-transform-origin)]", {
@@ -164,7 +160,7 @@ describe("Floating overlay trigger-origin motion & positioning invariants", () =
         <SelectContent>
           <SelectItem value="a">Football</SelectItem>
         </SelectContent>
-      </Select>
+      </Select>,
     );
 
     const listbox = screen.getByRole("listbox");
@@ -184,7 +180,7 @@ describe("Floating overlay trigger-origin motion & positioning invariants", () =
           <PopoverContent>Filter panel</PopoverContent>
         </Popover>
         <CreatableCombobox options={["Maadi"]} value="" onChange={vi.fn()} />
-      </>
+      </>,
     );
 
     const dialog = screen.getByRole("dialog");
@@ -196,7 +192,10 @@ describe("Floating overlay trigger-origin motion & positioning invariants", () =
     render(<CreatableCombobox options={["Maadi"]} value="" onChange={vi.fn()} />);
     fireEvent.click(screen.getByRole("combobox"));
     const comboboxDialog = screen.getByRole("dialog");
-    expectCommonOverlayMotion(comboboxDialog, "origin-[var(--radix-popover-content-transform-origin)]");
+    expectCommonOverlayMotion(
+      comboboxDialog,
+      "origin-[var(--radix-popover-content-transform-origin)]",
+    );
     expect(comboboxDialog.className).toContain("w-[var(--radix-popover-trigger-width)]");
   });
 
@@ -207,11 +206,14 @@ describe("Floating overlay trigger-origin motion & positioning invariants", () =
           <a href="#coach">Coach</a>
         </HoverCardTrigger>
         <HoverCardContent>Coach stats</HoverCardContent>
-      </HoverCard>
+      </HoverCard>,
     );
 
     const hoverCard = screen.getByText("Coach stats");
-    expectCommonOverlayMotion(hoverCard, "origin-[var(--radix-hover-card-content-transform-origin)]");
+    expectCommonOverlayMotion(
+      hoverCard,
+      "origin-[var(--radix-hover-card-content-transform-origin)]",
+    );
     expect(hoverCard.className).toContain("motion-safe:data-[side=left]:slide-in-from-right-0.5");
   });
 
@@ -223,7 +225,7 @@ describe("Floating overlay trigger-origin motion & positioning invariants", () =
         <ContextMenuContent>
           <ContextMenuItem>Inspect</ContextMenuItem>
         </ContextMenuContent>
-      </ContextMenu>
+      </ContextMenu>,
     );
 
     fireEvent.contextMenu(screen.getByText("Right click area"), { clientX: 60, clientY: 60 });
@@ -242,7 +244,7 @@ describe("Floating overlay trigger-origin motion & positioning invariants", () =
             <MenubarItem>Export</MenubarItem>
           </MenubarContent>
         </MenubarMenu>
-      </Menubar>
+      </Menubar>,
     );
 
     const menu = screen.getByRole("menu");
@@ -255,7 +257,7 @@ describe("Floating overlay trigger-origin motion & positioning invariants", () =
       <>
         <NotificationBell />
         <DatePicker id="dp" value="" onChange={vi.fn()} />
-      </>
+      </>,
     );
 
     const bellPanel = screen.getByRole("dialog", { name: "notifications.title" });
@@ -281,13 +283,19 @@ describe("Floating overlay trigger-origin motion & positioning invariants", () =
     const css = fs.readFileSync(cssPath, "utf-8");
 
     expect(css).toMatch(
-      /\[data-radix-popper-content-wrapper\],\s*\.recharts-tooltip-wrapper\s*\{[^}]*transition:\s*none\s*!important;[^}]*animation:\s*none\s*!important;/
+      /\[data-radix-popper-content-wrapper\],\s*\.recharts-tooltip-wrapper\s*\{[^}]*transition:\s*none\s*!important;[^}]*animation:\s*none\s*!important;/,
     );
     expect(css).not.toContain("nxExpandIn");
     expect(css).not.toMatch(/:root\[data-animation="(?:minimal|moderate|high)"\]\s*\*/);
-    expect(css).not.toMatch(/:root\[data-animation="(?:moderate|high)"\]\s*\[data-radix-menu-content\]/);
-    expect(css).not.toMatch(/:root\[data-animation="(?:moderate|high)"\]\s*\[data-radix-popper-content-wrapper\]\s*>\s*div/);
-    expect(css).not.toMatch(/:root\[data-animation="(?:moderate|high)"\]\s*\[role="(?:menu|tooltip)"\]/);
+    expect(css).not.toMatch(
+      /:root\[data-animation="(?:moderate|high)"\]\s*\[data-radix-menu-content\]/,
+    );
+    expect(css).not.toMatch(
+      /:root\[data-animation="(?:moderate|high)"\]\s*\[data-radix-popper-content-wrapper\]\s*>\s*div/,
+    );
+    expect(css).not.toMatch(
+      /:root\[data-animation="(?:moderate|high)"\]\s*\[role="(?:menu|tooltip)"\]/,
+    );
 
     // Reduced-motion & data-animation="none" wildcards stay intact
     expect(css).toMatch(/:root\[data-animation="none"\]\s*\*/);
@@ -299,12 +307,12 @@ describe("Floating overlay trigger-origin motion & positioning invariants", () =
     expect(css).toMatch(/:root\[data-animation="high"\]\s*\{[^}]*--nx-t-micro:/);
 
     // Descendant stagger selectors exclude floating overlays and spin/pulse utilities
-    expect(css).toContain('[data-radix-popper-content-wrapper] *');
+    expect(css).toContain("[data-radix-popper-content-wrapper] *");
     expect(css).toContain('[data-dropdown-portal="true"] *');
     expect(css).toContain('[role="menu"] *');
     expect(css).toContain('[role="listbox"] *');
     expect(css).toContain('[role="tooltip"] *');
-    expect(css).toContain('.animate-spin');
-    expect(css).toContain('.animate-pulse');
+    expect(css).toContain(".animate-spin");
+    expect(css).toContain(".animate-pulse");
   });
 });

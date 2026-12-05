@@ -174,7 +174,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     await handleOidcCallback(
       new URLSearchParams("code=auth-code&state=state-1"),
       ctx.deps,
-      ctx.setters
+      ctx.setters,
     );
 
     expect(ctx.setTwoFactorPending).toHaveBeenCalledWith({
@@ -202,7 +202,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     await handleSamlCallback(
       new URLSearchParams("code=opaque-saml-code&state=saml-state"),
       ctx.deps,
-      ctx.setters
+      ctx.setters,
     );
 
     expect(ctx.setTwoFactorPending).toHaveBeenCalledWith({
@@ -229,7 +229,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     await handleOidcCallback(
       new URLSearchParams("code=link-code&state=link-state"),
       ctx.deps,
-      ctx.setters
+      ctx.setters,
     );
 
     expect(sessionStorage.getItem("sso_linking")).toBeNull();
@@ -252,11 +252,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     sessionStorage.setItem("sso_linking", "true");
     const ctx = buildDeps();
 
-    await handleOidcCallback(
-      new URLSearchParams("error=access_denied"),
-      ctx.deps,
-      ctx.setters
-    );
+    await handleOidcCallback(new URLSearchParams("error=access_denied"), ctx.deps, ctx.setters);
 
     expect(sessionStorage.getItem("sso_linking")).toBeNull();
     expect(ctx.redirectTo).toHaveBeenCalledWith("/account/security?error=access_denied");
@@ -288,7 +284,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
       expect.objectContaining({ id: "u-1" }),
       ["tenants.view"],
       ["TenantAdmin"],
-      true
+      true,
     );
     expect(mockSetSubscriptionInfo).toHaveBeenCalledWith("Active", null, "Enterprise");
     expect(mockSetMustChangePassword).toHaveBeenCalledWith(false);
@@ -376,7 +372,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
       "sso-jwt-1",
       { status: "Active", mustChangePassword: false },
       ctx.deps,
-      ctx.setters
+      ctx.setters,
     );
     await vi.advanceTimersByTimeAsync(350);
     expect(ctx.redirectTo).toHaveBeenCalledWith("/");
@@ -386,7 +382,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
       "sso-jwt-2",
       { status: "PendingPayment", mustChangePassword: false },
       ctx.deps,
-      ctx.setters
+      ctx.setters,
     );
     await vi.advanceTimersByTimeAsync(350);
     expect(ctx.redirectTo).toHaveBeenCalledWith("/activate-workspace");
@@ -396,7 +392,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
       "sso-jwt-3",
       { status: "PendingPayment", mustChangePassword: true },
       ctx.deps,
-      ctx.setters
+      ctx.setters,
     );
     await vi.advanceTimersByTimeAsync(350);
     expect(ctx.redirectTo).toHaveBeenCalledWith("/change-password");
@@ -404,11 +400,11 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
   });
 
   it("redirect-safety allows validated backend OIDC/SAML resume paths while blocking arbitrary external and javascript URLs", () => {
-    expect(
-      getSafeRedirectPath("http://localhost:5035/connect/authorize?client_id=app1")
-    ).toBe("http://localhost:5035/connect/authorize?client_id=app1");
+    expect(getSafeRedirectPath("http://localhost:5035/connect/authorize?client_id=app1")).toBe(
+      "http://localhost:5035/connect/authorize?client_id=app1",
+    );
     expect(getSafeRedirectPath("http://localhost:5035/api/v1/auth/saml/sso?id=1")).toBe(
-      "http://localhost:5035/api/v1/auth/saml/sso?id=1"
+      "http://localhost:5035/api/v1/auth/saml/sso?id=1",
     );
     expect(getSafeRedirectPath("/authorize?client_id=app1")).toBe("/authorize?client_id=app1");
 
@@ -440,12 +436,12 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     await handleOidcCallback(
       new URLSearchParams("code=user-code&state=user-state"),
       ctx.deps,
-      ctx.setters
+      ctx.setters,
     );
     await vi.advanceTimersByTimeAsync(350);
 
     expect(ctx.redirectTo).toHaveBeenCalledWith(
-      `/?redirect=${encodeURIComponent("/portal/bookings")}`
+      `/?redirect=${encodeURIComponent("/portal/bookings")}`,
     );
 
     window.history.replaceState({}, "", originalUrl);
@@ -471,7 +467,7 @@ describe("useSsoCallbackHandlers, useTokenLogin & useQrSignInViewModel (BAM-01, 
     await handleOidcCallback(
       new URLSearchParams("code=adm-code&state=adm-state"),
       ctx.deps,
-      ctx.setters
+      ctx.setters,
     );
     await vi.advanceTimersByTimeAsync(350);
 

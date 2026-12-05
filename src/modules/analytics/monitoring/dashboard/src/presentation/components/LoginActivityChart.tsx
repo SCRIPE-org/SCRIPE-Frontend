@@ -57,7 +57,7 @@ export const LoginActivityChart = memo(function LoginActivityChart({
         color: failedColor,
       },
     }),
-    [t, successColor, failedColor]
+    [t, successColor, failedColor],
   );
 
   const chartData = useMemo(
@@ -67,7 +67,7 @@ export const LoginActivityChart = memo(function LoginActivityChart({
         successCount: point.successCount,
         failedCount: point.failedCount,
       })),
-    [data]
+    [data],
   );
 
   return (

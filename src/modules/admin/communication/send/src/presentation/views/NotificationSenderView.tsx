@@ -99,7 +99,7 @@ export function NotificationSenderView(): React.JSX.Element {
                 <span
                   className={cn(
                     "text-xs tabular-nums",
-                    vm.title.length > TITLE_MAX ? "text-destructive" : "text-nx-ink-3"
+                    vm.title.length > TITLE_MAX ? "text-destructive" : "text-nx-ink-3",
                   )}
                 >
                   {vm.title.length}/{TITLE_MAX}
@@ -112,7 +112,7 @@ export function NotificationSenderView(): React.JSX.Element {
                 onChange={(e) => vm.setTitle(e.target.value)}
                 maxLength={TITLE_MAX}
                 className={cn(
-                  vm.fieldErrors.title && "border-destructive focus-visible:ring-destructive"
+                  vm.fieldErrors.title && "border-destructive focus-visible:ring-destructive",
                 )}
               />
             </div>
@@ -129,7 +129,7 @@ export function NotificationSenderView(): React.JSX.Element {
                 <span
                   className={cn(
                     "text-xs tabular-nums",
-                    vm.message.length > MESSAGE_MAX ? "text-destructive" : "text-nx-ink-3"
+                    vm.message.length > MESSAGE_MAX ? "text-destructive" : "text-nx-ink-3",
                   )}
                 >
                   {vm.message.length.toLocaleString()}/{MESSAGE_MAX.toLocaleString()}
@@ -142,7 +142,7 @@ export function NotificationSenderView(): React.JSX.Element {
                 onChange={(e) => vm.setMessage(e.target.value)}
                 rows={5}
                 className={cn(
-                  vm.fieldErrors.message && "border-destructive focus-visible:ring-destructive"
+                  vm.fieldErrors.message && "border-destructive focus-visible:ring-destructive",
                 )}
               />
             </div>

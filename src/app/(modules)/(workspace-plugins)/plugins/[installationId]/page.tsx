@@ -11,7 +11,7 @@ import { ModuleErrorBoundary } from "@core/ui/module-error-boundary";
  * H-07: Wires PluginFrame SDK to the installed plugin detail page.
  */
 const InstalledPluginDetailView = dynamic(() =>
-  import("@modules/plugins").then((m) => ({ default: m.InstalledPluginDetailView }))
+  import("@modules/plugins").then((m) => ({ default: m.InstalledPluginDetailView })),
 );
 
 export const metadata: Metadata = {

@@ -94,7 +94,10 @@ export function OpportunityStageProgressionCard({
             >
               <div className="flex items-center gap-1 min-w-0">
                 <span
-                  className={cn("w-2 h-2 rounded-full shrink-0", !customHexStyles.isValidHex && dotClass)}
+                  className={cn(
+                    "w-2 h-2 rounded-full shrink-0",
+                    !customHexStyles.isValidHex && dotClass,
+                  )}
                   style={customHexStyles.isValidHex ? customHexStyles.dotStyle : undefined}
                 />
                 <span className="font-mono text-[10px] shrink-0">{st.order}.</span>

@@ -40,7 +40,7 @@ export function useConvertedAmount() {
       const converted = (amount / fromRate) * toRate;
       return Math.round(converted * 100) / 100;
     },
-    [isConverting, displayCurrency, exchangeRates, ratesBaseCurrency]
+    [isConverting, displayCurrency, exchangeRates, ratesBaseCurrency],
   );
 
   /**
@@ -52,7 +52,7 @@ export function useConvertedAmount() {
       if (!isConverting) return nativeCurrency;
       return displayCurrency;
     },
-    [isConverting, displayCurrency]
+    [isConverting, displayCurrency],
   );
 
   /**
@@ -75,7 +75,7 @@ export function useConvertedAmount() {
         return `${currency} ${converted.toFixed(2)}`;
       }
     },
-    [convertAmount, getDisplayCurrency]
+    [convertAmount, getDisplayCurrency],
   );
 
   /**
@@ -98,7 +98,7 @@ export function useConvertedAmount() {
         return `Converted from ${fromCurrency} ${amount.toFixed(2)}`;
       }
     },
-    [isConverting, displayCurrency]
+    [isConverting, displayCurrency],
   );
 
   return useMemo(
@@ -119,6 +119,6 @@ export function useConvertedAmount() {
       isConverting,
       displayCurrency,
       displayMode,
-    ]
+    ],
   );
 }

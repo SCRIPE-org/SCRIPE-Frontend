@@ -33,7 +33,7 @@ export interface WorkspaceStartPagesSectionProps {
 
 function resolveCurrentWorkspaceMenuToken(
   ws: WorkspaceGroup,
-  catalog?: LandingTargetCatalog | null
+  catalog?: LandingTargetCatalog | null,
 ): string {
   const slug = ws.effectiveHomeMenuSlug?.trim().toLowerCase();
   if (slug) return `menu:${slug}`;
@@ -44,7 +44,7 @@ function resolveCurrentWorkspaceMenuToken(
     const matched = catalog.items.find(
       (item) =>
         item.workspaceKey.trim().toLowerCase() === wsKey &&
-        normalizeRoutePath(item.route) === route
+        normalizeRoutePath(item.route) === route,
     );
     if (matched) return `menu:${matched.slug.trim().toLowerCase()}`;
   }
@@ -55,9 +55,11 @@ function resolveCurrentWorkspaceMenuToken(
 function renderOriginBadge(
   ws: WorkspaceGroup,
   isSuperAdmin: boolean,
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: string, params?: Record<string, string | number>) => string,
 ) {
-  const isEnforced = (Boolean(ws.isEffectiveHomeEnforced) || ws.effectiveHomeSource === "RoleEnforced") && !isSuperAdmin;
+  const isEnforced =
+    (Boolean(ws.isEffectiveHomeEnforced) || ws.effectiveHomeSource === "RoleEnforced") &&
+    !isSuperAdmin;
   if (isEnforced) {
     return (
       <Badge
@@ -181,7 +183,7 @@ export function WorkspaceStartPagesSection({
           </Alert>
         )}
 
-        <div className="divide-y divide-nx-line rounded-nx-md border border-nx-line bg-nx-raised/40">
+        <div className="divide-y divide-nx-line rounded-nx-md border border-nx-line bg-nx-raised">
           {unlockedWorkspaces.map((ws) => {
             const wsKey = ws.workspaceKey.trim().toLowerCase();
             const wsLabel = ws.getLocalizedName(language);
@@ -253,7 +255,8 @@ export function WorkspaceStartPagesSection({
                       loading={isCatalogLoading || isMutatingRow}
                       disabled={isRowLocked || isMutatingRow}
                       placeholder={
-                        resolvedPageLabel || t("profile.preferences.workspaceEntryPickerPlaceholder")
+                        resolvedPageLabel ||
+                        t("profile.preferences.workspaceEntryPickerPlaceholder")
                       }
                       searchPlaceholder={t("profile.preferences.workspaceEntrySearchPlaceholder")}
                       emptyText={t("profile.preferences.workspaceEntryNoResults")}

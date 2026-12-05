@@ -3,7 +3,11 @@
 import { Card } from "@core/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
 import { ActivityTimeline } from "@modules/crm";
-import type { CrmOpportunity, CrmOpportunityStageHistory, DealContactRole } from "../../domain/entities/OpportunityEntity";
+import type {
+  CrmOpportunity,
+  CrmOpportunityStageHistory,
+  DealContactRole,
+} from "../../domain/entities/OpportunityEntity";
 import { OpportunityAuditTimeline } from "./OpportunityAuditTimeline";
 import { OpportunityCommercialAndCommitteeSection } from "./OpportunityCommercialAndCommitteeSection";
 import { OpportunityCommercialQuoteAndPlaybookSection } from "./OpportunityCommercialQuoteAndPlaybookSection";
@@ -32,19 +36,37 @@ export interface OpportunityDetailTabsSectionProps {
 
 /** Tabbed workspace inside Deal 360 uniting Playbook, Commercial Quote & Committee, and Activity Audit. */
 export function OpportunityDetailTabsSection({
-  t, isRtl, opp, stageHistory, contactRoles, fulfillmentRequested, isRequestingFulfillment, submitError,
-  onRequestFulfillmentHandoff, onAddContactRole, onRemoveContactRole,
+  t,
+  isRtl,
+  opp,
+  stageHistory,
+  contactRoles,
+  fulfillmentRequested,
+  isRequestingFulfillment,
+  submitError,
+  onRequestFulfillmentHandoff,
+  onAddContactRole,
+  onRemoveContactRole,
 }: OpportunityDetailTabsSectionProps) {
   return (
     <Tabs defaultValue="overview" className="space-y-4">
       <TabsList className="bg-nx-surface border border-nx-line p-1">
-        <TabsTrigger value="overview" className="text-xs data-[state=active]:bg-nx-accent-wash data-[state=active]:text-nx-accent font-semibold">
+        <TabsTrigger
+          value="overview"
+          className="text-xs data-[state=active]:bg-nx-accent-wash data-[state=active]:text-nx-accent font-semibold"
+        >
           {t("crmOpportunities.tabs.overview")}
         </TabsTrigger>
-        <TabsTrigger value="commercial" className="text-xs data-[state=active]:bg-nx-accent-wash data-[state=active]:text-nx-accent font-semibold">
+        <TabsTrigger
+          value="commercial"
+          className="text-xs data-[state=active]:bg-nx-accent-wash data-[state=active]:text-nx-accent font-semibold"
+        >
           {t("crmOpportunities.tabs.commercial")}
         </TabsTrigger>
-        <TabsTrigger value="activity" className="text-xs data-[state=active]:bg-nx-accent-wash data-[state=active]:text-nx-accent font-semibold">
+        <TabsTrigger
+          value="activity"
+          className="text-xs data-[state=active]:bg-nx-accent-wash data-[state=active]:text-nx-accent font-semibold"
+        >
           {t("crmOpportunities.tabs.activity")}
         </TabsTrigger>
       </TabsList>
@@ -74,7 +96,11 @@ export function OpportunityDetailTabsSection({
 
       <TabsContent value="activity" forceMount className="space-y-4 data-[state=inactive]:hidden">
         <Card className="p-5 border-nx-line bg-nx-surface">
-          <ActivityTimeline key={`${opp.id}-${opp.rowVersion || ""}`} opportunityId={opp.id} targetLabel={opp.title} />
+          <ActivityTimeline
+            key={`${opp.id}-${opp.rowVersion || ""}`}
+            opportunityId={opp.id}
+            targetLabel={opp.title}
+          />
         </Card>
         <OpportunityAuditTimeline stageHistory={stageHistory} isRtl={isRtl} />
       </TabsContent>

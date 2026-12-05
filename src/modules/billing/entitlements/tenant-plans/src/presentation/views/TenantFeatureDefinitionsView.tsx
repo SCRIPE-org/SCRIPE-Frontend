@@ -40,14 +40,14 @@ export function TenantFeatureDefinitionsView() {
     (item: TenantFeatureDefinition) => {
       router.push(`/entitlements/tenant-feature-definitions/${item.id}/edit`);
     },
-    [router]
+    [router],
   );
 
   const handleViewClick = useCallback(
     (item: TenantFeatureDefinition) => {
       router.push(`/entitlements/tenant-feature-definitions/${item.id}`);
     },
-    [router]
+    [router],
   );
 
   const config: CrudConfig<TenantFeatureDefinition> = useMemo(
@@ -55,10 +55,13 @@ export function TenantFeatureDefinitionsView() {
       titleKey: "entitlements.featureDefinitions.title",
       subtitleKey: "entitlements.featureDefinitions.description",
       resource: "tenant_feature_definitions",
+      integratedToolbar: true,
+      enableColumnResizing: true,
+      enableDensityToggle: true,
       stickyActions: true,
       entityTypeKey: "entitlements.tenant-feature-definition",
       columns,
-      customHeaderContent: (
+      toolbarContent: (
         <Badge variant="outline" className="w-fit text-xs">
           {t("entitlements.featureDefinitions.tier2Badge")}
         </Badge>
@@ -92,7 +95,7 @@ export function TenantFeatureDefinitionsView() {
         },
       ],
     }),
-    [columns, t, vm, handleCreateClick, handleEditClick, handleViewClick]
+    [columns, t, vm, handleCreateClick, handleEditClick, handleViewClick],
   );
 
   return <GenericCrudView viewModel={vm} config={config} />;

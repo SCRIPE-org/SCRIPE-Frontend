@@ -91,10 +91,10 @@ export function OptionSetEditorDialog({
   const [labelEn, setLabelEn] = useState(() => (open ? (optionSet?.labelEn ?? "") : ""));
   const [labelAr, setLabelAr] = useState(() => (open ? (optionSet?.labelAr ?? "") : ""));
   const [description, setDescription] = useState(() =>
-    open ? (optionSet?.description ?? "") : ""
+    open ? (optionSet?.description ?? "") : "",
   );
   const [isGlobal, setIsGlobal] = useState(() =>
-    open ? (optionSet?.isPlatformOwned ?? isPlatformContext) : isPlatformContext
+    open ? (optionSet?.isPlatformOwned ?? isPlatformContext) : isPlatformContext,
   );
 
   const optionSetId = optionSet?.id;
@@ -138,7 +138,7 @@ export function OptionSetEditorDialog({
         isGlobal,
       });
     },
-    [description, isEdit, isGlobal, isSaving, labelAr, labelEn, onSubmit, stableKey]
+    [description, isEdit, isGlobal, isSaving, labelAr, labelEn, onSubmit, stableKey],
   );
 
   if (effectiveReadOnlyReason !== null) {

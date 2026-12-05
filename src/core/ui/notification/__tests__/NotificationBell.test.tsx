@@ -81,7 +81,7 @@ describe("NotificationBell", () => {
       makeViewModel({
         isOpen: true,
         isError: true,
-      })
+      }),
     );
 
     render(<NotificationBell />);
@@ -193,7 +193,7 @@ describe("NotificationBell", () => {
     expect(resolveSafeActionHref("\\\\evil.example\\share")).toBeNull();
     expect(resolveSafeActionHref("/ok\n/path")).toBeNull();
     expect(resolveSafeActionHref("/venue/courts?page=2#top")).toBe(
-      "https://app.scripe.test/venue/courts?page=2#top"
+      "https://app.scripe.test/venue/courts?page=2#top",
     );
   });
 });

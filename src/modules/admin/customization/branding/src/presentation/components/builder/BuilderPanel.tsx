@@ -156,7 +156,7 @@ export function BuilderPanel({
     (type: CanvasComponentType) => {
       store.addComponent(type);
     },
-    [store]
+    [store],
   );
 
   // Selected component
@@ -297,7 +297,7 @@ export function BuilderPanel({
           <ChevronDown
             className={cn(
               "ms-auto h-3 w-3 transition-transform duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-              showTemplates && "rotate-180"
+              showTemplates && "rotate-180",
             )}
             aria-hidden="true"
           />
@@ -317,7 +317,7 @@ export function BuilderPanel({
                 }}
               >
                 {t(
-                  `studio.layout.${label.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())}`
+                  `studio.layout.${label.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())}`,
                 )}
               </Button>
             ))}
@@ -353,7 +353,7 @@ export function BuilderPanel({
             <ChevronDown
               className={cn(
                 "ms-0.5 h-3 w-3 transition-transform duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                showSaved && "rotate-180"
+                showSaved && "rotate-180",
               )}
               aria-hidden="true"
             />

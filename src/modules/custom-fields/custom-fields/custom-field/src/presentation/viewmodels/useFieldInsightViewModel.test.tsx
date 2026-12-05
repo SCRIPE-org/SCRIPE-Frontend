@@ -139,7 +139,7 @@ describe("requestDelete", () => {
     await expect(
       act(async () => {
         await result.current.requestDelete("enc-1");
-      })
+      }),
     ).rejects.toThrow("boom");
   });
 

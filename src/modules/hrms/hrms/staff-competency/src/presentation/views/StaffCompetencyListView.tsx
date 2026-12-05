@@ -7,14 +7,15 @@
 "use client";
 
 import React from "react";
+import { CellDate, CellStatusDot } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
 import { useStaffCompetencyViewModel } from "../viewmodels/useStaffCompetencyViewModel";
 import type { StaffCompetency } from "../../domain/entities/StaffCompetency";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { Badge } from "@core/ui/badge";
 import { resolveIntlLocale } from "@core/common/utils";
 import { HRMS_PERMISSIONS } from "@modules/hrms/permission-constants";
 
@@ -28,34 +29,49 @@ export const StaffCompetencyListView = React.memo(function StaffCompetencyListVi
   const { t, language } = useI18n();
   const locale = resolveIntlLocale(language);
 
+  const columns: DataGridColumn<StaffCompetency>[] = [
+    {
+      key: "competencyName",
+      label: t("staffCompetency.fields.competencyName"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+    },
+    {
+      key: "level",
+      label: t("staffCompetency.fields.level"),
+      sortable: true,
+      priority: "core",
+      render: (value: string) => <CellStatusDot label={value} tone="accent" />,
+    },
+    {
+      key: "staffMemberId",
+      label: t("staffCompetency.fields.staffMemberId"),
+      sortable: true,
+      priority: "secondary",
+    },
+    {
+      key: "createdAt",
+      label: t("common.createdAt"),
+      priority: "detail",
+      render: (value: string) => <CellDate value={value} format="medium" locale={locale} muted />,
+    },
+  ];
+
   const config: CrudConfig<StaffCompetency> = {
     titleKey: "staffCompetency.title",
     subtitleKey: "staffCompetency.description",
     resource: "staff-competencies",
     entityTypeKey: "hrms.staff-competency",
-    columns: [
-      {
-        key: "competencyName",
-        label: t("staffCompetency.fields.competencyName"),
-        sortable: true,
-      },
-      {
-        key: "level",
-        label: t("staffCompetency.fields.level"),
-        sortable: true,
-        render: (value: string) => <Badge variant="secondary">{value}</Badge>,
-      },
-      {
-        key: "staffMemberId",
-        label: t("staffCompetency.fields.staffMemberId"),
-        sortable: true,
-      },
-      {
-        key: "createdAt",
-        label: t("common.createdAt"),
-        render: (value: string) => (value ? new Date(value).toLocaleDateString(locale) : "-"),
-      },
-    ],
+    tableId: "hrms.staff-competencies",
+    layoutPreset: "operational-split",
+    defaultSummaryCollapsed: true,
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    kpiCollapsible: true,
+    statusTabsVariant: "underline",
+    enableDensityToggle: true,
+    columns,
     createFields: [
       {
         name: "staffMemberId",
@@ -133,7 +149,7 @@ export const StaffCompetencyListView = React.memo(function StaffCompetencyListVi
         requiredPermission: HRMS_PERMISSIONS.STAFF_COMPETENCY_DELETE,
       },
     ],
-    // F-85: opts this list into real server-side sort (see StaffMemberListView
+    // Opts this list into real server-side sort (see EmployeeDirectoryView
     // for the full rationale). Unset, a column click stays client-side-only.
     customTableProps: {
       sortColumn: vm.sortBy,

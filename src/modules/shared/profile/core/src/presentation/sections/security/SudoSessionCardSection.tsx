@@ -41,7 +41,10 @@ export function SudoSessionCardSection({
       <CardHeader className="pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <Fingerprint className="h-4 w-4 text-nx-accent" style={{ minWidth: 16, minHeight: 16 }} />
+            <Fingerprint
+              className="h-4 w-4 text-nx-accent"
+              style={{ minWidth: 16, minHeight: 16 }}
+            />
             <CardTitle className="text-sm font-bold text-nx-ink">
               {t("profile.sudo.sectionTitle")}
             </CardTitle>

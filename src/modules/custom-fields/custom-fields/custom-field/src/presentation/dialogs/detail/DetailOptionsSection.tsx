@@ -20,22 +20,22 @@ export function DetailOptionsSection({
 
   return (
     <section className="space-y-3">
-      <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        <ListFilter className="h-3.5 w-3.5" aria-hidden="true" />
+      <h3 className="flex items-center gap-2 text-xs font-semibold text-nx-ink-2">
+        <ListFilter className="h-3.5 w-3.5 text-nx-ink-3" aria-hidden="true" />
         {t("customField.details.sections.options", {
           count: optionsList.length,
         })}
       </h3>
       {optionsList.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">
+        <div className="rounded-nx-md border border-dashed border-nx-line p-4 text-center text-xs text-nx-ink-3">
           {t("customField.details.optionsTable.empty")}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border">
+        <div className="overflow-hidden rounded-nx-md border border-nx-line bg-nx-surface">
           <Table>
-            <TableHeader>
-              <TableRow className="bg-muted/40 hover:bg-muted/40">
-                <TableHead className="w-12 text-center">
+            <TableHeader sticky>
+              <TableRow className="bg-nx-raised hover:bg-nx-raised">
+                <TableHead variant="numeric" className="w-12 text-center">
                   {t("customField.details.optionsTable.index")}
                 </TableHead>
                 <TableHead>{t("customField.details.optionsTable.labelEn")}</TableHead>
@@ -45,12 +45,12 @@ export function DetailOptionsSection({
             <TableBody>
               {optionsList.map((row, idx) => (
                 <TableRow key={idx}>
-                  <TableCell className="text-center font-mono text-xs text-muted-foreground">
+                  <TableCell variant="numeric" className="text-center text-xs text-nx-ink-3">
                     {idx + 1}
                   </TableCell>
-                  <TableCell className="text-sm font-medium">{row.en || "—"}</TableCell>
-                  <TableCell className="text-sm">
-                    {row.ar || <span className="text-muted-foreground">—</span>}
+                  <TableCell className="text-sm font-medium text-nx-ink">{row.en || "—"}</TableCell>
+                  <TableCell className="text-sm text-nx-ink-2">
+                    {row.ar || <span className="text-nx-ink-3">—</span>}
                   </TableCell>
                 </TableRow>
               ))}

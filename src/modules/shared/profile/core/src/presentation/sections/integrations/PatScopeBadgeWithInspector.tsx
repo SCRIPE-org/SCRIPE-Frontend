@@ -25,7 +25,7 @@ export interface PatScopeTierMeta {
 export function getPatScopeTierMeta(
   scope: Pick<PatScopeOption, "action" | "code">,
   t: (key: string, params?: Record<string, string | number>) => string,
-  readSurface: "ground" | "surface" = "ground"
+  readSurface: "ground" | "surface" = "ground",
 ): PatScopeTierMeta {
   const tier = classifyPatScopeAccess(scope.action || scope.code);
   const tierLabel =
@@ -49,7 +49,7 @@ export function getPatScopeTierMeta(
 export function resolvePatScopeOption(
   code: string,
   catalogByCode: Map<string, PatScopeOption>,
-  scopeDetails?: PatScopeOption[]
+  scopeDetails?: PatScopeOption[],
 ): PatScopeOption {
   const match =
     scopeDetails?.find((d) => d.code.toLowerCase() === code.toLowerCase()) ??
@@ -57,8 +57,17 @@ export function resolvePatScopeOption(
   if (match) return match;
   const mod = code.split(/[.:]/)[0] || "General";
   return {
-    code, displayName: code, nameEn: code, nameAr: code, descriptionEn: "", descriptionAr: "",
-    moduleKey: mod, category: mod, resource: code, action: code.split(".").pop() || "", isPlatformOnly: false,
+    code,
+    displayName: code,
+    nameEn: code,
+    nameAr: code,
+    descriptionEn: "",
+    descriptionAr: "",
+    moduleKey: mod,
+    category: mod,
+    resource: code,
+    action: code.split(".").pop() || "",
+    isPlatformOnly: false,
   };
 }
 
@@ -124,16 +133,20 @@ export function PatScopeInfoInspector({
     }, 140);
   };
 
-  useEffect(() => () => {
-    clearHoverCloseTimer();
-    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      clearHoverCloseTimer();
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!open) return;
     const handleDocumentClick = (event: MouseEvent) => {
       const target = event.target as Node | null;
-      if (!target || triggerRef.current?.contains(target) || contentRef.current?.contains(target)) return;
+      if (!target || triggerRef.current?.contains(target) || contentRef.current?.contains(target))
+        return;
       clearHoverCloseTimer();
       setIsPinned(false);
       setIsHovered(false);
@@ -148,11 +161,17 @@ export function PatScopeInfoInspector({
       setCopiedCode(true);
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopiedCode(false), 1600);
-    } catch { /* Clipboard API unavailable */ }
+    } catch {
+      /* Clipboard API unavailable */
+    }
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    if (!nextOpen) { clearHoverCloseTimer(); setIsPinned(false); setIsHovered(false); }
+    if (!nextOpen) {
+      clearHoverCloseTimer();
+      setIsPinned(false);
+      setIsHovered(false);
+    }
   };
 
   return (
@@ -181,7 +200,7 @@ export function PatScopeInfoInspector({
           className={cn(
             "h-6 w-6 rounded-full text-nx-ink-3 hover:text-nx-accent hover:bg-nx-raised shrink-0",
             isPinned && "text-nx-accent bg-nx-accent-wash",
-            triggerClassName
+            triggerClassName,
           )}
         >
           <Info className="h-3.5 w-3.5" aria-hidden="true" />
@@ -196,16 +215,22 @@ export function PatScopeInfoInspector({
         data-pinned={isPinned ? "true" : "false"}
         onMouseEnter={handlePointerEnterInspector}
         onMouseLeave={handlePointerLeaveInspector}
-        onOpenAutoFocus={(e) => { if (!isPinned) e.preventDefault(); }}
+        onOpenAutoFocus={(e) => {
+          if (!isPinned) e.preventDefault();
+        }}
         onClick={(e) => e.stopPropagation()}
         className="w-80 p-3.5 space-y-2.5 border-nx-line bg-nx-popover text-nx-ink"
       >
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 space-y-0.5">
             <p className="text-xs font-semibold text-nx-ink leading-snug">{localizedName}</p>
-            <p className="text-[11px] text-nx-ink-3">{scope.moduleKey} • {scope.category}</p>
+            <p className="text-[11px] text-nx-ink-3">
+              {scope.moduleKey} • {scope.category}
+            </p>
           </div>
-          <Badge variant="outline" className={`text-[10px] shrink-0 ${tierBadgeClass}`}>{tierLabel}</Badge>
+          <Badge variant="outline" className={`text-[10px] shrink-0 ${tierBadgeClass}`}>
+            {tierLabel}
+          </Badge>
         </div>
 
         <p className="text-xs text-nx-ink-2 leading-relaxed">
@@ -213,7 +238,10 @@ export function PatScopeInfoInspector({
         </p>
 
         <div className="pt-2 border-t border-nx-line flex items-center justify-between gap-2">
-          <code dir="ltr" className="text-[11px] font-mono text-nx-ink-2 bg-nx-ground px-1.5 py-0.5 rounded border border-nx-line truncate">
+          <code
+            dir="ltr"
+            className="text-[11px] font-mono text-nx-ink-2 bg-nx-ground px-1.5 py-0.5 rounded border border-nx-line truncate"
+          >
             {scope.code}
           </code>
           <Button
@@ -225,9 +253,15 @@ export function PatScopeInfoInspector({
             className="h-6 px-2 text-[11px] shrink-0 gap-1"
           >
             {copiedCode ? (
-              <><Check className="h-3 w-3 text-success" aria-hidden="true" /><span>{t("profile.common.copied")}</span></>
+              <>
+                <Check className="h-3 w-3 text-success" aria-hidden="true" />
+                <span>{t("profile.common.copied")}</span>
+              </>
             ) : (
-              <><Copy className="h-3 w-3" aria-hidden="true" /><span>{t("profile.common.copy")}</span></>
+              <>
+                <Copy className="h-3 w-3" aria-hidden="true" />
+                <span>{t("profile.common.copy")}</span>
+              </>
             )}
           </Button>
         </div>
@@ -264,7 +298,7 @@ export function PatScopeBadgeWithInspector({
       className={cn(
         "h-auto inline-flex items-center gap-1.5 rounded-md border py-0.5 ps-2 pe-1 text-[11px] font-medium transition-colors",
         tierBadgeClass,
-        "hover:border-nx-line-hi focus-within:border-nx-line-hi"
+        "hover:border-nx-line-hi focus-within:border-nx-line-hi",
       )}
     >
       {tier === "read" ? (
@@ -276,7 +310,10 @@ export function PatScopeBadgeWithInspector({
       )}
       <span className="truncate max-w-[220px]">{localizedName}</span>
       {showCodeInline && (
-        <code dir="ltr" className="text-[10px] font-mono opacity-75 border-s border-current/20 ps-1.5">
+        <code
+          dir="ltr"
+          className="text-[10px] font-mono opacity-75 border-s border-current/20 ps-1.5"
+        >
           {scope.code}
         </code>
       )}
@@ -287,7 +324,7 @@ export function PatScopeBadgeWithInspector({
         align="start"
         side="top"
         testId={`pat-scope-pill-info-${scope.code}`}
-        triggerClassName="h-5 w-5 text-current/70 hover:text-nx-ink hover:bg-nx-raised/80"
+        triggerClassName="h-5 w-5 text-current/70 hover:text-nx-ink hover:bg-nx-raised"
       />
     </Badge>
   );

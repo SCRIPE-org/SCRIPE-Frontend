@@ -2,14 +2,7 @@
 
 import React from "react";
 import { Badge } from "@core/ui/badge";
-import {
-  AlertTriangle,
-  Ban,
-  CheckCircle2,
-  Clock,
-  Loader2,
-  XCircle,
-} from "lucide-react";
+import { AlertTriangle, Ban, CheckCircle2, Clock, Loader2, XCircle } from "lucide-react";
 
 /**
  * Props for JobStatusBadge component.

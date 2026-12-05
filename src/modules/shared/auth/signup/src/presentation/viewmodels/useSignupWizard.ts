@@ -233,7 +233,7 @@ export interface SignupWizardViewModel {
    * on success so the form can show its success panel. Backend sanitizes.
    */
   submitContactSalesLead: (
-    form: Omit<ContactSalesPayload, "editionId" | "businessType" | "teamSize" | "primaryPriority">
+    form: Omit<ContactSalesPayload, "editionId" | "businessType" | "teamSize" | "primaryPriority">,
   ) => Promise<boolean>;
 
   // ── Resume / abandon (F8) ──────────────────────────────────────────────────
@@ -305,7 +305,7 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
   const [discoveryAnswers, setDiscoveryAnswers] = useState<Record<string, string[]>>({});
   const [businessType, setBusinessType] = useState<string | null>(null);
   const [recommendation, setRecommendation] = useState<OnboardingRecommendation | undefined>(
-    undefined
+    undefined,
   );
   const [isRecommendationLoading, setIsRecommendationLoading] = useState(false);
   const [isRecommendationError, setIsRecommendationError] = useState(false);
@@ -338,12 +338,12 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
       // Clearing the error on edit mirrors the legacy wizard-state behavior.
       setError((prev) => (prev ? "" : prev));
     },
-    []
+    [],
   );
 
   const updatePassword = useCallback(
     (value: string) => updateField("password", value),
-    [updateField]
+    [updateField],
   );
 
   const passwordStrength = calcPasswordStrengthScore(wizardData.password);
@@ -385,9 +385,7 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
     staleTime: 10 * 60 * 1000,
     retry: false,
   });
-  const passwordPolicyError = isPasswordPolicyError
-    ? t("common.passwordPolicy.loadFailed")
-    : null;
+  const passwordPolicyError = isPasswordPolicyError ? t("common.passwordPolicy.loadFailed") : null;
   const retryPasswordPolicy = useCallback(() => {
     void refetchPasswordPolicy();
   }, [refetchPasswordPolicy]);
@@ -733,7 +731,7 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
           setIsRecommendationLoading(false);
         });
     },
-    [language]
+    [language],
   );
 
   return useMemo(
@@ -844,6 +842,6 @@ export function useSignupWizard(args?: UseSignupWizardArgs): SignupWizardViewMod
       next,
       back,
       goToPhase,
-    ]
+    ],
   );
 }

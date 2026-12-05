@@ -6,13 +6,7 @@ import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useSettings } from "@core/providers/settings-provider";
 import { Button } from "@core/ui/button";
-import {
-  Command,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@core/ui/command";
+import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@core/ui/command";
 import { EmptyState } from "@core/ui/empty-state";
 import { fieldVariants, resolveFieldStyle } from "@core/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@core/ui/popover";
@@ -185,7 +179,7 @@ export function GroupedCombobox({
             "flex h-10 w-full items-center justify-between gap-2 px-3 py-2 text-start text-sm font-normal hover:bg-nx-surface hover:text-nx-ink",
             open && "border-nx-accent shadow-nx-focus",
             disabled && "border-nx-line bg-nx-raised text-nx-ink-3 shadow-none",
-            className
+            className,
           )}
         >
           {!selectedOption ? (
@@ -196,10 +190,7 @@ export function GroupedCombobox({
               <bdi className="truncate">{selectedOption.label}</bdi>
             </span>
           ) : selectedOption.pathSegments && selectedOption.pathSegments.length > 0 ? (
-            <span
-              className="min-w-0 flex-1 truncate text-nx-ink"
-              title={selectedOption.label}
-            >
+            <span className="min-w-0 flex-1 truncate text-nx-ink" title={selectedOption.label}>
               {selectedOption.displayPrefix ? (
                 <span className="text-nx-ink-2">{selectedOption.displayPrefix} </span>
               ) : null}
@@ -210,10 +201,7 @@ export function GroupedCombobox({
               <bdi>{selectedOption.label}</bdi>
             </span>
           )}
-          <ChevronsUpDown
-            className="h-4 w-4 shrink-0 text-nx-ink-3"
-            aria-hidden="true"
-          />
+          <ChevronsUpDown className="h-4 w-4 shrink-0 text-nx-ink-3" aria-hidden="true" />
         </Button>
       </PopoverTrigger>
 
@@ -253,10 +241,7 @@ export function GroupedCombobox({
               </output>
             ) : (
               groupedBuckets.map((bucket) => (
-                <CommandGroup
-                  key={bucket.groupKey}
-                  heading={<bdi>{bucket.groupLabel}</bdi>}
-                >
+                <CommandGroup key={bucket.groupKey} heading={<bdi>{bucket.groupLabel}</bdi>}>
                   {bucket.options.map((option) => {
                     const isSelected = option.value.toLowerCase() === normalizedValue;
                     const rowSegments =
@@ -285,10 +270,7 @@ export function GroupedCombobox({
 
                         {option.isUnavailable ? (
                           <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-warning">
-                            <AlertTriangle
-                              className="h-3.5 w-3.5 shrink-0"
-                              aria-hidden="true"
-                            />
+                            <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <bdi className="truncate">{option.label}</bdi>
                           </span>
                         ) : rowSegments && rowSegments.length > 0 ? (

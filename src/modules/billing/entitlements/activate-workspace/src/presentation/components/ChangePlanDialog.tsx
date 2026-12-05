@@ -87,7 +87,7 @@ export function ChangePlanDialog({
                 <SelectTrigger id="change-plan-select">
                   <SelectValue
                     placeholder={t(
-                      "entitlements.activateWorkspace.changePlanDialog.planPlaceholder"
+                      "entitlements.activateWorkspace.changePlanDialog.planPlaceholder",
                     )}
                   />
                 </SelectTrigger>

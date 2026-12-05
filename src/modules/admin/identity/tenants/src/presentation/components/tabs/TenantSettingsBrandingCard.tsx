@@ -22,10 +22,7 @@ interface TenantSettingsBrandingCardProps {
  * Displays a tenant's visual branding summary (logo, colors, favicon, login copy)
  * inside a flat Nexus card slab.
  */
-export function TenantSettingsBrandingCard({
-  settings,
-  onEdit,
-}: TenantSettingsBrandingCardProps) {
+export function TenantSettingsBrandingCard({ settings, onEdit }: TenantSettingsBrandingCardProps) {
   const { t } = useI18n();
   const resolvedLogoUrl = useResolvedFileUrl(settings.logoUrl);
   const resolvedFaviconUrl = useResolvedFileUrl(settings.faviconUrl);
@@ -84,9 +81,7 @@ export function TenantSettingsBrandingCard({
                   className="h-5 w-5 rounded-full border border-nx-line"
                   style={{ backgroundColor: settings.secondaryColor }}
                 />
-                <span className="font-mono text-xs text-nx-ink-2">
-                  {settings.secondaryColor}
-                </span>
+                <span className="font-mono text-xs text-nx-ink-2">{settings.secondaryColor}</span>
               </div>
             )}
           </div>

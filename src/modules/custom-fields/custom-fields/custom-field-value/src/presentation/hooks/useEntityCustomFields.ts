@@ -21,7 +21,7 @@ interface UseEntityCustomFieldsResult {
  */
 export function useEntityCustomFields(
   entityTypeKey: string,
-  ownerId?: string
+  ownerId?: string,
 ): UseEntityCustomFieldsResult {
   const [state, setState] = useState({
     fields: [] as EntityCustomFieldValueData[],
@@ -66,7 +66,7 @@ export function useEntityCustomFields(
         }));
       }
     },
-    [entityTypeKey, ownerId]
+    [entityTypeKey, ownerId],
   );
 
   useEffect(() => {
@@ -84,10 +84,10 @@ export function useEntityCustomFields(
       await customFieldsContainer.customFieldValueRepository.saveValues(
         entityTypeKey,
         ownerId,
-        values
+        values,
       );
     },
-    [entityTypeKey, ownerId]
+    [entityTypeKey, ownerId],
   );
 
   return {

@@ -1,4 +1,7 @@
-import { CrmReportEntity, type CrmCurrencyPipelineBreakdown } from "../../domain/entities/CrmReportEntity";
+import {
+  CrmReportEntity,
+  type CrmCurrencyPipelineBreakdown,
+} from "../../domain/entities/CrmReportEntity";
 import type { CrmPipelineReportRawDto } from "../models/CrmReportsModel";
 
 /** Mapper transforming raw backend report DTOs into `CrmReportEntity` domain instances. */
@@ -53,7 +56,8 @@ export class CrmReportsMapper {
         conversionRatePercent: raw.leadFunnel?.conversionRatePercent ?? 0,
       },
       winLoss: {
-        totalClosedDeals: raw.winLoss?.totalClosedDeals ?? raw.winLoss?.totalClosedCount ?? wonCount + lostCount,
+        totalClosedDeals:
+          raw.winLoss?.totalClosedDeals ?? raw.winLoss?.totalClosedCount ?? wonCount + lostCount,
         wonCount,
         lostCount,
         openCount:
@@ -68,7 +72,8 @@ export class CrmReportsMapper {
         callsCount: raw.activities?.callsCount ?? 0,
         meetingsCount: raw.activities?.meetingsCount ?? 0,
         communicationsSentCount: raw.activities?.communicationsSentCount ?? 0,
-        followUpsCreatedCount: raw.activities?.followUpsCreatedCount ?? raw.activities?.followUpsScheduledCount ?? 0,
+        followUpsCreatedCount:
+          raw.activities?.followUpsCreatedCount ?? raw.activities?.followUpsScheduledCount ?? 0,
       },
     });
   }

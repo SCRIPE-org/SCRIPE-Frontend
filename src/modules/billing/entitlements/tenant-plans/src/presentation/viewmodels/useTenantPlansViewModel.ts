@@ -69,7 +69,7 @@ export function useTenantPlansViewModel() {
           description: t("entitlements.tenantPlans.deletedDesc"),
         });
       },
-    }
+    },
   );
 
   // ── Lifecycle Mutations ──

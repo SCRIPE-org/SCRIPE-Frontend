@@ -40,53 +40,139 @@
  */
 "use client";
 
+import { useMemo } from "react";
 import Link from "next/link";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { PageHeader } from "@core/ui/page-header";
 import { Button } from "@core/ui/button";
-import { Badge } from "@core/ui/badge";
 import { ErrorMessage } from "@core/ui/error-message";
 import { SectionState } from "@core/ui/section-state";
-import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@core/ui/table";
+import {
+  TanStackCrudTable,
+  CellStatusDot,
+  type CellStatusDotTone,
+  type DataGridColumn,
+} from "@core/crud";
 import { ChevronLeft, ChevronRight, Boxes } from "lucide-react";
 import {
   useEntityTypeCatalogViewModel,
+  type EntityTypeCatalogRow,
   type EntityTypeScreenAgreement,
 } from "../../viewmodels/useEntityTypeCatalogViewModel";
 
 /**
- * Badge tone per agreement state. `aligned` is deliberately the quiet
- * `inactive` tone rather than a green success chip: 55 green chips would make
+ * Status tone per agreement state. `aligned` is deliberately the quiet
+ * `neutral` tone rather than a green success chip: 55 green chips would make
  * the two genuinely interesting states harder to spot, not easier.
  */
-const AGREEMENT_BADGE: Record<
+const AGREEMENT_STATUS: Record<
   EntityTypeScreenAgreement,
-  { variant: "inactive" | "warning" | "info"; labelKey: string }
+  { tone: CellStatusDotTone; labelKey: string }
 > = {
-  aligned: { variant: "inactive", labelKey: "customField.entityTypeCatalog.agreement.aligned" },
+  aligned: { tone: "neutral", labelKey: "customField.entityTypeCatalog.agreement.aligned" },
   backendClaimsScreenOnly: {
-    variant: "warning",
+    tone: "warning",
     labelKey: "customField.entityTypeCatalog.agreement.backendClaimsScreenOnly",
   },
   frontendScreenOnly: {
-    variant: "info",
+    tone: "info",
     labelKey: "customField.entityTypeCatalog.agreement.frontendScreenOnly",
   },
 };
 
+type EntityTypeCatalogGridRow = EntityTypeCatalogRow & { id: string };
+
 /**
  * Presentation UI component rendering the read-only Entity Types registry.
- * Arranges layout boundaries and accessible table semantics (real
- * `<table>`/`<th>`/`<td>`, headers reachable via `getByRole`) using the core
- * design library (@core/ui/*). All row derivation lives in
- * `useEntityTypeCatalogViewModel`.
+ * Uses `TanStackCrudTable` over `@core/ui/table` with accessible table semantics
+ * (`<table>`/`<th>`/`<td>`, headers reachable via `getByRole`). All row
+ * derivation lives in `useEntityTypeCatalogViewModel`.
  */
 export function EntityTypeCatalogView() {
   useModuleLocales(() => import("../../../../locales"), "customFields");
   const { t, language, direction } = useI18n();
-  const { rows, stats, isLoading, isError, refetch } = useEntityTypeCatalogViewModel();
+  const { rows, stats, isLoading, isError, refetch, sortBy, sortDirection, handleSortChange } =
+    useEntityTypeCatalogViewModel();
   const BackIcon = direction === "rtl" ? ChevronRight : ChevronLeft;
+
+  const gridRows = useMemo<EntityTypeCatalogGridRow[]>(
+    () => rows.map((row) => ({ ...row, id: row.entityType.key })),
+    [rows],
+  );
+
+  const columns = useMemo<DataGridColumn<EntityTypeCatalogGridRow>[]>(
+    () => [
+      {
+        key: "entityType",
+        label: t("customField.entityTypeCatalog.columns.entityType"),
+        priority: "core",
+        sortable: true,
+        locked: true,
+        render: (_value, row) => (
+          <span className="font-medium text-nx-ink">
+            {language === "ar" ? row.entityType.displayNameAr : row.entityType.displayNameEn}
+          </span>
+        ),
+      },
+      {
+        key: "key",
+        label: t("customField.entityTypeCatalog.columns.key"),
+        priority: "core",
+        sortable: true,
+        render: (_value, row) => (
+          /* Always LTR-read: the key is a machine identifier (`{module}.{entity}`), not translated copy. */
+          <code className="font-mono text-xs text-nx-ink-2" dir="ltr">
+            {row.entityType.key}
+          </code>
+        ),
+      },
+      {
+        key: "owningModule",
+        label: t("customField.entityTypeCatalog.columns.owningModule"),
+        priority: "secondary",
+        sortable: true,
+        render: (_value, row) => (
+          <span className="text-sm text-nx-ink-2">{row.entityType.owningModule}</span>
+        ),
+      },
+      {
+        key: "backendScreen",
+        label: t("customField.entityTypeCatalog.columns.backendScreen"),
+        priority: "secondary",
+        sortable: true,
+        render: (_value, row) => (
+          <CellStatusDot
+            tone={row.backendClaimsScreen ? "success" : "neutral"}
+            label={row.backendClaimsScreen ? t("common.yes") : t("common.no")}
+          />
+        ),
+      },
+      {
+        key: "frontendScreen",
+        label: t("customField.entityTypeCatalog.columns.frontendScreen"),
+        priority: "secondary",
+        sortable: true,
+        render: (_value, row) => (
+          <CellStatusDot
+            tone={row.frontendHasScreen ? "success" : "neutral"}
+            label={row.frontendHasScreen ? t("common.yes") : t("common.no")}
+          />
+        ),
+      },
+      {
+        key: "status",
+        label: t("customField.entityTypeCatalog.columns.status"),
+        priority: "core",
+        sortable: true,
+        render: (_value, row) => {
+          const status = AGREEMENT_STATUS[row.agreement];
+          return <CellStatusDot tone={status.tone} label={t(status.labelKey)} />;
+        },
+      },
+    ],
+    [language, t],
+  );
 
   return (
     <div className="flex flex-col gap-6 pb-12">
@@ -126,55 +212,19 @@ export function EntityTypeCatalogView() {
           skeletonRows={8}
           emptyMessage={t("customField.entityTypeCatalog.empty")}
         >
-          <div className="overflow-hidden rounded-nx-md border border-nx-line">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("customField.entityTypeCatalog.columns.entityType")}</TableHead>
-                  <TableHead>{t("customField.entityTypeCatalog.columns.key")}</TableHead>
-                  <TableHead>{t("customField.entityTypeCatalog.columns.owningModule")}</TableHead>
-                  <TableHead>{t("customField.entityTypeCatalog.columns.backendScreen")}</TableHead>
-                  <TableHead>{t("customField.entityTypeCatalog.columns.frontendScreen")}</TableHead>
-                  <TableHead>{t("customField.entityTypeCatalog.columns.status")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map(({ entityType, backendClaimsScreen, frontendHasScreen, agreement }) => {
-                  const badge = AGREEMENT_BADGE[agreement];
-                  return (
-                    <TableRow key={entityType.key}>
-                      <TableCell className="font-medium">
-                        {language === "ar" ? entityType.displayNameAr : entityType.displayNameEn}
-                      </TableCell>
-                      <TableCell>
-                        {/* Always LTR-read: the key is a machine identifier
-                            (`{module}.{entity}`), not translated copy, so it
-                            keeps the mono treatment the definitions table
-                            already gives identifier columns. */}
-                        <span className="font-mono text-xs text-nx-ink-2">{entityType.key}</span>
-                      </TableCell>
-                      <TableCell className="text-sm text-nx-ink-2">
-                        {entityType.owningModule}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={backendClaimsScreen ? "active" : "inactive"}>
-                          {backendClaimsScreen ? t("common.yes") : t("common.no")}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={frontendHasScreen ? "active" : "inactive"}>
-                          {frontendHasScreen ? t("common.yes") : t("common.no")}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={badge.variant}>{t(badge.labelKey)}</Badge>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
+          <TanStackCrudTable
+            tableId="custom-fields.entity-types"
+            data={gridRows}
+            columns={columns}
+            hidePagination
+            enableColumnVisibility
+            enableDensityToggle
+            enableResponsiveColumns
+            sortColumn={sortBy}
+            sortDirection={sortDirection}
+            onSortChange={handleSortChange}
+            onRefresh={() => void refetch()}
+          />
         </SectionState>
       )}
     </div>

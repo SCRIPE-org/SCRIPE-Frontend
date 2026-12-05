@@ -35,7 +35,7 @@ export function getDateRange(range: DateRangeFilter): {
 
   if (range === "today") {
     const startOfDay = new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0)
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0),
     );
     return { from: startOfDay.toISOString(), to, interval: "hour" };
   }
@@ -58,7 +58,7 @@ export function getDateRange(range: DateRangeFilter): {
  * Aggregates payment method metrics into daily shift operational buckets.
  */
 export function aggregateDailyShiftChannels(
-  paymentMethods: MoneyPaymentMethodItem[]
+  paymentMethods: MoneyPaymentMethodItem[],
 ): DailyShiftChannelSummary[] {
   const definitions: Array<{
     key: DailyShiftChannelSummary["key"];

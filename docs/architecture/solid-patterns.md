@@ -146,7 +146,7 @@ export function useChartViewModel(): ChartViewModelResult {
       colors: ["#3b82f6"],
       // ...
     }),
-    []
+    [],
   );
 
   return { data: data ?? [], isLoading, period, setPeriod, chartConfig };

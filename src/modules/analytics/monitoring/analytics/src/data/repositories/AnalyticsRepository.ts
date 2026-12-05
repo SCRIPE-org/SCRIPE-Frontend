@@ -49,7 +49,7 @@ export class AnalyticsRepository implements IAnalyticsRepository {
   async getTenants(
     search?: string,
     page: number = 1,
-    pageSize: number = 100
+    pageSize: number = 100,
   ): Promise<{ items: TenantAnalyticsListItem[]; totalCount: number }> {
     const dto = await this.service.getTenants(search, page, pageSize);
     return {

@@ -37,7 +37,7 @@ export function useLoginRedirect() {
         router.replace(safePath);
       }
     },
-    [router]
+    [router],
   );
 
   const isRedirectTriggered = useCallback(() => hasTriggeredRedirect.current, []);
@@ -63,7 +63,7 @@ export function useLoginRedirect() {
           requireMfaEnrollment,
           subscriptionStatus,
           redirect: rawQueryRedirect,
-        })
+        }),
       );
       return true;
     }

@@ -5,7 +5,7 @@
  */
 export function blockColor(
   color: string | undefined,
-  fallback = "var(--login-text, hsl(var(--foreground)))"
+  fallback = "var(--login-text, hsl(var(--foreground)))",
 ): string {
   if (!color || color === "auto") return fallback;
   if (color === "primary") return "var(--login-primary, hsl(var(--primary)))";

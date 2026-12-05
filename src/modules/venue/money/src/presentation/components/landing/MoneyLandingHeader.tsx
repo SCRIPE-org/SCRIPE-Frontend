@@ -67,8 +67,8 @@ export function MoneyLandingHeader({
                 className={cn(
                   "h-7 rounded-nx-sm border px-2.5 py-1 text-xs transition-colors",
                   isActive
-                    ? "border-nx-accent/40 bg-nx-accent-wash font-semibold text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
-                    : "border-transparent font-medium text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink"
+                    ? "border-primary/40 bg-nx-accent-wash font-semibold text-nx-accent hover:bg-nx-accent-wash hover:text-nx-accent"
+                    : "border-transparent font-medium text-nx-ink-2 hover:bg-nx-hover hover:text-nx-ink",
                 )}
               >
                 {t(labelKey)}
@@ -84,10 +84,7 @@ export function MoneyLandingHeader({
           disabled={loading}
           className="h-8 gap-1.5 text-xs"
         >
-          <RefreshCw
-            className={cn("size-3.5", loading && "animate-spin")}
-            aria-hidden="true"
-          />
+          <RefreshCw className={cn("size-3.5", loading && "animate-spin")} aria-hidden="true" />
           <span>{t("money.refresh")}</span>
         </Button>
 

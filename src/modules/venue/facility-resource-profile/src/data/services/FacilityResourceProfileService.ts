@@ -28,7 +28,7 @@ export class FacilityResourceProfileService implements IFacilityResourceProfileS
     facilityId?: string;
   }): Promise<FacilityResourceProfilePage> {
     const response = await this.api.get<PageJson>(
-      buildUrl(FACILITY_RESOURCE_PROFILE_ENDPOINTS.LIST, params)
+      buildUrl(FACILITY_RESOURCE_PROFILE_ENDPOINTS.LIST, params),
     );
     return { items: response.items, totalCount: response.totalCount };
   }

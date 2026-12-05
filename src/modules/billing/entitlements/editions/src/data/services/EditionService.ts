@@ -27,7 +27,7 @@ export class EditionService implements IEditionService {
   constructor(private readonly api: IApiService) {}
 
   async getAll(
-    params: PaginationParams & { includeRetired?: boolean }
+    params: PaginationParams & { includeRetired?: boolean },
   ): Promise<PagedResult<EditionModel>> {
     return this.api.get<PagedResult<EditionModel>>(EDITIONS_ENDPOINTS.LIST, {
       page: params.page,
@@ -60,7 +60,7 @@ export class EditionService implements IEditionService {
     displayLabelEn?: string,
     displayLabelAr?: string,
     isHighlight?: boolean,
-    highlightOrder?: number
+    highlightOrder?: number,
   ): Promise<void> {
     await this.api.put(EDITIONS_ENDPOINTS.SET_FEATURE(editionId, featureId), {
       value,
@@ -86,7 +86,7 @@ export class EditionService implements IEditionService {
     featureValues?: Record<string, string>,
     pricingSnapshot?: Array<{ currency: string; billingCycle: string; amount: number }>,
     pendingLabels?: Record<string, { en?: string; ar?: string }>,
-    pendingHighlights?: Record<string, { isHighlight?: boolean; highlightOrder?: number }>
+    pendingHighlights?: Record<string, { isHighlight?: boolean; highlightOrder?: number }>,
   ): Promise<{ id: string }> {
     return this.api.post<{ id: string }>(EDITIONS_ENDPOINTS.CREATE_VERSION(editionId), {
       changeNotes,
@@ -100,7 +100,7 @@ export class EditionService implements IEditionService {
   async publishVersion(
     editionId: string,
     versionId: string,
-    data: { rolloutStrategy: string; scheduledAt?: string; canaryPercentage?: number }
+    data: { rolloutStrategy: string; scheduledAt?: string; canaryPercentage?: number },
   ): Promise<void> {
     await this.api.post(EDITIONS_ENDPOINTS.PUBLISH_VERSION(editionId, versionId), data);
   }
@@ -113,7 +113,7 @@ export class EditionService implements IEditionService {
     editionId: string,
     featureValues: Record<string, string>,
     changedLabels?: Record<string, { en?: string; ar?: string }>,
-    highlightOverrides?: Record<string, { isHighlight: boolean; highlightOrder: number }>
+    highlightOverrides?: Record<string, { isHighlight: boolean; highlightOrder: number }>,
   ): Promise<void> {
     await this.api.post(EDITIONS_ENDPOINTS.DIRECT_APPLY_FEATURES(editionId), {
       featureValues,
@@ -132,7 +132,7 @@ export class EditionService implements IEditionService {
 
   async setEditionPrices(
     editionId: string,
-    prices: Array<{ currency: string; billingCycle: string; amount: number }>
+    prices: Array<{ currency: string; billingCycle: string; amount: number }>,
   ): Promise<void> {
     await this.api.put(EDITIONS_ENDPOINTS.SET_PRICES(editionId), { prices });
   }
@@ -154,7 +154,7 @@ export class EditionService implements IEditionService {
   async updatePromotion(
     editionId: string,
     promoId: string,
-    data: UpdatePromotionRequest
+    data: UpdatePromotionRequest,
   ): Promise<void> {
     await this.api.put(EDITIONS_ENDPOINTS.UPDATE_PROMOTION(editionId, promoId), data);
   }
@@ -165,11 +165,11 @@ export class EditionService implements IEditionService {
 
   async validatePromoCode(
     editionId: string,
-    promoCode: string
+    promoCode: string,
   ): Promise<PromoCodeValidationResult> {
     return this.api.post<PromoCodeValidationResult>(
       EDITIONS_ENDPOINTS.VALIDATE_PROMO_CODE(editionId),
-      { promoCode }
+      { promoCode },
     );
   }
 }

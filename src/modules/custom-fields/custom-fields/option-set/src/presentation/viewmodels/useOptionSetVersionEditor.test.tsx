@@ -115,7 +115,7 @@ function makeItem(over: Partial<OptionSetItemData> = {}): OptionSetItem {
 function makeLoadedVersion(
   items: OptionSetItem[],
   status: FieldVersionStatus = "Draft",
-  id = "ver-1"
+  id = "ver-1",
 ): OptionSetVersion {
   return new OptionSetVersion({
     id,
@@ -192,7 +192,7 @@ function renderEditor({
   const view = renderHook(
     (props: { set: OptionSet | null; version: OptionSetVersion | null }) =>
       useOptionSetVersionEditor({ set: props.set, version: props.version }),
-    { wrapper, initialProps: { set, version } }
+    { wrapper, initialProps: { set, version } },
   );
   return { api, ...view };
 }
@@ -200,7 +200,7 @@ function renderEditor({
 /** PUT calls that target the version-items route. */
 function versionSaves(api: ApiMock) {
   return api.put.mock.calls.filter(
-    ([url]) => typeof url === "string" && url.includes("/option-sets/versions/")
+    ([url]) => typeof url === "string" && url.includes("/option-sets/versions/"),
   );
 }
 
@@ -385,7 +385,7 @@ describe("one rule set for both Save paths", () => {
       },
     ]);
     expect(JSON.stringify(fromTable)).toBe(
-      JSON.stringify(toOptionSetItemInputs([{ ...createEmptyOptionSetItemDraft(), ...authored }]))
+      JSON.stringify(toOptionSetItemInputs([{ ...createEmptyOptionSetItemDraft(), ...authored }])),
     );
   });
 

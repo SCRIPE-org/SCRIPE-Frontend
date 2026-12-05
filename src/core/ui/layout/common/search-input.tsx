@@ -44,7 +44,7 @@ export function HeaderSearch({
         aria-hidden="true"
         className={cn(
           "pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-nx-ink-3",
-          iconClassName
+          iconClassName,
         )}
       />
       {/* The focus ring, the hairline ladder and every field state already ship

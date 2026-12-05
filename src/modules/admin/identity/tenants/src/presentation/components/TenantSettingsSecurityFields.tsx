@@ -52,7 +52,7 @@ export function TenantSettingsSecurityFields({
   const currentIdpMode: "inherit" | "custom" =
     formData.identityProviderMode === "custom" ? "custom" : "inherit";
   const currentAuthMode: TenantAuthenticationMode = normalizeTenantAuthenticationMode(
-    formData.authenticationMode
+    formData.authenticationMode,
   );
   const allowBreakGlass = formData.allowOwnerBreakGlassLocalLogin !== false;
 
@@ -260,9 +260,7 @@ export function TenantSettingsSecurityFields({
               <Switch
                 id="dialog-allow-owner-break-glass"
                 checked={allowBreakGlass}
-                onCheckedChange={(checked) =>
-                  onPatch({ allowOwnerBreakGlassLocalLogin: checked })
-                }
+                onCheckedChange={(checked) => onPatch({ allowOwnerBreakGlassLocalLogin: checked })}
               />
             </div>
           </>

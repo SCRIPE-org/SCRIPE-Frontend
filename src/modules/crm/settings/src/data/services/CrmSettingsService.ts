@@ -1,10 +1,7 @@
 import { buildUrl } from "@/core/config/api-endpoints/_shared";
 import { stripHtmlTags } from "@core/common/sanitize";
 import type { IApiService } from "@/core/interfaces/api.interface";
-import type {
-  CrmTenantSettingsPayload,
-  CrmUserPreferencePayload,
-} from "../../../../shared";
+import type { CrmTenantSettingsPayload, CrmUserPreferencePayload } from "../../../../shared";
 import type { ICrmSettingsService } from "../../domain/interfaces/ICrmSettingsService";
 import type {
   CrmAssigneeLookupRawDto,
@@ -45,7 +42,7 @@ export class CrmSettingsService implements ICrmSettingsService {
   async lookupAssignees(
     query?: string,
     kind: "user" | "team" | "all" = "all",
-    limit = 25
+    limit = 25,
   ): Promise<CrmAssigneeLookupRawDto[]> {
     const cleanQuery = stripHtmlTags(query ?? "").trim();
     const safeLimit = Math.min(Math.max(limit, 1), 100);
@@ -63,7 +60,7 @@ export class CrmSettingsService implements ICrmSettingsService {
 
   /** Updates tenant-wide CRM governance configuration (`crm.settings.manage`). */
   async updateTenantSettings(
-    input: Partial<CrmTenantSettingsPayload>
+    input: Partial<CrmTenantSettingsPayload>,
   ): Promise<CrmSettingsResponseRawDto> {
     const idempotencyKey = `crm-set-tenant-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
     const sanitizedInput: Partial<CrmTenantSettingsPayload> = {
@@ -86,7 +83,7 @@ export class CrmSettingsService implements ICrmSettingsService {
 
   /** Updates per-user CRM display & currency override preferences. */
   async updateUserPreferences(
-    input: Partial<CrmUserPreferencePayload>
+    input: Partial<CrmUserPreferencePayload>,
   ): Promise<CrmSettingsResponseRawDto> {
     const idempotencyKey = `crm-set-user-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
     const res = await this.api.put<

@@ -39,7 +39,7 @@ describe("useEnhancedDelete — error surfacing on delete failure", () => {
         response: {
           data: { message: "Cannot delete this admin: protected super-admin account" },
         },
-      }
+      },
     );
     const deleteFn = vi.fn().mockRejectedValue(backendError);
 
@@ -53,7 +53,7 @@ describe("useEnhancedDelete — error surfacing on delete failure", () => {
     expect(mockOperationError).toHaveBeenCalledWith(
       "Delete",
       "root-admin",
-      "Cannot delete this admin: protected super-admin account"
+      "Cannot delete this admin: protected super-admin account",
     );
   });
 
@@ -72,7 +72,7 @@ describe("useEnhancedDelete — error surfacing on delete failure", () => {
     expect(mockOperationError).toHaveBeenCalledWith(
       "Delete",
       undefined,
-      "Webhook has active deliveries"
+      "Webhook has active deliveries",
     );
   });
 

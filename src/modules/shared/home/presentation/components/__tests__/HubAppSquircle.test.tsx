@@ -34,7 +34,7 @@ describe("HubAppSquircle — 72x72 framed matte squircle, sibling pin & accessib
         isPinned={false}
         onClick={onClick}
         onTogglePin={onTogglePin}
-      />
+      />,
     );
 
     const wrapper = container.firstElementChild as HTMLElement;
@@ -76,7 +76,7 @@ describe("HubAppSquircle — 72x72 framed matte squircle, sibling pin & accessib
         isPinned={true}
         onClick={vi.fn()}
         onTogglePin={vi.fn()}
-      />
+      />,
     );
 
     const pinnedBtn = screen.getByRole("button", {
@@ -97,10 +97,10 @@ describe("HubAppSquircle — 72x72 framed matte squircle, sibling pin & accessib
         isPinDisabled={true}
         onClick={vi.fn()}
         onTogglePin={vi.fn()}
-      />
+      />,
     );
     expect(
-      screen.getByRole("button", { name: "workspaceHub.pin.unpinWorkspace:Academy" })
+      screen.getByRole("button", { name: "workspaceHub.pin.unpinWorkspace:Academy" }),
     ).toBeDisabled();
 
     const onLockedClick = vi.fn();
@@ -115,7 +115,7 @@ describe("HubAppSquircle — 72x72 framed matte squircle, sibling pin & accessib
         onClick={onLockedClick}
         onTogglePin={vi.fn()}
         upgradeBadgeText="Upgrade"
-      />
+      />,
     );
     const lockedBtn = screen.getByRole("button", { name: /^Academy$/i });
     const upgradeBadge = screen.getByText("Upgrade");
@@ -126,7 +126,7 @@ describe("HubAppSquircle — 72x72 framed matte squircle, sibling pin & accessib
     fireEvent.click(lockedBtn);
     expect(onLockedClick).toHaveBeenCalledTimes(1);
     expect(
-      screen.queryByRole("button", { name: "workspaceHub.pin.unpinWorkspace:Academy" })
+      screen.queryByRole("button", { name: "workspaceHub.pin.unpinWorkspace:Academy" }),
     ).not.toBeInTheDocument();
   });
 });

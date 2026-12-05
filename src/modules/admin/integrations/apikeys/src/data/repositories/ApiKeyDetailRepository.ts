@@ -42,7 +42,7 @@ export class ApiKeyDetailRepository {
 
   async getActivity(
     id: string,
-    params: ActivityParams
+    params: ActivityParams,
   ): Promise<{ items: ApiKeyActivityEntry[]; totalCount: number }> {
     const result = await this.service.getActivity(id, params);
     return {

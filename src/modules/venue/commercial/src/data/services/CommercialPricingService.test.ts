@@ -29,7 +29,7 @@ describe("CommercialPricingService", () => {
         partyId: "party-1",
       }),
       undefined,
-      { idempotencyKey: "quote-key" }
+      { idempotencyKey: "quote-key" },
     );
   });
 
@@ -55,7 +55,7 @@ describe("CommercialPricingService", () => {
       "/v1/catalog-pricing/resource-rental-prices",
       expectedPayload,
       undefined,
-      { idempotencyKey: "price-config-1" }
+      { idempotencyKey: "price-config-1" },
     );
   });
 
@@ -74,7 +74,7 @@ describe("CommercialPricingService", () => {
       "/v1/catalog-pricing/price-quotes/quote-1/override",
       expectedPayload,
       undefined,
-      { idempotencyKey: "override-1" }
+      { idempotencyKey: "override-1" },
     );
   });
 

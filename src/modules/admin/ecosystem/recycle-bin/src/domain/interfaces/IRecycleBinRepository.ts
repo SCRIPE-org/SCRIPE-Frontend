@@ -40,6 +40,6 @@ export interface IRecycleBinRepository {
    * @returns Count of items successfully restored
    */
   bulkRestore(
-    items: { entityType: string; id: string; restoreAdmins?: boolean }[]
+    items: { entityType: string; id: string; restoreAdmins?: boolean }[],
   ): Promise<number>;
 }

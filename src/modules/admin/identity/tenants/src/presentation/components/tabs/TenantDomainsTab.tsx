@@ -92,7 +92,7 @@ export function TenantDomainsTab({ tenantId, tenantName }: TenantDomainsTabProps
     return vm.customDomains.filter(
       (d) =>
         d.domain.toLowerCase().includes(query) ||
-        (d.redirectTo && d.redirectTo.toLowerCase().includes(query))
+        (d.redirectTo && d.redirectTo.toLowerCase().includes(query)),
     );
   }, [vm.customDomains, searchQuery]);
 
@@ -102,28 +102,28 @@ export function TenantDomainsTab({ tenantId, tenantName }: TenantDomainsTabProps
       navigator.clipboard.writeText(text);
       toast.success(label ? `${label} ${t("tenant.domainsCopied")}` : t("tenant.domainsCopied"));
     },
-    [t]
+    [t],
   );
 
   const handleVerify = useCallback(
     async (id: string) => {
       return vm.verifyDomain(id);
     },
-    [vm.verifyDomain]
+    [vm.verifyDomain],
   );
 
   const handleDomainUpdated = useCallback(
     (updated: TenantDomain) => {
       vm.updateDomainInPlace(updated);
     },
-    [vm.updateDomainInPlace]
+    [vm.updateDomainInPlace],
   );
 
   const handleSetPrimary = useCallback(
     (id: string) => {
       vm.setDomainPrimary(id);
     },
-    [vm.setDomainPrimary]
+    [vm.setDomainPrimary],
   );
 
   const handleEdit = useCallback((dom: TenantDomain) => {
@@ -181,7 +181,7 @@ export function TenantDomainsTab({ tenantId, tenantName }: TenantDomainsTabProps
                 {t("tenant.domainsCustomShort")}
               </p>
             </div>
-            <div className="bg-nx-accent/10 flex h-10 w-10 items-center justify-center rounded-nx-md text-nx-accent">
+            <div className="bg-nx-accent-wash flex h-10 w-10 items-center justify-center rounded-nx-md text-nx-accent">
               <Globe className="h-5 w-5" aria-hidden="true" />
             </div>
           </div>

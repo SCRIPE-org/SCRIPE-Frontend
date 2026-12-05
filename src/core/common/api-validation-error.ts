@@ -14,7 +14,7 @@ export interface ApiValidationErrorResult {
 
 export function parseApiValidationError(
   error: unknown,
-  knownFieldNames?: readonly string[]
+  knownFieldNames?: readonly string[],
 ): ApiValidationErrorResult {
   const err = error as Record<string, any> | null | undefined;
   const details = err?.details as Record<string, any> | undefined;

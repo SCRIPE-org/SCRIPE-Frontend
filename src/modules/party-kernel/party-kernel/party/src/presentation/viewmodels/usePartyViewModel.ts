@@ -47,7 +47,7 @@ export function usePartyViewModel() {
         await partyRepository.delete(id);
       },
     },
-    { deferSuccessEffects: true }
+    { deferSuccessEffects: true },
   );
 
   return { vm };

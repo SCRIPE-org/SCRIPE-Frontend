@@ -20,7 +20,7 @@ const ToastViewport = React.forwardRef<
       // is open — saving inside a modal, the most common case there is — must
       // render in front of it. `sm:end-0` keeps it on the correct side in RTL.
       "fixed top-0 z-toast flex max-h-screen w-full flex-col-reverse p-4 sm:bottom-0 sm:end-0 sm:top-auto sm:flex-col md:max-w-[420px]",
-      className
+      className,
     )}
     {...props}
   />
@@ -176,7 +176,7 @@ const toastVariants = cva(
       variant: "default",
       design: "classic",
     },
-  }
+  },
 );
 
 interface ToastProps
@@ -199,7 +199,7 @@ const Toast = React.forwardRef<React.ElementRef<typeof ToastPrimitives.Root>, To
         {...props}
       />
     );
-  }
+  },
 );
 Toast.displayName = ToastPrimitives.Root.displayName;
 
@@ -214,7 +214,7 @@ const ToastAction = React.forwardRef<
       "transition-[color,background-color,border-color,box-shadow] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
       "hover:bg-nx-hover focus-visible:border-nx-accent focus-visible:shadow-nx-focus focus-visible:outline-none",
       "disabled:pointer-events-none disabled:border-nx-line disabled:text-nx-ink-3",
-      className
+      className,
     )}
     {...props}
   />
@@ -231,7 +231,7 @@ const ToastClose = React.forwardRef<
       "absolute end-1.5 top-1.5 grid h-8 w-8 place-items-center rounded-nx-sm text-nx-ink-3",
       "transition-[color,background-color] duration-nx-micro ease-nx-enter motion-reduce:transition-none",
       "hover:bg-nx-hover hover:text-nx-ink focus-visible:shadow-nx-focus focus-visible:outline-none",
-      className
+      className,
     )}
     toast-close=""
     {...props}

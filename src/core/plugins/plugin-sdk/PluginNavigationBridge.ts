@@ -14,7 +14,7 @@ export class PluginNavigationBridge {
 
   constructor(
     private readonly bridge: PluginBridge,
-    private readonly navigate: NavigateFn
+    private readonly navigate: NavigateFn,
   ) {}
 
   mount() {

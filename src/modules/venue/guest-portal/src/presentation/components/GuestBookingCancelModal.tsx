@@ -78,9 +78,7 @@ export function GuestBookingCancelModal({
             />
           </div>
 
-          <p className="text-xs font-medium text-warning">
-            {t("guestPortal.cancelModal.warning")}
-          </p>
+          <p className="text-xs font-medium text-warning">{t("guestPortal.cancelModal.warning")}</p>
         </div>
 
         <DialogFooter className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

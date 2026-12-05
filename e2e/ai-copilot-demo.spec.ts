@@ -170,7 +170,7 @@ async function setupAuthenticatedShell(page: Page) {
           defaultRedirectPath: "/overview",
         },
         version: 0,
-      })
+      }),
     );
   }, MOCK_JWT);
 }
@@ -372,7 +372,7 @@ test.describe("SCRIPE AI Copilot Interactive Product Demo", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByTestId("ai-copilot-mobile-sheet")).toBeVisible({ timeout: 10_000 });
     const hasHorizontalOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth + 2
+      () => document.documentElement.scrollWidth > window.innerWidth + 2,
     );
     expect(hasHorizontalOverflow).toBe(false);
     await capture(page, "09_mobile_sheet_rtl.png");

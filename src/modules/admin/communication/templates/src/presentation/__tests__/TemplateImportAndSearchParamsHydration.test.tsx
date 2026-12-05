@@ -100,7 +100,7 @@ describe("useTemplateFormViewModel searchParams hydration in create mode", () =>
         description: "Imported Arabic welcome template",
         category: "onboarding",
         imported: "true",
-      })
+      }),
     );
 
     const wrapper = createWrapper();
@@ -124,7 +124,7 @@ describe("useTemplateFormViewModel searchParams hydration in create mode", () =>
     const { container } = render(
       <Wrapper>
         <MessageTemplatesView />
-      </Wrapper>
+      </Wrapper>,
     );
 
     const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;

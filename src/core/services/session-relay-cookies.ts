@@ -16,7 +16,7 @@ export function isValidPrincipalType(value: unknown): value is RelayPrincipalTyp
 
 export function readRelayCookie(
   request: NextRequest,
-  isSecureTransport: boolean
+  isSecureTransport: boolean,
 ): ParsedRelayCookie | null {
   const isProd = process.env.NODE_ENV === "production";
   const raw =
@@ -41,11 +41,10 @@ export function setRelayCookie(
     refreshToken: string;
     isSecureTransport: boolean;
     maxAgeSeconds?: number | null;
-  }
+  },
 ): void {
   const isProd = process.env.NODE_ENV === "production";
-  const cookieName =
-    isProd || params.isSecureTransport ? RELAY_COOKIE_PROD : RELAY_COOKIE_DEV_HTTP;
+  const cookieName = isProd || params.isSecureTransport ? RELAY_COOKIE_PROD : RELAY_COOKIE_DEV_HTTP;
   const maxAge =
     params.maxAgeSeconds && Number.isFinite(params.maxAgeSeconds) && params.maxAgeSeconds > 0
       ? Math.floor(params.maxAgeSeconds)
@@ -102,7 +101,7 @@ export function sanitizeRelayJsonPayload(payload: unknown): unknown {
 
 export function extractRelaySessionTokens(
   upstreamResponse: Response,
-  rawJson: unknown
+  rawJson: unknown,
 ): {
   refreshToken: string | null;
   principalType: RelayPrincipalType | null;

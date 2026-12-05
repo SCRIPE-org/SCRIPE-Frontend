@@ -160,7 +160,7 @@ async function renderWithEntityType() {
     name: translate("fieldGroup.fields.entityTypeKey"),
   });
   await waitFor(() =>
-    expect(within(entityTypeSelect).getAllByRole("option").length).toBeGreaterThan(1)
+    expect(within(entityTypeSelect).getAllByRole("option").length).toBeGreaterThan(1),
   );
   fireEvent.change(entityTypeSelect, { target: { value: "party.person" } });
   // Wait for ROWS, not for the <ul>: the list element renders while the query
@@ -188,7 +188,7 @@ describe("FieldGroupListView — reorder without dragging", () => {
 
     expect(screen.getAllByRole("button", { name: translate("fieldGroup.moveUp") })).toHaveLength(3);
     expect(screen.getAllByRole("button", { name: translate("fieldGroup.moveDown") })).toHaveLength(
-      3
+      3,
     );
   });
 
@@ -268,7 +268,7 @@ describe("FieldGroupListView — inline create/edit panel", () => {
     fireEvent.click(screen.getByRole("button", { name: translate("fieldGroup.addNew") }));
 
     expect(
-      await screen.findByRole("textbox", { name: translate("fieldGroup.fields.labelEn") })
+      await screen.findByRole("textbox", { name: translate("fieldGroup.fields.labelEn") }),
     ).toBeInTheDocument();
     // Row 5.6 spent a commit removing nested-modal focus traps from this
     // module. The editor must never re-introduce one.
@@ -285,23 +285,23 @@ describe("FieldGroupListView — inline create/edit panel", () => {
     // keeps it consistent with the pattern attribute that forbids uppercase.
     fireEvent.change(
       await screen.findByRole("textbox", { name: translate("fieldGroup.fields.stableKey") }),
-      { target: { value: "Contact_Details" } }
+      { target: { value: "Contact_Details" } },
     );
     fireEvent.change(
       screen.getByRole("textbox", { name: translate("fieldGroup.fields.labelEn") }),
-      { target: { value: "Contact details" } }
+      { target: { value: "Contact details" } },
     );
     fireEvent.change(
       screen.getByRole("textbox", { name: translate("fieldGroup.fields.labelAr") }),
       {
         target: { value: "بيانات الاتصال" },
-      }
+      },
     );
     fireEvent.change(
       screen.getByRole("spinbutton", { name: translate("fieldGroup.fields.sortOrder") }),
       {
         target: { value: "3" },
-      }
+      },
     );
     fireEvent.click(screen.getByRole("button", { name: translate("common.save") }));
 
@@ -326,7 +326,7 @@ describe("FieldGroupListView — inline create/edit panel", () => {
     });
     expect(labelEn).toHaveValue("Alpha");
     expect(
-      screen.getByRole("spinbutton", { name: translate("fieldGroup.fields.sortOrder") })
+      screen.getByRole("spinbutton", { name: translate("fieldGroup.fields.sortOrder") }),
     ).toHaveValue(4);
 
     fireEvent.change(labelEn, { target: { value: "Alpha renamed" } });
@@ -351,7 +351,7 @@ describe("FieldGroupListView — inline create/edit panel", () => {
 
     fireEvent.click(screen.getByRole("button", { name: translate("fieldGroup.addNew") }));
     expect(
-      await screen.findByRole("switch", { name: translate("fieldGroup.fields.isGlobal") })
+      await screen.findByRole("switch", { name: translate("fieldGroup.fields.isGlobal") }),
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: translate("common.cancel") }));
@@ -359,7 +359,7 @@ describe("FieldGroupListView — inline create/edit panel", () => {
 
     await screen.findByRole("textbox", { name: translate("fieldGroup.fields.labelEn") });
     expect(
-      screen.queryByRole("switch", { name: translate("fieldGroup.fields.isGlobal") })
+      screen.queryByRole("switch", { name: translate("fieldGroup.fields.isGlobal") }),
     ).toBeNull();
   });
 });
@@ -426,8 +426,8 @@ describe("FieldGroupListView — delete confirmation", () => {
     // edit for nothing.
     await waitFor(() =>
       expect(
-        screen.queryByRole("textbox", { name: translate("fieldGroup.fields.labelEn") })
-      ).toBeNull()
+        screen.queryByRole("textbox", { name: translate("fieldGroup.fields.labelEn") }),
+      ).toBeNull(),
     );
     expect(repository.create).not.toHaveBeenCalled();
   });
@@ -468,7 +468,7 @@ describe("FieldGroupListView — delete confirmation", () => {
     // The panel is still open, still headed "Edit", and the admin's typed value
     // is still there — the remount key follows the id, not the resolved row.
     expect(
-      screen.getByRole("heading", { name: translate("fieldGroup.editTitle") })
+      screen.getByRole("heading", { name: translate("fieldGroup.editTitle") }),
     ).toBeInTheDocument();
     fireEvent.change(labelEn, { target: { value: "Alpha renamed" } });
     fireEvent.click(screen.getByRole("button", { name: translate("common.save") }));

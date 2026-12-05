@@ -326,7 +326,7 @@ export const PartyPicker = React.memo(function PartyPicker({
           className="border-nx-line shadow-nx-popover w-[calc(100vw-2rem)] max-w-[420px] overflow-hidden rounded-2xl border bg-nx-surface p-0 sm:w-[420px]"
         >
           {/* Header & Search Bar */}
-          <div className="border-nx-line bg-nx-raised/40 space-y-2 border-b p-3">
+          <div className="border-nx-line bg-nx-raised space-y-2 border-b p-3">
             <div className="relative">
               <Search
                 className="pointer-events-none absolute start-3 top-2.5 h-3.5 w-3.5 text-nx-ink-3"
@@ -433,7 +433,7 @@ export const PartyPicker = React.memo(function PartyPicker({
             <div
               id="party-picker-listbox"
               role="listbox"
-              className="divide-nx-line/50 custom-scrollbar max-h-[260px] divide-y overflow-y-auto p-1"
+              className="divide-nx-line custom-scrollbar max-h-[260px] divide-y overflow-y-auto p-1"
             >
               {isLoading ? (
                 <div className="flex items-center justify-center gap-2 p-8 text-xs text-nx-ink-3">
@@ -512,7 +512,10 @@ export const PartyPicker = React.memo(function PartyPicker({
                       </div>
 
                       {isSelected ? (
-                        <Check className="ms-2 h-4 w-4 shrink-0 text-nx-accent" aria-hidden="true" />
+                        <Check
+                          className="ms-2 h-4 w-4 shrink-0 text-nx-accent"
+                          aria-hidden="true"
+                        />
                       ) : (
                         <span
                           aria-hidden="true"
@@ -530,7 +533,7 @@ export const PartyPicker = React.memo(function PartyPicker({
 
           {/* Creation Actions Footer */}
           {(canAddPerson || canAddOrg) && (
-            <div className="border-nx-line bg-nx-raised/40 flex items-center gap-2 border-t p-2">
+            <div className="border-nx-line bg-nx-raised flex items-center gap-2 border-t p-2">
               {canAddPerson && (
                 <Button
                   type="button"

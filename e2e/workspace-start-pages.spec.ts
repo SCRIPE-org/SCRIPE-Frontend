@@ -83,7 +83,11 @@ function unwrapApiData<T>(json: unknown): T {
 function extractPagedItems<T>(json: unknown): T[] {
   const unwrapped = unwrapApiData<unknown>(json);
   if (Array.isArray(unwrapped)) return unwrapped as T[];
-  if (unwrapped && typeof unwrapped === "object" && "items" in (unwrapped as Record<string, unknown>)) {
+  if (
+    unwrapped &&
+    typeof unwrapped === "object" &&
+    "items" in (unwrapped as Record<string, unknown>)
+  ) {
     const items = (unwrapped as { items?: unknown }).items;
     if (Array.isArray(items)) return items as T[];
   }
@@ -119,7 +123,7 @@ async function loginViaApi(
   request: APIRequestContext,
   identifier: string,
   password: string,
-  options: { isPlatformAdmin?: boolean; tenantId?: string } = {}
+  options: { isPlatformAdmin?: boolean; tenantId?: string } = {},
 ): Promise<ApiLoginResult> {
   const res = await sendWithRateLimitRetry(() =>
     request.post(`${API_URL}/api/v1/auth/admin/login`, {
@@ -129,7 +133,7 @@ async function loginViaApi(
         isPlatformAdmin: options.isPlatformAdmin ?? false,
         ...(options.tenantId ? { tenantId: options.tenantId } : {}),
       },
-    })
+    }),
   );
   expect(res.ok(), `API login failed for ${identifier}: ${res.status()}`).toBeTruthy();
   return unwrapApiData<ApiLoginResult>(await res.json());
@@ -149,11 +153,11 @@ async function waitForAppSettled(page: Page, options: { allowRoot?: boolean } = 
       if (stillLoading) return false;
       if (!allowRootPath && window.location.pathname === "/") return false;
       return Boolean(
-        document.querySelector("main, #hub-content, #nexus-content, aside, #identifier")
+        document.querySelector("main, #hub-content, #nexus-content, aside, #identifier"),
       );
     },
     allowRoot,
-    { timeout: 30_000 }
+    { timeout: 30_000 },
   );
 }
 
@@ -177,7 +181,7 @@ async function loginViaUi(
   page: Page,
   identifier: string,
   password: string,
-  loginUrl = "/login"
+  loginUrl = "/login",
 ): Promise<{ accessToken: string }> {
   await page.goto(loginUrl, { waitUntil: "domcontentloaded" });
   await waitForAppSettled(page, { allowRoot: true });
@@ -193,7 +197,7 @@ async function loginViaUi(
       (res) =>
         res.url().toLowerCase().includes("/api/v1/auth/admin/login") &&
         res.request().method() === "POST",
-      { timeout: 25_000 }
+      { timeout: 25_000 },
     );
     await submitBtn.click();
     const loginRes = await loginResPromise;
@@ -232,11 +236,13 @@ function attachRuntimeMonitor(page: Page) {
       serverErrors.push(`${status} ${res.request().method()} ${res.url()} @ ${page.url()}`);
     } else if (status >= 400 && status !== 403) {
       const hdrs = res.request().headers();
-      const authInfo = hdrs["authorization"] ? `Bearer(${hdrs["authorization"].length})` : "NO_AUTH";
+      const authInfo = hdrs["authorization"]
+        ? `Bearer(${hdrs["authorization"].length})`
+        : "NO_AUTH";
       const tctx = hdrs["x-tenant-context"] ?? "none";
       const body = await res.text().catch(() => "");
       clientHttpErrors.push(
-        `${new Date().toISOString()} ${status} ${res.request().method()} ${res.url()} @ ${page.url()} [${authInfo}, x-tenant=${tctx}] body=${body.slice(0, 180)}`
+        `${new Date().toISOString()} ${status} ${res.request().method()} ${res.url()} @ ${page.url()} [${authInfo}, x-tenant=${tctx}] body=${body.slice(0, 180)}`,
       );
     }
   });
@@ -282,11 +288,14 @@ async function assertNoHorizontalOverflow(page: Page, label: string) {
   }));
   expect(
     metrics.scrollWidth,
-    `Horizontal overflow in ${label}: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`
+    `Horizontal overflow in ${label}: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`,
   ).toBeLessThanOrEqual(metrics.innerWidth + 4);
 }
 
-async function fetchAhlyRoles(request: APIRequestContext, ahlyToken: string): Promise<RoleSummaryDto[]> {
+async function fetchAhlyRoles(
+  request: APIRequestContext,
+  ahlyToken: string,
+): Promise<RoleSummaryDto[]> {
   const res = await request.get(`${API_URL}/api/v1/roles?pageSize=200`, {
     headers: { Authorization: `Bearer ${ahlyToken}` },
   });
@@ -296,7 +305,7 @@ async function fetchAhlyRoles(request: APIRequestContext, ahlyToken: string): Pr
 
 async function fetchAhlyPermissions(
   request: APIRequestContext,
-  ahlyToken: string
+  ahlyToken: string,
 ): Promise<Map<string, string>> {
   const res = await request.get(`${API_URL}/api/v1/roles/current-tenant/available-permissions`, {
     headers: { Authorization: `Bearer ${ahlyToken}` },
@@ -313,7 +322,7 @@ async function fetchAhlyPermissions(
 async function snapshotRole(
   request: APIRequestContext,
   ahlyToken: string,
-  roleSummary: RoleSummaryDto
+  roleSummary: RoleSummaryDto,
 ): Promise<RoleSnapshot> {
   const [roleRes, permsRes, wsRes] = await Promise.all([
     request.get(`${API_URL}/api/v1/roles/${roleSummary.id}`, {
@@ -332,9 +341,10 @@ async function snapshotRole(
 
   const roleDetail = unwrapApiData<Record<string, unknown>>(await roleRes.json());
   const permsList = extractPagedItems<{ id: string }>(await permsRes.json());
-  const wsBody = unwrapApiData<{ policies?: RoleWorkspaceEntryPolicyDto[]; rowVersion?: string | null }>(
-    await wsRes.json()
-  );
+  const wsBody = unwrapApiData<{
+    policies?: RoleWorkspaceEntryPolicyDto[];
+    rowVersion?: string | null;
+  }>(await wsRes.json());
 
   return {
     id: roleSummary.id,
@@ -353,7 +363,7 @@ async function snapshotRole(
 async function restoreRole(
   request: APIRequestContext,
   ahlyToken: string,
-  snap: RoleSnapshot
+  snap: RoleSnapshot,
 ): Promise<void> {
   const rd = snap.roleDetail;
   const updateBody = {
@@ -370,7 +380,7 @@ async function restoreRole(
     request.put(`${API_URL}/api/v1/roles/${snap.id}`, {
       headers: mutationHeaders(ahlyToken),
       data: updateBody,
-    })
+    }),
   );
 
   await sendWithRateLimitRetry(() =>
@@ -383,7 +393,7 @@ async function restoreRole(
           restrictedFields: null,
         })),
       },
-    })
+    }),
   );
 
   // Read fresh rowVersion before resetting workspace entries
@@ -401,7 +411,7 @@ async function restoreRole(
         policies: snap.workspaceEntries,
         rowVersion: wsData.rowVersion ?? null,
       },
-    })
+    }),
   );
 }
 
@@ -410,7 +420,7 @@ async function configureBorrowedRole(
   ahlyToken: string,
   roleSnap: RoleSnapshot,
   permissionIds: string[],
-  policies: RoleWorkspaceEntryPolicyDto[] = []
+  policies: RoleWorkspaceEntryPolicyDto[] = [],
 ) {
   const permRes = await sendWithRateLimitRetry(() =>
     request.post(`${API_URL}/api/v1/roles/${roleSnap.id}/permissions`, {
@@ -422,11 +432,11 @@ async function configureBorrowedRole(
           restrictedFields: null,
         })),
       },
-    })
+    }),
   );
   expect(
     permRes.ok(),
-    `Failed setting perms on ${roleSnap.code}: ${permRes.status()} ${await permRes.text()}`
+    `Failed setting perms on ${roleSnap.code}: ${permRes.status()} ${await permRes.text()}`,
   ).toBeTruthy();
 
   const wsGet = await request.get(`${API_URL}/api/v1/roles/${roleSnap.id}/workspace-entries`, {
@@ -440,9 +450,12 @@ async function configureBorrowedRole(
     request.put(`${API_URL}/api/v1/roles/${roleSnap.id}/workspace-entries`, {
       headers: mutationHeaders(ahlyToken),
       data: { policies, rowVersion: wsData.rowVersion ?? null },
-    })
+    }),
   );
-  expect(wsPut.ok(), `Failed resetting workspace-entries on ${roleSnap.code}: ${wsPut.status()}`).toBeTruthy();
+  expect(
+    wsPut.ok(),
+    `Failed resetting workspace-entries on ${roleSnap.code}: ${wsPut.status()}`,
+  ).toBeTruthy();
 }
 
 async function createEphemeralAdmin(
@@ -453,7 +466,7 @@ async function createEphemeralAdmin(
   tag: string,
   roleIds: string[],
   cleanupAdminIds: string[],
-  extraHeaders: Record<string, string> = {}
+  extraHeaders: Record<string, string> = {},
 ): Promise<{ id: string; username: string; email: string }> {
   const suffix = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
   const username = `uat.wsp.${tag}.${suffix}`.slice(0, 48);
@@ -473,9 +486,12 @@ async function createEphemeralAdmin(
         sendSetupEmail: false,
         mustChangePassword: false,
       },
-    })
+    }),
   );
-  expect(res.ok(), `Failed creating admin ${username}: ${res.status()} ${await res.text()}`).toBeTruthy();
+  expect(
+    res.ok(),
+    `Failed creating admin ${username}: ${res.status()} ${await res.text()}`,
+  ).toBeTruthy();
   const created = unwrapApiData<string | { id?: string; adminId?: string }>(await res.json());
   const id = typeof created === "string" ? created : (created?.id ?? created?.adminId ?? "");
   expect(id).toBeTruthy();
@@ -516,7 +532,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
     });
     expect(tenantsRes.ok()).toBeTruthy();
     const ahlyTenant = extractPagedItems<TenantListDto>(await tenantsRes.json()).find(
-      (t) => t.code === "AHLY"
+      (t) => t.code === "AHLY",
     );
     expect(ahlyTenant, "AHLY tenant not found").toBeTruthy();
     ahlyTenantId = ahlyTenant!.id;
@@ -526,7 +542,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
     });
     expect(editionsRes.ok()).toBeTruthy();
     const entEdition = extractPagedItems<EditionListDto>(await editionsRes.json()).find(
-      (e) => e.name === "sports-enterprise" || e.code === "sports-enterprise"
+      (e) => e.name === "sports-enterprise" || e.code === "sports-enterprise",
     );
     expect(entEdition, "sports-enterprise edition not found").toBeTruthy();
     sportsEnterpriseEditionId = entEdition!.id;
@@ -568,14 +584,14 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       await sendWithRateLimitRetry(() =>
         request.delete(`${API_URL}/api/v1/admins/${adminId}`, {
           headers: mutationHeaders(ahlyToken),
-        })
+        }),
       ).catch(() => undefined);
     }
     for (const tenantId of createdChildTenantIds.splice(0)) {
       await sendWithRateLimitRetry(() =>
         request.delete(`${API_URL}/api/v1/tenants/${tenantId}?cascadeChildren=true`, {
           headers: mutationHeaders(platformToken),
-        })
+        }),
       ).catch(() => undefined);
     }
   });
@@ -593,7 +609,10 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       const url = res.url();
       if (url.includes("/api/v1/menus/navigation/landing-targets")) {
         landingTargetCalls.push(`${res.status()} ${url}`);
-      } else if (url.endsWith("/api/v1/menus/navigation") || url.includes("/api/v1/menus/navigation?")) {
+      } else if (
+        url.endsWith("/api/v1/menus/navigation") ||
+        url.includes("/api/v1/menus/navigation?")
+      ) {
         if (res.status() === 200) {
           const text = await res.text().catch(() => "");
           bootstrapSizes.push(Buffer.byteLength(text, "utf8"));
@@ -614,7 +633,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
     expect(bootstrapSizes.length).toBeGreaterThanOrEqual(1);
     expect(landingTargetCalls).toEqual([]);
     console.log(
-      `[Step B Metric] Single-workspace navigation bootstrap calls=${bootstrapSizes.length}, payloadBytes=${bootstrapSizes.join(",")}, eagerLandingTargetCalls=${landingTargetCalls.length}`
+      `[Step B Metric] Single-workspace navigation bootstrap calls=${bootstrapSizes.length}, payloadBytes=${bootstrapSizes.join(",")}, eagerLandingTargetCalls=${landingTargetCalls.length}`,
     );
 
     // Logo in Primary Rail still navigates to /hub Launchpad
@@ -627,7 +646,9 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
     // Single-workspace admin /account/preferences hides Workspace Start Pages card
     await page.goto("/account/preferences", { waitUntil: "domcontentloaded" });
     await waitForAppSettled(page);
-    await expect(page.getByTestId("account-preferences-scope-banner")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("account-preferences-scope-banner")).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByTestId("workspace-start-pages-section")).toHaveCount(0);
     await page
       .getByText(/Startup & Post-Login Destination/i)
@@ -653,8 +674,12 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       request,
       ahlyToken,
       snap,
-      [permMap.get("parties.view")!, permMap.get("crm.leads.read")!, permMap.get("crm.accounts.read")!],
-      []
+      [
+        permMap.get("parties.view")!,
+        permMap.get("crm.leads.read")!,
+        permMap.get("crm.accounts.read")!,
+      ],
+      [],
     );
     const admin = await createEphemeralAdmin(
       request,
@@ -663,7 +688,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       adminPwd,
       "sc2_crm",
       [snap.id],
-      createdAdminIds
+      createdAdminIds,
     );
 
     try {
@@ -688,7 +713,10 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       expect(clickToLeadsMs).toBeLessThan(3_000);
 
       // Navigate to /crm/accounts so Topbar Home appears, then verify Topbar Home returns/stays on /crm/leads
-      await page.getByRole("link", { name: /^Accounts$/i }).first().click();
+      await page
+        .getByRole("link", { name: /^Accounts$/i })
+        .first()
+        .click();
       await page.waitForURL((url) => url.pathname === "/crm/accounts", { timeout: 15_000 });
       await waitForAppSettled(page);
       const homeBtn = page.getByRole("button", { name: /^CRM start page:\s*Leads/i }).first();
@@ -721,7 +749,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       ahlyToken,
       snap,
       [permMap.get("parties.view")!, permMap.get("employment-records.view")!],
-      []
+      [],
     );
     const admin = await createEphemeralAdmin(
       request,
@@ -730,7 +758,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       adminPwd,
       "sc3_hrms",
       [snap.id],
-      createdAdminIds
+      createdAdminIds,
     );
 
     try {
@@ -742,13 +770,17 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       await expect(hrmsTile).toBeVisible({ timeout: 15_000 });
       await hrmsTile.click();
 
-      await page.waitForURL((url) => url.pathname === "/hrms/employment-records", { timeout: 15_000 });
+      await page.waitForURL((url) => url.pathname === "/hrms/employment-records", {
+        timeout: 15_000,
+      });
       await waitForAppSettled(page);
       expect(page.url()).not.toContain("/not-authorized");
 
       // Direct /hrms root URL must resolve seamlessly to /hrms/employment-records with zero PBAC block
       await page.goto("/hrms", { waitUntil: "domcontentloaded" });
-      await page.waitForURL((url) => url.pathname === "/hrms/employment-records", { timeout: 15_000 });
+      await page.waitForURL((url) => url.pathname === "/hrms/employment-records", {
+        timeout: 15_000,
+      });
       await waitForAppSettled(page);
       expect(page.url()).not.toContain("/not-authorized");
 
@@ -781,7 +813,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
         permMap.get("crm.leads.read")!,
         permMap.get("crm.accounts.read")!,
       ],
-      []
+      [],
     );
     const admin = await createEphemeralAdmin(
       request,
@@ -790,7 +822,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       adminPwd,
       "sc4_pers",
       [snap.id],
-      createdAdminIds
+      createdAdminIds,
     );
 
     try {
@@ -805,7 +837,10 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       await waitForAppSettled(page);
 
       // Navigate via sidebar to /crm/leads
-      await page.getByRole("link", { name: /^Leads$/i }).first().click();
+      await page
+        .getByRole("link", { name: /^Leads$/i })
+        .first()
+        .click();
       await page.waitForURL((url) => url.pathname === "/crm/leads", { timeout: 15_000 });
       await waitForAppSettled(page);
 
@@ -832,17 +867,19 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
         (res) =>
           res.url().includes("/api/v1/account/preferences/workspace-entries/crm") &&
           res.request().method() === "PUT",
-        { timeout: 15_000 }
+        { timeout: 15_000 },
       );
       await setStartItem.click();
       const putRes = await putPromise;
       expect(putRes.status()).toBe(200);
 
       // Subtle trailing icon marks Custom start page without inline pill clutter
-      await expect(page.getByLabel(/^Custom start page$/i).first()).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByLabel(/^Custom start page$/i).first()).toBeVisible({
+        timeout: 10_000,
+      });
       await optionsTrigger.click();
       await expect(page.getByTestId("rail-start-page-status").first()).toContainText(
-        /^Current start page$/i
+        /^Current start page$/i,
       );
       const resetMenuItem = page.getByRole("menuitem", { name: /^Reset to default$/i }).first();
       await expect(resetMenuItem).toBeVisible({ timeout: 10_000 });
@@ -856,13 +893,19 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       // Refresh & return to /hub -> CRM opens /crm/leads
       await page.reload({ waitUntil: "domcontentloaded" });
       await waitForAppSettled(page);
-      await page.getByRole("button", { name: /^Go to Home$/i }).first().click();
+      await page
+        .getByRole("button", { name: /^Go to Home$/i })
+        .first()
+        .click();
       await page.waitForURL((url) => url.pathname === "/hub", { timeout: 15_000 });
       await page.getByRole("button", { name: /^CRM/i }).first().click();
       await page.waitForURL((url) => url.pathname === "/crm/leads", { timeout: 15_000 });
 
       // Open Overview from sidebar (/crm still works), then click Topbar Home tooltip -> /crm/leads
-      await page.getByRole("link", { name: /^Overview$/i }).first().click();
+      await page
+        .getByRole("link", { name: /^Overview$/i })
+        .first()
+        .click();
       await page.waitForURL((url) => url.pathname === "/crm", { timeout: 15_000 });
 
       const topbarHome = page.getByRole("button", { name: /CRM start page:\s*Leads/i }).first();
@@ -884,18 +927,26 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
         (res) =>
           res.url().includes("/api/v1/account/preferences/workspace-entries/crm") &&
           res.request().method() === "DELETE",
-        { timeout: 15_000 }
+        { timeout: 15_000 },
       );
-      await page.getByRole("menuitem", { name: /^Reset to default$/i }).first().click();
+      await page
+        .getByRole("menuitem", { name: /^Reset to default$/i })
+        .first()
+        .click();
       const delRes = await delPromise;
       expect([200, 204]).toContain(delRes.status());
 
       await optionsTrigger.click();
-      await expect(page.getByRole("menuitem", { name: /^Set as CRM start page$/i }).first()).toBeVisible({
+      await expect(
+        page.getByRole("menuitem", { name: /^Set as CRM start page$/i }).first(),
+      ).toBeVisible({
         timeout: 10_000,
       });
       await page.keyboard.press("Escape");
-      await page.getByRole("button", { name: /^Go to Home$/i }).first().click();
+      await page
+        .getByRole("button", { name: /^Go to Home$/i })
+        .first()
+        .click();
       await page.waitForURL((url) => url.pathname === "/hub", { timeout: 15_000 });
       await page.getByRole("button", { name: /^CRM/i }).first().click();
       await page.waitForURL((url) => url.pathname === "/crm", { timeout: 15_000 });
@@ -925,7 +976,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
         permMap.get("crm.leads.read")!,
         permMap.get("crm.accounts.read")!,
       ],
-      []
+      [],
     );
     const nonSaAdmin = await createEphemeralAdmin(
       request,
@@ -934,7 +985,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       adminPwd,
       "sc5_user",
       [snap.id],
-      createdAdminIds
+      createdAdminIds,
     );
     const immuneSaAdmin = await createEphemeralAdmin(
       request,
@@ -944,7 +995,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       "sc5_sa",
       [saRole.id, snap.id],
       createdAdminIds,
-      { "X-Tenant-Context": ahlyTenantId }
+      { "X-Tenant-Context": ahlyTenantId },
     );
 
     try {
@@ -991,7 +1042,9 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       await expect(enforceToggle).toBeVisible();
       const isChecked = await enforceToggle.evaluate((el) => {
         if (el instanceof HTMLInputElement) return el.checked;
-        return el.getAttribute("aria-checked") === "true" || el.getAttribute("data-state") === "checked";
+        return (
+          el.getAttribute("aria-checked") === "true" || el.getAttribute("data-state") === "checked"
+        );
       });
       if (!isChecked) {
         await enforceToggle.click();
@@ -1024,13 +1077,13 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       const saveBtn = page.getByRole("button", { name: /Save Changes/i }).first();
       const saveRoleResPromise = page.waitForResponse(
         (res) => res.url().includes(`/api/v1/roles/${snap.id}`) && res.request().method() === "PUT",
-        { timeout: 15_000 }
+        { timeout: 15_000 },
       );
       const savePolicyResPromise = page.waitForResponse(
         (res) =>
           res.url().includes(`/api/v1/roles/${snap.id}/workspace-entries`) &&
           res.request().method() === "PUT",
-        { timeout: 15_000 }
+        { timeout: 15_000 },
       );
       await saveBtn.click();
       expect((await saveRoleResPromise).ok()).toBeTruthy();
@@ -1047,7 +1100,10 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
         await userPage.waitForURL((url) => url.pathname === "/crm", { timeout: 20_000 });
 
         // Normal CRM launch from /hub opens enforced /crm/leads with RailHeader locked
-        await userPage.getByRole("button", { name: /^Go to Home$/i }).first().click();
+        await userPage
+          .getByRole("button", { name: /^Go to Home$/i })
+          .first()
+          .click();
         await userPage.waitForURL((url) => url.pathname === "/hub", { timeout: 15_000 });
         await userPage.getByRole("button", { name: /^CRM/i }).first().click();
         await userPage.waitForURL((url) => url.pathname === "/crm/leads", { timeout: 15_000 });
@@ -1061,7 +1117,9 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
         await userOptionsTrigger.click();
         const lockedRailEntry = userPage.getByLabel(/Start page locked — Enforced by/i).first();
         await expect(lockedRailEntry).toBeVisible({ timeout: 10_000 });
-        await expect(userPage.getByRole("menuitem", { name: /^Set as CRM start page$/i })).toHaveCount(0);
+        await expect(
+          userPage.getByRole("menuitem", { name: /^Set as CRM start page$/i }),
+        ).toHaveCount(0);
         await userPage.waitForTimeout(350);
         await userPage.screenshot({
           path: path.join(SCREENSHOT_DIR, "15-rail-header-locked-enforced-dark.png"),
@@ -1083,8 +1141,12 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
         await userPage.goto("/account/preferences", { waitUntil: "domcontentloaded" });
         await waitForAppSettled(userPage);
         await setTheme(userPage, "dark");
-        await expect(userPage.getByTestId("workspace-start-pages-section")).toBeVisible({ timeout: 15_000 });
-        await expect(userPage.getByTestId("workspace-origin-badge-crm")).toContainText(/Enforced by/i);
+        await expect(userPage.getByTestId("workspace-start-pages-section")).toBeVisible({
+          timeout: 15_000,
+        });
+        await expect(userPage.getByTestId("workspace-origin-badge-crm")).toContainText(
+          /Enforced by/i,
+        );
         await expect(userPage.getByTestId("workspace-start-picker-crm")).toBeDisabled();
         await userPage
           .getByTestId("workspace-start-pages-section")
@@ -1099,10 +1161,13 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
         const userApiAuth = await loginViaApi(request, nonSaAdmin.email, adminPwd, {
           isPlatformAdmin: false,
         });
-        const lockedPut = await request.put(`${API_URL}/api/v1/account/preferences/workspace-entries/crm`, {
-          headers: mutationHeaders(userApiAuth.accessToken),
-          data: { target: "menu:crm-overview", rowVersion: null },
-        });
+        const lockedPut = await request.put(
+          `${API_URL}/api/v1/account/preferences/workspace-entries/crm`,
+          {
+            headers: mutationHeaders(userApiAuth.accessToken),
+            data: { target: "menu:crm-overview", rowVersion: null },
+          },
+        );
         expect(lockedPut.status()).toBe(403);
       } finally {
         await userCtx.close();
@@ -1122,12 +1187,14 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
         await expect(saOptionsTrigger).toBeVisible({ timeout: 10_000 });
         await saOptionsTrigger.click();
         await expect(saPage.getByLabel(/Start page locked/i)).toHaveCount(0);
-        const saSetItem = saPage.getByRole("menuitem", { name: /^Set as CRM start page$/i }).first();
+        const saSetItem = saPage
+          .getByRole("menuitem", { name: /^Set as CRM start page$/i })
+          .first();
         await expect(saSetItem).toBeVisible({ timeout: 10_000 });
         const saPutPromise = saPage.waitForResponse(
           (res) =>
             res.url().includes("/api/v1/account/preferences/workspace-entries/crm") &&
-            res.request().method() === "PUT"
+            res.request().method() === "PUT",
         );
         await saSetItem.click();
         expect((await saPutPromise).status()).toBe(200);
@@ -1151,11 +1218,11 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
             currency: "USD",
             skipPayment: true,
           },
-        })
+        }),
       );
       expect(
         createChildRes.ok(),
-        `Failed creating child tenant: ${createChildRes.status()} ${await createChildRes.text()}`
+        `Failed creating child tenant: ${createChildRes.status()} ${await createChildRes.text()}`,
       ).toBeTruthy();
       const childData = unwrapApiData<{ tenantId: string }>(await createChildRes.json());
       createdChildTenantIds.push(childData.tenantId);
@@ -1174,9 +1241,11 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
 
       await page.goto("/account/preferences", { waitUntil: "domcontentloaded" });
       await waitForAppSettled(page);
-      await expect(page.getByTestId("account-preferences-scope-banner")).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByTestId("account-preferences-scope-banner")).toBeVisible({
+        timeout: 15_000,
+      });
       await expect(page.getByTestId("account-scope-banner-context")).toContainText(
-        new RegExp(`UAT Child Club ${childSuffix}`, "i")
+        new RegExp(`UAT Child Club ${childSuffix}`, "i"),
       );
       await expect(page.getByTestId("scope-banner-superadmin-note")).toBeVisible();
 
@@ -1219,18 +1288,25 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       await page.goto("/account/preferences", { waitUntil: "domcontentloaded" });
       await waitForAppSettled(page);
 
-      await expect(page.getByTestId("account-preferences-scope-banner")).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByTestId("account-preferences-scope-banner")).toBeVisible({
+        timeout: 15_000,
+      });
       await expect(page.getByTestId("scope-banner-superadmin-note")).toBeVisible();
 
       // Verify <bdi> inside Scope Banner & Workspace Start Pages
-      const bannerBdiCount = await page.getByTestId("account-scope-banner-context").locator("bdi").count();
+      const bannerBdiCount = await page
+        .getByTestId("account-scope-banner-context")
+        .locator("bdi")
+        .count();
       expect(bannerBdiCount).toBeGreaterThanOrEqual(1);
 
       await expect
         .poll(() => landingTargetCalls.length, { timeout: 15_000 })
         .toBeGreaterThanOrEqual(1);
       expect(landingTargetCalls[0].status).toBe(200);
-      expect(landingTargetCalls[0].workspaces).toEqual(expect.arrayContaining(["crm", "venue", "hrms"]));
+      expect(landingTargetCalls[0].workspaces).toEqual(
+        expect.arrayContaining(["crm", "venue", "hrms"]),
+      );
 
       // Light mode screenshot of Account Preferences Scope Banner + Workspace Start Pages
       await setTheme(page, "light");
@@ -1252,7 +1328,9 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       const adminRow = page.getByTestId("workspace-start-row-admin");
       await expect(adminRow).toBeVisible();
       await expect(adminRow).not.toContainText(/Unavailable page/i);
-      await expect(page.getByTestId("workspace-start-picker-admin")).not.toContainText(/Unavailable page/i);
+      await expect(page.getByTestId("workspace-start-picker-admin")).not.toContainText(
+        /Unavailable page/i,
+      );
 
       // Open searchable GroupedCombobox for unhydrated CRM & search "Leads"
       await setTheme(page, "dark");
@@ -1290,7 +1368,9 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       const countBeforeRole = landingTargetCalls.length;
       await page.goto(`/roles/${roleId}`, { waitUntil: "domcontentloaded" });
       await waitForAppSettled(page);
-      await expect(page.getByTestId("role-workspace-start-pages-card")).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByTestId("role-workspace-start-pages-card")).toBeVisible({
+        timeout: 15_000,
+      });
       await expect
         .poll(() => landingTargetCalls.length, { timeout: 15_000 })
         .toBeGreaterThan(countBeforeRole);
@@ -1318,7 +1398,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
         permMap.get("crm.leads.read")!,
         permMap.get("crm.accounts.read")!,
       ],
-      []
+      [],
     );
     const multiWsTarget = await createEphemeralAdmin(
       request,
@@ -1327,7 +1407,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       adminPwd,
       "sc7_imp",
       [snap.id],
-      createdAdminIds
+      createdAdminIds,
     );
 
     try {
@@ -1349,18 +1429,28 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
 
       const impResPromise = page.waitForResponse(
         (res) =>
-          res.url().includes("/api/v1/auth/admin/impersonate/") && res.request().method() === "POST",
-        { timeout: 15_000 }
+          res.url().includes("/api/v1/auth/admin/impersonate/") &&
+          res.request().method() === "POST",
+        { timeout: 15_000 },
       );
-      await row.getByRole("button", { name: /Actions|إجراءات/i }).first().click();
-      await page.getByRole("menuitem", { name: /^Impersonate$/i }).first().click();
+      await row
+        .getByRole("button", { name: /Actions|إجراءات/i })
+        .first()
+        .click();
+      await page
+        .getByRole("menuitem", { name: /^Impersonate$/i })
+        .first()
+        .click();
 
       const impRes = await impResPromise;
       expect(impRes.ok()).toBeTruthy();
 
-      await page.waitForURL((url) => url.pathname.includes("/hub") || url.pathname.startsWith("/crm"), {
-        timeout: 25_000,
-      });
+      await page.waitForURL(
+        (url) => url.pathname.includes("/hub") || url.pathname.startsWith("/crm"),
+        {
+          timeout: 25_000,
+        },
+      );
       await waitForAppSettled(page);
 
       // RailHeader overflow options MUST be hidden while impersonating
@@ -1405,7 +1495,9 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       expect(stickyGeometry.hasHeader).toBe(true);
       expect(Math.abs(stickyGeometry.chromeTop)).toBeLessThanOrEqual(1);
       expect(Math.abs(stickyGeometry.bannerTop)).toBeLessThanOrEqual(1);
-      expect(Math.abs(stickyGeometry.headerTop - stickyGeometry.bannerBottom)).toBeLessThanOrEqual(2);
+      expect(Math.abs(stickyGeometry.headerTop - stickyGeometry.bannerBottom)).toBeLessThanOrEqual(
+        2,
+      );
 
       await page.screenshot({
         path: path.join(SCREENSHOT_DIR, "09-impersonation-readonly-preferences-dark.png"),
@@ -1416,11 +1508,11 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       const directImpRes = await sendWithRateLimitRetry(() =>
         request.post(`${API_URL}/api/v1/auth/admin/impersonate/${multiWsTarget.id}`, {
           headers: mutationHeaders(ahlyToken),
-        })
+        }),
       );
       expect(
         directImpRes.ok(),
-        `Direct impersonate failed: ${directImpRes.status()} ${await directImpRes.text()}`
+        `Direct impersonate failed: ${directImpRes.status()} ${await directImpRes.text()}`,
       ).toBeTruthy();
       const impTokenPayload = unwrapApiData<{ accessToken?: string }>(await directImpRes.json());
       const impAccessToken = impTokenPayload?.accessToken || "";
@@ -1432,7 +1524,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
         {
           headers: mutationHeaders(impAccessToken),
           data: { target: "menu:crm-leads", rowVersion: null },
-        }
+        },
       );
       expect(putForbidden.status()).toBe(403);
 
@@ -1440,7 +1532,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
         `${API_URL}/api/v1/account/preferences/workspace-entries/crm`,
         {
           headers: mutationHeaders(impAccessToken),
-        }
+        },
       );
       expect(delForbidden.status()).toBe(403);
 
@@ -1467,7 +1559,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
         permMap.get("crm.leads.read")!,
         permMap.get("crm.accounts.read")!,
       ],
-      []
+      [],
     );
 
     try {
@@ -1491,7 +1583,7 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       await expect(page.getByTestId("nexus-launcher-trigger")).toBeVisible({ timeout: 10_000 });
       await page.getByTestId("rail-workspace-options-trigger").first().click();
       await expect(
-        page.getByRole("menuitem", { name: /تعيين كصفحة بداية إدارة علاقات العملاء/i }).first()
+        page.getByRole("menuitem", { name: /تعيين كصفحة بداية إدارة علاقات العملاء/i }).first(),
       ).toBeVisible({ timeout: 10_000 });
       await page.keyboard.press("Escape");
       await page.waitForTimeout(200);
@@ -1514,7 +1606,9 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       await page.goto(`/roles/${snap.id}`, { waitUntil: "domcontentloaded" });
       await waitForAppSettled(page);
       await setTheme(page, "dark");
-      await expect(page.getByTestId("role-workspace-start-pages-card")).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByTestId("role-workspace-start-pages-card")).toBeVisible({
+        timeout: 15_000,
+      });
       const addRuleBtn = page.getByTestId("role-workspace-add-rule-btn");
       await expect(addRuleBtn).toBeEnabled({ timeout: 15_000 });
       await addRuleBtn.click();
@@ -1565,7 +1659,9 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       await page.goto("/hub", { waitUntil: "domcontentloaded" });
       await waitForAppSettled(page);
       await expect(page).toHaveURL(/\/hub/, { timeout: 10_000 });
-      await expect(page.getByRole("region", { name: /Authorized workspaces|مساحات العمل المصرّ?ح بها/i })).toBeVisible({
+      await expect(
+        page.getByRole("region", { name: /Authorized workspaces|مساحات العمل المصرّ?ح بها/i }),
+      ).toBeVisible({
         timeout: 10_000,
       });
       await setTheme(page, "dark");
@@ -1583,7 +1679,9 @@ test.describe("Per-Workspace Start Pages, Sparse Role Policies, Lazy Picker & Im
       });
       await setLanguageAndReload(page, "ar");
       await expect(page).toHaveURL(/\/hub/, { timeout: 10_000 });
-      await expect(page.getByRole("region", { name: /Authorized workspaces|مساحات العمل المصرّ?ح بها/i })).toBeVisible({
+      await expect(
+        page.getByRole("region", { name: /Authorized workspaces|مساحات العمل المصرّ?ح بها/i }),
+      ).toBeVisible({
         timeout: 10_000,
       });
       await setTheme(page, "light");

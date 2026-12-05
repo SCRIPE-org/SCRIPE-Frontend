@@ -7,19 +7,20 @@
 "use client";
 
 import React from "react";
+import { CellDate, CellStatusDot } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { Pencil, Trash2 } from "lucide-react";
 import { usePartyRelationshipViewModel } from "../viewmodels/usePartyRelationshipViewModel";
 import type { PartyRelationship } from "../../domain/entities/PartyRelationship";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
-import { Badge } from "@core/ui/badge";
 import { resolveIntlLocale } from "@core/common/utils";
 
 // PartyRelationshipType (backend enum, serialized as its string name): Guardian,
 // EmergencyContact.
-const TYPE_BADGE_VARIANT: Record<string, "info" | "warning"> = {
+const TYPE_STATUS_TONE: Record<string, "info" | "warning"> = {
   Guardian: "info",
   EmergencyContact: "warning",
 };
@@ -46,50 +47,64 @@ export const PartyRelationshipListView = React.memo(function PartyRelationshipLi
     { value: "EmergencyContact", label: t("partyRelationship.types.EmergencyContact") },
   ];
 
+  const columns: DataGridColumn<PartyRelationship>[] = [
+    {
+      key: "sourcePartyId",
+      label: t("partyRelationship.columns.sourcePartyId"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+      render: (value: string) => (
+        <span className="font-mono text-xs" title={value}>
+          {shortId(value)}
+        </span>
+      ),
+    },
+    {
+      key: "targetPartyId",
+      label: t("partyRelationship.columns.targetPartyId"),
+      sortable: true,
+      priority: "core",
+      render: (value: string) => (
+        <span className="font-mono text-xs" title={value}>
+          {shortId(value)}
+        </span>
+      ),
+    },
+    {
+      key: "relationshipType",
+      label: t("partyRelationship.columns.relationshipType"),
+      sortable: true,
+      priority: "core",
+      render: (value: string) => (
+        <CellStatusDot
+          label={t(`partyRelationship.types.${value}`) || value}
+          tone={TYPE_STATUS_TONE[value] ?? "neutral"}
+        />
+      ),
+    },
+    {
+      key: "createdAt",
+      label: t("partyRelationship.columns.createdAt"),
+      priority: "detail",
+      render: (value: string) => (
+        <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+      ),
+    },
+  ];
+
   const config: CrudConfig<PartyRelationship> = {
     stickyActions: true,
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    enableDensityToggle: true,
+    tableId: "party-kernel.party-relationships",
+    defaultSummaryCollapsed: true,
     titleKey: "partyRelationship.title",
     subtitleKey: "partyRelationship.description",
     resource: "party-relationships",
     entityTypeKey: "party.relationship",
-    columns: [
-      {
-        key: "sourcePartyId",
-        label: t("partyRelationship.columns.sourcePartyId"),
-        sortable: true,
-        render: (value: string) => (
-          <span className="font-mono text-xs" title={value}>
-            {shortId(value)}
-          </span>
-        ),
-      },
-      {
-        key: "targetPartyId",
-        label: t("partyRelationship.columns.targetPartyId"),
-        sortable: true,
-        render: (value: string) => (
-          <span className="font-mono text-xs" title={value}>
-            {shortId(value)}
-          </span>
-        ),
-      },
-      {
-        key: "relationshipType",
-        label: t("partyRelationship.columns.relationshipType"),
-        sortable: true,
-        render: (value: string) => (
-          <Badge variant={TYPE_BADGE_VARIANT[value] ?? "secondary"}>
-            {t(`partyRelationship.types.${value}`) || value}
-          </Badge>
-        ),
-      },
-      {
-        key: "createdAt",
-        label: t("partyRelationship.columns.createdAt"),
-        render: (value: string) =>
-          value ? new Date(value).toLocaleDateString(resolveIntlLocale(language)) : "-",
-      },
-    ],
+    columns,
     createFields: [
       {
         name: "sourcePartyId",
@@ -160,7 +175,7 @@ export const PartyRelationshipListView = React.memo(function PartyRelationshipLi
     }),
     getItemDisplayName: (item: PartyRelationship) =>
       `${t(`partyRelationship.types.${item.relationshipType}`) || item.relationshipType}: ${shortId(
-        item.sourcePartyId
+        item.sourcePartyId,
       )} → ${shortId(item.targetPartyId)}`,
     deleteService: (id: string) => vm.deleteItem(id),
     getActions: (_vmInstance, tFn, handleDeleteFn): CrudAction<PartyRelationship>[] => [

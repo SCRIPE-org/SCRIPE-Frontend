@@ -100,7 +100,7 @@ export function useComplianceAuditViewModel() {
         e.userAgent || "",
         e.details || "",
         e.impersonatedBy || "None",
-      ].map(sanitizeCsvCell)
+      ].map(sanitizeCsvCell),
     );
 
     const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");

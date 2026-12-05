@@ -22,7 +22,7 @@ export function serializeCustomGovernanceConfigJson(draft: CrmSettingsDraftState
 /** Maps a `CrmSettingsResponseData` or `CrmSettingsEntity` into an editable `CrmSettingsDraftState`. */
 export function mapSettingsResponseToDraftState(
   entity: CrmSettingsResponseData,
-  fallback?: Partial<ParsedGovernanceConfig>
+  fallback?: Partial<ParsedGovernanceConfig>,
 ): CrmSettingsDraftState {
   const t = entity.tenantSettings;
   const u = entity.userPreferences;

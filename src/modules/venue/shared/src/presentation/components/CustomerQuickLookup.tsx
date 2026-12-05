@@ -67,7 +67,7 @@ export function CustomerQuickLookup({
       </div>
 
       {searchQuery.trim().length >= 2 && (
-        <div className="divide-nx-line/50 max-h-48 divide-y overflow-y-auto rounded-lg border border-nx-line bg-nx-surface">
+        <div className="divide-nx-line max-h-48 divide-y overflow-y-auto rounded-lg border border-nx-line bg-nx-surface">
           {results.length > 0 ? (
             results.map((c) => (
               <Button
@@ -78,8 +78,8 @@ export function CustomerQuickLookup({
                 className={cn(
                   "h-auto flex w-full items-center justify-between rounded-none p-2.5 text-left text-sm transition-colors",
                   selectedCustomer?.id === c.id
-                    ? "bg-nx-accent/15 text-nx-accent-hi"
-                    : "hover:bg-nx-raised text-nx-ink"
+                    ? "bg-nx-accent-wash text-nx-accent-hi"
+                    : "hover:bg-nx-raised text-nx-ink",
                 )}
               >
                 <div className="flex items-center gap-2.5">

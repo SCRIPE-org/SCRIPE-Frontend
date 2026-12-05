@@ -91,7 +91,7 @@ const ScrollBar = React.forwardRef<
       "flex touch-none select-none p-px",
       orientation === "vertical" && "h-full w-2.5 border-s border-s-transparent",
       orientation === "horizontal" && "h-2.5 flex-col border-t border-t-transparent",
-      className
+      className,
     )}
     {...props}
   >
@@ -99,7 +99,7 @@ const ScrollBar = React.forwardRef<
       className={cn(
         "relative flex-1 rounded-full bg-nx-line-hi",
         "transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-        "hover:bg-nx-ink-3 active:bg-nx-ink-2"
+        "hover:bg-nx-ink-3 active:bg-nx-ink-2",
       )}
     />
   </ScrollAreaPrimitive.ScrollAreaScrollbar>

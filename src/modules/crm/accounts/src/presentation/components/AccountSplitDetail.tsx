@@ -14,19 +14,16 @@ interface AccountSplitDetailProps {
 }
 
 /** Split-pane detail inspector rendering a selected CRM Account summary. */
-export function AccountSplitDetail({
-  account,
-  actions,
-  language,
-  t,
-}: AccountSplitDetailProps) {
+export function AccountSplitDetail({ account, actions, language, t }: AccountSplitDetailProps) {
   const isAr = language === "ar";
-  const name = isAr && account.partyLegalNameAr ? account.partyLegalNameAr : account.partyLegalNameEn;
+  const name =
+    isAr && account.partyLegalNameAr ? account.partyLegalNameAr : account.partyLegalNameEn;
   const formattedDate = account.createdAt
-    ? new Date(account.createdAt).toLocaleDateString(
-        isAr ? "ar-SA" : "en-US",
-        { month: "short", day: "numeric", year: "numeric" }
-      )
+    ? new Date(account.createdAt).toLocaleDateString(isAr ? "ar-SA" : "en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
     : "—";
 
   return (
@@ -50,7 +47,7 @@ export function AccountSplitDetail({
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-nx-md bg-nx-raised/40 p-3 border border-nx-line space-y-1">
+        <div className="rounded-nx-md bg-nx-raised p-3 border border-nx-line space-y-1">
           <span className="text-[11px] text-nx-ink-3 font-mono block">
             {t("crmAccounts.table.contacts")}
           </span>
@@ -62,7 +59,7 @@ export function AccountSplitDetail({
           </div>
         </div>
 
-        <div className="rounded-nx-md bg-nx-raised/40 p-3 border border-nx-line space-y-1">
+        <div className="rounded-nx-md bg-nx-raised p-3 border border-nx-line space-y-1">
           <span className="text-[11px] text-nx-ink-3 font-mono block">
             {t("crmAccounts.table.opportunities")}
           </span>
@@ -76,13 +73,11 @@ export function AccountSplitDetail({
       </div>
 
       {account.commercialNotes && (
-        <div className="rounded-nx-md border border-nx-line bg-nx-raised/30 p-3.5 space-y-1.5">
+        <div className="rounded-nx-md border border-nx-line bg-nx-raised p-3.5 space-y-1.5">
           <span className="text-[11px] font-semibold text-nx-ink block font-mono">
             {t("crmAccounts.detail.commercialNotes")}
           </span>
-          <p className="text-xs text-nx-ink-2 leading-relaxed">
-            {account.commercialNotes}
-          </p>
+          <p className="text-xs text-nx-ink-2 leading-relaxed">{account.commercialNotes}</p>
         </div>
       )}
 

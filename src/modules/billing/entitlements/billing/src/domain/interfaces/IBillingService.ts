@@ -49,7 +49,7 @@ export interface IBillingService {
       sendToEmail?: string;
       tenantName?: string;
       gatewayOverride?: string;
-    }
+    },
   ): Promise<CheckoutSessionResponseModel>;
   createBillingPortal(tenantId: string, returnUrl: string): Promise<BillingPortalResponseModel>;
   cancelGatewaySubscription(tenantId: string, immediately: boolean): Promise<void>;
@@ -58,7 +58,7 @@ export interface IBillingService {
   getDashboard(params?: { currency?: string }): Promise<BillingDashboardResponseModel>;
   createPaymentLink(
     tenantId: string,
-    data: CreatePaymentLinkRequestModel
+    data: CreatePaymentLinkRequestModel,
   ): Promise<PaymentLinkResponseModel>;
 
   // ── PDF ──
@@ -72,7 +72,7 @@ export interface IBillingService {
   testGatewayConnection(gateway: string): Promise<{ success: boolean; message: string }>;
   toggleGatewayStatus(
     gateway: string,
-    enabled: boolean
+    enabled: boolean,
   ): Promise<{ success: boolean; message: string; enabled: boolean }>;
 }
 

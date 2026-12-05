@@ -61,8 +61,8 @@ export function ActivityCardGridItem({
       ? account.nameAr
       : account.nameEn
     : activity.accountId
-    ? t("crmActivities.table.accountRef")
-    : t("crmActivities.table.noAccount");
+      ? t("crmActivities.table.accountRef")
+      : t("crmActivities.table.noAccount");
 
   const dateStr = activity.occurredAtUtc;
   const formattedDate = dateStr
@@ -111,14 +111,12 @@ export function ActivityCardGridItem({
         )}
 
         {activity.bodyText && (
-          <p className="text-xs text-nx-ink-3 line-clamp-2 leading-relaxed">
-            {activity.bodyText}
-          </p>
+          <p className="text-xs text-nx-ink-3 line-clamp-2 leading-relaxed">{activity.bodyText}</p>
         )}
 
         {activity.workItemStatus ? (
           <div className="flex items-center gap-1.5 text-[10px] text-nx-ink-3 pt-1">
-            <Badge variant="outline" className="border-nx-line bg-nx-raised/60 py-0 px-1 font-mono">
+            <Badge variant="outline" className="border-nx-line bg-nx-raised py-0 px-1 font-mono">
               {activity.workItemStatus}
             </Badge>
           </div>

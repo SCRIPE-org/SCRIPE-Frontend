@@ -97,7 +97,7 @@ function renderWithQueryClient(ui: ReactNode) {
 }
 
 function registerFakeCustomFieldsExtension(
-  overrides: Partial<CustomFieldsExtensionApi> = {}
+  overrides: Partial<CustomFieldsExtensionApi> = {},
 ): CustomFieldsExtensionApi {
   const fake: CustomFieldsExtensionApi = {
     getFormFields: vi.fn().mockResolvedValue([]),
@@ -331,7 +331,7 @@ describe("FeatureDefinitionFormView + custom fields", () => {
     // message reached the description, not the generic
     // "customFieldsSaveError" fallback every other save failure gets here.
     expect(mockErrorToast).toHaveBeenCalledWith(
-      expect.objectContaining({ description: "customField.values.selectInvalidOption" })
+      expect.objectContaining({ description: "customField.values.selectInvalidOption" }),
     );
   });
 });

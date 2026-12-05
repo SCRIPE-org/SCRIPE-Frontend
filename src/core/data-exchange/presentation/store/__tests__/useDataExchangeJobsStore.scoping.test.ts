@@ -48,7 +48,7 @@ describe("useDataExchangeJobsStore tenant+user scoping & logout hygiene", () => 
   it("partitions sessionStorage keys by active tenant context and user id, and preserves sibling scopes on syncScope()", async () => {
     window.sessionStorage.setItem(
       STORAGE_KEYS.tenant_context,
-      JSON.stringify({ id: "tenant-drilldown" })
+      JSON.stringify({ id: "tenant-drilldown" }),
     );
     expect(getDataExchangeJobsScopeKey()).toBe("tenant-drilldown:user-1");
 
@@ -59,7 +59,7 @@ describe("useDataExchangeJobsStore tenant+user scoping & logout hygiene", () => 
     // Switch tenant and call syncScope() -> Tenant B starts isolated while Tenant A key remains intact
     window.sessionStorage.setItem(
       STORAGE_KEYS.tenant_context,
-      JSON.stringify({ id: "tenant-other" })
+      JSON.stringify({ id: "tenant-other" }),
     );
     useDataExchangeJobsStore.getState().syncScope();
     expect(useDataExchangeJobsStore.getState().jobs).toHaveLength(0);
@@ -68,7 +68,7 @@ describe("useDataExchangeJobsStore tenant+user scoping & logout hygiene", () => 
     // Switch back to Tenant A -> syncScope() restores Tenant A's tracked background job
     window.sessionStorage.setItem(
       STORAGE_KEYS.tenant_context,
-      JSON.stringify({ id: "tenant-drilldown" })
+      JSON.stringify({ id: "tenant-drilldown" }),
     );
     useDataExchangeJobsStore.getState().syncScope();
     expect(useDataExchangeJobsStore.getState().jobs.map((j) => j.id)).toEqual(["job-a"]);
@@ -78,10 +78,10 @@ describe("useDataExchangeJobsStore tenant+user scoping & logout hygiene", () => 
     expect(useDataExchangeJobsStore.getState().jobs).toHaveLength(0);
     expect(window.sessionStorage.getItem(keyA)).toBeNull();
     expect(
-      window.sessionStorage.getItem(`${DATA_EXCHANGE_JOBS_STORAGE_PREFIX}:tenant-drilldown:user-1`)
+      window.sessionStorage.getItem(`${DATA_EXCHANGE_JOBS_STORAGE_PREFIX}:tenant-drilldown:user-1`),
     ).toBeNull();
     expect(
-      window.sessionStorage.getItem(`${DATA_EXCHANGE_JOBS_STORAGE_PREFIX}:platform:anon`)
+      window.sessionStorage.getItem(`${DATA_EXCHANGE_JOBS_STORAGE_PREFIX}:platform:anon`),
     ).toBeNull();
   });
 
@@ -89,7 +89,7 @@ describe("useDataExchangeJobsStore tenant+user scoping & logout hygiene", () => 
     useAppStore.setState({ user: null, isAuthenticated: false });
     window.sessionStorage.setItem(
       `${DATA_EXCHANGE_JOBS_STORAGE_PREFIX}:platform:anon`,
-      '{"state":{"jobs":[],"isCollapsed":false},"version":0}'
+      '{"state":{"jobs":[],"isCollapsed":false},"version":0}',
     );
 
     useDataExchangeJobsStore.getState().reset();
@@ -97,7 +97,7 @@ describe("useDataExchangeJobsStore tenant+user scoping & logout hygiene", () => 
     useDataExchangeJobsStore.getState().setCollapsed(false);
 
     expect(
-      window.sessionStorage.getItem(`${DATA_EXCHANGE_JOBS_STORAGE_PREFIX}:platform:anon`)
+      window.sessionStorage.getItem(`${DATA_EXCHANGE_JOBS_STORAGE_PREFIX}:platform:anon`),
     ).toBeNull();
     for (let i = 0; i < window.sessionStorage.length; i++) {
       expect(window.sessionStorage.key(i)).not.toContain(DATA_EXCHANGE_JOBS_STORAGE_PREFIX);
@@ -118,7 +118,7 @@ describe("useDataExchangeJobsStore tenant+user scoping & logout hygiene", () => 
     expect(window.sessionStorage.getItem(`${DATA_EXCHANGE_JOBS_STORAGE_PREFIX}:t1:u1`)).toBeNull();
     expect(window.sessionStorage.getItem(`${DATA_EXCHANGE_JOBS_STORAGE_PREFIX}:t2:u2`)).toBeNull();
     expect(
-      window.sessionStorage.getItem(`${DATA_EXCHANGE_JOBS_STORAGE_PREFIX}:platform:anon`)
+      window.sessionStorage.getItem(`${DATA_EXCHANGE_JOBS_STORAGE_PREFIX}:platform:anon`),
     ).toBeNull();
     expect(window.sessionStorage.getItem("unrelated_key")).toBe("keep-me");
 

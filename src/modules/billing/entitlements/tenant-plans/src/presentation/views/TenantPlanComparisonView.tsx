@@ -46,7 +46,7 @@ const MATRIX_ROW =
  * it steps to the raised fill instead, the same value that tint resolves to.
  */
 const STICKY_LABEL_COLUMN =
-  "sticky start-0 bg-nx-surface transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none group-hover:bg-nx-raised";
+  "sticky start-0 z-raised border-e border-nx-line bg-nx-surface transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none group-hover:bg-nx-raised";
 
 // ─── Feature Value Cell ─────────────────────────────────────────────────────
 /**
@@ -225,11 +225,11 @@ export function TenantPlanComparisonView() {
 
       const cheapestMonthly = monthly.reduce(
         (min, p) => (p.amount < min.amount ? p : min),
-        monthly[0]
+        monthly[0],
       );
       const cheapestYearly = yearly.reduce(
         (min, p) => (p.amount < min.amount ? p : min),
-        yearly[0]
+        yearly[0],
       );
       const annualizedMonthly = cheapestMonthly.amount * 12;
       if (annualizedMonthly <= 0) return;
@@ -326,7 +326,7 @@ export function TenantPlanComparisonView() {
                 ? "max-w-2xl grid-cols-1 md:grid-cols-2"
                 : colCount === 3
                   ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-                  : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+                  : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
           )}
         >
           {plans.map((plan: TenantPlan, idx: number) => {
@@ -335,7 +335,7 @@ export function TenantPlanComparisonView() {
                 ? resolveBilingualLabel(
                     plans[idx - 1].displayNameEn ?? "",
                     plans[idx - 1].displayNameAr ?? "",
-                    language
+                    language,
                   ) || plans[idx - 1].name
                 : undefined;
 
@@ -370,9 +370,9 @@ export function TenantPlanComparisonView() {
             hairline and the corner radius. */}
         <div className="overflow-hidden rounded-nx-lg border border-nx-line bg-nx-surface">
           <Table>
-            <TableHeader>
+            <TableHeader sticky>
               <TableRow className="border-b border-nx-line bg-nx-raised">
-                <TableHead className="sticky start-0 z-raised w-64 bg-nx-raised font-semibold text-nx-ink">
+                <TableHead className="sticky start-0 z-20 w-64 border-e border-nx-line bg-nx-raised font-semibold text-nx-ink">
                   {t("entitlements.tenantPlans.feature")}
                 </TableHead>
                 {plans.map((plan: TenantPlan) => (
@@ -382,7 +382,7 @@ export function TenantPlanComparisonView() {
                       resolveBilingualLabel(
                         plan.displayNameEn ?? "",
                         plan.displayNameAr ?? "",
-                        language
+                        language,
                       ) || plan.name
                     }
                     tierLevel={plan.tierLevel}
@@ -419,7 +419,7 @@ export function TenantPlanComparisonView() {
                     if (cyclePrices.length > 0) {
                       const cheapest = cyclePrices.reduce(
                         (min, p) => (p.amount < min.amount ? p : min),
-                        cyclePrices[0]
+                        cyclePrices[0],
                       );
                       priceAmount = new Intl.NumberFormat(resolveIntlLocale(language), {
                         style: "currency",
@@ -443,7 +443,7 @@ export function TenantPlanComparisonView() {
                       key={plan.id}
                       className={cn(
                         "text-center font-bold tabular-nums",
-                        isHL && comparisonHighlightClasses
+                        isHL && comparisonHighlightClasses,
                       )}
                     >
                       {priceAmount === "—" ? (
@@ -472,7 +472,7 @@ export function TenantPlanComparisonView() {
                     key={plan.id}
                     className={cn(
                       "text-center",
-                      plan.id === recommendedPlanId && comparisonHighlightClasses
+                      plan.id === recommendedPlanId && comparisonHighlightClasses,
                     )}
                   >
                     <div className="flex justify-center">
@@ -499,7 +499,7 @@ export function TenantPlanComparisonView() {
                     key={plan.id}
                     className={cn(
                       "text-center",
-                      plan.id === recommendedPlanId && comparisonHighlightClasses
+                      plan.id === recommendedPlanId && comparisonHighlightClasses,
                     )}
                   >
                     <div className="flex justify-center">
@@ -517,7 +517,7 @@ export function TenantPlanComparisonView() {
                     key={plan.id}
                     className={cn(
                       "text-center",
-                      plan.id === recommendedPlanId && comparisonHighlightClasses
+                      plan.id === recommendedPlanId && comparisonHighlightClasses,
                     )}
                   >
                     <div className="flex justify-center">
@@ -535,7 +535,7 @@ export function TenantPlanComparisonView() {
                     key={plan.id}
                     className={cn(
                       "text-center",
-                      plan.id === recommendedPlanId && comparisonHighlightClasses
+                      plan.id === recommendedPlanId && comparisonHighlightClasses,
                     )}
                   >
                     <div className="flex justify-center">

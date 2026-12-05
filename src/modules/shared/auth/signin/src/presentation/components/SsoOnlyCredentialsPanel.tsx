@@ -104,7 +104,10 @@ export function SsoOnlyCredentialsPanel({
       )}
 
       {allowOwnerBreakGlassLocalLogin ? (
-        <div className="mt-2 border-t pt-4" style={{ borderColor: "var(--sx-divider, hsl(var(--border)))" }}>
+        <div
+          className="mt-2 border-t pt-4"
+          style={{ borderColor: "var(--sx-divider, hsl(var(--border)))" }}
+        >
           <Button
             type="button"
             variant="ghost"

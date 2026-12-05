@@ -41,7 +41,7 @@ export interface GenericTreeViewProps<T extends TreeNode, TCreate, TUpdate> {
     formValues: any,
     setFormValues: (values: any) => void,
     editing: T | null,
-    parentForNew: T | null
+    parentForNew: T | null,
   ) => any[]; // Return field configuration array instead of JSX
   className?: string;
   showAddRoot?: boolean;
@@ -130,7 +130,7 @@ export function GenericTreeView<T extends TreeNode, TCreate, TUpdate>({
       }
       return hasPermission(value);
     },
-    [hasPermission]
+    [hasPermission],
   );
 
   const effectivePermissions = useMemo(() => {
@@ -425,7 +425,7 @@ export function GenericTreeView<T extends TreeNode, TCreate, TUpdate>({
           })}
           description={t(
             vm.editing ? "crud.modal.editDescription" : "crud.modal.createDescription",
-            { entity: vm.config.itemTypeName ?? t("common.item") }
+            { entity: vm.config.itemTypeName ?? t("common.item") },
           )}
         >
           <GenericForm

@@ -85,7 +85,9 @@ export function TenantSuspendedView({ branding }: TenantSuspendedViewProps) {
         {/* Reason (if provided) */}
         {branding.statusReason && (
           <div className="mb-6 rounded-lg border border-nx-line bg-nx-raised px-4 py-3 text-sm text-nx-ink-2">
-            <span className="font-medium text-nx-ink">{t("tenantStatus.reason") || "Reason"}: </span>
+            <span className="font-medium text-nx-ink">
+              {t("tenantStatus.reason") || "Reason"}:{" "}
+            </span>
             {branding.statusReason}
           </div>
         )}

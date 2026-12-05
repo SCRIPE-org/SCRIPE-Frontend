@@ -65,7 +65,7 @@ export function getActiveToasterOptions(): ActiveToasterDefaults | undefined {
 export function resolveRtlPosition(
   position: SileoPosition | "top-end" | "top-start" | "bottom-end" | "bottom-start" | string,
   direction: "ltr" | "rtl",
-  autoMirror: boolean = true
+  autoMirror: boolean = true,
 ): SileoPosition {
   const norm = (position || "top-right").toLowerCase().trim();
 

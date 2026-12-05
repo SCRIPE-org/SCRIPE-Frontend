@@ -102,7 +102,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 /** Wires the real service/repository over a mocked `api.getBlob`. */
 function setup(response: Blob | Error) {
   const getBlob = vi.fn(() =>
-    response instanceof Error ? Promise.reject(response) : Promise.resolve(response)
+    response instanceof Error ? Promise.reject(response) : Promise.resolve(response),
   );
   const api = { getBlob } as unknown as IApiService;
 
@@ -207,7 +207,7 @@ describe("useDefinitionExportViewModel — the happy path", () => {
 
     expect(result.current.lastExport?.byteSize).toBe(WORKBOOK_BYTES.byteLength);
     expect(result.current.lastExport?.fileName).toMatch(
-      /^custom-field-definitions-\d{8}-\d{6}\.xlsx$/
+      /^custom-field-definitions-\d{8}-\d{6}\.xlsx$/,
     );
     expect(result.current.lastExport?.isUsable).toBe(true);
   });
@@ -245,7 +245,7 @@ describe("useDefinitionExportViewModel — the row-cap REFUSAL", () => {
     // Explicitly NOT the generic failure copy. An admin told "couldn't export" would go looking for a
     // fault in a system that is working exactly as designed.
     expect(toastError).not.toHaveBeenCalledWith(
-      expect.objectContaining({ title: "definitionExport.toast.exportFailed" })
+      expect.objectContaining({ title: "definitionExport.toast.exportFailed" }),
     );
   });
 
@@ -320,7 +320,7 @@ describe("useDefinitionExportViewModel — the error path", () => {
         errorCode: UNKNOWN_ENTITY_TYPE_ERROR_CODE,
         message: "'nope' is not a registered entity type",
         errors: null,
-      })
+      }),
     );
     const { result } = renderHook(() => useDefinitionExportViewModel(), { wrapper });
 
@@ -343,7 +343,7 @@ describe("useDefinitionExportViewModel — the error path", () => {
     setup(
       Object.assign(new Error("HTTP 502"), {
         details: new Blob(["<html>Bad Gateway</html>"], { type: "text/html" }),
-      })
+      }),
     );
     const { result } = renderHook(() => useDefinitionExportViewModel(), { wrapper });
 

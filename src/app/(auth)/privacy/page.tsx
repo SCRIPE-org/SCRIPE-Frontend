@@ -46,9 +46,9 @@ export default function PrivacyPage() {
 
           <div className="space-y-4 text-sm leading-relaxed text-nx-ink-2">
             <p>
-              At <strong className="text-nx-ink">{BRAND.name}</strong>, we take your privacy and data
-              isolation seriously. This Privacy Policy describes how we collect, protect, and use
-              data when you interact with our modular monolith business platform.
+              At <strong className="text-nx-ink">{BRAND.name}</strong>, we take your privacy and
+              data isolation seriously. This Privacy Policy describes how we collect, protect, and
+              use data when you interact with our modular monolith business platform.
             </p>
 
             <h2 className="pt-2 text-lg font-bold text-nx-ink">1. Data We Collect</h2>

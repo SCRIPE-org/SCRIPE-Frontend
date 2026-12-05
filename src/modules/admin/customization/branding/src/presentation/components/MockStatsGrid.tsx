@@ -82,7 +82,7 @@ export function MockStatsGrid({ className }: MockStatsGridProps) {
             <div
               className={cn(
                 "mt-1 flex items-center gap-1 text-xs",
-                stat.positive ? "text-success" : "text-destructive"
+                stat.positive ? "text-success" : "text-destructive",
               )}
             >
               <TrendingUp className={cn("h-3 w-3", !stat.positive && "rotate-180")} />

@@ -98,7 +98,7 @@ export function ExecutiveReportPreviewDialog({
                         ? "bg-success"
                         : ins.tone === "warning"
                           ? "bg-warning"
-                          : "bg-info"
+                          : "bg-info",
                     )}
                   />
                   <span>

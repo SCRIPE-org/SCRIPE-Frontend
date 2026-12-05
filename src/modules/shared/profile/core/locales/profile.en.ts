@@ -17,7 +17,8 @@ export const en = {
     },
     avatar: {
       sectionTitle: "Profile Photo & Executive Avatar",
-      sectionDescription: "Upload a high-resolution profile photo or reset to your clean organizational initials.",
+      sectionDescription:
+        "Upload a high-resolution profile photo or reset to your clean organizational initials.",
       clickOrDrag: "Click or drag to upload a new photo",
       formats: "JPG, PNG, or WebP - Max 5MB",
       recommended: "Recommended: 256x256px or larger",
@@ -53,13 +54,16 @@ export const en = {
     },
     security: {
       title: "Security & Identity Vault",
-      description: "Manage your cryptographic passkeys, two-factor authentication, and password rotation.",
+      description:
+        "Manage your cryptographic passkeys, two-factor authentication, and password rotation.",
       changePassword: "Change Password",
-      passwordRequirements: "Your new password must meet your organization's active password policy.",
+      passwordRequirements:
+        "Your new password must meet your organization's active password policy.",
       currentPassword: "Current Password",
       newPassword: "New Password",
       confirmPassword: "Confirm New Password",
-      forceChangeDescription: "Your administrator requires you to change your password before proceeding.",
+      forceChangeDescription:
+        "Your administrator requires you to change your password before proceeding.",
       firstLoginBadge: "First-Login Security Step",
       setNewPasswordCta: "Set New Password & Continue",
       submittingPassword: "Updating Password...",
@@ -145,14 +149,16 @@ export const en = {
         saveWarning: "Save these codes somewhere safe. They will not be shown again.",
         regenerate: "Regenerate",
         disableTitle: "Disable Two-Factor Authentication",
-        disableDesc: "Confirm your account password and a current 6-digit authenticator code to turn off TOTP protection.",
+        disableDesc:
+          "Confirm your account password and a current 6-digit authenticator code to turn off TOTP protection.",
         disablePasswordLabel: "Account Password",
         disablePasswordPlaceholder: "Enter your password",
         disableTotpLabel: "Current 6-Digit Code",
         disableConfirmBtn: "Disable 2FA",
         disabledSuccess: "Two-factor authentication has been disabled.",
         regenerateTitle: "Regenerate Backup Codes",
-        regenerateDesc: "Enter a current 6-digit authenticator code. Previous unused recovery codes will be invalidated immediately.",
+        regenerateDesc:
+          "Enter a current 6-digit authenticator code. Previous unused recovery codes will be invalidated immediately.",
         regenerateConfirmBtn: "Generate New Codes",
         regenerateSuccessTitle: "New Recovery Backup Codes",
         regenerateSuccessDesc: "Copy or download these single-use recovery codes now.",
@@ -222,9 +228,11 @@ export const en = {
         desc: "Sign in faster by linking external identity providers to this account.",
         unlink: "Unlink account",
       },
-      subtitle: "Manage W3C WebAuthn passkeys, TOTP 2FA, connected enterprise SSO accounts, password rotation, and trusted IP CIDR perimeters.",
+      subtitle:
+        "Manage W3C WebAuthn passkeys, TOTP 2FA, connected enterprise SSO accounts, password rotation, and trusted IP CIDR perimeters.",
       ssoSectionTitle: "Connected Enterprise SSO Identity Providers",
-      ssoSectionSubtitle: "Link your corporate Single Sign-On accounts (OIDC / SAML 2.0) pre-configured by your organization.",
+      ssoSectionSubtitle:
+        "Link your corporate Single Sign-On accounts (OIDC / SAML 2.0) pre-configured by your organization.",
       ssoConnectedSummary: "{{connected}} of {{total}} Connected",
       ssoNotConnectedHint: "Not connected • Pre-configured for {{domain}}",
       ssoConnectedBadge: "Connected",
@@ -235,17 +243,20 @@ export const en = {
       ssoConfirmDisconnectPrompt: "Disconnect account?",
       ssoConfirmDisconnectBtn: "Confirm",
       ssoConnectBtn: "Connect Account",
-      ssoDialogSubtitle: "Bind verified enterprise identity assertions or initiate live single sign-on handshakes.",
+      ssoDialogSubtitle:
+        "Bind verified enterprise identity assertions or initiate live single sign-on handshakes.",
       ssoFederationReadyTitle: "Tenant Single Sign-On Active",
       ssoLiveSsoBadge: "LIVE SSO",
-      ssoFederationReadyDesc: "Your organization has pre-configured {{provider}} federated authentication. You can authenticate directly with your corporate credentials.",
+      ssoFederationReadyDesc:
+        "Your organization has pre-configured {{provider}} federated authentication. You can authenticate directly with your corporate credentials.",
       ssoInitiateHandshakeBtn: "Initiate SSO Handshake",
       ssoCorporateEmailLabel: "Corporate Account / Subject Identifier",
       ssoCorporateEmailHint: "Enter your official company email associated with {{domain}}",
       ssoLinkingProgress: "Verifying & Binding Identity…",
       ssoLinkVerifiedIdentityBtn: "Link Corporate Account",
       ssoCallbackUriLabel: "Enterprise Redirect / Callback URI",
-      ssoCallbackNotice: "Ensure this callback URI is whitelisted in your IdP console (Azure AD, Google Workspace, Okta).",
+      ssoCallbackNotice:
+        "Ensure this callback URI is whitelisted in your IdP console (Azure AD, Google Workspace, Okta).",
       ssoAccountLinkedNotice: "Corporate SSO account linked successfully.",
       ssoAccountLinkError: "Failed to link corporate account.",
       ssoAccountUnlinkedNotice: "Enterprise SSO identity unlinked successfully.",
@@ -253,31 +264,44 @@ export const en = {
       ssoScopeOrganization: "Organization",
       ssoLinkedAtLabel: "Linked {{date}}",
       ssoProviderDisabledBadge: "Disabled / Archived",
-      ssoProviderDisabledDesc: "This identity provider is inactive or archived. You may safely unlink this legacy connection.",
+      ssoProviderDisabledDesc:
+        "This identity provider is inactive or archived. You may safely unlink this legacy connection.",
       ssoEmptyTitle: "No Enterprise Identity Providers Configured",
-      ssoEmptyDesc: "No active OIDC, OAuth 2.0, or SAML 2.0 providers are enabled for this workspace yet.",
+      ssoEmptyDesc:
+        "No active OIDC, OAuth 2.0, or SAML 2.0 providers are enabled for this workspace yet.",
       ssoConfigureProvidersLink: "Configure Identity Providers",
-      ssoDialogFederatedDesc: "Verify Sudo elevation and redirect to {{provider}} ({{protocol}}) to bind your verified enterprise identity.",
-      ssoSudoRequiredNotice: "Sudo step-up verification will run automatically before redirecting to your identity provider.",
-      ssoSudoActiveNotice: "Sudo elevation is active — ready to launch the federated verification redirect.",
+      ssoDialogFederatedDesc:
+        "Verify Sudo elevation and redirect to {{provider}} ({{protocol}}) to bind your verified enterprise identity.",
+      ssoSudoRequiredNotice:
+        "Sudo step-up verification will run automatically before redirecting to your identity provider.",
+      ssoSudoActiveNotice:
+        "Sudo elevation is active — ready to launch the federated verification redirect.",
       ssoRedirectingProgress: "Redirecting to Identity Provider…",
       ssoErrorAccessDenied: "Identity provider authorization was cancelled or denied.",
-      ssoErrorEmailMismatch: "The email returned by the identity provider does not match your account policy.",
-      ssoErrorAlreadyLinked: "This external identity is already linked to another administrator account.",
-      ssoErrorInvalidState: "The SSO linking session expired or failed CSRF state verification. Please try again.",
+      ssoErrorEmailMismatch:
+        "The email returned by the identity provider does not match your account policy.",
+      ssoErrorAlreadyLinked:
+        "This external identity is already linked to another administrator account.",
+      ssoErrorInvalidState:
+        "The SSO linking session expired or failed CSRF state verification. Please try again.",
       ssoFeatureDisabledDesc: "Enterprise Single Sign-On is disabled for your organization tier.",
       securityPageDisabledTitle: "Security Console Disabled",
-      securityPageDisabledDesc: "The account security console is currently unavailable for this organization tier.",
+      securityPageDisabledDesc:
+        "The account security console is currently unavailable for this organization tier.",
       addCurrentIpBtn: "Add Current IP ({{cidr}})",
       detectedCurrentIpLabel: "Detected workstation IP:",
       currentIpAddedNotice: "Added {{cidr}} to the pending allowlist. Save changes to enforce.",
       cidrTitle: "Trusted Corporate & Campus CIDR Subnets",
-      cidrSubtitle: "Restrict administrative sessions and high-privilege operations to approved IP CIDR blocks.",
+      cidrSubtitle:
+        "Restrict administrative sessions and high-privilege operations to approved IP CIDR blocks.",
       addCidrBtn: "Add Subnet",
       trustedCidrsLabel: "Trusted Corporate & Campus CIDR Subnets",
-      trustedCidrsDesc: "Restrict administrative sessions and high-privilege operations to approved IP CIDR blocks.",
-      cidrAllowlistDesc: "Restrict administrative sessions and high-privilege operations to approved IP CIDR blocks.",
-      cidrAllowlistNotice: "Requests originating outside configured CIDR blocks will require step-up WebAuthn verification.",
+      trustedCidrsDesc:
+        "Restrict administrative sessions and high-privilege operations to approved IP CIDR blocks.",
+      cidrAllowlistDesc:
+        "Restrict administrative sessions and high-privilege operations to approved IP CIDR blocks.",
+      cidrAllowlistNotice:
+        "Requests originating outside configured CIDR blocks will require step-up WebAuthn verification.",
       cidrEmptyError: "Please enter a valid IP address or CIDR subnet block.",
       cidrFormatError: "Invalid CIDR syntax. Expected IPv4 (e.g. 197.55.12.0/24) or IPv6 block.",
       cidrDuplicateError: "This CIDR block is already in your trusted network list.",
@@ -285,7 +309,8 @@ export const en = {
       cidrsConfiguredCount: "Subnets",
       unsavedChangesBadge: "Unsaved Changes",
       noCidrsTitle: "No Trusted Subnets Configured",
-      noCidrsDesc: "Access is permitted from any network. Add approved IP CIDR subnets to restrict high-privilege administrative sessions.",
+      noCidrsDesc:
+        "Access is permitted from any network. Add approved IP CIDR subnets to restrict high-privilege administrative sessions.",
       cidrAllowedStatus: "Allowed Perimeter",
       addCidrSubnetTitle: "Add Trusted CIDR Subnet",
       useCurrentIpBtn: "Use My Workstation IP",
@@ -295,14 +320,17 @@ export const en = {
       appendSubnetBtn: "Add Subnet to List",
       noIpDetectedNotice: "Waiting for live client IP detection from security telemetry.",
       ssoEmailRequired: "Please enter your corporate account email address.",
-      ssoCorporateEmailGenericHint: "Enter the verified corporate email or subject identifier to bind to this provider.",
+      ssoCorporateEmailGenericHint:
+        "Enter the verified corporate email or subject identifier to bind to this provider.",
       ssoNotConnectedProtocolHint: "Not connected • Protocol: {{protocol}}",
       ssoPlatformPolicyTitle: "Platform Control Plane Identity Policy",
-      ssoPlatformPolicyNotice: "Platform Control Plane accounts authenticate directly using hardware passkeys and enforced MFA policies. Tenant organization IdPs are hidden at the platform tier.",
+      ssoPlatformPolicyNotice:
+        "Platform Control Plane accounts authenticate directly using hardware passkeys and enforced MFA policies. Tenant organization IdPs are hidden at the platform tier.",
     },
     sessions: {
       title: "Active Workstations & Sessions",
-      description: "Inspect concurrent logins across devices on the live OpenStreetMap geolocation radar and terminate unverified sessions.",
+      description:
+        "Inspect concurrent logins across devices on the live OpenStreetMap geolocation radar and terminate unverified sessions.",
       sectionTitle: "Active Device Connections",
       sectionDesc: "Monitor and manage active logins to your SCRIPE administrator account.",
       currentSectionTitle: "Current Workstation",
@@ -340,8 +368,10 @@ export const en = {
       defaultOs: "Workstation",
       deviceTitle: "{{browser}} on {{os}}",
       radarTitle: "Interactive Geolocation & Session Telemetry Map",
-      radarSubtitle: "OpenStreetMap + CARTO vector projection with non-overlapping workstation callouts and live session inspector.",
-      radarDesc: "Real-time network telemetry of active workstations with Impossible Travel anomaly detection.",
+      radarSubtitle:
+        "OpenStreetMap + CARTO vector projection with non-overlapping workstation callouts and live session inspector.",
+      radarDesc:
+        "Real-time network telemetry of active workstations with Impossible Travel anomaly detection.",
       radarAriaLabel: "Interactive OpenStreetMap workstation geolocation map",
       radarLegendCurrent: "Green = Current Workstation • Blue = Remote Session",
       activeNodesBadge: "Active Workstations",
@@ -366,7 +396,8 @@ export const en = {
       title: "SOC2 Compliance Audit Trail",
       description: "Review your personal security-related activity and access events.",
       sectionTitle: "Security Event Ledger",
-      sectionDesc: "Immutable audit trail logs showing security changes and access actions on this account.",
+      sectionDesc:
+        "Immutable audit trail logs showing security changes and access actions on this account.",
       noEntries: "No activity recorded yet.",
       totalEntriesBadge: "{{count}} events",
       allCategories: "All Categories",
@@ -385,7 +416,8 @@ export const en = {
     },
     notifications: {
       title: "Notifications & Alert Routing",
-      description: "Manage multi-channel B2B alert routing, quiet hours, and live notification delivery.",
+      description:
+        "Manage multi-channel B2B alert routing, quiet hours, and live notification delivery.",
       channels: {
         heading: "Notification Channels",
         inApp: "In-App Notifications",
@@ -403,7 +435,8 @@ export const en = {
       quietHoursDesc: "Suppress non-critical operational digests during off-duty hours.",
       securityBypassLawBadge: "CRITICAL SECURITY ALERTS ALWAYS BYPASS QUIET HOURS",
       desktopAlertsTitle: "Browser Desktop Notifications",
-      desktopAlertsDesc: "Receive native operating system desktop alerts when new notifications arrive via SignalR.",
+      desktopAlertsDesc:
+        "Receive native operating system desktop alerts when new notifications arrive via SignalR.",
       emailQueueActiveBadge: "HTML Email Queue Connected",
       sendTestBtn: "Send Live Test Notification",
       testSentNotice: "Live test alert dispatched via SignalR & Email Queue",
@@ -472,7 +505,8 @@ export const en = {
       hardwareKey: "Hardware Security Token Attested",
       trustedCidr: "Trusted Network CIDR Subnets Locked",
       dialogTitle: "Enterprise Security Posture Checklist",
-      dialogSubtitle: "Complete all cryptographic hardening controls to achieve 100% Security Posture.",
+      dialogSubtitle:
+        "Complete all cryptographic hardening controls to achieve 100% Security Posture.",
       configure: "Configure",
     },
     rail: {
@@ -510,15 +544,18 @@ export const en = {
     },
     dossier: {
       title: "Personal Dossier & Organization Profile",
-      description: "Read-only executive profile with seamless organization attributes, verified email/username change flows, and data portability.",
+      description:
+        "Read-only executive profile with seamless organization attributes, verified email/username change flows, and data portability.",
       membershipsTitle: "Organization & Branch Memberships",
-      membershipsSubtitle: "Active multi-tenant club affiliations, operating branches, and licensed platform editions.",
+      membershipsSubtitle:
+        "Active multi-tenant club affiliations, operating branches, and licensed platform editions.",
       emailVerifiedBadge: "Email Verified",
       emailUnverifiedBadge: "Email Unverified",
       verificationEmailSent: "Verification Link Sent",
       sendVerificationEmailBtn: "Verify Email",
       customFieldsTitle: "Enterprise Custom Fields",
-      customFieldsDesc: "Dynamic organizational attributes managed by your platform or tenant administrator.",
+      customFieldsDesc:
+        "Dynamic organizational attributes managed by your platform or tenant administrator.",
       noCustomFields: "No custom fields defined for your organization.",
       requiredBadge: "Required",
       clubAffiliationTitle: "Organization & Branch Memberships",
@@ -528,8 +565,10 @@ export const en = {
       platformTier: "Licensed Platform Edition",
       noMemberships: "No organization memberships found.",
       platformAuthorityTitle: "Platform Control Plane Authority",
-      platformAuthorityDesc: "Root control plane scope governing tenant isolation, global security policies, and infrastructure operations.",
-      platformAuthorityScope: "Unscoped to any individual tenant club; governed globally across the SCRIPE operating system.",
+      platformAuthorityDesc:
+        "Root control plane scope governing tenant isolation, global security policies, and infrastructure operations.",
+      platformAuthorityScope:
+        "Unscoped to any individual tenant club; governed globally across the SCRIPE operating system.",
       noMembershipsNotice: "No active tenant club memberships are attached to this account yet.",
     },
     passkeys: {
@@ -541,28 +580,35 @@ export const en = {
       defaultHardwareName: "YubiKey 5C NFC Security Key",
       enrollBtn: "Enroll Passkey",
       sectionTitle: "FIDO2 / WebAuthn Passkey Vault",
-      sectionDesc: "Hardware-bound credentials that protect your account against phishing and credential stuffing.",
+      sectionDesc:
+        "Hardware-bound credentials that protect your account against phishing and credential stuffing.",
       addPasskeyBtn: "Add Passkey",
       modalTitle: "Enroll Passkey or Security Key",
-      modalDescription: "Choose an authenticator standard to configure biometric or cryptographic sign-in.",
+      modalDescription:
+        "Choose an authenticator standard to configure biometric or cryptographic sign-in.",
       modePlatformTitle: "This Computer / Workstation",
       modePlatformSub: "Platform Authenticator",
-      modePlatformDesc: "Use Windows Hello (PIN, Fingerprint, Face) or macOS Touch ID / iCloud Keychain.",
+      modePlatformDesc:
+        "Use Windows Hello (PIN, Fingerprint, Face) or macOS Touch ID / iCloud Keychain.",
       modeHybridTitle: "Phone or Tablet",
       modeHybridSub: "Cross-Platform QR (CaBLE)",
       modeHybridDesc: "Scan a browser QR code with your mobile camera and pair via Bluetooth.",
       modeKeyTitle: "Hardware Security Key",
       modeKeySub: "FIDO2 / WebAuthn Token",
-      modeKeyDesc: "Plug in a physical USB or NFC security token (YubiKey 5, Titan Key) and tap the sensor.",
+      modeKeyDesc:
+        "Plug in a physical USB or NFC security token (YubiKey 5, Titan Key) and tap the sensor.",
       nameDeviceTitle: "Name Your Passkey",
       nameDeviceDesc: "Provide a memorable label to easily recognize this device in your vault.",
       deviceNameLabel: "Passkey Label",
-      touchPromptNotice: "After clicking activate, your browser will prompt you to touch the sensor or scan your biometric.",
+      touchPromptNotice:
+        "After clicking activate, your browser will prompt you to touch the sensor or scan your biometric.",
       activatePasskeyBtn: "Activate Passkey",
       enrollSuccessTitle: "Passkey Enrolled Successfully",
-      enrollSuccessDesc: "Your cryptographic credential is now active. You can use it for passwordless 1-touch login.",
+      enrollSuccessDesc:
+        "Your cryptographic credential is now active. You can use it for passwordless 1-touch login.",
       noPasskeysTitle: "No Passkeys Enrolled Yet",
-      noPasskeysDesc: "Protect your account against phishing by adding a biometric passkey or security key.",
+      noPasskeysDesc:
+        "Protect your account against phishing by adding a biometric passkey or security key.",
       lastUsed: "Last used",
       neverUsed: "Never used",
       removePasskeyAria: "Remove passkey",
@@ -573,11 +619,14 @@ export const en = {
       renameConfirmBtn: "Save Label",
       renameSuccess: "Passkey renamed successfully.",
       deleteConfirmTitle: "Revoke Passkey Credential?",
-      deleteConfirmDesc: "Revoking this credential removes it immediately from passwordless authentication and Sudo elevation.",
-      deleteWarning: "Ensure you retain at least one active passkey or configured fallback factor before revoking.",
+      deleteConfirmDesc:
+        "Revoking this credential removes it immediately from passwordless authentication and Sudo elevation.",
+      deleteWarning:
+        "Ensure you retain at least one active passkey or configured fallback factor before revoking.",
       deleteConfirmBtn: "Revoke Passkey",
       deleteSuccess: "Passkey revoked cleanly.",
-      lastCredentialError: "Cannot remove your last active credential while no other login/MFA factor protects your account.",
+      lastCredentialError:
+        "Cannot remove your last active credential while no other login/MFA factor protects your account.",
       backedUpBadge: "Synced Passkey",
       deviceBoundBadge: "Device-Bound",
       enrolledOn: "Enrolled {{date}}",
@@ -597,15 +646,18 @@ export const en = {
       enrollFailedNotice: "Passkey Enrollment Incomplete",
       waitingForTouchPrompt: "Awaiting Sensor Touch…",
       readyToActivateTitle: "Ready for Sensor Verification",
-      hybridPromptNotice: "After clicking activate, your browser will display a secure QR code. Scan it with your mobile camera to link this device via Bluetooth (CaBLE).",
-      hardwareKeyPromptNotice: "Insert your USB or NFC hardware security key into this computer and touch its sensor when the prompt appears.",
+      hybridPromptNotice:
+        "After clicking activate, your browser will display a secure QR code. Scan it with your mobile camera to link this device via Bluetooth (CaBLE).",
+      hardwareKeyPromptNotice:
+        "Insert your USB or NFC hardware security key into this computer and touch its sensor when the prompt appears.",
       enrollingProgress: "Registering Credential…",
     },
     sudo: {
       activeBadge: "Sudo Elevated",
       unlockAction: "Unlock Biometric Sudo",
       sectionTitle: "Biometric Sudo Mode",
-      sectionDesc: "Step-up Touch ID / Windows Hello authorization for sensitive actions without re-entering passwords.",
+      sectionDesc:
+        "Step-up Touch ID / Windows Hello authorization for sensitive actions without re-entering passwords.",
       activeSession: "Sudo Active (Elevated)",
       stepUpBtn: "Step-Up Biometric Auth",
       infoNotice: "Elevated Sudo authorization lasts for 15 minutes after verification.",
@@ -629,12 +681,17 @@ export const en = {
       verifying: "Verifying...",
       lockSudoBtn: "Lock Sudo",
       lockedToast: "Sudo session locked. Re-verification required for sensitive mutations.",
-      downgradeBlocked: "Security policy prohibits downgrading Sudo authentication below required factor strength.",
-      bruteForceLocked: "Too many failed verification attempts. Sudo challenge temporarily locked — please wait before retrying.",
-      onDemandBanner: "This sensitive operation requires an active Sudo window. Complete step-up below to continue seamlessly.",
+      downgradeBlocked:
+        "Security policy prohibits downgrading Sudo authentication below required factor strength.",
+      bruteForceLocked:
+        "Too many failed verification attempts. Sudo challenge temporarily locked — please wait before retrying.",
+      onDemandBanner:
+        "This sensitive operation requires an active Sudo window. Complete step-up below to continue seamlessly.",
       countdownLabel: "Remaining",
-      noPasskeyEnrolledHint: "Your policy requires a registered Passkey, but none is enrolled on this account yet.",
-      noTwoFactorEnrolledHint: "Your policy requires a registered Passkey or Authenticator App (TOTP), but neither is enrolled on this account yet.",
+      noPasskeyEnrolledHint:
+        "Your policy requires a registered Passkey, but none is enrolled on this account yet.",
+      noTwoFactorEnrolledHint:
+        "Your policy requires a registered Passkey or Authenticator App (TOTP), but neither is enrolled on this account yet.",
       idleStatus: "Sudo Locked",
       cancelledTitle: "Verification Cancelled",
       cancelledDescription: "Sudo verification was cancelled. Your unsaved edits remain intact.",
@@ -644,9 +701,11 @@ export const en = {
       sectionDesc: "1-click nuclear session kill and account isolation if you suspect compromise.",
       triggerBtn: "Emergency Lockdown",
       dialogTitle: "Execute Emergency Lockdown",
-      dialogDescription: "Immediately terminate all sessions and revoke access tokens across all devices.",
+      dialogDescription:
+        "Immediately terminate all sessions and revoke access tokens across all devices.",
       warningTitle: "Destructive Security Action",
-      warningText: "All active workstations and developer tokens will be revoked immediately. You will be signed out everywhere and must log in again.",
+      warningText:
+        "All active workstations and developer tokens will be revoked immediately. You will be signed out everywhere and must log in again.",
       typePrompt: "To confirm, type",
       executeBtn: "Lockdown Account Now",
     },
@@ -671,7 +730,8 @@ export const en = {
     },
     prefs: {
       title: "Workstation Preferences & Ergonomics",
-      description: "Customize your visual theme, brand accent hue, interface density, and localization.",
+      description:
+        "Customize your visual theme, brand accent hue, interface density, and localization.",
       themeModeTitle: "Relay vNext Theme Mode",
       themeModeDesc: "Select your preferred contrast and brightness canvas.",
       themeDark: "Tactical Dark",
@@ -693,23 +753,31 @@ export const en = {
     },
     integrations: {
       title: "API & Developer Tokens",
-      subtitle: "Manage database-backed SHA-256 Personal Access Tokens (PATs), CIDR network bindings, and API rate-limit telemetry.",
-      description: "Manage database-backed SHA-256 Personal Access Tokens, scope presets, and rate-limit telemetry.",
+      subtitle:
+        "Manage database-backed SHA-256 Personal Access Tokens (PATs), CIDR network bindings, and API rate-limit telemetry.",
+      description:
+        "Manage database-backed SHA-256 Personal Access Tokens, scope presets, and rate-limit telemetry.",
       rateLimitWindowLabel: "Hourly API Rate Limit Remaining",
       rateLimitHourlyUsedValue: "{{count}} req / 1h",
-      rateLimitActiveSummary: "{{pct}}% quota available • {{rpm}} rpm ceiling • {{dailyUsed}} req / 24h",
+      rateLimitActiveSummary:
+        "{{pct}}% quota available • {{rpm}} rpm ceiling • {{dailyUsed}} req / 24h",
       activePatsCountLabel: "Active Personal Access Tokens",
-      patQuotaRemainingSummary: "{{remaining}} of {{max}} slots remaining • {{cidrCount}} CIDR-restricted",
+      patQuotaRemainingSummary:
+        "{{remaining}} of {{max}} slots remaining • {{cidrCount}} CIDR-restricted",
       patQuotaExhaustedSummary: "Quota reached ({{max}} max) • {{cidrCount}} CIDR-restricted",
       patQuotaUnlimitedSummary: "Unlimited plan quota • {{cidrCount}} CIDR-restricted",
       quotaReachedBadge: "Quota Reached",
-      quotaReachedHint: "You have reached your plan limit of {{max}} Personal Access Tokens. Revoke an existing token to mint a new one.",
+      quotaReachedHint:
+        "You have reached your plan limit of {{max}} Personal Access Tokens. Revoke an existing token to mint a new one.",
       lastCallerIpLabel: "Last Authenticated Caller IP",
       cidrPerimeterInactive: "No IP CIDR perimeter restrictions active",
-      cidrPerimeterActiveSummary: "Configured perimeter: {{trustedCount}} subnet(s), {{patCount}} token(s)",
+      cidrPerimeterActiveSummary:
+        "Configured perimeter: {{trustedCount}} subnet(s), {{patCount}} token(s)",
       patTitle: "SHA-256 Personal Access Tokens (PAT)",
-      patSubtitle: "Scoped API tokens hashed at rest with SHA-256, bound to approved IP CIDR subnets.",
-      oneTimeSecretBanner: "Copy your new Personal Access Token now — it will never be shown again:",
+      patSubtitle:
+        "Scoped API tokens hashed at rest with SHA-256, bound to approved IP CIDR subnets.",
+      oneTimeSecretBanner:
+        "Copy your new Personal Access Token now — it will never be shown again:",
       dismissSecret: "Dismiss",
       mintNewSectionTitle: "Mint New Scoped API Token",
       scopeCrmRead: "CRM & Venue (Read)",
@@ -723,7 +791,8 @@ export const en = {
       rollTokenBtn: "Roll Token",
       revokeBtn: "Revoke",
       ssoSectionTitle: "Connected Single Sign-On Providers",
-      ssoSectionDesc: "Link enterprise identity providers for passwordless 1-click federated sign-in.",
+      ssoSectionDesc:
+        "Link enterprise identity providers for passwordless 1-click federated sign-in.",
       connected: "Connected",
       notLinked: "Not Linked",
       disconnectBtn: "Disconnect",
@@ -732,7 +801,8 @@ export const en = {
       microsoftDesc: "Office 365 / Azure Active Directory",
       appleDesc: "Sign in with Apple",
       idpDirectoryTitle: "Configured Tenant & Platform SSO Identity Providers",
-      idpDirectoryDesc: "Enterprise OIDC and SAML 2.0 identity providers enabled for your organization.",
+      idpDirectoryDesc:
+        "Enterprise OIDC and SAML 2.0 identity providers enabled for your organization.",
       idpConnectedBadge: "Connected",
       idpAvailableBadge: "Available",
       availableScopesLabel: "Authorized PBAC Token Scopes",
@@ -740,10 +810,12 @@ export const en = {
       cidrRestrictedSummary: "{{count}} token(s) CIDR-restricted",
       createTokenBtn: "Create Token",
       emptyTokensTitle: "No Personal Access Tokens Issued",
-      emptyTokensDesc: "Mint a scoped, SHA-256 hashed API token for CI/CD automation or external CLI tooling.",
+      emptyTokensDesc:
+        "Mint a scoped, SHA-256 hashed API token for CI/CD automation or external CLI tooling.",
       neverUsed: "Never used",
       createTokenModalTitle: "Create Personal Access Token",
-      createTokenModalDesc: "Assign minimal scopes, expiration duration, and optional IPv4 CIDR restrictions.",
+      createTokenModalDesc:
+        "Assign minimal scopes, expiration duration, and optional IPv4 CIDR restrictions.",
       tokenLabelInput: "Token Label",
       expiryPresetLabel: "Expiration Window",
       expiryDaysOption: "{{days}} days",
@@ -754,14 +826,17 @@ export const en = {
       invalidCidrError: "Invalid IPv4 CIDR syntax: {{cidr}}",
       oneTimeSecretDialogTitle: "Copy Personal Access Token Secret",
       rollConfirmTitle: "Rotate Personal Access Token Secret?",
-      rollConfirmDesc: "Rotating \"{{name}}\" generates a new one-time secret and invalidates the previous credential. Requires Sudo elevation.",
+      rollConfirmDesc:
+        'Rotating "{{name}}" generates a new one-time secret and invalidates the previous credential. Requires Sudo elevation.',
       revokeConfirmTitle: "Revoke Personal Access Token?",
-      revokeConfirmDesc: "Revoking \"{{name}}\" immediately breaks any integrations using this credential. Requires Sudo elevation.",
+      revokeConfirmDesc:
+        'Revoking "{{name}}" immediately breaks any integrations using this credential. Requires Sudo elevation.',
       newTokenDefaultLabel: "Personal Access Token",
       createPageBreadcrumb: "New Personal Access Token",
       backToIntegrationsBtn: "Back to API & Developer Tokens",
       tokenNotFoundTitle: "Personal Access Token Not Found",
-      tokenNotFoundDesc: "This credential may have been revoked or does not exist in your active workspace.",
+      tokenNotFoundDesc:
+        "This credential may have been revoked or does not exist in your active workspace.",
       editPolicyBtn: "Edit Token Policy",
       rateLimitCeilingLabel: "Rate Limit Ceiling",
       tierReadOnly: "Read-Only",
@@ -769,30 +844,35 @@ export const en = {
       tierSensitive: "Sensitive",
       platformScopeBadge: "Platform Only",
       noScopeDescription: "Grants access to execute this authorized capability.",
-      secretReadyBannerTitle: "Token \"{{name}}\" created — copy it now",
-      secretRotatedBannerTitle: "New secret generated for \"{{name}}\" — copy it now",
+      secretReadyBannerTitle: 'Token "{{name}}" created — copy it now',
+      secretRotatedBannerTitle: 'New secret generated for "{{name}}" — copy it now',
       shownOnceBadge: "Shown Once",
       hideTokenBtn: "Hide",
       revealTokenBtn: "Reveal",
       copyAuthHeaderBtn: "Copy Bearer Header",
       metadataCardTitle: "Identity, Ownership & Expiration",
-      metadataCardDesc: "Name this integration credential, describe its consumer, and define its time-bounded expiration.",
+      metadataCardDesc:
+        "Name this integration credential, describe its consumer, and define its time-bounded expiration.",
       tokenNameHelper: "A recognizable name visible in security audit trails.",
       resourceOwnerLabel: "Resource Owner",
       ownerKindPlatform: "Control Plane",
       ownerKindTenant: "Organization",
       resourceOwnerHelper: "Tokens execute strictly within your authenticated principal boundary.",
       tokenDescriptionLabel: "Operational Description (Optional)",
-      tokenDescriptionPlaceholder: "Describe what service, pipeline, or integration script will use this token...",
+      tokenDescriptionPlaceholder:
+        "Describe what service, pipeline, or integration script will use this token...",
       expiresOnSummary: "Expires {{date}} • {{days}} days",
       expiryCustomDateOption: "Custom Date",
       cidrPinnedCountBadge: "Pinned ({{count}})",
       cidrUnrestrictedBadge: "Any Caller IP",
-      cidrPerimeterDesc: "Optionally restrict bearer authentication to approved workstation or server IPv4 CIDR ranges.",
+      cidrPerimeterDesc:
+        "Optionally restrict bearer authentication to approved workstation or server IPv4 CIDR ranges.",
       pinCurrentIpBtn: "Pin Current IP",
       removeCidrAria: "Remove CIDR {{cidr}}",
-      cidrUnrestrictedDetail: "No CIDR subnet restrictions are active on this token. You can pin specific IPv4 CIDR blocks in Edit Token Policy.",
-      scopeStudioSubtitle: "Select exact bilingual permissions. Hover or tap info on any item to inspect full descriptions and technical scope keys.",
+      cidrUnrestrictedDetail:
+        "No CIDR subnet restrictions are active on this token. You can pin specific IPv4 CIDR blocks in Edit Token Policy.",
+      scopeStudioSubtitle:
+        "Select exact bilingual permissions. Hover or tap info on any item to inspect full descriptions and technical scope keys.",
       showTechnicalKeysLabel: "Show technical keys",
       quickPresetsLabel: "Quick templates",
       preset: {
@@ -801,7 +881,8 @@ export const en = {
         venueOps: "Venue Read Access",
         clearAll: "Start Empty",
       },
-      scopeSearchPlaceholder: "Search permissions by English/Arabic title, description, module, or scope key...",
+      scopeSearchPlaceholder:
+        "Search permissions by English/Arabic title, description, module, or scope key...",
       tierTabAll: "All",
       tierSelected: "Selected ({{count}})",
       allModulesTab: "All Modules ({{count}})",
@@ -817,41 +898,51 @@ export const en = {
       networkPerimeterLabel: "Network Perimeter",
       selectedScopesSummaryTitle: "Selected Permissions",
       clearSelectedBtn: "Clear All",
-      selectedBasketEmpty: "No permissions selected yet. Choose at least one scope from the studio.",
+      selectedBasketEmpty:
+        "No permissions selected yet. Choose at least one scope from the studio.",
       removeScopeAria: "Remove {{name}}",
       reviewGenerateBtn: "Review & Generate Token",
       reviewDialogTitle: "Confirm & Generate Personal Access Token",
-      reviewDialogSubtitle: "\"{{name}}\" scoped to {{owner}} will activate immediately and expire on {{date}}.",
+      reviewDialogSubtitle:
+        '"{{name}}" scoped to {{owner}} will activate immediately and expire on {{date}}.',
       reviewGroupHeader: "{{module}} · {{count}} selected",
       moreScopesLink: "+{{count}} more",
       inspectConfigureBtn: "Configure",
       grantedScopesCardTitle: "Granted Permissions & Descriptions",
-      grantedScopesCardDesc: "Human-readable bilingual capabilities authorized for this credential.",
+      grantedScopesCardDesc:
+        "Human-readable bilingual capabilities authorized for this credential.",
       quickStartTitle: "API Quick-Start Integration Examples",
-      quickStartDesc: "Pass this credential as an HTTP Bearer token on authorized SCRIPE REST endpoints.",
+      quickStartDesc:
+        "Pass this credential as an HTTP Bearer token on authorized SCRIPE REST endpoints.",
     },
     tokens: {
       sectionTitle: "SHA-256 Personal Access Tokens (PAT)",
-      sectionDesc: "Database-backed scoped API authentication tokens for automation and CLI utilities.",
+      sectionDesc:
+        "Database-backed scoped API authentication tokens for automation and CLI utilities.",
       generateBtn: "Generate Token",
       noTokensTitle: "No Active API Tokens",
       revokeTokenAria: "Revoke token",
     },
     pat: {
       sectionTitle: "Personal Access Tokens (PAT)",
-      sectionDesc: "Generate scoped API authentication tokens for background automation and CLI utilities.",
+      sectionDesc:
+        "Generate scoped API authentication tokens for background automation and CLI utilities.",
       createTokenBtn: "Generate New Token",
       noTokensTitle: "No Active API Tokens",
-      noTokensDesc: "Personal access tokens allow external tools and scripts to securely communicate with SCRIPE API.",
+      noTokensDesc:
+        "Personal access tokens allow external tools and scripts to securely communicate with SCRIPE API.",
       dialogTitle: "Generate Personal Access Token",
-      dialogDescription: "Configure name, expiration, and granular security scopes for your automation token.",
+      dialogDescription:
+        "Configure name, expiration, and granular security scopes for your automation token.",
       tokenNameLabel: "Token Name / Purpose",
       expirationLabel: "Token Expiration",
       scopesLabel: "Authorized Scopes",
       generateBtn: "Generate Token",
       generatedTitle: "Save Your Secret Token",
-      generatedDesc: "This secret key will never be displayed again. Store it securely in your secret manager.",
-      generatedWarning: "Make sure to copy your secret now. If you lose it, you will need to regenerate a new token.",
+      generatedDesc:
+        "This secret key will never be displayed again. Store it securely in your secret manager.",
+      generatedWarning:
+        "Make sure to copy your secret now. If you lose it, you will need to regenerate a new token.",
       created: "Created: {{date}}",
       expires: "Expires: {{date}}",
       lastUsed: "Last used: {{date}}",
@@ -929,12 +1020,14 @@ export const en = {
     privacyBlur: {
       toggle: "Privacy Blur",
       active: "Privacy Blur ON",
-      bannerNotice: "Broadcast Privacy Blur is active (Alt+P) — Sensitive PII, financial metrics, and tokens are masked for screen sharing.",
+      bannerNotice:
+        "Broadcast Privacy Blur is active (Alt+P) — Sensitive PII, financial metrics, and tokens are masked for screen sharing.",
     },
     sudoGate: {
       title: "Biometric Sudo Step-Up Verification",
       ttlBadge: "15-Minute Elevated Session TTL",
-      description: "Verify your identity via FIDO2 Passkey or 6-digit Signing PIN to authorize this sensitive operation.",
+      description:
+        "Verify your identity via FIDO2 Passkey or 6-digit Signing PIN to authorize this sensitive operation.",
       passkeyReady: "Hardware / Platform Passkey Ready",
       passkeySub: "Touch ID, Windows Hello, or YubiKey L3",
       verifyBiometric: "Verify Biometric",
@@ -942,7 +1035,8 @@ export const en = {
       confirmPin: "Confirm Sudo Elevation",
       elevatedBadge: "Sudo Elevated (15m TTL)",
       lockedTitle: "Biometric Sudo Step-Up Required",
-      lockedDesc: "This destructive or cryptographic operation requires step-up WebAuthn or 6-digit PIN verification.",
+      lockedDesc:
+        "This destructive or cryptographic operation requires step-up WebAuthn or 6-digit PIN verification.",
       unlockWithBiometrics: "Unlock with Biometrics",
       verifyPinBtn: "Verify PIN",
     },
@@ -967,19 +1061,23 @@ export const en = {
     role: "Administrative Role",
     roleDefault: "Admin",
     personalInfo: "Personal & Enterprise Profile Information",
-    personalInfoDescription: "Core identity details and organization-mandated profile attributes. Click Edit Profile to update.",
+    personalInfoDescription:
+      "Core identity details and organization-mandated profile attributes. Click Edit Profile to update.",
     changeEmailBtn: "Change Email",
     changeUsernameBtn: "Change Username",
     stepUpProtectedBadge: "2FA / OTP Protected",
     requiredFieldIndicator: "Required",
     bioLabel: "Executive Bio & Responsibilities",
-    bioEmptyFallback: "Leading multi-branch sports operations, commercial sponsorships, and venue governance.",
+    bioEmptyFallback:
+      "Leading multi-branch sports operations, commercial sponsorships, and venue governance.",
     bioPlaceholder: "Describe your executive responsibilities and branch focus...",
     identityModal: {
       changeEmailTitle: "Change Verified Email Address",
       changeUsernameTitle: "Change Account Username",
-      changeEmailSubtitle: "3-step cryptographic verification required before updating your primary enterprise email.",
-      changeUsernameSubtitle: "3-step verification required before updating your unique @username handle.",
+      changeEmailSubtitle:
+        "3-step cryptographic verification required before updating your primary enterprise email.",
+      changeUsernameSubtitle:
+        "3-step verification required before updating your unique @username handle.",
       stepIndicator: "Step {{step}} of {{total}}",
       step1Short: "Step-Up Auth",
       step2Short: "New Target",
@@ -999,37 +1097,45 @@ export const en = {
       newEmailPlaceholder: "admin@organization.com",
       newUsernamePlaceholder: "username.handle",
       otpDispatchTitle: "Transactional Verification Code (ScripeEmailTheme / SMS)",
-      otpDispatchBody: "We will dispatch a 6-digit one-time verification code to confirm ownership and log an immutable security audit event.",
+      otpDispatchBody:
+        "We will dispatch a 6-digit one-time verification code to confirm ownership and log an immutable security audit event.",
       otpSentNotice: "A 6-digit verification code has been dispatched to {{target}}.",
       otpCodeLabel: "6-Digit Verification OTP Code",
       otpExpiryNotice: "Code expires in 10 minutes • Protected by SHA-256 rate limiting.",
       verifyStepUpBtn: "Verify Identity & Continue",
       sendOtpBtn: "Send 6-Digit Verification Code",
       confirmAndCommitBtn: "Verify Code & Update Identifier",
-      otpSendFailedError: "Failed to dispatch verification code. Check the target identifier and retry.",
+      otpSendFailedError:
+        "Failed to dispatch verification code. Check the target identifier and retry.",
       invalidEmailError: "Please enter a valid email address.",
       invalidUsernameError: "Please enter a valid username (at least 3 characters).",
       noSudoFactorsError: "No step-up authentication method is available for this account.",
-      passkeyStepUpDesc: "Verify using your enrolled biometric or hardware passkey before entering the new identifier.",
+      passkeyStepUpDesc:
+        "Verify using your enrolled biometric or hardware passkey before entering the new identifier.",
     },
     lifecycle: {
       title: "Account Data Portability & Lifecycle",
-      subtitle: "Export a complete machine-readable JSON archive of your account or initiate a guarded account deactivation.",
+      subtitle:
+        "Export a complete machine-readable JSON archive of your account or initiate a guarded account deactivation.",
       complianceBadge: "GDPR / SOC2 DATA PORTABILITY",
       exportTitle: "Export My Account Data (JSON Archive)",
-      exportDesc: "Download a structured JSON bundle including your profile, enterprise fields, assigned roles, active sessions, and personal audit log.",
+      exportDesc:
+        "Download a structured JSON bundle including your profile, enterprise fields, assigned roles, active sessions, and personal audit log.",
       exportReadyNotice: "Account JSON archive generated & downloaded",
       exportIncludesHint: "Includes Profile, Roles, Sessions & Audit Log",
       exportBtn: "Export Account JSON",
       deactivateTitle: "Deactivate / Delete My Account",
       sudoProtectedBadge: "STEP-UP + OWNER GUARDRAIL",
-      deactivateDesc: "Permanently deactivate your administrator account and revoke all active sessions and developer tokens.",
+      deactivateDesc:
+        "Permanently deactivate your administrator account and revoke all active sessions and developer tokens.",
       soleOwnerGuardrailShort: "Protected by Sole Organization Owner Guardrail",
       deactivateBtn: "Deactivate Account…",
       modalTitle: "Deactivate Administrator Account",
-      modalSubtitle: "This action revokes all active sessions, passkeys, and personal access tokens.",
+      modalSubtitle:
+        "This action revokes all active sessions, passkeys, and personal access tokens.",
       soleOwnerGuardrailTitle: "B2B Sole Organization Owner Guardrail Active",
-      soleOwnerGuardrailBody: "You are currently designated as the Primary Super Administrator for {{org}}. Organization ownership must be transferred to another verified Super Admin before this account can be deactivated.",
+      soleOwnerGuardrailBody:
+        "You are currently designated as the Primary Super Administrator for {{org}}. Organization ownership must be transferred to another verified Super Admin before this account can be deactivated.",
       confirmUsernameLabel: "Type your username ({{username}}) to confirm",
       sudoCodeLabel: "6-Digit Step-Up Sudo / TOTP Code",
       transferOwnershipRequiredBtn: "Transfer Organization Ownership First",
@@ -1043,12 +1149,15 @@ export const en = {
     },
     password: {
       title: "Password Rotation & Complexity Policy",
-      description: "Rotate your master password with Argon2id hashing and breach-dictionary screening.",
+      description:
+        "Rotate your master password with Argon2id hashing and breach-dictionary screening.",
     },
     governance: {
       title: "Roles, Effective Capabilities & Access Scope",
-      subtitle: "Executive overview of your assigned roles, operating branch scope, and searchable module capabilities.",
-      description: "Inspect assigned RBAC roles, allowed organizational branches, and module capabilities.",
+      subtitle:
+        "Executive overview of your assigned roles, operating branch scope, and searchable module capabilities.",
+      description:
+        "Inspect assigned RBAC roles, allowed organizational branches, and module capabilities.",
       summaryRolesLabel: "Assigned Executive Roles",
       summaryRolesSub: "Primary + Domain Operations",
       summaryBranchesLabel: "Operating Branch Scope",
@@ -1056,13 +1165,16 @@ export const en = {
       summaryCapabilitiesLabel: "Granted Capabilities",
       summaryCapabilitiesSub: "Across 6 Business Modules",
       role1Title: "Platform Super Administrator",
-      role1Desc: "Full executive governance across organization settings, security policies, billing editions, and multi-branch operations.",
+      role1Desc:
+        "Full executive governance across organization settings, security policies, billing editions, and multi-branch operations.",
       primaryRoleBadge: "PRIMARY ROLE",
       role2Title: "Commercial & Venue Operations Director",
-      role2Desc: "Operational authority over CRM pipelines, sponsorship contracts, stadium/court topologies, and scheduling conflict resolution.",
+      role2Desc:
+        "Operational authority over CRM pipelines, sponsorship contracts, stadium/court topologies, and scheduling conflict resolution.",
       domainRoleBadge: "OPERATIONAL ROLE",
       matrixTitle: "Searchable Module Capabilities Matrix",
-      matrixSubtitle: "Grouped by business domain so 10 to 500+ PBAC permissions remain scannable and human-readable.",
+      matrixSubtitle:
+        "Grouped by business domain so 10 to 500+ PBAC permissions remain scannable and human-readable.",
       showingCapabilitiesCount: "Showing {{shown}} of {{total}} capabilities",
       searchCapabilitiesPlaceholder: "Search capabilities by name, module, or description…",
       filterAll: "All Capabilities",
@@ -1094,52 +1206,68 @@ export const en = {
       nodeEditionEntitlement: "Licensed Edition Entitlement",
       cap: {
         crmPipelinesTitle: "Manage Sales Pipelines & Commercial Stages",
-        crmPipelinesDesc: "Create, reorder, and configure B2B sponsorship and academy enrollment pipelines.",
+        crmPipelinesDesc:
+          "Create, reorder, and configure B2B sponsorship and academy enrollment pipelines.",
         crmLeadsTitle: "Convert & Assign Commercial Leads",
-        crmLeadsDesc: "Qualify inbound corporate leads and convert them into active accounts and opportunities.",
+        crmLeadsDesc:
+          "Qualify inbound corporate leads and convert them into active accounts and opportunities.",
         crmContractsTitle: "Approve High-Value Sponsorship Deals",
         crmContractsDesc: "Authorize commercial contract terms and milestone billing schedules.",
         venueBookingsTitle: "Override Facility Booking Conflicts",
-        venueBookingsDesc: "Resolve scheduling collisions and prioritize tournament or VIP pitch reservations.",
+        venueBookingsDesc:
+          "Resolve scheduling collisions and prioritize tournament or VIP pitch reservations.",
         venueTopologyTitle: "Configure Stadium & Court Topologies",
         venueTopologyDesc: "Manage venues, sub-courts, lighting zones, and capacity thresholds.",
         venueMaintenanceTitle: "Schedule Pitch Maintenance Windows",
-        venueMaintenanceDesc: "Block facility availability for turf renovation and equipment servicing.",
+        venueMaintenanceDesc:
+          "Block facility availability for turf renovation and equipment servicing.",
         hrContractsTitle: "Approve Coaching & Executive Contracts",
-        hrContractsDesc: "Review and sign off on staff compensation packages and contract renewals.",
+        hrContractsDesc:
+          "Review and sign off on staff compensation packages and contract renewals.",
         hrDirectoryTitle: "View Cross-Branch Staff Directory",
         hrDirectoryDesc: "Browse staff profiles, certifications, and branch assignments.",
         identityRolesTitle: "Manage Enterprise Roles & PBAC Policies",
-        identityRolesDesc: "Assign roles, configure custom permission sets, and review access delegations.",
+        identityRolesDesc:
+          "Assign roles, configure custom permission sets, and review access delegations.",
         identityAuditTitle: "Export SOC2 Security Audit Logs",
-        identityAuditDesc: "Inspect and export cryptographic security event trails for compliance reviews.",
+        identityAuditDesc:
+          "Inspect and export cryptographic security event trails for compliance reviews.",
         financeInvoicesTitle: "Approve Corporate Invoices & Settlements",
-        financeInvoicesDesc: "Authorize outbound B2B invoices, credit notes, and payment reconciliations.",
+        financeInvoicesDesc:
+          "Authorize outbound B2B invoices, credit notes, and payment reconciliations.",
         commBroadcastsTitle: "Dispatch Organization-Wide Announcements",
-        commBroadcastsDesc: "Send priority operational broadcasts across Email, SMS, and In-App channels.",
+        commBroadcastsDesc:
+          "Send priority operational broadcasts across Email, SMS, and In-App channels.",
       },
       assignedRolesTitle: "Assigned RBAC Roles & Branch Scope",
-      assignedRolesDesc: "Roles and organizational branches currently assigned to your administrator identity.",
+      assignedRolesDesc:
+        "Roles and organizational branches currently assigned to your administrator identity.",
       branchesScopeLabel: "Allowed Organizational Branches",
       whyDoIHaveAccess: "Permission Provenance Lineage",
       effectiveGrant: "Effective Grant",
       provenanceTitle: "Interactive PBAC Permission Provenance Graph",
-      provenanceDesc: "Trace every effective permission across Edition → Branch → Role → Delegation.",
+      provenanceDesc:
+        "Trace every effective permission across Edition → Branch → Role → Delegation.",
       personaSimulatorTitle: "Role Scope Inspector",
-      personaSimulatorDesc: "Preview effective permissions across assigned roles and organizational scopes.",
+      personaSimulatorDesc:
+        "Preview effective permissions across assigned roles and organizational scopes.",
       nodeEdition: "Edition Tier",
       nodeBranch: "Branch Scope",
       delegationTitle: "Time-Bounded Authority Delegation",
-      delegationSubtitle: "Delegate temporary operational authority to a verified colleague with automatic expiration.",
-      delegationDesc: "Grant time-bounded, auto-expiring operational authority to a deputy administrator.",
+      delegationSubtitle:
+        "Delegate temporary operational authority to a verified colleague with automatic expiration.",
+      delegationDesc:
+        "Grant time-bounded, auto-expiring operational authority to a deputy administrator.",
       noDelegations: "No active authority delegations.",
       revokeDelegationBtn: "Revoke Delegation",
       delegateEmailPlaceholder: "Deputy admin email or title",
       delegateReasonPlaceholder: "Delegation reason (e.g. Annual Leave)",
       grantDelegationBtn: "Grant Delegation",
       breakGlassTitle: "Emergency Break-Glass Elevation",
-      breakGlassSubtitle: "Request temporary 60-minute JIT elevation for critical incident response (logged to SOC2 audit trail).",
-      breakGlassPolicyNote: "All break-glass activations require a mandatory incident justification and notify all Super Admins immediately.",
+      breakGlassSubtitle:
+        "Request temporary 60-minute JIT elevation for critical incident response (logged to SOC2 audit trail).",
+      breakGlassPolicyNote:
+        "All break-glass activations require a mandatory incident justification and notify all Super Admins immediately.",
       breakGlassReasonPlaceholder: "Enter incident ticket or audit justification…",
       breakGlassLoggedNotice: "Break-glass JIT request logged & dispatched",
       requestBreakGlassBtn: "Request JIT Elevation",
@@ -1149,7 +1277,8 @@ export const en = {
       breakGlassReasonMinError: "Incident justification must be at least 10 characters.",
       breakGlassScopesLabel: "Emergency Scopes Required",
       breakGlassCustomScopePlaceholder: "Enter scope key (e.g. venue.bookings.manage)",
-      breakGlassScopesRequiredError: "Select at least one non-wildcard permission scope for Break-Glass elevation.",
+      breakGlassScopesRequiredError:
+        "Select at least one non-wildcard permission scope for Break-Glass elevation.",
       breakGlassDurationLabel: "Elevation Window",
       breakGlassDurationHours: "{{hours}}h window",
       assignedRoleFallback: "Assigned Role",
@@ -1157,18 +1286,22 @@ export const en = {
       noRolesAssigned: "No roles assigned.",
       platformControlPlaneScope: "Global Platform Control Plane Scope",
       tenantAuthorityScope: "Tenant Organizational Authority",
-      delegationsUnavailableByPlan: "Time-bounded authority delegation is not enabled on your current edition.",
+      delegationsUnavailableByPlan:
+        "Time-bounded authority delegation is not enabled on your current edition.",
       selectColleagueError: "Please select a colleague to receive this delegation.",
       selectScopesError: "Select at least one effective permission to delegate.",
       justificationRequiredError: "Audit justification is mandatory for authority delegation.",
       customRangeRequiredError: "Please specify an end timestamp for custom delegation duration.",
       customRangeInvalidError: "End timestamp must be later than start timestamp.",
       standingRootTitle: "Standing Root Authority",
-      standingRootSubtitle: "Platform Super Admins operate under unconditional root governance with immutable auditing.",
+      standingRootSubtitle:
+        "Platform Super Admins operate under unconditional root governance with immutable auditing.",
       standingRootActiveBadge: "Standing Control Plane Root Active",
-      standingRootPolicyDesc: "Temporary emergency break-glass escalation tickets do not apply to standing root accounts. All actions are immutably audit-logged.",
+      standingRootPolicyDesc:
+        "Temporary emergency break-glass escalation tickets do not apply to standing root accounts. All actions are immutably audit-logged.",
       grantDelegationTitle: "Grant Time-Bounded Delegation",
-      grantDelegationDesc: "Temporarily delegate selected effective permissions to an active colleague with strict UTC expiration and Sudo protection.",
+      grantDelegationDesc:
+        "Temporarily delegate selected effective permissions to an active colleague with strict UTC expiration and Sudo protection.",
       colleagueLabel: "Recipient Colleague",
       colleagueSearchPlaceholder: "Search colleagues by name, email, or staff code…",
       searchingColleagues: "Searching verified colleagues…",
@@ -1191,13 +1324,16 @@ export const en = {
       justificationLabel: "Audit Justification",
       justificationPlaceholder: "Document operational reason or ticket reference…",
       revokeConfirmTitle: "Revoke Authority Delegation?",
-      revokeConfirmDesc: "Immediately revoke delegated permissions from {{name}}. Requires Sudo elevation.",
+      revokeConfirmDesc:
+        "Immediately revoke delegated permissions from {{name}}. Requires Sudo elevation.",
     },
     preferences: {
       title: "Display, Ergonomics & Regional Formatting",
-      description: "Customize Relay vNext themes, brand accent hues, UI density, regional formatting, and Broadcast Privacy Blur.",
+      description:
+        "Customize Relay vNext themes, brand accent hues, UI density, regional formatting, and Broadcast Privacy Blur.",
       liveStageTitle: "Zero-Flicker Ergonomics Live Stage",
-      liveStageDesc: "Real-time preview of theme tokens, row density, and Alt+P Broadcast Privacy Blur.",
+      liveStageDesc:
+        "Real-time preview of theme tokens, row density, and Alt+P Broadcast Privacy Blur.",
       privacyBlurActive: "Privacy Blur ACTIVE",
       privacyBlurOff: "Privacy Blur OFF",
       stageSampleHeader: "Enterprise Operations & Contract Telemetry Sample",
@@ -1217,7 +1353,8 @@ export const en = {
       densityTitle: "Information & Row Density",
       densityDesc: "Adjust viewport spacing for high-density data tables or touchscreens.",
       privacyBlurTitle: "Broadcast & Projector Privacy Blur (Alt+P)",
-      privacyBlurDesc: "Instantly blur financial figures, phone numbers, and API secrets during boardroom projection.",
+      privacyBlurDesc:
+        "Instantly blur financial figures, phone numbers, and API secrets during boardroom projection.",
       commandPaletteReady: "Command Palette Ready",
       languageTitle: "Interface Language (LTR / RTL)",
       langEnglish: "English (LTR)",
@@ -1230,7 +1367,8 @@ export const en = {
       timezoneTitle: "Timezone & Reduced Motion",
       reducedMotionLabel: "Toggle Reduced Motion",
       toastPositionTitle: "Toast Viewport & Smart Notification Position",
-      toastPositionDesc: "Configure on-screen position for system alerts with automatic RTL/LTR direction mirroring.",
+      toastPositionDesc:
+        "Configure on-screen position for system alerts with automatic RTL/LTR direction mirroring.",
       toastMirrorBadgeRtl: "RTL Mode Active: Top-Left maps to Top-Right in English automatically",
       toastMirrorBadgeLtr: "LTR Mode Active: Top-Right maps to Top-Left in Arabic automatically",
       toastPositionTopEnd: "Top Right",
@@ -1250,7 +1388,8 @@ export const en = {
       toastPositionBottomCenterSub: "Centered across all screens",
       toastPositionBottomRightSub: "Mirrors to Bottom-Left in RTL",
       triggerSmartTest: "Trigger Smart Test Toast",
-      triggerSmartTestDesc: "Fire a live physics-based notification at the configured position with rich actions.",
+      triggerSmartTestDesc:
+        "Fire a live physics-based notification at the configured position with rich actions.",
       testToastTitle: "Tactical Telemetry Synced",
       testToastDesc: "Sovereign workstation preferences successfully persisted to database.",
       testToastAction: "Inspect",
@@ -1276,8 +1415,7 @@ export const en = {
       startupResetButton: "Reset to automatic",
       startupImpersonationNotice:
         "Startup preferences are read-only while impersonating another administrator.",
-      startupEnforcedByRoleNotice:
-        "Your startup destination is enforced by role policy: {{role}}.",
+      startupEnforcedByRoleNotice: "Your startup destination is enforced by role policy: {{role}}.",
       startupFallbackNotice:
         "Your saved startup destination was unavailable ({{reason}}), so SCRIPE opened the safe fallback destination.",
       startupDefaultOption: "Default (Role / System Automatic)",
@@ -1317,64 +1455,93 @@ export const en = {
       securityImpactLabel: "Security & Audit impact",
       passkeyVault: {
         title: "Passkey Vault",
-        whatItDoes: "Stores phishing-resistant FIDO2 / WebAuthn public-key credentials bound to your biometrics or hardware security keys.",
-        whenToUse: "Enroll at least one platform biometric passkey and a secondary backup device or hardware key for passwordless login and Sudo.",
-        securityImpact: "Hardware-attested authentication blocks credential stuffing and adversary-in-the-middle phishing. Every enrollment and removal is audit-logged.",
+        whatItDoes:
+          "Stores phishing-resistant FIDO2 / WebAuthn public-key credentials bound to your biometrics or hardware security keys.",
+        whenToUse:
+          "Enroll at least one platform biometric passkey and a secondary backup device or hardware key for passwordless login and Sudo.",
+        securityImpact:
+          "Hardware-attested authentication blocks credential stuffing and adversary-in-the-middle phishing. Every enrollment and removal is audit-logged.",
       },
       biometricSudo: {
         title: "Elevated Sudo Mode",
-        whatItDoes: "Grants a short-lived, cryptographically signed 15-minute authorization window required before high-risk mutations.",
-        whenToUse: "Verify before revoking credentials, rolling API tokens, creating authority delegations, or locking down sessions.",
-        securityImpact: "Tokens are bound to your active session and stored with strict expiry; locking Sudo invalidates the token immediately across all endpoints.",
+        whatItDoes:
+          "Grants a short-lived, cryptographically signed 15-minute authorization window required before high-risk mutations.",
+        whenToUse:
+          "Verify before revoking credentials, rolling API tokens, creating authority delegations, or locking down sessions.",
+        securityImpact:
+          "Tokens are bound to your active session and stored with strict expiry; locking Sudo invalidates the token immediately across all endpoints.",
       },
       trustedCidr: {
         title: "Trusted IP CIDR Perimeter",
-        whatItDoes: "Restricts administrative sessions and sensitive mutations to approved IPv4 or IPv6 CIDR network blocks.",
-        whenToUse: "Add corporate office egress blocks or verified VPN ranges (for example 203.0.113.0/24 or 198.51.100.10/32).",
-        securityImpact: "Requests originating outside trusted CIDRs trigger mandatory step-up verification and high-severity security audit events.",
+        whatItDoes:
+          "Restricts administrative sessions and sensitive mutations to approved IPv4 or IPv6 CIDR network blocks.",
+        whenToUse:
+          "Add corporate office egress blocks or verified VPN ranges (for example 203.0.113.0/24 or 198.51.100.10/32).",
+        securityImpact:
+          "Requests originating outside trusted CIDRs trigger mandatory step-up verification and high-severity security audit events.",
       },
       rbacProvenance: {
         title: "RBAC Permission Provenance",
-        whatItDoes: "Traces every granted permission back through your licensed Edition, organizational branch scope, assigned roles, and active delegations.",
-        whenToUse: "Audit why an operator has a specific capability or verify effective access boundaries across branches.",
-        securityImpact: "All policy evaluation runs authoritatively on the backend; inspection is read-only and recorded without escalating privilege.",
+        whatItDoes:
+          "Traces every granted permission back through your licensed Edition, organizational branch scope, assigned roles, and active delegations.",
+        whenToUse:
+          "Audit why an operator has a specific capability or verify effective access boundaries across branches.",
+        securityImpact:
+          "All policy evaluation runs authoritatively on the backend; inspection is read-only and recorded without escalating privilege.",
       },
       timeBoundedDelegation: {
         title: "Time-Bounded Authority Delegation",
-        whatItDoes: "Temporarily delegates selected effective permissions from your authority to a verified colleague with automatic UTC expiration.",
-        whenToUse: "Use during planned leave or operational handoffs instead of sharing credentials.",
-        securityImpact: "Delegates inherit only the explicitly selected permissions for the configured UTC window. Creation and revocation require Sudo elevation and emit SOC2 audit logs.",
+        whatItDoes:
+          "Temporarily delegates selected effective permissions from your authority to a verified colleague with automatic UTC expiration.",
+        whenToUse:
+          "Use during planned leave or operational handoffs instead of sharing credentials.",
+        securityImpact:
+          "Delegates inherit only the explicitly selected permissions for the configured UTC window. Creation and revocation require Sudo elevation and emit SOC2 audit logs.",
       },
       emergencyBreakGlass: {
         title: "Emergency Break-Glass Elevation",
-        whatItDoes: "Provides an auditable, time-boxed just-in-time escalation path for incident response, or confirms standing root authority for platform super admins.",
-        whenToUse: "Invoke only during active production incidents with a documented ticket or incident justification.",
-        securityImpact: "Generates immediate high-priority notifications to platform owners and writes an immutable forensic entry into the security audit ledger.",
+        whatItDoes:
+          "Provides an auditable, time-boxed just-in-time escalation path for incident response, or confirms standing root authority for platform super admins.",
+        whenToUse:
+          "Invoke only during active production incidents with a documented ticket or incident justification.",
+        securityImpact:
+          "Generates immediate high-priority notifications to platform owners and writes an immutable forensic entry into the security audit ledger.",
       },
       personalAccessTokens: {
         title: "Personal Access Tokens (PAT)",
-        whatItDoes: "Creates scoped, SHA-256 hashed bearer tokens optionally restricted to specific IP CIDR subnets for CI/CD pipelines and CLI integrations.",
-        whenToUse: "Issue separate tokens with minimal scopes per automation workflow instead of reusing user credentials.",
-        securityImpact: "Secrets are shown once at minting or rotation. Rolling or revoking a PAT requires Sudo elevation and takes effect immediately.",
+        whatItDoes:
+          "Creates scoped, SHA-256 hashed bearer tokens optionally restricted to specific IP CIDR subnets for CI/CD pipelines and CLI integrations.",
+        whenToUse:
+          "Issue separate tokens with minimal scopes per automation workflow instead of reusing user credentials.",
+        securityImpact:
+          "Secrets are shown once at minting or rotation. Rolling or revoking a PAT requires Sudo elevation and takes effect immediately.",
       },
       privacyBlur: {
         title: "Broadcast & Screen-Share Privacy Blur",
-        whatItDoes: "Masks sensitive emails, phone numbers, session IPs, and token previews while presenting or screen-sharing your workstation.",
-        whenToUse: "Enable permanently by default or toggle instantly anywhere in the console using Alt + P.",
-        securityImpact: "Prevents accidental shoulder-surfing or recording of PII and secrets without altering stored data.",
+        whatItDoes:
+          "Masks sensitive emails, phone numbers, session IPs, and token previews while presenting or screen-sharing your workstation.",
+        whenToUse:
+          "Enable permanently by default or toggle instantly anywhere in the console using Alt + P.",
+        securityImpact:
+          "Prevents accidental shoulder-surfing or recording of PII and secrets without altering stored data.",
       },
       enterpriseSso: {
         title: "Connected Enterprise SSO Identity Providers",
-        whatItDoes: "Binds verified corporate OpenID Connect, OAuth 2.0, or SAML 2.0 identities configured by your platform or organization to your administrator account.",
-        whenToUse: "Link your official work IdP account to sign in via corporate Single Sign-On, or disconnect legacy external bindings.",
-        securityImpact: "Linking and unlinking require active Sudo elevation, cryptographic IdP assertion verification, and prevent removing your sole remaining authentication method.",
+        whatItDoes:
+          "Binds verified corporate OpenID Connect, OAuth 2.0, or SAML 2.0 identities configured by your platform or organization to your administrator account.",
+        whenToUse:
+          "Link your official work IdP account to sign in via corporate Single Sign-On, or disconnect legacy external bindings.",
+        securityImpact:
+          "Linking and unlinking require active Sudo elevation, cryptographic IdP assertion verification, and prevent removing your sole remaining authentication method.",
       },
     },
     plan: {
       title: "Edition, Allowed Features & Live Quotas",
-      description: "Inspect your active edition, 3-state feature entitlements, resource gauges, and rotating Support PIN.",
+      description:
+        "Inspect your active edition, 3-state feature entitlements, resource gauges, and rotating Support PIN.",
       platformSovereignBadge: "PLATFORM SOVEREIGN TIER",
-      requestSubmittedNotice: "Role or edition upgrade request logged with Organization Governance.",
+      requestSubmittedNotice:
+        "Role or edition upgrade request logged with Organization Governance.",
       contractRemaining: "Contract Term Remaining",
       daysUnit: "Days",
       supportPinLabel: "Rotating Support PIN",
@@ -1383,7 +1550,8 @@ export const en = {
       noQuotas: "No quota metrics available.",
       unlimited: "UNLIMITED",
       featuresMatrixTitle: "3-State Allowed Features & Entitlements Matrix",
-      featuresMatrixDesc: "Distinguishes active features, organization-owned features requiring role elevation, and edition upgrades.",
+      featuresMatrixDesc:
+        "Distinguishes active features, organization-owned features requiring role elevation, and edition upgrades.",
       noFeatures: "No feature entitlements found.",
       stateAllowed: "ALLOWED & ACTIVE",
       requestRoleBtn: "Org Owns • Request Role",

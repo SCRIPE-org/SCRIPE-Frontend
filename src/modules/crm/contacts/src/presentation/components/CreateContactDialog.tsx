@@ -8,7 +8,14 @@ import { Input } from "@core/ui/input";
 import { Label } from "@core/ui/label";
 import { PhoneInput } from "@core/ui/phone-input";
 import { Textarea } from "@core/ui/textarea";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@core/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@core/ui/dialog";
 import { AlertCircle, User, PlusCircle, Building2 } from "lucide-react";
 import { CustomFieldsSection } from "@core/crud/customFieldsExtension";
 import { CrmEntitySearchSelect } from "@modules/crm";
@@ -33,7 +40,10 @@ export interface ContactAccountLookup {
 interface CreateContactDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (input: CreateContactInput, customFieldValues?: Record<string, unknown>) => Promise<boolean>;
+  onSubmit: (
+    input: CreateContactInput,
+    customFieldValues?: Record<string, unknown>,
+  ) => Promise<boolean>;
   onLookupPeople?: (search?: string) => Promise<ContactCandidatePersonLookup[]>;
   onLookupAccounts?: () => Promise<ContactAccountLookup[]>;
   isSubmitting: boolean;
@@ -103,7 +113,8 @@ export function CreateContactDialog({
       setValidationError(t("crmContacts.create.fullNameRequired"));
       return;
     }
-    const resolvedAccountId = primaryAccountId && primaryAccountId !== "__none" ? primaryAccountId.trim() : undefined;
+    const resolvedAccountId =
+      primaryAccountId && primaryAccountId !== "__none" ? primaryAccountId.trim() : undefined;
     const ok = await onSubmit(
       {
         personPartyId: mode === "select" ? personPartyId.trim() : undefined,
@@ -125,7 +136,10 @@ export function CreateContactDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-xl bg-nx-surface border-nx-line text-nx-ink max-h-[90vh] overflow-y-auto" dir={isRtl ? "rtl" : "ltr"}>
+      <DialogContent
+        className="sm:max-w-xl bg-nx-surface border-nx-line text-nx-ink max-h-[90vh] overflow-y-auto"
+        dir={isRtl ? "rtl" : "ltr"}
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-nx-ink">
             <User className="size-4 text-nx-accent" />
@@ -139,51 +153,103 @@ export function CreateContactDialog({
         {activeError && (
           <Alert variant="destructive" className="py-2.5 border-destructive/20 bg-destructive/10">
             <AlertCircle className="size-4" />
-            <AlertTitle className="text-xs font-semibold">{t("crmContacts.actions.error")}</AlertTitle>
+            <AlertTitle className="text-xs font-semibold">
+              {t("crmContacts.actions.error")}
+            </AlertTitle>
             <AlertDescription className="text-xs">{activeError}</AlertDescription>
           </Alert>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-2 p-1 rounded-nx-md bg-nx-raised border border-nx-line">
-            <Button type="button" variant={mode === "create" ? "default" : "ghost"} size="sm" onClick={() => { setMode("create"); setValidationError(null); }} className="h-8 text-xs font-semibold gap-1.5">
+            <Button
+              type="button"
+              variant={mode === "create" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => {
+                setMode("create");
+                setValidationError(null);
+              }}
+              className="h-8 text-xs font-semibold gap-1.5"
+            >
               <PlusCircle className="size-3.5" />
               <span>{t("crmContacts.create.modeCreateNew")}</span>
             </Button>
-            <Button type="button" variant={mode === "select" ? "default" : "ghost"} size="sm" onClick={() => { setMode("select"); setValidationError(null); }} className="h-8 text-xs font-semibold gap-1.5">
+            <Button
+              type="button"
+              variant={mode === "select" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => {
+                setMode("select");
+                setValidationError(null);
+              }}
+              className="h-8 text-xs font-semibold gap-1.5"
+            >
               <User className="size-3.5" />
               <span>{t("crmContacts.create.modeSelectExisting")}</span>
             </Button>
           </div>
 
           {mode === "create" ? (
-            <div className="space-y-3 rounded-nx-md border border-nx-line bg-nx-ground/40 p-3.5">
+            <div className="space-y-3 rounded-nx-md border border-nx-line bg-nx-ground p-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label className="text-xs font-medium text-nx-ink">
                     {t("crmContacts.create.fullNameEn")} <span className="text-destructive">*</span>
                   </Label>
-                  <Input value={fullNameEn} onChange={(e) => setFullNameEn(e.target.value)} placeholder={t("crmContacts.create.fullNameEnPlaceholder")} disabled={isSubmitting} className="h-9 text-xs bg-nx-surface border-nx-line" />
+                  <Input
+                    value={fullNameEn}
+                    onChange={(e) => setFullNameEn(e.target.value)}
+                    placeholder={t("crmContacts.create.fullNameEnPlaceholder")}
+                    disabled={isSubmitting}
+                    className="h-9 text-xs bg-nx-surface border-nx-line"
+                  />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-medium text-nx-ink">{t("crmContacts.create.fullNameAr")}</Label>
-                  <Input value={fullNameAr} onChange={(e) => setFullNameAr(e.target.value)} placeholder={t("crmContacts.create.fullNameArPlaceholder")} disabled={isSubmitting} dir="rtl" className="h-9 text-xs bg-nx-surface border-nx-line" />
+                  <Label className="text-xs font-medium text-nx-ink">
+                    {t("crmContacts.create.fullNameAr")}
+                  </Label>
+                  <Input
+                    value={fullNameAr}
+                    onChange={(e) => setFullNameAr(e.target.value)}
+                    placeholder={t("crmContacts.create.fullNameArPlaceholder")}
+                    disabled={isSubmitting}
+                    dir="rtl"
+                    className="h-9 text-xs bg-nx-surface border-nx-line"
+                  />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-medium text-nx-ink">{t("crmContacts.create.email")}</Label>
-                  <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("crmContacts.create.emailPlaceholder")} disabled={isSubmitting} className="h-9 text-xs bg-nx-surface border-nx-line" />
+                  <Label className="text-xs font-medium text-nx-ink">
+                    {t("crmContacts.create.email")}
+                  </Label>
+                  <Input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder={t("crmContacts.create.emailPlaceholder")}
+                    disabled={isSubmitting}
+                    className="h-9 text-xs bg-nx-surface border-nx-line"
+                  />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-medium text-nx-ink">{t("crmContacts.create.phone")}</Label>
-                  <PhoneInput value={phone} onChange={(val) => setPhone(val)} defaultCountry="SA" disabled={isSubmitting} placeholder={t("crmContacts.create.phonePlaceholder")} />
+                  <Label className="text-xs font-medium text-nx-ink">
+                    {t("crmContacts.create.phone")}
+                  </Label>
+                  <PhoneInput
+                    value={phone}
+                    onChange={(val) => setPhone(val)}
+                    defaultCountry="SA"
+                    disabled={isSubmitting}
+                    placeholder={t("crmContacts.create.phonePlaceholder")}
+                  />
                 </div>
               </div>
             </div>
           ) : (
-            <div className="space-y-2.5 rounded-nx-md border border-nx-line bg-nx-ground/40 p-3.5">
+            <div className="space-y-2.5 rounded-nx-md border border-nx-line bg-nx-ground p-3.5">
               <Label className="text-xs font-medium text-nx-ink">
                 {t("crmContacts.create.selectPerson")} <span className="text-destructive">*</span>
               </Label>
@@ -200,7 +266,10 @@ export function CreateContactDialog({
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="contact-account-id" className="text-xs font-medium text-nx-ink flex items-center gap-1.5">
+            <Label
+              htmlFor="contact-account-id"
+              className="text-xs font-medium text-nx-ink flex items-center gap-1.5"
+            >
               <Building2 className="size-3.5 text-nx-accent" />
               <span>{t("crmContacts.create.primaryAccountId")}</span>
             </Label>
@@ -220,19 +289,47 @@ export function CreateContactDialog({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="contact-job-title" className="text-xs font-medium text-nx-ink">{t("crmContacts.create.jobTitle")}</Label>
-              <Input id="contact-job-title" value={jobTitleSnapshot} onChange={(e) => setJobTitleSnapshot(e.target.value)} placeholder={t("crmContacts.create.jobTitlePlaceholder")} disabled={isSubmitting} className="h-9 text-xs bg-nx-surface border-nx-line" />
+              <Label htmlFor="contact-job-title" className="text-xs font-medium text-nx-ink">
+                {t("crmContacts.create.jobTitle")}
+              </Label>
+              <Input
+                id="contact-job-title"
+                value={jobTitleSnapshot}
+                onChange={(e) => setJobTitleSnapshot(e.target.value)}
+                placeholder={t("crmContacts.create.jobTitlePlaceholder")}
+                disabled={isSubmitting}
+                className="h-9 text-xs bg-nx-surface border-nx-line"
+              />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="contact-department" className="text-xs font-medium text-nx-ink">{t("crmContacts.create.department")}</Label>
-              <Input id="contact-department" value={departmentName} onChange={(e) => setDepartmentName(e.target.value)} placeholder={t("crmContacts.create.departmentPlaceholder")} disabled={isSubmitting} className="h-9 text-xs bg-nx-surface border-nx-line" />
+              <Label htmlFor="contact-department" className="text-xs font-medium text-nx-ink">
+                {t("crmContacts.create.department")}
+              </Label>
+              <Input
+                id="contact-department"
+                value={departmentName}
+                onChange={(e) => setDepartmentName(e.target.value)}
+                placeholder={t("crmContacts.create.departmentPlaceholder")}
+                disabled={isSubmitting}
+                className="h-9 text-xs bg-nx-surface border-nx-line"
+              />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="contact-notes" className="text-xs font-medium text-nx-ink">{t("crmContacts.create.notes")}</Label>
-            <Textarea id="contact-notes" rows={3} value={commercialNotes} onChange={(e) => setCommercialNotes(e.target.value)} placeholder={t("crmContacts.create.notesPlaceholder")} disabled={isSubmitting} className="text-xs bg-nx-surface border-nx-line resize-none" />
+            <Label htmlFor="contact-notes" className="text-xs font-medium text-nx-ink">
+              {t("crmContacts.create.notes")}
+            </Label>
+            <Textarea
+              id="contact-notes"
+              rows={3}
+              value={commercialNotes}
+              onChange={(e) => setCommercialNotes(e.target.value)}
+              placeholder={t("crmContacts.create.notesPlaceholder")}
+              disabled={isSubmitting}
+              className="text-xs bg-nx-surface border-nx-line resize-none"
+            />
           </div>
 
           <CustomFieldsSection
@@ -244,7 +341,14 @@ export function CreateContactDialog({
           />
 
           <DialogFooter className="pt-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => handleOpenChange(false)} disabled={isSubmitting} className="text-xs border-nx-line bg-nx-surface text-nx-ink">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => handleOpenChange(false)}
+              disabled={isSubmitting}
+              className="text-xs border-nx-line bg-nx-surface text-nx-ink"
+            >
               {t("crmContacts.actions.cancel")}
             </Button>
             <Button type="submit" size="sm" disabled={isSubmitting} className="text-xs font-bold">

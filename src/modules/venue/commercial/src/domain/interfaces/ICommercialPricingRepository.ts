@@ -15,7 +15,7 @@ import type {
 export interface ICommercialPricingRepository {
   getResourceConfiguration(resourceId: string): Promise<ResourceRentalPriceConfiguration>;
   configureResourcePrice(
-    input: ConfigureResourceRentalPriceInput
+    input: ConfigureResourceRentalPriceInput,
   ): Promise<ResourceRentalPriceConfiguration>;
   calculateQuote(input: CalculatePriceQuoteInput): Promise<PriceQuote>;
   overrideQuote(quoteId: string, input: OverridePriceQuoteInput): Promise<PriceQuoteOverride>;

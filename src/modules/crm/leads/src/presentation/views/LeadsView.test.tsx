@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { LeadsView } from "./LeadsView";
 import { setCrmContainer } from "@modules/crm/di";
@@ -18,6 +18,13 @@ vi.mock("@core/providers/i18n-provider", () => ({
 
 vi.mock("@core/hooks/use-permission", () => ({
   usePermission: () => true,
+  usePermissions: () => ({
+    permissions: [],
+    has: () => true,
+    hasAny: () => true,
+    hasAll: () => true,
+    isLoading: false,
+  }),
 }));
 
 vi.mock("@core/providers/permission-provider", () => ({
@@ -120,9 +127,9 @@ describe("LeadsView Component", () => {
     mockCreateLead = vi.fn().mockResolvedValue({
       id: "lead-new",
       title: "Test Lead",
-      firstName: "John",
-      lastName: "Doe",
-      fullName: "John Doe",
+      firstName: "Tariq",
+      lastName: "Al-Mansour",
+      fullName: "Tariq Al-Mansour",
       status: "New",
       statusName: "New",
       currency: "SAR",
@@ -183,7 +190,9 @@ describe("LeadsView Component", () => {
     try {
       const { useCrmClientPrefsStore } = await import("@modules/crm");
       useCrmClientPrefsStore.getState().setDefaultDealViewMode("Table");
-    } catch { /* noop */ }
+    } catch {
+      /* noop */
+    }
   });
 
   it("renders the Leads View shell, header, and search bar", async () => {
@@ -212,14 +221,28 @@ describe("LeadsView Component", () => {
       totalPages: 1,
     } as PagedLeadsResult);
 
-    render(<LeadsView />);
+    const prevWidth = window.innerWidth;
+    window.innerWidth = 1440;
+    try {
+      render(<LeadsView />);
 
-    await waitFor(() => {
-      expect(screen.getAllByText("Al-Hilal Season Ticket Partnership")[0]).toBeDefined();
-      expect(screen.getAllByText("Fahad Al-Otaibi")[0]).toBeDefined();
-      expect(screen.getAllByText("Riyadh Academy Fleet Deal")[0]).toBeDefined();
-      expect(screen.getAllByText("Sara Al-Dosari")[0]).toBeDefined();
-    });
+      await waitFor(() => {
+        expect(screen.getAllByText("Al-Hilal Season Ticket Partnership")[0]).toBeDefined();
+        expect(screen.getAllByText("Fahad Al-Otaibi")[0]).toBeDefined();
+        expect(screen.getAllByText("Riyadh Academy Fleet Deal")[0]).toBeDefined();
+        expect(screen.getAllByText("Sara Al-Dosari")[0]).toBeDefined();
+      });
+
+      const leadsTable = screen.getByRole("table");
+      expect(within(leadsTable).getByText("fahad@alhilal.sa")).toHaveAttribute("dir", "ltr");
+      expect(within(leadsTable).getByText("+966501112233")).toHaveAttribute("dir", "ltr");
+      expect(screen.getByRole("group", { name: /view mode switcher/i })).toHaveClass(
+        "flex-wrap",
+        "max-w-full",
+      );
+    } finally {
+      window.innerWidth = prevWidth;
+    }
   });
 
   it("opens the create lead dialog when 'New Lead' is clicked", async () => {
@@ -452,10 +475,14 @@ describe("LeadsView Component", () => {
       .fn()
       .mockRejectedValueOnce(
         new Error(
-          "Cannot revert lead from Converted because the linked deal 'Riyadh Arena Deal' has already progressed to stage 'Proposal' (Open)."
-        )
+          "Cannot revert lead from Converted because the linked deal 'Riyadh Arena Deal' has already progressed to stage 'Proposal' (Open).",
+        ),
       )
-      .mockResolvedValueOnce({ ...convertedLead, status: "Qualified", convertedOpportunityId: undefined });
+      .mockResolvedValueOnce({
+        ...convertedLead,
+        status: "Qualified",
+        convertedOpportunityId: undefined,
+      });
 
     setCrmContainer({
       overviewService: {} as any,
@@ -507,7 +534,7 @@ describe("LeadsView Component", () => {
     await waitFor(() => {
       expect(screen.getByTestId("leads-transition-error-banner")).toBeDefined();
       expect(
-        screen.getByText(/Cannot revert lead from Converted because the linked deal/i)
+        screen.getByText(/Cannot revert lead from Converted because the linked deal/i),
       ).toBeDefined();
     });
 
@@ -524,7 +551,7 @@ describe("LeadsView Component", () => {
         expect.objectContaining({
           leadId: "lead-conv-1",
           targetStatus: "Qualified",
-        })
+        }),
       );
     });
   });

@@ -80,7 +80,11 @@ vi.mock("@core/crud/components/generic-modal", () => ({
     open ? (
       <dialog open aria-label={title}>
         <h2>{title}</h2>
-        <button type="button" data-testid={`dismiss-${title}`} onClick={() => onOpenChange?.(false)}>
+        <button
+          type="button"
+          data-testid={`dismiss-${title}`}
+          onClick={() => onOpenChange?.(false)}
+        >
           Dismiss
         </button>
         {children}
@@ -166,7 +170,9 @@ describe("UserGroup list Edit hydration, role search/resolution & bulk Sudo safe
 
   it("hydrates Edit modal via getById so roleIds and rowVersion are preserved on update", async () => {
     const wrapper = makeWrapper();
-    const { result } = renderHook(() => useUserGroupsViewModel({ tenantId: "tenant-1" }), { wrapper });
+    const { result } = renderHook(() => useUserGroupsViewModel({ tenantId: "tenant-1" }), {
+      wrapper,
+    });
     const summaryItem: UserGroupListItem = {
       id: "group-1",
       nameEn: "Security Ops",
@@ -213,7 +219,7 @@ describe("UserGroup list Edit hydration, role search/resolution & bulk Sudo safe
       await searchField.onServerSearch?.("aud");
     });
     expect(mockRoleRepo.getAll).toHaveBeenCalledWith(
-      expect.objectContaining({ tenantId: "tenant-1", strict: true, search: "aud" })
+      expect.objectContaining({ tenantId: "tenant-1", strict: true, search: "aud" }),
     );
   });
 
@@ -227,7 +233,9 @@ describe("UserGroup list Edit hydration, role search/resolution & bulk Sudo safe
     await expect(svc.bulkDelete(["g1", "g2", "g3"])).resolves.toBe(3);
 
     const wrapper = makeWrapper();
-    const { result } = renderHook(() => useUserGroupsViewModel({ tenantId: "tenant-1" }), { wrapper });
+    const { result } = renderHook(() => useUserGroupsViewModel({ tenantId: "tenant-1" }), {
+      wrapper,
+    });
 
     mockSyncAuthorization.mockRejectedValueOnce(new Error("Sync timeout"));
     await act(async () => {
@@ -261,7 +269,9 @@ describe("UserGroup list Edit hydration, role search/resolution & bulk Sudo safe
         totalCount: 150,
       })
       .mockResolvedValueOnce({
-        items: [{ id: "role-120", nameEn: "Late Role", nameAr: "متأخر", code: "LATE_ROLE", priority: 2 }],
+        items: [
+          { id: "role-120", nameEn: "Late Role", nameAr: "متأخر", code: "LATE_ROLE", priority: 2 },
+        ],
         totalCount: 1,
       });
 
@@ -273,10 +283,12 @@ describe("UserGroup list Edit hydration, role search/resolution & bulk Sudo safe
         createElement(SetRolesDialog, {
           open: true,
           onOpenChange: vi.fn(),
-          currentRoles: [{ roleId: "r-old", nameEn: "Late Role", nameAr: "متأخر", code: "LATE_ROLE" }],
+          currentRoles: [
+            { roleId: "r-old", nameEn: "Late Role", nameAr: "متأخر", code: "LATE_ROLE" },
+          ],
           onSubmit: vi.fn(),
-        })
-      )
+        }),
+      ),
     );
 
     await waitFor(() => {
@@ -285,14 +297,13 @@ describe("UserGroup list Edit hydration, role search/resolution & bulk Sudo safe
     expect(screen.getByTestId("roles-select-state").getAttribute("data-selected")).toBe("role-120");
     expect(mockRoleRepo.getCurrentTenantRoles).not.toHaveBeenCalled();
     expect(mockRoleRepo.getAll).toHaveBeenCalledWith(
-      expect.objectContaining({ page: 1, pageSize: 100, strict: true })
+      expect.objectContaining({ page: 1, pageSize: 100, strict: true }),
     );
 
     // searchRoles returns matching roles cleanly
-    const { result } = renderHook(
-      () => useSetRolesViewModel({ open: true, currentRoles: [] }),
-      { wrapper: makeWrapper() }
-    );
+    const { result } = renderHook(() => useSetRolesViewModel({ open: true, currentRoles: [] }), {
+      wrapper: makeWrapper(),
+    });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     const hits = await result.current.searchRoles("LATE");
     expect(Array.isArray(hits)).toBe(true);
@@ -319,8 +330,8 @@ describe("UserGroup list Edit hydration, role search/resolution & bulk Sudo safe
           onConfirm: vi.fn(),
           isPending: false,
           isActive: true,
-        })
-      )
+        }),
+      ),
     );
 
     fireEvent.click(screen.getByTestId("dismiss-userGroups.deleteConfirmTitle"));

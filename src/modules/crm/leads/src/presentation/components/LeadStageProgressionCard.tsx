@@ -36,7 +36,10 @@ export function LeadStageProgressionCard({
   const stages = activeWorkflow?.stages ?? [];
 
   return (
-    <Card className="p-4 border-nx-line bg-nx-surface space-y-2.5" data-testid="lead-progression-bar">
+    <Card
+      className="p-4 border-nx-line bg-nx-surface space-y-2.5"
+      data-testid="lead-progression-bar"
+    >
       <div className="flex items-center justify-between text-xs">
         <span className="font-bold uppercase tracking-wider text-nx-ink-2">
           {t("crmLeads.detail.progressionTitle")}
@@ -60,11 +63,11 @@ export function LeadStageProgressionCard({
               stg.stageKey,
               stg.category,
               stg.sortOrder,
-              stg.color
+              stg.color,
             );
             const colorMeta = STAGE_COLOR_PALETTE[colorToken] ?? STAGE_COLOR_PALETTE.blue;
             const customHexStyles = buildCustomHexHarmonicStyles(
-              stg.customColorHex || stg.properties?.customColorHex
+              stg.customColorHex || stg.properties?.customColorHex,
             );
             return (
               <Button
@@ -83,25 +86,27 @@ export function LeadStageProgressionCard({
                         "ring-2 ring-nx-accent font-bold",
                         !customHexStyles.isValidHex
                           ? colorMeta.badgeClass
-                          : "border-nx-accent bg-nx-accent-wash text-nx-accent"
+                          : "border-nx-accent bg-nx-accent-wash text-nx-accent",
                       )
                     : cn(
                         "hover:border-nx-line-hi",
                         !customHexStyles.isValidHex
                           ? colorMeta.borderClass
-                          : "border-nx-line bg-nx-ground text-nx-ink-2"
-                      )
+                          : "border-nx-line bg-nx-ground text-nx-ink-2",
+                      ),
                 )}
               >
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span
                     className={cn(
                       "w-2 h-2 rounded-full shrink-0",
-                      !customHexStyles.isValidHex && colorMeta.dotClass
+                      !customHexStyles.isValidHex && colorMeta.dotClass,
                     )}
                     style={customHexStyles.isValidHex ? customHexStyles.dotStyle : undefined}
                   />
-                  <span className="truncate">{isRtl && stg.labelAr ? stg.labelAr : stg.labelEn}</span>
+                  <span className="truncate">
+                    {isRtl && stg.labelAr ? stg.labelAr : stg.labelEn}
+                  </span>
                 </div>
                 {isCurrent && <CheckCircle2 className="size-3.5 shrink-0" />}
               </Button>

@@ -35,7 +35,7 @@ import { ar } from "./option-set.ar";
 function leafPaths(node: unknown, prefix = ""): string[] {
   if (typeof node !== "object" || node === null) return [prefix];
   return Object.entries(node as Record<string, unknown>).flatMap(([key, value]) =>
-    leafPaths(value, prefix ? `${prefix}.${key}` : key)
+    leafPaths(value, prefix ? `${prefix}.${key}` : key),
   );
 }
 
@@ -120,7 +120,7 @@ describe("optionSet publish confirmation", () => {
     const enDeprecated = en.optionSet.versions.status.Deprecated.toLowerCase();
     expect(en.optionSet.versions.publishConfirm.description.toLowerCase()).toContain(enDeprecated);
     expect(ar.optionSet.versions.publishConfirm.description).toContain(
-      ar.optionSet.versions.status.Deprecated
+      ar.optionSet.versions.status.Deprecated,
     );
   });
 

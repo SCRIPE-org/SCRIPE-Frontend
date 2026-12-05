@@ -264,9 +264,7 @@ export function SecuritySection({ settings, updateField }: SecuritySectionProps)
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="Hybrid">
-                {t("tenantSettings.authenticationModeHybrid")}
-              </SelectItem>
+              <SelectItem value="Hybrid">{t("tenantSettings.authenticationModeHybrid")}</SelectItem>
               <SelectItem value="SsoOnly">
                 {t("tenantSettings.authenticationModeSsoOnly")}
               </SelectItem>

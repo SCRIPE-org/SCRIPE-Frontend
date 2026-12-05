@@ -45,8 +45,7 @@ export function AiCopilotPanel({ demo }: AiCopilotPanelProps) {
 
   const isSplitFinancialWorkspace =
     demo.isExpandedWorkspace &&
-    ((demo.activeMode === "analyze" && !demo.isRunning) ||
-      hasFinancialSummaryReady);
+    ((demo.activeMode === "analyze" && !demo.isRunning) || hasFinancialSummaryReady);
 
   // Focus composer when panel opens
   useEffect(() => {
@@ -94,9 +93,7 @@ export function AiCopilotPanel({ demo }: AiCopilotPanelProps) {
         activeScenarioId={demo.activeScenarioId}
         isExpandedWorkspace={demo.isExpandedWorkspace}
         hasMessages={demo.messages.length > 0}
-        onToggleExpand={() =>
-          demo.setIsExpandedWorkspace(!demo.isExpandedWorkspace)
-        }
+        onToggleExpand={() => demo.setIsExpandedWorkspace(!demo.isExpandedWorkspace)}
         onReset={demo.resetDemo}
         onClose={demo.closeCopilot}
         closeButtonRef={closeButtonRef}
@@ -182,14 +179,10 @@ export function AiCopilotPanel({ demo }: AiCopilotPanelProps) {
               className="h-10 shrink-0 cursor-pointer gap-1.5 px-3 text-xs font-semibold"
             >
               <Send className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
-              <span>
-                {demo.isRunning ? tc("composer.running") : tc("composer.send")}
-              </span>
+              <span>{demo.isRunning ? tc("composer.running") : tc("composer.send")}</span>
             </Button>
           </div>
-          <p className="mt-1.5 text-[10px] text-nx-ink-3">
-            {tc("composer.hint")}
-          </p>
+          <p className="mt-1.5 text-[10px] text-nx-ink-3">{tc("composer.hint")}</p>
         </div>
       </form>
     </div>
@@ -201,9 +194,7 @@ export function AiCopilotPanel({ demo }: AiCopilotPanelProps) {
       <>
         <section
           aria-label={
-            isSplitFinancialWorkspace
-              ? tc("financial.workspaceTitle")
-              : tc("header.title")
+            isSplitFinancialWorkspace ? tc("financial.workspaceTitle") : tc("header.title")
           }
           dir={direction}
           data-testid="ai-copilot-expanded-workspace"
@@ -218,9 +209,7 @@ export function AiCopilotPanel({ demo }: AiCopilotPanelProps) {
                   onTabChange={demo.setReportTab}
                   selectedDocumentId={demo.selectedDocumentId}
                   onSelectDocument={demo.setSelectedDocumentId}
-                  onOpenExecutivePreview={() =>
-                    demo.setIsExecutivePreviewOpen(true)
-                  }
+                  onOpenExecutivePreview={() => demo.setIsExecutivePreviewOpen(true)}
                 />
               </div>
 
@@ -252,7 +241,7 @@ export function AiCopilotPanel({ demo }: AiCopilotPanelProps) {
           dir={direction}
           data-testid="ai-copilot-side-panel"
           className={cn(
-            "flex h-full w-[420px] xl:w-[460px] shrink-0 flex-col overflow-hidden border-s border-nx-line bg-nx-surface"
+            "flex h-full w-[420px] xl:w-[460px] shrink-0 flex-col overflow-hidden border-s border-nx-line bg-nx-surface",
           )}
         >
           {renderChatBody(false)}

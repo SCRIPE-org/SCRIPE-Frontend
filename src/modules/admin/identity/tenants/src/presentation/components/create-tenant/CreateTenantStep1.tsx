@@ -134,8 +134,8 @@ export function CreateTenantStep1({ vm, t }: CreateTenantStep1Props) {
                 className={cn(
                   "duration-nx-fast ease-nx-ease group relative flex h-auto flex-col items-stretch justify-between whitespace-normal rounded-nx-lg border p-3.5 text-start font-normal transition-all",
                   isSelected
-                    ? "bg-nx-accent-wash/60 ring-nx-accent/30 border-nx-accent shadow-nx-sm ring-1 hover:bg-nx-accent-wash/60"
-                    : "hover:border-nx-line-strong hover:bg-nx-raised/40 border-nx-line bg-nx-ground text-nx-ink"
+                    ? "bg-nx-accent-wash ring-primary/30 border-nx-accent shadow-nx-sm ring-1 hover:bg-nx-accent-wash"
+                    : "hover:border-nx-line-strong hover:bg-nx-raised border-nx-line bg-nx-ground text-nx-ink",
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -143,18 +143,18 @@ export function CreateTenantStep1({ vm, t }: CreateTenantStep1Props) {
                     className={cn(
                       "flex h-9 w-9 shrink-0 items-center justify-center rounded-nx-md border transition-colors",
                       isSelected
-                        ? "border-nx-accent/30 bg-nx-accent-wash text-nx-accent"
-                        : "group-hover:border-nx-line-strong group-hover:text-nx-ink-1 border-nx-line bg-nx-raised text-nx-ink-2"
+                        ? "border-primary/30 bg-nx-accent-wash text-nx-accent"
+                        : "group-hover:border-nx-line-strong group-hover:text-nx-ink-1 border-nx-line bg-nx-raised text-nx-ink-2",
                     )}
                   >
-                    <Icon className="h-4.5 w-4.5" />
+                    <Icon className="h-4 w-4" />
                   </div>
                   <div
                     className={cn(
                       "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-all",
                       isSelected
                         ? "border-nx-accent bg-nx-accent text-nx-ground"
-                        : "group-hover:border-nx-line-strong border-nx-line bg-nx-ground"
+                        : "group-hover:border-nx-line-strong border-nx-line bg-nx-ground",
                     )}
                   >
                     {isSelected && <Check className="h-2.5 w-2.5 stroke-[3]" />}
@@ -165,7 +165,7 @@ export function CreateTenantStep1({ vm, t }: CreateTenantStep1Props) {
                   <p
                     className={cn(
                       "text-xs font-semibold leading-snug",
-                      isSelected ? "text-nx-accent" : "text-nx-ink-1"
+                      isSelected ? "text-nx-accent" : "text-nx-ink-1",
                     )}
                   >
                     {type.label}
@@ -224,7 +224,7 @@ export function CreateTenantStep1({ vm, t }: CreateTenantStep1Props) {
             placeholder={t("tenant.codePlaceholder")}
             className={cn(
               "font-mono uppercase",
-              codeError && "border-destructive focus-visible:ring-destructive"
+              codeError && "border-destructive focus-visible:ring-destructive",
             )}
             aria-invalid={codeError || undefined}
             aria-describedby={codeError ? "tenant-code-error" : undefined}

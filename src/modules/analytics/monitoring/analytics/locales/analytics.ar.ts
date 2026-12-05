@@ -681,6 +681,7 @@ export const ar = {
         edition: "الإصدار",
         region: "المنطقة",
         status: "الحالة",
+        domains: "النطاقات",
         hierarchy: "التسلسل الهرمي",
         created: "تاريخ الإنشاء",
         actions: "الإجراءات",

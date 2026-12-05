@@ -23,11 +23,9 @@ export function ResourceGeneralTab({ vm }: Props) {
   const { t } = useI18n();
   const [name, setName] = useState(vm.resource?.name ?? "");
   const [capacity, setCapacity] = useState(
-    vm.resource?.capacity?.maxConcurrentUsage ?? vm.resource?.unitCount ?? 4
+    vm.resource?.capacity?.maxConcurrentUsage ?? vm.resource?.unitCount ?? 4,
   );
-  const [description, setDescription] = useState(
-    extractCourtBio(vm.resource?.description)
-  );
+  const [description, setDescription] = useState(extractCourtBio(vm.resource?.description));
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handlePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -76,10 +74,10 @@ export function ResourceGeneralTab({ vm }: Props) {
             alt="Court Preview"
             className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
-          <div className="bg-gradient-to-t from-nx-ground/85 via-nx-ground/35 to-nx-ground/40 absolute inset-0" />
+          <div className="bg-gradient-to-t from-nx-ground via-transparent to-transparent absolute inset-0" />
 
           <div className="relative z-10 flex items-center justify-between">
-            <span className="backdrop-blur-xs rounded-md border border-nx-line bg-nx-surface/90 px-2.5 py-1 text-xs font-extrabold uppercase tracking-widest text-nx-ink">
+            <span className="backdrop-blur-sm rounded-md border border-nx-line bg-nx-surface px-2.5 py-1 text-xs font-extrabold uppercase tracking-widest text-nx-ink">
               Primary Photo
             </span>
           </div>
@@ -97,7 +95,9 @@ export function ResourceGeneralTab({ vm }: Props) {
               key={idx}
               onClick={() => vm.setActivePhoto(photo)}
               className={`group relative h-16 cursor-pointer overflow-hidden rounded-xl border-2 transition-all ${
-                vm.activePhoto === photo ? "border-primary ring-1 ring-primary" : "border-nx-line hover:border-nx-ink-3"
+                vm.activePhoto === photo
+                  ? "border-primary ring-1 ring-primary"
+                  : "border-nx-line hover:border-nx-ink-3"
               }`}
             >
               <img
@@ -202,10 +202,7 @@ export function ResourceGeneralTab({ vm }: Props) {
             </div>
 
             <div className="space-y-1.5">
-              <Label
-                htmlFor="res-capacity"
-                className="text-xs font-bold text-nx-ink"
-              >
+              <Label htmlFor="res-capacity" className="text-xs font-bold text-nx-ink">
                 {t("resources.general.capacity", { defaultValue: "Player / Participant Capacity" })}
               </Label>
               <Input
@@ -267,7 +264,7 @@ export function ResourceGeneralTab({ vm }: Props) {
               size="sm"
               disabled={vm.saving}
               loading={vm.saving}
-              className="bg-nx-accent-fill text-nx-on-fill rounded-lg px-4 text-xs font-bold hover:bg-nx-accent-fill/90"
+              className="bg-nx-accent-fill text-nx-on-fill rounded-lg px-4 text-xs font-bold hover:bg-nx-accent-fill hover:opacity-90"
             >
               {t("resources.general.save", { defaultValue: "Save Changes" })}
             </Button>

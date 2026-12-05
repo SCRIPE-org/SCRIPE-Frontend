@@ -95,7 +95,7 @@ export async function bindSsoBrowserNonce(): Promise<string> {
  * origin callers before submitting `POST /api/v1/auth/sso/handoff`.
  */
 export async function consumeSsoBrowserNonce(
-  options: { clear?: boolean } = {}
+  options: { clear?: boolean } = {},
 ): Promise<string | null> {
   try {
     const clear = options.clear !== false;
@@ -133,7 +133,7 @@ export async function postCustomDomainSessionRelay<T>(
     | "/api/auth/session/refresh"
     | "/api/auth/session/logout",
   body: Record<string, unknown> = {},
-  options: CustomDomainRelayOptions = {}
+  options: CustomDomainRelayOptions = {},
 ): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",

@@ -55,11 +55,11 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const FRONTEND_ROOT = resolve(HERE, "../../../../..");
 const PAGE_PATH = resolve(
   FRONTEND_ROOT,
-  "src/app/(modules)/(workspace-custom-fields)/custom-fields/option-sets/page.tsx"
+  "src/app/(modules)/(workspace-custom-fields)/custom-fields/option-sets/page.tsx",
 );
 const DEFINITIONS_VIEW_PATH = resolve(
   HERE,
-  "../custom-field/src/presentation/views/CustomFieldList/CustomFieldListView.tsx"
+  "../custom-field/src/presentation/views/CustomFieldList/CustomFieldListView.tsx",
 );
 
 const ROUTE = "/custom-fields/option-sets";
@@ -246,11 +246,11 @@ describe("CustomFields container — option-set registration", () => {
     const { getCustomFieldsContainer, customFieldsContainer } = await import("../di");
 
     expect(getCustomFieldsContainer().optionSetRepository).toBe(
-      getCustomFieldsContainer().optionSetRepository
+      getCustomFieldsContainer().optionSetRepository,
     );
     // The accessor components use must reach the SAME instance as the function the viewmodels call.
     expect(customFieldsContainer.optionSetRepository).toBe(
-      getCustomFieldsContainer().optionSetRepository
+      getCustomFieldsContainer().optionSetRepository,
     );
   });
 
@@ -309,13 +309,13 @@ describe("CustomFieldListView Option Sets link (real source)", () => {
     // The label lives in the option-set dictionary, not this module's, so the definitions screen has
     // to register that chunk itself. Same dedup key the option-set views use.
     expect(source).toMatch(
-      /useModuleLocales\(\(\) => import\("\.\.\/\.\.\/\.\.\/\.\.\/\.\.\/option-set\/locales"\), "customFieldOptionSets"\)/
+      /useModuleLocales\(\(\) => import\("\.\.\/\.\.\/\.\.\/\.\.\/\.\.\/option-set\/locales"\), "customFieldOptionSets"\)/,
     );
   });
 
   it("gates the link on the option-set view permission", () => {
     expect(source).toMatch(
-      /const canViewOptionSets =\s*usePermission\(CUSTOM_FIELDS_PERMISSIONS\.OPTION_SET_VIEW\)/
+      /const canViewOptionSets =\s*usePermission\(CUSTOM_FIELDS_PERMISSIONS\.OPTION_SET_VIEW\)/,
     );
     expect(source).toMatch(/\{canViewOptionSets && \(/);
   });
@@ -339,7 +339,7 @@ describe("CustomFieldListView Option Sets link (real source)", () => {
     // additions to the dependency list after `isPlatformContext` do not break slice extraction.
     const normalizedSource = source.replace(/\r\n/g, "\n");
     const configAnchor = normalizedSource.indexOf(
-      "const config: CrudConfig<CustomField> = useMemo("
+      "const config: CrudConfig<CustomField> = useMemo(",
     );
     expect(configAnchor).toBeGreaterThan(-1);
     const depsEnd = normalizedSource.indexOf("\n    ]\n  );", configAnchor);

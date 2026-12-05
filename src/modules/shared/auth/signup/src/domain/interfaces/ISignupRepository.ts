@@ -78,7 +78,7 @@ export interface ISignupRepository {
   getEditions(
     categoryKey: string | null,
     currency: string | undefined,
-    lang: string
+    lang: string,
   ): Promise<PublicEdition[]>;
   sendOtp(email: string): Promise<SignupOtpResult>;
   verifyOtp(email: string, code: string): Promise<SignupVerificationResult>;
@@ -139,14 +139,14 @@ export interface ISignupRepository {
    * optional categoryId is passed through but ignored by the scorer.
    */
   getAdaptiveRecommendation(
-    request: SignupRecommendationRequest
+    request: SignupRecommendationRequest,
   ): Promise<OnboardingRecommendation>;
 
   /** Onboarding Intelligence Engine — scores collected answers and returns recommended edition. */
   getOnboardingRecommendation(
     categoryKey: string,
     answersJson: string,
-    lang: string
+    lang: string,
   ): Promise<OnboardingRecommendation>;
 
   /** Onboarding Intelligence Engine — records a single answer against the session. */

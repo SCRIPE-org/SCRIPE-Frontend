@@ -106,6 +106,10 @@ export const ar = {
           title: "بسيط",
           description: "تصميم نظيف وبسيط مع تصميم أدنى",
         },
+        compact: {
+          title: "مدمج",
+          description: "تباعد أكثر إحكامًا للصفوف لعرض بيانات أكثر",
+        },
         glass: {
           title: "مورفولوجيا زجاجية",
           description: "تأثير زجاجي مذهل مع ضبابية الخلفية",

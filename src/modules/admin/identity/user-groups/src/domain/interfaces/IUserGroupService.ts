@@ -38,7 +38,7 @@ export interface UserGroupListResult {
 export interface IUserGroupService {
   getAll(params: UserGroupServiceListParams): Promise<UserGroupListResult>;
   getCurrentTenantGroups(
-    params: Omit<UserGroupServiceListParams, "tenantId">
+    params: Omit<UserGroupServiceListParams, "tenantId">,
   ): Promise<UserGroupListResult>;
   getById(id: string): Promise<UserGroupModel>;
   getByTenantId(tenantId: string): Promise<UserGroupModel[]>;

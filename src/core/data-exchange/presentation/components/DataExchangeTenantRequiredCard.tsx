@@ -33,10 +33,7 @@ export function DataExchangeTenantRequiredCard({
 
   return (
     <>
-      <Card
-        className="border-nx-line bg-nx-surface p-5"
-        data-testid="tenant-required-guidance"
-      >
+      <Card className="border-nx-line bg-nx-surface p-5" data-testid="tenant-required-guidance">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3.5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-nx-control border border-warning-strong/40 bg-warning/15 text-nx-warning-strong">

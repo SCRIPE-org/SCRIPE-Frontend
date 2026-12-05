@@ -35,7 +35,7 @@ interface TreeStats {
 
 function countTreeStats(
   nodes: TenantTreeNode[],
-  acc: TreeStats = { total: 0, active: 0, suspended: 0, canceled: 0, expired: 0 }
+  acc: TreeStats = { total: 0, active: 0, suspended: 0, canceled: 0, expired: 0 },
 ): TreeStats {
   for (const node of nodes) {
     acc.total++;
@@ -80,10 +80,14 @@ export function TenantListHeader({
 
   return (
     <PageHeader
+      compact
       icon={Building2}
       title={t("tenant.title")}
       description={t("tenant.listDescription")}
       meta={meta}
+      metaCollapsible
+      defaultMetaCollapsed
+      metaLabel={t("tenant.summary")}
       actions={
         canCreate ? (
           <Button onClick={onAdd} className="gap-2">

@@ -54,7 +54,7 @@ function loadDpapiTenantAdmins(): { alpha: DpapiTenantAdmin; beta: DpapiTenantAd
   const raw = execFileSync(
     "powershell.exe",
     ["-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
-    { encoding: "utf8" }
+    { encoding: "utf8" },
   );
   const items = JSON.parse(raw.trim()) as DpapiTenantAdmin[];
   const alpha = items.find((i) => i.tenantKey === "party-kernel-e2e-alpha");
@@ -67,7 +67,9 @@ function loadDpapiTenantAdmins(): { alpha: DpapiTenantAdmin; beta: DpapiTenantAd
 
 const TENANT_ADMINS = loadDpapiTenantAdmins();
 const PARTY_API_BASE_URL = (
-  process.env.PARTY_E2E_API_BASE_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5035/api"
+  process.env.PARTY_E2E_API_BASE_URL ??
+  process.env.NEXT_PUBLIC_API_URL ??
+  "http://localhost:5035/api"
 ).replace(/\/$/, "");
 
 /**
@@ -76,7 +78,7 @@ const PARTY_API_BASE_URL = (
 async function loginViaUi(
   page: Page,
   creds: DpapiTenantAdmin,
-  redirectPath = "/party-kernel/parties"
+  redirectPath = "/party-kernel/parties",
 ) {
   const randomIp = `10.${Math.floor(Math.random() * 200) + 1}.${Math.floor(Math.random() * 200) + 1}.${Math.floor(Math.random() * 200) + 1}`;
   await page.route("**/api/v1/auth/**", async (route) => {
@@ -164,7 +166,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
       `http://localhost:5179/api/v1/Parties/${createdOrgId}/profile`,
       {
         headers: { Authorization: `Bearer ${accessToken}` },
-      }
+      },
     );
     expect(orgProfileRes.status()).toBe(200);
     const orgProfileJson = await orgProfileRes.json();
@@ -199,7 +201,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
     await page.waitForURL(
       (url) =>
         url.pathname.includes("/party-kernel/parties/") && !url.pathname.includes(createdOrgId),
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     createdPersonId = page.url().split("/").pop() || "";
     expect(createdPersonId).toBeTruthy();
@@ -232,7 +234,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
           displayName: `Amira Concurrent ${uniqueTimestamp}`,
           rowVersion: beforeConflictProfile.rowVersion,
         },
-      }
+      },
     );
     expect([200, 204]).toContain(concurrentUpdateRes.status());
 
@@ -244,7 +246,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
     const stalePutPromise = page.waitForResponse(
       (res) =>
         res.url().includes(`/api/v1/Parties/people/${createdPersonId}`) &&
-        res.request().method() === "PUT"
+        res.request().method() === "PUT",
     );
     const saveBtn = page.locator("form").getByRole("button", { name: /save|حفظ/i });
     await saveBtn.click();
@@ -255,7 +257,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
     // Verify inline conflict error banner remains visible inside EditPartyDialog even after profile refetch
     await page.waitForLoadState("networkidle");
     await expect(
-      page.locator("form").getByText(/changed after it was read|modified by another|conflict/i)
+      page.locator("form").getByText(/changed after it was read|modified by another|conflict/i),
     ).toBeVisible({ timeout: 5_000 });
 
     // Re-submit with the freshly refetched rowVersion and verify 200/204
@@ -267,7 +269,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
     const retryPutPromise = page.waitForResponse(
       (res) =>
         res.url().includes(`/api/v1/Parties/people/${createdPersonId}`) &&
-        res.request().method() === "PUT"
+        res.request().method() === "PUT",
     );
     await saveBtn.click();
     const retryPutRes = await retryPutPromise;
@@ -357,7 +359,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
           value: `updated.${uniqueTimestamp}@example.com`,
           isPrimary: true,
         },
-      }
+      },
     );
     expect([200, 204]).toContain(updateContactRes.status());
 
@@ -365,7 +367,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
       `http://localhost:5179/api/v1/contact-points/${idemContactId}`,
       {
         headers: mutationHeaders(accessToken!),
-      }
+      },
     );
     expect([200, 204]).toContain(deleteContactRes.status());
 
@@ -440,7 +442,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
           type: "Organization",
           displayName: `${orgDisplayName} Updated`,
         },
-      }
+      },
     );
     expect([200, 204]).toContain(orgUpdateRes.status());
 
@@ -448,7 +450,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
       "http://localhost:5179/api/v1/Parties/integrity-audit",
       {
         headers: { Authorization: `Bearer ${accessToken}` },
-      }
+      },
     );
     expect(auditRes.status()).toBe(200);
     const auditBody = await auditRes.json();
@@ -464,7 +466,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
     // Anonymous guard check (no auth header -> 401)
     if (createdPersonId) {
       const anonRes = await page.request.get(
-        `http://localhost:5179/api/v1/Parties/${createdPersonId}/profile`
+        `http://localhost:5179/api/v1/Parties/${createdPersonId}/profile`,
       );
       expect(anonRes.status()).toBe(401);
     }
@@ -486,7 +488,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
         `http://localhost:5179/api/v1/Parties/${createdPersonId}/profile`,
         {
           headers: { Authorization: `Bearer ${tenantBToken}` },
-        }
+        },
       );
       expect(crossTenantRes.status()).toBe(404);
 
@@ -500,7 +502,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
             displayName: "Cross Tenant Tamper",
             rowVersion: "AAAAAAAAAAAAAAAAAAAAAA==",
           },
-        }
+        },
       );
       expect(crossTenantPutRes.status()).toBe(404);
 
@@ -508,7 +510,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
         `http://localhost:5179/api/v1/Parties/${createdPersonId}`,
         {
           headers: mutationHeaders(tenantBToken!),
-        }
+        },
       );
       expect(crossTenantDeleteRes.status()).toBe(404);
 
@@ -529,7 +531,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
         (url) =>
           /\/party-kernel\/parties\/[^/]+$/.test(url.pathname) &&
           !url.pathname.endsWith("/parties"),
-        { timeout: 15_000 }
+        { timeout: 15_000 },
       );
       await page.waitForLoadState("networkidle");
       createdPersonId = page.url().split("/").pop() || "";
@@ -561,7 +563,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
     await submitBtn.click();
 
     await expect(
-      page.locator("text=A contact cannot have a relationship with itself.")
+      page.locator("text=A contact cannot have a relationship with itself."),
     ).toBeVisible({ timeout: 5_000 });
   });
 
@@ -654,7 +656,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
     await page.waitForURL(
       (url) =>
         /\/party-kernel\/parties\/[^/]+$/.test(url.pathname) && !url.pathname.endsWith("/parties"),
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     const c11PersonId = page.url().split("/").pop() || "";
     expect(c11PersonId).toBeTruthy();
@@ -680,7 +682,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
     const personPutPromise = page.waitForResponse(
       (res) =>
         res.url().includes(`/api/v1/Parties/people/${c11PersonId}`) &&
-        res.request().method() === "PUT"
+        res.request().method() === "PUT",
     );
     await page
       .locator("form")
@@ -718,7 +720,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
         /\/party-kernel\/parties\/[^/]+$/.test(url.pathname) &&
         !url.pathname.endsWith("/parties") &&
         !url.pathname.endsWith(c11PersonId),
-      { timeout: 15_000 }
+      { timeout: 15_000 },
     );
     const c11OrgId = page.url().split("/").pop() || "";
     expect(c11OrgId).toBeTruthy();
@@ -745,7 +747,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
     const orgPutPromise = page.waitForResponse(
       (res) =>
         res.url().includes(`/api/v1/Parties/organizations/${c11OrgId}`) &&
-        res.request().method() === "PUT"
+        res.request().method() === "PUT",
     );
     await page
       .locator("form")
@@ -766,9 +768,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
     await orgRelsTab.click();
     await page.waitForLoadState("networkidle");
 
-    const addOrgRelBtn = page
-      .getByRole("button", { name: /add relationship|إضافة علاقة/i })
-      .first();
+    const addOrgRelBtn = page.getByRole("button", { name: /add relationship|إضافة علاقة/i }).first();
     await addOrgRelBtn.click();
 
     const manualToggleBtn = page.getByRole("button", {
@@ -785,7 +785,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
 
     // Client-side party-type compatibility guard blocks Guardian on Organization
     await expect(page.getByRole("alert")).toContainText(
-      /Guardian relationships can only be established between Person contacts/i
+      /Guardian relationships can only be established between Person contacts/i,
     );
     await page.getByRole("button", { name: /cancel|إلغاء/i }).click();
 
@@ -830,7 +830,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
 
     // Verify Outbound badge and View Related Contact navigation on source profile
     await expect(page.getByTestId("relationship-direction-badge").first()).toContainText(
-      /outbound|صادر/i
+      /outbound|صادر/i,
     );
     const navBtn = page.getByTestId("relationship-navigate-btn").first();
     await expect(navBtn).toBeVisible();
@@ -853,7 +853,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
       page
         .getByTestId("relationship-direction-badge")
         .filter({ hasText: /inbound|وارد/i })
-        .first()
+        .first(),
     ).toBeVisible({ timeout: 10_000 });
 
     // ── Step 5: 150+ Contacts Scale, Pagination, and Deep-Page Sub-Resource Hydration ──
@@ -861,7 +861,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
       "http://localhost:5179/api/v1/Parties?pageNumber=1&pageSize=1",
       {
         headers: { Authorization: `Bearer ${accessToken}` },
-      }
+      },
     );
     expect(countRes.status()).toBe(200);
     const countJson = await countRes.json();
@@ -887,7 +887,7 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
       "http://localhost:5179/api/v1/Parties?pageNumber=1&pageSize=1",
       {
         headers: { Authorization: `Bearer ${accessToken}` },
-      }
+      },
     );
     expect(postSeedCountRes.status()).toBe(200);
     const postSeedCountJson = await postSeedCountRes.json();
@@ -963,7 +963,9 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
     await expect(page.locator("text=Customer").first()).toBeVisible({ timeout: 10_000 });
   });
 
-  test("Quick Contact Lookup searches the authorized API result and opens its profile", async ({ page }) => {
+  test("Quick Contact Lookup searches the authorized API result and opens its profile", async ({
+    page,
+  }) => {
     await loginViaUi(page, TENANT_ADMINS.alpha);
     const accessToken = await page.evaluate(() => sessionStorage.getItem("dev_access_token"));
     expect(accessToken).toBeTruthy();
@@ -972,7 +974,9 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
     let encryptedPartyId = "";
     try {
       const createResponse = await page.request.post(`${PARTY_API_BASE_URL}/v1/Parties/people`, {
-        headers: mutationHeaders(accessToken!, { "Idempotency-Key": `quick-lookup-${randomUUID()}` }),
+        headers: mutationHeaders(accessToken!, {
+          "Idempotency-Key": `quick-lookup-${randomUUID()}`,
+        }),
         data: { fullName },
       });
       expect([200, 201]).toContain(createResponse.status());
@@ -985,26 +989,31 @@ test.describe("Contacts & PartyKernel End-to-End Acceptance (Real UI Auth)", () 
 
       const searchInput = page.locator("[role='combobox'][aria-controls='quick-lookup-listbox']");
       await expect(searchInput).toBeVisible();
-      const lookupResponsePromise = page.waitForResponse((response) =>
-        response.url().includes("/api/v1/Parties/people/lookup") &&
-        response.request().method() === "GET"
+      const lookupResponsePromise = page.waitForResponse(
+        (response) =>
+          response.url().includes("/api/v1/Parties/people/lookup") &&
+          response.request().method() === "GET",
       );
       await searchInput.fill(fullName);
       const lookupResponse = await lookupResponsePromise;
       expect(lookupResponse.status()).toBe(200);
       const lookupBody = await lookupResponse.json();
-      expect(lookupBody.items.some((item: { id: string }) => item.id === encryptedPartyId)).toBe(true);
+      expect(lookupBody.items.some((item: { id: string }) => item.id === encryptedPartyId)).toBe(
+        true,
+      );
 
       const matchingOption = page.getByRole("option").filter({ hasText: fullName });
       await expect(matchingOption).toBeVisible();
       await matchingOption.click();
-      await page.waitForURL((url) => url.pathname.endsWith(`/party-kernel/parties/${encryptedPartyId}`));
+      await page.waitForURL((url) =>
+        url.pathname.endsWith(`/party-kernel/parties/${encryptedPartyId}`),
+      );
       await expect(page.getByText(fullName, { exact: true }).first()).toBeVisible();
     } finally {
       if (encryptedPartyId) {
         const deleteResponse = await page.request.delete(
           `${PARTY_API_BASE_URL}/v1/Parties/${encryptedPartyId}`,
-          { headers: mutationHeaders(accessToken!) }
+          { headers: mutationHeaders(accessToken!) },
         );
         expect([200, 204]).toContain(deleteResponse.status());
       }

@@ -81,7 +81,7 @@ export class AuthRepository implements IAuthRepository {
       credentials.deviceInfo ?? getBrowserDeviceInfo(),
       credentials.isPlatformAdmin,
       credentials.staySignedIn,
-      credentials.breakGlass
+      credentials.breakGlass,
     );
 
     const responseModel = await this.service.login(requestModel);
@@ -92,13 +92,13 @@ export class AuthRepository implements IAuthRepository {
       appLogger.auth("2FA verification required");
       throw new TwoFactorRequiredError(
         responseModel.twoFactorPendingToken ?? null,
-        Boolean(responseModel.staySignedIn ?? credentials.staySignedIn)
+        Boolean(responseModel.staySignedIn ?? credentials.staySignedIn),
       );
     }
 
     if (responseModel.requiresWorkspaceSelection && responseModel.availableWorkspaces) {
       appLogger.auth(
-        `Workspace selection required — ${responseModel.availableWorkspaces.length} workspaces`
+        `Workspace selection required — ${responseModel.availableWorkspaces.length} workspaces`,
       );
       throw new WorkspaceSelectionRequiredError(
         responseModel.availableWorkspaces.map((w) => ({
@@ -113,7 +113,7 @@ export class AuthRepository implements IAuthRepository {
           isPasswordVerified: w.isPasswordVerified,
           isLocked: w.isLocked ?? false,
           lockedUntil: w.lockedUntil ?? null,
-        }))
+        })),
       );
     }
 
@@ -152,7 +152,7 @@ export class AuthRepository implements IAuthRepository {
     tenantId?: string,
     twoFactorPendingToken?: string | null,
     staySignedIn: boolean = false,
-    options?: Verify2FAOptions
+    options?: Verify2FAOptions,
   ): Promise<LoginResult> {
     const requestModel = new Verify2FARequestModel(
       identifier,
@@ -163,7 +163,7 @@ export class AuthRepository implements IAuthRepository {
       staySignedIn,
       options?.returnOrigin ?? null,
       options?.returnPath ?? null,
-      options?.principalType ?? "admin"
+      options?.principalType ?? "admin",
     );
     const responseModel = await this.service.verify2FA(requestModel);
 
@@ -317,7 +317,7 @@ export class AuthRepository implements IAuthRepository {
             loginUrl: workspace.isPlatformAdmin
               ? "/login"
               : `/login?_tenant=${encodeURIComponent(workspace.tenantCode)}`,
-          })
+          }),
       ),
     };
   }
@@ -340,7 +340,7 @@ export class AuthRepository implements IAuthRepository {
 
   buildOidcConsentForm(
     searchParams: URLSearchParams,
-    decision: "approve" | "deny" = "approve"
+    decision: "approve" | "deny" = "approve",
   ): { action: string; params: Record<string, string> } {
     return this.impersonation.buildOidcConsentForm(searchParams, decision);
   }
@@ -356,7 +356,7 @@ export class AuthRepository implements IAuthRepository {
   // ── Passkey / WebAuthn authentication (delegated) ─────────────────────────
   async beginPasskeyAuth(
     identifier?: string,
-    tenantId?: string | null
+    tenantId?: string | null,
   ): Promise<PasskeyAuthBeginOptions> {
     return this.service.beginPasskeyAuth(identifier, tenantId);
   }
@@ -377,7 +377,7 @@ export class AuthRepository implements IAuthRepository {
   // ── Phone OTP (delegated) ─────────────────────────────────────────────────
   async requestPhoneOtp(
     identifier: string,
-    tenantId?: string | null
+    tenantId?: string | null,
   ): Promise<{ sent: boolean; retryAfterSeconds: number }> {
     return this.service.requestPhoneOtp(identifier, tenantId);
   }
@@ -387,14 +387,14 @@ export class AuthRepository implements IAuthRepository {
     code: string,
     tenantId?: string | null,
     staySignedIn: boolean = false,
-    isPlatformAdmin: boolean = false
+    isPlatformAdmin: boolean = false,
   ): Promise<import("../../domain/types/AuthTypes").LoginResponseModel> {
     const raw = await this.service.verifyPhoneOtp(
       identifier,
       code,
       tenantId,
       staySignedIn,
-      isPlatformAdmin
+      isPlatformAdmin,
     );
     return {
       accessToken: raw.accessToken ?? "",
@@ -471,14 +471,14 @@ export class AuthRepository implements IAuthRepository {
     token: string,
     tenantId?: string,
     staySignedIn: boolean = false,
-    isPlatformAdmin: boolean = false
+    isPlatformAdmin: boolean = false,
   ) {
     const responseModel = await this.service.verifyMagicLink(
       token,
       tenantId,
       getBrowserDeviceInfo(),
       staySignedIn,
-      isPlatformAdmin
+      isPlatformAdmin,
     );
 
     // Hybrid MFA challenge: passwordless 2FA pending token — no access token issued yet

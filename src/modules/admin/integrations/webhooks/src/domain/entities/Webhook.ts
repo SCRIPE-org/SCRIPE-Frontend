@@ -384,7 +384,7 @@ export class WebhookDeliveryStats {
     public readonly successfulDeliveries: number,
     public readonly failedDeliveries: number,
     public readonly successRate: number,
-    public readonly averageLatencyMs: number
+    public readonly averageLatencyMs: number,
   ) {}
 }
 
@@ -529,7 +529,7 @@ export class WebhookEventType {
   constructor(
     public readonly key: string,
     public readonly category: string,
-    public readonly description: string
+    public readonly description: string,
   ) {}
 }
 
@@ -544,7 +544,7 @@ export class WebhookTestResult {
     public readonly statusCode: number,
     public readonly latencyMs: number,
     public readonly responsePreview: string | null,
-    public readonly errorMessage: string | null
+    public readonly errorMessage: string | null,
   ) {}
 }
 

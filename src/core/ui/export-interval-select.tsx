@@ -87,7 +87,7 @@ export function ExportIntervalSelect({ value, onChange, className }: ExportInter
         onChange({ dateFrom: "", dateTo: "" });
       }
     },
-    [onChange]
+    [onChange],
   );
 
   const presetButtons = useMemo(
@@ -111,7 +111,7 @@ export function ExportIntervalSelect({ value, onChange, className }: ExportInter
           </Button>
         );
       }),
-    [activePreset, handlePresetClick, t]
+    [activePreset, handlePresetClick, t],
   );
 
   return (

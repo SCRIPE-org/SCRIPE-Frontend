@@ -146,7 +146,10 @@ describe("Permissions ViewModel and Catalog Scoping", () => {
         search: "",
       });
     });
-    expect(mockPermissionRepository.getGroupedForTenant).toHaveBeenCalledWith("tenant-2", undefined);
+    expect(mockPermissionRepository.getGroupedForTenant).toHaveBeenCalledWith(
+      "tenant-2",
+      undefined,
+    );
     expect(result.current.isSystemCatalogMode).toBe(false);
 
     const { result: catalogResult } = renderHook(() => usePermissionCatalog(), { wrapper });

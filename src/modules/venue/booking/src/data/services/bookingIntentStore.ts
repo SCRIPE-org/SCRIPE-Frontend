@@ -24,7 +24,7 @@ function newIntent(): BookingBusinessIntent {
 async function fingerprintDigest(fingerprint: string): Promise<string> {
   const digest = await window.crypto.subtle.digest("SHA-256", encoder.encode(fingerprint));
   return Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, "0")).join(
-    ""
+    "",
   );
 }
 
@@ -51,7 +51,7 @@ function isExpired(expiresAtUtc: string): boolean {
 function reuseInMemoryIntent(
   fingerprint: string,
   confirmationFingerprint: string | undefined,
-  candidate: BookingBusinessIntent
+  candidate: BookingBusinessIntent,
 ): BookingBusinessIntent {
   if (memoryIntent?.fingerprint === fingerprint) {
     const intent = { ...memoryIntent.intent };
@@ -85,7 +85,7 @@ function reuseInMemoryIntent(
  */
 export async function getOrCreateBookingIntent(
   fingerprint: string,
-  confirmationFingerprint?: string
+  confirmationFingerprint?: string,
 ): Promise<BookingBusinessIntent> {
   if (typeof window === "undefined" || !window.crypto?.randomUUID) {
     throw new Error("Secure booking intent storage is unavailable.");
@@ -143,7 +143,7 @@ export async function getOrCreateBookingIntent(
                     confirmationDigestValue ?? parsed.confirmationFingerprintDigest,
                 }
               : {}),
-          })
+          }),
         );
         return current;
       }
@@ -169,7 +169,7 @@ export async function getOrCreateBookingIntent(
 export function recordBookingHoldExpiry(
   draftIdempotencyKey: string,
   holdIdempotencyKey: string,
-  expiresAtUtc: string
+  expiresAtUtc: string,
 ): void {
   if (
     !memoryIntent ||
@@ -198,7 +198,7 @@ export function recordBookingHoldExpiry(
     }
     window.sessionStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ ...parsed, holdExpiresAtUtc: expiresAtUtc })
+      JSON.stringify({ ...parsed, holdExpiresAtUtc: expiresAtUtc }),
     );
   } catch {
     // In-memory expiry still protects the active view when browser storage is unavailable.

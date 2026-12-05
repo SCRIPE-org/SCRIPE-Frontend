@@ -2,13 +2,14 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { CellDate, CellIdentity, CellStatusDot } from "@core/crud/cells";
 import { GenericCrudView } from "@core/crud/components/generic-crud-view";
 import type { CrudConfig, CrudAction } from "@core/crud/components/generic-crud-view";
+import type { DataGridColumn } from "@core/crud/table";
 import { useVenueProfileViewModel } from "../viewmodels/useVenueProfileViewModel";
 import type { VenueProfile } from "../../domain/entities/VenueProfile";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
-import { Badge } from "@core/ui/badge";
 import { resolveIntlLocale } from "@core/common/utils";
 import { Building2, Pencil, Plus, Trash2 } from "lucide-react";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
@@ -33,12 +34,62 @@ export const VenueProfileListView = React.memo(function VenueProfileListView({
   const router = useRouter();
   const [quickCreateSiteOpen, setQuickCreateSiteOpen] = useState(false);
 
+  const columns: DataGridColumn<VenueProfile>[] = [
+    {
+      key: "code",
+      label: t("venueProfile.fields.code"),
+      sortable: true,
+      locked: true,
+      priority: "core",
+    },
+    {
+      key: "name",
+      label: t("venueProfile.fields.name"),
+      sortable: true,
+      priority: "core",
+      render: (value: string, row: VenueProfile) => (
+        <CellIdentity primary={value} secondary={row.description} />
+      ),
+    },
+    {
+      key: "siteId",
+      label: t("venueProfile.fields.siteId"),
+      priority: "secondary",
+      render: (_value: string, row: VenueProfile) =>
+        row.siteName || siteNameById[row.siteId] || "—",
+    },
+    {
+      key: "isActive",
+      label: t("venueProfile.fields.isActive"),
+      priority: "core",
+      render: (value: boolean) => (
+        <CellStatusDot
+          label={value ? t("common.active") : t("common.inactive")}
+          tone={value ? "success" : "neutral"}
+        />
+      ),
+    },
+    {
+      key: "createdAt",
+      label: t("common.createdAt"),
+      priority: "detail",
+      render: (value: string) => (
+        <CellDate value={value} format="medium" locale={resolveIntlLocale(language)} muted />
+      ),
+    },
+  ];
+
   const config: CrudConfig<VenueProfile> = {
+    tableId: "venue.profiles",
+    defaultSummaryCollapsed: true,
     titleKey: "venueProfile.title",
     subtitleKey: "venueProfile.description",
     resource: "venue-profiles",
     hidePageHeader: hidePageHeader || hideHeader,
     entityTypeKey: "facilityoperations.venue-profile",
+    integratedToolbar: true,
+    kpiStyle: "compact",
+    enableDensityToggle: true,
     permissions: {
       canView: VENUE_PERMISSIONS.VENUE_PROFILE_VIEW,
       canCreate: VENUE_PERMISSIONS.VENUE_PROFILE_CREATE,
@@ -65,31 +116,7 @@ export const VenueProfileListView = React.memo(function VenueProfileListView({
         requiredPermission: VENUE_PERMISSIONS.SITE_VIEW,
       },
     ],
-    columns: [
-      { key: "code", label: t("venueProfile.fields.code"), sortable: true },
-      { key: "name", label: t("venueProfile.fields.name"), sortable: true },
-      {
-        key: "siteId",
-        label: t("venueProfile.fields.siteId"),
-        render: (_value: string, row: VenueProfile) =>
-          row.siteName || siteNameById[row.siteId] || "—",
-      },
-      {
-        key: "isActive",
-        label: t("venueProfile.fields.isActive"),
-        render: (value: boolean) => (
-          <Badge variant={value ? "active" : "inactive"}>
-            {value ? t("common.active") : t("common.inactive")}
-          </Badge>
-        ),
-      },
-      {
-        key: "createdAt",
-        label: t("common.createdAt"),
-        render: (value: string) =>
-          value ? new Date(value).toLocaleDateString(resolveIntlLocale(language)) : "-",
-      },
-    ],
+    columns,
     createFields: [
       {
         name: "siteId",

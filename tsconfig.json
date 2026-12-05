@@ -21,6 +21,8 @@
     "paths": {
       "@/*": ["./src/*"],
       "@core/*": ["./src/core/*"],
+      "@modules/academy": ["./src/modules/academy"],
+      "@modules/academy/*": ["./src/modules/academy/*"],
       "@modules/analytics": ["./src/modules/analytics/analytics"],
       "@modules/analytics/*": ["./src/modules/analytics/analytics/*"],
       "@modules/auth": ["./src/modules/shared/auth"],
@@ -55,6 +57,8 @@
       "@modules/media/*": ["./src/modules/media/media/*"],
       "@modules/monitoring": ["./src/modules/analytics/monitoring"],
       "@modules/monitoring/*": ["./src/modules/analytics/monitoring/*"],
+      "@modules/organization-core": ["./src/modules/organization-core"],
+      "@modules/organization-core/*": ["./src/modules/organization-core/*"],
       "@modules/party-kernel": ["./src/modules/party-kernel/party-kernel"],
       "@modules/party-kernel/*": ["./src/modules/party-kernel/party-kernel/*"],
       "@modules/plugins": ["./src/modules/plugins/plugins"],
@@ -63,7 +67,9 @@
       "@modules/profile/*": ["./src/modules/shared/profile/*"],
       "@modules/work-management": ["./src/modules/work-management/work-management"],
       "@modules/work-management/*": ["./src/modules/work-management/work-management/*"],
-      "@modules/*": ["./src/modules/*"]
+      "@modules/*": ["./src/modules/*"],
+      "vitest": ["./node_modules/vitest/dist/index.d.ts"],
+      "vitest/*": ["./node_modules/vitest/dist/*"]
     }
   },
   "include": [
@@ -75,5 +81,10 @@
     "**/*.mts",
     ".storybook/**/*.ts"
   ],
-  "exclude": ["node_modules", "vitest.config.ts", "vitest.setup.ts", "src/core/ui/legacy-toast-backup"]
+  "exclude": [
+    "node_modules",
+    "vitest.config.ts",
+    "vitest.setup.ts",
+    "src/core/ui/legacy-toast-backup"
+  ]
 }

@@ -53,7 +53,7 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
       const hoverClasses = hasHoverEffect
         ? cn(
             getHoverEffectClasses(settings.hoverEffectType, settings.hoverEffectIntensity),
-            REDUCED_MOTION_GUARD
+            REDUCED_MOTION_GUARD,
           )
         : "";
 
@@ -66,7 +66,7 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
             CARD_MOTION,
             "border border-nx-line-hi bg-nx-surface",
             "hover:bg-nx-raised hover:border-nx-line-hi",
-            hoverClasses
+            hoverClasses,
           );
         case "solid":
           // No hairline: the fill step alone carries the edge.
@@ -75,7 +75,7 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
             CARD_MOTION,
             "border border-transparent bg-nx-raised",
             "hover:bg-nx-raised-2",
-            hoverClasses
+            hoverClasses,
           );
         case "bordered":
           // Structure only — the double hairline draws the card, the page
@@ -85,7 +85,7 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
             CARD_MOTION,
             "border-2 border-nx-line bg-transparent",
             "hover:border-nx-line-hi",
-            hoverClasses
+            hoverClasses,
           );
         case "elevated":
           // Matte elevation uses an explicit surface-step + promoted hairline,
@@ -95,7 +95,7 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
             CARD_MOTION,
             "border border-nx-line-hi bg-nx-raised",
             "hover:border-nx-line-hi hover:bg-nx-raised-2",
-            hoverClasses
+            hoverClasses,
           );
         default:
           return cn(
@@ -103,13 +103,13 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
             CARD_MOTION,
             "border border-nx-line bg-nx-surface",
             "hover:border-nx-line-hi",
-            hoverClasses
+            hoverClasses,
           );
       }
     };
 
     return <div ref={ref} className={cn(getCardClasses(), className)} {...props} />;
-  }
+  },
 );
 Card.displayName = "Card";
 
@@ -137,7 +137,7 @@ const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
         {...props}
       />
     );
-  }
+  },
 );
 CardHeader.displayName = "CardHeader";
 
@@ -166,12 +166,12 @@ const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HT
         className={cn(
           "text-balance font-semibold leading-none tracking-tight",
           getFontSize(),
-          className
+          className,
         )}
         {...props}
       />
     );
-  }
+  },
 );
 CardTitle.displayName = "CardTitle";
 
@@ -220,7 +220,7 @@ const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
     };
 
     return <div ref={ref} className={cn(getPadding(), className)} {...props} />;
-  }
+  },
 );
 CardContent.displayName = "CardContent";
 
@@ -244,7 +244,7 @@ const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
     return (
       <div ref={ref} className={cn("flex items-center", getPadding(), className)} {...props} />
     );
-  }
+  },
 );
 CardFooter.displayName = "CardFooter";
 

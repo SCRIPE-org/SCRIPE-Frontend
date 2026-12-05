@@ -82,14 +82,20 @@ export function CrmReportsView() {
                       "h-7 px-2.5 text-xs font-bold gap-1 rounded-nx-sm",
                       selectedCurrency === "CONVERTED"
                         ? "bg-nx-surface text-nx-accent border border-nx-line"
-                        : "text-nx-ink-2 hover:text-nx-ink"
+                        : "text-nx-ink-2 hover:text-nx-ink",
                     )}
                   >
                     <Coins className="size-3" />
-                    <span>{t("crm.reports.allConverted")} ({baseCurrency})</span>
+                    <span>
+                      {t("crm.reports.allConverted")} ({baseCurrency})
+                    </span>
                     {convertedBaseBreakdown && (
                       <span className="text-[10px] text-nx-ink-3 font-normal">
-                        ({convertedBaseBreakdown.openDealsCount + convertedBaseBreakdown.wonDealsCount + convertedBaseBreakdown.lostDealsCount})
+                        (
+                        {convertedBaseBreakdown.openDealsCount +
+                          convertedBaseBreakdown.wonDealsCount +
+                          convertedBaseBreakdown.lostDealsCount}
+                        )
                       </span>
                     )}
                   </Button>
@@ -105,7 +111,7 @@ export function CrmReportsView() {
                         "h-7 px-2.5 text-xs font-bold gap-1 rounded-nx-sm",
                         selectedCurrency === b.currencyCode
                           ? "bg-nx-surface text-nx-accent border border-nx-line"
-                          : "text-nx-ink-2 hover:text-nx-ink"
+                          : "text-nx-ink-2 hover:text-nx-ink",
                       )}
                     >
                       <Coins className="size-3" />
@@ -148,10 +154,14 @@ export function CrmReportsView() {
         />
 
         {csvExportedNotice && (
-          <Alert className="border-success/40 bg-success/10 text-nx-ink" data-testid="csv-export-alert">
+          <Alert
+            className="border-success/40 bg-success/10 text-nx-ink"
+            data-testid="csv-export-alert"
+          >
             <CheckCircle2 className="size-4 text-success" />
             <AlertTitle className="text-xs font-bold text-success">
-              {t("crm.reports.csvAlertTitle")} ({activeCurrencyBreakdown?.currencyCode || selectedCurrency})
+              {t("crm.reports.csvAlertTitle")} (
+              {activeCurrencyBreakdown?.currencyCode || selectedCurrency})
             </AlertTitle>
             <AlertDescription className="text-xs text-nx-ink-2">
               {t("crm.reports.csvAlertDesc")}{" "}

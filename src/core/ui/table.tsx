@@ -37,7 +37,7 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
         <table ref={ref} className={cn("w-full caption-bottom text-sm", className)} {...props} />
       </div>
     );
-  }
+  },
 );
 Table.displayName = "Table";
 
@@ -58,11 +58,11 @@ const TableHeader = React.forwardRef<HTMLTableSectionElement, TableHeaderProps>(
         "[&_tr]:border-b",
         sticky &&
           "sticky top-0 z-raised bg-nx-surface [&_th]:shadow-[inset_0_-1px_0_var(--nx-line)]",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  ),
 );
 TableHeader.displayName = "TableHeader";
 
@@ -82,7 +82,7 @@ const TableFooter = React.forwardRef<
     ref={ref}
     className={cn(
       "border-t border-nx-line bg-nx-hover font-medium [&>tr]:last:border-b-0",
-      className
+      className,
     )}
     {...props}
   />
@@ -100,19 +100,20 @@ interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {
   striped?: boolean;
 }
 
+const SELECTED_ROW_CLASSES =
+  "data-[state=selected]:bg-nx-accent-wash ltr:[&[data-state=selected]>td:first-child]:shadow-[inset_2px_0_0_var(--nx-accent)] rtl:[&[data-state=selected]>td:first-child]:shadow-[inset_-2px_0_0_var(--nx-accent)]";
+
 const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
   ({ className, selected, clickable, disabled, striped, tabIndex, ...props }, ref) => {
-    // A consumer-supplied className takes full control of the row's hover and
-    // selection paint — GenericTable relies on this to hand row hover to its
-    // own settings-driven treatment, so the built-in hover steps aside. With
-    // no className the row wears the one calm default: a background-only
-    // crossfade on hover, plus the accent wash and a 2px inset accent bar on
-    // the inline-start edge when selected. The bar rides the first cell (via
-    // ltr/rtl so it stays on the leading edge) because collapsed table borders
-    // swallow a box-shadow set on the <tr> itself.
+    // A consumer-supplied className controls the row's hover treatment so
+    // callers like data grids can layer their own hover classes, while the
+    // default branch applies the calm background-only hover crossfade. In both
+    // cases, selected rows always render the accent wash and 2px inline-start
+    // accent rail (applied on the first cell via ltr/rtl because collapsed
+    // table borders swallow box-shadow on <tr> itself).
     const baseClasses = className
-      ? "border-b data-[state=selected]:bg-nx-accent-wash" // Minimal base classes when custom className provided
-      : "border-b border-nx-line transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none hover:bg-nx-hover data-[state=selected]:bg-nx-accent-wash ltr:[&[data-state=selected]>td:first-child]:shadow-[inset_2px_0_0_var(--nx-accent)] rtl:[&[data-state=selected]>td:first-child]:shadow-[inset_-2px_0_0_var(--nx-accent)]";
+      ? "border-b border-nx-line"
+      : "border-b border-nx-line transition-colors duration-nx-micro ease-nx-enter motion-reduce:transition-none hover:bg-nx-hover";
 
     return (
       <tr
@@ -123,18 +124,19 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
         tabIndex={clickable && !disabled ? (tabIndex ?? 0) : tabIndex}
         className={cn(
           baseClasses,
+          SELECTED_ROW_CLASSES,
           striped && "even:bg-nx-hover",
           // Collapsed table borders swallow box-shadow on <tr>, so the row's
           // lit edge renders as an inset accent outline instead of --nx-focus.
           clickable &&
             "cursor-pointer outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-nx-accent",
           disabled && "pointer-events-none opacity-50",
-          className
+          className,
         )}
         {...props}
       />
     );
-  }
+  },
 );
 TableRow.displayName = "TableRow";
 
@@ -177,7 +179,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
           // The sorted column is the lit one — its label steps up to full ink.
           sortDirection && "text-nx-ink",
           variant === "numeric" && "text-end tabular-nums",
-          className
+          className,
         )}
         {...props}
       >
@@ -191,7 +193,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
                 aria-hidden="true"
                 className={cn(
                   "h-3.5 w-3.5 shrink-0 text-nx-accent transition-transform duration-nx-micro ease-nx-enter motion-reduce:transition-none",
-                  sortDirection === "desc" && "rotate-180"
+                  sortDirection === "desc" && "rotate-180",
                 )}
               />
             ) : (
@@ -211,7 +213,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
         )}
       </th>
     );
-  }
+  },
 );
 TableHead.displayName = "TableHead";
 
@@ -232,12 +234,12 @@ const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
           "text-start align-middle [&:has([role=checkbox])]:pe-0 [&:has([role=checkbox])]:ps-4",
           getCellDensity(settings.spacingSize),
           variant === "numeric" && "text-end tabular-nums",
-          className
+          className,
         )}
         {...props}
       />
     );
-  }
+  },
 );
 TableCell.displayName = "TableCell";
 

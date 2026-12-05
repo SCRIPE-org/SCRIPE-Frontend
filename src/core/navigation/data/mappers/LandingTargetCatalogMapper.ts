@@ -43,10 +43,12 @@ function parseBreadcrumb(raw: unknown): string[] {
 
 export class LandingTargetCatalogMapper {
   static workspaceFromDto(
-    dto: LandingTargetWorkspaceDto | Record<string, unknown>
+    dto: LandingTargetWorkspaceDto | Record<string, unknown>,
   ): LandingTargetWorkspaceData {
     const raw = dto as Record<string, unknown>;
-    const key = String(raw.workspaceKey ?? "").trim().toLowerCase();
+    const key = String(raw.workspaceKey ?? "")
+      .trim()
+      .toLowerCase();
     const nameEn = String(raw.workspaceNameEn ?? "");
     const nameAr = String(raw.workspaceNameAr ?? nameEn);
     const effectiveHomeRoute =
@@ -67,13 +69,17 @@ export class LandingTargetCatalogMapper {
   }
 
   static itemFromDto(
-    dto: LandingTargetCatalogItemDto | Record<string, unknown>
+    dto: LandingTargetCatalogItemDto | Record<string, unknown>,
   ): LandingTargetCatalogItemData {
     const raw = dto as Record<string, unknown>;
-    const workspaceKey = String(raw.workspaceKey ?? "").trim().toLowerCase();
+    const workspaceKey = String(raw.workspaceKey ?? "")
+      .trim()
+      .toLowerCase();
     const workspaceNameEn = String(raw.workspaceNameEn ?? "");
     const workspaceNameAr = String(raw.workspaceNameAr ?? workspaceNameEn);
-    const slug = String(raw.slug ?? "").trim().toLowerCase();
+    const slug = String(raw.slug ?? "")
+      .trim()
+      .toLowerCase();
     const nameEn = String(raw.nameEn ?? "");
     const nameAr = String(raw.nameAr ?? nameEn);
     const rawRoute = typeof raw.route === "string" ? raw.route.trim() : "";
@@ -94,7 +100,7 @@ export class LandingTargetCatalogMapper {
   }
 
   static fromJson(
-    rawPayload: LandingTargetCatalogDataDto | Record<string, unknown>
+    rawPayload: LandingTargetCatalogDataDto | Record<string, unknown>,
   ): LandingTargetCatalog {
     const payload = rawPayload as Record<string, unknown>;
     const rawWorkspaces = Array.isArray(payload.workspaces) ? payload.workspaces : [];
@@ -110,7 +116,9 @@ export class LandingTargetCatalogMapper {
         .map((ws) => LandingTargetCatalogMapper.workspaceFromDto(ws))
         .filter((ws) => ws.workspaceKey.length > 0),
       items: rawItems
-        .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+        .filter((item): item is Record<string, unknown> =>
+          Boolean(item && typeof item === "object"),
+        )
         .map((item) => LandingTargetCatalogMapper.itemFromDto(item))
         .filter((item) => item.workspaceKey.length > 0 && item.slug.length > 0),
     });

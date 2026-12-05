@@ -61,8 +61,7 @@ export const ar = {
     allowOwnerBreakGlassLocalLoginDesc:
       "يسمح لمالكي مساحة العمل المؤهلين باستخدام دخول محلي طارئ مُدقَّق في حال تعذّر الوصول إلى موفر SSO.",
     platformManaged: "تدار بواسطة المنصة",
-    quotasReadOnlyNotice:
-      "تُدار حصص الموارد بواسطة مدير المنصة وتظهر للقراءة فقط لمشرفي المنظمة.",
+    quotasReadOnlyNotice: "تُدار حصص الموارد بواسطة مدير المنصة وتظهر للقراءة فقط لمشرفي المنظمة.",
     auditEnabled: "تفعيل سجل التدقيق",
     auditEnabledHelp: "تتبع جميع إجراءات المستخدم في سجل التدقيق.",
     auditRetentionDays: "فترة الاحتفاظ بالتدقيق (أيام)",

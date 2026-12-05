@@ -95,9 +95,11 @@ export const en = {
     },
     advanced: {
       title: "Advanced Configuration",
-      description: "Configure capacity limits, allocation mode, composite relationships, and publication readiness.",
+      description:
+        "Configure capacity limits, allocation mode, composite relationships, and publication readiness.",
       publicationAudit: "Publication Audit & Readiness",
-      publicationAuditDesc: "Inspect publication blockers and verify operational readiness for customer bookings.",
+      publicationAuditDesc:
+        "Inspect publication blockers and verify operational readiness for customer bookings.",
       auditButton: "Check Readiness",
       auditing: "Checking...",
       canPublish: "All publication criteria satisfied. Court is ready for live bookings.",

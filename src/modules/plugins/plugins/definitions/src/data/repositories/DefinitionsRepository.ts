@@ -14,8 +14,11 @@ import type { PluginDefinition } from "@modules/plugins/core";
 export class DefinitionsRepository implements IDefinitionsRepository {
   constructor(private readonly service: IDefinitionsService) {}
 
-  async getAll(): Promise<PluginDefinition[]> {
-    const models = await this.service.getAll();
+  async getAll(params?: {
+    sortBy?: string;
+    sortDirection?: "asc" | "desc";
+  }): Promise<PluginDefinition[]> {
+    const models = await this.service.getAll(params);
     return DefinitionsMapper.toEntityList(models);
   }
 

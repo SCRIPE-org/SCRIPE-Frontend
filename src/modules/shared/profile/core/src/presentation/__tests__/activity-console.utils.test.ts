@@ -42,16 +42,10 @@ describe("activity-console.utils", () => {
 
   it("classifies entry outcomes and falls back safely on malformed JSON", () => {
     expect(isEntrySuccess(sampleEntry)).toBe(true);
-    expect(
-      isEntrySuccess({ outcome: "FAILURE", severity: "INFO" })
-    ).toBe(false);
-    expect(
-      isEntrySuccess({ outcome: "Blocked", severity: "HIGH" })
-    ).toBe(false);
+    expect(isEntrySuccess({ outcome: "FAILURE", severity: "INFO" })).toBe(false);
+    expect(isEntrySuccess({ outcome: "Blocked", severity: "HIGH" })).toBe(false);
     expect(safeParseAuditPayload("{not-json")).toEqual({ raw: "{not-json" });
-    expect(extractAuditSummary(sampleEntry)).toBe(
-      "Administrator updated password"
-    );
+    expect(extractAuditSummary(sampleEntry)).toBe("Administrator updated password");
   });
 
   it("maps SovereignAuditEntry to SecurityAuditEntry using supplied fallback actor", () => {
@@ -60,10 +54,7 @@ describe("activity-console.utils", () => {
     expect(forensic.impersonatedBy).toBe("root-admin");
     expect(forensic.isSuccess).toBe(true);
 
-    const fallback = toForensicEntry(
-      { ...sampleEntry, payloadJson: "{}" },
-      "Localized Console"
-    );
+    const fallback = toForensicEntry({ ...sampleEntry, payloadJson: "{}" }, "Localized Console");
     expect(fallback.userAgent).toBe("Localized Console");
   });
 
@@ -74,7 +65,7 @@ describe("activity-console.utils", () => {
         { category: "Governance" },
         { category: "ALL" },
         { category: "Security" },
-      ])
+      ]),
     ).toEqual(["Governance", "Security"]);
 
     const csv = buildActivityCsv([sampleEntry]);

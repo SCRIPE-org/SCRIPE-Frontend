@@ -17,7 +17,7 @@ export class PluginToastBridge {
 
   constructor(
     private readonly bridge: PluginBridge,
-    private readonly toast: ToastHandlers
+    private readonly toast: ToastHandlers,
   ) {}
 
   mount() {

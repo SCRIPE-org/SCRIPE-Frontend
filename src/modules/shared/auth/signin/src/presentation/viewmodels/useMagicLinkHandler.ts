@@ -38,14 +38,14 @@ export function useMagicLinkHandler({ setLoginStep, setError }: UseMagicLinkHand
         setIsSending(false);
       }
     },
-    [authRepository, isSending, setError, setLoginStep]
+    [authRepository, isSending, setError, setLoginStep],
   );
 
   const resendMagicLink = useCallback(
     async (email: string, tenantId?: string) => {
       await authRepository.requestMagicLink(email, tenantId);
     },
-    [authRepository]
+    [authRepository],
   );
 
   const resetMagicLink = useCallback(() => {

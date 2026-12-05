@@ -297,10 +297,10 @@ export function BlockPanel({
   const [expandedSlot, setExpandedSlot] = useState<LoginSlotId | null>(null);
   const [addingToSlot, setAddingToSlot] = useState<LoginSlotId | null>(null);
   const [editingBlock, setEditingBlock] = useState<{ slotId: LoginSlotId; index: number } | null>(
-    null
+    null,
   );
   const [dragState, setDragState] = useState<{ slotId: LoginSlotId; fromIndex: number } | null>(
-    null
+    null,
   );
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
@@ -327,7 +327,7 @@ export function BlockPanel({
       setDragState(null);
       setDragOverIndex(null);
     },
-    [dragState, moveBlock]
+    [dragState, moveBlock],
   );
   const handleDragEnd = useCallback(() => {
     setDragState(null);

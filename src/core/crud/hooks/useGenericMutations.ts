@@ -62,7 +62,7 @@ export function useGenericMutations<T extends { id: string }, TCreate = unknown,
     update?: (id: string, data: TUpdate) => Promise<T>;
     delete?: (id: string) => Promise<void>;
   },
-  options?: MutationOptions<T>
+  options?: MutationOptions<T>,
 ) {
   const queryClient = useQueryClient();
   const { operationSuccess, operationError } = useEnhancedToast();
@@ -71,7 +71,7 @@ export function useGenericMutations<T extends { id: string }, TCreate = unknown,
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: baseKey as readonly unknown[] });
     options?.invalidateKeys?.forEach((key) =>
-      queryClient.invalidateQueries({ queryKey: key as readonly unknown[] })
+      queryClient.invalidateQueries({ queryKey: key as readonly unknown[] }),
     );
   };
 
@@ -155,7 +155,7 @@ export function useGenericMutations<T extends { id: string }, TCreate = unknown,
             operationError(
               "Delete",
               undefined,
-              error?.message || t("common.messages.deleteFailed")
+              error?.message || t("common.messages.deleteFailed"),
             );
           }
           options?.onError?.(error);

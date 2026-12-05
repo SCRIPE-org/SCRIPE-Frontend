@@ -96,7 +96,7 @@ export function StepProgressIndicator({
                   aria-label={`Step ${step.id}: ${step.title}`}
                   className={cn(
                     "group flex h-auto w-full flex-col items-center gap-1.5 rounded-lg p-1.5 text-center transition-colors hover:bg-transparent focus-visible:shadow-nx-focus",
-                    step.id > currentStep ? "cursor-not-allowed opacity-40" : "cursor-pointer"
+                    step.id > currentStep ? "cursor-not-allowed opacity-40" : "cursor-pointer",
                   )}
                 >
                   <div
@@ -106,7 +106,7 @@ export function StepProgressIndicator({
                         ? "border-nx-accent-fill bg-nx-accent-fill text-nx-on-fill"
                         : isCurrent
                           ? "border-nx-accent bg-nx-accent-wash text-nx-accent"
-                          : "border-nx-line bg-nx-raised text-nx-ink-3"
+                          : "border-nx-line bg-nx-raised text-nx-ink-3",
                     )}
                   >
                     {isDone && !isCurrent ? (
@@ -122,7 +122,7 @@ export function StepProgressIndicator({
                         ? "font-semibold text-nx-ink"
                         : isDone
                           ? "font-medium text-nx-ink-2"
-                          : "text-nx-ink-3"
+                          : "text-nx-ink-3",
                     )}
                   >
                     {step.title}
@@ -135,7 +135,7 @@ export function StepProgressIndicator({
                     "mb-5 h-0.5 flex-1 rounded-full transition-colors",
                     currentStep > steps[idx + 1].id || (currentStep > step.id && currentStep !== 1)
                       ? "bg-nx-accent-fill"
-                      : "bg-nx-line"
+                      : "bg-nx-line",
                   )}
                   aria-hidden="true"
                 />

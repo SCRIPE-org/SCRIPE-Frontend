@@ -13,7 +13,7 @@ describe("redirect-safety same-origin normalization", () => {
     const origin = window.location.origin;
     expect(isSafeRedirectTarget(`${origin}/venue/courts?tab=pricing#top`)).toBe(true);
     expect(getSafeRedirectPath(`${origin}/venue/courts?tab=pricing#top`, "/overview")).toBe(
-      "/venue/courts?tab=pricing#top"
+      "/venue/courts?tab=pricing#top",
     );
   });
 
@@ -27,10 +27,10 @@ describe("redirect-safety same-origin normalization", () => {
 describe("sanitizeHttpUrl", () => {
   it("accepts only http: and https: URLs with non-empty hostnames", () => {
     expect(sanitizeHttpUrl("https://accounts.google.com/o/oauth2/v2/auth?client_id=1")).toBe(
-      "https://accounts.google.com/o/oauth2/v2/auth?client_id=1"
+      "https://accounts.google.com/o/oauth2/v2/auth?client_id=1",
     );
     expect(sanitizeHttpUrl("http://localhost:5035/api/v1/auth/saml/login?providerId=1")).toBe(
-      "http://localhost:5035/api/v1/auth/saml/login?providerId=1"
+      "http://localhost:5035/api/v1/auth/saml/login?providerId=1",
     );
     expect(sanitizeHttpUrl("javascript:alert(document.domain)")).toBeNull();
     expect(sanitizeHttpUrl("data:text/html,<script>alert(1)</script>")).toBeNull();
@@ -86,12 +86,14 @@ describe("authBroadcast Set listeners & cross-tab impersonation invalidation", (
     const unsubFirst = authBroadcast.onImpersonation(firstListener);
     const unsubSecond = authBroadcast.onImpersonation(secondListener);
 
-    useAppStore.getState().setAuth(
-      { id: "admin-1", username: "admin1", permissions: ["admin"] } as never,
-      ["admin"],
-      [],
-      false
-    );
+    useAppStore
+      .getState()
+      .setAuth(
+        { id: "admin-1", username: "admin1", permissions: ["admin"] } as never,
+        ["admin"],
+        [],
+        false,
+      );
     localStorage.setItem(STORAGE_KEYS.APP_STORE, '{"state":{"user":"admin1"}}');
     sessionStorage.setItem(STORAGE_KEYS.tenant_context, "tenant-a");
     sessionStorage.setItem("scr_tenant_breadcrumbs", '["Home"]');

@@ -34,7 +34,7 @@ describe("MaskedCustomFieldCell", () => {
         valueType="Text"
         language="en"
         t={dummyT}
-      />
+      />,
     );
 
     expect(screen.getByText("••••••••")).toBeInTheDocument();
@@ -55,7 +55,7 @@ describe("MaskedCustomFieldCell", () => {
         valueType="Text"
         language="en"
         t={dummyT}
-      />
+      />,
     );
 
     const button = screen.getByRole("button", {
@@ -88,7 +88,7 @@ describe("MaskedCustomFieldCell", () => {
         valueType="Text"
         language="en"
         t={dummyT}
-      />
+      />,
     );
 
     const button = screen.getByRole("button", {

@@ -36,36 +36,33 @@ export function AiCopilotModeStrip({
       <div
         role="tablist"
         aria-label={tc("header.title")}
-        className={cn(
-          "flex items-center gap-1",
-          isMaxLayout && "mx-auto w-full max-w-4xl"
-        )}
+        className={cn("flex items-center gap-1", isMaxLayout && "mx-auto w-full max-w-4xl")}
       >
         {MODES.map((mode) => {
-        const Icon = mode.icon;
-        const isActive = activeMode === mode.id;
-        return (
-          <Button
-            key={mode.id}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            variant={isActive ? "secondary" : "ghost"}
-            size="sm"
-            onClick={() => onSelectMode(mode.id)}
-            data-testid={`copilot-mode-${mode.id}`}
-            className={cn(
-              "h-8 flex-1 cursor-pointer gap-1 rounded-nx-sm px-2 text-[11px] font-medium",
-              isActive
-                ? "border-nx-accent/40 bg-nx-accent-wash text-nx-accent font-semibold"
-                : "text-nx-ink-3 hover:text-nx-ink"
-            )}
-          >
-            <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{tc(mode.labelKey)}</span>
-          </Button>
-        );
-      })}
+          const Icon = mode.icon;
+          const isActive = activeMode === mode.id;
+          return (
+            <Button
+              key={mode.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              variant={isActive ? "secondary" : "ghost"}
+              size="sm"
+              onClick={() => onSelectMode(mode.id)}
+              data-testid={`copilot-mode-${mode.id}`}
+              className={cn(
+                "h-8 flex-1 cursor-pointer gap-1 rounded-nx-sm px-2 text-[11px] font-medium",
+                isActive
+                  ? "border-primary/40 bg-nx-accent-wash text-nx-accent font-semibold"
+                  : "text-nx-ink-3 hover:text-nx-ink",
+              )}
+            >
+              <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{tc(mode.labelKey)}</span>
+            </Button>
+          );
+        })}
       </div>
     </div>
   );

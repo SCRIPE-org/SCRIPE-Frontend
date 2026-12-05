@@ -15,7 +15,7 @@
  */
 "use client";
 
-import type { Column } from "@core/crud/components/generic-table";
+import type { CrudColumn } from "./components/generic-crud-view";
 import type { FieldConfig } from "@core/ui/forms/generic-form";
 import { useI18n } from "@core/providers/i18n-provider";
 
@@ -169,7 +169,7 @@ export interface CustomFieldsExtensionApi {
   saveValues: (
     entityTypeKey: string,
     ownerId: string,
-    valuesByCustomFieldKey: Record<string, unknown>
+    valuesByCustomFieldKey: Record<string, unknown>,
   ) => Promise<void>;
   /**
    * Active definitions for entityTypeKey (as table columns) plus every
@@ -181,12 +181,12 @@ export interface CustomFieldsExtensionApi {
    */
   getBulkColumnValues: (
     entityTypeKey: string,
-    ownerIds: string[]
+    ownerIds: string[],
   ) => Promise<BulkColumnValuesResult>;
   assertValuesValid?: (
     fieldConfigs: FieldConfig[],
     values: Record<string, unknown>,
-    t: any
+    t: any,
   ) => void;
   /** Decrypts and reveals a sensitive custom field value for an authorized user. */
   revealValue?: (entityTypeKey: string, ownerId: string, fieldKey: string) => Promise<unknown>;
@@ -264,7 +264,7 @@ export interface CustomFieldsExtensionApi {
     valueType: CustomFieldValueTypeName,
     value: unknown,
     language: string,
-    t: (key: string, params?: Record<string, string | number>) => string
+    t: (key: string, params?: Record<string, string | number>) => string,
   ) => React.ReactNode;
   /**
    * Reusable section component for rendering custom fields inside any host form
@@ -297,7 +297,7 @@ export interface UseRestrictableCustomFieldKeysResult {
 
 export type UseRestrictableCustomFieldKeysHook = (
   permissionResource: string | undefined,
-  args?: UseRestrictableCustomFieldKeysArgs
+  args?: UseRestrictableCustomFieldKeysArgs,
 ) => UseRestrictableCustomFieldKeysResult;
 
 export interface CustomFieldsSectionProps {
@@ -345,7 +345,7 @@ export function getCustomFieldsExtension(): CustomFieldsExtensionApi | null {
 export function CustomFieldsSection(props: HostCustomFieldsSectionProps) {
   const { fieldConfigs, isLoading, refetch } = useCustomFieldsFormFields(
     props.configs ? undefined : props.entityTypeKey,
-    undefined
+    undefined,
   );
   const resolvedConfigs = props.configs ?? fieldConfigs;
   const resolvedLoading = props.isLoading ?? isLoading;
@@ -395,7 +395,7 @@ export function decodeCustomFieldName(name: string): string | null {
  * suitable for `CustomFieldsExtensionApi.saveValues`.
  */
 export function normalizeCustomFieldValuesForSave(
-  values: Record<string, unknown> | undefined | null
+  values: Record<string, unknown> | undefined | null,
 ): Record<string, unknown> {
   if (!values) return {};
   const normalized: Record<string, unknown> = {};
@@ -431,7 +431,7 @@ export function normalizeCustomFieldValuesForSave(
  */
 export function useCustomFieldsFormFields(
   entityTypeKey: string | undefined,
-  ownerId: string | undefined
+  ownerId: string | undefined,
 ): {
   fieldConfigs: FieldConfig[];
   isLoading: boolean;
@@ -481,7 +481,7 @@ export function useCustomFieldsFormFields(
         }));
       }
     },
-    [entityTypeKey, ownerId]
+    [entityTypeKey, ownerId],
   );
 
   useEffect(() => {
@@ -534,8 +534,8 @@ function buildCustomFieldColumn(
   t: (key: string, params?: Record<string, string | number>) => string,
   /** Wave 5 row 5.3 — per owner, the keys a rule hides for that record. */
   hiddenKeysByOwnerId?: Record<string, string[]> | null,
-  entityTypeKey?: string
-): Column<any> {
+  entityTypeKey?: string,
+): CrudColumn<any> {
   return {
     // Synthetic key: no row type in the host screen has a real property
     // named after a custom field's machine key. GenericTable evaluates
@@ -546,7 +546,7 @@ function buildCustomFieldColumn(
     // site, the same "synthetic key + cast" shape used for dynamic keys
     // elsewhere in this codebase (e.g. `as keyof Settings` in
     // core/settings/merge-engine.ts).
-    key: definition.key as keyof any,
+    key: definition.key,
     label: language === "ar" && definition.labelAr ? definition.labelAr : definition.labelEn,
     // Matches the numeric-column convention already established across this
     // table (end-aligned, tabular figures) rather than inventing a new one.
@@ -598,7 +598,7 @@ function buildCustomFieldColumn(
         definition.valueType,
         raw,
         language,
-        t
+        t,
       );
       return formatted !== undefined ? formatted : String(raw);
     },
@@ -618,9 +618,9 @@ function buildCustomFieldColumn(
  */
 export function useCustomFieldColumns(
   entityTypeKey: string | undefined,
-  ownerIds: string[]
+  ownerIds: string[],
 ): {
-  columns: Column<any>[];
+  columns: CrudColumn<any>[];
   isLoading: boolean;
   error: Error | null;
 } {
@@ -694,14 +694,14 @@ export function useCustomFieldColumns(
         }));
       }
     },
-    [entityTypeKey, ownerIdsKey]
+    [entityTypeKey, ownerIdsKey],
   );
 
   useEffect(() => {
     void fetchColumns(false);
   }, [fetchColumns]);
 
-  const columns = useMemo<Column<any>[]>(
+  const columns = useMemo<CrudColumn<any>[]>(
     () =>
       state.definitions.map((definition) =>
         buildCustomFieldColumn(
@@ -710,8 +710,8 @@ export function useCustomFieldColumns(
           language,
           t,
           state.hiddenKeysByOwnerId,
-          entityTypeKey
-        )
+          entityTypeKey,
+        ),
       ),
     [
       state.definitions,
@@ -720,7 +720,7 @@ export function useCustomFieldColumns(
       language,
       t,
       entityTypeKey,
-    ]
+    ],
   );
 
   return { columns, isLoading: state.isLoading, error: state.error };
@@ -732,7 +732,7 @@ export function useCustomFieldColumns(
 export function assertSelectCustomFieldValuesValid(
   fieldConfigs: FieldConfig[],
   values: Record<string, unknown>,
-  t: (key: string, params?: any) => string
+  t: (key: string, params?: any) => string,
 ): void {
   const ext = getCustomFieldsExtension();
   if (ext?.assertValuesValid) {
@@ -752,7 +752,7 @@ export function assertSelectCustomFieldValuesValid(
           t("customField.values.selectInvalidOption", {
             value: text,
             field: fc.label ?? fc.name,
-          })
+          }),
         );
       }
     } else if (fc.type === "multi-select") {
@@ -766,7 +766,7 @@ export function assertSelectCustomFieldValuesValid(
             t("customField.values.selectInvalidOption", {
               value: text,
               field: fc.label ?? fc.name,
-            })
+            }),
           );
         }
       }

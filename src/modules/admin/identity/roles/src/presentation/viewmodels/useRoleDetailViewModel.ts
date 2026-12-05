@@ -184,8 +184,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
   const isPermissionLocked = Boolean(role?.isPermissionLocked);
   const permissionsReadOnly = isPermissionLocked || !canManagePermissions;
   const useCrossTenantEndpoint = Boolean(
-    targetTenantId &&
-      (isPlatformSuperAdmin || (targetTenantId !== userTenantId && canViewTenants))
+    targetTenantId && (isPlatformSuperAdmin || (targetTenantId !== userTenantId && canViewTenants)),
   );
 
   const { data: rawModuleGroups = [], isLoading: permissionsLoading } = useQuery<
@@ -214,7 +213,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
           .map((cat) => ({
             ...cat,
             permissions: cat.permissions.filter(
-              (p) => (p as { platformOnly?: boolean }).platformOnly !== true
+              (p) => (p as { platformOnly?: boolean }).platformOnly !== true,
             ),
           }))
           .filter((cat) => cat.permissions.length > 0),
@@ -228,8 +227,8 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
       mg.categories.forEach((cat) =>
         cat.permissions.forEach((p) => {
           map.set(p.code, p.id);
-        })
-      )
+        }),
+      ),
     );
     permissionIdByCodeRef.current = map;
   }, [allModuleGroups]);
@@ -377,7 +376,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
 
         if (missingCodes.length > 0) {
           throw new Error(
-            t("roles.permissionsMissingIdsError", { codes: missingCodes.join(", ") })
+            t("roles.permissionsMissingIdsError", { codes: missingCodes.join(", ") }),
           );
         }
 
@@ -413,7 +412,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
       // Only bump saveRevision after rolePermissions finishes refetching fresh server data;
       // bumping earlier causes useEffect to briefly revert assignments to stale cache.
       const refetchPromise = Promise.resolve(
-        queryClient.invalidateQueries({ queryKey: ["rolePermissions", savedRoleId] })
+        queryClient.invalidateQueries({ queryKey: ["rolePermissions", savedRoleId] }),
       );
       queryClient.invalidateQueries({ queryKey: ["role-permissions", savedRoleId] });
       queryClient.invalidateQueries({ queryKey: ["role", savedRoleId] });
@@ -424,10 +423,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
         if (postSaveSyncRef.current === syncToken) {
           syncToken.refetchSettled = true;
         }
-        if (
-          activeRoleIdRef.current === savedRoleId &&
-          editEpochRef.current === mutationEpoch
-        ) {
+        if (activeRoleIdRef.current === savedRoleId && editEpochRef.current === mutationEpoch) {
           setSaveRevision((prev) => prev + 1);
         }
       });
@@ -494,7 +490,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
         return next;
       });
     },
-    [permissionsReadOnly]
+    [permissionsReadOnly],
   );
 
   const updateAssignment = useCallback(
@@ -511,7 +507,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
         return next;
       });
     },
-    [permissionsReadOnly, allowAllTenants]
+    [permissionsReadOnly, allowAllTenants],
   );
 
   const toggleCategoryPermissions = useCallback(
@@ -541,7 +537,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
         return next;
       });
     },
-    [assignments, permissionsReadOnly]
+    [assignments, permissionsReadOnly],
   );
 
   const expandAll = useCallback(() => {
@@ -583,14 +579,14 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
         return next;
       });
     },
-    [permissionsReadOnly, allowAllTenants]
+    [permissionsReadOnly, allowAllTenants],
   );
 
   // === DERIVED STATE ===
   const isLoading = roleLoading || permissionsLoading || rolePermissionsLoading;
   const totalPermCount = allModuleGroups.reduce(
     (sum, mg) => sum + mg.categories.reduce((s, cat) => s + cat.permissions.length, 0),
-    0
+    0,
   );
   const lockReason = isPermissionLocked
     ? t("roles.permissionLockedDescription")

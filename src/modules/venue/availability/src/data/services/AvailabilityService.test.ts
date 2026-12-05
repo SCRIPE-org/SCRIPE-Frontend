@@ -25,7 +25,7 @@ describe("AvailabilityService", () => {
 
     expect(api.get).toHaveBeenNthCalledWith(
       1,
-      "/v1/availability-calendars?page=1&pageSize=20&resourceId=resource-1"
+      "/v1/availability-calendars?page=1&pageSize=20&resourceId=resource-1",
     );
     expect(api.get).toHaveBeenNthCalledWith(2, "/v1/availability-calendars/calendar-1");
     expect(result?.id).toBe("calendar-1");
@@ -62,7 +62,7 @@ describe("AvailabilityService", () => {
     });
 
     expect(api.get).toHaveBeenCalledWith(
-      "/v1/availability/search?resourceId=resource-1&timeZoneId=Africa%2FCairo&startLocal=2026-09-07T09%3A00%3A00&endLocal=2026-09-07T10%3A00%3A00&quantity=2"
+      "/v1/availability/search?resourceId=resource-1&timeZoneId=Africa%2FCairo&startLocal=2026-09-07T09%3A00%3A00&endLocal=2026-09-07T10%3A00%3A00&quantity=2",
     );
   });
 

@@ -62,7 +62,7 @@ export function useCrudI18n() {
 
       return res || key;
     },
-    [i18n]
+    [i18n],
   );
 
   return {

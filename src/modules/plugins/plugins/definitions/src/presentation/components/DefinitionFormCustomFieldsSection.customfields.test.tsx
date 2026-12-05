@@ -74,7 +74,7 @@ function renderWithQueryClient(ui: ReactNode) {
 }
 
 function registerFakeCustomFieldsExtension(
-  overrides: Partial<CustomFieldsExtensionApi> = {}
+  overrides: Partial<CustomFieldsExtensionApi> = {},
 ): CustomFieldsExtensionApi {
   const fake: CustomFieldsExtensionApi = {
     getFormFields: vi.fn().mockResolvedValue([]),
@@ -214,8 +214,8 @@ describe("DefinitionFormDialog + custom fields", () => {
           featured: true,
           startdate: "2026-08-17",
           tier: "Medium",
-        }
-      )
+        },
+      ),
     );
   });
 
@@ -300,13 +300,13 @@ describe("DefinitionFormDialog + custom fields", () => {
       expect(extension.saveValues).toHaveBeenCalledWith(
         DEFINITION_ENTITY_TYPE_KEY,
         "new-definition-id",
-        { priority: "High" }
-      )
+        { priority: "High" },
+      ),
     );
     await waitFor(() =>
       expect(mockSuccessToast).toHaveBeenCalledWith(
-        expect.objectContaining({ title: "plugins.defCreate" })
-      )
+        expect.objectContaining({ title: "plugins.defCreate" }),
+      ),
     );
   });
 
@@ -332,8 +332,8 @@ describe("DefinitionFormDialog + custom fields", () => {
     expect(mockSuccessToast).not.toHaveBeenCalled();
     await waitFor(() =>
       expect(mockErrorToast).toHaveBeenCalledWith(
-        expect.objectContaining({ title: "plugins.defCustomFieldsSaveError" })
-      )
+        expect.objectContaining({ title: "plugins.defCustomFieldsSaveError" }),
+      ),
     );
   });
 
@@ -353,8 +353,8 @@ describe("DefinitionFormDialog + custom fields", () => {
     expect(extension.saveValues).not.toHaveBeenCalled();
     await waitFor(() =>
       expect(mockSuccessToast).toHaveBeenCalledWith(
-        expect.objectContaining({ title: "plugins.defCreate" })
-      )
+        expect.objectContaining({ title: "plugins.defCreate" }),
+      ),
     );
   });
 });

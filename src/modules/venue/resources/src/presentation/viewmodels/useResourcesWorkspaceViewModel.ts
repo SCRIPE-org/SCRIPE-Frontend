@@ -116,7 +116,7 @@ export function useResourcesWorkspaceViewModel() {
               // Calendar may not be configured yet
             }
           }
-        })
+        }),
       );
 
       setPrices(priceMap);
@@ -144,94 +144,93 @@ export function useResourcesWorkspaceViewModel() {
   const facilityMap = useMemo(() => new Map(facilities.map((f) => [f.id, f])), [facilities]);
 
   const items: ResourceWorkspaceItem[] = useMemo(() => {
-    return resources
-      .map((r) => {
-        const profile = profileMap.get(r.facilityResourceProfileId);
-        const facility = profile ? facilityMap.get(profile.facilityId) : undefined;
-        const price = prices.get(r.id);
-        const cal = calendars.get(r.id);
-        const slotDuration = r.slotPolicy?.slotDurationMinutes ?? 60;
-        const startIncrement = r.slotPolicy?.startIncrementMinutes ?? slotDuration;
-        const timeZoneId = profile?.operatingPolicy?.timeZoneId ?? "UTC";
+    return resources.map((r) => {
+      const profile = profileMap.get(r.facilityResourceProfileId);
+      const facility = profile ? facilityMap.get(profile.facilityId) : undefined;
+      const price = prices.get(r.id);
+      const cal = calendars.get(r.id);
+      const slotDuration = r.slotPolicy?.slotDurationMinutes ?? 60;
+      const startIncrement = r.slotPolicy?.startIncrementMinutes ?? slotDuration;
+      const timeZoneId = profile?.operatingPolicy?.timeZoneId ?? "UTC";
 
-        let isOpen247 = false;
-        let workingHoursSummary = "Open 24/7";
-        let hasCalendar = false;
+      let isOpen247 = false;
+      let workingHoursSummary = "Open 24/7";
+      let hasCalendar = false;
 
-        if (cal && cal.windows && cal.windows.length > 0) {
-          hasCalendar = true;
-          const is247 =
-            cal.windows.length >= 7 &&
-            cal.windows.every(
-              (w) =>
-                w.startLocal === "00:00" &&
-                (w.endLocal === "23:59:59" ||
-                  w.endLocal === "24:00" ||
-                  w.endLocal === "23:59" ||
-                  w.endLocal === "00:00")
-            );
-          if (is247) {
-            isOpen247 = true;
-            workingHoursSummary = "Open 24/7";
-          } else {
-            isOpen247 = false;
-            const w = cal.windows[0];
-            workingHoursSummary = `${w.startLocal} - ${w.endLocal}`;
-          }
-        } else if (profile?.operatingPolicy) {
-          const pol = profile.operatingPolicy;
-          const is247 =
-            pol.days === 127 &&
-            pol.opensAt === "00:00" &&
-            (pol.closesAt === "23:59" || pol.closesAt === "00:00");
-          if (is247) {
-            isOpen247 = true;
-            workingHoursSummary = "Open 24/7";
-          } else {
-            isOpen247 = false;
-            workingHoursSummary = `${pol.opensAt} - ${pol.closesAt}`;
-          }
+      if (cal && cal.windows && cal.windows.length > 0) {
+        hasCalendar = true;
+        const is247 =
+          cal.windows.length >= 7 &&
+          cal.windows.every(
+            (w) =>
+              w.startLocal === "00:00" &&
+              (w.endLocal === "23:59:59" ||
+                w.endLocal === "24:00" ||
+                w.endLocal === "23:59" ||
+                w.endLocal === "00:00"),
+          );
+        if (is247) {
+          isOpen247 = true;
+          workingHoursSummary = "Open 24/7";
+        } else {
+          isOpen247 = false;
+          const w = cal.windows[0];
+          workingHoursSummary = `${w.startLocal} - ${w.endLocal}`;
         }
+      } else if (profile?.operatingPolicy) {
+        const pol = profile.operatingPolicy;
+        const is247 =
+          pol.days === 127 &&
+          pol.opensAt === "00:00" &&
+          (pol.closesAt === "23:59" || pol.closesAt === "00:00");
+        if (is247) {
+          isOpen247 = true;
+          workingHoursSummary = "Open 24/7";
+        } else {
+          isOpen247 = false;
+          workingHoursSummary = `${pol.opensAt} - ${pol.closesAt}`;
+        }
+      }
 
-        const hasCal =
-          hasCalendar ||
-          isOpen247 ||
-          Boolean(workingHoursSummary && workingHoursSummary !== "Schedule Not Set");
+      const hasCal =
+        hasCalendar ||
+        isOpen247 ||
+        Boolean(workingHoursSummary && workingHoursSummary !== "Schedule Not Set");
 
-        const readiness = evaluateCourtReadiness({
-          isPublished: r.isPublished,
-          profileId: profile?.id,
-          slotDurationMinutes: slotDuration,
-          pricePerSlot: price?.unitPrice ?? null,
-          priceEffectiveFromUtc: price?.effectiveFromUtc ?? null,
-          hasCalendar: hasCal,
-        });
-
-        return {
-          id: r.id,
-          name: r.name,
-          sportType: profile?.name ?? profile?.resourceKindCode ?? "Court",
-          profileId: profile?.id ?? "",
-          facilityId: facility?.id ?? "",
-          facilityName: facility?.name ?? "Main Branch",
-          capacity: r.capacity?.maxConcurrentUsage ?? r.unitCount ?? 1,
-          workingHoursSummary,
-          isOpen247,
-          hasCalendar,
-          slotDurationMinutes: slotDuration,
-          startIncrementMinutes: startIncrement,
-          pricePerSlot: price?.unitPrice ?? null,
-          currencyCode: price?.currencyCode ?? "EGP",
-          priceEffectiveFromUtc: price?.effectiveFromUtc ?? null,
-          isPublished: r.isPublished,
-          isComposite: Boolean(r.isComposite),
-          timeZoneId,
-          description: r.description ?? null,
-          imageUrl: (r.imageUrl || extractCourtPhotos(r.photoMetadata, r.description)[0]) ?? null,
-          readinessState: readiness.state,
-          readiness,
-        };
+      const readiness = evaluateCourtReadiness({
+        isPublished: r.isPublished,
+        profileId: profile?.id,
+        slotDurationMinutes: slotDuration,
+        pricePerSlot: price?.unitPrice ?? null,
+        priceEffectiveFromUtc: price?.effectiveFromUtc ?? null,
+        hasCalendar: hasCal,
       });
+
+      return {
+        id: r.id,
+        name: r.name,
+        sportType: profile?.name ?? profile?.resourceKindCode ?? "Court",
+        profileId: profile?.id ?? "",
+        facilityId: facility?.id ?? "",
+        facilityName: facility?.name ?? "Main Branch",
+        capacity: r.capacity?.maxConcurrentUsage ?? r.unitCount ?? 1,
+        workingHoursSummary,
+        isOpen247,
+        hasCalendar,
+        slotDurationMinutes: slotDuration,
+        startIncrementMinutes: startIncrement,
+        pricePerSlot: price?.unitPrice ?? null,
+        currencyCode: price?.currencyCode ?? "EGP",
+        priceEffectiveFromUtc: price?.effectiveFromUtc ?? null,
+        isPublished: r.isPublished,
+        isComposite: Boolean(r.isComposite),
+        timeZoneId,
+        description: r.description ?? null,
+        imageUrl: (r.imageUrl || extractCourtPhotos(r.photoMetadata, r.description)[0]) ?? null,
+        readinessState: readiness.state,
+        readiness,
+      };
+    });
   }, [calendars, facilityMap, prices, profileMap, resources]);
 
   const filteredItems = useMemo(() => {
@@ -248,7 +247,7 @@ export function useResourcesWorkspaceViewModel() {
   const metrics = useMemo(() => {
     const totalSpaces = items.length;
     const readySpaces = items.filter(
-      (i) => i.readinessState === "Ready" || i.readinessState === "Active"
+      (i) => i.readinessState === "Ready" || i.readinessState === "Active",
     ).length;
     const activatingSpaces = items.filter((i) => i.readinessState === "Pricing Activating").length;
     const setupRequired = items.filter((i) => i.readinessState === "Setup Required").length;
@@ -266,7 +265,7 @@ export function useResourcesWorkspaceViewModel() {
   // Bounded auto-revalidation when courts are in "Pricing Activating" state
   useEffect(() => {
     const activatingItems = items.filter(
-      (i) => i.readinessState === "Pricing Activating" && i.priceEffectiveFromUtc
+      (i) => i.readinessState === "Pricing Activating" && i.priceEffectiveFromUtc,
     );
     if (activatingItems.length === 0) return;
 
@@ -296,7 +295,7 @@ export function useResourcesWorkspaceViewModel() {
 
         if (!facilityId) {
           const matched = facilities.find(
-            (f) => f.name.toLowerCase() === input.branchName.trim().toLowerCase()
+            (f) => f.name.toLowerCase() === input.branchName.trim().toLowerCase(),
           );
           if (matched) {
             facilityId = matched.id;
@@ -354,7 +353,7 @@ export function useResourcesWorkspaceViewModel() {
         const profile = profiles.find(
           (p) =>
             p.facilityId === facilityId &&
-            p.name.toLowerCase() === input.sportType.trim().toLowerCase()
+            p.name.toLowerCase() === input.sportType.trim().toLowerCase(),
         );
 
         let profileId = profile?.id;
@@ -471,7 +470,10 @@ export function useResourcesWorkspaceViewModel() {
                   : weekDays.map((dayOfWeek) => ({
                       dayOfWeek,
                       startLocal: input.customWorkingHours?.opensAt ?? "08:00",
-                      endLocal: input.customWorkingHours?.closesAt === "00:00" ? "23:59:59" : (input.customWorkingHours?.closesAt ?? "23:59:59"),
+                      endLocal:
+                        input.customWorkingHours?.closesAt === "00:00"
+                          ? "23:59:59"
+                          : (input.customWorkingHours?.closesAt ?? "23:59:59"),
                       capacityOverride: null,
                     }));
 
@@ -612,7 +614,7 @@ export function useResourcesWorkspaceViewModel() {
       schedulableResourceRepository,
       siteRepository,
       venueProfileRepository,
-    ]
+    ],
   );
 
   const deleteResource = useCallback(
@@ -635,7 +637,7 @@ export function useResourcesWorkspaceViewModel() {
         setLoading(false);
       }
     },
-    [loadData, schedulableResourceRepository]
+    [loadData, schedulableResourceRepository],
   );
 
   return {

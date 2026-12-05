@@ -128,7 +128,7 @@ export function NavItem({
   // Row colour transitions live in classes so motion-reduce can strip them.
   const rowClassName = cn(
     "relative flex min-h-9 select-none items-center gap-2.5 overflow-hidden rounded-nx-control no-underline transition-colors duration-nx-micro motion-reduce:transition-none cursor-pointer",
-    FOCUS_RING
+    FOCUS_RING,
   );
 
   const hasExplicitIcon = Boolean(item.icon?.trim());
@@ -141,7 +141,7 @@ export function NavItem({
       strokeWidth={1.6}
       className={cn(
         "shrink-0 transition-colors duration-nx-micro motion-reduce:transition-none",
-        iconColorClass
+        iconColorClass,
       )}
     />
   ) : (
@@ -183,7 +183,7 @@ export function NavItem({
             aria-hidden="true"
             className={cn(
               "shrink-0 transition-transform duration-nx-standard ease-nx-enter motion-reduce:transition-none",
-              isExpanded || hasActiveChild ? "rotate-90 rtl:-rotate-90" : "rtl:rotate-180"
+              isExpanded || hasActiveChild ? "rotate-90 rtl:-rotate-90" : "rtl:rotate-180",
             )}
             style={{
               color: "var(--nx-ink-3, hsl(var(--muted-foreground)))",
@@ -201,7 +201,7 @@ export function NavItem({
             inert={!(isExpanded || hasActiveChild)}
             className={cn(
               "min-h-0 overflow-hidden",
-              !(isExpanded || hasActiveChild) && "invisible"
+              !(isExpanded || hasActiveChild) && "invisible",
             )}
           >
             <div style={{ paddingTop: 4, paddingBottom: 4 }}>
@@ -281,7 +281,7 @@ export function NavItem({
 
         {isCustomStartPage && (
           <Home
-            className="size-3 shrink-0 text-nx-ink-3/70"
+            className="size-3 shrink-0 text-nx-ink-3"
             aria-label={startPageIndicatorLabel || undefined}
           />
         )}
@@ -337,26 +337,31 @@ export function RailContent({
   const handleToggle = useCallback(
     (id: string) =>
       setExpandedIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id])),
-    []
+    [],
   );
 
   // Find the most specific active href
   const activeHref = React.useMemo(() => {
     let bestMatch = "";
     const cleanedPathname = cleanPath(pathname);
+    const normalizedPath = cleanedPathname.replace(/^\/hrms\/staff-members/, "/hrms/employees");
+
     const traverse = (items: MenuItem[]) => {
       for (const item of items) {
         if (item.href) {
           const itemHref = cleanPath(item.href);
-          if (cleanedPathname === itemHref) {
+          const normalizedItemHref = itemHref.replace(/^\/hrms\/staff-members/, "/hrms/employees");
+
+          if (normalizedPath === normalizedItemHref) {
             bestMatch = item.href;
             return; // exact match — stop immediately
           }
-          // Prefix match only for non-root paths (avoid "/" matching everything)
+          // Prefix match only for non-root paths (avoid "/" matching everything, and avoid root-level module homes matching child subpaths)
           if (
-            itemHref !== "/" &&
-            cleanedPathname.startsWith(itemHref + "/") &&
-            itemHref.length > cleanPath(bestMatch).length
+            normalizedItemHref !== "/" &&
+            normalizedItemHref !== "/hrms" &&
+            normalizedPath.startsWith(normalizedItemHref + "/") &&
+            normalizedItemHref.length > cleanPath(bestMatch).length
           ) {
             bestMatch = item.href;
           }
@@ -367,6 +372,12 @@ export function RailContent({
       }
     };
     traverse(menuItems);
+
+    if (!bestMatch && cleanedPathname === "/hrms") {
+      const overview = menuItems.find((m) => cleanPath(m.href) === "/hrms");
+      if (overview) bestMatch = overview.href!;
+    }
+
     return bestMatch;
   }, [menuItems, pathname]);
 
@@ -484,7 +495,7 @@ export function RailHeader({
     const enforcedNode = startPageAction.enforcingRoleName
       ? renderBidiSingleToken(
           t("chrome.startPageEnforcedTooltip", { role: RAIL_BIDI_TOKEN }),
-          startPageAction.enforcingRoleName
+          startPageAction.enforcingRoleName,
         )
       : enforcedText;
 
@@ -492,7 +503,7 @@ export function RailHeader({
     const resetLabel = t("chrome.resetStartPage");
     const setActionNode = renderBidiSingleToken(
       t("chrome.setAsStartPage", { workspace: RAIL_BIDI_TOKEN }),
-      startPageAction.workspaceName
+      startPageAction.workspaceName,
     );
     const manageLabel = t("chrome.manageStartPages");
     const optionsLabel = t("chrome.workspaceOptions");
@@ -508,7 +519,7 @@ export function RailHeader({
             aria-label={optionsLabel}
             className={cn(
               "h-7 w-7 shrink-0 rounded-nx-control text-nx-ink-3 hover:bg-nx-raised hover:text-nx-ink",
-              FOCUS_RING
+              FOCUS_RING,
             )}
           >
             <MoreHorizontal className="size-4" aria-hidden="true" />

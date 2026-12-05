@@ -71,6 +71,14 @@ vi.mock("@core/providers/service-provider", () => ({
 
 vi.mock("@core/providers/tenant-context-provider", () => ({
   useCurrentTenantId: () => "tenant-1",
+  useOptionalTenantContext: () => ({
+    currentTenantId: "tenant-1",
+    isInTenantWorld: false,
+  }),
+  useTenantContext: () => ({
+    currentTenantId: "tenant-1",
+    isInTenantWorld: false,
+  }),
 }));
 
 vi.mock("@core/providers/navigation-provider", () => ({
@@ -97,7 +105,16 @@ vi.mock("@core/providers/settings-provider", () => ({
 }));
 
 vi.mock("@core/crud/components/generic-crud-view", () => ({
-  GenericCrudView: ({ config }: { config: { columns: Array<{ key: string; render?: (val: unknown, item: Admin, idx: number) => React.ReactNode }> } }) => {
+  GenericCrudView: ({
+    config,
+  }: {
+    config: {
+      columns: Array<{
+        key: string;
+        render?: (val: unknown, item: Admin, idx: number) => React.ReactNode;
+      }>;
+    };
+  }) => {
     const statusCol = config.columns.find((c) => c.key === "isActive");
     const pendingAdmin = new Admin({
       id: "adm-pending",
@@ -193,7 +210,7 @@ describe("Admin onboarding setup email, status badges, resend error handling & l
     const { createFields, editFields, createInitialValues } = useAdminFieldsConfig(
       (k) => k,
       async () => [],
-      async () => []
+      async () => [],
     );
 
     expect(createFields.some((f) => f.name === "password")).toBe(false);
@@ -211,12 +228,8 @@ describe("Admin onboarding setup email, status badges, resend error handling & l
     expect(createEmailField?.required).toBe(true);
 
     const schema = buildCreateAdminSchema((k) => k);
-    expect(
-      schema.safeParse({ username: "ops_admin", email: "" }).success
-    ).toBe(false);
-    expect(
-      schema.safeParse({ username: "ops_admin", email: "ops@ahly.club" }).success
-    ).toBe(true);
+    expect(schema.safeParse({ username: "ops_admin", email: "" }).success).toBe(false);
+    expect(schema.safeParse({ username: "ops_admin", email: "ops@ahly.club" }).success).toBe(true);
   });
 
   it("AdminMapper and Admin entity accurately track isAccountActivated, needsAccountSetup, and mustChangePassword", () => {
@@ -287,19 +300,19 @@ describe("Admin onboarding setup email, status badges, resend error handling & l
           queryKey: ["admins", "tenant-1"],
           refreshItems: vi.fn(),
         }),
-      { wrapper }
+      { wrapper },
     );
 
     // 1. Cooldown / Rate limit error
     const cooldownErr = Object.assign(
       new Error("Please wait 48 seconds before requesting another email."),
-      { code: "RATE_LIMIT_EXCEEDED" }
+      { code: "RATE_LIMIT_EXCEEDED" },
     );
     mockAdminRepo.resendSetupEmail.mockRejectedValueOnce(cooldownErr);
 
     await act(async () => {
       await expect(result.current.handleResendSetupEmail("adm-1")).rejects.toThrow(
-        "Please wait 48 seconds"
+        "Please wait 48 seconds",
       );
     });
 
@@ -313,13 +326,13 @@ describe("Admin onboarding setup email, status badges, resend error handling & l
     // 2. Service unavailable / delivery failure
     const deliveryErr = Object.assign(
       new Error("Failed to dispatch account setup email. Please try again later."),
-      { code: "SERVICE_UNAVAILABLE", status: 503 }
+      { code: "SERVICE_UNAVAILABLE", status: 503 },
     );
     mockAdminRepo.resendSetupEmail.mockRejectedValueOnce(deliveryErr);
 
     await act(async () => {
       await expect(result.current.handleResendSetupEmail("adm-1")).rejects.toThrow(
-        "Failed to dispatch account setup email"
+        "Failed to dispatch account setup email",
       );
     });
 
@@ -334,7 +347,7 @@ describe("Admin onboarding setup email, status badges, resend error handling & l
     mockAdminRepo.resendSetupEmail.mockRejectedValueOnce(new SudoCancelledError());
     await act(async () => {
       await expect(result.current.handleResendSetupEmail("adm-1")).rejects.toThrow(
-        "Sudo verification was cancelled."
+        "Sudo verification was cancelled.",
       );
     });
     expect(mockInfoToast).toHaveBeenCalledWith({
@@ -347,7 +360,7 @@ describe("Admin onboarding setup email, status badges, resend error handling & l
   it("admin.en.ts and admin.ar.ts maintain full key parity, remove manual-setup keys, and contain zero raw '* Desc' placeholders", () => {
     expect(Object.keys(adminEn.admin).sort()).toEqual(Object.keys(adminAr.admin).sort());
     expect(Object.keys(adminEn.admin.validation).sort()).toEqual(
-      Object.keys(adminAr.admin.validation).sort()
+      Object.keys(adminAr.admin.validation).sort(),
     );
     expect("manualSetup" in adminEn.admin).toBe(false);
     expect("sendSetupEmail" in adminEn.admin).toBe(false);
@@ -368,14 +381,14 @@ describe("Admin onboarding setup email, status badges, resend error handling & l
     render(
       <Wrapper>
         <AdminsView />
-      </Wrapper>
+      </Wrapper>,
     );
 
     expect(screen.getByTestId("pending-status")).toHaveTextContent("common.active");
     expect(screen.getByTestId("pending-status")).toHaveTextContent("admin.pendingSetup");
     expect(screen.getByTestId("must-change-status")).toHaveTextContent("common.active");
     expect(screen.getByTestId("must-change-status")).toHaveTextContent(
-      "admin.passwordChangeRequiredBadge"
+      "admin.passwordChangeRequiredBadge",
     );
   });
 });

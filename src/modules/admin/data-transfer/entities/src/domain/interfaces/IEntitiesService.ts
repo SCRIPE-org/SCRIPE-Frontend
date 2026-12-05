@@ -14,12 +14,9 @@ export interface IEntitiesService {
   /** Fetches raw entity descriptor metadata from the API. */
   fetchDescriptor(
     entityKey: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DataExchangeDescriptorResponseDto>;
 
   /** Fetches a template file blob from the API. */
-  fetchTemplateBlob(
-    params: DownloadTemplateParams,
-    signal?: AbortSignal
-  ): Promise<Blob>;
+  fetchTemplateBlob(params: DownloadTemplateParams, signal?: AbortSignal): Promise<Blob>;
 }

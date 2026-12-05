@@ -19,7 +19,7 @@ export class PlatformHealthService implements IPlatformHealthService {
     return this.api.get<PlatformHealthResponseDto>(
       PLATFORM_HEALTH_ENDPOINTS.HEALTH,
       undefined,
-      signal
+      signal,
     );
   }
 }

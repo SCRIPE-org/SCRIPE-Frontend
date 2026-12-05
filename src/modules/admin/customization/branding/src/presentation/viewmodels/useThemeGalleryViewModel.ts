@@ -257,7 +257,7 @@ export function useThemeGalleryViewModel() {
         setCompareSlug2(slug);
       }
     },
-    [compareSlug1, compareSlug2]
+    [compareSlug1, compareSlug2],
   );
 
   return {

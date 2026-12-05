@@ -42,9 +42,7 @@ function mapPostureChecklist(raw: any): SecurityPostureCheckItem[] {
 /**
  * Maps raw API principal scope metadata into `AccountPrincipalContext`.
  */
-export function mapPrincipalContext(
-  raw: any
-): AccountPrincipalContext | undefined {
+export function mapPrincipalContext(raw: any): AccountPrincipalContext | undefined {
   if (!raw || typeof raw !== "object") return undefined;
   const rawKind = String(raw.principalKind ?? "");
   const isSuperAdmin = Boolean(raw.isSuperAdmin);
@@ -81,31 +79,25 @@ export function mapAccountContext(raw: any): SovereignAccountContext {
     tenantId: p.tenantId ?? raw.tenantId ?? null,
     username: p.username ?? raw.username ?? "",
     fullName:
-      raw.fullName ??
-      (`${p.firstName ?? ""} ${p.lastName ?? ""}`.trim() || p.username || ""),
+      raw.fullName ?? (`${p.firstName ?? ""} ${p.lastName ?? ""}`.trim() || p.username || ""),
     email: p.email ?? raw.email ?? null,
     staffCode: p.staffCode ?? raw.staffCode ?? "",
     clubAffiliation: p.clubAffiliation ?? raw.clubAffiliation ?? "",
-    activeBranchName:
-      hud.activeBranchName ?? p.activeBranchName ?? raw.activeBranchName ?? "",
-    editionName:
-      hud.activeEditionName ?? raw.editionName ?? p.editionName ?? "",
+    activeBranchName: hud.activeBranchName ?? p.activeBranchName ?? raw.activeBranchName ?? "",
+    editionName: hud.activeEditionName ?? raw.editionName ?? p.editionName ?? "",
     isAvailableForOperations:
       hud.isAvailableForOperations ??
       p.isAvailableForOperations ??
       raw.isAvailableForOperations ??
       true,
     securityPostureScore: Number(
-      hud.securityScore ?? raw.securityScore ?? raw.securityPostureScore ?? 0
+      hud.securityScore ?? raw.securityScore ?? raw.securityPostureScore ?? 0,
     ),
     postureChecklist: mapPostureChecklist(raw),
-    activeSessionsCount: Number(
-      hud.activeSessionsCount ?? raw.activeSessionsCount ?? 1
-    ),
+    activeSessionsCount: Number(hud.activeSessionsCount ?? raw.activeSessionsCount ?? 1),
     sudoActive: Boolean(hud.isSudoElevated ?? raw.sudoActive),
     sudoExpiresAtUtc: hud.sudoExpiresAtUtc ?? raw.sudoExpiresAtUtc ?? null,
-    supportVerificationPin:
-      hud.supportVerificationPin ?? raw.supportVerificationPin ?? "",
+    supportVerificationPin: hud.supportVerificationPin ?? raw.supportVerificationPin ?? "",
     principalContext: mapPrincipalContext(raw.principalContext),
     featureFlags: mapFeatureFlags(raw.featureFlags),
   };
@@ -194,29 +186,19 @@ export function mapSecuritySlice(raw: any): SovereignSecuritySlice {
     isSsoFeatureEnabled: raw.isSsoFeatureEnabled !== false,
     isSecurityPageEnabled: raw.isSecurityPageEnabled !== false,
     backupCodesRemaining: Number(raw.backupCodesRemaining ?? 0),
-    passwordLastChangedUtc:
-      raw.passwordLastChangedUtc ?? raw.passwordLastChanged ?? null,
+    passwordLastChangedUtc: raw.passwordLastChangedUtc ?? raw.passwordLastChanged ?? null,
     isPasswordExpired: Boolean(raw.isPasswordExpired),
     daysUntilPasswordExpiry:
-      typeof raw.daysUntilPasswordExpiry === "number"
-        ? raw.daysUntilPasswordExpiry
-        : null,
+      typeof raw.daysUntilPasswordExpiry === "number" ? raw.daysUntilPasswordExpiry : null,
     passkeyCount: passkeysCount,
     hardwareKeyCount: Number(raw.hardwareKeyCount ?? passkeysCount),
-    securityPostureScore: Number(
-      raw.securityScore ?? raw.securityPostureScore ?? 0
-    ),
+    securityPostureScore: Number(raw.securityScore ?? raw.securityPostureScore ?? 0),
     postureChecklist: mapPostureChecklist(raw),
     trustedCidrs: raw.allowedCidrs ?? raw.trustedCidrs ?? [],
-    sudoActive: Boolean(
-      raw.isSudoElevated ?? raw.sudoActiveUntilUtc ?? raw.sudoActive
-    ),
-    sudoExpiresAtUtc:
-      raw.sudoExpiresAtUtc ?? raw.sudoActiveUntilUtc ?? null,
+    sudoActive: Boolean(raw.isSudoElevated ?? raw.sudoActiveUntilUtc ?? raw.sudoActive),
+    sudoExpiresAtUtc: raw.sudoExpiresAtUtc ?? raw.sudoActiveUntilUtc ?? null,
     currentClientIp: raw.clientIpAddress ?? raw.currentClientIp ?? null,
-    isCurrentIpAllowed: Boolean(
-      raw.isClientIpAllowed ?? raw.isCurrentIpAllowed ?? true
-    ),
+    isCurrentIpAllowed: Boolean(raw.isClientIpAllowed ?? raw.isCurrentIpAllowed ?? true),
     availableSsoProviders: mapAvailableSsoProviders(raw.availableSsoProviders),
     passwordPolicy: raw.passwordPolicy ? mapPasswordPolicyDto(raw.passwordPolicy) : null,
     rowVersion: raw.rowVersion ?? undefined,
@@ -232,11 +214,7 @@ export function mapSessionsSlice(raw: any): SovereignSessionsSlice {
     deviceLabel: s.deviceLabel ?? "",
     browserOs:
       s.browserOs ??
-      (`${s.browserFamily ?? ""} • ${s.osFamily ?? ""}`.replace(
-        /^ • | • $/g,
-        ""
-      ) ||
-        "Workstation"),
+      (`${s.browserFamily ?? ""} • ${s.osFamily ?? ""}`.replace(/^ • | • $/g, "") || "Workstation"),
     ipAddress: s.ipAddress ?? "",
     geoLocation: s.geoLocationLabel ?? s.cityCountry ?? s.geoLocation ?? "",
     asnIsp: s.ispAsn ?? s.asnIsp ?? s.geoCountryCode ?? "",
@@ -244,9 +222,7 @@ export function mapSessionsSlice(raw: any): SovereignSessionsSlice {
     longitude: Number(s.longitude ?? 0),
     isCurrent: Boolean(s.isCurrentSession ?? s.isCurrent),
     isImpossibleTravelFlagged: Boolean(
-      s.riskLevel === "High" ||
-        s.isImpossibleTravelAnomaly ||
-        s.isImpossibleTravelFlagged
+      s.riskLevel === "High" || s.isImpossibleTravelAnomaly || s.isImpossibleTravelFlagged,
     ),
     latencyMs: Number(s.latencyMs ?? 0),
     createdAtUtc: s.createdAtUtc ?? "",

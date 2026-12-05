@@ -64,7 +64,7 @@ export function QrApprovalView({
       setError(
         err instanceof Error
           ? err.message
-          : t("auth.qr.approveFailed") || "Failed to approve. Please try again."
+          : t("auth.qr.approveFailed") || "Failed to approve. Please try again.",
       );
     } finally {
       setIsLoading(false);
