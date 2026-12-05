@@ -132,26 +132,27 @@ describe("Table primitives", () => {
     const globalsPath = path.resolve(process.cwd(), "src/app/globals.css");
     const css = fs.readFileSync(globalsPath, "utf-8");
     const tableCss = css.slice(css.indexOf("TABLE STYLES"));
+    const normalizedTableCss = tableCss.replace(/\s+/g, " ");
 
     // Must not use broad `[data-table-style="minimal"] > div {` border-stripping rule
     expect(tableCss).not.toMatch(/\[data-table-style="minimal"\]\s*>\s*div\s*\{/);
     // Must clear table thead & th backgrounds for minimal style
-    expect(tableCss).toContain(
+    expect(normalizedTableCss).toContain(
       ':where(:not(html))[data-table-style="minimal"] [data-scripe-grid-surface] table thead th',
     );
     // Must scope compact table style onto [data-scripe-grid-surface] table cells
-    expect(tableCss).toContain(
+    expect(normalizedTableCss).toContain(
       ':where(:not(html))[data-table-style="compact"] [data-scripe-grid-surface]:where(:not([data-density="comfortable"])) table td',
     );
     // Must support table-level density override without being outranked by :not(html)
-    expect(tableCss).toContain('[data-scripe-grid-surface][data-density="compact"]');
-    expect(tableCss).toContain('[data-scripe-grid-surface][data-density="comfortable"]');
-    expect(tableCss).toContain(
+    expect(normalizedTableCss).toContain('[data-scripe-grid-surface][data-density="compact"]');
+    expect(normalizedTableCss).toContain('[data-scripe-grid-surface][data-density="comfortable"]');
+    expect(normalizedTableCss).toContain(
       '[data-scripe-grid-surface][data-density="comfortable"] table tbody tr',
     );
     expect(tableCss).not.toMatch(/:not\(html\)[^)]/);
-    expect(tableCss).toContain(':where(:not(html))[data-table-style="compact"]');
-    expect(tableCss).toContain(':where(:not([data-density="comfortable"]))');
+    expect(normalizedTableCss).toContain(':where(:not(html))[data-table-style="compact"]');
+    expect(normalizedTableCss).toContain(':where(:not([data-density="comfortable"]))');
     // Must not re-introduce glowing tr:hover box-shadow
     expect(css).not.toMatch(/table\s+tbody\s+tr:hover\s*\{[^}]*box-shadow/);
   });

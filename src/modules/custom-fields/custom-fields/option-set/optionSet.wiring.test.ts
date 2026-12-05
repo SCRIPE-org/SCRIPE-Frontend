@@ -342,8 +342,10 @@ describe("CustomFieldListView Option Sets link (real source)", () => {
       "const config: CrudConfig<CustomField> = useMemo(",
     );
     expect(configAnchor).toBeGreaterThan(-1);
-    const depsEnd = normalizedSource.indexOf("\n    ]\n  );", configAnchor);
-    expect(depsEnd).toBeGreaterThan(-1);
+    const depsEndMatch = /\n    \],?\n  \);/.exec(normalizedSource.slice(configAnchor));
+    expect(depsEndMatch).not.toBeNull();
+    const depsEnd = configAnchor + (depsEndMatch?.index ?? -1);
+    expect(depsEnd).toBeGreaterThan(configAnchor);
     const depsStart = normalizedSource.lastIndexOf("    [\n", depsEnd);
     expect(depsStart).toBeGreaterThan(configAnchor);
 

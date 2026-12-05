@@ -26,6 +26,6 @@ const source = readFileSync(resolve(here, "useRecommendationRulesViewModel.ts"),
 
 describe("useRecommendationRulesViewModel create/update contract", () => {
   it("opts into deferSuccessEffects as the real trailing option to useCrudViewModel", () => {
-    expect(source).toMatch(/\},\s*\{\s*deferSuccessEffects:\s*true\s*\}\s*\)/);
+    expect(source).toMatch(/\},\s*\{\s*deferSuccessEffects:\s*true\s*\},?\s*\)/);
   });
 });

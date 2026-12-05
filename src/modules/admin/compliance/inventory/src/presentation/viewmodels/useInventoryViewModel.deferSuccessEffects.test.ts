@@ -31,7 +31,7 @@ const source = readFileSync(resolve(here, "useInventoryViewModel.ts"), "utf-8");
 
 describe("useInventoryViewModel create/update contract", () => {
   it("opts into deferSuccessEffects as the real trailing option to useCrudViewModel", () => {
-    expect(source).toMatch(/\},\s*\{\s*deferSuccessEffects:\s*true\s*\}\s*\)/);
+    expect(source).toMatch(/\},\s*\{\s*deferSuccessEffects:\s*true\s*\},?\s*\)/);
   });
 
   it("create returns the created id instead of an empty object", () => {
