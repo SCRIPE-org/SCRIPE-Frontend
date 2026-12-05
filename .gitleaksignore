@@ -11,5 +11,6 @@
 7f694f12b542dc2cb778637db929f2d2a3aa81db:scripts/verify-programs-fixtures.js:jwt:12
 7f694f12b542dc2cb778637db929f2d2a3aa81db:scripts/verify-batch02-workflows.js:jwt:3
 
-# Synthetic unit-test PAT literal ("scr_pat_live_1234567890abcdef") touched during oxfmt baseline in commit 8a88b89ff
+# Synthetic unit-test PAT fixture touched during oxfmt baseline in commit 8a88b89ff
 8a88b89ff762917b919d419cb8010ddf26c4532e:src/modules/shared/profile/core/src/presentation/__tests__/PatStudioBilingualAndDetail.test.tsx:scripe-personal-access-token:171
+2538d194c0ae644bdbf8b84bf0f4c9cc3f6eec96:.gitleaksignore:scripe-personal-access-token:14
