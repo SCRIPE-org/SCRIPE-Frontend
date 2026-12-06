@@ -1147,6 +1147,10 @@ export const ar = {
       nodeRole: "ممنوح عبر الدور",
       nodeBranchScope: "نطاق الفروع المصرح به",
       nodeEditionEntitlement: "استحقاق الإصدار المرخص",
+      fieldRestrictedBadge: "حقول مقيدة",
+      fieldRestrictedCountBadge: "{{count}} حقول مقيدة",
+      nodeFieldRestrictions: "قيود مستوى الحقول (FLS)",
+      fieldRestrictedGeneric: "بعض الحقول الحساسة في هذا المورد مقيدة لحسابك.",
       cap: {
         crmPipelinesTitle: "إدارة مسارات المبيعات والمراحل التجارية",
         crmPipelinesDesc: "إنشاء وإعادة ترتيب وتهيئة مسارات الرعاية المؤسسية وتسجيل الأكاديميات.",
