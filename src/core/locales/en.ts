@@ -1119,6 +1119,7 @@ export const en = {
       loginRequired: "Please log in to continue.",
       forbidden: "You do not have permission to perform this action.",
       tenantContextForbidden: "You do not have permission to switch tenant context.",
+      tenantIsolationViolation: "Access denied: tenant isolation policy prevented this action.",
     },
     module: {
       description: "{module} could not be loaded. The rest of the app is unaffected.",

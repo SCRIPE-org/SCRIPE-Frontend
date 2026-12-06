@@ -1941,6 +1941,7 @@ export const ar = {
       loginRequired: "يرجى تسجيل الدخول للمتابعة.",
       forbidden: "ليس لديك صلاحية للقيام بهذا الإجراء.",
       tenantContextForbidden: "ليس لديك صلاحية لتبديل سياق المستأجر.",
+      tenantIsolationViolation: "تم رفض الوصول: منعت سياسة عزل المستأجرين هذا الإجراء.",
     },
     module: {
       description: "تعذّر تحميل {module}. لم يتأثر باقي التطبيق.",

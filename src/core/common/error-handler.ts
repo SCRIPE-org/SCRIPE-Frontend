@@ -33,6 +33,7 @@ export const ERROR_CODES = {
   AUTH_INVALID_CREDENTIALS: "AUTH_INVALID_CREDENTIALS",
   AUTH_UNAUTHORIZED: "AUTH_UNAUTHORIZED",
   AUTH_FORBIDDEN: "AUTH_FORBIDDEN",
+  TENANT_ISOLATION_VIOLATION: "TENANT_ISOLATION_VIOLATION",
 
   // Network errors
   NETWORK_TIMEOUT: "NETWORK_TIMEOUT",
@@ -217,6 +218,8 @@ export class ErrorHandler {
       [ERROR_CODES.AUTH_INVALID_CREDENTIALS]: "Invalid username or password.",
       [ERROR_CODES.AUTH_UNAUTHORIZED]: "You are not authorized to perform this action.",
       [ERROR_CODES.AUTH_FORBIDDEN]: "Access denied. You do not have permission.",
+      [ERROR_CODES.TENANT_ISOLATION_VIOLATION]:
+        "Access denied: tenant isolation policy prevented this action.",
       [ERROR_CODES.NETWORK_TIMEOUT]: "Request timed out. Please try again.",
       [ERROR_CODES.NETWORK_CONNECTION_FAILED]:
         "Connection failed. Please check your internet connection.",
@@ -240,6 +243,7 @@ export class ErrorHandler {
       [ERROR_CODES.AUTH_INVALID_CREDENTIALS]: ErrorSeverity.MEDIUM,
       [ERROR_CODES.AUTH_UNAUTHORIZED]: ErrorSeverity.HIGH,
       [ERROR_CODES.AUTH_FORBIDDEN]: ErrorSeverity.HIGH,
+      [ERROR_CODES.TENANT_ISOLATION_VIOLATION]: ErrorSeverity.HIGH,
       [ERROR_CODES.NETWORK_TIMEOUT]: ErrorSeverity.MEDIUM,
       [ERROR_CODES.NETWORK_CONNECTION_FAILED]: ErrorSeverity.HIGH,
       [ERROR_CODES.NETWORK_SERVER_ERROR]: ErrorSeverity.HIGH,
