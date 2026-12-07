@@ -9,7 +9,7 @@
 import { useI18n } from "@core/providers/i18n-provider";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
-import { CheckCircle2, ChevronDown, ChevronRight, HelpCircle, Shield } from "lucide-react";
+import { CheckCircle2, ChevronDown, ChevronRight, HelpCircle, Lock, Shield } from "lucide-react";
 import {
   KNOWN_DOMAIN_KEYS,
   type MappedPermissionItem,
@@ -125,6 +125,21 @@ export function PermissionDomainAccordionList({
                               {cap.sourceDelegation}
                             </Badge>
                           )}
+                          {cap.isFieldRestricted && (
+                            <Badge
+                              data-testid={`pbac-fls-badge-${cap.code}`}
+                              className="bg-warning/15 text-warning border border-warning/30 text-[10px] gap-1"
+                            >
+                              <Lock className="h-2.5 w-2.5" aria-hidden="true" />
+                              <span>
+                                {cap.restrictedFields.length > 0
+                                  ? t("profile.governance.fieldRestrictedCountBadge", {
+                                      count: cap.restrictedFields.length,
+                                    })
+                                  : t("profile.governance.fieldRestrictedBadge")}
+                              </span>
+                            </Badge>
+                          )}
                         </div>
                       </div>
 
@@ -208,6 +223,35 @@ export function PermissionProvenanceExplainerCard({
           <span className="font-semibold text-nx-accent">{inspectedCap.editionSource}</span>
         </div>
       </div>
+
+      {inspectedCap.isFieldRestricted && (
+        <div
+          data-testid="access-provenance-fls-panel"
+          className="rounded-lg border border-warning/30 bg-warning/10 p-2.5 space-y-1.5"
+        >
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-warning">
+            <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <span>{t("profile.governance.nodeFieldRestrictions")}</span>
+          </div>
+          {inspectedCap.restrictedFields.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5">
+              {inspectedCap.restrictedFields.map((field) => (
+                <Badge
+                  key={field}
+                  variant="outline"
+                  className="font-mono text-[10px] border-warning/40 bg-nx-surface text-nx-ink"
+                >
+                  <bdi dir="ltr">{field}</bdi>
+                </Badge>
+              ))}
+            </div>
+          ) : (
+            <p className="text-[11px] text-nx-ink-2">
+              {t("profile.governance.fieldRestrictedGeneric")}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

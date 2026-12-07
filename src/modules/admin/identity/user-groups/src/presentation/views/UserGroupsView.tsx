@@ -16,6 +16,7 @@ import {
 } from "../viewmodels/useUserGroupsViewModel";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermissions } from "@core/hooks/use-permission";
+import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { resolveBilingualLabel } from "@core/common/utils";
 import { Eye, Pencil, Trash2, ShieldCheck, ShieldAlert, UserCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -145,14 +146,14 @@ export function UserGroupsView() {
           onClick: (item: UserGroupListItem) => vm.openEditModal(item),
           variant: "ghost" as const,
           icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
-          requiredPermission: "user_groups.update",
+          requiredPermission: SYSTEM_PERMISSIONS.USER_GROUPS_UPDATE,
         },
         {
           label: tFn("admin.toggleStatus"),
           onClick: (item: UserGroupListItem) => triggerStatus([item.id], !item.isActive),
           variant: "ghost" as const,
           icon: <UserCheck className="h-4 w-4" aria-hidden="true" />,
-          requiredPermission: "user_groups.update",
+          requiredPermission: SYSTEM_PERMISSIONS.USER_GROUPS_UPDATE,
         },
         {
           label: tFn("common.delete"),
@@ -160,7 +161,7 @@ export function UserGroupsView() {
           variant: "ghost" as const,
           className: "text-destructive hover:text-destructive/90",
           icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
-          requiredPermission: "user_groups.delete",
+          requiredPermission: SYSTEM_PERMISSIONS.USER_GROUPS_DELETE,
         },
       ],
       enableBulkActions: true,
@@ -172,6 +173,7 @@ export function UserGroupsView() {
             triggerStatus(ids, true);
           },
           variant: "outline" as const,
+          requiredPermission: SYSTEM_PERMISSIONS.USER_GROUPS_UPDATE,
         },
         {
           label: t("common.deactivate"),
@@ -180,6 +182,7 @@ export function UserGroupsView() {
             triggerStatus(ids, false);
           },
           variant: "outline" as const,
+          requiredPermission: SYSTEM_PERMISSIONS.USER_GROUPS_UPDATE,
         },
         {
           label: t("common.delete"),
@@ -188,6 +191,7 @@ export function UserGroupsView() {
             triggerDelete(ids);
           },
           variant: "destructive" as const,
+          requiredPermission: SYSTEM_PERMISSIONS.USER_GROUPS_DELETE,
         },
       ],
     }),

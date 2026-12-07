@@ -25,25 +25,37 @@ export function mapGovernanceSlice(raw: any): SovereignGovernanceSlice {
   );
   const provenanceFromPermissions = rawPermissions
     .filter((p: any) => typeof p === "object" && p !== null)
-    .map((p: any) => ({
-      permissionCode: p.code ?? p.permissionCode ?? "",
-      domain: p.module ?? p.domainCategory ?? p.domain ?? "Core",
-      editionSource: raw.activeTenantName ?? p.sourceEdition ?? "Enterprise",
-      branchScope: p.scopeBadge ?? raw.activeBranchName ?? "Organization-Wide",
-      grantingRole: p.grantedByRole ?? p.sourceRole ?? "Administrator",
-      delegationSource: p.delegationSource ?? null,
-      isFieldRestricted: false,
-    }));
+    .map((p: any) => {
+      const restrictedFields: string[] = Array.isArray(p.restrictedFields)
+        ? p.restrictedFields.map((field: unknown) => String(field).trim()).filter(Boolean)
+        : [];
+      return {
+        permissionCode: p.code ?? p.permissionCode ?? "",
+        domain: p.module ?? p.domainCategory ?? p.domain ?? "Core",
+        editionSource: raw.activeTenantName ?? p.sourceEdition ?? "Enterprise",
+        branchScope: p.scopeBadge ?? raw.activeBranchName ?? "Organization-Wide",
+        grantingRole: p.grantedByRole ?? p.sourceRole ?? "Administrator",
+        delegationSource: p.delegationSource ?? null,
+        isFieldRestricted: Boolean(p.isFieldRestricted) || restrictedFields.length > 0,
+        restrictedFields,
+      };
+    });
   const provenanceGraph =
-    (raw.provenanceLineage ?? raw.provenanceGraph)?.map((p: any) => ({
-      permissionCode: p.permissionCode ?? "",
-      domain: p.domainCategory ?? p.domain ?? "",
-      editionSource: p.sourceEdition ?? p.editionSource ?? "",
-      branchScope: p.sourceBranch ?? p.branchScope ?? "",
-      grantingRole: p.sourceRole ?? p.grantingRole ?? "",
-      delegationSource: p.delegatedFromAdmin ?? p.delegationSource ?? null,
-      isFieldRestricted: Boolean(p.isFieldRestricted),
-    })) ?? provenanceFromPermissions;
+    (raw.provenanceLineage ?? raw.provenanceGraph)?.map((p: any) => {
+      const restrictedFields: string[] = Array.isArray(p.restrictedFields)
+        ? p.restrictedFields.map((field: unknown) => String(field).trim()).filter(Boolean)
+        : [];
+      return {
+        permissionCode: p.permissionCode ?? "",
+        domain: p.domainCategory ?? p.domain ?? "",
+        editionSource: p.sourceEdition ?? p.editionSource ?? "",
+        branchScope: p.sourceBranch ?? p.branchScope ?? "",
+        grantingRole: p.sourceRole ?? p.grantingRole ?? "",
+        delegationSource: p.delegatedFromAdmin ?? p.delegationSource ?? null,
+        isFieldRestricted: Boolean(p.isFieldRestricted) || restrictedFields.length > 0,
+        restrictedFields,
+      };
+    }) ?? provenanceFromPermissions;
 
   return {
     isSuperAdmin: Boolean(raw.isSuperAdmin),
