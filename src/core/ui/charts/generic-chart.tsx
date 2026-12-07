@@ -624,7 +624,7 @@ export function GenericChart({
             override it — hence the important flags on the fullscreen rules. */}
         <div
           ref={plotRef}
-          className="relative [&:fullscreen]:!h-full [&:fullscreen]:!w-full [&:fullscreen]:bg-nx-surface [&:fullscreen]:p-6"
+          className="relative [&:fullscreen]:h-full! [&:fullscreen]:w-full! [&:fullscreen]:bg-nx-surface [&:fullscreen]:p-6"
           style={{
             height: typeof height === "number" ? `${height}px` : height,
             width: typeof width === "number" ? `${width}px` : width,

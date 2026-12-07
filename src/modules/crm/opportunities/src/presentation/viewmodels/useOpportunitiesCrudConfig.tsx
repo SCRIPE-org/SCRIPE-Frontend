@@ -213,7 +213,7 @@ export function useOpportunitiesCrudConfig(params: UseOpportunitiesCrudConfigPar
               {
                 label: t("crmOpportunities.bulk.assign", { defaultValue: "Assign" }),
                 icon: <UserCheck className="size-3.5" />,
-                requiredPermission: CRM_PERMISSIONS.OPPORTUNITIES_UPDATE,
+                requiredPermission: CRM_PERMISSIONS.RECORDS_ASSIGN,
                 onClick: async (ids: string[]) => onBulkAssign(ids),
               },
             ]
@@ -223,7 +223,7 @@ export function useOpportunitiesCrudConfig(params: UseOpportunitiesCrudConfigPar
               {
                 label: t("crmOpportunities.bulk.changeStage", { defaultValue: "Change stage" }),
                 icon: <ArrowRight className="size-3.5" />,
-                requiredPermission: CRM_PERMISSIONS.OPPORTUNITIES_UPDATE,
+                requiredPermission: CRM_PERMISSIONS.OPPORTUNITIES_STAGE,
                 onClick: async (ids: string[]) => onBulkStage(ids),
               },
             ]
@@ -235,7 +235,7 @@ export function useOpportunitiesCrudConfig(params: UseOpportunitiesCrudConfigPar
                   defaultValue: "Export selected",
                 }),
                 icon: <Download className="size-3.5" />,
-                requiredPermission: CRM_PERMISSIONS.OPPORTUNITIES_READ,
+                requiredPermission: CRM_PERMISSIONS.OPPORTUNITIES_EXPORT,
                 onClick: onBulkExport,
               },
             ]
@@ -408,11 +408,13 @@ export function useOpportunitiesCrudConfig(params: UseOpportunitiesCrudConfigPar
           label: tFn("crmOpportunities.actions.editOpportunity") || "Edit opportunity",
           icon: <Pencil className="size-3.5" />,
           isEdit: true,
+          requiredPermission: CRM_PERMISSIONS.OPPORTUNITIES_UPDATE,
           onClick: handleSelectOpportunity,
         },
         {
           label: tFn("crmOpportunities.actions.moveStage") || "Move Stage",
           icon: <ArrowRight className="size-3.5" />,
+          requiredPermission: CRM_PERMISSIONS.OPPORTUNITIES_STAGE,
           show: (opp: CrmOpportunity) => opp.status === "Open",
           onClick: (opp: CrmOpportunity) => {
             const idx = sortedPipelineStages.findIndex((s) => s.stageKey === opp.stageKey);
@@ -426,6 +428,7 @@ export function useOpportunitiesCrudConfig(params: UseOpportunitiesCrudConfigPar
         {
           label: tFn("crmOpportunities.actions.closeWon") || "Close Won",
           icon: <CheckCircle className="size-3.5 text-success" />,
+          requiredPermission: CRM_PERMISSIONS.OPPORTUNITIES_CLOSE,
           show: (opp: CrmOpportunity) => opp.status === "Open",
           onClick: (opp: CrmOpportunity) => onOpenTransitionModal(opp, "default.closed_won"),
         },
@@ -433,18 +436,21 @@ export function useOpportunitiesCrudConfig(params: UseOpportunitiesCrudConfigPar
           label: tFn("crmOpportunities.actions.closeLost") || "Close Lost",
           icon: <XCircle className="size-3.5 text-destructive" />,
           variant: "destructive" as const,
+          requiredPermission: CRM_PERMISSIONS.OPPORTUNITIES_CLOSE,
           show: (opp: CrmOpportunity) => opp.status === "Open",
           onClick: (opp: CrmOpportunity) => onOpenTransitionModal(opp, "default.closed_lost"),
         },
         {
           label: tFn("crmOpportunities.actions.assignOwner") || "Assign Owner",
           icon: <UserCheck className="size-3.5" />,
+          requiredPermission: CRM_PERMISSIONS.RECORDS_ASSIGN,
           show: (opp: CrmOpportunity) => opp.status === "Open",
           onClick: openAssignOwnerDialog,
         },
         {
           label: tFn("crmOpportunities.actions.reopen") || "Reopen",
           icon: <RotateCcw className="size-3.5 text-nx-accent" />,
+          requiredPermission: CRM_PERMISSIONS.OPPORTUNITIES_REOPEN,
           show: (opp: CrmOpportunity) => opp.status !== "Open",
           onClick: (opp: CrmOpportunity) => onOpenTransitionModal(opp, "default.discovery"),
         },

@@ -162,7 +162,7 @@ export function ImportDataModal({
                 className={`rounded-full px-2 py-0.5 ${
                   importStep >= 1
                     ? "text-nx-on-fill bg-nx-accent"
-                    : "bg-nx-surfaceSubtle text-nx-ink-3"
+                    : "bg-nx-surface-subtle text-nx-ink-3"
                 }`}
               >
                 1
@@ -172,7 +172,7 @@ export function ImportDataModal({
                 className={`rounded-full px-2 py-0.5 ${
                   importStep >= 2
                     ? "text-nx-on-fill bg-nx-accent"
-                    : "bg-nx-surfaceSubtle text-nx-ink-3"
+                    : "bg-nx-surface-subtle text-nx-ink-3"
                 }`}
               >
                 2
@@ -182,7 +182,7 @@ export function ImportDataModal({
                 className={`rounded-full px-2 py-0.5 ${
                   importStep >= 3
                     ? "text-nx-on-fill bg-nx-accent"
-                    : "bg-nx-surfaceSubtle text-nx-ink-3"
+                    : "bg-nx-surface-subtle text-nx-ink-3"
                 }`}
               >
                 3
@@ -192,7 +192,7 @@ export function ImportDataModal({
                 className={`rounded-full px-2 py-0.5 ${
                   importStep === 4
                     ? "bg-nx-accent text-nx-on-fill"
-                    : "bg-nx-surfaceSubtle text-nx-ink-3"
+                    : "bg-nx-surface-subtle text-nx-ink-3"
                 }`}
               >
                 4
@@ -269,7 +269,7 @@ export function ImportDataModal({
                 <Label className="text-xs font-bold uppercase tracking-wider text-nx-ink-2">
                   {t("venueReports.import.upload")}
                 </Label>
-                <Label className="rounded-nx-xl bg-nx-surfaceSubtle/40 hover:bg-nx-surfaceSubtle/70 flex cursor-pointer flex-col items-center justify-center border-2 border-dashed border-nx-line p-8 transition-colors hover:border-nx-accent">
+                <Label className="rounded-nx-xl bg-nx-surface-subtle hover:bg-nx-surface-subtle flex cursor-pointer flex-col items-center justify-center border-2 border-dashed border-nx-line p-8 transition-colors hover:border-nx-accent">
                   <UploadCloud className="mb-2 size-10 text-nx-accent" />
                   <span className="text-sm font-semibold text-nx-ink">
                     {t("venueReports.import.dropFile")}
@@ -536,7 +536,7 @@ export function ImportDataModal({
                   <h3 className="text-lg font-bold text-nx-ink">
                     {t("venueReports.import.completed")}
                   </h3>
-                  <div className="bg-nx-surfaceSubtle space-y-2 rounded-xl border border-nx-line p-4 text-xs">
+                  <div className="bg-nx-surface-subtle space-y-2 rounded-xl border border-nx-line p-4 text-xs">
                     <div className="flex justify-between">
                       <span className="text-nx-ink-2">
                         {t("venueReports.import.successfulRecords")}
@@ -555,7 +555,7 @@ export function ImportDataModal({
                     </div>
                   </div>
                   {importSummaryResult.errors.length > 0 && (
-                    <div className="bg-nx-surfaceSubtle space-y-2 rounded-xl border border-nx-line p-4 text-start text-xs">
+                    <div className="bg-nx-surface-subtle space-y-2 rounded-xl border border-nx-line p-4 text-start text-xs">
                       <h4 className="font-semibold text-nx-ink">
                         {t("venueReports.import.rowErrors")}
                       </h4>

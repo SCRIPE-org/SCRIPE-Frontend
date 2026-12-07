@@ -649,7 +649,7 @@ describe("DataGrid Responsive Workbench", () => {
         .getByText("Academy Expansion")
         .closest("td") as HTMLElement;
       expect(firstRowCell.style.minWidth).toBe("144px");
-      expect(firstRowCell).toHaveClass("min-w-0", "[&>*]:!min-w-0");
+      expect(firstRowCell).toHaveClass("min-w-0", "[&>*]:min-w-0!");
 
       // Direct budget check on 7-column Opportunities layout at 1126px (`+32px` cell padding overhead trims `ownerUserId` so scrollWidth <= clientWidth)
       const laptopCols: DataGridColumn<Record<string, unknown>>[] = [

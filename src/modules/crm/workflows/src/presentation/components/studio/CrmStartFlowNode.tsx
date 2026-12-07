@@ -48,7 +48,7 @@ function CrmStartFlowNodeComponent({ id, data, selected }: NodeProps<StartFlowNo
         id="left-2"
         data-testid="node-port-start-left-2"
         data-port-id="left-2"
-        className="!w-2 !h-2 !rounded-full !bg-success !border !border-nx-surface hover:!scale-150 transition-transform !cursor-crosshair opacity-80 hover:opacity-100 z-30"
+        className="w-2! h-2! rounded-full! bg-success! border! border-nx-surface! hover:scale-150! transition-transform cursor-crosshair! opacity-80 hover:opacity-100 z-30"
       />
       <Handle
         type="source"
@@ -56,7 +56,7 @@ function CrmStartFlowNodeComponent({ id, data, selected }: NodeProps<StartFlowNo
         id="right-2"
         data-testid="node-port-start-right-2"
         data-port-id="right-2"
-        className="!w-2 !h-2 !rounded-full !bg-success !border !border-nx-surface hover:!scale-150 transition-transform !cursor-crosshair opacity-80 hover:opacity-100 z-30"
+        className="w-2! h-2! rounded-full! bg-success! border! border-nx-surface! hover:scale-150! transition-transform cursor-crosshair! opacity-80 hover:opacity-100 z-30"
       />
       <Handle
         type="source"
@@ -64,7 +64,7 @@ function CrmStartFlowNodeComponent({ id, data, selected }: NodeProps<StartFlowNo
         id="bottom-2"
         data-testid="node-port-start-bottom-2"
         data-port-id="bottom-2"
-        className="!w-2 !h-2 !rounded-full !bg-success !border !border-nx-surface hover:!scale-150 transition-transform !cursor-crosshair opacity-80 hover:opacity-100 z-30"
+        className="w-2! h-2! rounded-full! bg-success! border! border-nx-surface! hover:scale-150! transition-transform cursor-crosshair! opacity-80 hover:opacity-100 z-30"
       />
     </div>
   );

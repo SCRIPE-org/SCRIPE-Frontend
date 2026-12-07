@@ -49,14 +49,14 @@ export function VenueOverviewResourceActivity({ items, t }: Props) {
 
       <CardContent>
         {items.length === 0 ? (
-          <div className="bg-nx-surfaceSubtle flex h-40 items-center justify-center rounded-nx-sm border border-dashed border-nx-line p-4 text-center text-xs text-nx-ink-3">
+          <div className="bg-nx-surface-subtle flex h-40 items-center justify-center rounded-nx-sm border border-dashed border-nx-line p-4 text-center text-xs text-nx-ink-3">
             {t("venueOverview.resourceActivity.noResources")}
           </div>
         ) : (
           <div className="divide-y divide-nx-line overflow-hidden rounded-nx-sm border border-nx-line">
             {items.map((item) => {
               let labelText = t("venueOverview.resourceActivity.status.noActiveBooking");
-              let badgeStyle = "border-nx-line bg-nx-surfaceSubtle text-nx-ink-3";
+              let badgeStyle = "border-nx-line bg-nx-surface-subtle text-nx-ink-3";
 
               if (item.statusLabel === "checkedIn" && item.currentOrNextEndUtc) {
                 const endLocalTime = formatTimeString(item.currentOrNextEndUtc);
@@ -78,7 +78,7 @@ export function VenueOverviewResourceActivity({ items, t }: Props) {
                   className="flex items-center justify-between gap-3 p-3 text-xs transition-colors hover:bg-nx-hover"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="rounded-nx-xs bg-nx-surfaceSubtle flex size-7 shrink-0 items-center justify-center border border-nx-line text-nx-ink-2">
+                    <div className="rounded-nx-xs bg-nx-surface-subtle flex size-7 shrink-0 items-center justify-center border border-nx-line text-nx-ink-2">
                       <Layers className="size-3.5" aria-hidden="true" />
                     </div>
                     <span className="truncate font-semibold text-nx-ink">{item.resourceName}</span>

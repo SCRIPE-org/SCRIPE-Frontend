@@ -34,7 +34,7 @@ export function GuestPortalEmptyState({
           </p>
         </div>
 
-        <div className="bg-nx-surfaceSubtle border-nx-line rounded-nx-md border p-3.5 text-xs text-nx-ink-3">
+        <div className="bg-nx-surface-subtle border-nx-line rounded-nx-md border p-3.5 text-xs text-nx-ink-3">
           {t("guestPortal.errors.contactVenue")}
         </div>
 

@@ -493,11 +493,11 @@ describe("NexusSecondaryRail RailHeader start-page toggle", () => {
     expect(launcherBtn.parentElement?.className).toContain("flex-col");
     expect(launcherBtn.parentElement?.className).not.toContain("gap-2");
     expect(launcherBtn.className).toContain("w-full");
-    expect(launcherBtn.className).toContain("!whitespace-normal");
+    expect(launcherBtn.className).toContain("whitespace-normal!");
     expect(launcherBtn.querySelector("span")?.className).not.toContain("truncate");
 
     expect(allWorkspacesBtn.className).toContain("w-full");
-    expect(allWorkspacesBtn.className).toContain("!whitespace-normal");
+    expect(allWorkspacesBtn.className).toContain("whitespace-normal!");
     expect(allWorkspacesBtn.querySelector("span")?.className).not.toContain("truncate");
   });
 });

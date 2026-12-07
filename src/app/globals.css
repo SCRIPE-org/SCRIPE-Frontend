@@ -1,10 +1,246 @@
 /* ========================================
-   IMPORTS & TAILWIND DIRECTIVES
+   IMPORTS & TAILWIND v4 DIRECTIVES
    ======================================== */
+@import "tailwindcss";
+@import "tw-animate-css";
 @import "./fonts.css";
 @import "./tenant-dashboard-widgets.css";
 @import "sileo/styles.css";
 @import "./academy-effects.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-arabic: var(--font-cairo), system-ui, sans-serif;
+
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-warning-strong: hsl(var(--warning-strong));
+  --color-warning-strong-foreground: hsl(var(--warning-strong-foreground));
+  --color-info: hsl(var(--info));
+  --color-info-foreground: hsl(var(--info-foreground));
+  --color-scrim: var(--scrim);
+
+  --color-nx-ground: var(--nx-ground, hsl(var(--background)));
+  --color-nx-surface: var(--nx-surface, hsl(var(--card)));
+  --color-nx-surface-subtle: var(--nx-raised, hsl(var(--muted)));
+  --color-nx-raised: var(--nx-raised, hsl(var(--muted)));
+  --color-nx-raised-2: var(--nx-raised-2, hsl(var(--accent)));
+  --color-nx-line: var(--nx-line, hsl(var(--border)));
+  --color-nx-line-hi: var(--nx-line-hi, hsl(var(--border)));
+  --color-nx-ink: var(--nx-ink, hsl(var(--foreground)));
+  --color-nx-ink-2: var(--nx-ink-2, hsl(var(--muted-foreground)));
+  --color-nx-ink-3: var(--nx-ink-3, hsl(var(--muted-foreground)));
+  --color-nx-accent: var(--nx-accent, hsl(var(--primary)));
+  --color-nx-accent-fill: var(--nx-accent-fill, hsl(var(--primary)));
+  --color-nx-accent-wash: var(--nx-accent-wash, hsl(var(--primary) / 0.14));
+  --color-nx-selected: var(--nx-selected, var(--nx-accent-wash));
+  --color-nx-on-fill: var(--nx-on-fill, hsl(var(--primary-foreground)));
+  --color-nx-secondary: var(--nx-secondary, hsl(var(--info)));
+  --color-nx-popover: var(--nx-popover, hsl(var(--popover)));
+  --color-nx-hover: var(--nx-hover, hsl(var(--accent)));
+  --color-nx-scrim: var(--nx-scrim, var(--scrim));
+  --color-nx-danger: var(--nx-danger, hsl(var(--destructive)));
+  --color-nx-warning: var(--nx-warning, hsl(var(--warning)));
+  --color-nx-warning-strong: var(--nx-warning-strong, hsl(var(--warning-strong)));
+  --color-nx-info: var(--nx-info, hsl(var(--info)));
+  --color-nx-success: var(--nx-success, hsl(var(--success)));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --ease-smooth-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-nx-enter: var(--nx-ease-enter, cubic-bezier(0.23, 1, 0.32, 1));
+  --ease-nx-exit: var(--nx-ease-exit, cubic-bezier(0.3, 0, 0.8, 0.15));
+
+  --shadow-nx-glow: var(--nx-glow, 0 0 0 0 transparent);
+  --shadow-nx-sm: var(--nx-shadow-sm, 0 1px 2px rgb(0 0 0 / 0.2));
+  --shadow-nx-popover: var(--nx-shadow-popover, 0 8px 24px -8px rgb(0 0 0 / 0.4));
+  --shadow-nx-modal: var(--nx-shadow-modal, 0 24px 64px -16px rgb(0 0 0 / 0.5));
+  --shadow-nx-bar-top: var(--nx-shadow-bar-top, 0 -8px 24px -8px rgb(0 0 0 / 0.4));
+  --shadow-nx-focus: var(--nx-focus, 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--ring)));
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-nx-sm: var(--nx-radius-sm, 6px);
+  --radius-nx-control: var(--nx-radius-control, 8px);
+  --radius-nx-md: var(--nx-radius-md, 10px);
+  --radius-nx-lg: var(--nx-radius-lg, 14px);
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-caret-blink: caret-blink 1.2s ease-out infinite;
+  --animate-nx-dot: nx-dot 1s ease-in-out infinite;
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+@keyframes caret-blink {
+  0%,
+  70%,
+  100% {
+    opacity: 1;
+  }
+  20%,
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes nx-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-25%);
+  }
+}
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  @media (width >= 1400px) {
+    max-width: 1400px;
+  }
+}
+
+@utility duration-nx-micro {
+  --tw-duration: var(--nx-t-micro, 140ms);
+  transition-duration: var(--nx-t-micro, 140ms);
+  animation-duration: var(--nx-t-micro, 140ms);
+}
+
+@utility duration-nx-standard {
+  --tw-duration: var(--nx-t-standard, 200ms);
+  transition-duration: var(--nx-t-standard, 200ms);
+  animation-duration: var(--nx-t-standard, 200ms);
+}
+
+@utility duration-nx-panel {
+  --tw-duration: var(--nx-t-panel, 300ms);
+  transition-duration: var(--nx-t-panel, 300ms);
+  animation-duration: var(--nx-t-panel, 300ms);
+}
+
+@utility slide-in-from-top-0.5 {
+  --tw-enter-translate-y: calc(var(--spacing) * -0.5);
+}
+
+@utility slide-in-from-bottom-0.5 {
+  --tw-enter-translate-y: calc(var(--spacing) * 0.5);
+}
+
+@utility slide-in-from-left-0.5 {
+  --tw-enter-translate-x: calc(var(--spacing) * -0.5);
+}
+
+@utility slide-in-from-right-0.5 {
+  --tw-enter-translate-x: calc(var(--spacing) * 0.5);
+}
+
+@utility z-base {
+  z-index: 0;
+}
+
+@utility z-raised {
+  z-index: 10;
+}
+
+@utility z-header {
+  z-index: 100;
+}
+
+@utility z-sticky {
+  z-index: 200;
+}
+
+@utility z-blur {
+  z-index: 998;
+}
+
+@utility z-overlay {
+  z-index: 999;
+}
+
+@utility z-modal {
+  z-index: 1000;
+}
+
+@utility z-dropdown {
+  z-index: 1050;
+}
+
+@utility z-popover {
+  z-index: 1060;
+}
+
+@utility z-sudo-overlay {
+  z-index: 1070;
+}
+
+@utility z-sudo-modal {
+  z-index: 1075;
+}
+
+@utility z-sudo-popover {
+  z-index: 1080;
+}
+
+@utility z-toast {
+  z-index: 1100;
+}
+
+@utility z-tooltip {
+  z-index: 1200;
+}
 
 /* ============================================================================
    SILEO TOAST SYSTEM — NEXUS DESIGN SYSTEM INTEGRATION & OVERRIDES
@@ -181,9 +417,6 @@ html:root[data-high-contrast="true"] [data-sileo-toast] {
 [dir="rtl"] [data-sileo-button] {
   margin-inline-start: auto;
 }
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
 
 /* ============================================================================
    RADIX HIDDEN BUBBLE INPUTS — SUPPRESS CHROME'S NATIVE CONTROLS & ICONS
@@ -510,7 +743,7 @@ html[data-reduced-motion="true"] .scripe-fade-in {
 :root {
   --font-inter: "Inter", sans-serif;
   --font-cairo: "Cairo", sans-serif;
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-size-base: 16px;
   --spacing-unit: 1rem;
 
@@ -4052,6 +4285,11 @@ html {
   body {
     @apply bg-background font-sans text-foreground;
   }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 /* ========================================
@@ -4104,7 +4342,7 @@ html[data-bg-mode="gradient"] body > div > div > div.min-h-screen {
 
 html[lang="ar"],
 [lang="ar"] {
-  --font-sans: var(--font-cairo) !important;
+  --font-sans: var(--font-cairo), system-ui, sans-serif !important;
 }
 
 /* ========================================
