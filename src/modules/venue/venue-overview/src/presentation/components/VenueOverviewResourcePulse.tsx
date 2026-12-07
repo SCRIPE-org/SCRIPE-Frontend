@@ -50,7 +50,7 @@ export function VenueOverviewResourcePulse({ items, t }: Props) {
 
         {/* Compact Summary Metric Pills */}
         <div className="grid grid-cols-4 gap-2 pt-2 text-center">
-          <div className="rounded-nx-xs bg-nx-surfaceSubtle border border-nx-line p-2">
+          <div className="rounded-nx-xs bg-nx-surface-subtle border border-nx-line p-2">
             <span className="block text-xs font-bold tabular-nums text-nx-ink">
               {totalResources}
             </span>
@@ -70,7 +70,7 @@ export function VenueOverviewResourcePulse({ items, t }: Props) {
               {t("venueOverview.resourcePulse.upcoming", { defaultValue: "Upcoming" })}
             </span>
           </div>
-          <div className="rounded-nx-xs bg-nx-surfaceSubtle border border-nx-line p-2 text-nx-ink-3">
+          <div className="rounded-nx-xs bg-nx-surface-subtle border border-nx-line p-2 text-nx-ink-3">
             <span className="block text-xs font-bold tabular-nums">{noActiveCount}</span>
             <span className="block truncate text-[10px]">
               {t("venueOverview.resourcePulse.idle", { defaultValue: "No Booking" })}
@@ -93,7 +93,7 @@ export function VenueOverviewResourcePulse({ items, t }: Props) {
               let labelText = t("venueOverview.resourceActivity.status.noActiveBooking", {
                 defaultValue: "No active booking",
               });
-              let badgeStyle = "border-nx-line bg-nx-surfaceSubtle text-nx-ink-3";
+              let badgeStyle = "border-nx-line bg-nx-surface-subtle text-nx-ink-3";
 
               if (item.statusLabel === "checkedIn" && item.currentOrNextEndUtc) {
                 const endLocalTime = item.currentOrNextEndUtc.slice(11, 16);
@@ -114,10 +114,10 @@ export function VenueOverviewResourcePulse({ items, t }: Props) {
               return (
                 <div
                   key={item.resourceId}
-                  className="hover:bg-nx-surfaceSubtle/50 group flex items-center justify-between gap-3 p-3 text-xs transition-colors"
+                  className="hover:bg-nx-surface-subtle group flex items-center justify-between gap-3 p-3 text-xs transition-colors"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="rounded-nx-xs bg-nx-surfaceSubtle flex size-7 shrink-0 items-center justify-center border border-nx-line text-nx-accent">
+                    <div className="rounded-nx-xs bg-nx-surface-subtle flex size-7 shrink-0 items-center justify-center border border-nx-line text-nx-accent">
                       {SportIcon}
                     </div>
                     <Link

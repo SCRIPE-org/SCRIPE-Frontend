@@ -5,7 +5,53 @@
  * and grouping helpers for `PermissionProvenanceGraph`.
  */
 import { Briefcase, Building2, CreditCard, Lock, MessageSquare, Shield, Users } from "lucide-react";
+import { extractPermissionResource } from "@core/common/types/permissions";
 import type { PermissionProvenanceNode } from "../../domain/entities/SovereignAccountEntities";
+
+/**
+ * Resolves the deduplicated list of restricted field keys affecting a permission code
+ * by combining explicit node-level FLS metadata with session-level `restrictedFields`
+ * keyed by either exact permission code or canonical resource (e.g. `crm.opportunities`).
+ */
+export function resolvePermissionRestrictedFields(
+  permissionCode: string,
+  sessionRestrictedFields?: Record<string, string[]> | null,
+  nodeRestrictedFields?: readonly string[] | null,
+): string[] {
+  const seen = new Set<string>();
+  const merged: string[] = [];
+
+  const appendFields = (fields?: readonly string[] | null) => {
+    if (!Array.isArray(fields)) return;
+    for (const raw of fields) {
+      const trimmed = typeof raw === "string" ? raw.trim() : "";
+      if (!trimmed) continue;
+      const key = trimmed.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        merged.push(trimmed);
+      }
+    }
+  };
+
+  appendFields(nodeRestrictedFields);
+
+  const normalizedCode = permissionCode.trim().toLowerCase();
+  if (normalizedCode && sessionRestrictedFields && typeof sessionRestrictedFields === "object") {
+    const canonicalResource = extractPermissionResource(permissionCode).trim().toLowerCase();
+    for (const [mapKey, fields] of Object.entries(sessionRestrictedFields)) {
+      const normalizedKey = mapKey.trim().toLowerCase();
+      if (
+        normalizedKey === normalizedCode ||
+        (canonicalResource.length > 0 && normalizedKey === canonicalResource)
+      ) {
+        appendFields(fields);
+      }
+    }
+  }
+
+  return merged;
+}
 
 /** Derived privilege tier for a permission capability code. */
 export type AccessLevel = "full" | "edit" | "view";
@@ -20,6 +66,8 @@ export interface MappedPermissionItem {
   branchScope: string;
   editionSource: string;
   sourceDelegation?: string;
+  isFieldRestricted: boolean;
+  restrictedFields: string[];
 }
 
 /** Domain-grouped collection of mapped capabilities for accordion display. */
@@ -135,6 +183,9 @@ export function buildMappedPermissions(params: {
         editionName ||
         (isPlatformAdmin ? t("profile.rail.globalControlPlane") : "—"),
       sourceDelegation: node?.delegationSource ?? undefined,
+      restrictedFields: node?.restrictedFields ?? [],
+      isFieldRestricted:
+        Boolean(node?.isFieldRestricted) || (node?.restrictedFields?.length ?? 0) > 0,
     };
   });
 }

@@ -10,6 +10,7 @@ import { container } from "@modules/profile/di";
 import type { SovereignActivityQuery } from "../../domain/entities/SovereignAccountEntities";
 import type { RequestBreakGlassPayload } from "../../domain/interfaces/ISovereignAccountRepository";
 import { sovereignAccountKeys } from "../utils/sovereignAccountKeys";
+import { resolvePermissionRestrictedFields } from "../utils/permission-provenance.utils";
 
 /** Queries governance state and mutates time-bounded authority delegations. */
 export function useSovereignGovernanceSlice() {
@@ -48,6 +49,7 @@ export function useSovereignGovernanceSlice() {
 
 /** Presentation ViewModel formatting role provenance and delegation actions. */
 export function useAccountGovernanceSliceViewModel() {
+  const sessionRestrictedFields = useAppStore((s) => s.restrictedFields);
   const {
     data,
     isLoading,
@@ -68,14 +70,23 @@ export function useAccountGovernanceSliceViewModel() {
           isDelegationFeatureEnabled: data.isDelegationFeatureEnabled,
           allowedBranches: data.allowedBranches,
           assignedRoles: data.assignedRoles,
-          effectivePermissions: data.provenanceGraph.map((p) => ({
-            permission: p.permissionCode,
-            domain: p.domain,
-            sourceEdition: p.editionSource,
-            sourceBranch: p.branchScope,
-            sourceRole: p.grantingRole,
-            sourceDelegation: p.delegationSource ?? undefined,
-          })),
+          effectivePermissions: data.provenanceGraph.map((p) => {
+            const restrictedFields = resolvePermissionRestrictedFields(
+              p.permissionCode,
+              sessionRestrictedFields,
+              p.restrictedFields,
+            );
+            return {
+              permission: p.permissionCode,
+              domain: p.domain,
+              sourceEdition: p.editionSource,
+              sourceBranch: p.branchScope,
+              sourceRole: p.grantingRole,
+              sourceDelegation: p.delegationSource ?? undefined,
+              isFieldRestricted: Boolean(p.isFieldRestricted) || restrictedFields.length > 0,
+              restrictedFields,
+            };
+          }),
           delegations: data.delegations.map((d) => ({
             id: d.id,
             delegateAdminId: d.delegateAdminId,

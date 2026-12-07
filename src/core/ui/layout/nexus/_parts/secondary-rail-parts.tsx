@@ -528,7 +528,7 @@ export function RailHeader({
         <DropdownMenuContent
           align="end"
           sideOffset={6}
-          className="w-52 border-nx-line bg-nx-popover opacity-100 !animate-none"
+          className="w-52 border-nx-line bg-nx-popover opacity-100 animate-none!"
         >
           {startPageAction.kind === "settable" && (
             <DropdownMenuItem

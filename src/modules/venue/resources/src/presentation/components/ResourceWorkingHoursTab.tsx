@@ -126,7 +126,7 @@ export function ResourceWorkingHoursTab({ vm }: Props) {
                 className={`flex cursor-pointer items-start gap-3 rounded-nx-md border p-3.5 transition-all ${
                   isOpen247
                     ? "bg-nx-accent-wash border-nx-accent ring-1 ring-nx-accent"
-                    : "hover:bg-nx-surfaceSubtle border-nx-line"
+                    : "hover:bg-nx-surface-subtle border-nx-line"
                 }`}
               >
                 <RadioGroupItem id="res-hours-open247" value="open247" className="mt-1" />
@@ -154,7 +154,7 @@ export function ResourceWorkingHoursTab({ vm }: Props) {
                 className={`flex cursor-pointer items-start gap-3 rounded-nx-md border p-3.5 transition-all ${
                   !isOpen247
                     ? "bg-nx-accent-wash border-nx-accent ring-1 ring-nx-accent"
-                    : "hover:bg-nx-surfaceSubtle border-nx-line"
+                    : "hover:bg-nx-surface-subtle border-nx-line"
                 }`}
               >
                 <RadioGroupItem id="res-hours-custom" value="custom" className="mt-1" />
@@ -199,7 +199,7 @@ export function ResourceWorkingHoursTab({ vm }: Props) {
                       <div
                         key={day}
                         className={`flex items-center justify-between p-3 text-xs ${
-                          closed ? "bg-nx-surfaceSubtle/50 opacity-60" : ""
+                          closed ? "bg-nx-surface-subtle opacity-60" : ""
                         }`}
                       >
                         <div className="flex items-center gap-3">
@@ -268,7 +268,7 @@ export function ResourceWorkingHoursTab({ vm }: Props) {
       </Card>
 
       {/* Advanced Availability Escape Hatch */}
-      <Card className="border-nx-line bg-nx-surfaceSubtle/40">
+      <Card className="border-nx-line bg-nx-surface-subtle">
         <CardContent className="flex items-center justify-between p-4">
           <div className="space-y-0.5">
             <p className="text-xs font-semibold text-nx-ink">

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useAppStore } from "@core/store/useAppStore";
 import { toast } from "@core/ui/sileo-toast";
 import {
   useAccountContextSliceViewModel,
@@ -21,6 +22,7 @@ import {
 import { GovernanceBreakGlassSection } from "../sections/governance/GovernanceBreakGlassSection";
 import { GrantDelegationModal } from "../sections/governance/GrantDelegationModal";
 import { RevokeDelegationModal } from "../sections/governance/RevokeDelegationModal";
+import { resolvePermissionRestrictedFields } from "../utils/permission-provenance.utils";
 import { isSudoCancelledError } from "../utils/sudoElevation";
 
 /**
@@ -29,6 +31,7 @@ import { isSudoCancelledError } from "../utils/sudoElevation";
  */
 export function AccountGovernanceView() {
   const { t } = useI18n();
+  const sessionRestrictedFields = useAppStore((s) => s.restrictedFields);
   const { principalContext, featureFlags } = useAccountContextSliceViewModel();
   const {
     governance,
@@ -87,15 +90,23 @@ export function AccountGovernanceView() {
   const assignedRoleNames = (governance?.assignedRoles ?? []).map((r) => r.name).filter(Boolean);
   const allowedBranches = governance?.allowedBranches ?? [];
   const effectivePermissions = governance?.effectivePermissions ?? [];
-  const provenanceNodes: PermissionProvenanceNode[] = effectivePermissions.map((p) => ({
-    permissionCode: p.permission,
-    domain: p.domain,
-    editionSource: p.sourceEdition,
-    branchScope: p.sourceBranch,
-    grantingRole: p.sourceRole,
-    delegationSource: p.sourceDelegation ?? null,
-    isFieldRestricted: false,
-  }));
+  const provenanceNodes: PermissionProvenanceNode[] = effectivePermissions.map((p) => {
+    const restrictedFields = resolvePermissionRestrictedFields(
+      p.permission,
+      sessionRestrictedFields,
+      p.restrictedFields,
+    );
+    return {
+      permissionCode: p.permission,
+      domain: p.domain,
+      editionSource: p.sourceEdition,
+      branchScope: p.sourceBranch,
+      grantingRole: p.sourceRole,
+      delegationSource: p.sourceDelegation ?? null,
+      isFieldRestricted: Boolean(p.isFieldRestricted) || restrictedFields.length > 0,
+      restrictedFields,
+    };
+  });
   const delegations: GovernanceDelegationItem[] = governance?.delegations ?? [];
   const delegationAllowed =
     isPlatformAdmin ||

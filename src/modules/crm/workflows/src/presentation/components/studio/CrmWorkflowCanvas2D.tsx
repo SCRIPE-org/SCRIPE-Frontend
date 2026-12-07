@@ -241,7 +241,7 @@ function ManagedReactFlowCanvas(props: CrmWorkflowCanvas2DProps) {
         >
           <Controls
             showInteractive={false}
-            className="!bg-nx-surface !border !border-nx-line !shadow-none !rounded-md overflow-hidden"
+            className="bg-nx-surface! border! border-nx-line! shadow-none! rounded-md! overflow-hidden"
           />
           <Background
             variant={BackgroundVariant.Dots}
@@ -277,7 +277,7 @@ function ManagedReactFlowCanvas(props: CrmWorkflowCanvas2DProps) {
                   }}
                   nodeBorderRadius={3}
                   maskColor="color-mix(in srgb, var(--nx-ink-3) 18%, transparent)"
-                  className="!bg-nx-surface !border !border-nx-line !rounded-md overflow-hidden"
+                  className="bg-nx-surface! border! border-nx-line! rounded-md! overflow-hidden"
                 />
               </div>
             </Panel>

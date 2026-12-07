@@ -174,7 +174,7 @@ export function WorkspaceStartPagesSection({
           <Alert
             variant="warning"
             data-testid="workspace-start-impersonation-alert"
-            className="border-warning-strong/60 bg-warning/20 !animate-none [&>svg]:text-warning"
+            className="border-warning-strong/60 bg-warning/20 animate-none! [&>svg]:text-warning"
           >
             <Lock className="h-4 w-4" aria-hidden="true" />
             <AlertDescription className="text-xs leading-relaxed text-nx-ink">

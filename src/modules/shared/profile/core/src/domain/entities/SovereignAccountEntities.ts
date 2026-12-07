@@ -210,6 +210,7 @@ export interface PermissionProvenanceNode {
   grantingRole: string;
   delegationSource?: string | null;
   isFieldRestricted: boolean;
+  restrictedFields?: string[];
 }
 
 /**

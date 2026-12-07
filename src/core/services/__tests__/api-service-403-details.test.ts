@@ -40,6 +40,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import type { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from "axios";
 import { ApiService } from "../api.service";
+import { ERROR_CODES } from "@core/common/error-handler";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import { useSudoStore } from "@core/store/useSudoStore";
 // Read-only import of the consumer whose shipped UI state the Case 2 defect made unreachable.
@@ -260,6 +261,64 @@ describe("ApiService 403 handling", () => {
       // made on purpose and shows up as a failing test rather than as an unreviewed side effect of
       // editing the Case 2 branch.
       expect(rejection.details).toBeUndefined();
+    });
+  });
+
+  describe("Case 1b — TENANT_ISOLATION_VIOLATION (Multi-DB RLS & TenantWriteGuard)", () => {
+    afterEach(() => {
+      vi.mocked(localStorage.getItem).mockReset();
+    });
+
+    it("clears stale X-Tenant-Context and rejects with EN localized message on errorCode match", async () => {
+      vi.mocked(localStorage.getItem).mockImplementation((key: string) =>
+        key === STORAGE_KEYS.LANGUAGE ? "en" : null,
+      );
+      service.setTenantContext("stale-tenant-id");
+      sessionStorage.setItem(
+        STORAGE_KEYS.tenant_context,
+        JSON.stringify({ id: "stale-tenant-id" }),
+      );
+
+      const body = {
+        statusCode: 403,
+        errorCode: ERROR_CODES.TENANT_ISOLATION_VIOLATION,
+        message: "Access denied: tenant isolation policy violation.",
+      };
+      const rejection = (await rejectionOf(handler, forbiddenError(body))) as RejectedValue & {
+        status?: number;
+        code?: string;
+      };
+
+      expect(service.getTenantContext()).toBeNull();
+      expect(sessionStorage.getItem(STORAGE_KEYS.tenant_context)).toBeNull();
+      expect(rejection.message).toBe(
+        "Access denied: tenant isolation policy prevented this action.",
+      );
+      expect(rejection.status).toBe(403);
+      expect(rejection.code).toBe(ERROR_CODES.TENANT_ISOLATION_VIOLATION);
+      expect(rejection.details).toBe(body);
+      expect(location.href).toBe("http://localhost/dashboard");
+    });
+
+    it("surfaces Arabic localized message when UI language is ar and handles error-field shape", async () => {
+      vi.mocked(localStorage.getItem).mockImplementation((key: string) =>
+        key === STORAGE_KEYS.LANGUAGE ? "ar" : null,
+      );
+      const body = {
+        error: ERROR_CODES.TENANT_ISOLATION_VIOLATION,
+        message: "Access denied: tenant isolation policy violation.",
+      };
+
+      const rejection = (await rejectionOf(handler, forbiddenError(body))) as RejectedValue & {
+        status?: number;
+        code?: string;
+      };
+
+      expect(rejection.message).toBe("تم رفض الوصول: منعت سياسة عزل المستأجرين هذا الإجراء.");
+      expect(rejection.status).toBe(403);
+      expect(rejection.code).toBe(ERROR_CODES.TENANT_ISOLATION_VIOLATION);
+      expect(rejection.details).toBe(body);
+      expect(location.href).toBe("http://localhost/dashboard");
     });
   });
 

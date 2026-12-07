@@ -425,7 +425,7 @@ export function NexusPrimaryRail({
               showName={false}
               side={isRTL ? "left" : "right"}
               align="end"
-              className="h-[40px] w-[40px] cursor-pointer rounded-full border-[1.5px] border-nx-line !p-0 shadow-nx-sm transition-[border-color,box-shadow,background-color] duration-nx-micro ease-nx-enter hover:border-nx-line-hi hover:bg-nx-hover data-[state=open]:border-nx-accent motion-reduce:transition-none"
+              className="h-[40px] w-[40px] cursor-pointer rounded-full border-[1.5px] border-nx-line p-0! shadow-nx-sm transition-[border-color,box-shadow,background-color] duration-nx-micro ease-nx-enter hover:border-nx-line-hi hover:bg-nx-hover data-[state=open]:border-nx-accent motion-reduce:transition-none"
             />
           </div>
         </div>

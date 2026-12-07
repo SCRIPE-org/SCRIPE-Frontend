@@ -42,7 +42,7 @@ function statusBlockClasses(status: OperationsCalendarBlock["status"]) {
     case "Held":
       return "border-warning/60 bg-warning/15 text-warning border-dashed hover:bg-warning/25 focus-visible:ring-warning";
     case "Completed":
-      return "border-nx-line bg-nx-surfaceSubtle text-nx-ink-2 hover:bg-nx-hover";
+      return "border-nx-line bg-nx-surface-subtle text-nx-ink-2 hover:bg-nx-hover";
     case "Confirmed":
     default:
       return "border-primary/50 bg-nx-accent-wash text-nx-accent hover:bg-nx-accent-wash focus-visible:ring-nx-accent";
@@ -114,7 +114,7 @@ export function VenueOverviewHeroTimeline({
           </div>
         </CardHeader>
         <CardContent className="p-8">
-          <div className="bg-nx-surfaceSubtle/50 flex flex-col items-center justify-center rounded-nx-md border border-dashed border-nx-line p-8 text-center text-xs text-nx-ink-3">
+          <div className="bg-nx-surface-subtle flex flex-col items-center justify-center rounded-nx-md border border-dashed border-nx-line p-8 text-center text-xs text-nx-ink-3">
             <Calendar className="mb-2 size-8 text-nx-ink-3" aria-hidden="true" />
             <p className="font-medium text-nx-ink">
               {t("venueOverview.resourceActivity.noResources", {
@@ -220,9 +220,9 @@ export function VenueOverviewHeroTimeline({
           <div className="relative overflow-x-auto" data-testid="hero-timeline-scroll">
             <div className="min-w-max" dir="ltr">
               {/* Time Slot Header Row */}
-              <div className="bg-nx-surfaceSubtle/60 sticky top-0 z-20 flex border-b border-nx-line">
+              <div className="bg-nx-surface-subtle sticky top-0 z-20 flex border-b border-nx-line">
                 <div
-                  className="bg-nx-surfaceSubtle sticky left-0 z-30 flex w-48 shrink-0 items-center border-r border-nx-line px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-nx-ink"
+                  className="bg-nx-surface-subtle sticky left-0 z-30 flex w-48 shrink-0 items-center border-r border-nx-line px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-nx-ink"
                   dir={direction}
                 >
                   {t("operationsCalendar.timeline.resource", { defaultValue: "Resource" })}
@@ -250,7 +250,7 @@ export function VenueOverviewHeroTimeline({
                 return (
                   <div
                     key={resource.id}
-                    className="hover:bg-nx-surfaceSubtle/30 group flex border-b border-nx-line transition-colors"
+                    className="hover:bg-nx-surface-subtle group flex border-b border-nx-line transition-colors"
                     style={{ minHeight: laneHeight }}
                     data-resource-id={resource.id}
                   >
@@ -259,7 +259,7 @@ export function VenueOverviewHeroTimeline({
                       className="sticky left-0 z-20 flex w-48 shrink-0 items-center gap-2.5 border-r border-nx-line bg-nx-surface px-3.5 py-2.5 shadow-[1px_0_0_0_var(--nx-line)]"
                       dir={direction}
                     >
-                      <div className="rounded-nx-xs bg-nx-surfaceSubtle flex size-7 shrink-0 items-center justify-center border border-nx-line text-nx-accent">
+                      <div className="rounded-nx-xs bg-nx-surface-subtle flex size-7 shrink-0 items-center justify-center border border-nx-line text-nx-accent">
                         {SportIcon}
                       </div>
                       <div className="min-w-0 flex-1">

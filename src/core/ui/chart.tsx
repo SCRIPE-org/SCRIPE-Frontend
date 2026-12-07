@@ -121,7 +121,7 @@ const CHART_CHROME = [
   // scratch on a dark card. Painting it the surface colour keeps the gap and
   // loses the glare, in both themes.
   "[&_.recharts-pie-sector_.recharts-sector]:stroke-nx-surface",
-  "[&_.recharts-legend-item-text]:!text-nx-ink-2",
+  "[&_.recharts-legend-item-text]:text-nx-ink-2!",
   // Hover affordances — a fill step behind the bars, a hairline for the
   // line/area crosshair. Neither is a coloured wash.
   "[&_.recharts-rectangle.recharts-tooltip-cursor]:fill-nx-raised",

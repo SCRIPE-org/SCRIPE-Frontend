@@ -577,7 +577,7 @@ export function VenueReportsView() {
             variant="outline"
             size="sm"
             onClick={() => setIsImportOpen(true)}
-            className="hover:bg-nx-surfaceSubtle h-9 gap-1.5 border-nx-line text-xs text-nx-ink"
+            className="hover:bg-nx-surface-subtle h-9 gap-1.5 border-nx-line text-xs text-nx-ink"
           >
             <Upload className="size-3.5" />
             <span>{t("venueReports.importAction")}</span>
@@ -623,7 +623,7 @@ export function VenueReportsView() {
         onValueChange={(val) => setCategory(val as ReportCategory)}
         className="w-full"
       >
-        <TabsList className="bg-nx-surfaceSubtle rounded-nx-xl grid h-auto w-full grid-cols-2 border border-nx-line p-1 md:grid-cols-4">
+        <TabsList className="bg-nx-surface-subtle rounded-nx-xl grid h-auto w-full grid-cols-2 border border-nx-line p-1 md:grid-cols-4">
           <TabsTrigger
             value="financial"
             className="data-[state=active]:gap-2 py-2.5 text-xs font-semibold data-[state=active]:bg-nx-surface"
@@ -685,7 +685,7 @@ export function VenueReportsView() {
                     <div className="flex items-center justify-between">
                       <Badge
                         variant={isUnspecified ? "destructive" : "outline"}
-                        className="bg-nx-surfaceSubtle border-nx-line font-mono text-xs font-bold text-nx-ink"
+                        className="bg-nx-surface-subtle border-nx-line font-mono text-xs font-bold text-nx-ink"
                       >
                         {isUnspecified ? t("venueReports.ui.unspecifiedCurrency") : curr}
                       </Badge>

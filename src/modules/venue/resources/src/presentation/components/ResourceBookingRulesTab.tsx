@@ -154,7 +154,7 @@ export function ResourceBookingRulesTab({ vm }: Props) {
           </div>
 
           <div className="border-nx-line space-y-2 border-t pt-2">
-            <div className="bg-nx-surfaceSubtle/30 flex items-start gap-3 rounded-nx-md border border-nx-line p-3.5">
+            <div className="bg-nx-surface-subtle flex items-start gap-3 rounded-nx-md border border-nx-line p-3.5">
               <Checkbox
                 id="allow-multi-slot"
                 checked={allowMultiSlot}

@@ -1204,6 +1204,11 @@ export const en = {
       nodeRole: "Granted Via Role",
       nodeBranchScope: "Authorized Branch Scope",
       nodeEditionEntitlement: "Licensed Edition Entitlement",
+      fieldRestrictedBadge: "Field-Restricted",
+      fieldRestrictedCountBadge: "{{count}} Restricted Field(s)",
+      nodeFieldRestrictions: "Field-Level Restrictions (FLS)",
+      fieldRestrictedGeneric:
+        "Some sensitive fields on this resource are restricted for your account.",
       cap: {
         crmPipelinesTitle: "Manage Sales Pipelines & Commercial Stages",
         crmPipelinesDesc:

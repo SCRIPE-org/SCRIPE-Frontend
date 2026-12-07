@@ -39,7 +39,7 @@ const CARD_MOTION =
 // flag is the only thing that reliably wins inside the reduce media query — it
 // is scoped to this element and to that query, and it buys a real a11y
 // guarantee rather than a decoration.
-const REDUCED_MOTION_GUARD = "motion-reduce:!transform-none motion-reduce:!transition-none";
+const REDUCED_MOTION_GUARD = "motion-reduce:transform-none! motion-reduce:transition-none!";
 
 const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => {

@@ -33,13 +33,13 @@ function CrmGlobalStubFlowNodeComponent({ data }: NodeProps) {
         type="source"
         position={Position.Bottom}
         id="bottom-2"
-        className="!w-2.5 !h-2.5 !rounded-full !bg-info !border !border-nx-line opacity-0 pointer-events-none"
+        className="w-2.5! h-2.5! rounded-full! bg-info! border! border-nx-line! opacity-0 pointer-events-none"
       />
       <Handle
         type="source"
         position={Position.Bottom}
         id="bottom-3"
-        className="!w-2.5 !h-2.5 !rounded-full !bg-info !border !border-nx-line opacity-0 pointer-events-none"
+        className="w-2.5! h-2.5! rounded-full! bg-info! border! border-nx-line! opacity-0 pointer-events-none"
       />
     </div>
   );

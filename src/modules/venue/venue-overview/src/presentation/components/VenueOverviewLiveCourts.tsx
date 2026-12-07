@@ -241,7 +241,7 @@ export function VenueOverviewLiveCourts({ items, overview, t }: VenueOverviewLiv
                       BOOKED
                     </span>
                   ) : (
-                    <span className="inline-flex items-center rounded-full border border-nx-line bg-nx-surfaceSubtle px-2 py-0.5 text-[10px] font-medium text-nx-ink-3">
+                    <span className="inline-flex items-center rounded-full border border-nx-line bg-nx-surface-subtle px-2 py-0.5 text-[10px] font-medium text-nx-ink-3">
                       IDLE
                     </span>
                   )}

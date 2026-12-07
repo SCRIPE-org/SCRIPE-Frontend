@@ -9,6 +9,7 @@ import axios, {
 } from "axios";
 import type { IApiService, MutationRequestOptions } from "../interfaces/api.interface";
 import { appLogger } from "@core/common/logger";
+import { ERROR_CODES } from "@core/common/error-handler";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { authBroadcast } from "@core/common/broadcast-auth";
 import { STORAGE_KEYS } from "../config/storage-keys";
@@ -405,6 +406,30 @@ export class ApiService implements IApiService {
             return Promise.reject(
               new Error(data.message || translateCore("errors.auth.tenantContextForbidden")),
             );
+          }
+
+          // Case 1b: Database / write-guard tenant isolation violation (TENANT_ISOLATION_VIOLATION).
+          // Clear any stale drill-down X-Tenant-Context and reject with localized messaging.
+          if (
+            data.errorCode === ERROR_CODES.TENANT_ISOLATION_VIOLATION ||
+            data.error === ERROR_CODES.TENANT_ISOLATION_VIOLATION
+          ) {
+            appLogger.warn(
+              "Tenant isolation violation (TENANT_ISOLATION_VIOLATION) — clearing stale tenant context if present",
+            );
+            if (typeof window !== "undefined" && sessionStorage.getItem(STORAGE_KEYS.tenant_context)) {
+              this.setTenantContext(null);
+              sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
+            } else if (this.tenantContextId) {
+              this.setTenantContext(null);
+            }
+            const isolationError = new Error(
+              translateCore("errors.auth.tenantIsolationViolation"),
+            ) as Error & { details?: unknown; status?: number; code?: string };
+            isolationError.details = error.response?.data ?? data;
+            isolationError.status = 403;
+            isolationError.code = ERROR_CODES.TENANT_ISOLATION_VIOLATION;
+            return Promise.reject(isolationError);
           }
 
           // Case 2: A scoped, business-rule rejection from our own Result/Error
