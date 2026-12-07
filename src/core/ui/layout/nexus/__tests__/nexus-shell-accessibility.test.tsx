@@ -511,7 +511,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
       expect(screen.getByTestId("tenant-switcher-dialog")).toBeInTheDocument();
     });
 
-    it("uses !rounded-full and compact mobile width cap on TopbarContextPill, preserves Level-1 <li> with shrink-0, and allows deeper crumbs to shrink", () => {
+    it("uses rounded-full! and compact mobile width cap on TopbarContextPill, preserves Level-1 <li> with shrink-0, and allows deeper crumbs to shrink", () => {
       mockCanSwitchContext = true;
       mockPathname = "/venue/resources";
       render(
@@ -527,7 +527,7 @@ describe("Nexus Shell — Accessibility, Hierarchy, Branding & Deduplication", (
       );
 
       const switcherTrigger = screen.getByTestId("topbar-tenant-switcher-trigger");
-      expect(switcherTrigger.className).toContain("!rounded-full");
+      expect(switcherTrigger.className).toContain("rounded-full!");
       expect(switcherTrigger.className).toContain("max-w-[100px]");
 
       const breadcrumbNav = screen.getByRole("navigation", { name: "nav.breadcrumb" });

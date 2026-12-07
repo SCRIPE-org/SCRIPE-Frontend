@@ -115,11 +115,10 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           // text-base below md keeps iOS from zooming the viewport on focus.
           "h-10 px-3 py-2 text-base md:text-sm",
           // the file button reads as a small secondary control, not naked text.
-          // The inert pair is written file:disabled: (not disabled:file:) on
-          // purpose: variants apply right-to-left, so this emits
-          // `:disabled::file-selector-button` — a pseudo-class BEFORE the
-          // pseudo-element, which is the only order CSS accepts.
-          "file:me-3 file:cursor-pointer file:rounded-nx-sm file:border-0 file:bg-nx-raised file:px-3 file:py-1 file:text-sm file:font-medium file:text-nx-ink-2 hover:file:bg-nx-raised-2 file:disabled:cursor-not-allowed file:disabled:bg-nx-raised-2 file:disabled:text-nx-ink-3",
+          // Tailwind v4 composes stacked variants left-to-right, so
+          // `disabled:file:` emits `:disabled::file-selector-button` — a
+          // pseudo-class BEFORE the pseudo-element, which CSS requires.
+          "file:me-3 file:cursor-pointer file:rounded-nx-sm file:border-0 file:bg-nx-raised file:px-3 file:py-1 file:text-sm file:font-medium file:text-nx-ink-2 hover:file:bg-nx-raised-2 disabled:file:cursor-not-allowed disabled:file:bg-nx-raised-2 disabled:file:text-nx-ink-3",
           type && NUMERIC_INPUT_TYPES.has(type) && "tabular-nums",
           fieldVariants({
             inputStyle: inputStyle ?? resolveFieldStyle(settings.inputStyle),

@@ -60,7 +60,7 @@ export function VenueOverviewOperationalLoad({ buckets, t }: Props) {
 
       <CardContent>
         {!hasData ? (
-          <div className="bg-nx-surfaceSubtle flex h-48 items-center justify-center rounded-nx-sm border border-dashed border-nx-line p-6 text-center text-xs text-nx-ink-3">
+          <div className="bg-nx-surface-subtle flex h-48 items-center justify-center rounded-nx-sm border border-dashed border-nx-line p-6 text-center text-xs text-nx-ink-3">
             {t("venueOverview.operationalLoad.noLoad")}
           </div>
         ) : (

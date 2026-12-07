@@ -127,7 +127,7 @@ export function VenueSettingsView() {
                   </div>
                 </div>
 
-                <div className="bg-nx-surfaceSubtle space-y-1 rounded-nx-lg border border-nx-line p-3.5">
+                <div className="bg-nx-surface-subtle space-y-1 rounded-nx-lg border border-nx-line p-3.5">
                   <div className="text-[11px] font-medium text-nx-ink-3">
                     {t("venueSettings.branch.timezone")}
                   </div>
@@ -263,7 +263,7 @@ export function VenueSettingsView() {
               </div>
 
               {managementMode === "team" && canViewTeam && (
-                <div className="bg-nx-surfaceSubtle flex items-center justify-between rounded-nx-lg border border-nx-line p-3.5 pt-2">
+                <div className="bg-nx-surface-subtle flex items-center justify-between rounded-nx-lg border border-nx-line p-3.5 pt-2">
                   <div className="space-y-0.5">
                     <div className="text-xs font-bold text-nx-ink">
                       {t("venueSettings.team.manageTitle")}
@@ -351,7 +351,7 @@ export function VenueSettingsView() {
                 </div>
                 <Badge
                   variant="outline"
-                  className="bg-nx-surfaceSubtle border-nx-line text-xs text-nx-ink-2"
+                  className="bg-nx-surface-subtle border-nx-line text-xs text-nx-ink-2"
                 >
                   {t("venueSettings.advanced.badge")}
                 </Badge>
@@ -362,7 +362,7 @@ export function VenueSettingsView() {
                 {/* Branch & Facility Registry */}
                 <Link
                   href="/venue/facilities"
-                  className="hover:border-primary/50 hover:bg-nx-surfaceSubtle group flex items-start justify-between rounded-nx-lg border border-nx-line p-3.5 transition-colors"
+                  className="hover:border-primary/50 hover:bg-nx-surface-subtle group flex items-start justify-between rounded-nx-lg border border-nx-line p-3.5 transition-colors"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 text-xs font-bold text-nx-ink group-hover:text-nx-accent">
@@ -379,7 +379,7 @@ export function VenueSettingsView() {
                 {/* Operating Hours Matrix */}
                 <Link
                   href="/venue/calendar"
-                  className="hover:border-primary/50 hover:bg-nx-surfaceSubtle group flex items-start justify-between rounded-nx-lg border border-nx-line p-3.5 transition-colors"
+                  className="hover:border-primary/50 hover:bg-nx-surface-subtle group flex items-start justify-between rounded-nx-lg border border-nx-line p-3.5 transition-colors"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 text-xs font-bold text-nx-ink group-hover:text-nx-accent">
@@ -396,7 +396,7 @@ export function VenueSettingsView() {
                 {/* Sites & Campuses */}
                 <Link
                   href="/venue/facilities?tab=sites"
-                  className="hover:border-primary/50 hover:bg-nx-surfaceSubtle group flex items-start justify-between rounded-nx-lg border border-nx-line p-3.5 transition-colors"
+                  className="hover:border-primary/50 hover:bg-nx-surface-subtle group flex items-start justify-between rounded-nx-lg border border-nx-line p-3.5 transition-colors"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 text-xs font-bold text-nx-ink group-hover:text-nx-accent">
@@ -413,7 +413,7 @@ export function VenueSettingsView() {
                 {/* Pricing Catalog */}
                 <Link
                   href="/venue/pricing"
-                  className="hover:border-primary/50 hover:bg-nx-surfaceSubtle group flex items-start justify-between rounded-nx-lg border border-nx-line p-3.5 transition-colors"
+                  className="hover:border-primary/50 hover:bg-nx-surface-subtle group flex items-start justify-between rounded-nx-lg border border-nx-line p-3.5 transition-colors"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 text-xs font-bold text-nx-ink group-hover:text-nx-accent">
@@ -430,7 +430,7 @@ export function VenueSettingsView() {
                 {/* Resource Builder */}
                 <Link
                   href="/venue/resources"
-                  className="hover:border-primary/50 hover:bg-nx-surfaceSubtle group flex items-start justify-between rounded-nx-lg border border-nx-line p-3.5 transition-colors"
+                  className="hover:border-primary/50 hover:bg-nx-surface-subtle group flex items-start justify-between rounded-nx-lg border border-nx-line p-3.5 transition-colors"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 text-xs font-bold text-nx-ink group-hover:text-nx-accent">
@@ -447,7 +447,7 @@ export function VenueSettingsView() {
                 {/* Resource Profiles */}
                 <Link
                   href="/venue/resources"
-                  className="hover:border-primary/50 hover:bg-nx-surfaceSubtle group flex items-start justify-between rounded-nx-lg border border-nx-line p-3.5 transition-colors"
+                  className="hover:border-primary/50 hover:bg-nx-surface-subtle group flex items-start justify-between rounded-nx-lg border border-nx-line p-3.5 transition-colors"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 text-xs font-bold text-nx-ink group-hover:text-nx-accent">

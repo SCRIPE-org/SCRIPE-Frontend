@@ -101,7 +101,7 @@ export function OtpStep({ vm, totalSteps }: OtpStepProps) {
           variant="ghost"
           onClick={() => void vm.resendCode()}
           disabled={vm.cooldown > 0 || vm.isLoading}
-          className="inline-flex h-auto items-center gap-1.5 border-0 !border-transparent !bg-transparent px-2 py-1 text-[12px] font-medium hover:!bg-transparent disabled:!border-transparent disabled:!bg-transparent disabled:!shadow-none disabled:opacity-40"
+          className="inline-flex h-auto items-center gap-1.5 border-0 border-transparent! bg-transparent! px-2 py-1 text-[12px] font-medium hover:bg-transparent! disabled:border-transparent! disabled:bg-transparent! disabled:shadow-none! disabled:opacity-40"
           style={{ color: "var(--sx-text-mute)" }}
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />

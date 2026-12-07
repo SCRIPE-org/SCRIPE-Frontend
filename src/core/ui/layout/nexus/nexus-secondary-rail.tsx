@@ -274,7 +274,7 @@ export function NexusSecondaryRail({
                         onMobileClose?.();
                         onOpenAppLauncher();
                       }}
-                      className="min-h-8 h-auto w-full justify-start gap-2 px-2.5 py-1.5 text-xs !whitespace-normal text-start"
+                      className="min-h-8 h-auto w-full justify-start gap-2 px-2.5 py-1.5 text-xs whitespace-normal! text-start"
                     >
                       <LayoutGrid className="size-3.5 shrink-0" aria-hidden="true" />
                       <span className="whitespace-normal text-start leading-snug">
@@ -290,7 +290,7 @@ export function NexusSecondaryRail({
                       onMobileClose?.();
                       router.push("/hub");
                     }}
-                    className="min-h-8 h-auto w-full justify-start gap-2 px-2.5 py-1.5 text-xs !whitespace-normal text-start"
+                    className="min-h-8 h-auto w-full justify-start gap-2 px-2.5 py-1.5 text-xs whitespace-normal! text-start"
                     aria-label={t("chrome.allWorkspaces")}
                   >
                     <Home className="size-3.5 shrink-0" aria-hidden="true" />

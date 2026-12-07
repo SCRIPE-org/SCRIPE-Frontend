@@ -75,7 +75,7 @@ export function VenueOverviewStatusDonut({ items, t }: Props) {
       <CardHeader className="border-b border-nx-line pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="rounded-nx-xs bg-nx-surfaceSubtle flex size-7 items-center justify-center border border-nx-line text-nx-accent">
+            <div className="rounded-nx-xs bg-nx-surface-subtle flex size-7 items-center justify-center border border-nx-line text-nx-accent">
               <PieChart className="size-4" aria-hidden="true" />
             </div>
             <div>
@@ -97,7 +97,7 @@ export function VenueOverviewStatusDonut({ items, t }: Props) {
 
       <CardContent className="p-4">
         {totalCount === 0 ? (
-          <div className="bg-nx-surfaceSubtle/50 flex h-52 items-center justify-center rounded-nx-sm border border-dashed border-nx-line p-6 text-center text-xs text-nx-ink-3">
+          <div className="bg-nx-surface-subtle flex h-52 items-center justify-center rounded-nx-sm border border-dashed border-nx-line p-6 text-center text-xs text-nx-ink-3">
             {t("venueOverview.atAGlance.noBookings", {
               defaultValue: "No booking activity recorded for today.",
             })}
@@ -164,7 +164,7 @@ export function VenueOverviewStatusDonut({ items, t }: Props) {
                   return (
                     <div
                       key={item.status}
-                      className="rounded-nx-xs hover:bg-nx-surfaceSubtle flex items-center justify-between p-1.5 text-xs transition-colors"
+                      className="rounded-nx-xs hover:bg-nx-surface-subtle flex items-center justify-between p-1.5 text-xs transition-colors"
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <span className={`size-2.5 rounded-full ${colors.bg} shrink-0`} />

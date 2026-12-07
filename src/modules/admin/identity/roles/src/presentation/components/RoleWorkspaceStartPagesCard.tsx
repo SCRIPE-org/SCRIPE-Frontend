@@ -109,7 +109,7 @@ export function RoleWorkspaceStartPagesCard({
           <Alert
             variant="info"
             data-testid="role-workspace-system-lock-alert"
-            className="!animate-none"
+            className="animate-none!"
           >
             <Lock className="h-4 w-4" aria-hidden="true" />
             <AlertDescription className="text-xs leading-relaxed text-nx-ink">
@@ -278,7 +278,7 @@ export function RoleWorkspaceStartPagesCard({
                     <Alert
                       variant="warning"
                       data-testid={`role-workspace-warning-${ruleWsKey || index}`}
-                      className="border-warning-strong/60 bg-warning/20 py-2.5 !animate-none [&>svg]:text-warning"
+                      className="border-warning-strong/60 bg-warning/20 py-2.5 animate-none! [&>svg]:text-warning"
                     >
                       <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                       <AlertDescription className="text-xs leading-snug text-nx-ink">

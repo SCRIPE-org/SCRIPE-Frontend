@@ -63,9 +63,9 @@ const BIDIRECTIONAL_COMPANION_HANDLES: readonly PortDef[] = PORT_DEFINITIONS.map
 }));
 
 const HANDLE_CLASS =
-  "!w-[7px] !h-[7px] !rounded-full !bg-nx-raised !border !border-nx-line-hi opacity-55 " +
-  "group-hover:opacity-100 group-hover:!opacity-100 group-hover:!w-[9px] group-hover:!h-[9px] " +
-  "hover:!scale-150 hover:!bg-nx-accent hover:!border-nx-on-fill !cursor-crosshair z-30 transition-transform";
+  "w-[7px]! h-[7px]! rounded-full! bg-nx-raised! border! border-nx-line-hi! opacity-55 " +
+  "group-hover:opacity-100 group-hover:opacity-100! group-hover:w-[9px]! group-hover:h-[9px]! " +
+  "hover:scale-150! hover:bg-nx-accent! hover:border-nx-on-fill! cursor-crosshair! z-30 transition-transform";
 
 function CrmStageFlowHandlesComponent({
   stageKey,

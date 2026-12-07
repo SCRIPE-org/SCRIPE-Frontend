@@ -35,13 +35,13 @@ function statusBadgeProps(status: Booking360Status) {
     case "CheckedIn":
       return { className: "border-success/50 bg-success/15 text-success" };
     case "Completed":
-      return { className: "border-nx-line bg-nx-surfaceSubtle text-nx-ink-2" };
+      return { className: "border-nx-line bg-nx-surface-subtle text-nx-ink-2" };
     case "NoShow":
       return { className: "border-destructive/50 bg-destructive/15 text-destructive" };
     case "Cancelled":
-      return { className: "border-nx-line bg-nx-surfaceSubtle text-nx-ink-3" };
+      return { className: "border-nx-line bg-nx-surface-subtle text-nx-ink-3" };
     default:
-      return { className: "border-nx-line bg-nx-surfaceSubtle text-nx-ink-2" };
+      return { className: "border-nx-line bg-nx-surface-subtle text-nx-ink-2" };
   }
 }
 
@@ -64,7 +64,7 @@ export function VenueOverviewAtAGlance({ items, t }: Props) {
 
       <CardContent>
         {totalCount === 0 ? (
-          <div className="bg-nx-surfaceSubtle flex h-48 items-center justify-center rounded-nx-sm border border-dashed border-nx-line p-4 text-center text-xs text-nx-ink-3">
+          <div className="bg-nx-surface-subtle flex h-48 items-center justify-center rounded-nx-sm border border-dashed border-nx-line p-4 text-center text-xs text-nx-ink-3">
             {t("venueOverview.atAGlance.noBookings")}
           </div>
         ) : (
@@ -72,7 +72,7 @@ export function VenueOverviewAtAGlance({ items, t }: Props) {
             {items.map((item) => (
               <div
                 key={item.status}
-                className="hover:bg-nx-surfaceSubtle flex items-center justify-between rounded-nx-sm border border-nx-line p-2.5 text-xs transition-colors"
+                className="hover:bg-nx-surface-subtle flex items-center justify-between rounded-nx-sm border border-nx-line p-2.5 text-xs transition-colors"
               >
                 <div className="flex items-center gap-2">
                   <Badge variant="outline" className={statusBadgeProps(item.status).className}>

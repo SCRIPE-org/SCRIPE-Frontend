@@ -234,7 +234,7 @@ export function DataGridMobileList<TItem extends Record<string, any>>({
                 {primaryCol && (
                   <div
                     className={cn(
-                      "min-w-0 flex-1 break-words text-sm font-semibold text-nx-ink [&>*]:!min-w-0 [&>*]:!max-w-full [&_a]:!whitespace-normal [&_a]:!break-words [&_a]:!text-start [&_a]:line-clamp-2 [&_button]:!h-auto [&_button]:!whitespace-normal [&_button]:!break-words [&_button]:!text-start [&_button]:line-clamp-2 [&_span.truncate]:!whitespace-normal [&_span.truncate]:!break-words",
+                      "min-w-0 flex-1 break-words text-sm font-semibold text-nx-ink [&>*]:min-w-0! [&>*]:max-w-full! [&_a]:whitespace-normal! [&_a]:break-words! [&_a]:text-start! [&_a]:line-clamp-2 [&_button]:h-auto! [&_button]:whitespace-normal! [&_button]:break-words! [&_button]:text-start! [&_button]:line-clamp-2 [&_span.truncate]:whitespace-normal! [&_span.truncate]:break-words!",
                       !primaryCol.render && "line-clamp-2",
                     )}
                   >

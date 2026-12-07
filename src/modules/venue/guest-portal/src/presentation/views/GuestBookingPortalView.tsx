@@ -49,7 +49,7 @@ export function GuestBookingPortalView() {
   if (stage === "loading" || stage === "exchanging") {
     return (
       <div
-        className="bg-nx-surfaceSubtle/30 flex min-h-screen flex-col items-center justify-center p-4"
+        className="bg-nx-surface-subtle flex min-h-screen flex-col items-center justify-center p-4"
         dir={direction}
       >
         <div className="space-y-4 text-center">
@@ -67,8 +67,8 @@ export function GuestBookingPortalView() {
   // Error States
   if (stage === "missing-token" || stage === "error" || !booking) {
     return (
-      <div className="bg-nx-surfaceSubtle/20 min-h-screen" dir={direction}>
-        <header className="bg-nx-surfaceSubtle/80 border-nx-line sticky top-0 z-30 w-full border-b px-4 py-3 backdrop-blur-md sm:px-6">
+      <div className="bg-nx-surface-subtle min-h-screen" dir={direction}>
+        <header className="bg-nx-surface-subtle border-nx-line sticky top-0 z-30 w-full border-b px-4 py-3 backdrop-blur-md sm:px-6">
           <div className="mx-auto flex max-w-2xl items-center justify-end">
             <Button
               variant="ghost"
@@ -98,7 +98,7 @@ export function GuestBookingPortalView() {
 
   return (
     <div
-      className="from-nx-surfaceSubtle/40 to-nx-surfaceSubtle/30 min-h-screen bg-gradient-to-b via-nx-surface pb-16"
+      className="from-nx-surface-subtle to-nx-surface-subtle min-h-screen bg-gradient-to-b via-nx-surface pb-16"
       dir={direction}
       data-testid="guest-booking-portal"
     >
@@ -189,7 +189,7 @@ export function GuestBookingPortalView() {
 
             {/* Schedule & Time Details */}
             {formattedDates && (
-              <div className="bg-nx-surfaceSubtle/60 border-nx-line grid gap-3 rounded-nx-lg border p-4 sm:grid-cols-2">
+              <div className="bg-nx-surface-subtle border-nx-line grid gap-3 rounded-nx-lg border p-4 sm:grid-cols-2">
                 <div className="flex items-start gap-3">
                   <div className="bg-nx-accent-wash mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-nx-md text-nx-accent">
                     <Calendar className="size-4" aria-hidden="true" />
@@ -251,7 +251,7 @@ export function GuestBookingPortalView() {
                   <Info className="size-3.5 text-nx-accent" aria-hidden="true" />
                   <span>{t("guestPortal.instructions")}</span>
                 </div>
-                <div className="bg-nx-surfaceSubtle whitespace-pre-line rounded-nx-md p-3 text-xs leading-relaxed text-nx-ink sm:text-sm">
+                <div className="bg-nx-surface-subtle whitespace-pre-line rounded-nx-md p-3 text-xs leading-relaxed text-nx-ink sm:text-sm">
                   {booking.instructions}
                 </div>
               </div>

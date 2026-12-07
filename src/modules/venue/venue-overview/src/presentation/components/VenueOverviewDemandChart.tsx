@@ -27,7 +27,7 @@ export function VenueOverviewDemandChart({ buckets, t }: Props) {
       <CardHeader className="border-b border-nx-line pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="rounded-nx-xs bg-nx-surfaceSubtle flex size-7 items-center justify-center border border-nx-line text-nx-accent">
+            <div className="rounded-nx-xs bg-nx-surface-subtle flex size-7 items-center justify-center border border-nx-line text-nx-accent">
               <BarChart3 className="size-4" aria-hidden="true" />
             </div>
             <div>
@@ -50,7 +50,7 @@ export function VenueOverviewDemandChart({ buckets, t }: Props) {
 
       <CardContent className="p-4">
         {!hasData ? (
-          <div className="bg-nx-surfaceSubtle/50 flex h-52 items-center justify-center rounded-nx-sm border border-dashed border-nx-line p-6 text-center text-xs text-nx-ink-3">
+          <div className="bg-nx-surface-subtle flex h-52 items-center justify-center rounded-nx-sm border border-dashed border-nx-line p-6 text-center text-xs text-nx-ink-3">
             {t("venueOverview.operationalLoad.noLoad", {
               defaultValue: "No booking demand recorded for today.",
             })}
