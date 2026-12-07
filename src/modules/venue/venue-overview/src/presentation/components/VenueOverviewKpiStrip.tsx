@@ -98,7 +98,7 @@ export function VenueOverviewKpiStrip({ kpis, attentionCount, t }: Props) {
                   "flex size-11 shrink-0 items-center justify-center rounded-nx-md border transition-colors",
                   attentionCount > 0
                     ? "border-warning/30 bg-warning/15 text-warning"
-                    : "bg-nx-surfaceSubtle border-nx-line text-nx-ink-2",
+                    : "bg-nx-surface-subtle border-nx-line text-nx-ink-2",
                 )}
               >
                 <ShieldAlert className="size-5" aria-hidden="true" />
@@ -122,7 +122,7 @@ export function VenueOverviewKpiStrip({ kpis, attentionCount, t }: Props) {
         <Link href="/venue/facilities" className="group block">
           <Card className="hover:border-primary/50 border-nx-line bg-nx-surface transition-all duration-nx-micro">
             <CardContent className="flex items-center gap-3.5 p-4">
-              <div className="bg-nx-surfaceSubtle flex size-11 shrink-0 items-center justify-center rounded-nx-md border border-nx-line text-nx-ink-2 transition-colors group-hover:bg-nx-hover">
+              <div className="bg-nx-surface-subtle flex size-11 shrink-0 items-center justify-center rounded-nx-md border border-nx-line text-nx-ink-2 transition-colors group-hover:bg-nx-hover">
                 <Layers className="size-5" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">

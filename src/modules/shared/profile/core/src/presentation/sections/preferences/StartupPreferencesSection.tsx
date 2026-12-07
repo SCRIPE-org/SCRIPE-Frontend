@@ -129,7 +129,7 @@ export function StartupPreferencesSection({
           <Alert
             variant="warning"
             data-testid="startup-impersonation-alert"
-            className="border-warning-strong/60 bg-warning/20 !animate-none [&>svg]:text-warning"
+            className="border-warning-strong/60 bg-warning/20 animate-none! [&>svg]:text-warning"
           >
             <ShieldAlert className="h-4 w-4" aria-hidden="true" />
             <AlertDescription className="text-xs leading-relaxed text-nx-ink">
@@ -139,7 +139,7 @@ export function StartupPreferencesSection({
         )}
 
         {!isImpersonating && isEnforcedByRole && (
-          <Alert variant="info" data-testid="startup-enforced-alert" className="!animate-none">
+          <Alert variant="info" data-testid="startup-enforced-alert" className="animate-none!">
             <Lock className="h-4 w-4" aria-hidden="true" />
             <AlertDescription className="text-xs leading-relaxed text-nx-ink">
               {t("profile.preferences.startupEnforcedByRoleNotice", {
@@ -153,7 +153,7 @@ export function StartupPreferencesSection({
           <Alert
             variant="warning"
             data-testid="startup-fallback-alert"
-            className="border-warning-strong/60 bg-warning/20 !animate-none [&>svg]:text-warning"
+            className="border-warning-strong/60 bg-warning/20 animate-none! [&>svg]:text-warning"
           >
             <AlertTriangle className="h-4 w-4" aria-hidden="true" />
             <AlertDescription className="text-xs leading-relaxed text-nx-ink">

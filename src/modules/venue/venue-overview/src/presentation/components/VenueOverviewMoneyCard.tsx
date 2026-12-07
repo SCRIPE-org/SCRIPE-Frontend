@@ -58,7 +58,7 @@ export function VenueOverviewMoneyCard({ t }: Props) {
 
         {/* Live Financial Metrics Pill (when available from authoritative Finance contract) */}
         {summary && currency && !loading && (
-          <div className="bg-nx-surfaceSubtle/80 flex flex-wrap items-center gap-4 rounded-nx-lg border border-nx-line px-4 py-2 text-xs">
+          <div className="bg-nx-surface-subtle flex flex-wrap items-center gap-4 rounded-nx-lg border border-nx-line px-4 py-2 text-xs">
             <div className="flex items-center gap-2">
               <div className="rounded-full bg-success/10 p-1 text-success">
                 <Wallet className="size-3.5" aria-hidden="true" />

@@ -32,7 +32,7 @@ export function GuestBookingFinancialCard({
 
   return (
     <Card className="border-nx-line overflow-hidden border bg-nx-surface shadow-sm">
-      <CardHeader className="bg-nx-surfaceSubtle/50 border-nx-line flex flex-row items-center justify-between border-b px-4 py-3 sm:px-6">
+      <CardHeader className="bg-nx-surface-subtle border-nx-line flex flex-row items-center justify-between border-b px-4 py-3 sm:px-6">
         <CardTitle className="flex items-center gap-2 text-sm font-semibold text-nx-ink">
           <CreditCard className="size-4 text-nx-accent" aria-hidden="true" />
           {t("guestPortal.finance.title")}
@@ -64,7 +64,7 @@ export function GuestBookingFinancialCard({
         )}
 
         <div className="grid grid-cols-3 gap-2 text-center sm:gap-4">
-          <div className="bg-nx-surfaceSubtle border-nx-line rounded-nx-md border p-2.5 sm:p-3">
+          <div className="bg-nx-surface-subtle border-nx-line rounded-nx-md border p-2.5 sm:p-3">
             <span className="block text-[11px] font-semibold uppercase tracking-wider text-nx-ink-3">
               {t("guestPortal.finance.totalAmount")}
             </span>
@@ -86,7 +86,7 @@ export function GuestBookingFinancialCard({
             className={`rounded-nx-md border p-2.5 sm:p-3 ${
               financialSummary.outstandingAmount > 0
                 ? "border-warning/20 bg-warning/10"
-                : "bg-nx-surfaceSubtle border-nx-line"
+                : "bg-nx-surface-subtle border-nx-line"
             }`}
           >
             <span

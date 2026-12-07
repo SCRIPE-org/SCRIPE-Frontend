@@ -1262,7 +1262,7 @@ function TanStackCrudTableInner<TItem extends Record<string, any>>({
                   cellDensityClass,
                   resolveAlignClass(effectiveAlign),
                   isConstrainedPrimary &&
-                    "min-w-0 max-w-[240px] overflow-hidden [&>*]:!min-w-0 [&>*]:!max-w-full",
+                    "min-w-0 max-w-[240px] overflow-hidden [&>*]:min-w-0! [&>*]:max-w-full!",
                   (isNumeric || typeof rawValue === "number") && "tabular-nums",
                   claimFirstCellRail(),
                   colCfg?.className,

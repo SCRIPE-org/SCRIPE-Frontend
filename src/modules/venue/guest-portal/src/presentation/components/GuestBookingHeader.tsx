@@ -41,7 +41,7 @@ export function GuestBookingHeader({
   const statusLabel = t(`guestPortal.status.${booking.status}`) || booking.status;
 
   return (
-    <header className="bg-nx-surfaceSubtle/80 border-nx-line sticky top-0 z-30 w-full border-b px-4 py-3 backdrop-blur-md transition-all sm:px-6">
+    <header className="bg-nx-surface-subtle border-nx-line sticky top-0 z-30 w-full border-b px-4 py-3 backdrop-blur-md transition-all sm:px-6">
       <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
         {/* Left: Venue Brand & Eyebrow */}
         <div className="flex min-w-0 items-center gap-2.5">

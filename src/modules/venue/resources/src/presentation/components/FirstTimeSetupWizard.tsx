@@ -647,7 +647,7 @@ export function FirstTimeSetupWizard({
                       className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition-all ${
                         isOpen247
                           ? "border-primary bg-primary/10 ring-1 ring-primary"
-                          : "hover:bg-nx-surfaceSubtle border-nx-line bg-nx-surface"
+                          : "hover:bg-nx-surface-subtle border-nx-line bg-nx-surface"
                       }`}
                     >
                       <RadioGroupItem id="wizard-open247" value="open247" className="mt-0.5" />
@@ -673,7 +673,7 @@ export function FirstTimeSetupWizard({
                       className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition-all ${
                         !isOpen247
                           ? "border-primary bg-primary/10 ring-1 ring-primary"
-                          : "hover:bg-nx-surfaceSubtle border-nx-line bg-nx-surface"
+                          : "hover:bg-nx-surface-subtle border-nx-line bg-nx-surface"
                       }`}
                     >
                       <RadioGroupItem id="wizard-custom-hours" value="custom" className="mt-0.5" />

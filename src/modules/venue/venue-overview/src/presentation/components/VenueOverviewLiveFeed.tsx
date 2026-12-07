@@ -157,7 +157,7 @@ export function VenueOverviewLiveFeed({
 
       <CardContent className="max-h-[460px] flex-1 overflow-y-auto p-4">
         {sortedEvents.length === 0 ? (
-          <div className="bg-nx-surfaceSubtle/40 flex h-full min-h-[220px] flex-col items-center justify-center rounded-nx-md border border-dashed border-nx-line p-6 text-center text-xs text-nx-ink-3">
+          <div className="bg-nx-surface-subtle flex h-full min-h-[220px] flex-col items-center justify-center rounded-nx-md border border-dashed border-nx-line p-6 text-center text-xs text-nx-ink-3">
             <Activity className="mb-2 size-6 text-nx-ink-3" aria-hidden="true" />
             <p className="font-semibold text-nx-ink">
               {t("venueOverview.liveFeed.noEvents", {
@@ -203,7 +203,7 @@ export function VenueOverviewLiveFeed({
                   {/* Event Content */}
                   <Link
                     href={evt.href}
-                    className="hover:bg-nx-surfaceSubtle group/item -mx-1 -my-1 block rounded-nx-sm p-2 transition-colors"
+                    className="hover:bg-nx-surface-subtle group/item -mx-1 -my-1 block rounded-nx-sm p-2 transition-colors"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-xs font-semibold leading-tight text-nx-ink transition-colors group-hover/item:text-nx-accent">

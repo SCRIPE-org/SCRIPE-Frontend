@@ -131,7 +131,7 @@ export function VenueOverviewHeader({
             variant="outline"
             size="sm"
             onClick={onBlockTime}
-            className="h-9 hover:bg-nx-surfaceSubtle gap-1.5 border-nx-line text-xs font-medium"
+            className="h-9 hover:bg-nx-surface-subtle gap-1.5 border-nx-line text-xs font-medium"
           >
             <span className="font-bold text-warning">⊘</span>
             <span className="hidden sm:inline">
@@ -143,7 +143,7 @@ export function VenueOverviewHeader({
             asChild
             variant="outline"
             size="sm"
-            className="h-9 hover:bg-nx-surfaceSubtle gap-1.5 border-nx-line text-xs font-medium"
+            className="h-9 hover:bg-nx-surface-subtle gap-1.5 border-nx-line text-xs font-medium"
           >
             <Link href="/venue/calendar">
               <span className="font-bold text-warning">⊘</span>
@@ -159,7 +159,7 @@ export function VenueOverviewHeader({
           asChild
           variant="outline"
           size="sm"
-          className="h-9 hover:bg-nx-surfaceSubtle gap-1.5 border-nx-line text-xs font-medium"
+          className="h-9 hover:bg-nx-surface-subtle gap-1.5 border-nx-line text-xs font-medium"
         >
           <Link href="/venue/money/payments">
             <span className="font-bold text-success">$</span>

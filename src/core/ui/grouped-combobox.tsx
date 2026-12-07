@@ -209,7 +209,7 @@ export function GroupedCombobox({
         dir={direction}
         align="start"
         data-searchable-select=""
-        className="w-[var(--radix-popover-trigger-width)] min-w-[280px] bg-nx-popover p-0 opacity-100 !animate-none"
+        className="w-[var(--radix-popover-trigger-width)] min-w-[280px] bg-nx-popover p-0 opacity-100 animate-none!"
       >
         <Command
           label={ariaLabel ?? t("select.optionsLabel", { defaultValue: "Options" })}
