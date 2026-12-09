@@ -6,6 +6,7 @@
  * Handles active sessions list and revocation.
  */
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { container } from "@modules/profile/di";
 import { profileKeys } from "./useProfilePageViewModel";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
@@ -18,6 +19,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 export function useSessionsViewModel() {
   const repo = container.profileRepository;
   const queryClient = useQueryClient();
+  const tenantScope = useActiveTenantScopeKey();
   const { success, error: showError } = useEnhancedToast();
   const { t } = useI18n();
 
@@ -26,7 +28,7 @@ export function useSessionsViewModel() {
     isLoading,
     error,
   } = useQuery({
-    queryKey: profileKeys.sessions(),
+    queryKey: profileKeys.sessions(tenantScope),
     queryFn: () => repo.getSessions(),
     staleTime: 30 * 1000, // 30s
   });

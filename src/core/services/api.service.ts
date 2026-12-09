@@ -17,6 +17,7 @@ import { DownloadInterceptedError, isExternalAbort } from "../errors/download-in
 import { translateCore } from "@core/common/i18n-outside-react";
 import { isExternalCustomDomain } from "@core/common/origin-routing";
 import { useSudoStore } from "@core/store/useSudoStore";
+import { notifyTenantContextRejected } from "./tenant-context-reset";
 
 /**
  * Generate a UUID v4 string.
@@ -400,9 +401,7 @@ export class ApiService implements IApiService {
           if (data.error && tenantContextCodes.has(data.error)) {
             appLogger.warn(`Tenant context rejected (${data.error}) - clearing context`);
             this.setTenantContext(null);
-            if (typeof window !== "undefined") {
-              sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
-            }
+            notifyTenantContextRejected();
             return Promise.reject(
               new Error(data.message || translateCore("errors.auth.tenantContextForbidden")),
             );
@@ -419,9 +418,10 @@ export class ApiService implements IApiService {
             );
             if (typeof window !== "undefined" && sessionStorage.getItem(STORAGE_KEYS.tenant_context)) {
               this.setTenantContext(null);
-              sessionStorage.removeItem(STORAGE_KEYS.tenant_context);
+              notifyTenantContextRejected();
             } else if (this.tenantContextId) {
               this.setTenantContext(null);
+              notifyTenantContextRejected();
             }
             const isolationError = new Error(
               translateCore("errors.auth.tenantIsolationViolation"),

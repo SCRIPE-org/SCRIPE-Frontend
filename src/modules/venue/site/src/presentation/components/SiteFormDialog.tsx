@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -16,6 +16,8 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { useVenueServiceLocatorStatic } from "@modules/venue";
 import type { Site } from "../../domain/entities/Site";
+import { useSiteFormViewModel } from "../viewmodels/useSiteFormViewModel";
+import { SiteBranchField } from "./SiteBranchField";
 import { SiteLocationFields, type SiteLocationState } from "./SiteLocationFields";
 import { getDefaultTimeZoneForCountry } from "@core/constants/countries";
 
@@ -45,15 +47,20 @@ export function SiteFormDialog({ open, onOpenChange, site, onSuccess }: SiteForm
   const { success, error: toastError } = useEnhancedToast();
 
   const [name, setName] = useState("");
+  const [branchId, setBranchId] = useState("");
   const [location, setLocation] = useState<SiteLocationState>(DEFAULT_LOCATION);
   const [saving, setSaving] = useState(false);
   const [nameError, setNameError] = useState("");
+  const branchTouchedRef = useRef(false);
+  const { branches } = useSiteFormViewModel(open);
 
   useEffect(() => {
     if (open) {
+      branchTouchedRef.current = false;
       void Promise.resolve().then(() => {
         if (site) {
           setName(site.name || "");
+          setBranchId(site.branchId || "");
           const tz = site.timeZone || "UTC";
           const addr = site.address || "";
           setLocation({
@@ -64,6 +71,7 @@ export function SiteFormDialog({ open, onOpenChange, site, onSuccess }: SiteForm
           });
         } else {
           setName("");
+          setBranchId("");
           setLocation({
             ...DEFAULT_LOCATION,
             timeZone: getDefaultTimeZoneForCountry("SA"),
@@ -73,6 +81,17 @@ export function SiteFormDialog({ open, onOpenChange, site, onSuccess }: SiteForm
       });
     }
   }, [open, site]);
+
+  useEffect(() => {
+    if (!open || site || branchTouchedRef.current || branches.length !== 1) {
+      return;
+    }
+    void Promise.resolve().then(() => {
+      if (!branchTouchedRef.current) {
+        setBranchId(branches[0].id);
+      }
+    });
+  }, [open, site, branches]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,11 +104,13 @@ export function SiteFormDialog({ open, onOpenChange, site, onSuccess }: SiteForm
     try {
       const finalAddress = location.address.trim() || location.street.trim() || undefined;
       const finalTz = location.timeZone.trim() || undefined;
+      const effectiveBranchId = branchId.trim() || undefined;
 
       let resultId = site?.id || "";
       if (site?.id) {
         await useVenueServiceLocatorStatic.siteRepository.update(site.id, {
           name: name.trim(),
+          branchId: effectiveBranchId,
           address: finalAddress,
           timeZone: finalTz,
         });
@@ -97,6 +118,7 @@ export function SiteFormDialog({ open, onOpenChange, site, onSuccess }: SiteForm
       } else {
         resultId = await useVenueServiceLocatorStatic.siteRepository.create({
           name: name.trim(),
+          branchId: effectiveBranchId,
           address: finalAddress,
           timeZone: finalTz,
         });
@@ -145,6 +167,17 @@ export function SiteFormDialog({ open, onOpenChange, site, onSuccess }: SiteForm
               />
               {nameError && <p className="text-xs text-destructive">{nameError}</p>}
             </div>
+
+            <SiteBranchField
+              id="site-dialog-branch"
+              value={branchId}
+              onChange={(next) => {
+                branchTouchedRef.current = true;
+                setBranchId(next);
+              }}
+              branches={branches}
+              disabled={saving}
+            />
 
             {/* Geographic Territory & Time Zone Engine */}
             <SiteLocationFields location={location} onChange={setLocation} />

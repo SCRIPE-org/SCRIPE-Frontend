@@ -7,6 +7,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { container } from "@modules/profile/di";
 import { profileKeys } from "./useProfilePageViewModel";
 import type { SecurityLogEntry } from "../../domain/entities/SecurityLogEntry";
@@ -17,6 +18,7 @@ import type { SecurityLogEntry } from "../../domain/entities/SecurityLogEntry";
  */
 export function useActivityLogViewModel() {
   const repo = container.profileRepository;
+  const tenantScope = useActiveTenantScopeKey();
   const [page, setPage] = useState(1);
   const pageSize = 20;
 
@@ -25,7 +27,7 @@ export function useActivityLogViewModel() {
     isLoading,
     error,
   } = useQuery({
-    queryKey: profileKeys.securityLog(page),
+    queryKey: profileKeys.securityLog(page, tenantScope),
     queryFn: () => repo.getSecurityLog(page, pageSize),
     staleTime: 60 * 1000,
   });

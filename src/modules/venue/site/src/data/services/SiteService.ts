@@ -5,6 +5,7 @@ import type {
   ListSitesParams,
   CreateSitePayload,
   UpdateSitePayload,
+  SiteBranchOptionDto,
 } from "../../domain/interfaces/ISiteService";
 import type { SiteDto, SiteListResponseDto } from "../models/SiteDto";
 import { SITE_ENDPOINTS } from "./site.endpoints";
@@ -38,5 +39,13 @@ export class SiteService implements ISiteService {
 
   async delete(id: string): Promise<void> {
     await this.api.delete(SITE_ENDPOINTS.DELETE(id));
+  }
+
+  async listBranches(): Promise<SiteBranchOptionDto[]> {
+    const url = buildUrl(SITE_ENDPOINTS.BRANCHES, { page: 1, pageSize: 100 });
+    const response = await this.api.get<{ items?: SiteBranchOptionDto[] } | SiteBranchOptionDto[]>(
+      url,
+    );
+    return Array.isArray(response) ? response : (response?.items ?? []);
   }
 }

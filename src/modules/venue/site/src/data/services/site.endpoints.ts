@@ -9,4 +9,5 @@ export const SITE_ENDPOINTS = {
   CREATE: `${V1}/sites`,
   UPDATE: (id: string) => `${V1}/sites/${id}`,
   DELETE: (id: string) => `${V1}/sites/${id}`,
+  BRANCHES: `${V1}/branches`,
 } as const;

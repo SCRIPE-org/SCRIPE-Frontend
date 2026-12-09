@@ -44,11 +44,13 @@ export const en = {
       name: "e.g. West Campus or Main Complex",
       address: "e.g. 123 Sports Way, Building A",
       timeZone: "Select time zone...",
+      branch: "Select operating branch (optional)",
     },
     descriptions: {
       name: "The public name of the site or sports campus.",
       address: "Physical street address or geographic location.",
       timeZone: "Authoritative time zone for scheduling operations.",
+      branch: "Assign this site to an operational branch when required by your scope.",
     },
   },
 };

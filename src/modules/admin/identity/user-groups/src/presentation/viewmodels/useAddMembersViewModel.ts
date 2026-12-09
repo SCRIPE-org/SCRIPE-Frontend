@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { useI18n } from "@core/providers/i18n-provider";
 import { identityContainer } from "@modules/identity/di";
 
@@ -16,10 +17,11 @@ interface UseAddMembersViewModelProps {
  */
 export function useAddMembersViewModel({ groupId, tenantId, open }: UseAddMembersViewModelProps) {
   const { t, language } = useI18n();
+  const activeTenantScope = useActiveTenantScopeKey();
 
   // Fetch all admins (scoped to tenant if specified)
   const { data: adminsData, isLoading } = useQuery({
-    queryKey: ["admins-for-group", groupId, tenantId],
+    queryKey: ["admins-for-group", groupId, tenantId ?? activeTenantScope],
     queryFn: () =>
       tenantId
         ? identityContainer.adminRepository.getByTenantId(tenantId, {

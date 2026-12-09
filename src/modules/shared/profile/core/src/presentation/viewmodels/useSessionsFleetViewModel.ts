@@ -8,6 +8,7 @@
  * cluster revocation, and emergency isolation.
  */
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";
 import { useServices } from "@core/providers/service-provider";
@@ -18,13 +19,17 @@ import { sovereignAccountKeys } from "../utils/sovereignAccountKeys";
 /** React Query key factory for active workstation session fleet queries. */
 export const sessionsFleetKeys = {
   all: ["profile", "sessions-fleet"] as const,
-  list: () => [...sessionsFleetKeys.all, "list"] as const,
+  list: (tenantScope?: string | null) =>
+    tenantScope !== undefined
+      ? ([...sessionsFleetKeys.all, "list", tenantScope ?? "platform"] as const)
+      : ([...sessionsFleetKeys.all, "list"] as const),
 };
 
 /** ViewModel for listing active workstation sessions, revoking sessions, and emergency lockdown. */
 export function useSessionsFleetViewModel() {
   const securityRepo = container.securityRepository;
   const { authRepository } = useServices();
+  const tenantScope = useActiveTenantScopeKey();
   const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
   const markLocked = useSudoStore((s) => s.markLocked);
   const queryClient = useQueryClient();
@@ -36,7 +41,7 @@ export function useSessionsFleetViewModel() {
     error,
     refetch,
   } = useQuery({
-    queryKey: sessionsFleetKeys.list(),
+    queryKey: sessionsFleetKeys.list(tenantScope),
     queryFn: () => securityRepo.getSessions(),
     enabled: !requireMfaEnrollment,
     staleTime: 15 * 1000,

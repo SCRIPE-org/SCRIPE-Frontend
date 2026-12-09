@@ -13,6 +13,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
 import { communicationContainer } from "@modules/communication/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { CustomFieldValidationError } from "@core/crud/customFieldsExtension";
 import type { TemplateCategory } from "../../domain/entities/MessageTemplate";
 import type {
@@ -51,6 +52,7 @@ export function useTemplateFormViewModel() {
   const searchParams = useSearchParams();
   const { t } = useI18n();
   const queryClient = useQueryClient();
+  const tenantScope = useActiveTenantScopeKey();
   const { success, error: toastError } = useEnhancedToast();
   const { messageTemplateRepository: repo } = communicationContainer;
 
@@ -77,7 +79,7 @@ export function useTemplateFormViewModel() {
     error: fetchError,
     refetch,
   } = useQuery({
-    queryKey: [...QUERY_KEY, templateId],
+    queryKey: [...QUERY_KEY, tenantScope, templateId],
     queryFn: () => repo.getById(templateId!),
     enabled: mode === "edit" && !!templateId,
   });

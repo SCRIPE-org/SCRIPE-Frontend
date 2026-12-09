@@ -29,6 +29,7 @@ import {
 } from "@microsoft/signalr";
 import { secureTokenService } from "@core/common/secure-token-service";
 import { useAppStore } from "@core/store/useAppStore";
+import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
 import { HUB_EVENTS, HUB_PATHS } from "@core/common/constants/signalr";
 import { appLogger } from "../common/logger";
 
@@ -89,11 +90,13 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
   // negotiation on every mount (confirmed live: noisy console errors, zero chance of
   // success) until the admin changes their password and gets a fresh, non-mcp token.
   const mustChangePassword = useAppStore((s) => s.mustChangePassword);
+  const activeTenantId = useActiveTenantIdSafe();
   const pathname = usePathname();
   const isDocsRoute = pathname?.startsWith("/docs") || pathname?.startsWith("/commercial");
 
   const connectionRef = useRef<HubConnection | null>(null);
   const isConnectingRef = useRef(false);
+  const connectEpochRef = useRef(0);
 
   const hubUrl = getHubUrl();
 
@@ -116,6 +119,8 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
       return;
     }
 
+    const epoch = connectEpochRef.current;
+
     try {
       isConnectingRef.current = true;
       setConnectionState("connecting");
@@ -125,6 +130,7 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
       const conn = new HubConnectionBuilder()
         .withUrl(hubUrl, {
           accessTokenFactory: () => secureTokenService.getAccessToken() ?? "",
+          ...(activeTenantId ? { headers: { "X-Tenant-Context": activeTenantId } } : {}),
         })
         .withAutomaticReconnect({
           nextRetryDelayInMilliseconds: (ctx) =>
@@ -154,12 +160,19 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
       });
       conn.onclose((err) => {
         appLogger.debug("[NotifHub] 🔌 Closed", err?.message ?? "");
-        setConnectionState("disconnected");
-        setConnection(null);
-        connectionRef.current = null;
+        if (connectionRef.current === conn) {
+          setConnectionState("disconnected");
+          setConnection(null);
+          connectionRef.current = null;
+        }
       });
 
       await conn.start();
+
+      if (epoch !== connectEpochRef.current) {
+        await conn.stop().catch(() => {});
+        return;
+      }
 
       connectionRef.current = conn;
       setConnection(conn);
@@ -169,31 +182,50 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
       appLogger.debug("[NotifHub] ✅ Connected to", hubUrl);
     } catch (err) {
       appLogger.error("[NotifHub] ❌ Connection FAILED:", err);
-      setConnectionState("disconnected");
-      setConnection(null);
-      connectionRef.current = null;
-      isConnectingRef.current = false;
+      if (epoch === connectEpochRef.current) {
+        setConnectionState("disconnected");
+        setConnection(null);
+        connectionRef.current = null;
+        isConnectingRef.current = false;
+      }
     }
-  }, [hubUrl]);
+  }, [hubUrl, activeTenantId]);
 
-  // ── Auto-connect on auth or token change (mirrors SignalRProvider exactly) ──────
+  // ── Auto-connect on auth, token, or tenant context change ──────
 
   useEffect(() => {
     if (isDocsRoute) return;
 
+    let connectTimer: ReturnType<typeof setTimeout> | null = null;
+    let disconnectTimer: ReturnType<typeof setTimeout> | null = null;
+
     const checkAndConnect = () => {
       if (isAuthenticated && secureTokenService.hasToken() && !mustChangePassword) {
         appLogger.debug("[NotifHub] isAuthenticated=true, calling connect()");
-        setTimeout(() => connect(), 0);
+        if (connectTimer) clearTimeout(connectTimer);
+        connectTimer = setTimeout(() => {
+          connectTimer = null;
+          void connect();
+        }, 0);
       } else if (!isAuthenticated || mustChangePassword) {
         appLogger.debug(
           "[NotifHub] isAuthenticated=false or mustChangePassword=true, tearing down",
         );
+        if (connectTimer) {
+          clearTimeout(connectTimer);
+          connectTimer = null;
+        }
+        connectEpochRef.current += 1;
+        isConnectingRef.current = false;
         connectionRef.current?.stop();
         connectionRef.current = null;
-        setTimeout(() => {
+        if (disconnectTimer) clearTimeout(disconnectTimer);
+        disconnectTimer = setTimeout(() => {
+          disconnectTimer = null;
           setConnection(null);
           setConnectionState("disconnected");
+          setUnreadCount(0);
+          setLatestNotification(null);
         }, 0);
       }
     };
@@ -207,11 +239,19 @@ export function NotificationSignalRProvider({ children }: { children: React.Reac
     });
 
     return () => {
+      if (connectTimer) clearTimeout(connectTimer);
+      if (disconnectTimer) clearTimeout(disconnectTimer);
       unsubscribe();
+      connectEpochRef.current += 1;
+      isConnectingRef.current = false;
       connectionRef.current?.stop();
       connectionRef.current = null;
+      setConnection(null);
+      setConnectionState("disconnected");
+      setUnreadCount(0);
+      setLatestNotification(null);
     };
-  }, [isAuthenticated, mustChangePassword, isDocsRoute, connect]);
+  }, [isAuthenticated, mustChangePassword, isDocsRoute, activeTenantId, connect]);
 
   const contextValue = useMemo(
     () => ({

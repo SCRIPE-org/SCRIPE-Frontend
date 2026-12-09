@@ -14,6 +14,7 @@ import { useState, useCallback, useMemo, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermissions } from "@core/hooks/use-permissions";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { resolveBilingualLabel } from "@core/common/utils";
@@ -58,6 +59,7 @@ export function useMenusViewModel() {
   const { menuRepository } = customizationContainer;
   const { t, language } = useI18n();
   const { hasPermission } = usePermissions();
+  const tenantScope = useActiveTenantScopeKey();
 
   // ── Permission ─────────────────────────────────────────────────────
   const canCreate = hasPermission(SYSTEM_PERMISSIONS.MENUS_CREATE);
@@ -104,7 +106,7 @@ export function useMenusViewModel() {
     error,
     refetch,
   } = useQuery({
-    queryKey: ["menus", "tree"],
+    queryKey: ["menus", "tree", tenantScope],
     queryFn: () => menuRepository.getAll(),
   });
 
