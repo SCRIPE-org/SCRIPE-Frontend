@@ -12,7 +12,6 @@ import {
   CrmShell,
   CrmSectionHeader,
   useCrmCurrency,
-  useCrmClientPrefsStore,
 } from "@modules/crm/shared";
 import {
   useCrmWorkflowsStore,
@@ -46,14 +45,18 @@ export function LeadsView() {
   const isRtl = language === "ar";
   const canCreateLead = usePermission(CRM_PERMISSIONS.LEADS_CREATE);
   const canAssignOwner = usePermission(CRM_PERMISSIONS.RECORDS_ASSIGN);
-  const { baseCurrency, autoConvertToBase, convertAmount, showOriginalCurrencyBadge } =
-    useCrmCurrency();
+  const {
+    baseCurrency,
+    autoConvertToBase,
+    convertAmount,
+    showOriginalCurrencyBadge,
+    effectiveDealViewMode,
+  } = useCrmCurrency();
   const activeLeadWorkflow = useCrmWorkflowsStore((s) => s.getActiveWorkflow("lead"));
   const workflows = useCrmWorkflowsStore((s) => s.workflows);
   const activeLeadWorkflowId = useCrmWorkflowsStore((s) => s.activeLeadWorkflowId);
   const setActiveWorkflow = useCrmWorkflowsStore((s) => s.setActiveWorkflow);
   const leadWorkflows = workflows.filter((w) => w.entityType === "lead");
-  const defaultDealViewMode = useCrmClientPrefsStore((s) => s.defaultDealViewMode);
   const viewModel = useLeadsViewModel();
   const {
     state,
@@ -195,7 +198,7 @@ export function LeadsView() {
     leadWorkflows,
     activeLeadWorkflowId,
     setActiveWorkflow,
-    defaultDealViewMode,
+    defaultDealViewMode: effectiveDealViewMode,
     search,
     handleSearchChange,
     statusFilter,

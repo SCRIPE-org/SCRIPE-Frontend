@@ -47,16 +47,35 @@ export function OpportunitiesView() {
   const [autoOpenedCreate, setAutoOpenedCreate] = useState(false);
   const { t, language } = useI18n();
   const isRtl = language === "ar";
-  const { baseCurrency } = useCrmCurrency();
+  const { baseCurrency, effectiveDealViewMode, effectivePipelineCode } = useCrmCurrency();
   const canCreateOpp = usePermission(CRM_PERMISSIONS.OPPORTUNITIES_CREATE);
 
-  const defaultDealViewMode = useCrmClientPrefsStore((s) => s.defaultDealViewMode);
   const persistedBoardSettings = useCrmClientPrefsStore((s) => s.boardSettings);
   const setPersistedBoardSettings = useCrmClientPrefsStore((s) => s.setBoardSettings);
   const workflows = useCrmWorkflowsStore((s) => s.workflows);
   const activeDealWorkflowId = useCrmWorkflowsStore((s) => s.activeDealWorkflowId);
   const setActiveWorkflow = useCrmWorkflowsStore((s) => s.setActiveWorkflow);
   const dealWorkflows = workflows.filter((w) => w.entityType === "deal");
+  const [appliedDefaultPipeline, setAppliedDefaultPipeline] = useState(false);
+
+  useEffect(() => {
+    if (appliedDefaultPipeline || !effectivePipelineCode || dealWorkflows.length === 0) return;
+    const match = dealWorkflows.find(
+      (wf) =>
+        wf.code?.toLowerCase() === effectivePipelineCode.toLowerCase() ||
+        wf.id.toLowerCase() === effectivePipelineCode.toLowerCase(),
+    );
+    if (match && match.id !== activeDealWorkflowId) {
+      setActiveWorkflow("deal", match.id);
+    }
+    setAppliedDefaultPipeline(true);
+  }, [
+    appliedDefaultPipeline,
+    effectivePipelineCode,
+    dealWorkflows,
+    activeDealWorkflowId,
+    setActiveWorkflow,
+  ]);
 
   const [isBoardSettingsOpen, setIsBoardSettingsOpen] = useState(false);
   const [createInitialStageKey, setCreateInitialStageKey] = useState<string | undefined>(undefined);
@@ -207,7 +226,7 @@ export function OpportunitiesView() {
     statusFilter,
     handleStatusFilterChange,
     statuses,
-    defaultDealViewMode,
+    defaultDealViewMode: effectiveDealViewMode,
     pipelineStages,
     boardSettings,
     handleOpportunityStageTransition,

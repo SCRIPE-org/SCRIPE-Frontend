@@ -7,6 +7,7 @@ import { Label } from "@core/ui/label";
 import { Checkbox } from "@core/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { ShieldCheck, Sliders } from "lucide-react";
+import { useCrmWorkflowsStore } from "@modules/crm/workflows";
 import type { CrmStageGateStrictness } from "../../../../../shared";
 import type { CrmSettingsCardModel } from "../../viewmodels/useCrmSettingsViewModel";
 
@@ -19,7 +20,31 @@ export interface CrmGovernanceSettingsCardProps {
  * Domain 2 & Domain 4 Card: Lead & Deal Governance Policies + User Workspace Personalization.
  */
 export function CrmGovernanceSettingsCard({ settings }: CrmGovernanceSettingsCardProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const isAr = language === "ar";
+  const workflows = useCrmWorkflowsStore((s) => s.workflows);
+  const dealPipelines = workflows.filter((w) => w.entityType === "deal");
+  const fallbackPipelines = [
+    { code: "default", label: t("crm.settings.governance.pipelineDefault") },
+    { code: "enterprise", label: t("crm.settings.governance.pipelineEnterprise") },
+    { code: "sponsorship", label: t("crm.settings.governance.pipelineSponsorship") },
+  ];
+  const pipelineOptions =
+    dealPipelines.length > 0
+      ? dealPipelines.map((wf) => ({
+          code: wf.code || wf.id,
+          label: isAr && wf.nameAr ? wf.nameAr : wf.nameEn || wf.code || wf.id,
+        }))
+      : fallbackPipelines;
+  const hasSelectedPipeline = pipelineOptions.some(
+    (opt) => opt.code === settings.defaultPipelineCode,
+  );
+  const resolvedPipelineOptions = hasSelectedPipeline
+    ? pipelineOptions
+    : [
+        ...pipelineOptions,
+        { code: settings.defaultPipelineCode, label: settings.defaultPipelineCode },
+      ];
 
   return (
     <div className="space-y-6">
@@ -266,15 +291,11 @@ export function CrmGovernanceSettingsCard({ settings }: CrmGovernanceSettingsCar
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="default">
-                  {t("crm.settings.governance.pipelineDefault")}
-                </SelectItem>
-                <SelectItem value="enterprise">
-                  {t("crm.settings.governance.pipelineEnterprise")}
-                </SelectItem>
-                <SelectItem value="sponsorship">
-                  {t("crm.settings.governance.pipelineSponsorship")}
-                </SelectItem>
+                {resolvedPipelineOptions.map((opt) => (
+                  <SelectItem key={opt.code} value={opt.code}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

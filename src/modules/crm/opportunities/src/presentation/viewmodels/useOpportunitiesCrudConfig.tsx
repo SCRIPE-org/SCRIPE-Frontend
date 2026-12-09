@@ -253,7 +253,7 @@ export function useOpportunitiesCrudConfig(params: UseOpportunitiesCrudConfigPar
       searchConfig: { enabled: true, placeholder: t("crmOpportunities.actions.searchPlaceholder") },
       viewSwitchPosition: "toolbar",
       viewModes: ["Table", "Kanban", "CardGrid", "SplitPane"],
-      defaultView: (defaultDealViewMode as CrudViewMode) || "Table",
+      defaultView: (defaultDealViewMode as CrudViewMode) || "Kanban",
       permissions: {
         canView: CRM_PERMISSIONS.OPPORTUNITIES_READ,
         canCreate: CRM_PERMISSIONS.OPPORTUNITIES_CREATE,
