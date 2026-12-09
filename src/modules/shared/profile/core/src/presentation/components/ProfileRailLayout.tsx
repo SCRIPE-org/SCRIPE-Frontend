@@ -43,27 +43,26 @@ export function ProfileRailLayout({
   const pathname = usePathname();
   const authUser = useAppStore((s) => s.user);
   const tenantCode = useAppStore((s) => s.tenantCode);
-  const isPlatformAdmin = principalContext
-    ? principalContext.principalKind === "PlatformAdmin"
+  const resolvedPrincipal = principalContext ?? profile?.principalContext ?? null;
+  const isPlatformAdmin = resolvedPrincipal
+    ? resolvedPrincipal.principalKind === "PlatformAdmin"
     : Boolean(authUser && !authUser.tenantId && !tenantCode);
   const categories = buildProfileRailCategories(t, isPlatformAdmin, featureFlags);
 
   const isItemActive = (itemHref: string) =>
     pathname === itemHref || pathname.startsWith(`${itemHref}/`);
 
-  const branchOptions =
-    principalContext?.availableBranches && principalContext.availableBranches.length > 0
-      ? principalContext.availableBranches.map((b) => ({
-          id: b.branchId,
-          name: b.branchName,
-          isCurrent: b.isCurrent,
-        }))
-      : (profile?.availableAcademies ?? []);
+  const branchOptions = resolvedPrincipal
+    ? resolvedPrincipal.availableBranches.map((b) => ({
+        id: b.branchId,
+        name: b.branchName,
+        isCurrent: b.isCurrent,
+      }))
+    : (profile?.availableAcademies ?? []);
 
   const activeAcademy =
-    branchOptions.find((a) => a.id === selectedAcademyId) ||
-    branchOptions.find((a) => a.isCurrent) ||
-    branchOptions[0];
+    branchOptions.find((a) => Boolean(selectedAcademyId) && a.id === selectedAcademyId) ??
+    branchOptions.find((a) => a.isCurrent);
 
   return (
     <div className="flex flex-col lg:flex-row gap-6 items-start min-w-0 w-full">

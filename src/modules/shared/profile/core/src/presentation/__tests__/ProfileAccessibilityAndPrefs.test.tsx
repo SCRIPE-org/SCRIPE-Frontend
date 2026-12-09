@@ -92,11 +92,27 @@ describe("Profile accessibility labels and workstation preference hardening", ()
       lastName: "Moussa",
       username: "adel",
       staffCode: "STF-01",
-      availableAcademies: [{ id: "ac-1", name: "Main Campus", isCurrent: true }],
+      principalContext: {
+        principalKind: "TenantUser",
+        isSuperAdmin: false,
+        controlPlaneLabel: "Club Alpha",
+        activeTenantId: "t-1",
+        activeTenantName: "Club Alpha",
+        activeBranchId: "ac-1",
+        activeBranchName: "Main Campus",
+        isSolePrimaryOwner: false,
+        hasStandingRootAuthority: false,
+        availableBranches: [{ branchId: "ac-1", branchName: "Main Campus", isCurrent: true }],
+      },
     } as unknown as AdminProfile;
 
     render(
-      <ProfileRailLayout profile={profile} selectedAcademyId="ac-1" onSwitchAcademy={vi.fn()}>
+      <ProfileRailLayout
+        profile={profile}
+        principalContext={profile.principalContext}
+        selectedAcademyId="ac-1"
+        onSwitchAcademy={vi.fn()}
+      >
         <div>Body</div>
       </ProfileRailLayout>,
     );

@@ -32,10 +32,12 @@ export interface AdminProfileDto {
   bio?: string;
   organizationAffiliation?: string;
   clubAffiliation?: string;
+  activeBranchId?: string | null;
   activeBranchName?: string;
   editionName?: string;
   isAvailableForOperations?: boolean;
   securityScore?: number;
+  principalContext?: unknown;
   availableAcademies?: Array<{ id: string; name: string; isCurrent: boolean }>;
   academies?: Array<{ id: string; name: string; isPrimary?: boolean; isCurrent?: boolean }>;
   organizationMemberships?: Array<{
@@ -169,6 +171,7 @@ export interface UpdateProfileRequestDto {
   organizationAffiliation?: string;
   clubAffiliation?: string;
   isAvailableForOperations?: boolean;
+  activeBranchId?: string;
   activeBranchName?: string;
   customFields?: Record<string, unknown>;
   rowVersion?: string;

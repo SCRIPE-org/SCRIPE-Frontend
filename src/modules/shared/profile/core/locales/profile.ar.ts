@@ -512,7 +512,7 @@ export const ar = {
       integrations: "رموز API والمطورين",
       integrationsDesc: "رموز SHA-256 PAT وحدود المعدل",
       staffId: "رمز الموظف",
-      activeCampus: "المؤسسة / الفرع النشط",
+      activeCampus: "الفرع التشغيلي النشط",
       selectCampus: "اختر الفرع",
       globalControlPlane: "مستوى التحكم العالمي",
       soleRootGuard: "حماية الجذر المنفرد",

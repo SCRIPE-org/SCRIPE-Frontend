@@ -30,8 +30,37 @@ describe("Profile neutral organization alias mapping", () => {
     });
 
     expect(profile.clubAffiliation).toBe("North Academy Group");
-    expect(profile.availableAcademies).toEqual([
-      { id: "t-org-1", name: "North Academy Group", isCurrent: true },
+    // Tenant memberships must never fabricate operational branches in availableAcademies
+    expect(profile.availableAcademies).toEqual([]);
+
+    const profileWithPrincipal = ProfileMapper.toAdminProfile({
+      id: "adm-1b",
+      username: "admin1b",
+      firstName: "Tariq",
+      lastName: "Hassan",
+      phoneNumber: "+966500000001",
+      email: "tariq@example.com",
+      profileImageUrl: null,
+      organizationMemberships: [
+        { tenantId: "t-org-1", tenantName: "North Academy Group", isPrimary: true },
+      ],
+      principalContext: {
+        principalKind: "TenantUser",
+        isSuperAdmin: false,
+        controlPlaneLabel: "North Academy Group",
+        activeTenantId: "t-org-1",
+        activeTenantName: "North Academy Group",
+        activeBranchId: "br-maadi",
+        activeBranchName: "Maadi Campus",
+        isSolePrimaryOwner: false,
+        hasStandingRootAuthority: false,
+        availableBranches: [{ branchId: "br-maadi", branchName: "Maadi Campus", isCurrent: true }],
+      },
+    });
+    expect(profileWithPrincipal.activeBranchId).toBe("br-maadi");
+    expect(profileWithPrincipal.activeBranchName).toBe("Maadi Campus");
+    expect(profileWithPrincipal.availableAcademies).toEqual([
+      { id: "br-maadi", name: "Maadi Campus", isCurrent: true },
     ]);
   });
 

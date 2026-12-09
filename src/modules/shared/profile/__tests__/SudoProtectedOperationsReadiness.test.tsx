@@ -444,8 +444,9 @@ describe("SUDO-02 Lockstep FE Readiness & 403 Step-Up Replay Suite", () => {
     });
 
     await waitFor(() => {
+      const tenantScope = useAppStore.getState().user?.tenantId ?? "platform";
       const cached = dossierClient.getQueryData<{ isAvailableForOperations: boolean }>(
-        dossierKeys.profile(),
+        dossierKeys.profile(tenantScope),
       );
       expect(cached?.isAvailableForOperations).toBe(true);
     });
