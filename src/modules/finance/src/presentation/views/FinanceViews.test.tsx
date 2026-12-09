@@ -111,7 +111,7 @@ function renderWithQuery(node: React.ReactElement) {
   return render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
 }
 
-describe("Sovereign Finance UI (Slice 4.1)", () => {
+describe("Sovereign Finance UI — Operational Scope and Line Settlement", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     venueEnabledState = false;
