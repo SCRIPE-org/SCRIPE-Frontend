@@ -253,6 +253,7 @@ import {
   en as catalogPricingEn,
   ar as catalogPricingAr,
 } from "@modules/catalog-pricing/locales";
+import { en as financeEn, ar as financeAr } from "@modules/finance/locales";
 
 // ─── Party Kernel (7 sub-modules) ───────────────────────────────────────────
 import { en as partyEn, ar as partyAr } from "@modules/party-kernel/party/locales";
@@ -526,6 +527,7 @@ export const allModulesEn: Record<string, unknown> = deepMerge(
   guestPortalEn,
   orgDepartmentsEn,
   catalogPricingEn,
+  financeEn,
   // Academy
   academyOverviewEn,
   academyProgramsEn,
@@ -686,6 +688,7 @@ export const allModulesAr: Record<string, unknown> = deepMerge(
   guestPortalAr,
   orgDepartmentsAr,
   catalogPricingAr,
+  financeAr,
   // Academy
   academyOverviewAr,
   academyProgramsAr,

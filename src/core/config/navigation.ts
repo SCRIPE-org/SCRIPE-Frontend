@@ -62,6 +62,8 @@ import {
   Link,
   Plug,
   Receipt,
+  ReceiptText,
+  Banknote,
   Scale,
   ShieldAlert,
   Workflow,
@@ -155,6 +157,8 @@ export const iconMap: Record<string, LucideIcon> = {
   // ── Phase 5: Developer ──
   Code: Code,
   Receipt: Receipt,
+  ReceiptText: ReceiptText,
+  Banknote: Banknote,
   // ── Self-service / Billing ──
   Wallet: Wallet,
   WalletCards: WalletCards,

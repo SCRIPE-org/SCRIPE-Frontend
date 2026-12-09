@@ -131,6 +131,7 @@ export const ar = {
       "fees-receivables": "الرسوم والمستحقات",
       "field-groups": "مجموعات الحقول",
       finalize: "الاعتماد النهائي",
+      finance: "المالية",
       financials: "البيانات المالية",
       gallery: "المعرض",
       governance: "الحوكمة",

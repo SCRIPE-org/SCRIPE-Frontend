@@ -245,6 +245,26 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
     requiresTenantContext: true,
   },
 
+  // Finance (Sovereign Finance Workspace — Tenant Context Required)
+  {
+    pattern: "/finance",
+    binding: "menu_bound",
+    menuRouteKey: "/finance",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/finance/receivables",
+    binding: "menu_bound",
+    menuRouteKey: "/finance/receivables",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/finance/payments",
+    binding: "menu_bound",
+    menuRouteKey: "/finance/payments",
+    requiresTenantContext: true,
+  },
+
   // Compliance
   { pattern: "/compliance", binding: "menu_bound", menuRouteKey: "/compliance" },
   { pattern: "/compliance/consent", binding: "menu_bound", menuRouteKey: "/compliance/consent" },
@@ -812,16 +832,23 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
   { pattern: "/venue/calendar", binding: "menu_bound", menuRouteKey: "/venue/calendar" },
   { pattern: "/venue/customers", binding: "menu_bound", menuRouteKey: "/venue/customers" },
   { pattern: "/venue/facilities", binding: "menu_bound", menuRouteKey: "/venue/facilities" },
-  { pattern: "/venue/money", binding: "menu_bound", menuRouteKey: "/venue/money" },
+  {
+    pattern: "/venue/money",
+    binding: "menu_bound",
+    menuRouteKey: "/venue/money",
+    requiresTenantContext: true,
+  },
   {
     pattern: "/venue/money/payments",
     binding: "menu_bound",
     menuRouteKey: "/venue/money/payments",
+    requiresTenantContext: true,
   },
   {
     pattern: "/venue/money/receivables",
     binding: "menu_bound",
     menuRouteKey: "/venue/money/receivables",
+    requiresTenantContext: true,
   },
   { pattern: "/venue/pricing", binding: "menu_bound", menuRouteKey: "/venue/pricing" },
   { pattern: "/venue/reports", binding: "menu_bound", menuRouteKey: "/venue/reports" },

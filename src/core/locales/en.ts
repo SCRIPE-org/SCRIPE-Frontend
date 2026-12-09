@@ -131,6 +131,7 @@ export const en = {
       "fees-receivables": "Fees & Receivables",
       "field-groups": "Field Groups",
       finalize: "Finalize",
+      finance: "Finance",
       financials: "Financials",
       gallery: "Gallery",
       governance: "Governance",

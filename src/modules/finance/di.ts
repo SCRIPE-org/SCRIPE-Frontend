@@ -1,0 +1,88 @@
+/**
+ * Sovereign Finance Module Dependency Injection Container
+ *
+ * Completely independent of Venue and SportsCore modules.
+ * View -> ViewModel (hook) -> Repository -> Service -> IApiService -> HTTP
+ */
+
+import { getModuleApiService } from "@/core/services/api-factory";
+import { getAuthContainer } from "@modules/auth/di";
+import type { IApiService } from "@core/interfaces/api.interface";
+import { queryClient } from "@core/query-client";
+import { useAppStore } from "@core/store/useAppStore";
+
+import { FinanceService } from "./src/data/services/FinanceService";
+import { FinanceScopeLookupService } from "./src/data/services/FinanceScopeLookupService";
+import { FinanceRepository } from "./src/data/repositories/FinanceRepository";
+import { FinanceScopeLookupRepository } from "./src/data/repositories/FinanceScopeLookupRepository";
+import type { IFinanceRepository } from "./src/domain/interfaces/IFinanceRepository";
+import type { IFinanceService } from "./src/domain/interfaces/IFinanceService";
+import type {
+  IFinanceScopeLookupRepository,
+  IFinanceScopeLookupService,
+} from "./src/domain/interfaces/IFinanceScopeLookupService";
+
+const wiredLifecycleApis = new WeakSet<IApiService>();
+
+function wireModuleApiLifecycle(api: IApiService): void {
+  if (wiredLifecycleApis.has(api)) return;
+  wiredLifecycleApis.add(api);
+
+  if (typeof api.setRefreshHandler === "function") {
+    api.setRefreshHandler(async () => {
+      const { authRepository } = getAuthContainer();
+      const result = await authRepository.refreshToken();
+      if (result.kind === "err") {
+        authRepository.clearTokens();
+        return null;
+      }
+      return result.value.accessToken;
+    });
+  }
+
+  if (typeof api.setLogoutHandler === "function") {
+    api.setLogoutHandler(() => {
+      useAppStore.getState().logout();
+      queryClient.clear();
+    });
+  }
+}
+
+/**
+ * Dependency graph exposed by the sovereign Finance container.
+ */
+export interface FinanceContainer {
+  financeRepository: IFinanceRepository;
+  scopeLookupRepository: IFinanceScopeLookupRepository;
+}
+
+let cachedContainer: FinanceContainer | null = null;
+
+/**
+ * Returns the memoized sovereign Finance DI container wired with auth lifecycle handlers.
+ */
+export function getFinanceContainer(): FinanceContainer {
+  if (cachedContainer) return cachedContainer;
+
+  const financeApi = getModuleApiService("FINANCE");
+  const orgApi = getModuleApiService("ORGANIZATIONCORE");
+  const partyApi = getModuleApiService("PARTYKERNEL");
+  wireModuleApiLifecycle(financeApi);
+  wireModuleApiLifecycle(orgApi);
+  wireModuleApiLifecycle(partyApi);
+
+  const financeService: IFinanceService = new FinanceService(financeApi);
+  const scopeService: IFinanceScopeLookupService = new FinanceScopeLookupService(orgApi, partyApi);
+
+  cachedContainer = {
+    financeRepository: new FinanceRepository(financeService),
+    scopeLookupRepository: new FinanceScopeLookupRepository(scopeService),
+  };
+
+  return cachedContainer;
+}
+
+/** Resets cached Finance DI container for deterministic unit tests. */
+export function resetFinanceContainerForTests(): void {
+  cachedContainer = null;
+}
