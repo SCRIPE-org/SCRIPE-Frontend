@@ -9,6 +9,7 @@ import { CRM_TAB_ROUTES, CrmSectionHeader, CrmShell, type CrmTabId } from "@modu
 import { CrmSettingsSkeleton } from "../components/CrmSettingsSkeleton";
 import { CrmCurrencySettingsCard } from "../components/settings/CrmCurrencySettingsCard";
 import { CrmGovernanceSettingsCard } from "../components/settings/CrmGovernanceSettingsCard";
+import { CrmEntityVisibilityDefaultsCard } from "../components/settings/CrmEntityVisibilityDefaultsCard";
 import { CrmCustomFieldsStudioCard } from "../components/settings/CrmCustomFieldsStudioCard";
 import { CrmRolesAndPrincipalsSettingsCard } from "../components/settings/CrmRolesAndPrincipalsSettingsCard";
 import { CrmSettingsSidebarNav } from "../components/settings/CrmSettingsSidebarNav";
@@ -207,7 +208,12 @@ export function CrmSettingsView() {
                     onNotifySaved={vm.setSaveBanner}
                   />
                 )}
-                {showGovernanceCard && <CrmGovernanceSettingsCard settings={vm.settings} />}
+                {showGovernanceCard && (
+                  <>
+                    <CrmEntityVisibilityDefaultsCard settings={vm.settings} />
+                    <CrmGovernanceSettingsCard settings={vm.settings} />
+                  </>
+                )}
                 {showCustomFieldsCard && (
                   <CrmCustomFieldsStudioCard
                     settings={vm.settings}
