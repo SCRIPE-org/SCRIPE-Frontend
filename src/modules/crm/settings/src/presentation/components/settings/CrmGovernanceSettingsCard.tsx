@@ -7,23 +7,28 @@ import { Label } from "@core/ui/label";
 import { Checkbox } from "@core/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@core/ui/select";
 import { ShieldCheck, Sliders } from "lucide-react";
-import { useCrmWorkflowsStore } from "@modules/crm/workflows";
 import type { CrmStageGateStrictness } from "../../../../../shared";
-import type { CrmSettingsCardModel } from "../../viewmodels/useCrmSettingsViewModel";
+import type {
+  CrmCustomFieldWorkflowSummary,
+  CrmSettingsCardModel,
+} from "../../viewmodels/useCrmSettingsViewModel";
 
 /** Props for `CrmGovernanceSettingsCard`. */
 export interface CrmGovernanceSettingsCardProps {
   settings: CrmSettingsCardModel;
+  workflows?: CrmCustomFieldWorkflowSummary[];
 }
 
 /**
  * Domain 2 & Domain 4 Card: Lead & Deal Governance Policies + User Workspace Personalization.
  */
-export function CrmGovernanceSettingsCard({ settings }: CrmGovernanceSettingsCardProps) {
+export function CrmGovernanceSettingsCard({
+  settings,
+  workflows = [],
+}: CrmGovernanceSettingsCardProps) {
   const { t, language } = useI18n();
   const isAr = language === "ar";
-  const workflows = useCrmWorkflowsStore((s) => s.workflows);
-  const dealPipelines = workflows.filter((w) => w.entityType === "deal");
+  const dealPipelines = workflows.filter((w) => !w.entityType || w.entityType === "deal");
   const fallbackPipelines = [
     { code: "default", label: t("crm.settings.governance.pipelineDefault") },
     { code: "enterprise", label: t("crm.settings.governance.pipelineEnterprise") },
@@ -33,7 +38,7 @@ export function CrmGovernanceSettingsCard({ settings }: CrmGovernanceSettingsCar
     dealPipelines.length > 0
       ? dealPipelines.map((wf) => ({
           code: wf.code || wf.id,
-          label: isAr && wf.nameAr ? wf.nameAr : wf.nameEn || wf.code || wf.id,
+          label: isAr && wf.nameAr ? wf.nameAr : wf.nameEn || wf.name || wf.code || wf.id,
         }))
       : fallbackPipelines;
   const hasSelectedPipeline = pipelineOptions.some(

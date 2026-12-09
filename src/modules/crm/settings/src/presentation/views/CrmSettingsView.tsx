@@ -211,7 +211,7 @@ export function CrmSettingsView() {
                 {showGovernanceCard && (
                   <>
                     <CrmEntityVisibilityDefaultsCard settings={vm.settings} />
-                    <CrmGovernanceSettingsCard settings={vm.settings} />
+                    <CrmGovernanceSettingsCard settings={vm.settings} workflows={vm.workflows} />
                   </>
                 )}
                 {showCustomFieldsCard && (
