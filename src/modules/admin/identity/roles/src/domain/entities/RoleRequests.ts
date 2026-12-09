@@ -48,6 +48,7 @@ export interface AssignPermissionsRequest {
 export interface PermissionAssignment {
   permissionId: string;
   scopeOverride?: string | null;
+  recordScope?: string | null;
   restrictedFields?: string[] | null;
 }
 

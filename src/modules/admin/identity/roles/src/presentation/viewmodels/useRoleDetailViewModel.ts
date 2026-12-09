@@ -41,6 +41,7 @@ import type { RoleWorkspaceStartPagesCardProps } from "../components/RoleWorkspa
 import { useRoleWorkspaceEntriesViewModel } from "./useRoleWorkspaceEntriesViewModel";
 import {
   extractRolePermissionAssignment,
+  normalizeRolePermissionRecordScope,
   normalizeRolePermissionScope,
 } from "../../domain/utils/permission-assignment-utils";
 
@@ -358,6 +359,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
         const permissionsPayload: Array<{
           permissionId: string;
           scopeOverride: string | null;
+          recordScope: string | null;
           restrictedFields: string[];
         }> = [];
 
@@ -369,9 +371,12 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
           }
           const normalizedScope =
             normalizeRolePermissionScope(assignment.scopeOverride, allowAllTenants) ?? null;
+          const normalizedRecordScope =
+            normalizeRolePermissionRecordScope(assignment.recordScope) ?? null;
           permissionsPayload.push({
             permissionId: id,
             scopeOverride: normalizedScope,
+            recordScope: normalizedRecordScope,
             restrictedFields: assignment.restrictedFields ?? [],
           });
         }
@@ -505,6 +510,7 @@ export function useRoleDetailViewModel(roleIdOverride?: string) {
         next.set(code, {
           ...assignment,
           scopeOverride: normalizeRolePermissionScope(assignment.scopeOverride, allowAllTenants),
+          recordScope: normalizeRolePermissionRecordScope(assignment.recordScope),
         });
         return next;
       });
