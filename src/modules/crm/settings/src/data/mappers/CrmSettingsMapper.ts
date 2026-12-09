@@ -123,6 +123,8 @@ export class CrmSettingsMapper {
       effectiveCardDensity: raw.effectiveCardDensity
         ? normalizeDensity(raw.effectiveCardDensity)
         : undefined,
+      isSportsCoreAvailable:
+        typeof raw.isSportsCoreAvailable === "boolean" ? raw.isSportsCoreAvailable : true,
     });
   }
 

@@ -25,6 +25,7 @@ interface BookingPricingStepProps {
   quote: PriceQuote | null;
   quoteLoading: boolean;
   quoteError: string | null;
+  catalogPricingEnabled?: boolean;
   onRetryQuote: () => void;
   canOverridePrice: boolean;
   overrideOpen: boolean;
@@ -54,6 +55,7 @@ export function BookingPricingStep({
   quote,
   quoteLoading,
   quoteError,
+  catalogPricingEnabled = true,
   onRetryQuote,
   canOverridePrice,
   overrideOpen,
@@ -215,6 +217,10 @@ export function BookingPricingStep({
               </span>
             </div>
           </div>
+        ) : !catalogPricingEnabled ? (
+          <p className="text-xs text-nx-ink-2">
+            {t("operationsCalendar.clickToBook.payment.nonQuotedNotice")}
+          </p>
         ) : null}
       </div>
 

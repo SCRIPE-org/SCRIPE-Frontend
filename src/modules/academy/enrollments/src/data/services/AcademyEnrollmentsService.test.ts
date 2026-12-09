@@ -125,4 +125,45 @@ describe("AcademyEnrollmentsService", () => {
     );
     expect(res.status).toBe("Withdrawn");
   });
+
+  it("forwards settlementMode and confirms external settlement via POST :id/confirm-external-settlement", async () => {
+    const extPayload: CreateEnrollmentPayload = {
+      athleteId: "ath1",
+      offeringId: "off1",
+      priceAmount: 900,
+      priceCurrency: "SAR",
+      settlementMode: "ExternalSettlement",
+      externalSettlementReference: "EXT-001",
+    };
+    mockApi.post.mockResolvedValueOnce({ id: "en-ext", ...extPayload });
+
+    await service.createEnrollment(extPayload, "idem-ext-create");
+    expect(mockApi.post).toHaveBeenCalledWith(
+      expect.stringContaining("/academy/enrollments"),
+      extPayload,
+      undefined,
+      { idempotencyKey: "idem-ext-create" },
+    );
+
+    mockApi.post.mockResolvedValueOnce({
+      id: "en-ext",
+      settlementMode: "ExternalSettlement",
+      externalSettlementStatus: "ExternallyConfirmed",
+      externalSettlementReference: "EXT-CONFIRMED-9",
+    });
+
+    const settled = await service.confirmExternalSettlement(
+      "en-ext",
+      { externalSettlementReference: "EXT-CONFIRMED-9", notes: "Verified receipt" },
+      "idem-confirm-ext",
+    );
+
+    expect(mockApi.post).toHaveBeenCalledWith(
+      expect.stringContaining("/academy/enrollments/en-ext/confirm-external-settlement"),
+      { externalSettlementReference: "EXT-CONFIRMED-9", notes: "Verified receipt" },
+      undefined,
+      { idempotencyKey: "idem-confirm-ext" },
+    );
+    expect(settled.externalSettlementStatus).toBe("ExternallyConfirmed");
+  });
 });

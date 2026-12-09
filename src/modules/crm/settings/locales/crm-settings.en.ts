@@ -7,6 +7,10 @@ export const en = {
       title: "CRM Module Settings & Multi-Currency Engine",
       subtitle:
         "Server-persisted tenant governance, Triple-Value FX conversion, Cross-Module Sports OS integrations, and user workspace personalization",
+      subtitleGeneric:
+        "Server-persisted tenant governance, Triple-Value FX conversion, Cross-Module Commercial integrations, and user workspace personalization",
+      sportsCapabilityDisabledError:
+        "Sports-specific integration settings are disabled because SportsCore is not enabled for this tenant.",
       savedToast: "CRM module settings and live currency exchange preferences persisted to server.",
       resetToast: "CRM settings restored to factory defaults.",
       openWorkflowStudio: "Open Workflow Studio",
@@ -36,6 +40,7 @@ export const en = {
         tabCurrencyFx: "Multi-Currency & FX Table",
         tabQuotesApprovals: "Quote Rules & Approvals",
         tabNumberingHandoffs: "Numbering & Sports OS",
+        tabNumberingHandoffsGeneric: "Numbering & Handoffs",
       },
       rolesCard: {
         title: "Decoupled CRM Pipeline Roles (Approval Queues), ABAC Principals & Buying Committee",
@@ -72,8 +77,11 @@ export const en = {
         governanceDesc:
           "Control stage gate strictness, duplicate detection, lead auto-assignment, SLA timers, and user workspace personalization.",
         integrations: "Cross-Module Sports OS Integrations & Custom Fields Studio",
+        integrationsGeneric: "Cross-Module Commercial Integrations & Custom Fields Studio",
         integrationsDesc:
           "Configure CatalogPricing quotes, Venue/Academy handoffs, WorkManagement tasks, and custom fields bound to workflow gates.",
+        integrationsDescGeneric:
+          "Configure CatalogPricing quotes, WorkManagement tasks, Customer Directory sync, and custom fields bound to workflow gates.",
       },
       currency: {
         baseReportingCurrency: "Effective Reporting Currency (KPIs, Kanban & Reports)",
@@ -153,6 +161,8 @@ export const en = {
         partyKernelTitle: "Customer Directory (Accounts & Contacts) Auto-Sync",
         partyKernelDesc:
           "Synchronize verified Company (Account) and Person (Contact) records upon Lead Conversion.",
+        sportsDisabledNotice:
+          "SportsCore capabilities (Venue block-bookings and Academy sponsorships) are not enabled for this tenant. Generic CRM commercial workflows remain active.",
         customFieldsTitle: "CRM Custom Fields Studio & Workflow Stage Gate Binding",
         createFieldBtn: "Create Custom Field",
         targetEntity: "Target Entity",

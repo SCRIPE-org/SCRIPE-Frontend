@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, CreditCard, ExternalLink } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
+import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
-import type { CustomerSummary, PriceQuote } from "@modules/venue";
+import type { CommercialSettlementMode, CustomerSummary, PriceQuote } from "@modules/venue";
 import type { CalendarResource } from "../../../domain/entities/OperationsCalendar";
 
 interface BookingConfirmedStageProps {
@@ -19,6 +20,9 @@ interface BookingConfirmedStageProps {
   amountPaid: number;
   remainingBalance: number;
   canRecordPayment: boolean;
+  financeEnabled?: boolean;
+  settlementMode?: CommercialSettlementMode;
+  externalSettlementReference?: string;
   recordingPaymentManual: boolean;
   onManualRecordPayment: () => void;
   reservationId: string | null;
@@ -40,6 +44,9 @@ export function BookingConfirmedStage({
   amountPaid,
   remainingBalance,
   canRecordPayment,
+  financeEnabled = true,
+  settlementMode = "NativeFinance",
+  externalSettlementReference = "",
   recordingPaymentManual,
   onManualRecordPayment,
   reservationId,
@@ -75,31 +82,57 @@ export function BookingConfirmedStage({
         </Alert>
       )}
 
-      <div className="space-y-2 rounded-nx-lg border border-nx-line bg-nx-raised p-3.5 text-start">
-        <div className="flex items-center justify-between text-xs">
-          <span className="text-nx-ink-2">{t("operationsCalendar.clickToBook.success.total")}</span>
-          <span className="font-bold text-nx-ink">
-            {quote?.grandTotal ?? 0} {currency}
-          </span>
+      {financeEnabled && settlementMode === "NativeFinance" ? (
+        <div className="space-y-2 rounded-nx-lg border border-nx-line bg-nx-raised p-3.5 text-start">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-nx-ink-2">
+              {t("operationsCalendar.clickToBook.success.total")}
+            </span>
+            <span className="font-bold text-nx-ink">
+              {quote?.grandTotal ?? 0} {currency}
+            </span>
+          </div>
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-nx-ink-2">
+              {t("operationsCalendar.clickToBook.success.paid")}
+            </span>
+            <span className="font-bold text-success">
+              {amountPaid} {currency}
+            </span>
+          </div>
+          <div className="flex items-center justify-between border-t border-nx-line pt-1.5 text-xs">
+            <span className="text-nx-ink-2">
+              {t("operationsCalendar.clickToBook.success.remaining")}
+            </span>
+            <span className="font-bold text-warning">
+              {remainingBalance} {currency}
+            </span>
+          </div>
         </div>
-        <div className="flex items-center justify-between text-xs">
-          <span className="text-nx-ink-2">{t("operationsCalendar.clickToBook.success.paid")}</span>
-          <span className="font-bold text-success">
-            {amountPaid} {currency}
-          </span>
+      ) : (
+        <div className="space-y-1.5 rounded-nx-lg border border-nx-line bg-nx-raised p-3.5 text-start text-xs">
+          <Badge variant="outline">
+            {settlementMode === "FreeNonCommercial"
+              ? t("operationsCalendar.clickToBook.payment.freeBadge")
+              : settlementMode === "ExternalSettlement"
+                ? externalSettlementReference.trim()
+                  ? t("operationsCalendar.clickToBook.payment.externalConfirmedBadge")
+                  : t("operationsCalendar.clickToBook.payment.externalPendingBadge")
+                : t("operationsCalendar.clickToBook.payment.financeDisabledNotice")}
+          </Badge>
+          {settlementMode === "ExternalSettlement" && externalSettlementReference.trim() && (
+            <p className="font-mono text-nx-ink" dir="ltr">
+              {externalSettlementReference.trim()}
+            </p>
+          )}
         </div>
-        <div className="flex items-center justify-between border-t border-nx-line pt-1.5 text-xs">
-          <span className="text-nx-ink-2">
-            {t("operationsCalendar.clickToBook.success.remaining")}
-          </span>
-          <span className="font-bold text-warning">
-            {remainingBalance} {currency}
-          </span>
-        </div>
-      </div>
+      )}
 
       <div className="space-y-2 pt-2">
-        {canRecordPayment && remainingBalance > 0 && (
+        {financeEnabled &&
+          settlementMode === "NativeFinance" &&
+          canRecordPayment &&
+          remainingBalance > 0 && (
           <Button
             type="button"
             variant="default"

@@ -135,10 +135,18 @@ export function CrmCustomFieldsStudioCard({
         </div>
         <div>
           <h2 className="text-sm font-bold text-nx-ink">
-            {t("crm.settings.domains.integrations")}
+            {t(
+              settings.isSportsCoreAvailable === false
+                ? "crm.settings.domains.integrationsGeneric"
+                : "crm.settings.domains.integrations",
+            )}
           </h2>
           <p className="text-xs text-nx-ink-3 mt-0.5">
-            {t("crm.settings.domains.integrationsDesc")}
+            {t(
+              settings.isSportsCoreAvailable === false
+                ? "crm.settings.domains.integrationsDescGeneric"
+                : "crm.settings.domains.integrationsDesc",
+            )}
           </p>
         </div>
       </div>

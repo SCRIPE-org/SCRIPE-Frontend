@@ -20,6 +20,7 @@ import type {
  */
 export const ProfileMapper = {
   toAdminProfile(dto: AdminProfileDto): AdminProfile {
+    const memberships = dto.organizationMemberships ?? dto.clubMemberships;
     return {
       id: dto.id ?? dto.adminId ?? "",
       username: dto.username ?? "",
@@ -39,7 +40,7 @@ export const ProfileMapper = {
       passwordLastChanged: dto.passwordLastChanged ? new Date(dto.passwordLastChanged) : null,
       staffCode: dto.staffCode ?? undefined,
       bio: dto.bio ?? undefined,
-      clubAffiliation: dto.clubAffiliation ?? undefined,
+      clubAffiliation: dto.organizationAffiliation ?? dto.clubAffiliation ?? undefined,
       activeBranchName: dto.activeBranchName ?? undefined,
       editionName: dto.editionName ?? undefined,
       isAvailableForOperations: dto.isAvailableForOperations ?? true,
@@ -52,8 +53,8 @@ export const ProfileMapper = {
               name: a.name,
               isCurrent: a.isPrimary ?? false,
             }))
-          : dto.clubMemberships && dto.clubMemberships.length > 0
-            ? dto.clubMemberships.map((m) => ({
+          : memberships && memberships.length > 0
+            ? memberships.map((m) => ({
                 id: m.tenantId,
                 name: m.tenantName ?? m.clubName ?? m.tenantId,
                 isCurrent: Boolean(m.isPrimary),

@@ -13,10 +13,10 @@ vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({
     t: (key: string, opts?: { defaultValue?: string }) => {
       const map: Record<string, string> = {
-        "resources.title": "Courts & Spaces",
+        "resources.title": "Resources & Spaces",
         "resources.subtitle":
-          "Manage your courts, spaces, working hours, booking slots, and pricing.",
-        "resources.addCourt": "+ Add Court / Space",
+          "Manage your resources, spaces, working hours, booking slots, and pricing.",
+        "resources.addCourt": "+ Add Resource / Space",
         "resources.advancedSetup": "Settings",
         "resources.empty.title": "No courts or spaces yet",
         "resources.empty.action": "Start Setup Journey",
@@ -105,7 +105,7 @@ describe("ResourcesWorkspaceView", () => {
     render(<ResourcesWorkspaceView />);
 
     expect(screen.getByTestId("venue-resources-workspace")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Courts & Spaces" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Resources & Spaces" })).toBeInTheDocument();
     expect(screen.getByText("Padel Court 1")).toBeInTheDocument();
     expect(screen.getByText("800 EGP")).toBeInTheDocument();
     expect(screen.getAllByText("Settings")[0]).toBeInTheDocument();
@@ -175,7 +175,7 @@ describe("ResourcesWorkspaceView", () => {
 
     render(<ResourcesWorkspaceView />);
 
-    const addButtons = screen.getAllByRole("button", { name: /\+ Add Court/i });
+    const addButtons = screen.getAllByRole("button", { name: /\+ Add Resource/i });
     fireEvent.click(addButtons[0]);
     expect(screen.getByText("1. WHERE")).toBeInTheDocument();
   });

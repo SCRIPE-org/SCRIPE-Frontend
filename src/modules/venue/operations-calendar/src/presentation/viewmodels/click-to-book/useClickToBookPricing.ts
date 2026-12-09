@@ -14,6 +14,7 @@ interface UseClickToBookPricingProps {
   startUtc: string;
   endUtc: string;
   canOverridePrice: boolean;
+  catalogPricingEnabled?: boolean;
   tRef: MutableRefObject<(key: string, params?: Record<string, string | number>) => string>;
   onQuoteLoaded: (grandTotal: number) => void;
 }
@@ -28,6 +29,7 @@ export function useClickToBookPricing({
   startUtc,
   endUtc,
   canOverridePrice,
+  catalogPricingEnabled = true,
   tRef,
   onQuoteLoaded,
 }: UseClickToBookPricingProps) {
@@ -78,6 +80,11 @@ export function useClickToBookPricing({
 
   const fetchAuthoritativeQuote = useCallback(async () => {
     if (!selectedResource || !selectedCustomer) return;
+    if (!catalogPricingEnabled) {
+      setQuote(null);
+      setQuoteError(null);
+      return;
+    }
     setQuoteLoading(true);
     setQuoteError(null);
     setQuoteExpiredMessage(false);
@@ -141,7 +148,15 @@ export function useClickToBookPricing({
     } finally {
       setQuoteLoading(false);
     }
-  }, [commercialPricingRepository, endUtc, selectedCustomer, selectedResource, startUtc, tRef]);
+  }, [
+    catalogPricingEnabled,
+    commercialPricingRepository,
+    endUtc,
+    selectedCustomer,
+    selectedResource,
+    startUtc,
+    tRef,
+  ]);
 
   const handleApplyPriceOverride = useCallback(async () => {
     if (!quote || !canOverridePrice || overrideLoading) return;

@@ -1,5 +1,6 @@
 ﻿import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { getVenueContainer } from "@modules/venue/di";
 import { useBookingWorkspaceViewModel } from "./useBookingWorkspaceViewModel";
 
@@ -466,5 +467,83 @@ describe("useBookingWorkspaceViewModel", () => {
       }),
     );
     expect(result.current.priceQuote?.grandTotal).toBe(230);
+  });
+
+  it("allows confirmation without a price quote when CatalogPricing is disabled and avoids NativeFinance when Finance is disabled", async () => {
+    useNavigationStore.setState({
+      routesLoaded: true,
+      workspaceGroups: [
+        { workspaceKey: "venue", isLocked: false, routes: ["/venue/bookings"], items: [] } as never,
+      ],
+      routeDescriptors: new Map([
+        [
+          "/venue/bookings",
+          {
+            route: "/venue/bookings",
+            workspaceKey: "venue",
+            requiredFeature: "Venue.Enabled",
+            accessState: "authorized",
+          } as never,
+        ],
+        [
+          "/venue/pricing",
+          {
+            route: "/venue/pricing",
+            workspaceKey: "catalog-pricing",
+            requiredFeature: "CatalogPricing.Enabled",
+            accessState: "feature_disabled",
+          } as never,
+        ],
+        [
+          "/venue/money",
+          {
+            route: "/venue/money",
+            workspaceKey: "finance",
+            requiredFeature: "Finance.Enabled",
+            accessState: "feature_disabled",
+          } as never,
+        ],
+      ]),
+    });
+
+    const container = makeContainer();
+    vi.mocked(getVenueContainer).mockReturnValue(container as never);
+    const { result } = renderHook(() => useBookingWorkspaceViewModel());
+    await prepareSelection(result);
+
+    expect(result.current.catalogPricingEnabled).toBe(false);
+    expect(result.current.financeEnabled).toBe(false);
+    expect(result.current.settlementMode).not.toBe("NativeFinance");
+
+    await act(async () => result.current.createHold());
+    await act(async () => result.current.confirm());
+
+    expect(container.bookingRepository.confirm).toHaveBeenCalledWith(
+      "reservation-1",
+      expect.any(String),
+      {
+        settlementMode: "FreeNonCommercial",
+      },
+    );
+    expect(result.current.state.stage).toBe("confirmed");
+
+    useNavigationStore.setState({
+      routesLoaded: false,
+      workspaceGroups: [],
+      routeDescriptors: new Map(),
+    });
+  });
+
+  it("coerces ExternalSettlement back to NativeFinance when Finance is enabled", async () => {
+    const container = makeContainer();
+    vi.mocked(getVenueContainer).mockReturnValue(container as never);
+    const { result } = renderHook(() => useBookingWorkspaceViewModel());
+    await prepareSelection(result);
+
+    act(() => {
+      result.current.setSettlementMode("ExternalSettlement");
+    });
+    expect(result.current.financeEnabled).toBe(true);
+    expect(result.current.settlementMode).toBe("NativeFinance");
   });
 });

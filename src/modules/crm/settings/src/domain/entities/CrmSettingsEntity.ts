@@ -60,6 +60,13 @@ export class CrmSettingsEntity implements CrmSettingsResponseData {
     return this.data.effectiveCardDensity;
   }
 
+  /** Whether optional SportsCore commercial capabilities are enabled for this tenant. */
+  get isSportsCoreAvailable(): boolean {
+    return typeof this.data.isSportsCoreAvailable === "boolean"
+      ? this.data.isSportsCoreAvailable
+      : true;
+  }
+
   /** Indicates whether a personal user currency override is active. */
   get isUserOverrideActive(): boolean {
     return Boolean(

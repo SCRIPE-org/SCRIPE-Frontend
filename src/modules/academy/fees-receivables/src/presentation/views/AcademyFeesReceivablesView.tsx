@@ -5,6 +5,7 @@ import { Download, Eye, ShieldAlert } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useDetailSheetUrlState } from "@core/hooks/use-detail-sheet-url-state";
+import { useNavigationFeatureEnabled } from "@core/navigation/presentation/hooks/useNavigationFeatureEnabled";
 import {
   CellIdentity,
   CellNumeric,
@@ -40,6 +41,12 @@ export function AcademyFeesReceivablesView() {
   const vm = useAcademyFeesReceivablesViewModel();
   const { items: feeItems, rawItems: rawFeeItems } = vm;
   const { selectedId, open: openDetail, close: closeDetail } = useDetailSheetUrlState();
+  const financeEnabled = useNavigationFeatureEnabled({
+    workspaceKey: "finance",
+    featureFlag: "Finance.Enabled",
+    routePrefixes: ["/finance"],
+    fallbackWhenUnloadedAndUnauthenticated: true,
+  });
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const locale = language === "ar" ? "ar-EG-u-nu-latn" : "en-US";
 
@@ -90,6 +97,45 @@ export function AcademyFeesReceivablesView() {
         label: t("academy.feesReceivables.status.waived"),
         count: countFor("Waived"),
       },
+      ...(countFor("FinanceUnavailable") > 0
+        ? [
+            {
+              key: "FinanceUnavailable",
+              label: t("academy.feesReceivables.status.financeUnavailable"),
+              count: countFor("FinanceUnavailable"),
+              tone: "warning" as const,
+            },
+          ]
+        : []),
+      ...(countFor("PendingExternalReference") > 0
+        ? [
+            {
+              key: "PendingExternalReference",
+              label: t("academy.feesReceivables.status.pendingExternalReference"),
+              count: countFor("PendingExternalReference"),
+              tone: "warning" as const,
+            },
+          ]
+        : []),
+      ...(countFor("ExternallyConfirmed") > 0
+        ? [
+            {
+              key: "ExternallyConfirmed",
+              label: t("academy.feesReceivables.status.externallyConfirmed"),
+              count: countFor("ExternallyConfirmed"),
+              tone: "info" as const,
+            },
+          ]
+        : []),
+      ...(countFor("FreeNonCommercial") > 0
+        ? [
+            {
+              key: "FreeNonCommercial",
+              label: t("academy.feesReceivables.status.freeNonCommercial"),
+              count: countFor("FreeNonCommercial"),
+            },
+          ]
+        : []),
     ];
   }, [rawFeeItems, t]);
 
@@ -120,6 +166,7 @@ export function AcademyFeesReceivablesView() {
               secondary={
                 <span className="font-mono">
                   {item.financeInvoiceReference ||
+                    item.externalSettlementReference ||
                     t("academy.feesReceivables.details.noInvoiceAssigned")}
                 </span>
               }
@@ -274,6 +321,17 @@ export function AcademyFeesReceivablesView() {
               )}
             </AlertDescription>
           </Alert>
+          {vm.blockedCapabilities.length > 0 && (
+            <Alert>
+              <ShieldAlert className="h-4 w-4 text-nx-warning" aria-hidden="true" />
+              <AlertTitle>{t("academy.feesReceivables.blocked.title")}</AlertTitle>
+              <AlertDescription className="text-xs space-y-1">
+                {vm.blockedCapabilities.map((cap) => (
+                  <p key={cap}>{cap}</p>
+                ))}
+              </AlertDescription>
+            </Alert>
+          )}
           <FeesSummaryCards summaries={vm.summaries} items={vm.rawItems} loading={vm.loading} />
         </div>
       ),
@@ -341,10 +399,14 @@ export function AcademyFeesReceivablesView() {
         </div>
       ),
       renderSplitDetail: (row) => (
-        <InvoiceDetailPanel item={row} onNotifyAction={vm.notifyFinanceOwnedAction} />
+        <InvoiceDetailPanel
+          item={row}
+          onNotifyAction={vm.notifyFinanceOwnedAction}
+          financeEnabled={financeEnabled}
+        />
       ),
     }),
-    [closeDetail, columns, locale, openDetail, selectedId, statusTabs, t, vm],
+    [closeDetail, columns, financeEnabled, locale, openDetail, selectedId, statusTabs, t, vm],
   );
 
   if (!vm.canView) {

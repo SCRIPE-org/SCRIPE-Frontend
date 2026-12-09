@@ -192,4 +192,49 @@ describe("BookingService", () => {
     expect(api.get).toHaveBeenCalledWith("/v1/Reservations/reservation-1");
     expect(result.reservationNumber).toBe("RES-20260910-A1B2C3");
   });
+
+  it("confirms with CommercialSettlementMode options and confirms external settlement reference", async () => {
+    vi.mocked(api.postWithRetry!).mockResolvedValue({
+      reservationId: "reservation-1",
+      bookingHoldId: "hold-1",
+      settlementMode: "ExternalSettlement",
+      externalSettlementStatus: "PendingExternalReference",
+    });
+
+    await new BookingService(api).confirm("reservation-1", "confirm-ext-key", {
+      settlementMode: "ExternalSettlement",
+      externalSettlementReference: "POS-100",
+    });
+
+    expect(api.postWithRetry).toHaveBeenCalledWith(
+      "/v1/Reservations/reservation-1/confirm",
+      {
+        settlementMode: "ExternalSettlement",
+        externalSettlementReference: "POS-100",
+      },
+      undefined,
+      { idempotencyKey: "confirm-ext-key" },
+    );
+
+    vi.mocked(api.postWithRetry!).mockResolvedValue({
+      id: "reservation-1",
+      settlementMode: "ExternalSettlement",
+      externalSettlementStatus: "ExternallyConfirmed",
+      externalSettlementReference: "POS-200",
+    });
+
+    const settled = await new BookingService(api).confirmExternalSettlement("reservation-1", {
+      externalSettlementReference: "POS-200",
+      notes: "Bank verified",
+      idempotencyKey: "settle-key",
+    });
+
+    expect(api.postWithRetry).toHaveBeenCalledWith(
+      "/v1/Reservations/reservation-1/confirm-external-settlement",
+      { externalSettlementReference: "POS-200", notes: "Bank verified" },
+      undefined,
+      { idempotencyKey: "settle-key" },
+    );
+    expect(settled.externalSettlementStatus).toBe("ExternallyConfirmed");
+  });
 });

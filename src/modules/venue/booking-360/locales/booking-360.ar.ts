@@ -25,6 +25,26 @@ export const ar = {
       Partial: "مدفوع جزئيًا",
       Unpaid: "غير مدفوع",
       PendingSync: "قيد المزامنة",
+      FreeNonCommercial: "مجاني / غير تجاري",
+      PendingExternalReference: "بانتظار مرجع تسوية خارجي",
+      ExternallyConfirmed: "مؤكد خارجيًا",
+      FinanceUnavailable: "المالية غير متاحة",
+    },
+    settlement: {
+      nativeFinance: "الفوترة الأصلية (المالية)",
+      externalSettlement: "تسوية خارجية",
+      freeNonCommercial: "مجاني / غير تجاري",
+      externalPendingNotice:
+        "تم اختيار التسوية الخارجية. أكّد المرجع الخارجي بعد التحقق من السداد خارج النظام.",
+      externalConfirmedNotice: "تمت التسوية خارجيًا بالمرجع {{reference}}.",
+      financeDisabledNotice:
+        "وحدة المالية معطّلة لمساحة العمل هذه. تُطبق التسويات غير التجارية أو الخارجية المؤكدة فقط.",
+      referenceLabel: "مرجع التسوية الخارجية",
+      referencePlaceholder: "مثال: POS-88412 أو BANK-REF-2026",
+      notesLabel: "ملاحظات التحقق (اختياري)",
+      notesPlaceholder: "تفاصيل الصندوق أو الجهاز أو التحويل المصرفي الاختيارية",
+      confirmAction: "تأكيد التسوية الخارجية",
+      confirming: "جارٍ تأكيد التسوية الخارجية…",
     },
     schedule: {
       title: "الجدول",

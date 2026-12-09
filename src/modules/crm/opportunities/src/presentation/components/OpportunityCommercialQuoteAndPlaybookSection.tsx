@@ -39,7 +39,7 @@ export function OpportunityCommercialQuoteAndPlaybookSection({
   mode?: "all" | "quote" | "playbook";
 }) {
   const { t } = useI18n();
-  const { baseCurrency, convertAmount } = useCrmCurrency();
+  const { baseCurrency, convertAmount, isSportsCoreAvailable } = useCrmCurrency();
   const { commercialPackage: persistedPkg, savePackage } = useOpportunityCommercialPackage(opp.id);
 
   const quoteItems =
@@ -272,6 +272,7 @@ export function OpportunityCommercialQuoteAndPlaybookSection({
         <OpportunityStagePlaybookCard
           opp={opp}
           isRtl={isRtl}
+          isSportsCoreAvailable={isSportsCoreAvailable}
           venueHoldStatus={venueHoldStatus}
           academyCohortStatus={academyCohortStatus}
           onVenueHold={() =>

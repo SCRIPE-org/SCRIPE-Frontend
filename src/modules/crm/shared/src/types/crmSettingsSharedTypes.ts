@@ -119,6 +119,7 @@ export interface CrmSettingsResponseData {
   effectiveDealViewMode?: "Kanban" | "Table" | "SplitPane";
   effectivePipelineCode?: string;
   effectiveCardDensity?: "Comfortable" | "Compact";
+  isSportsCoreAvailable?: boolean;
 }
 
 /** Governance catalog item returned by GET /v1/crm/settings/governance-catalog. */

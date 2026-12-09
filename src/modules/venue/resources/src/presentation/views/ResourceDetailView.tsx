@@ -107,7 +107,7 @@ export function ResourceDetailView({ resourceId }: Props) {
           <Button asChild variant="outline" size="sm">
             <Link href="/venue/resources">
               <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
-              <span>{t("resources.detail.back", { defaultValue: "Back to Courts & Spaces" })}</span>
+              <span>{t("resources.detail.back", { defaultValue: "Back to Resources & Spaces" })}</span>
             </Link>
           </Button>
         </div>
@@ -148,7 +148,7 @@ export function ResourceDetailView({ resourceId }: Props) {
         <Button variant="ghost" size="sm" asChild className="gap-1.5 text-xs text-nx-ink-2">
           <Link href="/venue/resources">
             <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
-            <span>{t("resources.detail.back", { defaultValue: "Back to Courts & Spaces" })}</span>
+            <span>{t("resources.detail.back", { defaultValue: "Back to Resources & Spaces" })}</span>
           </Link>
         </Button>
       </div>

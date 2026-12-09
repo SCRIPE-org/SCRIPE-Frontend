@@ -82,7 +82,11 @@ export function CrmSettingsView() {
       <div className="space-y-5" dir={isRtl ? "rtl" : "ltr"} data-testid="crm-settings-view">
         <CrmSectionHeader
           title={t("crm.settings.title")}
-          subtitle={t("crm.settings.subtitle")}
+          subtitle={t(
+            vm.currencyHook.isSportsCoreAvailable
+              ? "crm.settings.subtitle"
+              : "crm.settings.subtitleGeneric",
+          )}
           actions={
             <div className="flex items-center gap-2 flex-wrap">
               <Button
@@ -179,6 +183,7 @@ export function CrmSettingsView() {
             onSelectSection={vm.handleSelectSection}
             navSearch={vm.navSearch}
             onNavSearchChange={vm.setNavSearch}
+            isSportsCoreAvailable={vm.currencyHook.isSportsCoreAvailable}
           />
           <div className="lg:col-span-9 space-y-5" data-testid="crm-settings-right-pane">
             {vm.settings.isHydrating ? (

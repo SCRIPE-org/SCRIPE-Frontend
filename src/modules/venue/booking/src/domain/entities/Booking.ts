@@ -85,6 +85,32 @@ export interface BookingHoldResult {
   expiresAtUtc: string;
 }
 
+/** Authoritative settlement mode selected for a tenant reservation. */
+export type CommercialSettlementMode =
+  | "NativeFinance"
+  | "ExternalSettlement"
+  | "FreeNonCommercial";
+
+/** Lifecycle status for an externally settled reservation. */
+export type ExternalSettlementStatus =
+  | "NotApplicable"
+  | "PendingExternalReference"
+  | "ExternallyConfirmed";
+
+/** Optional payload passed when confirming a held reservation. */
+export interface ConfirmBookingOptions {
+  priceQuoteId?: string | null;
+  settlementMode?: CommercialSettlementMode;
+  externalSettlementReference?: string | null;
+}
+
+/** Input payload for explicitly confirming external settlement on a reservation. */
+export interface ConfirmExternalSettlementInput {
+  externalSettlementReference: string;
+  notes?: string | null;
+  idempotencyKey?: string;
+}
+
 /**
  * Documentation for module export
  */
@@ -97,6 +123,10 @@ export interface ReservationDetails {
   requestedEndUtc: string;
   quantity: number;
   customerPartyId: string;
+  settlementMode?: CommercialSettlementMode;
+  externalSettlementStatus?: ExternalSettlementStatus;
+  externalSettlementReference?: string | null;
+  externalSettlementConfirmedAtUtc?: string | null;
 }
 
 /**
@@ -105,6 +135,9 @@ export interface ReservationDetails {
 export interface ConfirmBookingResult {
   reservationId: string;
   bookingHoldId: string;
+  settlementMode?: CommercialSettlementMode;
+  externalSettlementStatus?: ExternalSettlementStatus;
+  externalSettlementReference?: string | null;
 }
 
 /**

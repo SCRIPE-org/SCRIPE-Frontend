@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
+import { useNavigationFeatureEnabled } from "@core/navigation";
+import type { CommercialSettlementMode } from "@modules/venue";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
 import { getVenueContainer } from "@modules/venue/di";
 import type { CalendarResource } from "../../domain/entities/OperationsCalendar";
@@ -71,8 +73,37 @@ export function useClickToBookViewModel({
 
   const canCreateBooking = usePermission(VENUE_PERMISSIONS.RESERVATION_CREATE);
   const canCreateHold = usePermission(VENUE_PERMISSIONS.BOOKING_HOLD_CREATE);
-  const canRecordPayment = usePermission(VENUE_PERMISSIONS.FINANCE_PAYMENTS_CREATE);
+  const rawCanRecordPayment = usePermission(VENUE_PERMISSIONS.FINANCE_PAYMENTS_CREATE);
   const canOverridePrice = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_OVERRIDE_PRICE);
+  const financeEnabled = useNavigationFeatureEnabled({
+    workspaceKey: "finance",
+    featureFlag: "Finance.Enabled",
+    routePrefixes: ["/venue/money", "/finance"],
+    fallbackWhenUnloadedAndUnauthenticated: true,
+  });
+  const catalogPricingEnabled = useNavigationFeatureEnabled({
+    workspaceKey: "catalog-pricing",
+    featureFlag: "CatalogPricing.Enabled",
+    routePrefixes: ["/venue/pricing", "/catalog-pricing"],
+    fallbackWhenUnloadedAndUnauthenticated: true,
+  });
+  const [selectedSettlementMode, setSelectedSettlementMode] =
+    useState<CommercialSettlementMode>("NativeFinance");
+  const [externalSettlementReference, setExternalSettlementReference] = useState("");
+  const settlementMode: CommercialSettlementMode = (() => {
+    if (selectedSettlementMode === "NativeFinance" && !financeEnabled) {
+      return !catalogPricingEnabled ? "FreeNonCommercial" : "ExternalSettlement";
+    }
+    if (selectedSettlementMode === "ExternalSettlement" && financeEnabled) {
+      return "NativeFinance";
+    }
+    if (selectedSettlementMode === "FreeNonCommercial" && catalogPricingEnabled) {
+      return financeEnabled ? "NativeFinance" : "ExternalSettlement";
+    }
+    return selectedSettlementMode;
+  })();
+  const canRecordPayment =
+    rawCanRecordPayment && financeEnabled && settlementMode === "NativeFinance";
 
   const [selectedResource, setSelectedResource] = useState<CalendarResource | null>(
     initialResource,
@@ -124,6 +155,7 @@ export function useClickToBookViewModel({
     startUtc,
     endUtc,
     canOverridePrice,
+    catalogPricingEnabled,
     tRef,
     onQuoteLoaded: handleQuoteLoaded,
   });
@@ -175,6 +207,7 @@ export function useClickToBookViewModel({
       resetCustomerState(pending?.customer ?? null, initialCustomerId);
       resetPricingState();
       resetPaymentState();
+      setExternalSettlementReference("");
     }
     prevOpenRef.current = open;
   }, [
@@ -221,6 +254,9 @@ export function useClickToBookViewModel({
     canCreateBooking,
     canCreateHold,
     canRecordPayment,
+    catalogPricingEnabled,
+    settlementMode,
+    externalSettlementReference,
     submitting,
     holdExpired: hold.holdExpired,
     quote: pricing.quote,
@@ -252,6 +288,12 @@ export function useClickToBookViewModel({
     canCreateHold,
     canRecordPayment,
     canOverridePrice,
+    financeEnabled,
+    catalogPricingEnabled,
+    settlementMode,
+    setSettlementMode: setSelectedSettlementMode,
+    externalSettlementReference,
+    setExternalSettlementReference,
     selectedResource,
     setSelectedResource,
     selectedInstantUtc,

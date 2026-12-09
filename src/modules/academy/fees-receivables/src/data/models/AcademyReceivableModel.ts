@@ -35,6 +35,10 @@ export interface AcademyFeeReceivableItemModel {
   daysOverdue: number;
   payerPartyId?: string | null;
   notes?: string | null;
+  settlementMode?: string;
+  externalSettlementStatus?: string;
+  externalSettlementReference?: string | null;
+  externalSettlementConfirmedAtUtc?: string | null;
   allocations?: PaymentAllocationSummaryModel[];
 }
 

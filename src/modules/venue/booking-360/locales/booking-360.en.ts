@@ -25,6 +25,26 @@ export const en = {
       Partial: "Partially paid",
       Unpaid: "Unpaid",
       PendingSync: "Pending sync",
+      FreeNonCommercial: "Free / Non-Commercial",
+      PendingExternalReference: "External Settlement Pending",
+      ExternallyConfirmed: "Externally Confirmed",
+      FinanceUnavailable: "Finance Unavailable",
+    },
+    settlement: {
+      nativeFinance: "Native Finance",
+      externalSettlement: "External Settlement",
+      freeNonCommercial: "Free / Non-Commercial",
+      externalPendingNotice:
+        "External settlement selected. Confirm the external reference once payment is verified outside SCRIPE.",
+      externalConfirmedNotice: "Settled externally against reference {{reference}}.",
+      financeDisabledNotice:
+        "Native Finance is disabled for this workspace. Only non-commercial or externally confirmed settlements apply.",
+      referenceLabel: "External Settlement Reference",
+      referencePlaceholder: "e.g. POS-88412 or BANK-REF-2026",
+      notesLabel: "Verification Notes (Optional)",
+      notesPlaceholder: "Optional cashier, terminal, or transfer confirmation details",
+      confirmAction: "Confirm External Settlement",
+      confirming: "Confirming external settlement…",
     },
     schedule: {
       title: "Schedule",

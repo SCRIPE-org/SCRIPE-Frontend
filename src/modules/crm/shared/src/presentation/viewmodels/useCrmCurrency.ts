@@ -78,6 +78,10 @@ export function useCrmCurrency() {
   ).toUpperCase();
   const autoConvertToBase = serverAutoConvert ?? autoConvertPref;
   const showOriginalCurrencyOnConverted = serverShowDual ?? showDualPref;
+  const isSportsCoreAvailable =
+    typeof serverData?.isSportsCoreAvailable === "boolean"
+      ? serverData.isSportsCoreAvailable
+      : true;
 
   const effectiveRates: Record<string, number> = {
     ...CRM_FALLBACK_USD_RATES,
@@ -229,6 +233,7 @@ export function useCrmCurrency() {
     autoConvertToBase,
     showOriginalCurrencyOnConverted,
     showOriginalCurrencyBadge: showOriginalCurrencyOnConverted,
+    isSportsCoreAvailable,
     rates: effectiveRates,
     ratesFetchedAt: lastRatesUpdate,
     setBaseCurrency,

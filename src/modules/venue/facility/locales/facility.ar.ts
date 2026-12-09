@@ -28,7 +28,7 @@ export const ar = {
     },
     actions: {
       addFacility: "إضافة مرفق",
-      viewCourts: "الملاعب والمساحات",
+      viewCourts: "الموارد والمساحات",
       viewCalendar: "التقويم",
     },
   },

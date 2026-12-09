@@ -184,4 +184,36 @@ describe("BookingSummaryActions", () => {
 
     expect(onOverridePrice).toHaveBeenCalledWith(-20, "approved concession");
   });
+
+  it("hides BookingSettlementModePanel when Finance and CatalogPricing are enabled, and reveals it when Finance is disabled", () => {
+    const { rerender } = render(
+      <BookingSummaryActions
+        {...baseProps}
+        state={state({})}
+        canConfirm
+        financeEnabled={true}
+        catalogPricingEnabled={true}
+        settlementMode="NativeFinance"
+        onSettlementModeChange={vi.fn()}
+        onExternalSettlementReferenceChange={vi.fn()}
+      />,
+    );
+    expect(screen.queryByTestId("booking-settlement-mode-select")).not.toBeInTheDocument();
+
+    rerender(
+      <BookingSummaryActions
+        {...baseProps}
+        state={state({})}
+        canConfirm
+        financeEnabled={false}
+        catalogPricingEnabled={true}
+        settlementMode="ExternalSettlement"
+        externalSettlementReference=""
+        onSettlementModeChange={vi.fn()}
+        onExternalSettlementReferenceChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId("booking-settlement-mode-select")).toBeInTheDocument();
+    expect(screen.getByTestId("booking-confirm-ext-ref-input")).toBeInTheDocument();
+  });
 });

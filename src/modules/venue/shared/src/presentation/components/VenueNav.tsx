@@ -24,6 +24,7 @@ import {
 import { cn } from "@core/common/utils";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
+import { useNavigationFeatureEnabled } from "@core/navigation";
 import { VENUE_PERMISSIONS } from "@modules/venue/permission-constants";
 
 interface Props {
@@ -44,11 +45,25 @@ export function VenueNav({ attentionCount = 0, className = "", hidePrimaryBar = 
   const canViewAttention = usePermission(VENUE_PERMISSIONS.VENUE_ATTENTION_VIEW);
   const canViewReceivables = usePermission(VENUE_PERMISSIONS.FINANCE_RECEIVABLES_VIEW);
   const canViewPayments = usePermission(VENUE_PERMISSIONS.FINANCE_PAYMENTS_VIEW);
-  const canViewMoney = canViewReceivables || canViewPayments;
+  const financeEnabled = useNavigationFeatureEnabled({
+    workspaceKey: "finance",
+    featureFlag: "Finance.Enabled",
+    routePrefixes: ["/venue/money"],
+    fallbackWhenUnloadedAndUnauthenticated: true,
+  });
+  const catalogPricingEnabled = useNavigationFeatureEnabled({
+    workspaceKey: "catalog-pricing",
+    featureFlag: "CatalogPricing.Enabled",
+    routePrefixes: ["/venue/pricing"],
+    fallbackWhenUnloadedAndUnauthenticated: true,
+  });
+  const canViewMoney = financeEnabled && (canViewReceivables || canViewPayments);
   const canViewCustomers = usePermission(VENUE_PERMISSIONS.CUSTOMER_PARTY_VIEW);
   const canViewFacilities = usePermission(VENUE_PERMISSIONS.FACILITY_VIEW);
   const canViewResources = usePermission(VENUE_PERMISSIONS.SCHEDULABLE_RESOURCE_VIEW);
-  const canViewPricing = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_VIEW_COMMERCIALS);
+  const hasPricingPermission = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_VIEW_COMMERCIALS);
+  const canViewPricing = catalogPricingEnabled && hasPricingPermission;
+  const showCommercialPill = canViewMoney || canViewPricing;
 
   // Determine active primary category
   const isDashboard =
@@ -93,7 +108,7 @@ export function VenueNav({ attentionCount = 0, className = "", hidePrimaryBar = 
     {
       id: "resources",
       label: t("venueNav.resources", {
-        defaultValue: t("venueNav.setup", { defaultValue: "Courts & Spaces" }),
+        defaultValue: t("venueNav.setup", { defaultValue: "Resources & Spaces" }),
       }),
       href: "/venue/resources",
       icon: GitFork,
@@ -121,17 +136,20 @@ export function VenueNav({ attentionCount = 0, className = "", hidePrimaryBar = 
           },
         ]
       : []),
-    ...(canViewMoney
+    ...(showCommercialPill
       ? [
           {
             id: "money",
-            label: t("venueNav.money", { defaultValue: "Money" }),
-            href:
-              canViewReceivables && canViewPayments
+            label: canViewMoney
+              ? t("venueNav.money", { defaultValue: "Money" })
+              : t("venueNav.pricing", { defaultValue: "Pricing & Rates" }),
+            href: canViewMoney
+              ? canViewReceivables && canViewPayments
                 ? "/venue/money"
                 : canViewReceivables
                   ? "/venue/money/receivables"
-                  : "/venue/money/payments",
+                  : "/venue/money/payments"
+              : "/venue/pricing",
             icon: CircleDollarSign,
             active: isMoney,
           },
@@ -211,13 +229,13 @@ export function VenueNav({ attentionCount = 0, className = "", hidePrimaryBar = 
     secondaryLinks = [
       {
         href: "/venue/resources",
-        label: t("venueNav.allResources", { defaultValue: "Courts & Spaces" }),
+        label: t("venueNav.allResources", { defaultValue: "Resources & Spaces" }),
         icon: GitFork,
         active: pathname === "/venue/resources" || pathname.startsWith("/venue/resources/"),
       },
       {
         href: "/venue/resources?setup=new",
-        label: t("venueNav.addCourt", { defaultValue: "+ Add Court / Space" }),
+        label: t("venueNav.addCourt", { defaultValue: "+ Add Resource / Space" }),
         icon: Plus,
         active: false,
       },
@@ -239,7 +257,7 @@ export function VenueNav({ attentionCount = 0, className = "", hidePrimaryBar = 
     ];
   } else if (isMoney) {
     secondaryLinks = [
-      ...(canViewReceivables && canViewPayments
+      ...(canViewMoney && canViewReceivables && canViewPayments
         ? [
             {
               href: "/venue/money",
@@ -249,7 +267,7 @@ export function VenueNav({ attentionCount = 0, className = "", hidePrimaryBar = 
             },
           ]
         : []),
-      ...(canViewReceivables
+      ...(canViewMoney && canViewReceivables
         ? [
             {
               href: "/venue/money/receivables",
@@ -259,7 +277,7 @@ export function VenueNav({ attentionCount = 0, className = "", hidePrimaryBar = 
             },
           ]
         : []),
-      ...(canViewPayments
+      ...(canViewMoney && canViewPayments
         ? [
             {
               href: "/venue/money/payments",

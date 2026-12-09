@@ -195,7 +195,7 @@ export const ar = {
       "recycle-bin": "سلة المحذوفات",
       regulations: "اللوائح التنظيمية",
       reports: "التقارير",
-      resources: "الملاعب والموارد",
+      resources: "الموارد",
       retention: "الاحتفاظ بالبيانات",
       reviews: "المراجعات",
       roles: "الأدوار",

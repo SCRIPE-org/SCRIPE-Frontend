@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import type { MutableRefObject } from "react";
-import type { CustomerSummary, PriceQuote } from "@modules/venue";
+import type { CommercialSettlementMode, CustomerSummary, PriceQuote } from "@modules/venue";
 import type { getVenueContainer } from "@modules/venue/di";
 import type { CalendarResource } from "../../../domain/entities/OperationsCalendar";
 import { isConflictError } from "./clickToBookIntents";
@@ -26,6 +26,9 @@ interface UseClickToBookSubmissionProps {
   canCreateBooking: boolean;
   canCreateHold: boolean;
   canRecordPayment: boolean;
+  catalogPricingEnabled?: boolean;
+  settlementMode?: CommercialSettlementMode;
+  externalSettlementReference?: string;
   submitting: boolean;
   holdExpired: boolean;
   quote: PriceQuote | null;
@@ -68,6 +71,9 @@ export function useClickToBookSubmission({
   canCreateBooking,
   canCreateHold,
   canRecordPayment,
+  catalogPricingEnabled = true,
+  settlementMode = "NativeFinance",
+  externalSettlementReference = "",
   submitting,
   holdExpired,
   quote,
@@ -151,7 +157,7 @@ export function useClickToBookSubmission({
   const handleConfirm = useCallback(async () => {
     if (!canCreateBooking || !selectedResource || !selectedCustomer || submitting) return;
 
-    if (!quote) {
+    if (catalogPricingEnabled && !quote) {
       setError(tRef.current("operationsCalendar.clickToBook.pricing.missingQuote"));
       return;
     }
@@ -163,7 +169,7 @@ export function useClickToBookSubmission({
       setError(tRef.current("operationsCalendar.clickToBook.hold.expired"));
       return;
     }
-    if (quote.expiresAtUtc && Date.parse(quote.expiresAtUtc) < Date.now()) {
+    if (quote?.expiresAtUtc && Date.parse(quote.expiresAtUtc) < Date.now()) {
       setQuoteExpiredMessage(true);
       void fetchAuthoritativeQuote();
       return;
@@ -172,26 +178,42 @@ export function useClickToBookSubmission({
     setSubmitting(true);
     setError(null);
     try {
-      const { intent, draft, holdValid, resource, customer } = await createDraftAndHold(quote.id);
+      const { intent, draft, holdValid, resource, customer } = await createDraftAndHold(
+        quote?.id ?? settlementMode,
+      );
       if (!holdValid) {
         setHoldExpired(true);
         throw new Error(tRef.current("operationsCalendar.clickToBook.hold.expired"));
       }
 
-      await bookingRepository.confirm(draft.id, intent.confirmIdempotencyKey, quote.id);
+      const normalizedRef = externalSettlementReference.trim();
+      if (settlementMode === "NativeFinance" && !normalizedRef && quote) {
+        await bookingRepository.confirm(draft.id, intent.confirmIdempotencyKey, quote.id);
+      } else {
+        await bookingRepository.confirm(draft.id, intent.confirmIdempotencyKey, {
+          ...(quote ? { priceQuoteId: quote.id } : {}),
+          settlementMode,
+          ...(normalizedRef ? { externalSettlementReference: normalizedRef } : {}),
+        });
+      }
       const reservation = await bookingRepository.getReservation(draft.id);
       setReservationId(draft.id);
       setReservationNumber(reservation.reservationNumber);
       bookingRepository.clearBusinessIntent();
       pendingBookingContextRef.current = null;
 
-      if (paymentChoice === "now" && canRecordPayment && payNowAmount > 0) {
+      if (
+        paymentChoice === "now" &&
+        canRecordPayment &&
+        settlementMode === "NativeFinance" &&
+        payNowAmount > 0
+      ) {
         await recordAndAllocatePayment({
           targetReservationId: draft.id,
           resource,
           customerId: customer.id,
           amount: payNowAmount,
-          currencyCode: quote.currencyCode || "EGP",
+          currencyCode: quote?.currencyCode || "EGP",
           reason: tRef.current("operationsCalendar.clickToBook.payment.initialAuditNote"),
           accumulatePaid: false,
         });
@@ -216,7 +238,9 @@ export function useClickToBookSubmission({
     bookingRepository,
     canCreateBooking,
     canRecordPayment,
+    catalogPricingEnabled,
     createDraftAndHold,
+    externalSettlementReference,
     fetchAuthoritativeQuote,
     holdExpired,
     onSuccess,
@@ -235,6 +259,7 @@ export function useClickToBookSubmission({
     setReservationNumber,
     setStage,
     setSubmitting,
+    settlementMode,
     submitting,
     tRef,
   ]);

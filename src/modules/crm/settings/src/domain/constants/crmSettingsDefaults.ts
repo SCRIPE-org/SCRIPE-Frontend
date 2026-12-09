@@ -59,6 +59,7 @@ export interface CrmSettingsDraftState {
   buyingCommitteeRoles: CrmBuyingCommitteeRoleOption[];
   configuredLossReasons: CrmConfigurableOptionItem[];
   configuredActivityTypes: CrmConfigurableOptionItem[];
+  isSportsCoreAvailable?: boolean;
   tenantRowVersion?: number | string;
   userRowVersion?: number | string;
 }
@@ -97,6 +98,7 @@ export const DEFAULT_CRM_SETTINGS_DRAFT: CrmSettingsDraftState = {
   buyingCommitteeRoles: DEFAULT_SETTINGS_BUYING_COMMITTEE_ROLES,
   configuredLossReasons: DEFAULT_CONFIGURED_LOSS_REASONS,
   configuredActivityTypes: DEFAULT_CONFIGURED_ACTIVITY_TYPES,
+  isSportsCoreAvailable: true,
 };
 
 /** Composite domain response fallback matching `CrmSettingsResponseData`. */
@@ -138,4 +140,5 @@ export const DEFAULT_SETTINGS_ENTITY_DATA: CrmSettingsResponseData = {
     stageMoveNotificationsEnabled: true,
   },
   exchangeRatesUsdBase: {},
+  isSportsCoreAvailable: true,
 };

@@ -2,11 +2,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigationFeatureEnabled } from "@core/navigation";
 import { getVenueContainer } from "@modules/venue/di";
 import type {
   Booking360OperationalAction,
   Booking360OperationalFeedbackKind,
   Booking360Reservation,
+  Booking360SettlementMode,
   Booking360State,
 } from "../../domain/entities/Booking360";
 
@@ -113,6 +115,12 @@ export function useBooking360ViewModel(
     facilityRepository,
     commercialPricingRepository,
   } = getVenueContainer();
+  const catalogPricingEnabled = useNavigationFeatureEnabled({
+    workspaceKey: "catalog-pricing",
+    featureFlag: "CatalogPricing.Enabled",
+    routePrefixes: ["/venue/pricing", "/catalog-pricing"],
+    fallbackWhenUnloadedAndUnauthenticated: true,
+  });
   const [state, setState] = useState(initialState);
   const generation = useRef(0);
   const submitting = useRef(false);
@@ -265,57 +273,166 @@ export function useBooking360ViewModel(
     [commercialPricingRepository],
   );
 
-  const confirm = useCallback(async () => {
-    const reservation = state.reservation;
-    if (
-      submitting.current ||
-      state.stage !== "ready" ||
-      !reservation ||
-      reservation.status !== "Held" ||
-      !reservation.activeHold
-    )
-      return;
-    submitting.current = true;
-    setState((current) => ({
-      ...current,
-      activeAction: "confirm",
-      actionError: null,
-      operationalFeedback: null,
-    }));
-    try {
-      const mapKey = "confirm";
-      const priceQuoteId = await calculateCurrentQuote(
-        reservation,
-        reservation.resourceId,
-        reservation.requestedStartUtc,
-        reservation.requestedEndUtc,
-      );
-      const intent = JSON.stringify(["confirm", reservation.id, priceQuoteId]);
-      const key = getActionIntentKey(actionKeys.current, mapKey, intent);
-      await bookingRepository.confirm(reservation.id, key, priceQuoteId);
-      const refreshed = await load();
-      if (refreshed?.status === "Confirmed") {
-        quoteIntents.current.clear();
+  const confirm = useCallback(
+    async (options?: {
+      settlementMode?: Booking360SettlementMode;
+      externalSettlementReference?: string | null;
+    }) => {
+      const reservation = state.reservation;
+      if (
+        submitting.current ||
+        state.stage !== "ready" ||
+        !reservation ||
+        reservation.status !== "Held" ||
+        !reservation.activeHold
+      )
+        return;
+      submitting.current = true;
+      setState((current) => ({
+        ...current,
+        activeAction: "confirm",
+        actionError: null,
+        operationalFeedback: null,
+      }));
+      try {
+        const mapKey = "confirm";
+        const shouldCalculateQuote =
+          catalogPricingEnabled || Boolean(reservation.priceSnapshotId);
+        const priceQuoteId = shouldCalculateQuote
+          ? await calculateCurrentQuote(
+              reservation,
+              reservation.resourceId,
+              reservation.requestedStartUtc,
+              reservation.requestedEndUtc,
+            )
+          : undefined;
+        const intent = JSON.stringify([
+          "confirm",
+          reservation.id,
+          priceQuoteId ?? null,
+          options?.settlementMode ?? null,
+          options?.externalSettlementReference ?? null,
+        ]);
+        const key = getActionIntentKey(actionKeys.current, mapKey, intent);
+        if (options?.settlementMode || !priceQuoteId) {
+          await bookingRepository.confirm(reservation.id, key, {
+            ...(priceQuoteId ? { priceQuoteId } : {}),
+            ...(options?.settlementMode ? { settlementMode: options.settlementMode } : {}),
+            ...(options?.externalSettlementReference
+              ? { externalSettlementReference: options.externalSettlementReference }
+              : {}),
+          });
+        } else {
+          await bookingRepository.confirm(reservation.id, key, priceQuoteId);
+        }
+        const refreshed = await load();
+        if (refreshed?.status === "Confirmed") {
+          quoteIntents.current.clear();
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(
+              new CustomEvent("venue-booking-updated", {
+                detail: { reservationId: reservation.id, action: "confirm" },
+              }),
+            );
+          }
+        }
+      } catch (error) {
+        let actionError: Booking360State["actionError"] = "failed";
+        if (conflict(error)) {
+          const refreshed = await load();
+          actionError = refreshed && holdIsAuthoritativelyExpired(refreshed) ? "expired" : "conflict";
+        }
+        setState((current) => ({ ...current, actionError }));
+      } finally {
+        submitting.current = false;
+        setState((current) => ({ ...current, activeAction: null }));
+      }
+    },
+    [
+      bookingRepository,
+      calculateCurrentQuote,
+      catalogPricingEnabled,
+      load,
+      state.reservation,
+      state.stage,
+    ],
+  );
+
+  const confirmExternalSettlement = useCallback(
+    async (externalSettlementReference: string, notes?: string): Promise<boolean> => {
+      const reservation = state.reservation;
+      const normalizedRef = externalSettlementReference.trim();
+      if (
+        submitting.current ||
+        state.stage !== "ready" ||
+        !reservation ||
+        reservation.settlementMode !== "ExternalSettlement" ||
+        !normalizedRef ||
+        normalizedRef.length > 200
+      ) {
+        return false;
+      }
+
+      submitting.current = true;
+      setState((current) => ({
+        ...current,
+        activeAction: "confirmExternalSettlement",
+        actionError: null,
+        operationalFeedback: null,
+      }));
+      try {
+        const key = getActionIntentKey(
+          actionKeys.current,
+          "confirmExternalSettlement",
+          JSON.stringify([
+            "confirmExternalSettlement",
+            reservation.id,
+            normalizedRef,
+            notes?.trim() ?? null,
+          ]),
+        );
+        await bookingRepository.confirmExternalSettlement(reservation.id, {
+          externalSettlementReference: normalizedRef,
+          notes: notes?.trim() || null,
+          idempotencyKey: key,
+        });
+        const refreshed = await load();
         if (typeof window !== "undefined") {
           window.dispatchEvent(
             new CustomEvent("venue-booking-updated", {
-              detail: { reservationId: reservation.id, action: "confirm" },
+              detail: { reservationId: reservation.id, action: "confirmExternalSettlement" },
             }),
           );
         }
+        setState((current) => ({
+          ...current,
+          activeAction: null,
+          operationalFeedback: {
+            action: "confirmExternalSettlement",
+            kind: "success",
+            status: refreshed?.status ?? reservation.status,
+          },
+        }));
+        return true;
+      } catch (error) {
+        const kind = operationalFailure(error);
+        setState((current) => ({
+          ...current,
+          activeAction: null,
+          operationalFeedback: {
+            action: "confirmExternalSettlement",
+            kind,
+            status: reservation.status,
+          },
+        }));
+        return false;
+      } finally {
+        submitting.current = false;
+        setState((current) => ({ ...current, activeAction: null }));
       }
-    } catch (error) {
-      let actionError: Booking360State["actionError"] = "failed";
-      if (conflict(error)) {
-        const refreshed = await load();
-        actionError = refreshed && holdIsAuthoritativelyExpired(refreshed) ? "expired" : "conflict";
-      }
-      setState((current) => ({ ...current, actionError }));
-    } finally {
-      submitting.current = false;
-      setState((current) => ({ ...current, activeAction: null }));
-    }
-  }, [bookingRepository, calculateCurrentQuote, load, state.reservation, state.stage]);
+    },
+    [bookingRepository, load, state.reservation, state.stage],
+  );
 
   interface TransitionOptions {
     reason?: string;
@@ -516,6 +633,7 @@ export function useBooking360ViewModel(
     state,
     refresh: load,
     confirm,
+    confirmExternalSettlement,
     checkIn,
     complete,
     markNoShow,

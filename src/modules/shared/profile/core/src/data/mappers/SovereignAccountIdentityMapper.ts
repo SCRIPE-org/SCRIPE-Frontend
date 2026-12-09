@@ -82,7 +82,12 @@ export function mapAccountContext(raw: any): SovereignAccountContext {
       raw.fullName ?? (`${p.firstName ?? ""} ${p.lastName ?? ""}`.trim() || p.username || ""),
     email: p.email ?? raw.email ?? null,
     staffCode: p.staffCode ?? raw.staffCode ?? "",
-    clubAffiliation: p.clubAffiliation ?? raw.clubAffiliation ?? "",
+    clubAffiliation:
+      p.organizationAffiliation ??
+      p.clubAffiliation ??
+      raw.organizationAffiliation ??
+      raw.clubAffiliation ??
+      "",
     activeBranchName: hud.activeBranchName ?? p.activeBranchName ?? raw.activeBranchName ?? "",
     editionName: hud.activeEditionName ?? raw.editionName ?? p.editionName ?? "",
     isAvailableForOperations:
@@ -118,12 +123,12 @@ export function mapDossierSlice(raw: any): SovereignDossierSlice {
     profileImageUrl: raw.profileImageUrl ?? null,
     staffCode: raw.staffCode ?? null,
     bio: raw.bio ?? null,
-    clubAffiliation: raw.clubAffiliation ?? null,
+    clubAffiliation: raw.organizationAffiliation ?? raw.clubAffiliation ?? null,
     activeBranchName: raw.activeBranchName ?? null,
     editionName: raw.editionName ?? null,
     isAvailableForOperations: Boolean(raw.isAvailableForOperations ?? true),
     securityScore: Number(raw.securityScore ?? 0),
-    clubMemberships: (raw.clubMemberships ?? []).map((m: any) => ({
+    clubMemberships: (raw.organizationMemberships ?? raw.clubMemberships ?? []).map((m: any) => ({
       tenantId: String(m.tenantId ?? ""),
       clubName: m.tenantName ?? m.clubName ?? "",
       branchName: m.editionName ?? m.branchName ?? "",

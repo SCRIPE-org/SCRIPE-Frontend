@@ -1,6 +1,7 @@
 import type {
   AcademyEnrollment,
   ActivateEnrollmentPayload,
+  ConfirmEnrollmentExternalSettlementPayload,
   CreateEnrollmentPayload,
   FinanceHandoffPayload,
   WithdrawEnrollmentPayload,
@@ -27,6 +28,11 @@ export interface IAcademyEnrollmentsRepository {
   handoffToFinance(
     enrollmentId: string,
     payload?: FinanceHandoffPayload,
+    idempotencyKey?: string,
+  ): Promise<AcademyEnrollment>;
+  confirmExternalSettlement(
+    enrollmentId: string,
+    payload: ConfirmEnrollmentExternalSettlementPayload,
     idempotencyKey?: string,
   ): Promise<AcademyEnrollment>;
   activateEnrollment(

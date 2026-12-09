@@ -61,6 +61,8 @@ export function mapSettingsResponseToDraftState(
     buyingCommitteeRoles: parsed.buyingCommitteeRoles,
     configuredLossReasons: parsed.configuredLossReasons,
     configuredActivityTypes: parsed.configuredActivityTypes,
+    isSportsCoreAvailable:
+      typeof entity.isSportsCoreAvailable === "boolean" ? entity.isSportsCoreAvailable : true,
     tenantRowVersion: t.rowVersion,
     userRowVersion: u.rowVersion,
   };

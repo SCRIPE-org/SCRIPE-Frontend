@@ -275,7 +275,20 @@ export const en = {
           "Authoritative pricing for this court is still activating. Bookings cannot be accepted until activation completes.",
       },
       payment: {
-        title: "Payment",
+        title: "Payment & Settlement",
+        settlementMode: "Settlement Mode",
+        nativeFinance: "Native Finance",
+        externalSettlement: "External Settlement (POS / Bank / ERP)",
+        freeNonCommercial: "Free / Non-Commercial",
+        externalReference: "External Settlement Reference (Optional)",
+        externalReferencePlaceholder: "e.g. POS-1042 or BANK-REF",
+        externalPendingBadge: "External Settlement Pending",
+        externalConfirmedBadge: "Externally Confirmed",
+        freeBadge: "Free / Non-Commercial",
+        nonQuotedNotice:
+          "Catalog Pricing is disabled. Confirm under Free Non-Commercial or External Settlement mode.",
+        financeDisabledNotice:
+          "Native Finance is disabled for this workspace. Payments are tracked outside Finance.",
         recordNow: "Record Payment Now",
         payLater: "Pay Later",
         payLaterDescription: "Customer will pay at the venue desk before the booking.",

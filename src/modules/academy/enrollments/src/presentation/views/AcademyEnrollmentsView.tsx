@@ -9,6 +9,7 @@ import {
   ExternalLink,
   PauseCircle,
   Plus,
+  Receipt,
   Send,
   ShieldAlert,
   UserCheck,
@@ -19,6 +20,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useConfirmedAction } from "@core/hooks/use-confirmed-action";
 import { useDetailSheetUrlState } from "@core/hooks/use-detail-sheet-url-state";
+import { useNavigationFeatureEnabled } from "@core/navigation/presentation/hooks/useNavigationFeatureEnabled";
 import {
   CellDate,
   CellIdentity,
@@ -54,9 +56,18 @@ import { computeExactAge } from "@core/utils/date";
 import { AcademyWorkspaceGate, preferredName } from "@modules/academy/shared";
 import type {
   AcademyEnrollment,
-  BillingStatus,
+  EnrollmentSettlementMode,
   EnrollmentStatus,
 } from "../../domain/entities/AcademyEnrollment";
+import { AcademyEnrollmentExternalSettlementDialog } from "../components/AcademyEnrollmentExternalSettlementDialog";
+import { AcademyEnrollmentSettlementFields } from "../components/AcademyEnrollmentSettlementFields";
+import {
+  canConfirmEnrollmentExternalSettlement,
+  canShowEnrollmentFinanceHandoff,
+  isEnrollmentSettledForActivation,
+  resolveEnrollmentBillingDisplay,
+  resolveEnrollmentSettlementLabelKey,
+} from "../components/academy-enrollment-settlement.utils";
 import { useAcademyEnrollmentsViewModel } from "../viewmodels/useAcademyEnrollmentsViewModel";
 
 const ALL_STATUS = "all";
@@ -72,14 +83,6 @@ const enrollmentStatusTones: Record<EnrollmentStatus, CellStatusDotTone> = {
   Completed: "success",
   Cancelled: "danger",
   Withdrawn: "danger",
-};
-
-const billingStatusTones: Record<BillingStatus, CellStatusDotTone> = {
-  Paid: "success",
-  Invoiced: "info",
-  Unbilled: "neutral",
-  Overdue: "danger",
-  Waived: "neutral",
 };
 
 function getStatusLabelKey(status: EnrollmentStatus): string {
@@ -104,22 +107,6 @@ function getStatusLabelKey(status: EnrollmentStatus): string {
       return "academyEnrollments.statusCancelled";
     default:
       return "academyEnrollments.statusDraft";
-  }
-}
-
-function getBillingLabelKey(billing: BillingStatus): string {
-  switch (billing) {
-    case "Paid":
-      return "academyEnrollments.billingPaid";
-    case "Invoiced":
-      return "academyEnrollments.billingInvoiced";
-    case "Waived":
-      return "academyEnrollments.billingWaived";
-    case "Overdue":
-      return "academyEnrollments.billingOverdue";
-    case "Unbilled":
-    default:
-      return "academyEnrollments.billingUnbilled";
   }
 }
 
@@ -163,9 +150,32 @@ export function AcademyEnrollmentsView() {
   const [priceCurrency, setPriceCurrency] = useState("SAR");
   const [notes, setNotes] = useState("");
   const [ageOverrideJustification, setAgeOverrideJustification] = useState("");
+  const [settlementMode, setSettlementMode] = useState<EnrollmentSettlementMode>("NativeFinance");
+  const [externalSettlementReference, setExternalSettlementReference] = useState("");
 
   const [handoffTarget, setHandoffTarget] = useState<AcademyEnrollment | null>(null);
   const [handoffNotes, setHandoffNotes] = useState("");
+
+  const [externalTarget, setExternalTarget] = useState<AcademyEnrollment | null>(null);
+  const [externalRefInput, setExternalRefInput] = useState("");
+  const [externalNotesInput, setExternalNotesInput] = useState("");
+
+  const financeEnabled = useNavigationFeatureEnabled({
+    workspaceKey: "finance",
+    featureFlag: "Finance.Enabled",
+    routePrefixes: ["/finance"],
+    fallbackWhenUnloadedAndUnauthenticated: true,
+  });
+
+  const effectiveSettlementMode: EnrollmentSettlementMode = (() => {
+    if (!financeEnabled && settlementMode === "NativeFinance") {
+      return Number(priceAmount) > 0 ? "ExternalSettlement" : "FreeNonCommercial";
+    }
+    if (financeEnabled && settlementMode === "ExternalSettlement") {
+      return "NativeFinance";
+    }
+    return settlementMode;
+  })();
 
   const [overrideTarget, setOverrideTarget] = useState<AcademyEnrollment | null>(null);
   const [commercialReason, setCommercialReason] = useState("");
@@ -333,9 +343,8 @@ export function AcademyEnrollmentsView() {
             }
             secondary={
               item.financeInvoiceReference ||
-              (item.billingStatus === "Waived"
-                ? t("academyEnrollments.billingWaived")
-                : t("academyEnrollments.billingUnbilled"))
+              item.externalSettlementReference ||
+              t(resolveEnrollmentBillingDisplay(item).labelKey)
             }
             trailing={
               item.isAgeOverride ? (
@@ -406,12 +415,10 @@ export function AcademyEnrollmentsView() {
         label: t("academyEnrollments.colBilling"),
         sortable: true,
         priority: "core",
-        render: (_, item) => (
-          <CellStatusDot
-            label={t(getBillingLabelKey(item.billingStatus))}
-            tone={billingStatusTones[item.billingStatus] ?? "neutral"}
-          />
-        ),
+        render: (_, item) => {
+          const display = resolveEnrollmentBillingDisplay(item);
+          return <CellStatusDot label={t(display.labelKey)} tone={display.tone} />;
+        },
       },
     ],
     [language, locale, t],
@@ -452,7 +459,7 @@ export function AcademyEnrollmentsView() {
 
   const triggerActivate = useCallback(
     (item: AcademyEnrollment) => {
-      const isSettled = item.billingStatus === "Paid" || item.billingStatus === "Waived";
+      const isSettled = isEnrollmentSettledForActivation(item);
       if (!isSettled) {
         setOverrideTarget(item);
         setCommercialReason("");
@@ -508,13 +515,20 @@ export function AcademyEnrollmentsView() {
         {
           label: t("academyEnrollments.actionHandoff"),
           icon: <Send className="h-4 w-4" aria-hidden="true" />,
-          show: (item) =>
-            canUpdate &&
-            (item.status === "Draft" || item.status === "Review") &&
-            item.billingStatus === "Unbilled",
+          show: (item) => canShowEnrollmentFinanceHandoff(item, canUpdate, financeEnabled),
           onClick: async (item) => {
             setHandoffTarget(item);
             setHandoffNotes("");
+          },
+        },
+        {
+          label: t("academyEnrollments.actionConfirmExternal"),
+          icon: <Receipt className="h-4 w-4" aria-hidden="true" />,
+          show: (item) => canConfirmEnrollmentExternalSettlement(item, canUpdate),
+          onClick: async (item) => {
+            setExternalTarget(item);
+            setExternalRefInput(item.externalSettlementReference ?? "");
+            setExternalNotesInput("");
           },
         },
         {
@@ -523,9 +537,7 @@ export function AcademyEnrollmentsView() {
           show: (item) =>
             canUpdate &&
             (item.status === "PendingFinance" || item.status === "Review") &&
-            (item.billingStatus === "Paid" ||
-              item.billingStatus === "Waived" ||
-              canCommercialOverride),
+            (isEnrollmentSettledForActivation(item) || canCommercialOverride),
           onClick: async (item) => triggerActivate(item),
         },
         {
@@ -593,7 +605,8 @@ export function AcademyEnrollmentsView() {
         const offeringName =
           preferredName(item.offeringNameEn, item.offeringNameAr, language) ||
           t("academyEnrollments.unnamedOffering");
-        const isSettled = item.billingStatus === "Paid" || item.billingStatus === "Waived";
+        const billingDisplay = resolveEnrollmentBillingDisplay(item);
+        const isSettled = isEnrollmentSettledForActivation(item);
         return (
           <div className="space-y-4">
             <div className="space-y-1.5 border-b border-nx-line pb-3">
@@ -609,8 +622,8 @@ export function AcademyEnrollmentsView() {
                   tone={enrollmentStatusTones[item.status] ?? "neutral"}
                 />
                 <CellStatusDot
-                  label={t(getBillingLabelKey(item.billingStatus))}
-                  tone={billingStatusTones[item.billingStatus] ?? "neutral"}
+                  label={t(billingDisplay.labelKey)}
+                  tone={billingDisplay.tone}
                 />
                 {item.isAgeOverride && (
                   <Badge variant="warning">{t("academyEnrollments.ageOverrideBadge")}</Badge>
@@ -631,9 +644,19 @@ export function AcademyEnrollmentsView() {
                 </dd>
               </div>
               <div className="col-span-2 rounded-lg border border-nx-line bg-nx-raised p-2.5">
-                <dt className="text-nx-ink-3">{t("academyEnrollments.colInvoice")}</dt>
+                <dt className="text-nx-ink-3">{t("academyEnrollments.settlementModeLabel")}</dt>
+                <dd className="font-medium text-nx-ink mt-0.5">
+                  {t(resolveEnrollmentSettlementLabelKey(item.settlementMode))}
+                </dd>
+              </div>
+              <div className="col-span-2 rounded-lg border border-nx-line bg-nx-raised p-2.5">
+                <dt className="text-nx-ink-3">
+                  {item.settlementMode === "ExternalSettlement"
+                    ? t("academyEnrollments.externalRefLabel")
+                    : t("academyEnrollments.colInvoice")}
+                </dt>
                 <dd className="font-mono text-nx-ink mt-0.5">
-                  {item.financeInvoiceReference || "—"}
+                  {item.financeInvoiceReference || item.externalSettlementReference || "—"}
                 </dd>
               </div>
               {item.notes && (
@@ -647,22 +670,36 @@ export function AcademyEnrollmentsView() {
             </dl>
 
             <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-nx-line">
-              {canUpdate &&
-                (item.status === "Draft" || item.status === "Review") &&
-                item.billingStatus === "Unbilled" && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => {
-                      setHandoffTarget(item);
-                      setHandoffNotes("");
-                    }}
-                    className="gap-1.5"
-                  >
-                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{t("academyEnrollments.actionHandoff")}</span>
-                  </Button>
-                )}
+              {canShowEnrollmentFinanceHandoff(item, canUpdate, financeEnabled) && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    setHandoffTarget(item);
+                    setHandoffNotes("");
+                  }}
+                  className="gap-1.5"
+                >
+                  <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t("academyEnrollments.actionHandoff")}</span>
+                </Button>
+              )}
+
+              {canConfirmEnrollmentExternalSettlement(item, canUpdate) && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    setExternalTarget(item);
+                    setExternalRefInput(item.externalSettlementReference ?? "");
+                    setExternalNotesInput("");
+                  }}
+                  className="gap-1.5"
+                >
+                  <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{t("academyEnrollments.actionConfirmExternal")}</span>
+                </Button>
+              )}
 
               {canUpdate &&
                 (item.status === "PendingFinance" || item.status === "Review") &&
@@ -728,6 +765,7 @@ export function AcademyEnrollmentsView() {
       columns,
       exportCsv,
       filteredEnrollments,
+      financeEnabled,
       kpiCards,
       language,
       locale,
@@ -750,10 +788,15 @@ export function AcademyEnrollmentsView() {
     await vm.createEnrollment({
       athleteId,
       offeringId,
-      priceAmount: Number(priceAmount) || 0,
+      priceAmount: effectiveSettlementMode === "FreeNonCommercial" ? 0 : Number(priceAmount) || 0,
       priceCurrency: priceCurrency.trim() || "SAR",
       notes: notes.trim() || null,
       ageOverrideJustification: ageAssessment.underAge ? ageOverrideJustification.trim() : null,
+      settlementMode: effectiveSettlementMode,
+      externalSettlementReference:
+        effectiveSettlementMode === "ExternalSettlement"
+          ? externalSettlementReference.trim() || null
+          : null,
     });
     setShowCreateModal(false);
     setAthleteId("");
@@ -761,6 +804,7 @@ export function AcademyEnrollmentsView() {
     setPriceAmount("0");
     setNotes("");
     setAgeOverrideJustification("");
+    setExternalSettlementReference("");
   };
 
   if (!vm.canView) {
@@ -859,7 +903,8 @@ export function AcademyEnrollmentsView() {
                     type="number"
                     min="0"
                     step="0.01"
-                    value={priceAmount}
+                    disabled={effectiveSettlementMode === "FreeNonCommercial"}
+                    value={effectiveSettlementMode === "FreeNonCommercial" ? "0" : priceAmount}
                     onChange={(e) => setPriceAmount(e.target.value)}
                   />
                 </div>
@@ -875,6 +920,18 @@ export function AcademyEnrollmentsView() {
                   />
                 </div>
               </div>
+
+              <AcademyEnrollmentSettlementFields
+                financeEnabled={financeEnabled}
+                settlementMode={effectiveSettlementMode}
+                externalSettlementReference={externalSettlementReference}
+                onSettlementModeChange={(mode) => {
+                  setSettlementMode(mode);
+                  if (mode === "FreeNonCommercial") setPriceAmount("0");
+                }}
+                onExternalReferenceChange={setExternalSettlementReference}
+                t={t}
+              />
 
               <div className="space-y-1.5">
                 <Label htmlFor="enrollment-notes">{t("academyEnrollments.fieldNotes")}</Label>
@@ -1032,6 +1089,28 @@ export function AcademyEnrollmentsView() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {/* External Settlement Confirmation Dialog */}
+        <AcademyEnrollmentExternalSettlementDialog
+          target={externalTarget}
+          reference={externalRefInput}
+          notes={externalNotesInput}
+          loading={vm.loading}
+          language={language}
+          direction={direction}
+          onReferenceChange={setExternalRefInput}
+          onNotesChange={setExternalNotesInput}
+          onClose={() => setExternalTarget(null)}
+          onSubmit={async () => {
+            if (!externalTarget || !externalRefInput.trim()) return;
+            await vm.confirmExternalSettlement(externalTarget.id, {
+              externalSettlementReference: externalRefInput.trim(),
+              notes: externalNotesInput.trim() || null,
+            });
+            setExternalTarget(null);
+          }}
+          t={t}
+        />
 
         {/* Withdraw Dialog */}
         <Dialog
