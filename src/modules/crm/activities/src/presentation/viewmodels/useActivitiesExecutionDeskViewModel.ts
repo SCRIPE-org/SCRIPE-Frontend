@@ -4,7 +4,11 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { qk } from "@core/common/query-keys";
 import { getCrmContainer } from "@modules/crm/di";
-import { useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
+import {
+  useCrmTenantScope,
+  useSafeQueryClient,
+  type CrmWorkspaceScopeFilter,
+} from "@modules/crm/shared";
 import type { CrmActivity, SalesActivityKind } from "../../domain/entities/CrmActivityEntity";
 import {
   type ExecutionDeskAccountSummary,
@@ -43,6 +47,9 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
+  const [scopeFilter, setScopeFilter] = useState<CrmWorkspaceScopeFilter>("all");
+  const [ownerUserIdFilter, setOwnerUserIdFilter] = useState<string>("");
+  const [ownerTeamIdFilter, setOwnerTeamIdFilter] = useState<string>("");
   const [sortBy, setSortBy] = useState<string | undefined>(undefined);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc" | undefined>(undefined);
   const [completedActivityIds, setCompletedActivityIds] = useState<Record<string, boolean>>({});
@@ -64,6 +71,11 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
   }, [urlCreateParam]);
 
   const activeKind = activityKindFilter !== "ALL" ? activityKindFilter : undefined;
+  const scopeNarrowing = {
+    scope: scopeFilter !== "all" ? scopeFilter : undefined,
+    ownerUserId: ownerUserIdFilter || undefined,
+    ownerTeamId: ownerTeamIdFilter || undefined,
+  };
   const activitiesQuery = useQuery<{
     items: CrmActivity[];
     totalCount: number;
@@ -76,6 +88,9 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
         selectedAccountId,
         activeKind,
         search: search.trim() || undefined,
+        scope: scopeNarrowing.scope,
+        ownerUserId: scopeNarrowing.ownerUserId,
+        ownerTeamId: scopeNarrowing.ownerTeamId,
         page,
         pageSize,
         accountsCount: accounts.length,
@@ -94,6 +109,7 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
               pageSize,
               sortBy,
               sortDirection,
+              scopeNarrowing,
             )
           : fetchScopedAccountActivities(
               repo.getActivities.bind(repo),
@@ -104,6 +120,7 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
               pageSize,
               sortBy,
               sortDirection,
+              scopeNarrowing,
             );
       },
       enabled: !isLoadingAccounts,
@@ -216,6 +233,21 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
     setPage(1);
   }, []);
 
+  const handleScopeFilterChange = useCallback((next: CrmWorkspaceScopeFilter) => {
+    setScopeFilter(next);
+    setPage(1);
+  }, []);
+
+  const handleOwnerUserIdFilterChange = useCallback((next: string) => {
+    setOwnerUserIdFilter(next);
+    setPage(1);
+  }, []);
+
+  const handleOwnerTeamIdFilterChange = useCallback((next: string) => {
+    setOwnerTeamIdFilter(next);
+    setPage(1);
+  }, []);
+
   return {
     accounts: filters.accounts,
     accountsMap: filters.accountsMap,
@@ -227,6 +259,12 @@ export function useActivitiesExecutionDeskViewModel(currentLanguage: string) {
     search,
     activityKindFilter,
     dueFilter,
+    scopeFilter,
+    ownerUserIdFilter,
+    ownerTeamIdFilter,
+    handleScopeFilterChange,
+    handleOwnerUserIdFilterChange,
+    handleOwnerTeamIdFilterChange,
     handleDueFilterChange: filters.setDueFilter,
     contactFilterId: filters.contactFilterId,
     contactDisplayName: filters.contactDisplayName,

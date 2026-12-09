@@ -50,6 +50,10 @@ export class CrmOpportunityService implements ICrmOpportunityService {
     if (cleanSearch) queryParams.search = cleanSearch;
     if (params?.stageKey) queryParams.stageKey = params.stageKey;
     if (params?.status) queryParams.status = params.status;
+    if (params?.scope && params.scope !== "all") queryParams.scope = params.scope;
+    if (params?.ownerUserId) queryParams.ownerUserId = params.ownerUserId;
+    if (params?.ownerTeamId) queryParams.ownerTeamId = params.ownerTeamId;
+    if (params?.pipelineId) queryParams.pipelineId = params.pipelineId;
     if (params?.sortBy) queryParams.sortBy = params.sortBy;
     if (params?.sortBy && params?.sortDirection) queryParams.sortDirection = params.sortDirection;
     const response = await this.api.get<

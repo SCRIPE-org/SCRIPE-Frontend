@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useAppStore } from "@core/store/useAppStore";
 import { CrmEntitySearchSelect } from "@modules/crm";
 import {
   Dialog,
@@ -39,6 +40,7 @@ export function AssignLeadOwnerDialog({
 }: AssignLeadOwnerDialogProps) {
   const { t, language } = useI18n();
   const isRtl = language === "ar";
+  const currentUserId = useAppStore((s) => s.user?.id ?? null);
 
   const [ownerUserId, setOwnerUserId] = useState("");
   const [ownerTeamId, setOwnerTeamId] = useState("");
@@ -75,6 +77,12 @@ export function AssignLeadOwnerDialog({
     }
   };
 
+  const isReassigningAwayFromSelf =
+    Boolean(currentUserId) &&
+    Boolean(ownerUserId) &&
+    lead.ownerUserId === currentUserId &&
+    ownerUserId !== currentUserId;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md" dir={isRtl ? "rtl" : "ltr"}>
@@ -91,6 +99,15 @@ export function AssignLeadOwnerDialog({
             <Alert variant="destructive">
               <AlertCircle className="size-4" />
               <AlertDescription>{submitError || validationError}</AlertDescription>
+            </Alert>
+          )}
+
+          {isReassigningAwayFromSelf && (
+            <Alert data-testid="lead-assign-owner-visibility-warning">
+              <AlertCircle className="size-4 text-nx-warning-strong" />
+              <AlertDescription className="text-xs text-nx-ink-2">
+                {t("crm.scope.reassignVisibilityLossWarning")}
+              </AlertDescription>
             </Alert>
           )}
 

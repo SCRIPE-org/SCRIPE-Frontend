@@ -96,6 +96,9 @@ export interface AccountsFilterParams {
   pageSize?: number;
   search?: string;
   tierCode?: string;
+  scope?: string;
+  ownerUserId?: string;
+  ownerTeamId?: string;
   sortBy?: string;
   sortDirection?: "asc" | "desc";
 }

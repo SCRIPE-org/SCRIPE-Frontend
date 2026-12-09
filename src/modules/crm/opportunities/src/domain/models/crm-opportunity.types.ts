@@ -215,6 +215,10 @@ export interface OpportunitiesFilterParams {
   search?: string;
   stageKey?: string;
   status?: OpportunityStatus;
+  scope?: string;
+  ownerUserId?: string;
+  ownerTeamId?: string;
+  pipelineId?: string;
   sortBy?: string;
   sortDirection?: "asc" | "desc";
 }

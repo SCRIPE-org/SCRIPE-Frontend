@@ -31,6 +31,9 @@ export class CrmAccountService implements ICrmAccountService {
       pageSize: params?.pageSize ?? 20,
       search: cleanSearch || undefined,
       tierCode: cleanTier || undefined,
+      scope: params?.scope && params.scope !== "all" ? params.scope : undefined,
+      ownerUserId: params?.ownerUserId || undefined,
+      ownerTeamId: params?.ownerTeamId || undefined,
       sortBy: params?.sortBy || undefined,
       sortDirection: params?.sortBy ? params?.sortDirection || "asc" : undefined,
     });

@@ -11,6 +11,8 @@ import {
   CRM_PERMISSIONS,
   CrmShell,
   CrmSectionHeader,
+  CrmWorkspaceScopeBar,
+  useCrmAccessScope,
   useCrmClientPrefsStore,
   useCrmCurrency,
   useCrmWorkflowsStore,
@@ -48,6 +50,7 @@ export function OpportunitiesView() {
   const { t, language } = useI18n();
   const isRtl = language === "ar";
   const { baseCurrency, effectiveDealViewMode, effectivePipelineCode } = useCrmCurrency();
+  const { scopeSummary } = useCrmAccessScope("opportunity");
   const canCreateOpp = usePermission(CRM_PERMISSIONS.OPPORTUNITIES_CREATE);
 
   const persistedBoardSettings = useCrmClientPrefsStore((s) => s.boardSettings);
@@ -91,6 +94,9 @@ export function OpportunitiesView() {
     search,
     stageFilter,
     statusFilter,
+    scopeFilter,
+    ownerUserIdFilter,
+    ownerTeamIdFilter,
     pipelineStages,
     isCreateOpen,
     isAssignOwnerOpen,
@@ -103,6 +109,9 @@ export function OpportunitiesView() {
     handleSearchChange,
     handleStageFilterChange,
     handleStatusFilterChange,
+    handleScopeFilterChange,
+    handleOwnerUserIdFilterChange,
+    handleOwnerTeamIdFilterChange,
     handleCreateOpportunity,
     handleMoveStage,
     handleMoveStageOptimistic,
@@ -311,6 +320,16 @@ export function OpportunitiesView() {
               )}
             </div>
           }
+        />
+
+        <CrmWorkspaceScopeBar
+          scopeSummary={scopeSummary}
+          scopeFilter={scopeFilter}
+          onScopeFilterChange={handleScopeFilterChange}
+          ownerUserId={ownerUserIdFilter}
+          onOwnerUserIdChange={handleOwnerUserIdFilterChange}
+          ownerTeamId={ownerTeamIdFilter}
+          onOwnerTeamIdChange={handleOwnerTeamIdFilterChange}
         />
 
         {submitError && (

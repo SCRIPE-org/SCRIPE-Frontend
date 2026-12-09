@@ -7,11 +7,13 @@ import { Alert, AlertTitle, AlertDescription } from "@core/ui/alert";
 import { Button } from "@core/ui/button";
 import { RefreshCw, Download, CheckCircle2, Coins } from "lucide-react";
 import { cn } from "@core/common/utils";
+import { AccessScopeBadge } from "@core/components/authorization/AccessScopeBadge";
 import {
   CRM_PERMISSIONS,
   CRM_TAB_ROUTES,
   CrmSectionHeader,
   CrmShell,
+  useCrmAccessScope,
   type CrmTabId,
 } from "@modules/crm/shared";
 import { CrmReportsBreakdownsSection } from "../components/CrmReportsBreakdownsSection";
@@ -28,6 +30,7 @@ export function CrmReportsView() {
   const { t, language } = useI18n();
   const isRtl = language === "ar";
   const canExport = usePermission(CRM_PERMISSIONS.REPORTS_EXPORT);
+  const { scopeSummary } = useCrmAccessScope("report");
 
   const handleTabChange = (tab: CrmTabId) => {
     const route = CRM_TAB_ROUTES[tab];
@@ -152,6 +155,14 @@ export function CrmReportsView() {
             </div>
           }
         />
+
+        <div className="flex flex-wrap items-center gap-2">
+          <AccessScopeBadge
+            effectiveScope={scopeSummary.effectiveScope}
+            provenanceLabel={scopeSummary.provenanceLabel}
+            hasRestrictedPipelines={scopeSummary.hasRestrictedPipelines}
+          />
+        </div>
 
         {csvExportedNotice && (
           <Alert
