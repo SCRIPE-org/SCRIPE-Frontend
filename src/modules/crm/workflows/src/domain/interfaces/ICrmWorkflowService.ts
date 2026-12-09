@@ -1,8 +1,12 @@
 import type {
+  RawPipelineAccessEntryDto,
   RawPipelineDefinitionDto,
   RawReplaceStageResultDto,
 } from "../../data/models/WorkflowModel";
-import type { UpdateDefaultPipelineInput } from "../models/crm-workflow.types";
+import type {
+  UpdateDefaultPipelineInput,
+  UpsertPipelineAccessInput,
+} from "../models/crm-workflow.types";
 
 /** HTTP service contract for relational CRM pipelines & workflow studio persistence. */
 export interface ICrmWorkflowService {
@@ -20,4 +24,10 @@ export interface ICrmWorkflowService {
     stageKeyToRemove: string,
     replacementStageKey: string,
   ): Promise<RawReplaceStageResultDto>;
+  getPipelineAccess(pipelineId: string): Promise<RawPipelineAccessEntryDto[]>;
+  upsertPipelineAccess(
+    pipelineId: string,
+    input: UpsertPipelineAccessInput,
+  ): Promise<RawPipelineAccessEntryDto>;
+  revokePipelineAccess(pipelineId: string, accessEntryId: string): Promise<boolean>;
 }
