@@ -3,8 +3,8 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
+import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
 import { usePermission } from "@core/hooks/use-permission";
-import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import { getFinanceContainer } from "../../../di";
 import type { FinanceScopeOption } from "../../domain/entities/Finance";
@@ -19,12 +19,14 @@ function buildNameMap(items: FinanceScopeOption[] | undefined): Map<string, stri
 }
 
 /**
- * Resolves tenant cache scope (`useCurrentTenantId()`) while letting unauthenticated unit harnesses run.
+ * Resolves tenant cache scope via `useActiveTenantIdSafe()` (supporting both platform
+ * drill-down context and direct tenant-admin login `user.tenantId`) while allowing
+ * unauthenticated unit harnesses cleanly and keeping uncontexted platform admins fail-closed.
  */
 export function useFinanceTenantScope(): string | null {
-  const currentTenantId = useCurrentTenantId();
+  const activeTenantId = useActiveTenantIdSafe();
   const isAuthenticated = useAppStore((state) => state.isAuthenticated);
-  return currentTenantId ?? (!isAuthenticated ? "standalone" : null);
+  return activeTenantId ?? (!isAuthenticated ? "standalone" : null);
 }
 
 /**

@@ -44,7 +44,7 @@ function resolveUtcRange(range: FinanceOverviewRange): {
 /**
  * ViewModel for sovereign `/finance` Overview.
  * Aggregates summary KPIs, trends, payment methods, and recent activity filtered by
- * Branch/Site/Department and scoped by `useCurrentTenantId()`. Works with zero Venue calls
+ * Branch/Site/Department and scoped by active tenant ID (`useFinanceTenantScope()`). Works with zero Venue calls
  * when `Venue.Enabled` is false.
  */
 export function useFinanceOverviewViewModel() {
