@@ -24,6 +24,18 @@ export interface FinanceScopeLabelMaps {
 }
 
 /**
+ * Formats a localized numeric amount (2 decimal places) without a currency prefix,
+ * ideal for hero KPI cards where the ISO currency code is rendered as a `StatCard` suffix.
+ */
+export function formatFinanceAmount(amount: number, language: string): string {
+  const safe = Number.isFinite(amount) ? amount : 0;
+  return new Intl.NumberFormat(resolveIntlLocale(language), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(safe);
+}
+
+/**
  * Formats an amount with optional 3-letter ISO currency code cleanly for LTR numeric cells.
  */
 export function formatFinanceMoney(

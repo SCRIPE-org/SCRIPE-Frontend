@@ -23,7 +23,7 @@ import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useI18n } from "@core/providers/i18n-provider";
 import { FinanceNav } from "../components/FinanceNav";
 import { FinanceScopeFilterBar } from "../components/FinanceScopeFilterBar";
-import { formatFinanceMoney } from "../utils/formatFinance";
+import { formatFinanceAmount, formatFinanceMoney } from "../utils/formatFinance";
 import {
   useFinanceOverviewViewModel,
   type FinanceOverviewRange,
@@ -140,27 +140,33 @@ export function FinanceOverviewView() {
         <>
           {summary && (
             <StatGrid
+              columns={2}
+              className="2xl:grid-cols-4"
               items={[
                 {
                   label: t("finance.overview.kpis.commercialValue"),
-                  value: formatFinanceMoney(summary.commercialValue, currency, language),
+                  value: formatFinanceAmount(summary.commercialValue, language),
+                  suffix: currency,
                   icon: CircleDollarSign,
                 },
                 {
                   label: t("finance.overview.kpis.collected"),
-                  value: formatFinanceMoney(summary.collected, currency, language),
+                  value: formatFinanceAmount(summary.collected, language),
+                  suffix: currency,
                   icon: Banknote,
                   tone: "success",
                 },
                 {
                   label: t("finance.overview.kpis.outstanding"),
-                  value: formatFinanceMoney(summary.outstanding, currency, language),
+                  value: formatFinanceAmount(summary.outstanding, language),
+                  suffix: currency,
                   icon: ReceiptText,
                   tone: summary.outstanding > 0 ? "warning" : "neutral",
                 },
                 {
                   label: t("finance.overview.kpis.netCollected"),
-                  value: formatFinanceMoney(summary.netCollected, currency, language),
+                  value: formatFinanceAmount(summary.netCollected, language),
+                  suffix: currency,
                   icon: TrendingUp,
                   subtitle: `${t("finance.overview.kpis.refunds")}: ${formatFinanceMoney(
                     summary.refunds,

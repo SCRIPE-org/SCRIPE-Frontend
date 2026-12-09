@@ -3,18 +3,22 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
+import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
 import { usePermission } from "@core/hooks/use-permission";
-import { useCurrentTenantId } from "@core/providers/tenant-context-provider";
 import { useAppStore } from "@core/store/useAppStore";
 import { getCatalogPricingContainer } from "../../../di";
 import type { CatalogScopeOption } from "../../domain/entities/CatalogPricing";
 import { catalogPricingKeys } from "../utils/catalogPricingKeys";
 
-/** Resolves tenant cache scope while allowing unauthenticated unit harnesses cleanly. */
+/**
+ * Resolves tenant cache scope via `useActiveTenantIdSafe()` (supporting both platform
+ * drill-down context and direct tenant-admin login `user.tenantId`) while allowing
+ * unauthenticated unit harnesses cleanly and keeping uncontexted platform admins fail-closed.
+ */
 export function useCatalogTenantScope(): string | null {
-  const currentTenantId = useCurrentTenantId();
+  const activeTenantId = useActiveTenantIdSafe();
   const isAuthenticated = useAppStore((state) => state.isAuthenticated);
-  return currentTenantId ?? (!isAuthenticated ? "standalone" : null);
+  return activeTenantId ?? (!isAuthenticated ? "standalone" : null);
 }
 
 /**

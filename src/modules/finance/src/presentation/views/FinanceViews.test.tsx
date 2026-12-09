@@ -111,7 +111,7 @@ function renderWithQuery(node: React.ReactElement) {
   return render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
 }
 
-describe("Sovereign Finance UI (Slice 4.1)", () => {
+describe("Sovereign Finance UI — Operational Scope and Line Settlement", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     venueEnabledState = false;
@@ -156,6 +156,8 @@ describe("Sovereign Finance UI (Slice 4.1)", () => {
     expect(mockFinanceRepo.getByResource).not.toHaveBeenCalled();
     expect(screen.queryByTestId("finance-venue-resource-card")).not.toBeInTheDocument();
     expect(screen.queryByText("Venue Money")).not.toBeInTheDocument();
+    expect(screen.getByText("2,500.00")).toBeInTheDocument();
+    expect(screen.getAllByText("EGP").length).toBeGreaterThanOrEqual(4);
   });
 
   it("renders consolidated cross-branch invoice lines and redacted 'Other branches (restricted)' row", async () => {
