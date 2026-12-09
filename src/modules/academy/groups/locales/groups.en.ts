@@ -123,7 +123,7 @@ export const en = {
     noCoachesAssigned: "No coaches currently assigned to this training squad.",
     assignHeadCoach: "Assign Head Coach",
     coachEligibilityHint:
-      "Coach identity and qualification/license verified via HRMS and SportsCore.",
+      "Coach identity and qualifications resolved via HRMS or unified personnel directory (plus SportsCore when enabled).",
     unassign: "Unassign",
     removalReason: "Removal Reason",
     confirmRemoval: "Confirm Removal",

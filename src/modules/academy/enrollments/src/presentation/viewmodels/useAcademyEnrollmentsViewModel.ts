@@ -15,6 +15,7 @@ import type { IAcademyEnrollmentsRepository } from "../../domain/interfaces/IAca
 import type {
   AcademyEnrollment,
   ActivateEnrollmentPayload,
+  ConfirmEnrollmentExternalSettlementPayload,
   CreateEnrollmentPayload,
   FinanceHandoffPayload,
   WithdrawEnrollmentPayload,
@@ -195,6 +196,31 @@ export function useAcademyEnrollmentsViewModel(repositoryOverride?: IAcademyEnro
     [repository, selectedEnrollment, t],
   );
 
+  const confirmExternalSettlement = useCallback(
+    async (enrollmentId: string, payload: ConfirmEnrollmentExternalSettlementPayload) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const updated = await repository.confirmExternalSettlement(enrollmentId, payload);
+        setEnrollments((prev) => prev.map((e) => (e.id === enrollmentId ? updated : e)));
+        if (selectedEnrollment?.id === enrollmentId) setSelectedEnrollment(updated);
+        toastRef.current.success(t("academyEnrollments.confirmExternalSuccess"));
+        return updated;
+      } catch (err) {
+        const msg =
+          err instanceof Error ? err.message : t("academyEnrollments.confirmExternalError");
+        setError(msg);
+        toastRef.current.error(t("academyEnrollments.confirmExternalError"), {
+          description: msg,
+        });
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [repository, selectedEnrollment, t],
+  );
+
   const activateEnrollment = useCallback(
     async (enrollmentId: string, payload?: ActivateEnrollmentPayload) => {
       setLoading(true);
@@ -315,6 +341,7 @@ export function useAcademyEnrollmentsViewModel(repositoryOverride?: IAcademyEnro
     fetchEnrollments,
     createEnrollment,
     handoffToFinance,
+    confirmExternalSettlement,
     activateEnrollment,
     withdrawEnrollment,
     exportCsv,

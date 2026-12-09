@@ -33,14 +33,23 @@ export const en = {
     finance: {
       title: "Payment Summary",
       invoiceNumber: "Invoice #",
+      externalReference: "External Settlement Reference",
       totalAmount: "Total Amount",
       paidAmount: "Paid",
       outstandingAmount: "Balance Due",
+      unavailableNotice:
+        "Billing details are managed separately because Finance is not enabled for this workspace.",
+      externalPendingNotice:
+        "External settlement is awaiting operator reference confirmation.",
+      externalConfirmedNotice: "Settled outside native billing.",
       status: {
         Paid: "Paid in Full",
         Pending: "Payment Pending",
         PartiallyPaid: "Partially Paid",
         Overdue: "Overdue",
+        Unavailable: "Billing Unavailable",
+        PendingExternalReference: "External Settlement Pending",
+        ExternallyConfirmed: "Externally Confirmed",
       },
     },
     actions: {

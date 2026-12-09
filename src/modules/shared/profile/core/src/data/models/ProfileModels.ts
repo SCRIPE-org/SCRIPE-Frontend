@@ -30,13 +30,25 @@ export interface AdminProfileDto {
   passwordLastChanged?: string | null;
   staffCode?: string;
   bio?: string;
+  organizationAffiliation?: string;
   clubAffiliation?: string;
+  activeBranchId?: string | null;
   activeBranchName?: string;
   editionName?: string;
   isAvailableForOperations?: boolean;
   securityScore?: number;
+  principalContext?: unknown;
   availableAcademies?: Array<{ id: string; name: string; isCurrent: boolean }>;
   academies?: Array<{ id: string; name: string; isPrimary?: boolean; isCurrent?: boolean }>;
+  organizationMemberships?: Array<{
+    membershipId?: string;
+    tenantId: string;
+    tenantName?: string;
+    clubName?: string;
+    editionName?: string;
+    roleTitle?: string;
+    isPrimary?: boolean;
+  }>;
   clubMemberships?: Array<{
     membershipId?: string;
     tenantId: string;
@@ -156,8 +168,10 @@ export interface UpdateProfileRequestDto {
   phoneNumber?: string;
   bio?: string;
   staffCode?: string;
+  organizationAffiliation?: string;
   clubAffiliation?: string;
   isAvailableForOperations?: boolean;
+  activeBranchId?: string;
   activeBranchName?: string;
   customFields?: Record<string, unknown>;
   rowVersion?: string;

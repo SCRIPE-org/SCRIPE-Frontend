@@ -18,9 +18,9 @@ import type {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { resolveBilingualLabel } from "@core/common/utils";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
 import { useSessionAuthorizationSync } from "@core/hooks/use-session-authorization-sync";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useAppStore } from "@core/store/useAppStore";
 import { isSudoCancelledError } from "@core/store/useSudoStore";
 import { useCallback, useMemo, useRef, useState } from "react";
 
@@ -31,8 +31,14 @@ import { useCallback, useMemo, useRef, useState } from "react";
 export const userGroupKeys = {
   all: ["user-groups"] as const,
   lists: () => [...userGroupKeys.all] as const,
-  list: (filters: Record<string, unknown>) => [...userGroupKeys.all, "list", filters] as const,
-  detail: (id: string) => [...userGroupKeys.all, "detail", id] as const,
+  list: (filters: Record<string, unknown>, tenantScope?: string | null) =>
+    tenantScope !== undefined
+      ? ([...userGroupKeys.all, "list", tenantScope ?? "platform", filters] as const)
+      : ([...userGroupKeys.all, "list", filters] as const),
+  detail: (id: string, tenantScope?: string | null) =>
+    tenantScope !== undefined
+      ? ([...userGroupKeys.all, "detail", id, tenantScope ?? "platform"] as const)
+      : ([...userGroupKeys.all, "detail", id] as const),
 };
 
 // Flat list-item shape expected by GenericCrudView (must have { id: string })
@@ -65,7 +71,8 @@ export function useUserGroupsViewModel(options?: { useMyTenant?: boolean; tenant
   const { useMyTenant, tenantId } = options || {};
   const queryClient = useQueryClient();
   const syncSessionAuthorization = useSessionAuthorizationSync();
-  const userTenantId = useAppStore((s) => s.user?.tenantId ?? null);
+  const userTenantId = useActiveTenantIdSafe();
+  const activeScopeKey = userTenantId ?? "platform";
   const { success, error: toastError, info } = useEnhancedToast();
   const { t, language } = useI18n();
   const hydratedRowVersionsRef = useRef<Map<string, string | null | undefined>>(new Map());
@@ -105,7 +112,7 @@ export function useUserGroupsViewModel(options?: { useMyTenant?: boolean; tenant
   // nowhere left to surface (design doc W0-1). Same pattern as
   // useAdminsViewModel/useUsersViewModel/useWorkItemViewModel.
   const rawVm = useCrudViewModel<UserGroupListItem, CreateUserGroupRequest, UpdateUserGroupRequest>(
-    [...userGroupKeys.all, useMyTenant ? "current-tenant" : tenantId || "all"],
+    [...userGroupKeys.all, tenantId || (useMyTenant ? activeScopeKey : activeScopeKey === "platform" ? "all" : activeScopeKey)],
     {
       getAll: async (params) => {
         const payload = {

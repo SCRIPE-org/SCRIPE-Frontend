@@ -14,12 +14,29 @@ import type {
   SecurityLogEntryDto,
   ExternalLoginDto,
 } from "../models/ProfileModels";
+import { mapPrincipalContext } from "./SovereignAccountIdentityMapper";
 
 /**
  * Bidirectional data mapper orchestrating conversion between database DTO formats and frontend domain entities, enforcing null-safe defaults.
  */
 export const ProfileMapper = {
   toAdminProfile(dto: AdminProfileDto): AdminProfile {
+    const principalContext = mapPrincipalContext(dto.principalContext);
+    const availableBranches = principalContext
+      ? principalContext.availableBranches.map((b) => ({
+          id: b.branchId,
+          name: b.branchName,
+          isCurrent: b.isCurrent,
+        }))
+      : dto.availableAcademies ||
+        (dto.academies
+          ? dto.academies.map((a) => ({
+              id: a.id,
+              name: a.name,
+              isCurrent: a.isCurrent ?? a.isPrimary ?? false,
+            }))
+          : []);
+
     return {
       id: dto.id ?? dto.adminId ?? "",
       username: dto.username ?? "",
@@ -39,26 +56,14 @@ export const ProfileMapper = {
       passwordLastChanged: dto.passwordLastChanged ? new Date(dto.passwordLastChanged) : null,
       staffCode: dto.staffCode ?? undefined,
       bio: dto.bio ?? undefined,
-      clubAffiliation: dto.clubAffiliation ?? undefined,
-      activeBranchName: dto.activeBranchName ?? undefined,
+      clubAffiliation: dto.organizationAffiliation ?? dto.clubAffiliation ?? undefined,
+      activeBranchId: principalContext?.activeBranchId ?? dto.activeBranchId ?? undefined,
+      activeBranchName: principalContext?.activeBranchName ?? dto.activeBranchName ?? undefined,
       editionName: dto.editionName ?? undefined,
       isAvailableForOperations: dto.isAvailableForOperations ?? true,
       securityScore: dto.securityScore ?? 0,
-      availableAcademies:
-        dto.availableAcademies ||
-        (dto.academies
-          ? dto.academies.map((a) => ({
-              id: a.id,
-              name: a.name,
-              isCurrent: a.isPrimary ?? false,
-            }))
-          : dto.clubMemberships && dto.clubMemberships.length > 0
-            ? dto.clubMemberships.map((m) => ({
-                id: m.tenantId,
-                name: m.tenantName ?? m.clubName ?? m.tenantId,
-                isCurrent: Boolean(m.isPrimary),
-              }))
-            : []),
+      principalContext,
+      availableAcademies: availableBranches,
       customFields: dto.customFields ?? [],
       rowVersion: dto.rowVersion ?? undefined,
     };

@@ -535,7 +535,7 @@ export const en = {
       integrations: "API & Developer Tokens",
       integrationsDesc: "SHA-256 PATs & rate limits",
       staffId: "Staff Code",
-      activeCampus: "Active Organization / Branch",
+      activeCampus: "Active Operational Branch",
       selectCampus: "Select Branch",
       globalControlPlane: "Global Control Plane",
       soleRootGuard: "Sole Root Authority Guard",

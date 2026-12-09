@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { usePermissions } from "@core/hooks/use-permission";
+import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
 import { useI18n } from "@core/providers/i18n-provider";
 import { identityContainer } from "@modules/identity/di";
 
@@ -20,7 +21,7 @@ export function useSetRestrictionsViewModel({ tenantId, open }: UseSetRestrictio
   const { t } = useI18n();
   const { user, has, isPlatformSuperAdmin } = usePermissions();
 
-  const userTenantId = user?.tenantId ?? undefined;
+  const userTenantId = useActiveTenantIdSafe() ?? undefined;
   const canViewTargetTenantPerms = Boolean(
     tenantId &&
     (isPlatformSuperAdmin || (tenantId !== userTenantId && has(SYSTEM_PERMISSIONS.TENANTS_VIEW))),

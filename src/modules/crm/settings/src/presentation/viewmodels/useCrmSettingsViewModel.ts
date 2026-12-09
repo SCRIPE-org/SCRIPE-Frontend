@@ -224,10 +224,15 @@ export function useCrmSettingsViewModel() {
         setSaveBanner(null);
         const rawMsg = err instanceof Error ? err.message : "";
         const isConflict = rawMsg.includes("409") || rawMsg.toLowerCase().includes("conflict");
+        const isSportsDisabled =
+          rawMsg.includes("crm.sportsCapabilityDisabled") ||
+          rawMsg.toLowerCase().includes("sportscore");
         setErrorBanner(
           isConflict
             ? t("crm.settings.saveConflictMessage")
-            : rawMsg || t("crm.settings.saveFailedTitle"),
+            : isSportsDisabled
+              ? t("crm.settings.sportsCapabilityDisabledError")
+              : rawMsg || t("crm.settings.saveFailedTitle"),
         );
       },
     },

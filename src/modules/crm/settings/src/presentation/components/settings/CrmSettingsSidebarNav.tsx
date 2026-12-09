@@ -66,6 +66,7 @@ export interface CrmSettingsSidebarNavProps {
   onSelectSection: (section: CrmSettingsTabKey) => void;
   navSearch: string;
   onNavSearchChange: (query: string) => void;
+  isSportsCoreAvailable?: boolean;
 }
 
 /** Left navigation rail inside `/crm/settings` for filtering settings domains. */
@@ -74,6 +75,7 @@ export function CrmSettingsSidebarNav({
   onSelectSection,
   navSearch,
   onNavSearchChange,
+  isSportsCoreAvailable = true,
 }: CrmSettingsSidebarNavProps) {
   const { t } = useI18n();
 
@@ -125,6 +127,10 @@ export function CrmSettingsSidebarNav({
             {filtered.map((item) => {
               const Icon = item.icon;
               const active = selectedSection === item.key;
+              const labelKey =
+                item.key === "numbering-handoffs" && !isSportsCoreAvailable
+                  ? "crm.settings.sidebar.tabNumberingHandoffsGeneric"
+                  : item.labelKey;
               return (
                 <Button
                   key={item.key}
@@ -136,7 +142,7 @@ export function CrmSettingsSidebarNav({
                   className="w-full justify-start h-8 text-xs gap-2"
                 >
                   <Icon className="size-3.5 shrink-0" />
-                  <span className="truncate">{t(item.labelKey)}</span>
+                  <span className="truncate">{t(labelKey)}</span>
                 </Button>
               );
             })}

@@ -5,6 +5,7 @@
  * multi-tenant memberships, and dynamic custom fields.
  * Mapped from API DTO via ProfileMapper.
  */
+import type { AccountPrincipalContext } from "./SovereignAccountEntities";
 
 /** Custom profile field schema and current value item for an enterprise administrator. */
 export interface AdminCustomFieldItem {
@@ -49,10 +50,12 @@ export interface AdminProfile {
   staffCode?: string;
   bio?: string;
   clubAffiliation?: string;
+  activeBranchId?: string | null;
   activeBranchName?: string;
   editionName?: string;
   isAvailableForOperations?: boolean;
   securityScore?: number;
+  principalContext?: AccountPrincipalContext;
   availableAcademies?: Array<{ id: string; name: string; isCurrent: boolean }>;
   customFields?: AdminCustomFieldItem[];
   rowVersion?: string;

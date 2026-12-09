@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { qk } from "@core/common/query-keys";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import type { LandingTargetCatalog, LandingTargetScopeMode } from "@core/navigation";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { identityContainer } from "@modules/identity/di";
@@ -38,6 +39,7 @@ export function useRoleWorkspaceEntriesViewModel({
 }: UseRoleWorkspaceEntriesArgs) {
   const queryClient = useQueryClient();
   const { roleRepository } = identityContainer;
+  const tenantScope = useActiveTenantScopeKey();
   const storeContextKey = useNavigationStore((s) => s.contextKey);
 
   const [draftRules, setDraftRules] = useState<DraftRoleWorkspaceEntryRule[]>([]);
@@ -60,7 +62,7 @@ export function useRoleWorkspaceEntriesViewModel({
   const { data: persistedPolicies, isLoading: entriesLoading } = useQuery<
     RoleWorkspaceEntryPolicy[]
   >({
-    queryKey: qk.roles.workspaceEntries(roleId),
+    queryKey: [...qk.roles.workspaceEntries(roleId), role?.tenantId ?? tenantScope],
     queryFn: () => roleRepository.getRoleWorkspaceEntries(roleId),
     enabled: Boolean(roleId),
     staleTime: 0,

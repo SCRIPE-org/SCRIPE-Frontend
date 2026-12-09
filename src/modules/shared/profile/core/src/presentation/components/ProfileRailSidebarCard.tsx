@@ -249,14 +249,17 @@ export function ProfileRailIdentityCard({
           </Badge>
         </div>
       ) : (
-        branchOptions.length > 0 &&
-        activeAcademy && (
+        branchOptions.length > 0 && (
           <div className="mt-3.5 pt-3 border-t border-nx-line space-y-1.5">
             <div className="flex items-center gap-1.5 text-[11px] font-medium text-nx-ink-2">
               <Building2 className="h-3.5 w-3.5 text-nx-accent" aria-hidden="true" />
               <span>{t("profile.rail.activeCampus")}</span>
             </div>
-            <Select value={activeAcademy.id} onValueChange={onSwitchAcademy}>
+            <Select
+              value={activeAcademy?.id ?? ""}
+              onValueChange={onSwitchAcademy}
+              disabled={!onSwitchAcademy}
+            >
               <SelectTrigger
                 aria-label={t("profile.rail.activeCampus")}
                 className="w-full text-xs h-8 bg-nx-raised border-nx-line text-nx-ink"

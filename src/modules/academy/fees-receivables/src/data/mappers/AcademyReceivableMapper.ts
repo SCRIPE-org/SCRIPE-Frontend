@@ -24,6 +24,10 @@ export function normalizeBillingStatus(
   if (status === "Voided" || status === "Void") return "Voided";
   if (status === "Overdue") return "Overdue";
   if (status === "PendingFinanceSync") return "PendingFinanceSync";
+  if (status === "FinanceUnavailable") return "FinanceUnavailable";
+  if (status === "FreeNonCommercial") return "FreeNonCommercial";
+  if (status === "PendingExternalReference") return "PendingExternalReference";
+  if (status === "ExternallyConfirmed") return "ExternallyConfirmed";
 
   if (status === "Paid" || status === "CreditBalance") {
     return paidAmount > 0 && outstandingAmount > 0 ? "PartiallyPaid" : "Paid";
@@ -90,6 +94,10 @@ export class AcademyReceivableMapper {
       daysOverdue: model.daysOverdue,
       payerPartyId: model.payerPartyId,
       notes: model.notes,
+      settlementMode: model.settlementMode,
+      externalSettlementStatus: model.externalSettlementStatus,
+      externalSettlementReference: model.externalSettlementReference,
+      externalSettlementConfirmedAtUtc: model.externalSettlementConfirmedAtUtc,
       allocations: (model.allocations || []).map(AcademyReceivableMapper.toAllocationEntity),
     };
   }

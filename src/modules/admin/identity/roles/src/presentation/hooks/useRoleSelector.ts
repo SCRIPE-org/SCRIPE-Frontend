@@ -5,6 +5,7 @@
  * Supports tenant-scoped roles with filtering and search.
  */
 import { useQuery } from "@tanstack/react-query";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { identityContainer } from "@modules/identity/di";
 import { resolveBilingualLabel } from "@core/common/utils";
 import type { Role } from "@modules/identity/roles/src/domain/entities/Role";
@@ -31,9 +32,10 @@ interface UseRoleSelectorReturn {
 export function useRoleSelector(options: UseRoleSelectorOptions = {}): UseRoleSelectorReturn {
   const { tenantId, useMyTenant = true, enabled = true } = options;
   const { roleRepository } = identityContainer;
+  const tenantScope = useActiveTenantScopeKey();
 
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: ["roles-selector", tenantId, useMyTenant],
+    queryKey: ["roles-selector", tenantId ?? tenantScope, useMyTenant],
     queryFn: async () => {
       // If an explicit tenantId is provided, filter by that tenant
       if (tenantId) {

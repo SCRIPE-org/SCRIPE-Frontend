@@ -437,4 +437,50 @@ describe("useTenantContextSwitcher", () => {
       "identity_context.switch",
     ]);
   });
+
+  it("keys switchable and membership caches on stable username when AEAD user.id rotates", async () => {
+    useAppStore.setState({
+      isAuthenticated: true,
+      _hasHydrated: true,
+      permissions: ["tenants.drill_down", "identity_context.switch"],
+      roles: [],
+      user: {
+        id: "enc-user-v1",
+        username: "stable.operator",
+        isProtected: false,
+        tenantId: null,
+      } as never,
+    });
+
+    mockApiService.get.mockResolvedValue({ items: [] });
+
+    const { rerender } = renderHook(() => useTenantContextSwitcher(), {
+      wrapper: createWrapper(queryClient),
+    });
+
+    await waitFor(() => {
+      expect(mockApiService.get).toHaveBeenCalledTimes(2);
+    });
+
+    const cachedKeys = queryClient
+      .getQueryCache()
+      .getAll()
+      .map((entry) => entry.queryKey);
+    expect(cachedKeys).toContainEqual(["tenant-context", "switchable", "stable.operator"]);
+    expect(cachedKeys).toContainEqual(["tenant-context", "memberships", "stable.operator"]);
+    expect(cachedKeys).not.toContainEqual(["tenant-context", "switchable", "enc-user-v1"]);
+
+    act(() => {
+      useAppStore.setState((prev) => ({
+        user: {
+          ...(prev.user as unknown as Record<string, unknown>),
+          id: "enc-user-v2-rotated",
+          username: "stable.operator",
+        } as never,
+      }));
+    });
+    rerender();
+
+    expect(mockApiService.get).toHaveBeenCalledTimes(2);
+  });
 });

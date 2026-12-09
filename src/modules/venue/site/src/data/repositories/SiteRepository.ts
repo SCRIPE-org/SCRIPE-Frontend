@@ -1,4 +1,8 @@
-import type { ISiteRepository, PagedSiteResult } from "../../domain/interfaces/ISiteRepository";
+import type {
+  ISiteRepository,
+  PagedSiteResult,
+  SiteBranchOption,
+} from "../../domain/interfaces/ISiteRepository";
 import type {
   ISiteService,
   ListSitesParams,
@@ -64,5 +68,20 @@ export class SiteRepository implements ISiteRepository {
    */
   async delete(id: string): Promise<void> {
     await this.service.delete(id);
+  }
+
+  /**
+   * Lists authorized branches from OrganizationCore for Site assignment pickers.
+   */
+  async listBranches(): Promise<SiteBranchOption[]> {
+    if (typeof this.service.listBranches !== "function") {
+      return [];
+    }
+    const items = await this.service.listBranches();
+    return items.map((item) => ({
+      id: item.id,
+      name: item.name ?? item.nameEn ?? item.id,
+      code: item.code ?? null,
+    }));
   }
 }

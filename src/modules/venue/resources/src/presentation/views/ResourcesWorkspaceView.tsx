@@ -74,10 +74,10 @@ export function ResourcesWorkspaceView() {
         <div>
           <PageHeader
             icon={GitFork}
-            title={t("resources.title", { defaultValue: "Courts & Spaces" })}
+            title={t("resources.title", { defaultValue: "Resources & Spaces" })}
             description={t("resources.subtitle", {
               defaultValue:
-                "Manage your courts, spaces, working hours, booking slots, and pricing.",
+                "Manage your resources, spaces, working hours, booking slots, and pricing.",
             })}
           />
         </div>
@@ -91,14 +91,14 @@ export function ResourcesWorkspaceView() {
             </Link>
           </Button>
 
-          {/* Primary CTA: + Add Court / Space */}
+          {/* Primary CTA: + Add Resource / Space */}
           <Button
             size="sm"
             onClick={() => setSetupWizardOpen(true)}
             className="gap-1.5 rounded-xl bg-nx-accent-fill text-xs font-bold text-nx-on-fill hover:bg-nx-accent-fill hover:opacity-90"
           >
             <Plus className="size-4" aria-hidden="true" />
-            <span>{t("resources.addCourt", { defaultValue: "+ Add Court / Space" })}</span>
+            <span>{t("resources.addCourt", { defaultValue: "+ Add Resource / Space" })}</span>
           </Button>
         </div>
       </div>

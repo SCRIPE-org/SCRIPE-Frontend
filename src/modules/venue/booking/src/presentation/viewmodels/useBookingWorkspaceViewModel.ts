@@ -2,6 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useNavigationFeatureEnabled } from "@core/navigation";
 import { getVenueContainer } from "@modules/venue/di";
 import type { Facility } from "@modules/venue";
 import type { FacilityResourceProfile } from "@modules/venue";
@@ -10,6 +11,7 @@ import type { PriceQuote } from "@modules/venue";
 import type {
   AvailabilityCandidate,
   BookingRequestCriteria,
+  CommercialSettlementMode,
   CustomerSummary,
   BookingWorkspacePrefill,
 } from "../../domain/entities/Booking";
@@ -122,6 +124,33 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
   const [priceQuoteLoading, setPriceQuoteLoading] = useState(false);
   const [priceQuoteError, setPriceQuoteError] = useState<string | null>(null);
   const [priceOverrideLoading, setPriceOverrideLoading] = useState(false);
+  const catalogPricingEnabled = useNavigationFeatureEnabled({
+    workspaceKey: "catalog-pricing",
+    featureFlag: "CatalogPricing.Enabled",
+    routePrefixes: ["/venue/pricing", "/catalog-pricing"],
+    fallbackWhenUnloadedAndUnauthenticated: true,
+  });
+  const financeEnabled = useNavigationFeatureEnabled({
+    workspaceKey: "finance",
+    featureFlag: "Finance.Enabled",
+    routePrefixes: ["/venue/money", "/finance"],
+    fallbackWhenUnloadedAndUnauthenticated: true,
+  });
+  const [selectedSettlementMode, setSelectedSettlementMode] =
+    useState<CommercialSettlementMode>("NativeFinance");
+  const [externalSettlementReference, setExternalSettlementReference] = useState("");
+  const settlementMode: CommercialSettlementMode = (() => {
+    if (selectedSettlementMode === "NativeFinance" && !financeEnabled) {
+      return !catalogPricingEnabled ? "FreeNonCommercial" : "ExternalSettlement";
+    }
+    if (selectedSettlementMode === "ExternalSettlement" && financeEnabled) {
+      return "NativeFinance";
+    }
+    if (selectedSettlementMode === "FreeNonCommercial" && catalogPricingEnabled) {
+      return financeEnabled ? "NativeFinance" : "ExternalSettlement";
+    }
+    return selectedSettlementMode;
+  })();
 
   const loadSetup = useCallback(async () => {
     setSetupLoading(true);
@@ -400,7 +429,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
       const generation = ++quoteGenerationRef.current;
       setPriceQuote(null);
       setPriceQuoteError(null);
-      if (!customer) return;
+      if (!customer || !catalogPricingEnabled) return;
       setPriceQuoteLoading(true);
       try {
         const configuration = await commercialPricingRepository.getResourceConfiguration(
@@ -449,7 +478,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
         if (generation === quoteGenerationRef.current) setPriceQuoteLoading(false);
       }
     },
-    [commercialPricingRepository, customer],
+    [catalogPricingEnabled, commercialPricingRepository, customer],
   );
 
   const applyPriceOverride = useCallback(
@@ -498,7 +527,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
     if (
       submittingRef.current ||
       !customer ||
-      !priceQuote ||
+      (catalogPricingEnabled && !priceQuote) ||
       !state.selectedCandidate ||
       !state.selectedCandidate.isAvailable
     )
@@ -509,7 +538,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
       const fingerprint = candidateFingerprint(state.selectedCandidate, customer.id);
       const businessIntent = await bookingRepository.getOrCreateBusinessIntent(
         fingerprint,
-        priceQuote.id,
+        priceQuote?.id ?? settlementMode,
       );
       let reservationId =
         draftRef.current?.fingerprint === fingerprint ? draftRef.current.reservationId : null;
@@ -558,7 +587,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
     } finally {
       submittingRef.current = false;
     }
-  }, [bookingRepository, customer, priceQuote, state.selectedCandidate]);
+  }, [bookingRepository, catalogPricingEnabled, customer, priceQuote, settlementMode, state.selectedCandidate]);
 
   const markHoldExpired = useCallback(() => {
     draftRef.current = null;
@@ -575,7 +604,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
       state.stage !== "held" ||
       !state.reservationId ||
       !state.hold ||
-      !priceQuote ||
+      (catalogPricingEnabled && !priceQuote) ||
       !customer ||
       !state.selectedCandidate
     )
@@ -595,11 +624,20 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
       const fingerprint = candidateFingerprint(state.selectedCandidate, customer.id);
       const businessIntent = await bookingRepository.getOrCreateBusinessIntent(
         fingerprint,
-        priceQuote.id,
+        priceQuote?.id ?? settlementMode,
       );
       const key = confirmKeyRef.current ?? businessIntent.confirmIdempotencyKey;
       confirmKeyRef.current = key;
-      await bookingRepository.confirm(state.reservationId, key, priceQuote.id);
+      const normalizedRef = externalSettlementReference.trim();
+      if (settlementMode === "NativeFinance" && !normalizedRef && priceQuote) {
+        await bookingRepository.confirm(state.reservationId, key, priceQuote.id);
+      } else {
+        await bookingRepository.confirm(state.reservationId, key, {
+          ...(priceQuote ? { priceQuoteId: priceQuote.id } : {}),
+          settlementMode,
+          ...(normalizedRef ? { externalSettlementReference: normalizedRef } : {}),
+        });
+      }
       const reservation = await bookingRepository.getReservation(state.reservationId);
       bookingRepository.clearBusinessIntent();
       draftRef.current = null;
@@ -628,8 +666,11 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
     }
   }, [
     bookingRepository,
+    catalogPricingEnabled,
     customer,
+    externalSettlementReference,
     priceQuote,
+    settlementMode,
     state.hold,
     state.reservationId,
     state.selectedCandidate,
@@ -648,6 +689,7 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
     quoteGenerationRef.current += 1;
     setPriceQuote(null);
     setPriceQuoteError(null);
+    setExternalSettlementReference("");
     dispatch({ type: "reset" });
   }, [bookingRepository]);
 
@@ -683,6 +725,12 @@ export function useBookingWorkspaceViewModel(prefill: BookingWorkspacePrefill = 
     priceQuoteLoading,
     priceQuoteError,
     priceOverrideLoading,
+    catalogPricingEnabled,
+    financeEnabled,
+    settlementMode,
+    setSettlementMode: setSelectedSettlementMode,
+    externalSettlementReference,
+    setExternalSettlementReference,
     refreshSetup: loadSetup,
     searchAvailability,
     selectCandidate,

@@ -4,7 +4,6 @@ import React from "react";
 import { cn } from "@core/common/utils";
 import { AlertCircle, CalendarPlus, Lock } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
-import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { EmptyState } from "@core/ui/empty-state";
 import { LoadingSpinner } from "@core/ui/loading-spinner";
@@ -242,17 +241,26 @@ export const BookingWorkspaceView = React.memo(function BookingWorkspaceView({
             state={vm.state}
             canHold={
               canCreateHold &&
-              canViewCommercials &&
-              canCalculateQuote &&
-              Boolean(vm.priceQuote) &&
-              !vm.priceQuoteLoading
+              (!vm.catalogPricingEnabled ||
+                (canViewCommercials &&
+                  canCalculateQuote &&
+                  Boolean(vm.priceQuote) &&
+                  !vm.priceQuoteLoading))
             }
-            canConfirm={canConfirm && canViewCommercials && canCalculateQuote}
+            canConfirm={
+              canConfirm && (!vm.catalogPricingEnabled || (canViewCommercials && canCalculateQuote))
+            }
             priceQuote={vm.priceQuote}
             priceQuoteLoading={vm.priceQuoteLoading}
             priceQuoteError={vm.priceQuoteError}
             canOverridePrice={canOverridePrice}
             priceOverrideLoading={vm.priceOverrideLoading}
+            catalogPricingEnabled={vm.catalogPricingEnabled}
+            financeEnabled={vm.financeEnabled}
+            settlementMode={vm.settlementMode}
+            externalSettlementReference={vm.externalSettlementReference}
+            onSettlementModeChange={vm.setSettlementMode}
+            onExternalSettlementReferenceChange={vm.setExternalSettlementReference}
             onHold={vm.createHold}
             onConfirm={vm.confirm}
             onExpired={vm.markHoldExpired}

@@ -5,6 +5,7 @@
  * and forensic account activity queries.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { useAppStore } from "@core/store/useAppStore";
 import { container } from "@modules/profile/di";
 import type { SovereignActivityQuery } from "../../domain/entities/SovereignAccountEntities";
@@ -15,9 +16,10 @@ import { resolvePermissionRestrictedFields } from "../utils/permission-provenanc
 /** Queries governance state and mutates time-bounded authority delegations. */
 export function useSovereignGovernanceSlice() {
   const qc = useQueryClient();
+  const tenantScope = useActiveTenantScopeKey();
   const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
   const query = useQuery({
-    queryKey: sovereignAccountKeys.governance(),
+    queryKey: sovereignAccountKeys.governance(tenantScope),
     queryFn: () => container.sovereignAccountRepository.getGovernance(),
     enabled: !requireMfaEnrollment,
   });
@@ -139,9 +141,10 @@ export function useAccountGovernanceSliceViewModel() {
 
 /** Queries the paginated sovereign forensic audit activity feed. */
 export function useSovereignActivitySlice(query?: SovereignActivityQuery) {
+  const tenantScope = useActiveTenantScopeKey();
   const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
   return useQuery({
-    queryKey: sovereignAccountKeys.activity(query),
+    queryKey: sovereignAccountKeys.activity(query, tenantScope),
     queryFn: () => container.sovereignAccountRepository.getActivity(query ?? 50),
     enabled: !requireMfaEnrollment,
   });
@@ -162,8 +165,9 @@ export function useAccountActivitySliceViewModel(query?: SovereignActivityQuery)
 
 /** Searches administrator colleagues eligible for authority delegation. */
 export function useColleaguesSearchViewModel(query: string, enabled: boolean = true) {
+  const tenantScope = useActiveTenantScopeKey();
   const result = useQuery({
-    queryKey: sovereignAccountKeys.colleagues(query.trim()),
+    queryKey: sovereignAccountKeys.colleagues(query.trim(), tenantScope),
     queryFn: () => container.sovereignAccountRepository.searchColleagues(query),
     enabled,
   });

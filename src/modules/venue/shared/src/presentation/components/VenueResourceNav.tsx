@@ -17,7 +17,7 @@ export function VenueResourceNav() {
   const links = [
     {
       href: "/venue/resources",
-      label: t("resources.title", { defaultValue: "Courts & Spaces" }),
+      label: t("resources.title", { defaultValue: "Resources & Spaces" }),
       icon: GitFork,
       active: pathname.startsWith("/venue/resources"),
     },

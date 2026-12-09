@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { usePermission } from "@core/hooks/use-permission";
 import { useBooking360ViewModel } from "../viewmodels/useBooking360ViewModel";
 import { useBookingFinanceSummary } from "../viewmodels/useBookingFinanceSummary";
@@ -496,5 +497,67 @@ describe("Booking360View", () => {
     render(<Booking360View reservationId="reservation-1" />);
     const jumpLink = screen.getByTestId("jump-to-payments-link");
     expect(jumpLink).toHaveAttribute("href", "/venue/money/payments?invoiceId=inv-1");
+  });
+
+  it("hides Finance links, skips Finance polling, and renders external settlement confirmation when Finance is disabled", () => {
+    useNavigationStore.setState({
+      routesLoaded: true,
+      workspaceGroups: [
+        { workspaceKey: "venue", isLocked: false, routes: ["/venue/bookings"], items: [] } as never,
+      ],
+      routeDescriptors: new Map([
+        [
+          "/venue/money",
+          {
+            route: "/venue/money",
+            workspaceKey: "finance",
+            requiredFeature: "Finance.Enabled",
+            accessState: "feature_disabled",
+          } as never,
+        ],
+      ]),
+    });
+
+    const confirmExternalSettlement = vi.fn().mockResolvedValue(true);
+    vi.mocked(useBooking360ViewModel).mockReturnValue({
+      ...vm({
+        reservation: {
+          ...reservation,
+          status: "Confirmed",
+          settlementMode: "ExternalSettlement",
+          externalSettlementStatus: "PendingExternalReference",
+          externalSettlementReference: null,
+        },
+      }),
+      confirmExternalSettlement,
+    } as never);
+
+    render(<Booking360View reservationId="reservation-1" />);
+
+    expect(useBookingFinanceSummary).toHaveBeenCalledWith("reservation-1", false);
+    expect(screen.queryByTestId("jump-to-payments-link")).not.toBeInTheDocument();
+    expect(screen.queryByText("booking360.paymentStatus.Paid")).not.toBeInTheDocument();
+    expect(screen.getByTestId("payment-status-badge")).toHaveTextContent(
+      "booking360.paymentStatus.PendingExternalReference",
+    );
+
+    const refInput = screen.getByTestId("booking-external-ref-input");
+    fireEvent.change(refInput, { target: { value: "POS-EXT-77" } });
+    fireEvent.click(screen.getByTestId("booking-confirm-external-btn"));
+
+    expect(confirmExternalSettlement).toHaveBeenCalledWith("POS-EXT-77", undefined);
+    useNavigationStore.setState({
+      routesLoaded: false,
+      workspaceGroups: [],
+      routeDescriptors: new Map(),
+    });
+  });
+
+  afterEach(() => {
+    useNavigationStore.setState({
+      routesLoaded: false,
+      workspaceGroups: [],
+      routeDescriptors: new Map(),
+    });
   });
 });

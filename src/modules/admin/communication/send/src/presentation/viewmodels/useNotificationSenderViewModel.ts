@@ -5,6 +5,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
 import { communicationContainer } from "@modules/communication/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import type {
   NotificationTarget,
   NotificationType,
@@ -21,13 +22,14 @@ export function useNotificationSenderViewModel() {
   const { t } = useI18n();
   const { success, error: toastError } = useEnhancedToast();
   const { notificationSenderRepository: repo } = communicationContainer;
+  const tenantScope = useActiveTenantScopeKey();
 
   // ─── Target Search ─────────────────────────────────────────
   const [targetSearch, setTargetSearch] = useState("");
   const [selectedTargets, setSelectedTargets] = useState<NotificationTarget[]>([]);
 
   const targetSearchQuery = useQuery({
-    queryKey: ["notification-targets", targetSearch],
+    queryKey: ["notification-targets", tenantScope, targetSearch],
     queryFn: () => repo.searchTargets(targetSearch),
     enabled: targetSearch.length >= 2,
     staleTime: 30_000,

@@ -33,14 +33,21 @@ export const ar = {
     finance: {
       title: "ملخص السداد",
       invoiceNumber: "رقم الفاتورة",
+      externalReference: "مرجع التسوية الخارجية",
       totalAmount: "المبلغ الإجمالي",
       paidAmount: "المدفوع",
       outstandingAmount: "الرصيد المستحق",
+      unavailableNotice: "تفاصيل الفوترة غير متاحة لأن وحدة المالية غير مفعّلة لهذه المنشأة.",
+      externalPendingNotice: "التسوية الخارجية بانتظار تأكيد المرجع من المشغّل.",
+      externalConfirmedNotice: "تمت التسوية خارج الفوترة الأصلية.",
       status: {
         Paid: "مدفوع بالكامل",
         Pending: "في انتظار السداد",
         PartiallyPaid: "مدفوع جزئياً",
         Overdue: "متأخر السداد",
+        Unavailable: "الفوترة غير متاحة",
+        PendingExternalReference: "بانتظار مرجع تسوية خارجي",
+        ExternallyConfirmed: "مؤكد خارجياً",
       },
     },
     actions: {

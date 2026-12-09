@@ -13,8 +13,10 @@ import type { PriceQuote } from "@modules/venue";
 import type {
   AvailabilityCandidate,
   BookingWorkspaceState,
+  CommercialSettlementMode,
   CustomerSummary,
 } from "../../domain/entities/Booking";
+import { BookingSettlementModePanel } from "./BookingSettlementModePanel";
 import { remainingHoldSeconds } from "../viewmodels/useHoldExpiry";
 
 interface BookingSummaryActionsProps {
@@ -29,6 +31,12 @@ interface BookingSummaryActionsProps {
   priceQuoteError: string | null;
   canOverridePrice: boolean;
   priceOverrideLoading: boolean;
+  catalogPricingEnabled?: boolean;
+  financeEnabled?: boolean;
+  settlementMode?: CommercialSettlementMode;
+  externalSettlementReference?: string;
+  onSettlementModeChange?: (mode: CommercialSettlementMode) => void;
+  onExternalSettlementReferenceChange?: (ref: string) => void;
   onHold: () => Promise<void>;
   onConfirm: () => Promise<void>;
   onExpired: () => void;
@@ -66,6 +74,12 @@ export function BookingSummaryActions({
   priceQuoteError,
   canOverridePrice,
   priceOverrideLoading,
+  catalogPricingEnabled = true,
+  financeEnabled = true,
+  settlementMode = "NativeFinance",
+  externalSettlementReference = "",
+  onSettlementModeChange,
+  onExternalSettlementReferenceChange,
   onHold,
   onConfirm,
   onExpired,
@@ -73,6 +87,7 @@ export function BookingSummaryActions({
   onCreateAnother,
   onOverridePrice,
 }: BookingSummaryActionsProps) {
+  const quoteSatisfied = catalogPricingEnabled ? Boolean(priceQuote) && !priceQuoteLoading : true;
   const candidate = state.selectedCandidate;
   const [remaining, setRemaining] = useState(() =>
     state.hold ? remainingHoldSeconds(state.hold.expiresAtUtc) : 0,
@@ -259,6 +274,10 @@ export function BookingSummaryActions({
               </dd>
             </div>
           </dl>
+        ) : !catalogPricingEnabled ? (
+          <Alert variant="info">
+            <AlertDescription>{t("booking.settlement.noQuoteNotice")}</AlertDescription>
+          </Alert>
         ) : (
           <Alert variant="warning">
             <AlertTitle>{t("booking.quote.unavailable")}</AlertTitle>
@@ -326,12 +345,26 @@ export function BookingSummaryActions({
               </div>
               <Badge variant="warning">{t("booking.hold.title")}</Badge>
             </div>
+            {canConfirm &&
+              (!financeEnabled || !catalogPricingEnabled) &&
+              onSettlementModeChange &&
+              onExternalSettlementReferenceChange && (
+              <BookingSettlementModePanel
+                t={t}
+                financeEnabled={financeEnabled}
+                catalogPricingEnabled={catalogPricingEnabled}
+                settlementMode={settlementMode}
+                externalSettlementReference={externalSettlementReference}
+                disabled={state.stage === "confirming"}
+                onSettlementModeChange={onSettlementModeChange}
+                onExternalSettlementReferenceChange={onExternalSettlementReferenceChange}
+              />
+            )}
             {canConfirm ? (
               <Button
                 type="button"
                 disabled={
-                  !priceQuote ||
-                  priceQuoteLoading ||
+                  !quoteSatisfied ||
                   state.stage === "confirming" ||
                   remaining === 0
                 }
@@ -352,7 +385,7 @@ export function BookingSummaryActions({
         ) : (
           <Button
             type="button"
-            disabled={!canHold || !priceQuote || priceQuoteLoading || state.stage === "holding"}
+            disabled={!canHold || !quoteSatisfied || state.stage === "holding"}
             onClick={() => void onHold()}
           >
             <LockKeyhole className="size-4" aria-hidden="true" />

@@ -64,4 +64,28 @@ describe("AcademyReceivableMapper billingStatus normalization", () => {
     expect(normalizeBillingStatus("Overdue", 100, 400)).toBe("Overdue");
     expect(normalizeBillingStatus("DisputedHold", 0, 500)).toBe("DisputedHold");
   });
+
+  it("preserves FinanceUnavailable, FreeNonCommercial, PendingExternalReference, and ExternallyConfirmed without normalizing to Paid", () => {
+    expect(normalizeBillingStatus("FinanceUnavailable", 0, 500)).toBe("FinanceUnavailable");
+    expect(normalizeBillingStatus("FreeNonCommercial", 0, 0)).toBe("FreeNonCommercial");
+    expect(normalizeBillingStatus("PendingExternalReference", 0, 500)).toBe(
+      "PendingExternalReference",
+    );
+    expect(normalizeBillingStatus("ExternallyConfirmed", 0, 0)).toBe("ExternallyConfirmed");
+
+    const mapped = AcademyReceivableMapper.toItemEntity(
+      createModel({
+        billingStatus: "ExternallyConfirmed",
+        settlementMode: "ExternalSettlement",
+        externalSettlementStatus: "ExternallyConfirmed",
+        externalSettlementReference: "EXT-REC-88",
+        paidAmount: 0,
+        outstandingAmount: 0,
+      }),
+    );
+
+    expect(mapped.billingStatus).toBe("ExternallyConfirmed");
+    expect(mapped.settlementMode).toBe("ExternalSettlement");
+    expect(mapped.externalSettlementReference).toBe("EXT-REC-88");
+  });
 });

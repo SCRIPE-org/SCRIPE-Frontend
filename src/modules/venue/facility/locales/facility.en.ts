@@ -28,7 +28,7 @@ export const en = {
     },
     actions: {
       addFacility: "Add Facility",
-      viewCourts: "Courts & Spaces",
+      viewCourts: "Resources & Spaces",
       viewCalendar: "Calendar",
     },
   },

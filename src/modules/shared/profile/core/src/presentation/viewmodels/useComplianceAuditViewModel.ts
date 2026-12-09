@@ -9,6 +9,7 @@
  */
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { container } from "@modules/profile/di";
 import { sanitizeCsvCell } from "@core/common/sanitize";
 import type { SecurityAuditEntry } from "../../domain/entities/SecurityAuditEntry";
@@ -16,12 +17,16 @@ import type { SecurityAuditEntry } from "../../domain/entities/SecurityAuditEntr
 /** React Query key factory for compliance audit trail queries. */
 export const auditKeys = {
   all: ["profile", "compliance-audit"] as const,
-  list: (page: number) => [...auditKeys.all, "list", page] as const,
+  list: (page: number, tenantScope?: string | null) =>
+    tenantScope !== undefined
+      ? ([...auditKeys.all, "list", page, tenantScope ?? "platform"] as const)
+      : ([...auditKeys.all, "list", page] as const),
 };
 
 /** ViewModel managing paginated compliance audit trail entries, filtering, forensic drawer, and CSV export. */
 export function useComplianceAuditViewModel() {
   const securityRepo = container.securityRepository;
+  const tenantScope = useActiveTenantScopeKey();
   const [page, setPage] = useState(1);
   const [pageSize] = useState(50);
   const [searchQuery, setSearchQuery] = useState("");
@@ -38,7 +43,7 @@ export function useComplianceAuditViewModel() {
     error,
     refetch,
   } = useQuery({
-    queryKey: auditKeys.list(page),
+    queryKey: auditKeys.list(page, tenantScope),
     queryFn: () => securityRepo.getAuditTrail(page, pageSize),
     staleTime: 30 * 1000,
   });

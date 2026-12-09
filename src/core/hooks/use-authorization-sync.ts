@@ -43,8 +43,8 @@ export function invalidateAuthorizationCaches(
     ["tenant-permissions-grouped"],
     ["roleAvailablePermissionsGrouped"],
     ["restrictions-available-permissions"],
-    ["account", "context"],
-    ["account", "dossier"],
+    ["sovereign-account"],
+    ["profile"],
     ["tenant-subscriptions"],
   ];
 

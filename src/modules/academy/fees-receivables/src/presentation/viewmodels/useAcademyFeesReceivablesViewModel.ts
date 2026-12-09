@@ -53,6 +53,7 @@ export function useAcademyFeesReceivablesViewModel(repositoryOverride?: IAcademy
         setItems([]);
         setSummaries([]);
         setTotalCount(0);
+        setBlockedCapabilities([]);
         return;
       }
 
@@ -165,12 +166,14 @@ export function useAcademyFeesReceivablesViewModel(repositoryOverride?: IAcademy
     const athleteEn = item.athleteNameEn?.toLowerCase() || "";
     const athleteAr = item.athleteNameAr || "";
     const inv = item.financeInvoiceReference?.toLowerCase() || "";
+    const extRef = item.externalSettlementReference?.toLowerCase() || "";
     const progEn = item.programNameEn.toLowerCase();
     const progAr = item.programNameAr || "";
     return (
       athleteEn.includes(q) ||
       athleteAr.includes(q) ||
       inv.includes(q) ||
+      extRef.includes(q) ||
       progEn.includes(q) ||
       progAr.includes(q)
     );

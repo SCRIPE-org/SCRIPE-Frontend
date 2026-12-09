@@ -1,5 +1,6 @@
 ﻿import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { getVenueContainer } from "@modules/venue/di";
 import { useResourcePricingViewModel } from "./useResourcePricingViewModel";
 
@@ -8,6 +9,11 @@ vi.mock("@modules/venue/di", () => ({ getVenueContainer: vi.fn() }));
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  useNavigationStore.setState({
+    routesLoaded: false,
+    workspaceGroups: [],
+    routeDescriptors: new Map(),
+  });
 });
 
 const resource = { id: "resource-1", name: "Court 1", isPublished: true, isComposite: false };
@@ -169,5 +175,38 @@ describe("useResourcePricingViewModel", () => {
       "next-intent",
     ]);
     expect(randomUUID).toHaveBeenCalledTimes(3);
+  });
+
+  it("skips Venue schedulableResourceRepository.getAll when Venue.Enabled is disabled in navigation (NEW-01)", async () => {
+    const value = container();
+    vi.mocked(getVenueContainer).mockReturnValue(value as never);
+    useNavigationStore.setState({
+      routesLoaded: true,
+      workspaceGroups: [],
+      routeDescriptors: new Map([
+        [
+          "/venue/resources",
+          {
+            route: "/venue/resources",
+            accessState: "feature_disabled",
+            workspaceKey: "venue",
+            requiredFeature: "Venue.Enabled",
+            requiresTenantContext: true,
+          },
+        ],
+      ]),
+    });
+
+    const { result } = renderHook(() =>
+      useResourcePricingViewModel({
+        messages: { fallbackError: "unavailable", validation: "invalid" },
+      }),
+    );
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.venueEnabled).toBe(false);
+    expect(value.schedulableResourceRepository.getAll).not.toHaveBeenCalled();
+    expect(value.commercialPricingRepository.getTaxCategories).toHaveBeenCalledTimes(1);
+    expect(result.current.error).toBeNull();
   });
 });

@@ -7,6 +7,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
 import { communicationContainer } from "@modules/communication/di";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { EmailRecipient, type EmailTemplate, type SentEmail } from "../../domain/entities/Email";
 import type { SendManualEmailPayload } from "../../domain/entities/EmailRequests";
 import type { AttachmentFile } from "../components/AttachmentUploader";
@@ -50,6 +51,7 @@ export function useEmailComposerViewModel() {
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const { success, error: toastError } = useEnhancedToast();
+  const tenantScope = useActiveTenantScopeKey();
   const { emailRepository: repo } = communicationContainer;
   const router = useRouter();
 
@@ -212,21 +214,21 @@ export function useEmailComposerViewModel() {
 
   // ─── Recipient Search ──────────────────────────────────────
   const recipientSearchQuery = useQuery({
-    queryKey: ["email-recipients", recipientSearch],
+    queryKey: ["email-recipients", tenantScope, recipientSearch],
     queryFn: () => repo.searchRecipients(recipientSearch),
     enabled: recipientSearch.length >= 2,
     staleTime: 30_000,
   });
 
   const ccSearchQuery = useQuery({
-    queryKey: ["email-recipients", "cc", ccSearch],
+    queryKey: ["email-recipients", "cc", tenantScope, ccSearch],
     queryFn: () => repo.searchRecipients(ccSearch),
     enabled: ccSearch.length >= 2,
     staleTime: 30_000,
   });
 
   const bccSearchQuery = useQuery({
-    queryKey: ["email-recipients", "bcc", bccSearch],
+    queryKey: ["email-recipients", "bcc", tenantScope, bccSearch],
     queryFn: () => repo.searchRecipients(bccSearch),
     enabled: bccSearch.length >= 2,
     staleTime: 30_000,
@@ -469,7 +471,7 @@ export function useEmailComposerViewModel() {
   const [historyStatus, setHistoryStatus] = useState<string>("");
   const historyPageSize = 20;
   const historyQuery = useQuery({
-    queryKey: [...HISTORY_QUERY_KEY, historyPage, historySearch, historyStatus],
+    queryKey: [...HISTORY_QUERY_KEY, tenantScope, historyPage, historySearch, historyStatus],
     queryFn: () =>
       repo.getSentHistory({
         page: historyPage,

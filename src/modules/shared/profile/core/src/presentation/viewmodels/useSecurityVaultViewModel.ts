@@ -10,6 +10,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { useAppStore } from "@core/store/useAppStore";
 import { useSudoStore } from "@core/store/useSudoStore";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
@@ -31,8 +32,14 @@ import { isSudoCancelledError } from "../utils/sudoElevation";
 /** React Query key factory for security vault queries (passkeys & 2FA status). */
 export const securityVaultKeys = {
   all: ["profile", "security"] as const,
-  passkeys: () => [...securityVaultKeys.all, "passkeys"] as const,
-  status2fa: () => [...securityVaultKeys.all, "2fa-status"] as const,
+  passkeys: (tenantScope?: string | null) =>
+    tenantScope !== undefined
+      ? ([...securityVaultKeys.all, "passkeys", tenantScope ?? "platform"] as const)
+      : ([...securityVaultKeys.all, "passkeys"] as const),
+  status2fa: (tenantScope?: string | null) =>
+    tenantScope !== undefined
+      ? ([...securityVaultKeys.all, "2fa-status", tenantScope ?? "platform"] as const)
+      : ([...securityVaultKeys.all, "2fa-status"] as const),
 };
 
 /** ViewModel coordinating passkeys, 2FA, sudo elevation, password rotation, and lockdown. */
@@ -41,6 +48,7 @@ export function useSecurityVaultViewModel() {
   const { authRepository } = useServices();
   const queryClient = useQueryClient();
   const router = useRouter();
+  const tenantScope = useActiveTenantScopeKey();
   const requireMfaEnrollment = useAppStore((s) => s.requireMfaEnrollment);
   const hasConfirmed2FaRef = useRef(false);
 
@@ -90,13 +98,13 @@ export function useSecurityVaultViewModel() {
     error: passkeysError,
     refetch: refetchPasskeys,
   } = useQuery({
-    queryKey: securityVaultKeys.passkeys(),
+    queryKey: securityVaultKeys.passkeys(tenantScope),
     queryFn: () => securityRepo.listPasskeys(),
     staleTime: 30 * 1000,
   });
 
   const { data: securitySlice, refetch: refetchSecuritySlice } = useQuery({
-    queryKey: sovereignAccountKeys.security(),
+    queryKey: sovereignAccountKeys.security(tenantScope),
     queryFn: async () => {
       const repo = container.sovereignAccountRepository;
       if (repo && typeof repo.getSecurity === "function") {
@@ -113,13 +121,16 @@ export function useSecurityVaultViewModel() {
     error: passwordPolicyErrorObj,
     refetch: refetchPasswordPolicy,
   } = useQuery({
-    queryKey: [...securityVaultKeys.all, "password-policy"],
+    queryKey: [...securityVaultKeys.all, "password-policy", tenantScope],
     queryFn: () => securityRepo.getPasswordPolicy(),
     staleTime: 5 * 60 * 1000,
   });
 
   const { enrollPasskeyMutation, removePasskeyMutation, renamePasskeyMutation } =
-    useSecurityPasskeyActions(securityVaultKeys.passkeys(), finalizeMfaEnrollmentIfRequired);
+    useSecurityPasskeyActions(
+      securityVaultKeys.passkeys(tenantScope),
+      finalizeMfaEnrollmentIfRequired,
+    );
 
   const verifySudoMutation = useMutation({
     mutationFn: async () => {
@@ -213,6 +224,9 @@ export function useSecurityVaultViewModel() {
     }
   }, [finalizeMfaEnrollmentIfRequired]);
 
+  const errorMessageIfNotCancelled = (err: Error | null) =>
+    err && !isSudoCancelledError(err) ? err.message : null;
+
   const passkeysWithBadges: PasskeyCredential[] = passkeys.map((pk) => ({
     ...pk,
     badge: pk.badge ?? detectDeviceBadge(pk.aaguid || undefined),
@@ -229,10 +243,7 @@ export function useSecurityVaultViewModel() {
     platformSupported,
     enrollPasskey: enrollPasskeyMutation.mutateAsync,
     isEnrollingPasskey: enrollPasskeyMutation.isPending,
-    enrollError:
-      enrollPasskeyMutation.error && !isSudoCancelledError(enrollPasskeyMutation.error)
-        ? enrollPasskeyMutation.error.message
-        : null,
+    enrollError: errorMessageIfNotCancelled(enrollPasskeyMutation.error),
     resetEnrollError: enrollPasskeyMutation.reset,
     removePasskey: removePasskeyMutation.mutateAsync,
     isRemovingPasskey: removePasskeyMutation.isPending,
@@ -242,10 +253,7 @@ export function useSecurityVaultViewModel() {
         : null,
     renamePasskey: renamePasskeyMutation.mutateAsync,
     isRenamingPasskey: renamePasskeyMutation.isPending,
-    renamePasskeyError:
-      renamePasskeyMutation.error && !isSudoCancelledError(renamePasskeyMutation.error)
-        ? renamePasskeyMutation.error.message
-        : null,
+    renamePasskeyError: errorMessageIfNotCancelled(renamePasskeyMutation.error),
     isSudoActive,
     sudoToken,
     sudoExpiresAt,
@@ -265,23 +273,13 @@ export function useSecurityVaultViewModel() {
     isConfirming2Fa: confirm2FaMutation.isPending,
     disable2Fa: disable2FaMutation.mutateAsync,
     isDisabling2Fa: disable2FaMutation.isPending,
-    disable2FaError:
-      disable2FaMutation.error && !isSudoCancelledError(disable2FaMutation.error)
-        ? disable2FaMutation.error.message
-        : null,
+    disable2FaError: errorMessageIfNotCancelled(disable2FaMutation.error),
     regenerateBackupCodes: regenerateBackupCodesMutation.mutateAsync,
     isRegeneratingCodes: regenerateBackupCodesMutation.isPending,
-    regenerateCodesError:
-      regenerateBackupCodesMutation.error &&
-      !isSudoCancelledError(regenerateBackupCodesMutation.error)
-        ? regenerateBackupCodesMutation.error.message
-        : null,
+    regenerateCodesError: errorMessageIfNotCancelled(regenerateBackupCodesMutation.error),
     changePassword: changePasswordMutation.mutateAsync,
     isChangingPassword: changePasswordMutation.isPending,
-    changePasswordError:
-      changePasswordMutation.error && !isSudoCancelledError(changePasswordMutation.error)
-        ? changePasswordMutation.error.message
-        : null,
+    changePasswordError: errorMessageIfNotCancelled(changePasswordMutation.error),
     passwordPolicy,
     isLoadingPasswordPolicy,
     passwordPolicyError: passwordPolicyErrorObj?.message ?? null,

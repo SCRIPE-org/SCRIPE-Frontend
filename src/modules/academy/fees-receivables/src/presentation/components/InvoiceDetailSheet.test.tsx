@@ -131,4 +131,40 @@ describe("InvoiceDetailPanel and billing status presentation", () => {
     expect(screen.getByText("Disputed")).toBeInTheDocument();
     expect(screen.queryByText("Unbilled")).not.toBeInTheDocument();
   });
+
+  it("renders FinanceUnavailable, ExternallyConfirmed, and FreeNonCommercial notices without fake Paid or Finance CTAs", () => {
+    const { rerender } = render(
+      <InvoiceDetailPanel
+        item={makeReceivable({
+          billingStatus: "FinanceUnavailable",
+          financeInvoiceReference: null,
+          paidAmount: 0,
+        })}
+        onNotifyAction={vi.fn()}
+        financeEnabled={false}
+      />,
+    );
+
+    expect(screen.getByText("Finance Unavailable")).toBeInTheDocument();
+    expect(screen.queryByText("Paid", { selector: ".badge" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Record Payment" })).not.toBeInTheDocument();
+
+    rerender(
+      <InvoiceDetailPanel
+        item={makeReceivable({
+          billingStatus: "ExternallyConfirmed",
+          settlementMode: "ExternalSettlement",
+          externalSettlementReference: "POS-ACAD-9",
+          financeInvoiceReference: null,
+          paidAmount: 0,
+        })}
+        onNotifyAction={vi.fn()}
+        financeEnabled={false}
+      />,
+    );
+
+    expect(screen.getByText("Externally Confirmed")).toBeInTheDocument();
+    expect(screen.getByText("POS-ACAD-9")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Record Payment" })).not.toBeInTheDocument();
+  });
 });

@@ -49,6 +49,10 @@ export const ar = {
         overdue: "متأخرة",
         waived: "معفاة بتصريح",
         pendingFinanceSync: "قيد المطابقة المالية",
+        financeUnavailable: "النظام المالي غير متاح",
+        freeNonCommercial: "مجاني / غير تجاري",
+        pendingExternalReference: "بانتظار مرجع التسوية الخارجي",
+        externallyConfirmed: "مؤكدة خارجياً",
         voided: "ملغاة",
       },
       summary: {
@@ -82,6 +86,14 @@ export const ar = {
       details: {
         title: "تفاصيل المطابقة المالية",
         invoiceReference: "مرجع فاتورة المالية",
+        externalSettlementRef: "مرجع التسوية الخارجي",
+        settlementMode: "وضع التسوية",
+        financeUnavailableNotice:
+          "الفوترة المالية المتكاملة غير متاحة لهذا النطاق. الأرصدة المعروضة لا تمثل فاتورة أو سداداً عبر النظام المالي.",
+        externalConfirmedNotice:
+          "مسجل بوضع التسوية الخارجية. يتم توثيق التحقق من السداد خارجياً دون إصدار فاتورة مالية.",
+        freeNonCommercialNotice:
+          "مصنف كـ مجاني / غير تجاري. لا يتطلب أو يتوقع وجود فاتورة مالية.",
         issuedAt: "تاريخ الإصدار (UTC)",
         dueAt: "تاريخ الاستحقاق (UTC)",
         overdueAlert: "هذه الفاتورة متأخرة بمقدار {days} يوماً.",

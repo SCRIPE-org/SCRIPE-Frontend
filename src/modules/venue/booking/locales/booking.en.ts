@@ -107,6 +107,16 @@ export const en = {
       overrideAction: "Apply adjustment",
       overriding: "Applying adjustment…",
     },
+    settlement: {
+      modeLabel: "Commercial Settlement Mode",
+      nativeFinance: "Native Finance Receivable",
+      externalSettlement: "External Settlement (POS / Bank / ERP)",
+      freeNonCommercial: "Free / Non-Commercial Booking",
+      referenceLabel: "External Settlement Reference (Optional)",
+      referencePlaceholder: "e.g. POS-1042 or BANK-REF-2026",
+      noQuoteNotice:
+        "Catalog Pricing is disabled for this workspace. Confirm directly with Free Non-Commercial or External Settlement mode.",
+    },
     hold: {
       action: "Hold this slot",
       holding: "Securing hold…",

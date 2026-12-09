@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useI18n } from "@core/providers/i18n-provider";
-import { useAppStore } from "@core/store/useAppStore";
+import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
 import { usePermissions } from "@core/hooks/use-permission";
 import { identityContainer } from "@modules/identity/di";
 
@@ -18,12 +18,13 @@ interface UseRoleDeleteViewModelProps {
  */
 export function useRoleDeleteViewModel({ roleId, tenantId, open }: UseRoleDeleteViewModelProps) {
   const { t, language } = useI18n();
-  const userTenantId = useAppStore((s) => s.user?.tenantId);
+  const userTenantId = useActiveTenantIdSafe() ?? undefined;
+  const scopeKey = tenantId ?? userTenantId ?? "platform";
   const { isPlatformSuperAdmin } = usePermissions();
 
   // Fetch admin count for this role
   const { data: adminCount = 0, isLoading: isLoadingCount } = useQuery({
-    queryKey: ["role-admin-count", roleId],
+    queryKey: ["role-admin-count", roleId, scopeKey],
     queryFn: async () => {
       if (!roleId) return 0;
       return identityContainer.roleRepository.getAdminCount(roleId);
@@ -35,7 +36,7 @@ export function useRoleDeleteViewModel({ roleId, tenantId, open }: UseRoleDelete
   const useCurrentTenantEndpoint =
     !isPlatformSuperAdmin && (!tenantId || tenantId === userTenantId);
   const { data: availableRoles = [], isLoading: isLoadingRoles } = useQuery({
-    queryKey: ["roles-for-fallback", tenantId, roleId, useCurrentTenantEndpoint],
+    queryKey: ["roles-for-fallback", scopeKey, roleId, useCurrentTenantEndpoint],
     queryFn: async () => {
       const result = useCurrentTenantEndpoint
         ? await identityContainer.roleRepository.getCurrentTenantRoles({

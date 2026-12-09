@@ -4,7 +4,9 @@ import type {
   BookingBusinessIntent,
   BookingHoldResult,
   ChangeReservationResourceInput,
+  ConfirmBookingOptions,
   ConfirmBookingResult,
+  ConfirmExternalSettlementInput,
   CreateBookingDraftInput,
   ReservationDetails,
   ReservationLifecycleResult,
@@ -82,11 +84,39 @@ export class BookingService implements IBookingService {
   confirm(
     reservationId: string,
     idempotencyKey: string,
-    priceQuoteId: string,
+    priceQuoteIdOrOptions?: string | ConfirmBookingOptions,
   ): Promise<ConfirmBookingResult> {
+    const payload =
+      typeof priceQuoteIdOrOptions === "string"
+        ? { priceQuoteId: priceQuoteIdOrOptions }
+        : {
+            ...(priceQuoteIdOrOptions?.priceQuoteId
+              ? { priceQuoteId: priceQuoteIdOrOptions.priceQuoteId }
+              : {}),
+            ...(priceQuoteIdOrOptions?.settlementMode
+              ? { settlementMode: priceQuoteIdOrOptions.settlementMode }
+              : {}),
+            ...(priceQuoteIdOrOptions?.externalSettlementReference
+              ? {
+                  externalSettlementReference:
+                    priceQuoteIdOrOptions.externalSettlementReference,
+                }
+              : {}),
+          };
+    return this.postIntent(BOOKING_ENDPOINTS.CONFIRM(reservationId), payload, idempotencyKey);
+  }
+
+  confirmExternalSettlement(
+    reservationId: string,
+    input: ConfirmExternalSettlementInput,
+  ): Promise<ReservationDetails> {
+    const { idempotencyKey, externalSettlementReference, notes } = input;
     return this.postIntent(
-      BOOKING_ENDPOINTS.CONFIRM(reservationId),
-      { priceQuoteId },
+      BOOKING_ENDPOINTS.CONFIRM_EXTERNAL_SETTLEMENT(reservationId),
+      {
+        externalSettlementReference: externalSettlementReference.trim(),
+        notes: notes?.trim() || null,
+      },
       idempotencyKey,
     );
   }

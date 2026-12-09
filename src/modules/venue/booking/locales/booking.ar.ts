@@ -102,6 +102,16 @@ export const ar = {
       overrideAction: "تطبيق التعديل",
       overriding: "جارٍ تطبيق التعديل…",
     },
+    settlement: {
+      modeLabel: "نمط التسوية التجارية",
+      nativeFinance: "مستحقات المالية الأصلية",
+      externalSettlement: "تسوية خارجية (نقطة بيع / تحويل / نظام خارجي)",
+      freeNonCommercial: "حجز مجاني / غير تجاري",
+      referenceLabel: "مرجع التسوية الخارجية (اختياري)",
+      referencePlaceholder: "مثال: POS-1042 أو BANK-REF-2026",
+      noQuoteNotice:
+        "كتالوج التسعير معطّل لمساحة العمل هذه. يمكن تأكيد الحجز مباشرة بنمط مجاني غير تجاري أو تسوية خارجية.",
+    },
     hold: {
       action: "حجز الفترة مؤقتًا",
       holding: "جارٍ تثبيت الحجز المؤقت…",

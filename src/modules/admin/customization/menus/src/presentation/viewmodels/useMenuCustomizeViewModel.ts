@@ -17,6 +17,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { usePermissions } from "@core/hooks/use-permissions";
 import { useNavigation } from "@core/providers/navigation-provider";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
+import { useActiveTenantIdSafe, useActiveTenantScopeKey } from "@core/hooks/use-active-tenant-scope";
 import { useAppStore } from "@core/store/useAppStore";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import type { MenuTreeNode, MenuItemOverrideInfo } from "../../domain/entities/MenuItem";
@@ -80,14 +81,16 @@ export function useMenuCustomizeViewModel() {
   const { t, language } = useI18n();
   const { hasPermission } = usePermissions();
   const user = useAppStore((state) => state.user);
+  const activeTenantId = useActiveTenantIdSafe();
+  const tenantScope = useActiveTenantScopeKey();
   const { success, error: toastError } = useEnhancedToast();
   const { refreshNavigation } = useNavigation();
 
   // ── Permissions ─────────────────────────────────────────────────────
   const canCustomize = hasPermission(SYSTEM_PERMISSIONS.MENUS_CUSTOMIZE);
-  // Tenant customization requires BOTH the permission AND a non-null tenantId
-  // System superadmins (tenantId === null) should not see the tenant scope
-  const hasTenantId = !!user?.tenantId;
+  // Tenant customization requires BOTH the permission AND a non-null tenant context
+  // System superadmins (activeTenantId === null) should not see the tenant scope
+  const hasTenantId = Boolean(activeTenantId ?? user?.tenantId);
   const canCustomizeTenant =
     hasPermission(SYSTEM_PERMISSIONS.MENUS_CUSTOMIZE_TENANT) && hasTenantId;
 
@@ -116,7 +119,7 @@ export function useMenuCustomizeViewModel() {
     isLoading,
     refetch,
   } = useQuery({
-    queryKey: ["menus", "tree"],
+    queryKey: ["menus", "tree", tenantScope],
     queryFn: () => menuRepository.getAll(),
   });
 

@@ -122,7 +122,8 @@ export const ar = {
     statusArchived: "مؤرشف",
     noCoachesAssigned: "لم يتم تعيين أي مدرب لهذه المجموعة حتى الآن.",
     assignHeadCoach: "تعيين المدرب الرئيسي",
-    coachEligibilityHint: "يتم التحقق من هوية المدرب وصلاحية الترخيص عبر HRMS و SportsCore.",
+    coachEligibilityHint:
+      "يتم التحقق من هوية المدرب ومؤهلاته عبر نظام الموارد البشرية أو الدليل الموحد للأشخاص (مع SportsCore عند تفعيله).",
     unassign: "إلغاء التعيين",
     removalReason: "سبب الاستبعاد",
     confirmRemoval: "تأكيد الاستبعاد",

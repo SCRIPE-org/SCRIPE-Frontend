@@ -11,7 +11,7 @@ vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({
     t: (key: string) => {
       const map: Record<string, string> = {
-        "resources.title": "Courts & Spaces",
+        "resources.title": "Resources & Spaces",
         "facility.title": "Branches & Facilities",
         "venueSettings.title": "Settings & Profile",
       };
@@ -29,7 +29,7 @@ describe("VenueResourceNav", () => {
     const nav = screen.getByRole("navigation", { name: /location and resource/i });
     expect(nav).toBeInTheDocument();
 
-    const resourcesLink = screen.getByRole("link", { name: /courts & spaces/i });
+    const resourcesLink = screen.getByRole("link", { name: /resources & spaces/i });
     const facilitiesLink = screen.getByRole("link", { name: /branches & facilities/i });
     const settingsLink = screen.getByRole("link", { name: /settings & profile/i });
 

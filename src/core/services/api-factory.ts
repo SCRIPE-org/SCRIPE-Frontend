@@ -19,6 +19,7 @@
  */
 
 import { ApiService } from "./api.service";
+import { registerTenantContextBroadcaster } from "./tenant-context-reset";
 import { STORAGE_KEYS } from "@core/config/storage-keys";
 import type { IApiService } from "../interfaces/api.interface";
 
@@ -87,6 +88,7 @@ function applyConfiguredHandlers(service: IApiService): void {
 }
 
 function createApiService(url: string): IApiService {
+  registerTenantContextBroadcaster(broadcastTenantContext);
   const service = new ApiService(url);
   applyConfiguredHandlers(service);
   return service;
@@ -120,6 +122,7 @@ export function configureApiAuthHandlers(handlers: {
  * module services initialize with the matching X-Tenant-Context header.
  */
 export function broadcastTenantContext(tenantId: string | null): void {
+  registerTenantContextBroadcaster(broadcastTenantContext);
   activeBroadcastTenantId = tenantId;
   const seen = new Set<IApiService>();
   for (const service of instanceCache.values()) {

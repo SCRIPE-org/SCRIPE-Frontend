@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { resolveBilingualLabel } from "@core/common/utils";
 import type { GenericSelectOption } from "@core/crud/components/generic-select";
 import { usePermissions } from "@core/hooks/use-permission";
+import { useActiveTenantIdSafe } from "@core/hooks/use-active-tenant-scope";
 import { useI18n } from "@core/providers/i18n-provider";
 import { identityContainer } from "@modules/identity/di";
 
@@ -28,8 +29,8 @@ const EMPTY_RESOLVED_ROLES: never[] = [];
 export function useSetRolesViewModel({ tenantId, open, currentRoles }: UseSetRolesViewModelProps) {
   const { t, language } = useI18n();
   const { user, isPlatformSuperAdmin } = usePermissions();
-  const userTenantId = user?.tenantId ?? null;
-  const usePlatformScope = !tenantId && (isPlatformSuperAdmin || !userTenantId);
+  const activeTenantId = useActiveTenantIdSafe();
+  const usePlatformScope = !tenantId && !activeTenantId && (isPlatformSuperAdmin || !user?.tenantId);
 
   const fetchRolePage = useCallback(
     ({ pageSize, search }: { pageSize: number; search?: string }) => {
@@ -62,7 +63,7 @@ export function useSetRolesViewModel({ tenantId, open, currentRoles }: UseSetRol
   );
 
   // Fetch initial page of available roles
-  const scopeCacheKey = tenantId ?? (usePlatformScope ? "platform" : "current-tenant");
+  const scopeCacheKey = tenantId ?? activeTenantId ?? (usePlatformScope ? "platform" : "current-tenant");
   const { data: rolesData, isLoading } = useQuery({
     queryKey: ["roles-for-group-assign", scopeCacheKey],
     queryFn: () => fetchRolePage({ pageSize: 100 }),

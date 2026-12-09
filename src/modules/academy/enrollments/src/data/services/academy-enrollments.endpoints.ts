@@ -30,6 +30,8 @@ export const ACADEMY_ENROLLMENTS_ENDPOINTS = {
   CREATE: () => `${V1}/academy/enrollments`,
   FINANCE_HANDOFF: (id: string) =>
     `${V1}/academy/enrollments/${encodeURIComponent(id)}/finance-handoff`,
+  CONFIRM_EXTERNAL_SETTLEMENT: (id: string) =>
+    `${V1}/academy/enrollments/${encodeURIComponent(id)}/confirm-external-settlement`,
   ACTIVATE: (id: string) => `${V1}/academy/enrollments/${encodeURIComponent(id)}/activate`,
   WITHDRAW: (id: string) => `${V1}/academy/enrollments/${encodeURIComponent(id)}/withdraw`,
 } as const;
