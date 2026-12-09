@@ -225,6 +225,26 @@ export const APP_ROUTE_MANIFEST: readonly AppRouteManifestEntry[] = [
     menuRouteKey: "/communication/templates",
   },
 
+  // Catalog & Pricing (Sovereign Commercial Workspace — Tenant Context Required)
+  {
+    pattern: "/catalog-pricing",
+    binding: "menu_bound",
+    menuRouteKey: "/catalog-pricing",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/catalog-pricing/offerings",
+    binding: "menu_bound",
+    menuRouteKey: "/catalog-pricing/offerings",
+    requiresTenantContext: true,
+  },
+  {
+    pattern: "/catalog-pricing/quotes",
+    binding: "menu_bound",
+    menuRouteKey: "/catalog-pricing/quotes",
+    requiresTenantContext: true,
+  },
+
   // Compliance
   { pattern: "/compliance", binding: "menu_bound", menuRouteKey: "/compliance" },
   { pattern: "/compliance/consent", binding: "menu_bound", menuRouteKey: "/compliance/consent" },

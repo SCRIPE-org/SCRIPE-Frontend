@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import Link from "next/link";
 import { BadgeDollarSign, AlertCircle, Lock, RefreshCw } from "lucide-react";
 import { GenericSelect } from "@core/crud/components/generic-select";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
@@ -31,6 +32,7 @@ export function ResourcePricingView() {
     VENUE_PERMISSIONS.CATALOG_PRICING_CREATE_PRICE_BOOK_VERSION,
   );
   const canConfigure = canCreateItem && canPublishOffering && canCreatePriceBook;
+  const canCalculateQuote = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_CALCULATE_QUOTE);
   const canManageTax = usePermission(VENUE_PERMISSIONS.CATALOG_PRICING_APPLY_DISCOUNT_TAX);
   const model = useResourcePricingViewModel({
     messages: {
@@ -48,6 +50,31 @@ export function ResourcePricingView() {
       />
     );
   if (model.loading) return <LoadingSpinner showText={false} />;
+  if (!model.venueEnabled) {
+    return (
+      <EmptyState
+        icon={BadgeDollarSign}
+        title={t("pricing.venueUnavailable.title")}
+        description={t("pricing.venueUnavailable.description")}
+        action={
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Button asChild>
+              <Link href="/catalog-pricing/offerings">
+                {t("pricing.venueUnavailable.openOfferings")}
+              </Link>
+            </Button>
+            {canCalculateQuote && (
+              <Button variant="outline" asChild>
+                <Link href="/catalog-pricing/quotes">
+                  {t("pricing.venueUnavailable.openQuotes")}
+                </Link>
+              </Button>
+            )}
+          </div>
+        }
+      />
+    );
+  }
   if (model.error && model.resources.length === 0) {
     return (
       <EmptyState

@@ -60,14 +60,39 @@ export interface CreateTaxCategoryInput {
  */
 export interface CalculatePriceQuoteInput {
   offeringId: string;
-  resourceId: string;
+  resourceId?: string | null;
   partyId: string;
   quantity: number;
   requestedStartUtc: string;
   requestedEndUtc: string;
   currencyCode: string;
   expiresAtUtc: string;
+  branchId?: string | null;
+  siteId?: string | null;
+  departmentId?: string | null;
+  sourceEntityTypeKey?: string | null;
+  sourceEntityId?: string | null;
   idempotencyKey?: string;
+}
+
+/**
+ * Documentation for module export
+ */
+export interface PriceQuoteLineItem {
+  description: string;
+  lineType: string;
+  amount: number;
+  sortOrder: number;
+}
+
+/**
+ * Documentation for module export
+ */
+export interface PriceQuoteTraceItem {
+  tier: string;
+  applied: boolean;
+  reason: string;
+  amount: number | null;
 }
 
 /**
@@ -90,6 +115,13 @@ export interface PriceQuote {
   grandTotal: number;
   status: string;
   expiresAtUtc: string;
+  lines?: PriceQuoteLineItem[];
+  trace?: PriceQuoteTraceItem[];
+  branchId?: string | null;
+  siteId?: string | null;
+  departmentId?: string | null;
+  sourceEntityTypeKey?: string | null;
+  sourceEntityId?: string | null;
   wasIdempotentReplay: boolean;
 }
 

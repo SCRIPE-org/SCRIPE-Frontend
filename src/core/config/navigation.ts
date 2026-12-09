@@ -66,7 +66,10 @@ import {
   ShieldAlert,
   Workflow,
   Wallet,
+  WalletCards,
   Landmark,
+  Tag,
+  Calculator,
   type LucideIcon,
 } from "lucide-react";
 
@@ -154,7 +157,10 @@ export const iconMap: Record<string, LucideIcon> = {
   Receipt: Receipt,
   // ── Self-service / Billing ──
   Wallet: Wallet,
+  WalletCards: WalletCards,
   Landmark: Landmark,
+  Tag: Tag,
+  Calculator: Calculator,
 };
 
 /**

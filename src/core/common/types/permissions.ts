@@ -584,6 +584,11 @@ export const PAGE_PERMISSIONS: Record<string, PermissionCode[]> = {
   // Attention Center — individual signals are additionally filtered by their source permissions.
   "/venue/attention": [SYSTEM_PERMISSIONS.VENUE_ATTENTION_VIEW],
 
+  // Sovereign CatalogPricing Module (aligned 1:1 with CatalogPricingMenuProvider)
+  "/catalog-pricing": [SYSTEM_PERMISSIONS.CATALOG_PRICING_VIEW_COMMERCIALS],
+  "/catalog-pricing/offerings": [SYSTEM_PERMISSIONS.CATALOG_PRICING_VIEW_COMMERCIALS],
+  "/catalog-pricing/quotes": [SYSTEM_PERMISSIONS.CATALOG_PRICING_CALCULATE_QUOTE],
+
   // Venue commercial and money surfaces remain independently server-enforced.
   "/venue/pricing": [SYSTEM_PERMISSIONS.CATALOG_PRICING_VIEW_COMMERCIALS],
   "/venue/money/receivables": [SYSTEM_PERMISSIONS.FINANCE_RECEIVABLES_VIEW],

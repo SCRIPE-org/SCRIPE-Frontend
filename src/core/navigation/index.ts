@@ -50,6 +50,11 @@ export type {
   LandingTargetOptionLabels,
   StructuredLandingOption,
 } from "./domain/utils/landing-target-options";
+export { resolveNavigationFeatureAvailability } from "./domain/utils/module-capabilities";
+export type {
+  NavigationFeatureCheckOptions,
+  NavigationFeatureSnapshot,
+} from "./domain/utils/module-capabilities";
 
 // ── Domain interface ─────────────────────────────────────────────────────────
 export type {
@@ -74,6 +79,7 @@ export { WorkspaceEntryPreferenceMapper } from "./data/mappers/WorkspaceEntryPre
 // ── Presentation hooks & components ─────────────────────────────────────────
 export { useLandingTargetCatalog } from "./presentation/hooks/useLandingTargetCatalog";
 export type { UseLandingTargetCatalogArgs } from "./presentation/hooks/useLandingTargetCatalog";
+export { useNavigationFeatureEnabled } from "./presentation/hooks/useNavigationFeatureEnabled";
 export { LandingTargetPicker } from "./presentation/components/LandingTargetPicker";
 export type { LandingTargetPickerProps } from "./presentation/components/LandingTargetPicker";
 

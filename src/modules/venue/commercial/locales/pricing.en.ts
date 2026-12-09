@@ -16,6 +16,13 @@ export const en = {
       title: "No published resources",
       description: "Publish a non-composite resource before configuring its rental price.",
     },
+    venueUnavailable: {
+      title: "Venue resources are not enabled",
+      description:
+        "This tenant uses Catalog & Pricing without the Venue module. Configure standalone offerings, branch-scoped pricing, and server quotes in the Catalog & Pricing workspace.",
+      openOfferings: "Open Offerings",
+      openQuotes: "Open Price Quotes",
+    },
     permission: {
       title: "Commercial pricing access required",
       description: "You do not have permission to view venue commercial pricing.",
