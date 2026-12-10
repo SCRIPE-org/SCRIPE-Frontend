@@ -411,7 +411,9 @@ describe("PermissionConfigDialog — dotted resources and scope boundaries", () 
     const saveButton = screen.getByRole("button", { name: translate("common.save") });
     expect(saveButton).toBeDisabled();
 
-    const combobox = screen.getByRole("combobox", { name: translate("role.scopeOverride") });
+    const combobox = screen.getByRole("combobox", {
+      name: translate("role.tenantBoundaryLabel"),
+    });
     fireEvent.click(combobox);
 
     await waitFor(() => {
@@ -471,7 +473,9 @@ describe("PermissionConfigDialog — dotted resources and scope boundaries", () 
 
     renderDialog();
 
-    const combobox = screen.getByRole("combobox", { name: translate("role.scopeOverride") });
+    const combobox = screen.getByRole("combobox", {
+      name: translate("role.tenantBoundaryLabel"),
+    });
     fireEvent.click(combobox);
 
     await waitFor(() => {
