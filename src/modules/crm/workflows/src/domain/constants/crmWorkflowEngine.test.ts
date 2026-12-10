@@ -274,6 +274,38 @@ describe("crmWorkflowEngine & Instant Auto-Drop Engine", () => {
       const res = evaluateCrmTransition(dealWorkflow, "default.discovery", "default.qualification");
       expect(res.status).toBe("allowed_instant");
     });
+
+    it("prompts for transition comment without forcing terminal closeNotes on non-terminal stages", () => {
+      const commentedWf = {
+        ...dealWorkflow,
+        transitions: dealWorkflow.transitions.map((tr) =>
+          tr.fromStageKey === "default.discovery" && tr.toStageKey === "default.qualification"
+            ? {
+                ...tr,
+                catalogRules: [
+                  ...(tr.catalogRules ?? []),
+                  {
+                    id: "rule-comment-1",
+                    category: "input" as const,
+                    ruleTypeKey: "input.require_reason_and_note",
+                    titleEn: "Require comment",
+                    titleAr: "إلزام بتعليق",
+                  },
+                ],
+              }
+            : tr,
+        ),
+      };
+      const res = evaluateWorkflowTransition(
+        commentedWf,
+        "default.discovery",
+        "default.qualification",
+      );
+      expect(res.allowed).toBe(true);
+      expect(res.status).toBe("allowed_screen_required");
+      expect(res.promptForComment).toBe(true);
+      expect(res.requiresCloseNotes).toBe(false);
+    });
   });
 
   describe("Bilingual Arabic RTL Parity", () => {

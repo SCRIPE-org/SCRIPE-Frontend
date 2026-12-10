@@ -48,6 +48,12 @@ export interface CrmSettingsDraftState {
   autoCreateWorkItemsOnStageMove: boolean;
   defaultCommunicationChannel: "email" | "whatsapp" | "in_app";
   autoSyncPartyKernelOnConvert: boolean;
+  leadVisibilityDefault: string;
+  opportunityVisibilityDefault: string;
+  accountVisibilityDefault: string;
+  contactVisibilityDefault: string;
+  activityVisibilityDefault: string;
+  defaultInboundTeamId: string | null;
   defaultDealViewMode: "Kanban" | "Table" | "SplitPane";
   defaultPipelineCode: string;
   cardDensity: "Comfortable" | "Compact";
@@ -87,6 +93,12 @@ export const DEFAULT_CRM_SETTINGS_DRAFT: CrmSettingsDraftState = {
   autoCreateWorkItemsOnStageMove: true,
   defaultCommunicationChannel: "email",
   autoSyncPartyKernelOnConvert: true,
+  leadVisibilityDefault: "own",
+  opportunityVisibilityDefault: "own",
+  accountVisibilityDefault: "tenant_all",
+  contactVisibilityDefault: "tenant_all",
+  activityVisibilityDefault: "parent_inherited",
+  defaultInboundTeamId: null,
   defaultDealViewMode: "Table",
   defaultPipelineCode: "default",
   cardDensity: "Comfortable",
@@ -126,6 +138,12 @@ export const DEFAULT_SETTINGS_ENTITY_DATA: CrmSettingsResponseData = {
     autoCreateWorkItemsOnStageMove: true,
     defaultCommunicationChannel: "email",
     autoSyncPartyKernelOnConvert: true,
+    leadVisibilityDefault: "own",
+    opportunityVisibilityDefault: "own",
+    accountVisibilityDefault: "tenant_all",
+    contactVisibilityDefault: "tenant_all",
+    activityVisibilityDefault: "parent_inherited",
+    defaultInboundTeamId: null,
     customFieldsConfigJson: null,
     workflowCanvasConfigJson: null,
   },

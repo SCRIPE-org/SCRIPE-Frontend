@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { getCrmContainer } from "@modules/crm/di";
-import { useCrmWorkflowsStore } from "@modules/crm";
+import { useCrmWorkflowsStore, useCrmWorkflowGovernanceQuery, buildCrmWorkflowActorContext } from "@modules/crm";
 import type {
   CrmLead,
   QualifyLeadInput,
@@ -42,7 +42,8 @@ export function useLeadWorkflowActions(
   setIsSubmitting: (val: boolean) => void,
   setSubmitError: (val: string | null) => void,
 ) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const { crmRoles } = useCrmWorkflowGovernanceQuery();
   const [isQualifyOpen, setIsQualifyOpen] = useState(false);
   const [qualifyDefaultDecision, setQualifyDefaultDecision] =
     useState<QualificationDecision>("Qualified");
@@ -126,9 +127,18 @@ export function useLeadWorkflowActions(
       );
       if (lead.status === resolvedStatus && fromKey === toKey) return true;
 
+      const actorCtx = buildCrmWorkflowActorContext({
+        crmRoles,
+        ownerUserId: lead.ownerUserId,
+        fromStageKey: fromKey,
+        toStageKey: toKey,
+        estimatedAmount: lead.estimatedValue ?? null,
+        locale: language === "ar" ? "ar" : "en",
+      });
       const evalResult = useCrmWorkflowsStore
         .getState()
         .evaluateTransition("lead", fromKey, toKey, {
+          ...actorCtx,
           hasVerifiedParty: Boolean(
             lead.organizationPartyId || lead.personPartyId || lead.verifiedPartyId,
           ),
@@ -203,7 +213,9 @@ export function useLeadWorkflowActions(
       }
     },
     [
+      crmRoles,
       items,
+      language,
       page,
       pageSize,
       search,

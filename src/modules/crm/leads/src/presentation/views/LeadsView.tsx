@@ -11,8 +11,9 @@ import {
   CRM_PERMISSIONS,
   CrmShell,
   CrmSectionHeader,
+  CrmWorkspaceScopeBar,
+  useCrmAccessScope,
   useCrmCurrency,
-  useCrmClientPrefsStore,
 } from "@modules/crm/shared";
 import {
   useCrmWorkflowsStore,
@@ -46,19 +47,27 @@ export function LeadsView() {
   const isRtl = language === "ar";
   const canCreateLead = usePermission(CRM_PERMISSIONS.LEADS_CREATE);
   const canAssignOwner = usePermission(CRM_PERMISSIONS.RECORDS_ASSIGN);
-  const { baseCurrency, autoConvertToBase, convertAmount, showOriginalCurrencyBadge } =
-    useCrmCurrency();
+  const { scopeSummary } = useCrmAccessScope("lead");
+  const {
+    baseCurrency,
+    autoConvertToBase,
+    convertAmount,
+    showOriginalCurrencyBadge,
+    effectiveDealViewMode,
+  } = useCrmCurrency();
   const activeLeadWorkflow = useCrmWorkflowsStore((s) => s.getActiveWorkflow("lead"));
   const workflows = useCrmWorkflowsStore((s) => s.workflows);
   const activeLeadWorkflowId = useCrmWorkflowsStore((s) => s.activeLeadWorkflowId);
   const setActiveWorkflow = useCrmWorkflowsStore((s) => s.setActiveWorkflow);
   const leadWorkflows = workflows.filter((w) => w.entityType === "lead");
-  const defaultDealViewMode = useCrmClientPrefsStore((s) => s.defaultDealViewMode);
   const viewModel = useLeadsViewModel();
   const {
     state,
     search,
     statusFilter,
+    scopeFilter,
+    ownerUserIdFilter,
+    ownerTeamIdFilter,
     isCreateOpen,
     isQualifyOpen,
     isLinkPartyOpen,
@@ -74,6 +83,9 @@ export function LeadsView() {
     setIsAssignOwnerOpen,
     handleSearchChange,
     handleStatusFilterChange,
+    handleScopeFilterChange,
+    handleOwnerUserIdFilterChange,
+    handleOwnerTeamIdFilterChange,
     handleCreateLead,
     handleQualifyLead,
     handleLinkParty,
@@ -195,7 +207,7 @@ export function LeadsView() {
     leadWorkflows,
     activeLeadWorkflowId,
     setActiveWorkflow,
-    defaultDealViewMode,
+    defaultDealViewMode: effectiveDealViewMode,
     search,
     handleSearchChange,
     statusFilter,
@@ -252,6 +264,16 @@ export function LeadsView() {
             )}
           </div>
         }
+      />
+      <CrmWorkspaceScopeBar
+        className="mb-3.5"
+        scopeSummary={scopeSummary}
+        scopeFilter={scopeFilter}
+        onScopeFilterChange={handleScopeFilterChange}
+        ownerUserId={ownerUserIdFilter}
+        onOwnerUserIdChange={handleOwnerUserIdFilterChange}
+        ownerTeamId={ownerTeamIdFilter}
+        onOwnerTeamIdChange={handleOwnerTeamIdFilterChange}
       />
       {state.stage === "failed" ? (
         <Alert variant="destructive" className="max-w-xl mx-auto my-6" dir={isRtl ? "rtl" : "ltr"}>

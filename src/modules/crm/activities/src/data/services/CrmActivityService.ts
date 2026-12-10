@@ -31,6 +31,9 @@ export class CrmActivityService implements ICrmActivityService {
     if (filter.accountId) queryParams.accountId = filter.accountId;
     if (filter.opportunityId) queryParams.opportunityId = filter.opportunityId;
     if (filter.activityKind) queryParams.activityKind = filter.activityKind;
+    if (filter.scope && filter.scope !== "all") queryParams.scope = filter.scope;
+    if (filter.ownerUserId) queryParams.ownerUserId = filter.ownerUserId;
+    if (filter.ownerTeamId) queryParams.ownerTeamId = filter.ownerTeamId;
     if (filter.includeAllVisible) queryParams.includeAllVisible = filter.includeAllVisible;
     if (filter.sortBy) queryParams.sortBy = filter.sortBy;
     if (filter.sortBy && filter.sortDirection) queryParams.sortDirection = filter.sortDirection;

@@ -2,7 +2,9 @@
 
 import { useCallback } from "react";
 import { qk } from "@core/common/query-keys";
+import { useI18n } from "@core/providers/i18n-provider";
 import { getCrmContainer } from "@modules/crm/di";
+import { useCrmWorkflowGovernanceQuery } from "@modules/crm";
 import { useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
 import {
   getCustomFieldsExtension,
@@ -33,7 +35,9 @@ export function useOpportunityStageActions(
   setSubmitError: (val: string | null) => void,
 ) {
   const safeQueryClient = useSafeQueryClient();
+  const { language } = useI18n();
   const { tenantId } = useCrmTenantScope();
+  const { crmRoles } = useCrmWorkflowGovernanceQuery();
 
   const invalidateDealCaches = useCallback(async () => {
     await safeQueryClient.invalidateQueries({ queryKey: qk.crm.opportunities(tenantId) });
@@ -128,6 +132,7 @@ export function useOpportunityStageActions(
         targetStageKey,
         effectivePipelineStages,
         overrideReason,
+        { crmRoles, locale: language === "ar" ? "ar" : "en" },
       );
       if (decision.status === "close_won") {
         onRequestCloseOutcome(opportunity, "Won");
@@ -169,10 +174,12 @@ export function useOpportunityStageActions(
       }
     },
     [
+      crmRoles,
       currentPage,
       effectivePipelineStages,
       fetchOpportunities,
       invalidateDealCaches,
+      language,
       onRequestCloseOutcome,
       onRequestTransitionScreen,
       setSubmitError,

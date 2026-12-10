@@ -2,7 +2,7 @@
 
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
-import { ShieldCheck } from "lucide-react";
+import { Clock, Lock, ShieldCheck } from "lucide-react";
 import { cn } from "@core/common/utils";
 import {
   STAGE_COLOR_PALETTE,
@@ -19,6 +19,9 @@ export interface OpportunityStageStepItem {
   color: CrmStageColorToken;
   customColorHex?: string;
   requiresParty: boolean;
+  isBlocked?: boolean;
+  blockedReason?: string;
+  requiresApproval?: boolean;
 }
 
 /** Interactive horizontal pipeline stepper card for transitioning an open Opportunity. */
@@ -70,6 +73,8 @@ export function OpportunityStageProgressionCard({
               data-testid={`stage-step-${st.key}`}
               data-stage-color={st.color}
               data-custom-color-hex={st.customColorHex || undefined}
+              data-stage-blocked={st.isBlocked ? "true" : undefined}
+              title={st.blockedReason || undefined}
               disabled={isCurrent}
               onClick={() => onSelectStageStep(st.key)}
               style={customHexStyles.isValidHex ? customHexStyles.cardStyle : undefined}
@@ -82,14 +87,16 @@ export function OpportunityStageProgressionCard({
                         ? colorMeta.badgeClass
                         : "border-nx-accent bg-nx-accent-wash text-nx-accent",
                     )
-                  : isCompleted
-                    ? "border-success/30 bg-success/10 text-success font-semibold"
-                    : cn(
-                        "hover:border-nx-line-hi",
-                        !customHexStyles.isValidHex
-                          ? colorMeta.borderClass
-                          : "border-nx-line bg-nx-ground text-nx-ink-2",
-                      ),
+                  : st.isBlocked
+                    ? "border-nx-line bg-nx-raised text-nx-ink-3 opacity-85 hover:border-nx-warning"
+                    : isCompleted
+                      ? "border-success/30 bg-success/10 text-success font-semibold"
+                      : cn(
+                          "hover:border-nx-line-hi",
+                          !customHexStyles.isValidHex
+                            ? colorMeta.borderClass
+                            : "border-nx-line bg-nx-ground text-nx-ink-2",
+                        ),
               )}
             >
               <div className="flex items-center gap-1 min-w-0">
@@ -103,7 +110,19 @@ export function OpportunityStageProgressionCard({
                 <span className="font-mono text-[10px] shrink-0">{st.order}.</span>
                 <span className="truncate">{st.label}</span>
               </div>
-              {st.requiresParty && <ShieldCheck className="size-3 shrink-0 opacity-80" />}
+              {st.isBlocked && st.requiresApproval ? (
+                <Clock
+                  className="size-3 shrink-0 text-nx-warning-strong"
+                  aria-label={st.blockedReason || t("crmOpportunities.approvals.pendingBadge")}
+                />
+              ) : st.isBlocked ? (
+                <Lock
+                  className="size-3 shrink-0 text-nx-ink-3"
+                  aria-label={st.blockedReason || t("crmOpportunities.kanban.blocked")}
+                />
+              ) : (
+                st.requiresParty && <ShieldCheck className="size-3 shrink-0 opacity-80" />
+              )}
             </Button>
           );
         })}

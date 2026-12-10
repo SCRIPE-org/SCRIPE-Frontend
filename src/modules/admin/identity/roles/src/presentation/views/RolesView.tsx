@@ -11,19 +11,23 @@ import { useRouter } from "next/navigation";
 import { useI18n } from "@core/providers/i18n-provider";
 import { useRolesViewModel } from "../viewmodels/useRolesViewModel";
 import { GenericCrudView, type CrudConfig } from "@core/crud/components/generic-crud-view";
-import { Shield, Pencil, Trash, Copy, Users } from "lucide-react";
+import { Shield, Pencil, Trash, Copy, Users, Layers } from "lucide-react";
 import { SYSTEM_PERMISSIONS } from "@core/common/types/permissions";
 import { useSudoStore } from "@core/store/useSudoStore";
 import { useAdminContext } from "@core/hooks/useAdminContext";
 import type { LandingTargetScopeMode } from "@core/navigation";
 import { useNavigationStore } from "@core/navigation/store/useNavigationStore";
 import { usePermissions } from "@core/providers/permission-provider";
+import { usePermission } from "@core/hooks/use-permission";
+import { Button } from "@core/ui/button";
 import { useWorkspace } from "@core/providers/workspace-provider";
 import type { Role } from "../../domain/entities/Role";
 import { AssignToGroupDialog } from "@modules/identity/core";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { RoleDeleteDialog } from "../components/RoleDeleteDialog";
+import { CreateRoleFromTemplateDialog } from "../components/CreateRoleFromTemplateDialog";
 import { useRoleLandingCatalogViewModel } from "../viewmodels/useRoleLandingCatalogViewModel";
+import { useRoleTemplatesViewModel } from "../viewmodels/useRoleTemplatesViewModel";
 import { getRolesCrudColumns } from "./rolesCrudColumns";
 import {
   getRoleCreateFields,
@@ -41,11 +45,16 @@ export function RolesView() {
   const router = useRouter();
   const { t, language } = useI18n();
   const { isPlatformSuperAdmin } = usePermissions();
+  const canCreateRoles = usePermission(SYSTEM_PERMISSIONS.ROLES_CREATE);
   const { activeTenantId, isTenant } = useAdminContext();
   const { workspaceGroups } = useWorkspace();
   const cachedWorkspaces = useNavigationStore((s) => s.workspaces);
   const storeContextKey = useNavigationStore((s) => s.contextKey);
   const isTenantContext = Boolean(activeTenantId || isTenant || !isPlatformSuperAdmin);
+  const { templates, createFromTemplate, isCreatingFromTemplate } = useRoleTemplatesViewModel(
+    canCreateRoles && isTenantContext,
+  );
+  const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
   const primaryScopeMode: LandingTargetScopeMode = isTenantContext
     ? "tenant_role"
     : "platform_role";
@@ -105,6 +114,22 @@ export function RolesView() {
     subtitleKey: "roles.description",
     resource: "roles", // Checks permissions (roles.view, roles.create, etc.)
     integratedToolbar: true,
+    customHeaderContent:
+      canCreateRoles && isTenantContext && templates.length > 0 ? (
+        <div className="flex items-center justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="open-role-templates-btn"
+            onClick={() => setTemplateDialogOpen(true)}
+            className="gap-2"
+          >
+            <Layers className="size-4 text-nx-accent" />
+            {t("roles.createFromTemplateBtn")}
+          </Button>
+        </div>
+      ) : undefined,
     getRowHref: (role) => `/roles/${encodeURIComponent(role.id)}`,
     columns,
     createFields: getRoleCreateFields(t, {
@@ -270,6 +295,17 @@ export function RolesView() {
         }}
         isDeleting={isDeletingRole}
       />
+
+      {templateDialogOpen && (
+        <CreateRoleFromTemplateDialog
+          open={templateDialogOpen}
+          onOpenChange={setTemplateDialogOpen}
+          templates={templates}
+          tenantId={activeTenantId ?? undefined}
+          isSubmitting={isCreatingFromTemplate}
+          onCreateFromTemplate={createFromTemplate}
+        />
+      )}
     </>
   );
 }

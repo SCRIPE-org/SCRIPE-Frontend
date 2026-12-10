@@ -13,6 +13,8 @@ import {
   CRM_PERMISSIONS,
   CrmShell,
   CrmSectionHeader,
+  CrmWorkspaceScopeBar,
+  useCrmAccessScope,
   CRM_TAB_ROUTES,
   useHiddenCustomFieldColumns,
 } from "@modules/crm";
@@ -38,16 +40,23 @@ export function AccountsView() {
   const { t, language } = useI18n();
   const isRtl = language === "ar";
   const canCreateAccount = usePermission(CRM_PERMISSIONS.ACCOUNTS_CREATE);
+  const { scopeSummary } = useCrmAccessScope("account");
   const viewModel = useAccountsViewModel();
   const {
     state,
     search,
     tierFilter,
+    scopeFilter,
+    ownerUserIdFilter,
+    ownerTeamIdFilter,
     isCreateOpen,
     isSubmitting,
     submitError,
     setIsCreateOpen,
     handleTierFilterChange,
+    handleScopeFilterChange,
+    handleOwnerUserIdFilterChange,
+    handleOwnerTeamIdFilterChange,
     handleCreateAccount,
     refresh,
   } = viewModel;
@@ -214,6 +223,16 @@ export function AccountsView() {
               )}
             </div>
           }
+        />
+
+        <CrmWorkspaceScopeBar
+          scopeSummary={scopeSummary}
+          scopeFilter={scopeFilter}
+          onScopeFilterChange={handleScopeFilterChange}
+          ownerUserId={ownerUserIdFilter}
+          onOwnerUserIdChange={handleOwnerUserIdFilterChange}
+          ownerTeamId={ownerTeamIdFilter}
+          onOwnerTeamIdChange={handleOwnerTeamIdFilterChange}
         />
 
         {submitError && (

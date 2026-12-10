@@ -21,6 +21,7 @@ import {
 import type { CrmWorkflowStageNode } from "./CrmWorkflowCanvas2D";
 import { CrmInlineScopedRoleCreator } from "./CrmInlineScopedRoleCreator";
 import { CrmWorkflowFieldAndMultiConditionSection } from "./CrmWorkflowFieldAndMultiConditionSection";
+import { CrmWorkflowRoleActionConfigSection } from "./CrmWorkflowRoleActionConfigSection";
 import { useCrmWorkflowGovernanceQuery } from "../../viewmodels/useCrmWorkflowGovernanceQuery";
 
 /** Props for `CrmWorkflowRuleStep2Configurator`. */
@@ -394,6 +395,17 @@ export function CrmWorkflowRuleStep2Configurator({
         onChangeConfig={onChangeConfig}
         allFields={allFields}
         onAddCrmCustomField={onAddCrmCustomField}
+      />
+    );
+  }
+
+  if (rk === "action.assign_role_action") {
+    return (
+      <CrmWorkflowRoleActionConfigSection
+        isAr={isAr}
+        configDraft={configDraft}
+        crmRoles={crmRoles}
+        onPatchConfig={setKeys}
       />
     );
   }

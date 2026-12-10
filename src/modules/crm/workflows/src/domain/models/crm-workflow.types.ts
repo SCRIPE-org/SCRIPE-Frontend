@@ -22,6 +22,35 @@ export interface PipelineStageConfig {
   rowVersion?: string | null;
 }
 
+/** Pipeline access governance mode (Section 2B Mandatory Resource Gate). */
+export type CrmPipelineAccessMode = "Standard" | "Restricted";
+
+/** Principal kind for a pipeline access control entry. */
+export type CrmPipelineAccessPrincipalKind = "User" | "Team";
+
+/** Access level granted on a pipeline ACL entry. */
+export type CrmPipelineAccessLevel = "Viewer" | "Participant" | "Manager";
+
+/** Persisted pipeline ACL entry returned by `/v1/crm/pipelines/{id}/access`. */
+export interface CrmPipelineAccessEntry {
+  id: string;
+  pipelineId: string;
+  principalKind: CrmPipelineAccessPrincipalKind;
+  principalId: string;
+  accessLevel: CrmPipelineAccessLevel;
+  grantedByUserId: string;
+  expiresAtUtc?: string | null;
+  createdAtUtc: string;
+}
+
+/** Input payload for granting or updating a pipeline ACL entry. */
+export interface UpsertPipelineAccessInput {
+  principalKind: CrmPipelineAccessPrincipalKind;
+  principalId: string;
+  accessLevel: CrmPipelineAccessLevel;
+  expiresAtUtc?: string | null;
+}
+
 /** Relational CRM pipeline definition returned by `/v1/crm/pipelines`. */
 export interface PipelineDefinition {
   id?: string;
@@ -36,6 +65,7 @@ export interface PipelineDefinition {
   version: number;
   isDefault?: boolean;
   isActive?: boolean;
+  accessMode?: CrmPipelineAccessMode;
   propertiesJson?: string | null;
   stages: PipelineStageConfig[];
   transitionsJson?: string | null;
@@ -66,6 +96,7 @@ export interface UpdatePipelineStageItem {
 export interface UpdateDefaultPipelineInput {
   nameEn?: string;
   nameAr?: string | null;
+  accessMode?: CrmPipelineAccessMode;
   stages: UpdatePipelineStageItem[];
   transitionsJson?: string | null;
   expectedRowVersion: string;

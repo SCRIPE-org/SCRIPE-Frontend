@@ -102,6 +102,18 @@ export const en = {
     bulkDeletedDescription: "{{count}} role(s) have been deleted successfully.",
     bulkDeleteFailedTitle: "Bulk Delete Failed",
     bulkDeleteFailedDescription: "Failed to delete selected roles.",
+    createFromTemplateBtn: "Create from Template",
+    templatesDialogTitle: "Provision Role from Curated Template",
+    templatesDialogDescription:
+      "Select an Edition-gated role template with calibrated Read and Write record scopes, then customize the name and code.",
+    templatePermCount: "{{count}} permissions",
+    templateReadScope: "Read: {{scope}}",
+    templateWriteScope: "Write: {{scope}}",
+    createdFromTemplateTitle: "Role Provisioned from Template",
+    createdFromTemplateDescription:
+      "The role has been created with calibrated per-action record scopes.",
+    createFromTemplateFailedTitle: "Template Provisioning Failed",
+    createFromTemplateFailedDescription: "Failed to provision role from selected template.",
   },
   roleDetail: {
     permissions: "Permissions",

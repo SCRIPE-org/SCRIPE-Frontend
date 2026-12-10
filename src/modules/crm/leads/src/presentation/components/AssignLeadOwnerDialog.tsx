@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
+import { useAppStore } from "@core/store/useAppStore";
 import { CrmEntitySearchSelect } from "@modules/crm";
 import {
   Dialog,
@@ -15,7 +16,7 @@ import { Button } from "@core/ui/button";
 import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import { Alert, AlertDescription } from "@core/ui/alert";
-import { AlertCircle, UserCheck } from "lucide-react";
+import { AlertCircle, ShieldAlert, UserCheck } from "lucide-react";
 import type { CrmLead, AssignLeadOwnerInput } from "../../domain/entities/LeadEntity";
 
 /** Props for `AssignLeadOwnerDialog`. */
@@ -39,6 +40,7 @@ export function AssignLeadOwnerDialog({
 }: AssignLeadOwnerDialogProps) {
   const { t, language } = useI18n();
   const isRtl = language === "ar";
+  const currentUserId = useAppStore((s) => s.user?.id ?? null);
 
   const [ownerUserId, setOwnerUserId] = useState("");
   const [ownerTeamId, setOwnerTeamId] = useState("");
@@ -56,11 +58,28 @@ export function AssignLeadOwnerDialog({
 
   if (!lead) return null;
 
+  const currentOwnerUserId = lead.ownerUserId;
+  const isCrossOwnerTakeover =
+    Boolean(currentOwnerUserId) &&
+    Boolean(ownerUserId) &&
+    currentOwnerUserId !== ownerUserId &&
+    (!currentUserId || currentOwnerUserId !== currentUserId);
+
+  const isReassigningAwayFromSelf =
+    Boolean(currentUserId) &&
+    Boolean(ownerUserId) &&
+    lead.ownerUserId === currentUserId &&
+    ownerUserId !== currentUserId;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setValidationError(null);
     if (!ownerUserId.trim()) {
       setValidationError(t("crmLeads.assign.ownerRequiredError"));
+      return;
+    }
+    if (isCrossOwnerTakeover && assignmentReason.trim().length < 5) {
+      setValidationError(t("crmLeads.assign.dangerReasonRequiredError"));
       return;
     }
     const ok = await onSubmit({
@@ -91,6 +110,24 @@ export function AssignLeadOwnerDialog({
             <Alert variant="destructive">
               <AlertCircle className="size-4" />
               <AlertDescription>{submitError || validationError}</AlertDescription>
+            </Alert>
+          )}
+
+          {isCrossOwnerTakeover && (
+            <Alert variant="destructive" data-testid="lead-assign-owner-danger-alert">
+              <ShieldAlert className="size-4" />
+              <AlertDescription className="text-xs">
+                {t("crmLeads.assign.dangerTakeoverWarning")}
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {isReassigningAwayFromSelf && (
+            <Alert data-testid="lead-assign-owner-visibility-warning">
+              <AlertCircle className="size-4 text-nx-warning-strong" />
+              <AlertDescription className="text-xs text-nx-ink-2">
+                {t("crm.scope.reassignVisibilityLossWarning")}
+              </AlertDescription>
             </Alert>
           )}
 
@@ -135,12 +172,30 @@ export function AssignLeadOwnerDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="lead-assign-reason">{t("crmLeads.assign.reasonLabel")}</Label>
+            <Label htmlFor="lead-assign-reason">
+              {isCrossOwnerTakeover
+                ? t("crmLeads.assign.dangerReasonLabel")
+                : t("crmLeads.assign.reasonLabel")}
+              {isCrossOwnerTakeover && <span className="text-destructive"> *</span>}
+            </Label>
             <Textarea
               id="lead-assign-reason"
-              placeholder={t("crmLeads.assign.reasonPlaceholder")}
+              placeholder={
+                isCrossOwnerTakeover
+                  ? t("crmLeads.assign.dangerReasonPlaceholder")
+                  : t("crmLeads.assign.reasonPlaceholder")
+              }
               value={assignmentReason}
-              onChange={(e) => setAssignmentReason(e.target.value)}
+              onChange={(e) => {
+                setAssignmentReason(e.target.value);
+                if (validationError) setValidationError(null);
+              }}
+              required={isCrossOwnerTakeover}
+              aria-invalid={
+                isCrossOwnerTakeover && assignmentReason.trim().length > 0 && assignmentReason.trim().length < 5
+                  ? true
+                  : undefined
+              }
               rows={2}
             />
           </div>

@@ -91,11 +91,12 @@ export async function syncWorkflowsToBackend(
       });
     }
     if (targetWf && targetWf.stages.length >= 2 && repo.savePipeline) {
-      await repo.savePipeline(targetWf.id, {
+      await repo.savePipeline(targetWf.backendPipelineId || targetWf.id, {
         nameEn: targetWf.nameEn,
         nameAr: targetWf.nameAr,
         entityType: targetWf.entityType,
         isActive: targetWf.isActive,
+        accessMode: targetWf.accessMode ?? "Standard",
         transitionsJson: JSON.stringify(targetWf.transitions),
         expectedRowVersion: "auto",
         allowDynamicStages: true,
@@ -280,9 +281,11 @@ export function mergeBackendPipelinesIntoState(
             getCanonicalPipelineNameAr(bp.code || bp.key, bp.nameEn || cur?.nameEn);
       nextWorkflows[existingIdx] = {
         ...cur,
+        backendPipelineId: bp.pipelineId || bp.id || cur.backendPipelineId,
         nameEn: bp.nameEn || bp.name || cur.nameEn,
         nameAr: resolvedPipelineNameAr,
         isActive: bp.isDefault !== undefined ? Boolean(bp.isDefault) : cur.isActive,
+        accessMode: bp.accessMode === "Restricted" ? "Restricted" : (cur.accessMode ?? "Standard"),
         version: Math.max(bp.version ?? 1, cur.version ?? 1),
         stages: mappedStages,
         transitions: hasParsedTransitionsArray ? mappedTransitions : cur.transitions,
@@ -294,6 +297,7 @@ export function mergeBackendPipelinesIntoState(
           : getCanonicalPipelineNameAr(bp.code || bp.key, bp.nameEn) || wfId;
       nextWorkflows.push({
         id: wfId,
+        backendPipelineId: bp.pipelineId || bp.id || undefined,
         code: bp.code || bp.key || wfId,
         entityType,
         nameEn: bp.nameEn || bp.name || wfId,
@@ -301,6 +305,7 @@ export function mergeBackendPipelinesIntoState(
         descriptionEn: DEFAULT_NEW_WORKFLOW_META.relationalPipelineDescEn,
         descriptionAr: DEFAULT_NEW_WORKFLOW_META.relationalPipelineDescAr,
         isActive: Boolean(bp.isDefault),
+        accessMode: bp.accessMode === "Restricted" ? "Restricted" : "Standard",
         isTemplate: false,
         version: bp.version ?? 1,
         stages: mappedStages,

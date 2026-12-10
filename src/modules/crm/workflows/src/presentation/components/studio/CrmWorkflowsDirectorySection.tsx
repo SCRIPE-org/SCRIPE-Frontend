@@ -33,6 +33,7 @@ export interface CrmWorkflowsDirectorySectionProps {
   onCloneWorkflow: (workflowId: string) => void;
   onActivateWorkflow: (entityType: CrmWorkflowEntityType, workflowId: string) => void;
   onDeleteWorkflow: (workflowId: string) => void;
+  onManageAccess?: (workflow: CrmWorkflowDefinition) => void;
 }
 
 /** Pure declarative Workflows Directory Section powered by `GenericCrudView` and Nexus `<Card>` (<200 lines). */
@@ -53,6 +54,7 @@ export function CrmWorkflowsDirectorySection({
   onCloneWorkflow,
   onActivateWorkflow,
   onDeleteWorkflow,
+  onManageAccess,
 }: CrmWorkflowsDirectorySectionProps) {
   const dealCount = workflows.filter((w) => w.entityType === "deal").length;
   const leadCount = workflows.filter((w) => w.entityType === "lead").length;
@@ -165,6 +167,7 @@ export function CrmWorkflowsDirectorySection({
         onCloneWorkflow={onCloneWorkflow}
         onActivateWorkflow={onActivateWorkflow}
         onDeleteWorkflow={onDeleteWorkflow}
+        onManageAccess={onManageAccess}
       />
     ),
   };

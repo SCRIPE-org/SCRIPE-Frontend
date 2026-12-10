@@ -101,6 +101,17 @@ export const ar = {
     bulkDeletedDescription: "تم حذف {{count}} دور بنجاح.",
     bulkDeleteFailedTitle: "فشل الحذف الجماعي",
     bulkDeleteFailedDescription: "تعذر حذف الأدوار المحددة.",
+    createFromTemplateBtn: "إنشاء من قالب معتمد",
+    templatesDialogTitle: "إنشاء دور من قالب مؤسسي معتمد",
+    templatesDialogDescription:
+      "اختر قالباً متوافقاً مع باقة المستأجر يتضمن نطاقات قراءة وكتابة مضبوطة مسبقاً، ثم خصص الاسم والرمز.",
+    templatePermCount: "{{count}} صلاحية",
+    templateReadScope: "القراءة: {{scope}}",
+    templateWriteScope: "الكتابة: {{scope}}",
+    createdFromTemplateTitle: "تم إنشاء الدور من القالب",
+    createdFromTemplateDescription: "تم إنشاء الدور بنطاقات الوصول المعايرة لكل إجراء بنجاح.",
+    createFromTemplateFailedTitle: "فشل إنشاء الدور من القالب",
+    createFromTemplateFailedDescription: "تعذر إنشاء الدور من القالب المحدد.",
   },
   roleDetail: {
     permissions: "الصلاحيات",

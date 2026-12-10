@@ -19,6 +19,8 @@ import type {
   AssignPermissionsRequest,
   DeleteRoleRequest,
   CloneRoleRequest,
+  RoleTemplate,
+  CreateRoleFromTemplateRequest,
 } from "../../domain/entities/RoleRequests";
 import type {
   RoleWorkspaceEntryPolicy,
@@ -179,5 +181,17 @@ export class RoleRepository implements IRoleRepository {
 
   async deleteRoleWorkspaceEntry(roleId: string, workspaceKey: string): Promise<void> {
     await this.service.deleteRoleWorkspaceEntry(roleId, workspaceKey.trim().toLowerCase());
+  }
+
+  async getTemplates(category?: string): Promise<RoleTemplate[]> {
+    return this.service.getTemplates ? this.service.getTemplates(category) : [];
+  }
+
+  async createFromTemplate(request: CreateRoleFromTemplateRequest): Promise<string> {
+    if (!this.service.createFromTemplate) {
+      throw new Error("Role template service not configured");
+    }
+    const response = await this.service.createFromTemplate(request);
+    return response.id;
   }
 }

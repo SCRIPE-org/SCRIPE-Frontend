@@ -46,9 +46,13 @@ export type CrmSettingsTabKey =
   | "quotes-approvals"
   | "numbering-handoffs";
 
-/** Stage option metadata passed to `CrmCustomFieldsStudioCard`. */
+/** Stage and pipeline metadata passed to CRM Settings domain cards. */
 export interface CrmCustomFieldWorkflowSummary {
   id: string;
+  code?: string;
+  name?: string;
+  nameEn?: string;
+  nameAr?: string | null;
   entityType?: "deal" | "lead";
   stages?: Array<{ stageKey: string; labelEn: string; labelAr?: string | null; category?: string }>;
 }

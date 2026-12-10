@@ -1,11 +1,20 @@
-import type { PipelineDefinition, PipelineStageConfig } from "../models/crm-workflow.types";
+import type {
+  CrmPipelineAccessMode,
+  PipelineDefinition,
+  PipelineStageConfig,
+} from "../models/crm-workflow.types";
 
 /** Re-exported relational workflow pipeline and stage configuration types. */
 export type {
+  CrmPipelineAccessEntry,
+  CrmPipelineAccessLevel,
+  CrmPipelineAccessMode,
+  CrmPipelineAccessPrincipalKind,
   PipelineDefinition,
   PipelineStageConfig,
   UpdateDefaultPipelineInput,
   UpdatePipelineStageItem,
+  UpsertPipelineAccessInput,
 } from "../models/crm-workflow.types";
 
 /**
@@ -72,6 +81,11 @@ export class CrmWorkflowEntity implements PipelineDefinition {
   /** Whether this pipeline is currently active for execution. */
   get isActive(): boolean | undefined {
     return this.data.isActive;
+  }
+
+  /** Pipeline access mode (`Standard` or `Restricted`). */
+  get accessMode(): CrmPipelineAccessMode | undefined {
+    return this.data.accessMode;
   }
 
   /** Serialized pipeline-level governance metadata JSON. */

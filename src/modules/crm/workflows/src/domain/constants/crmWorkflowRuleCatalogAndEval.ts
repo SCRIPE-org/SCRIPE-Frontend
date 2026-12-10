@@ -85,6 +85,7 @@ export type CrmWorkflowTransitionDef = CrmWorkflowTransition;
 /** Complete dynamic CRM Workflow definition for Deals (Opportunities) or Leads. */
 export interface CrmWorkflowDefinition {
   id: string;
+  backendPipelineId?: string;
   code: string;
   entityType: CrmWorkflowEntityType;
   nameEn: string;
@@ -92,6 +93,7 @@ export interface CrmWorkflowDefinition {
   descriptionEn: string;
   descriptionAr: string;
   isActive: boolean;
+  accessMode?: "Standard" | "Restricted";
   isTemplate?: boolean;
   industryCategory?: string;
   version: number;

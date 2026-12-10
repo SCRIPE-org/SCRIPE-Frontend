@@ -159,6 +159,12 @@ export const en = {
       ownerRequiredError: "Commercial representative is required.",
       reasonLabel: "Assignment Reason (Optional)",
       reasonPlaceholder: "Notes on lead handoff or territory...",
+      dangerTakeoverWarning:
+        "Governed Action: Transferring another owner's lead logs an immutable audit entry and immediately notifies the displaced owner.",
+      dangerReasonLabel: "Audit Reason (Required, min 5 chars)",
+      dangerReasonPlaceholder: "Explain why you are reassigning this lead from its current owner...",
+      dangerReasonRequiredError:
+        "An audit reason of at least 5 characters is required when reassigning another user's lead.",
       submit: "Update Owner",
       saving: "Saving...",
     },

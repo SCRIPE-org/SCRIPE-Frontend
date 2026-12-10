@@ -1,8 +1,10 @@
 "use client";
 
-import { useCrmWorkflowsStore } from "@modules/crm";
+import { useCrmWorkflowsStore, buildCrmWorkflowActorContext } from "@modules/crm";
+import type { CrmScopedRoleDefinition } from "@modules/crm/shared";
 import type {
   CrmOpportunity,
+  CrmOpportunityApprovalDecision,
   DealContactRole,
   AddDealContactRoleInput,
   PipelineStageConfig,
@@ -104,6 +106,11 @@ export function evaluateOptimisticDealStageMove(
   targetStageKey: string,
   effectivePipelineStages: PipelineStageConfig[],
   _overrideReason?: string,
+  actorOptions?: {
+    crmRoles?: readonly CrmScopedRoleDefinition[];
+    approvals?: readonly CrmOpportunityApprovalDecision[];
+    locale?: "en" | "ar";
+  },
 ): {
   status: "allowed" | "blocked" | "needs_modal" | "close_won" | "close_lost";
   errorReason?: string;
@@ -115,7 +122,18 @@ export function evaluateOptimisticDealStageMove(
     primaryContactRole?: string | null;
     customFields?: Record<string, unknown>;
   };
+  const actorCtx = buildCrmWorkflowActorContext({
+    crmRoles: actorOptions?.crmRoles,
+    approvals: actorOptions?.approvals,
+    ownerUserId: opportunity.ownerUserId,
+    fromStageKey: opportunity.stageKey,
+    toStageKey: targetStageKey,
+    estimatedAmount: opportunity.estimatedAmount,
+    currencyCode: opportunity.currencyCode,
+    locale: actorOptions?.locale,
+  });
   const evalResult = wfStore.evaluateTransition("deal", opportunity.stageKey, targetStageKey, {
+    ...actorCtx,
     hasVerifiedParty: Boolean(opportunity.partyId || opportunity.accountId),
     partyId: opportunity.partyId || opportunity.accountId || null,
     estimatedAmount: opportunity.estimatedAmount ?? null,

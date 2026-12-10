@@ -1,6 +1,7 @@
 import React from "react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import { useCrmClientPrefsStore } from "../shared/src/presentation/stores/useCrmClientPrefsStore";
 import type { IApiService } from "@/core/interfaces/api.interface";
 import { CrmLeadService } from "../leads/src/data/services/CrmLeadService";
 import { CrmOpportunityService } from "../opportunities/src/data/services/CrmOpportunityService";
@@ -67,6 +68,11 @@ describe("CRM Wave B1 Workbench Propagation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     queryClient.clear();
+    useCrmClientPrefsStore.getState().setDefaultDealViewMode("Table");
+  });
+
+  afterEach(() => {
+    useCrmClientPrefsStore.getState().setDefaultDealViewMode("Kanban");
   });
 
   it("forwards sortBy and sortDirection across all 5 CRM Services", async () => {

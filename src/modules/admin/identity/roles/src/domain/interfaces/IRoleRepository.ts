@@ -12,6 +12,8 @@ import type {
   AssignPermissionsRequest,
   DeleteRoleRequest,
   CloneRoleRequest,
+  RoleTemplate,
+  CreateRoleFromTemplateRequest,
 } from "../entities/RoleRequests";
 import type {
   RoleWorkspaceEntryPolicy,
@@ -154,4 +156,14 @@ export interface IRoleRepository {
    * Remove one workspace start-page rule from a role.
    */
   deleteRoleWorkspaceEntry(roleId: string, workspaceKey: string): Promise<void>;
+
+  /**
+   * List Edition-gated curated enterprise role templates available to the caller's tenant.
+   */
+  getTemplates?(category?: string): Promise<RoleTemplate[]>;
+
+  /**
+   * Provision a tenant-scoped role from a curated enterprise template.
+   */
+  createFromTemplate?(request: CreateRoleFromTemplateRequest): Promise<string>;
 }

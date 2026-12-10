@@ -1,4 +1,5 @@
 import type {
+  CrmAccessScopeSummaryData,
   CrmAssigneeLookupItem,
   CrmGovernanceCatalogData,
   CrmTenantSettingsPayload,
@@ -25,6 +26,11 @@ export class CrmSettingsRepository implements ICrmSettingsRepository {
   async getGovernanceCatalog(): Promise<CrmGovernanceCatalogData> {
     const dto = await this.service.getGovernanceCatalog();
     return CrmSettingsMapper.toGovernanceCatalog(dto);
+  }
+
+  /** Retrieves the caller's server-computed effective CRM record access scope summary. */
+  async getAccessScope(entityType?: string): Promise<CrmAccessScopeSummaryData> {
+    return this.service.getAccessScope(entityType);
   }
 
   /** Queries tenant commercial assignees (users/teams). */

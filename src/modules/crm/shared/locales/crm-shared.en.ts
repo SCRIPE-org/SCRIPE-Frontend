@@ -153,6 +153,27 @@ export const en = {
       kindOrganization: "Organization",
       kindPerson: "Person",
     },
+    scope: {
+      restrictedPipelinesNotice:
+        "One or more restricted pipelines require explicit pipeline access even for organization-wide readers.",
+      filterAllAccessible: "All Accessible",
+      filterMine: "Owned by Me",
+      filterMyTeam: "My Team",
+      filterUnassigned: "Unassigned",
+      filterOwnerPlaceholder: "Filter by owner...",
+      filterTeamPlaceholder: "Filter by team...",
+      clearScopeFilters: "Clear filters",
+      reassignVisibilityLossWarning:
+        "Reassigning this record to another owner may remove it from your visible workspace under your current record access scope.",
+      visibilityDefaultsTitle: "Organization-Wide Record Visibility Defaults",
+      visibilityDefaultsSubtitle:
+        "Baseline intra-tenant visibility applied per entity when a role permission does not define an explicit Record Scope.",
+      leadVisibilityLabel: "Leads Default Visibility",
+      opportunityVisibilityLabel: "Opportunities Default Visibility",
+      accountVisibilityLabel: "Accounts Default Visibility",
+      contactVisibilityLabel: "Contacts Default Visibility",
+      activityVisibilityLabel: "Activities Default Visibility",
+    },
   },
   crmShared: {
     title: "CRM Shared Foundations",

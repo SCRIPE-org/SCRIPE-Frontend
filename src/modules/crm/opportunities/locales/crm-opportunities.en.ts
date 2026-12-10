@@ -296,6 +296,12 @@ export const en = {
         ownerRequiredError: "Commercial representative is required.",
         reasonLabel: "Assignment Reason (Optional)",
         reasonPlaceholder: "Notes on reassignment...",
+        dangerTakeoverWarning:
+          "Governed Action: Transferring another owner's deal logs an immutable audit entry and immediately notifies the displaced owner.",
+        dangerReasonLabel: "Audit Reason (Required, min 5 chars)",
+        dangerReasonPlaceholder: "Explain why you are reassigning this deal from its current owner...",
+        dangerReasonRequiredError:
+          "An audit reason of at least 5 characters is required when reassigning another user's deal.",
         submit: "Update Owner",
         reps: {
           rep1: "Ahmed El-Shenawy — Commercial Director",
@@ -397,6 +403,25 @@ export const en = {
       handoffLoggedBtn: "Handoff Logged on Timeline",
       dispatchingBtn: "Dispatching...",
       requestHqHandoffBtn: "Request HQ Fulfillment Handoff",
+    },
+    approvals: {
+      title: "Commercial Workflow Approvals",
+      recordsCount: "{{count}} decisions",
+      gateSummary: "Transition to {{stage}} requires {{quorum}} approval",
+      satisfiedBadge: "Approved",
+      pendingBadge: "Pending Approval",
+      requiredRolesLabel: "Required Roles",
+      historyTitle: "Recorded Approval Decisions",
+      recordTitle: "Record Approval Decision",
+      targetStageLabel: "Target Stage",
+      roleLabel: "Approver Role",
+      notesLabel: "Decision Notes (Optional)",
+      notesPlaceholder: "Commercial rationale, discount justification, or sign-off notes...",
+      approveBtn: "Approve Transition",
+      rejectBtn: "Reject",
+      approvedToast: "Approval recorded successfully.",
+      rejectedToast: "Transition rejection recorded.",
+      decisionErrorToast: "Unable to record approval decision.",
     },
     tabs: {
       overview: "Overview & Playbook",

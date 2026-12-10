@@ -1,5 +1,9 @@
 import type { CrmWorkflowEntity } from "../entities/CrmWorkflowEntity";
-import type { UpdateDefaultPipelineInput } from "../models/crm-workflow.types";
+import type {
+  CrmPipelineAccessEntry,
+  UpdateDefaultPipelineInput,
+  UpsertPipelineAccessInput,
+} from "../models/crm-workflow.types";
 
 /** Repository contract mediating relational CRM pipeline domain entities. */
 export interface ICrmWorkflowRepository {
@@ -17,4 +21,10 @@ export interface ICrmWorkflowRepository {
     stageKeyToRemove: string,
     replacementStageKey: string,
   ): Promise<{ migratedRecordCount: number }>;
+  getPipelineAccess(pipelineId: string): Promise<CrmPipelineAccessEntry[]>;
+  upsertPipelineAccess(
+    pipelineId: string,
+    input: UpsertPipelineAccessInput,
+  ): Promise<CrmPipelineAccessEntry>;
+  revokePipelineAccess(pipelineId: string, accessEntryId: string): Promise<boolean>;
 }

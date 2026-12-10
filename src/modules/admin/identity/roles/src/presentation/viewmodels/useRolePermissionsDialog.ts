@@ -38,6 +38,7 @@ import { qk } from "@core/common/query-keys";
 import {
   diffPermissionAssignmentSnapshots,
   extractRolePermissionAssignment,
+  normalizeRolePermissionRecordScope,
   normalizeRolePermissionScope,
   snapshotPermissionAssignments,
   type PermissionAssignmentSnapshot,
@@ -300,6 +301,7 @@ export function useRolePermissionsDialog({
       const permissions: Array<{
         permissionId: string;
         scopeOverride: string | null;
+        recordScope: string | null;
         restrictedFields: string[];
       }> = [];
 
@@ -312,6 +314,7 @@ export function useRolePermissionsDialog({
         permissions.push({
           permissionId: permId,
           scopeOverride: normalizeRolePermissionScope(a.scopeOverride, allowAllTenants) ?? null,
+          recordScope: normalizeRolePermissionRecordScope(a.recordScope) ?? null,
           restrictedFields: a.restrictedFields ?? [],
         });
       }
@@ -388,6 +391,7 @@ export function useRolePermissionsDialog({
       next.set(code, {
         ...assignment,
         scopeOverride: normalizeRolePermissionScope(assignment.scopeOverride, allowAllTenants),
+        recordScope: normalizeRolePermissionRecordScope(assignment.recordScope),
       });
       return next;
     });

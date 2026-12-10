@@ -233,7 +233,7 @@ export function useLeadsCrudConfig(params: UseLeadsCrudConfigParams) {
         canDelete: false,
       },
       viewModes: ["Table", "Kanban", "CardGrid", "SplitPane"],
-      defaultView: (defaultDealViewMode as CrudViewMode) || "Table",
+      defaultView: (defaultDealViewMode as CrudViewMode) || "Kanban",
       kanbanGroupField: "stageKey",
       workflowKanbanConfig: {
         enableKeyboardMove: true,

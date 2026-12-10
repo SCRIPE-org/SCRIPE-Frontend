@@ -12,6 +12,54 @@
 /** Scopes an operator explicitly picked. The seed default ("Tenant") is NOT one. */
 export const EXPLICIT_SCOPES = new Set(["own", "own_tenant", "hierarchy", "all_tenants"]);
 
+/** Explicit intra-tenant record scopes. */
+export const EXPLICIT_RECORD_SCOPES = new Set([
+  "own",
+  "unassigned",
+  "team",
+  "managed_teams",
+  "direct_reports",
+  "reporting_tree",
+  "branch",
+  "department",
+  "operational_unit",
+  "pipeline_all",
+  "tenant_all",
+]);
+
+/** Map a stored intra-tenant record scope value to its localized label. */
+export function recordScopeLabel(
+  t: (key: string) => string,
+  recordScope?: string | null,
+): string {
+  switch (recordScope?.toLowerCase()) {
+    case "own":
+      return t("role.recordScopeOwn");
+    case "unassigned":
+      return t("role.recordScopeUnassigned");
+    case "team":
+      return t("role.recordScopeTeam");
+    case "managed_teams":
+      return t("role.recordScopeManagedTeams");
+    case "direct_reports":
+      return t("role.recordScopeDirectReports");
+    case "reporting_tree":
+      return t("role.recordScopeReportingTree");
+    case "branch":
+      return t("role.recordScopeBranch");
+    case "department":
+      return t("role.recordScopeDepartment");
+    case "operational_unit":
+      return t("role.recordScopeOperationalUnit");
+    case "pipeline_all":
+      return t("role.recordScopePipelineAll");
+    case "tenant_all":
+      return t("role.recordScopeTenantAll");
+    default:
+      return t("role.recordScopeDefault");
+  }
+}
+
 /** Map a stored scope value to an existing locale label (no new keys). */
 export function scopeLabel(t: (key: string) => string, scope?: string | null): string {
   switch (scope) {

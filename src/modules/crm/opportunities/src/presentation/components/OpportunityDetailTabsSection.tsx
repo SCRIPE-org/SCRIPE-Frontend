@@ -2,12 +2,16 @@
 
 import { Card } from "@core/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@core/ui/tabs";
-import { ActivityTimeline } from "@modules/crm";
+import { ActivityTimeline, type CrmWorkflowDefinition } from "@modules/crm";
+import type { CrmScopedRoleDefinition } from "@modules/crm/shared";
 import type {
   CrmOpportunity,
+  CrmOpportunityApprovalDecision,
   CrmOpportunityStageHistory,
   DealContactRole,
+  RecordOpportunityApprovalInput,
 } from "../../domain/entities/OpportunityEntity";
+import { OpportunityApprovalsCard } from "./OpportunityApprovalsCard";
 import { OpportunityAuditTimeline } from "./OpportunityAuditTimeline";
 import { OpportunityCommercialAndCommitteeSection } from "./OpportunityCommercialAndCommitteeSection";
 import { OpportunityCommercialQuoteAndPlaybookSection } from "./OpportunityCommercialQuoteAndPlaybookSection";
@@ -20,6 +24,11 @@ export interface OpportunityDetailTabsSectionProps {
   readonly opp: CrmOpportunity;
   readonly stageHistory: CrmOpportunityStageHistory[];
   readonly contactRoles: DealContactRole[];
+  readonly activeDealWorkflow?: CrmWorkflowDefinition | null;
+  readonly crmRoles?: readonly CrmScopedRoleDefinition[];
+  readonly approvals?: readonly CrmOpportunityApprovalDecision[];
+  readonly isRecordingApproval?: boolean;
+  readonly onRecordApproval?: (input: RecordOpportunityApprovalInput) => Promise<boolean>;
   readonly fulfillmentRequested: boolean;
   readonly isRequestingFulfillment: boolean;
   readonly submitError: string | null;
@@ -41,6 +50,11 @@ export function OpportunityDetailTabsSection({
   opp,
   stageHistory,
   contactRoles,
+  activeDealWorkflow,
+  crmRoles = [],
+  approvals = [],
+  isRecordingApproval = false,
+  onRecordApproval,
   fulfillmentRequested,
   isRequestingFulfillment,
   submitError,
@@ -73,6 +87,16 @@ export function OpportunityDetailTabsSection({
 
       <TabsContent value="overview" forceMount className="space-y-4 data-[state=inactive]:hidden">
         <OpportunityCommercialQuoteAndPlaybookSection opp={opp} isRtl={isRtl} mode="playbook" />
+        <OpportunityApprovalsCard
+          t={t}
+          isRtl={isRtl}
+          opp={opp}
+          activeDealWorkflow={activeDealWorkflow}
+          crmRoles={crmRoles}
+          approvals={approvals}
+          isRecordingApproval={isRecordingApproval}
+          onRecordApproval={onRecordApproval}
+        />
         <OpportunityHqFulfillmentHandoffCard
           t={t}
           opp={opp}

@@ -1,7 +1,11 @@
 import type { CrmWorkflowEntity } from "../../domain/entities/CrmWorkflowEntity";
 import type { ICrmWorkflowRepository } from "../../domain/interfaces/ICrmWorkflowRepository";
 import type { ICrmWorkflowService } from "../../domain/interfaces/ICrmWorkflowService";
-import type { UpdateDefaultPipelineInput } from "../../domain/models/crm-workflow.types";
+import type {
+  CrmPipelineAccessEntry,
+  UpdateDefaultPipelineInput,
+  UpsertPipelineAccessInput,
+} from "../../domain/models/crm-workflow.types";
 import { CrmWorkflowMapper } from "../mappers/CrmWorkflowMapper";
 
 /** Concrete repository mapping raw relational pipeline DTOs into `CrmWorkflowEntity`. */
@@ -53,5 +57,25 @@ export class CrmWorkflowRepository implements ICrmWorkflowRepository {
     replacementStageKey: string,
   ): Promise<{ migratedRecordCount: number }> {
     return this.service.replacePipelineStage(pipelineId, stageKeyToRemove, replacementStageKey);
+  }
+
+  /** Lists active ACL entries governing a restricted CRM pipeline. */
+  async getPipelineAccess(pipelineId: string): Promise<CrmPipelineAccessEntry[]> {
+    const rows = await this.service.getPipelineAccess(pipelineId);
+    return rows.map((row) => CrmWorkflowMapper.toPipelineAccessEntry(row));
+  }
+
+  /** Grants or updates a User or Team ACL entry on a CRM pipeline. */
+  async upsertPipelineAccess(
+    pipelineId: string,
+    input: UpsertPipelineAccessInput,
+  ): Promise<CrmPipelineAccessEntry> {
+    const dto = await this.service.upsertPipelineAccess(pipelineId, input);
+    return CrmWorkflowMapper.toPipelineAccessEntry(dto);
+  }
+
+  /** Revokes a pipeline ACL entry by ID. */
+  async revokePipelineAccess(pipelineId: string, accessEntryId: string): Promise<boolean> {
+    return this.service.revokePipelineAccess(pipelineId, accessEntryId);
   }
 }

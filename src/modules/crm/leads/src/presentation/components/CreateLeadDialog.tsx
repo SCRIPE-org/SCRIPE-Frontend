@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useI18n } from "@core/providers/i18n-provider";
 import {
   Dialog,
@@ -43,7 +43,8 @@ export function CreateLeadDialog({
 }: CreateLeadDialogProps) {
   const { t, language } = useI18n();
   const isRtl = language === "ar";
-  const { baseCurrency, defaultDealCurrency, getConversionPreview } = useCrmCurrency();
+  const { baseCurrency, defaultDealCurrency, defaultLeadSource, getConversionPreview } =
+    useCrmCurrency();
 
   const [title, setTitle] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -51,11 +52,18 @@ export function CreateLeadDialog({
   const [companyName, setCompanyName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [source, setSource] = useState("Inbound");
+  const [source, setSource] = useState(defaultLeadSource || "Inbound");
   const [estimatedValue, setEstimatedValue] = useState("");
   const [currency, setCurrency] = useState(defaultDealCurrency || "SAR");
   const [notes, setNotes] = useState("");
   const [customFields, setCustomFields] = useState<Record<string, unknown>>({});
+
+  useEffect(() => {
+    if (open) {
+      setSource((prev) => (prev === "Inbound" && defaultLeadSource ? defaultLeadSource : prev));
+      setCurrency((prev) => prev || defaultDealCurrency || "SAR");
+    }
+  }, [open, defaultLeadSource, defaultDealCurrency]);
 
   const conversionPreview = getConversionPreview(Number(estimatedValue) || 0, currency);
 
@@ -66,7 +74,7 @@ export function CreateLeadDialog({
     setCompanyName("");
     setEmail("");
     setPhone("");
-    setSource("Inbound");
+    setSource(defaultLeadSource || "Inbound");
     setEstimatedValue("");
     setCurrency(defaultDealCurrency || "SAR");
     setNotes("");

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, Copy, GitBranch, Layers, Maximize2, Trash2 } from "lucide-react";
+import { CheckCircle2, Copy, GitBranch, Layers, Lock, Maximize2, Shield, Trash2 } from "lucide-react";
 import { Badge } from "@core/ui/badge";
 import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
@@ -18,6 +18,7 @@ export interface CrmWorkflowDirectoryCardProps {
   onCloneWorkflow: (workflowId: string) => void;
   onActivateWorkflow: (entityType: CrmWorkflowEntityType, workflowId: string) => void;
   onDeleteWorkflow: (workflowId: string) => void;
+  onManageAccess?: (workflow: CrmWorkflowDefinition) => void;
 }
 
 /**
@@ -33,6 +34,7 @@ export function CrmWorkflowDirectoryCard({
   onCloneWorkflow,
   onActivateWorkflow,
   onDeleteWorkflow,
+  onManageAccess,
 }: CrmWorkflowDirectoryCardProps) {
   const orderedStages = [...wf.stages].sort((a, b) => a.sortOrder - b.sortOrder);
 
@@ -61,6 +63,12 @@ export function CrmWorkflowDirectoryCard({
               ) : (
                 <Badge variant="outline" className="text-[10px] text-nx-ink-2">
                   {t("crmWorkflows.pipelinesPage.templateDraftBadge")}
+                </Badge>
+              )}
+              {wf.accessMode === "Restricted" && (
+                <Badge variant="warning" className="text-[10px]">
+                  <Lock className="w-2.5 h-2.5 me-1" />
+                  {t("crmWorkflows.pipelinesPage.accessControl.modeRestricted")}
                 </Badge>
               )}
               <span className="text-[10px] font-mono text-nx-ink-3">
@@ -112,6 +120,20 @@ export function CrmWorkflowDirectoryCard({
           </Button>
           {canManagePipelines && (
             <>
+              {onManageAccess && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-7 px-2 text-xs"
+                  onClick={() => onManageAccess(wf)}
+                  data-testid={`workflow-access-${wf.id}`}
+                  title={t("crmWorkflows.pipelinesPage.accessControl.manageAccessBtn")}
+                  aria-label={t("crmWorkflows.pipelinesPage.accessControl.manageAccessBtn")}
+                >
+                  <Shield className="w-3 h-3" />
+                </Button>
+              )}
               <Button
                 type="button"
                 size="sm"

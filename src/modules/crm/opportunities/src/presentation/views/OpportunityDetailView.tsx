@@ -11,6 +11,7 @@ import { ArrowLeft, ShieldAlert } from "lucide-react";
 import {
   CRM_PERMISSIONS,
   CrmShell,
+  useCrmWorkflowGovernanceQuery,
   useCrmWorkflowsStore,
   type CrmWorkflowTransitionSubmitPayload,
   type EvaluatedWorkflowTransition,
@@ -40,6 +41,7 @@ export function OpportunityDetailView({ opportunityId }: OpportunityDetailViewPr
   const isRtl = language === "ar";
   const canViewDeal = usePermission(CRM_PERMISSIONS.OPPORTUNITIES_READ);
   const activeDealWorkflow = useCrmWorkflowsStore((s) => s.getActiveWorkflow("deal"));
+  const { crmRoles } = useCrmWorkflowGovernanceQuery();
 
   const {
     loading,
@@ -47,10 +49,12 @@ export function OpportunityDetailView({ opportunityId }: OpportunityDetailViewPr
     data,
     pipeline,
     contactRoles,
+    approvals,
     isAssignOwnerOpen,
     setIsAssignOwnerOpen,
     fulfillmentRequested,
     isSubmitting,
+    isRecordingApproval,
     submitError,
     setSubmitError,
     handleMoveStage,
@@ -58,6 +62,7 @@ export function OpportunityDetailView({ opportunityId }: OpportunityDetailViewPr
     handleRequestFulfillment,
     handleAddContactRole,
     handleRemoveContactRole,
+    handleRecordApproval,
   } = useOpportunityDetailViewModel(opportunityId, canViewDeal);
 
   const [isRequestingFulfillment, setIsRequestingFulfillment] = useState(false);
@@ -89,6 +94,7 @@ export function OpportunityDetailView({ opportunityId }: OpportunityDetailViewPr
       { ...oppRecord, stageKey: fromKey },
       toKey,
       isRtl,
+      { crmRoles, approvals },
     );
     if (evalResult.status === "blocked") {
       setSubmitError(evalResult.reason || t("crmOpportunities.kanban.stageMoveFailed"));
@@ -169,6 +175,23 @@ export function OpportunityDetailView({ opportunityId }: OpportunityDetailViewPr
   const currentIdx = stages.findIndex((s) => s.key === opp.stageKey);
   const nextForwardKey = stages[currentIdx + 1]?.key ?? "default.qualification";
 
+  const evaluatedStages = stages.map((st) => {
+    if (!isOpen || st.key === opp.stageKey) return st;
+    const toKey =
+      st.key === "terminal-won"
+        ? "default.closed_won"
+        : st.key === "terminal-lost"
+          ? "default.closed_lost"
+          : st.key;
+    const evalRes = evaluateDealStageTransition(opp, toKey, isRtl, { crmRoles, approvals });
+    return {
+      ...st,
+      isBlocked: !evalRes.allowed,
+      blockedReason: !evalRes.allowed ? evalRes.reason : undefined,
+      requiresApproval: Boolean(evalRes.approvalRequirement?.required),
+    };
+  });
+
   const handleRequestFulfillmentHandoff = async () => {
     setIsRequestingFulfillment(true);
     await handleRequestFulfillment();
@@ -215,7 +238,7 @@ export function OpportunityDetailView({ opportunityId }: OpportunityDetailViewPr
           t={t}
           opp={opp}
           isOpen={isOpen}
-          stages={stages}
+          stages={evaluatedStages}
           currentSortOrder={stages[currentIdx]?.order ?? 1}
           onSelectStageStep={(stageKey) => {
             void openTransitionForStage(stageKey);
@@ -230,6 +253,11 @@ export function OpportunityDetailView({ opportunityId }: OpportunityDetailViewPr
           opp={opp}
           stageHistory={stageHistory}
           contactRoles={contactRoles}
+          activeDealWorkflow={activeDealWorkflow}
+          crmRoles={crmRoles}
+          approvals={approvals}
+          isRecordingApproval={isRecordingApproval}
+          onRecordApproval={handleRecordApproval}
           fulfillmentRequested={fulfillmentRequested}
           isRequestingFulfillment={isRequestingFulfillment}
           submitError={submitError}

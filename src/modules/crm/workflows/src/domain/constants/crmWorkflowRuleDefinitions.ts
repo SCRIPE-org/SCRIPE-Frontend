@@ -183,6 +183,22 @@ export const CRM_RULE_CATALOG_DEFINITIONS: CrmWorkflowRuleCatalogTemplate[] = [
     defaultConfig: { taskSubject: "Follow up on stage transition", dueInDays: "2" },
   },
   {
+    ruleTypeKey: "action.assign_role_action",
+    category: "actions",
+    titleEn: "Assign stage action / handoff to workflow role",
+    titleAr: "إسناد إجراء أو تسليم المرحلة إلى دور مسار العمل",
+    descriptionEn:
+      "Notify members of a workflow role (or reporting manager/team lead), log a role-tagged SLA action item, and optionally transfer record ownership.",
+    descriptionAr:
+      "إشعار أعضاء دور محدد في مسار العمل (أو المدير المباشر/قائد الفريق) وتسجيل مهمة متابعة مرتبطة بالدور مع خيار نقل الملكية.",
+    defaultConfig: {
+      targetRoleKey: "pipe_role:sales_manager",
+      actionTitle: "Review and action stage handoff",
+      dueInDays: "2",
+      reassignOwner: "false",
+    },
+  },
+  {
     ruleTypeKey: "action.update_field",
     category: "actions",
     titleEn: "Update record field or win probability",

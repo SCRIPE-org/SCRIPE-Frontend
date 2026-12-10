@@ -101,7 +101,7 @@ const tenantScopedStorage: StateStorage = {
 /** Client-only UI preference defaults (zero server/domain entities). */
 export const DEFAULT_CRM_CLIENT_PREFS = {
   activeScopeKey: "platform:anon",
-  defaultDealViewMode: "Table" as "Kanban" | "Table" | "SplitPane",
+  defaultDealViewMode: "Kanban" as "Kanban" | "Table" | "SplitPane",
   boardSettings: {
     swimlaneMode: "none" as const,
     cardDensity: "Standard" as const,
