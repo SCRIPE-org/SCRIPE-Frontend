@@ -103,4 +103,25 @@ describe("PermissionConfigDialog split RecordScope and tenant boundary controls"
       }),
     );
   });
+
+  it("hides unsupported RecordScope controls on non-CRM permissions", () => {
+    const onSave = vi.fn();
+
+    render(
+      <PermissionConfigDialog
+        open
+        onOpenChange={vi.fn()}
+        permission={{
+          id: "perm-users-delete",
+          code: "users.delete",
+          displayName: "Delete Users",
+          resource: "users",
+        }}
+        allowAllTenants={false}
+        onSave={onSave}
+      />,
+    );
+
+    expect(screen.getByText("role.recordScopeNotApplicable")).toBeInTheDocument();
+  });
 });

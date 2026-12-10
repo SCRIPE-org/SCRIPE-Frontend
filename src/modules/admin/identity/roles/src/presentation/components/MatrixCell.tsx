@@ -15,7 +15,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { cn } from "@core/common/utils";
 import type { Permission } from "@modules/identity/permissions";
 import { PermissionConfigDialog } from "./PermissionConfigDialog";
-import { EXPLICIT_RECORD_SCOPES, EXPLICIT_SCOPES, recordScopeLabel, scopeLabel } from "./scope-label";
+import { effectiveScopeBadgeLabel, EXPLICIT_RECORD_SCOPES, EXPLICIT_SCOPES } from "./scope-label";
 import type { PermissionAssignmentJson } from "../../domain/types/PermissionTypes";
 
 /**
@@ -82,13 +82,11 @@ export function MatrixCell({
   const restrictionsSuffix = hasRestrictions
     ? ` ${t("role.restrictedFieldsCount", { count: assignment!.restrictedFields!.length })}`
     : "";
-  const recordScopeSuffix = assignment?.recordScope
-    ? ` · ${t("role.recordScopeLabel")}: ${recordScopeLabel(t, assignment.recordScope)}`
-    : "";
-  const label = `${permission.getLocalizedName(language)} — ${scopeOverrideText}: ${scopeLabel(
+  const label = `${permission.getLocalizedName(language)} — ${scopeOverrideText}: ${effectiveScopeBadgeLabel(
     t,
     assignment?.scopeOverride,
-  )}${recordScopeSuffix}${restrictionsSuffix}`;
+    assignment?.recordScope,
+  )}${restrictionsSuffix}`;
 
   return (
     <span className={cn("inline-flex items-center justify-center gap-0.5", className)}>

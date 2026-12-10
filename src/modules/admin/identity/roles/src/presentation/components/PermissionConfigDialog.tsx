@@ -58,6 +58,7 @@ export interface PermissionConfigDialogProps {
     code: string;
     displayName: string;
     resource?: string;
+    supportedRecordScopes?: readonly string[];
   };
   currentAssignment?: PermissionAssignmentJson;
   /** Whether cross-tenant `all_tenants` scope option may be offered (false for tenant roles). */
@@ -85,6 +86,56 @@ function resolveInitialRecordScope(currentAssignment?: PermissionAssignmentJson)
     return RecordScopes.Own;
   }
   return RecordScopes.Default;
+}
+
+function getSupportedRecordScopesForPermission(
+  permissionCode: string,
+  explicitSupported?: readonly string[],
+): string[] {
+  if (explicitSupported && explicitSupported.length > 0) {
+    return Array.from(new Set([RecordScopes.Default, ...explicitSupported]));
+  }
+
+  const normalized = permissionCode.trim().toLowerCase();
+  const isCrmRecordPermission =
+    normalized.startsWith("crm.leads.") ||
+    normalized.startsWith("crm.opportunities.") ||
+    normalized.startsWith("crm.accounts.") ||
+    normalized.startsWith("crm.contacts.") ||
+    normalized.startsWith("crm.activities.") ||
+    normalized.startsWith("crm.reports.") ||
+    normalized.startsWith("crm.exports.");
+
+  if (!isCrmRecordPermission) {
+    return [];
+  }
+
+  const scopes: string[] = [
+    RecordScopes.Default,
+    RecordScopes.Own,
+    RecordScopes.Team,
+    RecordScopes.ManagedTeams,
+    RecordScopes.DirectReports,
+  ];
+
+  const isReadLike =
+    normalized.endsWith(".read") ||
+    normalized.endsWith(".view") ||
+    normalized.startsWith("crm.reports.") ||
+    normalized.startsWith("crm.exports.");
+
+  if (isReadLike) {
+    scopes.push(RecordScopes.ReportingTree);
+  }
+  if (normalized.startsWith("crm.leads.")) {
+    scopes.push(RecordScopes.Unassigned);
+  }
+  if (normalized.startsWith("crm.leads.") || normalized.startsWith("crm.opportunities.")) {
+    scopes.push(RecordScopes.PipelineAll);
+  }
+
+  scopes.push(RecordScopes.TenantAll);
+  return scopes;
 }
 
 /**
@@ -183,15 +234,19 @@ export function PermissionConfigDialog({
     const assignment: PermissionAssignmentJson = {
       permissionId: permission.id,
       scopeOverride: scope === PermissionScopes.Default ? undefined : scope,
-      recordScope: recordScope === RecordScopes.Default ? undefined : recordScope,
+      recordScope:
+        supportsRecordScope && recordScope !== RecordScopes.Default ? recordScope : undefined,
       restrictedFields: finalFields.length > 0 ? finalFields : undefined,
     };
     onSave(assignment);
     onOpenChange(false);
   };
 
-  // Intra-tenant Record Access Scope options (Bound Grant Axis 2)
-  const recordScopeOptions = [
+  const supportedRecordScopeValues = getSupportedRecordScopesForPermission(
+    permission.code,
+    permission.supportedRecordScopes,
+  );
+  const allRecordScopeOptions = [
     { value: RecordScopes.Default, label: t("role.recordScopeDefault") },
     { value: RecordScopes.Own, label: t("role.recordScopeOwn") },
     { value: RecordScopes.Unassigned, label: t("role.recordScopeUnassigned") },
@@ -205,6 +260,10 @@ export function PermissionConfigDialog({
     { value: RecordScopes.PipelineAll, label: t("role.recordScopePipelineAll") },
     { value: RecordScopes.TenantAll, label: t("role.recordScopeTenantAll") },
   ];
+  const recordScopeOptions = allRecordScopeOptions.filter((opt) =>
+    supportedRecordScopeValues.includes(opt.value),
+  );
+  const supportsRecordScope = recordScopeOptions.length > 0;
 
   // Organization / Tenant Boundary options (Bound Grant Axis 1)
   const scopeOptions = [
@@ -260,16 +319,24 @@ export function PermissionConfigDialog({
                 <bdi dir="ltr">{permissionResource}</bdi>
               </Badge>
             </div>
-            <GenericSelect
-              type="single"
-              options={recordScopeOptions}
-              value={recordScope}
-              onValueChange={(val: string | string[]) => setRecordScope(val as string)}
-              placeholder={t("role.recordScopeDefault")}
-              disabled={isReadOnly}
-              aria-labelledby="permission-record-scope-label"
-            />
-            <p className="text-xs text-nx-ink-3">{t("role.recordScopeHint")}</p>
+            {supportsRecordScope ? (
+              <>
+                <GenericSelect
+                  type="single"
+                  options={recordScopeOptions}
+                  value={recordScope}
+                  onValueChange={(val: string | string[]) => setRecordScope(val as string)}
+                  placeholder={t("role.recordScopeDefault")}
+                  disabled={isReadOnly}
+                  aria-labelledby="permission-record-scope-label"
+                />
+                <p className="text-xs text-nx-ink-3">{t("role.recordScopeHint")}</p>
+              </>
+            ) : (
+              <p className="rounded-nx-sm border border-nx-line bg-nx-surface px-3 py-2 text-xs text-nx-ink-2">
+                {t("role.recordScopeNotApplicable")}
+              </p>
+            )}
           </div>
 
           {/* ── Organization / Tenant Boundary (Bound Grant Axis 1) ── */}

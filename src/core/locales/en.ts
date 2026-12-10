@@ -264,6 +264,8 @@ export const en = {
     recordScopeOperationalUnit: "Assigned Operational Scope",
     recordScopePipelineAll: "Assigned Pipelines Only",
     recordScopeTenantAll: "All Organization Records",
+    recordScopeNotApplicable:
+      "Record-level scope does not apply to this capability; organization boundary controls access.",
     bulkScope: "Apply to All Permissions",
     applyToAll: "Select to apply to all permissions",
     name: "Name",

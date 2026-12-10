@@ -250,6 +250,8 @@ export const ar = {
     recordScopeOperationalUnit: "النطاق التشغيلي المخصص",
     recordScopePipelineAll: "مسارات البيع المخصصة فقط",
     recordScopeTenantAll: "جميع سجلات المنشأة",
+    recordScopeNotApplicable:
+      "لا ينطبق نطاق السجلات التفصيلي على هذه الصلاحية؛ تتحكم حدود المنشأة في الوصول.",
     bulkScope: "تطبيق على كل الصلاحيات",
     applyToAll: "اختر ليتم التطبيق على كل الصلاحيات",
     scopeOverride: "تجاوز النطاق",
