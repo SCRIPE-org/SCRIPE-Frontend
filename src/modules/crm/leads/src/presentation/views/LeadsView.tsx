@@ -389,6 +389,7 @@ export function LeadsView() {
         evalResult={transitionEvalResult}
         onSubmit={handleTransitionSubmit}
         isSubmitting={isSubmitting}
+        submitError={submitError}
       />
     </CrmShell>
   );

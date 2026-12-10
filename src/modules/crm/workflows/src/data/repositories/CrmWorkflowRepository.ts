@@ -30,6 +30,12 @@ export class CrmWorkflowRepository implements ICrmWorkflowRepository {
     return rows.map((dto) => CrmWorkflowMapper.toEntity(dto));
   }
 
+  /** Retrieves canonical bilingual Deal and Lead pipeline templates from the backend catalog. */
+  async getPipelineTemplates(): Promise<CrmWorkflowEntity[]> {
+    const rows = await this.service.getPipelineTemplates();
+    return rows.map((dto) => CrmWorkflowMapper.toEntity(dto));
+  }
+
   /** Saves or creates a CRM workflow pipeline definition and returns the mapped entity. */
   async savePipeline(
     pipelineId: string,

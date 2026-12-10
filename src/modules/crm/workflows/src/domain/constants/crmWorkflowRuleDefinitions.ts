@@ -24,7 +24,7 @@ export const CRM_RULE_CATALOG_DEFINITIONS: CrmWorkflowRuleCatalogTemplate[] = [
     descriptionAr:
       "يتطلب موافقة صريحة من الدور أو المسؤول المحدد (نصاب فردي أو إجماع) قبل الانتقال إلى المرحلة المستهدفة.",
     defaultConfig: {
-      principals: "role:sales_manager,principal:record.owner_manager",
+      principals: "pipe_role:deal_desk,principal:record.owner_manager",
       quorum: "any",
     },
   },
@@ -39,9 +39,9 @@ export const CRM_RULE_CATALOG_DEFINITIONS: CrmWorkflowRuleCatalogTemplate[] = [
       "توجيه الصفقات الكبرى عبر مستويات اعتماد متدرجة حسب القيمة المالية ونصاب الموافقة.",
     defaultConfig: {
       tier1MinAmount: "100000",
-      tier1Roles: "role:sales_manager",
+      tier1Roles: "pipe_role:deal_desk",
       tier2MinAmount: "500000",
-      tier2Roles: "role:commercial_director,role:finance_controller",
+      tier2Roles: "pipe_role:commercial_director,pipe_role:finance_gatekeeper",
       quorum: "all",
     },
   },
@@ -102,7 +102,7 @@ export const CRM_RULE_CATALOG_DEFINITIONS: CrmWorkflowRuleCatalogTemplate[] = [
     descriptionAr:
       "السماح فقط للمستخدمين الذين يطابقون الدور أو المسؤول النسبى أو الصلاحية المحددة.",
     defaultConfig: {
-      principals: "role:sales_manager,principal:record.owner",
+      principals: "pipe_role:deal_desk,principal:record.owner",
       permissions: "crm.opportunities.stage.override",
       quorum: "any",
     },
@@ -192,7 +192,7 @@ export const CRM_RULE_CATALOG_DEFINITIONS: CrmWorkflowRuleCatalogTemplate[] = [
     descriptionAr:
       "إشعار أعضاء دور محدد في مسار العمل (أو المدير المباشر/قائد الفريق) وتسجيل مهمة متابعة مرتبطة بالدور مع خيار نقل الملكية.",
     defaultConfig: {
-      targetRoleKey: "pipe_role:sales_manager",
+      targetRoleKey: "pipe_role:deal_desk",
       actionTitle: "Review and action stage handoff",
       dueInDays: "2",
       reassignOwner: "false",

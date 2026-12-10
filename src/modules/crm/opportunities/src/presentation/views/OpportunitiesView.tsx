@@ -15,6 +15,7 @@ import {
   useCrmAccessScope,
   useCrmClientPrefsStore,
   useCrmCurrency,
+  useCrmWorkflowGovernanceQuery,
   useCrmWorkflowsStore,
   CrmWorkflowTransitionDialog,
   type CrmWorkflowTransitionSubmitPayload,
@@ -58,6 +59,7 @@ export function OpportunitiesView() {
   const workflows = useCrmWorkflowsStore((s) => s.workflows);
   const activeDealWorkflowId = useCrmWorkflowsStore((s) => s.activeDealWorkflowId);
   const setActiveWorkflow = useCrmWorkflowsStore((s) => s.setActiveWorkflow);
+  const { crmRoles } = useCrmWorkflowGovernanceQuery();
   const dealWorkflows = workflows.filter((w) => w.entityType === "deal");
   const [appliedDefaultPipeline, setAppliedDefaultPipeline] = useState(false);
 
@@ -153,7 +155,7 @@ export function OpportunitiesView() {
   };
   const openTransitionModal = useCallback(
     (opp: CrmOpportunity, targetStageKey: string) => {
-      const evalResult = evaluateDealStageTransition(opp, targetStageKey, isRtl);
+      const evalResult = evaluateDealStageTransition(opp, targetStageKey, isRtl, { crmRoles });
       if (evalResult.status === "blocked") {
         setSubmitError(
           evalResult.reason ||
@@ -161,10 +163,11 @@ export function OpportunitiesView() {
         );
         return;
       }
+      clearSubmitError();
       setTransitionTarget({ opportunity: opp, targetStageKey, evalResult });
       setIsTransitionDialogOpen(true);
     },
-    [isRtl, setSubmitError, t],
+    [clearSubmitError, crmRoles, isRtl, setSubmitError, t],
   );
 
   const handleOpportunityStageTransition = useCallback(
@@ -174,7 +177,7 @@ export function OpportunitiesView() {
       _dropEval?: DropEvaluationResult,
     ): Promise<boolean> => {
       if (opp.stageKey === targetStageKey) return true;
-      const evalResult = evaluateDealStageTransition(opp, targetStageKey, isRtl);
+      const evalResult = evaluateDealStageTransition(opp, targetStageKey, isRtl, { crmRoles });
       if (evalResult.status === "blocked") {
         setSubmitError(
           evalResult.reason ||
@@ -183,13 +186,14 @@ export function OpportunitiesView() {
         return false;
       }
       if (evalResult.status === "allowed_screen_required") {
+        clearSubmitError();
         setTransitionTarget({ opportunity: opp, targetStageKey, evalResult });
         setIsTransitionDialogOpen(true);
         return false;
       }
       return await handleMoveStageOptimistic(opp, targetStageKey);
     },
-    [handleMoveStageOptimistic, isRtl, setSubmitError, t],
+    [clearSubmitError, crmRoles, handleMoveStageOptimistic, isRtl, setSubmitError, t],
   );
 
   const handleTransitionDialogSubmit = useCallback(
@@ -252,6 +256,7 @@ export function OpportunitiesView() {
     onBulkAssign: bf.setBulkAssignIds,
     onBulkStage: bf.setBulkStageIds,
     onBulkExport: bf.handleExportSelected,
+    crmRoles,
   });
 
   const fromStage = pipelineStages?.find(
@@ -442,6 +447,7 @@ export function OpportunitiesView() {
           evalResult={transitionTarget?.evalResult}
           onSubmit={handleTransitionDialogSubmit}
           isSubmitting={isSubmitting}
+          submitError={submitError}
         />
       </div>
     </CrmShell>

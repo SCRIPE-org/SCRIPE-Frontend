@@ -92,6 +92,7 @@ export const ar = {
       cancelBtn: "إلغاء",
       submittingBtn: "جارٍ تأكيد الانتقال...",
       selectTransitionPath: "مسار الانتقال",
+      submitFailedFallback: "تعذر إتمام انتقال المرحلة.",
     },
     workflowEngine: {
       moveToStage: "الانتقال إلى {{stage}}",
@@ -157,7 +158,22 @@ export const ar = {
         revokeFailedError: "فشل إلغاء صلاحية الوصول للمسار.",
         modeUpdatedToast: "تم تحديث وضع الوصول للمسار.",
         modeUpdateFailedError: "فشل تحديث وضع الوصول للمسار.",
+        loadFailedError: "تعذر تحميل صلاحيات الوصول للمسار.",
+        retryBtn: "إعادة المحاولة",
+        emptyRestrictedLockoutWarning:
+          "تنبيه حظر: هذا المسار مقيد ولا توجد عليه أي صلاحيات وصول نشطة (0). لن يتمكن المستخدمون غير المخولين بالتجاوز من عرض أو تحريك الصفقات حتى يتم منح الوصول لمستخدم أو فريق واحد على الأقل.",
+        confirmEmptyRestrictedTitle: "تأكيد تفعيل الوضع المقيد بدون صلاحيات؟",
+        confirmEmptyRestrictedMessage:
+          "التحويل إلى الوضع المقيد مع وجود 0 صلاحيات وصول سيمنع المشغلين غير المخولين بالتجاوز من عرض أو تعديل سجلات هذا المسار فوراً. هل تريد المتابعة؟",
+        confirmEmptyRestrictedBtn: "تأكيد الوضع المقيد",
+        unknownPrincipalLabel: "طرف مخول",
       },
+      templatePickerLabel: "قالب البداية (اختياري)",
+      noTemplateOption: "بداية مبسطة بمرحلتين",
+      conflictBannerTitle: "تعارض في التحديث المتزامن",
+      conflictBannerMessage:
+        "تم تعديل هذا المسار من قِبل مسؤول آخر. يرجى إعادة تحميل أحدث إصدار قبل الحفظ.",
+      reloadLatestBtn: "إعادة تحميل أحدث مسار",
       crmSettingsBtn: "إعدادات CRM والحقول المخصصة",
       customFields: "الحقول المخصصة",
       workflowPreview: "التسلسل التفاعلي لمراحل مسار المبيعات الخمس",

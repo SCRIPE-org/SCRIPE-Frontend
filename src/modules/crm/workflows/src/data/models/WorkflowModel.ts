@@ -59,8 +59,11 @@ export interface RawPipelineAccessEntryDto {
   pipelineId: string;
   principalKind: string;
   principalId: string;
+  principalDisplayName?: string | null;
+  principalSubtitle?: string | null;
   accessLevel: string;
   grantedByUserId: string;
+  grantedAtUtc?: string;
   expiresAtUtc?: string | null;
-  createdAtUtc: string;
+  createdAtUtc?: string;
 }

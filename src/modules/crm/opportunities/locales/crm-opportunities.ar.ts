@@ -405,6 +405,10 @@ export const ar = {
       approvedToast: "تم تسجيل الاعتماد بنجاح.",
       rejectedToast: "تم تسجيل رفض الانتقال.",
       decisionErrorToast: "تعذر تسجيل قرار الاعتماد.",
+      tier1Label: "المستوى 1 (>= {{amount}})",
+      tier2Label: "المستوى 2 (>= {{amount}})",
+      statusApproved: "معتمد",
+      statusRejected: "مرفوض",
     },
     tabs: {
       overview: "نظرة عامة ودليل المرحلة",

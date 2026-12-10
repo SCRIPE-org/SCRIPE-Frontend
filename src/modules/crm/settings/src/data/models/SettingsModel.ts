@@ -27,6 +27,12 @@ export interface CrmTenantSettingsRawDto {
   autoSyncPartyKernelOnConvert?: boolean;
   customFieldsConfigJson?: string | null;
   workflowCanvasConfigJson?: string | null;
+  leadVisibilityDefault?: string;
+  opportunityVisibilityDefault?: string;
+  accountVisibilityDefault?: string;
+  contactVisibilityDefault?: string;
+  activityVisibilityDefault?: string;
+  defaultInboundTeamId?: string | null;
   rowVersion?: number | string;
 }
 

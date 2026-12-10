@@ -37,6 +37,7 @@ import {
 /** Settings navigation tab keys. */
 export type CrmSettingsTabKey =
   | "all"
+  | "visibility-defaults"
   | "pipeline-roles"
   | "sla-escalation"
   | "field-locking"
@@ -270,16 +271,33 @@ export function useCrmSettingsViewModel() {
     [patchDraft, setDefaultDealViewModePref, setDisplayCurrencyPrefs],
   );
 
+  const isLoadError = canManageSettings && settingsQuery.isError;
+  const loadErrorMessage =
+    settingsQuery.error instanceof Error ? settingsQuery.error.message : null;
+  const isHydrated =
+    canManageSettings &&
+    Boolean(settingsQuery.data) &&
+    !settingsQuery.isLoading &&
+    !settingsQuery.isError;
+
   const persistTenantAndUserSettings = useCallback(
     async (bannerText?: string) => {
+      if (!isHydrated) {
+        setErrorBanner(loadErrorMessage || t("crm.settings.loadFailedMessage"));
+        return;
+      }
       setErrorBanner(null);
       await persistMutation.mutateAsync({ nextDraft: draft, bannerText }).catch(() => undefined);
     },
-    [draft, persistMutation],
+    [draft, isHydrated, loadErrorMessage, persistMutation, t],
   );
 
   const { tenantRowVersion, userRowVersion, crmCustomFields } = draft;
   const resetAndPersistDefaults = useCallback(async () => {
+    if (!isHydrated) {
+      setErrorBanner(loadErrorMessage || t("crm.settings.loadFailedMessage"));
+      return;
+    }
     const resetDraft: CrmSettingsDraftState = {
       ...DEFAULT_CRM_SETTINGS_DRAFT,
       tenantRowVersion,
@@ -298,6 +316,8 @@ export function useCrmSettingsViewModel() {
       .mutateAsync({ nextDraft: resetDraft, bannerText: t("crm.settings.resetToast") })
       .catch(() => undefined);
   }, [
+    isHydrated,
+    loadErrorMessage,
     tenantRowVersion,
     userRowVersion,
     persistMutation,
@@ -391,6 +411,10 @@ export function useCrmSettingsViewModel() {
 
   return {
     canManageSettings,
+    isLoadError,
+    loadErrorMessage,
+    isHydrated,
+    refetchSettings: () => settingsQuery.refetch(),
     settings: settingsModel,
     recordPrincipals: catalogQuery.data?.recordPrincipals ?? DEFAULT_RECORD_PRINCIPALS,
     workflows: (pipelinesQuery.data ?? []) as CrmCustomFieldWorkflowSummary[],

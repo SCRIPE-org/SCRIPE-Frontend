@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { qk } from "@core/common/query-keys";
 import { useEnhancedToast } from "@core/hooks/use-enhanced-toast";
@@ -9,6 +9,7 @@ import { getCrmContainer } from "@modules/crm/di";
 import { useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
 import type { CrmWorkflowDefinition } from "../../domain/constants/crmWorkflowDefaults";
 import type {
+  CrmPipelineAccessEntry,
   CrmPipelineAccessLevel,
   CrmPipelineAccessMode,
   CrmPipelineAccessPrincipalKind,
@@ -20,7 +21,8 @@ export function useCrmPipelineAccessViewModel(
   workflow: CrmWorkflowDefinition | null,
   open: boolean,
 ) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const isAr = language === "ar";
   const { tenantId } = useCrmTenantScope();
   const queryClient = useSafeQueryClient();
   const { success: showSuccess, error: showError } = useEnhancedToast();
@@ -29,11 +31,13 @@ export function useCrmPipelineAccessViewModel(
   const [principalKind, setPrincipalKind] = useState<CrmPipelineAccessPrincipalKind>("User");
   const [principalId, setPrincipalId] = useState<string>("");
   const [principalLabel, setPrincipalLabel] = useState<string>("");
+  const [cachedLabels, setCachedLabels] = useState<Record<string, string>>({});
   const [accessLevel, setAccessLevel] = useState<CrmPipelineAccessLevel>("Participant");
   const [accessMode, setAccessMode] = useState<CrmPipelineAccessMode>(
     workflow?.accessMode ?? "Standard",
   );
   const [isUpdatingMode, setIsUpdatingMode] = useState(false);
+  const [confirmRestrictedOpen, setConfirmRestrictedOpen] = useState(false);
 
   const pipelineId = workflow?.backendPipelineId || workflow?.id || "";
   const aclQueryKey = ["crm", "pipeline-access", tenantId, pipelineId] as const;
@@ -48,6 +52,31 @@ export function useCrmPipelineAccessViewModel(
     queryClient,
   );
 
+  const assigneesLookupQuery = useQuery(
+    {
+      queryKey: ["crm", "pipeline-access-principals", tenantId],
+      queryFn: async () => {
+        const repo = getCrmContainer().settingsRepository;
+        if (typeof repo?.lookupAssignees !== "function") return [];
+        return repo.lookupAssignees("", "all", 100);
+      },
+      enabled: Boolean(open && pipelineId),
+      staleTime: 60_000,
+    },
+    queryClient,
+  );
+
+  const lookupLabelById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const item of assigneesLookupQuery.data ?? []) {
+      const name = isAr && item.displayNameAr ? item.displayNameAr : item.displayName;
+      if (item.id && name) {
+        map.set(item.id, name);
+      }
+    }
+    return map;
+  }, [assigneesLookupQuery.data, isAr]);
+
   const grantMutation = useMutation(
     {
       mutationFn: async () => {
@@ -61,6 +90,9 @@ export function useCrmPipelineAccessViewModel(
         });
       },
       onSuccess: async () => {
+        if (principalId && principalLabel) {
+          setCachedLabels((prev) => ({ ...prev, [principalId]: principalLabel }));
+        }
         setPrincipalId("");
         setPrincipalLabel("");
         await queryClient.invalidateQueries({ queryKey: aclQueryKey });
@@ -96,9 +128,10 @@ export function useCrmPipelineAccessViewModel(
     queryClient,
   );
 
-  const handleAccessModeChange = async (nextMode: CrmPipelineAccessMode) => {
+  const applyAccessModeChange = async (nextMode: CrmPipelineAccessMode) => {
     if (!workflow) return;
     setAccessMode(nextMode);
+    setConfirmRestrictedOpen(false);
     setIsUpdatingMode(true);
     try {
       await saveWorkflowAndSync({
@@ -119,11 +152,37 @@ export function useCrmPipelineAccessViewModel(
     }
   };
 
+  const entries = accessQuery.data ?? [];
+
+  const handleAccessModeChange = async (nextMode: CrmPipelineAccessMode) => {
+    if (!workflow) return;
+    if (nextMode === "Restricted" && !accessQuery.isLoading && entries.length === 0) {
+      setConfirmRestrictedOpen(true);
+      return;
+    }
+    await applyAccessModeChange(nextMode);
+  };
+
+  const resolveEntryLabel = (entry: CrmPipelineAccessEntry): string => {
+    return (
+      entry.principalDisplayName?.trim() ||
+      cachedLabels[entry.principalId] ||
+      lookupLabelById.get(entry.principalId) ||
+      t("crmWorkflows.pipelinesPage.accessControl.unknownPrincipalLabel")
+    );
+  };
+
   return {
-    entries: accessQuery.data ?? [],
+    entries,
     isLoadingEntries: accessQuery.isLoading,
+    isAccessLoadError: accessQuery.isError,
+    refetchAccess: () => accessQuery.refetch(),
     accessMode: workflow?.accessMode ?? accessMode,
     isUpdatingMode,
+    confirmRestrictedOpen,
+    setConfirmRestrictedOpen,
+    confirmRestrictedWithEmptyAcl: () => applyAccessModeChange("Restricted"),
+    resolveEntryLabel,
     principalKind,
     setPrincipalKind: (kind: CrmPipelineAccessPrincipalKind) => {
       setPrincipalKind(kind);

@@ -51,6 +51,7 @@ export interface CrmWorkflowsState {
     descriptionAr?: string;
     templateId?: string;
     cloneFromId?: string;
+    sourceWorkflow?: CrmWorkflowDefinition;
   }) => CrmWorkflowDefinition;
   cloneWorkflow: (
     workflowId: string,
@@ -226,12 +227,25 @@ export const useCrmWorkflowsStore = create<CrmWorkflowsState>()((set, get) => {
 
     saveWorkflowAndSync: async (updated) => {
       const saved = get().saveWorkflow(updated);
-      await syncWorkflowsToBackend(
+      const synced = await syncWorkflowsToBackend(
         get(),
         saved,
         reportSyncError,
         getCrmContainer().workflowRepository,
+        true,
       );
+      if (synced && typeof synced === "object") {
+        const refreshed: CrmWorkflowDefinition = {
+          ...saved,
+          backendPipelineId: synced.pipelineId || synced.id || saved.backendPipelineId,
+          rowVersion: synced.rowVersion || saved.rowVersion,
+          version: synced.version ?? saved.version,
+        };
+        set((state) => ({
+          workflows: state.workflows.map((w) => (w.id === refreshed.id ? refreshed : w)),
+        }));
+        return refreshed;
+      }
       return saved;
     },
 

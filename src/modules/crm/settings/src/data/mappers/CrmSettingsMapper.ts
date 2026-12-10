@@ -91,6 +91,12 @@ export class CrmSettingsMapper {
         autoSyncPartyKernelOnConvert: Boolean(tenant.autoSyncPartyKernelOnConvert ?? true),
         customFieldsConfigJson: tenant.customFieldsConfigJson ?? null,
         workflowCanvasConfigJson: tenant.workflowCanvasConfigJson ?? null,
+        leadVisibilityDefault: tenant.leadVisibilityDefault || "own",
+        opportunityVisibilityDefault: tenant.opportunityVisibilityDefault || "own",
+        accountVisibilityDefault: tenant.accountVisibilityDefault || "tenant_all",
+        contactVisibilityDefault: tenant.contactVisibilityDefault || "tenant_all",
+        activityVisibilityDefault: tenant.activityVisibilityDefault || "parent_inherited",
+        defaultInboundTeamId: tenant.defaultInboundTeamId ?? null,
         rowVersion: tenant.rowVersion,
       },
       userPreferences: {

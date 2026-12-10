@@ -210,4 +210,43 @@ describe("CrmWorkflowTransitionDialog", () => {
       );
     });
   });
+
+  it("displays backend submitError inside the dialog and catches thrown errors cleanly without closing", async () => {
+    const onOpenChange = vi.fn();
+    const onSubmit = vi
+      .fn()
+      .mockRejectedValue(new Error("Commercial Director approval is required before Negotiation."));
+
+    const { rerender } = render(
+      <CrmWorkflowTransitionDialog
+        open
+        onOpenChange={onOpenChange}
+        entityType="deal"
+        record={{ id: "deal-11", title: "Deal 11", estimatedAmount: 50000, currencyCode: "SAR" }}
+        fromStageKey="default.proposal"
+        toStageKey="default.negotiation"
+        evalResult={makeEvalResult({
+          requiresFinancialForecast: false,
+          requiredFields: [],
+          missingFields: [],
+        })}
+        onSubmit={onSubmit}
+        submitError="Initial backend conflict notice"
+      />,
+    );
+
+    expect(screen.getByTestId("crm-transition-submit-error").textContent).toContain(
+      "Initial backend conflict notice",
+    );
+
+    fireEvent.submit(screen.getByTestId("transition-dialog-submit-btn").closest("form")!);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("crm-transition-submit-error").textContent).toContain(
+        "Commercial Director approval is required before Negotiation.",
+      );
+    });
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
+    void rerender;
+  });
 });

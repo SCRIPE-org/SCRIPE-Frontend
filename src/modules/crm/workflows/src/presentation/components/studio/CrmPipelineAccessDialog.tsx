@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, Shield, Trash2, Unlock, UserPlus, Users } from "lucide-react";
+import { AlertTriangle, Lock, RotateCcw, Shield, Trash2, Unlock, UserPlus, Users } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { Alert, AlertDescription } from "@core/ui/alert";
 import { Badge } from "@core/ui/badge";
@@ -124,6 +124,57 @@ export function CrmPipelineAccessDialog({
                 </AlertDescription>
               </Alert>
             )}
+
+            {isRestricted && !vm.isLoadingEntries && vm.entries.length === 0 && (
+              <Alert
+                variant="destructive"
+                className="py-2 border-destructive/40 bg-destructive/10"
+                data-testid="pipeline-acl-empty-lockout-warning"
+              >
+                <AlertTriangle className="size-3.5" />
+                <AlertDescription className="text-[11px]">
+                  {t("crmWorkflows.pipelinesPage.accessControl.emptyRestrictedLockoutWarning")}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {vm.confirmRestrictedOpen && (
+              <Alert
+                variant="destructive"
+                className="py-2.5 border-destructive/40 bg-destructive/10 space-y-2"
+                data-testid="pipeline-acl-confirm-empty-restricted"
+              >
+                <AlertTriangle className="size-3.5" />
+                <AlertDescription className="text-[11px] space-y-2">
+                  <p className="font-semibold">
+                    {t("crmWorkflows.pipelinesPage.accessControl.confirmEmptyRestrictedTitle")}
+                  </p>
+                  <p>{t("crmWorkflows.pipelinesPage.accessControl.confirmEmptyRestrictedMessage")}</p>
+                  <div className="flex flex-wrap justify-end gap-2 pt-1">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => vm.setConfirmRestrictedOpen(false)}
+                      className="h-7 text-[11px]"
+                    >
+                      {t("crmWorkflows.pipelinesPage.cancelBtn")}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="destructive"
+                      disabled={vm.isUpdatingMode}
+                      onClick={() => void vm.confirmRestrictedWithEmptyAcl()}
+                      data-testid="pipeline-acl-confirm-restricted-btn"
+                      className="h-7 text-[11px]"
+                    >
+                      {t("crmWorkflows.pipelinesPage.accessControl.confirmEmptyRestrictedBtn")}
+                    </Button>
+                  </div>
+                </AlertDescription>
+              </Alert>
+            )}
           </div>
 
           <div className="rounded-lg border border-nx-line bg-nx-raised p-3.5 space-y-3">
@@ -233,7 +284,28 @@ export function CrmPipelineAccessDialog({
               </Badge>
             </div>
 
-            {vm.isLoadingEntries ? (
+            {vm.isAccessLoadError ? (
+              <Alert
+                variant="destructive"
+                className="py-2.5 border-destructive/40 bg-destructive/10"
+                data-testid="pipeline-acl-load-error"
+              >
+                <AlertTriangle className="size-3.5" />
+                <AlertDescription className="text-xs flex items-center justify-between gap-2">
+                  <span>{t("crmWorkflows.pipelinesPage.accessControl.loadFailedError")}</span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void vm.refetchAccess()}
+                    className="h-7 text-[11px]"
+                  >
+                    <RotateCcw className="size-3 me-1" />
+                    {t("crmWorkflows.pipelinesPage.accessControl.retryBtn")}
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            ) : vm.isLoadingEntries ? (
               <p className="text-xs text-nx-ink-2 py-3 text-center">
                 {t("crmWorkflows.pipelinesPage.accessControl.loadingGrants")}
               </p>
@@ -243,22 +315,31 @@ export function CrmPipelineAccessDialog({
               </p>
             ) : (
               <div className="divide-y divide-nx-line rounded-md border border-nx-line bg-nx-surface max-h-56 overflow-y-auto">
-                {vm.entries.map((entry) => (
-                  <div
-                    key={entry.id}
-                    className="flex items-center justify-between gap-2 px-3 py-2 text-xs"
-                    data-testid={`pipeline-acl-entry-${entry.id}`}
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Badge variant="outline" className="text-[10px] shrink-0">
-                        {entry.principalKind === "Team"
-                          ? t("crmWorkflows.pipelinesPage.accessControl.kindTeam")
-                          : t("crmWorkflows.pipelinesPage.accessControl.kindUser")}
-                      </Badge>
-                      <span className="font-mono text-[11px] text-nx-ink truncate">
-                        {entry.principalId}
-                      </span>
-                    </div>
+                {vm.entries.map((entry) => {
+                  const displayName = vm.resolveEntryLabel(entry);
+                  return (
+                    <div
+                      key={entry.id}
+                      className="flex items-center justify-between gap-2 px-3 py-2 text-xs"
+                      data-testid={`pipeline-acl-entry-${entry.id}`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Badge variant="outline" className="text-[10px] shrink-0">
+                          {entry.principalKind === "Team"
+                            ? t("crmWorkflows.pipelinesPage.accessControl.kindTeam")
+                            : t("crmWorkflows.pipelinesPage.accessControl.kindUser")}
+                        </Badge>
+                        <div className="min-w-0">
+                          <div className="text-xs font-medium text-nx-ink truncate">
+                            {displayName}
+                          </div>
+                          {entry.principalSubtitle && (
+                            <div className="text-[10px] text-nx-ink-2 truncate">
+                              {entry.principalSubtitle}
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <Badge
                         variant={entry.accessLevel === "Manager" ? "info" : "secondary"}
@@ -284,7 +365,8 @@ export function CrmPipelineAccessDialog({
                       </Button>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

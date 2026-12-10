@@ -65,18 +65,19 @@ export async function syncWorkflowsToBackend(
   targetWf?: CrmWorkflowDefinition,
   onSyncError?: (message: string) => void,
   repo?: Partial<ICrmWorkflowRepository>,
-): Promise<void> {
+  rethrowOnError = false,
+): Promise<PipelineDefinition | void> {
   try {
     if (!repo) return;
     const dealWf = wfState.workflows.find(
       (w) => w.id === wfState.activeDealWorkflowId || w.id === "wf-deal-default",
     );
     if (!targetWf && dealWf && dealWf.stages.length >= 2 && repo.updateDefaultPipeline) {
-      await repo.updateDefaultPipeline({
+      return await repo.updateDefaultPipeline({
         nameEn: dealWf.nameEn,
         nameAr: dealWf.nameAr,
         transitionsJson: JSON.stringify(dealWf.transitions),
-        expectedRowVersion: "auto",
+        expectedRowVersion: dealWf.rowVersion || "auto",
         allowDynamicStages: true,
         stages: dealWf.stages.map((s, idx) => ({
           stageKey: s.stageKey as never,
@@ -91,14 +92,14 @@ export async function syncWorkflowsToBackend(
       });
     }
     if (targetWf && targetWf.stages.length >= 2 && repo.savePipeline) {
-      await repo.savePipeline(targetWf.backendPipelineId || targetWf.id, {
+      return await repo.savePipeline(targetWf.backendPipelineId || targetWf.id, {
         nameEn: targetWf.nameEn,
         nameAr: targetWf.nameAr,
         entityType: targetWf.entityType,
         isActive: targetWf.isActive,
         accessMode: targetWf.accessMode ?? "Standard",
         transitionsJson: JSON.stringify(targetWf.transitions),
-        expectedRowVersion: "auto",
+        expectedRowVersion: targetWf.rowVersion || "auto",
         allowDynamicStages: true,
         stages: targetWf.stages.map((s, idx) => ({
           stageKey: s.stageKey as never,
@@ -124,6 +125,9 @@ export async function syncWorkflowsToBackend(
     const msg =
       err instanceof Error ? err.message : "Failed to synchronize pipeline changes with backend.";
     onSyncError?.(msg);
+    if (rethrowOnError) {
+      throw err;
+    }
   }
 }
 
@@ -287,6 +291,7 @@ export function mergeBackendPipelinesIntoState(
         isActive: bp.isDefault !== undefined ? Boolean(bp.isDefault) : cur.isActive,
         accessMode: bp.accessMode === "Restricted" ? "Restricted" : (cur.accessMode ?? "Standard"),
         version: Math.max(bp.version ?? 1, cur.version ?? 1),
+        rowVersion: bp.rowVersion || cur.rowVersion,
         stages: mappedStages,
         transitions: hasParsedTransitionsArray ? mappedTransitions : cur.transitions,
       };
@@ -308,6 +313,7 @@ export function mergeBackendPipelinesIntoState(
         accessMode: bp.accessMode === "Restricted" ? "Restricted" : "Standard",
         isTemplate: false,
         version: bp.version ?? 1,
+        rowVersion: bp.rowVersion || undefined,
         stages: mappedStages,
         transitions: mappedTransitions,
         updatedAtUtc: new Date().toISOString(),

@@ -23,6 +23,7 @@ import {
   type CrmWorkflowDefinition,
   type CrmWorkflowStageCategory,
 } from "@modules/crm";
+import type { CrmScopedRoleDefinition } from "@modules/crm/shared";
 import { KanbanStageValueSummary } from "../components/kanban/KanbanStageValueSummary";
 import { OpportunitiesToolbarContent } from "../components/OpportunitiesToolbarContent";
 import { OpportunityDetailDrawerBody } from "../components/OpportunityDetailDrawerBody";
@@ -92,6 +93,7 @@ export interface UseOpportunitiesCrudConfigParams {
   onBulkAssign?: (ids: string[]) => void;
   onBulkStage?: (ids: string[]) => void;
   onBulkExport?: (ids: string[]) => Promise<void>;
+  crmRoles?: readonly CrmScopedRoleDefinition[];
 }
 
 /** Builds typed `GenericCrudView` configuration and Kanban bindings for CRM Opportunities. */
@@ -127,6 +129,7 @@ export function useOpportunitiesCrudConfig(params: UseOpportunitiesCrudConfigPar
     onBulkAssign,
     onBulkStage,
     onBulkExport,
+    crmRoles,
   } = params;
 
   const isRtl = language === "ar";
@@ -339,7 +342,7 @@ export function useOpportunitiesCrudConfig(params: UseOpportunitiesCrudConfigPar
         }),
         stageField: "stageKey",
         evaluateDropTarget: (opp: CrmOpportunity, targetStageKey: string) => {
-          const evalResult = evaluateDealStageTransition(opp, targetStageKey, isRtl);
+          const evalResult = evaluateDealStageTransition(opp, targetStageKey, isRtl, { crmRoles });
           const parallelCount = evalResult.matchedTransitions?.length ?? 1;
           return {
             state: evalResult.status,

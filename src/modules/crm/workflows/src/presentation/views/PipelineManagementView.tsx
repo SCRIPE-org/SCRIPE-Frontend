@@ -2,10 +2,11 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ShieldAlert } from "lucide-react";
+import { AlertCircle, RotateCcw, ShieldAlert } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
 import { usePermission } from "@core/hooks/use-permission";
 import { Alert, AlertDescription, AlertTitle } from "@core/ui/alert";
+import { Button } from "@core/ui/button";
 import { Card } from "@core/ui/card";
 import {
   CrmShell,
@@ -78,7 +79,31 @@ export function PipelineManagementView({
 
   return (
     <div className="space-y-6 pb-8" data-testid="pipeline-management-page">
-      {vm.syncError && (
+      {vm.isConcurrencyConflict && (
+        <Alert
+          variant="destructive"
+          data-testid="pipeline-concurrency-conflict-banner"
+          className="border-destructive/40 bg-destructive/10"
+        >
+          <AlertCircle className="size-4" />
+          <AlertTitle>{t("crmWorkflows.pipelinesPage.conflictBannerTitle")}</AlertTitle>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span>{t("crmWorkflows.pipelinesPage.conflictBannerMessage")}</span>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => void vm.handleReloadLatestPipeline()}
+              data-testid="pipeline-reload-latest-btn"
+              className="h-7 text-xs shrink-0"
+            >
+              <RotateCcw className="size-3 me-1.5" />
+              {t("crmWorkflows.pipelinesPage.reloadLatestBtn")}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+      {vm.syncError && !vm.isConcurrencyConflict && (
         <Alert variant="destructive">
           <AlertCircle className="size-4" />
           <AlertTitle>{t("common.error")}</AlertTitle>
@@ -205,6 +230,9 @@ export function PipelineManagementView({
         setCreateWorkflowModalOpen={vm.setCreateWorkflowModalOpen}
         newWfEntityType={vm.newWfEntityType}
         setNewWfEntityType={vm.setNewWfEntityType}
+        newWfTemplateId={vm.newWfTemplateId}
+        setNewWfTemplateId={vm.setNewWfTemplateId}
+        availableTemplates={vm.availableTemplates}
         newWfNameEn={vm.newWfNameEn}
         setNewWfNameEn={vm.setNewWfNameEn}
         newWfNameAr={vm.newWfNameAr}

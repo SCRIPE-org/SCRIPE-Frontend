@@ -147,6 +147,7 @@ export interface CrmWorkflowTransitionDialogProps {
   evalResult?: EvaluatedWorkflowTransition | null;
   onSubmit: (data: CrmWorkflowTransitionSubmitPayload) => Promise<boolean | void>;
   isSubmitting?: boolean;
+  submitError?: string | null;
 }
 
 /** Normalized boolean requirements computed strictly from evaluated transition rules. */

@@ -10,6 +10,7 @@ export interface ICrmWorkflowRepository {
   getDefaultPipeline(): Promise<CrmWorkflowEntity>;
   updateDefaultPipeline(input: UpdateDefaultPipelineInput): Promise<CrmWorkflowEntity>;
   getPipelines(entityType?: string): Promise<CrmWorkflowEntity[]>;
+  getPipelineTemplates?(): Promise<CrmWorkflowEntity[]>;
   savePipeline(
     pipelineId: string,
     input: UpdateDefaultPipelineInput & { entityType?: string; isActive?: boolean },
