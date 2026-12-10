@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { en as locationsEn } from "../../../locales/locations.en";
@@ -29,7 +29,10 @@ const viewModel = vi.hoisted(() => ({
     errorMessage: null as string | null,
   },
   reload: vi.fn(),
+  createLocation: vi.fn(),
 }));
+
+const permissionState = vi.hoisted(() => ({ canOverrideBranchScope: true }));
 
 vi.mock("@core/providers/i18n-provider", () => ({
   useI18n: () => ({ language: "en", direction: "ltr", t: resolveKey }),
@@ -47,7 +50,9 @@ vi.mock("@core/hooks/use-detail-sheet-url-state", () => ({
     onOpenChange: vi.fn(),
   }),
 }));
-vi.mock("@core/hooks/use-permission", () => ({ usePermission: () => true }));
+vi.mock("@core/hooks/use-permission", () => ({
+  usePermission: () => permissionState.canOverrideBranchScope,
+}));
 vi.mock("@modules/academy/shared", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@modules/academy/shared")>();
   return {
@@ -119,7 +124,7 @@ vi.mock("../viewmodels/useExternalLocationsViewModel", () => ({
     reload: viewModel.reload,
     openCreateDialog: vi.fn(),
     closeCreateDialog: vi.fn(),
-    createLocation: vi.fn(),
+    createLocation: viewModel.createLocation,
   }),
 }));
 
@@ -127,8 +132,12 @@ describe("ExternalLocationsView operational data", () => {
   beforeEach(() => {
     viewModel.state.stage = "ready";
     viewModel.state.locations = [];
+    viewModel.state.branches = [];
+    viewModel.state.isCreateOpen = false;
     viewModel.state.errorMessage = null;
     viewModel.reload.mockReset();
+    viewModel.createLocation.mockReset();
+    permissionState.canOverrideBranchScope = true;
   });
   afterEach(cleanup);
 
@@ -167,5 +176,42 @@ describe("ExternalLocationsView operational data", () => {
     render(<ExternalLocationsView />);
     expect(screen.getByText("Request failed")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
+  });
+
+  it("shows field-level feedback instead of silently ignoring an empty create form", () => {
+    viewModel.state.isCreateOpen = true;
+    render(<ExternalLocationsView />);
+
+    const submit = screen.getByRole("button", { name: "Save Location" });
+    fireEvent.submit(submit.closest("form")!);
+
+    expect(screen.getByText("Enter the location name in English.")).toBeTruthy();
+    expect(screen.getByText("Enter the location name in Arabic.")).toBeTruthy();
+    expect(viewModel.createLocation).not.toHaveBeenCalled();
+  });
+
+  it("defaults creation to an authorized branch when tenant-wide scope is unavailable", async () => {
+    permissionState.canOverrideBranchScope = false;
+    viewModel.state.isCreateOpen = true;
+    viewModel.state.branches = [
+      { id: "branch-allowed", nameEn: "Allowed Branch", nameAr: "الفرع المسموح" },
+    ];
+    viewModel.createLocation.mockResolvedValue(true);
+    render(<ExternalLocationsView />);
+
+    fireEvent.change(screen.getByLabelText("Name (English) *"), {
+      target: { value: "External Pitch" },
+    });
+    fireEvent.change(screen.getByLabelText("Name (Arabic) *"), {
+      target: { value: "ملعب خارجي" },
+    });
+    const submit = screen.getByRole("button", { name: "Save Location" });
+    fireEvent.submit(submit.closest("form")!);
+
+    await waitFor(() =>
+      expect(viewModel.createLocation).toHaveBeenCalledWith(
+        expect.objectContaining({ branchId: "branch-allowed" }),
+      ),
+    );
   });
 });

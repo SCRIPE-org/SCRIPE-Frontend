@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, type FormEvent } from "react";
+import { useState, useEffect, useMemo, useCallback, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -14,6 +14,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { useI18n } from "@core/providers/i18n-provider";
+import { usePermission } from "@core/hooks/use-permission";
 import { useModuleLocales } from "@core/hooks/use-module-locales";
 import { useDetailSheetUrlState } from "@core/hooks/use-detail-sheet-url-state";
 import { CellIdentity, CellStatusDot } from "@core/crud/cells";
@@ -87,16 +88,30 @@ export function ExternalLocationsView() {
   const [contactName, setContactName] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   const [notes, setNotes] = useState("");
+  const [formErrors, setFormErrors] = useState<{ nameEn?: string; nameAr?: string }>({});
+  const canCreateTenantWide = usePermission("branches.scope-override");
+
+  useEffect(() => {
+    if (!canCreateTenantWide && !branchId && state.branches[0]) {
+      setBranchId(state.branches[0].id);
+    }
+  }, [branchId, canCreateTenantWide, state.branches]);
+
+  useEffect(() => {
+    if (!state.isCreateOpen) setFormErrors({});
+  }, [state.isCreateOpen]);
 
   const branchOptions: GenericSelectOption[] = useMemo(
     () => [
-      { value: "", label: t("academyLocations.dialog.branchNone") },
+      ...(canCreateTenantWide
+        ? [{ value: "", label: t("academyLocations.dialog.branchNone") }]
+        : []),
       ...state.branches.map((branch) => ({
         value: branch.id,
         label: preferredName(branch.nameEn, branch.nameAr, lang),
       })),
     ],
-    [lang, state.branches, t],
+    [canCreateTenantWide, lang, state.branches, t],
   );
 
   const resolveBranchLabel = useCallback(
@@ -208,7 +223,19 @@ export function ExternalLocationsView() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!nameEn.trim() || !nameAr.trim()) return;
+    const nextErrors = {
+      ...(!nameEn.trim()
+        ? { nameEn: t("academyLocations.validation.nameEnRequired") }
+        : {}),
+      ...(!nameAr.trim()
+        ? { nameAr: t("academyLocations.validation.nameArRequired") }
+        : {}),
+    };
+    if (Object.keys(nextErrors).length > 0) {
+      setFormErrors(nextErrors);
+      return;
+    }
+    setFormErrors({});
     const saved = await createLocation({
       branchId: branchId || null,
       nameEn: nameEn.trim(),
@@ -583,8 +610,20 @@ export function ExternalLocationsView() {
                     id="location-name-en"
                     required
                     value={nameEn}
-                    onChange={(event) => setNameEn(event.target.value)}
+                    onChange={(event) => {
+                      setNameEn(event.target.value);
+                      if (formErrors.nameEn) {
+                        setFormErrors((current) => ({ ...current, nameEn: undefined }));
+                      }
+                    }}
+                    aria-invalid={Boolean(formErrors.nameEn) || undefined}
+                    aria-describedby={formErrors.nameEn ? "location-name-en-error" : undefined}
                   />
+                  {formErrors.nameEn && (
+                    <p id="location-name-en-error" className="text-xs text-destructive" role="alert">
+                      {formErrors.nameEn}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="location-name-ar">
@@ -595,8 +634,20 @@ export function ExternalLocationsView() {
                     required
                     dir="rtl"
                     value={nameAr}
-                    onChange={(event) => setNameAr(event.target.value)}
+                    onChange={(event) => {
+                      setNameAr(event.target.value);
+                      if (formErrors.nameAr) {
+                        setFormErrors((current) => ({ ...current, nameAr: undefined }));
+                      }
+                    }}
+                    aria-invalid={Boolean(formErrors.nameAr) || undefined}
+                    aria-describedby={formErrors.nameAr ? "location-name-ar-error" : undefined}
                   />
+                  {formErrors.nameAr && (
+                    <p id="location-name-ar-error" className="text-xs text-destructive" role="alert">
+                      {formErrors.nameAr}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-1.5">
                   <Label>{t("academyLocations.dialog.branchLabel")}</Label>
@@ -604,7 +655,9 @@ export function ExternalLocationsView() {
                     searchable
                     options={branchOptions}
                     value={branchId}
-                    onValueChange={(val: string | string[]) => setBranchId(val as string)}
+                    onValueChange={(val: string | string[]) =>
+                      setBranchId(Array.isArray(val) ? (val[0] ?? "") : val)
+                    }
                     placeholder={t("academyLocations.dialog.branchPlaceholder")}
                   />
                 </div>

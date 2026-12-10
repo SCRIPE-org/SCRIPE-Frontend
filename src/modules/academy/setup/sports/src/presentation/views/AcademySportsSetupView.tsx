@@ -40,6 +40,18 @@ import {
   type SportsSetupTab,
 } from "../viewmodels/useAcademySportsSetupViewModel";
 
+export function resolveSportsDialogEmptyKey(
+  totalSports: number,
+  filteredSports: number,
+  availableSports: number,
+  hasSearch: boolean,
+): string | null {
+  if (totalSports === 0) return "academy.sportsSetup.dialog.canonicalUnavailable";
+  if (hasSearch && filteredSports === 0) return "academy.sportsSetup.dialog.noMatches";
+  if (availableSports === 0) return "academy.sportsSetup.dialog.allEnabled";
+  return null;
+}
+
 export function AcademySportsSetupView() {
   const { t, language, direction } = useI18n();
   const vm = useAcademySportsSetupViewModel();
@@ -142,7 +154,10 @@ export function AcademySportsSetupView() {
             },
             {
               label: t("academy.sportsSetup.kpi.catalogParity"),
-              value: t("academy.sportsSetup.kpi.verified"),
+              value:
+                vm.sports.length > 0
+                  ? t("academy.sportsSetup.kpi.verified")
+                  : t("academy.sportsSetup.kpi.unavailable"),
               icon: Check,
             },
           ]}
@@ -184,6 +199,10 @@ export function AcademySportsSetupView() {
                 {vm.loading ? (
                   <div className="flex h-48 items-center justify-center">
                     <LoadingSpinner size="md" />
+                  </div>
+                ) : vm.sports.length === 0 ? (
+                  <div className="p-6 text-center text-xs text-nx-ink-3">
+                    {t("academy.sportsSetup.registry.canonicalUnavailable")}
                   </div>
                 ) : vm.filteredSports.length === 0 ? (
                   <div className="p-6 text-center text-xs text-nx-ink-3">
@@ -445,6 +464,12 @@ function AddSportDialog({
 
   const availableToEnable = filtered.filter((s) => !s.isEnabled);
   const alreadyEnabled = filtered.filter((s) => s.isEnabled);
+  const emptyKey = resolveSportsDialogEmptyKey(
+    sports.length,
+    filtered.length,
+    availableToEnable.length,
+    q.length > 0,
+  );
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -473,9 +498,9 @@ function AddSportDialog({
                   count: availableToEnable.length,
                 })}
               </div>
-              {availableToEnable.length === 0 ? (
+              {emptyKey ? (
                 <div className="rounded-nx-lg border border-dashed border-nx-line p-3 text-center text-xs text-nx-ink-3">
-                  {t("academy.sportsSetup.dialog.allEnabled")}
+                  {t(emptyKey)}
                 </div>
               ) : (
                 availableToEnable.map((sport) => {
