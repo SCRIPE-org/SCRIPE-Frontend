@@ -12,6 +12,8 @@ export const ROLES_ENDPOINTS = {
   CURRENT_TENANT_AVAILABLE_PERMISSIONS_GROUPED: `${V1}/roles/current-tenant/available-permissions/grouped`,
   CREATE: `${V1}/Roles`,
   CREATE_IN_CURRENT_TENANT: `${V1}/roles/current-tenant`,
+  TEMPLATES: `${V1}/roles/templates`,
+  CREATE_FROM_TEMPLATE: `${V1}/roles/from-template`,
   UPDATE: (id: string) => `${V1}/Roles/${id}`,
   DELETE: (id: string) => `${V1}/Roles/${id}`,
   PERMISSIONS: (id: string) => `${V1}/Roles/${id}/permissions`,

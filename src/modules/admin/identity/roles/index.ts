@@ -28,6 +28,8 @@ export type {
   AssignPermissionsRequest,
   CloneRoleRequest,
   DeleteRoleRequest,
+  RoleTemplate,
+  CreateRoleFromTemplateRequest,
 } from "./src/domain/entities/RoleRequests";
 export { RoleWorkspaceEntryPolicy } from "./src/domain/entities/RoleWorkspaceEntryPolicy";
 export type {
