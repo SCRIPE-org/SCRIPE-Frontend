@@ -63,10 +63,12 @@ export function OpportunityApprovalsCard({
 }) {
   const canDecideApproval = usePermission(CRM_PERMISSIONS.APPROVALS_DECIDE);
   const { success, error: toastError } = useEnhancedToast();
+  const { stageKey: oppStageKey, estimatedAmount: oppEstimatedAmount, currencyCode: oppCurrencyCode } = opp;
+  const workflowStages = activeDealWorkflow?.stages;
 
   const outboundApprovalGates = useMemo<ApprovalGateSummary[]>(() => {
     if (!activeDealWorkflow) return [];
-    const currentNorm = opp.stageKey.trim().toLowerCase();
+    const currentNorm = oppStageKey.trim().toLowerCase();
     const gates: ApprovalGateSummary[] = [];
 
     for (const tr of activeDealWorkflow.transitions) {
@@ -87,7 +89,7 @@ export function OpportunityApprovalsCard({
       if (matrixRule) {
         const t1Min = Number(matrixRule.config?.tier1MinAmount ?? 100000);
         const t2Min = Number(matrixRule.config?.tier2MinAmount ?? 500000);
-        const amt = opp.estimatedAmount ?? 0;
+        const amt = oppEstimatedAmount ?? 0;
         if (amt >= t2Min) {
           roles = (
             matrixRule.config?.tier2Roles || "role:commercial_director,role:finance_controller"
@@ -123,10 +125,10 @@ export function OpportunityApprovalsCard({
 
       const validApproved = resolveValidApprovedRoles(
         approvals,
-        opp.stageKey,
+        oppStageKey,
         tr.toStageKey,
-        opp.estimatedAmount,
-        opp.currencyCode,
+        oppEstimatedAmount,
+        oppCurrencyCode,
       );
       const normApproved = new Set(validApproved.map((r) => r.toLowerCase()));
       const isSatisfied =
@@ -156,7 +158,7 @@ export function OpportunityApprovalsCard({
     }
 
     return gates;
-  }, [activeDealWorkflow, approvals, isRtl, opp.currencyCode, opp.estimatedAmount, opp.stageKey]);
+  }, [activeDealWorkflow, approvals, isRtl, oppCurrencyCode, oppEstimatedAmount, oppStageKey]);
 
   const stageOptions = useMemo(() => {
     if (outboundApprovalGates.length > 0) {
@@ -166,14 +168,14 @@ export function OpportunityApprovalsCard({
         transitionId: g.transitionId,
       }));
     }
-    return (activeDealWorkflow?.stages ?? [])
-      .filter((s) => s.stageKey !== opp.stageKey)
+    return (workflowStages ?? [])
+      .filter((s) => s.stageKey !== oppStageKey)
       .map((s) => ({
         stageKey: s.stageKey,
         label: isRtl && s.labelAr ? s.labelAr : s.labelEn,
         transitionId: undefined as string | undefined,
       }));
-  }, [activeDealWorkflow?.stages, isRtl, opp.stageKey, outboundApprovalGates]);
+  }, [workflowStages, isRtl, oppStageKey, outboundApprovalGates]);
 
   const roleOptions = useMemo(() => {
     const map = new Map<string, string>();

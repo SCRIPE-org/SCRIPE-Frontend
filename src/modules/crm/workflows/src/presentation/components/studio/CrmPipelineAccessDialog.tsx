@@ -117,8 +117,8 @@ export function CrmPipelineAccessDialog({
             </Select>
 
             {isRestricted && (
-              <Alert className="border-warning/40 bg-warning/10 py-2">
-                <Lock className="size-3.5 text-warning" />
+              <Alert className="py-2">
+                <Lock className="size-3.5 text-nx-warning-strong" />
                 <AlertDescription className="text-[11px] text-nx-ink">
                   {t("crmWorkflows.pipelinesPage.accessControl.restrictedWarning")}
                 </AlertDescription>

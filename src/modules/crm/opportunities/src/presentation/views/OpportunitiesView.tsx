@@ -437,16 +437,8 @@ export function OpportunitiesView() {
           record={transitionRecord}
           fromStageKey={transitionTarget?.opportunity?.stageKey ?? ""}
           toStageKey={transitionTarget?.targetStageKey ?? ""}
-          fromStageLabel={
-            fromStage
-              ? isRtl && fromStage.labelAr
-                ? fromStage.labelAr
-                : fromStage.labelEn
-              : undefined
-          }
-          toStageLabel={
-            toStage ? (isRtl && toStage.labelAr ? toStage.labelAr : toStage.labelEn) : undefined
-          }
+          fromStageLabel={fromStage ? (isRtl && fromStage.labelAr ? fromStage.labelAr : fromStage.labelEn) : undefined}
+          toStageLabel={toStage ? (isRtl && toStage.labelAr ? toStage.labelAr : toStage.labelEn) : undefined}
           evalResult={transitionTarget?.evalResult}
           onSubmit={handleTransitionDialogSubmit}
           isSubmitting={isSubmitting}
