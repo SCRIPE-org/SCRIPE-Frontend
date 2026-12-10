@@ -296,6 +296,12 @@ export const en = {
         ownerRequiredError: "Commercial representative is required.",
         reasonLabel: "Assignment Reason (Optional)",
         reasonPlaceholder: "Notes on reassignment...",
+        dangerTakeoverWarning:
+          "Governed Action: Transferring another owner's deal logs an immutable audit entry and immediately notifies the displaced owner.",
+        dangerReasonLabel: "Audit Reason (Required, min 5 chars)",
+        dangerReasonPlaceholder: "Explain why you are reassigning this deal from its current owner...",
+        dangerReasonRequiredError:
+          "An audit reason of at least 5 characters is required when reassigning another user's deal.",
         submit: "Update Owner",
         reps: {
           rep1: "Ahmed El-Shenawy — Commercial Director",

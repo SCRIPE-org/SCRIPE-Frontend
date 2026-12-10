@@ -16,7 +16,7 @@ import { Button } from "@core/ui/button";
 import { Label } from "@core/ui/label";
 import { Textarea } from "@core/ui/textarea";
 import { Alert, AlertDescription } from "@core/ui/alert";
-import { AlertCircle, UserCheck } from "lucide-react";
+import { AlertCircle, ShieldAlert, UserCheck } from "lucide-react";
 import type {
   CrmOpportunity,
   AssignOpportunityOwnerInput,
@@ -69,12 +69,29 @@ export function AssignOwnerDialog({
 
   if (!opportunity) return null;
 
+  const isCrossOwnerTakeover =
+    Boolean(currentOwnerUserId) &&
+    Boolean(ownerUserId) &&
+    currentOwnerUserId !== ownerUserId &&
+    (!currentUserId || currentOwnerUserId !== currentUserId);
+
+  const isReassigningAwayFromSelf =
+    Boolean(currentUserId) &&
+    Boolean(ownerUserId) &&
+    currentOwnerUserId === currentUserId &&
+    ownerUserId !== currentUserId;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setValidationError(null);
 
     if (!ownerUserId.trim()) {
       setValidationError(t("crmOpportunities.dialogs.assign.ownerRequiredError"));
+      return;
+    }
+
+    if (isCrossOwnerTakeover && assignmentReason.trim().length < 5) {
+      setValidationError(t("crmOpportunities.dialogs.assign.dangerReasonRequiredError"));
       return;
     }
 
@@ -96,12 +113,6 @@ export function AssignOwnerDialog({
     }
   };
 
-  const isReassigningAwayFromSelf =
-    Boolean(currentUserId) &&
-    Boolean(ownerUserId) &&
-    currentOwnerUserId === currentUserId &&
-    ownerUserId !== currentUserId;
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md" dir={isRtl ? "rtl" : "ltr"}>
@@ -118,6 +129,15 @@ export function AssignOwnerDialog({
             <Alert variant="destructive">
               <AlertCircle className="size-4" />
               <AlertDescription>{submitError || validationError}</AlertDescription>
+            </Alert>
+          )}
+
+          {isCrossOwnerTakeover && (
+            <Alert variant="destructive" data-testid="assign-owner-danger-alert">
+              <ShieldAlert className="size-4" />
+              <AlertDescription className="text-xs">
+                {t("crmOpportunities.dialogs.assign.dangerTakeoverWarning")}
+              </AlertDescription>
             </Alert>
           )}
 
@@ -175,13 +195,29 @@ export function AssignOwnerDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="assign-reason">
-              {t("crmOpportunities.dialogs.assign.reasonLabel")}
+              {isCrossOwnerTakeover
+                ? t("crmOpportunities.dialogs.assign.dangerReasonLabel")
+                : t("crmOpportunities.dialogs.assign.reasonLabel")}
+              {isCrossOwnerTakeover && <span className="text-destructive"> *</span>}
             </Label>
             <Textarea
               id="assign-reason"
-              placeholder={t("crmOpportunities.dialogs.assign.reasonPlaceholder")}
+              placeholder={
+                isCrossOwnerTakeover
+                  ? t("crmOpportunities.dialogs.assign.dangerReasonPlaceholder")
+                  : t("crmOpportunities.dialogs.assign.reasonPlaceholder")
+              }
               value={assignmentReason}
-              onChange={(e) => setAssignmentReason(e.target.value)}
+              onChange={(e) => {
+                setAssignmentReason(e.target.value);
+                if (validationError) setValidationError(null);
+              }}
+              required={isCrossOwnerTakeover}
+              aria-invalid={
+                isCrossOwnerTakeover && assignmentReason.trim().length > 0 && assignmentReason.trim().length < 5
+                  ? true
+                  : undefined
+              }
               rows={2}
             />
           </div>
