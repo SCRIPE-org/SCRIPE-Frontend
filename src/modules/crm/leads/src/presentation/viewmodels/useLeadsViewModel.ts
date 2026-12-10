@@ -4,7 +4,11 @@ import { useState, useEffect, useCallback, useTransition } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { qk } from "@core/common/query-keys";
 import { getCrmContainer } from "@modules/crm/di";
-import { useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
+import {
+  useCrmTenantScope,
+  useSafeQueryClient,
+  type CrmWorkspaceScopeFilter,
+} from "@modules/crm/shared";
 import { useCrmWorkflowsStore, type CrmWorkflowTransitionSubmitPayload } from "@modules/crm";
 import type {
   CrmLead,
@@ -42,6 +46,9 @@ export function useLeadsViewModel(initialSearch?: string) {
   const [pageSize, setPageSize] = useState(20);
   const [search, setSearch] = useState<string>(initialSearch ?? "");
   const [statusFilter, setStatusFilter] = useState<LeadStatus | undefined>(undefined);
+  const [scopeFilter, setScopeFilter] = useState<CrmWorkspaceScopeFilter>("all");
+  const [ownerUserIdFilter, setOwnerUserIdFilter] = useState<string>("");
+  const [ownerTeamIdFilter, setOwnerTeamIdFilter] = useState<string>("");
   const [sortBy, setSortBy] = useState<string | undefined>(undefined);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc" | undefined>(undefined);
   const [optimisticItems, setOptimisticItems] = useState<CrmLead[] | null>(null);
@@ -56,6 +63,9 @@ export function useLeadsViewModel(initialSearch?: string) {
     pageSize,
     search: search.trim() || undefined,
     status: statusFilter || undefined,
+    scope: scopeFilter !== "all" ? scopeFilter : undefined,
+    ownerUserId: ownerUserIdFilter || undefined,
+    ownerTeamId: ownerTeamIdFilter || undefined,
     ...(sortBy ? { sortBy, sortDirection: sortDirection ?? ("asc" as const) } : {}),
   };
   const leadsQuery = useQuery<PagedLeadsResult>(
@@ -124,6 +134,27 @@ export function useLeadsViewModel(initialSearch?: string) {
 
   const handleStatusFilterChange = useCallback((newStatus?: LeadStatus) => {
     setStatusFilter(newStatus);
+    startTransition(() => {
+      setPage(1);
+    });
+  }, []);
+
+  const handleScopeFilterChange = useCallback((next: CrmWorkspaceScopeFilter) => {
+    setScopeFilter(next);
+    startTransition(() => {
+      setPage(1);
+    });
+  }, []);
+
+  const handleOwnerUserIdFilterChange = useCallback((next: string) => {
+    setOwnerUserIdFilter(next);
+    startTransition(() => {
+      setPage(1);
+    });
+  }, []);
+
+  const handleOwnerTeamIdFilterChange = useCallback((next: string) => {
+    setOwnerTeamIdFilter(next);
     startTransition(() => {
       setPage(1);
     });
@@ -257,6 +288,9 @@ export function useLeadsViewModel(initialSearch?: string) {
     state,
     search,
     statusFilter,
+    scopeFilter,
+    ownerUserIdFilter,
+    ownerTeamIdFilter,
     isPending,
     isQualifyOpen: wfActions.isQualifyOpen,
     qualifyDefaultDecision: wfActions.qualifyDefaultDecision,
@@ -270,6 +304,9 @@ export function useLeadsViewModel(initialSearch?: string) {
     setActiveLead: wfActions.setActiveLead,
     handleSearchChange,
     handleStatusFilterChange,
+    handleScopeFilterChange,
+    handleOwnerUserIdFilterChange,
+    handleOwnerTeamIdFilterChange,
     handlePageChange,
     handleCreateLead,
     sortBy,

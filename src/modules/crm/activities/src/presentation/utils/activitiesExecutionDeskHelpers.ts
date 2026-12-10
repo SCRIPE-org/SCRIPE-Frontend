@@ -32,6 +32,7 @@ export async function fetchAggregatedActivities(
   sizeToLoad: number,
   sortBy?: string,
   sortDirection?: "asc" | "desc",
+  scopeNarrowing?: { scope?: string; ownerUserId?: string; ownerTeamId?: string },
 ): Promise<{ items: CrmActivity[]; totalCount: number }> {
   // First attempt backend workspace-wide feed via includeAllVisible
   try {
@@ -40,6 +41,9 @@ export async function fetchAggregatedActivities(
       activityKind: activeKind,
       page: pageToLoad,
       pageSize: sizeToLoad,
+      scope: scopeNarrowing?.scope,
+      ownerUserId: scopeNarrowing?.ownerUserId,
+      ownerTeamId: scopeNarrowing?.ownerTeamId,
       ...(sortBy ? { sortBy, sortDirection: sortDirection ?? ("asc" as const) } : {}),
     });
     if (res?.items && Array.isArray(res.items) && res.items.length > 0) {
@@ -74,6 +78,9 @@ export async function fetchAggregatedActivities(
           activityKind: activeKind,
           page: 1,
           pageSize: 50,
+          scope: scopeNarrowing?.scope,
+          ownerUserId: scopeNarrowing?.ownerUserId,
+          ownerTeamId: scopeNarrowing?.ownerTeamId,
         })
         .catch(() => ({ items: [], totalCount: 0, page: 1, pageSize: 50 })),
     ),

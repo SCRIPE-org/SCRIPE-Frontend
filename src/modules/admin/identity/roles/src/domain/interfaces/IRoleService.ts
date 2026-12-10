@@ -17,6 +17,10 @@ import type {
 } from "../types/RoleModelTypes";
 import type { PermissionModel, PermissionModuleGroupJson } from "@modules/identity/core";
 import type { CurrentTenantRoleListParams } from "./IRoleRepository";
+import type {
+  RoleTemplate,
+  CreateRoleFromTemplateRequest,
+} from "../entities/RoleRequests";
 
 /**
  * Interface defining property specifications, keys types, and structural contract rules for service role list params.
@@ -88,4 +92,6 @@ export interface IRoleService {
     body: UpsertRoleWorkspaceEntriesRequestDto,
   ): Promise<RoleWorkspaceEntryPolicyDto[]>;
   deleteRoleWorkspaceEntry(roleId: string, workspaceKey: string): Promise<void>;
+  getTemplates?(category?: string): Promise<RoleTemplate[]>;
+  createFromTemplate?(json: CreateRoleFromTemplateRequest): Promise<{ id: string }>;
 }

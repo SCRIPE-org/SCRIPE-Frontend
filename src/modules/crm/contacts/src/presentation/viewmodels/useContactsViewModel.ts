@@ -4,7 +4,11 @@ import { useState, useCallback, useTransition } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { qk } from "@core/common/query-keys";
 import { getCrmContainer } from "@modules/crm/di";
-import { useCrmTenantScope, useSafeQueryClient } from "@modules/crm/shared";
+import {
+  useCrmTenantScope,
+  useSafeQueryClient,
+  type CrmWorkspaceScopeFilter,
+} from "@modules/crm/shared";
 import type { CrmAccount } from "@modules/crm";
 import type {
   CrmContact,
@@ -33,6 +37,9 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
   const [pageSize, setPageSize] = useState(20);
   const [search, setSearch] = useState<string>(initialSearch ?? "");
   const [accountId, setAccountId] = useState<string | undefined>(initialAccountId);
+  const [scopeFilter, setScopeFilter] = useState<CrmWorkspaceScopeFilter>("all");
+  const [ownerUserIdFilter, setOwnerUserIdFilter] = useState<string>("");
+  const [ownerTeamIdFilter, setOwnerTeamIdFilter] = useState<string>("");
   const [sortBy, setSortBy] = useState<string | undefined>(undefined);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc" | undefined>(undefined);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -51,6 +58,9 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
     pageSize,
     search: search.trim() || undefined,
     accountId: accountId || undefined,
+    scope: scopeFilter !== "all" ? scopeFilter : undefined,
+    ownerUserId: ownerUserIdFilter || undefined,
+    ownerTeamId: ownerTeamIdFilter || undefined,
     ...(sortBy ? { sortBy, sortDirection: sortDirection ?? ("asc" as const) } : {}),
   };
 
@@ -91,6 +101,27 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
 
   const handleAccountFilterChange = useCallback((accId: string | undefined) => {
     setAccountId(accId);
+    startTransition(() => {
+      setPage(1);
+    });
+  }, []);
+
+  const handleScopeFilterChange = useCallback((next: CrmWorkspaceScopeFilter) => {
+    setScopeFilter(next);
+    startTransition(() => {
+      setPage(1);
+    });
+  }, []);
+
+  const handleOwnerUserIdFilterChange = useCallback((next: string) => {
+    setOwnerUserIdFilter(next);
+    startTransition(() => {
+      setPage(1);
+    });
+  }, []);
+
+  const handleOwnerTeamIdFilterChange = useCallback((next: string) => {
+    setOwnerTeamIdFilter(next);
     startTransition(() => {
       setPage(1);
     });
@@ -183,9 +214,15 @@ export function useContactsViewModel(initialSearch?: string, initialAccountId?: 
     state,
     search,
     accountId,
+    scopeFilter,
+    ownerUserIdFilter,
+    ownerTeamIdFilter,
     sortBy,
     sortDirection,
     handleSortChange,
+    handleScopeFilterChange,
+    handleOwnerUserIdFilterChange,
+    handleOwnerTeamIdFilterChange,
     accountsList: accountsLookupQuery.data ?? [],
     isCreateOpen,
     isSubmitting,

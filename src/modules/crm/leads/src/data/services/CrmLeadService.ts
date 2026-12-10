@@ -45,6 +45,9 @@ export class CrmLeadService implements ICrmLeadService {
       pageSize: params?.pageSize ?? 20,
       search: cleanSearch || undefined,
       status: params?.status || undefined,
+      scope: params?.scope && params.scope !== "all" ? params.scope : undefined,
+      ownerUserId: params?.ownerUserId || undefined,
+      ownerTeamId: params?.ownerTeamId || undefined,
       sortBy: params?.sortBy || undefined,
       sortDirection: params?.sortBy ? params?.sortDirection || "asc" : undefined,
     });

@@ -69,6 +69,28 @@ export const en = {
         defaultCustomRoleDescEn: "Custom tenant CRM pipeline approval queue & workflow role",
         defaultCustomRoleDescAr: "Custom tenant CRM pipeline approval queue & workflow role",
       },
+      visibilityDefaults: {
+        title: "Organization-Wide Record Visibility Defaults (OWD)",
+        badge: "Bound Grant Baseline",
+        subtitle:
+          "Define baseline visibility per CRM entity when a role permission does not specify an explicit RecordScope. Restricted pipelines still enforce mandatory pipeline access controls.",
+        defaultInboundTeamLabel: "Default Inbound Triage Team",
+        defaultInboundTeamPlaceholder: "Optional team for inbound leads...",
+        note: "Role-level per-action RecordScope grants (Configured in Identity → Roles) take precedence per action, while Restricted Pipelines are never bypassed by tenant-wide read scope.",
+        entities: {
+          leads: "Leads Baseline Visibility",
+          opportunities: "Opportunities Baseline Visibility",
+          accounts: "Accounts Baseline Visibility",
+          contacts: "Contacts Baseline Visibility",
+          activities: "Activities Baseline Visibility",
+        },
+        scopes: {
+          own: "Private (Own Records Only)",
+          team: "Team Shared (Assigned Team)",
+          tenant_all: "Collaborative (All Tenant Records)",
+          parent_inherited: "Inherited from Parent Record",
+        },
+      },
       domains: {
         currency: "Multi-Currency & Triple-Value FX Engine",
         currencyDesc:

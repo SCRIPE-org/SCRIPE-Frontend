@@ -22,6 +22,7 @@ export * from "./src/data/services/crm-workflow.endpoints";
 export * from "./src/data/services/CrmWorkflowService";
 export * from "./src/data/repositories/CrmWorkflowRepository";
 export * from "./src/presentation/stores/useCrmWorkflowsStore";
+export * from "./src/presentation/utils/crmWorkflowActorContext";
 export * from "./src/presentation/utils/crmWorkflowsActionHelpers";
 export * from "./src/presentation/utils/crmWorkflowsAuthAndConfigHelpers";
 export * from "./src/presentation/utils/crmWorkflowsStoreHelpers";

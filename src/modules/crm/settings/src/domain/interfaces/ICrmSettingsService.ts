@@ -1,4 +1,8 @@
-import type { CrmTenantSettingsPayload, CrmUserPreferencePayload } from "../../../../shared";
+import type {
+  CrmAccessScopeSummaryData,
+  CrmTenantSettingsPayload,
+  CrmUserPreferencePayload,
+} from "../../../../shared";
 import type {
   CrmAssigneeLookupRawDto,
   CrmGovernanceCatalogRawDto,
@@ -9,6 +13,7 @@ import type {
 export interface ICrmSettingsService {
   getSettings(): Promise<CrmSettingsResponseRawDto>;
   getGovernanceCatalog(): Promise<CrmGovernanceCatalogRawDto>;
+  getAccessScope(entityType?: string): Promise<CrmAccessScopeSummaryData>;
   lookupAssignees(
     query?: string,
     kind?: "user" | "team" | "all",

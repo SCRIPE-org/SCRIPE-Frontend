@@ -15,8 +15,30 @@
 export interface PermissionAssignmentJson {
   permissionId: string;
   scopeOverride?: string | null;
+  recordScope?: string | null;
   restrictedFields?: string[] | null;
 }
+
+// ── Intra-Tenant Record Scopes (Bound Grant Axis 2) ──────
+
+/** Canonical intra-tenant record access scopes (matching backend `RecordScopeNames`). */
+export const RecordScopes = {
+  Default: "default",
+  Own: "own",
+  Unassigned: "unassigned",
+  Team: "team",
+  ManagedTeams: "managed_teams",
+  DirectReports: "direct_reports",
+  ReportingTree: "reporting_tree",
+  Branch: "branch",
+  Department: "department",
+  OperationalUnit: "operational_unit",
+  PipelineAll: "pipeline_all",
+  TenantAll: "tenant_all",
+} as const;
+
+/** Type union of canonical intra-tenant record access scopes. */
+export type RecordScopeType = (typeof RecordScopes)[keyof typeof RecordScopes];
 
 // ── Permission Scopes ────────────────────────────────────
 

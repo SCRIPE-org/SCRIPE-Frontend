@@ -7,6 +7,8 @@ import { usePermission } from "@core/hooks/use-permission";
 import {
   CrmShell,
   CrmSectionHeader,
+  CrmWorkspaceScopeBar,
+  useCrmAccessScope,
   CRM_TAB_ROUTES,
   CRM_PERMISSIONS,
   useHiddenCustomFieldColumns,
@@ -39,6 +41,7 @@ export function ActivitiesExecutionDeskView() {
   const isRtl = language === "ar";
   const canCreateActivity = usePermission(CRM_PERMISSIONS.ACTIVITIES_CREATE);
   const canFollowUp = usePermission(CRM_PERMISSIONS.ACTIVITIES_FOLLOWUP);
+  const { scopeSummary } = useCrmAccessScope("activity");
   const viewModel = useActivitiesExecutionDeskViewModel(language);
 
   const {
@@ -50,6 +53,12 @@ export function ActivitiesExecutionDeskView() {
     search,
     activityKindFilter,
     dueFilter,
+    scopeFilter,
+    ownerUserIdFilter,
+    ownerTeamIdFilter,
+    handleScopeFilterChange,
+    handleOwnerUserIdFilterChange,
+    handleOwnerTeamIdFilterChange,
     handleDueFilterChange,
     contactFilterId,
     contactDisplayName,
@@ -245,6 +254,16 @@ export function ActivitiesExecutionDeskView() {
               onOpenCreate={() => setIsCreateOpen(true)}
             />
           }
+        />
+
+        <CrmWorkspaceScopeBar
+          scopeSummary={scopeSummary}
+          scopeFilter={scopeFilter}
+          onScopeFilterChange={handleScopeFilterChange}
+          ownerUserId={ownerUserIdFilter}
+          onOwnerUserIdChange={handleOwnerUserIdFilterChange}
+          ownerTeamId={ownerTeamIdFilter}
+          onOwnerTeamIdChange={handleOwnerTeamIdFilterChange}
         />
 
         <GenericCrudView<CrmActivity>

@@ -59,6 +59,19 @@ export function normalizeRolePermissionScope(
 }
 
 /**
+ * Normalizes backend intra-tenant recordScope values so implicit defaults (`"default"`,
+ * `null`, `""`) resolve to `undefined`, while preserving canonical bound-grant record scopes.
+ */
+export function normalizeRolePermissionRecordScope(rawRecordScope: unknown): string | undefined {
+  if (typeof rawRecordScope !== "string") return undefined;
+  const normalized = rawRecordScope.trim().toLowerCase();
+  if (!normalized || normalized === "default") {
+    return undefined;
+  }
+  return normalized;
+}
+
+/**
  * Extracts normalized assignment metadata from a raw backend role-permission item.
  */
 export function extractRolePermissionAssignment(
@@ -74,12 +87,14 @@ export function extractRolePermissionAssignment(
 
   const explicitOverride = rp.scopeOverride ?? rp.ScopeOverride;
   const effectiveRaw = explicitOverride ?? rp.scope ?? rp.Scope;
+  const rawRecordScope = rp.recordScope ?? rp.RecordScope;
 
   return {
     code,
     assignment: {
       permissionId: permId,
       scopeOverride: normalizeRolePermissionScope(effectiveRaw),
+      recordScope: normalizeRolePermissionRecordScope(rawRecordScope),
       restrictedFields: parseRestrictedFields(rp),
     },
   };
@@ -121,9 +136,10 @@ export function findRequiredRestrictedFields(
   return nextFields.filter((field) => requiredKeysLower.has(field.toLowerCase()));
 }
 
-/** Canonical comparison snapshot for permission assignments (selection, scope override, sorted fields). */
+/** Canonical comparison snapshot for permission assignments (selection, scope override, record scope, sorted fields). */
 export interface PermissionAssignmentSnapshot {
   scope: string;
+  recordScope: string;
   fieldsKey: string;
 }
 
@@ -135,6 +151,7 @@ export function snapshotPermissionAssignments(
   for (const [code, assignment] of assignments.entries()) {
     snapshot.set(code, {
       scope: assignment.scopeOverride ?? "",
+      recordScope: assignment.recordScope ?? "",
       fieldsKey: [...(assignment.restrictedFields ?? [])].sort().join("|"),
     });
   }
@@ -157,8 +174,13 @@ export function diffPermissionAssignmentSnapshots(
       continue;
     }
     const currentScope = assignment.scopeOverride ?? "";
+    const currentRecordScope = assignment.recordScope ?? "";
     const currentFieldsKey = [...(assignment.restrictedFields ?? [])].sort().join("|");
-    if (currentScope !== baseline.scope || currentFieldsKey !== baseline.fieldsKey) {
+    if (
+      currentScope !== baseline.scope ||
+      currentRecordScope !== baseline.recordScope ||
+      currentFieldsKey !== baseline.fieldsKey
+    ) {
       modified += 1;
     }
   }

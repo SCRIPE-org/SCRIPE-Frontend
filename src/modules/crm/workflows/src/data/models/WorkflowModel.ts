@@ -36,6 +36,7 @@ export interface RawPipelineDefinitionDto {
   version?: number;
   isDefault?: boolean;
   isActive?: boolean;
+  accessMode?: string;
   propertiesJson?: string | null;
   transitionsJson?: string | null;
   rowVersion?: string;
@@ -50,4 +51,16 @@ export interface RawWorkflowApiEnvelope<T> {
 /** Result returned when migrating active records off a replaced stage. */
 export interface RawReplaceStageResultDto {
   migratedRecordCount: number;
+}
+
+/** Raw pipeline ACL entry DTO returned by `/v1/crm/pipelines/{id}/access`. */
+export interface RawPipelineAccessEntryDto {
+  id: string;
+  pipelineId: string;
+  principalKind: string;
+  principalId: string;
+  accessLevel: string;
+  grantedByUserId: string;
+  expiresAtUtc?: string | null;
+  createdAtUtc: string;
 }

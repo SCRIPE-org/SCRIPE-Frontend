@@ -112,6 +112,9 @@ export interface CrmActivitiesQueryFilter {
   readonly accountId?: string;
   readonly opportunityId?: string;
   readonly activityKind?: SalesActivityKind;
+  readonly scope?: string;
+  readonly ownerUserId?: string;
+  readonly ownerTeamId?: string;
   readonly page?: number;
   readonly pageSize?: number;
   readonly includeAllVisible?: boolean;

@@ -29,6 +29,10 @@ import type {
   ServiceRoleListParams,
   CurrentTenantRoleListParams,
 } from "../../domain/interfaces/IRoleService";
+import type {
+  RoleTemplate,
+  CreateRoleFromTemplateRequest,
+} from "../../domain/entities/RoleRequests";
 import { ROLES_ENDPOINTS } from "./roles.endpoints";
 
 /**
@@ -197,5 +201,24 @@ export class RoleService implements IRoleService {
 
   async deleteRoleWorkspaceEntry(roleId: string, workspaceKey: string): Promise<void> {
     await this.api.delete<void>(ROLES_ENDPOINTS.DELETE_WORKSPACE_ENTRY(roleId, workspaceKey));
+  }
+
+  async getTemplates(category?: string): Promise<RoleTemplate[]> {
+    const url = buildUrl(ROLES_ENDPOINTS.TEMPLATES, { category: category || undefined });
+    const raw = await this.api.get<unknown>(url);
+    if (Array.isArray(raw)) return raw as RoleTemplate[];
+    const wrapped = raw as { data?: unknown } | null | undefined;
+    return Array.isArray(wrapped?.data) ? (wrapped.data as RoleTemplate[]) : [];
+  }
+
+  async createFromTemplate(json: CreateRoleFromTemplateRequest): Promise<{ id: string }> {
+    const raw = await this.api.post<{ id: string } | { data?: { id: string } }>(
+      ROLES_ENDPOINTS.CREATE_FROM_TEMPLATE,
+      json,
+    );
+    if (raw && typeof raw === "object" && "data" in raw && raw.data?.id) {
+      return raw.data;
+    }
+    return raw as { id: string };
   }
 }

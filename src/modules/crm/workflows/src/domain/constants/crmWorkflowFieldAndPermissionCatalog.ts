@@ -164,9 +164,27 @@ export const CRM_SCOPED_PERMISSION_OPTIONS: CrmScopedPermissionOption[] = [
     category: "Governance",
   },
   {
-    key: CRM_PERMISSIONS.ROLES_MANAGE_SCOPED,
-    labelEn: "Manage Scoped CRM Roles",
-    labelAr: "إدارة أدوار المبيعات المخصصة",
+    key: CRM_PERMISSIONS.GRANTS_MANAGE,
+    labelEn: "Manage CRM Visibility Grants",
+    labelAr: "إدارة منح رؤية سجلات CRM",
+    category: "Governance",
+  },
+  {
+    key: CRM_PERMISSIONS.APPROVALS_DECIDE,
+    labelEn: "Decide Commercial Approvals",
+    labelAr: "اعتماد أو رفض الموافقات التجارية",
+    category: "Governance",
+  },
+  {
+    key: CRM_PERMISSIONS.LEADS_TRIAGE_UNASSIGNED,
+    labelEn: "Triage & Claim Unassigned Leads",
+    labelAr: "فرز واستلام العملاء المحتملين غير المعينين",
+    category: "Leads",
+  },
+  {
+    key: CRM_PERMISSIONS.PIPELINES_RESTRICTED_OVERRIDE,
+    labelEn: "Override Restricted Pipeline Access",
+    labelAr: "تجاوز قيود المسارات المقيدة",
     category: "Governance",
   },
   {

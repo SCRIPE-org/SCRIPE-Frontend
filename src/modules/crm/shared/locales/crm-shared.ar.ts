@@ -146,6 +146,27 @@ export const ar = {
       kindOrganization: "مؤسسة",
       kindPerson: "فرد",
     },
+    scope: {
+      restrictedPipelinesNotice:
+        "يتطلب واحد أو أكثر من المسارات المقيدة صلاحية وصول صريحة للمسار حتى لقرّاء المنشأة بالكامل.",
+      filterAllAccessible: "كل ما أملك صلاحية رؤيته",
+      filterMine: "سجلاتي",
+      filterMyTeam: "فريقي",
+      filterUnassigned: "غير معيّن",
+      filterOwnerPlaceholder: "تصفية حسب المالك...",
+      filterTeamPlaceholder: "تصفية حسب الفريق...",
+      clearScopeFilters: "مسح الفلاتر",
+      reassignVisibilityLossWarning:
+        "قد يؤدي إعادة تعيين هذا السجل إلى مالك آخر إلى اختفائه من مساحة عملك الحالية وفق نطاق الوصول الممنوح لك.",
+      visibilityDefaultsTitle: "الافتراضات التنظيمية لرؤية سجلات CRM",
+      visibilityDefaultsSubtitle:
+        "نطاق الرؤية الأساسي داخل المنشأة لكل كيان عندما لا يحدد تصريح الدور نطاقاً صريحاً للسجلات.",
+      leadVisibilityLabel: "الرؤية الافتراضية للعملاء المحتملين",
+      opportunityVisibilityLabel: "الرؤية الافتراضية للفرص البيعية",
+      accountVisibilityLabel: "الرؤية الافتراضية للحسابات",
+      contactVisibilityLabel: "الرؤية الافتراضية لجهات الاتصال",
+      activityVisibilityLabel: "الرؤية الافتراضية للأنشطة",
+    },
   },
   crmShared: {
     title: "الأساسيات المشتركة لإدارة علاقات العملاء",

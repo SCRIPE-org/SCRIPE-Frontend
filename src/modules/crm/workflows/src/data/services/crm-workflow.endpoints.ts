@@ -10,4 +10,7 @@ export const CRM_WORKFLOW_ENDPOINTS = {
   ACTIVATE_PIPELINE: (id: string) => `${CRM_V1}/pipelines/${encodeURIComponent(id)}/activate`,
   REPLACE_STAGE: (id: string, stageKey: string) =>
     `${CRM_V1}/pipelines/${encodeURIComponent(id)}/stages/${encodeURIComponent(stageKey)}/replace`,
+  PIPELINE_ACCESS: (id: string) => `${CRM_V1}/pipelines/${encodeURIComponent(id)}/access`,
+  PIPELINE_ACCESS_ENTRY: (id: string, entryId: string) =>
+    `${CRM_V1}/pipelines/${encodeURIComponent(id)}/access/${encodeURIComponent(entryId)}`,
 } as const;

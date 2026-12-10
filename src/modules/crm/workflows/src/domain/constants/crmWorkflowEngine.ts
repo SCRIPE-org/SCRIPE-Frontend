@@ -22,6 +22,35 @@ import {
 /** Re-exported transition field predicate and engine evaluation context types. */
 export { isFieldSatisfiedOnRecord, type CrmWorkflowEngineMessages, type RecordTransitionContext };
 
+function normalizeApprovalRoleToken(raw: string): string {
+  const low = raw.trim().toLowerCase();
+  if (low.startsWith("pipe_role:")) return low.slice("pipe_role:".length);
+  if (low.startsWith("role:")) return low.slice("role:".length);
+  return low;
+}
+
+function isApprovalRequirementSatisfied(
+  req: { required: boolean; roles: string[]; quorum: "any" | "all" },
+  recordContext?: RecordTransitionContext,
+): boolean {
+  if (!req.required) return true;
+
+  if (recordContext?.approvedByRoles !== undefined) {
+    if (req.roles.length === 0) {
+      return recordContext.approvedByRoles.length > 0 || recordContext.hasManagerApproval === true;
+    }
+    const approvedExact = new Set(recordContext.approvedByRoles.map((r) => r.trim().toLowerCase()));
+    const approvedBare = new Set(recordContext.approvedByRoles.map(normalizeApprovalRoleToken));
+    const matches = (role: string) => {
+      const low = role.trim().toLowerCase();
+      return approvedExact.has(low) || approvedBare.has(normalizeApprovalRoleToken(low));
+    };
+    return req.quorum === "all" ? req.roles.every(matches) : req.roles.some(matches);
+  }
+
+  return recordContext?.hasManagerApproval !== false;
+}
+
 /** Evaluates whether a workflow transition from `fromStageKey` to `toStageKey` is permitted. */
 export function evaluateWorkflowTransition(
   wf: CrmWorkflowDefinition,
@@ -130,7 +159,7 @@ export function evaluateWorkflowTransition(
         roles,
         quorum: cRule.config?.quorum === "all" ? "all" : "any",
       };
-      if (recordContext?.hasManagerApproval === false) {
+      if (!isApprovalRequirementSatisfied(approvalRequirement, recordContext)) {
         return block(
           formatEngineText(wfDict.approvalRequired, {
             transition: trName,
@@ -169,7 +198,10 @@ export function evaluateWorkflowTransition(
           quorum: "any",
           matchedTierLabel: `Tier 1 (>= ${t1Min.toLocaleString()})`,
         };
-      if (approvalRequirement?.required && recordContext?.hasManagerApproval === false) {
+      if (
+        approvalRequirement?.required &&
+        !isApprovalRequirementSatisfied(approvalRequirement, recordContext)
+      ) {
         return block(
           formatEngineText(wfDict.approvalMatrixRequired, {
             transition: trName,
@@ -359,8 +391,9 @@ export function evaluateWorkflowTransition(
     matched.rules.promptForComment ||
     catalogRules.some((r) => r.ruleTypeKey === "input.require_reason_and_note"),
   );
+  const isTerminalTarget = toStage?.category === "done" || toStage?.category === "lost";
   const requiresCloseNotesFlag = Boolean(
-    hasPromptCommentRule ||
+    (isTerminalTarget && hasPromptCommentRule) ||
     rawRequiredFields.includes("closeNotes") ||
     (matched.rules.promptFields ?? []).includes("closeNotes") ||
     dynamicPromptedFields.includes("closeNotes"),

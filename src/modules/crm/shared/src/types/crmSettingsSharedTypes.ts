@@ -91,6 +91,12 @@ export interface CrmTenantSettingsPayload {
   defaultDealViewMode?: "Kanban" | "Table" | "SplitPane";
   defaultPipelineCode?: string;
   cardDensity?: "Comfortable" | "Compact";
+  leadVisibilityDefault?: string;
+  opportunityVisibilityDefault?: string;
+  accountVisibilityDefault?: string;
+  contactVisibilityDefault?: string;
+  activityVisibilityDefault?: string;
+  defaultInboundTeamId?: string | null;
   rowVersion?: number | string;
 }
 
@@ -146,10 +152,22 @@ export interface CrmAssigneeLookupItem {
   email?: string | null;
 }
 
+/** Server-computed effective CRM record access scope summary (Option D Bound Grants). */
+export interface CrmAccessScopeSummaryData {
+  effectiveScope: string;
+  provenanceLabel?: string | null;
+  hasRestrictedPipelines: boolean;
+  canFilterByOwner: boolean;
+  canFilterByTeam: boolean;
+  canViewUnassigned: boolean;
+  entityScopes?: Record<string, string>;
+}
+
 /** Repository interface for CRM settings, governance catalog, and assignee lookups. */
 export interface ICrmSettingsRepository {
   getSettings(): Promise<CrmSettingsResponseData>;
   getGovernanceCatalog(): Promise<CrmGovernanceCatalogData>;
+  getAccessScope?(entityType?: string): Promise<CrmAccessScopeSummaryData>;
   lookupAssignees(
     query?: string,
     kind?: "user" | "team" | "all",

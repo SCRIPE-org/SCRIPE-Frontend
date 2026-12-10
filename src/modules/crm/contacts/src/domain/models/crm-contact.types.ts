@@ -75,6 +75,9 @@ export interface ContactsFilterParams {
   pageSize?: number;
   search?: string;
   accountId?: string;
+  scope?: string;
+  ownerUserId?: string;
+  ownerTeamId?: string;
   sortBy?: string;
   sortDirection?: "asc" | "desc";
 }

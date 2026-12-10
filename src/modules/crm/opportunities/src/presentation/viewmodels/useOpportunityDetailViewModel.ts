@@ -17,6 +17,8 @@ import type {
   AssignOpportunityOwnerInput,
   PipelineDefinition,
   DealContactRole,
+  CrmOpportunityApprovalDecision,
+  RecordOpportunityApprovalInput,
 } from "../../domain/entities/OpportunityEntity";
 import {
   lookupOpportunityPartyOptions,
@@ -30,6 +32,7 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
   const [isAssignOwnerOpen, setIsAssignOwnerOpen] = useState(false);
   const [fulfillmentOverride, setFulfillmentOverride] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isRecordingApproval, setIsRecordingApproval] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const detailQuery = useQuery<OpportunityDetailResult>(
@@ -68,6 +71,19 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
       },
       enabled: enabled && Boolean(opportunityId),
       staleTime: 30_000,
+    },
+    safeQueryClient,
+  );
+
+  const approvalsQuery = useQuery<CrmOpportunityApprovalDecision[]>(
+    {
+      queryKey: [...qk.crm.opportunityDetail(tenantId, opportunityId), "approvals"],
+      queryFn: async () => {
+        const repo = getCrmContainer().opportunityRepository;
+        return typeof repo?.getApprovals === "function" ? repo.getApprovals(opportunityId) : [];
+      },
+      enabled: enabled && Boolean(opportunityId),
+      staleTime: 15_000,
     },
     safeQueryClient,
   );
@@ -230,12 +246,33 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
     }
   };
 
+  const handleRecordApproval = async (input: RecordOpportunityApprovalInput): Promise<boolean> => {
+    const repo = getCrmContainer().opportunityRepository;
+    if (typeof repo?.recordApproval !== "function") {
+      setSubmitError("Opportunity approvals repository is unavailable.");
+      return false;
+    }
+    setIsRecordingApproval(true);
+    setSubmitError(null);
+    try {
+      await repo.recordApproval(input);
+      await invalidateDetail();
+      setIsRecordingApproval(false);
+      return true;
+    } catch (err: unknown) {
+      setIsRecordingApproval(false);
+      setSubmitError(err instanceof Error ? err.message : "Failed to record commercial approval.");
+      return false;
+    }
+  };
+
   return {
     loading: detailQuery.isLoading,
     error: detailQuery.error instanceof Error ? detailQuery.error.message : null,
     data: detailQuery.data ?? null,
     pipeline: pipelineQuery.data ?? null,
     contactRoles: rolesQuery.data ?? [],
+    approvals: approvalsQuery.data ?? [],
     loadData: () => detailQuery.refetch().then(() => undefined),
     lookupPartyOptions: (query?: string) =>
       lookupOpportunityPartyOptions(getCrmContainer().accountRepository, query),
@@ -243,6 +280,7 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
     setIsAssignOwnerOpen,
     fulfillmentRequested: fulfillmentOverride || Boolean(fulfillmentQuery.data),
     isSubmitting,
+    isRecordingApproval,
     submitError,
     setSubmitError,
     handleMoveStage,
@@ -252,5 +290,6 @@ export function useOpportunityDetailViewModel(opportunityId: string, enabled = t
     handleRequestFulfillment,
     handleAddContactRole,
     handleRemoveContactRole,
+    handleRecordApproval,
   };
 }

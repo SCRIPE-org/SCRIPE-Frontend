@@ -15,7 +15,7 @@ import { useI18n } from "@core/providers/i18n-provider";
 import { cn } from "@core/common/utils";
 import type { Permission } from "@modules/identity/permissions";
 import { PermissionConfigDialog } from "./PermissionConfigDialog";
-import { EXPLICIT_SCOPES, scopeLabel } from "./scope-label";
+import { EXPLICIT_RECORD_SCOPES, EXPLICIT_SCOPES, recordScopeLabel, scopeLabel } from "./scope-label";
 import type { PermissionAssignmentJson } from "../../domain/types/PermissionTypes";
 
 /**
@@ -27,6 +27,12 @@ import type { PermissionAssignmentJson } from "../../domain/types/PermissionType
 export function isCustomConfig(assignment?: PermissionAssignmentJson): boolean {
   if (!assignment) return false;
   if ((assignment.restrictedFields?.length ?? 0) > 0) return true;
+  if (
+    assignment.recordScope &&
+    EXPLICIT_RECORD_SCOPES.has(assignment.recordScope.toLowerCase())
+  ) {
+    return true;
+  }
   return !!assignment.scopeOverride && EXPLICIT_SCOPES.has(assignment.scopeOverride);
 }
 
@@ -76,10 +82,13 @@ export function MatrixCell({
   const restrictionsSuffix = hasRestrictions
     ? ` ${t("role.restrictedFieldsCount", { count: assignment!.restrictedFields!.length })}`
     : "";
+  const recordScopeSuffix = assignment?.recordScope
+    ? ` · ${t("role.recordScopeLabel")}: ${recordScopeLabel(t, assignment.recordScope)}`
+    : "";
   const label = `${permission.getLocalizedName(language)} — ${scopeOverrideText}: ${scopeLabel(
     t,
     assignment?.scopeOverride,
-  )}${restrictionsSuffix}`;
+  )}${recordScopeSuffix}${restrictionsSuffix}`;
 
   return (
     <span className={cn("inline-flex items-center justify-center gap-0.5", className)}>

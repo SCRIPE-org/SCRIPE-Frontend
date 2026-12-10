@@ -1,7 +1,11 @@
 import { buildUrl } from "@/core/config/api-endpoints/_shared";
 import { stripHtmlTags } from "@core/common/sanitize";
 import type { IApiService } from "@/core/interfaces/api.interface";
-import type { CrmTenantSettingsPayload, CrmUserPreferencePayload } from "../../../../shared";
+import type {
+  CrmAccessScopeSummaryData,
+  CrmTenantSettingsPayload,
+  CrmUserPreferencePayload,
+} from "../../../../shared";
 import type { ICrmSettingsService } from "../../domain/interfaces/ICrmSettingsService";
 import type {
   CrmAssigneeLookupRawDto,
@@ -36,6 +40,25 @@ export class CrmSettingsService implements ICrmSettingsService {
       CrmSettingsApiEnvelope<CrmGovernanceCatalogRawDto> | CrmGovernanceCatalogRawDto
     >(CRM_SETTINGS_ENDPOINTS.GOVERNANCE_CATALOG);
     return unwrapEnvelope(res) ?? {};
+  }
+
+  /** Retrieves the caller's server-computed effective CRM record access scope summary. */
+  async getAccessScope(entityType?: string): Promise<CrmAccessScopeSummaryData> {
+    const url = buildUrl(CRM_SETTINGS_ENDPOINTS.ACCESS_SCOPE, {
+      entityType: entityType || undefined,
+    });
+    const res = await this.api.get<
+      CrmSettingsApiEnvelope<CrmAccessScopeSummaryData> | CrmAccessScopeSummaryData
+    >(url);
+    return (
+      unwrapEnvelope(res) ?? {
+        effectiveScope: "own",
+        hasRestrictedPipelines: false,
+        canFilterByOwner: false,
+        canFilterByTeam: false,
+        canViewUnassigned: false,
+      }
+    );
   }
 
   /** Queries tenant commercial assignees (users/teams). */
